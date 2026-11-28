@@ -93,9 +93,11 @@ is now a Node CLI; CSS-only consumers use `@fontsource-utils/core/css`. Custom
 submission commands remain available.
 
 New source-built font packages start at `6.0.0`. They use registry metadata and
-WOFF2. They retain `scss/metadata.scss` for `@fontsource-utils/scss`, a changelog
-redirect, and the publisher hash. Legacy metadata, `unicode.json`, WOFF, and
-package-local Sass mixins are not generated.
+WOFF2. They retain a changelog redirect and the publisher hash. The generated
+`scss/metadata.scss` exposes actual faces and entrypoints as a Sass map.
+The published `@fontsource-utils/scss@0.2.4` mixins expect v5 metadata and
+cannot consume this map. Import the generated CSS for these candidate packages.
+Legacy metadata, `unicode.json`, WOFF, and package-local Sass mixins are not generated.
 
 ### Published output manifest
 
