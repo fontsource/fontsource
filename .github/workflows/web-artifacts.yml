@@ -1,0 +1,43 @@
+name: Web Artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      fonts:
+        description: Space-separated family IDs (empty builds the catalog)
+        type: string
+        default: ''
+      upload:
+        description: Upload prepared assets to R2
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-artifacts
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Setup
+        uses: jdx/mise-action@dad1bfd3df957f44999b559dd69dc1671cb4e9ea # v4.2.1
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build web assets
+        env:
+          FONT_IDS: ${{ inputs.fonts }}
+          UPLOAD: ${{ inputs.upload }}
+          R2_S3_ENDPOINT: ${{ inputs.upload && secrets.R2_S3_ENDPOINT || '' }}
+          R2_ACCESS_KEY_ID: ${{ inputs.upload && secrets.R2_ACCESS_KEY_ID || '' }}
+          R2_SECRET_ACCESS_KEY: ${{ inputs.upload && secrets.R2_SECRET_ACCESS_KEY || '' }}
+        run: |
+          read -ra fonts <<< "$FONT_IDS"
+          args=(--inputs "$RUNNER_TEMP/font-inputs" --out "$RUNNER_TEMP/font-artifacts")
+          if [[ "$UPLOAD" == true ]]; then args+=(--upload); fi
+          pnpm --filter '@fontsource-utils/registry' artifacts "${args[@]}" -- "${fonts[@]}"
