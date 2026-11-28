@@ -18,6 +18,7 @@ const SnapshotSchema = z.object({
 });
 
 export interface BuildInputs {
+	revision: string;
 	families: RegistryFamilyDetail[];
 	subsets: Record<string, Subset>;
 	sources: Map<string, Uint8Array>;
@@ -151,5 +152,5 @@ export async function loadBuildInputs(
 			{ flag: 'wx' },
 		);
 	}
-	return { families, subsets, sources };
+	return { revision, families, subsets, sources };
 }

@@ -152,16 +152,19 @@ export const buildFont = async (
 			if (fontRefs?.length !== 1)
 				throw new Error('Expected one face per build source');
 			const sourceWeight = fontRefs[0].styleValues.weight;
-			if (
-				target.type === 'static' &&
-				(sourceWeight.type === 'single'
-					? target.weight !== sourceWeight.value
-					: target.weight < sourceWeight.value.min ||
-						target.weight > sourceWeight.value.max)
-			) {
-				throw new Error(
-					`Source does not support requested weight ${target.weight}`,
-				);
+			const sourceAxes = inspectFontAxes(fontRefs[0]);
+			const fixedOutline = sourceAxes.length === 0;
+			if (target.type === 'static') {
+				const [min, max] = fixedOutline
+					? [1, 1000] // CSS weight descriptor, not an axis coordinate.
+					: sourceWeight.type === 'variable'
+						? [sourceWeight.value.min, sourceWeight.value.max]
+						: [sourceWeight.value, sourceWeight.value];
+				if (!(target.weight >= min && target.weight <= max)) {
+					throw new Error(
+						`Source does not support requested weight ${target.weight}`,
+					);
+				}
 			}
 			const isVariableFont = target.type === 'variable';
 			const axisKey = target.type === 'variable' ? target.axisKey : undefined;
@@ -169,7 +172,6 @@ export const buildFont = async (
 				target.type === 'variable'
 					? pickAxisConfig(target.axes, target.axisKey)
 					: undefined;
-			const sourceAxes = inspectFontAxes(fontRefs[0]);
 			for (const [tag, range] of Object.entries(axisConfig ?? {})) {
 				if (!range) continue;
 				const sourceAxis = sourceAxes.find((axis) => axis.tag === tag);
@@ -204,7 +206,7 @@ export const buildFont = async (
 				}
 				for (const axis of family.axes)
 					axes[axis.tag] = { type: 'single', value: axis.defaultValue };
-				if (target.type === 'static')
+				if (target.type === 'static' && sourceWeight.type === 'variable')
 					styleValues.weight = { type: 'single', value: target.weight };
 				const italic = fontRefs[0].styleValues.italic;
 				const slant = fontRefs[0].styleValues.slant;
@@ -223,8 +225,9 @@ export const buildFont = async (
 						value: target.style === 'normal' ? upright : tilted,
 					};
 				} else if (
+					!fixedOutline &&
 					formatStyle(extractFontStyle(fontRefs[0].styleValues).style) !==
-					formatStyle(target.style)
+						formatStyle(target.style)
 				) {
 					throw new Error(
 						`Source does not support requested style ${target.style}`,
@@ -266,7 +269,12 @@ export const buildFont = async (
 			);
 
 			for (const exported of exportedFonts) {
-				const { weight, style } = extractFontStyle(exported.font.styleValues);
+				// Fixed outlines have no coordinates to select: the distribution names
+				// the CSS face, even when OS/2 uses a different weight or style.
+				const { weight, style } =
+					target.type === 'static' && fixedOutline
+						? target
+						: extractFontStyle(exported.font.styleValues);
 				const retainedAxes = inspectFontAxes(exported.font);
 				// CSS and metadata share the retained ranges, not the original source axes.
 				const outputAxes = Object.fromEntries(

@@ -89,6 +89,25 @@ describe('buildFont integration with real fixtures', () => {
 		}
 		expect(packageOutput(result)).toMatchSnapshot();
 	});
+	it('labels a fixed outline with its declared distribution variant', async () => {
+		const result = await build({
+			family: 'Fixed',
+			characters: 'all',
+			targets: [
+				{
+					type: 'static',
+					source: loadStaticFontFixture(),
+					weight: 100,
+					style: 'italic',
+				},
+			],
+			formats: ['woff2'],
+		});
+		expect(result.fonts.map(({ filename }) => filename)).toEqual([
+			'files/fixed-full-100-italic.woff2',
+		]);
+		expect(result.faces).toMatchObject([{ weight: 100, style: 'italic' }]);
+	});
 	it('builds only explicit sparse static variants and removes variable axes', async () => {
 		const source = loadVariableFontFixture();
 		const result = await build({
