@@ -23,4 +23,6 @@ npx @fontsource-utils/publish init
 
 For main-repository release orchestration, use `publish <version> --yes --no-git --report <path>`. The JSON report contains `published` package records and `failed` records, including partial failures. Keep it outside package directories. The workflow owns committing the verified directories; no GitHub token is required with `--no-git`.
 
-This changes the hash algorithm, so packages carrying the previous hashes will be considered changed once. Preserve the `font-files` baseline between runs. `from-package` retries an explicitly selected version; it never overwrites a different npm payload.
+The registry publisher is released under the `next` npm tag. Keep the v5 workflow on the 0.4.x publisher: its 16-character publish hashes are incompatible with the registry publisher's SHA-256 hashes. Adopting the new publisher without migrating the baseline makes unchanged packages look changed.
+
+`from-package` retries an explicitly selected version; it never overwrites a different npm payload.
