@@ -3,12 +3,12 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"release": "pnpm --filter '@fontsource-utils/cli' build && pnpm --filter '@fontsource-utils/publish' build && node scripts/release.ts",
+		"plan-release": "pnpm --filter '@fontsource-utils/cli...' --filter '@fontsource-utils/publish' build && node scripts/release.ts",
 		"artifacts": "pnpm --filter '@fontsource-utils/core' build && node scripts/build-artifacts.ts",
 		"archive": "pnpm --filter '@fontsource-utils/core' build && node scripts/archive.ts",
 		"generate": "pnpm --filter '@fontsource-utils/core' build && node scripts/generate.ts",
-		"test": "pnpm --filter '@fontsource-utils/core' build && vitest run",
-		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit",
+		"test": "pnpm --filter '@fontsource-utils/core' --filter '@fontsource-utils/publish' build && vitest run",
+		"typecheck": "pnpm --filter '@fontsource-utils/core' --filter '@fontsource-utils/publish' build && tsc --noEmit",
 		"validate": "pnpm --filter '@fontsource-utils/core' build && node scripts/validator.ts",
 		"check:font-files": "pnpm --filter '@fontsource-utils/core' build && node scripts/check-font-files.ts"
 	},
