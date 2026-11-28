@@ -103,20 +103,16 @@ the archived originals, and processes one family at a time through Core. Frozen
 inputs can be replayed offline. `--revision` selects an archived registry snapshot;
 use a new input directory when changing snapshots.
 
-Outputs contain WOFF2 files, CSS, frozen metadata, and a checksummed manifest under
-`prepared/<id>/<kind>/<artifact>/`. The identity includes inputs and the processing
-implementation. Completed outputs are verified before reuse.
+The manual [web assets workflow](../.github/workflows/web-artifacts.yml) defaults
+to a local build. Enter space-separated family IDs to test a smaller set.
+Select upload to write WOFF2, CSS and manifests to the `fontsource-artifacts`
+bucket using `R2_S3_ENDPOINT`, `R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY`.
 
-The manually triggered [web assets workflow](../.github/workflows/web-artifacts.yml)
-builds on the runner by default; enter space-separated IDs for a smaller run.
-Select upload to store outputs in `fontsource-artifacts`, separate from original
-sources in `fontsource-registry`. It requires repository secrets `R2_S3_ENDPOINT`,
-`R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY` with read/write access to that bucket.
-Uploads write each manifest last. Static and variable outputs share one identity;
-one family reference changes only after all declared kinds are complete. A kind
-removed in the new build remains available only by its old identity. Upload mode
-reuses completed R2 files through size and checksum metadata checks without
-downloading those binaries into the local output directory.
+Each build lives at `prepared/<id>/<kind>/<artifact>/`; its identity covers
+the inputs and processor. A fresh runner always builds locally, so it needs time
+and disk for every selected family. Reruns can reuse verified local outputs.
+Uploading skips identical R2 objects and rejects mismatches. One family pointer
+advances after all kinds are complete. Older builds remain accessible by ID.
 
 `GET /v1/registry/families/:id/artifacts/:kind` exposes completed builds without
 requiring npm publication. Its file URLs serve the same assets to the CDN and CLI.

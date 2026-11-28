@@ -1,16 +1,8 @@
 import { createHash } from 'node:crypto';
-import {
-	mkdir,
-	mkdtemp,
-	readdir,
-	readFile,
-	rm,
-	writeFile,
-} from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-	GetObjectCommand,
 	HeadObjectCommand,
 	PutObjectCommand,
 	S3Client,
@@ -82,27 +74,37 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		vi.stubEnv('R2_ACCESS_KEY_ID', 'test');
 		vi.stubEnv('R2_SECRET_ACCESS_KEY', 'test');
 		const uploaded: string[] = [];
+		const objects = new Map<
+			string,
+			{ ContentLength: number; Metadata?: Record<string, string> }
+		>();
 		let interrupted = true;
-		const send = vi
-			.spyOn(S3Client.prototype, 'send')
-			.mockImplementation(async (command: unknown) => {
-				if (
-					command instanceof HeadObjectCommand ||
-					command instanceof GetObjectCommand
-				)
+		vi.spyOn(S3Client.prototype, 'send').mockImplementation(
+			async (command: unknown) => {
+				if (command instanceof HeadObjectCommand) {
+					const object = objects.get(command.input.Key ?? '');
+					if (object) return object;
 					throw new S3ServiceException({
 						name: 'NotFound',
 						$fault: 'client',
 						$metadata: { httpStatusCode: 404 },
 					});
+				}
 				if (!(command instanceof PutObjectCommand))
 					throw new Error('Unexpected storage operation');
 				const key = command.input.Key ?? '';
 				if (interrupted && key.endsWith('.woff2'))
 					throw new Error('Upload interrupted');
+				if (!(command.input.Body instanceof Uint8Array))
+					throw new Error('Expected bytes');
+				objects.set(key, {
+					ContentLength: command.input.Body.byteLength,
+					Metadata: command.input.Metadata,
+				});
 				uploaded.push(key);
 				return {};
-			});
+			},
+		);
 		await expect(
 			buildArtifacts(['abel'], { inputs, out, upload: true }),
 		).rejects.toThrow('Upload interrupted');
@@ -113,43 +115,17 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			`prepared/abel/static/${first.artifact}/manifest.json`,
 			'prepared/abel/current.json',
 		]);
-		// A fresh CI runner reuses remote files through metadata checks, without
-		// downloading binaries or rebuilding them into its output directory.
-		send.mockImplementation(async (command: unknown) => {
-			if (
-				command instanceof GetObjectCommand &&
-				command.input.Key?.endsWith('/manifest.json')
-			)
-				return {
-					Body: {
-						transformToByteArray: async () =>
-							Buffer.from(JSON.stringify(first)),
-					},
-				};
-			if (command instanceof HeadObjectCommand) {
-				const file = first.files.find((file) =>
-					command.input.Key?.endsWith(`/${file.path}`),
-				);
-				if (file)
-					return {
-						ContentLength: file.size,
-						Metadata: { sha256: file.sha256 },
-					};
-			}
-			if (
-				command instanceof PutObjectCommand &&
-				command.input.Key?.endsWith('/current.json')
-			)
-				return {};
-			throw new Error(
-				'Remote reuse attempted a binary download, upload, or rebuild',
-			);
+		uploaded.length = 0;
+		await buildArtifacts(['abel'], { inputs, out, upload: true });
+		expect(uploaded).toEqual(['prepared/abel/current.json']);
+		const [file] = first.files;
+		objects.set(`prepared/abel/static/${first.artifact}/${file.path}`, {
+			ContentLength: file.size,
+			Metadata: { sha256: '0'.repeat(64) },
 		});
-		const reusedOut = join(directory, 'remote-reuse');
-		expect(
-			await buildArtifacts(['abel'], { inputs, out: reusedOut, upload: true }),
-		).toEqual([first]);
-		await expect(readdir(reusedOut)).rejects.toMatchObject({ code: 'ENOENT' });
+		await expect(
+			buildArtifacts(['abel'], { inputs, out, upload: true }),
+		).rejects.toThrow('Existing artifact does not match');
 		await writeFile(join(prefix, first.files[0].path), 'corrupt');
 		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
 			'artifact integrity mismatch',
