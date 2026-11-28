@@ -1,5 +1,18 @@
 # @fontsource-utils/core
 
+## [0.7.0](https://github.com/fontsource/fontsource/compare/core-v0.6.1...core-v0.7.0) (2026-11-28)
+
+
+### Features
+
+* **cli:** assemble v6 packages from prepared web assets ([#1542](https://github.com/fontsource/fontsource/issues/1542)) ([98d9fe4](https://github.com/fontsource/fontsource/commit/98d9fe4e8dd33e88e042edd37393d77555c1ea36))
+* **fonts:** describe and validate emitted web font axes ([#1539](https://github.com/fontsource/fontsource/issues/1539)) ([69a1c90](https://github.com/fontsource/fontsource/commit/69a1c90a36d7c37d25770134c210577000b0f858))
+
+
+### Bug Fixes
+
+* **registry:** build declared static faces from local artifacts ([#1589](https://github.com/fontsource/fontsource/issues/1589)) ([77bb08a](https://github.com/fontsource/fontsource/commit/77bb08abc350ea889e3799ebead94c98f0e3827f))
+
 ## [0.6.1](https://github.com/fontsource/fontsource/compare/core-v0.6.0...core-v0.6.1) (2026-10-12)
 
 
