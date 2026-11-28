@@ -3,17 +3,19 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"plan-release": "pnpm --filter '@fontsource-utils/cli...' --filter '@fontsource-utils/publish' build && node scripts/release.ts",
 		"artifacts": "pnpm --filter '@fontsource-utils/core' build && node scripts/build-artifacts.ts",
 		"archive": "pnpm --filter '@fontsource-utils/core' build && node scripts/archive.ts",
 		"generate": "pnpm --filter '@fontsource-utils/core' build && node scripts/generate.ts",
-		"test": "pnpm --filter '@fontsource-utils/core' build && vitest run",
-		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit",
+		"test": "pnpm --filter '@fontsource-utils/core' --filter '@fontsource-utils/publish' build && vitest run",
+		"typecheck": "pnpm --filter '@fontsource-utils/core' --filter '@fontsource-utils/publish' build && tsc --noEmit",
 		"validate": "pnpm --filter '@fontsource-utils/core' build && node scripts/validator.ts",
 		"check:font-files": "pnpm --filter '@fontsource-utils/core' build && node scripts/check-font-files.ts"
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "^3.1090.0",
 		"@fontsource-utils/core": "workspace:*",
+		"@fontsource-utils/publish": "workspace:*",
 		"consola": "^3.1.0",
 		"csv-parse": "^7.0.1",
 		"fastq": "^1.20.1",

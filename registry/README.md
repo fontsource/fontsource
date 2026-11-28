@@ -232,6 +232,23 @@ matching, including an empty list for fonts with no semantic language support.
 The source repository stores the raw binaries; this repository commits only
 generated text records.
 
+## Package releases
+
+Prepare a release locally without publishing or modifying the package baseline:
+
+~~~sh
+pnpm --filter '@fontsource-utils/registry' plan-release \
+  --font-files /path/to/font-files --out /tmp/font-release --fonts abel,recursive
+~~~
+
+The API must already expose completed web artifacts. The runner downloads those
+assets, compares package hashes with `font-files`, checks occupied npm versions,
+and writes a release plan. Omit `--fonts` to select the registry catalog.
+
+The manual **Font Package Plan** workflow reads the `font-files` baseline and
+uploads only its `release-plan.json` report to GitHub Actions. There is no publish
+mode, npm write token, CDN promotion, or `font-files` write access.
+
 ## Development
 
 ~~~sh

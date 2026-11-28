@@ -231,7 +231,7 @@ export async function buildArtifacts(
 	return completed;
 }
 
-export async function createArtifactStore() {
+async function createArtifactStore() {
 	const {
 		S3Client,
 		GetObjectCommand,

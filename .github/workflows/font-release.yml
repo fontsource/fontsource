@@ -1,0 +1,56 @@
+name: Font Package Plan
+
+on:
+  workflow_dispatch:
+    inputs:
+      fonts:
+        description: Comma-separated family IDs (empty builds the catalog)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: font-package-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout Fontsource
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Checkout package baseline
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: fontsource/font-files
+          ref: main
+          path: .font-files
+          persist-credentials: false
+
+      - name: Setup
+        uses: jdx/mise-action@dad1bfd3df957f44999b559dd69dc1671cb4e9ea # v4.2.1
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Plan packages
+        env:
+          FONT_IDS: ${{ inputs.fonts }}
+        run: >-
+          pnpm --filter '@fontsource-utils/registry' plan-release
+          --font-files "$GITHUB_WORKSPACE/.font-files"
+          --out "$RUNNER_TEMP/font-release"
+          --fonts "$FONT_IDS"
+
+      - name: Keep release plan
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: font-release-plan
+          path: ${{ runner.temp }}/font-release/release-plan.json
+          if-no-files-found: error
