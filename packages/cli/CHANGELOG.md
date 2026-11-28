@@ -1,5 +1,22 @@
 # @fontsource-utils/cli
 
+## [0.9.0](https://github.com/fontsource/fontsource/compare/cli-v0.8.0...cli-v0.9.0) (2026-11-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **publish:** the registry publisher uses SHA-256 instead of v5 publish hashes. Registry tools are opt-in under the next tag.
+
+### Features
+
+* **cli:** assemble v6 packages from prepared web assets ([#1542](https://github.com/fontsource/fontsource/issues/1542)) ([98d9fe4](https://github.com/fontsource/fontsource/commit/98d9fe4e8dd33e88e042edd37393d77555c1ea36))
+* **registry:** prepare web assets for api downloads ([#1541](https://github.com/fontsource/fontsource/issues/1541)) ([31231ee](https://github.com/fontsource/fontsource/commit/31231ee99b2433a69ec7819f9f0a2f6172821631))
+
+
+### Bug Fixes
+
+* **publish:** isolate registry tools from v5 releases ([#1590](https://github.com/fontsource/fontsource/issues/1590)) ([0ba7ca8](https://github.com/fontsource/fontsource/commit/0ba7ca8c4372cc6aec96d821ae3311c58c7eb450))
+
 ## [0.8.0](https://github.com/fontsource/fontsource/compare/cli-v0.7.4...cli-v0.8.0) (2026-10-12)
 
 

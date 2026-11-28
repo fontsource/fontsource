@@ -1,5 +1,17 @@
 # @fontsource-utils/publish
 
+## [0.5.0](https://github.com/fontsource/fontsource/compare/publish-v0.4.2...publish-v0.5.0) (2026-11-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **publish:** the registry publisher uses SHA-256 instead of v5 publish hashes. Registry tools are opt-in under the next tag.
+
+### Bug Fixes
+
+* **publish:** isolate registry tools from v5 releases ([#1590](https://github.com/fontsource/fontsource/issues/1590)) ([0ba7ca8](https://github.com/fontsource/fontsource/commit/0ba7ca8c4372cc6aec96d821ae3311c58c7eb450))
+* **publish:** verify incremental package payloads and retries ([#1543](https://github.com/fontsource/fontsource/issues/1543)) ([c8fcd33](https://github.com/fontsource/fontsource/commit/c8fcd33f07b5c14058f38e6b721b632e630530dd))
+
 ## [0.4.2](https://github.com/fontsource/fontsource/compare/publish-v0.4.1...publish-v0.4.2) (2026-07-18)
 
 
