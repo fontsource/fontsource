@@ -85,6 +85,9 @@ For local development, run `pnpm --dir packages/core build`, then
 
 ## Release and migration
 
+Install `@fontsource-utils/cli@next` to try the registry-based CLI. The v5
+`font-files` workflow stays on its pinned CLI; it does not use this build command.
+
 This is a breaking CLI release: `build` downloads prepared registry assets and
 requires family IDs and `--out`. Source processing is available through
 `build-local`, which also requires `--inputs`. The Google metadata `fetch` command,

@@ -90,33 +90,9 @@ jobs:
 
       - name: Publish
         working-directory: ${{ matrix.path }}
+        env:
+          # V5 uses the default tools. Registry-based builds must opt in until cutover.
+          NPM_TAG: ${{ (matrix.path == 'packages/cli' || matrix.path == 'packages/publish') && 'next' || 'latest' }}
         run: |
           pnpm pack --out "$RUNNER_TEMP/package.tgz"
-          npm publish "$RUNNER_TEMP/package.tgz" --access public
-
-  notify:
-    if: needs.release.outputs.paths != '[]'
-    needs: [release, publish]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    permissions:
-      contents: read
-
-    steps:
-      - name: Create dispatch token
-        id: app-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: font-files
-          permission-contents: write
-
-      - name: Dispatch dependency update
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: >-
-          gh api repos/fontsource/font-files/dispatches
-          --field event_type=update-deps
+          npm publish "$RUNNER_TEMP/package.tgz" --access public --tag "$NPM_TAG"
