@@ -108,11 +108,13 @@ Outputs contain WOFF2 files, CSS, frozen metadata, and a checksummed manifest un
 implementation. Completed outputs are verified before reuse.
 
 The manually triggered [web assets workflow](../.github/workflows/web-artifacts.yml)
-adds `--upload` to store outputs in `fontsource-artifacts`, separate from original
+builds on the runner by default; enter space-separated IDs for a smaller run.
+Select upload to store outputs in `fontsource-artifacts`, separate from original
 sources in `fontsource-registry`. It requires repository secrets `R2_S3_ENDPOINT`,
 `R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY` with read/write access to that bucket.
 Uploads write each manifest last. Static and variable outputs share one identity;
-current references change only after all declared kinds are complete. Upload mode
+one family reference changes only after all declared kinds are complete. A kind
+removed in the new build remains available only by its old identity. Upload mode
 reuses completed R2 files through size and checksum metadata checks without
 downloading those binaries into the local output directory.
 

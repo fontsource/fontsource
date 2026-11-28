@@ -40,9 +40,7 @@ export const getPreparedArtifact = async (
 ) => {
 	let artifact = pinned;
 	if (!artifact) {
-		const pointer = await c.env.FONTS.get(
-			`prepared/${id}/${kind}/current.json`,
-		);
+		const pointer = await c.env.FONTS.get(`prepared/${id}/current.json`);
 		if (!pointer)
 			throw notFound('Not Found. Completed font artifacts do not exist.');
 		const parsed = PreparedArtifactIdSchema.safeParse(

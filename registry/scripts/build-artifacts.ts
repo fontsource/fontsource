@@ -210,18 +210,20 @@ export async function buildArtifacts(
 					`[artifacts] Ready ${id} ${kind}: ${manifest.files.length} files`,
 				);
 			}
-			for (const manifest of familyCompleted) {
-				const pointer = `prepared/${id}/${manifest.kind}/current.json`;
-				if (!store)
-					await writeFile(resolve(options.out, pointer), json(artifact));
-				await store?.put(
+			const pointer = `prepared/${id}/current.json`;
+			if (store) {
+				await store.put(
 					pointer,
 					Buffer.from(json(artifact)),
 					'application/json',
 					true,
 				);
-				completed.push(manifest);
+			} else {
+				const path = resolve(options.out, pointer);
+				await mkdir(dirname(path), { recursive: true });
+				await writeFile(path, json(artifact));
 			}
+			completed.push(...familyCompleted);
 		}
 	} finally {
 		context.destroy();

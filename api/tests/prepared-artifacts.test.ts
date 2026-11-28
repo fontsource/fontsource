@@ -35,7 +35,7 @@ const complete = async () => {
 		});
 	await testEnv.FONTS.put(`${prefix}/manifest.json`, JSON.stringify(manifest));
 	await testEnv.FONTS.put(
-		'prepared/new-math/static/current.json',
+		'prepared/new-math/current.json',
 		JSON.stringify(artifact),
 	);
 };
@@ -46,13 +46,16 @@ it('serves completed assets without npm and pins a selection across pointer chan
 	expect(current.status).toBe(200);
 	expect(current.body).toEqual(manifest);
 	await testEnv.FONTS.put(
-		'prepared/new-math/static/current.json',
+		'prepared/new-math/current.json',
 		JSON.stringify('c'.repeat(64)),
 	);
 	const pinned = await jsonSnapshot(
 		`https://fontsource.test${base}?artifact=${artifact}`,
 	);
 	expect(pinned.body).toEqual(manifest);
+	expect((await jsonSnapshot(`https://fontsource.test${base}`)).status).toBe(
+		404,
+	);
 	expect(pinned.headers.cacheControl).toBe(
 		'public, max-age=31536000, immutable',
 	);

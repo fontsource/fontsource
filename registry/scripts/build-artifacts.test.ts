@@ -111,7 +111,7 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		await buildArtifacts(['abel'], { inputs, out, upload: true });
 		expect(uploaded.slice(-2)).toEqual([
 			`prepared/abel/static/${first.artifact}/manifest.json`,
-			'prepared/abel/static/current.json',
+			'prepared/abel/current.json',
 		]);
 		// A fresh CI runner reuses remote files through metadata checks, without
 		// downloading binaries or rebuilding them into its output directory.
@@ -212,15 +212,20 @@ it('pins both package kinds to one identity and retains discovery if the second 
 		await expect(
 			buildArtifacts(['recursive'], { inputs, out }),
 		).rejects.toThrow();
-		for (const kind of ['static', 'variable'])
-			expect(
-				JSON.parse(
-					await readFile(
-						join(out, `prepared/recursive/${kind}/current.json`),
-						'utf8',
-					),
-				),
-			).toBe(first[0].artifact);
+		const pointer = join(out, 'prepared/recursive/current.json');
+		expect(JSON.parse(await readFile(pointer, 'utf8'))).toBe(first[0].artifact);
+		family.sources[0].axes[0].max = 1000;
+		const { static: _removed, ...variableOnly } = family.distribution;
+		const next = JSON.parse(snapshot());
+		next.families[0].distribution = variableOnly;
+		await writeFile(
+			join(inputs, 'recursive/snapshot.json'),
+			JSON.stringify(next),
+		);
+		const [latest] = await buildArtifacts(['recursive'], { inputs, out });
+		expect(latest.kind).toBe('variable');
+		expect(JSON.parse(await readFile(pointer, 'utf8'))).toBe(latest.artifact);
+		expect(latest.artifact).not.toBe(first[0].artifact);
 	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}
