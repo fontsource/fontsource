@@ -37,14 +37,6 @@ const ABEL_DISTRIBUTION = {
 	},
 } as const;
 
-const STATIC_LATIN_DISTRIBUTION = {
-	static: [{ weight: 400, style: 'normal' }],
-	characters: {
-		defaultSubset: 'latin',
-		subsets: [{ id: 'latin', definition: 'latin' }],
-	},
-} as const;
-
 const RECURSIVE_DISTRIBUTION = {
 	static: [300, 400, 500, 600, 700, 800, 900, 1000].map((weight) => ({
 		weight,
@@ -785,18 +777,18 @@ describe('registry ingestion', () => {
 		);
 
 		await rm(join(google.repository, 'ofl/stalesans/OFL.txt'));
-		await writeFixture(
-			google.repository,
-			'README.md',
-			'Unrelated repository change\n',
+		const metadataPath = join(google.repository, 'ofl/stalesans/METADATA.pb');
+		await writeFile(
+			metadataPath,
+			`${await readFile(metadataPath, 'utf8')}\nsubsets: "japanese"\n`,
 		);
-		const unrelatedRevision = commitAll(
+		const updatedRevision = commitAll(
 			google.repository,
-			'unrelated repository change',
+			'update stale sans subsets and license',
 		);
 		await generateRegistry(
 			google.repository,
-			unrelatedRevision,
+			updatedRevision,
 			googleIcons.repository,
 			googleIcons.revision,
 			nam.repository,
@@ -825,7 +817,7 @@ describe('registry ingestion', () => {
 		);
 		await generateRegistry(
 			google.repository,
-			unrelatedRevision,
+			updatedRevision,
 			googleIcons.repository,
 			googleIcons.revision,
 			nam.repository,
@@ -896,7 +888,16 @@ describe('registry ingestion', () => {
 			await readJson(
 				join(registry, 'families/google/stale-sans/distribution.json'),
 			),
-		).toEqual(STATIC_LATIN_DISTRIBUTION);
+		).toEqual({
+			static: [{ weight: 400, style: 'normal' }],
+			characters: {
+				defaultSubset: 'latin',
+				subsets: [
+					{ id: 'japanese', definition: 'japanese' },
+					{ id: 'latin', definition: 'latin' },
+				],
+			},
+		});
 		expect(
 			await readFile(
 				join(registry, 'families/google/stale-sans/license.txt'),
@@ -910,7 +911,7 @@ describe('registry ingestion', () => {
 		await expect(
 			generateRegistry(
 				google.repository,
-				unrelatedRevision,
+				updatedRevision,
 				googleIcons.repository,
 				googleIcons.revision,
 				nam.repository,
@@ -926,7 +927,7 @@ describe('registry ingestion', () => {
 		expect(
 			upstreamsSchema.parse(await readJson(join(registry, 'upstreams.json'))),
 		).toMatchObject({
-			googleFonts: { revision: unrelatedRevision },
+			googleFonts: { revision: updatedRevision },
 			fontFiles: { revision: fontFiles.revision },
 		});
 		const familyKeys = await listFamilyKeys(registry);
