@@ -32,7 +32,7 @@ export const assertGitPathClean = (repository: string, path: string): void => {
 export type GitSnapshot = {
 	revision: string;
 	paths: readonly string[];
-	read(path: string): Buffer;
+	read(path: string, atRevision?: string): Buffer;
 	lastChanged(path: string): { revision: string; date: string };
 };
 
@@ -76,7 +76,8 @@ export const openGitSnapshot = (
 	return {
 		revision,
 		paths,
-		read: (path) => runGitBuffer(repository, ['show', `${revision}:${path}`]),
+		read: (path, atRevision = revision) =>
+			runGitBuffer(repository, ['show', `${atRevision}:${path}`]),
 		lastChanged: (path) => {
 			const [changedRevision, date] = runGitText(repository, [
 				'log',

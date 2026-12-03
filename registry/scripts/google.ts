@@ -17,6 +17,7 @@ import {
 	axisRegistrySchema,
 	type Family,
 	type FamilyDistribution,
+	familyDistributionSchema,
 	familySchema,
 	type LanguageCatalog,
 	languageCatalogSchema,
@@ -707,6 +708,40 @@ const inspectFamilySources = async (
 	};
 };
 
+const syncGoogleSubsets = async (
+	snapshot: GitSnapshot,
+	distributionPath: string,
+	previous: Family['provenance'],
+	currentRevision: string,
+	subsets: string[],
+): Promise<void> => {
+	if (previous.type !== 'github' || previous.revision === currentRevision)
+		return;
+	const distribution = familyDistributionSchema.parse(
+		await readJson(distributionPath),
+	);
+	const { characters } = distribution;
+	if (characters === 'all') return;
+
+	const mapped = new Set(characters.subsets.map(({ id }) => id));
+	const missing = [...new Set(subsets)].filter(
+		(id) => id !== 'menu' && !mapped.has(id),
+	);
+	if (!missing.length) return;
+
+	// An older declaration may have been deliberately omitted from the package.
+	const metadata = snapshot.read(
+		`${previous.directory}/METADATA.pb`,
+		previous.revision,
+	);
+	const prior = parseGoogleFamily(metadata.toString('utf8')).subsets;
+	const additions = missing.filter((id) => !prior.includes(id));
+	if (!additions.length) return;
+	characters.subsets.push(...additions.map((id) => ({ id, definition: id })));
+	characters.subsets.sort((a, b) => compareStrings(a.id, b.id));
+	await writeJson(distributionPath, distribution);
+};
+
 const writeFamily = async (
 	snapshot: GitSnapshot,
 	id: string,
@@ -797,13 +832,25 @@ const writeFamily = async (
 			);
 		}
 	}
-	await writeJson(outputFamilyPath, family);
+	const distributionPath = join(output, 'distribution.json');
 	if (isNew) {
 		await writeJson(
-			join(output, 'distribution.json'),
+			distributionPath,
 			createGoogleDistribution(google, sources),
 		);
+	} else {
+		const previous = await readJsonIfExists(outputFamilyPath);
+		if (previous) {
+			await syncGoogleSubsets(
+				snapshot,
+				distributionPath,
+				familySchema.parse(previous).provenance,
+				lastChanged.revision,
+				google.subsets,
+			);
+		}
 	}
+	await writeJson(outputFamilyPath, family);
 	if (licensePath) {
 		await writeFile(
 			outputLicensePath,
