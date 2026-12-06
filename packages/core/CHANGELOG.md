@@ -1,5 +1,14 @@
 # @fontsource-utils/core
 
+## [0.7.1](https://github.com/fontsource/fontsource/compare/core-v0.7.0...core-v0.7.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **css:** restore weight-specific subset imports ([#1615](https://github.com/fontsource/fontsource/issues/1615)) ([2b74d2b](https://github.com/fontsource/fontsource/commit/2b74d2b16cbcde5b3cd1520c33f8f137cb35ee3d))
+* **deps:** bump glypht to 0.0.10 ([#1608](https://github.com/fontsource/fontsource/issues/1608)) ([c615575](https://github.com/fontsource/fontsource/commit/c61557538bf4e5e0e4f432a964d53d1a8103d0f3))
+* **fonts:** restore variable bundle names and weight-first imports ([#1616](https://github.com/fontsource/fontsource/issues/1616)) ([8d67202](https://github.com/fontsource/fontsource/commit/8d67202d4c14ebf16afb958c89dabd00a6e7c1bc))
+
 ## [0.7.0](https://github.com/fontsource/fontsource/compare/core-v0.6.1...core-v0.7.0) (2026-11-28)
 
 
