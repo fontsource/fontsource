@@ -28,6 +28,31 @@ it('serves promoted versions and exact outputs independently of catalog membersh
 	}).toMatchSnapshot();
 });
 
+it('verifies an exact candidate without promoting it', async () => {
+	const previous = { 'new-math': { static: '5.2.0' } };
+	await testEnv.METADATA.put(
+		KV_KEYS.publishedPackages,
+		JSON.stringify(previous),
+	);
+	const base = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0`;
+	mockUpstreamResponses({
+		[`${base}/manifest.json`]: Response.json(packageManifest),
+		[`${base}/metadata.json`]: Response.json(packageMetadata),
+	});
+	const { response, settle } = await dispatch(
+		'https://fontsource.test/v1/packages/new-math/static/6.0.0',
+	);
+	expect(response.status).toBe(200);
+	expect(await response.json()).toMatchObject({
+		version: '6.0.0',
+		manifest: packageManifest,
+	});
+	await settle();
+	expect(await testEnv.METADATA.get(KV_KEYS.publishedPackages, 'json')).toEqual(
+		previous,
+	);
+});
+
 it('keeps the previous publication index when the replacement is invalid', async () => {
 	mockUpstreamResponses({
 		[UPSTREAM_URLS.publishedPackages]: Response.json({
