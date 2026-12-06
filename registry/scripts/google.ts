@@ -5,7 +5,11 @@ import { consola } from 'consola';
 import { parse } from 'csv-parse/sync';
 import TurndownService from 'turndown';
 import type { GitSnapshot } from './git.ts';
-import { initialVariants } from './initial-variants.ts';
+import {
+	distributionVariants,
+	initialVariants,
+	type Variant,
+} from './initial-variants.ts';
 import { normalizeInspection } from './inspection.ts';
 import { createLanguageMatcher, type FontCoverage } from './languages.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';
@@ -243,28 +247,10 @@ const variantsOf = (
 	distribution: Pick<FamilyDistribution, 'static' | 'variable'>,
 ) => [...(distribution.static ?? []), ...(distribution.variable ?? [])];
 
-type Variant = ReturnType<typeof variantsOf>[number];
 const variantKey = (v: Variant) =>
 	'axisKey' in v
 		? `variable ${v.axisKey} ${v.style}`
 		: `static ${v.weight} ${v.style}`;
-
-const packagesFor = (variants: Variant[]) => {
-	const staticVariants = variants
-		.filter((v) => 'weight' in v)
-		.sort((a, b) => a.weight - b.weight || compareStrings(a.style, b.style));
-	const variable = variants
-		.filter((v) => 'axisKey' in v)
-		.sort(
-			(a, b) =>
-				compareStrings(a.axisKey.toLowerCase(), b.axisKey.toLowerCase()) ||
-				compareStrings(a.style, b.style),
-		);
-	return {
-		...(staticVariants.length ? { static: staticVariants } : {}),
-		...(variable.length ? { variable } : {}),
-	};
-};
 
 const createGoogleDistribution = (
 	google: GoogleFamily,
@@ -727,7 +713,7 @@ const reconcileVariants = (
 	for (const target of variantsOf(distribution)) {
 		const selection: FamilyDistribution = {
 			characters: 'all',
-			...packagesFor([target]),
+			...('axisKey' in target ? { variable: [target] } : { static: [target] }),
 		};
 		try {
 			validateDistributionResolution(selection, next, id);
@@ -748,7 +734,10 @@ const reconcileVariants = (
 	}
 	// If all curated targets disappeared, initialize from the replacement sources.
 	const variants = targets.size ? [...targets.values()] : offered;
-	return { characters: distribution.characters, ...packagesFor(variants) };
+	return {
+		characters: distribution.characters,
+		...distributionVariants(variants),
+	};
 };
 
 type SyncWarnings = { variants: string[]; subsets: string[] };
