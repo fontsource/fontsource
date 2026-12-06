@@ -20,7 +20,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      revision: ${{ steps.plan.outputs.revision }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - id: plan
+        env:
+          FONT_IDS: ${{ inputs.fonts }}
+        run: node .github/scripts/plan-web-artifacts.mjs
+
   build:
+    name: Build shard ${{ matrix.shard }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,13 +48,14 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build web assets
         env:
-          FONT_IDS: ${{ inputs.fonts }}
+          FONT_IDS: ${{ matrix.fonts }}
+          REVISION: ${{ needs.plan.outputs.revision }}
           UPLOAD: ${{ inputs.upload }}
           R2_S3_ENDPOINT: ${{ inputs.upload && secrets.R2_S3_ENDPOINT || '' }}
           R2_ACCESS_KEY_ID: ${{ inputs.upload && secrets.R2_ACCESS_KEY_ID || '' }}
           R2_SECRET_ACCESS_KEY: ${{ inputs.upload && secrets.R2_SECRET_ACCESS_KEY || '' }}
         run: |
           read -ra fonts <<< "$FONT_IDS"
-          args=(--inputs "$RUNNER_TEMP/font-inputs" --out "$RUNNER_TEMP/font-artifacts")
+          args=(--revision "$REVISION" --inputs "$RUNNER_TEMP/font-inputs" --out "$RUNNER_TEMP/font-artifacts")
           if [[ "$UPLOAD" == true ]]; then args+=(--upload --skip-current); fi
           pnpm --filter '@fontsource-utils/registry' artifacts "${args[@]}" -- "${fonts[@]}"
