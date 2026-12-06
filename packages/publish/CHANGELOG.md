@@ -1,5 +1,12 @@
 # @fontsource-utils/publish
 
+## [0.6.1](https://github.com/fontsource/fontsource/compare/publish-v0.6.0...publish-v0.6.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **publish:** trust successful npm uploads ([#1640](https://github.com/fontsource/fontsource/issues/1640)) ([eee9536](https://github.com/fontsource/fontsource/commit/eee95361d9764a8c279cf667c4282b034dd589e7))
+
 ## [0.6.0](https://github.com/fontsource/fontsource/compare/publish-v0.5.0...publish-v0.6.0) (2026-12-06)
 
 
