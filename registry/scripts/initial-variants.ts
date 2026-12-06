@@ -19,12 +19,14 @@ export const initialVariants = (sources: Family['sources']) => {
 
 	for (const source of sources) {
 		if (source.inspection.axes.length === 0) {
-			if (source.variant) {
-				staticVariants.set(
-					`${source.variant.weight}:${source.variant.style}`,
-					source.variant,
-				);
-			}
+			const { weight, style } = source.inspection;
+			const variant =
+				source.variant ??
+				(typeof weight === 'number' && style !== 'oblique'
+					? { weight, style }
+					: undefined);
+			if (variant)
+				staticVariants.set(`${variant.weight}:${variant.style}`, variant);
 			continue;
 		}
 
