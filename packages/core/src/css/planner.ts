@@ -36,12 +36,13 @@ const pickStaticIndexCSS = (faces: readonly FontFace[]): string | undefined => {
 const pickVariableIndexCSS = (
 	variable: VariableAxisConfig,
 	facesByCSSFile: ReadonlyMap<string, readonly FontFace[]>,
-	defaultAxisKey?: string,
 ): string | undefined => {
 	// Match package root imports: prefer a weight or optical-size bundle over all axes.
-	for (const key of defaultAxisKey
-		? [defaultAxisKey.toLowerCase()]
-		: ['wght', 'opsz', determineAxisKey(variable).toLowerCase()]) {
+	for (const key of [
+		'wght',
+		'opsz',
+		determineAxisKey(variable).toLowerCase(),
+	]) {
 		for (const filename of [`${key}.css`, `${key}-italic.css`]) {
 			if (facesByCSSFile.has(filename)) {
 				return filename;
@@ -122,11 +123,10 @@ const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
 export const planCSSAssets = (
 	faces: readonly FontFace[],
 	variable?: VariableAxisConfig,
-	defaultAxisKey?: string,
 ): Map<string, FontFace[]> => {
 	const facesByFile = groupFacesByCSSFile(faces);
 	const indexCSSFile = variable
-		? pickVariableIndexCSS(variable, facesByFile, defaultAxisKey)
+		? pickVariableIndexCSS(variable, facesByFile)
 		: pickStaticIndexCSS(faces);
 	const indexFaces = indexCSSFile ? facesByFile.get(indexCSSFile) : undefined;
 	if (indexFaces) {

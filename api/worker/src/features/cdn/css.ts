@@ -59,23 +59,28 @@ const findCssAsset = (
 		: ['woff2', 'woff'];
 	const config = buildFontConfig(metadata, { formats, axes: options.axes });
 
-	// Variable package CSS filenames are lowercase even when custom axis tags are not.
-	return generateCSSAssets(config.family, resolveFontFaces(config), {
-		variable: config.variable,
-		// Legacy CDN root CSS predates the source-built package's weight-first default.
-		defaultAxisKey: config.variable
+	// The legacy CDN root serves the primary axis bundle, not the v6 package default.
+	const faces = resolveFontFaces(config);
+	const rootAxis =
+		filename === 'index.css' && config.variable
 			? determineAxisKey(config.variable)
-			: undefined,
-		minify: options.minify,
-		// Sources use the formats selected above; only the public URL needs adapting.
-		resolver: ({ source }) => {
-			const publicFilename = getPublicFilename(metadata.id, source.filename);
-			return `${UPSTREAM_URLS.publicCdn}/fonts/${resolvedTag}/${publicFilename}`;
+			: undefined;
+	return generateCSSAssets(
+		config.family,
+		rootAxis ? faces.filter((face) => face.axisKey === rootAxis) : faces,
+		{
+			variable: config.variable,
+			minify: options.minify,
+			// Sources use the formats selected above; only the public URL needs adapting.
+			resolver: ({ source }) => {
+				const publicFilename = getPublicFilename(metadata.id, source.filename);
+				return `${UPSTREAM_URLS.publicCdn}/fonts/${resolvedTag}/${publicFilename}`;
+			},
 		},
-	}).find(
+	).find(
 		(asset) =>
 			asset.filename === filename ||
-			(options.axes !== undefined && asset.filename.toLowerCase() === filename),
+			(options.axes !== undefined && asset.filename === filename.toLowerCase()),
 	);
 };
 

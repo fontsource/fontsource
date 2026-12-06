@@ -59,16 +59,9 @@ const generateCSS = (
 const generateCSSAssets = (
 	family: string,
 	faces: readonly FontFace[],
-	options: CSSOptions & {
-		variable?: VariableAxisConfig;
-		defaultAxisKey?: string;
-	} = {},
+	options: CSSOptions & { variable?: VariableAxisConfig } = {},
 ): CSSAsset[] => {
-	const facesByFile = planCSSAssets(
-		faces,
-		options.variable,
-		options.defaultAxisKey,
-	);
+	const facesByFile = planCSSAssets(faces, options.variable);
 
 	// Subset, weight and index entrypoints share faces. Resolve URLs and render
 	// each face once per build, without retaining anything between builds.
