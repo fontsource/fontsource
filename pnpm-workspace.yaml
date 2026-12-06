@@ -36,6 +36,9 @@ catalogMode: manual
 cleanupUnusedCatalogs: true
 engineStrict: true
 injectWorkspacePackages: true
+minimumReleaseAgeExclude:
+  - '@glypht/bundler-utils@0.0.10'
+  - '@glypht/core@0.0.10'
 strictPeerDependencies: true
 syncInjectedDepsAfterScripts:
   - build
