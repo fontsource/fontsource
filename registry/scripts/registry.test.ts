@@ -540,7 +540,7 @@ describe('registry ingestion', () => {
 		});
 	});
 
-	it('retains a buildable family revision when a Google update drops a distributed axis, then recovers', async () => {
+	it('adopts Google revisions that remove and later restore variable targets', async () => {
 		const google = await createGoogleRepository();
 		const registry = await temporaryDirectory('axis-drift');
 		const taxonomy = taxonomySchema.parse(
@@ -564,7 +564,6 @@ describe('registry ingestion', () => {
 				characters: 'all',
 			}),
 		);
-		const baseline = await treeHashes(family);
 		const path = 'ofl/recursive/Recursive.ttf';
 		await copyFont(google.repository, 'abel-latin-400-normal.ttf', path);
 		await writeFixture(
@@ -579,7 +578,16 @@ describe('registry ingestion', () => {
 		);
 		const dropped = commitAll(google.repository, 'drop variable axes');
 		await sync(dropped, ids);
-		expect(await treeHashes(family)).toEqual(baseline);
+		expect(await readJson(join(family, 'distribution.json'))).toEqual({
+			static: [{ weight: 400, style: 'normal' }],
+			characters: 'all',
+		});
+		expect(await readJson(join(family, 'family.json'))).toMatchObject({
+			provenance: { revision: dropped },
+		});
+		expect(await readFile(join(family, 'license.txt'), 'utf8')).toBe(
+			'License for updated source\n',
+		);
 		expect(
 			await readFile(
 				join(registry, 'families/google/abel/license.txt'),
@@ -591,6 +599,9 @@ describe('registry ingestion', () => {
 		await sync(restored, ids);
 		expect(await readJson(join(family, 'family.json'))).toMatchObject({
 			provenance: { revision: restored },
+		});
+		expect(await readJson(join(family, 'distribution.json'))).toMatchObject({
+			variable: expect.arrayContaining([{ axisKey: 'CASL', style: 'normal' }]),
 		});
 		// A typo in registry state must not be mistaken for upstream drift.
 		await writeFixture(

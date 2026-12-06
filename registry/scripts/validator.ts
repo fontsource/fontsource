@@ -166,7 +166,7 @@ const publishedAxisKeys = (
 	return new Set(getVariableAxisKeys(axes));
 };
 
-// A removed upstream target can retain its previous source. Ambiguity is an error.
+// Sync can reconcile a removed target, but must never guess between sources.
 export class MissingDistributionSourceError extends Error {}
 
 const requireOneSource = (count: number, message: string): void => {

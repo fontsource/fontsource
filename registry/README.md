@@ -15,7 +15,7 @@ pnpm --filter '@fontsource-utils/registry' generate \
 pnpm --filter '@fontsource-utils/registry' validate
 ```
 
-Each `data/families/<provider>/<id>/distribution.json` defines the public package variants and subsets. For record formats and cross-file checks, see the [schema](./scripts/schema.ts) and [validator](./scripts/validator.ts).
+Each `data/families/<provider>/<id>/distribution.json` defines the public variants and subsets. Google sync follows upstream font revisions and reports removed weights, styles, and axis bundles in the job summary. See the [schema](./scripts/schema.ts) and [validator](./scripts/validator.ts) for the record format and checks.
 
 ## Build and release
 
