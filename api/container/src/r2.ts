@@ -25,7 +25,7 @@ const client = (() => {
 })();
 
 const buildObjectUrl = (key: string): string =>
-	`${client.endpoint}/${client.bucket}/${key}`;
+	`${client.endpoint}/${client.bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
 
 interface PutObjectMetadata {
 	cacheControl?: string;
