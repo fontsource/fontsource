@@ -39,5 +39,5 @@ jobs:
         run: |
           read -ra fonts <<< "$FONT_IDS"
           args=(--inputs "$RUNNER_TEMP/font-inputs" --out "$RUNNER_TEMP/font-artifacts")
-          if [[ "$UPLOAD" == true ]]; then args+=(--upload); fi
+          if [[ "$UPLOAD" == true ]]; then args+=(--upload --skip-current); fi
           pnpm --filter '@fontsource-utils/registry' artifacts "${args[@]}" -- "${fonts[@]}"

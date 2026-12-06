@@ -45,6 +45,17 @@ export async function loadBuildInputs(
 	registryUrl: string,
 	requestedRevision?: string,
 ): Promise<BuildInputs> {
+	return (
+		await loadBuildSnapshot(ids, directory, registryUrl, requestedRevision)
+	).loadSources();
+}
+
+export async function loadBuildSnapshot(
+	ids: string[],
+	directory: string,
+	registryUrl: string,
+	requestedRevision?: string,
+) {
 	for (const id of ids) RegistryIdParamSchema.parse({ id });
 	let revision = requestedRevision;
 	let families: RegistryFamilyDetail[] = [];
@@ -121,36 +132,41 @@ export async function loadBuildInputs(
 	if (!revision || !/^[0-9a-f]{40}$/.test(revision))
 		throw new Error('Invalid registry revision');
 
-	const sources = new Map<string, Uint8Array>();
-	for (const family of families) {
-		for (const source of referencedSources(family)) {
-			if (sources.has(source.sha256)) continue;
-			const bytes = frozen
-				? await readFile(join(directory, 'sources', source.sha256))
-				: new Uint8Array(
-						await (await request(source.downloadUrl, false)).arrayBuffer(),
+	const snapshot = { revision, families, subsets };
+	// Metadata includes the source digests; defer downloading fonts until a build is needed.
+	const loadSources = async (): Promise<BuildInputs> => {
+		const sources = new Map<string, Uint8Array>();
+		for (const family of families) {
+			for (const source of referencedSources(family)) {
+				if (sources.has(source.sha256)) continue;
+				const bytes = frozen
+					? await readFile(join(directory, 'sources', source.sha256))
+					: new Uint8Array(
+							await (await request(source.downloadUrl, false)).arrayBuffer(),
+						);
+				if (
+					bytes.byteLength !== source.size ||
+					createHash('sha256').update(bytes).digest('hex') !== source.sha256
+				) {
+					throw new Error(
+						`${family.id}: source integrity mismatch for ${source.sha256}`,
 					);
-			if (
-				bytes.byteLength !== source.size ||
-				createHash('sha256').update(bytes).digest('hex') !== source.sha256
-			) {
-				throw new Error(
-					`${family.id}: source integrity mismatch for ${source.sha256}`,
-				);
+				}
+				sources.set(source.sha256, bytes);
 			}
-			sources.set(source.sha256, bytes);
 		}
-	}
-	if (!frozen) {
-		await mkdir(join(directory, 'sources'), { recursive: true });
-		for (const [hash, bytes] of sources)
-			await writeFile(join(directory, 'sources', hash), bytes);
-		// A complete snapshot is committed last; interrupted downloads are never replayed.
-		await writeFile(
-			join(directory, 'snapshot.json'),
-			`${JSON.stringify({ revision, families, subsets }, null, 2)}\n`,
-			{ flag: 'wx' },
-		);
-	}
-	return { revision, families, subsets, sources };
+		if (!frozen) {
+			await mkdir(join(directory, 'sources'), { recursive: true });
+			for (const [hash, bytes] of sources)
+				await writeFile(join(directory, 'sources', hash), bytes);
+			// A complete snapshot is committed last; interrupted downloads are never replayed.
+			await writeFile(
+				join(directory, 'snapshot.json'),
+				`${JSON.stringify({ revision, families, subsets }, null, 2)}\n`,
+				{ flag: 'wx' },
+			);
+		}
+		return { ...snapshot, sources };
+	};
+	return { ...snapshot, loadSources };
 }
