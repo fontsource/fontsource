@@ -1,0 +1,1 @@
+CMU Serif brings the Computer Modern roman, italic, bold and bold italic text faces to OpenType. Andrey Panov traced their outlines from the METAFONT sources and extended the family beyond the original TeX encodings.

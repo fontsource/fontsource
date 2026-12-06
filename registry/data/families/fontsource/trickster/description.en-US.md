@@ -1,0 +1,1 @@
+Trickster has no serifs, but its thick and thin strokes follow the movements of a pen. Jean-Baptiste Morizot drew on Merovingian script and blackletter construction for its angular shapes, then spaced the letters tightly for headlines. Alternate glyphs let a title change shape without changing weight.

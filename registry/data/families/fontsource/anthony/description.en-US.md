@@ -1,0 +1,1 @@
+Sun Young Oh took the idea for Anthony from sculptures by Anthony Caro in which separate pieces lean against one another. That relationship is the key to the lettering: instead of looking for the silhouette of a sculpture in a glyph, look at how one stroke seems to prop up the next.

@@ -1,0 +1,1 @@
+CMU Typewriter Text Variable Width gives typewriter-style letters proportional spacing rather than a fixed cell. The release contains two separate fonts, Medium and Italic; it is not an OpenType variable font.

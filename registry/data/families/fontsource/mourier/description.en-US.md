@@ -1,0 +1,1 @@
+Eric Mourier built his 1971 alphabet on a seven-by-seven grid with a rule against closed shapes. Turn the c and it becomes a u; the a and v are another rotated pair. First cast in lead for the folding book The Myth about Bird B, the alphabet later gained lowercase and Cyrillic letters in its digital edition.
