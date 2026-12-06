@@ -3,6 +3,7 @@ import { SegmentedControl, Tabs, VisuallyHidden } from '@mantine/core';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import invariant from 'tiny-invariant';
+
 import { CarbonAd } from '@/components/CarbonAd';
 import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
@@ -16,7 +17,6 @@ import {
 } from '@/utils/font-labels';
 import type { FontPackage } from '@/utils/font-package';
 import type { RegistryFamily } from '@/utils/registry';
-
 import classes from './FamilyUse.module.css';
 import {
 	buildFamilyUsageCSS,

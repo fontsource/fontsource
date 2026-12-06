@@ -19,7 +19,6 @@ import {
 } from 'react';
 
 import { IconCaret } from '@/components/icons';
-
 import classes from './Dropdown.module.css';
 
 interface DropdownItem {

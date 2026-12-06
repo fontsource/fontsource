@@ -4,6 +4,7 @@ import {
 	selectVariableAxisKey,
 	type UrlResolver,
 } from '@fontsource-utils/core/css';
+
 import type { GetFontResponse } from '@/generated/api';
 import type { FontPackage, FontPageMetadata } from '@/utils/font-package';
 import { jsDelivrResolver } from '../../utils/cdn';

@@ -1,5 +1,6 @@
 import { readdir, rm } from 'node:fs/promises';
 import { join, posix } from 'node:path';
+
 import type { GitSnapshot } from './git.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';
 import { type SubsetDefinition, subsetDefinitionSchema } from './schema.ts';

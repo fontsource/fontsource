@@ -2,7 +2,6 @@ import type {
 	ListRegistryFamiliesResponse,
 	ResolveFontPackagesResponse,
 } from '@/generated/api';
-
 import type { ResolvedFontSetFamily } from './model';
 
 interface ResolveFontSetFamilyOptions {

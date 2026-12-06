@@ -1,5 +1,6 @@
 import { IconBolt, IconTransform } from '@tabler/icons-react';
 import type { MetaFunction } from 'react-router';
+
 import { ToolCard } from '@/components/tools/ToolCard';
 import classes from '@/styles/tools.module.css';
 import { ogMeta } from '@/utils/meta';

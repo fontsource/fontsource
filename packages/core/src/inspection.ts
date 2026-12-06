@@ -4,6 +4,7 @@ import type {
 	StyleValue,
 	SubsetAxisInfo,
 } from '@glypht/core';
+
 import type { FontContext } from './context';
 import { normalizeFontBuffer } from './normalize';
 

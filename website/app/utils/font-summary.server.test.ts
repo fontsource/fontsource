@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { getFontSummary } from './font-summary.server';
 
 const metadata = { family: 'Example', category: 'sans-serif' } as const;

@@ -2,6 +2,7 @@ import { Group, Stack, Text } from '@mantine/core';
 import { Dropzone } from '@mantine/dropzone';
 import { IconUpload, IconX } from '@tabler/icons-react';
 import type { Ref } from 'react';
+
 import classes from './FileUpload.module.css';
 
 interface FileUploadProps {

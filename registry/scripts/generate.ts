@@ -1,6 +1,8 @@
 import { copyFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+
 import { consola } from 'consola';
+
 import { generateFontFiles } from './font-files.ts';
 import { openGitSnapshot } from './git.ts';
 import { generateGoogle } from './google.ts';

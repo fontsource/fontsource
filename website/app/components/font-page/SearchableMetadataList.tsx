@@ -3,7 +3,6 @@ import { type Key, type ReactNode, useMemo, useState } from 'react';
 
 import { IconSearch } from '@/components/icons';
 import { normalizeSearchValue } from '@/utils/search';
-
 import classes from './SearchableMetadataList.module.css';
 
 interface SearchableMetadataListProps<T> {

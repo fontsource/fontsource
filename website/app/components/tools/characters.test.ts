@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
+
 import {
 	buildFont,
 	createFontContext,
 	inspectFont,
 } from '@fontsource-utils/core';
 import { describe, expect, it } from 'vitest';
+
 import { hasCharacter, resolveCharacters } from './characters';
 
 describe('optimizer character selection', () => {

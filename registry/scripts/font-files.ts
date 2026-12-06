@@ -1,8 +1,10 @@
 import { deepStrictEqual } from 'node:assert/strict';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+
 import { createFontContext, inspectFont } from '@fontsource-utils/core';
 import { consola } from 'consola';
+
 import type { GitSnapshot } from './git.ts';
 import { initialVariants } from './initial-variants.ts';
 import { normalizeInspection } from './inspection.ts';

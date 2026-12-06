@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { reactRouter } from '@react-router/dev/vite';
 import babel from '@rolldown/plugin-babel';
@@ -9,6 +10,7 @@ import browserslist from 'browserslist';
 import mdx from 'fumadocs-mdx/vite';
 import { browserslistToTargets } from 'lightningcss';
 import { defineConfig } from 'vite';
+
 import * as MdxConfig from './source.config.ts';
 
 const targets = browserslistToTargets(

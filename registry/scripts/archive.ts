@@ -1,9 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
+
 import { createFontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
 import fastq from 'fastq';
 import type { z } from 'zod';
+
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,

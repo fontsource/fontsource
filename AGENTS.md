@@ -26,8 +26,7 @@ Use pnpm as the package manager and Node.js as the runtime. `mise.toml` and the 
 - Root build: `pnpm build`.
 - Root tests: `pnpm test`.
 - Root coverage: `pnpm test:coverage`.
-- Root formatting and lint checks: `pnpm check`.
-- Root formatting and lint fixes: `pnpm fix`.
+- Run `pnpm check` for formatting and linting; warnings and errors both fail. Use `pnpm fix` to apply safe fixes, then rerun `pnpm check`.
 - Complete local validation: `pnpm ci`.
 
 Useful focused commands:

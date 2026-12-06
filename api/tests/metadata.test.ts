@@ -4,6 +4,7 @@ import {
 	waitOnExecutionContext,
 } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
 import worker from '../worker/src/index.ts';

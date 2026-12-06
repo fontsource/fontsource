@@ -2,7 +2,6 @@ import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react';
 import { Link } from 'react-router';
 
 import type { Pager as PagerData } from '@/utils/docs/navigation';
-
 import classes from './Pager.module.css';
 
 interface PagerProps {

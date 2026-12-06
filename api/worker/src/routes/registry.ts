@@ -1,6 +1,7 @@
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
+
 import {
 	RegistryAxesSchema,
 	RegistryFamiliesSchema,

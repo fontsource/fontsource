@@ -1,4 +1,5 @@
 import { Checkbox, Group, Text } from '@mantine/core';
+
 import classes from './FontWorkbench.module.css';
 import { ToolOptions } from './ToolOptions';
 

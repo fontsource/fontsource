@@ -1,12 +1,14 @@
 import { ok as assert, deepStrictEqual, strictEqual } from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
+
 import {
 	getVariableAxisKeys,
 	type VariableAxisConfig,
 } from '@fontsource-utils/core';
 import { consola } from 'consola';
 import type { z } from 'zod';
+
 import {
 	axisRegistrySchema,
 	type Family,

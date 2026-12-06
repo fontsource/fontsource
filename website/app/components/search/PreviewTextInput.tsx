@@ -11,7 +11,6 @@ import { Fragment } from 'react';
 
 import { IconCaret } from '@/components/icons';
 import { previewText } from '@/utils/preview-text';
-
 import type { SearchState } from './observables';
 import classes from './PreviewTextInput.module.css';
 

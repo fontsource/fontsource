@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+
 import protobuf, { type Type } from 'protobufjs';
 import textformat from 'protobufjs/ext/textformat.js';
 

@@ -15,6 +15,7 @@ import {
 	useRef,
 	useState,
 } from 'react';
+
 import { DropdownSimple } from '@/components/Dropdown';
 import { IconCopy, IconSearch } from '@/components/icons';
 import type {
@@ -43,7 +44,6 @@ import {
 	searchSymbolCatalog,
 	symbolSearchSeparator,
 } from '@/utils/symbol-search';
-
 import classes from './CharacterExplorer.module.css';
 import { FontSkeleton } from './FontSkeleton';
 import { GlyphSpecimen } from './GlyphSpecimen';

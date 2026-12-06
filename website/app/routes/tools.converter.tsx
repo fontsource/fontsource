@@ -1,4 +1,5 @@
 import type { MetaFunction } from 'react-router';
+
 import { FontWorkbench } from '@/components/tools/FontWorkbench';
 import { getCanonicalUrl, ogMeta } from '@/utils/meta';
 

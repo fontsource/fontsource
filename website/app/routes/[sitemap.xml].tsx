@@ -1,5 +1,6 @@
 import type { LoaderFunction } from 'react-router';
 import { SitemapStream, streamToPromise } from 'sitemap';
+
 import { cacheHeaders } from '@/utils/cache';
 import { loadDiscoveryData } from '@/utils/discovery.server';
 import { source } from '@/utils/docs/source.server';

@@ -3,8 +3,10 @@ import { glob, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
+
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,

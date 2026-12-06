@@ -5,7 +5,6 @@ import type {
 	GetRegistrySourceCapabilitiesResponse,
 	ListRegistryLanguagesResponse,
 } from '@/generated/api';
-
 import {
 	findUnmappedCharacters,
 	getRegistryCharacterGroups,

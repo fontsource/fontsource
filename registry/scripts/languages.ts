@@ -1,4 +1,5 @@
 import type { FontInspection } from '@fontsource-utils/core';
+
 import type { LanguageCatalog } from './schema.ts';
 import { compareStrings } from './shared.ts';
 

@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import wasmModule, { init as initWasm, Renderer } from 'takumi-js/wasm';
+
 import logoSvg from '../../../../../website/public/logo.svg?raw';
 import type { SourceFontMetadata } from '../../../../shared/catalog.ts';
 import { logger } from '../../../../shared/logger.ts';

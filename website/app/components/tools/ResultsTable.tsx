@@ -9,6 +9,7 @@ import {
 } from '@mantine/core';
 import { IconDownload } from '@tabler/icons-react';
 import { useState } from 'react';
+
 import type { FontArtifact } from '@/hooks/useFontWorkbench';
 import classes from './FontWorkbench.module.css';
 import { formatFileSize } from './utils';

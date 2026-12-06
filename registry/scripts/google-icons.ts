@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
+
 import { createFontContext, inspectFont } from '@fontsource-utils/core';
+
 import type { GitSnapshot } from './git.ts';
 import { normalizeInspection } from './inspection.ts';
 import { type FamilyIcons, familyIconsSchema, familySchema } from './schema.ts';

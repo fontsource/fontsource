@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
 import {
 	HeadObjectCommand,
 	PutObjectCommand,
@@ -9,6 +10,7 @@ import {
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
 import { expect, it, vi } from 'vitest';
+
 import { packageMetadata } from '../../api/tests/fixtures/publication.ts';
 import {
 	loadStaticFontFixture,

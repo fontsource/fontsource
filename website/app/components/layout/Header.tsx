@@ -21,7 +21,6 @@ import { LeftSidebar } from '@/components/docs/LeftSidebar';
 import { IconDiscord, IconGithub } from '@/components/icons';
 import { LogoText } from '@/components/logo/LogoText';
 import { useCurrentProjectStore } from '@/features/projects/CurrentProjectProvider';
-
 import classes from './Header.module.css';
 import { HeaderSearch } from './HeaderSearch';
 import { ThemeButton, ThemeButtonMobile } from './ThemeButton';

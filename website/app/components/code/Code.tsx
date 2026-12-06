@@ -22,7 +22,6 @@ import {
 } from 'react';
 
 import { IconCopy } from '@/components/icons';
-
 import classes from './Code.module.css';
 import {
 	codeHighlightAdapter,

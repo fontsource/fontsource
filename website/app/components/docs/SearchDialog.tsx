@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { Skeleton } from '@/components/Skeleton';
-
 import classes from './SearchDialog.module.css';
 
 interface SearchResult {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { createFontContext } from '../src/context';
 import { inspectFont } from '../src/inspection';
 import { buildFont } from '../src/processor';

@@ -10,7 +10,6 @@ import {
 
 import type { IconProps } from '@/components/icons';
 import { IconMoon, IconSun } from '@/components/icons';
-
 import classes from './ThemeButton.module.css';
 
 const ColorSchemeIcons = (props: IconProps) => (

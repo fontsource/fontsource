@@ -16,6 +16,7 @@ import {
 	useNavigate,
 	useNavigation,
 } from 'react-router';
+
 import { ContentHeader } from '@/components/layout/ContentHeader';
 import { Filters } from '@/components/search/Filters';
 import { InfiniteHits } from '@/components/search/Hits';

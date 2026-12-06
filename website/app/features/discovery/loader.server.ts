@@ -1,4 +1,5 @@
 import type { LoaderFunctionArgs } from 'react-router';
+
 import { cacheHeaders } from '@/utils/cache';
 import { loadDiscoveryData } from '@/utils/discovery.server';
 import { loadSearch } from '@/utils/search.server';

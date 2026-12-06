@@ -17,6 +17,7 @@ import {
 	useSyncExternalStore,
 } from 'react';
 import { useInfiniteHits, useInstantSearch } from 'react-instantsearch';
+
 import { FontCard } from '@/components/FontCard';
 import { Skeleton } from '@/components/Skeleton';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
@@ -27,7 +28,6 @@ import {
 	getRecommendedPreviewLanguage,
 	getRecommendedPreviewText,
 } from '@/utils/language/language';
-
 import classes from './Hits.module.css';
 import type { SearchState } from './observables';
 import { Sort } from './Sort';

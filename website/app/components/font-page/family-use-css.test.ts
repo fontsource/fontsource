@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import type { GetFontResponse, GetVariableFontResponse } from '@/generated/api';
-
 import { buildFamilyUsageCSS, buildFamilyUseCSS } from './family-use-css';
 
 const metadata = {

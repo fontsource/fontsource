@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { createLanguageMatcher } from './languages.ts';
 import { languageCatalogSchema } from './schema.ts';
 

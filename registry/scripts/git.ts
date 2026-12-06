@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+
 import { compareStrings } from './shared.ts';
 
 const MAX_GIT_OUTPUT = 512 * 1024 * 1024;

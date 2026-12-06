@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { PackageOutputSchema } from './package-output.ts';
 import {
 	RegistryFamilyDetailSchema,

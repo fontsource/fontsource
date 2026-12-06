@@ -1,6 +1,7 @@
 import { zipSync } from 'fflate';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import type { SourceFontMetadata } from '../shared/catalog.ts';
 import type { PackageOutputManifest } from '../shared/package-output.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';

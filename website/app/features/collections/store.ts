@@ -1,4 +1,5 @@
 import { batch, observable, syncState } from '@legendapp/state';
+
 import {
 	type CollectionFontLabel,
 	type CollectionsSnapshot,

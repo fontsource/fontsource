@@ -12,6 +12,7 @@ import {
 	useState,
 } from 'react';
 import invariant from 'tiny-invariant';
+
 import type { CharacterSelection } from './characters';
 
 export type FontToolPreset = 'converter' | 'optimizer';

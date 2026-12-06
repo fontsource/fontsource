@@ -1,4 +1,5 @@
 import { generateCSS } from '@fontsource-utils/core/css';
+
 import {
 	getFont,
 	getFontStats,

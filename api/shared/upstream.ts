@@ -1,4 +1,5 @@
 import { HTTPException } from 'hono/http-exception';
+
 import { PackageOutputSchema } from './package-output.ts';
 
 interface JsDelivrPackageResponse {

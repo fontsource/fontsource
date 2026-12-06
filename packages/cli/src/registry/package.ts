@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+
 import type { FontBuildResult } from '@fontsource-utils/core';
+
 import type { PackageOutputManifest } from '../../../../api/shared/package-output';
 import type { RegistryFamilyDetail } from '../../../../api/shared/registry';
 import { packageSass } from './sass';

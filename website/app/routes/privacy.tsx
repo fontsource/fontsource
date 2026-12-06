@@ -1,6 +1,7 @@
 import { Anchor, Box, Container, Text, Title } from '@mantine/core';
 import type { ReactNode } from 'react';
 import type { MetaFunction } from 'react-router';
+
 import { ContentHeader } from '@/components/layout/ContentHeader';
 import classes from '@/styles/privacy.module.css';
 import { ogMeta } from '@/utils/meta';
