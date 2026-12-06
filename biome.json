@@ -51,6 +51,8 @@
 				"useOptionalChain": "error"
 			},
 			"correctness": {
+				"noPrivateImports": "error",
+				"noUndeclaredDependencies": "error",
 				"noReactPropAssignments": "error",
 				"noUnusedFunctionParameters": "error",
 				"noUnusedImports": "error",
@@ -82,6 +84,9 @@
 				"useUnifiedTypeSignatures": "error"
 			},
 			"suspicious": {
+				"noDeprecatedImports": "error",
+				"noEvolvingTypes": "error",
+				"noImportCycles": "error",
 				"noDuplicatedSpreadProps": "error",
 				"noDuplicateTestHooks": "error",
 				"noExplicitAny": "error",

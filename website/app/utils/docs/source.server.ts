@@ -1,3 +1,4 @@
+// biome-ignore lint/correctness/noUndeclaredDependencies: Fumadocs generates collections/server under .source; it is not an npm package.
 import { docs } from 'collections/server';
 import type { SortedResult } from 'fumadocs-core/search';
 import { createFromSource } from 'fumadocs-core/search/server';

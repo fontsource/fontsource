@@ -29,7 +29,6 @@ import {
 	resolveVersionTag,
 } from '../font-tag';
 import { getFontById, getPublishedVersions } from '../metadata/store';
-import { getCssAsset } from './css';
 
 interface ResolvedAssetTag extends Omit<ParsedFontTag, 'version'> {
 	/** The version string as originally requested (e.g. "latest", "1", "1.2"). */
@@ -426,16 +425,4 @@ export const getBinaryAsset = async (
 		throw notFound('Not Found. File does not exist.');
 	}
 	return respond(built);
-};
-
-export const getCssFile = async (
-	c: Context<AppEnv>,
-	tag: string,
-	file: string,
-): Promise<Response> => {
-	if (!file.endsWith('.css')) {
-		throw badRequest('Bad Request. Invalid file extension.');
-	}
-
-	return await getCssAsset(c, tag, file);
 };

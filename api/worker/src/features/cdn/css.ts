@@ -14,7 +14,7 @@ import { buildFontConfig } from '../../../../shared/font-config';
 import { UPSTREAM_URLS } from '../../constants';
 import type { AppEnv } from '../../env';
 import { toHttpDate } from '../../utils/cache';
-import { notFound } from '../../utils/errors';
+import { badRequest, notFound } from '../../utils/errors';
 import { getAssetCachePolicy, resolveFontRequest } from './handler';
 
 const getPublicFilename = (id: string, filename: string): string => {
@@ -76,11 +76,14 @@ const findCssAsset = (
 /**
  * Builds one CSS response for the public CDN route.
  */
-export const getCssAsset = async (
+export const getCssFile = async (
 	c: Context<AppEnv>,
 	rawTag: string,
 	filename: string,
 ): Promise<Response> => {
+	if (!filename.endsWith('.css')) {
+		throw badRequest('Bad Request. Invalid file extension.');
+	}
 	const { tag, metadata, axes, manifest } = await resolveFontRequest(c, rawTag);
 
 	const resolvedTag = tag.isVariable

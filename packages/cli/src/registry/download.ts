@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import type { FontBuildResult } from '@fontsource-utils/core';
 import { z } from 'zod';
 import { PreparedArtifactSchema } from '../../../../api/shared/prepared-artifacts';
 import { RegistryIdParamSchema } from '../../../../api/shared/registry';
@@ -67,8 +68,8 @@ export async function downloadPackages(
 						expected.add(candidate);
 					}
 				}
-				const fonts = [];
-				const css = [];
+				const fonts: FontBuildResult['fonts'] = [];
+				const css: FontBuildResult['css'] = [];
 				for (const file of artifact.files) {
 					const url = new URL(file.url, origin);
 					if (url.origin !== origin.origin) {
@@ -88,7 +89,7 @@ export async function downloadPackages(
 					if (file.path.endsWith('.woff2')) {
 						fonts.push({
 							filename: file.path,
-							format: 'woff2' as const,
+							format: 'woff2',
 							content: bytes,
 						});
 					} else {

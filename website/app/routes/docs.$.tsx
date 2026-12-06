@@ -1,3 +1,4 @@
+// biome-ignore lint/correctness/noUndeclaredDependencies: Fumadocs generates collections/browser under .source; it is not an npm package.
 import browserCollections from 'collections/browser';
 import type { TOCItemType } from 'fumadocs-core/toc';
 import type {

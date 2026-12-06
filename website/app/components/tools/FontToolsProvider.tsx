@@ -2,8 +2,8 @@ import type { FontInspection } from '@fontsource-utils/core';
 import {
 	createContext,
 	type Dispatch,
-	type MutableRefObject,
 	type ReactNode,
+	type RefObject,
 	type SetStateAction,
 	useContext,
 	useEffect,
@@ -32,8 +32,8 @@ export interface FontOutputSettings {
 }
 
 interface FontToolsSession {
-	nextSourceId: MutableRefObject<number>;
-	stopRequested: MutableRefObject<boolean>;
+	nextSourceId: RefObject<number>;
+	stopRequested: RefObject<boolean>;
 	sources: FontSourceEntry[];
 	setSources: Dispatch<SetStateAction<FontSourceEntry[]>>;
 	outputs: Record<FontToolPreset, FontOutputSettings>;

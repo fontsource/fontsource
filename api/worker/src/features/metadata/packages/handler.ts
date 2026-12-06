@@ -1,6 +1,8 @@
 import type { Context } from 'hono';
+import type { z } from 'zod';
 import { RegistryFamiliesSchema } from '../../../../../shared/registry';
 import type { AppEnv } from '../../../env';
+import type { FontPackageResponseSchema } from '../../../schemas/metadata';
 import { readRegistryView } from '../../registry/handler';
 import { getFontById, getPublishedPackages } from '../store';
 
@@ -14,7 +16,7 @@ export const resolveFontPackages = async (
 		readRegistryView(c, 'families.json', RegistryFamiliesSchema),
 	]);
 	const names = new Map(families.map((family) => [family.id, family.family]));
-	const items = [];
+	const items: z.infer<typeof FontPackageResponseSchema>['items'] = [];
 	const failedIds: string[] = [];
 	for (const id of new Set(requestedIds)) {
 		const entry = published[id];
