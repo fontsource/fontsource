@@ -6,8 +6,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
 	packageManifest,
 	packageMetadata,
-} from '../../api/tests/fixtures/publication';
-import { planRelease } from './release';
+} from '../../api/tests/fixtures/publication.ts';
+import { planRelease } from './release.ts';
 
 const commands = vi.hoisted(() => ({
 	build: async () => {},

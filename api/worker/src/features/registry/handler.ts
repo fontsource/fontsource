@@ -1,10 +1,10 @@
 import type { Context } from 'hono';
 import { z } from 'zod';
-import { CACHE_POLICIES } from '../../constants';
-import type { AppEnv } from '../../env';
-import { RegistryQuerySchema } from '../../schemas/registry';
-import { toHttpDate } from '../../utils/cache';
-import { badGateway, badRequest, notFound } from '../../utils/errors';
+import { CACHE_POLICIES } from '../../constants.ts';
+import type { AppEnv } from '../../env.ts';
+import { RegistryQuerySchema } from '../../schemas/registry.ts';
+import { toHttpDate } from '../../utils/cache.ts';
+import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
 
 const CurrentSnapshotSchema = z.strictObject({
 	schemaVersion: z.literal(1),

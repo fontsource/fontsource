@@ -2,18 +2,18 @@ import type { Context } from 'hono';
 import type {
 	FontFilterQueryKey,
 	FontListQueryKey,
-} from '../../../../../shared/catalog';
-import type { AppEnv } from '../../../env';
-import { toHttpDate } from '../../../utils/cache';
-import { badRequest, notFound } from '../../../utils/errors';
-import { resolveVersionTag } from '../../font-tag';
-import { buildFontDetail, filterFontIndex } from '../catalog-views';
+} from '../../../../../shared/catalog.ts';
+import type { AppEnv } from '../../../env.ts';
+import { toHttpDate } from '../../../utils/cache.ts';
+import { badRequest, notFound } from '../../../utils/errors.ts';
+import { resolveVersionTag } from '../../font-tag.ts';
+import { buildFontDetail, filterFontIndex } from '../catalog-views.ts';
 import {
 	getFontById,
 	getFontIndex,
 	getFontlist,
 	getPublishedVersions,
-} from '../store';
+} from '../store.ts';
 
 type QueryMap = Record<string, string[]>;
 

@@ -14,7 +14,9 @@ import classes from './FamilyPageShell.module.css';
 import { FontSkeleton } from './FontSkeleton';
 
 type FamilyTab = 'preview' | 'glyphs' | 'about' | 'use';
-type FontPageLocationState = { fontResults?: string };
+interface FontPageLocationState {
+	fontResults?: string;
+}
 
 interface FamilyPageShellProps {
 	metadata: FontPageMetadata;

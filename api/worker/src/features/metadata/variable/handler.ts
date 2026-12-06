@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
-import type { AppEnv } from '../../../env';
-import { notFound } from '../../../utils/errors';
-import { getVariableCatalog } from '../store';
+import type { AppEnv } from '../../../env.ts';
+import { notFound } from '../../../utils/errors.ts';
+import { getVariableCatalog } from '../store.ts';
 
 /**
  * Lists the variable metadata index.

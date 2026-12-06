@@ -1,13 +1,13 @@
 import { beforeEach, expect, it } from 'vitest';
-import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants';
-import { refreshPublishedPackages } from '../worker/src/features/metadata/refresh';
+import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
+import { refreshPublishedPackages } from '../worker/src/features/metadata/refresh.ts';
 import {
 	packageManifest,
 	packageMetadata,
 	publishedPackages,
-} from './fixtures/publication';
-import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers';
-import { mockUpstreamResponses } from './network';
+} from './fixtures/publication.ts';
+import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
+import { mockUpstreamResponses } from './network.ts';
 
 beforeEach(setupWorkerTest);
 

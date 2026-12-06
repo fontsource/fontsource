@@ -1,6 +1,6 @@
 import uiFontRegularDataUrl from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?inline';
 import uiFontBoldDataUrl from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?inline';
-import { UI_FONT_FAMILY } from './template';
+import { UI_FONT_FAMILY } from './template.ts';
 
 const decodeInlineAsset = (value: string): Uint8Array => {
 	const [, encoded = ''] = value.split(',', 2);

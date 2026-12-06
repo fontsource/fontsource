@@ -64,6 +64,12 @@
 				"noUnknownMediaFeatureName": "off",
 				"noUnknownProperty": "off"
 			},
+			"nursery": {
+				"noDuplicateTypeConstituents": "error",
+				"noRedundantTypeConstituents": "error",
+				"noFloatingPromises": "error",
+				"noMisusedPromises": "error"
+			},
 			"style": {
 				"noCommonJs": "error",
 				"noEnum": "error",
@@ -73,6 +79,9 @@
 				"useArrayLiterals": "error",
 				"useBlockStatements": "error",
 				"useConsistentArrayType": "error",
+				"useConsistentMethodSignatures": "error",
+				"useShorthandFunctionType": "error",
+				"useReduceTypeParameter": "error",
 				"useConsistentCurlyBraces": "error",
 				"useExportType": "error",
 				"useGroupedAccessorPairs": "error",
@@ -106,6 +115,22 @@
 		}
 	},
 	"overrides": [
+		{
+			"includes": ["api/**/*.ts", "registry/scripts/**/*.ts"],
+			"linter": {
+				"rules": { "correctness": { "useImportExtensions": "error" } }
+			}
+		},
+		{
+			"includes": [
+				"api/**/*.ts",
+				"registry/scripts/**/*.ts",
+				"website/**/*.{ts,tsx}"
+			],
+			"linter": {
+				"rules": { "style": { "useConsistentTypeDefinitions": "error" } }
+			}
+		},
 		{
 			"includes": ["website/**/*.{js,jsx,ts,tsx}"],
 			"linter": {

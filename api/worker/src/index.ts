@@ -1,19 +1,19 @@
-import { app } from './app';
+import { app } from './app.ts';
 
-export { ArtifactBuilder } from './container/binding';
+export { ArtifactBuilder } from './container/binding.ts';
 
-import { METADATA_CRON, STATS_CRON } from './constants';
-import { parseEnv } from './env';
+import { METADATA_CRON, STATS_CRON } from './constants.ts';
+import { parseEnv } from './env.ts';
 import {
 	refreshAxisRegistry,
 	refreshCatalog,
 	refreshPublishedPackages,
-} from './features/metadata/refresh';
+} from './features/metadata/refresh.ts';
 import {
 	consumeStatsQueue,
 	type StatsQueueMessage,
 	scheduleStatsRefresh,
-} from './features/metadata/stats/ingest';
+} from './features/metadata/stats/ingest.ts';
 
 /**
  * Worker entrypoint.

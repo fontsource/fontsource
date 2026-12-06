@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dispatch, setupWorkerTest } from './helpers';
+import { dispatch, setupWorkerTest } from './helpers.ts';
 
 describe('error responses', () => {
 	beforeEach(async () => {

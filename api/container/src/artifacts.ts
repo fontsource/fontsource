@@ -7,19 +7,19 @@ import type {
 	BuildPackageRequest,
 	BuildVersionRequest,
 	BuildVersionTag,
-} from '../../shared/build';
+} from '../../shared/build.ts';
 import {
 	BINARY_CONTENT_TYPES,
 	IMMUTABLE_ASSET_CACHE_CONTROL,
-} from '../../shared/http-metadata';
-import { logger } from '../../shared/logger';
+} from '../../shared/http-metadata.ts';
+import { logger } from '../../shared/logger.ts';
 import {
 	getDownloadKey,
 	getStaticAssetKey,
 	getVariableAssetKey,
-} from '../../shared/storage';
-import { fetchPackageTarball } from '../../shared/upstream';
-import { putObject } from './r2';
+} from '../../shared/storage.ts';
+import { fetchPackageTarball } from '../../shared/upstream.ts';
+import { putObject } from './r2.ts';
 
 interface BuiltArtifact {
 	key: string;

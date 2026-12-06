@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { readBuildErrorMessage } from '../worker/src/container/binding';
-import { parseEnv } from '../worker/src/env';
-import { testEnv } from './helpers';
+import { readBuildErrorMessage } from '../worker/src/container/binding.ts';
+import { parseEnv } from '../worker/src/env.ts';
+import { testEnv } from './helpers.ts';
 
 describe('container binding error parsing', () => {
 	it('prefers structured JSON error messages', async () => {

@@ -5,12 +5,12 @@ import {
 	PackageVersionSchema,
 	PublishedPackageOutputSchema,
 	PublishedPackagesSchema,
-} from '../../../shared/published-packages';
-import { RegistryIdParamSchema } from '../../../shared/registry';
-import type { AppEnv } from '../env';
-import { getPackageOutput } from '../features/metadata/packages/output';
-import { getPublishedPackages } from '../features/metadata/store';
-import { ErrorResponseSchema } from '../schemas/common';
+} from '../../../shared/published-packages.ts';
+import { RegistryIdParamSchema } from '../../../shared/registry.ts';
+import type { AppEnv } from '../env.ts';
+import { getPackageOutput } from '../features/metadata/packages/output.ts';
+import { getPublishedPackages } from '../features/metadata/store.ts';
+import { ErrorResponseSchema } from '../schemas/common.ts';
 
 export class ListPublishedPackagesRoute extends OpenAPIRoute {
 	schema = {

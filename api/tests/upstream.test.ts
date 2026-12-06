@@ -5,7 +5,7 @@ import {
 	fetchPackageTarball,
 	UPSTREAM_URLS,
 	UpstreamNotFoundError,
-} from '../shared/upstream';
+} from '../shared/upstream.ts';
 
 describe('upstream package fetches', () => {
 	afterEach(() => {

@@ -1,7 +1,7 @@
-import { logger } from '../../../../../shared/logger';
-import type { PublishedPackages } from '../../../../../shared/published-packages';
-import { KV_KEYS } from '../../../constants';
-import { refreshPublishedPackages } from '../refresh';
+import { logger } from '../../../../../shared/logger.ts';
+import type { PublishedPackages } from '../../../../../shared/published-packages.ts';
+import { KV_KEYS } from '../../../constants.ts';
+import { refreshPublishedPackages } from '../refresh.ts';
 import {
 	fetchJsDelivrDownloads,
 	fetchNpmDownloads,
@@ -9,7 +9,7 @@ import {
 	fetchPackageCreatedDay,
 	JSDELIVR_STATS_START_YEAR,
 	NPM_STATS_START_YEAR,
-} from './providers';
+} from './providers.ts';
 import {
 	commitStatsPackage,
 	getStatsPackage,
@@ -20,7 +20,7 @@ import {
 	type StatsPeriodWrite,
 	saveStatsPeriod,
 	seedStatsPackages,
-} from './repository';
+} from './repository.ts';
 
 const QUEUE_BATCH_SIZE = 100;
 

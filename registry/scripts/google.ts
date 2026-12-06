@@ -40,12 +40,12 @@ import {
 
 const logger = consola.withTag('registry');
 
-type GoogleFont = {
+interface GoogleFont {
 	filename: string;
 	weight: number;
 	style: 'normal' | 'italic';
 	copyright?: string;
-};
+}
 
 type GoogleSampleText = NonNullable<Family['sampleText']>;
 
@@ -68,7 +68,7 @@ type GoogleRawSampleText = Partial<
 	Record<(typeof SAMPLE_TEXT_FIELDS)[number], string>
 >;
 
-type GoogleFamily = {
+interface GoogleFamily {
 	name: string;
 	designer: string;
 	license: string;
@@ -84,9 +84,9 @@ type GoogleFamily = {
 	primaryLanguage?: string;
 	primaryScript?: string;
 	sampleText?: GoogleSampleText;
-};
+}
 
-type GoogleFamilyProto = {
+interface GoogleFamilyProto {
 	name: string;
 	designer: string;
 	license: string;
@@ -107,9 +107,9 @@ type GoogleFamilyProto = {
 	primary_language?: string;
 	primary_script?: string;
 	sample_text?: GoogleRawSampleText;
-};
+}
 
-type GoogleAxisProto = {
+interface GoogleAxisProto {
 	tag?: string;
 	display_name?: string;
 	description?: string;
@@ -117,9 +117,9 @@ type GoogleAxisProto = {
 	max_value?: number;
 	default_value?: number;
 	precision?: number;
-};
+}
 
-type GoogleLanguageProto = {
+interface GoogleLanguageProto {
 	id?: string;
 	language?: string;
 	script?: string;
@@ -131,7 +131,7 @@ type GoogleLanguageProto = {
 		not_required?: string;
 	};
 	sample_text?: GoogleRawSampleText;
-};
+}
 
 const familyProto = loadProtoType(
 	'./proto/google-fonts.proto',
@@ -551,11 +551,11 @@ turndown.addRule('safe-links', {
 const htmlToMarkdown = (html: string): string =>
 	normalizeText(turndown.turndown(html));
 
-type GoogleFamilyDirectory = {
+interface GoogleFamilyDirectory {
 	directory: string;
 	family: GoogleFamily;
 	files: ReadonlySet<string>;
-};
+}
 
 const readGoogleFamilies = (
 	snapshot: GitSnapshot,
@@ -779,7 +779,10 @@ const reconcileVariants = (
 	};
 };
 
-type SyncWarnings = { variants: string[]; subsets: string[] };
+interface SyncWarnings {
+	variants: string[];
+	subsets: string[];
+}
 
 const writeFamily = async (
 	snapshot: GitSnapshot,

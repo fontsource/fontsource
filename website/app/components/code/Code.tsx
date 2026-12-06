@@ -30,10 +30,10 @@ import {
 	highlightLanguage,
 } from './highlight';
 
-type ElementWithCodeProps = {
+interface ElementWithCodeProps {
 	children?: ReactNode;
 	className?: string;
-};
+}
 
 const getNodeText = (node: ReactNode): string => {
 	if (typeof node === 'string' || typeof node === 'number') {

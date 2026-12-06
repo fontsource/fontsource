@@ -1,12 +1,12 @@
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
-import type { AppEnv } from '../env';
-import { getCssFile } from '../features/cdn/css';
-import { getBinaryAsset } from '../features/cdn/handler';
-import { parseFontTag } from '../features/font-tag';
-import { ErrorResponseSchema, TagFileParamSchema } from '../schemas/common';
-import { notFound } from '../utils/errors';
+import type { AppEnv } from '../env.ts';
+import { getCssFile } from '../features/cdn/css.ts';
+import { getBinaryAsset } from '../features/cdn/handler.ts';
+import { parseFontTag } from '../features/font-tag.ts';
+import { ErrorResponseSchema, TagFileParamSchema } from '../schemas/common.ts';
+import { notFound } from '../utils/errors.ts';
 
 type AppContext = Context<AppEnv>;
 

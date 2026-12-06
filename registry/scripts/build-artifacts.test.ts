@@ -9,12 +9,12 @@ import {
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
 import { expect, it, vi } from 'vitest';
-import { packageMetadata } from '../../api/tests/fixtures/publication';
+import { packageMetadata } from '../../api/tests/fixtures/publication.ts';
 import {
 	loadStaticFontFixture,
 	loadVariableFontFixture,
-} from '../../packages/core/tests/font-fixture';
-import { buildArtifacts } from './build-artifacts';
+} from '../../packages/core/tests/font-fixture.ts';
+import { buildArtifacts } from './build-artifacts.ts';
 
 it('builds verified web artifacts offline, reuses them, and rejects corrupted cached bytes', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'fontsource-artifacts-'));

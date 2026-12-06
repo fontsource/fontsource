@@ -9,13 +9,13 @@ import type { Context } from 'hono';
 import type {
 	SourceFontMetadata,
 	VariableAxes,
-} from '../../../../shared/catalog';
-import { buildFontConfig } from '../../../../shared/font-config';
-import { UPSTREAM_URLS } from '../../constants';
-import type { AppEnv } from '../../env';
-import { toHttpDate } from '../../utils/cache';
-import { badRequest, notFound } from '../../utils/errors';
-import { getAssetCachePolicy, resolveFontRequest } from './handler';
+} from '../../../../shared/catalog.ts';
+import { buildFontConfig } from '../../../../shared/font-config.ts';
+import { UPSTREAM_URLS } from '../../constants.ts';
+import type { AppEnv } from '../../env.ts';
+import { toHttpDate } from '../../utils/cache.ts';
+import { badRequest, notFound } from '../../utils/errors.ts';
+import { getAssetCachePolicy, resolveFontRequest } from './handler.ts';
 
 const getPublicFilename = (id: string, filename: string): string => {
 	const prefix = `${id}-`;

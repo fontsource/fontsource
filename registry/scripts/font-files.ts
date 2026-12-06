@@ -28,11 +28,11 @@ const logger = consola.withTag('registry');
 
 const DOCUMENTS = ['article.en-US.md', 'description.en-US.md'] as const;
 
-type FontFilesFamily = {
+interface FontFilesFamily {
 	directory: string;
 	files: ReadonlySet<string>;
 	metadata: SourceFamily;
-};
+}
 
 const readFamilies = (snapshot: GitSnapshot): FontFilesFamily[] => {
 	const filesByDirectory = new Map<string, Set<string>>();

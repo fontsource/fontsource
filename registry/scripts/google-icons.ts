@@ -21,12 +21,12 @@ const LICENSE = {
 const TAGS = ['special-use/icons'] as const;
 const CATEGORIES_PATH = 'update/current_versions.json';
 
-type FamilyDefinition = {
+interface FamilyDefinition {
 	id: string;
 	family: string;
 	fontPath: string;
 	set: 'icons' | 'symbols';
-};
+}
 
 const FAMILIES: readonly FamilyDefinition[] = [
 	{

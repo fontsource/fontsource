@@ -1,8 +1,8 @@
 import type { Context } from 'hono';
 
-import type { AppEnv } from '../../../env';
-import { notFound } from '../../../utils/errors';
-import { getVersions } from '../store';
+import type { AppEnv } from '../../../env.ts';
+import { notFound } from '../../../utils/errors.ts';
+import { getVersions } from '../store.ts';
 
 /**
  * Returns `/versions/:id`.

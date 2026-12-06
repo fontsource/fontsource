@@ -1,6 +1,6 @@
 import type { FontConfig } from '@fontsource-utils/core';
-import type { SourceFontMetadata, VariableAxes } from './catalog';
-import { getMetadataSubsetKeys } from './catalog';
+import type { SourceFontMetadata, VariableAxes } from './catalog.ts';
+import { getMetadataSubsetKeys } from './catalog.ts';
 
 export const buildFontConfig = (
 	metadata: SourceFontMetadata,

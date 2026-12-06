@@ -1,26 +1,26 @@
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
-import { RegistryIdParamSchema } from '../../../shared/registry';
-import type { AppEnv } from '../env';
-import { listAxisRegistry } from '../features/metadata/axis-registry/handler';
+import { RegistryIdParamSchema } from '../../../shared/registry.ts';
+import type { AppEnv } from '../env.ts';
+import { listAxisRegistry } from '../features/metadata/axis-registry/handler.ts';
 import {
 	getFont,
 	listFonts,
 	listFontValues,
-} from '../features/metadata/catalog/handler';
-import { resolveFontPackages } from '../features/metadata/packages/handler';
+} from '../features/metadata/catalog/handler.ts';
+import { resolveFontPackages } from '../features/metadata/packages/handler.ts';
 import {
 	getFontStats,
 	getStatsBadge,
 	listStats,
-} from '../features/metadata/stats/handler';
+} from '../features/metadata/stats/handler.ts';
 import {
 	getVariableFont,
 	listVariableFonts,
-} from '../features/metadata/variable/handler';
-import { getFontVersions } from '../features/metadata/versions/handler';
-import { ErrorResponseSchema, IdParamSchema } from '../schemas/common';
+} from '../features/metadata/variable/handler.ts';
+import { getFontVersions } from '../features/metadata/versions/handler.ts';
+import { ErrorResponseSchema, IdParamSchema } from '../schemas/common.ts';
 import {
 	AxisRegistryCatalogSchema,
 	AxisRegistryQuerySchema,
@@ -38,7 +38,7 @@ import {
 	VariableCatalogSchema,
 	VariableFontDetailSchema,
 	VersionResponseSchema,
-} from '../schemas/metadata';
+} from '../schemas/metadata.ts';
 
 type AppContext = Context<AppEnv>;
 

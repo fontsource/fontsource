@@ -1,5 +1,8 @@
-import { publishedFamilies, publishedPackages } from './fixtures/publication';
-import './network';
+import {
+	publishedFamilies,
+	publishedPackages,
+} from './fixtures/publication.ts';
+import './network.ts';
 import {
 	applyD1Migrations,
 	createExecutionContext,
@@ -14,11 +17,11 @@ import {
 	type BuildVersionResult,
 	type BuildVersionStatus,
 	getBuildKey,
-} from '../shared/build';
-import { KV_KEYS } from '../worker/src/constants';
-import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store';
-import worker from '../worker/src/index';
-import { testAxisRegistry, testCatalog } from './fixtures/metadata';
+} from '../shared/build.ts';
+import { KV_KEYS } from '../worker/src/constants.ts';
+import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
+import worker from '../worker/src/index.ts';
+import { testAxisRegistry, testCatalog } from './fixtures/metadata.ts';
 
 export const testEnv = env as unknown as Env;
 const artifactBuilder = testEnv.ARTIFACT_BUILDER;

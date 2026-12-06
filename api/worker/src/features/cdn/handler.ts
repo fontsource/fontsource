@@ -3,32 +3,35 @@ import { HTTPException } from 'hono/http-exception';
 import type {
 	SourceFontMetadata,
 	VariableAxes,
-} from '../../../../shared/catalog';
+} from '../../../../shared/catalog.ts';
 import {
 	findFontPackageEntry,
 	resolveFontPackageManifest,
-} from '../../../../shared/font-package-manifest';
-import type { PackageOutputManifest } from '../../../../shared/package-output';
-import { toResponseBody } from '../../../../shared/response';
-import { getBinaryKey, getDownloadKey } from '../../../../shared/storage';
+} from '../../../../shared/font-package-manifest.ts';
+import type { PackageOutputManifest } from '../../../../shared/package-output.ts';
+import { toResponseBody } from '../../../../shared/response.ts';
+import { getBinaryKey, getDownloadKey } from '../../../../shared/storage.ts';
 import {
 	fetchPackageFileList,
 	fetchPackageOutput,
 	isPackageVersionPublished,
 	UpstreamNotFoundError,
-} from '../../../../shared/upstream';
-import { CACHE_POLICIES, CONTENT_TYPES } from '../../constants';
-import { ensurePackageBuilt, startDownloadBuild } from '../../container/client';
-import type { AppEnv } from '../../env';
-import { toHttpDate } from '../../utils/cache';
-import { badGateway, badRequest, notFound } from '../../utils/errors';
+} from '../../../../shared/upstream.ts';
+import { CACHE_POLICIES, CONTENT_TYPES } from '../../constants.ts';
+import {
+	ensurePackageBuilt,
+	startDownloadBuild,
+} from '../../container/client.ts';
+import type { AppEnv } from '../../env.ts';
+import { toHttpDate } from '../../utils/cache.ts';
+import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
 import {
 	isPinnedVersion,
 	type ParsedFontTag,
 	parseFontTag,
 	resolveVersionTag,
-} from '../font-tag';
-import { getFontById, getPublishedVersions } from '../metadata/store';
+} from '../font-tag.ts';
+import { getFontById, getPublishedVersions } from '../metadata/store.ts';
 
 interface ResolvedAssetTag extends Omit<ParsedFontTag, 'version'> {
 	/** The version string as originally requested (e.g. "latest", "1", "1.2"). */

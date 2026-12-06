@@ -1,7 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
-import { PreparedArtifactSchema } from '../shared/prepared-artifacts';
-import { packageManifest, packageMetadata } from './fixtures/publication';
-import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers';
+import { PreparedArtifactSchema } from '../shared/prepared-artifacts.ts';
+import { packageManifest, packageMetadata } from './fixtures/publication.ts';
+import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
 
 const artifact = 'a'.repeat(64);
 const base = '/v1/registry/families/new-math/artifacts/static';

@@ -13,15 +13,15 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '../../../shared/registry';
-import type { AppEnv } from '../env';
+} from '../../../shared/registry.ts';
+import type { AppEnv } from '../env.ts';
 import {
 	getRegistrySource,
 	getRegistrySourcePreview,
 	getRegistryView,
-} from '../features/registry/handler';
-import { ErrorResponseSchema } from '../schemas/common';
-import { RegistryQuerySchema } from '../schemas/registry';
+} from '../features/registry/handler.ts';
+import { ErrorResponseSchema } from '../schemas/common.ts';
+import { RegistryQuerySchema } from '../schemas/registry.ts';
 
 type AppContext = Context<AppEnv>;
 

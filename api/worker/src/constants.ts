@@ -1,7 +1,7 @@
 import {
 	BINARY_CONTENT_TYPES,
 	IMMUTABLE_ASSET_CACHE_CONTROL,
-} from '../../shared/http-metadata';
+} from '../../shared/http-metadata.ts';
 
 export const KV_KEYS = {
 	catalog: 'catalog',
@@ -9,7 +9,7 @@ export const KV_KEYS = {
 	axisRegistry: 'axis_registry',
 } as const;
 
-export { UPSTREAM_URLS } from '../../shared/upstream';
+export { UPSTREAM_URLS } from '../../shared/upstream.ts';
 
 export const CACHE_POLICIES = {
 	metadata: {

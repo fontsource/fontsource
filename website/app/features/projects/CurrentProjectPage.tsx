@@ -154,7 +154,8 @@ const CurrentProjectPage = () => {
 		for (const familyId of savedFamilySignature.split(',')) {
 			formData.append('fontId', familyId);
 		}
-		itemFetcher.submit(formData, {
+		// React Router tracks completion and errors through the fetcher.
+		void itemFetcher.submit(formData, {
 			action: '/resources/font-set-items',
 			method: 'post',
 		});

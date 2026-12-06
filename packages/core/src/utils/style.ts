@@ -49,12 +49,12 @@ export const findClosestWeight = (weights: number[], target = 400): number => {
 	if (weights.length === 0) {
 		return target;
 	}
-	return weights.reduce((closest, current) => {
+	return weights.reduce<number>((closest, current) => {
 		const closestDiff = Math.abs(closest - target);
 		const currentDiff = Math.abs(current - target);
 		return currentDiff < closestDiff ||
 			(currentDiff === closestDiff && current > closest)
 			? current
 			: closest;
-	}, weights[0] as number);
+	}, weights[0]);
 };

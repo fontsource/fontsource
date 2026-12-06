@@ -3,7 +3,7 @@ import {
 	FONT_CATEGORIES,
 	FONT_STYLES,
 	FONT_TYPES,
-} from '../../../shared/catalog';
+} from '../../../shared/catalog.ts';
 
 const AxisValueSchema = z.object({
 	default: z.string(),

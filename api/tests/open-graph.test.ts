@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { logger } from '../shared/logger';
-import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants';
-import { staticWoff2Bytes, variableWoff2Bytes } from './fixtures/fonts';
-import { staticMetadata, testCatalog } from './fixtures/metadata';
-import { dispatch, setupWorkerTest, testEnv } from './helpers';
-import { mockUpstreamResponses, toResponse } from './network';
+import { logger } from '../shared/logger.ts';
+import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
+import { staticWoff2Bytes, variableWoff2Bytes } from './fixtures/fonts.ts';
+import { staticMetadata, testCatalog } from './fixtures/metadata.ts';
+import { dispatch, setupWorkerTest, testEnv } from './helpers.ts';
+import { mockUpstreamResponses, toResponse } from './network.ts';
 
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const REGISTRY_REVISION = '1'.repeat(40);

@@ -1,4 +1,4 @@
-import { UPSTREAM_URLS } from '../../../constants';
+import { UPSTREAM_URLS } from '../../../constants.ts';
 
 const NPM_STATS_START_DAY = '2015-01-10';
 const NPM_PACE_MS = 3_000;
@@ -43,7 +43,7 @@ const fetchJson = async (
 		paceMs?: number;
 		retry429?: boolean;
 	} = {},
-): Promise<unknown | null> => {
+): Promise<unknown> => {
 	for (let attempt = 0; ; attempt += 1) {
 		const response = await fetch(url, {
 			headers: {

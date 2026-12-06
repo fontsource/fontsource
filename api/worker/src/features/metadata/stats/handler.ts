@@ -1,10 +1,10 @@
 import type { Context } from 'hono';
-import { buildStatsResponse } from '../../../../../shared/stats';
-import { CACHE_POLICIES } from '../../../constants';
-import type { AppEnv } from '../../../env';
-import { notFound } from '../../../utils/errors';
-import { getPublishedPackages } from '../store';
-import { getStats } from './repository';
+import { buildStatsResponse } from '../../../../../shared/stats.ts';
+import { CACHE_POLICIES } from '../../../constants.ts';
+import type { AppEnv } from '../../../env.ts';
+import { notFound } from '../../../utils/errors.ts';
+import { getPublishedPackages } from '../store.ts';
+import { getStats } from './repository.ts';
 
 const badgeConfig = {
 	'npm-monthly': {

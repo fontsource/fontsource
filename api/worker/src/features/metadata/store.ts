@@ -1,30 +1,30 @@
 import type { Context } from 'hono';
-import type { AxisRegistry } from '../../../../shared/axis-registry';
+import type { AxisRegistry } from '../../../../shared/axis-registry.ts';
 import type {
 	FontCatalog,
 	FontListQueryKey,
 	SourceFontMetadata,
 	VariableCatalog,
-} from '../../../../shared/catalog';
-import type { PublishedPackages } from '../../../../shared/published-packages';
-import { fetchPackageVersions } from '../../../../shared/upstream';
+} from '../../../../shared/catalog.ts';
+import type { PublishedPackages } from '../../../../shared/published-packages.ts';
+import { fetchPackageVersions } from '../../../../shared/upstream.ts';
 import {
 	DERIVED_METADATA_CACHE_TTL_MS,
 	KV_CACHE_TTLS,
 	KV_KEYS,
-} from '../../constants';
-import type { AppEnv } from '../../env';
-import { sortPublishedVersionsDesc } from '../font-tag';
+} from '../../constants.ts';
+import type { AppEnv } from '../../env.ts';
+import { sortPublishedVersionsDesc } from '../font-tag.ts';
 import {
 	buildFontIndex,
 	buildFontlist,
 	buildVariableIndex,
-} from './catalog-views';
+} from './catalog-views.ts';
 import {
 	refreshAxisRegistry,
 	refreshCatalog,
 	refreshPublishedPackages,
-} from './refresh';
+} from './refresh.ts';
 
 export interface VersionResponse {
 	latest: string;
