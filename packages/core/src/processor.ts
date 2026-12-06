@@ -340,7 +340,7 @@ export const buildFont = async (
 									familyId,
 									subsetName,
 									axisKey,
-									style,
+									target.style,
 									sliceIndex,
 									format,
 								)
@@ -375,7 +375,7 @@ export const buildFont = async (
 					const faceKey = getFaceKey({
 						subset: subsetName,
 						weight: faceWeight,
-						style: faceStyle,
+						style: target.style,
 						axisKey,
 						sliceIndex,
 					});

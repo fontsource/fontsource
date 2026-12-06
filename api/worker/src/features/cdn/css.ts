@@ -1,5 +1,6 @@
 import {
 	type CSSAsset,
+	determineAxisKey,
 	type FontConfig,
 	generateCSS,
 	generateCSSAssets,
@@ -73,13 +74,21 @@ const findCssAsset = (
 			return { filename, content: generateCSS(config.family, subset, render) };
 		}
 	}
-	return generateCSSAssets(config.family, faces, {
+	// The legacy CDN root uses its primary axis, not the v6 weight-first default.
+	const rootAxis =
+		config.variable && filename === 'index.css'
+			? determineAxisKey(config.variable)
+			: undefined;
+	const selected = rootAxis
+		? faces.filter((face) => face.axisKey === rootAxis)
+		: faces;
+	return generateCSSAssets(config.family, selected, {
 		variable: config.variable,
 		...render,
 	}).find(
 		(asset) =>
 			asset.filename === filename ||
-			(options.axes !== undefined && asset.filename.toLowerCase() === filename),
+			(options.axes !== undefined && asset.filename === filename.toLowerCase()),
 	);
 };
 

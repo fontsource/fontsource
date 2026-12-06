@@ -389,16 +389,17 @@ describe('cdn routes', () => {
 			expect(css).toContain('slanted:vf@5.0.0/latin-full-normal.woff2');
 			expect(css).not.toContain('oblique%200deg%2015deg');
 
-			const customAxis = await dispatch(
-				'https://fontsource.test/css/slanted:vf@5.0.0/mono.css',
-			);
-			const customAxisCss = await customAxis.response.text();
-			await customAxis.settle();
-
-			expect(customAxis.response.status).toBe(200);
-			expect(customAxisCss).toContain(
-				'slanted:vf@5.0.0/latin-mono-normal.woff2',
-			);
+			for (const filename of ['mono.css', 'MONO.css']) {
+				const customAxis = await dispatch(
+					`https://fontsource.test/css/slanted:vf@5.0.0/${filename}`,
+				);
+				const customAxisCss = await customAxis.response.text();
+				await customAxis.settle();
+				expect(customAxis.response.status).toBe(200);
+				expect(customAxisCss).toContain(
+					'slanted:vf@5.0.0/latin-mono-normal.woff2',
+				);
+			}
 		});
 
 		it('serves static font assets with immutable caching', async () => {

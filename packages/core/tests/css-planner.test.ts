@@ -78,6 +78,34 @@ describe('CSS package entrypoints', () => {
 			]),
 		}).toMatchSnapshot();
 	});
+	it('keeps variable import names independent of axis casing and emitted slant', () => {
+		const assets = new Map(
+			generateCSSAssets(
+				'Fixture',
+				[
+					variableFace({ subset: 'latin', axisKey: 'CASL' }),
+					variableFace({
+						subset: 'latin',
+						axisKey: 'full',
+						style: 'oblique 0deg 15deg',
+						variantStyle: 'normal',
+					}),
+					variableFace({ subset: 'latin', filename: 'weight.woff2' }),
+				],
+				{
+					variable: { wght: { min: 300, max: 900 }, CASL: { min: 0, max: 1 } },
+				},
+			).map(({ filename, content }) => [filename, content]),
+		);
+		expect([...assets.keys()]).toEqual([
+			'casl.css',
+			'full.css',
+			'wght.css',
+			'index.css',
+		]);
+		expect(assets.get('full.css')).toContain('font-style: oblique 0deg 15deg');
+		expect(assets.get('index.css')).toContain('weight.woff2');
+	});
 	it('selects index.css from the variable bundles actually published', () => {
 		expect({
 			italicOnly: generateCSSAssets(
