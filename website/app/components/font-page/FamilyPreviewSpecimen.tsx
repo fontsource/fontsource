@@ -70,13 +70,20 @@ const PreviewToolbar = observer(() => {
 		['end', 'Align text to end', EndAlignmentIcon],
 	] as const;
 	useEffect(() => {
-		if (stateMode !== mode) model.state$.mode.set(mode);
+		if (stateMode !== mode) {
+			model.state$.mode.set(mode);
+		}
 	}, [mode, model, stateMode]);
 	const selectMode = (nextMode: PreviewMode) => {
-		if (nextMode === mode) return;
+		if (nextMode === mode) {
+			return;
+		}
 		const next = new URLSearchParams(searchParams);
-		if (nextMode === 'headline') next.delete('view');
-		else next.set('view', nextMode);
+		if (nextMode === 'headline') {
+			next.delete('view');
+		} else {
+			next.set('view', nextMode);
+		}
 		setSearchParams(next, {
 			defaultShouldRevalidate: false,
 			preventScrollReset: true,

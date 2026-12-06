@@ -106,7 +106,9 @@ describe('registry source archive', () => {
 		);
 	});
 	afterAll(async () => {
-		if (root) await rm(root, { recursive: true, force: true });
+		if (root) {
+			await rm(root, { recursive: true, force: true });
+		}
 	});
 	beforeEach(() => {
 		vi.resetAllMocks();
@@ -186,7 +188,9 @@ describe('registry source archive', () => {
 								distributed.has(source.sha256),
 							);
 						}
-						for (const hash of distributed) distributedHashes.add(hash);
+						for (const hash of distributed) {
+							distributedHashes.add(hash);
+						}
 					}
 					if (wantedViews.has(path)) {
 						const value = JSON.parse(
@@ -459,7 +463,7 @@ describe('registry source archive', () => {
 		});
 		expect(RegistryFamilyDetailSchema.parse(replacement)).toEqual(replacement);
 		const familyCatalog = views.get('families.json') as
-			| Array<Record<string, unknown>>
+			| Record<string, unknown>[]
 			| undefined;
 		const abelSummary = familyCatalog?.find(({ id }) => id === 'abel');
 		expect(abelSummary).toMatchObject({

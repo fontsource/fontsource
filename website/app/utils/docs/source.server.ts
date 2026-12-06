@@ -15,7 +15,9 @@ let serializedPageTree: Promise<SerializedPageTree> | undefined;
 let docsLLMsIndex: Promise<string> | undefined;
 
 export const getSerializedPageTree = () => {
-	if (!cacheDocsData) return source.serializePageTree(source.pageTree);
+	if (!cacheDocsData) {
+		return source.serializePageTree(source.pageTree);
+	}
 
 	serializedPageTree ??= source.serializePageTree(source.pageTree);
 	return serializedPageTree;
@@ -29,7 +31,9 @@ export const searchDocs = (
 const docsLLMs = llms(source);
 
 export const getDocsLLMsIndex = () => {
-	if (!cacheDocsData) return docsLLMs.index();
+	if (!cacheDocsData) {
+		return docsLLMs.index();
+	}
 
 	docsLLMsIndex ??= docsLLMs.index();
 	return docsLLMsIndex;

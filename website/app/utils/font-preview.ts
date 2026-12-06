@@ -41,8 +41,9 @@ export const getRegistrySourcePreviewCSS = (
 		},
 	];
 	// API, snapshot, and website releases can overlap during the backfill.
-	if (source.previewUrl)
+	if (source.previewUrl) {
 		files.unshift({ url: source.previewUrl, format: 'woff2' });
+	}
 	const weight =
 		typeof source.weight === 'number'
 			? (source.declaredVariant?.weight ?? source.weight)
@@ -81,7 +82,9 @@ export const selectRegistryPreviewSource = (
 		const variableEntry =
 			variableEntries?.find((entry) => entry.axisKey === 'standard') ??
 			variableEntries?.[0];
-		if (variableEntry) return sourceByHash.get(variableEntry.source);
+		if (variableEntry) {
+			return sourceByHash.get(variableEntry.source);
+		}
 	}
 
 	const staticEntries = registry.distribution.static?.filter(
@@ -95,7 +98,9 @@ export const selectRegistryPreviewSource = (
 					: closest,
 			)
 		: undefined;
-	if (staticEntry) return sourceByHash.get(staticEntry.source);
+	if (staticEntry) {
+		return sourceByHash.get(staticEntry.source);
+	}
 
 	return sourceByHash.get(registry.previewSource);
 };

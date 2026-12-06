@@ -61,12 +61,14 @@ it('freezes one registry revision, builds a package offline, and rejects changed
 	};
 	try {
 		vi.stubGlobal('fetch', async (url: URL) => {
-			if (url.pathname === family.sources[0].downloadUrl)
+			if (url.pathname === family.sources[0].downloadUrl) {
 				return new Response(Buffer.from(source));
-			if (url.pathname === '/v1/registry/families/abel')
+			}
+			if (url.pathname === '/v1/registry/families/abel') {
 				return Response.json(family, {
 					headers: { 'X-Registry-Revision': revision },
 				});
+			}
 			// The live pointer could have moved: later reads must explicitly select this revision.
 			expect(url.searchParams.get('revision')).toBe(revision);
 			const id = url.pathname.split('/').at(-1);

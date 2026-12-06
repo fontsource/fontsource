@@ -58,8 +58,10 @@ describe('container artifact builder', () => {
 		],
 		staticWoff2: Uint8Array = staticWoff2Bytes,
 	): Promise<Uint8Array> => {
-		if (!filenames) throw new Error(`Missing published files for ${id}`);
-		const files: Array<[string, Uint8Array]> = [];
+		if (!filenames) {
+			throw new Error(`Missing published files for ${id}`);
+		}
+		const files: [string, Uint8Array][] = [];
 
 		for (const filename of filenames) {
 			const bytes = isVariable

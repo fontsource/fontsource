@@ -30,7 +30,9 @@ const ProjectAddButton = ({ displayName, familyId }: ProjectAddButtonProps) => {
 
 	const addItem = () => {
 		const result = store.addItem({ familyId });
-		if (result !== 'added' && result !== 'full') return;
+		if (result !== 'added' && result !== 'full') {
+			return;
+		}
 
 		notifications.hide(notificationId);
 		notifications.show({

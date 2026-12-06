@@ -108,12 +108,14 @@ const handlers = [
 	http.get(`${UPSTREAM_URLS.jsdelivrStats}/*`, ({ request }) => {
 		const url = new URL(request.url);
 		const packagePath = url.pathname.slice('/v1/stats/packages/npm/'.length);
-		if (packagePath.includes('/'))
+		if (packagePath.includes('/')) {
 			throw new Error(`Unexpected scoped jsDelivr stats URL: ${url}`);
+		}
 		const period = url.searchParams.get('period');
 		const currentYear = new Date().getUTCFullYear();
-		if (period === String(currentYear))
+		if (period === String(currentYear)) {
 			return new HttpResponse(null, { status: 400 });
+		}
 		const hits =
 			period === 'year'
 				? {
@@ -139,10 +141,13 @@ const handlers = [
 		if (
 			path === '@fontsource/notafont' ||
 			path === '@fontsource-variable/notafont'
-		)
+		) {
 			return new HttpResponse(null, { status: 404 });
+		}
 		const versions = versionPayloads[path];
-		if (!versions) throw new Error(`Unexpected package metadata fetch: ${url}`);
+		if (!versions) {
+			throw new Error(`Unexpected package metadata fetch: ${url}`);
+		}
 		return HttpResponse.json({
 			versions: versions.map((version) => ({ version })),
 		});
@@ -170,8 +175,9 @@ const handlers = [
 			url.protocol === 'data:' ||
 			((url.hostname === 'localhost' || url.hostname === '127.0.0.1') &&
 				url.pathname.endsWith('.wasm'))
-		)
+		) {
 			return passthrough();
+		}
 		unexpectedRequests.push(request.url);
 		return HttpResponse.error();
 	}),
@@ -204,7 +210,9 @@ export const mockUpstreamResponses = (
 			http.get(
 				new URL(url).origin + new URL(url).pathname,
 				async ({ request }) => {
-					if (request.url !== url) return;
+					if (request.url !== url) {
+						return;
+					}
 					return typeof response === 'function'
 						? await response()
 						: response.clone();

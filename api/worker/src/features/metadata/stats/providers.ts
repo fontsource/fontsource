@@ -23,10 +23,14 @@ const packagePath = (packageName: string): string =>
 	encodeURIComponent(packageName);
 
 const retryAfterMs = (value: string | null): number | null => {
-	if (value === null) return null;
+	if (value === null) {
+		return null;
+	}
 
 	const seconds = Number(value);
-	if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1000;
+	if (Number.isFinite(seconds) && seconds >= 0) {
+		return seconds * 1000;
+	}
 
 	const retryAt = Date.parse(value);
 	return Number.isFinite(retryAt) ? Math.max(0, retryAt - Date.now()) : null;
@@ -50,8 +54,12 @@ const fetchJson = async (
 			options.paceMs ? scheduler.wait(options.paceMs) : undefined,
 		);
 
-		if (options.allowNotFound && response.status === 404) return null;
-		if (response.ok) return response.json();
+		if (options.allowNotFound && response.status === 404) {
+			return null;
+		}
+		if (response.ok) {
+			return response.json();
+		}
 
 		const retryDelay = NPM_RETRY_DELAYS_MS[attempt];
 		if (
@@ -83,7 +91,9 @@ export const fetchPackageCreatedDay = async (
 		`${UPSTREAM_URLS.npmRegistry}/${packagePath(packageName)}`,
 		{ allowNotFound: true },
 	);
-	if (payload === null) return null;
+	if (payload === null) {
+		return null;
+	}
 
 	const created = isRecord(payload) ? payload.time : undefined;
 	const createdValue = isRecord(created) ? created.created : undefined;
@@ -108,7 +118,9 @@ const fetchNpmRange = async (
 			retry429: true,
 		},
 	);
-	if (payload === null) return 0;
+	if (payload === null) {
+		return 0;
+	}
 
 	const values = isRecord(payload) ? payload.downloads : undefined;
 	if (!Array.isArray(values)) {
@@ -145,7 +157,9 @@ export const fetchNpmMonthlyDownloads = async (
 			retry429: true,
 		},
 	);
-	if (payload === null) return 0;
+	if (payload === null) {
+		return 0;
+	}
 
 	const downloads = isRecord(payload) ? payload.downloads : undefined;
 	if (
@@ -182,7 +196,9 @@ export const fetchJsDelivrDownloads = async (
 		`${UPSTREAM_URLS.jsdelivrStats}/${packagePath(packageName)}?period=${queryPeriod}`,
 		{ allowNotFound: true },
 	).finally(() => scheduler.wait(JSDELIVR_PACE_MS));
-	if (payload === null) return 0;
+	if (payload === null) {
+		return 0;
+	}
 
 	const hits = isRecord(payload) ? payload.hits : undefined;
 	if (isCurrentYear) {
@@ -193,7 +209,9 @@ export const fetchJsDelivrDownloads = async (
 
 		let total = 0;
 		for (const [day, downloads] of Object.entries(dates)) {
-			if (!day.startsWith(`${period}-`)) continue;
+			if (!day.startsWith(`${period}-`)) {
+				continue;
+			}
 			if (typeof downloads !== 'number' || downloads < 0) {
 				throw new Error(`Invalid jsDelivr stats response for ${packageName}`);
 			}

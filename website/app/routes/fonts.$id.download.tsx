@@ -45,7 +45,9 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 
 	const redirectUrl = new URL(downloadUrl);
 	const etag = response.headers.get('ETag');
-	if (etag) redirectUrl.searchParams.set('etag', etag);
+	if (etag) {
+		redirectUrl.searchParams.set('etag', etag);
+	}
 
 	return { state: 'ready' as const, downloadUrl: redirectUrl.toString() };
 };
@@ -57,14 +59,18 @@ export default function Download() {
 
 	useEffect(() => {
 		if (download.state === 'ready') {
-			if (startedDownload.current) return;
+			if (startedDownload.current) {
+				return;
+			}
 
 			startedDownload.current = true;
 			window.location.replace(download.downloadUrl);
 			return;
 		}
 
-		if (state !== 'idle') return;
+		if (state !== 'idle') {
+			return;
+		}
 
 		const timeout = setTimeout(() => {
 			void revalidate();

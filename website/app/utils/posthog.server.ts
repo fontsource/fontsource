@@ -3,9 +3,15 @@ import { isRouteErrorResponse } from 'react-router';
 import { posthogHost, posthogProjectToken } from './posthog';
 
 export async function captureServerError(error: unknown, request: Request) {
-	if (!import.meta.env.PROD || request.signal.aborted) return;
-	if (isRouteErrorResponse(error) && error.status < 500) return;
-	if (error instanceof Response && error.status < 500) return;
+	if (!import.meta.env.PROD || request.signal.aborted) {
+		return;
+	}
+	if (isRouteErrorResponse(error) && error.status < 500) {
+		return;
+	}
+	if (error instanceof Response && error.status < 500) {
+		return;
+	}
 
 	try {
 		// One client per error; immediate capture is awaited by the Worker's waitUntil.

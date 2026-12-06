@@ -66,13 +66,17 @@ let cachedHits:
 	| null = null;
 const hitsCache: InfiniteHitsCache<AlgoliaMetadata> = {
 	read({ state: { page: _page, ...state } }) {
-		if (typeof window === 'undefined') return null;
+		if (typeof window === 'undefined') {
+			return null;
+		}
 		return cachedHits && isEqual(cachedHits.state, state)
 			? cachedHits.hits
 			: null;
 	},
 	write({ state: { page: _page, ...state }, hits }) {
-		if (typeof window !== 'undefined') cachedHits = { state, hits };
+		if (typeof window !== 'undefined') {
+			cachedHits = { state, hits };
+		}
 	},
 };
 let cachedMeasurements: { key: string; rows: VirtualItem[] } | undefined;
@@ -99,7 +103,9 @@ const getNoResultsMessage = (
 	hasQuery: boolean,
 	hasActiveFilters: boolean,
 ) => {
-	if (collectionMessage) return collectionMessage;
+	if (collectionMessage) {
+		return collectionMessage;
+	}
 	if (hasQuery && hasActiveFilters) {
 		return 'No font families match your search and filters. Try a different search or remove a filter.';
 	}
@@ -139,7 +145,9 @@ const HitComponent = observer(
 				return customValue;
 			}
 
-			if (languageSample) return languageSample;
+			if (languageSample) {
+				return languageSample;
+			}
 
 			// Use language-specific preview for non-latin fonts when no custom input
 			if (
@@ -336,7 +344,9 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: viewport changes can move the results below responsive controls.
 	useLayoutEffect(() => {
-		if (!mounted || !resultsRootRef.current) return;
+		if (!mounted || !resultsRootRef.current) {
+			return;
+		}
 
 		const nextScrollMargin = Math.round(
 			resultsRootRef.current.getBoundingClientRect().top + window.scrollY,
@@ -347,7 +357,9 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 	}, [mounted, viewportWidth]);
 
 	useLayoutEffect(() => {
-		if (!mounted) return;
+		if (!mounted) {
+			return;
+		}
 		if (previousMeasurementKey.current !== measurementKey) {
 			rowVirtualizer.measure();
 		}
@@ -409,7 +421,9 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 			</Stack>
 		</Box>
 	);
-	if (searchError && items.length === 0) return searchError;
+	if (searchError && items.length === 0) {
+		return searchError;
+	}
 
 	// The `__isArtificial` flag makes sure to not display the No Results message
 	// when no hits have been returned yet.

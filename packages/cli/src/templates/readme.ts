@@ -114,7 +114,9 @@ Font version (provided by source): \`${version}\`.
 If you have any suggestions or ideas to improve the performance of font loading or expand the existing library, feel free to star and contribute to this repository. You can share your suggestions or ideas by creating an [issue](https://github.com/fontsource/fontsource/issues).`;
 
 const readme = (metadata: Metadata, isVariable: boolean) => {
-	if (isVariable) return variableReadme(metadata);
+	if (isVariable) {
+		return variableReadme(metadata);
+	}
 	return standardReadme(metadata, isVariable);
 };
 

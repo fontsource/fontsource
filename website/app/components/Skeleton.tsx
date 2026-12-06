@@ -44,7 +44,9 @@ const getSnapshotConfig = (name: SkeletonName): SnapshotConfig | undefined =>
 		: undefined;
 
 const getFixture = (name: SkeletonName) => {
-	if (!import.meta.env.DEV) return undefined;
+	if (!import.meta.env.DEV) {
+		return undefined;
+	}
 
 	switch (name) {
 		case 'font-preview-row':

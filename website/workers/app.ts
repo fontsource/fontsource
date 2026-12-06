@@ -11,7 +11,9 @@ const requestHandler = createRequestHandler(
 );
 
 const preventErrorCaching = (response: Response) => {
-	if (response.status < 400) return response;
+	if (response.status < 400) {
+		return response;
+	}
 
 	const headers = new Headers(response.headers);
 	for (const [name, value] of Object.entries(cacheHeaders.noStore)) {
@@ -31,7 +33,9 @@ export default {
 			const url = new URL(request.url);
 			const markdownResponse = await getDocsMarkdownResponse(url.pathname);
 
-			if (markdownResponse) return preventErrorCaching(markdownResponse);
+			if (markdownResponse) {
+				return preventErrorCaching(markdownResponse);
+			}
 
 			const context = new RouterContextProvider();
 			context.set(cloudflareContext, { env, ctx });

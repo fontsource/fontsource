@@ -43,7 +43,9 @@ export const applyFamilyOverrides = async (
 	await Promise.all(
 		Object.entries(overrides).map(async ([id, override]) => {
 			const familyKey = familyById.get(id);
-			if (!familyKey) throw new Error(`Family override ${id} does not exist`);
+			if (!familyKey) {
+				throw new Error(`Family override ${id} does not exist`);
+			}
 			const path = join(root, 'families', familyKey, 'family.json');
 			const family = familySchema.parse(await readJson(path));
 			const updated = { ...family, ...override };
@@ -134,7 +136,9 @@ export const generateRegistry = async (
 	);
 	logger.success(`Generated ${googleFamilies.length} Google font families`);
 	for (const id of previousFontsourceIds) {
-		if (!googleFamilies.includes(id)) continue;
+		if (!googleFamilies.includes(id)) {
+			continue;
+		}
 		const previous = join(root, 'families', 'fontsource', id);
 		const output = join(root, 'families', 'google', id);
 		const distribution = familyDistributionSchema.parse(

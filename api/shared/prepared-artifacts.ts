@@ -65,11 +65,12 @@ export const PreparedArtifactSchema = z
 					file.url !==
 					`${preparedArtifactUrl(value.id, value.kind, value.artifact)}/${file.path}`,
 			)
-		)
+		) {
 			context.addIssue({
 				code: 'custom',
 				message: 'Artifact files do not match their family, kind, or manifest',
 			});
+		}
 	});
 
 export type PreparedArtifact = z.infer<typeof PreparedArtifactSchema>;

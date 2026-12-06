@@ -199,22 +199,26 @@ export const fetchPackageOutput = async (
 		const parsed = PackageOutputSchema.safeParse(
 			await fetchCachedJson<unknown>(url, 86400),
 		);
-		if (!parsed.success)
+		if (!parsed.success) {
 			throw new HTTPException(502, {
 				message: 'Bad Gateway. Invalid package output manifest.',
 			});
+		}
 		return parsed.data;
 	} catch (error) {
 		if (error instanceof UpstreamNotFoundError) {
-			if (!(await isPackageVersionPublished(id, version, isVariable)))
+			if (!(await isPackageVersionPublished(id, version, isVariable))) {
 				throw new HTTPException(404, {
 					message: `Unable to resolve version "${version}"`,
 				});
+			}
 			throw new HTTPException(502, {
 				message: 'Bad Gateway. Package output manifest is unavailable.',
 			});
 		}
-		if (error instanceof HTTPException) throw error;
+		if (error instanceof HTTPException) {
+			throw error;
+		}
 		throw new HTTPException(502, {
 			message: 'Bad Gateway. Unable to read package output manifest.',
 		});

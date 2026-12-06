@@ -79,7 +79,9 @@ const buildFamilyUseCSS = ({
 	const subsetDefinitions = fontPackage.subsetDefinitions ?? [];
 	const subsetSlices = Object.fromEntries(
 		subsetDefinitions.flatMap((definition) => {
-			if (!definition.slices?.length) return [];
+			if (!definition.slices?.length) {
+				return [];
+			}
 			return [
 				[
 					definition.id,

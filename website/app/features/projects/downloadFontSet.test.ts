@@ -31,7 +31,9 @@ describe('font set archive', () => {
 		await expect(
 			createFontSetArchive([font('roboto'), font('inter')], () => undefined, {
 				getFamilyArchive: async (familyId) => {
-					if (familyId === 'inter') throw new Error('network failed');
+					if (familyId === 'inter') {
+						throw new Error('network failed');
+					}
 					return sourceArchive;
 				},
 			}),

@@ -19,9 +19,15 @@ const codepointHex = (value: number): string =>
 const outlineKind = (
 	tables: readonly string[],
 ): FamilySource['inspection']['outline'] => {
-	if (tables.includes('glyf')) return 'glyf';
-	if (tables.includes('CFF2')) return 'cff2';
-	if (tables.includes('CFF ')) return 'cff';
+	if (tables.includes('glyf')) {
+		return 'glyf';
+	}
+	if (tables.includes('CFF2')) {
+		return 'cff2';
+	}
+	if (tables.includes('CFF ')) {
+		return 'cff';
+	}
 	if (tables.some((table) => BITMAP_TABLES.has(table))) {
 		return 'bitmap';
 	}

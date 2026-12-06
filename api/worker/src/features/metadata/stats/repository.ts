@@ -209,7 +209,7 @@ export const prepareStatsBackfill = async (
 	createdDay: string,
 ): Promise<StatsPeriodWrite[]> => {
 	await env.STATS.prepare(
-		`UPDATE stats_packages SET created_day = ? WHERE package_name = ?`,
+		'UPDATE stats_packages SET created_day = ? WHERE package_name = ?',
 	)
 		.bind(createdDay, packageName)
 		.run();

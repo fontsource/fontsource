@@ -42,7 +42,9 @@ const pickVariableIndexCSS = (
 	const preferred = [`${axisKey}.css`, `${axisKey}-italic.css`].find(
 		(filename) => facesByCSSFile.has(filename),
 	);
-	if (preferred) return preferred;
+	if (preferred) {
+		return preferred;
+	}
 
 	// Explicit targets may publish only part of the source's available axes.
 	const available = [...facesByCSSFile].filter(([, faces]) =>
@@ -85,7 +87,9 @@ const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
 	const isAggregateFace = !subsetIsSliced || isSlice;
 
 	if (face.isVariable) {
-		if (!isAggregateFace) return [];
+		if (!isAggregateFace) {
+			return [];
+		}
 
 		const axisKey = face.axisKey ?? 'wght';
 		return [style === 'normal' ? `${axisKey}.css` : `${axisKey}-${style}.css`];
@@ -103,7 +107,9 @@ const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
 	if (!isSlice) {
 		assetFilenames.push(`${face.subset}.css`);
 		// Keep the legacy subset italic entrypoint.
-		if (style !== 'normal') assetFilenames.push(`${face.subset}-italic.css`);
+		if (style !== 'normal') {
+			assetFilenames.push(`${face.subset}-italic.css`);
+		}
 	}
 
 	return assetFilenames;
@@ -119,6 +125,8 @@ export const planCSSAssets = (
 		? pickVariableIndexCSS(variable, facesByFile)
 		: pickStaticIndexCSS(faces);
 	const indexFaces = indexCSSFile ? facesByFile.get(indexCSSFile) : undefined;
-	if (indexFaces) facesByFile.set('index.css', indexFaces);
+	if (indexFaces) {
+		facesByFile.set('index.css', indexFaces);
+	}
 	return facesByFile;
 };

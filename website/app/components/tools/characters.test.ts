@@ -34,10 +34,11 @@ describe('optimizer character selection', () => {
 			const font = result.fonts[0];
 			expect(font.content.length).toBeLessThan(source.length);
 			const inspected = await inspectFont(ctx, font.content);
-			for (const character of 'Abba é')
+			for (const character of 'Abba é') {
 				expect(hasCharacter(inspected, character.codePointAt(0) ?? 0)).toBe(
 					true,
 				);
+			}
 			expect(hasCharacter(inspected, 90)).toBe(false);
 			expect(
 				result.css.find((file) => file.filename === 'index.css')?.content,

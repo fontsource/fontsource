@@ -154,7 +154,9 @@ const getSymbolName = (value: string) =>
 	value.split(symbolSearchSeparator, 1)[0] ?? value;
 const getSymbolCodepoint = (value: string) => {
 	const separatorIndex = value.lastIndexOf(symbolSearchSeparator);
-	if (separatorIndex === -1) return undefined;
+	if (separatorIndex === -1) {
+		return undefined;
+	}
 	const codepoint = Number(
 		value.slice(separatorIndex + symbolSearchSeparator.length),
 	);
@@ -164,8 +166,12 @@ const isSymbolKey = (value: string) => value.includes(symbolSearchSeparator);
 const formatCodepoint = (codepoint: number) =>
 	`U+${codepoint.toString(16).toUpperCase().padStart(4, '0')}`;
 const getSymbolDisplayValue = (value: string, useNameLigature: boolean) => {
-	if (!isSymbolKey(value)) return getDisplayCharacter(value) ?? value;
-	if (useNameLigature) return getSymbolName(value);
+	if (!isSymbolKey(value)) {
+		return getDisplayCharacter(value) ?? value;
+	}
+	if (useNameLigature) {
+		return getSymbolName(value);
+	}
 	const codepoint = getSymbolCodepoint(value);
 	return codepoint === undefined
 		? getSymbolName(value)
@@ -291,7 +297,9 @@ export const CharacterExplorer = ({
 	const matchingCharacters = useMemo(() => {
 		const normalized = normalizeSearchValue(deferredQuery);
 		const activeCharacters = explorerGroups[activeGroup] ?? [];
-		if (!normalized) return activeCharacters;
+		if (!normalized) {
+			return activeCharacters;
+		}
 		if (symbolSearch) {
 			const activeCharacterSet = new Set(activeCharacters);
 			return searchSymbolCatalog(symbolSearch, deferredQuery).filter((entry) =>
@@ -455,7 +463,9 @@ export const CharacterExplorer = ({
 		event.preventDefault();
 		nextIndex = Math.min(matchingCharacters.length - 1, Math.max(0, nextIndex));
 		const nextCharacter = matchingCharacters[nextIndex];
-		if (!nextCharacter) return;
+		if (!nextCharacter) {
+			return;
+		}
 
 		setSelected(nextCharacter);
 		rowVirtualizer.scrollToIndex(Math.floor(nextIndex / columnCount), {

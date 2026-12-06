@@ -15,7 +15,9 @@ class FailSafeLocalStorage extends ObservablePersistLocalStorage {
 	}
 
 	private write(action: () => void) {
-		if (this.failed) return;
+		if (this.failed) {
+			return;
+		}
 
 		try {
 			action();

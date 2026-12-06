@@ -14,7 +14,9 @@ const resolveFontSetFamily = ({
 	artifact,
 	registry,
 }: ResolveFontSetFamilyOptions): ResolvedFontSetFamily | undefined => {
-	if (!registry.license) return;
+	if (!registry.license) {
+		return;
+	}
 
 	return {
 		familyId: artifact.id,

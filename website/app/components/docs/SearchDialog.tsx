@@ -35,7 +35,9 @@ const renderResultContent = (value: string) => {
 			return null;
 		}
 
-		if (!part) return null;
+		if (!part) {
+			return null;
+		}
 
 		const key = `${offset}-${part}`;
 		offset += part.length;
@@ -82,7 +84,9 @@ export const SearchDialog = ({ open, onClose }: SearchDialogProps) => {
 					: undefined;
 
 	useEffect(() => {
-		if (!open) return;
+		if (!open) {
+			return;
+		}
 		if (trimmedQuery.length < 2) {
 			setResults([]);
 			setLoading(false);
@@ -99,7 +103,9 @@ export const SearchDialog = ({ open, onClose }: SearchDialogProps) => {
 				cache: retryCount > 0 ? 'reload' : 'default',
 			})
 				.then((response) => {
-					if (!response.ok) throw new Error('Search request failed');
+					if (!response.ok) {
+						throw new Error('Search request failed');
+					}
 					return response.json() as Promise<SearchResult[]>;
 				})
 				.then((data) => {

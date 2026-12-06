@@ -41,7 +41,9 @@ const AddToCollectionMenu = ({ font }: { font: FontSummary }) => {
 	const targetRef = useRef<HTMLButtonElement>(null);
 	const label = `Manage collections for ${font.family}`;
 	const restoreFocus = () => {
-		if (!createOpened && !manageOpened) targetRef.current?.focus();
+		if (!createOpened && !manageOpened) {
+			targetRef.current?.focus();
+		}
 	};
 
 	return (

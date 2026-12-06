@@ -18,13 +18,17 @@ const createCurrentProjectStore = (
 	const addItem = (
 		item: FontSetItem,
 	): 'added' | 'exists' | 'full' | 'not-ready' => {
-		if (!isReady()) return 'not-ready';
+		if (!isReady()) {
+			return 'not-ready';
+		}
 
 		const items = state$.peek();
 		if (items.some((current) => current.familyId === item.familyId)) {
 			return 'exists';
 		}
-		if (items.length >= MAX_FONT_SET_SIZE) return 'full';
+		if (items.length >= MAX_FONT_SET_SIZE) {
+			return 'full';
+		}
 
 		state$.unshift({ familyId: item.familyId });
 		return 'added';
@@ -33,12 +37,16 @@ const createCurrentProjectStore = (
 	const addItems = (
 		items: readonly FontSetItem[],
 	): { addedCount: number; limitReached: boolean } => {
-		if (!isReady()) return { addedCount: 0, limitReached: false };
+		if (!isReady()) {
+			return { addedCount: 0, limitReached: false };
+		}
 
 		const currentItems = state$.peek();
 		const existingIds = new Set(currentItems.map((item) => item.familyId));
 		const missingItems = items.filter((item) => {
-			if (existingIds.has(item.familyId)) return false;
+			if (existingIds.has(item.familyId)) {
+				return false;
+			}
 			existingIds.add(item.familyId);
 			return true;
 		});
@@ -59,14 +67,20 @@ const createCurrentProjectStore = (
 	};
 
 	const removeItem = (familyId: string) => {
-		if (!isReady()) return;
+		if (!isReady()) {
+			return;
+		}
 
 		const index = state$.peek().findIndex((item) => item.familyId === familyId);
-		if (index !== -1) state$[index].delete();
+		if (index !== -1) {
+			state$[index].delete();
+		}
 	};
 
 	const clear = () => {
-		if (isReady()) state$.set([]);
+		if (isReady()) {
+			state$.set([]);
+		}
 	};
 
 	return {

@@ -42,12 +42,16 @@ const CollectionFilter = ({ onChange, value }: CollectionFilterProps) => {
 			)
 		: collections;
 	const restoreFocus = () => {
-		if (!createOpened && !manageOpened) targetRef.current?.focus();
+		if (!createOpened && !manageOpened) {
+			targetRef.current?.focus();
+		}
 	};
 
 	// Wait for persistence before treating a missing selection as deleted.
 	useEffect(() => {
-		if (ready && value && !selectedCollection) onChange(null);
+		if (ready && value && !selectedCollection) {
+			onChange(null);
+		}
 	}, [onChange, ready, selectedCollection, value]);
 
 	return (

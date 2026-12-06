@@ -69,7 +69,9 @@ const selectRegistryPreviewLanguage = (
 	const languagesWithSamples = familyLanguages.filter((language) =>
 		language.sampleText?.short.trim(),
 	);
-	if (!languagesWithSamples.length) return;
+	if (!languagesWithSamples.length) {
+		return;
+	}
 
 	return (
 		languagesWithSamples.find(
@@ -114,7 +116,9 @@ const parseRegistryUnicodeRange = (value: string): UnicodeRange[] =>
 			const match = /^U\+([\dA-F]{1,6})(?:-([\dA-F]{1,6}))?$/iu.exec(
 				range.trim(),
 			);
-			if (!match) return [];
+			if (!match) {
+				return [];
+			}
 
 			const start = Number.parseInt(match[1] ?? '', 16);
 			const end = Number.parseInt(match[2] ?? match[1] ?? '', 16);
@@ -132,7 +136,9 @@ const includesCodepoint = (ranges: readonly UnicodeRange[], value: number) => {
 	while (lower <= upper) {
 		const middle = Math.floor((lower + upper) / 2);
 		const range = ranges[middle];
-		if (!range) return false;
+		if (!range) {
+			return false;
+		}
 		if (value < range[0]) {
 			upper = middle - 1;
 		} else if (value > range[1]) {
@@ -178,7 +184,9 @@ type RegistryCharacterGroups = Record<
 const getRegistryCharacterGroups = (
 	capabilities?: GetRegistrySourceCapabilitiesResponse,
 ): RegistryCharacterGroups | undefined => {
-	if (!capabilities) return;
+	if (!capabilities) {
+		return;
+	}
 
 	const groups: RegistryCharacterGroups = {
 		all: [],
@@ -193,8 +201,12 @@ const getRegistryCharacterGroups = (
 	)) {
 		for (let codepoint = start; codepoint <= end; codepoint += 1) {
 			const character = getUnicodeCharacter(codepoint);
-			if (!character) continue;
-			if (!isBrowsableCharacter(character)) continue;
+			if (!character) {
+				continue;
+			}
+			if (!isBrowsableCharacter(character)) {
+				continue;
+			}
 			groups.all.push(character);
 			if (/^\p{L}$/u.test(character)) {
 				groups.letters.push(character);
@@ -214,7 +226,9 @@ const getRegistryCharacterGroups = (
 };
 
 const getRegistrySourcePreviewStyle = (source?: RegistrySource) => {
-	if (!source) return {};
+	if (!source) {
+		return {};
+	}
 
 	return {
 		fontStyle: source.declaredVariant?.style ?? source.style,
@@ -231,7 +245,9 @@ const findUnmappedCharacters = (
 	capabilities?: GetRegistrySourceCapabilitiesResponse,
 	supportsCodepoint?: (value: number) => boolean,
 ): string[] => {
-	if (!capabilities) return [];
+	if (!capabilities) {
+		return [];
+	}
 	const isMapped =
 		supportsCodepoint ?? createRegistryCodepointMatcher(capabilities);
 
@@ -250,7 +266,9 @@ const getSupportedPreviewFallback = (
 	preferredText: string,
 	capabilities?: GetRegistrySourceCapabilitiesResponse,
 ) => {
-	if (!capabilities) return preferredText;
+	if (!capabilities) {
+		return preferredText;
+	}
 	if (findUnmappedCharacters(preferredText, capabilities).length === 0) {
 		return preferredText;
 	}

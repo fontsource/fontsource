@@ -100,13 +100,18 @@ const CurrentProjectPage = () => {
 		defaultValue: string,
 	) => {
 		const next = new URLSearchParams(searchParams);
-		if (value === defaultValue) next.delete(parameter);
-		else next.set(parameter, value);
+		if (value === defaultValue) {
+			next.delete(parameter);
+		} else {
+			next.set(parameter, value);
+		}
 		setSearchParams(next, { preventScrollReset: true });
 	};
 
 	const downloadZip = async () => {
-		if (!outputsReady || zipBusy) return;
+		if (!outputsReady || zipBusy) {
+			return;
+		}
 		const controller = new AbortController();
 		zipAbortController.current = controller;
 		setZipDownloadState('preparing');
@@ -140,7 +145,9 @@ const CurrentProjectPage = () => {
 	useEffect(() => () => zipAbortController.current?.abort(), []);
 
 	useEffect(() => {
-		if (!ready || !savedFamilySignature) return;
+		if (!ready || !savedFamilySignature) {
+			return;
+		}
 
 		const formData = new FormData();
 		formData.set('requestId', requestId);
@@ -154,20 +161,26 @@ const CurrentProjectPage = () => {
 	}, [itemFetcher.submit, ready, requestId, savedFamilySignature]);
 
 	const clearProject = () => {
-		if (zipBusy) return;
+		if (zipBusy) {
+			return;
+		}
 		store.clear();
 		setRemovedItem(undefined);
 		setClearConfirmationOpen(false);
 	};
 
 	const removeItem = (item: RemovedFontSetItem) => {
-		if (zipBusy) return;
+		if (zipBusy) {
+			return;
+		}
 		store.removeItem(item.familyId);
 		setRemovedItem(item);
 	};
 
 	const undoRemove = () => {
-		if (!removedItem) return;
+		if (!removedItem) {
+			return;
+		}
 		setReloadVersion((current) => current + 1);
 		store.addItem({ familyId: removedItem.familyId });
 		setRemovedItem(undefined);
@@ -354,7 +367,7 @@ const CurrentProjectPage = () => {
 					<section className={classes.fonts} aria-label="Selected fonts">
 						{savedFamilyIds.map((familyId) => {
 							const item = loadedItems.get(familyId);
-							if (item)
+							if (item) {
 								return (
 									<FontSetFamilyRow
 										key={familyId}
@@ -363,6 +376,7 @@ const CurrentProjectPage = () => {
 										onRemove={() => removeItem(item)}
 									/>
 								);
+							}
 							const family = formatFontLabel(familyId);
 							return (
 								<article className={classes.unavailableFontRow} key={familyId}>

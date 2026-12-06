@@ -89,9 +89,15 @@ const decodeName = (bytes: Uint8Array, platform: number): string => {
 
 // Prefer Windows US-English, then Unicode, then any Windows, then anything else.
 const versionScore = (platform: number, language: number): number => {
-	if (platform === 3 && language === 0x0409) return 0;
-	if (platform === 0) return 1;
-	if (platform === 3) return 2;
+	if (platform === 3 && language === 0x0409) {
+		return 0;
+	}
+	if (platform === 0) {
+		return 1;
+	}
+	if (platform === 3) {
+		return 2;
+	}
 	return 3;
 };
 
@@ -102,7 +108,9 @@ const readFontVersion = (
 	offset: number,
 	length: number,
 ): string | null => {
-	if (length < 6 || offset + length > buffer.byteLength) return null;
+	if (length < 6 || offset + length > buffer.byteLength) {
+		return null;
+	}
 
 	const count = data.getUint16(offset + 2);
 	const storageOffset = data.getUint16(offset + 4);
@@ -113,14 +121,20 @@ const readFontVersion = (
 
 	for (let index = 0; index < count; index += 1) {
 		const recordOffset = recordsOffset + index * 12;
-		if (recordOffset + 12 > offset + length) break;
-		if (data.getUint16(recordOffset + 6) !== 5) continue;
+		if (recordOffset + 12 > offset + length) {
+			break;
+		}
+		if (data.getUint16(recordOffset + 6) !== 5) {
+			continue;
+		}
 
 		const platform = data.getUint16(recordOffset);
 		const language = data.getUint16(recordOffset + 4);
 		const stringLength = data.getUint16(recordOffset + 8);
 		const stringOffset = stringsOffset + data.getUint16(recordOffset + 10);
-		if (stringOffset + stringLength > offset + length) continue;
+		if (stringOffset + stringLength > offset + length) {
+			continue;
+		}
 
 		const value = decodeName(
 			buffer.subarray(stringOffset, stringOffset + stringLength),
@@ -128,7 +142,9 @@ const readFontVersion = (
 		)
 			.replaceAll('\0', '')
 			.trim();
-		if (!value) continue;
+		if (!value) {
+			continue;
+		}
 
 		const score = versionScore(platform, language);
 		if (score < bestScore) {
@@ -162,7 +178,9 @@ const readLayoutFeatures = (
 	table: SfntTable | undefined,
 	tag: 'GSUB' | 'GPOS',
 ): string[] => {
-	if (!table) return [];
+	if (!table) {
+		return [];
+	}
 	tableRange(table, 0, 10, tag);
 
 	const featureListOffset = data.getUint16(table.offset + 6);
@@ -203,7 +221,9 @@ const readLayoutFeatures = (
 };
 
 const readSfntFace = (buffer: Uint8Array): SfntFace => {
-	if (buffer.byteLength < 12) throw new Error('Invalid SFNT file');
+	if (buffer.byteLength < 12) {
+		throw new Error('Invalid SFNT file');
+	}
 
 	const data = new DataView(
 		buffer.buffer,
@@ -239,7 +259,9 @@ const readSfntFace = (buffer: Uint8Array): SfntFace => {
 	}
 
 	const maxp = records.get('maxp');
-	if (!maxp) throw new Error('Font is missing the maxp table');
+	if (!maxp) {
+		throw new Error('Font is missing the maxp table');
+	}
 	tableRange(maxp, 0, 6, 'maxp');
 
 	return {

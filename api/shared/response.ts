@@ -1,7 +1,9 @@
 type ResponseBody = BodyInit | Uint8Array<ArrayBufferLike>;
 
 export const toResponseBody = (body: ResponseBody): BodyInit => {
-	if (!(body instanceof Uint8Array)) return body;
+	if (!(body instanceof Uint8Array)) {
+		return body;
+	}
 
 	if (
 		body.buffer instanceof ArrayBuffer &&

@@ -38,7 +38,9 @@ const measureGlyph = (
 	showLatinGuides: boolean,
 ) => {
 	const context = document.createElement('canvas').getContext('2d');
-	if (!context) return undefined;
+	if (!context) {
+		return undefined;
+	}
 
 	context.font = canvasFont;
 	const glyph = context.measureText(character);
@@ -113,7 +115,9 @@ export const GlyphSpecimen = ({
 	}, [canvasFont, character, showLatinGuides]);
 
 	useIsomorphicEffect(() => {
-		if (!metrics || metrics.fitted || !glyphRef.current) return;
+		if (!metrics || metrics.fitted || !glyphRef.current) {
+			return;
+		}
 
 		const bounds = glyphRef.current.getBBox();
 		const scale = Math.min(

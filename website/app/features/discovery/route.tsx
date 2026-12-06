@@ -8,7 +8,9 @@ export { links };
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData, location }) => {
 	const page = loaderData?.discovery;
-	if (!page) return ogMeta({});
+	if (!page) {
+		return ogMeta({});
+	}
 
 	return [
 		...ogMeta({

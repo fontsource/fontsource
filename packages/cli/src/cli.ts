@@ -31,8 +31,9 @@ cli
 	)
 	.action(async (fonts: string[], options: PackageBuildOptions) => {
 		try {
-			if (!options.inputs || !options.out)
+			if (!options.inputs || !options.out) {
 				throw new Error('Both --inputs and --out are required');
+			}
 			await buildPackages(fonts, options);
 			consola.success(`Built packages in ${options.out}`);
 		} catch (error) {
@@ -53,7 +54,9 @@ cli
 	)
 	.action(async (fonts: string[], options: DownloadOptions) => {
 		try {
-			if (!options.out) throw new Error('--out is required');
+			if (!options.out) {
+				throw new Error('--out is required');
+			}
 			await downloadPackages(fonts, options);
 			consola.success(`Assembled packages in ${options.out}`);
 		} catch (error) {

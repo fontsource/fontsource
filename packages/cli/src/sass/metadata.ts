@@ -39,8 +39,12 @@ const unicodeValue = (unicode: UnicodeRange) => {
 
 const defaultAxis = (metadata: Metadata) => {
 	const axes = Object.keys(metadata.variable);
-	if (axes.includes('wght')) return 'wght';
-	if (axes.includes('full')) return 'full';
+	if (axes.includes('wght')) {
+		return 'wght';
+	}
+	if (axes.includes('full')) {
+		return 'full';
+	}
 	return axes[0];
 };
 

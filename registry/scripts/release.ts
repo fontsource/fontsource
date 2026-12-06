@@ -44,8 +44,9 @@ export interface ReleaseOptions {
 function inside(root: string, path: string): string {
 	const result = resolve(root, path);
 	const child = relative(root, result);
-	if (!child || child.startsWith('..') || isAbsolute(child))
+	if (!child || child.startsWith('..') || isAbsolute(child)) {
 		throw new Error(`Path escapes release root: ${path}`);
+	}
 	return result;
 }
 
@@ -72,17 +73,23 @@ async function availableVersion(name: string, candidate: string, hash: string) {
 				signal: AbortSignal.timeout(30_000),
 			},
 		);
-		if (response.status === 404) return version;
-		if (!response.ok)
+		if (response.status === 404) {
+			return version;
+		}
+		if (!response.ok) {
 			throw new Error(
 				`Cannot resolve ${name}@${version}: npm returned ${response.status}`,
 			);
+		}
 		const published = PackageSchema.parse(await response.json());
-		if (published.name !== name || published.version !== version)
+		if (published.name !== name || published.version !== version) {
 			throw new Error(`npm package identity mismatch for ${name}@${version}`);
+		}
 		// An earlier run may have published without committing font-files. Reuse
 		// matching content; the publisher still verifies the complete tarball.
-		if (published.publishHash === hash) return version;
+		if (published.publishHash === hash) {
+			return version;
+		}
 		const [major, minor, patch] = version.split('.').map(Number);
 		version = `${major}.${minor}.${patch + 1}`;
 	}
@@ -96,19 +103,24 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 		await stat(output);
 		throw new Error('Release output must be a new directory');
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+			throw error;
+		}
 	}
 	if (!ids.length) {
 		const response = await fetch(new URL('/v1/registry/families', origin), {
 			signal: AbortSignal.timeout(30_000),
 		});
-		if (!response.ok)
+		if (!response.ok) {
 			throw new Error(`Registry request failed: ${response.status}`);
+		}
 		ids = RegistryFamiliesSchema.parse(await response.json()).map(
 			({ id }) => id,
 		);
 	}
-	for (const id of ids) RegistryIdParamSchema.parse({ id });
+	for (const id of ids) {
+		RegistryIdParamSchema.parse({ id });
+	}
 	const config = z
 		.object({ packages: z.array(z.string()).min(1) })
 		.parse(await json(join(repository, 'font-publish.json')));
@@ -125,13 +137,16 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 		for (const entry of await readdir(join(repository, root), {
 			withFileTypes: true,
 		})) {
-			if (!entry.isDirectory()) continue;
+			if (!entry.isDirectory()) {
+				continue;
+			}
 			const directory = join(root, entry.name);
 			const metadata = PackageSchema.parse(
 				await json(join(repository, directory, 'package.json')),
 			);
-			if (baseline.has(metadata.name))
+			if (baseline.has(metadata.name)) {
 				throw new Error(`Duplicate package ${metadata.name}`);
+			}
 			baseline.set(metadata.name, { path: directory, metadata });
 		}
 	}
@@ -153,15 +168,18 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 		const directory = join(output, 'packages', kind);
 		await mkdir(directory, { recursive: true });
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
-			if (!entry.isDirectory()) continue;
+			if (!entry.isDirectory()) {
+				continue;
+			}
 			const source = join(directory, entry.name);
 			const metadata = RegistryFamilyDetailSchema.parse(
 				await json(join(source, 'metadata.json')),
 			);
 			const pkg = PackageSchema.parse(await json(join(source, 'package.json')));
 			const expected = `@fontsource${kind === 'variable' ? '-variable' : ''}/${metadata.id}`;
-			if (pkg.name !== expected || entry.name !== metadata.id)
+			if (pkg.name !== expected || entry.name !== metadata.id) {
 				throw new Error('Generated package identity mismatch');
+			}
 			const previous = baseline.get(pkg.name);
 			const root =
 				kind === 'variable'
@@ -173,16 +191,20 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 						: metadata.provider === 'google'
 							? 'fonts/google'
 							: 'fonts/other';
-			if (!previous && !roots.has(root))
+			if (!previous && !roots.has(root)) {
 				throw new Error(`Missing font-files package root ${root}`);
+			}
 			const destination = previous?.path ?? join(root, metadata.id);
 			inside(repository, destination);
-			if (!/^[a-zA-Z0-9_./-]+$/.test(destination))
+			if (!/^[a-zA-Z0-9_./-]+$/.test(destination)) {
 				throw new Error(`Unsupported package directory ${destination}`);
+			}
 			pkg.version = previous?.metadata.version ?? '6.0.0';
-			if (previous?.metadata.publishHash)
+			if (previous?.metadata.publishHash) {
 				pkg.publishHash = previous.metadata.publishHash;
-			else delete pkg.publishHash;
+			} else {
+				delete pkg.publishHash;
+			}
 			await writeJson(join(source, 'package.json'), pkg);
 			const hash = await getHash(source);
 			const changed = hash !== previous?.metadata.publishHash;
@@ -221,8 +243,9 @@ if (import.meta.main) {
 			'registry-url': { type: 'string' },
 		},
 	});
-	if (!values['font-files'] || !values.out)
+	if (!values['font-files'] || !values.out) {
 		throw new Error('Specify --font-files and --out');
+	}
 	await planRelease(values.fonts?.split(',').filter(Boolean) ?? [], {
 		fontFiles: values['font-files'],
 		out: values.out,

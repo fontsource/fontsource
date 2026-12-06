@@ -13,7 +13,9 @@ export const handleError: HandleErrorFunction = (
 	error,
 	{ request, context },
 ) => {
-	if (request.signal.aborted) return;
+	if (request.signal.aborted) {
+		return;
+	}
 	console.error(error);
 	context
 		.get(cloudflareContext)

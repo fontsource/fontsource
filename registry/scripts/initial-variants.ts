@@ -40,8 +40,9 @@ export const initialVariants = (sources: Family['sources']) => {
 				(typeof weight === 'number' && style !== 'oblique'
 					? { weight, style }
 					: undefined);
-			if (variant)
+			if (variant) {
 				staticVariants.set(`${variant.weight}:${variant.style}`, variant);
+			}
 			continue;
 		}
 

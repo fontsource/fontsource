@@ -158,7 +158,9 @@ const readPackageArchive = async (
 
 	return new Map(
 		entries.flatMap((entry) => {
-			if (!entry.data) return [];
+			if (!entry.data) {
+				return [];
+			}
 
 			const filename =
 				entry.header.name === 'package/LICENSE'

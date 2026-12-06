@@ -24,7 +24,9 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 	const usedFamilies = new Set<string>();
 	for (const page of pages) {
 		const tag = page.routeState.tags;
-		if (!tag) continue;
+		if (!tag) {
+			continue;
+		}
 		const candidates = catalogFamilies.filter((family) =>
 			family.tags.includes(tag),
 		);
@@ -39,7 +41,9 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 			latinCandidates[0] ??
 			candidates.find((family) => !usedFamilies.has(family.id)) ??
 			candidates[0];
-		if (!family) continue;
+		if (!family) {
+			continue;
+		}
 		usedFamilies.add(family.id);
 		tagSpecimens[page.path] = {
 			id: family.id,

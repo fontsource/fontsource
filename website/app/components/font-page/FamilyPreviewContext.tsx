@@ -42,7 +42,9 @@ const compactHeadlineMaxSize = 56;
 
 const usePreviewEditor = () => {
 	const model = useContext(PreviewEditorContext);
-	if (!model) throw new Error('Preview editor context is unavailable');
+	if (!model) {
+		throw new Error('Preview editor context is unavailable');
+	}
 	return model;
 };
 
@@ -70,7 +72,9 @@ const PreviewRuntimeEffects = observer(() => {
 		const initialHeadline = model.initialTypography.headline;
 		const previousSize = initialHeadline.size;
 		const compactSize = Math.min(previousSize, compactHeadlineMaxSize);
-		if (compactSize === previousSize) return;
+		if (compactSize === previousSize) {
+			return;
+		}
 
 		initialHeadline.size = compactSize;
 		if (model.state$.typographyByMode.headline.size.peek() === previousSize) {
@@ -79,7 +83,9 @@ const PreviewRuntimeEffects = observer(() => {
 	}, [model]);
 
 	useEffect(() => {
-		if (!activeSource || hasCachedCapabilities) return;
+		if (!activeSource || hasCachedCapabilities) {
+			return;
+		}
 		const controller = new AbortController();
 		let current = true;
 		let capabilitiesUrl: URL;
@@ -106,10 +112,14 @@ const PreviewRuntimeEffects = observer(() => {
 				const response = await fetch(capabilitiesUrl, {
 					signal: controller.signal,
 				});
-				if (!response.ok) throw new Error('Capabilities unavailable');
+				if (!response.ok) {
+					throw new Error('Capabilities unavailable');
+				}
 				const sourceCapabilities: GetRegistrySourceCapabilitiesResponse =
 					await response.json();
-				if (!current) return;
+				if (!current) {
+					return;
+				}
 				batch(() => {
 					model.state$.capabilitiesBySource.set({
 						...model.state$.capabilitiesBySource.peek(),
@@ -124,7 +134,9 @@ const PreviewRuntimeEffects = observer(() => {
 					});
 				});
 			} catch {
-				if (!current) return;
+				if (!current) {
+					return;
+				}
 				model.state$.capabilitiesBySource.set({
 					...model.state$.capabilitiesBySource.peek(),
 					[activeSource.sha256]: null,
@@ -153,7 +165,9 @@ const PreviewRuntimeEffects = observer(() => {
 		const unchanged =
 			Object.keys(current).length === Object.keys(next).length &&
 			Object.entries(next).every(([tag, value]) => current[tag] === value);
-		if (!unchanged) model.state$.axisValues.set(next);
+		if (!unchanged) {
+			model.state$.axisValues.set(next);
+		}
 	}, [adjustableAxes, model]);
 
 	useEffect(() => {
@@ -170,7 +184,9 @@ const PreviewRuntimeEffects = observer(() => {
 	useEffect(() => {
 		const values = model.state$.featureValues.peek();
 		const missing = featureTags.filter((tag) => values[tag] === undefined);
-		if (!missing.length) return;
+		if (!missing.length) {
+			return;
+		}
 		model.state$.featureValues.set({
 			...values,
 			...Object.fromEntries(
@@ -219,7 +235,9 @@ const PreviewProvider = ({
 	const state$ = useObservable(setup.editorValue);
 	// History state survives reloads but is unavailable to the server.
 	useMount(() => {
-		if (!location.state) return;
+		if (!location.state) {
+			return;
+		}
 
 		const previewText = location.state?.previewText;
 		const language = languages.find(

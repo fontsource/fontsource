@@ -14,7 +14,9 @@ const filenameKey = (filename: string): string =>
 	filename.normalize('NFC').toLowerCase();
 
 const appendSequence = (filename: string, sequence: number): string => {
-	if (sequence === 1) return filename;
+	if (sequence === 1) {
+		return filename;
+	}
 
 	const lastSlash = filename.lastIndexOf('/');
 	const lastDot = filename.lastIndexOf('.');
@@ -55,7 +57,9 @@ export const resolveConversionArtifacts = (
 			}
 
 			usedFilenames.add(filenameKey(filename));
-			if (filename !== result.filename) renamedArtifactCount++;
+			if (filename !== result.filename) {
+				renamedArtifactCount++;
+			}
 			artifacts.push({ ...result, filename, sourceId: source.sourceId });
 		}
 	}

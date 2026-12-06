@@ -79,8 +79,9 @@ export const resolveFontRequest = async (
 		? undefined
 		: await getPublishedVersions(parsedTag.id, parsedTag.isVariable);
 	// Preserve the legacy unknown-family response when no package versions exist.
-	if (versions?.length === 0 && !(await getFontById(c, parsedTag.id)))
+	if (versions?.length === 0 && !(await getFontById(c, parsedTag.id))) {
 		throw notFound('Not Found. Font does not exist.');
+	}
 	const version = versions
 		? resolveVersionTag(parsedTag.version, versions)
 		: parsedTag.version;
@@ -93,13 +94,16 @@ export const resolveFontRequest = async (
 		};
 	}
 	const metadata = await getFontById(c, tag.id);
-	if (!metadata) throw notFound('Not Found. Font does not exist.');
+	if (!metadata) {
+		throw notFound('Not Found. Font does not exist.');
+	}
 	const axes =
 		metadata.variable && typeof metadata.variable === 'object'
 			? metadata.variable
 			: undefined;
-	if (tag.isVariable && !axes)
+	if (tag.isVariable && !axes) {
 		throw notFound(`Not Found. Variable metadata for ${tag.id} not found.`);
+	}
 	return { tag, metadata, axes };
 };
 
@@ -322,7 +326,9 @@ const findManifestSource = (
 ): string | undefined => {
 	const sources = manifest.faces.flatMap((face) => face.sources);
 	const filename = `${tag.id}-${file}`;
-	if (sources.some((source) => source.filename === filename)) return file;
+	if (sources.some((source) => source.filename === filename)) {
+		return file;
+	}
 	// Desktop downloads are decoded from the actual static WOFF2; the builder selects TTF or OTF.
 	if (!tag.isVariable && (file.endsWith('.ttf') || file.endsWith('.otf'))) {
 		const woff2 = `${file.slice(0, -4)}.woff2`;
@@ -331,8 +337,9 @@ const findManifestSource = (
 				(source) =>
 					source.format === 'woff2' && source.filename === `${tag.id}-${woff2}`,
 			)
-		)
+		) {
 			return woff2;
+		}
 	}
 	return undefined;
 };
@@ -374,9 +381,12 @@ export const getBinaryAsset = async (
 				resolveFontPackageManifest(resolved.metadata, resolved.axes),
 				{ file, isVariable: resolved.tag.isVariable },
 			)?.sourceFilename;
-	if (!sourceFilename) throw notFound('Not Found. File does not exist.');
-	if (pinnedVersion && !resolved.manifest)
+	if (!sourceFilename) {
+		throw notFound('Not Found. File does not exist.');
+	}
+	if (pinnedVersion && !resolved.manifest) {
 		await ensurePublishedPinnedAsset(resolved, file, sourceFilename);
+	}
 
 	// For pinned versions, the fast-path already checked R2 and missed,
 	// so skip straight to build. For floating versions, try R2 with the resolved version.

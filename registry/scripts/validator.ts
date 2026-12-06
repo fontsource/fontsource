@@ -121,7 +121,9 @@ const expandRanges = (
 	const values = new Set<number>();
 	for (const range of ranges) {
 		const [start, end] = numericRange(range);
-		for (let value = start; value <= end; value += 1) values.add(value);
+		for (let value = start; value <= end; value += 1) {
+			values.add(value);
+		}
 	}
 	return values;
 };
@@ -170,8 +172,9 @@ const publishedAxisKeys = (
 export class MissingDistributionSourceError extends Error {}
 
 const requireOneSource = (count: number, message: string): void => {
-	if (count === 0)
+	if (count === 0) {
 		throw new MissingDistributionSourceError(`${message} (none found)`);
+	}
 	assert(count === 1, `${message} (found ${count})`);
 };
 
@@ -195,7 +198,9 @@ export const resolveDistributionSources = (
 	}));
 	const staticVariants = distribution.static?.map((variant) => {
 		const staticMatches = fonts.filter(({ font, source }) => {
-			if (font.axes.length > 0) return false;
+			if (font.axes.length > 0) {
+				return false;
+			}
 			return source.variant
 				? source.variant.weight === variant.weight &&
 						source.variant.style === variant.style
@@ -207,7 +212,9 @@ export const resolveDistributionSources = (
 		}
 
 		const variableMatches = fonts.filter(({ font, source }) => {
-			if (font.axes.length === 0) return false;
+			if (font.axes.length === 0) {
+				return false;
+			}
 			return (
 				fontSupportsWeight(font, variant.weight) &&
 				(fontSupportsStyle(font, variant.style) ||
@@ -232,8 +239,9 @@ export const resolveDistributionSources = (
 				font.axes.length === 0 ||
 				(!fontSupportsStyle(font, variant.style) &&
 					source.variant?.style !== variant.style)
-			)
+			) {
 				return false;
+			}
 			return publishedAxisKeys(font).has(variant.axisKey);
 		});
 		requireOneSource(
@@ -481,7 +489,9 @@ const validateSubset = async (
 		subsetDefinitionSchema,
 	);
 	validateRanges(definition.ranges, id);
-	if (!definition.slices) return definition;
+	if (!definition.slices) {
+		return definition;
+	}
 	assertSortedUnique(
 		definition.slices,
 		(slice) => String(Number(slice.id)).padStart(8, '0'),
@@ -514,15 +524,21 @@ export const listFiles = async (root: string): Promise<string[]> =>
 export const listFamilyKeys = async (root: string): Promise<string[]> => {
 	const keys: string[] = [];
 	const familiesRoot = join(root, 'families');
-	if (!(await pathExists(familiesRoot))) return keys;
+	if (!(await pathExists(familiesRoot))) {
+		return keys;
+	}
 	for (const provider of await readdir(familiesRoot, {
 		withFileTypes: true,
 	})) {
-		if (!provider.isDirectory()) continue;
+		if (!provider.isDirectory()) {
+			continue;
+		}
 		for (const family of await readdir(join(familiesRoot, provider.name), {
 			withFileTypes: true,
 		})) {
-			if (family.isDirectory()) keys.push(`${provider.name}/${family.name}`);
+			if (family.isDirectory()) {
+				keys.push(`${provider.name}/${family.name}`);
+			}
 		}
 	}
 	return keys.toSorted(compareStrings);
@@ -530,7 +546,9 @@ export const listFamilyKeys = async (root: string): Promise<string[]> => {
 
 export const listSubsetIds = async (root: string): Promise<string[]> => {
 	const subsetsRoot = join(root, 'subsets');
-	if (!(await pathExists(subsetsRoot))) return [];
+	if (!(await pathExists(subsetsRoot))) {
+		return [];
+	}
 	return (await readdir(subsetsRoot))
 		.filter((filename) => filename.endsWith('.json'))
 		.map((filename) => filename.slice(0, -5))
@@ -575,7 +593,9 @@ export const validateRegistry = async (root: string): Promise<void> => {
 		languageCatalogSchema,
 	);
 	for (const [id, language] of Object.entries(languages)) {
-		if (!language.requiredCodepoints) continue;
+		if (!language.requiredCodepoints) {
+			continue;
+		}
 		deepStrictEqual(
 			language.requiredCodepoints,
 			Array.from(new Set(language.requiredCodepoints)).toSorted(
@@ -686,7 +706,9 @@ export const validateRegistry = async (root: string): Promise<void> => {
 			'article.en-US.md',
 		]) {
 			const path = `families/${family}/${filename}`;
-			if (await pathExists(join(root, path))) allowed.add(path);
+			if (await pathExists(join(root, path))) {
+				allowed.add(path);
+			}
 		}
 	}
 	for (const path of await listFiles(root)) {

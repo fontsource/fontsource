@@ -5,12 +5,18 @@ const quote = (value: string): string =>
 	`'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('#{', '\\#{').replaceAll('\n', '\\a ')}'`;
 
 const sass = (value: unknown): string => {
-	if (value == null) return 'null';
-	if (typeof value === 'string') return quote(value);
-	if (typeof value === 'number' || typeof value === 'boolean')
+	if (value == null) {
+		return 'null';
+	}
+	if (typeof value === 'string') {
+		return quote(value);
+	}
+	if (typeof value === 'number' || typeof value === 'boolean') {
 		return String(value);
-	if (Array.isArray(value))
+	}
+	if (Array.isArray(value)) {
 		return value.length ? `(${value.map(sass).join(', ')},)` : '()';
+	}
 	return `(${Object.entries(value)
 		.map(([key, item]) => `${quote(key)}: ${sass(item)}`)
 		.join(', ')})`;

@@ -2,16 +2,28 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null;
 
 const getResponseStatus = (error: unknown): number | undefined => {
-	if (error instanceof Response) return error.status;
-	if (!isRecord(error)) return;
-	if (typeof error.status === 'number') return error.status;
+	if (error instanceof Response) {
+		return error.status;
+	}
+	if (!isRecord(error)) {
+		return;
+	}
+	if (typeof error.status === 'number') {
+		return error.status;
+	}
 
 	const data = error.data;
-	if (isRecord(data) && typeof data.status === 'number') return data.status;
+	if (isRecord(data) && typeof data.status === 'number') {
+		return data.status;
+	}
 
 	const init = error.init;
-	if (typeof init === 'number') return init;
-	if (isRecord(init) && typeof init.status === 'number') return init.status;
+	if (typeof init === 'number') {
+		return init;
+	}
+	if (isRecord(init) && typeof init.status === 'number') {
+		return init.status;
+	}
 };
 
 const isAbortError = (error: unknown) =>
@@ -25,8 +37,12 @@ const loadOptionalRegistryData = async <T>(
 	try {
 		return await request;
 	} catch (error) {
-		if (signal?.aborted || isAbortError(error)) throw error;
-		if (getResponseStatus(error) === 404) return undefined;
+		if (signal?.aborted || isAbortError(error)) {
+			throw error;
+		}
+		if (getResponseStatus(error) === 404) {
+			return undefined;
+		}
 		throw new Response(`${resource} is temporarily unavailable.`, {
 			status: 503,
 			statusText: 'Service Unavailable',
@@ -42,7 +58,9 @@ const loadRequiredRegistryData = async <T>(
 	try {
 		return await request;
 	} catch (error) {
-		if (signal?.aborted || isAbortError(error)) throw error;
+		if (signal?.aborted || isAbortError(error)) {
+			throw error;
+		}
 		const status = getResponseStatus(error);
 		if (status === 404) {
 			throw new Response(`${resource} was not found.`, {

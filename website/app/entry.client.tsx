@@ -30,9 +30,13 @@ startTransition(() => {
 		<StrictMode>
 			<HydratedRouter
 				onError={(error, { pattern, errorInfo }) => {
-					if (!import.meta.env.PROD) return;
+					if (!import.meta.env.PROD) {
+						return;
+					}
 					const response = isRouteErrorResponse(error) ? error : undefined;
-					if (response && response.status < 500) return;
+					if (response && response.status < 500) {
+						return;
+					}
 					// Capture the API message instead of the router response's object keys.
 					const exception = response
 						? new Error(

@@ -36,9 +36,13 @@ type ElementWithCodeProps = {
 };
 
 const getNodeText = (node: ReactNode): string => {
-	if (typeof node === 'string' || typeof node === 'number') return String(node);
+	if (typeof node === 'string' || typeof node === 'number') {
+		return String(node);
+	}
 
-	if (Array.isArray(node)) return node.map(getNodeText).join('');
+	if (Array.isArray(node)) {
+		return node.map(getNodeText).join('');
+	}
 
 	if (isValidElement<ElementWithCodeProps>(node)) {
 		return getNodeText(node.props.children);
@@ -160,8 +164,9 @@ export const CodePre = ({
 export const CodeMdx = (props: CodeProps) => {
 	const language = getLanguageFromClassName(props.className);
 
-	if (language === '')
+	if (language === '') {
 		return <MantineCode className={classes['inline-code']} {...props} />;
+	}
 
 	const code = props.children?.toString().trim() ?? '';
 

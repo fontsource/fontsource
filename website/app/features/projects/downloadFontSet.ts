@@ -46,7 +46,9 @@ const getArchive = async (familyId: string, signal?: AbortSignal) => {
 			await delay(Math.min(Math.max(retryAfter, 1), 5) * 1000, signal);
 			continue;
 		}
-		if (!response.ok) throw new Error(`Unable to download ${familyId}`);
+		if (!response.ok) {
+			throw new Error(`Unable to download ${familyId}`);
+		}
 
 		const contentLength = Number(response.headers.get('Content-Length'));
 		if (contentLength > MAX_ARCHIVE_BYTES) {
@@ -95,13 +97,18 @@ const createFontSetArchive = async (
 	let expandedBytes = 0;
 
 	for (const [index, item] of items.entries()) {
-		if (signal?.aborted) throw abortError();
+		if (signal?.aborted) {
+			throw abortError();
+		}
 		const archive = await getFamilyArchive(item.familyId, signal);
 		const familyFiles = await new Promise<Record<string, Uint8Array>>(
 			(resolve, reject) => {
 				unzip(archive, (error, result) => {
-					if (error) reject(error);
-					else resolve(result);
+					if (error) {
+						reject(error);
+					} else {
+						resolve(result);
+					}
 				});
 			},
 		);
@@ -109,7 +116,9 @@ const createFontSetArchive = async (
 
 		for (const [path, contents] of Object.entries(familyFiles)) {
 			const safePath = safeArchivePath(path);
-			if (!safePath) continue;
+			if (!safePath) {
+				continue;
+			}
 			expandedBytes += contents.byteLength;
 			if (expandedBytes > maxExpandedBytes) {
 				throw new FontSetArchiveError('Font set is too large', 'too-large');
@@ -119,11 +128,16 @@ const createFontSetArchive = async (
 		onProgress(index + 1);
 	}
 
-	if (signal?.aborted) throw abortError();
+	if (signal?.aborted) {
+		throw abortError();
+	}
 	const data = await new Promise<Uint8Array>((resolve, reject) => {
 		zip(files, { consume: true, level: 6 }, (error, result) => {
-			if (error) reject(error);
-			else resolve(result);
+			if (error) {
+				reject(error);
+			} else {
+				resolve(result);
+			}
 		});
 	});
 

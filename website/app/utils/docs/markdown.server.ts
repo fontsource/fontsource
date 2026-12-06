@@ -67,7 +67,9 @@ const renderAllDocsMarkdown = async () => {
 };
 
 const getDocsPageMarkdown = (page: MarkdownPage) => {
-	if (!cacheDocsMarkdown) return renderDocsPageMarkdown(page);
+	if (!cacheDocsMarkdown) {
+		return renderDocsPageMarkdown(page);
+	}
 
 	let text = markdownCache.get(page.url);
 	if (!text) {
@@ -79,7 +81,9 @@ const getDocsPageMarkdown = (page: MarkdownPage) => {
 };
 
 export const getAllDocsMarkdown = () => {
-	if (!cacheDocsMarkdown) return renderAllDocsMarkdown();
+	if (!cacheDocsMarkdown) {
+		return renderAllDocsMarkdown();
+	}
 
 	allDocsMarkdown ??= renderAllDocsMarkdown();
 	return allDocsMarkdown;
@@ -89,10 +93,14 @@ export const getDocsMarkdownResponse = async (pathname: string) => {
 	let page: ReturnType<typeof source.getPage>;
 	try {
 		const route = getMarkdownRoute(pathname);
-		if (!route) return null;
+		if (!route) {
+			return null;
+		}
 		page = source.getPage(route.split('/').filter(Boolean));
 	} catch (error) {
-		if (!(error instanceof URIError)) throw error;
+		if (!(error instanceof URIError)) {
+			throw error;
+		}
 		return new Response('Not found', { status: 404 });
 	}
 

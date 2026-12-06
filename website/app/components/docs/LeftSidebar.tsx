@@ -33,10 +33,16 @@ const containsCurrentPage = (
 	node: PageTree.Node,
 	currentPath: string,
 ): boolean => {
-	if (node.type === 'page') return currentPath === node.url;
-	if (node.type !== 'folder') return false;
+	if (node.type === 'page') {
+		return currentPath === node.url;
+	}
+	if (node.type !== 'folder') {
+		return false;
+	}
 
-	if (node.index && currentPath === node.index.url) return true;
+	if (node.index && currentPath === node.index.url) {
+		return true;
+	}
 
 	return node.children.some((child) => containsCurrentPage(child, currentPath));
 };
@@ -165,7 +171,9 @@ const RootSection = ({
 			);
 		case 'folder': {
 			const url = firstInternalPageUrl(node);
-			if (!url) return null;
+			if (!url) {
+				return null;
+			}
 
 			const active = containsCurrentPage(node, currentPath);
 
@@ -189,12 +197,16 @@ const RootSection = ({
 const LeftSidebar = ({ tree, toggle }: LeftSidebarProps) => {
 	const serialized = useRouteLoaderData<LayoutData>('routes/docs')?.pageTree;
 	const pageTree = useMemo(() => {
-		if (tree) return tree;
+		if (tree) {
+			return tree;
+		}
 		return serialized ? deserializePageTree(serialized) : undefined;
 	}, [serialized, tree]);
 	const location = useLocation();
 
-	if (!pageTree) return null;
+	if (!pageTree) {
+		return null;
+	}
 
 	const currentPath = normalizePathname(location.pathname);
 	const activeFolder = activeRootFolder(pageTree, currentPath);

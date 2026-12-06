@@ -24,8 +24,9 @@ vi.mock('execa', async (importOriginal) => {
 				args: string[],
 				options?: { cwd?: string; env?: Record<string, string> },
 			) => {
-				if (command === 'npm' && args[0] === 'pack')
+				if (command === 'npm' && args[0] === 'pack') {
 					return actual.execa(command, args, options);
+				}
 				if (command === 'npm' && args[0] === 'view') {
 					const integrity = registry.versions.get(args[1]);
 					return integrity
@@ -41,12 +42,13 @@ vi.mock('execa', async (importOriginal) => {
 						.basename(args[1])
 						.replace(/-(\d+\.\d+\.\d+)\.tgz$/, '@$1');
 					registry.credentials.push(options?.env?.NPM_CONFIG_USERCONFIG ?? '');
-					if (registry.fail.has(name))
+					if (registry.fail.has(name)) {
 						return {
 							exitCode: 1,
 							stdout: '',
 							stderr: 'Controlled network failure',
 						};
+					}
 					registry.published.push(name);
 					registry.versions.set(
 						name,
@@ -113,8 +115,9 @@ it('publishes a finalized tarball and accepts an identical interrupted-run retry
 	await fs.writeFile(manifestPath, original);
 	expect((await publishPackages('patch', options)).published).toHaveLength(1);
 	expect(registry.published).toEqual(['font-test@6.0.1']);
-	for (const file of registry.credentials)
+	for (const file of registry.credentials) {
 		expect(await fs.pathExists(file)).toBe(false);
+	}
 }, 15000);
 
 it('rejects a conflicting published payload and restores the local baseline', async () => {
@@ -155,6 +158,7 @@ it('reports partial failure, keeps only verified baselines, and cleans credentia
 	expect(
 		await fs.readJson(path.join(root, 'packages/other/package.json')),
 	).toEqual({ name: 'other-test', version: '6.0.0' });
-	for (const file of registry.credentials)
+	for (const file of registry.credentials) {
 		expect(await fs.pathExists(file)).toBe(false);
+	}
 });
