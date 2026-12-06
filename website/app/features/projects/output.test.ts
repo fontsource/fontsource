@@ -10,6 +10,7 @@ const baseItem: ResolvedFontSetFamily = {
 	designer: 'Undercase Type',
 	packageName: '@fontsource-variable/fraunces',
 	packageVersion: '5.3.0',
+	versions: { variable: '5.3.0' },
 	fontFamily: 'Fraunces Variable',
 	previewText: 'Make something memorable.',
 	license: {
