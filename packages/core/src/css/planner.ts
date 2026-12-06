@@ -106,17 +106,11 @@ const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
 		return [style === 'normal' ? `${axisKey}.css` : `${axisKey}-${style}.css`];
 	}
 
-	const assetFilenames = isAggregateFace
-		? [
-				style === 'normal'
-					? `${face.weight}.css`
-					: `${face.weight}-${style}.css`,
-			]
-		: [];
+	const suffix = style === 'normal' ? '' : `-${style}`;
+	const assetFilenames = isAggregateFace ? [`${face.weight}${suffix}.css`] : [];
 
 	// Named subsets and full-repertoire builds keep their direct entrypoints.
 	if (!isSlice) {
-		const suffix = style === 'normal' ? '' : `-${style}`;
 		assetFilenames.push(
 			`${face.subset}${suffix}.css`,
 			`${face.subset}-${face.weight}${suffix}.css`,
