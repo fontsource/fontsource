@@ -32,7 +32,11 @@ import {
 	parseFontTag,
 	resolveVersionTag,
 } from '../font-tag.ts';
-import { getFontById, getPublishedVersions } from '../metadata/store.ts';
+import {
+	getFontById,
+	getPublishedPackages,
+	getPublishedVersions,
+} from '../metadata/store.ts';
 
 interface ResolvedAssetTag extends Omit<ParsedFontTag, 'version'> {
 	/** The version string as originally requested (e.g. "latest", "1", "1.2"). */
@@ -251,24 +255,30 @@ const respondWithBinary = (
 export const getDownloadAsset = async (
 	c: Context<AppEnv>,
 	id: string,
+	selection?: { static?: string; variable?: string },
 ): Promise<Response> => {
-	const [staticVersions, variableVersions] = await Promise.all([
-		getPublishedVersions(id, false),
-		getPublishedVersions(id, true),
-	]);
-	const staticVersion =
-		staticVersions.length > 0
-			? resolveVersionTag('latest', staticVersions)
-			: undefined;
-	const variableVersion = variableVersions.length
-		? resolveVersionTag('latest', variableVersions)
-		: undefined;
+	const pinned = Boolean(selection?.static || selection?.variable);
+	let staticVersion = selection?.static;
+	let variableVersion = selection?.variable;
+	if (!pinned) {
+		const [s, v] = await Promise.all([
+			getPublishedVersions(id, false),
+			getPublishedVersions(id, true),
+		]);
+		staticVersion = s.length ? resolveVersionTag('latest', s) : undefined;
+		variableVersion = v.length ? resolveVersionTag('latest', v) : undefined;
+	}
 	if (!staticVersion && !variableVersion) {
 		throw notFound(
 			'Unable to resolve download: no published versions available',
 		);
 	}
-	const downloadKey = getDownloadKey(id, staticVersion, variableVersion);
+	const downloadKey = getDownloadKey(
+		id,
+		staticVersion,
+		variableVersion,
+		pinned,
+	);
 	const readDownload = () =>
 		getStoredBinaryObject(c, downloadKey, c.req.raw.headers);
 	const respond = (asset: StoredBinaryAsset) =>
@@ -286,7 +296,19 @@ export const getDownloadAsset = async (
 		return respond(existing);
 	}
 
+	if (pinned) {
+		// Cached exact pairs remain readable. Only the promoted pair may start a new build.
+		const current = (await getPublishedPackages(c))[id];
+		if (
+			!current ||
+			current.static !== staticVersion ||
+			current.variable !== variableVersion
+		) {
+			throw notFound('Not Found. Download selection is not available.');
+		}
+	}
 	const build = await startDownloadBuild(c, {
+		...(pinned && { pinned: true }),
 		mode: 'download',
 		staticVersion,
 		variableVersion,

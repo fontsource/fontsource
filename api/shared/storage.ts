@@ -8,7 +8,11 @@ export const getDownloadKey = (
 	id: string,
 	staticVersion?: string,
 	variableVersion?: string,
+	pinned = false,
 ): string => {
+	if (pinned) {
+		return `downloads/${id}/static-${staticVersion ?? 'none'}/variable-${variableVersion ?? 'none'}.zip`;
+	}
 	if (!staticVersion) {
 		if (!variableVersion) {
 			throw new Error(`Download version required for ${id}`);

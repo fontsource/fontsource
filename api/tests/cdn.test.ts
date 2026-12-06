@@ -532,6 +532,31 @@ describe('cdn routes', () => {
 		);
 	});
 
+	it('builds only the verified version pair and preserves an already prepared exact archive', async () => {
+		const url =
+			'https://fontsource.test/v1/download/recursive?static=5.0.0&variable=5.0.0';
+		const wrong = await dispatch(
+			url.replace('variable=5.0.0', 'variable=5.0.1'),
+		);
+		expect(wrong.response.status).toBe(404);
+		await wrong.settle();
+		const first = await dispatch(url);
+		expect(first.response.status).toBe(202);
+		await first.settle();
+		await testEnv.FONTS.put(
+			'downloads/recursive/static-5.0.0/variable-5.0.0.zip',
+			'verified pair',
+		);
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({ recursive: { static: '6.0.0' } }),
+		);
+		clearMetadataCachesForTest();
+		const ready = await dispatch(url);
+		expect(ready.response.status).toBe(200);
+		expect(await ready.response.text()).toBe('verified pair');
+		await ready.settle();
+	});
 	it('does not expose exact-version download aliases', async () => {
 		const builder = installArtifactBuilderMock(testEnv);
 		const [staticZipResult, variableZipResult] = await Promise.all([
