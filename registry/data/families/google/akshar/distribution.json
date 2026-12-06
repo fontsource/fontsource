@@ -40,6 +40,14 @@
 	],
 	"variable": [
 		{
+			"axisKey": "CTRS",
+			"style": "normal"
+		},
+		{
+			"axisKey": "full",
+			"style": "normal"
+		},
+		{
 			"axisKey": "wght",
 			"style": "normal"
 		}
