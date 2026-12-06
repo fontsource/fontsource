@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import {
 	createFontContext,
@@ -223,6 +223,12 @@ const SLICING_BY_SUBSET: Readonly<Partial<Record<string, string>>> = {
 	korean: 'korean-web',
 };
 
+const getSlicing = (subsets: string[]) =>
+	subsets.flatMap((subset) => {
+		const definition = SLICING_BY_SUBSET[subset];
+		return definition ? [{ subset, definition }] : [];
+	});
+
 // Family → subset → reviewed reason. Absence from a distribution is not an opt-out.
 const SUBSET_EXCLUSIONS: Record<string, Record<string, string>> = {};
 
@@ -287,10 +293,7 @@ const createGoogleDistribution = (
 		}
 	}
 
-	const slicing = subsets.flatMap((subset) => {
-		const definition = SLICING_BY_SUBSET[subset];
-		return definition ? [{ definition, subset }] : [];
-	});
+	const slicing = getSlicing(subsets);
 	if (slicing.length > 1) {
 		throw new Error(`${google.name} has multiple slicing subsets`);
 	}
@@ -714,6 +717,7 @@ const syncGoogleSubsets = async (
 	distributionPath: string,
 	subsets: string[],
 	declared: readonly string[],
+	warnings: string[],
 ): Promise<void> => {
 	const distribution = familyDistributionSchema.parse(
 		await readJson(distributionPath),
@@ -724,22 +728,21 @@ const syncGoogleSubsets = async (
 	const mapped = new Set(characters.subsets.map(({ id }) => id));
 	for (const subset of mapped) {
 		if (!declared.includes(subset))
-			logger.warn(`${id}: retaining undeclared subset ${subset}`);
+			warnings.push(`${id}: retaining undeclared subset ${subset}`);
 	}
-	const additions = subsets.filter((subset) => {
-		if (mapped.has(subset)) return false;
-		const definition = SLICING_BY_SUBSET[subset];
-		if (definition) {
-			if (characters.slicing) {
-				logger.warn(
-					`${id}: cannot add ${subset} alongside ${characters.slicing.subset} slicing`,
-				);
-				return false;
-			}
-			characters.slicing = { subset, definition };
+	const missing = subsets.filter((subset) => !mapped.has(subset));
+	const sliced = getSlicing(missing);
+	let additions = missing;
+	if (sliced.length) {
+		if (characters.slicing || sliced.length > 1) {
+			warnings.push(
+				`${id}: review conflicting slicing before adding ${sliced.map(({ subset }) => subset).join(', ')}`,
+			);
+			additions = missing.filter((subset) => !SLICING_BY_SUBSET[subset]);
+		} else {
+			characters.slicing = sliced[0];
 		}
-		return true;
-	});
+	}
 	if (!additions.length) return;
 	characters.subsets.push(...additions.map((id) => ({ id, definition: id })));
 	characters.subsets.sort((a, b) => compareStrings(a.id, b.id));
@@ -757,6 +760,7 @@ const writeFamily = async (
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 	isNew: boolean,
 	definitions: ReadonlySet<string>,
+	warnings: string[],
 ): Promise<void> => {
 	const { directory, family: google, files } = source;
 	const license = LICENSES[google.license];
@@ -844,7 +848,7 @@ const writeFamily = async (
 			if (subset === 'menu' || SUBSET_EXCLUSIONS[id]?.[subset]) return false;
 			const slicing = SLICING_BY_SUBSET[subset];
 			if (!definitions.has(subset) || (slicing && !definitions.has(slicing))) {
-				logger.warn(`${id}: missing subset definition for ${subset}`);
+				warnings.push(`${id}: missing subset definition for ${subset}`);
 				return false;
 			}
 			return true;
@@ -857,7 +861,13 @@ const writeFamily = async (
 			createGoogleDistribution(google, sources, subsets),
 		);
 	} else {
-		await syncGoogleSubsets(id, distributionPath, subsets, google.subsets);
+		await syncGoogleSubsets(
+			id,
+			distributionPath,
+			subsets,
+			google.subsets,
+			warnings,
+		);
 	}
 	await writeJson(outputFamilyPath, family);
 	if (licensePath) {
@@ -906,6 +916,7 @@ export const generateGoogle = async (
 	}
 	await writeJson(join(root, 'languages.json'), languageCatalog);
 
+	const warnings: string[] = [];
 	const familyIds = new Set(previousFamilyIds);
 	const ctx = createFontContext();
 	const matchLanguages = createLanguageMatcher(languageCatalog);
@@ -927,6 +938,7 @@ export const generateGoogle = async (
 				matchLanguages,
 				isNew,
 				definitions,
+				warnings,
 			);
 			familyIds.add(id);
 			const processed = index + 1;
@@ -938,6 +950,13 @@ export const generateGoogle = async (
 		}
 	} finally {
 		ctx.destroy();
+	}
+
+	if (warnings.length) {
+		const report = `Google subset reconciliation:\n${warnings.map((message) => `- ${message}`).join('\n')}\n`;
+		logger.warn(report);
+		if (process.env.REGISTRY_SYNC_SUMMARY)
+			await appendFile(process.env.REGISTRY_SYNC_SUMMARY, report);
 	}
 
 	for (const id of previousFamilyIds) {

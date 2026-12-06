@@ -176,6 +176,7 @@ fonts {
   full_name: "Abel Regular"
   copyright: "Copyright Abel"
 }
+subsets: "symbols2"
 subsets: "latin"
 subsets: "menu"
 primary_script: "Latn"
@@ -783,6 +784,13 @@ describe('registry ingestion', () => {
 			metadataPath,
 			`${await readFile(metadataPath, 'utf8')}\nsubsets: "japanese"\n`,
 		);
+		// NAM can catch up to an existing declaration without a family revision.
+		await writeFixture(
+			nam.repository,
+			'Lib/gfsubsets/data/symbols2_unique-glyphs.nam',
+			'0x2500 BOX DRAWINGS LIGHT HORIZONTAL\n',
+		);
+		const updatedNam = commitAll(nam.repository, 'add symbols2 definition');
 		const updatedRevision = commitAll(
 			google.repository,
 			'update stale sans subsets and license',
@@ -793,7 +801,7 @@ describe('registry ingestion', () => {
 			googleIcons.repository,
 			googleIcons.revision,
 			nam.repository,
-			nam.revision,
+			updatedNam,
 			fontFiles.repository,
 			fontFiles.revision,
 			registry,
@@ -811,31 +819,6 @@ describe('registry ingestion', () => {
 			fontFiles.revision,
 			freshRegistry,
 		);
-		// A previously missed mapping must recover even if the family didn't change.
-		const legacy = {
-			...ABEL_DISTRIBUTION,
-			characters: {
-				...ABEL_DISTRIBUTION.characters,
-				defaultSubset: 'japanese',
-				subsets: ABEL_DISTRIBUTION.characters.subsets.slice(0, 1),
-			},
-		};
-		await writeFixture(
-			freshRegistry,
-			'families/google/abel/distribution.json',
-			canonicalJson(legacy),
-		);
-		await writeFixture(
-			registry,
-			'families/google/abel/distribution.json',
-			canonicalJson({
-				...legacy,
-				characters: {
-					...legacy.characters,
-					subsets: ABEL_DISTRIBUTION.characters.subsets,
-				},
-			}),
-		);
 		await writeFixture(
 			freshRegistry,
 			'replacements.json',
@@ -847,7 +830,7 @@ describe('registry ingestion', () => {
 			googleIcons.repository,
 			googleIcons.revision,
 			nam.repository,
-			nam.revision,
+			updatedNam,
 			fontFiles.repository,
 			fontFiles.revision,
 			freshRegistry,
@@ -908,7 +891,10 @@ describe('registry ingestion', () => {
 			...ABEL_DISTRIBUTION,
 			characters: {
 				...ABEL_DISTRIBUTION.characters,
-				defaultSubset: 'japanese',
+				subsets: [
+					...ABEL_DISTRIBUTION.characters.subsets,
+					{ id: 'symbols2', definition: 'symbols2' },
+				],
 			},
 		});
 		expect(
@@ -1047,7 +1033,7 @@ describe('registry ingestion', () => {
 			googleIcons.repository,
 			removedGoogleIconsRevision,
 			nam.repository,
-			nam.revision,
+			updatedNam,
 			fontFiles.repository,
 			removedFontFilesRevision,
 			registry,
