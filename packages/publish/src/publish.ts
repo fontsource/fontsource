@@ -83,45 +83,44 @@ async function packPublish(
 		) {
 			throw new Error(`Invalid packed output for ${spec}`);
 		}
-		let integrity = await registryIntegrity(spec);
-		if (integrity === null) {
-			const npmrc = path.join(temporary, '.npmrc');
-			await fs.writeFile(
-				npmrc,
-				// biome-ignore lint/suspicious/noTemplateCurlyInString: npm resolves the environment variable.
-				'//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n',
-				{ mode: 0o600 },
-			);
-			const result = await execa(
-				'npm',
-				[
-					'publish',
-					path.join(temporary, packed.filename),
-					'--access',
-					'public',
-					'--tag',
-					'latest',
-					'--ignore-scripts',
-					...(provenance ? ['--provenance'] : []),
-				],
-				{
-					env: { NPM_CONFIG_USERCONFIG: npmrc },
-					reject: false,
-				},
-			);
-			// Also reconcile ambiguous failures: npm may have accepted the bytes before a timeout.
-			integrity = await registryIntegrity(spec);
+		const npmrc = path.join(temporary, '.npmrc');
+		await fs.writeFile(
+			npmrc,
+			// biome-ignore lint/suspicious/noTemplateCurlyInString: npm resolves the environment variable.
+			'//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n',
+			{ mode: 0o600 },
+		);
+		const result = await execa(
+			'npm',
+			[
+				'publish',
+				path.join(temporary, packed.filename),
+				'--access',
+				'public',
+				'--tag',
+				'latest',
+				'--ignore-scripts',
+				...(provenance ? ['--provenance'] : []),
+			],
+			{
+				env: { NPM_CONFIG_USERCONFIG: npmrc },
+				reject: false,
+			},
+		);
+		if (result.exitCode !== 0) {
+			// A retry may target bytes npm already accepted before the runner stopped.
+			const integrity = await registryIntegrity(spec);
 			if (integrity === null) {
 				throw new Error(`Publication failed for ${spec}: ${result.stderr}`);
 			}
-		}
-		if (integrity !== packed.integrity) {
-			throw new Error(
-				`Published payload differs for ${spec}; refusing to accept it as a retry`,
-			);
+			if (integrity !== packed.integrity) {
+				throw new Error(
+					`Published payload differs for ${spec}; refusing to accept it as a retry`,
+				);
+			}
 		}
 		verified = true;
-		consola.success(`Verified ${spec}`);
+		consola.success(`Published ${spec}`);
 	} finally {
 		try {
 			if (!verified) {
@@ -202,7 +201,7 @@ export const publishPackages = async (
 	}
 	if (report.failed.length > 0) {
 		throw new Error(
-			`Failed to publish ${report.failed.map((pkg) => pkg.name).join(', ')}`,
+			`Failed to publish ${report.failed.map((pkg) => `${pkg.name}@${pkg.version}: ${pkg.error}`).join('\n')}`,
 		);
 	}
 	return report;
