@@ -2,6 +2,9 @@ name: Release
 
 on:
   workflow_call:
+    inputs:
+      release_tag:
+        type: string
 
 permissions:
   contents: read
@@ -16,10 +19,11 @@ jobs:
     timeout-minutes: 10
 
     outputs:
-      paths: ${{ steps.release.outputs.paths_released || '[]' }}
+      packages: ${{ steps.plan.outputs.packages }}
 
     steps:
       - name: Create release token
+        if: inputs.release_tag == ''
         id: app-token
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
@@ -33,15 +37,32 @@ jobs:
 
       - name: Create or update release pull request
         id: release
+        if: inputs.release_tag == ''
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+      - name: Select tagged packages
+        id: plan
+        env:
+          RELEASE: ${{ toJSON(steps.release.outputs) }}
+          RETRY_TAG: ${{ inputs.release_tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -n "$RETRY_TAG" ]]; then
+            [[ "$RETRY_TAG" =~ ^(cli|core|publish|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            gh release view "$RETRY_TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' | grep -qx false
+            packages=$(jq -cn --arg tag "$RETRY_TAG" '[{path:("packages/" + ($tag | split("-v")[0])), tag:$tag}]')
+          else
+            packages=$(jq -c '[((.paths_released // "[]") | fromjson[]) as $p | {path:$p, tag: .[$p + "--tag_name"]}]' <<< "$RELEASE")
+          fi
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+
   publish:
     name: Publish (${{ matrix.path }})
-    if: needs.release.outputs.paths != '[]'
+    if: needs.release.outputs.packages != '[]'
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -55,12 +76,13 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        path: ${{ fromJSON(needs.release.outputs.paths) }}
+        include: ${{ fromJSON(needs.release.outputs.packages) }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
+          ref: refs/tags/${{ matrix.tag }}
           persist-credentials: false
 
       - name: Set up pnpm
