@@ -1,20 +1,20 @@
 import { setupNetwork } from '@msw/cloudflare';
 import { HttpResponse, http, passthrough } from 'msw';
 import { afterAll, afterEach, beforeAll, expect } from 'vitest';
-import { toResponseBody } from '../shared/response';
-import { UPSTREAM_URLS } from '../worker/src/constants';
+import { toResponseBody } from '../shared/response.ts';
+import { UPSTREAM_URLS } from '../worker/src/constants.ts';
 import {
 	staticWoff2Bytes,
 	staticWoffBytes,
 	variableWoff2Bytes,
-} from './fixtures/fonts';
+} from './fixtures/fonts.ts';
 import {
 	scheduledAxisRegistry,
 	scheduledCatalog,
 	testVersions,
-} from './fixtures/metadata';
-import { publishedPackages } from './fixtures/publication';
-import { publishedFiles } from './fixtures/published-files';
+} from './fixtures/metadata.ts';
+import { publishedPackages } from './fixtures/publication.ts';
+import { publishedFiles } from './fixtures/published-files.ts';
 
 export const toResponse = (body: string | Uint8Array<ArrayBufferLike>) =>
 	new Response(toResponseBody(body), {

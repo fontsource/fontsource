@@ -6,13 +6,13 @@ import {
 	PreparedArtifactParamsSchema,
 	PreparedArtifactPathSchema,
 	PreparedArtifactSchema,
-} from '../../../shared/prepared-artifacts';
-import type { AppEnv } from '../env';
+} from '../../../shared/prepared-artifacts.ts';
+import type { AppEnv } from '../env.ts';
 import {
 	getPreparedArtifact,
 	getPreparedArtifactFile,
-} from '../features/registry/artifacts';
-import { ErrorResponseSchema } from '../schemas/common';
+} from '../features/registry/artifacts.ts';
+import { ErrorResponseSchema } from '../schemas/common.ts';
 
 const errors = {
 	'304': { description: 'Not modified' },

@@ -10,9 +10,9 @@ import {
 	type BuildVersionResult,
 	type BuildVersionStatus,
 	getBuildKey,
-} from '../../../shared/build';
-import type { AppEnv } from '../env';
-import type { ResolvedFontRequest } from '../features/cdn/handler';
+} from '../../../shared/build.ts';
+import type { AppEnv } from '../env.ts';
+import type { ResolvedFontRequest } from '../features/cdn/handler.ts';
 
 const buildVersion = async (
 	c: Context<AppEnv>,

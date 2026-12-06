@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { gzipSync, unzipSync } from 'fflate';
 import { packTar } from 'modern-tar';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BuildVersionRequest } from '../shared/build';
-import { logger } from '../shared/logger';
-import { toResponseBody } from '../shared/response';
-import { publishedFiles } from '../tests/fixtures/published-files';
-import { buildArtifacts } from './src/artifacts';
+import type { BuildVersionRequest } from '../shared/build.ts';
+import { logger } from '../shared/logger.ts';
+import { toResponseBody } from '../shared/response.ts';
+import { publishedFiles } from '../tests/fixtures/published-files.ts';
+import { buildArtifacts } from './src/artifacts.ts';
 
 const staticWoff2Bytes = new Uint8Array(
 	readFileSync(

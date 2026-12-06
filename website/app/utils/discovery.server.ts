@@ -21,10 +21,10 @@ const countValues = (familyValues: string[][]): Record<string, number> => {
 	return counts;
 };
 
-export type DiscoveryRegistry = {
+export interface DiscoveryRegistry {
 	families: ListRegistryFamiliesResponse;
 	taxonomy: GetRegistryTaxonomyResponse;
-};
+}
 
 export const loadDiscoveryData = async (
 	signal?: AbortSignal,

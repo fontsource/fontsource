@@ -4,8 +4,8 @@ import {
 	isPinnedVersion,
 	parseFontTag,
 	resolveVersionTag,
-} from '../worker/src/features/font-tag';
-import { buildVersionResponse } from '../worker/src/features/metadata/store';
+} from '../worker/src/features/font-tag.ts';
+import { buildVersionResponse } from '../worker/src/features/metadata/store.ts';
 
 describe('font tag utilities', () => {
 	it.each([

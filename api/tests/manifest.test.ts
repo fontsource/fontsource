@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import type { SourceFontMetadata, VariableAxes } from '../shared/catalog';
-import { resolveFontPackageManifest } from '../shared/font-package-manifest';
+import type { SourceFontMetadata, VariableAxes } from '../shared/catalog.ts';
+import { resolveFontPackageManifest } from '../shared/font-package-manifest.ts';
 import {
 	staticMetadata,
 	variableAxes,
 	variableMetadata,
-} from './fixtures/metadata';
+} from './fixtures/metadata.ts';
 
 it('generates static manifest entries', () => {
 	expect(resolveFontPackageManifest(staticMetadata).static).toMatchSnapshot();

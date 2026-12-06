@@ -1,8 +1,8 @@
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
-import type { AppEnv } from '../env';
-import { ErrorResponseSchema, IdParamSchema } from '../schemas/common';
+import type { AppEnv } from '../env.ts';
+import { ErrorResponseSchema, IdParamSchema } from '../schemas/common.ts';
 
 type AppContext = Context<AppEnv>;
 
@@ -38,7 +38,7 @@ export class GetFontOpenGraphRoute extends OpenAPIRoute {
 	async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		const { getFontOpenGraphImage } = await import(
-			'../features/open-graph/handler'
+			'../features/open-graph/handler.ts'
 		);
 		return getFontOpenGraphImage(c, data.params.id);
 	}

@@ -1,7 +1,10 @@
 import { validateStrict } from 'compare-versions';
 import { z } from 'zod';
-import { PackageOutputSchema } from './package-output';
-import { RegistryFamilyDetailSchema, RegistryIdParamSchema } from './registry';
+import { PackageOutputSchema } from './package-output.ts';
+import {
+	RegistryFamilyDetailSchema,
+	RegistryIdParamSchema,
+} from './registry.ts';
 
 // Publication advances independently of source registry snapshots.
 export const PackageVersionSchema = z

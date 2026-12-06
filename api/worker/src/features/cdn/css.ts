@@ -9,13 +9,13 @@ import type { Context } from 'hono';
 import type {
 	SourceFontMetadata,
 	VariableAxes,
-} from '../../../../shared/catalog';
-import { buildFontConfig } from '../../../../shared/font-config';
-import { UPSTREAM_URLS } from '../../constants';
-import type { AppEnv } from '../../env';
-import { toHttpDate } from '../../utils/cache';
-import { notFound } from '../../utils/errors';
-import { getAssetCachePolicy, resolveFontRequest } from './handler';
+} from '../../../../shared/catalog.ts';
+import { buildFontConfig } from '../../../../shared/font-config.ts';
+import { UPSTREAM_URLS } from '../../constants.ts';
+import type { AppEnv } from '../../env.ts';
+import { toHttpDate } from '../../utils/cache.ts';
+import { badRequest, notFound } from '../../utils/errors.ts';
+import { getAssetCachePolicy, resolveFontRequest } from './handler.ts';
 
 const getPublicFilename = (id: string, filename: string): string => {
 	const prefix = `${id}-`;
@@ -76,11 +76,14 @@ const findCssAsset = (
 /**
  * Builds one CSS response for the public CDN route.
  */
-export const getCssAsset = async (
+export const getCssFile = async (
 	c: Context<AppEnv>,
 	rawTag: string,
 	filename: string,
 ): Promise<Response> => {
+	if (!filename.endsWith('.css')) {
+		throw badRequest('Bad Request. Invalid file extension.');
+	}
 	const { tag, metadata, axes, manifest } = await resolveFontRequest(c, rawTag);
 
 	const resolvedTag = tag.isVariable

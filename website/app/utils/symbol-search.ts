@@ -35,6 +35,7 @@ export const createSymbolSearch = (
 		name: normalizeSearchValue(symbol.name),
 	}));
 
+	// biome-ignore lint/nursery/noFloatingPromises: zbsearch inserts synchronously with its default index and no async hooks.
 	insertMultiple(database, documents);
 
 	return { database, documents, symbols };

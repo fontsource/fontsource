@@ -29,9 +29,7 @@ export const sha256 = (value: string | Uint8Array): string =>
 export const readJson = async (path: string): Promise<unknown> =>
 	JSON.parse(await readFile(path, 'utf8'));
 
-export const readJsonIfExists = async (
-	path: string,
-): Promise<unknown | null> => {
+export const readJsonIfExists = async (path: string): Promise<unknown> => {
 	try {
 		return await readJson(path);
 	} catch (error) {

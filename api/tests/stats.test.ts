@@ -6,14 +6,14 @@ import {
 } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import legacyFontIds from '../shared/legacy-fonts.json';
-import { STATS_CRON } from '../worker/src/constants';
-import type { StatsQueueMessage } from '../worker/src/features/metadata/stats/ingest';
-import { fetchNpmDownloads } from '../worker/src/features/metadata/stats/providers';
-import { seedStatsPackages } from '../worker/src/features/metadata/stats/repository';
-import worker from '../worker/src/index';
-import { publishedPackages } from './fixtures/publication';
-import { dispatch, setupWorkerTest, testEnv } from './helpers';
-import { mockUpstreamResponses } from './network';
+import { STATS_CRON } from '../worker/src/constants.ts';
+import type { StatsQueueMessage } from '../worker/src/features/metadata/stats/ingest.ts';
+import { fetchNpmDownloads } from '../worker/src/features/metadata/stats/providers.ts';
+import { seedStatsPackages } from '../worker/src/features/metadata/stats/repository.ts';
+import worker from '../worker/src/index.ts';
+import { publishedPackages } from './fixtures/publication.ts';
+import { dispatch, setupWorkerTest, testEnv } from './helpers.ts';
+import { mockUpstreamResponses } from './network.ts';
 
 const processQueueMessage = async (packageName = '@fontsource/abel') => {
 	const batch = createMessageBatch<StatsQueueMessage>('fontsource-stats', [

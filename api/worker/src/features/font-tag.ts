@@ -2,7 +2,7 @@ import {
 	compareVersions,
 	satisfies as versionSatisfies,
 } from 'compare-versions';
-import { badRequest, notFound } from '../utils/errors';
+import { badRequest, notFound } from '../utils/errors.ts';
 
 export interface ParsedFontTag {
 	id: string;

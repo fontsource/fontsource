@@ -21,12 +21,12 @@ const LICENSE = {
 const TAGS = ['special-use/icons'] as const;
 const CATEGORIES_PATH = 'update/current_versions.json';
 
-type FamilyDefinition = {
+interface FamilyDefinition {
 	id: string;
 	family: string;
 	fontPath: string;
 	set: 'icons' | 'symbols';
-};
+}
 
 const FAMILIES: readonly FamilyDefinition[] = [
 	{
@@ -206,6 +206,7 @@ const writeFamily = async (
 		classifications: ['symbols'],
 		tags: TAGS,
 		languages: [],
+		// biome-ignore lint/complexity/useMathMinMax: ISO dates compare lexically; Math.max would coerce these strings to NaN.
 		sourceModified: changed.date > iconsModified ? changed.date : iconsModified,
 		license: LICENSE,
 		project: { repository: PROJECT_URL },

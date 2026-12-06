@@ -1,13 +1,13 @@
 import type { Node } from 'takumi-js';
 import type { Renderer } from 'takumi-js/wasm';
-import type { SourceFontMetadata } from '../../../../shared/catalog';
-import type { RegistryFamilyDetail } from '../../../../shared/registry';
+import type { SourceFontMetadata } from '../../../../shared/catalog.ts';
+import type { RegistryFamilyDetail } from '../../../../shared/registry.ts';
 import {
 	getOpenGraphIconLigatures,
 	getOpenGraphSpecimenMaxFontSize,
 	getOpenGraphSpecimenText,
 	shouldUseOpenGraphPreviewTitle,
-} from './font-presentation';
+} from './font-presentation.ts';
 
 export const OPEN_GRAPH_WIDTH = 1200;
 export const OPEN_GRAPH_HEIGHT = 630;

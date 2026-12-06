@@ -3,6 +3,7 @@ import { basename, join, resolve } from 'node:path';
 import { createFontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
 import fastq from 'fastq';
+import type { z } from 'zod';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
@@ -197,7 +198,7 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 		.toSorted((left, right) => compareStrings(left.id, right.id));
 	const sourceMap = new Map<string, SourceFile>();
 	const previewHashes = new Set<string>();
-	const familySummaries = [];
+	const familySummaries: z.infer<typeof RegistryFamiliesSchema> = [];
 	const familyViews: ArchiveFile[] = [];
 	const symbolViews: ArchiveFile[] = [];
 	for (const familyKey of familyKeys) {

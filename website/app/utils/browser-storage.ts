@@ -20,7 +20,9 @@ const deserializeStoredChoice = <T>(
 };
 
 interface StoredValueSchema<T> {
-	safeParse(value: unknown): { success: true; data: T } | { success: false };
+	safeParse: (
+		value: unknown,
+	) => { success: true; data: T } | { success: false };
 }
 
 type StoredValueResult<T> =

@@ -9,7 +9,7 @@ import Balancer from 'react-wrap-balancer';
 import classes from './CarbonAd.module.css';
 
 type CarbonWindow = typeof window & {
-	_carbonads?: { refresh(): void };
+	_carbonads?: { refresh: () => void };
 };
 
 // Carbon inserts ads beside its script asynchronously. Keep the host connected

@@ -1,8 +1,8 @@
 import type { Context } from 'hono';
 
-import type { AppEnv } from '../../../env';
-import { badRequest, notFound } from '../../../utils/errors';
-import { getAxisRegistry } from '../store';
+import type { AppEnv } from '../../../env.ts';
+import { badRequest, notFound } from '../../../utils/errors.ts';
+import { getAxisRegistry } from '../store.ts';
 
 type QueryMap = Record<string, string[]>;
 

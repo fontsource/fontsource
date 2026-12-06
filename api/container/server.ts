@@ -2,16 +2,16 @@ import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
-import { type BuildVersionRequest, getBuildKey } from '../shared/build';
-import { logger } from '../shared/logger';
-import { UpstreamNotFoundError } from '../shared/upstream';
+import { type BuildVersionRequest, getBuildKey } from '../shared/build.ts';
+import { logger } from '../shared/logger.ts';
+import { UpstreamNotFoundError } from '../shared/upstream.ts';
 
 const PORT = 3000;
 
 type ArtifactBuilder = (request: BuildVersionRequest) => Promise<number>;
 
 const defaultArtifactBuilder: ArtifactBuilder = async (request) => {
-	const { buildArtifacts } = await import('./src/artifacts');
+	const { buildArtifacts } = await import('./src/artifacts.ts');
 	return buildArtifacts(request);
 };
 

@@ -1,9 +1,9 @@
-import type { AxisRegistry } from '../../shared/axis-registry';
+import type { AxisRegistry } from '../../shared/axis-registry.ts';
 import type {
 	FontCatalog,
 	SourceFontMetadata,
 	VariableAxes,
-} from '../../shared/catalog';
+} from '../../shared/catalog.ts';
 
 export const testCatalog: FontCatalog = {
 	abel: {

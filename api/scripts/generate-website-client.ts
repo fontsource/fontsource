@@ -1,6 +1,6 @@
 import { createClient } from '@hey-api/openapi-ts';
 
-import { openapi } from '../worker/src/app';
+import { openapi } from '../worker/src/app.ts';
 
 await createClient({
 	input: openapi.schema,

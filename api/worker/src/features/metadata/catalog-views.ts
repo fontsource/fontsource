@@ -7,9 +7,9 @@ import type {
 	FontVariants,
 	SourceFontMetadata,
 	VariableCatalog,
-} from '../../../../shared/catalog';
-import { getMetadataSubsetKeys } from '../../../../shared/catalog';
-import { UPSTREAM_URLS } from '../../constants';
+} from '../../../../shared/catalog.ts';
+import { getMetadataSubsetKeys } from '../../../../shared/catalog.ts';
+import { UPSTREAM_URLS } from '../../constants.ts';
 
 const buildFontListItem = (metadata: SourceFontMetadata): FontListItem => ({
 	id: metadata.id,

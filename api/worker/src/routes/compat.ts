@@ -1,16 +1,16 @@
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
-import { RegistryIdParamSchema } from '../../../shared/registry';
-import { UPSTREAM_URLS } from '../constants';
-import type { AppEnv } from '../env';
-import { getDownloadAsset } from '../features/cdn/handler';
-import { resolveVersionTag } from '../features/font-tag';
-import { getPublishedVersions } from '../features/metadata/store';
+import { RegistryIdParamSchema } from '../../../shared/registry.ts';
+import { UPSTREAM_URLS } from '../constants.ts';
+import type { AppEnv } from '../env.ts';
+import { getDownloadAsset } from '../features/cdn/handler.ts';
+import { resolveVersionTag } from '../features/font-tag.ts';
+import { getPublishedVersions } from '../features/metadata/store.ts';
 import {
 	ErrorResponseSchema,
 	FileRedirectParamSchema,
-} from '../schemas/common';
+} from '../schemas/common.ts';
 
 type AppContext = Context<AppEnv>;
 

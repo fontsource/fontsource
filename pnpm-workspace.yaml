@@ -14,7 +14,7 @@ allowBuilds:
   workerd: true
 
 catalog:
-  '@biomejs/biome': 2.5.4
+  '@biomejs/biome': 2.6.10
   '@cloudflare/vite-plugin': 1.57.1
   '@vitest/coverage-v8': 4.1.11
   esbuild: 0.28.2

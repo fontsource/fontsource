@@ -1,16 +1,16 @@
 import { zipSync } from 'fflate';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SourceFontMetadata } from '../shared/catalog';
-import type { PackageOutputManifest } from '../shared/package-output';
-import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants';
-import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store';
+import type { SourceFontMetadata } from '../shared/catalog.ts';
+import type { PackageOutputManifest } from '../shared/package-output.ts';
+import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
+import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
 import {
 	staticTtfBytes,
 	staticWoff2Bytes,
 	variableWoff2Bytes,
-} from './fixtures/fonts';
-import { testCatalog } from './fixtures/metadata';
+} from './fixtures/fonts.ts';
+import { testCatalog } from './fixtures/metadata.ts';
 import {
 	dispatch,
 	installArtifactBuilderMock,
@@ -18,8 +18,8 @@ import {
 	setupWorkerTest,
 	testEnv,
 	textSnapshot,
-} from './helpers';
-import { mockUpstreamResponses, network } from './network';
+} from './helpers.ts';
+import { mockUpstreamResponses, network } from './network.ts';
 
 const slantedMetadata: SourceFontMetadata = {
 	id: 'slanted',

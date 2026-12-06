@@ -1,4 +1,3 @@
-import browserCollections from 'collections/browser';
 import type { TOCItemType } from 'fumadocs-core/toc';
 import type {
 	ClientLoaderFunctionArgs,
@@ -7,7 +6,6 @@ import type {
 } from 'react-router';
 import { data, redirect, useLoaderData } from 'react-router';
 import Balancer, { Provider as BalancerProvider } from 'react-wrap-balancer';
-
 import { Breadcrumbs } from '@/components/docs/Breadcrumbs';
 import classes from '@/components/docs/Page.module.css';
 import { PageActions } from '@/components/docs/PageActions';
@@ -19,6 +17,7 @@ import { getBreadcrumbs, getPager } from '@/utils/docs/navigation';
 import { source } from '@/utils/docs/source.server';
 import { mdxComponents } from '@/utils/mdx/getMdxComponent';
 import { ogMeta } from '@/utils/meta';
+import browserCollections from '../../.source/browser';
 
 interface FrontMatter {
 	title: string;

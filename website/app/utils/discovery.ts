@@ -27,13 +27,13 @@ export interface DiscoveryPage {
 	routeState: DiscoveryRouteState;
 }
 
-type DiscoveryCounts = {
+interface DiscoveryCounts {
 	categories: Record<string, number>;
 	classifications: Record<string, number>;
 	tags: Record<string, number>;
 	subsets: Record<string, number>;
 	variable: number;
-};
+}
 
 export const getDiscoveryPages = (
 	counts: DiscoveryCounts,

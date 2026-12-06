@@ -3,10 +3,10 @@ import {
 	PreparedArtifactIdSchema,
 	PreparedArtifactSchema,
 	preparedArtifactPrefix,
-} from '../../../../shared/prepared-artifacts';
-import { CACHE_POLICIES } from '../../constants';
-import type { AppEnv } from '../../env';
-import { badGateway, notFound } from '../../utils/errors';
+} from '../../../../shared/prepared-artifacts.ts';
+import { CACHE_POLICIES } from '../../constants.ts';
+import type { AppEnv } from '../../env.ts';
+import { badGateway, notFound } from '../../utils/errors.ts';
 
 const readManifest = async (
 	c: Context<AppEnv>,

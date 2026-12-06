@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BuildVersionRequest } from '../shared/build';
-import { createContainerApp } from './server';
+import type { BuildVersionRequest } from '../shared/build.ts';
+import { createContainerApp } from './server.ts';
 
 describe('container server', () => {
 	it('serves the health endpoint', async () => {

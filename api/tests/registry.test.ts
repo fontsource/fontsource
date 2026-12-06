@@ -10,8 +10,8 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '../shared/registry';
-import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers';
+} from '../shared/registry.ts';
+import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
 
 const REVISION = '1'.repeat(40);
 const SOURCE_SHA256 = '2'.repeat(64);

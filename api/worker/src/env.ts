@@ -9,9 +9,9 @@ const builderStartupEnvSchema = z.object({
 
 type BuilderStartupEnv = z.infer<typeof builderStartupEnvSchema>;
 
-export type AppEnv = {
+export interface AppEnv {
 	Bindings: Env;
-};
+}
 
 export const parseEnv = (env: Env): void => {
 	for (const binding of [

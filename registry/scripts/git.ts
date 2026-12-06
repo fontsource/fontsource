@@ -29,12 +29,12 @@ export const assertGitPathClean = (repository: string, path: string): void => {
 	}
 };
 
-export type GitSnapshot = {
+export interface GitSnapshot {
 	revision: string;
 	paths: readonly string[];
-	read(path: string): Buffer;
-	lastChanged(path: string): { revision: string; date: string };
-};
+	read: (path: string) => Buffer;
+	lastChanged: (path: string) => { revision: string; date: string };
+}
 
 /** Open one immutable Git tree with the history required for provenance. */
 export const openGitSnapshot = (

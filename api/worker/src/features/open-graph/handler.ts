@@ -1,19 +1,19 @@
 import type { Context } from 'hono';
 import wasmModule, { init as initWasm, Renderer } from 'takumi-js/wasm';
 import logoSvg from '../../../../../website/public/logo.svg?raw';
-import type { SourceFontMetadata } from '../../../../shared/catalog';
-import { logger } from '../../../../shared/logger';
+import type { SourceFontMetadata } from '../../../../shared/catalog.ts';
+import { logger } from '../../../../shared/logger.ts';
 import {
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
-} from '../../../../shared/registry';
-import { toResponseBody } from '../../../../shared/response';
-import { fetchPackageAssetBytes } from '../../../../shared/upstream';
-import type { AppEnv } from '../../env';
-import { notFound } from '../../utils/errors';
-import { getFontById } from '../metadata/store';
-import { readRegistryView } from '../registry/handler';
-import { getOpenGraphPreviewSubset } from './font-presentation';
+} from '../../../../shared/registry.ts';
+import { toResponseBody } from '../../../../shared/response.ts';
+import { fetchPackageAssetBytes } from '../../../../shared/upstream.ts';
+import type { AppEnv } from '../../env.ts';
+import { notFound } from '../../utils/errors.ts';
+import { getFontById } from '../metadata/store.ts';
+import { readRegistryView } from '../registry/handler.ts';
+import { getOpenGraphPreviewSubset } from './font-presentation.ts';
 import {
 	createFontOpenGraphNode,
 	fitOpenGraphText,
@@ -21,8 +21,8 @@ import {
 	OPEN_GRAPH_LOGO_SRC,
 	OPEN_GRAPH_WIDTH,
 	PREVIEW_FONT_FAMILY,
-} from './template';
-import { UI_FONTS } from './ui-font';
+} from './template.ts';
+import { UI_FONTS } from './ui-font.ts';
 
 const logoData = new TextEncoder().encode(logoSvg);
 

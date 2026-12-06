@@ -27,7 +27,7 @@ import {
 	IconTrash,
 	IconX,
 } from '@tabler/icons-react';
-import { type FormEvent, useRef, useState } from 'react';
+import { type SubmitEvent, useRef, useState } from 'react';
 
 import { useCurrentProjectStoreOptional } from '@/features/projects/CurrentProjectProvider';
 import classes from './CollectionManager.module.css';
@@ -98,7 +98,7 @@ const CreateCollectionModal = ({
 		onClose();
 	};
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (!normalizedName || nameError) {
 			return;

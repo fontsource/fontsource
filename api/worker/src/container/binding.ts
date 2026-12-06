@@ -5,10 +5,10 @@ import type {
 	BuildVersionResponse,
 	BuildVersionResult,
 	BuildVersionStatus,
-} from '../../../shared/build';
-import { getBuildKey } from '../../../shared/build';
-import { logger } from '../../../shared/logger';
-import { getBuilderStartupEnv } from '../env';
+} from '../../../shared/build.ts';
+import { getBuildKey } from '../../../shared/build.ts';
+import { logger } from '../../../shared/logger.ts';
+import { getBuilderStartupEnv } from '../env.ts';
 
 const BUILD_TIMEOUT_MS = 10 * 60_000;
 
@@ -50,7 +50,7 @@ export class ArtifactBuilder extends Container<Env> {
 	}
 
 	override async onActivityExpired(): Promise<void> {
-		if (!this.activeBuild) {
+		if (this.activeBuild === undefined) {
 			await this.destroy();
 		}
 	}
@@ -115,7 +115,7 @@ export class ArtifactBuilder extends Container<Env> {
 	private getOrStartBuild(
 		request: BuildVersionRequest,
 	): Promise<BuildVersionResult> {
-		if (this.activeBuild) {
+		if (this.activeBuild !== undefined) {
 			return this.activeBuild;
 		}
 
@@ -143,7 +143,7 @@ export class ArtifactBuilder extends Container<Env> {
 		}
 
 		const buildKey = getBuildKey(request);
-		if (this.activeBuild) {
+		if (this.activeBuild !== undefined) {
 			return {
 				state: 'building',
 				buildKey,

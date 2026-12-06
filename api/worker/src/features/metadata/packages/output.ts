@@ -1,14 +1,14 @@
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { RegistryFamilyDetailSchema } from '../../../../../shared/registry';
+import { RegistryFamilyDetailSchema } from '../../../../../shared/registry.ts';
 import {
 	fetchCachedJson,
 	fetchPackageOutput,
 	UPSTREAM_URLS,
-} from '../../../../../shared/upstream';
-import { CACHE_POLICIES } from '../../../constants';
-import type { AppEnv } from '../../../env';
-import { badGateway, notFound } from '../../../utils/errors';
+} from '../../../../../shared/upstream.ts';
+import { CACHE_POLICIES } from '../../../constants.ts';
+import type { AppEnv } from '../../../env.ts';
+import { badGateway, notFound } from '../../../utils/errors.ts';
 
 /** Reads an exact package directly; publication verification must not depend on the index it promotes. */
 export const getPackageOutput = async (

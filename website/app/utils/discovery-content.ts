@@ -1,7 +1,7 @@
-type DiscoveryContent = {
+interface DiscoveryContent {
 	description: string;
 	intro: string;
-};
+}
 
 export const languageDiscoveryContent = {
 	arabic: {

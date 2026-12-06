@@ -7,9 +7,9 @@ import { compareStrings, pathExists, sha256, writeJson } from './shared.ts';
 
 type Range = [string, string];
 
-type SlicingStrategyProto = {
+interface SlicingStrategyProto {
 	subsets: Array<{ codepoints: number[] }>;
-};
+}
 
 const slicingStrategyProto = loadProtoType(
 	'./proto/nam-slicing.proto',

@@ -3,9 +3,9 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { etag, RETAINED_304_HEADERS } from 'hono/etag';
 import { HTTPException } from 'hono/http-exception';
-import { logger } from '../../shared/logger';
-import { CACHE_POLICIES } from './constants';
-import type { AppEnv } from './env';
+import { logger } from '../../shared/logger.ts';
+import { CACHE_POLICIES } from './constants.ts';
+import type { AppEnv } from './env.ts';
 import {
 	GetFontRoute,
 	GetFontStatsRoute,
@@ -18,22 +18,22 @@ import {
 	ListStatsRoute,
 	ListVariableFontsRoute,
 	ResolveFontPackagesRoute,
-} from './routes/api';
+} from './routes/api.ts';
 import {
 	GetPreparedArtifactFileRoute,
 	GetPreparedArtifactFontRoute,
 	GetPreparedArtifactRoute,
-} from './routes/artifacts';
-import { GetBinaryAssetRoute, GetCssFileRoute } from './routes/cdn';
+} from './routes/artifacts.ts';
+import { GetBinaryAssetRoute, GetCssFileRoute } from './routes/cdn.ts';
 import {
 	DownloadFontRoute,
 	LegacyFontFileRedirectRoute,
-} from './routes/compat';
-import { GetFontOpenGraphRoute } from './routes/open-graph';
+} from './routes/compat.ts';
+import { GetFontOpenGraphRoute } from './routes/open-graph.ts';
 import {
 	GetPackageOutputRoute,
 	ListPublishedPackagesRoute,
-} from './routes/packages';
+} from './routes/packages.ts';
 import {
 	GetRegistryFamilyRoute,
 	GetRegistryFamilySymbolsRoute,
@@ -46,8 +46,8 @@ import {
 	ListRegistryFamiliesRoute,
 	ListRegistryLanguagesRoute,
 	ListRegistrySubsetsRoute,
-} from './routes/registry';
-import { DEFAULT_NOT_FOUND_MESSAGE, toErrorResponse } from './utils/errors';
+} from './routes/registry.ts';
+import { DEFAULT_NOT_FOUND_MESSAGE, toErrorResponse } from './utils/errors.ts';
 
 const app = new Hono<AppEnv>();
 

@@ -1,5 +1,5 @@
-import type { SourceFontMetadata } from '../../../../shared/catalog';
-import type { RegistryFamilyDetail } from '../../../../shared/registry';
+import type { SourceFontMetadata } from '../../../../shared/catalog.ts';
+import type { RegistryFamilyDetail } from '../../../../shared/registry.ts';
 
 const DEFAULT_ICON_LIGATURES = ['search', 'favorite', 'check_circle'] as const;
 

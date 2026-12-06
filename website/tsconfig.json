@@ -33,7 +33,6 @@
 		"paths": {
 			"@fontsource-utils/core/css": ["../packages/core/src/css/index.ts"],
 			"@fontsource-utils/core": ["../packages/core/src/index.ts"],
-			"collections/*": ["./.source/*"],
 			"@/docs/*": ["./docs/*"],
 			"@/*": ["./app/*"]
 		}

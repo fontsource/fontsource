@@ -3,14 +3,14 @@ import {
 	type AxisRegistry,
 	type AxisRegistryItem,
 	buildAxisRegistry,
-} from '../../../../shared/axis-registry';
-import type { FontCatalog } from '../../../../shared/catalog';
+} from '../../../../shared/axis-registry.ts';
+import type { FontCatalog } from '../../../../shared/catalog.ts';
 import {
 	type PublishedPackages,
 	PublishedPackagesSchema,
-} from '../../../../shared/published-packages';
-import { fetchCachedJson } from '../../../../shared/upstream';
-import { KV_CACHE_TTLS, KV_KEYS, UPSTREAM_URLS } from '../../constants';
+} from '../../../../shared/published-packages.ts';
+import { fetchCachedJson } from '../../../../shared/upstream.ts';
+import { KV_CACHE_TTLS, KV_KEYS, UPSTREAM_URLS } from '../../constants.ts';
 
 /**
  * Refreshes the upstream catalog and persists the normalized source payload.

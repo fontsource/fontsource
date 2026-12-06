@@ -15,10 +15,10 @@ import type { RegistryFamily, RegistrySource } from './registry';
 
 type FontPreviewIdentity = Pick<GetFontResponse, 'family' | 'id' | 'variable'>;
 
-type PreviewLanguage = {
+interface PreviewLanguage {
 	language: string;
 	script: string;
-};
+}
 
 export const registrySourcePreviewFamily = 'Fontsource Registry Preview';
 

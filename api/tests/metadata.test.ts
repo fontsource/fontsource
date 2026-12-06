@@ -4,18 +4,18 @@ import {
 	waitOnExecutionContext,
 } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants';
-import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store';
-import worker from '../worker/src/index';
-import { testAxisRegistry } from './fixtures/metadata';
+import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
+import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
+import worker from '../worker/src/index.ts';
+import { testAxisRegistry } from './fixtures/metadata.ts';
 import {
 	dispatch,
 	jsonSnapshot,
 	seedStats,
 	setupWorkerTest,
 	testEnv,
-} from './helpers';
-import { mockUpstreamResponses } from './network';
+} from './helpers.ts';
+import { mockUpstreamResponses } from './network.ts';
 
 const expandedAxisRegistry = {
 	MONO: {

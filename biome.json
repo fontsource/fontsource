@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
 	"files": {
 		"includes": [
 			"**",
@@ -31,6 +31,8 @@
 			"cssModules": true
 		}
 	},
+	"markdown": { "formatter": { "enabled": false } },
+	"yaml": { "formatter": { "enabled": false } },
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "single"
@@ -51,6 +53,8 @@
 				"useOptionalChain": "error"
 			},
 			"correctness": {
+				"noPrivateImports": "error",
+				"noUndeclaredDependencies": "error",
 				"noReactPropAssignments": "error",
 				"noUnusedFunctionParameters": "error",
 				"noUnusedImports": "error",
@@ -59,6 +63,12 @@
 				"useUniqueElementIds": "off",
 				"noUnknownMediaFeatureName": "off",
 				"noUnknownProperty": "off"
+			},
+			"nursery": {
+				"noDuplicateTypeConstituents": "error",
+				"noRedundantTypeConstituents": "error",
+				"noFloatingPromises": "error",
+				"noMisusedPromises": "error"
 			},
 			"style": {
 				"noCommonJs": "error",
@@ -69,6 +79,9 @@
 				"useArrayLiterals": "error",
 				"useBlockStatements": "error",
 				"useConsistentArrayType": "error",
+				"useConsistentMethodSignatures": "error",
+				"useShorthandFunctionType": "error",
+				"useReduceTypeParameter": "error",
 				"useConsistentCurlyBraces": "error",
 				"useExportType": "error",
 				"useGroupedAccessorPairs": "error",
@@ -82,6 +95,9 @@
 				"useUnifiedTypeSignatures": "error"
 			},
 			"suspicious": {
+				"noDeprecatedImports": "error",
+				"noEvolvingTypes": "error",
+				"noImportCycles": "error",
 				"noDuplicatedSpreadProps": "error",
 				"noDuplicateTestHooks": "error",
 				"noExplicitAny": "error",
@@ -100,6 +116,22 @@
 	},
 	"overrides": [
 		{
+			"includes": ["api/**/*.ts", "registry/scripts/**/*.ts"],
+			"linter": {
+				"rules": { "correctness": { "useImportExtensions": "error" } }
+			}
+		},
+		{
+			"includes": [
+				"api/**/*.ts",
+				"registry/scripts/**/*.ts",
+				"website/**/*.{ts,tsx}"
+			],
+			"linter": {
+				"rules": { "style": { "useConsistentTypeDefinitions": "error" } }
+			}
+		},
+		{
 			"includes": ["website/**/*.{js,jsx,ts,tsx}"],
 			"linter": {
 				"domains": { "react": "all" },
@@ -112,12 +144,12 @@
 					"suspicious": {
 						"noLeakedRender": "off",
 						"noReactForwardRef": "error",
-						"noUnknownAttribute": "error"
-					},
-					"nursery": {
+						"noUnknownAttribute": "error",
 						"noJsxLeakedDollar": "error",
-						"noJsxNamespace": "error",
 						"noReactStringRefs": "error"
+					},
+					"correctness": {
+						"noJsxNamespace": "error"
 					}
 				}
 			}
@@ -127,11 +159,13 @@
 			"linter": {
 				"domains": { "test": "all" },
 				"rules": {
-					"nursery": {
+					"suspicious": {
 						"noConditionalExpect": "error",
 						"noIdenticalTestTitle": "error",
+						"useExpect": "error"
+					},
+					"style": {
 						"useConsistentTestIt": "error",
-						"useExpect": "error",
 						"useTestHooksInOrder": "error",
 						"useTestHooksOnTop": "error"
 					}
