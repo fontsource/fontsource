@@ -53,6 +53,7 @@ export const FamilyIdentity = ({
 	const classification = registry.classifications[0]
 		? formatFontLabel(registry.classifications[0])
 		: category;
+
 	const previewFamily =
 		source &&
 		!registry.classifications.includes('symbols') &&
@@ -68,6 +69,7 @@ export const FamilyIdentity = ({
 				fallbackFamilies: ['system-ui'],
 			},
 		});
+
 	const titleText = registry.displayName ?? metadata.family;
 	const { fontStyle, fontWeight } = getRegistrySourcePreviewStyle(source);
 

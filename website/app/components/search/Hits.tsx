@@ -148,6 +148,7 @@ const HitComponent = observer(
 			variable: hit.variable,
 			languages: hit.languageIds,
 		};
+
 		const customText = useValue(state$.preview.customValue);
 		const preset = useValue(state$.preview.presetValue);
 		const usesRecommended = Boolean(
@@ -156,6 +157,7 @@ const HitComponent = observer(
 				getRecommendedPreviewLanguage(font, languages) ||
 				isNotLatin,
 		);
+
 		const chosenPreset =
 			!usesRecommended && preset !== previewText.search.default.value
 				? preset

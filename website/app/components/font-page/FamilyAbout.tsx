@@ -291,6 +291,7 @@ export const FamilyAbout = ({
 				? article.slice(description.length).trim()
 				: article
 			: '';
+
 	const source = getDefaultRegistryPreviewSource(registry);
 	const packageFamily = getFontPreviewFamily(metadata, Boolean(variable));
 	const previewFamily = source
@@ -306,6 +307,7 @@ export const FamilyAbout = ({
 		false,
 		registry,
 	);
+
 	const useFamilyName =
 		!registry.sampleText &&
 		!hasCatalog &&
@@ -325,6 +327,7 @@ export const FamilyAbout = ({
 	const weightSpecimenText = useFamilyName
 		? metadata.family
 		: specimenText.split(/\s+/u)[0];
+
 	const specimenStyle = {
 		fontFamily,
 		fontFeatureSettings: hasNamedLigatures ? '"liga"' : undefined,
