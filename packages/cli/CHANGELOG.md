@@ -1,5 +1,12 @@
 # @fontsource-utils/cli
 
+## [0.9.2](https://github.com/fontsource/fontsource/compare/cli-v0.9.1...cli-v0.9.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **registry:** retain numeric spacing features in web fonts ([#1618](https://github.com/fontsource/fontsource/issues/1618)) ([0f974b8](https://github.com/fontsource/fontsource/commit/0f974b8194a109409da02aae0819cdddef59b242))
+
 ## [0.9.1](https://github.com/fontsource/fontsource/compare/cli-v0.9.0...cli-v0.9.1) (2026-12-06)
 
 
