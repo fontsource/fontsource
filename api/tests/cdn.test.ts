@@ -317,6 +317,29 @@ describe('cdn routes', () => {
 			).toMatchSnapshot();
 		});
 
+		it('preserves both styles at pinned legacy subset URLs', async () => {
+			await testEnv.METADATA.put(
+				KV_KEYS.catalog,
+				JSON.stringify({
+					...testCatalog,
+					familypack: {
+						...testCatalog.familypack,
+						styles: ['normal', 'italic'],
+					},
+				}),
+			);
+			clearMetadataCachesForTest();
+			const { response, settle } = await dispatch(
+				'https://fontsource.test/css/familypack@5.0.0/latin.css',
+			);
+			const css = await response.text();
+			await settle();
+			expect(response.status).toBe(200);
+			expect(css).toContain('latin-400-normal.woff2');
+			expect(css).toContain('latin-400-italic.woff2');
+			expect(css).not.toContain('latin-ext');
+		});
+
 		it('serves minified CSS aliases', async () => {
 			const { response, settle } = await dispatch(
 				'https://fontsource.test/css/familypack@latest/latin.min.css',

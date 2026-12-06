@@ -5,6 +5,7 @@ import {
 	generateCSS,
 	generateCSSAssets,
 	resolveFontFaces,
+	type UrlResolver,
 } from '@fontsource-utils/core/css';
 import type { Context } from 'hono';
 
@@ -59,25 +60,32 @@ const findCssAsset = (
 		: ['woff2', 'woff'];
 	const config = buildFontConfig(metadata, { formats, axes: options.axes });
 
-	// The legacy CDN root serves the primary axis bundle, not the v6 package default.
 	const faces = resolveFontFaces(config);
+	const resolver: UrlResolver = ({ source }) =>
+		`${UPSTREAM_URLS.publicCdn}/fonts/${resolvedTag}/${getPublicFilename(metadata.id, source.filename)}`;
+	const render = { minify: options.minify, resolver };
+
+	// A legacy CDN subset URL includes both styles, unlike the v6 package import.
+	if (!config.variable) {
+		const subset = faces.filter(
+			(face) => !face.sliceIndex && `${face.subset}.css` === filename,
+		);
+		if (subset.length) {
+			return { filename, content: generateCSS(config.family, subset, render) };
+		}
+	}
+	// The legacy CDN root uses its primary axis, not the v6 weight-first default.
 	const rootAxis =
-		filename === 'index.css' && config.variable
+		config.variable && filename === 'index.css'
 			? determineAxisKey(config.variable)
 			: undefined;
-	return generateCSSAssets(
-		config.family,
-		rootAxis ? faces.filter((face) => face.axisKey === rootAxis) : faces,
-		{
-			variable: config.variable,
-			minify: options.minify,
-			// Sources use the formats selected above; only the public URL needs adapting.
-			resolver: ({ source }) => {
-				const publicFilename = getPublicFilename(metadata.id, source.filename);
-				return `${UPSTREAM_URLS.publicCdn}/fonts/${resolvedTag}/${publicFilename}`;
-			},
-		},
-	).find(
+	const selected = rootAxis
+		? faces.filter((face) => face.axisKey === rootAxis)
+		: faces;
+	return generateCSSAssets(config.family, selected, {
+		variable: config.variable,
+		...render,
+	}).find(
 		(asset) =>
 			asset.filename === filename ||
 			(options.axes !== undefined && asset.filename === filename.toLowerCase()),

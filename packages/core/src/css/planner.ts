@@ -82,6 +82,17 @@ const groupFacesByCSSFile = (
 		}
 	}
 
+	// Keep the base import usable for a subset that has no upright face.
+	for (const face of faces) {
+		if (face.isVariable || face.sliceIndex || face.style === 'normal') {
+			continue;
+		}
+		const base = `${face.subset}.css`;
+		const italic = facesByCSSFile.get(`${face.subset}-italic.css`);
+		if (italic && !facesByCSSFile.has(base)) {
+			facesByCSSFile.set(base, italic);
+		}
+	}
 	return facesByCSSFile;
 };
 
@@ -99,21 +110,15 @@ const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
 		return [style === 'normal' ? `${axisKey}.css` : `${axisKey}-${style}.css`];
 	}
 
-	const assetFilenames = isAggregateFace
-		? [
-				style === 'normal'
-					? `${face.weight}.css`
-					: `${face.weight}-${style}.css`,
-			]
-		: [];
+	const suffix = style === 'normal' ? '' : `-${style}`;
+	const assetFilenames = isAggregateFace ? [`${face.weight}${suffix}.css`] : [];
 
 	// Named subsets and full-repertoire builds keep their direct entrypoints.
 	if (!isSlice) {
-		assetFilenames.push(`${face.subset}.css`);
-		// Keep the legacy subset italic entrypoint.
-		if (style !== 'normal') {
-			assetFilenames.push(`${face.subset}-italic.css`);
-		}
+		assetFilenames.push(
+			`${face.subset}${suffix}.css`,
+			`${face.subset}-${face.weight}${suffix}.css`,
+		);
 	}
 
 	return assetFilenames;
