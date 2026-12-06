@@ -1,0 +1,1 @@
+ProFontWindows adapts ProFont’s fixed-width programming letters to the Windows screen. Its outlines were tuned at nine points to resemble the original bitmap letters. Alongside the alphabet are the block and box-drawing characters of DOS code page 850, so terminal borders line up on the same grid as the text.

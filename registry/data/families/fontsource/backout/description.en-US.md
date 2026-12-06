@@ -1,0 +1,1 @@
+BackOut takes its name from a Bob Marley and the Wailers song and its starting point from humanist lettering such as Albertus. Frank Adebiaye drew the original in 2012. The later edition carries the design into a new lowercase and revises the contrast and spacing, changing how whole words sit together as well as how individual letters look.
