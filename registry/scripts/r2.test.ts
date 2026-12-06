@@ -50,12 +50,13 @@ describe('R2 source archive', () => {
 		let failUpload = true;
 		let sourceReads = 0;
 		s3.send.mockImplementation(async (command) => {
+			expect(command.input.Key).toBe(
+				command instanceof GetObjectCommand ? sourceKey : previewKey,
+			);
 			if (command instanceof GetObjectCommand) {
-				expect(command.input.Key).toBe(sourceKey);
 				sourceReads++;
 				return { Body: { transformToByteArray: async () => stored.source } };
 			}
-			expect(command.input.Key).toBe(previewKey);
 			if (command instanceof PutObjectCommand) {
 				if (failUpload) {
 					throw new Error('Upload interrupted');
