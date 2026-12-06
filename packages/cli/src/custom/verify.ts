@@ -5,6 +5,7 @@ import path from 'pathe';
 import colors from 'picocolors';
 
 import type { Metadata } from '../types';
+import { customFaces } from './faces';
 import { getDirectories } from './utils';
 
 const verifyFilenames = async (metadata: Metadata, dir: string) => {
@@ -19,18 +20,13 @@ const verifyFilenames = async (metadata: Metadata, dir: string) => {
 	// Generate a list of expected filenames
 	const expectedFilenames: string[] = [];
 
-	// Iterate over all subsets
+	const faces = customFaces(metadata);
 	for (const subset of metadata.subsets) {
-		// Iterate over all weights
-		for (const weight of metadata.weights) {
-			// Iterate over all styles
-			for (const style of metadata.styles) {
-				// Add the expected filename to the list
-				expectedFilenames.push(
-					`${metadata.id}-${subset}-${weight}-${style}.woff2`,
-					`${metadata.id}-${subset}-${weight}-${style}.woff`,
-				);
-			}
+		for (const { weight, style } of faces) {
+			expectedFilenames.push(
+				`${metadata.id}-${subset}-${weight}-${style}.woff2`,
+				`${metadata.id}-${subset}-${weight}-${style}.woff`,
+			);
 		}
 	}
 

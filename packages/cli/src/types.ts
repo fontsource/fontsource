@@ -30,6 +30,7 @@ export interface Metadata {
 	subsets: string[];
 	weights: number[];
 	styles: string[];
+	variants?: Array<{ weight: number; style: string }>;
 	defSubset: string;
 	variable: VariableMetadata;
 	lastModified: string;
