@@ -5,11 +5,19 @@ import { IconDownload } from '@/components/icons';
 import { AddToCollectionMenu } from '@/features/collections/AddToCollectionMenu';
 import { FavoriteButton } from '@/features/collections/FavoriteButton';
 import { ProjectAddButton } from '@/features/projects/ProjectAddButton';
-import type { GetVariableFontResponse } from '@/generated/api';
 import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
-import { getFontFamilyStack, getFontPreviewFamily } from '@/utils/font-preview';
-import { getRegistryFamilyKind, type RegistryFamily } from '@/utils/registry';
+import {
+	getDefaultRegistryPreviewSource,
+	getFontFamilyStack,
+	getRegistrySourcePreviewCSS,
+	getRegistrySourcePreviewFamily,
+} from '@/utils/font-preview';
+import {
+	getRegistryFamilyKind,
+	getRegistrySourcePreviewStyle,
+	type RegistryFamily,
+} from '@/utils/registry';
 import classes from './FamilyPageShell.module.css';
 import { FontSkeleton } from './FontSkeleton';
 
@@ -21,7 +29,6 @@ interface FontPageLocationState {
 interface FamilyPageShellProps {
 	metadata: FontPageMetadata;
 	registry: RegistryFamily;
-	variable?: GetVariableFontResponse;
 	tabsValue: FamilyTab;
 	children: React.ReactNode;
 }
@@ -36,44 +43,63 @@ const tabs: Array<{ label: string; value: FamilyTab; suffix: string }> = [
 export const FamilyIdentity = ({
 	metadata,
 	registry,
-	variableAvailable = false,
 }: {
 	metadata: FontPageMetadata;
 	registry: RegistryFamily;
-	variableAvailable?: boolean;
 }) => {
-	const fontFamily = getFontFamilyStack(metadata, variableAvailable, registry);
-	const previewFamily = getFontPreviewFamily(metadata, variableAvailable);
+	const source = getDefaultRegistryPreviewSource(registry);
 	const category = formatFontLabel(metadata.category);
 	const weightLabel = `${metadata.weights.length} ${metadata.weights.length === 1 ? 'weight' : 'weights'}`;
 	const classification = registry.classifications[0]
 		? formatFontLabel(registry.classifications[0])
 		: category;
-	const useSpecimenTitle =
-		getRegistryFamilyKind(registry) === 'text' && registry.languages.length > 0;
+
+	const previewFamily =
+		source &&
+		!registry.classifications.includes('symbols') &&
+		getRegistryFamilyKind(registry) === 'text' &&
+		registry.languages.length > 0 &&
+		(!registry.primaryScript || registry.primaryScript === 'Latn')
+			? getRegistrySourcePreviewFamily(source)
+			: undefined;
+	const fontFamily =
+		previewFamily &&
+		getFontFamilyStack({ ...metadata, family: previewFamily }, false, {
+			previewContext: registry.previewContext ?? {
+				fallbackFamilies: ['system-ui'],
+			},
+		});
+
+	const titleText = registry.displayName ?? metadata.family;
+	const { fontStyle, fontWeight } = getRegistrySourcePreviewStyle(source);
 
 	const title = (
 		<Title
 			order={1}
 			className={classes.title}
 			id="family-title"
-			style={useSpecimenTitle ? { fontFamily } : undefined}
+			style={fontFamily ? { fontFamily } : undefined}
 		>
-			{registry.displayName ?? metadata.family}
+			{titleText}
 		</Title>
 	);
 
 	return (
 		<div className={classes.identity}>
 			<div className={classes.titleFrame}>
-				{useSpecimenTitle ? (
-					<FontSkeleton
-						name="font-detail-compact-title"
-						family={previewFamily}
-						weight={500}
-					>
-						{title}
-					</FontSkeleton>
+				{source && previewFamily ? (
+					<>
+						<style>{getRegistrySourcePreviewCSS(source, previewFamily)}</style>
+						<FontSkeleton
+							name="font-detail-compact-title"
+							family={previewFamily}
+							weight={fontWeight}
+							style={fontStyle}
+							text={titleText}
+						>
+							{title}
+						</FontSkeleton>
+					</>
 				) : (
 					title
 				)}
@@ -169,7 +195,6 @@ export const FamilyTabs = ({
 export const FamilyPageShell = ({
 	metadata,
 	registry,
-	variable,
 	tabsValue,
 	children,
 }: FamilyPageShellProps) => {
@@ -195,11 +220,7 @@ export const FamilyPageShell = ({
 					className={classes.compactHeader}
 					aria-labelledby="family-title"
 				>
-					<FamilyIdentity
-						metadata={metadata}
-						registry={registry}
-						variableAvailable={Boolean(variable)}
-					/>
+					<FamilyIdentity metadata={metadata} registry={registry} />
 					<FamilyActions
 						metadata={metadata}
 						registry={registry}

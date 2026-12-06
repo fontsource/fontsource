@@ -12,7 +12,7 @@ import { PreviewCanvas, PreviewToolbar } from './FamilyPreviewSpecimen';
 import type { PreviewEditorProps } from './FamilyPreviewState';
 
 export const FamilyPreview = (props: PreviewEditorProps) => {
-	const { metadata, variable, registry } = props;
+	const { metadata, registry } = props;
 	return (
 		<PreviewProvider {...props}>
 			<section className={classes.page}>
@@ -20,11 +20,7 @@ export const FamilyPreview = (props: PreviewEditorProps) => {
 				<div className={classes.workbench}>
 					<div className={classes.identityPanel}>
 						<div>
-							<FamilyIdentity
-								metadata={metadata}
-								registry={registry}
-								variableAvailable={Boolean(variable)}
-							/>
+							<FamilyIdentity metadata={metadata} registry={registry} />
 							<Link
 								className={classes.licenseSignal}
 								to={`/fonts/${metadata.id}/about#license`}

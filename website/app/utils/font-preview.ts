@@ -22,6 +22,9 @@ interface PreviewLanguage {
 
 export const registrySourcePreviewFamily = 'Fontsource Registry Preview';
 
+export const getRegistrySourcePreviewFamily = (source: RegistrySource) =>
+	`${registrySourcePreviewFamily} ${source.sha256.slice(0, 12)}`;
+
 export const getPreviewLanguageTag = (language?: PreviewLanguage) =>
 	language ? `${language.language}-${language.script}` : undefined;
 
@@ -29,6 +32,9 @@ export const getFontPreviewFamily = (
 	metadata: FontPreviewIdentity,
 	variableAvailable = metadata.variable,
 ) => (variableAvailable ? `${metadata.family} Variable` : metadata.family);
+
+export const getDefaultRegistryPreviewSource = (registry: RegistryFamily) =>
+	registry.sources.find(({ sha256 }) => sha256 === registry.previewSource);
 
 export const getRegistrySourcePreviewCSS = (
 	source: RegistrySource,

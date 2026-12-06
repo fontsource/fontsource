@@ -16,13 +16,22 @@ import {
 	getAxisLabel,
 } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
-import { getFontFamilyStack, getFontPreviewFamily } from '@/utils/font-preview';
 import {
+	getDefaultRegistryPreviewSource,
+	getFontFamilyStack,
+	getFontPreviewFamily,
+	getRegistrySourcePreviewCSS,
+	getRegistrySourcePreviewFamily,
+} from '@/utils/font-preview';
+import { getSupportedRegistryPreviewText } from '@/utils/language/language';
+import {
+	createRegistryCodepointMatcher,
 	getOpenTypeFeatureDescription,
 	getOpenTypeFeatureName,
 	getRegistryContent,
 	getRegistryFamilyKind,
-	getRegistryPreviewText,
+	getRegistrySourcePreviewStyle,
+	isRegistryTextSupported,
 	type RegistryFamily,
 	type RegistrySource,
 	usesNameLigatures,
@@ -282,20 +291,48 @@ export const FamilyAbout = ({
 				? article.slice(description.length).trim()
 				: article
 			: '';
-	const fontFamily = getFontFamilyStack(metadata, Boolean(variable), registry);
-	const previewFamily = getFontPreviewFamily(metadata, Boolean(variable));
-	const specimenText =
-		(registry.sampleText ||
-		(registry.primaryScript && registry.primaryScript !== 'Latn')
-			? getRegistryPreviewText(registry, languages)
-			: undefined) ?? metadata.family;
-	const weightSpecimenText = hasNamedLigatures
-		? (specimenText.split(/\s+/u).find(Boolean) ?? metadata.family)
-		: metadata.family;
+
+	const source = getDefaultRegistryPreviewSource(registry);
+	const packageFamily = getFontPreviewFamily(metadata, Boolean(variable));
+	const previewFamily = source
+		? getRegistrySourcePreviewFamily(source)
+		: packageFamily;
+	const packageStack = getFontFamilyStack(
+		metadata,
+		Boolean(variable),
+		registry,
+	);
+	const fontFamily = getFontFamilyStack(
+		{ ...metadata, family: previewFamily },
+		false,
+		registry,
+	);
+
+	const useFamilyName =
+		!registry.sampleText &&
+		!hasCatalog &&
+		(!registry.primaryScript || registry.primaryScript === 'Latn') &&
+		isRegistryTextSupported(
+			metadata.family,
+			createRegistryCodepointMatcher(capabilities),
+		);
+	const specimenText = useFamilyName
+		? metadata.family
+		: getSupportedRegistryPreviewText(
+				{ ...metadata, ...registry },
+				'short',
+				languages,
+				capabilities,
+			);
+	const weightSpecimenText = useFamilyName
+		? metadata.family
+		: specimenText.split(/\s+/u)[0];
+
 	const specimenStyle = {
 		fontFamily,
 		fontFeatureSettings: hasNamedLigatures ? '"liga"' : undefined,
 	};
+	const { fontStyle } = getRegistrySourcePreviewStyle(source);
 	const classifications = registry.classifications.map((id) => ({
 		id,
 		label: taxonomy.classifications[id]?.label ?? formatFontLabel(id),
@@ -348,7 +385,11 @@ export const FamilyAbout = ({
 	}
 	return (
 		<section className={classes.page} aria-labelledby="about-heading">
-			<style>{previewCSS}</style>
+			<style>
+				{source
+					? `${getRegistrySourcePreviewCSS(source, previewFamily)}\n${previewCSS}`
+					: previewCSS}
+			</style>
 
 			<div className={classes.intro}>
 				<div className={classes.story}>
@@ -360,10 +401,12 @@ export const FamilyAbout = ({
 						name="font-detail-about-specimen"
 						family={previewFamily}
 						weight={600}
+						style={fontStyle}
+						text={specimenText}
 					>
 						<div
 							className={classes.specimen}
-							style={specimenStyle}
+							style={{ ...specimenStyle, fontStyle }}
 							data-category={metadata.category}
 							data-family-kind={familyKind}
 							role="img"
@@ -542,6 +585,10 @@ export const FamilyAbout = ({
 												className={classes.weightSample}
 												style={{
 													...specimenStyle,
+													fontFamily:
+														metadata.weights.length === 1
+															? fontFamily
+															: packageStack,
 													fontWeight: weight,
 												}}
 											>
