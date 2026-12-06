@@ -62,7 +62,9 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		languages,
 	);
 	const scripts = new Set(familyLanguages.map(({ script }) => script));
-	if (base.registry.primaryScript) scripts.add(base.registry.primaryScript);
+	if (base.registry.primaryScript) {
+		scripts.add(base.registry.primaryScript);
+	}
 	// Intl script names differ across runtimes (for example, "Simplified" vs "Simplified Han").
 	const scriptLabels = Object.fromEntries(
 		[...scripts].map((script) => [script, scriptNames.of(script) ?? script]),

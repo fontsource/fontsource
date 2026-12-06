@@ -75,7 +75,9 @@ const readTextIfExists = async (path: string): Promise<string | undefined> => {
 	try {
 		return await readFile(path, 'utf8');
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+			return undefined;
+		}
 		throw error;
 	}
 };
@@ -102,7 +104,9 @@ const selectPreviewSource = (
 		distribution.variable?.find((variant) => variant.style === 'normal') ??
 		distribution.variable?.find((variant) => variant.axisKey === 'standard') ??
 		distribution.variable?.[0];
-	if (variable) return variable.source;
+	if (variable) {
+		return variable.source;
+	}
 
 	const staticSource = distribution.static
 		?.toSorted((left, right) => {
@@ -115,7 +119,9 @@ const selectPreviewSource = (
 			);
 		})
 		.at(0);
-	if (staticSource) return staticSource.source;
+	if (staticSource) {
+		return staticSource.source;
+	}
 
 	throw new Error('Registry distribution has no preview source');
 };
@@ -123,10 +129,14 @@ const selectPreviewSource = (
 const resolvePublicCharacterDistribution = (
 	characters: ReturnType<typeof familyDistributionSchema.parse>['characters'],
 ) => {
-	if (characters === 'all') return { type: 'all' } as const;
+	if (characters === 'all') {
+		return { type: 'all' } as const;
+	}
 
 	const slicing = characters.slicing;
-	if (!slicing) return { type: 'subsets', ...characters } as const;
+	if (!slicing) {
+		return { type: 'subsets', ...characters } as const;
+	}
 
 	return {
 		type: 'subsets',
@@ -218,7 +228,9 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			...(publicDistribution.static?.map(({ source }) => source) ?? []),
 			...(publicDistribution.variable?.map(({ source }) => source) ?? []),
 		]);
-		for (const hash of distributedSources) previewHashes.add(hash);
+		for (const hash of distributedSources) {
+			previewHashes.add(hash);
+		}
 		const axes = [
 			...new Set(
 				family.sources.flatMap(({ inspection }) =>

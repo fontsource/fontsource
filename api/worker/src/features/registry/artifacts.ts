@@ -17,8 +17,9 @@ const readManifest = async (
 	const object = await c.env.FONTS.get(
 		`${preparedArtifactPrefix(id, kind, artifact)}/manifest.json`,
 	);
-	if (!object)
+	if (!object) {
 		throw notFound('Not Found. Completed font artifacts do not exist.');
+	}
 	const parsed = PreparedArtifactSchema.safeParse(
 		await object.json().catch(() => null),
 	);
@@ -27,8 +28,9 @@ const readManifest = async (
 		parsed.data.id !== id ||
 		parsed.data.kind !== kind ||
 		parsed.data.artifact !== artifact
-	)
+	) {
 		throw badGateway('Bad Gateway. Font artifact manifest is invalid.');
+	}
 	return { object, manifest: parsed.data };
 };
 
@@ -41,13 +43,15 @@ export const getPreparedArtifact = async (
 	let artifact = pinned;
 	if (!artifact) {
 		const pointer = await c.env.FONTS.get(`prepared/${id}/current.json`);
-		if (!pointer)
+		if (!pointer) {
 			throw notFound('Not Found. Completed font artifacts do not exist.');
+		}
 		const parsed = PreparedArtifactIdSchema.safeParse(
 			await pointer.json().catch(() => null),
 		);
-		if (!parsed.success)
+		if (!parsed.success) {
 			throw badGateway('Bad Gateway. Font artifact reference is invalid.');
+		}
 		artifact = parsed.data;
 	}
 	const { object, manifest } = await readManifest(c, id, kind, artifact);
@@ -69,10 +73,14 @@ export const getPreparedArtifactFile = async (
 	// Files are not public until their complete manifest is present.
 	const { manifest } = await readManifest(c, id, kind, artifact);
 	const file = manifest.files.find((file) => file.path === path);
-	if (!file) throw notFound('Not Found. Font artifact file does not exist.');
+	if (!file) {
+		throw notFound('Not Found. Font artifact file does not exist.');
+	}
 	const conditional = new Headers();
 	const ifNoneMatch = c.req.header('If-None-Match');
-	if (ifNoneMatch) conditional.set('If-None-Match', ifNoneMatch);
+	if (ifNoneMatch) {
+		conditional.set('If-None-Match', ifNoneMatch);
+	}
 	const object = await c.env.FONTS.get(
 		`${preparedArtifactPrefix(id, kind, artifact)}/${path}`,
 		{
@@ -83,8 +91,9 @@ export const getPreparedArtifactFile = async (
 		!object ||
 		object.size !== file.size ||
 		object.customMetadata?.sha256 !== file.sha256
-	)
+	) {
 		throw badGateway('Bad Gateway. Font artifact file is missing or invalid.');
+	}
 	const headers = new Headers(CACHE_POLICIES.immutable);
 	headers.set('ETag', object.httpEtag);
 	headers.set(

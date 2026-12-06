@@ -12,8 +12,9 @@ export async function writePackage(
 	result: FontBuildResult,
 	variable: boolean,
 ) {
-	if (!result.css.some((asset) => asset.filename === 'index.css'))
+	if (!result.css.some((asset) => asset.filename === 'index.css')) {
 		throw new Error(`${family.id}: build produced no index.css`);
+	}
 	const name = `@fontsource${variable ? '-variable' : ''}/${family.id}`;
 	const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 	const assets = [
@@ -28,7 +29,8 @@ export async function writePackage(
 		},
 		{
 			filename: 'CHANGELOG.md',
-			content: `# Changelog\n\nSee the [Fontsource release history](https://github.com/fontsource/font-files/commits/main).\n`,
+			content:
+				'# Changelog\n\nSee the [Fontsource release history](https://github.com/fontsource/font-files/commits/main).\n',
 		},
 		{
 			filename: 'manifest.json',

@@ -49,15 +49,19 @@ export const hasCharacter = (font: FontInspection, codepoint: number) =>
 export const resolveCharacters = async (
 	selection: CharacterSelection,
 ): Promise<{ characters: FontBuildCharacters; codepoints: number[] }> => {
-	if (selection.mode === 'all') return { characters: 'all', codepoints: [] };
+	if (selection.mode === 'all') {
+		return { characters: 'all', codepoints: [] };
+	}
 	const points = new Set<number>();
 	if (selection.mode === 'text') {
-		if (!selection.text.trim())
+		if (!selection.text.trim()) {
 			throw new Error('Enter the text you want to keep.');
+		}
 		for (const character of selection.text) {
 			const point = character.codePointAt(0);
-			if (point !== undefined && !/[\r\n\t]/u.test(character))
+			if (point !== undefined && !/[\r\n\t]/u.test(character)) {
 				points.add(point);
+			}
 		}
 	} else {
 		if (selection.subsets.length === 0) {
@@ -65,7 +69,9 @@ export const resolveCharacters = async (
 		}
 		for (const subset of selection.subsets) {
 			const load = subsetLoaders.get(subset);
-			if (!load) throw new Error(`Unknown character set: ${subset}`);
+			if (!load) {
+				throw new Error(`Unknown character set: ${subset}`);
+			}
 			const ranges = await load();
 			for (const [start, end] of ranges) {
 				for (

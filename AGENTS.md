@@ -93,6 +93,8 @@ Publish, deploy, release, upload, and version operations exist for CI and mainta
 - `biome.json` is the formatting/linting source of truth; use repo scripts instead of manually enforcing style.
 - Biome intentionally excludes `coverage`, `__snapshots__`, `dist`, `build`, `worker-configuration.d.ts`, and `.react-router`.
 - Ignored/local outputs include `.wrangler`, `.dev.vars`, `dist`, `api/dist`, `api/bin`, `*.tsbuildinfo`, `mise.local.toml`, root `AGENT.md`, and generated XML files.
+- `pnpm check` fails on Biome errors and warnings. Use `pnpm fix` for safe fixes, then review the diff and resolve remaining diagnostics. Do not apply blanket `--unsafe` fixes; even a JSX string rewrite can change rendered text.
+- Fix the cause rather than silencing a rule. If a diagnostic is genuinely inapplicable, use a line-specific `biome-ignore` with the concrete reason, not a file-wide suppression or a new exclusion.
 - Do not weaken lint/format config unless explicitly requested.
 - If generated files changed, explain which source command or source change caused them.
 

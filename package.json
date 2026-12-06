@@ -8,7 +8,7 @@
 	"scripts": {
 		"build": "pnpm --workspace-concurrency=1 --recursive --if-present run build",
 		"build:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --if-present run build",
-		"check": "biome check .",
+		"check": "biome check --error-on-warnings .",
 		"ci": "pnpm check && pnpm knip && pnpm build && pnpm typecheck:all && pnpm test:all && pnpm pack:check",
 		"fix": "biome check --write .",
 		"knip": "pnpm --dir website typecheck && knip --cache",

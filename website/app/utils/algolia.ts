@@ -12,7 +12,9 @@ export const buildAlgoliaCacheKey = async (
 	}
 	const source = url.searchParams;
 	// qs truncates after 1,000 entries, so ignored parameters can affect routing.
-	if (url.search.split('&').length > 1000) return undefined;
+	if (url.search.split('&').length > 1000) {
+		return undefined;
+	}
 
 	const searchParams = new Set([
 		'query',

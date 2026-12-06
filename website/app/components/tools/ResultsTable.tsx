@@ -35,7 +35,9 @@ export const ResultsTable = ({
 	summary,
 }: ResultsTableProps) => {
 	const [expanded, setExpanded] = useState(false);
-	if (artifacts.length === 0) return null;
+	if (artifacts.length === 0) {
+		return null;
+	}
 	const previewLimit = 10;
 	const visibleArtifacts = expanded
 		? artifacts

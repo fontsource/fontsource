@@ -65,7 +65,9 @@ export const codeHighlightAdapter: CodeHighlightAdapter = {
 	getHighlighter:
 		(highlighter) =>
 		({ code, language }) => {
-			if (!highlighter) return { highlightedCode: code, isHighlighted: false };
+			if (!highlighter) {
+				return { highlightedCode: code, isHighlighted: false };
+			}
 
 			try {
 				return {
@@ -78,7 +80,9 @@ export const codeHighlightAdapter: CodeHighlightAdapter = {
 					isHighlighted: true,
 				};
 			} catch (error) {
-				if (!(error instanceof SyntaxError)) throw error;
+				if (!(error instanceof SyntaxError)) {
+					throw error;
+				}
 				return { highlightedCode: code, isHighlighted: false };
 			}
 		},

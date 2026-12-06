@@ -34,7 +34,9 @@ export const CarbonAd = ({
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: Refresh the ad when the tab route changes.
 	useEffect(() => {
-		if (!shouldLoad) return;
+		if (!shouldLoad) {
+			return;
+		}
 		carbonHost ??= document.createElement('span');
 		const host = carbonHost;
 		host.hidden = false;

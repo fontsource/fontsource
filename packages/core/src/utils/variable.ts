@@ -106,7 +106,9 @@ export const pickAxisConfig = (
 	variableConfig: VariableAxisConfig,
 	axisKey: VariableAxisKey,
 ): VariableAxisConfig => {
-	if (axisKey === 'full') return { ...variableConfig };
+	if (axisKey === 'full') {
+		return { ...variableConfig };
+	}
 
 	const allowed =
 		axisKey === 'standard'
@@ -132,7 +134,9 @@ export const selectVariableAxisKey = (
 	const defaultKey = determineAxisKey(variableConfig);
 	// Weight and italic are implicit in the other published bundles.
 	const axes = selectedAxes.filter((axis) => axis !== 'ital');
-	if (axes.length === 0) return defaultKey;
+	if (axes.length === 0) {
+		return defaultKey;
+	}
 	if (axes.length === 1) {
 		return published.includes(axes[0]) ? axes[0] : defaultKey;
 	}

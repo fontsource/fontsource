@@ -37,7 +37,9 @@ export const processWithConcurrency = async <Input, Output>(
 	const worker = async () => {
 		while (!failure && !shouldStop()) {
 			const next = entries.next();
-			if (next.done) return;
+			if (next.done) {
+				return;
+			}
 			const [index, item] = next.value;
 
 			try {
@@ -58,7 +60,9 @@ export const processWithConcurrency = async <Input, Output>(
 		),
 	);
 
-	if (failure) throw failure.error;
+	if (failure) {
+		throw failure.error;
+	}
 
 	return {
 		results: results.flatMap((result) => (result ? [result.value] : [])),

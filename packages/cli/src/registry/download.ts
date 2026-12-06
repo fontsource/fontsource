@@ -23,7 +23,9 @@ export async function downloadPackages(
 		await access(output);
 		throw new Error(`Output already exists: ${output}`);
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+			throw error;
+		}
 	}
 	await mkdir(dirname(output), { recursive: true });
 	const temporary = await mkdtemp(
@@ -39,49 +41,62 @@ export async function downloadPackages(
 					`/v1/registry/families/${id}/artifacts/${kind}`,
 					origin,
 				);
-				if (pinned) url.searchParams.set('artifact', pinned);
+				if (pinned) {
+					url.searchParams.set('artifact', pinned);
+				}
 				const response = await fetch(url);
-				if (response.status === 404) continue;
-				if (!response.ok)
+				if (response.status === 404) {
+					continue;
+				}
+				if (!response.ok) {
 					throw new Error(
 						`${id}/${kind}: artifact request failed (${response.status})`,
 					);
+				}
 				const artifact = PreparedArtifactSchema.parse(await response.json());
-				if (artifact.id !== id || artifact.kind !== kind)
+				if (artifact.id !== id || artifact.kind !== kind) {
 					throw new Error(`${id}/${kind}: artifact identity mismatch`);
-				if (pinned && artifact.artifact !== pinned)
+				}
+				if (pinned && artifact.artifact !== pinned) {
 					throw new Error(`${id}: package kinds use different source builds`);
+				}
 				pinned = artifact.artifact;
 				found.add(kind);
-				for (const candidate of ['static', 'variable'] as const)
-					if (artifact.metadata.distribution[candidate]?.length)
+				for (const candidate of ['static', 'variable'] as const) {
+					if (artifact.metadata.distribution[candidate]?.length) {
 						expected.add(candidate);
+					}
+				}
 				const fonts = [];
 				const css = [];
 				for (const file of artifact.files) {
 					const url = new URL(file.url, origin);
-					if (url.origin !== origin.origin)
+					if (url.origin !== origin.origin) {
 						throw new Error('Artifact URL must use the registry origin');
+					}
 					const asset = await fetch(url);
-					if (!asset.ok)
+					if (!asset.ok) {
 						throw new Error(`${file.path}: download failed (${asset.status})`);
+					}
 					const bytes = new Uint8Array(await asset.arrayBuffer());
 					if (
 						bytes.byteLength !== file.size ||
 						createHash('sha256').update(bytes).digest('hex') !== file.sha256
-					)
+					) {
 						throw new Error(`${file.path}: artifact integrity mismatch`);
-					if (file.path.endsWith('.woff2'))
+					}
+					if (file.path.endsWith('.woff2')) {
 						fonts.push({
 							filename: file.path,
 							format: 'woff2' as const,
 							content: bytes,
 						});
-					else
+					} else {
 						css.push({
 							filename: file.path,
 							content: new TextDecoder('utf-8', { fatal: true }).decode(bytes),
 						});
+					}
 				}
 				await writePackage(
 					join(temporary, kind, id),
@@ -95,12 +110,14 @@ export async function downloadPackages(
 					kind === 'variable',
 				);
 			}
-			if (!found.size)
+			if (!found.size) {
 				throw new Error(`${id}: no completed artifacts are available`);
-			if ([...expected].some((kind) => !found.has(kind)))
+			}
+			if ([...expected].some((kind) => !found.has(kind))) {
 				throw new Error(
 					`${id}: missing completed artifacts for a declared package kind`,
 				);
+			}
 		}
 		await rename(temporary, output);
 	} finally {

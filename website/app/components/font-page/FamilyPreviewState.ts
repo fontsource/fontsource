@@ -134,13 +134,17 @@ const typographyMatches = (
 
 const summarizeDescription = (value?: string) => {
 	const description = value?.trim();
-	if (!description) return;
+	if (!description) {
+		return;
+	}
 	return description.match(/^.*?[.!?](?:\s|$)/u)?.[0].trim() ?? description;
 };
 
 const getActivePreviewText = (model: PreviewEditorModel) => {
 	const customText = model.state$.customText.get();
-	if (customText !== null) return customText;
+	if (customText !== null) {
+		return customText;
+	}
 	const mode = model.state$.mode.get();
 	const languageId = model.state$.selectedLanguageId.get();
 	const language = model.languages.find((item) => item.id === languageId);
@@ -166,11 +170,15 @@ const getVerifiedLanguages = (
 	languages?: ListRegistryLanguagesResponse,
 	capabilities?: GetRegistrySourceCapabilitiesResponse,
 ) => {
-	if (!languages || !capabilities) return [];
+	if (!languages || !capabilities) {
+		return [];
+	}
 	const supportsCodepoint = createRegistryCodepointMatcher(capabilities);
 	return languages.filter((language) => {
 		const short = language.sampleText?.short.trim();
-		if (!short) return false;
+		if (!short) {
+			return false;
+		}
 		return (
 			isRegistryTextSupported(short, supportsCodepoint) &&
 			isRegistryTextSupported(
@@ -334,7 +342,9 @@ const getActiveSource = (model: PreviewEditorModel) => {
 
 const getActiveCapabilities = (model: PreviewEditorModel) => {
 	const activeSource = getActiveSource(model);
-	if (!activeSource) return model.capabilities;
+	if (!activeSource) {
+		return model.capabilities;
+	}
 	return (
 		model.state$.capabilitiesBySource.get()[activeSource.sha256] ?? undefined
 	);

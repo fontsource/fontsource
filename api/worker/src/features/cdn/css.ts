@@ -95,7 +95,9 @@ export const getCssAsset = async (
 				name === assetFilename ||
 				(tag.isVariable && name.toLowerCase() === assetFilename),
 		);
-		if (!entrypoint) throw notFound('Not Found. File does not exist.');
+		if (!entrypoint) {
+			throw notFound('Not Found. File does not exist.');
+		}
 		const content = generateCSS(
 			manifest.family,
 			manifest.entrypoints[entrypoint].map((index) => manifest.faces[index]),

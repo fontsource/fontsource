@@ -75,7 +75,9 @@ const DropdownSimple = memo(function DropdownSimple({
 				width: dropdownWidth ?? w ?? rem(250),
 			}}
 			onChange={(value) => {
-				if (value !== null) refine?.(String(value));
+				if (value !== null) {
+					refine?.(String(value));
+				}
 			}}
 		>
 			<ComboboxPopover.Target>
@@ -129,8 +131,9 @@ const DropdownCheckbox = ({
 				activeRow >= 0 &&
 				activeRow < availableItems.length &&
 				!indices.includes(activeRow)
-			)
+			) {
 				indices.push(activeRow);
+			}
 			return indices.sort((a, b) => a - b);
 		},
 	});
@@ -150,7 +153,9 @@ const DropdownCheckbox = ({
 		selectedOptionIndex: selectedIndex,
 		setSelectedOptionIndex: (index) => {
 			setActiveValue(orderedItems[index]?.value ?? null);
-			if (index < 0) return;
+			if (index < 0) {
+				return;
+			}
 			if (index >= selectedItems.length) {
 				virtualizer.scrollToIndex(index - selectedItems.length);
 			}
@@ -158,7 +163,9 @@ const DropdownCheckbox = ({
 		getOptionId: (index) => `${id}-${orderedItems[index].value}`,
 		onSelectedOptionSubmit: (index) => submit(orderedItems[index].value),
 		onDropdownOpen: () => {
-			if (search) combobox.focusSearchInput();
+			if (search) {
+				combobox.focusSearchInput();
+			}
 		},
 		onDropdownClose: () => updateSearch(''),
 	});

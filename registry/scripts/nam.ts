@@ -35,7 +35,7 @@ const normalizeCodepoints = (values: Iterable<number>): number[] => {
 
 export const codepointsToRanges = (values: Iterable<number>): Range[] => {
 	const codepoints = normalizeCodepoints(values);
-	const ranges: Array<[number, number]> = [];
+	const ranges: [number, number][] = [];
 	for (const codepoint of codepoints) {
 		const previous = ranges.at(-1);
 		if (previous && previous[1] + 1 === codepoint) {
@@ -57,9 +57,13 @@ export const parseNam = (source: string): number[] => {
 		.split('\n')
 		.entries()) {
 		const line = rawLine.trim();
-		if (!line || line.startsWith('#')) continue;
+		if (!line || line.startsWith('#')) {
+			continue;
+		}
 		const match = line.match(/^0x([0-9a-f]+)(?:\s|$)/i);
-		if (!match?.[1]) throw new Error(`Invalid NAM line ${index + 1}: ${line}`);
+		if (!match?.[1]) {
+			throw new Error(`Invalid NAM line ${index + 1}: ${line}`);
+		}
 		codepoints.push(Number.parseInt(match[1], 16));
 	}
 	return normalizeCodepoints(codepoints);
@@ -146,7 +150,9 @@ export const generateNam = async (
 		);
 	}
 
-	if (definitions.size === 0) throw new Error('No NAM definitions found');
+	if (definitions.size === 0) {
+		throw new Error('No NAM definitions found');
+	}
 	for (const [id, value] of Array.from(definitions).toSorted(
 		([left], [right]) => compareStrings(left, right),
 	)) {

@@ -4,11 +4,9 @@ import { RegistryMarkdown } from './RegistryMarkdown';
 
 describe('RegistryMarkdown', () => {
 	it('renders registry prose during SSR without allowing raw HTML', () => {
-		const html = renderToStaticMarkup(
-			<RegistryMarkdown
-				value={'## Story\n\nA **friendly** font.\n\n<script>alert(1)</script>'}
-			/>,
-		);
+		const markdown =
+			'## Story\n\nA **friendly** font.\n\n<script>alert(1)</script>';
+		const html = renderToStaticMarkup(<RegistryMarkdown value={markdown} />);
 
 		expect(html).toMatchInlineSnapshot(
 			`"<h3 id="story">Story</h3><p>A <strong>friendly</strong> font.</p><p>&lt;script&gt;alert(1)&lt;/script&gt;</p>"`,
@@ -18,7 +16,7 @@ describe('RegistryMarkdown', () => {
 
 	it('renders inline registry prose without a wrapper element', () => {
 		const html = renderToStaticMarkup(
-			<RegistryMarkdown inline value={'A **friendly** font.'} />,
+			<RegistryMarkdown inline value="A **friendly** font." />,
 		);
 
 		expect(html).toMatchInlineSnapshot(`"A <strong>friendly</strong> font."`);
@@ -29,7 +27,7 @@ describe('RegistryMarkdown', () => {
 			<RegistryMarkdown
 				inline
 				links={false}
-				value={'Made by [Type Foundry](https://example.com).'}
+				value="Made by [Type Foundry](https://example.com)."
 			/>,
 		);
 

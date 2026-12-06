@@ -49,7 +49,9 @@ export const renderFontFaceRule = (
 		`font-display:${space}${display};`,
 		`font-weight:${space}${face.weight};`,
 	];
-	if (face.stretch) declarations.push(`font-stretch:${space}${face.stretch};`);
+	if (face.stretch) {
+		declarations.push(`font-stretch:${space}${face.stretch};`);
+	}
 
 	const sources = face.sources.map(({ url, format }) => {
 		// Legacy hints such as 'woff2-variations' require string syntax.

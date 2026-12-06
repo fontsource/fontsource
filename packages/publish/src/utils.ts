@@ -16,8 +16,12 @@ export const writeUpdate = async (
 ): Promise<void> => {
 	const pkgPath = path.join(pkg.path, 'package.json');
 	const pkgJson: PackageJson = await fs.readJson(pkgPath);
-	if (opts.version) pkgJson.version = pkg.bumpVersion;
-	if (opts.hash) pkgJson.publishHash = pkg.hash;
+	if (opts.version) {
+		pkgJson.version = pkg.bumpVersion;
+	}
+	if (opts.hash) {
+		pkgJson.publishHash = pkg.hash;
+	}
 	await fs.writeFile(pkgPath, stringify(pkgJson));
 };
 

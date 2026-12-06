@@ -8,7 +8,9 @@ import classes from '../styles/global.module.css';
 export default function ToolsLayout() {
 	const isToolsIndex = useMatch('/tools') !== null;
 
-	if (isToolsIndex) return <Outlet />;
+	if (isToolsIndex) {
+		return <Outlet />;
+	}
 
 	return (
 		<Container className={classes.container}>

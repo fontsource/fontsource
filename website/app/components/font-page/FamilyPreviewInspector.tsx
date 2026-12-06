@@ -78,7 +78,9 @@ const RangeControl = ({
 	const descriptionId = description ? `${id}-description` : undefined;
 	const decimalScale = step < 1 ? String(step).split('.')[1]?.length : 0;
 	const setValue = (nextValue: number) => {
-		if (Number.isFinite(nextValue)) onChange(clamp(nextValue, min, max));
+		if (Number.isFinite(nextValue)) {
+			onChange(clamp(nextValue, min, max));
+		}
 	};
 
 	return (
@@ -115,7 +117,9 @@ const RangeControl = ({
 						aria-valuetext={formatValue(value)}
 						role="spinbutton"
 						onChange={(nextValue) => {
-							if (typeof nextValue === 'number') setValue(nextValue);
+							if (typeof nextValue === 'number') {
+								setValue(nextValue);
+							}
 						}}
 					/>
 				)}
@@ -327,7 +331,9 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 	const adjustableAxes = useValue(() => getAdjustableAxes(model));
 	const axisValues = useValue(model.state$.axisValues);
 	const axisQuery = useValue(model.state$.axisQuery);
-	if (!adjustableAxes.length) return null;
+	if (!adjustableAxes.length) {
+		return null;
+	}
 	const query = normalizeSearchValue(axisQuery);
 	const filteredAxes = query
 		? adjustableAxes.filter((axis) =>
@@ -422,9 +428,13 @@ const PreviewFeatureControls = observer(() => {
 		const next = { ...values, [tag]: enabled };
 		if (enabled) {
 			for (const group of exclusiveFeatureGroups) {
-				if (!(group as readonly string[]).includes(tag)) continue;
+				if (!(group as readonly string[]).includes(tag)) {
+					continue;
+				}
 				for (const peer of group) {
-					if (peer !== tag) next[peer] = false;
+					if (peer !== tag) {
+						next[peer] = false;
+					}
 				}
 			}
 		}
@@ -508,7 +518,9 @@ const PreviewCapabilitiesStatus = observer(() => {
 	const model = usePreviewEditor();
 	const activeSource = useValue(() => getActiveSource(model));
 	const capabilitiesBySource = useValue(model.state$.capabilitiesBySource);
-	if (!activeSource) return null;
+	if (!activeSource) {
+		return null;
+	}
 	const cached = capabilitiesBySource[activeSource.sha256] !== undefined;
 	if (!cached) {
 		return (
@@ -517,7 +529,9 @@ const PreviewCapabilitiesStatus = observer(() => {
 			</p>
 		);
 	}
-	if (capabilitiesBySource[activeSource.sha256] !== null) return null;
+	if (capabilitiesBySource[activeSource.sha256] !== null) {
+		return null;
+	}
 
 	return (
 		<div className={classes.capabilitiesStatus} role="status">

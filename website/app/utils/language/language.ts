@@ -14,11 +14,15 @@ export const getRecommendedPreviewLanguage = (
 	> & { defSubset?: string },
 	languages: ListRegistryLanguagesResponse,
 ) => {
-	if (font.sampleText || font.previewSubset) return undefined;
+	if (font.sampleText || font.previewSubset) {
+		return undefined;
+	}
 	const primaryLanguage = languages.find(
 		(language) => language.id === font.primaryLanguage && language.sampleText,
 	);
-	if (primaryLanguage) return primaryLanguage;
+	if (primaryLanguage) {
+		return primaryLanguage;
+	}
 	if (
 		(font.defSubset && previewText.language.subsets[font.defSubset]) ||
 		font.primaryScript === 'Latn'

@@ -97,7 +97,9 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 	try {
 		page = source.getPage(route.split('/').filter(Boolean));
 	} catch (error) {
-		if (!(error instanceof URIError)) throw error;
+		if (!(error instanceof URIError)) {
+			throw error;
+		}
 		throw new Response('Not found', { status: 404 });
 	}
 

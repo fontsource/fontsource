@@ -43,13 +43,60 @@
 		},
 		"rules": {
 			"preset": "recommended",
+			"complexity": {
+				"noArguments": "error",
+				"noCommaOperator": "error",
+				"noExcessiveNestedTestSuites": "error",
+				"noUselessCatch": "error",
+				"noUselessTernary": "error",
+				"useFlatMap": "error",
+				"useOptionalChain": "error"
+			},
 			"correctness": {
+				"noReactPropAssignments": "error",
+				"noUnusedFunctionParameters": "error",
+				"noUnusedImports": "error",
+				"noUnusedVariables": "error",
+				"useParseIntRadix": "error",
 				"useUniqueElementIds": "off",
 				"noUnknownMediaFeatureName": "off",
 				"noUnknownProperty": "off"
 			},
+			"style": {
+				"noCommonJs": "error",
+				"noEnum": "error",
+				"noMultiAssign": "error",
+				"noNonNullAssertion": "error",
+				"noUnusedTemplateLiteral": "error",
+				"useArrayLiterals": "error",
+				"useBlockStatements": "error",
+				"useConsistentArrayType": "error",
+				"useConsistentCurlyBraces": "error",
+				"useExportType": "error",
+				"useGroupedAccessorPairs": "error",
+				"useImportType": "error",
+				"useNodeAssertStrict": "error",
+				"useNodejsImportProtocol": "error",
+				"useNumberNamespace": "error",
+				"useSelfClosingElements": "error",
+				"useThrowNewError": "error",
+				"useThrowOnlyError": "error",
+				"useUnifiedTypeSignatures": "error"
+			},
 			"suspicious": {
-				"noUnknownAtRules": "off"
+				"noDuplicatedSpreadProps": "error",
+				"noDuplicateTestHooks": "error",
+				"noExplicitAny": "error",
+				"noFocusedTests": "error",
+				"noNestedPromises": "error",
+				"noReturnAssign": "error",
+				"noSkippedTests": "error",
+				"noTemplateCurlyInString": "error",
+				"noTsIgnore": "error",
+				"noUnknownAtRules": "off",
+				"noUnusedExpressions": "error",
+				"useErrorMessage": "error",
+				"useIsArray": "error"
 			}
 		}
 	}

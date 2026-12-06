@@ -88,7 +88,9 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 
 		for (const source of sources) {
 			const face = source.inspection;
-			if (!face) continue;
+			if (!face) {
+				continue;
+			}
 			const family = grouped.get(face.familyName) ?? {
 				id: slugify(face.familyName),
 				name: face.familyName,
@@ -135,7 +137,9 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 			file,
 			inspection: null,
 		}));
-		if (entries.length === 0) return;
+		if (entries.length === 0) {
+			return;
+		}
 		const totalBytes = [...sources, ...entries].reduce(
 			(total, source) => total + source.file.size,
 			0,
@@ -211,7 +215,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 
 	const runConversion = async () => {
 		const requestedFormats = (
-			Object.entries(output.formats) as Array<[FontFileFormat, boolean]>
+			Object.entries(output.formats) as [FontFileFormat, boolean][]
 		)
 			.filter(([, enabled]) => enabled)
 			.map(([format]) => format);
@@ -366,7 +370,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 										source.inspection &&
 										!hasCharacter(source.inspection, point),
 								);
-								if (missing.length > 0)
+								if (missing.length > 0) {
 									notices.push(
 										`${source.file.name}: ${missing.length} requested ${missing.length === 1 ? 'character is' : 'characters are'} missing from the source${
 											output.characters.mode === 'text'
@@ -380,6 +384,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 												: ''
 										}. Other fonts may be used for these characters.`,
 									);
+								}
 							}
 						}
 						const shared = {
@@ -390,7 +395,9 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 						};
 						const targets: FontBuildTarget[] = [];
 						for (const { file, inspection } of familySources) {
-							if (!inspection) continue;
+							if (!inspection) {
+								continue;
+							}
 							const source = new Uint8Array(await file.arrayBuffer());
 							const style =
 								inspection.style === 'oblique' ? 'italic' : inspection.style;
@@ -466,7 +473,9 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 			);
 			setArtifacts(processed.results.flat());
 			setFamilyErrors(errors);
-			if (notices.length > 0) setProjectNotice(notices.join(' '));
+			if (notices.length > 0) {
+				setProjectNotice(notices.join(' '));
+			}
 
 			return {
 				processedCount: processed.processedCount,
@@ -479,7 +488,9 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 	};
 
 	const processFiles = async () => {
-		if (isSessionProcessing || sources.length === 0) return;
+		if (isSessionProcessing || sources.length === 0) {
+			return;
+		}
 		const formatCount = packageOutput
 			? Number(output.formats.woff) + Number(output.formats.woff2)
 			: Object.values(output.formats).filter(Boolean).length;
@@ -542,7 +553,9 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 	};
 
 	const stopProcessing = () => {
-		if (!isProcessing || isStopping) return;
+		if (!isProcessing || isStopping) {
+			return;
+		}
 		stopRequested.current = true;
 		setIsStopping(true);
 		setProgress((current) => ({
@@ -569,12 +582,16 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 	};
 
 	const downloadAll = () => {
-		if (artifacts.length === 0 || isCreatingZip) return;
+		if (artifacts.length === 0 || isCreatingZip) {
+			return;
+		}
 		setIsCreatingZip(true);
 		setProjectError(undefined);
 		let failed = false;
 		const fail = () => {
-			if (failed) return;
+			if (failed) {
+				return;
+			}
 			failed = true;
 			setProjectError(
 				`The ZIP file could not be created. Try ${preset === 'converter' ? 'Download ZIP' : 'Download package'} again.`,
@@ -587,7 +604,9 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 			const chunks: BlobPart[] = [];
 
 			zip.ondata = (error, data, final) => {
-				if (failed) return;
+				if (failed) {
+					return;
+				}
 				if (error) {
 					fail();
 					return;

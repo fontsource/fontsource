@@ -29,10 +29,11 @@ const manifest = PreparedArtifactSchema.parse({
 beforeEach(setupWorkerTest);
 
 const complete = async () => {
-	for (const file of manifest.files)
+	for (const file of manifest.files) {
 		await testEnv.FONTS.put(`${prefix}/${file.path}`, bytes, {
 			customMetadata: { sha256 },
 		});
+	}
 	await testEnv.FONTS.put(`${prefix}/manifest.json`, JSON.stringify(manifest));
 	await testEnv.FONTS.put(
 		'prepared/new-math/current.json',
@@ -101,8 +102,9 @@ it('rejects invalid identities and paths', async () => {
 		`${base}?artifact=no`,
 		`${base}/${artifact}/files/not-a-font.ttf`,
 		`${base}/${artifact}/files/%2Fsecret.woff2`,
-	])
+	]) {
 		expect((await jsonSnapshot(`https://fontsource.test${path}`)).status).toBe(
 			400,
 		);
+	}
 });

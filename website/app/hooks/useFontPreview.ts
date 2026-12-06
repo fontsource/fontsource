@@ -40,7 +40,9 @@ export const useFontPreview = ({
 
 	// Once requested, finish loading even if the card leaves the viewport.
 	const [shouldLoad, setShouldLoad] = useState(enabled);
-	if (enabled && !shouldLoad) setShouldLoad(true);
+	if (enabled && !shouldLoad) {
+		setShouldLoad(true);
+	}
 
 	// Read the latest text when CSS arrives without restarting the load on edits.
 	const onStylesheetLoaded = useEffectEvent(() =>
@@ -48,13 +50,17 @@ export const useFontPreview = ({
 	);
 
 	useEffect(() => {
-		if (!shouldLoad) return;
+		if (!shouldLoad) {
+			return;
+		}
 
 		let cancelled = false;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 
 		const settle = (status: PreviewStatus) => {
-			if (cancelled) return;
+			if (cancelled) {
+				return;
+			}
 
 			setResult((previous) =>
 				previous?.key === key && previous.status === status
@@ -78,7 +84,9 @@ export const useFontPreview = ({
 				}
 			}
 
-			if (cancelled) return;
+			if (cancelled) {
+				return;
+			}
 
 			// Font errors and timeouts reveal fallback text instead of hiding it.
 			timer = setTimeout(() => settle('ready'), 15_000);
@@ -86,7 +94,9 @@ export const useFontPreview = ({
 			try {
 				await onStylesheetLoaded();
 			} catch (error) {
-				if (!cancelled) console.warn('Failed to load font preview:', error);
+				if (!cancelled) {
+					console.warn('Failed to load font preview:', error);
+				}
 			} finally {
 				clearTimeout(timer);
 			}

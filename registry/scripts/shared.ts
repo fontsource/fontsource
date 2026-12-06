@@ -6,7 +6,9 @@ export const compareStrings = (left: string, right: string): number =>
 	left < right ? -1 : left > right ? 1 : 0;
 
 const sortJsonKeys = (value: unknown): unknown => {
-	if (Array.isArray(value)) return value.map(sortJsonKeys);
+	if (Array.isArray(value)) {
+		return value.map(sortJsonKeys);
+	}
 	if (value && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
@@ -33,7 +35,9 @@ export const readJsonIfExists = async (
 	try {
 		return await readJson(path);
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+			return null;
+		}
 		throw error;
 	}
 };
@@ -54,7 +58,9 @@ export const pathExists = async (path: string): Promise<boolean> => {
 		await access(path);
 		return true;
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+			return false;
+		}
 		throw error;
 	}
 };

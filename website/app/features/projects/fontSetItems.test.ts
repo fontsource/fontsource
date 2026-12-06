@@ -14,7 +14,9 @@ beforeEach(() => vi.resetAllMocks());
 const requestFor = (ids: string[], signal?: AbortSignal) => {
 	const body = new FormData();
 	body.set('requestId', 'request-1');
-	for (const id of ids) body.append('fontId', id);
+	for (const id of ids) {
+		body.append('fontId', id);
+	}
 	return {
 		request: new Request('http://localhost/resources/font-set-items', {
 			method: 'POST',

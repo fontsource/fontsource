@@ -45,7 +45,9 @@ export const searchSymbolCatalog = (
 	query: string,
 ) => {
 	const trimmed = query.trim();
-	if (!trimmed) return index.documents.map((document) => document.key);
+	if (!trimmed) {
+		return index.documents.map((document) => document.key);
+	}
 
 	const enteredCharacter = Array.from(trimmed);
 	if (enteredCharacter.length === 1) {

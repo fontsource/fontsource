@@ -60,16 +60,22 @@ const PreviewCoverage = observer(() => {
 		[capabilities, supportsCodepoint, text],
 	);
 
-	if (!text.trim()) return null;
+	if (!text.trim()) {
+		return null;
+	}
 
 	let title: string;
 	let message: string;
 
 	if (checksSymbolNames) {
-		if (catalogNames.size === 0) return null;
+		if (catalogNames.size === 0) {
+			return null;
+		}
 		const names = Array.from(new Set(text.trim().split(/\s+/u)));
 		const unknownNames = names.filter((name) => !catalogNames.has(name));
-		if (unknownNames.length === 0) return null;
+		if (unknownNames.length === 0) {
+			return null;
+		}
 
 		title = 'Some symbol names aren’t available';
 		message = `${unknownNames.length.toLocaleString('en')} ${unknownNames.length === 1 ? 'name' : 'names'} in this preview: ${unknownNames
@@ -77,7 +83,9 @@ const PreviewCoverage = observer(() => {
 			.map(truncateName)
 			.join(', ')}${unknownNames.length > visibleItemLimit ? ', …' : ''}.`;
 	} else {
-		if (unmapped.length === 0) return null;
+		if (unmapped.length === 0) {
+			return null;
+		}
 
 		title = 'Some characters aren’t available';
 		message = `${unmapped.length.toLocaleString('en')} ${unmapped.length === 1 ? 'character' : 'characters'} in this preview: ${formatUnsupportedCharacters(unmapped)}${unmapped.length > visibleItemLimit ? ' …' : ''}.`;

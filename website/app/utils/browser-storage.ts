@@ -3,7 +3,9 @@ const deserializeStoredChoice = <T>(
 	choices: readonly T[],
 	fallback: T,
 ): T => {
-	if (value === undefined) return fallback;
+	if (value === undefined) {
+		return fallback;
+	}
 
 	let parsed: unknown;
 	try {
@@ -39,7 +41,9 @@ const readStoredValue = <T>(
 		return { status: 'unavailable' };
 	}
 
-	if (value === null) return { status: 'missing' };
+	if (value === null) {
+		return { status: 'missing' };
+	}
 
 	let parsed: unknown;
 	try {

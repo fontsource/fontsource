@@ -29,7 +29,9 @@ const sourceFormat = (filename: string): string =>
 
 const sourceIdentity = (source: FontSourceEntry): string | undefined => {
 	const face = source.inspection;
-	if (!face) return undefined;
+	if (!face) {
+		return undefined;
+	}
 
 	if (face.axes.length > 0) {
 		const variableRange =
@@ -64,7 +66,9 @@ const buildDuplicateFilenameLabels = (
 
 	const labels = new Map<number, string>();
 	for (const group of groups.values()) {
-		if (group.length < 2) continue;
+		if (group.length < 2) {
+			continue;
+		}
 		for (const [index, source] of group.entries()) {
 			labels.set(source.id, `, duplicate ${index + 1} of ${group.length}`);
 		}
@@ -176,7 +180,9 @@ export const FileList = ({
 }: FileListProps) => {
 	const titleRef = useRef<HTMLHeadingElement>(null);
 	const [expanded, setExpanded] = useState(false);
-	if (sources.length === 0) return null;
+	if (sources.length === 0) {
+		return null;
+	}
 
 	const totalSize = sources.reduce(
 		(total, source) => total + source.file.size,

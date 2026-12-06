@@ -40,7 +40,9 @@ const VARIABLE_STYLE_AXIS_MAP: Partial<Record<string, string>> = {
 };
 
 const buffersEqual = (left: Uint8Array, right: Uint8Array): boolean => {
-	if (left.byteLength !== right.byteLength) return false;
+	if (left.byteLength !== right.byteLength) {
+		return false;
+	}
 	return left.every((value, index) => value === right[index]);
 };
 
@@ -106,8 +108,9 @@ export const buildFont = async (
 			{ ...set, sliceIndex: set.sliceIndex ?? 0 },
 		]),
 	);
-	if (!keepAllCharacters && characterSets.size === 0)
+	if (!keepAllCharacters && characterSets.size === 0) {
 		throw new Error('At least one character subset is required');
+	}
 	const includeCharacters = [...characterSets].map(([name, set]) => ({
 		name,
 		includeUnicodeRanges: set.codepoints,
@@ -119,7 +122,9 @@ export const buildFont = async (
 	};
 	const variableConfig: VariableAxisConfig = {};
 	for (const target of config.targets) {
-		if (target.type === 'variable') Object.assign(variableConfig, target.axes);
+		if (target.type === 'variable') {
+			Object.assign(variableConfig, target.axes);
+		}
 	}
 	// Generate a unique key for each face based on its defining properties.
 	const getFaceKey = (
@@ -149,8 +154,9 @@ export const buildFont = async (
 		}
 		for (const [targetIndex, target] of config.targets.entries()) {
 			const fontRefs = loaded.get(target.source);
-			if (fontRefs?.length !== 1)
+			if (fontRefs?.length !== 1) {
 				throw new Error('Expected one face per build source');
+			}
 			const sourceWeight = fontRefs[0].styleValues.weight;
 			const sourceAxes = inspectFontAxes(fontRefs[0]);
 			const fixedOutline = sourceAxes.length === 0;
@@ -173,7 +179,9 @@ export const buildFont = async (
 					? pickAxisConfig(target.axes, target.axisKey)
 					: undefined;
 			for (const [tag, range] of Object.entries(axisConfig ?? {})) {
-				if (!range) continue;
+				if (!range) {
+					continue;
+				}
 				const sourceAxis = sourceAxes.find((axis) => axis.tag === tag);
 				const min = Number(range.min);
 				const max = Number(range.max);
@@ -204,10 +212,12 @@ export const buildFont = async (
 						value: extractStyleValue(value),
 					};
 				}
-				for (const axis of family.axes)
+				for (const axis of family.axes) {
 					axes[axis.tag] = { type: 'single', value: axis.defaultValue };
-				if (target.type === 'static' && sourceWeight.type === 'variable')
+				}
+				if (target.type === 'static' && sourceWeight.type === 'variable') {
 					styleValues.weight = { type: 'single', value: target.weight };
+				}
 				const italic = fontRefs[0].styleValues.italic;
 				const slant = fontRefs[0].styleValues.slant;
 				if (italic.type === 'variable') {
@@ -234,14 +244,19 @@ export const buildFont = async (
 					);
 				}
 				for (const [tag, axis] of Object.entries(axisConfig ?? {})) {
-					if (!axis) continue;
+					if (!axis) {
+						continue;
+					}
 					const setting: SubsetAxisSetting = {
 						type: 'variable',
 						value: { min: Number(axis.min), max: Number(axis.max) },
 					};
 					const key = VARIABLE_STYLE_AXIS_MAP[tag];
-					if (key) styleValues[key as keyof StyleValues] = setting;
-					else axes[tag] = setting;
+					if (key) {
+						styleValues[key as keyof StyleValues] = setting;
+					} else {
+						axes[tag] = setting;
+					}
 				}
 				return {
 					fonts: family.fonts,
@@ -290,8 +305,9 @@ export const buildFont = async (
 						: charsetName === null && characterSets.size === 1
 							? characterSets.values().next().value
 							: undefined;
-				if (!characterSet)
+				if (!characterSet) {
 					throw new Error('Exported font has no matching character selection');
+				}
 
 				const { subset: subsetName, sliceIndex } = characterSet;
 				const unicodeRange = keepAllCharacters
@@ -305,7 +321,9 @@ export const buildFont = async (
 								),
 							),
 						);
-				if (!keepAllCharacters && !unicodeRange) continue;
+				if (!keepAllCharacters && !unicodeRange) {
+					continue;
+				}
 
 				const faceStyle = axisKey
 					? getFaceStyle(axisKey, style, outputAxes)
@@ -313,7 +331,9 @@ export const buildFont = async (
 
 				for (const format of assetFormats) {
 					const content = exported.data[format];
-					if (!content) continue;
+					if (!content) {
+						continue;
+					}
 
 					const filename =
 						isVariableFont && axisKey

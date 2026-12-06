@@ -45,7 +45,9 @@ const changeFontRevision = (font: Uint8Array): Uint8Array => {
 			changed[recordOffset + 2] ?? 0,
 			changed[recordOffset + 3] ?? 0,
 		);
-		if (tag !== 'head') continue;
+		if (tag !== 'head') {
+			continue;
+		}
 
 		const tableOffset = view.getUint32(recordOffset + 8, false);
 		const revisionOffset = tableOffset + 4;
@@ -80,10 +82,11 @@ describe('buildFont integration with real fixtures', () => {
 		const ctx = createFontContext();
 		try {
 			const original = await inspectFont(ctx, source);
-			for (const font of result.fonts)
+			for (const font of result.fonts) {
 				expect((await inspectFont(ctx, font.content)).unicodeRanges).toEqual(
 					original.unicodeRanges,
 				);
+			}
 		} finally {
 			ctx.destroy();
 		}
@@ -121,8 +124,9 @@ describe('buildFont integration with real fixtures', () => {
 		expect(packageOutput(result)).toMatchSnapshot();
 		const ctx = createFontContext();
 		try {
-			for (const font of result.fonts)
+			for (const font of result.fonts) {
 				expect((await inspectFont(ctx, font.content)).axes).toEqual([]);
+			}
 		} finally {
 			ctx.destroy();
 		}
@@ -222,8 +226,9 @@ describe('buildFont integration with real fixtures', () => {
 			'Source does not support requested wght range 200 1200',
 		);
 		const target = config.targets[0];
-		if (target.type !== 'variable')
+		if (target.type !== 'variable') {
 			throw new Error('Expected variable fixture');
+		}
 		const result = await build({
 			...config,
 			targets: [{ ...target, axes: { wght: { min: 400, max: 700 } } }],

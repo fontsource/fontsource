@@ -38,7 +38,9 @@ const readFamilies = (snapshot: GitSnapshot): FontFilesFamily[] => {
 	const filesByDirectory = new Map<string, Set<string>>();
 	for (const path of snapshot.paths) {
 		const match = path.match(/^sources\/([^/]+)\//);
-		if (!match?.[1]) continue;
+		if (!match?.[1]) {
+			continue;
+		}
 		const directory = `sources/${match[1]}`;
 		const files = filesByDirectory.get(directory) ?? new Set<string>();
 		files.add(path);
@@ -205,8 +207,12 @@ export const generateFontFiles = async (
 
 	const currentIds = new Set(families.map((family) => family.metadata.id));
 	for (const id of previousFamilyIds) {
-		if (googleIds.has(id)) continue;
-		if (currentIds.has(id)) continue;
+		if (googleIds.has(id)) {
+			continue;
+		}
+		if (currentIds.has(id)) {
+			continue;
+		}
 		const familyPath = join(root, 'families', 'fontsource', id, 'family.json');
 		const family = familySchema.parse(await readJson(familyPath));
 		await writeJson(familyPath, { ...family, status: 'deprecated' });

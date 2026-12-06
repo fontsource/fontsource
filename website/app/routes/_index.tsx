@@ -122,7 +122,9 @@ export function CatalogSearchPage() {
 		[location.key, state$],
 	);
 	// Avoid clearing a persisted collection before Legend restores it.
-	if (hasCollectionFilter && !collectionsReady) return null;
+	if (hasCollectionFilter && !collectionsReady) {
+		return null;
+	}
 
 	return (
 		<InstantSearchSSRProvider {...serverState}>

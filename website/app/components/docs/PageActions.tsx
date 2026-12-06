@@ -11,8 +11,12 @@ interface PageActionsProps {
 }
 
 const copyLabel = (status: CopyStatus) => {
-	if (status === 'copied') return 'Copied Markdown';
-	if (status === 'failed') return 'Copy failed — retry';
+	if (status === 'copied') {
+		return 'Copied Markdown';
+	}
+	if (status === 'failed') {
+		return 'Copy failed — retry';
+	}
 	return 'Copy Markdown';
 };
 
@@ -41,7 +45,9 @@ export const PageActions = ({ markdownUrl }: PageActionsProps) => {
 	const copyPage = async () => {
 		try {
 			const response = await fetch(markdownUrl);
-			if (!response.ok) throw new Error('Markdown request failed');
+			if (!response.ok) {
+				throw new Error('Markdown request failed');
+			}
 
 			const text = await response.text();
 			await navigator.clipboard.writeText(text);

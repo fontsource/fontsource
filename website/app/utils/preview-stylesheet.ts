@@ -9,7 +9,9 @@ export const loadPreviewStylesheet = (href: string): Promise<void> => {
 	const cached = stylesheets.get(href);
 
 	// Browse also renders route-owned links, which disappear on navigation.
-	if (cached?.link.isConnected) return cached.loaded;
+	if (cached?.link.isConnected) {
+		return cached.loaded;
+	}
 
 	const existing = Array.from(
 		document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
@@ -17,7 +19,9 @@ export const loadPreviewStylesheet = (href: string): Promise<void> => {
 	const link = existing ?? document.createElement('link');
 
 	const loaded = new Promise<void>((resolve, reject) => {
-		if (link.sheet) return resolve();
+		if (link.sheet) {
+			return resolve();
+		}
 
 		const cleanup = () => {
 			link.removeEventListener('load', onLoad);

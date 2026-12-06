@@ -17,8 +17,9 @@ export const getPackageOutput = async (
 	kind: 'static' | 'variable',
 	version: string,
 ): Promise<Response> => {
-	if (Number(version.split('.')[0]) < 6)
+	if (Number(version.split('.')[0]) < 6) {
 		throw notFound('Package output manifests are available from version 6.');
+	}
 	const isVariable = kind === 'variable';
 	const manifest = await fetchPackageOutput(id, version, isVariable);
 	try {
@@ -34,17 +35,20 @@ export const getPackageOutput = async (
 			manifest.family !== metadata.family ||
 			manifest.sourceModified !== metadata.sourceModified ||
 			manifest.faces.some((face) => face.isVariable !== isVariable)
-		)
+		) {
 			throw badGateway(
 				'Bad Gateway. Package output does not match its metadata or scope.',
 			);
+		}
 		return c.json(
 			{ id, kind, version, manifest, metadata },
 			200,
 			CACHE_POLICIES.immutable,
 		);
 	} catch (error) {
-		if (error instanceof HTTPException) throw error;
+		if (error instanceof HTTPException) {
+			throw error;
+		}
 		throw badGateway('Bad Gateway. Invalid or unavailable package metadata.');
 	}
 };

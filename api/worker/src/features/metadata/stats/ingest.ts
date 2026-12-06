@@ -53,7 +53,9 @@ const processStatsPackage = async (
 	now = new Date(),
 ): Promise<void> => {
 	const row = await getStatsPackage(env, packageName);
-	if (!row) return;
+	if (!row) {
+		return;
+	}
 
 	const createdDay =
 		row.created_day ?? (await fetchPackageCreatedDay(packageName));
@@ -103,7 +105,9 @@ const processStatsPackage = async (
 
 	const npmMonthly = await fetchNpmMonthlyDownloads(packageName);
 	for (const year of npmYears) {
-		if (!needsPeriod('npm', year)) continue;
+		if (!needsPeriod('npm', year)) {
+			continue;
+		}
 		await collectPeriod({
 			provider: 'npm',
 			year,
@@ -113,7 +117,9 @@ const processStatsPackage = async (
 
 	const jsdelivrMonthly = await fetchJsDelivrDownloads(packageName, 'month');
 	for (const year of jsdelivrYears) {
-		if (!needsPeriod('jsdelivr', year)) continue;
+		if (!needsPeriod('jsdelivr', year)) {
+			continue;
+		}
 		await collectPeriod({
 			provider: 'jsdelivr',
 			year,

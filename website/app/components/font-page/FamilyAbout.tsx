@@ -53,9 +53,13 @@ interface FamilyAboutProps {
 }
 
 const formatDate = (value?: string) => {
-	if (!value) return;
+	if (!value) {
+		return;
+	}
 	const date = new Date(`${value}T00:00:00Z`);
-	if (Number.isNaN(date.valueOf())) return value;
+	if (Number.isNaN(date.valueOf())) {
+		return value;
+	}
 	return new Intl.DateTimeFormat('en', {
 		year: 'numeric',
 		month: 'short',
@@ -78,7 +82,9 @@ const getSourceSnapshotUrl = (
 
 const summarizeDescription = (value?: string) => {
 	const description = value?.trim();
-	if (!description) return;
+	if (!description) {
+		return;
+	}
 	const firstParagraph =
 		description.split(/\n\s*\n/u).find(Boolean) ?? description;
 	return (
@@ -205,7 +211,7 @@ const SearchableAxisList = ({
 	axisRegistry,
 }: {
 	familyId: string;
-	axes: Array<[string, GetVariableFontResponse['axes'][string]]>;
+	axes: [string, GetVariableFontResponse['axes'][string]][];
 	axisRegistry: ListRegistryAxesResponse;
 }) => {
 	const axisItems = axes.map(([tag, range]) => {

@@ -50,7 +50,9 @@ const createCollectionsStore = (
 			state$.collections
 				.peek()
 				.some((collection) => collection.fontIds.includes(fontId));
-		if (!isStillUsed) state$.fontCache[fontId].delete();
+		if (!isStillUsed) {
+			state$.fontCache[fontId].delete();
+		}
 	};
 
 	const getFavoritesCollectionId = () => FAVORITES_COLLECTION_ID;
@@ -75,10 +77,14 @@ const createCollectionsStore = (
 		getFontIds$(collectionId)?.get().includes(fontId) ?? false;
 
 	const createCollection = (name: string) => {
-		if (!isReady()) return;
+		if (!isReady()) {
+			return;
+		}
 
 		const normalizedName = getAvailableCollectionName(name);
-		if (!normalizedName) return;
+		if (!normalizedName) {
+			return;
+		}
 
 		const id = crypto.randomUUID();
 		state$.collections.push({
@@ -90,22 +96,32 @@ const createCollectionsStore = (
 	};
 
 	const renameCollection = (collectionId: string, name: string) => {
-		if (!isReady()) return;
+		if (!isReady()) {
+			return;
+		}
 
 		const collectionIndex = getCollectionIndex(collectionId);
-		if (collectionIndex === -1) return;
+		if (collectionIndex === -1) {
+			return;
+		}
 		const normalizedName = getAvailableCollectionName(name, collectionId);
-		if (!normalizedName) return;
+		if (!normalizedName) {
+			return;
+		}
 
 		state$.collections[collectionIndex].name.set(normalizedName);
 		return true;
 	};
 
 	const deleteCollection = (collectionId: string) => {
-		if (!isReady()) return;
+		if (!isReady()) {
+			return;
+		}
 
 		const collectionIndex = getCollectionIndex(collectionId);
-		if (collectionIndex === -1) return;
+		if (collectionIndex === -1) {
+			return;
+		}
 
 		const fontIds = state$.collections[collectionIndex].fontIds.peek();
 		batch(() => {
@@ -118,17 +134,25 @@ const createCollectionsStore = (
 		collectionId: string,
 		fonts: readonly CollectionFontLabel[],
 	) => {
-		if (!isReady()) return;
+		if (!isReady()) {
+			return;
+		}
 
 		const fontIds$ = getFontIds$(collectionId);
-		if (!fontIds$) return;
+		if (!fontIds$) {
+			return;
+		}
 		const existingIds = new Set(fontIds$.peek());
 		const additions = fonts.filter((font) => {
-			if (existingIds.has(font.id)) return false;
+			if (existingIds.has(font.id)) {
+				return false;
+			}
 			existingIds.add(font.id);
 			return true;
 		});
-		if (additions.length === 0) return 0;
+		if (additions.length === 0) {
+			return 0;
+		}
 
 		// Publish metadata and membership together so collection views never receive
 		// a font identifier before its preview data exists.
@@ -149,13 +173,19 @@ const createCollectionsStore = (
 	) => addFontsToCollection(collectionId, [font]);
 
 	const removeFontFromCollection = (collectionId: string, fontId: string) => {
-		if (!isReady()) return;
+		if (!isReady()) {
+			return;
+		}
 
 		const fontIds$ = getFontIds$(collectionId);
-		if (!fontIds$) return;
+		if (!fontIds$) {
+			return;
+		}
 
 		const fontIndex = fontIds$.peek().indexOf(fontId);
-		if (fontIndex === -1) return;
+		if (fontIndex === -1) {
+			return;
+		}
 
 		batch(() => {
 			fontIds$[fontIndex].delete();

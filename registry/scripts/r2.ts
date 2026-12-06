@@ -14,7 +14,9 @@ const BUCKET = 'fontsource-registry';
 
 const requireEnv = (name: string): string => {
 	const value = process.env[name];
-	if (!value) throw new Error(`Missing environment variable ${name}`);
+	if (!value) {
+		throw new Error(`Missing environment variable ${name}`);
+	}
 	return value;
 };
 
@@ -58,7 +60,9 @@ const objectMatches = async (
 	contentType?: string,
 ): Promise<boolean> => {
 	const object = await headObject(key);
-	if (!object) return false;
+	if (!object) {
+		return false;
+	}
 	if (
 		object.ContentLength !== size ||
 		object.Metadata?.sha256 !== expectedSha256
@@ -84,8 +88,9 @@ export const putObject = async (object: ImmutableObject): Promise<void> => {
 			object.sha256,
 			object.contentType,
 		)
-	)
+	) {
 		return;
+	}
 	if (!object.read) {
 		throw new Error(`Missing required R2 object ${object.key}`);
 	}

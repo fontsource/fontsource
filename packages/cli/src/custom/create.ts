@@ -24,7 +24,9 @@ export const create = async () => {
 					message: colors.bold('What is the name of the font?'),
 					placeholder: 'Noto Sans JP',
 					validate(value) {
-						if (!value) return 'Please enter a name';
+						if (!value) {
+							return 'Please enter a name';
+						}
 						return;
 					},
 				}),
@@ -44,11 +46,14 @@ export const create = async () => {
 					),
 					placeholder: '100, 200, 300, 400, 500, 600, 700, 800, 900',
 					validate(value) {
-						if (!value) return 'Please enter at least one weight';
+						if (!value) {
+							return 'Please enter at least one weight';
+						}
 						// Split array and check if all values are numbers
 						const weights = value.split(',').map(Number);
-						if (weights.some((weight) => Number.isNaN(weight)))
+						if (weights.some((weight) => Number.isNaN(weight))) {
 							return 'Please enter only numbers';
+						}
 						return;
 					},
 				}),
@@ -66,7 +71,9 @@ export const create = async () => {
 					message: colors.bold('What is the version of the font?'),
 					placeholder: 'v1.0',
 					validate(value) {
-						if (!value) return 'Please enter a version';
+						if (!value) {
+							return 'Please enter a version';
+						}
 						return;
 					},
 				}),
@@ -114,7 +121,9 @@ export const create = async () => {
 				await text({
 					message: colors.bold('What is the URL of the license?'),
 					validate(value) {
-						if (!value) return 'Please enter a URL';
+						if (!value) {
+							return 'Please enter a URL';
+						}
 						return;
 					},
 				}),
@@ -124,7 +133,9 @@ export const create = async () => {
 						'What is the author name or attribution of the font?',
 					),
 					validate(value) {
-						if (!value) return 'Please enter a name or attribution';
+						if (!value) {
+							return 'Please enter a name or attribution';
+						}
 						return;
 					},
 				}),
@@ -134,7 +145,9 @@ export const create = async () => {
 						'What is the URL of the source files? GitHub repositories are preferred',
 					),
 					validate(value) {
-						if (!value) return 'Please enter a URL';
+						if (!value) {
+							return 'Please enter a URL';
+						}
 						return;
 					},
 				}),

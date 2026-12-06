@@ -46,7 +46,9 @@ export const HeaderSearch = () => {
 	const resultsUrl = `/?${new URLSearchParams({ query: searchQuery })}`;
 
 	useEffect(() => {
-		if (!searchQuery) return;
+		if (!searchQuery) {
+			return;
+		}
 		let active = true;
 		const timeout = window.setTimeout(async () => {
 			try {
@@ -66,7 +68,9 @@ export const HeaderSearch = () => {
 					setStatus('ready');
 				}
 			} catch {
-				if (active) setStatus('error');
+				if (active) {
+					setStatus('error');
+				}
 			}
 		}, 300);
 		return () => {
@@ -80,8 +84,9 @@ export const HeaderSearch = () => {
 			className={classes.search}
 			aria-label="Quick font search"
 			onBlur={(event) => {
-				if (!event.currentTarget.contains(event.relatedTarget))
+				if (!event.currentTarget.contains(event.relatedTarget)) {
 					combobox.closeDropdown();
+				}
 			}}
 		>
 			<Form action="/" onSubmit={() => combobox.closeDropdown()}>
@@ -121,14 +126,21 @@ export const HeaderSearch = () => {
 									setStatus(value.trim() ? 'loading' : 'ready');
 								}
 								combobox.resetSelectedOption();
-								if (value.trim()) combobox.openDropdown();
-								else combobox.closeDropdown();
+								if (value.trim()) {
+									combobox.openDropdown();
+								} else {
+									combobox.closeDropdown();
+								}
 							}}
 							onFocus={() => {
-								if (searchQuery) combobox.openDropdown();
+								if (searchQuery) {
+									combobox.openDropdown();
+								}
 							}}
 							onClick={() => {
-								if (searchQuery) combobox.openDropdown();
+								if (searchQuery) {
+									combobox.openDropdown();
+								}
 							}}
 							classNames={{ input: classes.input }}
 							rightSectionWidth={38}

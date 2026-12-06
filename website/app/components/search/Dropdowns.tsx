@@ -106,12 +106,13 @@ const CategoriesDropdown = ({ taxonomy }: Pick<SearchFacets, 'taxonomy'>) => {
 		label: labels[item.value]?.label ?? item.value,
 	}));
 	const legacyCategory = indexUiState.menu?.category;
-	if (legacyCategory)
+	if (legacyCategory) {
 		categories.unshift({
 			value: `category:${legacyCategory}`,
 			label: `${legacyCategory} (legacy category)`,
 			isRefined: true,
 		});
+	}
 	return (
 		<DropdownCheckbox
 			label={selectionLabel(

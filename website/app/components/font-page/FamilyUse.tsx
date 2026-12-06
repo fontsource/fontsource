@@ -159,8 +159,11 @@ export const FamilyUse = ({
 		value: string,
 	) => {
 		const next = new URLSearchParams(searchParams);
-		if (value === navigationDefaults[parameter]) next.delete(parameter);
-		else next.set(parameter, value);
+		if (value === navigationDefaults[parameter]) {
+			next.delete(parameter);
+		} else {
+			next.set(parameter, value);
+		}
 		setSearchParams(next, {
 			flushSync: true,
 			preventScrollReset: true,

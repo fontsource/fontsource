@@ -40,14 +40,16 @@ async function registryIntegrity(spec: string): Promise<string | null> {
 			value.error !== null &&
 			'code' in value.error &&
 			value.error.code === 'E404'
-		)
+		) {
 			return null;
+		}
 		throw new Error(`Cannot verify ${spec}: ${result.stderr}`);
 	}
 	const integrity =
 		Array.isArray(value) && value.length === 1 ? value[0] : value;
-	if (typeof integrity !== 'string' || !integrity.startsWith('sha512-'))
+	if (typeof integrity !== 'string' || !integrity.startsWith('sha512-')) {
 		throw new Error(`Missing package integrity for ${spec}`);
+	}
 	return integrity;
 }
 
@@ -76,8 +78,9 @@ async function packPublish(
 		if (
 			!packed.integrity?.startsWith('sha512-') ||
 			path.basename(packed.filename) !== packed.filename
-		)
+		) {
 			throw new Error(`Invalid packed output for ${spec}`);
+		}
 		let integrity = await registryIntegrity(spec);
 		if (integrity === null) {
 			const npmrc = path.join(temporary, '.npmrc');
@@ -106,18 +109,22 @@ async function packPublish(
 			);
 			// Also reconcile ambiguous failures: npm may have accepted the bytes before a timeout.
 			integrity = await registryIntegrity(spec);
-			if (integrity === null)
+			if (integrity === null) {
 				throw new Error(`Publication failed for ${spec}: ${result.stderr}`);
+			}
 		}
-		if (integrity !== packed.integrity)
+		if (integrity !== packed.integrity) {
 			throw new Error(
 				`Published payload differs for ${spec}; refusing to accept it as a retry`,
 			);
+		}
 		verified = true;
 		consola.success(`Verified ${spec}`);
 	} finally {
 		try {
-			if (!verified) await fs.writeFile(manifestPath, original);
+			if (!verified) {
+				await fs.writeFile(manifestPath, original);
+			}
 		} finally {
 			await fs.remove(temporary);
 		}
@@ -130,16 +137,22 @@ export const publishPackages = async (
 ): Promise<PublishReport> => {
 	dotenv.config();
 	// A failed new attempt must never leave a previous run's success report behind.
-	if (options.report) await fs.remove(options.report);
-	if (!process.env.NPM_TOKEN)
+	if (options.report) {
+		await fs.remove(options.report);
+	}
+	if (!process.env.NPM_TOKEN) {
 		throw new Error('Missing NPM access token (NPM_TOKEN).');
-	if (options.git !== false && !process.env.GITHUB_TOKEN)
+	}
+	if (options.git !== false && !process.env.GITHUB_TOKEN) {
 		throw new Error('Missing GitHub token (GITHUB_TOKEN).');
+	}
 	const config = await mergeFlags(options);
 	const bumped = await bumpPackages(await getChanged(config), version);
 	if (!config.yes && bumped.length > 0) {
 		const yes = await confirm({ message: 'Publish packages?' });
-		if (!yes || isCancel(yes)) throw new Error('Publish cancelled.');
+		if (!yes || isCancel(yes)) {
+			throw new Error('Publish cancelled.');
+		}
 	}
 	const queue = new PQueue({ concurrency: 8 });
 	const report: PublishReport = { published: [], failed: [] };
@@ -185,9 +198,10 @@ export const publishPackages = async (
 		await gitRemoteAdd(name);
 		await gitPush();
 	}
-	if (report.failed.length > 0)
+	if (report.failed.length > 0) {
 		throw new Error(
 			`Failed to publish ${report.failed.map((pkg) => pkg.name).join(', ')}`,
 		);
+	}
 	return report;
 };

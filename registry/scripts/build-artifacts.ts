@@ -32,10 +32,12 @@ export interface ArtifactBuildOptions {
 // cannot accidentally reuse an older web build.
 const processorIdentity = async () => {
 	const processorFiles: string[] = [];
-	for await (const path of glob('packages/core/dist/**/*.js', { cwd: ROOT }))
+	for await (const path of glob('packages/core/dist/**/*.js', { cwd: ROOT })) {
 		processorFiles.push(path);
-	if (!processorFiles.length)
+	}
+	if (!processorFiles.length) {
 		throw new Error('Build @fontsource-utils/core before preparing artifacts');
+	}
 	const paths = [
 		...processorFiles,
 		'pnpm-lock.yaml',
@@ -49,8 +51,9 @@ const processorIdentity = async () => {
 	const hash = createHash('sha256')
 		.update(PROFILE)
 		.update(process.versions.node);
-	for (const path of paths.sort())
+	for (const path of paths.sort()) {
 		hash.update(path).update(await readFile(join(ROOT, path)));
+	}
 	return hash.digest('hex');
 };
 
@@ -60,7 +63,9 @@ const readManifest = async (path: string) => {
 			JSON.parse(await readFile(path, 'utf8')),
 		);
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+			return undefined;
+		}
 		throw error;
 	}
 };
@@ -123,16 +128,21 @@ export async function buildArtifacts(
 	let revision = options.revision;
 	if (!ids.length) {
 		const url = new URL('/v1/registry/families', registryUrl);
-		if (revision) url.searchParams.set('revision', revision);
+		if (revision) {
+			url.searchParams.set('revision', revision);
+		}
 		const response = await fetch(url);
-		if (!response.ok) throw new Error(`Registry families: ${response.status}`);
+		if (!response.ok) {
+			throw new Error(`Registry families: ${response.status}`);
+		}
 		const resolved = response.headers.get('X-Registry-Revision');
 		if (
 			!resolved ||
 			!/^[0-9a-f]{40}$/.test(resolved) ||
 			(revision && resolved !== revision)
-		)
+		) {
 			throw new Error('Missing or mismatched registry revision');
+		}
 		revision = resolved;
 		ids = RegistryFamiliesSchema.parse(await response.json()).map(
 			(family) => family.id,
@@ -157,7 +167,9 @@ export async function buildArtifacts(
 				JSON.stringify({ processor, family, subsets: inputs.subsets }),
 			);
 			for (const kind of ['static', 'variable'] as const) {
-				if (!family.distribution[kind]) continue;
+				if (!family.distribution[kind]) {
+					continue;
+				}
 				const prefix = preparedArtifactPrefix(id, kind, artifact);
 				const directory = resolve(options.out, prefix);
 				const manifest =
@@ -168,14 +180,16 @@ export async function buildArtifacts(
 					manifest.id !== id ||
 					manifest.kind !== kind ||
 					JSON.stringify(manifest.metadata) !== JSON.stringify(family)
-				)
+				) {
 					throw new Error(`${id}: artifact identity mismatch`);
+				}
 				for (const file of manifest.files) {
 					const bytes = await readFile(join(directory, file.path));
-					if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256)
+					if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
 						throw new Error(
 							`${id}: artifact integrity mismatch for ${file.path}`,
 						);
+					}
 					await upload?.(
 						`${prefix}/${file.path}`,
 						bytes,
@@ -214,7 +228,9 @@ async function createUploader() {
 		await import('@aws-sdk/client-s3');
 	const required = (name: string) => {
 		const value = process.env[name];
-		if (!value) throw new Error(`Missing environment variable ${name}`);
+		if (!value) {
+			throw new Error(`Missing environment variable ${name}`);
+		}
 		return value;
 	};
 	const client = new S3Client({
@@ -234,8 +250,9 @@ async function createUploader() {
 			if (
 				existing.ContentLength !== size ||
 				existing.Metadata?.sha256 !== sha256
-			)
+			) {
 				throw new Error(`Existing artifact does not match ${key}`);
+			}
 			return true;
 		} catch (error) {
 			if (
@@ -243,8 +260,9 @@ async function createUploader() {
 					error instanceof S3ServiceException &&
 					error.$metadata.httpStatusCode === 404
 				)
-			)
+			) {
 				throw error;
+			}
 			return false;
 		}
 	};
@@ -256,7 +274,9 @@ async function createUploader() {
 	) => {
 		const target = { Bucket: 'fontsource-artifacts', Key: key };
 		const checksum = sha256(body);
-		if (!mutable && (await matches(key, body.byteLength, checksum))) return;
+		if (!mutable && (await matches(key, body.byteLength, checksum))) {
+			return;
+		}
 		await client.send(
 			new PutObjectCommand({
 				...target,
@@ -282,8 +302,9 @@ if (import.meta.main) {
 			upload: { type: 'boolean', default: false },
 		},
 	});
-	if (!values.inputs || !values.out)
+	if (!values.inputs || !values.out) {
 		throw new Error('Specify --inputs and --out directories');
+	}
 	await buildArtifacts(positionals, {
 		inputs: values.inputs,
 		out: values.out,

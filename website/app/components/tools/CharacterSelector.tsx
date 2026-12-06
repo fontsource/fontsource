@@ -23,7 +23,9 @@ const CharacterSelector = ({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const textRef = useRef<HTMLTextAreaElement>(null);
 	useEffect(() => {
-		if (error) (textRef.current ?? inputRef.current)?.focus();
+		if (error) {
+			(textRef.current ?? inputRef.current)?.focus();
+		}
 	}, [error]);
 	return (
 		<ToolOptions title="Characters to Keep">

@@ -45,7 +45,9 @@ export const createLanguageMatcher = (catalog: LanguageCatalog) => {
 				continue;
 			}
 			for (const language of familyLanguages) {
-				if (!faceLanguages.has(language)) familyLanguages.delete(language);
+				if (!faceLanguages.has(language)) {
+					familyLanguages.delete(language);
+				}
 			}
 		}
 		return [...(familyLanguages ?? [])].toSorted(compareStrings);

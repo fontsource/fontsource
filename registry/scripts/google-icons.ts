@@ -281,7 +281,9 @@ export const generateGoogleIcons = async (
 
 	const currentIds = new Set(families.map((family) => family.id));
 	for (const id of previousFamilyIds) {
-		if (currentIds.has(id)) continue;
+		if (currentIds.has(id)) {
+			continue;
+		}
 		const path = join(root, 'families', 'google-icons', id, 'family.json');
 		const family = familySchema.parse(await readJson(path));
 		await writeJson(path, { ...family, status: 'deprecated' });

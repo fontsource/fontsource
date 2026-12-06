@@ -92,7 +92,9 @@ export const verify = async ({ font, ci, cwd }: VerifyProps): Promise<void> => {
 					message: colors.bold('What is the ID of the font?'),
 					placeholder: 'noto-sans-jp',
 					validate(value) {
-						if (!value) return 'Please enter an ID.';
+						if (!value) {
+							return 'Please enter an ID.';
+						}
 
 						return;
 					},

@@ -83,20 +83,25 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			async (command: unknown) => {
 				if (command instanceof HeadObjectCommand) {
 					const object = objects.get(command.input.Key ?? '');
-					if (object) return object;
+					if (object) {
+						return object;
+					}
 					throw new S3ServiceException({
 						name: 'NotFound',
 						$fault: 'client',
 						$metadata: { httpStatusCode: 404 },
 					});
 				}
-				if (!(command instanceof PutObjectCommand))
+				if (!(command instanceof PutObjectCommand)) {
 					throw new Error('Unexpected storage operation');
+				}
 				const key = command.input.Key ?? '';
-				if (interrupted && key.endsWith('.woff2'))
+				if (interrupted && key.endsWith('.woff2')) {
 					throw new Error('Upload interrupted');
-				if (!(command.input.Body instanceof Uint8Array))
+				}
+				if (!(command.input.Body instanceof Uint8Array)) {
 					throw new Error('Expected bytes');
+				}
 				objects.set(key, {
 					ContentLength: command.input.Body.byteLength,
 					Metadata: command.input.Metadata,

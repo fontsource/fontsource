@@ -24,11 +24,14 @@ export async function buildPackages(
 	const families = z.array(RegistryIdParamSchema.shape.id).min(1).parse(ids);
 	const featureSettings: Record<string, boolean> = {};
 	for (const item of options.features?.split(',') ?? []) {
-		if (!/^-?[A-Za-z0-9]{4}$/.test(item))
+		if (!/^-?[A-Za-z0-9]{4}$/.test(item)) {
 			throw new Error(`Invalid OpenType feature tag: ${item}`);
+		}
 		featureSettings[item.replace(/^-/, '')] = !item.startsWith('-');
 	}
-	if (options.text === '') throw new Error('--text must not be empty');
+	if (options.text === '') {
+		throw new Error('--text must not be empty');
+	}
 	const codepoints =
 		options.text === undefined
 			? undefined
@@ -45,7 +48,9 @@ export async function buildPackages(
 		await access(output);
 		throw new Error(`Output already exists: ${output}`);
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+			throw error;
+		}
 	}
 	const inputs = await loadBuildInputs(
 		[...new Set(families)],
@@ -63,8 +68,9 @@ export async function buildPackages(
 					!(variable
 						? family.distribution.variable
 						: family.distribution.static)
-				)
+				) {
 					continue;
+				}
 				const result = await buildFamily(context, family, inputs, variable, {
 					featureSettings,
 					...(codepoints

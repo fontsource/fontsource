@@ -100,10 +100,14 @@ const CreateCollectionModal = ({
 
 	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (!normalizedName || nameError) return;
+		if (!normalizedName || nameError) {
+			return;
+		}
 
 		const collectionId = store.createCollection(normalizedName);
-		if (!collectionId) return;
+		if (!collectionId) {
+			return;
+		}
 
 		setName('');
 		setAnnouncement(
@@ -236,7 +240,9 @@ const ManageCollectionsModal = ({
 
 	const addCollectionToFontSet = (collectionId: string) => {
 		const collection = collections.find((item) => item.id === collectionId);
-		if (!projectStore || !collection || collection.fontIds.length === 0) return;
+		if (!projectStore || !collection || collection.fontIds.length === 0) {
+			return;
+		}
 
 		const existingIds = new Set(
 			projectStore.getItems().map((item) => item.familyId),
@@ -370,9 +376,12 @@ const ManageCollectionsModal = ({
 																setEditingName(event.currentTarget.value)
 															}
 															onKeyDown={(event) => {
-																if (event.nativeEvent.isComposing) return;
-																if (event.key === 'Enter')
+																if (event.nativeEvent.isComposing) {
+																	return;
+																}
+																if (event.key === 'Enter') {
 																	saveCollectionName(collection.id);
+																}
 																if (event.key === 'Escape') {
 																	setEditingId(null);
 																	focusSearch();

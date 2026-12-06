@@ -19,7 +19,9 @@ export const PackageManagerCode = ({ cmd }: PackageManagerProps) => {
 		<Tabs
 			value={packageManager}
 			onChange={(value) => {
-				if (value) setPackageManager(value);
+				if (value) {
+					setPackageManager(value);
+				}
 			}}
 			className={classes.wrapper}
 			classNames={{ tab: classes.tab }}

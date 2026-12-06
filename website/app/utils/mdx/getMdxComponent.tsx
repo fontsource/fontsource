@@ -35,7 +35,9 @@ const documentResourceExtension = /\.(?:md|txt)$/;
 const getHrefPathname = (href: string) => href.split(/[?#]/, 1)[0] ?? href;
 
 const shouldUseDocumentNavigation = (href: string) => {
-	if (href.startsWith('#')) return true;
+	if (href.startsWith('#')) {
+		return true;
+	}
 
 	return documentResourceExtension.test(getHrefPathname(href));
 };

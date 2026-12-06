@@ -57,17 +57,20 @@ describe('R2 source archive', () => {
 			}
 			expect(command.input.Key).toBe(previewKey);
 			if (command instanceof PutObjectCommand) {
-				if (failUpload) throw new Error('Upload interrupted');
+				if (failUpload) {
+					throw new Error('Upload interrupted');
+				}
 				stored.preview = command.input;
 				return {};
 			}
 			if (command instanceof HeadObjectCommand) {
-				if (!stored.preview)
+				if (!stored.preview) {
 					throw new S3ServiceException({
 						name: 'NotFound',
 						$fault: 'client',
 						$metadata: { httpStatusCode: 404 },
 					});
+				}
 				return {
 					ContentLength: (stored.preview.Body as Uint8Array).byteLength,
 					ContentType: stored.preview.ContentType,
@@ -85,7 +88,9 @@ describe('R2 source archive', () => {
 			failUpload = false;
 			await putSourcePreview(ctx, source);
 			const preview = stored.preview;
-			if (!preview) throw new Error('Preview was not stored');
+			if (!preview) {
+				throw new Error('Preview was not stored');
+			}
 			const bytes = preview.Body as Uint8Array;
 			expect(preview.ContentType).toBe('font/woff2');
 			expect(preview.Metadata?.sha256).toBe(sha256(bytes));

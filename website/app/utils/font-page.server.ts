@@ -31,12 +31,16 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 	]);
 	// Source membership is not publication: only promoted versions can be installed.
 	const versions = published[id];
-	if (!versions) throw new Response('Font not found', { status: 404 });
+	if (!versions) {
+		throw new Response('Font not found', { status: 404 });
+	}
 	const loadPackage = async (
 		kind: 'static' | 'variable',
 		version?: string,
 	): Promise<FontPackage | undefined> => {
-		if (!version) return;
+		if (!version) {
+			return;
+		}
 		if (Number(version.split('.')[0]) < 6) {
 			const { variants: _variants, ...legacy } = await getFont({ id }, options);
 			const variable =
@@ -133,7 +137,9 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 		loadPackage('variable', versions.variable),
 	]);
 	const selected = variablePackage ?? staticPackage;
-	if (!selected) throw new Response('Font not found', { status: 404 });
+	if (!selected) {
+		throw new Response('Font not found', { status: 404 });
+	}
 	const manifest = selected.manifest;
 	return {
 		metadata: selected.metadata,
@@ -162,7 +168,9 @@ const loadFontPageStats = async (id: string, signal: AbortSignal) => {
 	try {
 		return await getFontStats({ id }, { signal });
 	} catch (error) {
-		if (signal.aborted) throw error;
+		if (signal.aborted) {
+			throw error;
+		}
 		return undefined;
 	}
 };
@@ -211,7 +219,9 @@ const loadFontPageSymbols = async (
 	signal: AbortSignal,
 ) => {
 	const base = await basePromise;
-	if (!base.registry.symbols) return undefined;
+	if (!base.registry.symbols) {
+		return undefined;
+	}
 
 	return loadOptionalRegistryData(
 		getRegistryFamilySymbols({ id: base.metadata.id }, { signal }),

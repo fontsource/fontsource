@@ -65,7 +65,9 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 			],
 		};
 	} catch (error) {
-		if (request.signal.aborted) throw error;
+		if (request.signal.aborted) {
+			throw error;
+		}
 		return {
 			requestId,
 			items: [],

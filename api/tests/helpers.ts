@@ -81,14 +81,30 @@ const serializeHeaders = (response: Response): Record<string, string> => {
 	const location = response.headers.get('Location');
 	const lastModified = response.headers.get('Last-Modified');
 
-	if (cacheControl) result.cacheControl = cacheControl;
-	if (cdnCacheControl) result.cdnCacheControl = cdnCacheControl;
-	if (edgeCacheControl) result.edgeCacheControl = edgeCacheControl;
-	if (contentDisposition) result.contentDisposition = contentDisposition;
-	if (contentType) result.contentType = contentType;
-	if (etag) result.etag = '<etag>';
-	if (location) result.location = location;
-	if (lastModified) result.lastModified = '<last-modified>';
+	if (cacheControl) {
+		result.cacheControl = cacheControl;
+	}
+	if (cdnCacheControl) {
+		result.cdnCacheControl = cdnCacheControl;
+	}
+	if (edgeCacheControl) {
+		result.edgeCacheControl = edgeCacheControl;
+	}
+	if (contentDisposition) {
+		result.contentDisposition = contentDisposition;
+	}
+	if (contentType) {
+		result.contentType = contentType;
+	}
+	if (etag) {
+		result.etag = '<etag>';
+	}
+	if (location) {
+		result.location = location;
+	}
+	if (lastModified) {
+		result.lastModified = '<last-modified>';
+	}
 
 	return result;
 };

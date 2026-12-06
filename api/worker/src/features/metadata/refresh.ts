@@ -54,10 +54,11 @@ export const refreshPublishedPackages = async (
 			KV_CACHE_TTLS.metadata,
 		),
 	);
-	if (!parsed.success)
+	if (!parsed.success) {
 		throw new HTTPException(502, {
 			message: 'Bad Gateway. Invalid publication index.',
 		});
+	}
 	await env.METADATA.put(
 		KV_KEYS.publishedPackages,
 		JSON.stringify(parsed.data),

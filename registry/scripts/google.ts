@@ -151,7 +151,9 @@ const normalizeSampleText = (
 	if (long && !short) {
 		throw new Error('Google sample text tester requires styles text');
 	}
-	if (!short) return undefined;
+	if (!short) {
+		return undefined;
+	}
 	return { short, ...(long ? { long } : {}) };
 };
 
@@ -159,7 +161,9 @@ const normalizeProject = (
 	repository: string | undefined,
 	revision: string | undefined,
 ): GoogleFamily['project'] => {
-	if (!repository) return undefined;
+	if (!repository) {
+		return undefined;
+	}
 	const url = new URL(repository);
 	if (url.protocol !== 'https:') {
 		throw new Error(`Unsupported project URL ${repository}`);
@@ -173,7 +177,9 @@ const normalizeProject = (
 export const parseGoogleFamily = (source: string): GoogleFamily => {
 	const family = parseProto<GoogleFamilyProto>(familyProto, source);
 	const category = family.category.at(-1);
-	if (!category) throw new Error('Missing Google category');
+	if (!category) {
+		throw new Error('Missing Google category');
+	}
 	const sampleText = normalizeSampleText(family.sample_text);
 
 	const fonts = family.fonts.map((font): GoogleFont => {
@@ -188,8 +194,9 @@ export const parseGoogleFamily = (source: string): GoogleFamily => {
 			...(font.copyright ? { copyright: font.copyright } : {}),
 		};
 	});
-	if (fonts.length === 0)
+	if (fonts.length === 0) {
 		throw new Error('Google family has no declared fonts');
+	}
 
 	const project = family.source
 		? normalizeProject(family.source.repository_url, family.source.commit)
@@ -258,8 +265,9 @@ const createGoogleDistribution = (
 	subsets: string[],
 ): FamilyDistribution => {
 	const slicing = getSlicing(subsets);
-	if (slicing.length > 1)
+	if (slicing.length > 1) {
 		throw new Error(`${google.name} has multiple slicing subsets`);
+	}
 	const defaultSubset = subsets.includes('latin') ? 'latin' : subsets[0];
 	return {
 		...initialVariants(sources),
@@ -279,7 +287,9 @@ const createGoogleDistribution = (
 const exemplarCodepoints = (value: string): number[] => {
 	const codepoints = new Set<number>();
 	for (const token of value.split(/\s+/u)) {
-		if (!token) continue;
+		if (!token) {
+			continue;
+		}
 		const characters =
 			token.length > 1 ? token.replace(/^\{+|\}+$/gu, '') : token;
 		for (const form of [characters, characters.normalize('NFC')]) {
@@ -300,7 +310,9 @@ const sampleTextCodepoints = (
 	);
 	for (const form of [text, text.normalize('NFC')]) {
 		for (const character of form) {
-			if (/[\p{P}\p{Z}\s]/u.test(character)) continue;
+			if (/[\p{P}\p{Z}\s]/u.test(character)) {
+				continue;
+			}
 			codepoints.add(character.codePointAt(0) as number);
 		}
 	}
@@ -311,8 +323,9 @@ const readGoogleLanguages = (snapshot: GitSnapshot): LanguageCatalog => {
 	const paths = snapshot.paths.filter((path) =>
 		/^lang\/Lib\/gflanguages\/data\/languages\/[^/]+\.textproto$/.test(path),
 	);
-	if (paths.length === 0)
+	if (paths.length === 0) {
 		throw new Error('No Google language metadata files found');
+	}
 
 	const catalog: Record<string, unknown> = {};
 	for (const path of paths) {
@@ -373,7 +386,9 @@ const normalizeGoogleClassifications = (
 ): FontClassification[] => {
 	const classifications = new Set<FontClassification>();
 	for (const value of [family.stroke, ...family.classifications]) {
-		if (!value) continue;
+		if (!value) {
+			continue;
+		}
 		const classification = GOOGLE_CLASSIFICATION_MAP[value];
 		if (!classification) {
 			throw new Error(
@@ -449,10 +464,14 @@ const readGoogleTags = (
 		if (!Number.isFinite(score) || score < 0 || score > 100) {
 			throw new Error(`Invalid Google tag score on row ${index + 1}`);
 		}
-		if (coordinates || score < MIN_GOOGLE_TAG_SCORE) continue;
+		if (coordinates || score < MIN_GOOGLE_TAG_SCORE) {
+			continue;
+		}
 
 		const tag = normalizeGoogleTag(sourceTag);
-		if (tag.startsWith('quality/') || IGNORED_GOOGLE_TAGS.has(tag)) continue;
+		if (tag.startsWith('quality/') || IGNORED_GOOGLE_TAGS.has(tag)) {
+			continue;
+		}
 		if (!taxonomy.tags[tag]) {
 			throw new Error(`Unknown canonical tag for Google ${sourceTag}`);
 		}
@@ -519,7 +538,9 @@ turndown.addRule('safe-links', {
 	filter: 'a',
 	replacement: (content, node) => {
 		const href = node.getAttribute('href');
-		if (!href) return content;
+		if (!href) {
+			return content;
+		}
 		const url = URL.parse(href);
 		return url?.protocol === 'http:' || url?.protocol === 'https:'
 			? `[${content}](${url.toString()})`
@@ -542,7 +563,9 @@ const readGoogleFamilies = (
 	const filesByDirectory = new Map<string, Set<string>>();
 	for (const path of snapshot.paths) {
 		const match = path.match(/^(ofl|apache|ufl)\/([^/]+)\//);
-		if (!match?.[2]) continue;
+		if (!match?.[2]) {
+			continue;
+		}
 		const directory = `${match[1]}/${match[2]}`;
 		const files = filesByDirectory.get(directory) ?? new Set<string>();
 		files.add(path);
@@ -551,9 +574,13 @@ const readGoogleFamilies = (
 
 	const families = new Map<string, GoogleFamilyDirectory>();
 	for (const [directory, files] of filesByDirectory) {
-		if (directory.endsWith('_todelist')) continue;
+		if (directory.endsWith('_todelist')) {
+			continue;
+		}
 		const path = `${directory}/METADATA.pb`;
-		if (!files.has(path)) continue;
+		if (!files.has(path)) {
+			continue;
+		}
 		let family: GoogleFamily;
 		try {
 			family = parseGoogleFamily(snapshot.read(path).toString('utf8'));
@@ -582,8 +609,9 @@ const writeAxisRegistry = async (
 	const axisPaths = snapshot.paths.filter((path) =>
 		/^axisregistry\/Lib\/axisregistry\/data\/[^/]+\.textproto$/.test(path),
 	);
-	if (axisPaths.length === 0)
+	if (axisPaths.length === 0) {
 		throw new Error('No Google axis registry files found');
+	}
 	const registry: Record<string, unknown> = {};
 	for (const path of axisPaths) {
 		const axis = parseProto<GoogleAxisProto>(
@@ -672,12 +700,15 @@ const syncGoogleSubsets = (
 	warnings: string[],
 ): void => {
 	const { characters } = distribution;
-	if (characters === 'all') return;
+	if (characters === 'all') {
+		return;
+	}
 
 	const mapped = new Set(characters.subsets.map(({ id }) => id));
 	for (const subset of mapped) {
-		if (!declared.includes(subset))
+		if (!declared.includes(subset)) {
 			warnings.push(`${id}: retaining undeclared subset ${subset}`);
+		}
 	}
 	const missing = subsets.filter((subset) => !mapped.has(subset));
 	const sliced = getSlicing(missing);
@@ -692,7 +723,9 @@ const syncGoogleSubsets = (
 			characters.slicing = sliced[0];
 		}
 	}
-	if (!additions.length) return;
+	if (!additions.length) {
+		return;
+	}
 	characters.subsets.push(...additions.map((id) => ({ id, definition: id })));
 	characters.subsets.sort((a, b) => compareStrings(a.id, b.id));
 };
@@ -719,7 +752,9 @@ const reconcileVariants = (
 			validateDistributionResolution(selection, next, id);
 			targets.set(variantKey(target), target);
 		} catch (error) {
-			if (!(error instanceof MissingDistributionSourceError)) throw error;
+			if (!(error instanceof MissingDistributionSourceError)) {
+				throw error;
+			}
 			validateDistributionResolution(selection, prior, id);
 			warnings.push(
 				`${id}: removed ${variantKey(target)} (no longer supported upstream)`,
@@ -728,9 +763,13 @@ const reconcileVariants = (
 	}
 	for (const target of offered) {
 		const kind = 'axisKey' in target ? 'variable' : 'static';
-		if (!distribution[kind] && priorPackages[kind]) continue;
+		if (!distribution[kind] && priorPackages[kind]) {
+			continue;
+		}
 		const key = variantKey(target);
-		if (!previous.has(key)) targets.set(key, target);
+		if (!previous.has(key)) {
+			targets.set(key, target);
+		}
 	}
 	// If all curated targets disappeared, initialize from the replacement sources.
 	const variants = targets.size ? [...targets.values()] : offered;
@@ -757,8 +796,9 @@ const writeFamily = async (
 ): Promise<void> => {
 	const { directory, family: google, files } = source;
 	const license = LICENSES[google.license];
-	if (!license)
+	if (!license) {
 		throw new Error(`${id} has unsupported license ${google.license}`);
+	}
 	const licensePath = license.filenames
 		.map((filename) => `${directory}/${filename}`)
 		.find((path) => files.has(path));
@@ -838,7 +878,9 @@ const writeFamily = async (
 	const subsets = [...new Set(google.subsets)]
 		.toSorted(compareStrings)
 		.filter((subset) => {
-			if (subset === 'menu' || SUBSET_EXCLUSIONS[id]?.[subset]) return false;
+			if (subset === 'menu' || SUBSET_EXCLUSIONS[id]?.[subset]) {
+				return false;
+			}
 			const slicing = SLICING_BY_SUBSET[subset];
 			if (!definitions.has(subset) || (slicing && !definitions.has(slicing))) {
 				warnings.subsets.push(`${id}: missing subset definition for ${subset}`);
@@ -847,8 +889,9 @@ const writeFamily = async (
 			return true;
 		});
 	if (isNew) {
-		if (!subsets.length && google.subsets.some((subset) => subset !== 'menu'))
+		if (!subsets.length && google.subsets.some((subset) => subset !== 'menu')) {
 			throw new Error(`${id} has no supported named subsets`);
+		}
 		await writeJson(
 			distributionPath,
 			createGoogleDistribution(google, sources, subsets),
@@ -971,15 +1014,20 @@ export const generateGoogle = async (
 		['Removed Google distribution targets', warnings.variants],
 		['Google subset reconciliation', warnings.subsets],
 	] as const) {
-		if (!messages.length) continue;
+		if (!messages.length) {
+			continue;
+		}
 		const report = `${title}:\n${messages.map((message) => `- ${message}`).join('\n')}\n\n`;
 		logger.warn(report);
-		if (process.env.REGISTRY_SYNC_SUMMARY)
+		if (process.env.REGISTRY_SYNC_SUMMARY) {
 			await appendFile(process.env.REGISTRY_SYNC_SUMMARY, report);
+		}
 	}
 
 	for (const id of previousFamilyIds) {
-		if (families.has(id)) continue;
+		if (families.has(id)) {
+			continue;
+		}
 		const familyPath = join(root, 'families', 'google', id, 'family.json');
 		const family = familySchema.parse(await readJson(familyPath));
 		await writeJson(familyPath, { ...family, status: 'deprecated' });

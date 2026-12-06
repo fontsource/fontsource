@@ -46,7 +46,9 @@ export const formatSlantValue = (axis: VariableFontAxis): string => {
 };
 
 export const findClosestWeight = (weights: number[], target = 400): number => {
-	if (weights.length === 0) return target;
+	if (weights.length === 0) {
+		return target;
+	}
 	return weights.reduce((closest, current) => {
 		const closestDiff = Math.abs(closest - target);
 		const currentDiff = Math.abs(current - target);
