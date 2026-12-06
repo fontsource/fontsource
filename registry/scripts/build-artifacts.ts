@@ -15,7 +15,7 @@ import {
 } from '../../api/shared/prepared-artifacts.ts';
 import { RegistryFamiliesSchema } from '../../api/shared/registry.ts';
 import { buildFamily } from './build/family.ts';
-import { type BuildInputs, loadBuildInputs } from './build/inputs.ts';
+import { type BuildInputs, loadBuildSnapshot } from './build/inputs.ts';
 import { compareStrings, sha256 } from './shared.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -28,6 +28,7 @@ export interface ArtifactBuildOptions {
 	registryUrl?: string;
 	revision?: string;
 	upload?: boolean;
+	skipCurrent?: boolean;
 }
 
 // Include the actual processor and locked dependencies so a code-only update
@@ -151,23 +152,31 @@ export async function buildArtifacts(
 		);
 	}
 	const processor = await processorIdentity();
-	const upload = options.upload ? await createUploader() : undefined;
+	const storage = options.upload ? await createUploader() : undefined;
+	const upload = storage?.upload;
 	const context = createFontContext();
 	const completed: PreparedArtifact[] = [];
 	try {
 		for (const id of [...new Set(ids)].sort()) {
-			const inputs = await loadBuildInputs(
+			const snapshot = await loadBuildSnapshot(
 				[id],
 				resolve(options.inputs, id),
 				registryUrl,
 				revision,
 			);
 			// Pin subsequent families to the first resolved snapshot too.
-			revision ??= inputs.revision;
-			const family = inputs.families[0];
+			revision ??= snapshot.revision;
+			const family = snapshot.families[0];
 			const artifact = sha256(
-				JSON.stringify({ processor, family, subsets: inputs.subsets }),
+				JSON.stringify({ processor, family, subsets: snapshot.subsets }),
 			);
+			const pointer = `prepared/${id}/current.json`;
+			const body = Buffer.from(json(artifact));
+			if (options.skipCurrent && (await storage?.isCurrent(pointer, body))) {
+				consola.info(`[artifacts] Already published ${id}`);
+				continue;
+			}
+			const inputs = await snapshot.loadSources();
 			for (const kind of ['static', 'variable'] as const) {
 				if (!family.distribution[kind]) {
 					continue;
@@ -212,8 +221,6 @@ export async function buildArtifacts(
 					`[artifacts] Ready ${id} ${kind}: ${manifest.files.length} files`,
 				);
 			}
-			const pointer = `prepared/${id}/current.json`;
-			const body = Buffer.from(json(artifact));
 			const path = resolve(options.out, pointer);
 			await mkdir(dirname(path), { recursive: true });
 			await writeFile(path, body);
@@ -244,18 +251,11 @@ async function createUploader() {
 		},
 		requestChecksumCalculation: 'WHEN_REQUIRED',
 	});
-	const matches = async (key: string, size: number, sha256: string) => {
+	const head = async (key: string) => {
 		try {
-			const existing = await client.send(
+			return await client.send(
 				new HeadObjectCommand({ Bucket: 'fontsource-artifacts', Key: key }),
 			);
-			if (
-				existing.ContentLength !== size ||
-				existing.Metadata?.sha256 !== sha256
-			) {
-				throw new Error(`Existing artifact does not match ${key}`);
-			}
-			return true;
 		} catch (error) {
 			if (
 				!(
@@ -265,10 +265,10 @@ async function createUploader() {
 			) {
 				throw error;
 			}
-			return false;
+			return undefined;
 		}
 	};
-	return async (
+	const upload = async (
 		key: string,
 		body: Uint8Array,
 		contentType: string,
@@ -276,7 +276,14 @@ async function createUploader() {
 	) => {
 		const target = { Bucket: 'fontsource-artifacts', Key: key };
 		const checksum = sha256(body);
-		if (!mutable && (await matches(key, body.byteLength, checksum))) {
+		const existing = !mutable && (await head(key));
+		if (existing) {
+			if (
+				existing.ContentLength !== body.byteLength ||
+				existing.Metadata?.sha256 !== checksum
+			) {
+				throw new Error(`Existing artifact does not match ${key}`);
+			}
 			return;
 		}
 		await client.send(
@@ -291,6 +298,16 @@ async function createUploader() {
 			}),
 		);
 	};
+	return {
+		upload,
+		async isCurrent(key: string, body: Uint8Array) {
+			const current = await head(key);
+			return (
+				current?.ContentLength === body.byteLength &&
+				current.Metadata?.sha256 === sha256(body)
+			);
+		},
+	};
 }
 
 if (import.meta.main) {
@@ -302,6 +319,7 @@ if (import.meta.main) {
 			'registry-url': { type: 'string' },
 			revision: { type: 'string' },
 			upload: { type: 'boolean', default: false },
+			'skip-current': { type: 'boolean', default: false },
 		},
 	});
 	if (!values.inputs || !values.out) {
@@ -313,5 +331,6 @@ if (import.meta.main) {
 		registryUrl: values['registry-url'],
 		revision: values.revision,
 		upload: values.upload,
+		skipCurrent: values['skip-current'],
 	});
 }

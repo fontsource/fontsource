@@ -25,6 +25,6 @@ The [archive workflow](../.github/workflows/registry-archive.yml) makes validate
 pnpm --filter '@fontsource-utils/registry' artifacts abel --inputs /tmp/font-inputs --out /tmp/font-artifacts
 ```
 
-Use `--revision` and a fresh input directory to select a different snapshot. The [web assets workflow](../.github/workflows/web-artifacts.yml) handles uploads; the [font package plan](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
+Use `--revision` and a fresh input directory to select a different snapshot. The [web assets workflow](../.github/workflows/web-artifacts.yml) uploads with `--skip-current`: a matching published family pointer skips source downloads and compilation. Omit that flag to verify individual objects during an upload. The [font package plan](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
 
 See [`package.json`](./package.json) for the other registry commands, including `check:font-files`, `typecheck`, and `test`.

@@ -113,7 +113,12 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			},
 		);
 		await expect(
-			buildArtifacts(['abel'], { inputs, out, upload: true }),
+			buildArtifacts(['abel'], {
+				inputs,
+				out,
+				upload: true,
+				skipCurrent: true,
+			}),
 		).rejects.toThrow('Upload interrupted');
 		expect(uploaded.some((key) => key.endsWith('.json'))).toBe(false);
 		interrupted = false;
@@ -123,7 +128,32 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			'prepared/abel/current.json',
 		]);
 		uploaded.length = 0;
-		await buildArtifacts(['abel'], { inputs, out, upload: true });
+		// A published family needs neither source bytes nor a local output directory.
+		const sourcePath = join(inputs, 'abel/sources', sha256);
+		await rm(sourcePath);
+		const fresh = join(directory, 'fresh');
+		expect(
+			await buildArtifacts(['abel'], {
+				inputs,
+				out: fresh,
+				upload: true,
+				skipCurrent: true,
+			}),
+		).toEqual([]);
+		expect(uploaded).toEqual([]);
+		expect(
+			await readFile(join(fresh, 'prepared/abel/current.json')).catch(
+				(err: NodeJS.ErrnoException) => err.code,
+			),
+		).toBe('ENOENT');
+		await writeFile(sourcePath, source);
+		objects.delete('prepared/abel/current.json');
+		await buildArtifacts(['abel'], {
+			inputs,
+			out,
+			upload: true,
+			skipCurrent: true,
+		});
 		expect(uploaded).toEqual(['prepared/abel/current.json']);
 		const [file] = first.files;
 		objects.set(`prepared/abel/static/${first.artifact}/${file.path}`, {
