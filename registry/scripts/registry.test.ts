@@ -694,6 +694,33 @@ describe('registry ingestion', () => {
 		await expect(
 			generateFontFiles(snapshot, registry, [], TEST_LANGUAGES, []),
 		).resolves.toEqual(['example', 'symbols']);
+		for (const id of ['example', 'symbols']) {
+			expect(
+				await readJson(
+					join(registry, 'families/fontsource', id, 'distribution.json'),
+				),
+			).toEqual({
+				characters: 'all',
+				static: [{ weight: 400, style: 'normal' }],
+			});
+		}
+		const curatedPath = 'families/fontsource/example/distribution.json';
+		const curated = {
+			static: [{ weight: 400, style: 'normal' }],
+			characters: {
+				defaultSubset: 'latin',
+				subsets: [{ id: 'latin', definition: 'latin' }],
+			},
+		};
+		await writeFixture(registry, curatedPath, canonicalJson(curated));
+		await generateFontFiles(
+			snapshot,
+			registry,
+			['example', 'symbols'],
+			TEST_LANGUAGES,
+			[],
+		);
+		expect(await readJson(join(registry, curatedPath))).toEqual(curated);
 		expect(
 			await readJson(join(registry, 'families/fontsource/example/family.json')),
 		).toMatchObject({

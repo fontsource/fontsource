@@ -1,15 +1,11 @@
 import { appendFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import {
-	createFontContext,
-	getVariableAxisKeys,
-	inspectFont,
-	type VariableAxisConfig,
-} from '@fontsource-utils/core';
+import { createFontContext, inspectFont } from '@fontsource-utils/core';
 import { consola } from 'consola';
 import { parse } from 'csv-parse/sync';
 import TurndownService from 'turndown';
 import type { GitSnapshot } from './git.ts';
+import { initialVariants } from './initial-variants.ts';
 import { normalizeInspection } from './inspection.ts';
 import { createLanguageMatcher, type FontCoverage } from './languages.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';
@@ -216,8 +212,6 @@ export const parseGoogleFamily = (source: string): GoogleFamily => {
 	};
 };
 
-const STATIC_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
-
 // Google names the complete CJK repertoire; Fontsource publishes the matching
 // NAM definition as smaller web slices.
 const SLICING_BY_SUBSET: Readonly<Partial<Record<string, string>>> = {
@@ -245,67 +239,11 @@ const SUBSET_EXCLUSIONS: Record<string, Record<string, string>> = {
 	},
 };
 
-const googleVariants = (sources: Family['sources']) => {
-	const staticVariants = new Map<
-		string,
-		NonNullable<FamilyDistribution['static']>[number]
-	>();
-	const variableVariants = new Map<
-		string,
-		NonNullable<FamilyDistribution['variable']>[number]
-	>();
+const variantsOf = (
+	distribution: Pick<FamilyDistribution, 'static' | 'variable'>,
+) => [...(distribution.static ?? []), ...(distribution.variable ?? [])];
 
-	for (const source of sources) {
-		if (source.inspection.axes.length === 0) {
-			if (source.variant) {
-				staticVariants.set(
-					`${source.variant.weight}:${source.variant.style}`,
-					source.variant,
-				);
-			}
-			continue;
-		}
-
-		const italic = source.inspection.axes.find(
-			(axis) => axis.tag.toLowerCase() === 'ital',
-		);
-		const styles: Array<'normal' | 'italic'> =
-			italic && italic.min <= 0 && italic.max >= 1
-				? ['italic', 'normal']
-				: [source.inspection.style === 'italic' ? 'italic' : 'normal'];
-		const weight = source.inspection.weight;
-		const weights =
-			typeof weight === 'number'
-				? [weight]
-				: STATIC_WEIGHTS.filter(
-						(value) => value >= weight.min && value <= weight.max,
-					);
-		for (const value of weights) {
-			for (const style of styles) {
-				staticVariants.set(`${value}:${style}`, { weight: value, style });
-			}
-		}
-
-		const axes: VariableAxisConfig = Object.fromEntries(
-			source.inspection.axes.map((axis) => [
-				axis.tag,
-				{ min: axis.min, max: axis.max, default: axis.default },
-			]),
-		);
-		for (const axisKey of getVariableAxisKeys(axes)) {
-			for (const style of styles) {
-				variableVariants.set(`${axisKey.toLowerCase()}:${style}`, {
-					axisKey,
-					style,
-				});
-			}
-		}
-	}
-
-	return [...staticVariants.values(), ...variableVariants.values()];
-};
-
-type Variant = ReturnType<typeof googleVariants>[number];
+type Variant = ReturnType<typeof variantsOf>[number];
 const variantKey = (v: Variant) =>
 	'axisKey' in v
 		? `variable ${v.axisKey} ${v.style}`
@@ -338,7 +276,7 @@ const createGoogleDistribution = (
 		throw new Error(`${google.name} has multiple slicing subsets`);
 	const defaultSubset = subsets.includes('latin') ? 'latin' : subsets[0];
 	return {
-		...packagesFor(googleVariants(sources)),
+		...initialVariants(sources),
 		characters:
 			defaultSubset === undefined
 				? 'all'
@@ -782,15 +720,11 @@ const reconcileVariants = (
 	next: Family,
 	warnings: string[],
 ): FamilyDistribution => {
-	const priorOffers = googleVariants(prior.sources);
-	const previous = new Set(priorOffers.map(variantKey));
-	const priorPackages = packagesFor(priorOffers);
-	const offered = googleVariants(next.sources);
+	const priorPackages = initialVariants(prior.sources);
+	const previous = new Set(variantsOf(priorPackages).map(variantKey));
+	const offered = variantsOf(initialVariants(next.sources));
 	const targets = new Map<string, Variant>();
-	for (const target of [
-		...(distribution.static ?? []),
-		...(distribution.variable ?? []),
-	]) {
+	for (const target of variantsOf(distribution)) {
 		const selection: FamilyDistribution = {
 			characters: 'all',
 			...packagesFor([target]),
