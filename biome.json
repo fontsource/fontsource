@@ -38,9 +38,7 @@
 	},
 	"linter": {
 		"enabled": true,
-		"domains": {
-			"react": "recommended"
-		},
+
 		"rules": {
 			"preset": "recommended",
 			"complexity": {
@@ -99,5 +97,46 @@
 				"useIsArray": "error"
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["website/**/*.{js,jsx,ts,tsx}"],
+			"linter": {
+				"domains": { "react": "all" },
+				"rules": {
+					"style": {
+						"useComponentExportOnlyModules": "off",
+						"useReactFunctionComponents": "error"
+					},
+					"performance": { "noJsxPropsBind": "off" },
+					"suspicious": {
+						"noLeakedRender": "off",
+						"noReactForwardRef": "error",
+						"noUnknownAttribute": "error"
+					},
+					"nursery": {
+						"noJsxLeakedDollar": "error",
+						"noJsxNamespace": "error",
+						"noReactStringRefs": "error"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.{test,spec}.{ts,tsx,js,jsx}"],
+			"linter": {
+				"domains": { "test": "all" },
+				"rules": {
+					"nursery": {
+						"noConditionalExpect": "error",
+						"noIdenticalTestTitle": "error",
+						"useConsistentTestIt": "error",
+						"useExpect": "error",
+						"useTestHooksInOrder": "error",
+						"useTestHooksOnTop": "error"
+					}
+				}
+			}
+		}
+	]
 }

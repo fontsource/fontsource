@@ -837,7 +837,7 @@ describe('generateCSSAssets', () => {
 // Config planning and CSS rendering
 // ---------------------------------------------------------------------------
 
-describe('generateCSS', () => {
+describe('config-based CSS generation', () => {
 	it('static config expands correctly', async () => {
 		const config: FontConfig = {
 			id: 'inter',
@@ -906,7 +906,7 @@ describe('generateCSS', () => {
 	});
 });
 
-describe('generateCSS', () => {
+describe('preview stylesheet rendering', () => {
 	it('renders one deduplicated stylesheet for preview callers', async () => {
 		const config: FontConfig = {
 			id: 'inter',

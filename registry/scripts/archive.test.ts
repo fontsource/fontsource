@@ -105,14 +105,14 @@ describe('registry source archive', () => {
 			),
 		);
 	});
+	beforeEach(() => {
+		vi.resetAllMocks();
+		r2.putObject.mockResolvedValue(undefined);
+	});
 	afterAll(async () => {
 		if (root) {
 			await rm(root, { recursive: true, force: true });
 		}
-	});
-	beforeEach(() => {
-		vi.resetAllMocks();
-		r2.putObject.mockResolvedValue(undefined);
 	});
 	it('rejects non-commit snapshot revisions', () => {
 		expect(() =>
@@ -131,6 +131,7 @@ describe('registry source archive', () => {
 		const views = new Map<string, unknown>();
 		const previewHashes = new Set<string>();
 		const distributedHashes = new Set<string>();
+		const unexpectedPreviewFlags: string[] = [];
 		const wantedViews = new Set([
 			'families.json',
 			'families/abel.json',
@@ -184,9 +185,11 @@ describe('registry source archive', () => {
 							].map(({ source }) => source),
 						);
 						for (const source of family.sources) {
-							expect(Boolean(source.previewUrl)).toBe(
-								distributed.has(source.sha256),
-							);
+							if (
+								Boolean(source.previewUrl) !== distributed.has(source.sha256)
+							) {
+								unexpectedPreviewFlags.push(`${path}: ${source.sha256}`);
+							}
 						}
 						for (const hash of distributed) {
 							distributedHashes.add(hash);
@@ -226,6 +229,7 @@ describe('registry source archive', () => {
 
 		expect(keys.at(-2)).toBe(`snapshots/${REVISION}/manifest.json`);
 		expect(keys.at(-1)).toBe('current.json');
+		expect(unexpectedPreviewFlags).toEqual([]);
 		expect(previewHashes).toEqual(distributedHashes);
 		expect(keys.some((key) => key.startsWith('registry/sha256/'))).toBe(true);
 		expect(keys.some((key) => key.startsWith('sources/sha256/'))).toBe(true);
