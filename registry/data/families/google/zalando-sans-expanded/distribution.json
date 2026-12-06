@@ -9,6 +9,10 @@
 			{
 				"definition": "latin-ext",
 				"id": "latin-ext"
+			},
+			{
+				"definition": "vietnamese",
+				"id": "vietnamese"
 			}
 		]
 	},

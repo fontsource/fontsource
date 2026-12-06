@@ -17,6 +17,18 @@
 			{
 				"definition": "latin-ext",
 				"id": "latin-ext"
+			},
+			{
+				"definition": "math",
+				"id": "math"
+			},
+			{
+				"definition": "symbols",
+				"id": "symbols"
+			},
+			{
+				"definition": "vietnamese",
+				"id": "vietnamese"
 			}
 		]
 	},

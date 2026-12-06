@@ -48,7 +48,7 @@ jobs:
           git clone --filter=blob:none --sparse --single-branch https://github.com/fontsource/font-files.git "$RUNNER_TEMP/font-files"
           git -C "$RUNNER_TEMP/font-files" sparse-checkout set sources
           # Record immutable upstream commits instead of moving branch names.
-          pnpm --filter '@fontsource-utils/registry' generate \
+          REGISTRY_SYNC_SUMMARY="$GITHUB_STEP_SUMMARY" pnpm --filter '@fontsource-utils/registry' generate \
             "$RUNNER_TEMP/google-fonts" \
             "$(git -C "$RUNNER_TEMP/google-fonts" rev-parse HEAD)" \
             "$RUNNER_TEMP/google-icons" \
