@@ -170,10 +170,11 @@ describe('container artifact builder', () => {
 		await buildArtifacts({
 			mode: 'download',
 			staticVersion: '1.0.0',
+			pinned: true,
 			id: 'abel',
 		});
-		const zipPut = putObject.mock.calls.find(([key]) =>
-			key.endsWith('/download.zip'),
+		const zipPut = putObject.mock.calls.find(
+			([key]) => key === 'downloads/abel/static-1.0.0/variable-none.zip',
 		);
 		const archive = unzipSync(zipPut?.[1] as Uint8Array);
 		expect(Object.keys(archive)).toContain('static/abel-latin-400-normal.otf');

@@ -37,6 +37,7 @@ export const resolveFontPackages = async (
 			id,
 			packageName: `@fontsource${variable ? '-variable' : ''}/${id}`,
 			packageVersion: version,
+			versions: entry,
 			fontFamily: variable ? `${family} Variable` : family,
 		});
 	}

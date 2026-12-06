@@ -2,6 +2,7 @@ import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
+import { PackageVersionSchema } from '../../../shared/published-packages.ts';
 import { RegistryIdParamSchema } from '../../../shared/registry.ts';
 import { UPSTREAM_URLS } from '../constants.ts';
 import type { AppEnv } from '../env.ts';
@@ -29,6 +30,10 @@ export class DownloadFontRoute extends OpenAPIRoute {
 			'Serves a zip archive containing the latest available static and variable packages for a font family.',
 		request: {
 			params: RegistryIdParamSchema,
+			query: z.object({
+				static: PackageVersionSchema.optional(),
+				variable: PackageVersionSchema.optional(),
+			}),
 		},
 		responses: {
 			'200': {
@@ -60,7 +65,7 @@ export class DownloadFontRoute extends OpenAPIRoute {
 	async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		const { id } = data.params;
-		return getDownloadAsset(c, id);
+		return getDownloadAsset(c, id, data.query);
 	}
 }
 

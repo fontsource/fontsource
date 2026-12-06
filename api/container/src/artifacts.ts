@@ -261,7 +261,12 @@ const buildDownloadArtifacts = async (
 	);
 
 	await putObject(
-		getDownloadKey(id, request.staticVersion, request.variableVersion),
+		getDownloadKey(
+			id,
+			request.staticVersion,
+			request.variableVersion,
+			request.pinned,
+		),
 		archive,
 		{
 			cacheControl: IMMUTABLE_ASSET_CACHE_CONTROL,

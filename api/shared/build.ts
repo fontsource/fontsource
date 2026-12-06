@@ -13,6 +13,7 @@ export interface BuildPackageRequest {
 
 export interface BuildDownloadRequest {
 	mode: 'download';
+	pinned?: boolean;
 	staticVersion?: string;
 	variableVersion?: string;
 	id: string;
@@ -41,8 +42,10 @@ export type BuildVersionResult = BuildVersionResponse | BuildVersionFailure;
 export type BuildVersionStatus = BuildVersionBuilding | BuildVersionFailure;
 
 export const getBuildKey = (request: BuildVersionRequest): string =>
-	request.mode === 'download'
-		? request.staticVersion
-			? `build:${request.id}@${request.staticVersion}${request.variableVersion && request.variableVersion !== request.staticVersion ? `+vf@${request.variableVersion}` : ''}:download`
-			: `build:${request.id}:vf@${request.variableVersion}:download`
-		: `build:${request.tag.id}@${request.tag.version}:${request.mode}`;
+	request.mode === 'download' && request.pinned
+		? `build:download:${request.id}:${request.staticVersion ?? '-'}:${request.variableVersion ?? '-'}`
+		: request.mode === 'download'
+			? request.staticVersion
+				? `build:${request.id}@${request.staticVersion}${request.variableVersion && request.variableVersion !== request.staticVersion ? `+vf@${request.variableVersion}` : ''}:download`
+				: `build:${request.id}:vf@${request.variableVersion}:download`
+			: `build:${request.tag.id}@${request.tag.version}:${request.mode}`;
