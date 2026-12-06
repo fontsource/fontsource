@@ -24,6 +24,7 @@ const resolveFontSetFamily = ({
 		designer: registry.designer,
 		packageName: artifact.packageName,
 		packageVersion: artifact.packageVersion,
+		versions: artifact.versions,
 		fontFamily: artifact.fontFamily,
 		previewText:
 			registry.sampleText?.short.trim() || registry.sampleText?.long?.trim(),
