@@ -1,0 +1,1 @@
+Sporting Grotesque is Lucas Le Bihan’s wide-set grotesque. Its broad letters give even a short word a long footprint; switching from Regular to Bold fills that space with heavier strokes. George Triantafyllakos drew the Greek, and Maciej Połczyński contributed the Polish diacritics.

@@ -1,0 +1,62 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Walid Bouchouchi",
+	"family": "AMDAL",
+	"languages": [
+		"kab_Tfng",
+		"shi_Tfng",
+		"taq_Tfng",
+		"zgh_Tfng"
+	],
+	"license": {
+		"attribution": "2022, Walid Bouchouchi — Akakir Studio",
+		"id": "OFL-1.1",
+		"url": "https://gitlab.com/velvetyne/amdal/-/blob/4896d186680c62d002702f4c17ac741038b3d905/LICENSE.txt"
+	},
+	"primaryScript": "Tfng",
+	"project": {
+		"repository": "https://gitlab.com/velvetyne/amdal",
+		"revision": "4896d186680c62d002702f4c17ac741038b3d905"
+	},
+	"provenance": {
+		"directory": "sources/amdal",
+		"repository": "fontsource/font-files",
+		"revision": "83c517990ebff125c25326cf51365814400173cf",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-06",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 75,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"liga"
+					]
+				},
+				"fontVersion": "Version 1.000;hotconv 1.0.109;makeotfexe 2.5.65596",
+				"glyphs": 81,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0027-0029, U+002C-002F, U+003A-003B, U+005C, U+00B7, U+201C-201D, U+2022, U+2026, U+2D30-2D67, U+2D6F-2D70, U+2D7F",
+				"weight": 700
+			},
+			"path": "sources/amdal/files/AMDAL-Regular.otf",
+			"sha256": "e625b0ba571745aa225a366343a32a4aab7b78eec0296ea857e46c7dd7c9108d",
+			"size": 29792,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

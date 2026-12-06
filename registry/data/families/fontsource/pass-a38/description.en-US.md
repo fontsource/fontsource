@@ -1,0 +1,1 @@
+Michele Casanova adapted Titillium Web for Pass A38, pairing the text with pictograms from UI Kit Italia. As the letters grow bolder, the icons gain stroke weight too, so an interface label and its symbol can stay in step. A stylistic set offers a different kind of emphasis: thin initials drawn from Titillium Display.

@@ -21,8 +21,10 @@ npx @fontsource-utils/publish init
 3. Publish that tarball and verify its integrity against the exact npm version. An existing version is accepted only when its bytes match.
 4. Commit verified package directories. Failed packages retain their previous version and hash, and the command exits unsuccessfully.
 
+To skip a package even during forced releases, set `"exclude": ["@fontsource/chiron-sung-hk"]` in `font-publish.json`. Entries match exact npm package names, not directories or family IDs; the variable package is unaffected.
+
 For main-repository release orchestration, use `publish <version> --yes --no-git --report <path>`. The JSON report contains `published` package records and `failed` records, including partial failures. Keep it outside package directories. The workflow owns committing the verified directories; no GitHub token is required with `--no-git`.
 
-The registry publisher is released under the `next` npm tag. Keep the v5 workflow on the 0.4.x publisher: its 16-character publish hashes are incompatible with the registry publisher's SHA-256 hashes. Adopting the new publisher without migrating the baseline makes unchanged packages look changed.
+The 0.5.x publisher uses SHA-256 rather than the 16-character hashes stored by 0.4.x. When upgrading an existing repository, the first normal patch release selects every eligible package with a legacy hash. If a catalog-wide release is intentional, no conversion or `--force` is needed: each verified publish records its new baseline. Run `changed` first to see the selection. Do not stamp local hashes onto unpublished changes just to suppress that first release.
 
 `from-package` retries an explicitly selected version; it never overwrites a different npm payload.

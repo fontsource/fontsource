@@ -1,0 +1,1 @@
+ProFontIIx brings the classic Macintosh programming face into a TrueType file with both scalable outlines and hand-sized bitmaps for screen display. Tobias Jung kept a small but deliberate distinction for code: the fi and fl ligature glyphs are available, but typing those pairs leaves the individual letters in place.

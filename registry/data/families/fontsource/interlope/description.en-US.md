@@ -1,0 +1,1 @@
+Gabriel Dubourg based Interlope on the masthead of the first issue of Interlopes, published by Lyon’s gay liberation group in the 1970s. The script keeps the irregular hand of the cover rather than straightening it into formal calligraphy. Ligatures and ornamental alternates let new words acquire some of the flourishes of the original title.

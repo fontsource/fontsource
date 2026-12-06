@@ -1,0 +1,1 @@
+Gulax is Morgan Gilbert’s experiment with a monolinear sans serif: the strokes keep a nearly even thickness, so the outline of each letter does most of the work of distinguishing it. Gilbert revisited the 2014 drawings in 2021, adjusting the height of the lowercase letters and the spaces between them as well as expanding the character set.

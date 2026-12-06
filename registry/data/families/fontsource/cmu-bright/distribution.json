@@ -1,0 +1,29 @@
+{
+	"characters": "all",
+	"static": [
+		{
+			"style": "italic",
+			"weight": 500
+		},
+		{
+			"style": "normal",
+			"weight": 500
+		},
+		{
+			"style": "italic",
+			"weight": 600
+		},
+		{
+			"style": "normal",
+			"weight": 600
+		},
+		{
+			"style": "italic",
+			"weight": 700
+		},
+		{
+			"style": "normal",
+			"weight": 700
+		}
+	]
+}

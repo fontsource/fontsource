@@ -1,0 +1,1 @@
+Frank Adebiaye’s Grotesk is easy to spot by its generous spacing and broken S, once familiar from the City of Paris website. Ariel Martín Pérez expanded the geometric alphabet with lowercase, Cyrillic and Tifinagh letters. The weights share the same character widths, so a word can go from Extrafin to Gras without shifting the rest of the line.

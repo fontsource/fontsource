@@ -37,6 +37,11 @@ const getChanged = async (ctx: Context) => {
 				path.resolve(packagePath, 'package.json'),
 			);
 
+			if (ctx.exclude?.includes(packageJson.name)) {
+				consola.info(`Skipping excluded package ${packageJson.name}`);
+				continue;
+			}
+
 			pending.push(queue.add(() => handleHash(packagePath, packageJson)));
 		}
 	}
