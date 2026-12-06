@@ -55,19 +55,13 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function UsePage() {
-	const { metadata, previewCSS, variable, packages, registry } =
+	const { metadata, variable, packages, registry } =
 		useLoaderData<typeof loader>();
 
 	return (
-		<FamilyPageShell
-			metadata={metadata}
-			registry={registry}
-			variable={variable}
-			tabsValue="use"
-		>
+		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="use">
 			<FamilyUse
 				key={metadata.id}
-				previewCSS={previewCSS}
 				variable={variable}
 				packages={packages}
 				registry={registry}

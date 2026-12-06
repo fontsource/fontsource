@@ -1,37 +1,49 @@
 import type {
 	GetRegistryFamilyResponse,
+	GetRegistrySourceCapabilitiesResponse,
 	ListRegistryLanguagesResponse,
 } from '@/generated/api';
 import { previewText } from '../preview-text';
+import {
+	createRegistryCodepointMatcher,
+	getSupportedPreviewFallback,
+	isRegistryTextSupported,
+	type RegistryFamily,
+} from '../registry';
 
 export const getPreviewText = (subset: string) =>
 	previewText.language.subsets[subset] ?? previewText.language.fallback;
+
+type PreviewLanguage = ListRegistryLanguagesResponse[number];
 
 export const getRecommendedPreviewLanguage = (
 	font: Pick<
 		GetRegistryFamilyResponse,
 		'sampleText' | 'previewSubset' | 'primaryLanguage' | 'primaryScript'
-	> & { defSubset?: string },
+	> & { languages?: string[] },
 	languages: ListRegistryLanguagesResponse,
+	accepts: (language: PreviewLanguage) => boolean = () => true,
 ) => {
 	if (font.sampleText || font.previewSubset) {
 		return undefined;
 	}
-	const primaryLanguage = languages.find(
-		(language) => language.id === font.primaryLanguage && language.sampleText,
+	const hasSample = (language: PreviewLanguage) =>
+		language.sampleText && accepts(language);
+	const primary = languages.find(
+		(language) => language.id === font.primaryLanguage && hasSample(language),
 	);
-	if (primaryLanguage) {
-		return primaryLanguage;
+	if (primary || !font.primaryScript || font.primaryScript === 'Latn') {
+		return primary;
 	}
-	if (
-		(font.defSubset && previewText.language.subsets[font.defSubset]) ||
-		font.primaryScript === 'Latn'
-	) {
-		return undefined;
-	}
-	return languages.find(
-		(language) => language.script === font.primaryScript && language.sampleText,
+	const candidates = languages.filter(
+		(language) => language.script === font.primaryScript && hasSample(language),
 	);
+	// Older search records may omit membership. Don't guess between languages.
+	return font.languages?.length
+		? candidates.find((language) => font.languages?.includes(language.id))
+		: candidates.length === 1
+			? candidates[0]
+			: undefined;
 };
 
 export const getRecommendedPreviewText = (
@@ -41,16 +53,54 @@ export const getRecommendedPreviewText = (
 		primaryLanguage?: string;
 		primaryScript?: string;
 		defSubset: string;
+		languages?: string[];
 	},
 	length: 'short' | 'long' = 'short',
 	languages: ListRegistryLanguagesResponse = [],
+	accepts: (text: string) => boolean = () => true,
 ) => {
+	const pick = (sample?: PreviewLanguage['sampleText']) =>
+		[length === 'long' ? sample?.long : undefined, sample?.short]
+			.map((text) => text?.trim())
+			.find((text) => text && accepts(text));
 	const sample =
-		font.sampleText ??
-		getRecommendedPreviewLanguage(font, languages)?.sampleText;
-	return (
-		(length === 'long' ? sample?.long : undefined)?.trim() ||
-		sample?.short.trim() ||
-		getPreviewText(font.previewSubset ?? font.defSubset)
+		pick(font.sampleText) ??
+		pick(
+			getRecommendedPreviewLanguage(
+				{ ...font, sampleText: undefined },
+				languages,
+				(language) => Boolean(pick(language.sampleText)),
+			)?.sampleText,
+		);
+	const generic = getPreviewText(font.previewSubset ?? font.defSubset);
+	return sample ?? (accepts(generic) ? generic : '');
+};
+
+export const getSupportedRegistryPreviewText = (
+	font: Pick<
+		RegistryFamily,
+		| 'family'
+		| 'languages'
+		| 'primaryLanguage'
+		| 'primaryScript'
+		| 'previewContext'
+		| 'previewSubset'
+		| 'sampleText'
+	> & { defSubset: string },
+	length: 'short' | 'long',
+	languages: ListRegistryLanguagesResponse,
+	capabilities?: GetRegistrySourceCapabilitiesResponse,
+) => {
+	const supportsCodepoint =
+		capabilities && createRegistryCodepointMatcher(capabilities);
+	const sample = getRecommendedPreviewText(
+		font,
+		length,
+		languages,
+		(text) =>
+			!supportsCodepoint ||
+			Boolean(font.previewContext) ||
+			isRegistryTextSupported(text, supportsCodepoint),
 	);
+	return sample || getSupportedPreviewFallback(font.family, capabilities);
 };

@@ -48,24 +48,11 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) =>
 	});
 
 export default function GlyphsPage() {
-	const {
-		metadata,
-		previewCSS,
-		variable,
-		registry,
-		symbols,
-		capabilities,
-		capabilitySource,
-	} = useLoaderData<typeof loader>();
+	const { metadata, registry, symbols, capabilities, capabilitySource } =
+		useLoaderData<typeof loader>();
 
 	return (
-		<FamilyPageShell
-			metadata={metadata}
-			registry={registry}
-			variable={variable}
-			tabsValue="glyphs"
-		>
-			<style>{previewCSS}</style>
+		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="glyphs">
 			<CharacterExplorer
 				key={metadata.id}
 				metadata={metadata}

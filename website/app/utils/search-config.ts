@@ -37,7 +37,13 @@ interface SearchRouteState {
 
 export const hitsPerPage = 48;
 
-const attributesToRetrieve = ['family', 'defSubset', 'category', 'variable'];
+const attributesToRetrieve = [
+	'family',
+	'defSubset',
+	'category',
+	'variable',
+	'languageIds',
+];
 
 const sortMap: Record<string, string> = {
 	[DEFAULT_SEARCH_INDEX]: 'popular',
