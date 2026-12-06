@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/naipefoundry/gabarito",
+		"repository": "https://github.com/googlefonts/gabarito",
 		"revision": "1f3fb39d6449eefa880543f109f33ede0cd4064f"
 	},
 	"provenance": {
 		"directory": "ofl/gabarito",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "6e618b080197e762c82eb52ec39e96b3cf677417",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

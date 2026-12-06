@@ -349,16 +349,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/theleagueof/knewave",
+		"repository": "https://github.com/googlefonts/knewave",
 		"revision": "f335d5ff1f12e4acf97d4208e1c37b4d386e57fb"
 	},
 	"provenance": {
 		"directory": "ofl/knewave",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "fce3e605701d9484946d940fe69574bbaa1e9ad4",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

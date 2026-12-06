@@ -459,16 +459,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/TypeTogether/Playwrite",
+		"repository": "https://github.com/googlefonts/Playwrite",
 		"revision": "fbc8d9790feeba3a5d0c0b4ccdcf246d3c41526e"
 	},
 	"provenance": {
 		"directory": "ofl/playwritenz",
 		"repository": "google/fonts",
-		"revision": "fb70ae01e68d5796958940f3e73a4398d776cea5",
+		"revision": "735983ac2551c003c77255804d36bddeaa766b03",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

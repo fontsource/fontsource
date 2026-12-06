@@ -350,10 +350,10 @@
 	"provenance": {
 		"directory": "ofl/gravitasone",
 		"repository": "google/fonts",
-		"revision": "751a0e12c42f7460d6e3c8aa931c8a71dea70554",
+		"revision": "c042d3a64144543a23fbd8311f530c61fb6d587e",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

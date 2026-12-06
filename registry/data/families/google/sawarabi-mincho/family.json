@@ -465,10 +465,10 @@
 	"provenance": {
 		"directory": "ofl/sawarabimincho",
 		"repository": "google/fonts",
-		"revision": "fa7b95b63d3dbbf55d035b52b5c53e772579bb17",
+		"revision": "adf619b3c52986302afe52606586228328be3c43",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-02",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

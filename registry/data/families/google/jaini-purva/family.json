@@ -492,16 +492,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/EkType/Jaini",
+		"repository": "https://github.com/googlefonts/Jaini",
 		"revision": "4d2bcf9760fccb42eb95a079a17c430907059f58"
 	},
 	"provenance": {
 		"directory": "ofl/jainipurva",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "7bb473c6dd2b2f7506a7518be4809738d4287534",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

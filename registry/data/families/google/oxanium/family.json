@@ -399,16 +399,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/sevmeyer/oxanium",
+		"repository": "https://github.com/googlefonts/oxanium",
 		"revision": "a8f39e0c71186190027a093e9001459410192d1e"
 	},
 	"provenance": {
 		"directory": "ofl/oxanium",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "3856cb257e76ac5c50b4069d20dbe53969676bf5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

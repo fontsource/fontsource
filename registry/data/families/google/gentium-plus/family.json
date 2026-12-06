@@ -1075,10 +1075,10 @@
 	"provenance": {
 		"directory": "ofl/gentiumplus",
 		"repository": "google/fonts",
-		"revision": "349b0781eb6c32002a483eae2674e2ad7a800b1f",
+		"revision": "8d8d0e8bffaf9b3b77387c3a3c8fd8fd2f614052",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

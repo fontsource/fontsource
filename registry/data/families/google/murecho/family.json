@@ -491,16 +491,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/positype/Murecho-Project",
+		"repository": "https://github.com/googlefonts/Murecho-Project",
 		"revision": "0efba44c1c504efe50edc3ae30da5840461e5d49"
 	},
 	"provenance": {
 		"directory": "ofl/murecho",
 		"repository": "google/fonts",
-		"revision": "0f3ec263f8f26f38a5bdffe90137e3b16ded987e",
+		"revision": "e24c80e47b518a91a8ec5e64f4a688f4a04cdd96",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-22",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

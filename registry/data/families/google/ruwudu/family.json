@@ -357,16 +357,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/silnrsi/font-ruwudu",
+		"repository": "https://github.com/googlefonts/font-ruwudu",
 		"revision": "b5aa4e64386fa7fe286634b10b7c874a42b9d1cf"
 	},
 	"provenance": {
 		"directory": "ofl/ruwudu",
 		"repository": "google/fonts",
-		"revision": "5c54798f3b13e1a278f75c4e17e0db0a13fd96ef",
+		"revision": "f124accf7f771bbed178e859c6998a2f2c492c4c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

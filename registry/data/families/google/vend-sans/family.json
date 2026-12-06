@@ -420,16 +420,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/ktkm/Vend-Sans",
+		"repository": "https://github.com/googlefonts/Vend-Sans",
 		"revision": "2663f1c7da5f71a0dd073b6dd6e42645b678d661"
 	},
 	"provenance": {
 		"directory": "ofl/vendsans",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "5d0bc5d055e05f0d6a1354f46e8bc1dc6b067a66",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -434,16 +434,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/fridamedrano/Kalnia-Typeface",
+		"repository": "https://github.com/googlefonts/Kalnia-Typeface",
 		"revision": "b58d2689de548478ed6cee6937c37eabc4140958"
 	},
 	"provenance": {
 		"directory": "ofl/kalnia",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "cde20a99a5df090f8cba292121fc01387727dcd1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

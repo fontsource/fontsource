@@ -432,10 +432,10 @@
 	"provenance": {
 		"directory": "ofl/ribeyemarrow",
 		"repository": "google/fonts",
-		"revision": "4f7faf4cc512376ca2d05b31b51c64f5547e32b2",
+		"revision": "aa6aa79cca3dc24259ae4ab1531e906796555ec4",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

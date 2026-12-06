@@ -510,16 +510,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Etcetera-Type-Co/Epilogue",
+		"repository": "https://github.com/googlefonts/Epilogue",
 		"revision": "7a46afad13fd6e996e387559478fe8b4c7bb1807"
 	},
 	"provenance": {
 		"directory": "ofl/epilogue",
 		"repository": "google/fonts",
-		"revision": "1a18379b7ff79d2b61502b25c726bff655aafb97",
+		"revision": "18780d60fd70dfb5fa3fffbdb2551832e6e01087",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

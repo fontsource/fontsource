@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/impallari/CabinSketch",
+		"repository": "https://github.com/googlefonts/CabinSketch",
 		"revision": "f74674fd7ba37fdfcdad88b58d8d3983a320a68d"
 	},
 	"provenance": {
 		"directory": "ofl/cabinsketch",
 		"repository": "google/fonts",
-		"revision": "3bb35f25623a157bb04dbf5fdd2b86410d81c263",
+		"revision": "9df509c9918782b1d1a8adce31a39b16c93a9d4d",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

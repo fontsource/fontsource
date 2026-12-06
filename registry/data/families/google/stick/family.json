@@ -378,16 +378,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/fontworks-fonts/Stick",
+		"repository": "https://github.com/googlefonts/Stick",
 		"revision": "069a1101e3fd51e60205710157f8b6a996ffea61"
 	},
 	"provenance": {
 		"directory": "ofl/stick",
 		"repository": "google/fonts",
-		"revision": "a2c54f3df7a86550b54f9d8b70f0009b3707dac0",
+		"revision": "60418ee491b26880622da8c3c650f9586ea4ef93",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

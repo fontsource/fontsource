@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/scfried/soft-type-jersey",
+		"repository": "https://github.com/googlefonts/soft-type-jersey",
 		"revision": "d8446c4c9c2ba14cf408c295be35213c006e19ff"
 	},
 	"provenance": {
 		"directory": "ofl/jersey15charted",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "0870db1957ab106f5c8b51d3a0de05767a33640f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -388,16 +388,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/thegirlnextdoor",
+		"revision": "e591dbc5cd85a81f5c510741264ac2d064c5f3fe"
 	},
 	"provenance": {
 		"directory": "ofl/thegirlnextdoor",
 		"repository": "google/fonts",
-		"revision": "4b970ebbe9f2c97158602d501a63d7b5dbcdb33e",
+		"revision": "438863ea3440fbe342cd6c35483e80e59a67ab49",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

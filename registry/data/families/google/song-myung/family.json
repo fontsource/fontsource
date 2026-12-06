@@ -200,13 +200,17 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"primaryScript": "Kore",
+	"project": {
+		"repository": "https://github.com/googlefonts/songmyung",
+		"revision": "34d21808ddde0fc48444269a2541e57c6746ae09"
+	},
 	"provenance": {
 		"directory": "ofl/songmyung",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "06834ea198cec8811173a4438c53df0231b9b316",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

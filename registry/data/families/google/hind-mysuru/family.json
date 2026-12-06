@@ -394,16 +394,16 @@
 	},
 	"primaryScript": "Knda",
 	"project": {
-		"repository": "https://github.com/itfoundry/hind-mysuru",
+		"repository": "https://github.com/googlefonts/hind-mysuru",
 		"revision": "7d7fe4cfa6f19c057217ed43174dc9a7aef82552"
 	},
 	"provenance": {
 		"directory": "ofl/hindmysuru",
 		"repository": "google/fonts",
-		"revision": "1f44736150c9736126f9e073d18e40049835bd1a",
+		"revision": "a8b333a2715965c87907ce43d38ddb41859a6d31",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

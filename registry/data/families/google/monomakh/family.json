@@ -465,16 +465,16 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
-		"repository": "https://github.com/slavonic/Monomakh",
+		"repository": "https://github.com/googlefonts/Monomakh",
 		"revision": "5131e23dcd584741d7481ecbd3e81a8cb3eea871"
 	},
 	"provenance": {
 		"directory": "ofl/monomakh",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "32260a2e90af12f23d82643ffbf7a81ef1d80ebc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

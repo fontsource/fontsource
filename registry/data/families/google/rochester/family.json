@@ -351,16 +351,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/rochester",
+		"revision": "dc1cfd08f289a1ff391edf8564e7f4a00c70c055"
 	},
 	"provenance": {
 		"directory": "apache/rochester",
 		"repository": "google/fonts",
-		"revision": "0a4699d7ea81cf2f4f4876978cefacb7d249e8df",
+		"revision": "63b2ba280817607773265abf86dd26c30c194b2b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

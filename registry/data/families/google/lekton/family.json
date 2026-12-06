@@ -328,16 +328,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/lekton",
+		"revision": "904b0f52b1f64e4ee39c0a079628fa6842068b8f"
 	},
 	"provenance": {
 		"directory": "ofl/lekton",
 		"repository": "google/fonts",
-		"revision": "27b320be51a8b3c38b1f336b5c6d465ed4d09552",
+		"revision": "71f98903f6a536cb3cbda6aa0bd38ab0734898ab",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

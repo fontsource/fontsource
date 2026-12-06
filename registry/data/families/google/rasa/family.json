@@ -503,16 +503,16 @@
 	},
 	"primaryScript": "Gujr",
 	"project": {
-		"repository": "https://github.com/rosettatype/yrsa-rasa",
+		"repository": "https://github.com/googlefonts/yrsa-rasa",
 		"revision": "36874c97c64a0d1853297afdfc0cfaf14a3c0f19"
 	},
 	"provenance": {
 		"directory": "ofl/rasa",
 		"repository": "google/fonts",
-		"revision": "a475fc8d6ca08bfb14336a7c8ea81b41f81e6a04",
+		"revision": "d7397a67b475b17aeecdb65735337caf3f3be0f4",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

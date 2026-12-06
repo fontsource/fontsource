@@ -408,16 +408,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/zeynepakay/Rakkas",
-		"revision": "3bdb0ba164c9e987a5ab4de7f7cc8842a04d267a"
+		"repository": "https://github.com/googlefonts/Rakkas",
+		"revision": "2c9d43f87fb569b61c468ad82d8688c6904ac840"
 	},
 	"provenance": {
 		"directory": "ofl/rakkas",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "fee1abbc0a067aedbef0b601aaf1d46172586d47",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

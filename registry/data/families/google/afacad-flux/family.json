@@ -471,16 +471,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Dicotype/Afacad",
+		"repository": "https://github.com/googlefonts/Afacad",
 		"revision": "b294b1f8610ff16a3846a255b1a6a2e6788a056e"
 	},
 	"provenance": {
 		"directory": "ofl/afacadflux",
 		"repository": "google/fonts",
-		"revision": "fffdadf0f0c9cc1ec8b407063424a8bfbee05611",
+		"revision": "8eaec55b374f4d6408feb3b3686086560e7b4096",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -435,16 +435,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/TypeTogether/Playpen-Sans",
+		"repository": "https://github.com/googlefonts/Playpen-Sans",
 		"revision": "a4829cda744ea7e9ae73c14468a8a5672809f525"
 	},
 	"provenance": {
 		"directory": "ofl/playpensansarabic",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "707070a906142e37cc8b9453bb6e4e2765edf3cb",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

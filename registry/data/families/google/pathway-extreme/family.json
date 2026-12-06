@@ -473,16 +473,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/Pathway-Variable-Font",
+		"repository": "https://github.com/googlefonts/Pathway-Variable-Font",
 		"revision": "4fa691f3898690d1f485839743ace01c5e6410da"
 	},
 	"provenance": {
 		"directory": "ofl/pathwayextreme",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "6165850206850f5bbf4b8b8c9003370b02369a3a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

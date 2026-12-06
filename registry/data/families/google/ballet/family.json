@@ -502,16 +502,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Ballet",
+		"repository": "https://github.com/googlefonts/Ballet",
 		"revision": "bd239d606894c2139ad997b60d2141bee7856817"
 	},
 	"provenance": {
 		"directory": "ofl/ballet",
 		"repository": "google/fonts",
-		"revision": "c3c7f361964dc8ae1a48e627ac3ddf585424acc3",
+		"revision": "b1b2f62f106cae241e73609d753453b103243ce3",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

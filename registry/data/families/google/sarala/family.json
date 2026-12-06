@@ -462,15 +462,15 @@
 	"primaryScript": "Deva",
 	"project": {
 		"repository": "https://github.com/huertatipografica/sarala",
-		"revision": "7779e0c9eb121b25d9fcb7c20d5b3541b3f4fc15"
+		"revision": "9f767d4dd8245bf006908d6b50693eecd56958e4"
 	},
 	"provenance": {
 		"directory": "ofl/sarala",
 		"repository": "google/fonts",
-		"revision": "deb572b66cbc6f6509cd2c2596a3184d1958446e",
+		"revision": "02b28208700bf0451d7e456de0f32673c0e5674c",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

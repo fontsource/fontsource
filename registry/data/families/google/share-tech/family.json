@@ -357,10 +357,10 @@
 	"provenance": {
 		"directory": "ofl/sharetech",
 		"repository": "google/fonts",
-		"revision": "d4295326c7cf9d0d8957c89d8eb56143af634308",
+		"revision": "fafe004768faa1bda63e798c7482192b528ea072",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

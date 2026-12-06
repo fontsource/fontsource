@@ -688,16 +688,16 @@
 	},
 	"primaryScript": "Hant",
 	"project": {
-		"repository": "https://github.com/justfont/Huninn",
+		"repository": "https://github.com/googlefonts/Huninn",
 		"revision": "2f278099d0a6fdf77593c30bd6e4a44859800ee2"
 	},
 	"provenance": {
 		"directory": "ofl/huninn",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "0e26f5a8fa4f3181f7a38b52bd0107a214744507",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

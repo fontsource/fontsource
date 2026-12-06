@@ -192,16 +192,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Koulen",
+		"repository": "https://github.com/googlefonts/Koulen",
 		"revision": "387ec6f230e61fe85a90529543daeeb2a3625b7e"
 	},
 	"provenance": {
 		"directory": "ofl/koulen",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "cd208e3a84eda172213ebaf5b6e76b6edcf65767",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

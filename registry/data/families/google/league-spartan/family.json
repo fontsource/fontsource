@@ -485,16 +485,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/theleagueof/league-spartan",
+		"repository": "https://github.com/googlefonts/league-spartan",
 		"revision": "27341b9bf93a2c7faa140538a64ce342486c5fb5"
 	},
 	"provenance": {
 		"directory": "ofl/leaguespartan",
 		"repository": "google/fonts",
-		"revision": "e2332cf862ac3145c0ee5f24f04f4c1819b2410b",
+		"revision": "6516d43c268c592d88cb138483f02c6951f5e2f3",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

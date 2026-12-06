@@ -191,16 +191,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/OdorMeanChey",
+		"repository": "https://github.com/googlefonts/OdorMeanChey",
 		"revision": "aef50fea8910e7982fde427d114d8cfd6ccbbb9e"
 	},
 	"provenance": {
 		"directory": "ofl/odormeanchey",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "2cb65fa61ba2f31c5af43815e3a7562c12217845",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

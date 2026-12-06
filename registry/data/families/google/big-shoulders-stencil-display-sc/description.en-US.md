@@ -6,6 +6,6 @@ Big Shoulders is a superfamily of condensed American Gothic variable fonts, crea
 
 **Big Shoulders Inline** formalizes a local typographic vernacular for celebration, taking its hypnotic inline design from Black Chicagoans' House parties, and local LGBTQ dance events, a tradition beginning in the early 1980s.
 
-This is the Small Cap sibling family to the main [Big Shoulders Stencil Display](https://fonts.google.com/specimen/Big+Shoulders+Stencil+Display) family.
+This is the Small Caps sibling family to the main [Big Shoulders Stencil Display](https://fonts.google.com/specimen/Big+Shoulders+Stencil+Display) family.
 
 To contribute, see [github.com/xotypeco/big\_shoulders](https://github.com/xotypeco/big_shoulders) .

@@ -405,16 +405,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/underdog",
+		"revision": "7fd152d75041b2bc10d1ef0d14484c55c6fce44f"
 	},
 	"provenance": {
 		"directory": "ofl/underdog",
 		"repository": "google/fonts",
-		"revision": "e2e05bcbd83b91df816ab6c908db1964c47a8bc9",
+		"revision": "406b7ca2e4dd7747fd6e96d3b493592ad036e2a7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

@@ -435,10 +435,10 @@
 	"provenance": {
 		"directory": "ofl/supermercadoone",
 		"repository": "google/fonts",
-		"revision": "2ad16ab5809f087ac79e732341a5fd7e0481e597",
+		"revision": "ce3f420bbd4e3fcfa9ed91ad69bb21bb65072d3d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

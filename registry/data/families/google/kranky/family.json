@@ -351,16 +351,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/kranky",
+		"revision": "8e4e8020d3f692ab66f12bd857fa9036e512645b"
 	},
 	"provenance": {
 		"directory": "apache/kranky",
 		"repository": "google/fonts",
-		"revision": "6d2678a97784bdab91857068335cb88683f0d6dc",
+		"revision": "acd94307d9f471101f8a51e4bb8593bae0c497f0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

@@ -1,4 +1,4 @@
-Jacques Francois Shadow is an incised variant of the [Jacques Francois](http://www.google.com/fonts/specimen/Jacques+Francois) font.
+Jacques Francois Shadow is an incised variant of the [Jacques Francois](https://fonts.google.com/specimen/Jacques+Francois) font.
 
 Jacques Francois revives the c. 1760 Enschedé no. 811 type specimen by Jacques François Rosart (1714-1774), made for Enschedé Printing House. The concept was to create a contemporary webfont with an even typographic color while preserving the essential historic peculiarities and expanding the character set. Compared to the historic specimen the x-height is generously increased and contrast lowered.
 

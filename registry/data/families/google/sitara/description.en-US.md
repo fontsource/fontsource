@@ -2,4 +2,6 @@ Sitara is a Devanagari and Latin typeface family, with swift strokes and delicat
 
 The Devanagari glyphs are designed by Neelakash Kshetrimayum. The Latin is from Steve Matteson at Monotype, originally published as Droid Serif.
 
-This project is led by Neelakash Kshetrimayum, a type designer based in New Delhi, India, who designs contemporary Indian typeface families. To contribute, see [github.com/Neelakash/sitara](https://github.com/Neelakash/sitara)
+This project is led by Neelakash Kshetrimayum, a type designer based in New Delhi, India, who designs contemporary Indian typeface families.
+
+To contribute, see [github.com/googlefonts/sitara](https://github.com/googlefonts/sitara).

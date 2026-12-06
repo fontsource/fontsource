@@ -481,16 +481,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/tokotype/PlusJakartaSans",
-		"revision": "18d1cd2f7ea10481919d2f05c1f7064b7307fc26"
+		"repository": "https://github.com/googlefonts/PlusJakartaSans",
+		"revision": "163c006ff169bbb932757276b98a26f36a1409d8"
 	},
 	"provenance": {
 		"directory": "ofl/plusjakartasans",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "8b11abe44fd77de37dc0b451d782c2b21335d684",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -349,16 +349,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/happymonkey",
-		"revision": "5e49a946fe2459a69afa0ea0dfd501280cb61183"
+		"repository": "https://github.com/googlefonts/happymonkey",
+		"revision": "5d3789d3137d55e86ffa05a95231451c32a24558"
 	},
 	"provenance": {
 		"directory": "ofl/happymonkey",
 		"repository": "google/fonts",
-		"revision": "a0ab26d8aa8bfe410ac32046baac7d613c1896fa",
+		"revision": "4e16febc67e0e6502a274e3b7e3711799653aaab",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

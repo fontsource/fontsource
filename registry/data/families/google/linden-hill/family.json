@@ -427,16 +427,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/theleagueof/linden-hill",
+		"repository": "https://github.com/googlefonts/linden-hill",
 		"revision": "a3f7ae6c4cac1b7e5ce5269e1fcc6a2fbb9e31ee"
 	},
 	"provenance": {
 		"directory": "ofl/lindenhill",
 		"repository": "google/fonts",
-		"revision": "e7afee42fc1ca468ad9531fbc1794aacdedf4131",
+		"revision": "7f3a7d3b2f508771c3a8edb6a92b7c255b0bf704",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -434,10 +434,10 @@
 	"provenance": {
 		"directory": "ofl/wellfleet",
 		"repository": "google/fonts",
-		"revision": "76eab8e03069a510db3231c8a892b6f416a4fd57",
+		"revision": "b83a32b8645b8e40a1b027a54e178b77c1215d58",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -343,16 +343,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/oleoscriptswashcaps",
+		"revision": "74fc46cc9011bb848b23e227d9b6b5eee576681c"
 	},
 	"provenance": {
 		"directory": "ofl/oleoscriptswashcaps",
 		"repository": "google/fonts",
-		"revision": "2f530d9121ebdcef97aef2fe8c04a2825e8eb34b",
+		"revision": "08f014a67676b79d409aed60c3cee4aa2328f9f2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

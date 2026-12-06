@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/mclaren",
+		"revision": "43b028c204c5672261d47b8717704876bd8d4965"
 	},
 	"provenance": {
 		"directory": "ofl/mclaren",
 		"repository": "google/fonts",
-		"revision": "d6b6c804c3c4f9b79d5ba149696846fdebba01fd",
+		"revision": "07a20bc46aa501c7f1160ea4e8ba10b482eefed7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

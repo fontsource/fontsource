@@ -1,18 +1,18 @@
 {
 	"fontFiles": {
 		"repository": "fontsource/font-files",
-		"revision": "c3f4e3e5a664d2c3002e800050ce809a790d7281"
+		"revision": "bfa303b07cb89e05734deb25577ef8744855f55f"
 	},
 	"googleFonts": {
 		"repository": "google/fonts",
-		"revision": "9710da1eacb3be272583c3224dcb70f9da6eadbb"
+		"revision": "4662aa00aa3cbe69de11428b65ead922c2ab9683"
 	},
 	"googleIcons": {
 		"repository": "google/material-design-icons",
-		"revision": "737e3324305806514d7909874fa1818ae1808232"
+		"revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
 	},
 	"namFiles": {
 		"repository": "googlefonts/nam-files",
-		"revision": "2a68014b16056e965c18fd47de1f3fde9a5b0095"
+		"revision": "533d55837754572ad40588fc1821c21adbf65b3e"
 	}
 }

@@ -367,16 +367,16 @@
 	},
 	"primaryScript": "Hant",
 	"project": {
-		"repository": "https://github.com/MoonlitOwen/ThenKhung",
+		"repository": "https://github.com/googlefonts/ThenKhung",
 		"revision": "cdf0805fd0db0aba5c7789f60033060e1566d4cc"
 	},
 	"provenance": {
 		"directory": "ofl/uoqmunthenkhung",
 		"repository": "google/fonts",
-		"revision": "021c80e5932f1130340038c2cff627e4d27bca8b",
+		"revision": "5bbfd9e47ceebf91549cb384871e8e74a4dc0e73",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-02",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

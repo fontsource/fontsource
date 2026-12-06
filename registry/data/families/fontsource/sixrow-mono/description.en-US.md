@@ -1,0 +1,1 @@
+Sixrow Mono sets Matt Waite’s six-row capitals on a fixed-width grid. The scanlines run through the letters just as they do in the proportional Sixrow, but here a narrow letter, a broad one and a numeral all take up the same space. Lowercase input appears as capitals, and the italic shifts the six rows sideways in steps, keeping the grid visible even in a slanted line.

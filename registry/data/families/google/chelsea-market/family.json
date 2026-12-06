@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/chelseamarket",
-		"revision": "cb0d8b1186fc376de4d6be06a568c25362e381dd"
+		"repository": "https://github.com/googlefonts/chelseamarket",
+		"revision": "620f5bb572e9ba831e37cf2491699826de0139bc"
 	},
 	"provenance": {
 		"directory": "ofl/chelseamarket",
 		"repository": "google/fonts",
-		"revision": "0ce474e0e3927c591fc48f30bc2007d8185bdd36",
+		"revision": "2665101b36ca985dce881ae3a33a34eba3370716",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

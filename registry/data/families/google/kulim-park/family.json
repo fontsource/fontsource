@@ -420,16 +420,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/noponies/Kulim-Park",
+		"repository": "https://github.com/googlefonts/Kulim-Park",
 		"revision": "e080ee92d3f56075f641d0c988a480c0590a4426"
 	},
 	"provenance": {
 		"directory": "ofl/kulimpark",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "d6a4306b1fd312b448c503fdc2ca5f308235c604",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

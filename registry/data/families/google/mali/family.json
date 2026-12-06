@@ -502,16 +502,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/Mali",
+		"repository": "https://github.com/googlefonts/Mali",
 		"revision": "4f4843c99ad83880f530b33a2ac1d69054c236bf"
 	},
 	"provenance": {
 		"directory": "ofl/mali",
 		"repository": "google/fonts",
-		"revision": "147b29987bc3cb343804702f57a540a15ca2862d",
+		"revision": "501759f3889be7deb9f0245230994a87bab90d22",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

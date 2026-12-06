@@ -349,16 +349,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/spirax",
+		"revision": "32281bec8b3795b4f32ab7b84e616bbceec06b88"
 	},
 	"provenance": {
 		"directory": "ofl/spirax",
 		"repository": "google/fonts",
-		"revision": "7dba1c429318c4bf3a6e9b7bfce826127ce8fd08",
+		"revision": "9e7eb7c6025db153a0ab8ff59c4c4d0aade81070",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

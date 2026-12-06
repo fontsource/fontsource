@@ -385,10 +385,10 @@
 	"provenance": {
 		"directory": "ofl/bowlbyonesc",
 		"repository": "google/fonts",
-		"revision": "eb8cc723903b083ff94f666b72e80cfad74b4a0c",
+		"revision": "4e637171ec2f1aa280d68c34d68ea6af2fb9fece",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -371,16 +371,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/tanukifont/YuseiMagic",
+		"repository": "https://github.com/googlefonts/YuseiMagic",
 		"revision": "d622b0ea84059a411a1344bd2f948d9e0df92a1b"
 	},
 	"provenance": {
 		"directory": "ofl/yuseimagic",
 		"repository": "google/fonts",
-		"revision": "f8b1f3f6690a9866048f0c0617decb620ab4b6ca",
+		"revision": "38f49ace70adb7c6cfa5953562eba3fd59a01cb7",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

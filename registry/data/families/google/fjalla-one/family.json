@@ -674,16 +674,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/FjallaOne",
+		"repository": "https://github.com/googlefonts/FjallaOne",
 		"revision": "e5fcc44bb44b8a84debd0cc070bad1360cc91761"
 	},
 	"provenance": {
 		"directory": "ofl/fjallaone",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "481a345727569ef447a06ef3e8f76a8a86e24391",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

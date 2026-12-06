@@ -379,16 +379,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/silnrsi/font-lateef",
+		"repository": "https://github.com/googlefonts/font-lateef",
 		"revision": "d682ea7cc0305b592058255167c83d059aa640fa"
 	},
 	"provenance": {
 		"directory": "ofl/lateef",
 		"repository": "google/fonts",
-		"revision": "e2332cf862ac3145c0ee5f24f04f4c1819b2410b",
+		"revision": "188897f6afdc00906bf7999d019795f70d59f8c2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

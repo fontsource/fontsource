@@ -344,16 +344,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/rosarivo",
+		"revision": "b4bd172df4a6da833f62fb55e8682a433ed1b53b"
 	},
 	"provenance": {
 		"directory": "ofl/rosarivo",
 		"repository": "google/fonts",
-		"revision": "3e8cc42cd757805a42ad5b51cf8b0296743d16db",
+		"revision": "9e77df94581110639b8d926973cf7e99124fa5cd",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-02",
 	"sources": [
 		{
 			"inspection": {

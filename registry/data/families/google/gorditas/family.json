@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/gorditas",
-		"revision": "2212c0647e87c13121e408ee446dffe924792ac1"
+		"repository": "https://github.com/googlefonts/gorditas",
+		"revision": "3b508646e06ed3ef1933f839c425020aa6ecce73"
 	},
 	"provenance": {
 		"directory": "ofl/gorditas",
 		"repository": "google/fonts",
-		"revision": "6291aad8a3d10ee602dcd5340e1469a0217eab7a",
+		"revision": "e33b1c016a59adb478e328da6f65f29b47c35527",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

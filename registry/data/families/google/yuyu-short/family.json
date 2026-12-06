@@ -428,10 +428,10 @@
 	"provenance": {
 		"directory": "ofl/yuyushort",
 		"repository": "google/fonts",
-		"revision": "e6a071ac75da31628fa79c537f51f8eeaaed57fb",
+		"revision": "b92e499d232cc819ac3d6915d3104c3975571ac7",
 		"type": "github"
 	},
-	"sourceModified": "2026-08-21",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

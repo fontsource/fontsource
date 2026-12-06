@@ -357,10 +357,10 @@
 	"provenance": {
 		"directory": "ofl/nats",
 		"repository": "google/fonts",
-		"revision": "2dfee231b3adc2cce864d77f6ebf274ce29c7161",
+		"revision": "e2b56a7a2328b60ed4dd27a0245e165e40dea3a8",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

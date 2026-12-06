@@ -437,16 +437,16 @@
 	},
 	"primaryScript": "Hebr",
 	"project": {
-		"repository": "https://github.com/ladinoprojects/solitreo",
+		"repository": "https://github.com/googlefonts/solitreo",
 		"revision": "9b03239708d7d37e86cb2594cf9360121be0740e"
 	},
 	"provenance": {
 		"directory": "ofl/solitreo",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "ca82eea907c5b12c0936189f89526e76990d05a3",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

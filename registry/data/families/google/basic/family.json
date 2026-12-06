@@ -436,16 +436,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/EbenSorkin/Basic",
+		"repository": "https://github.com/googlefonts/Basic",
 		"revision": "202e65ac93bd6977e83b2f10db6b1467e0b348db"
 	},
 	"provenance": {
 		"directory": "ofl/basic",
 		"repository": "google/fonts",
-		"revision": "6de4316d76b211a02f02a44f6b0835c65d5ff777",
+		"revision": "d47863790ba736f40c7e1ab3b2116574dd883938",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

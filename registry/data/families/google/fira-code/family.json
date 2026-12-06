@@ -522,16 +522,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/tonsky/FiraCode",
+		"repository": "https://github.com/googlefonts/FiraCode",
 		"revision": "8da49d55f8b5978c5f888dd85452b79aad16cca2"
 	},
 	"provenance": {
 		"directory": "ofl/firacode",
 		"repository": "google/fonts",
-		"revision": "5020a98352f1909554697e1da4132da253727138",
+		"revision": "11b01af086713d61eabfea108b6406f2717be7db",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

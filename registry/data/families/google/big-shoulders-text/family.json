@@ -507,16 +507,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/xotypeco/big_shoulders",
+		"repository": "https://github.com/googlefonts/big_shoulders",
 		"revision": "41153e6fe01d218e933919a1d08c8e45065bc8fe"
 	},
 	"provenance": {
 		"directory": "ofl/bigshoulderstext",
 		"repository": "google/fonts",
-		"revision": "d4bba7d5b93ed7ba5af1ce50e508574f04e49af8",
+		"revision": "925ed5741dea193810a7bb96c1a34d139e838e71",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-29",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

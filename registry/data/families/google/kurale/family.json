@@ -537,16 +537,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/etunni/kurale",
+		"repository": "https://github.com/googlefonts/kurale",
 		"revision": "08bf7684d57c6faacff84e6c5ab31df6b7beae18"
 	},
 	"provenance": {
 		"directory": "ofl/kurale",
 		"repository": "google/fonts",
-		"revision": "224e19cd85a13499a4c017530d22dff69a6491eb",
+		"revision": "7ee3f63d3a2d53f34d0375e6f11100e9b2c87a7b",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

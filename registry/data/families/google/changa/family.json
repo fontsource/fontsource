@@ -453,10 +453,10 @@
 	"provenance": {
 		"directory": "ofl/changa",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "db1c0918622565f89a0cf1d5b927f108791475d8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

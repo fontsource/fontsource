@@ -430,15 +430,15 @@
 	"primaryScript": "Deva",
 	"project": {
 		"repository": "https://github.com/motaitalic/vesper-libre",
-		"revision": "b765c5a68c1786a177b46e3b3ecd766157ffe349"
+		"revision": "30690a08e9e2278f88c51031ea474f38868b9ff5"
 	},
 	"provenance": {
 		"directory": "ofl/vesperlibre",
 		"repository": "google/fonts",
-		"revision": "6c238e2b8b86e2bec6a94186f938d4cddeebd5b6",
+		"revision": "cc39c4c2c304bc368c9b7c311ea2bcc6013299fe",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

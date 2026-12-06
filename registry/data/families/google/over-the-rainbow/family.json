@@ -400,16 +400,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/overtherainbow",
+		"revision": "38ae8bf620b6eb4ba4facb07787f6826ff413a4c"
 	},
 	"provenance": {
 		"directory": "ofl/overtherainbow",
 		"repository": "google/fonts",
-		"revision": "f2c6b980e3fe0828e6d1ec76a09e543cd77a2d4f",
+		"revision": "dab57599fda2c9d0ce5ab5ccc7e99e53f4e88f24",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

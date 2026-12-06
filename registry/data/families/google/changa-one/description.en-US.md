@@ -2,6 +2,6 @@ Changa One is intended for titles, with its short ascenders and descenders and a
 
 Its counter-shapes are rectangular, featuring small curvatures in opposite vertexes which accompany and break the shapes, thus evoking a modern style.
 
-[Changa](http://www.google.com/fonts/specimen/Changa) is also available, a continuation of the development of this typeface as a regular weight sister family intended for text usage.
+[Changa](https://fonts.google.com/specimen/Changa) is also available, a continuation of the development of this typeface as a regular weight sister family intended for text usage.
 
 To contribute to the project contact Eduardo Tunni.

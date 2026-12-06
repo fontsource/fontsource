@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/missfajardose",
+		"revision": "b8ef73ad16a2e09aa7cae5447dfd9761b4df0513"
 	},
 	"provenance": {
 		"directory": "ofl/missfajardose",
 		"repository": "google/fonts",
-		"revision": "ffc6a1c0d611d3c2cae621e27dce8c48f189a563",
+		"revision": "e73d28b737978d7f7f23a38c37f45e0459cd38d1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

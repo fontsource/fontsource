@@ -496,10 +496,10 @@
 	"provenance": {
 		"directory": "ofl/mplus1code",
 		"repository": "google/fonts",
-		"revision": "badb95c58fccad31fa1c5c29c5dcbced87d695ec",
+		"revision": "14304c9a404f4c616c508849fbbb0b3db9f930fd",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-10",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

@@ -475,10 +475,10 @@
 	"provenance": {
 		"directory": "ofl/pragatinarrow",
 		"repository": "google/fonts",
-		"revision": "1f9663dc5498756cb250531df3ff2b12c9df2416",
+		"revision": "f67ee8b241334c833169ad1160962abf64be1b8d",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-21",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

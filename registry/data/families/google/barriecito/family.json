@@ -502,16 +502,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Barrio",
+		"repository": "https://github.com/googlefonts/Barrio",
 		"revision": "8f33bf10cb73ecf914110fd7182e543a59a70382"
 	},
 	"provenance": {
 		"directory": "ofl/barriecito",
 		"repository": "google/fonts",
-		"revision": "1db3649020195426bf93234475f3177e4d8a2fdc",
+		"revision": "1f8f38ca94d6792eeba6d78c4b9e590dd214f37d",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

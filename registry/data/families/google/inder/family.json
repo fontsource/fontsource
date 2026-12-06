@@ -434,10 +434,10 @@
 	"provenance": {
 		"directory": "ofl/inder",
 		"repository": "google/fonts",
-		"revision": "d20a88ed97d0961c350ed763ff1a358f0d49c779",
+		"revision": "3c0ae59be8383e987a8f87231d638963be7e4ab3",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

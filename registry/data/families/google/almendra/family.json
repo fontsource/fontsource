@@ -350,10 +350,10 @@
 	"provenance": {
 		"directory": "ofl/almendra",
 		"repository": "google/fonts",
-		"revision": "be8aa5607c9681c86b184022a99f172be22b25ad",
+		"revision": "3ff898de2832de8392d3eaa5e4618566c87d6265",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

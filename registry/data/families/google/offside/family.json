@@ -433,16 +433,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/offside",
+		"repository": "https://github.com/googlefonts/offside",
 		"revision": "025804545334bb6270119f43fb8fe7d05b31cd7d"
 	},
 	"provenance": {
 		"directory": "ofl/offside",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "67d3550a1b591c5250b886eb9ce4eef0e59c5b51",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

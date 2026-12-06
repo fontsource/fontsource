@@ -342,15 +342,15 @@
 	},
 	"project": {
 		"repository": "https://github.com/googlefonts/BethEllen",
-		"revision": "d6c8d9b3871c432c6abfd71660885f16ddbce3e2"
+		"revision": "d2eebcc2584a4596f185fe8fe428f7052332fb37"
 	},
 	"provenance": {
 		"directory": "ofl/bethellen",
 		"repository": "google/fonts",
-		"revision": "f69040e2710b3c617b1ba5bd8ffb0bb463813ec9",
+		"revision": "0f3edfe222bdb0b49ce0c631d677a83542ad6d5a",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

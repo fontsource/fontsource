@@ -548,16 +548,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/kemie/Bellota-Font",
+		"repository": "https://github.com/googlefonts/Bellota-Font",
 		"revision": "db900d27103a2e9b37b76ef32386fbf9691ecac6"
 	},
 	"provenance": {
 		"directory": "ofl/bellotatext",
 		"repository": "google/fonts",
-		"revision": "56b0bc214ba74afd04f9f6233630f5b2973a40ed",
+		"revision": "1fff81abd4a2f26588c403bac6a2c0c12de95a1a",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

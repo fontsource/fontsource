@@ -1,1 +1,1 @@
-Oxygen Mono is the monospace companion family to [Oxygen](http://www.google.com/fonts/specimen/Oxygen), the KDE project UI and brand type.
+Oxygen Mono is the monospace companion family to [Oxygen](https://fonts.google.com/specimen/Oxygen), the KDE project UI and brand type.

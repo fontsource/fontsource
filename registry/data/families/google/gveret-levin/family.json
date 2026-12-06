@@ -206,16 +206,16 @@
 	},
 	"primaryScript": "Hebr",
 	"project": {
-		"repository": "https://github.com/AlefAlefAlef/gveret-levin",
+		"repository": "https://github.com/googlefonts/gveret-levin",
 		"revision": "b383a9c00863837b1b88b4d0365f43a304007dae"
 	},
 	"provenance": {
 		"directory": "ofl/gveretlevin",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "60fbd42baf1428c602cb8b5c43be2951bd6e6978",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

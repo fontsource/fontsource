@@ -435,10 +435,10 @@
 	"provenance": {
 		"directory": "ofl/lineseedjp",
 		"repository": "google/fonts",
-		"revision": "874ec71eac706dd23900d1305449abed6767b7df",
+		"revision": "50f6edd14f3b6b4c4f56ae2ac86f4715554dd4d6",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-23",
+	"sourceModified": "2026-11-05",
 	"sources": [
 		{
 			"inspection": {
@@ -455,7 +455,6 @@
 						"expt",
 						"frac",
 						"fwid",
-						"halt",
 						"hwid",
 						"jp04",
 						"jp78",
@@ -463,19 +462,15 @@
 						"locl",
 						"nlck",
 						"ordn",
-						"palt",
 						"pwid",
 						"sups",
 						"trad",
 						"vert",
-						"vhal",
-						"vkrn",
-						"vpal",
 						"vrt2",
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.010",
+				"fontVersion": "Version 1.016",
 				"glyphs": 9225,
 				"outline": "glyf",
 				"style": "normal",
@@ -483,8 +478,8 @@
 				"weight": 700
 			},
 			"path": "ofl/lineseedjp/LINESeedJP-Bold.ttf",
-			"sha256": "67aec2dc10b3ad210d6f7d53b33bbfea42ea28e32fa3834624eee699a638d5ff",
-			"size": 3786144,
+			"sha256": "53490f437af892d2ae7cf3bdc5ebef9db33ded119d2a53a6d447ac451d61fbd7",
+			"size": 3776608,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -505,7 +500,6 @@
 						"expt",
 						"frac",
 						"fwid",
-						"halt",
 						"hwid",
 						"jp04",
 						"jp78",
@@ -513,19 +507,15 @@
 						"locl",
 						"nlck",
 						"ordn",
-						"palt",
 						"pwid",
 						"sups",
 						"trad",
 						"vert",
-						"vhal",
-						"vkrn",
-						"vpal",
 						"vrt2",
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.015",
+				"fontVersion": "Version 1.016",
 				"glyphs": 9225,
 				"outline": "glyf",
 				"style": "normal",
@@ -533,8 +523,8 @@
 				"weight": 800
 			},
 			"path": "ofl/lineseedjp/LINESeedJP-ExtraBold.ttf",
-			"sha256": "e310cf97ddae9e9deb15f769fd2f68a2ff24bd0a19953c5191df941cc7952c95",
-			"size": 3603732,
+			"sha256": "649849e9e6881be25ac7bf5b02e9ea8d98e1dbfdffc5416784319731969e48ab",
+			"size": 3594196,
 			"variant": {
 				"style": "normal",
 				"weight": 800
@@ -555,7 +545,6 @@
 						"expt",
 						"frac",
 						"fwid",
-						"halt",
 						"hwid",
 						"jp04",
 						"jp78",
@@ -563,19 +552,15 @@
 						"locl",
 						"nlck",
 						"ordn",
-						"palt",
 						"pwid",
 						"sups",
 						"trad",
 						"vert",
-						"vhal",
-						"vkrn",
-						"vpal",
 						"vrt2",
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.003",
+				"fontVersion": "Version 1.016",
 				"glyphs": 9225,
 				"outline": "glyf",
 				"style": "normal",
@@ -583,8 +568,8 @@
 				"weight": 400
 			},
 			"path": "ofl/lineseedjp/LINESeedJP-Regular.ttf",
-			"sha256": "04a6c0077ddb8ba5af3638bd76b4600708dde7b38df047b40fbe6f3af358d3c3",
-			"size": 3673280,
+			"sha256": "5bd423688e032442b377e14687a629e7b2429998c10b9b06936537e7263493a5",
+			"size": 3663744,
 			"variant": {
 				"style": "normal",
 				"weight": 400
@@ -605,7 +590,6 @@
 						"expt",
 						"frac",
 						"fwid",
-						"halt",
 						"hwid",
 						"jp04",
 						"jp78",
@@ -613,19 +597,15 @@
 						"locl",
 						"nlck",
 						"ordn",
-						"palt",
 						"pwid",
 						"sups",
 						"trad",
 						"vert",
-						"vhal",
-						"vkrn",
-						"vpal",
 						"vrt2",
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.008",
+				"fontVersion": "Version 1.016",
 				"glyphs": 9225,
 				"outline": "glyf",
 				"style": "normal",
@@ -633,8 +613,8 @@
 				"weight": 100
 			},
 			"path": "ofl/lineseedjp/LINESeedJP-Thin.ttf",
-			"sha256": "e59cfc7cde710b0968e850b5fae4714d719e39d9bb731f7aa8c957f661c6bbec",
-			"size": 3747104,
+			"sha256": "1f1777ab43e2e61c39f91beef2d305877508539fec4fcf770fba86290a439679",
+			"size": 3737568,
 			"variant": {
 				"style": "normal",
 				"weight": 100

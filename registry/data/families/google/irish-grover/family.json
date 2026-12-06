@@ -356,10 +356,10 @@
 	"provenance": {
 		"directory": "apache/irishgrover",
 		"repository": "google/fonts",
-		"revision": "8888569f002c169dd435783e4aa5cc8218e7425b",
+		"revision": "050e098bef0b209bcecd2c94d15a31cd3d7f88bf",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

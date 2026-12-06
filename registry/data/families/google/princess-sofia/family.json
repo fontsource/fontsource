@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/princesssofia",
+		"revision": "9c4026edae46f37947d92c946c6920e53cba0692"
 	},
 	"provenance": {
 		"directory": "ofl/princesssofia",
 		"repository": "google/fonts",
-		"revision": "01fe8dc8622400d8b1d5e214b788f79ce13a7a60",
+		"revision": "5b5ac8c74dd542d5127eafa709c56f9714c1247f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

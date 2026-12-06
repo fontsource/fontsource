@@ -981,16 +981,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/mara-aa/elms-sans",
+		"repository": "https://github.com/googlefonts/elms-sans",
 		"revision": "bc5a52f3499f1a9858e56430da9e955c15366b3e"
 	},
 	"provenance": {
 		"directory": "ofl/elmssans",
 		"repository": "google/fonts",
-		"revision": "7380f7cebbf2250460c23fd301b51bcbab162edf",
+		"revision": "241b0a2e4dbae5afd04fa817993fbc271c60f024",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

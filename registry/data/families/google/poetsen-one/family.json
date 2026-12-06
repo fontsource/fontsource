@@ -470,16 +470,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/poetsenone",
+		"revision": "5ba7de151a2289dc80406cc6128b774339771d73"
 	},
 	"provenance": {
 		"directory": "ofl/poetsenone",
 		"repository": "google/fonts",
-		"revision": "f02e51f4130654138f638558ecf6f8aab940266f",
+		"revision": "ef26d84dd1c17892fe0f74e754634d79f39d46b7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

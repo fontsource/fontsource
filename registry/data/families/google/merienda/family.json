@@ -485,16 +485,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/merienda",
+		"repository": "https://github.com/googlefonts/merienda",
 		"revision": "15f2f36d29595fa3dd6cf068323ef44bc0713b56"
 	},
 	"provenance": {
 		"directory": "ofl/merienda",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "5f28d918ed6aad2d6f26f107cdb841d346e48b58",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

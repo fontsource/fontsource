@@ -502,16 +502,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/Charm",
+		"repository": "https://github.com/googlefonts/Charm",
 		"revision": "873c5516023ae978e5a9de9e67b654d9ed92fc30"
 	},
 	"provenance": {
 		"directory": "ofl/charm",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "4e7839b9178ec0d0adf1f0a4e87047177b0ca0e4",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

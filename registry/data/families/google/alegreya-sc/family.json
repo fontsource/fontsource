@@ -582,16 +582,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/huertatipografica/Alegreya",
+		"repository": "https://github.com/googlefonts/Alegreya",
 		"revision": "d6aedcbb5a82a09dedb07ab99bb91803db8e02af"
 	},
 	"provenance": {
 		"directory": "ofl/alegreyasc",
 		"repository": "google/fonts",
-		"revision": "88c2351fb58bf5dfedb96934de48be9a606c7d2e",
+		"revision": "0965726e42965b93186f5014b188c8af9734bee8",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

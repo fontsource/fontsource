@@ -356,16 +356,16 @@
 	},
 	"primaryScript": "Hira",
 	"project": {
-		"repository": "https://github.com/ManiackersDesign/slackside",
+		"repository": "https://github.com/googlefonts/slackside",
 		"revision": "e5a03bb81c7a6c6eb9f901b993c2164213f143d4"
 	},
 	"provenance": {
 		"directory": "ofl/slacksideone",
 		"repository": "google/fonts",
-		"revision": "a0efa67490ec427452a28e39267e2e9cb1dc4198",
+		"revision": "9ec8bd94202111fbd9ba7dd10242234e57de09d0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

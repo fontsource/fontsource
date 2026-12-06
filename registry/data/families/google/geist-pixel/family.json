@@ -442,16 +442,16 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
-		"repository": "https://github.com/vercel/geist-font",
+		"repository": "https://github.com/googlefonts/geist-font",
 		"revision": "10dc7658f13c38a474cde201bb09a4617267545b"
 	},
 	"provenance": {
 		"directory": "ofl/geistpixel",
 		"repository": "google/fonts",
-		"revision": "4d4c5b11bfcc5bcfd4dcbeb70f5c250e8de9d1f2",
+		"revision": "8452ddab68f52bdf5f51d3b28450ea64f77ce1eb",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-10",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

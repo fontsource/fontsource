@@ -440,16 +440,16 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
-		"repository": "https://github.com/DylanYoungKoto/FacultyGlyphic",
+		"repository": "https://github.com/googlefonts/FacultyGlyphic",
 		"revision": "0f609bebfae8490a140feebfd3faacf3dfa87d62"
 	},
 	"provenance": {
 		"directory": "ofl/facultyglyphic",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "5ba514dfb259992ad6e8bebf89f58841d7076c7b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

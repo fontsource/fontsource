@@ -349,16 +349,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/sail",
+		"revision": "d09f97b7114d58e0bf8cfaf1ba5aaf04dbe762cc"
 	},
 	"provenance": {
 		"directory": "ofl/sail",
 		"repository": "google/fonts",
-		"revision": "a0a6801a59e544b3ce7f10eec26f91edd7f1b0eb",
+		"revision": "84afe029b30555d3887ed3691cbb7565c2ce8e44",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-02",
 	"sources": [
 		{
 			"inspection": {

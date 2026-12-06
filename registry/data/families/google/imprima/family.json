@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/imprima",
+		"repository": "https://github.com/googlefonts/imprima",
 		"revision": "efec6ee25d2ba461487c391b62ae26817614741a"
 	},
 	"provenance": {
 		"directory": "ofl/imprima",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "be6e01f8de5a016b8c7758e9e69685c079686916",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -435,10 +435,10 @@
 	"provenance": {
 		"directory": "ofl/amarante",
 		"repository": "google/fonts",
-		"revision": "bdb024d63a89e9f55c84f025706e6c103ae59e6c",
+		"revision": "b5dcbe5af2fc1d1c9dd55e3626da3f07196cf0ed",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

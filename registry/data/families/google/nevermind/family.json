@@ -515,10 +515,10 @@
 	"provenance": {
 		"directory": "ofl/nevermind",
 		"repository": "google/fonts",
-		"revision": "776c585cbe18c990a22db3ad5a0a776402bccc21",
+		"revision": "70eac5a5fdfd4e29a6f72d20b5f31e26fdd97d1e",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-24",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

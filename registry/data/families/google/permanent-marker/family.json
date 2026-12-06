@@ -350,16 +350,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/permanentmarker",
+		"revision": "b0786e381d1475883fef04d2f3c7541fe51efe93"
 	},
 	"provenance": {
 		"directory": "apache/permanentmarker",
 		"repository": "google/fonts",
-		"revision": "3b093c4be99bbc9cc5384441270a05eaac52cd39",
+		"revision": "5c213d2e3c639fa1a35b805ef5b70caaf54be163",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

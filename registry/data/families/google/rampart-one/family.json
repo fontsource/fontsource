@@ -378,16 +378,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/fontworks-fonts/Rampart",
+		"repository": "https://github.com/googlefonts/Rampart",
 		"revision": "3f5fe9d544c290f6fc7c2176976ee7fe6ce14fbb"
 	},
 	"provenance": {
 		"directory": "ofl/rampartone",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "3e00e7ee5e0ca04b461b3615b9936284484eceb7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

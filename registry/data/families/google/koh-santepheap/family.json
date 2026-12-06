@@ -191,16 +191,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/KohSantepheap",
+		"repository": "https://github.com/googlefonts/KohSantepheap",
 		"revision": "316be9428c2fa32b872cb298e2439d2293dc006f"
 	},
 	"provenance": {
 		"directory": "ofl/kohsantepheap",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "059b7e27fd5dcaaf3a78dcc43d31b997d3a76092",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

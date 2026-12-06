@@ -356,16 +356,16 @@
 	},
 	"primaryScript": "Ethi",
 	"project": {
-		"repository": "https://github.com/silnrsi/font-abyssinica",
+		"repository": "https://github.com/googlefonts/font-abyssinica",
 		"revision": "1f7e65b0e7367681198c980647b3049559ebefa0"
 	},
 	"provenance": {
 		"directory": "ofl/abyssinicasil",
 		"repository": "google/fonts",
-		"revision": "fffdadf0f0c9cc1ec8b407063424a8bfbee05611",
+		"revision": "6484ce4fba7e3b8d7815ebc13d70edda6c5eb77b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

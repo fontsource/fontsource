@@ -352,16 +352,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/docrepair-fonts/belanosima-fonts",
+		"repository": "https://github.com/googlefonts/belanosima-fonts",
 		"revision": "b772e9b7c44f32e17230f255fac9cac4bfaaa07f"
 	},
 	"provenance": {
 		"directory": "ofl/belanosima",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "146b8554de5aa30738c125a9579985232e1658fe",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

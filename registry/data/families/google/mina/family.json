@@ -439,16 +439,16 @@
 	},
 	"primaryScript": "Beng",
 	"project": {
-		"repository": "https://github.com/suman51284/Mina",
+		"repository": "https://github.com/googlefonts/Mina",
 		"revision": "20350840b9a0b08d7855d22e2890c3ed93237edd"
 	},
 	"provenance": {
 		"directory": "ofl/mina",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "6f77c2e3de43ef3f64d228e519e3162cae506f86",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

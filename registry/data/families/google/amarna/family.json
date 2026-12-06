@@ -427,16 +427,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/ijvanl/Amarna",
+		"repository": "https://github.com/googlefonts/Amarna",
 		"revision": "22819bafba78c7f3e4644b6f68683773180a5965"
 	},
 	"provenance": {
 		"directory": "ofl/amarna",
 		"repository": "google/fonts",
-		"revision": "a77f2171e3d0badab20ef9316b6b133c67b476d6",
+		"revision": "dd3489eb9965e24df3533f869be2afe890ea1556",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

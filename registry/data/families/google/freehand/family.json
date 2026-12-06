@@ -192,16 +192,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Freehand",
+		"repository": "https://github.com/googlefonts/Freehand",
 		"revision": "43c90b514cfa24587b118a4819d975459e1d7d6d"
 	},
 	"provenance": {
 		"directory": "ofl/freehand",
 		"repository": "google/fonts",
-		"revision": "9945f2de72f07c8e12f1651919fcd8802739a115",
+		"revision": "e00ac1c8c8ed3606a1d6be6a6a4a36b1c325af28",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

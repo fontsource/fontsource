@@ -420,16 +420,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/mozilla/mozilla-text-type",
+		"repository": "https://github.com/googlefonts/mozilla-text-type",
 		"revision": "5ff275ec4906665df3126ad88c70ffd19d770335"
 	},
 	"provenance": {
 		"directory": "ofl/mozillatext",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "e7082c9341973ae69d2589747b17b65cc30d8930",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

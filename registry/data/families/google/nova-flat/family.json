@@ -431,16 +431,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/novaflat",
+		"revision": "8304f556ab81253d89d26287d575ed5779abeaba"
 	},
 	"provenance": {
 		"directory": "ofl/novaflat",
 		"repository": "google/fonts",
-		"revision": "70333607035321a87e6e735d2afd5fbfb792e44b",
+		"revision": "bb566b98135c447050e7c876e3c49c10a8f687ae",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

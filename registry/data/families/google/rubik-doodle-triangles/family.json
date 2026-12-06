@@ -500,16 +500,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/NaN-xyz/Rubik-Filtered",
+		"repository": "https://github.com/googlefonts/Rubik-Filtered",
 		"revision": "409369746e32796524d9b0b6c9c5aa6445c83bcd"
 	},
 	"provenance": {
 		"directory": "ofl/rubikdoodletriangles",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "78535bb5853bcc4b068c809f763be4c9633cdded",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

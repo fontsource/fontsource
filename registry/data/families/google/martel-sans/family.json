@@ -429,16 +429,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/typeoff/martel_sans",
+		"repository": "https://github.com/googlefonts/martel_sans",
 		"revision": "7a536b7ce5f6059665d45bfff7c24bee414c1fd1"
 	},
 	"provenance": {
 		"directory": "ofl/martelsans",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "d161c5787292dd78a9fe1ea5e515d7ebdcc40ac1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

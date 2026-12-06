@@ -489,16 +489,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/d-sargent/platypi",
+		"repository": "https://github.com/googlefonts/platypi",
 		"revision": "c204c7ba647cd05f55a68be6973340fa47aa67d1"
 	},
 	"provenance": {
 		"directory": "ofl/platypi",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "a8ac5274bf8fe8018a7740f4ab0fe43dd2f88b43",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

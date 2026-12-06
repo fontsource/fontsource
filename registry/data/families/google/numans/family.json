@@ -352,16 +352,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/numans",
+		"revision": "8ce300194e8377dffe93fca145b5d9ef55be6d19"
 	},
 	"provenance": {
 		"directory": "ofl/numans",
 		"repository": "google/fonts",
-		"revision": "db033527e404fefcab3a06b8858cf91d1b62350d",
+		"revision": "20392bf67eeb01b603ddf917b68370551bd33cbc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

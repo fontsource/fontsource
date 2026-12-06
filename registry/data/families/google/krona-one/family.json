@@ -428,16 +428,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/kronaone",
+		"revision": "a7b07801999d35f3bb373c039f6fc921e646923c"
 	},
 	"provenance": {
 		"directory": "ofl/kronaone",
 		"repository": "google/fonts",
-		"revision": "dc7a94ba6d609415156f7fda5f48fbfaef183ec7",
+		"revision": "824ea7eb12b0f525ee9407810ad9f2364e19b52e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

@@ -474,16 +474,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/Mestaratype/AlYamama",
+		"repository": "https://github.com/googlefonts/AlYamama",
 		"revision": "aecc9e395072c0e1d4cdd9dc296c0da5744f3360"
 	},
 	"provenance": {
 		"directory": "ofl/alyamama",
 		"repository": "google/fonts",
-		"revision": "3ae0a1cfe88d71c664c593ece479cd7ed570674f",
+		"revision": "37dff439adab2aaf0abf99c72bd4987b565ae591",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

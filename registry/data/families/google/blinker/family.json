@@ -439,16 +439,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/supertype-de/Blinker",
+		"repository": "https://github.com/googlefonts/Blinker",
 		"revision": "35cee57f389012c6a213acab504efb82f81c3b8f"
 	},
 	"provenance": {
 		"directory": "ofl/blinker",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "9b40cf541f4cba214610dbd81b99738ce4749edd",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

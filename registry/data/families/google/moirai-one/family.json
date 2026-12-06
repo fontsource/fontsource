@@ -354,16 +354,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/JAMO-TYPEFACE/Moirai",
+		"repository": "https://github.com/googlefonts/Moirai",
 		"revision": "2da483959021f384eebc39feb6da1e8cbcdf452d"
 	},
 	"provenance": {
 		"directory": "ofl/moiraione",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "60ea5dff5be925677221af2d176c5045825bc603",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

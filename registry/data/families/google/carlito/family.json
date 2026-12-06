@@ -866,15 +866,15 @@
 	},
 	"project": {
 		"repository": "https://github.com/googlefonts/carlito",
-		"revision": "3a810cab78ebd6e2e4eed42af9e8453c4f9b850a"
+		"revision": "a8d610ee6e4ae5079a09f46c43da006abb23f5bd"
 	},
 	"provenance": {
 		"directory": "ofl/carlito",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "605c9f29dd5770762bd7ee8ea8ac4ae7664b2b7b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

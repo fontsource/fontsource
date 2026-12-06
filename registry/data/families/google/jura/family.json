@@ -515,10 +515,10 @@
 	"provenance": {
 		"directory": "ofl/jura",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "4e4afd57a6a782c6caa5abd37d49e9d4dae19660",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

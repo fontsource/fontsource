@@ -1,0 +1,1 @@
+Raveo began as a fork of Inter with a tailed a, a curled leg on capital R and a darker interpretation of the named weights. It has since grown into a grotesque family with narrow, regular and wide proportions and an italic for each style. Width and optical size are separate controls: a narrow line needn’t take on the sharper drawing of a display face just to fit the space.

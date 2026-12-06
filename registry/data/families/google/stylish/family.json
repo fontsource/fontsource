@@ -202,13 +202,17 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"primaryScript": "Kore",
+	"project": {
+		"repository": "https://github.com/googlefonts/stylish",
+		"revision": "e0b178c4cb090a6805ab41f8d4c3a7d8d3176633"
+	},
 	"provenance": {
 		"directory": "ofl/stylish",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "e67ebd7782eeb9d4183600cadfcbbab2a5c6df6c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

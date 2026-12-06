@@ -325,16 +325,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/squadaone",
+		"revision": "53fb1e38c54ebacbbbafc9e1e6f3d4bfa1784e3d"
 	},
 	"provenance": {
 		"directory": "ofl/squadaone",
 		"repository": "google/fonts",
-		"revision": "41f5a805b2947c0edc6878dbaf0408042484b621",
+		"revision": "be9455455edc29b2223b0e07d7225d2d852b8dd9",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

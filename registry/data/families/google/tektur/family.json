@@ -862,16 +862,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/hyvyys/Tektur",
+		"repository": "https://github.com/googlefonts/Tektur",
 		"revision": "0313e9612ed814c7a480fa54c7b295452b966954"
 	},
 	"provenance": {
 		"directory": "ofl/tektur",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "d9dc0b1277825f2708b522c5b37113ddfe319c1d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

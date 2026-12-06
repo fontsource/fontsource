@@ -1068,10 +1068,10 @@
 	"provenance": {
 		"directory": "ofl/cousine",
 		"repository": "google/fonts",
-		"revision": "ab75f7cf3e87c9ba8663f431f2ee4279c6406ee3",
+		"revision": "e7c22d9f3e219cfd9a1a994a1ba672675034d5a4",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-09",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

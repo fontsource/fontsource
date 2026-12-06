@@ -11,17 +11,20 @@
 		"id": "OFL-1.1",
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
+	"project": {
+		"repository": "https://github.com/googlefonts/noto-emoji"
+	},
 	"provenance": {
 		"directory": "ofl/notocoloremoji",
 		"repository": "google/fonts",
-		"revision": "c08cd288696d8ca30bf0296dc214d80d33a65d8f",
+		"revision": "beac00e60be3fc036dcac3f79923dc9445c14547",
 		"type": "github"
 	},
 	"sampleText": {
 		"long": "🥰💀✌️🌴🐢🐐🍄⚽🍻👑📸😬👀🚨🏡🕊️🏆😻🌟🧿🍀🎨🍜",
 		"short": "🥰💀✌️🌴🐢🐐🍄⚽🍻👑📸😬👀🚨🏡🕊️🏆😻🌟🧿🍀🎨🍜"
 	},
-	"sourceModified": "2026-09-10",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

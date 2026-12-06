@@ -247,10 +247,10 @@
 	"provenance": {
 		"directory": "ofl/khula",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "63df4313f9c89e3203c5e39c274dfdf8534fa75e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

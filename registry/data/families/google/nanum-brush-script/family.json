@@ -202,16 +202,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/nanumbrushscript",
+		"revision": "5b703ee26d2c686003d96d63189461e08402c1f0"
 	},
 	"provenance": {
 		"directory": "ofl/nanumbrushscript",
 		"repository": "google/fonts",
-		"revision": "ae044078f99e652906b8a6bb2586143286d69e38",
+		"revision": "6c41fbc1c32a2a1b8d01e12dcde76e157ae00127",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

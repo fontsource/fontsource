@@ -21,10 +21,10 @@
 	"provenance": {
 		"directory": "ofl/khmer",
 		"repository": "google/fonts",
-		"revision": "8ff38478c21d79318f529d0d3157e422d3f626a9",
+		"revision": "722c08fc1c33743cf176c9a15ab78f1fd5c23d76",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -49,7 +49,7 @@
 				"weight": 400
 			},
 			"path": "ofl/khmer/Khmer.ttf",
-			"sha256": "cc88eae47fe7875f6a0ad2135e01e5910dacebed03445c4f8d1951f9cf69e3d1",
+			"sha256": "f9a2780ac766ee23be2fd448448d707a99942f375bcd2b0aa5b1d6d5d4a9e803",
 			"size": 77684,
 			"variant": {
 				"style": "normal",

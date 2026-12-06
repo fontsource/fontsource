@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/mousememoirs",
+		"revision": "b9416f58b1215eeb099748ffea4e1a13a8bc6bf6"
 	},
 	"provenance": {
 		"directory": "ofl/mousememoirs",
 		"repository": "google/fonts",
-		"revision": "ecf4cbccd7cd8575b91767cb87d9d04120e6766b",
+		"revision": "0c6700ecd35efcbbc3a5ca809f33422ab14b42eb",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

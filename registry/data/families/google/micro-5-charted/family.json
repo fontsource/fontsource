@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/scfried/soft-type-micro",
+		"repository": "https://github.com/googlefonts/soft-type-micro",
 		"revision": "a5a61b057a6804ea75840f2b9f31cfb339652e58"
 	},
 	"provenance": {
 		"directory": "ofl/micro5charted",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "5777ffd81758f79c1bf11fee5a11d034d1ab8093",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -352,16 +352,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/docrepair-fonts/agdasima-fonts",
+		"repository": "https://github.com/googlefonts/agdasima-fonts",
 		"revision": "c971400d774dfd6d28e7a8e34aedc3b3dfdce6f9"
 	},
 	"provenance": {
 		"directory": "ofl/agdasima",
 		"repository": "google/fonts",
-		"revision": "fffdadf0f0c9cc1ec8b407063424a8bfbee05611",
+		"revision": "d93c53967799eaf331e0c817571dc4d8a41b5b86",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

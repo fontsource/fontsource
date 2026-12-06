@@ -363,16 +363,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/bluemix/vibes-typeface",
+		"repository": "https://github.com/googlefonts/vibes-typeface",
 		"revision": "4cfe8e24413fc3711d3bba4c278e17429f93fc13"
 	},
 	"provenance": {
 		"directory": "ofl/vibes",
 		"repository": "google/fonts",
-		"revision": "0e57afeb9ea7ae2dfa1643891096fb78e7a6e479",
+		"revision": "5fc045157a58f07bd4b76fb021f24fad193171e0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

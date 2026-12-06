@@ -411,16 +411,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/combo",
-		"revision": "ae46147e06fad7d2d664c2738ae08a9262adbeb1"
+		"repository": "https://github.com/googlefonts/combo",
+		"revision": "8921bc4f7647f45413b745a1890fdc2413f31d90"
 	},
 	"provenance": {
 		"directory": "ofl/combo",
 		"repository": "google/fonts",
-		"revision": "43c3321f5f944a48fb7976d9f5dd98232128d0fc",
+		"revision": "666c7ed570758c5949e5f9a6f8c678ec65b657ad",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

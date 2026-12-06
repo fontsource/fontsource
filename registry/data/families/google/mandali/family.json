@@ -208,10 +208,10 @@
 	"provenance": {
 		"directory": "ofl/mandali",
 		"repository": "google/fonts",
-		"revision": "a4b794d9c2770286e22a406e68c1567b68a27e46",
+		"revision": "bdead23365e562c5672f6a3c26d1433d2df68e24",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -480,16 +480,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/Anuphan",
+		"repository": "https://github.com/googlefonts/Anuphan",
 		"revision": "a8ee8448324cc13fb69d585c4f6da4994f7652b0"
 	},
 	"provenance": {
 		"directory": "ofl/anuphan",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "1ebf23cdbe7d459e05f702613884406e7e9fa972",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

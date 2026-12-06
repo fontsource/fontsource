@@ -353,16 +353,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/macondo",
+		"revision": "cdc06be3b7d75b91570f95c26379f1bddb13af96"
 	},
 	"provenance": {
 		"directory": "ofl/macondo",
 		"repository": "google/fonts",
-		"revision": "69866e0afc5ff7f5077a86f7d9130a4f50442357",
+		"revision": "d332f93820bec0d08121b08bb8579cbe9f9f0c39",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

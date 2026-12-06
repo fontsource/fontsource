@@ -488,16 +488,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/forum",
-		"revision": "e8efc0bceef3b98cf32f722bf637f3c110f68a37"
+		"repository": "https://github.com/googlefonts/forum",
+		"revision": "af5cedec1cf3ce693dee62dba7e0e13e89d9c7f2"
 	},
 	"provenance": {
 		"directory": "ofl/forum",
 		"repository": "google/fonts",
-		"revision": "a748fc6b738075c2be721f3d45d0fedebef2c640",
+		"revision": "7063e503eee6545240ca452c74e5eaf4b3a23881",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

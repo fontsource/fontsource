@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/emilyscandy",
-		"revision": "6c0f2ad7e9b0bcc6d69bbd5896b980bf1e208074"
+		"repository": "https://github.com/googlefonts/emilyscandy",
+		"revision": "8707cfc1953c8f9804beb360bace88492e45d34d"
 	},
 	"provenance": {
 		"directory": "ofl/emilyscandy",
 		"repository": "google/fonts",
-		"revision": "6c814d1422888c546f20d27dcb5ebe5b87a4dd85",
+		"revision": "f4b23ee97d435201318a9313d0050969bf660bfa",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

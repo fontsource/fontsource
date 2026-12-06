@@ -447,16 +447,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/SplineSans",
+		"repository": "https://github.com/googlefonts/SplineSans",
 		"revision": "5196436e0714c188c70f30a93b4759e8ed8afb69"
 	},
 	"provenance": {
 		"directory": "ofl/splinesans",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "aef77abdd79261f76ed479dc1b2312b7e9c05cff",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

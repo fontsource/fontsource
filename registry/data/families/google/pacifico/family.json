@@ -563,15 +563,15 @@
 	},
 	"project": {
 		"repository": "https://github.com/googlefonts/Pacifico",
-		"revision": "423e7cb2b036ead2624c05197e17a83ddf5c6068"
+		"revision": "aff5d08efd4883cd58a660b4b688a73edcea3d92"
 	},
 	"provenance": {
 		"directory": "ofl/pacifico",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "39b40e547407e02fa1d715d2b7923226dc3ae7b0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

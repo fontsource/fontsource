@@ -321,16 +321,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/huertatipografica/betania-patmos",
+		"repository": "https://github.com/googlefonts/betania-patmos",
 		"revision": "08c83ac9540b0b2bf86ddf6b632651142f31a93c"
 	},
 	"provenance": {
 		"directory": "ofl/betaniapatmosgdl",
 		"repository": "google/fonts",
-		"revision": "8c65faac9da160ee3e7ba1ed60b9c1f982257dca",
+		"revision": "7ea699c7ec1438dc17e84c3ede5feb9759307a27",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

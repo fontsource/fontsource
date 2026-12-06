@@ -430,16 +430,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/megrim",
+		"revision": "a951854e1c4543c01eaa3c3c9d18721dd1dce742"
 	},
 	"provenance": {
 		"directory": "ofl/megrim",
 		"repository": "google/fonts",
-		"revision": "e26113d768ba0575e93169535f1efdb144a425c0",
+		"revision": "ffb895ddc1ad1be9e526dd1c724a004b60b227cf",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

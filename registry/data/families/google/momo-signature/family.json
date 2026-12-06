@@ -449,16 +449,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/typeassociates/MomoSignature",
+		"repository": "https://github.com/googlefonts/MomoSignature",
 		"revision": "c3ba208abfc2d6e661da920121653f0557bae611"
 	},
 	"provenance": {
 		"directory": "ofl/momosignature",
 		"repository": "google/fonts",
-		"revision": "f519380b946a7518dae71eff7ee783d05a7faa1c",
+		"revision": "9756243058a6fed0cd0bb4e10ba30e2d36a1b8c0",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

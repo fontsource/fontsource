@@ -509,16 +509,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/aliftype/reem-kufi",
+		"repository": "https://github.com/googlefonts/reem-kufi",
 		"revision": "359f25e571c7d56d6ef48c844c2f641a7a124a4d"
 	},
 	"provenance": {
 		"directory": "ofl/reemkufiink",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "b6858aa3353bd83c9b5b70e920e5c0c1a7c95a83",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -403,10 +403,10 @@
 	"provenance": {
 		"directory": "ofl/alienblock",
 		"repository": "google/fonts",
-		"revision": "4ec395ab7570d070217506120cf11b64c359dba0",
+		"revision": "180091ff104876ee05475bfb00489faa63dd5430",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-13",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

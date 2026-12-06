@@ -402,15 +402,15 @@
 	},
 	"project": {
 		"repository": "https://github.com/Omnibus-Type/Unna",
-		"revision": "826be2abebda53d63bcd99b7ca30a7061b89bcfd"
+		"revision": "ff1d2046ceeb64bca7410573ef7af2744596825d"
 	},
 	"provenance": {
 		"directory": "ofl/unna",
 		"repository": "google/fonts",
-		"revision": "be74a5cfe032c515eb5ea84576e7c2832fbbeeaf",
+		"revision": "b1129914d5ed2441f2cc1fa77ef6aa4f0c583830",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

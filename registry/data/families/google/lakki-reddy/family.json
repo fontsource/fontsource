@@ -328,16 +328,16 @@
 	},
 	"primaryScript": "Telu",
 	"project": {
-		"repository": "https://github.com/appajid/lakkireddy",
+		"repository": "https://github.com/googlefonts/lakkireddy",
 		"revision": "bf2dceb7e47e591aa7e76d7e268636ea67d66986"
 	},
 	"provenance": {
 		"directory": "ofl/lakkireddy",
 		"repository": "google/fonts",
-		"revision": "e2332cf862ac3145c0ee5f24f04f4c1819b2410b",
+		"revision": "29c5fe00d189bbc435ac26e211b96ececde95968",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

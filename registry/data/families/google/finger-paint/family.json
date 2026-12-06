@@ -344,16 +344,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/fingerpaint",
-		"revision": "cb21d1208d6f0a641a348584627dc058a2f2998a"
+		"repository": "https://github.com/googlefonts/fingerpaint",
+		"revision": "39a0edc95f87784da492a393c802a143974c8fa1"
 	},
 	"provenance": {
 		"directory": "ofl/fingerpaint",
 		"repository": "google/fonts",
-		"revision": "409c56391856c9b37cd071aa05c0c4e6498c0fa2",
+		"revision": "fd1bda55311a516543002c0845a5e387b9d6f98c",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

@@ -350,10 +350,10 @@
 	"provenance": {
 		"directory": "ofl/contrailone",
 		"repository": "google/fonts",
-		"revision": "b7a3a26191f2d1e508da7c4ace578f19b4c1d253",
+		"revision": "69405d494b5492047a1830044d1137c846dbe595",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -352,10 +352,10 @@
 	"provenance": {
 		"directory": "ofl/almendrasc",
 		"repository": "google/fonts",
-		"revision": "bfd5ab64f1dbab91e810edf43cc0d4322e17b8b5",
+		"revision": "e3f4b6f6480874f0c42c1f6ede9b8367df8de5df",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

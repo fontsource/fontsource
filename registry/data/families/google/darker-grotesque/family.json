@@ -453,16 +453,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/bettergui/DarkerGrotesque",
+		"repository": "https://github.com/googlefonts/DarkerGrotesque",
 		"revision": "a5c3584b44ab3a7d272565662139ee07bb72e8e8"
 	},
 	"provenance": {
 		"directory": "ofl/darkergrotesque",
 		"repository": "google/fonts",
-		"revision": "7380f7cebbf2250460c23fd301b51bcbab162edf",
+		"revision": "d53070bc670a154d1a1cad221537d18eacdec729",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

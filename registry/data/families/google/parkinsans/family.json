@@ -426,16 +426,16 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
-		"repository": "https://github.com/redstonedesign/parkinsans",
+		"repository": "https://github.com/googlefonts/parkinsans",
 		"revision": "9b5ec433f1944dfc0453ef3ce15f67a0649c13b0"
 	},
 	"provenance": {
 		"directory": "ofl/parkinsans",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "e558fb7e27f84db6625a4a607e43997f80cfcc08",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

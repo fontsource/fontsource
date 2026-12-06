@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/impallari/Miltonian",
-		"revision": "95d180e8744380f93a8437226e58032d484882c7"
+		"repository": "https://github.com/googlefonts/miltonian",
+		"revision": "3e30828a0c79971cea0bb88d9ca1b88ed548c0a5"
 	},
 	"provenance": {
 		"directory": "ofl/miltonian",
 		"repository": "google/fonts",
-		"revision": "2ee77f8a4d2c906cee5a0e8d03bb7df233a060b4",
+		"revision": "d9d27a0868a5542682693c7e8b7835776f313ffd",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -433,10 +433,10 @@
 	"provenance": {
 		"directory": "apache/redressed",
 		"repository": "google/fonts",
-		"revision": "061ded413e069e0647ba2a03d9318acc81a3c79f",
+		"revision": "1d4f59c5efd35b6f85a97f9f576bc1934fadf5a9",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

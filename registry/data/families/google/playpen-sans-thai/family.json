@@ -421,16 +421,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/TypeTogether/Playpen-Sans",
+		"repository": "https://github.com/googlefonts/Playpen-Sans",
 		"revision": "edaffec145577d12d6b5439ecb954b9f76a4a9a5"
 	},
 	"provenance": {
 		"directory": "ofl/playpensansthai",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "c378899a7cb97af3bbc55a632bea2b3fc9853da2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

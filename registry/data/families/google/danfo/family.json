@@ -978,16 +978,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Afrotype/danfo",
+		"repository": "https://github.com/googlefonts/danfo",
 		"revision": "a66fc9ded8f42ad2d39b91c9cd8a1960737ad02a"
 	},
 	"provenance": {
 		"directory": "ofl/danfo",
 		"repository": "google/fonts",
-		"revision": "7380f7cebbf2250460c23fd301b51bcbab162edf",
+		"revision": "e619c8e4af7a81947eed0c75d910ce6a1b05d08f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

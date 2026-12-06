@@ -358,16 +358,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Lacquer-Font/Lacquer",
+		"repository": "https://github.com/googlefonts/Lacquer",
 		"revision": "efffa0e54fbf2a6cd5e1b3909a9a8082cab61b5a"
 	},
 	"provenance": {
 		"directory": "ofl/lacquer",
 		"repository": "google/fonts",
-		"revision": "e2332cf862ac3145c0ee5f24f04f4c1819b2410b",
+		"revision": "5c2c02e03bad2c9abf4d53d4b03034a6f109e885",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

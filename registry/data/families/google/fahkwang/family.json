@@ -502,16 +502,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/Fah-Kwang",
+		"repository": "https://github.com/googlefonts/Fah-Kwang",
 		"revision": "7b16186dadf959e79ded967a7620bfb05600fcaf"
 	},
 	"provenance": {
 		"directory": "ofl/fahkwang",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "918e9eb9c597f996746ebcaead7c487fc85db39c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

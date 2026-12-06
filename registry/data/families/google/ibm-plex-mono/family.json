@@ -547,10 +547,10 @@
 	"provenance": {
 		"directory": "ofl/ibmplexmono",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "431022a4eeb0e1009ba0126f41353d8ca2375a2a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

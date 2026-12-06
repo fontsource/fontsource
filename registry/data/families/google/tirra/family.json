@@ -378,20 +378,20 @@
 	},
 	"primaryScript": "Tfng",
 	"project": {
-		"repository": "https://github.com/silnrsi/font-akatab",
+		"repository": "https://github.com/googlefonts/font-akatab",
 		"revision": "faaa0ba74f0709b88969d83888508271d0a2f627"
 	},
 	"provenance": {
 		"directory": "ofl/tirra",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "25e62c7fbcbb150cd40ba2918546c96e398b991a",
 		"type": "github"
 	},
 	"sampleText": {
 		"long": "ⴽⵓ ⵢⴰⵏ ⴷⴰⵔⵙ ⵓⵣⵔⴼ ⵏ ⵓⵙⴳⵎⵉ. ⴰⵙⴳⵎⵉ ⴰⴷ ⵢⵉⵍⵉ ⴰⴱⵍⴰ ⴰⵇⴰⵕⵉⴹ ⵉ ⵓⵙⵙⵍⵎⴷ ⴰⴼⴳⴳⴰⴳ ⴷ ⵓⵎⵣⴰⵡⴰⵔⵓ. ⴰⵙⵙⵍⵎⴷ ⴰⵎⵣⵡⴰⵔⵓ ⵉⴳⴰ ⵓⵛⵛⵉⵍ. ⴰⵙⵙⵍⵎⴰⴷ ⴰⵜⵉⵇⵏⵉ ⴷ ⵓⵣⵣⵓⵍⴰⵏ ⴰⴷ ⵉⵙⵙⵡⵓ ⴽⵓ ⵢⴰⵏ : ⴰⴷⴼ ⵙ ⵜⵖⵓⵔⵉⵡⵉⵏ ⵜⵉⵎⴰⵊⵊⵢⴰⵍⵉⵏ ⴰⴷ ⵢⴰⵏⴼ ⵉ ⴽⵓ ⵢⴰⵏ, ⵉⵙⵏⵏⴷ ⵅⴼ ⵜⵣⵎⵎⴰⵔ.",
 		"short": "ⴽⵓ ⵢⴰⵏ ⴷⴰⵔⵙ ⵓⵣⵔⴼ ⵏ ⵓⵙⴳⵎⵉ"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

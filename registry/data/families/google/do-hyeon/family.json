@@ -202,16 +202,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/baemin/Dohyeon",
-		"revision": "1d32c9fa97c9f3d349587b45fe1851ebebd89cae"
+		"repository": "https://github.com/googlefonts/dohyeon",
+		"revision": "8607d13340cc290d880417b2392fe01cd8260664"
 	},
 	"provenance": {
 		"directory": "ofl/dohyeon",
 		"repository": "google/fonts",
-		"revision": "7e73e5a40f4145727a4783093db7695673c82a6c",
+		"revision": "1fe07bb1588837d35fbff38e1f3c2b18761ec72e",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

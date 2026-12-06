@@ -347,10 +347,10 @@
 	"provenance": {
 		"directory": "ofl/hennypenny",
 		"repository": "google/fonts",
-		"revision": "2ba3ff5b0d0a26a9c8deee1bf728692bfeb24d70",
+		"revision": "30e471fb9c334befc4be55ab977da8d6f4471b57",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

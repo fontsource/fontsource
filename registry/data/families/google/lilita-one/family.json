@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/lilitaone",
+		"revision": "d3687864827cfeca4a14baaeaee95d151c37a6b9"
 	},
 	"provenance": {
 		"directory": "ofl/lilitaone",
 		"repository": "google/fonts",
-		"revision": "b9f4a43f3684f93a02b88133755deb51508c2fcf",
+		"revision": "0b03411188731f960e8fa7064e940407ade0e6d4",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

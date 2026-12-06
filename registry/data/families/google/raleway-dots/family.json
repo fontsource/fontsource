@@ -450,16 +450,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/ralewaydots",
-		"revision": "c845d1a8e75014ad17dbbf2633119226bed462d8"
+		"repository": "https://github.com/googlefonts/ralewaydots",
+		"revision": "ce7463426672ea2a6aa1dd2f8b2dac7a80a7f9f9"
 	},
 	"provenance": {
 		"directory": "ofl/ralewaydots",
 		"repository": "google/fonts",
-		"revision": "1d4f61638adc3db78eced6d437e6ee72255ef590",
+		"revision": "7b975d74d63fa4fd6f93766e213c4f41131e163e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/shinntype/bellefair",
+		"repository": "https://github.com/googlefonts/bellefair",
 		"revision": "879a39cbf0b78b01a14f7f750927a075da4055f8"
 	},
 	"provenance": {
 		"directory": "ofl/bellefair",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "17045ef1146356b66892e0d7a56635f2a46f9be6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

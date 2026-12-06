@@ -352,16 +352,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/metalmania",
+		"revision": "7d22f34e7f4c6fa2d147c48b09b87140aafd7288"
 	},
 	"provenance": {
 		"directory": "ofl/metalmania",
 		"repository": "google/fonts",
-		"revision": "b392a58e335dbda983fd21ccc491ea1919633374",
+		"revision": "2c961b5ce40d039a0f1509d3b3521fbeab0a658d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

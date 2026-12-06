@@ -401,10 +401,10 @@
 	"provenance": {
 		"directory": "ofl/catamaran",
 		"repository": "google/fonts",
-		"revision": "bf751db669e232ec535924ea1dba8673d236e718",
+		"revision": "dfadff65d5ce2612daae8192052fef7b0c2a02b5",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

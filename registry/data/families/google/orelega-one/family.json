@@ -503,10 +503,10 @@
 	"provenance": {
 		"directory": "ofl/orelegaone",
 		"repository": "google/fonts",
-		"revision": "4ad7174ac13f9448cdf293099996e2a88e36a521",
+		"revision": "f4e3013d96cb1e6641a8bc6976e11aaaab40c6b4",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

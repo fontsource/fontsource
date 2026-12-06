@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/djrrb/Bungee",
+		"repository": "https://github.com/googlefonts/Bungee",
 		"revision": "bb29250eb071b59c4e48f44cf146943e2aafae61"
 	},
 	"provenance": {
 		"directory": "ofl/bungeecolor",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "725e8731f63beac2dc5521e013603b84b5adc305",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

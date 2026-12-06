@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/barnard555/odibeesans",
+		"repository": "https://github.com/googlefonts/odibeesans",
 		"revision": "c72b102fec681b3b74f025e70a673d2ef4ac664e"
 	},
 	"provenance": {
 		"directory": "ofl/odibeesans",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "05ca4366b535c8cc4b3f804086d2f014addf16ee",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -462,16 +462,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/coreyhu/Urbanist",
+		"repository": "https://github.com/googlefonts/Urbanist",
 		"revision": "549716453f76335ccc5a9e537cbe0da03d6fed34"
 	},
 	"provenance": {
 		"directory": "ofl/urbanist",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "d1881acfe5138006afb03a99e17b14166da6036c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

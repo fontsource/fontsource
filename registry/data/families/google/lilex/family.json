@@ -549,16 +549,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/mishamyrt/Lilex",
+		"repository": "https://github.com/googlefonts/Lilex",
 		"revision": "50260ef98a52ee7e74617c13894505497fa8b2ea"
 	},
 	"provenance": {
 		"directory": "ofl/lilex",
 		"repository": "google/fonts",
-		"revision": "72760d7f4d324ed6c8906958601318293a73a4b1",
+		"revision": "06a11ef2b42140fcb196ef5264ac09adcf8f7c28",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

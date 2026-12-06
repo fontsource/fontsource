@@ -441,16 +441,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/eifetx/Pixelify-Sans",
+		"repository": "https://github.com/googlefonts/Pixelify-Sans",
 		"revision": "39df74aba80df8157546034b878e8be1eb565ced"
 	},
 	"provenance": {
 		"directory": "ofl/pixelifysans",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "0bedc6c6c759146230b4ccf176ae6e2054dd5ea2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

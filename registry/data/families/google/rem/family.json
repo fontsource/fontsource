@@ -491,16 +491,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/octaviopardo/REM",
+		"repository": "https://github.com/googlefonts/REM",
 		"revision": "b26d584ebdb3d8084355205d22c87e4e99658d56"
 	},
 	"provenance": {
 		"directory": "ofl/rem",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "b6778a2c552d2b805bc01cb39a94d37eddfa6b1a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

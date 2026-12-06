@@ -454,16 +454,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/namelatype/Marhey",
+		"repository": "https://github.com/googlefonts/Marhey",
 		"revision": "535eeb5a3f4dee825fdaf13d84075b212d969f8d"
 	},
 	"provenance": {
 		"directory": "ofl/marhey",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "162a60e871963dce65459eab065371cf1e036206",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

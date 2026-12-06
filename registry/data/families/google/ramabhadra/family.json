@@ -208,10 +208,10 @@
 	"provenance": {
 		"directory": "ofl/ramabhadra",
 		"repository": "google/fonts",
-		"revision": "7f51d029fe301fa70a00c7edd9ffff3e5c480e79",
+		"revision": "a9ab23a9f1149c6f6524ce4db6f24f9bf2a95389",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -435,10 +435,10 @@
 	"provenance": {
 		"directory": "ofl/stoke",
 		"repository": "google/fonts",
-		"revision": "9223f996303ccf98f0da8b57ff6091ce70343a0f",
+		"revision": "1b81baf9b96b0575a537ee83eece010db8fabebf",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

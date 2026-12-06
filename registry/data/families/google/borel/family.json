@@ -373,16 +373,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/RosaWagner/Borel",
+		"repository": "https://github.com/googlefonts/Borel",
 		"revision": "68b8266ec6b70c4753b46753c8b103d2ee50b7c8"
 	},
 	"provenance": {
 		"directory": "ofl/borel",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "ff348c45616d03b0c7ed72d2fa99777855975e45",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

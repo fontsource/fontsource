@@ -495,16 +495,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/ArchivoNarrow",
+		"repository": "https://github.com/googlefonts/ArchivoNarrow",
 		"revision": "9793ec77b6682a26bc7a6ed523ca65cc3cb90aec"
 	},
 	"provenance": {
 		"directory": "ofl/archivonarrow",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "297d52b66c8ea55c95f8c0c09ff6c535fdb0dc76",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -350,16 +350,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/comingsoon",
-		"revision": "27c886594addb8deb44976ee37f829f2c8253a9d"
+		"repository": "https://github.com/googlefonts/comingsoon",
+		"revision": "f371c8c2992f239ccb7c4bacc4a07476ab8f7936"
 	},
 	"provenance": {
 		"directory": "apache/comingsoon",
 		"repository": "google/fonts",
-		"revision": "12ad67e4ac2ea6a2c6b2e90f0727de72b952cf41",
+		"revision": "005bc8fd6180f5659a730ba2301a905e3dc98d2c",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

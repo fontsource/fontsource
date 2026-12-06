@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/tradewinds",
+		"revision": "45c46ec818832a098c72dc3b792763500864ffab"
 	},
 	"provenance": {
 		"directory": "ofl/tradewinds",
 		"repository": "google/fonts",
-		"revision": "04b01b692e5bb9126737bf22da3ff58becfdd397",
+		"revision": "79673535aea839361675377fbcb37c6facadb03e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

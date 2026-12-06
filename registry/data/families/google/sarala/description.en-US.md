@@ -1,4 +1,4 @@
-Sarala is a Devanagari typeface family designed by Andrés Torresi and Carolina Giovagnoli for HT Fonts. It is based on the original Latin typeface [Telex](https://www.google.com/fonts/specimen/Telex), a sans serif typeface for text.
+Sarala is a Devanagari typeface family designed by Andrés Torresi and Carolina Giovagnoli for HT Fonts. It is based on the original Latin typeface [Telex](https://fonts.google.com/specimen/Telex), a sans serif typeface for text.
 
 It is a humanist sans serif design, conceived to be a web font with nice legibility at normal text sizes. Originally based on grid fitting shapes it became a multi-purpose typeface with low contrast, open counter forms, wide proportions and a touch of freshness.
 

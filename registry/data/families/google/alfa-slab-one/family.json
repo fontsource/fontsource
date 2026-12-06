@@ -502,16 +502,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/alfaslabone",
-		"revision": "84a903ffba3cf8248f3b1662de782e72646e00df"
+		"repository": "https://github.com/googlefonts/alfaslabone",
+		"revision": "b49726a15e80546c1faa6a616c1070c6de8b86be"
 	},
 	"provenance": {
 		"directory": "ofl/alfaslabone",
 		"repository": "google/fonts",
-		"revision": "ae38321d5a5ff3a2125357402dd332998e6bf41b",
+		"revision": "94251e6c3a4d9ed9b76f6c77ff5dbc56651aaa94",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

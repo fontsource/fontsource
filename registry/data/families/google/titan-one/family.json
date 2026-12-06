@@ -415,16 +415,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/titanone",
+		"revision": "3b375772c4145f5ba1f3d7ec9d604b437f54daa9"
 	},
 	"provenance": {
 		"directory": "ofl/titanone",
 		"repository": "google/fonts",
-		"revision": "931162c4c695f5b29a1b26f007b656e2baca0884",
+		"revision": "15e062dbcfe6d5ad49d02de8015fa389b035f286",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

@@ -439,16 +439,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/abrilfatface",
-		"revision": "5e899bfd997c34d1c2bd43ca9f94d2d0ded6346f"
+		"repository": "https://github.com/googlefonts/abrilfatface",
+		"revision": "9d1486e10152a225e46f9d1f787410d7d269015e"
 	},
 	"provenance": {
 		"directory": "ofl/abrilfatface",
 		"repository": "google/fonts",
-		"revision": "5e7d9dd147772bdd3af703d8d4129820cdcb2a49",
+		"revision": "f60b457bc90062c17f9bf80a882da25a86f56200",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

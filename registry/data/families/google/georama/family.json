@@ -486,16 +486,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/productiontype/Georama",
+		"repository": "https://github.com/googlefonts/Georama",
 		"revision": "1b063b6256c228a56d13b8b2f8f1d807f41467f8"
 	},
 	"provenance": {
 		"directory": "ofl/georama",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "18983c7ac39be96b987b5092adafdf13bfc2bbd7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

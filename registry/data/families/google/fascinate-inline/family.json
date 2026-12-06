@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/fascinateinline",
-		"revision": "0319622bad0ad42aae026ce7b00cd2f8ef64e658"
+		"repository": "https://github.com/googlefonts/fascinateinline",
+		"revision": "ad896b7c74d9a035ede96d0855dec6a6eb44fd73"
 	},
 	"provenance": {
 		"directory": "ofl/fascinateinline",
 		"repository": "google/fonts",
-		"revision": "9673df0b825e09809e2cc732ebadb51b99795288",
+		"revision": "eda461c411c506d22b2fb3eff606929561029400",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

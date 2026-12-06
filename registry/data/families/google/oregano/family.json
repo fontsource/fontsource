@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/oregano",
+		"revision": "8acb85f087f2151b2057c597a439ca8732ebd4ec"
 	},
 	"provenance": {
 		"directory": "ofl/oregano",
 		"repository": "google/fonts",
-		"revision": "037d76795594963b828a1e861f21a50e7751c558",
+		"revision": "5bfa8b0fbdefbf8c7fabfd46697f959e0cc2e9b6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

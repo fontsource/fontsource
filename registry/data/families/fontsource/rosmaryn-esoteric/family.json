@@ -1,0 +1,101 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "Rosmaryn",
+	"family": "Rosmaryn Esoteric",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright 2026 Rosmaryn (https://rosmaryn.app/)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/Rosmaryn-Dev/rosmaryn-esoteric-font/673f8614de25b3748076952fd8b269cd7106e797/OFL.txt"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/Rosmaryn-Dev/rosmaryn-esoteric-font",
+		"revision": "673f8614de25b3748076952fd8b269cd7106e797"
+	},
+	"provenance": {
+		"directory": "sources/rosmaryn-esoteric",
+		"repository": "fontsource/font-files",
+		"revision": "28d52fab6760a88cf6d5a25904e8aea7dbafe53a",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-06",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 122,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 0.100",
+				"glyphs": 122,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+2220, U+25A1, U+25B3, U+2609-260D, U+2630-2637, U+263D, U+263F-2640, U+2642-2653, U+268A-268F, U+26B3-26BC, U+2BD3, U+4DC0-4DFF, U+E000, U+1F728, U+1F774",
+				"weight": 700
+			},
+			"path": "sources/rosmaryn-esoteric/files/RosmarynEsoteric-Bold.ttf",
+			"sha256": "f42195d788b644e68d4713ae8f5a4fed3deab6b92ba0f00ecb9b486a3248ffae",
+			"size": 22856,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 122,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 0.100",
+				"glyphs": 122,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+2220, U+25A1, U+25B3, U+2609-260D, U+2630-2637, U+263D, U+263F-2640, U+2642-2653, U+268A-268F, U+26B3-26BC, U+2BD3, U+4DC0-4DFF, U+E000, U+1F728, U+1F774",
+				"weight": 300
+			},
+			"path": "sources/rosmaryn-esoteric/files/RosmarynEsoteric-Light.ttf",
+			"sha256": "a5cc7b5eb8a2f07901e76032ce3d90ac009ed697959ed219babeb2ad1563d9d9",
+			"size": 23300,
+			"variant": {
+				"style": "normal",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 122,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 0.100",
+				"glyphs": 122,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+2220, U+25A1, U+25B3, U+2609-260D, U+2630-2637, U+263D, U+263F-2640, U+2642-2653, U+268A-268F, U+26B3-26BC, U+2BD3, U+4DC0-4DFF, U+E000, U+1F728, U+1F774",
+				"weight": 400
+			},
+			"path": "sources/rosmaryn-esoteric/files/RosmarynEsoteric-Regular.ttf",
+			"sha256": "91e0680d4501b00d24713e2a0c673e151ac40d3a7ba72915ddd45736e6ef9212",
+			"size": 23020,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/rambla",
+		"revision": "30f485909fc73f5f5212f0f3ff13264062ef0ce8"
 	},
 	"provenance": {
 		"directory": "ofl/rambla",
 		"repository": "google/fonts",
-		"revision": "98b91755663675fcdf24a4dd539d821168cd524d",
+		"revision": "a3765bd4c6c025ee05f0a55ee7a3eb0907323bbc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-02",
 	"sources": [
 		{
 			"inspection": {

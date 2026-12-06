@@ -434,16 +434,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/rozgatype/Exile",
+		"repository": "https://github.com/googlefonts/Exile",
 		"revision": "b5c737683dcc95f1e749e2189fc242c4a2b31e97"
 	},
 	"provenance": {
 		"directory": "ofl/exile",
 		"repository": "google/fonts",
-		"revision": "1796e34455b893092713d206e7f23e3e07699f00",
+		"revision": "bf31b1a4712783d562b34598f55a76bd1bc4a75d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

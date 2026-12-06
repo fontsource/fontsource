@@ -354,16 +354,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/hafontia-zz/Fredoka-One",
+		"repository": "https://github.com/googlefonts/Fredoka-One",
 		"revision": "35c584ff23450c9bcdf8819706e12fcdeefe1712"
 	},
 	"provenance": {
 		"directory": "ofl/fredoka",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "9fafeffb0e3eb30a65af162335a04498692279f8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

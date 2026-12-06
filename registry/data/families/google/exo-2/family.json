@@ -584,10 +584,10 @@
 	"provenance": {
 		"directory": "ofl/exo2",
 		"repository": "google/fonts",
-		"revision": "1796e34455b893092713d206e7f23e3e07699f00",
+		"revision": "441734fe1262150806e3b8d2410fbd85ebf541eb",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -491,16 +491,16 @@
 	},
 	"primaryScript": "Guru",
 	"project": {
-		"repository": "https://github.com/artandtype/Braah",
+		"repository": "https://github.com/googlefonts/Braah",
 		"revision": "2b7ba2ea006af5a55313158531b6f0b71eca5ff8"
 	},
 	"provenance": {
 		"directory": "ofl/braahone",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "8d0e3644975ae846129bd1007737c2d5f992a542",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

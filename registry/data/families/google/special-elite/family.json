@@ -431,10 +431,10 @@
 	"provenance": {
 		"directory": "apache/specialelite",
 		"repository": "google/fonts",
-		"revision": "e4a915e4354d27f402ca8e8bfce7dbea89a83b60",
+		"revision": "03c54f8f0fae0c403c43f326068d9060121c9bd1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

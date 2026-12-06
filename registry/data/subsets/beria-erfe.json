@@ -25,6 +25,10 @@
 			"304"
 		],
 		[
+			"307",
+			"307"
+		],
+		[
 			"16EA0",
 			"16EB8"
 		],
@@ -35,8 +39,8 @@
 	],
 	"source": {
 		"path": "Lib/gfsubsets/data/beria-erfe_unique-glyphs.nam",
-		"revision": "1d38a7d77ce11452ccbfe8fa9a0cb728ee6d7cd3",
-		"sha256": "a11e2305b79143ea585614d5b3ba30dcccdbb3107b6ddd29fd627d0f03699cf8",
+		"revision": "d03bef8444292b84e6fcb74034ad8c0ab582433d",
+		"sha256": "4d41e1ab6dcbf072bb0bdedcfa5195ac43cff4315f70de6e35ef2d5c4a666210",
 		"upstream": "namFiles"
 	}
 }

@@ -623,10 +623,10 @@
 	"provenance": {
 		"directory": "ofl/finlandicaheadline",
 		"repository": "google/fonts",
-		"revision": "a3984163ec58fa126642bb7a4d3427e320a5d776",
+		"revision": "73d3cfe74fcf8742788a010533c0864554fb107b",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-22",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

@@ -521,16 +521,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/EkType/Baloo2-Variable",
+		"repository": "https://github.com/googlefonts/Baloo2-Variable",
 		"revision": "da4090c1dd5798a3e72d7138e379ee1f94d6349c"
 	},
 	"provenance": {
 		"directory": "ofl/baloobhaijaan2",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "24d91c61e85571200d3cda30136813eef5a1b136",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

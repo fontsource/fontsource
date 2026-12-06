@@ -434,10 +434,10 @@
 	"provenance": {
 		"directory": "ofl/emblemaone",
 		"repository": "google/fonts",
-		"revision": "7519421c9686ac3eb20e6a755e0b37d65f920d98",
+		"revision": "e2075e3ccd6330193c250e31d5041b7e254f7c29",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

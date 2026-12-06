@@ -501,16 +501,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Fonthausen/CrimsonPro",
+		"repository": "https://github.com/googlefonts/CrimsonPro",
 		"revision": "24e8f7bf59ec45d77c67879ad80d97e5f94c787b"
 	},
 	"provenance": {
 		"directory": "ofl/crimsonpro",
 		"repository": "google/fonts",
-		"revision": "7380f7cebbf2250460c23fd301b51bcbab162edf",
+		"revision": "b632a3237948eb290808b928e6835df565ef8822",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

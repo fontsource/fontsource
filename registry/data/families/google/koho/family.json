@@ -502,16 +502,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/Koho",
+		"repository": "https://github.com/googlefonts/Koho",
 		"revision": "066267ad87e1bd2de617bf4129902317ccb6c04c"
 	},
 	"provenance": {
 		"directory": "ofl/koho",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "9658658331e88689dbc0bdd4a96e187cba45ae03",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

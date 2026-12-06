@@ -733,16 +733,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/TikTok/TikTokSans",
-		"revision": "baa2f381f9102da9fbc3c83843ad224774240516"
+		"repository": "https://github.com/googlefonts/TikTokSans",
+		"revision": "1cfe2b707a0348b18fecf94532a5c7636d0acc43"
 	},
 	"provenance": {
 		"directory": "ofl/tiktoksans",
 		"repository": "google/fonts",
-		"revision": "1e1dba1da2af16f4d6e912e0750856ae980b097f",
+		"revision": "dd7137463f65b214676ecbc34ae6a12564700a4f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

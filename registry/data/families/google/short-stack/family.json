@@ -345,16 +345,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/shortstack",
+		"revision": "72c526a1a473cec79011f45f7d50f975caa998b8"
 	},
 	"provenance": {
 		"directory": "ofl/shortstack",
 		"repository": "google/fonts",
-		"revision": "420c74a10b567d8c9dac5448c1dd887fe7188cd8",
+		"revision": "8be451f9cbb885a68eecbaaa519983db37177ceb",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

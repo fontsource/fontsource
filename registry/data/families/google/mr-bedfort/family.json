@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/mrbedfort",
+		"revision": "41fcd4b769cd7ec0a0ba3fa076efdf83ba8fc8c8"
 	},
 	"provenance": {
 		"directory": "ofl/mrbedfort",
 		"repository": "google/fonts",
-		"revision": "e57b8e9964ee3a2ec75abd53a40617418910a58d",
+		"revision": "60e5fea52fcea68331b6c70401a459c7ab93faf2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

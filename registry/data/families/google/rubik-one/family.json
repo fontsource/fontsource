@@ -450,10 +450,10 @@
 	"provenance": {
 		"directory": "ofl/rubikone",
 		"repository": "google/fonts",
-		"revision": "3953587f00fab1f335c0a5bffa389979b8c7f4c7",
+		"revision": "a3c444d42517e8581ee9e841310d39ba46658960",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

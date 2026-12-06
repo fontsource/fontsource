@@ -21,10 +21,10 @@
 	"provenance": {
 		"directory": "ofl/phetsarath",
 		"repository": "google/fonts",
-		"revision": "fe89588cf742d9691bee4b4c32de177ee622c949",
+		"revision": "722c08fc1c33743cf176c9a15ab78f1fd5c23d76",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -46,7 +46,7 @@
 				"weight": 700
 			},
 			"path": "ofl/phetsarath/Phetsarath-Bold.ttf",
-			"sha256": "3b8cced65a9b4a49da487c4abb6c36c9dafb2c11e3c75a16b7da32a28bc2ecab",
+			"sha256": "4f383edff92b5dd2a298abf7fd8c7543e3c5801487d5b7a5a1c516645f030991",
 			"size": 156840,
 			"variant": {
 				"style": "normal",
@@ -73,7 +73,7 @@
 				"weight": 400
 			},
 			"path": "ofl/phetsarath/Phetsarath-Regular.ttf",
-			"sha256": "0d0328c2036319a06ae4e0093d1ea32b6d849069f624cf6dd67e1f6ebc4635a8",
+			"sha256": "d5d43ecd3d375087e1d81ea2fdd6017a97c155d43cd606d2bd80617689521324",
 			"size": 40544,
 			"variant": {
 				"style": "normal",

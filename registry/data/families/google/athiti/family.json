@@ -502,16 +502,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/athiti",
+		"repository": "https://github.com/googlefonts/athiti",
 		"revision": "541c0b5034964f8db50ef52921fede1422194abe"
 	},
 	"provenance": {
 		"directory": "ofl/athiti",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "6ca2182984e2a947dd268d34a1445715e136209d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -585,16 +585,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/FAlthausen/Vollkorn-Typeface",
+		"repository": "https://github.com/googlefonts/Vollkorn-Typeface",
 		"revision": "38ab7a896bd6b163ac7f834ec696d6c68e5dedd6"
 	},
 	"provenance": {
 		"directory": "ofl/vollkornsc",
 		"repository": "google/fonts",
-		"revision": "5081ec64046ff04e82233258ba3faad2545813dd",
+		"revision": "a59391233fc96fef7f92a2fad3adbebb8c0aa674",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

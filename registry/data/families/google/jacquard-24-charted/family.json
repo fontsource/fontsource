@@ -420,16 +420,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/scfried/soft-type-jacquard",
+		"repository": "https://github.com/googlefonts/soft-type-jacquard",
 		"revision": "b11565152caccd6eaedce5fe2ca0e377d1a7c597"
 	},
 	"provenance": {
 		"directory": "ofl/jacquard24charted",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "3c101ede7cc56c88a777bfe6212dcaf9041efee0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

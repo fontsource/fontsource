@@ -352,16 +352,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/niconne",
+		"revision": "e483ce27f648748caf94763679e626bef90da4a7"
 	},
 	"provenance": {
 		"directory": "ofl/niconne",
 		"repository": "google/fonts",
-		"revision": "8df6b77450c198643ee9948adb63913479cf5d5a",
+		"revision": "aa67ca366ff783f69d7de856e97aecb036c4182c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

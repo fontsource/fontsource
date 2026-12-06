@@ -430,16 +430,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/quoteunquoteapps/CourierPrime",
+		"repository": "https://github.com/googlefonts/CourierPrime",
 		"revision": "7fd585a2dd4c1612c79b3308e300923d1c13df93"
 	},
 	"provenance": {
 		"directory": "ofl/courierprime",
 		"repository": "google/fonts",
-		"revision": "7204f5a9b1e530633e00c67bd4954ceb7d8c2483",
+		"revision": "bbcb71895cd42f069251dc10bdae47147adfc479",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

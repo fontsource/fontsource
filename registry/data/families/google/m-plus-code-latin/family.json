@@ -493,10 +493,10 @@
 	"provenance": {
 		"directory": "ofl/mpluscodelatin",
 		"repository": "google/fonts",
-		"revision": "badb95c58fccad31fa1c5c29c5dcbced87d695ec",
+		"revision": "bab62b11d6bd87b557d31d6dd48d5342c69d961b",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-10",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

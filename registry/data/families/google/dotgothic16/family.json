@@ -378,16 +378,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/fontworks-fonts/DotGothic16",
+		"repository": "https://github.com/googlefonts/DotGothic16",
 		"revision": "e44ca7bb46e7f353302c1431bf752af007c4fdfe"
 	},
 	"provenance": {
 		"directory": "ofl/dotgothic16",
 		"repository": "google/fonts",
-		"revision": "9a6cc6b8ce992aff77b69c857c46af0b42cdff76",
+		"revision": "b7e206107b3b3d679e90a4f917a74c7f64a7a968",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

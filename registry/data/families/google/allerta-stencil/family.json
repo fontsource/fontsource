@@ -342,10 +342,10 @@
 	"provenance": {
 		"directory": "ofl/allertastencil",
 		"repository": "google/fonts",
-		"revision": "3f73c2eb035060c81777a3f950586bb7cdaf6cff",
+		"revision": "3c7dd5f18fe7b46e6dc8b2c0730b5ceb98cc3c65",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

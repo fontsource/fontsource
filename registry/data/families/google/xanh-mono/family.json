@@ -451,16 +451,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/yellow-type-foundry/xanhmono",
+		"repository": "https://github.com/googlefonts/xanhmono",
 		"revision": "5c0ceb816ffc1e8f79be71c82a43201395f3eca5"
 	},
 	"provenance": {
 		"directory": "ofl/xanhmono",
 		"repository": "google/fonts",
-		"revision": "eb246f7b6c1eb5975b9ba51f2926df0a2d3bc5c1",
+		"revision": "948f6bec4df59fde828a8afa81b449a99c779326",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -395,16 +395,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/mooniak/yaldevi-font",
+		"repository": "https://github.com/googlefonts/yaldevi-font",
 		"revision": "bd4f7c3222d4508c61bdcdc33467f5a865470370"
 	},
 	"provenance": {
 		"directory": "ofl/yaldevicolombo",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "fc7afc04b9aa3413ab0b3cc4e89f0c95d5ce5e54",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

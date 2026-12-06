@@ -583,16 +583,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/solmatas/BitterPro",
+		"repository": "https://github.com/googlefonts/BitterPro",
 		"revision": "3238d7ae2cb0b564b81225d68b3c893a40b1d3ce"
 	},
 	"provenance": {
 		"directory": "ofl/bitter",
 		"repository": "google/fonts",
-		"revision": "b6380fac8e94cdc92aa045cf44d80a7743dde8d6",
+		"revision": "3a82a6c599053207d17ea087d97325dede9e62ee",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

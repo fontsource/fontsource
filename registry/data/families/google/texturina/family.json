@@ -505,16 +505,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Texturina",
+		"repository": "https://github.com/googlefonts/Texturina",
 		"revision": "5f38963152042ab3bcb1722c1bdcc950f8605345"
 	},
 	"provenance": {
 		"directory": "ofl/texturina",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "c4417941b7768434d51934506c647a2ece81aa92",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

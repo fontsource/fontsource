@@ -471,16 +471,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/rastikerdar/vazirmatn",
+		"repository": "https://github.com/googlefonts/vazirmatn",
 		"revision": "14f8686945b97ac535bdb144a7c3794431d894d2"
 	},
 	"provenance": {
 		"directory": "ofl/vazirmatn",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "55cec97403f95d01f84fa905f31ffac533af17a5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -769,16 +769,16 @@
 	},
 	"primaryScript": "Ethi",
 	"project": {
-		"repository": "https://github.com/SorkinType/Menbere",
+		"repository": "https://github.com/googlefonts/Menbere",
 		"revision": "ab34feb55b02536fd40281b7651ddafbfcabc544"
 	},
 	"provenance": {
 		"directory": "ofl/menbere",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "590db0c4cb951a8be8772a46bef103de7334e4f7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

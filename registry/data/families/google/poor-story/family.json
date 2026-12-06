@@ -201,13 +201,17 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"primaryScript": "Kore",
+	"project": {
+		"repository": "https://github.com/googlefonts/poorstory",
+		"revision": "b2d4c0cc67e5a36633e2f55784612e04e721d3e8"
+	},
 	"provenance": {
 		"directory": "ofl/poorstory",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "71eaac7bd0601eb214a03df8985df56ea75a486e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

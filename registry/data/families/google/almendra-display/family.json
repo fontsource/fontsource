@@ -321,10 +321,10 @@
 	"provenance": {
 		"directory": "ofl/almendradisplay",
 		"repository": "google/fonts",
-		"revision": "3ee554de43234e6b98bab39ca55f3d336b507a13",
+		"revision": "4ccea971d784556b31f106e8e91ea62dac5ece4e",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

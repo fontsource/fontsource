@@ -347,10 +347,10 @@
 	"provenance": {
 		"directory": "ofl/amethysta",
 		"repository": "google/fonts",
-		"revision": "850700ba7e7c5e240db7acefd6ad694c0c68b79f",
+		"revision": "29b4ec6df2522a8aee279414b78a07910b065874",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-02",
+	"sourceModified": "2026-11-13",
 	"sources": [
 		{
 			"inspection": {

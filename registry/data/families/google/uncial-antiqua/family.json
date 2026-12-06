@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/uncialantiqua",
+		"revision": "084af67347bc5c436dfedc567acb63dd21d378a7"
 	},
 	"provenance": {
 		"directory": "ofl/uncialantiqua",
 		"repository": "google/fonts",
-		"revision": "f006ade507ba4f5ced8b279d8658cfd885302ceb",
+		"revision": "e2eaacb618fed23ddaa826fc66198b619359ce53",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

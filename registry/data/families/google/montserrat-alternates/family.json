@@ -596,10 +596,10 @@
 	"provenance": {
 		"directory": "ofl/montserratalternates",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "ac7859f318deaf6e1499c98f566686b9a5a7a6ca",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

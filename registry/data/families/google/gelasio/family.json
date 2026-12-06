@@ -853,16 +853,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Gelasio",
+		"repository": "https://github.com/googlefonts/Gelasio",
 		"revision": "9228e69b160d79f33950e026293f6e13ba9780d0"
 	},
 	"provenance": {
 		"directory": "ofl/gelasio",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "864875888974aa015af347e98cc850a51c31e73c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

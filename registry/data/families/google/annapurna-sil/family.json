@@ -398,16 +398,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/silnrsi/font-annapurna",
+		"repository": "https://github.com/googlefonts/font-annapurna",
 		"revision": "5bd915dff1934cf36041d7766784347713c812a3"
 	},
 	"provenance": {
 		"directory": "ofl/annapurnasil",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "cd09fbc094b2f769e269d57748b6e757cbb83ded",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

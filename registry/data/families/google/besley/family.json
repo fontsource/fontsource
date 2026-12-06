@@ -434,16 +434,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/indestructible-type/Besley",
+		"repository": "https://github.com/googlefonts/Besley",
 		"revision": "eb8b1b7f62f9f328e4be345d3e5928fefba3c38e"
 	},
 	"provenance": {
 		"directory": "ofl/besley",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "071dc12e07873ae0a582bc6bbe9d7093730349eb",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

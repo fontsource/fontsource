@@ -368,16 +368,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/stalinistone",
+		"revision": "3ca514581dd3870d61159669afa553f21fe60f97"
 	},
 	"provenance": {
 		"directory": "ofl/stalinistone",
 		"repository": "google/fonts",
-		"revision": "9c023901ef7169004ff23381143584b61cc60684",
+		"revision": "8331433e4aabfc0087dc11b16a5ba60d3be27493",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

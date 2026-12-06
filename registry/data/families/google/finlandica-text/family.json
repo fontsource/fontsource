@@ -623,10 +623,10 @@
 	"provenance": {
 		"directory": "ofl/finlandicatext",
 		"repository": "google/fonts",
-		"revision": "743327264da574f938665c8cf1aaa4d60c58b782",
+		"revision": "833ab3366522b84f0312c8c37f6361e186fc2665",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-17",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

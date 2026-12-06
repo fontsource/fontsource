@@ -428,16 +428,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/m4rc1e/Trocchi",
+		"repository": "https://github.com/googlefonts/Trocchi",
 		"revision": "543ac4fee3173ed80706c4caf5398b8bb3439ae1"
 	},
 	"provenance": {
 		"directory": "ofl/trocchi",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "29b875b5320219cb89541f1b44dd3ed4242bc009",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -18,5 +18,5 @@ The typeface's designers, Daniel Coull and Eino Korkala included eight [masters]
 
 To learn more, read:
 
-[Show your type melting over time like a glacier with Climate Crisis and its Year axis.](https://design.google/library/climate-crisis)  
+[Show your type melting over time like a glacier with Climate Crisis and its Year axis.](https://design.google/library/glacial-melt-font)  
 [Climate Crisis minisite](https://kampanjat.hs.fi/climatefont/)

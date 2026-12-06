@@ -462,16 +462,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/localremotetw/TASA-Typeface-Collection",
+		"repository": "https://github.com/googlefonts/TASA-Typeface-Collection",
 		"revision": "659e7c4a05cfa1e22b4317303fcd40d5ff3587a2"
 	},
 	"provenance": {
 		"directory": "ofl/tasaorbiter",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "b864064a25a55a16ee80390a56b6b9eff760518b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

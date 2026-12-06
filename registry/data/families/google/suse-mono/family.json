@@ -453,16 +453,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SUSE/suse-font",
+		"repository": "https://github.com/googlefonts/suse-font",
 		"revision": "7159afb2555b06d3a5c2f90e4d324e59e69c277d"
 	},
 	"provenance": {
 		"directory": "ofl/susemono",
 		"repository": "google/fonts",
-		"revision": "08a9e6da211f385f355b2a81f4d0d95ba3838061",
+		"revision": "91d5e57dfe1a008d8b046acccb58952875439ec9",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -507,15 +507,15 @@
 	},
 	"project": {
 		"repository": "https://github.com/clauseggers/Playfair",
-		"revision": "80a334101928546b04fa9e709ad4b2f11f8a9e10"
+		"revision": "439686b0f8b056caa5ccc181fd0ea8c4397229bb"
 	},
 	"provenance": {
 		"directory": "ofl/playfairdisplaysc",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "dd2a28f8775225ff6f68357fd6f1e28e7a93c63a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

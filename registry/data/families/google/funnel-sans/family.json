@@ -420,16 +420,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Dicotype/Funnel",
+		"repository": "https://github.com/googlefonts/Funnel",
 		"revision": "f9509ce0df3c344ddc454600baf77df54b83c379"
 	},
 	"provenance": {
 		"directory": "ofl/funnelsans",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "5ded8506f6808840e6ae3f9727022dd30d886b90",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

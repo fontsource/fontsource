@@ -528,16 +528,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Tural/Moderustic",
+		"repository": "https://github.com/googlefonts/Moderustic",
 		"revision": "6f0d4e1bbc8725b0e8b936a6ae94103f7104defa"
 	},
 	"provenance": {
 		"directory": "ofl/moderustic",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "2c1eee2d311cd565afe1502ec536c7ad0df09648",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

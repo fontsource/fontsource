@@ -373,16 +373,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/fontworks-fonts/Train",
+		"repository": "https://github.com/googlefonts/Train",
 		"revision": "2972a9857a8332c2af86b221799558c177ba9012"
 	},
 	"provenance": {
 		"directory": "ofl/trainone",
 		"repository": "google/fonts",
-		"revision": "fcfdecc1b1290d1a78142eec186ae6d58a43d86b",
+		"revision": "f745a5f1420b845a046fc82b80a3d85d194b7e70",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

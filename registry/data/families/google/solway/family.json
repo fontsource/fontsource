@@ -349,10 +349,10 @@
 	"provenance": {
 		"directory": "ofl/solway",
 		"repository": "google/fonts",
-		"revision": "b7343b2753a27bb04060a7d7b86c65ed17dacba4",
+		"revision": "986a8089ce76db1064d1baf745dcde8cde756f45",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-13",
 	"sources": [
 		{
 			"inspection": {

@@ -434,10 +434,10 @@
 	"provenance": {
 		"directory": "ofl/donegalone",
 		"repository": "google/fonts",
-		"revision": "35ac2a43c2481096a15de20a6e7132e051279171",
+		"revision": "84fac88650ee4d93f737ad6addb986508e784bef",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

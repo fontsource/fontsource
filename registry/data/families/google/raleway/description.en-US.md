@@ -2,7 +2,7 @@ Raleway is an elegant sans-serif typeface family. Initially designed by Matt McI
 
 It is a display face and the download features both old style and lining numerals, standard and discretionary ligatures, a pretty complete set of diacritics, as well as a stylistic alternate inspired by more geometric sans-serif typefaces than its neo-grotesque inspired default character set.
 
-It also has a sister family, [Raleway Dots](http://www.google.com/fonts/specimen/Raleway+Dots).
+It also has a sister family, [Raleway Dots](https://fonts.google.com/specimen/Raleway+Dots).
 
 More information can be found at [theleagueofmoveabletype.com/raleway](https://www.theleagueofmoveabletype.com/raleway) and [impallari.com/fonts/raleway](https://impallari.com/fonts/raleway/)
 

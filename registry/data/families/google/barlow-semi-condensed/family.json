@@ -478,16 +478,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/jpt/barlow",
+		"repository": "https://github.com/googlefonts/barlow",
 		"revision": "b4726ddf91525818e85e5fce111c285b9273d764"
 	},
 	"provenance": {
 		"directory": "ofl/barlowsemicondensed",
 		"repository": "google/fonts",
-		"revision": "3218ae2acc5bce7ccd97c477965b5b4094241fb0",
+		"revision": "a04e6ec99c9aed70c07bcefd8ef4de8b17673cdc",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

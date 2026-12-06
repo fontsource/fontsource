@@ -980,16 +980,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/batsimadz/Sankofa-Display",
+		"repository": "https://github.com/googlefonts/Sankofa-Display",
 		"revision": "078848b9058a9e51b36ac4602c7c7424d34bef21"
 	},
 	"provenance": {
 		"directory": "ofl/sankofadisplay",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "d9de6493daa7f4fd06997f04be583ef9067f8930",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

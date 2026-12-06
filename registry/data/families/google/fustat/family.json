@@ -447,16 +447,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/Kief-Type-Foundry/Fustat",
+		"repository": "https://github.com/googlefonts/Fustat",
 		"revision": "642499b606f79bc6c25e63a4f8335a40afd96a13"
 	},
 	"provenance": {
 		"directory": "ofl/fustat",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "f769e79b0a8fd69f3e6eaca87e4959b4f8b26646",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

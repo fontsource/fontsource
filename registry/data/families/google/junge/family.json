@@ -342,16 +342,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/junge",
-		"revision": "1753e7a229f48ac314ad3c54da9fcfb2d7946f75"
+		"repository": "https://github.com/googlefonts/junge",
+		"revision": "bf830898b0c0e33d2c5bfcdc3fb4c64d71920bcb"
 	},
 	"provenance": {
 		"directory": "ofl/junge",
 		"repository": "google/fonts",
-		"revision": "c9551847e6a770df4a97a01dfc2b6634dddb26f8",
+		"revision": "1b0b7b2fc06b6bb906df20fd06e1a0cf51eec331",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

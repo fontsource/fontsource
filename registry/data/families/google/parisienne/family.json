@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/parisienne",
+		"revision": "2eca5ed2015f55ce00e7b2fac88a76f1a14db260"
 	},
 	"provenance": {
 		"directory": "ofl/parisienne",
 		"repository": "google/fonts",
-		"revision": "f8991dec47f9c2f15a74a1ab131bdf5f1b2fc095",
+		"revision": "816c0221c70e4ceee577414378031924a2c802e9",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

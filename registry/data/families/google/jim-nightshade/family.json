@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/jimnightshade",
-		"revision": "a04375d8b6c564c11f00a67fa5df1d7bf446527f"
+		"repository": "https://github.com/googlefonts/jimnightshade",
+		"revision": "11a5210e11c6bc2c988773016f3c951bfe8c64a4"
 	},
 	"provenance": {
 		"directory": "ofl/jimnightshade",
 		"repository": "google/fonts",
-		"revision": "52283b6467a89cfe102343f6653b459e0dc84282",
+		"revision": "8d89eae282c8c31dad1b66d5cdade256ab5c63e7",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

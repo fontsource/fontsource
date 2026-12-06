@@ -384,16 +384,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/reeniebeanie",
+		"revision": "ffb157a38ce647753f039a23756598ac6ab6c5ed"
 	},
 	"provenance": {
 		"directory": "ofl/reeniebeanie",
 		"repository": "google/fonts",
-		"revision": "108bb102d8fd512ca807530c250d4c7cbc32f83e",
+		"revision": "8ab0ff7a475b42d7b3c75096b28cc08e866bb6c6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

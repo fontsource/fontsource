@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/duartp/gloock",
+		"repository": "https://github.com/googlefonts/gloock",
 		"revision": "de92978ce821ae0cba86954b4c46abc70486981d"
 	},
 	"provenance": {
 		"directory": "ofl/gloock",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "caba1242c419a3506dec1f0fa1b8843c9cdd5700",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

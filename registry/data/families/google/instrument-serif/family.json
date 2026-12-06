@@ -420,16 +420,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Instrument/instrument-serif",
+		"repository": "https://github.com/googlefonts/instrument-serif",
 		"revision": "65c0ef225f386a3c7e87570a4aa9cc0262c2fd81"
 	},
 	"provenance": {
 		"directory": "ofl/instrumentserif",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "a313704ad294d2cf73bba5b12a3ce91464d1e520",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/wallpoet",
+		"revision": "4d4a51f7dfc130ff487abc51e88a6844622c743c"
 	},
 	"provenance": {
 		"directory": "ofl/wallpoet",
 		"repository": "google/fonts",
-		"revision": "f8b259b4dc5ffea8e3a328f68c8cb54083ddc5f0",
+		"revision": "2fe1e8c6b137fb13041a7cfca6fdcd8a910ea4dc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-02",
 	"sources": [
 		{
 			"inspection": {

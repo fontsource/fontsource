@@ -444,10 +444,10 @@
 	"provenance": {
 		"directory": "ofl/novamono",
 		"repository": "google/fonts",
-		"revision": "ec5151d3aeafafd7ad0eecc0df9e73aaad2af2a3",
+		"revision": "722c08fc1c33743cf176c9a15ab78f1fd5c23d76",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -466,7 +466,7 @@
 				"weight": 400
 			},
 			"path": "ofl/novamono/NovaMono.ttf",
-			"sha256": "648eadb6648c0801b186d3dcef60ee6aa84a791b1e09c726935c0712508b4807",
+			"sha256": "972003afed7bf63cbc20c83f06899354ebaf006a3a9fdcd40ef228cc1df55ae9",
 			"size": 302380,
 			"variant": {
 				"style": "normal",

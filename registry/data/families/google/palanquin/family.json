@@ -436,10 +436,10 @@
 	"provenance": {
 		"directory": "ofl/palanquin",
 		"repository": "google/fonts",
-		"revision": "60ce0822632a16c1c4662a7fccd0b3730e1626f8",
+		"revision": "ec72dd15907ce52a96d901ff91795fccbab0bae0",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

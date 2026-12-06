@@ -448,16 +448,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/SplineSansMono",
+		"repository": "https://github.com/googlefonts/SplineSansMono",
 		"revision": "b167db03b7d7ae754bf7071c13415e7aeee7d073"
 	},
 	"provenance": {
 		"directory": "ofl/splinesansmono",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "fae8efcc1046998bcfda201e44da94194284228c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

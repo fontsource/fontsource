@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/hanaleifill",
-		"revision": "1df8f49232e80f4f17d8a5eb9fc55c90a3214f61"
+		"repository": "https://github.com/googlefonts/hanaleifill",
+		"revision": "ddf4f849d6ed523f41b811965b836fa3795c7c41"
 	},
 	"provenance": {
 		"directory": "ofl/hanaleifill",
 		"repository": "google/fonts",
-		"revision": "387645393c2d057a4837857c08bda3590a9bce41",
+		"revision": "388a2b7ffb003f4ccfbc725966d4ea768b58534a",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

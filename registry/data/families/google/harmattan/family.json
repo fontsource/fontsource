@@ -379,16 +379,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/silnrsi/font-harmattan",
+		"repository": "https://github.com/googlefonts/font-harmattan",
 		"revision": "b8d089bdb2cf97351cff63beaa9d68a6273dcc42"
 	},
 	"provenance": {
 		"directory": "ofl/harmattan",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "bf6504d8c98bfd510cd0c460fbcd1f16db73d928",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

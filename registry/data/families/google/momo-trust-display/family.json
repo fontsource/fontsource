@@ -422,16 +422,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/typeassociates/MomoTrustDisplay",
+		"repository": "https://github.com/googlefonts/MomoTrustDisplay",
 		"revision": "33a85fe93dfe2ee4ee1cc0fe853f08b6a12d1815"
 	},
 	"provenance": {
 		"directory": "ofl/momotrustdisplay",
 		"repository": "google/fonts",
-		"revision": "0a7e6dd60f5c3cd8ee9e0d9156b2519bacdfca69",
+		"revision": "650cf07df772e79f53411700dea1a185e2500664",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

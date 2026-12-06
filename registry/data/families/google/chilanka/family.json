@@ -349,16 +349,16 @@
 	},
 	"primaryScript": "Mlym",
 	"project": {
-		"repository": "https://github.com/smc/Chilanka",
+		"repository": "https://github.com/googlefonts/Chilanka",
 		"revision": "4688e5c6fcfb5ccf8fc9f28dedaa15b2eacbe8e9"
 	},
 	"provenance": {
 		"directory": "ofl/chilanka",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "c99a13fb3910adf6c9aa81bc453f1c090fc5dd65",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

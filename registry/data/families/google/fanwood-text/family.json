@@ -445,16 +445,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/theleagueof/fanwood",
+		"repository": "https://github.com/googlefonts/fanwood",
 		"revision": "cbaaed9704e7d37d3dcdbdf0b472e9efd0e39432"
 	},
 	"provenance": {
 		"directory": "ofl/fanwoodtext",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "0ec469c585390538fd98e10e41032afbb3cbd923",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

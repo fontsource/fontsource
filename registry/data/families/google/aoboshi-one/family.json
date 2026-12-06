@@ -361,16 +361,16 @@
 	},
 	"primaryScript": "Hira",
 	"project": {
-		"repository": "https://github.com/matsuba723/Aoboshi",
+		"repository": "https://github.com/googlefonts/Aoboshi",
 		"revision": "97f6481745f4184f60e61a9a628e48f7ea5bdcf2"
 	},
 	"provenance": {
 		"directory": "ofl/aoboshione",
 		"repository": "google/fonts",
-		"revision": "a41f240bf4404f1da7926b4f0b1ee65a8cc449fb",
+		"revision": "a11261a486347e173aba49c3c7a4b32f6e830bcc",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

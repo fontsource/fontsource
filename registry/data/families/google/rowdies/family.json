@@ -492,16 +492,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/magictype/rowdies",
+		"repository": "https://github.com/googlefonts/rowdies",
 		"revision": "4703538d6102c2b5eb8fdcb126a6eaaa509f0d06"
 	},
 	"provenance": {
 		"directory": "ofl/rowdies",
 		"repository": "google/fonts",
-		"revision": "5be6da8d93d89527dc0ddaba7f901e1c5e0c172a",
+		"revision": "17c52590eb8d9bb20a552d1724cc1d76a9d90e61",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

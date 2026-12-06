@@ -526,10 +526,10 @@
 	"provenance": {
 		"directory": "ofl/firamono",
 		"repository": "google/fonts",
-		"revision": "d74f7e8db499e84477ad0af4140ad25cf573091c",
+		"revision": "4c89430f86c811a3522161890da7b63894e1117c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

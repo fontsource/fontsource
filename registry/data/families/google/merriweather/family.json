@@ -1067,16 +1067,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/EbenSorkin/Merriweather4",
+		"repository": "https://github.com/googlefonts/Merriweather4",
 		"revision": "e586023aa0fe1dba9a7d4ec80fa8b9e546cb7ecf"
 	},
 	"provenance": {
 		"directory": "ofl/merriweather",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "049d60dbf999a09f433c507a102304b4fd7aa0b1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

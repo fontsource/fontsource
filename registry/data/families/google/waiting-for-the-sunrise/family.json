@@ -394,10 +394,10 @@
 	"provenance": {
 		"directory": "ofl/waitingforthesunrise",
 		"repository": "google/fonts",
-		"revision": "a3f54021b4d9b5d97fea68221755d0f75a96ea75",
+		"revision": "dbcaf1e145def992887aa492d48cce1a865b32ff",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

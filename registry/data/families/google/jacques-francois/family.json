@@ -348,10 +348,10 @@
 	"provenance": {
 		"directory": "ofl/jacquesfrancois",
 		"repository": "google/fonts",
-		"revision": "dc1676f820b7e22bf5755a95f4d52cdf318012a0",
+		"revision": "99929abaa627d492a1f051a72a720b6e4cfba353",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-02",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

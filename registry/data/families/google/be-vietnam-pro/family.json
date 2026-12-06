@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/bettergui/BeVietnamPro",
+		"repository": "https://github.com/googlefonts/BeVietnamPro",
 		"revision": "804e62d81abbbcdcce5686069c69b41b8c245192"
 	},
 	"provenance": {
 		"directory": "ofl/bevietnampro",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "beb9d301cb48781efa4443109be639bd0615ab8c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -548,10 +548,10 @@
 	"provenance": {
 		"directory": "ofl/robotoflex",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "ea38d571f5afd617cab890d5e86377c75ced3e99",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -661,7 +661,7 @@
 					"min": 100
 				}
 			},
-			"path": "ofl/robotoflex/RobotoFlex[GRAD,XOPQ,XTRA,YOPQ,YTAS,YTDE,YTFI,YTLC,YTUC,opsz,slnt,wdth,wght].ttf",
+			"path": "ofl/robotoflex/RobotoFlex[GRAD,opsz,slnt,wdth,wght].ttf",
 			"sha256": "9b523f7d82593df0107173849ebb8c817471a1df4b4fb2c3cbf40cfd810c8281",
 			"size": 1787292,
 			"variant": {

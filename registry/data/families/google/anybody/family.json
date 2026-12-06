@@ -502,16 +502,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Etcetera-Type-Co/Anybody",
+		"repository": "https://github.com/googlefonts/Anybody",
 		"revision": "fe7b55cf9d1563348ad95ac8e05f43b81a420c31"
 	},
 	"provenance": {
 		"directory": "ofl/anybody",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "305b4aa748a24b1ce82deeb1d2e297611f3aa042",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

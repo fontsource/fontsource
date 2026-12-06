@@ -351,16 +351,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/walterturncoat",
+		"revision": "62e29daafc554f85629ffccf45fe986053909262"
 	},
 	"provenance": {
 		"directory": "apache/walterturncoat",
 		"repository": "google/fonts",
-		"revision": "5b59f48db4fdcacdd5bbcd50100d7f40864d4c57",
+		"revision": "a91a6a0c3207570aa1016431b3a3046abfa4a4f6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

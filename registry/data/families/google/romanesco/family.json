@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/romanesco",
+		"revision": "e0e598501252b27bbb58adb25ecf60e554f5cc9b"
 	},
 	"provenance": {
 		"directory": "ofl/romanesco",
 		"repository": "google/fonts",
-		"revision": "7effd096aee8db9d11c4ab54c0e0a27ef4845c4e",
+		"revision": "3c6afd2ff73232d178264bb2ef6d2da5ca7609fc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

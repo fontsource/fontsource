@@ -497,16 +497,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Archivo",
+		"repository": "https://github.com/googlefonts/Archivo",
 		"revision": "b5d63988ce19d044d3e10362de730af00526b672"
 	},
 	"provenance": {
 		"directory": "ofl/archivo",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "56384eb502e39b51e8f286b4655f1414241b9e93",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

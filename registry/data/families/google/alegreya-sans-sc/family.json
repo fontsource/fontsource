@@ -588,10 +588,10 @@
 	"provenance": {
 		"directory": "ofl/alegreyasanssc",
 		"repository": "google/fonts",
-		"revision": "d0ca27ed3e1916321be3dd6981edf62fda40f7e5",
+		"revision": "1e158736471f6d4c15de48d802bc8333e180f04d",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

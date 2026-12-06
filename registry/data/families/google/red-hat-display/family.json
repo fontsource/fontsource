@@ -448,16 +448,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/RedHatOfficial/RedHatFont",
+		"repository": "https://github.com/googlefonts/RedHatFont",
 		"revision": "32287097803f6c58136b60bc7a4a594a7fcbd689"
 	},
 	"provenance": {
 		"directory": "ofl/redhatdisplay",
 		"repository": "google/fonts",
-		"revision": "1c8f1b3d49a1493f75be555d8eea24e8ae113a2b",
+		"revision": "83df0b8fc0ec29f9f364076866881de40ddd60ac",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

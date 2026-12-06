@@ -513,16 +513,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Manuale",
+		"repository": "https://github.com/googlefonts/Manuale",
 		"revision": "20a5ab6a0da1c8cb56916d843e50db0ad6b6dfd3"
 	},
 	"provenance": {
 		"directory": "ofl/manuale",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "505ed417855ace3d5933e8cd81f063f31a6981d6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

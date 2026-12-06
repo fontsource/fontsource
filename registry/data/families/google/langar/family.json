@@ -424,16 +424,16 @@
 	},
 	"primaryScript": "Guru",
 	"project": {
-		"repository": "https://github.com/typeland/Langar",
+		"repository": "https://github.com/googlefonts/Langar",
 		"revision": "82c844e60ab055cef1169f7825bc119ea3bd5090"
 	},
 	"provenance": {
 		"directory": "ofl/langar",
 		"repository": "google/fonts",
-		"revision": "e2332cf862ac3145c0ee5f24f04f4c1819b2410b",
+		"revision": "81a025718a7f781225174b5dc865e3b22838e8bd",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

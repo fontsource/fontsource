@@ -346,16 +346,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/docrepair-fonts/lugrasimo-fonts",
+		"repository": "https://github.com/googlefonts/lugrasimo-fonts",
 		"revision": "40395a6877a6bcdfe74deb2a7e355c0a4c7228e7"
 	},
 	"provenance": {
 		"directory": "ofl/lugrasimo",
 		"repository": "google/fonts",
-		"revision": "e068b8bc2ce3581ad3a18320887e2a0a844d37c6",
+		"revision": "c9d3fa6fe38828dcf7c379d2331a316e880da47d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

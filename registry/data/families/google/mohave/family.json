@@ -411,16 +411,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/tokotype/Mohave-Typefaces",
+		"repository": "https://github.com/googlefonts/Mohave-Typefaces",
 		"revision": "703dda9b4da22ec66dd2a09cc492f6228401147a"
 	},
 	"provenance": {
 		"directory": "ofl/mohave",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "925e60a21772a50613dcf626f2c34643e801c56b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/mrdafoe",
+		"revision": "eb7a5c36716fc5db330275bd2110f6c7a5d938f8"
 	},
 	"provenance": {
 		"directory": "ofl/mrdafoe",
 		"repository": "google/fonts",
-		"revision": "f88c63570341ec1b63e2b3d825865f2bcf07b97c",
+		"revision": "a99fe31b6b2cbcb0481ad633abe5d996a9399344",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

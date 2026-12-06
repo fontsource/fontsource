@@ -424,16 +424,16 @@
 	},
 	"primaryScript": "Hebr",
 	"project": {
-		"repository": "https://github.com/TypeTogether/Playpen-Sans",
+		"repository": "https://github.com/googlefonts/Playpen-Sans",
 		"revision": "12483714650a12591e1914cad7d123e2cadc45e9"
 	},
 	"provenance": {
 		"directory": "ofl/playpensanshebrew",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "efaac6f6891370fe380336125152961922fcb112",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

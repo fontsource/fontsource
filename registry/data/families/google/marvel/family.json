@@ -320,16 +320,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/marvel",
+		"revision": "f290b8dc764ccf89a726ab32c046574313c766dc"
 	},
 	"provenance": {
 		"directory": "ofl/marvel",
 		"repository": "google/fonts",
-		"revision": "3cf487942f493e5b164cff52a1124d51c9716f19",
+		"revision": "10c7a47e15aee53192e8b9bc0303a50dee823985",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

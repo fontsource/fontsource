@@ -345,27 +345,27 @@
 		"zu_Latn"
 	],
 	"license": {
-		"attribution": "Copyright (c) 2002-2022, SIL International (http://www.sil.org/),\nwith Reserved Font Names \"Namdhinggo\" and \"SIL\".",
+		"attribution": "Copyright (c) 2002-2026, SIL Global (https://www.sil.org/)",
 		"id": "OFL-1.1",
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"primaryScript": "Limb",
 	"project": {
 		"repository": "https://github.com/silnrsi/font-namdhinggo",
-		"revision": "2c6ac797b061941d1f46c980910982b1b1f240ab"
+		"revision": "0523659e8977e19df1776ac9b67b52c43f92d034"
 	},
 	"provenance": {
 		"directory": "ofl/namdhinggo",
 		"repository": "google/fonts",
-		"revision": "3bdc6ce2fbe93ea23e2ee668a436207e5c730279",
+		"revision": "a98ab6746bc566dcb4196bac28328b59eb174eff",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-08-28",
 	"sources": [
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 366,
+				"codepoints": 367,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -375,19 +375,22 @@
 					],
 					"gsub": [
 						"ccmp",
-						"rlig"
+						"rlig",
+						"ss18",
+						"ss19",
+						"ss20"
 					]
 				},
-				"fontVersion": "Version 3.001",
-				"glyphs": 451,
+				"fontVersion": "Version 3.200",
+				"glyphs": 450,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
+				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0964-0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
 				"weight": 700
 			},
 			"path": "ofl/namdhinggo/Namdhinggo-Bold.ttf",
-			"sha256": "69523d079c45e6dbc82f9000c505b7a90b0b804cf705cb8864a5031c46b93c61",
-			"size": 86260,
+			"sha256": "f5f5e94c1879fe1de3f235ce8c206ad0cfea077fdc0e29077322b6c0c6f5623f",
+			"size": 86956,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -396,7 +399,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 366,
+				"codepoints": 367,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -406,19 +409,22 @@
 					],
 					"gsub": [
 						"ccmp",
-						"rlig"
+						"rlig",
+						"ss18",
+						"ss19",
+						"ss20"
 					]
 				},
-				"fontVersion": "Version 3.001",
-				"glyphs": 451,
+				"fontVersion": "Version 3.200",
+				"glyphs": 450,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
+				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0964-0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
 				"weight": 800
 			},
 			"path": "ofl/namdhinggo/Namdhinggo-ExtraBold.ttf",
-			"sha256": "7a0780a1d6b3df02d13c03427dff4fd518d514b829258cf4146d36e78d9c2178",
-			"size": 86576,
+			"sha256": "f13b047110c2e9b8fa7b284f41987de63d63be7c98fd51d4ae02cf1d3bf45344",
+			"size": 87240,
 			"variant": {
 				"style": "normal",
 				"weight": 800
@@ -427,7 +433,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 366,
+				"codepoints": 367,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -437,19 +443,22 @@
 					],
 					"gsub": [
 						"ccmp",
-						"rlig"
+						"rlig",
+						"ss18",
+						"ss19",
+						"ss20"
 					]
 				},
-				"fontVersion": "Version 3.001",
-				"glyphs": 451,
+				"fontVersion": "Version 3.200",
+				"glyphs": 450,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
+				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0964-0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
 				"weight": 500
 			},
 			"path": "ofl/namdhinggo/Namdhinggo-Medium.ttf",
-			"sha256": "c37b90c812c6679eca031d49eab12b499ffd5d66f9845edc0b4ce877a72c69e3",
-			"size": 85496,
+			"sha256": "7c5cf0f5f2eb15884e48017f1fe284b60a16c720d6e6e83253b546b6049ce833",
+			"size": 86204,
 			"variant": {
 				"style": "normal",
 				"weight": 500
@@ -458,7 +467,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 366,
+				"codepoints": 367,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -468,19 +477,22 @@
 					],
 					"gsub": [
 						"ccmp",
-						"rlig"
+						"rlig",
+						"ss18",
+						"ss19",
+						"ss20"
 					]
 				},
-				"fontVersion": "Version 3.001",
-				"glyphs": 451,
+				"fontVersion": "Version 3.200",
+				"glyphs": 450,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
+				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0964-0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
 				"weight": 400
 			},
 			"path": "ofl/namdhinggo/Namdhinggo-Regular.ttf",
-			"sha256": "fdf20478b42495053869abe4d8a16d273e418e3a343f5261a1e48770912b7e5a",
-			"size": 85124,
+			"sha256": "d0911a345fed5a8b1de1b7db5a6fbed08df4fca5560358613310d7db0ff5d1de",
+			"size": 85768,
 			"variant": {
 				"style": "normal",
 				"weight": 400
@@ -489,7 +501,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 366,
+				"codepoints": 367,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -499,19 +511,22 @@
 					],
 					"gsub": [
 						"ccmp",
-						"rlig"
+						"rlig",
+						"ss18",
+						"ss19",
+						"ss20"
 					]
 				},
-				"fontVersion": "Version 3.001",
-				"glyphs": 451,
+				"fontVersion": "Version 3.200",
+				"glyphs": 450,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
+				"unicodeRange": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D0, U+02D8-02DD, U+034F, U+03A9, U+03C0, U+0964-0965, U+1900-191E, U+1920-192B, U+1930-193B, U+1940, U+1944-194F, U+2000-200D, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026-2029, U+202F-2030, U+2039-203A, U+2044, U+2060, U+2074, U+20A8, U+20AC, U+20B9, U+2122, U+2126, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2423, U+25CA, U+25CC, U+F130-F131, U+FB01-FB02, U+FE00-FE0F, U+FEFF, U+FFFC-FFFD",
 				"weight": 600
 			},
 			"path": "ofl/namdhinggo/Namdhinggo-SemiBold.ttf",
-			"sha256": "62604448b98a7e364ca1eb321c64b34b28884581cb6d2edf1b6455a58cc8f764",
-			"size": 85536,
+			"sha256": "df1294e727f8011eb1649cc84adb6791b806b47ef0daaa3df6b39cfadfddd00f",
+			"size": 86244,
 			"variant": {
 				"style": "normal",
 				"weight": 600

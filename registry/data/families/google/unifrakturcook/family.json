@@ -352,16 +352,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/unifrakturcook",
+		"revision": "9e76e3479753592b8a77e5c2af1b04e6f97de332"
 	},
 	"provenance": {
 		"directory": "ofl/unifrakturcook",
 		"repository": "google/fonts",
-		"revision": "fa02673f3b360ca4b9a8ba4f6d5a4aeb59eecd32",
+		"revision": "872c8c89ea338b5aa163332364f256feb94b1864",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

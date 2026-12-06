@@ -192,16 +192,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Preahvihear",
+		"repository": "https://github.com/googlefonts/Preahvihear",
 		"revision": "86b9102c4580df7b52e3320d835ab2ded591dd15"
 	},
 	"provenance": {
 		"directory": "ofl/preahvihear",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "e2d47f11239fd18ef0f927a488c8a9db1232552d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

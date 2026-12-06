@@ -388,16 +388,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/swankyandmoomoo",
+		"revision": "2a7b182ac1edaea442e548757e1c314f2d07aafe"
 	},
 	"provenance": {
 		"directory": "ofl/swankyandmoomoo",
 		"repository": "google/fonts",
-		"revision": "78903d445cfb62e7b7611fc65e52f9aee66bcd6c",
+		"revision": "856504180d2d8a79bfdffa20665ec1350613525f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

@@ -843,16 +843,16 @@
 	"primaryLanguage": "yue_Hant",
 	"primaryScript": "Hant",
 	"project": {
-		"repository": "https://github.com/MoonlitOwen/ChocolateSans",
+		"repository": "https://github.com/googlefonts/ChocolateSans",
 		"revision": "624ecb8064d34258383bcbb08521f9fa2af00124"
 	},
 	"provenance": {
 		"directory": "ofl/chocolateclassicalsans",
 		"repository": "google/fonts",
-		"revision": "34b6d652b373045772f5f1558e291ad1dd295f7c",
+		"revision": "9bf0865b2914b1d94433efae7e267f4d1764576b",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-02",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

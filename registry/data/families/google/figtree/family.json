@@ -422,16 +422,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/erikdkennedy/figtree",
+		"repository": "https://github.com/googlefonts/figtree",
 		"revision": "032dfa7fe219ef3a02890d6d3add84eacc9aebfe"
 	},
 	"provenance": {
 		"directory": "ofl/figtree",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "979fa3c1cbe8271f2e435dc57a78d35e46944159",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

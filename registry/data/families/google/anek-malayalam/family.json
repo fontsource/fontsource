@@ -345,16 +345,16 @@
 	},
 	"primaryScript": "Mlym",
 	"project": {
-		"repository": "https://github.com/EkType/Anek",
+		"repository": "https://github.com/googlefonts/Anek",
 		"revision": "34074c6b406f4112e20c7ad10254a6e954d0324b"
 	},
 	"provenance": {
 		"directory": "ofl/anekmalayalam",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "6eb1896e333a539d53f5b9dc1bce5bf37c2357dc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

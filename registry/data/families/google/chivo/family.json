@@ -518,16 +518,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Chivo",
+		"repository": "https://github.com/googlefonts/Chivo",
 		"revision": "d98623c96068cd02fbe9f22982d4b0504be8b851"
 	},
 	"provenance": {
 		"directory": "ofl/chivo",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "5575b97c33f314b10cf84bbd37ba0a28618b202e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

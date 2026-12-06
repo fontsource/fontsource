@@ -532,16 +532,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/bettergui/ViaodaLibre",
+		"repository": "https://github.com/googlefonts/ViaodaLibre",
 		"revision": "a0d8da9d47c56c3ee53f9ca954b025734975a657"
 	},
 	"provenance": {
 		"directory": "ofl/viaodalibre",
 		"repository": "google/fonts",
-		"revision": "7048826f842a378812c450daa8c001b26dd2f115",
+		"revision": "041846d33a0576d55570916f578df507f4f57e78",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

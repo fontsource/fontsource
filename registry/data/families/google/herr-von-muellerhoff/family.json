@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/herrvonmuellerhoff",
+		"revision": "174d55adb68e0ef4f6622ddf06b555703c15a899"
 	},
 	"provenance": {
 		"directory": "ofl/herrvonmuellerhoff",
 		"repository": "google/fonts",
-		"revision": "282027948c8010cc0edcb5d1b3481754e3cb9cc6",
+		"revision": "85b236df5beb592e0ef7873e789c755f0a1675ca",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

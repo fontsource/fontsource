@@ -434,10 +434,10 @@
 	"provenance": {
 		"directory": "ofl/doppioone",
 		"repository": "google/fonts",
-		"revision": "f8cf0d02f4edd07bbbbed39fef2f9b7f825be2f3",
+		"revision": "014d969b61d9c3330636adfc2581c5240e6519d3",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

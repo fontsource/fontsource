@@ -412,16 +412,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/lovedbytheking",
+		"revision": "0ccebbea77c0f1354689fb8a0c6ae2c10be94f2e"
 	},
 	"provenance": {
 		"directory": "ofl/lovedbytheking",
 		"repository": "google/fonts",
-		"revision": "9bb9e9d4915ebaa1979b6185d24ed9606efea889",
+		"revision": "a4e4391500d41ee7b762e63dd1092204b3313763",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

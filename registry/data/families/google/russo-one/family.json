@@ -406,16 +406,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/russoone",
+		"revision": "c3624ce1f3553320cc4383eedb77ae4812b7533a"
 	},
 	"provenance": {
 		"directory": "ofl/russoone",
 		"repository": "google/fonts",
-		"revision": "4adee181a4deb534a57245053f4102831c481890",
+		"revision": "14f3bd097a44db854285fae061ae0fe6eb1a583b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

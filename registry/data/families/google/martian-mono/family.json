@@ -493,16 +493,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/evilmartians/mono",
+		"repository": "https://github.com/googlefonts/mono",
 		"revision": "17865aac562a1a800888de6604f7251f135cf3b5"
 	},
 	"provenance": {
 		"directory": "ofl/martianmono",
 		"repository": "google/fonts",
-		"revision": "c8bba5c4a69195e4fabc69d75136814c65fe0cf5",
+		"revision": "5034a27cd7447fc3441413769351ea479e4c2ee2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

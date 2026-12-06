@@ -343,16 +343,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/oleoscript",
+		"revision": "0fbf768464195921911506ac127ae6a22c990e20"
 	},
 	"provenance": {
 		"directory": "ofl/oleoscript",
 		"repository": "google/fonts",
-		"revision": "fbd77f5632e1fab240a0a6b41f98d4744e60cdd6",
+		"revision": "6ca2aea317e3f1ca4543892d06d2214b7570cb11",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -435,10 +435,10 @@
 	"provenance": {
 		"directory": "ofl/courgette",
 		"repository": "google/fonts",
-		"revision": "801436966114aa59ed4e9805c135b7790afa20de",
+		"revision": "83877beb499f409b4ffded3f73b516ec057a1e07",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

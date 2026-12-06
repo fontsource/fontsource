@@ -439,16 +439,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/DylanYoungKoto/Stack-Sans",
+		"repository": "https://github.com/googlefonts/Stack-Sans",
 		"revision": "4b62a2ddf8c2ff3bb1c31bfe97c8fa3aab26a0cd"
 	},
 	"provenance": {
 		"directory": "ofl/stacksansheadline",
 		"repository": "google/fonts",
-		"revision": "020fca818a0cc1b39cbeb12f59410cad7b084947",
+		"revision": "ac5549e5cd2a5a80aecded19af726b3ffcc647bf",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

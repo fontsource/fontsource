@@ -714,16 +714,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Fruktur",
+		"repository": "https://github.com/googlefonts/Fruktur",
 		"revision": "0f8b79b91438420d4c158890cb28bcb1eef407a0"
 	},
 	"provenance": {
 		"directory": "ofl/fruktur",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "f051e33ef628a8981dabef283db695af61801a9c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

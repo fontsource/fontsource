@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/engagement",
-		"revision": "4a28e79422bbd98791c29adff6630d14f620ffd3"
+		"repository": "https://github.com/googlefonts/engagement",
+		"revision": "ac44547ef4762d575caa21f6419c976cd7d035b2"
 	},
 	"provenance": {
 		"directory": "ofl/engagement",
 		"repository": "google/fonts",
-		"revision": "c0da1d694f81baec07de8b94d6b781cfad64af8f",
+		"revision": "0cb058cc84ce485829080aa904a37d80da504589",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

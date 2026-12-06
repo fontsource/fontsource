@@ -436,16 +436,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/petrvanblokland/TYPETR-Bitcount",
+		"repository": "https://github.com/googlefonts/TYPETR-Bitcount",
 		"revision": "89e7994f73b7f5ced80e7cf493d40be9e66ff82f"
 	},
 	"provenance": {
 		"directory": "ofl/bitcountpropsingleink",
 		"repository": "google/fonts",
-		"revision": "3d5223b13fa41445313611b575a51c9cad0d7291",
+		"revision": "57fdae5edd85816115c6b959ef81727ddcc13a3d",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-21",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

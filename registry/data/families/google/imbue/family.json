@@ -481,16 +481,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Etcetera-Type-Co/Imbue",
+		"repository": "https://github.com/googlefonts/Imbue",
 		"revision": "41b16f3fd61d33cacad0e579c35ef9566817184b"
 	},
 	"provenance": {
 		"directory": "ofl/imbue",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "69bc66829255240a2980b8d9959f28986c9c9bd6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

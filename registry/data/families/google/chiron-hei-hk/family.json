@@ -845,16 +845,16 @@
 	"primaryLanguage": "yue_Hant",
 	"primaryScript": "Hant",
 	"project": {
-		"repository": "https://github.com/chiron-fonts/chiron-hei-hk",
+		"repository": "https://github.com/googlefonts/chiron-hei-hk",
 		"revision": "5d80c2cecb7d0d702c23b4caa71e524b030d99d5"
 	},
 	"provenance": {
 		"directory": "ofl/chironheihk",
 		"repository": "google/fonts",
-		"revision": "4d9f95cfb10739fffa0a92897b6c2abc6db61dc2",
+		"revision": "830b6bdd818c766b3e9fa2fb54416a01dedcab37",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

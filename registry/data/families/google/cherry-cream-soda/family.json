@@ -350,16 +350,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/cherrycreamsoda",
-		"revision": "d378933eaf1dcc111ad2599e41014cb15fbd3788"
+		"repository": "https://github.com/googlefonts/cherrycreamsoda",
+		"revision": "607ffcb94357db224d89e019a077da33ebcfff98"
 	},
 	"provenance": {
 		"directory": "apache/cherrycreamsoda",
 		"repository": "google/fonts",
-		"revision": "043d09f76a7f7e2d7fb98b0114c37d9a1550aa02",
+		"revision": "8f4c3d8bbdf61006376a503656f0084f7b7c663f",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

@@ -406,16 +406,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/prostoone",
+		"revision": "3791f69d7f70c8b512584cb3d5ccf1ce4ff6670e"
 	},
 	"provenance": {
 		"directory": "ofl/prostoone",
 		"repository": "google/fonts",
-		"revision": "a60ae7789234645296dac4a39527064ca974c248",
+		"revision": "da2532c0b6dec7e15489ac7cc05c797e0dc6dcb6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

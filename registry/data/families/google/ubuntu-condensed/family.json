@@ -532,10 +532,10 @@
 	"provenance": {
 		"directory": "ufl/ubuntucondensed",
 		"repository": "google/fonts",
-		"revision": "10b6b75ec3020d11aff5085a8a10d271fb0d9439",
+		"revision": "4ce28e0cfdf7876c3ab6f2cbb88ac5b15b76af5f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

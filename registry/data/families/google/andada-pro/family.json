@@ -523,16 +523,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/huertatipografica/Andada-Pro",
+		"repository": "https://github.com/googlefonts/Andada-Pro",
 		"revision": "a0b87b947003dee6c615809d3eebc8c1334dc575"
 	},
 	"provenance": {
 		"directory": "ofl/andadapro",
 		"repository": "google/fonts",
-		"revision": "aa920426327be57b246fcf3af7475210fc453a54",
+		"revision": "26caa1e126ccad6af7f5603900a2114f8b796518",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

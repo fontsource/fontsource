@@ -515,10 +515,10 @@
 	"provenance": {
 		"directory": "ofl/xmind",
 		"repository": "google/fonts",
-		"revision": "79b80491c6d04c1868c482af411e6e13b530b4b8",
+		"revision": "25cd50ac27a0f8133572cc322fde4ea1ead9d6f7",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-18",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

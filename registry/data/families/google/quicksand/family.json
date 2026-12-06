@@ -512,16 +512,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/ThomasJockin/QuicksandFamily",
+		"repository": "https://github.com/googlefonts/QuicksandFamily",
 		"revision": "02ead1c009102a433b9cd155f611df1e5f49bd9c"
 	},
 	"provenance": {
 		"directory": "ofl/quicksand",
 		"repository": "google/fonts",
-		"revision": "e3b5462bdd8153237ad58a3766d456d89c6a2f48",
+		"revision": "077a77f3f3e46228fd51d5d9bf09e9d4bb73eb0e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

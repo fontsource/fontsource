@@ -563,16 +563,16 @@
 		"url": "https://ubuntu.com/legal/font-licence"
 	},
 	"project": {
-		"repository": "https://github.com/canonical/Ubuntu-Sans-Mono-fonts",
+		"repository": "https://github.com/googlefonts/Ubuntu-Sans-Mono-fonts",
 		"revision": "5f47c8f963e2863468e49d2bb5bb6e6c4eb18ef7"
 	},
 	"provenance": {
 		"directory": "ufl/ubuntusansmono",
 		"repository": "google/fonts",
-		"revision": "5636bf92e3be4fbfdf7c5e4091c44a4f9adfdb5c",
+		"revision": "6dabc16a39c3904a809cb2f71fcd668379e18ab9",
 		"type": "github"
 	},
-	"sourceModified": "2025-09-05",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

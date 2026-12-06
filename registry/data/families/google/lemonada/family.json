@@ -471,16 +471,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/Gue3bara/Lemonada",
+		"repository": "https://github.com/googlefonts/Lemonada",
 		"revision": "21a53a1760f6f3c3e585bc50bc3463e97f1fa7e6"
 	},
 	"provenance": {
 		"directory": "ofl/lemonada",
 		"repository": "google/fonts",
-		"revision": "e2332cf862ac3145c0ee5f24f04f4c1819b2410b",
+		"revision": "54711e299c213bdc4b4d5a5f28cde1fff0bccebe",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

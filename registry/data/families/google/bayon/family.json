@@ -192,16 +192,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Bayon",
+		"repository": "https://github.com/googlefonts/Bayon",
 		"revision": "1749b1d8a8321d4294aae0f73ebb473535c39aee"
 	},
 	"provenance": {
 		"directory": "ofl/bayon",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "848eb835d2b080562b21f4c57269c366515d76b2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

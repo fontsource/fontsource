@@ -466,16 +466,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/etunni/Arya",
+		"repository": "https://github.com/googlefonts/Arya",
 		"revision": "103dc785f25067abe0e63de7b8e839e1863877a9"
 	},
 	"provenance": {
 		"directory": "ofl/arya",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "b813f89e00d3bc573c356bbc72f9a27bf7e1e8fc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

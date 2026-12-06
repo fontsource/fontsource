@@ -503,16 +503,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/m4rc1e/Chakra-Petch",
+		"repository": "https://github.com/googlefonts/Chakra-Petch",
 		"revision": "6176529d05acf654f31e024daad77966319e499d"
 	},
 	"provenance": {
 		"directory": "ofl/chakrapetch",
 		"repository": "google/fonts",
-		"revision": "a4c8c2a0f77efa06765d596d64d077af1d7f0dae",
+		"revision": "4febb7aee8aa924ee197e5d6e47365ea4bbb1426",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

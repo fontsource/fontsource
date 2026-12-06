@@ -1,0 +1,1 @@
+Ellinor Rapp created Virgil for the original Excalidraw drawing tool. Its handwriting belongs to the same world as the app’s hand-drawn shapes: a label inside a box or a note beside an arrow looks like part of the sketch rather than a typeset caption laid over it. Excalifont later replaced Virgil in Excalidraw; Virgil preserves the lettering of those earlier diagrams.

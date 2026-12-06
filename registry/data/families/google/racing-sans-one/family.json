@@ -470,16 +470,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/racingsansone",
+		"revision": "4ca09691301569ac47f3f274ff1b2138653e6e2a"
 	},
 	"provenance": {
 		"directory": "ofl/racingsansone",
 		"repository": "google/fonts",
-		"revision": "c1550b46580e5c15c11fc370a311eb92240d2a1e",
+		"revision": "f583a0d67fdc38fb9d4ee3fa937a9efe6d2f3012",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

@@ -340,16 +340,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/trochut",
+		"revision": "3a72aad610ea1e11d7d1f2a2cfba62baf1ee9bef"
 	},
 	"provenance": {
 		"directory": "ofl/trochut",
 		"repository": "google/fonts",
-		"revision": "3e62b3ccd504ecdf03a4bae2fa6f86ddbc6b1270",
+		"revision": "81f93d2a08d3bdbb318c60abcc0d32b5767d6fc0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

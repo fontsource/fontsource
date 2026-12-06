@@ -426,10 +426,10 @@
 	"provenance": {
 		"directory": "ofl/wixmadefortext",
 		"repository": "google/fonts",
-		"revision": "e3f4ee57c329941bef8d557cbeae1e6d26e36525",
+		"revision": "b74aced19e49f7c03b50f120b648382f90132ccc",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

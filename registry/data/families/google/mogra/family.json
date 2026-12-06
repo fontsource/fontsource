@@ -391,16 +391,16 @@
 	},
 	"primaryScript": "Gujr",
 	"project": {
-		"repository": "https://github.com/lipiraval/Mogra",
+		"repository": "https://github.com/googlefonts/mogra",
 		"revision": "048039d237a99cd102ce254615cba9818c75c711"
 	},
 	"provenance": {
 		"directory": "ofl/mogra",
 		"repository": "google/fonts",
-		"revision": "f37cf7b991cfa1d387a8f62b3148d7575fcb5f47",
+		"revision": "be039bbbea5ba1a9eab5acc0c26f38609b996617",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-21",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

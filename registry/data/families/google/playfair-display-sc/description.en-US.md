@@ -2,6 +2,6 @@ Playfair is a transitional design. In the European Enlightenment in the late 18t
 
 This typeface was initially published in 2011, and had a major update in 2017. Being a Display (large size) design in the transitional genre, functionally and stylistically it can accompany Georgia or [Gelasio](https://fonts.google.com/specimen/Gelasio) for body text. It was succeeded in 2023 by the complete [Playfair](https://fonts.google.com/specimen/Playfair) design, which as a variable font includes body text designs in the optical size axis.
 
-This is the Small Cap sibling family to the main [Playfair Display](https://fonts.google.com/specimen/Playfair+Display) family. The main family downloaded font files include a full set of small caps, common ligatures, and discretionary ligatures.
+This is the Small Caps sibling family to the main [Playfair Display](https://fonts.google.com/specimen/Playfair+Display) family. The main family downloaded font files include a full set of small caps, common ligatures, and discretionary ligatures.
 
 The Playfair project is led by Claus Eggers Sørensen, a type designer based in Amsterdam, Netherlands. To contribute, see [github.com/clauseggers/Playfair-Display](https://github.com/clauseggers/Playfair-Display)

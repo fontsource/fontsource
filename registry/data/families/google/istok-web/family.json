@@ -729,10 +729,10 @@
 	"provenance": {
 		"directory": "ofl/istokweb",
 		"repository": "google/fonts",
-		"revision": "9756daa90d5e45beade31b6a85389c2e7f8f1cc0",
+		"revision": "5d67420e7677a17b51c890ede90bf82b8dd91bbb",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-29",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

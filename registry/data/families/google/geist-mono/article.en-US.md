@@ -6,4 +6,4 @@ To contribute, see [github.com/vercel/geist-font](https://github.com/vercel/geis
 
 * * *
 
-![](geist-banner-light.png)
+![The Geist font family: Geist Sans, Geist Serif, Geist Mono, and Geist Pixel.](geist-banner-light.png)

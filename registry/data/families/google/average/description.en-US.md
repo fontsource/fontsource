@@ -2,8 +2,6 @@ Average is a typeface that emerged from a long process of research into text typ
 
 In september 2022, Average has been updated to provide a larger glyphset and therefore greater language support.
 
-A sans sister family, [Average Sans](http://www.google.com/webfonts/specimen/Average+Sans), is also available.
-
-To contribute to the project contact
+A sans sister family, [Average Sans](https://fonts.google.com/specimen/Average+Sans), is also available.
 
 To contribute, see [github.com/etunni/average](https://github.com/etunni/average).

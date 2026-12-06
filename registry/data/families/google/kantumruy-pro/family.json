@@ -344,16 +344,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/sovichet/kantumruy-pro",
+		"repository": "https://github.com/googlefonts/kantumruy-pro",
 		"revision": "dfca20df61b64efa148539a0103e52189aca78bc"
 	},
 	"provenance": {
 		"directory": "ofl/kantumruypro",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "363b74fa87ffb6e460cc6f7fdf8d54f074114dd8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

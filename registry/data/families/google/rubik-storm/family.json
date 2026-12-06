@@ -498,16 +498,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/NaN-xyz/Rubik-Filtered",
+		"repository": "https://github.com/googlefonts/Rubik-Filtered",
 		"revision": "bc320bc8232696b7a88109217eee5ca1194aabbb"
 	},
 	"provenance": {
 		"directory": "ofl/rubikstorm",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "198ce9bff07c346a5d9cc82f8224f44e94b23e49",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -393,16 +393,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/EbenSorkin/Kavoon",
+		"repository": "https://github.com/googlefonts/Kavoon",
 		"revision": "0b985571f93c97f70ce9065bfc1a883a21b9deac"
 	},
 	"provenance": {
 		"directory": "ofl/kavoon",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "9ae1e92fde2814168509ce24e09e96ace7504e8b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

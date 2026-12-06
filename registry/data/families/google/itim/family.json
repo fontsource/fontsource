@@ -507,16 +507,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/itim",
+		"repository": "https://github.com/googlefonts/itim",
 		"revision": "eb5e37a5412ea61cbc048f57dad5a97285d470e1"
 	},
 	"provenance": {
 		"directory": "ofl/itim",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "c937f3bf6108527cda057258db3055ba09b89d5b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

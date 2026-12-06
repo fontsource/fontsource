@@ -354,16 +354,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/JAMO-TYPEFACE/BagelFat",
+		"repository": "https://github.com/googlefonts/BagelFat",
 		"revision": "d8dd4e8b5dd0e74fbf87a78290ee9a9aaed1270b"
 	},
 	"provenance": {
 		"directory": "ofl/bagelfatone",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "e7caf61b8aa26017bd5300c9876f1be40c266edc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

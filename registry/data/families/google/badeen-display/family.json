@@ -434,16 +434,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/haniadnansd/Badeen-Display",
+		"repository": "https://github.com/googlefonts/Badeen-Display",
 		"revision": "c1370b602b4a9819c4ddce4af17962a42edb8bc3"
 	},
 	"provenance": {
 		"directory": "ofl/badeendisplay",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "358f1f31ae5c4bc425caeac5edf45c3353ee3834",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -343,16 +343,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/carroisgothic",
-		"revision": "09bb67138894e329544a6a1e1ebf0ff516f82a0e"
+		"repository": "https://github.com/googlefonts/carroisgothic",
+		"revision": "20bfc4fda8862da27558dd1dc5e96256d71b255e"
 	},
 	"provenance": {
 		"directory": "ofl/carroisgothic",
 		"repository": "google/fonts",
-		"revision": "9c6064a3c8fa028ca819fa14943ace073c39fff4",
+		"revision": "76decf6895e322beadb1c0e1f23f17f5ca351a20",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

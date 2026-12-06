@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/risque",
+		"revision": "e4d023dd6e9a265d5ba9a7f8fbf02b827a85dc1d"
 	},
 	"provenance": {
 		"directory": "ofl/risque",
 		"repository": "google/fonts",
-		"revision": "70a05e2bb43a57ce59ce89abba8e7d28c29192ef",
+		"revision": "b08986c24bfa89faee7c3023f1d1c6847f7e9f10",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

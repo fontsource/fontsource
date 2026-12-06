@@ -419,16 +419,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/liamspradlin/Girassol-Display",
+		"repository": "https://github.com/googlefonts/Girassol-Display",
 		"revision": "cc8fa1b5a1afc28520fdc0ccc36256db243d9dfa"
 	},
 	"provenance": {
 		"directory": "ofl/girassol",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "5e384bb876bc603c3354643e2c4b61c95aec839e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

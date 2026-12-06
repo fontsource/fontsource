@@ -506,16 +506,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Saira",
+		"repository": "https://github.com/googlefonts/Saira",
 		"revision": "1916f2a575479b626238d9842126e63aa208eebf"
 	},
 	"provenance": {
 		"directory": "ofl/sairacondensed",
 		"repository": "google/fonts",
-		"revision": "f2480dad6f8e7b1f42c023d3542e55eb8c3a2822",
+		"revision": "c8e951a191efc1ccf692e3abf74de1bc8a187132",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

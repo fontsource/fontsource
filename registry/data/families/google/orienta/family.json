@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/orienta",
+		"repository": "https://github.com/googlefonts/orienta",
 		"revision": "18d3b4ce823c8a5b374023c559cf6d2b2bd505a2"
 	},
 	"provenance": {
 		"directory": "ofl/orienta",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "c7f0f33b7a8a3fded04624438b839d9b036c4830",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

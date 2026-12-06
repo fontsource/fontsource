@@ -430,16 +430,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/ArchivoBlack",
+		"repository": "https://github.com/googlefonts/ArchivoBlack",
 		"revision": "95df3c54d818473a3e362f30ae3059bd85b80036"
 	},
 	"provenance": {
 		"directory": "ofl/archivoblack",
 		"repository": "google/fonts",
-		"revision": "94a7d81318e438525a5285e07ab72c050fdfeb44",
+		"revision": "7bfe69ac1a2499a092cb09f7f84c218968b831f7",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

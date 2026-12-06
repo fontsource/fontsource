@@ -478,16 +478,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/NDISCOVER/Arima-Font",
+		"repository": "https://github.com/googlefonts/Arima-Font",
 		"revision": "c5fd72960f129076fbf3759d6d777cedcbceb468"
 	},
 	"provenance": {
 		"directory": "ofl/arima",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "dca420411ad444c7319650e2e5b4f093ec919462",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

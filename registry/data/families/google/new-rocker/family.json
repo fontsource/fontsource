@@ -469,16 +469,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/newrocker",
+		"revision": "17d0c2c7038326315341551dd3b337a303f9c069"
 	},
 	"provenance": {
 		"directory": "ofl/newrocker",
 		"repository": "google/fonts",
-		"revision": "75341c96faa145fa047c5428faf91c35c1c37928",
+		"revision": "1b6044ee0cd92720df5cf8babd36cf4b0418fa98",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

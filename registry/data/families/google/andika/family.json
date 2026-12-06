@@ -1067,16 +1067,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/silnrsi/font-andika",
+		"repository": "https://github.com/googlefonts/font-andika",
 		"revision": "ca568520c61193de89a795ca676b6978fb435759"
 	},
 	"provenance": {
 		"directory": "ofl/andika",
 		"repository": "google/fonts",
-		"revision": "fffdadf0f0c9cc1ec8b407063424a8bfbee05611",
+		"revision": "1cdd7130f3c883edcab7b28aa20c646688aafea5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

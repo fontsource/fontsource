@@ -191,16 +191,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Battambang",
+		"repository": "https://github.com/googlefonts/Battambang",
 		"revision": "b2350045aaa01ab6c4aa572d677432e25c338807"
 	},
 	"provenance": {
 		"directory": "ofl/battambang",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "e290cb47a4d7b99507d01dae7fefb6fc4820275b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

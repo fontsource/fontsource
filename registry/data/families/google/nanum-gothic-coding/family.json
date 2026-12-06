@@ -229,10 +229,10 @@
 	"provenance": {
 		"directory": "ofl/nanumgothiccoding",
 		"repository": "google/fonts",
-		"revision": "9cb22ac3b8e238d037c48f98ef521f818958e102",
+		"revision": "722c08fc1c33743cf176c9a15ab78f1fd5c23d76",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -251,8 +251,8 @@
 				"weight": 700
 			},
 			"path": "ofl/nanumgothiccoding/NanumGothicCoding-Bold.ttf",
-			"sha256": "77a6de97c176b76ef9a683b565a1e6f4ce40b499c72a2972c4b5bdf7c6b8e7a0",
-			"size": 2246240,
+			"sha256": "ac50d9e1a0ab656514ae0a514cb05b843127124ec755b6048d6a5c07a201d8f3",
+			"size": 2246168,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -275,8 +275,8 @@
 				"weight": 400
 			},
 			"path": "ofl/nanumgothiccoding/NanumGothicCoding-Regular.ttf",
-			"sha256": "787effd7efed2abca88ade231faa8191f4e9fcf85b1805a13ee1dc3724b72089",
-			"size": 2315924,
+			"sha256": "a3939976d382ec93c640c834380e56432523b38cce42e0f49514031f0236f026",
+			"size": 2315852,
 			"variant": {
 				"style": "normal",
 				"weight": 400

@@ -13,19 +13,19 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/HYPD/flow-typeface",
+		"repository": "https://github.com/googlefonts/flow-typeface",
 		"revision": "44f3478408936f5240cbc4fb3f7b4ed19d22822e"
 	},
 	"provenance": {
 		"directory": "ofl/flowblock",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "aecbb213fbc5a231813cd190ff6ef4e5443d14a5",
 		"type": "github"
 	},
 	"sampleText": {
 		"short": "Wireframe content"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -515,16 +515,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/ThomasJockin/readexpro",
+		"repository": "https://github.com/googlefonts/readexpro",
 		"revision": "563dfbb36ae45e52ec50829b016ce724ac2fca70"
 	},
 	"provenance": {
 		"directory": "ofl/readexpro",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "edd5662b010dc0319ce8e9b02970fed8d85cd129",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

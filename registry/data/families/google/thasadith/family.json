@@ -503,16 +503,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/Thasadith",
+		"repository": "https://github.com/googlefonts/Thasadith",
 		"revision": "033efaea8de73e59dc6bace69d2ffb69d4598b03"
 	},
 	"provenance": {
 		"directory": "ofl/thasadith",
 		"repository": "google/fonts",
-		"revision": "5e7dbcc51e50746eafddcfef3ddf3766178d2e64",
+		"revision": "1f5e6fec73da735be369729976f41c0bcfe30ea6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

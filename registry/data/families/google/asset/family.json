@@ -517,16 +517,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Asset",
+		"repository": "https://github.com/googlefonts/Asset",
 		"revision": "8b65aa032ccd4cd76c6e1e6e28bad4601210c8fe"
 	},
 	"provenance": {
 		"directory": "ofl/asset",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "9967e0f43cad2aa2b3789987e0c64a610bb78531",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -406,16 +406,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/fontworks-fonts/Klee",
+		"repository": "https://github.com/googlefonts/Klee",
 		"revision": "8b0532731b63ad8a445ca341d8d7d941079b83ab"
 	},
 	"provenance": {
 		"directory": "ofl/kleeone",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "df1ce1a4e498fbb05723e2c91fc3804a104a307a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

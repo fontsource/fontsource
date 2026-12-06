@@ -474,10 +474,10 @@
 	"provenance": {
 		"directory": "ofl/tuffy",
 		"repository": "google/fonts",
-		"revision": "ecd9da9f7f80d7460114fe189971a47a23d84b9e",
+		"revision": "722c08fc1c33743cf176c9a15ab78f1fd5c23d76",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -560,8 +560,8 @@
 				"weight": 400
 			},
 			"path": "ofl/tuffy/Tuffy-Italic.ttf",
-			"sha256": "8b2d94ce0067ce36091c25fe2221368f21bba402cb360fd977339d43bf484e87",
-			"size": 363848,
+			"sha256": "9d29d4e4e04127087edf9acb2e9488f7badd0c0e6ce98e1927de374f949f4277",
+			"size": 363668,
 			"variant": {
 				"style": "italic",
 				"weight": 400
@@ -596,8 +596,8 @@
 				"weight": 400
 			},
 			"path": "ofl/tuffy/Tuffy-Regular.ttf",
-			"sha256": "e4818f18c471c4a6a7f1d5f80c7a0ef0fd7b95b63364fd48f15768c449d8f958",
-			"size": 218708,
+			"sha256": "e73b3cbc76289a89720fb42c8fe10b37aa164f8e813c1b7347d0ef3815ca7ed7",
+			"size": 218528,
 			"variant": {
 				"style": "normal",
 				"weight": 400

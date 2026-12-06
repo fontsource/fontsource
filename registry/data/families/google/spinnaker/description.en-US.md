@@ -4,4 +4,4 @@ Spinnaker is based on French and UK lettering found on posters for travel by shi
 
 Updated in January 2012.
 
-Source files are available from [Google Code](http://code.google.com/p/googlefontdirectory/). To contribute to the project contact Eben Sorkin.
+Source files are available from [github.com/googlefonts/googlefontdirectory-hg](https://github.com/googlefonts/googlefontdirectory-hg/tree/master/ofl/spinnaker/src). To contribute to the project contact Eben Sorkin.

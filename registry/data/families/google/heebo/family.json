@@ -425,16 +425,16 @@
 	},
 	"primaryScript": "Hebr",
 	"project": {
-		"repository": "https://github.com/OdedEzer/heebo",
+		"repository": "https://github.com/googlefonts/heebo",
 		"revision": "76c7d538568d3e6d7f052a12c5675c84430df25f"
 	},
 	"provenance": {
 		"directory": "ofl/heebo",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "6f159a94502c4d99c6f188fff19ed377566339f5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

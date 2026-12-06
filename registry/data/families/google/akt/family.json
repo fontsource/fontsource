@@ -981,10 +981,10 @@
 	"provenance": {
 		"directory": "ofl/akt",
 		"repository": "google/fonts",
-		"revision": "d36f78e60bb8424f6c2a2eb9b4bd717cd4d77651",
+		"revision": "7aced4cfd9e9f5741d1fd6f497e8273fa5ea2321",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-01",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

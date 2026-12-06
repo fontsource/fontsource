@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/aoifemooney/makingbiorhyme",
+		"repository": "https://github.com/googlefonts/makingbiorhyme",
 		"revision": "b3c0488559ad7c42e11b71e65d255344faff63b9"
 	},
 	"provenance": {
 		"directory": "ofl/biorhymeexpanded",
 		"repository": "google/fonts",
-		"revision": "2e8dadbdf54c791642333e460d40933cd3f824e9",
+		"revision": "3ead5f04bdf33cc300649603d15a20ca9361b4ee",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

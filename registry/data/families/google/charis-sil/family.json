@@ -1067,16 +1067,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/silnrsi/font-charis",
-		"revision": "258e532625d5e6c5fca8448782e710db78a6ca8a"
+		"repository": "https://github.com/googlefonts/font-charis",
+		"revision": "f99e75143ab2295806f547f4b5bc7dfc4d7dde94"
 	},
 	"provenance": {
 		"directory": "ofl/charissil",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "904e86533efc1ee16a4d0becab42e94fe8dca22e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

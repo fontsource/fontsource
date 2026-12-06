@@ -191,16 +191,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/woowabros/Jua",
-		"revision": "73d9cfefe39bf98fe45ac9e0062893353f3f3b81"
+		"repository": "https://github.com/googlefonts/jua",
+		"revision": "9dce1f17069004ee8d777d4d6ee407793037d7f0"
 	},
 	"provenance": {
 		"directory": "ofl/jua",
 		"repository": "google/fonts",
-		"revision": "69d2493f8b919292a9c4b530081934877093c038",
+		"revision": "cbe7e8d481ca94724c15fd4ed93694f2ccf500a7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

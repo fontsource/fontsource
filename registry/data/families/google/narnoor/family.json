@@ -358,10 +358,10 @@
 	"provenance": {
 		"directory": "ofl/narnoor",
 		"repository": "google/fonts",
-		"revision": "999ae00f53b46c296f2eb0a67562e0f99a6fd354",
+		"revision": "0fb1bdc740dd9d495e639a160778db34c28807b7",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-13",
 	"sources": [
 		{
 			"inspection": {

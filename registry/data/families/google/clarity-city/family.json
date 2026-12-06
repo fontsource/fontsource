@@ -408,15 +408,15 @@
 	},
 	"project": {
 		"repository": "https://github.com/googlefonts/clarity-city",
-		"revision": "0193ff048d04acd372716672b45eb88ee3a0119e"
+		"revision": "0931475a6dc023d191ac5de7c16e8739c16e31f3"
 	},
 	"provenance": {
 		"directory": "ofl/claritycity",
 		"repository": "google/fonts",
-		"revision": "09afe44c6618ceb8a6714f471972ac67749df3c0",
+		"revision": "c137a4019e6132a2b59a83a583c28f9f750ff235",
 		"type": "github"
 	},
-	"sourceModified": "2026-08-28",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

@@ -766,16 +766,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/supernotes/sn-pro",
+		"repository": "https://github.com/googlefonts/sn-pro",
 		"revision": "e025ac4755352167a4b160bfb77c72068b04b55c"
 	},
 	"provenance": {
 		"directory": "ofl/snpro",
 		"repository": "google/fonts",
-		"revision": "7a53368ad523d10526964fd9219267cbf09462ad",
+		"revision": "bd684ecb64caaa43f27717d23c390e3a90b34694",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

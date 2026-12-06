@@ -485,16 +485,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/niteeshy/ar-one-sans",
+		"repository": "https://github.com/googlefonts/ar-one-sans",
 		"revision": "6dc5e6850f2ced9f28e733c9a7860c54246e17a8"
 	},
 	"provenance": {
 		"directory": "ofl/aronesans",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "55ed7c995da0c22a202e595ad2be95b0f5cdaaf9",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

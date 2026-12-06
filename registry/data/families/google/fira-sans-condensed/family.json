@@ -1044,10 +1044,10 @@
 	"provenance": {
 		"directory": "ofl/firasanscondensed",
 		"repository": "google/fonts",
-		"revision": "2b2055d521eb857325e0f5ee1bfa36aabb5c5b0d",
+		"revision": "def3b65c3d785d3b917af277975636915b2ad0a1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -470,16 +470,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/itfoundry/Poppins",
+		"repository": "https://github.com/googlefonts/Poppins",
 		"revision": "738d9d691b66f1ad917123c58df104d16c74e1a7"
 	},
 	"provenance": {
 		"directory": "ofl/poppins",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "fed5da597e27464f90d03bc888ebfd428998aa36",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

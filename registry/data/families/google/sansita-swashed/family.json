@@ -497,16 +497,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Sansita-Swashed",
+		"repository": "https://github.com/googlefonts/Sansita-Swashed",
 		"revision": "4b18bac65511ce185c1dc687472a8c77bdc6cc4d"
 	},
 	"provenance": {
 		"directory": "ofl/sansitaswashed",
 		"repository": "google/fonts",
-		"revision": "334b845b197ab85ac3da50f11d1b12156fa30244",
+		"revision": "082e9fa8bb0d8cd22721dc3a531f80605c1cc6f6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

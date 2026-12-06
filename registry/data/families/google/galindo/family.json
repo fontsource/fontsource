@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/galindo",
-		"revision": "dc5fea52318d56672b1e3f000851806c8b5bd2cc"
+		"repository": "https://github.com/googlefonts/galindo",
+		"revision": "1856721cb25ca4a9347270ef1c681b0cece271c8"
 	},
 	"provenance": {
 		"directory": "ofl/galindo",
 		"repository": "google/fonts",
-		"revision": "f00b789c095f41238091517c73e770b16a927c5d",
+		"revision": "8b24b14f3c52da8114b7eca5b3af7ad95e6ad247",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

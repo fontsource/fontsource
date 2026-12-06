@@ -397,16 +397,16 @@
 	},
 	"primaryScript": "Sinh",
 	"project": {
-		"repository": "https://github.com/mooniak/gemunu-libre-font",
+		"repository": "https://github.com/googlefonts/gemunu-libre-font",
 		"revision": "8a8867dd893adb9e82baef9d85ccbc3764a55b0c"
 	},
 	"provenance": {
 		"directory": "ofl/gemunulibre",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "b22604ccec8b06aeac837bddf2071ab778dafd9a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

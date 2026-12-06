@@ -502,16 +502,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Etcetera-Type-Co/Grandstander",
+		"repository": "https://github.com/googlefonts/Grandstander",
 		"revision": "33c288495d8ac7bc0b29a9f35801de1df7e6d010"
 	},
 	"provenance": {
 		"directory": "ofl/grandstander",
 		"repository": "google/fonts",
-		"revision": "f2c0ab3b2b33e2ebd0378ceda10dcc490dd3b650",
+		"revision": "a2fe1e17b254a2717c0d9f249a1452a26ba2e0b7",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -470,16 +470,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/hermeneusone",
+		"revision": "622d1cf409f10a250370fd5fef534fb7100a0474"
 	},
 	"provenance": {
 		"directory": "ofl/hermeneusone",
 		"repository": "google/fonts",
-		"revision": "201da8ed9a5248f9b794332764e47504df3f9ce0",
+		"revision": "15cea364f72a71e313845a0d7c5df0b7ba17f629",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-03",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

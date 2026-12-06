@@ -203,16 +203,16 @@
 	},
 	"primaryScript": "Telu",
 	"project": {
-		"repository": "https://github.com/appajid/dhurjati",
+		"repository": "https://github.com/googlefonts/dhurjati",
 		"revision": "a318ca871e126878f22e1e235ea9c3563b2344fc"
 	},
 	"provenance": {
 		"directory": "ofl/dhurjati",
 		"repository": "google/fonts",
-		"revision": "cd8239071e20b91382a8e6949baf12ea864e39a7",
+		"revision": "8803e1b097ffa8038c294c148cd2183f8b2853b9",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

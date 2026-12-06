@@ -1,0 +1,1 @@
+Katagami Text reworks the family’s interface lettering for longer passages. The lowercase stands at about seven-tenths of the capital height and the spacing is tighter, giving words a different rhythm from Katagami Sans. Some of the distinctions matter most in running text: I has a serif, l has a tail, and the figures 3, 6 and 9 are shaped to read apart from 8, b and q.

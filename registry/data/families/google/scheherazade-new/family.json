@@ -385,10 +385,10 @@
 	"provenance": {
 		"directory": "ofl/scheherazadenew",
 		"repository": "google/fonts",
-		"revision": "df5c4a17be122bba890ace9ed97165e8cbd01a16",
+		"revision": "0fb1bdc740dd9d495e639a160778db34c28807b7",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-01",
+	"sourceModified": "2026-11-13",
 	"sources": [
 		{
 			"inspection": {

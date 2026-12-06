@@ -200,16 +200,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/MezMerrit/AU-School-Handwriting-Fonts",
+		"repository": "https://github.com/googlefonts/AU-School-Handwriting-Fonts",
 		"revision": "055799b858017157b6138e59833ab5b1a8947bbd"
 	},
 	"provenance": {
 		"directory": "ofl/edutasbeginner",
 		"repository": "google/fonts",
-		"revision": "7124e94e45630373233b277ed6da2cb0c1b7659d",
+		"revision": "e6d8781992d7dd62b395dde95d7f604c48845f77",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

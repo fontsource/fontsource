@@ -434,16 +434,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/anexasajoop/cambay",
+		"repository": "https://github.com/googlefonts/cambay",
 		"revision": "538b69cc50d692cb0864372cab691a9da757c498"
 	},
 	"provenance": {
 		"directory": "ofl/cambay",
 		"repository": "google/fonts",
-		"revision": "8cd06664ae01a8a46dab0f84480c0f48082f65da",
+		"revision": "394910148c58f94acbc1fdd958d93e2cafa08e8b",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

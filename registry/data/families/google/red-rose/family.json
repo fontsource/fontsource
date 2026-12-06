@@ -492,16 +492,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/magictype/redrose",
+		"repository": "https://github.com/googlefonts/redrose",
 		"revision": "d173625490893538463fa9746477f35c975ab0e9"
 	},
 	"provenance": {
 		"directory": "ofl/redrose",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "31fba0dc0121f83751e6ae38ac760fbed5d45f19",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

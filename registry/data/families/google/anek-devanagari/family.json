@@ -380,16 +380,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/EkType/Anek",
+		"repository": "https://github.com/googlefonts/Anek",
 		"revision": "34074c6b406f4112e20c7ad10254a6e954d0324b"
 	},
 	"provenance": {
 		"directory": "ofl/anekdevanagari",
 		"repository": "google/fonts",
-		"revision": "5b5d46657dc2a85f7f8911c87ef4cb6122385274",
+		"revision": "4317955edd773926becc93ea9557c7e4bd51e532",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

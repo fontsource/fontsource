@@ -350,10 +350,10 @@
 	"provenance": {
 		"directory": "ofl/goblinone",
 		"repository": "google/fonts",
-		"revision": "d556344139742316944cda720d582beb67bcc498",
+		"revision": "cede6a8d00b292ba9c724dbebebc37120d02142d",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -490,16 +490,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/kosmynkab/Poltawski-Nowy",
+		"repository": "https://github.com/googlefonts/Poltawski-Nowy",
 		"revision": "4d541846c51c5267937a06fd5da9ab7837be166f"
 	},
 	"provenance": {
 		"directory": "ofl/poltawskinowy",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "3f972120b8dbae4019e06394b7675527933629ec",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

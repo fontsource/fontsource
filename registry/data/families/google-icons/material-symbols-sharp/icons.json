@@ -1,8 +1,8 @@
 {
 	"categoriesSource": {
 		"path": "update/current_versions.json",
-		"revision": "737e3324305806514d7909874fa1818ae1808232",
-		"sha256": "e01956b2ac957190eeb6513f6d24533d00c3a62df47aa5a8b00920d8f067576d"
+		"revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+		"sha256": "7b4811efb943f93ee94a4e95d9756047aec786d600c2e134461bc6d570046ad0"
 	},
 	"icons": [
 		{
@@ -8910,6 +8910,13 @@
 		},
 		{
 			"categories": [
+				"symbols"
+			],
+			"codepoint": 1048211,
+			"name": "document_share_stack"
+		},
+		{
+			"categories": [
 				"social",
 				"symbols"
 			],
@@ -14792,13 +14799,6 @@
 		},
 		{
 			"categories": [
-				"symbols"
-			],
-			"codepoint": 1048233,
-			"name": "import_spark"
-		},
-		{
-			"categories": [
 				"action",
 				"symbols"
 			],
@@ -16837,6 +16837,13 @@
 		},
 		{
 			"categories": [
+				"symbols"
+			],
+			"codepoint": 1048215,
+			"name": "looks_0"
+		},
+		{
+			"categories": [
 				"image",
 				"symbols"
 			],
@@ -16866,6 +16873,27 @@
 			],
 			"codepoint": 58367,
 			"name": "looks_6"
+		},
+		{
+			"categories": [
+				"symbols"
+			],
+			"codepoint": 1048218,
+			"name": "looks_7"
+		},
+		{
+			"categories": [
+				"symbols"
+			],
+			"codepoint": 1048217,
+			"name": "looks_8"
+		},
+		{
+			"categories": [
+				"symbols"
+			],
+			"codepoint": 1048216,
+			"name": "looks_9"
 		},
 		{
 			"categories": [
@@ -17305,13 +17333,6 @@
 			],
 			"codepoint": 62804,
 			"name": "markdown_paste"
-		},
-		{
-			"categories": [
-				"symbols"
-			],
-			"codepoint": 1048232,
-			"name": "markdown_spark"
 		},
 		{
 			"categories": [
@@ -21203,6 +21224,13 @@
 			],
 			"codepoint": 62714,
 			"name": "person_edit"
+		},
+		{
+			"categories": [
+				"symbols"
+			],
+			"codepoint": 1048222,
+			"name": "person_eye"
 		},
 		{
 			"categories": [
@@ -26568,6 +26596,13 @@
 			],
 			"codepoint": 1048374,
 			"name": "speed_4"
+		},
+		{
+			"categories": [
+				"symbols"
+			],
+			"codepoint": 1048212,
+			"name": "speed_4_progress"
 		},
 		{
 			"categories": [
@@ -32196,7 +32231,7 @@
 	],
 	"source": {
 		"path": "variablefont/MaterialSymbolsSharp[FILL,GRAD,opsz,wght].codepoints",
-		"revision": "bd8cb85bd4bad964fe6918f79665bb40c3a8efef",
-		"sha256": "225bd09137103cb7746bc93dc08d08764c9f0c3bd04f4b958d4a3c3c19432dd6"
+		"revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+		"sha256": "a7404d9e5a1b63f496cf05ace45d386075886b5a7f123fba9f29527cb6006fde"
 	}
 }

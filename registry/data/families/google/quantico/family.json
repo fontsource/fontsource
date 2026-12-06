@@ -353,16 +353,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/quantico",
+		"revision": "1a0cb10889296bd14925e85328b436ad2003a7af"
 	},
 	"provenance": {
 		"directory": "ofl/quantico",
 		"repository": "google/fonts",
-		"revision": "35ae5c8ae1ed32036e34befd106202e086b0922c",
+		"revision": "668ecd2a82b72b48dca0a965f29e8dbac0dccfad",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

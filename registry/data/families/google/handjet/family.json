@@ -570,16 +570,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/rosettatype/handjet",
+		"repository": "https://github.com/googlefonts/handjet",
 		"revision": "3918b7798e06c81da6bc558e88dfddd5a6b49807"
 	},
 	"provenance": {
 		"directory": "ofl/handjet",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "ae65ec7bdfdb5e813eae8d86d8c376efe4a4405a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

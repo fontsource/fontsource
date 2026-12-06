@@ -463,15 +463,15 @@
 	"primaryScript": "Deva",
 	"project": {
 		"repository": "https://github.com/huertatipografica/sahitya",
-		"revision": "c4b5b34d0fbad63654b1d9a6bff72e566bf9a2c6"
+		"revision": "3d5fba22c2baba55989c9dd6daa8e4be47bb0cd4"
 	},
 	"provenance": {
 		"directory": "ofl/sahitya",
 		"repository": "google/fonts",
-		"revision": "fb9bc1d5b9c48b9ef6482332ba6d57cc0daf073b",
+		"revision": "4ca7f8c2dd0090f1dbacbb2c0a49f632835e0596",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

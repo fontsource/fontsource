@@ -468,16 +468,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/xconsau/GajrajOne",
+		"repository": "https://github.com/googlefonts/GajrajOne",
 		"revision": "5768aa3d4522b402ead302e5bb8697e965da694f"
 	},
 	"provenance": {
 		"directory": "ofl/gajrajone",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "445c766ee00894a2e3738ab07cb19d2c24b1e3a0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

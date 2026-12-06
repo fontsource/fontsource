@@ -549,16 +549,16 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
-		"repository": "https://github.com/alexeiva/badscript",
+		"repository": "https://github.com/googlefonts/badscript",
 		"revision": "dca2962433a2b5817f1e716d6731a743440fbd79"
 	},
 	"provenance": {
 		"directory": "ofl/badscript",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "feb20c00de3fb791f53172dbce0350526526d505",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

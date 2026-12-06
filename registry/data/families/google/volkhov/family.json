@@ -341,16 +341,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/volkhov",
+		"revision": "d1b0e055d066203c79ee4ae1aca6814b89159515"
 	},
 	"provenance": {
 		"directory": "ofl/volkhov",
 		"repository": "google/fonts",
-		"revision": "6f2b1051eba18c5629c3a517ba5b06f149a0ea83",
+		"revision": "bbda7253fc363238b05d97515ca71f8ae49c4fa9",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

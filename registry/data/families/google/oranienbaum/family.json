@@ -405,16 +405,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/oranienbaum",
+		"revision": "8e89dc77fa0da083395eeda5562f3c96f5ef3d0f"
 	},
 	"provenance": {
 		"directory": "ofl/oranienbaum",
 		"repository": "google/fonts",
-		"revision": "410e093b0350c10fb1e921c47dc4c057ccb6ba7d",
+		"revision": "de2272c77717c81895e9598faedb24910f8b4634",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

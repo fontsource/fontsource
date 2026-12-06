@@ -351,16 +351,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/fontdinerswanky",
-		"revision": "5b2cf4d5d4919c4d21a73ce08e1bf93d853571d2"
+		"repository": "https://github.com/googlefonts/fontdinerswanky",
+		"revision": "bcf47dbb493c827810c220bd70603c34843b083d"
 	},
 	"provenance": {
 		"directory": "apache/fontdinerswanky",
 		"repository": "google/fonts",
-		"revision": "72f340f6cd06360b19d0baebc87e5c1e61ae91bb",
+		"revision": "eaf35b6d7c51ec238f0740620a594a7d60a6f3e5",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

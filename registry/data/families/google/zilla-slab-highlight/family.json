@@ -449,10 +449,10 @@
 	"provenance": {
 		"directory": "ofl/zillaslabhighlight",
 		"repository": "google/fonts",
-		"revision": "73673af023545dff056b80e37c56992bc1fae066",
+		"revision": "722c08fc1c33743cf176c9a15ab78f1fd5c23d76",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -490,7 +490,7 @@
 				"weight": 700
 			},
 			"path": "ofl/zillaslabhighlight/ZillaSlabHighlight-Bold.ttf",
-			"sha256": "e6653c7e0299c1cae5e7fe21157267ade56dd301b36cda073c407299b82548f4",
+			"sha256": "798c02f77a0dd1e8a1650f3193dc26427715eecc38c338937a44ed072728ec48",
 			"size": 271656,
 			"variant": {
 				"style": "normal",
@@ -534,7 +534,7 @@
 				"weight": 400
 			},
 			"path": "ofl/zillaslabhighlight/ZillaSlabHighlight-Regular.ttf",
-			"sha256": "2c9248dba34693c039b6e20cb34faa9ed385fe676ec8c7f364effbce37e35bc7",
+			"sha256": "08606e6ffca9fa2b596337427a7dda1a9e4f8c5e0e0794672bd33a6e6ba3c467",
 			"size": 275532,
 			"variant": {
 				"style": "normal",

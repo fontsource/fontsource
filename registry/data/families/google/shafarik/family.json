@@ -457,16 +457,16 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
-		"repository": "https://github.com/slavonic/shafarik",
+		"repository": "https://github.com/googlefonts/Shafarik",
 		"revision": "e4045d59b275755b2b8532b201402786055466d8"
 	},
 	"provenance": {
 		"directory": "ofl/shafarik",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "2b40dd086ef82f02d9144d8077541a3925b86b53",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

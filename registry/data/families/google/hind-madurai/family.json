@@ -395,16 +395,16 @@
 	},
 	"primaryScript": "Taml",
 	"project": {
-		"repository": "https://github.com/itfoundry/hind-madurai",
+		"repository": "https://github.com/googlefonts/hind-madurai",
 		"revision": "3f3bd222489daea4dfec65d5de86012ed4819b5b"
 	},
 	"provenance": {
 		"directory": "ofl/hindmadurai",
 		"repository": "google/fonts",
-		"revision": "0773f767e439aeda9826b966698896724daefc3d",
+		"revision": "d0f837d54b6f979c55ccb6ad3f835c82f65528dd",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/jollylodger",
-		"revision": "06a3c7f44fc01a8d09ed73ea8c180a11018bdac8"
+		"repository": "https://github.com/googlefonts/jollylodger",
+		"revision": "e6b36c6ce4e0f4921c6b88d4c002daa82d5ee062"
 	},
 	"provenance": {
 		"directory": "ofl/jollylodger",
 		"repository": "google/fonts",
-		"revision": "912fda551f122da01d7ca9ad24e824459c4516ad",
+		"revision": "9d463493108b439c6c2824a7756976f4024e098f",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

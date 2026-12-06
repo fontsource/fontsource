@@ -430,10 +430,10 @@
 	"provenance": {
 		"directory": "ofl/oxygenmono",
 		"repository": "google/fonts",
-		"revision": "23e2e92f2eb68a7b3ec32f3d029302e6e224a1f3",
+		"revision": "3b30abb2b064db831cd536309fa35b29215a3df6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

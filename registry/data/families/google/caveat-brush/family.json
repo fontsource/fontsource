@@ -475,10 +475,10 @@
 	"provenance": {
 		"directory": "ofl/caveatbrush",
 		"repository": "google/fonts",
-		"revision": "f3595d3a8e5e4c2f81db658e7b86ba917127b7ec",
+		"revision": "87aed3297000676dfde9223e6a70b15b6064b551",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

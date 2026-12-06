@@ -190,16 +190,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/scfried/soft-type-yarndings",
+		"repository": "https://github.com/googlefonts/soft-type-yarndings",
 		"revision": "31a5afb1007733ed93b7ade5b1eccc164fc75bca"
 	},
 	"provenance": {
 		"directory": "ofl/yarndings12charted",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "e38e1c039ef686b5a6cd8f96a8ed86a8d6887cd9",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

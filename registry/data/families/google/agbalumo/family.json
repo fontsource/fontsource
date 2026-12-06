@@ -986,16 +986,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Agbalumo",
+		"repository": "https://github.com/googlefonts/Agbalumo",
 		"revision": "261ad51ef2291821685c1bebf10cf0fb9f7e08f9"
 	},
 	"provenance": {
 		"directory": "ofl/agbalumo",
 		"repository": "google/fonts",
-		"revision": "fffdadf0f0c9cc1ec8b407063424a8bfbee05611",
+		"revision": "81b5f6d5d03ff881640024f73acca7ecd15b989e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

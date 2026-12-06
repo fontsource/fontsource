@@ -492,16 +492,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/carolinashort/asimovian",
+		"repository": "https://github.com/googlefonts/asimovian",
 		"revision": "ae24db36d32c554da5a4a831663700c18d1360cf"
 	},
 	"provenance": {
 		"directory": "ofl/asimovian",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "d16ca115544fef5020045dd3088f7d53ffdf2826",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

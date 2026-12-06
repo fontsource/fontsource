@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/TaVaTake/madimi",
+		"repository": "https://github.com/googlefonts/madimi",
 		"revision": "b0fedf3bfa1ac17a00bdbcbf06e8fe2aecfa009e"
 	},
 	"provenance": {
 		"directory": "ofl/madimione",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "54973e772b061cf85fc1c6944b5f9c58892193e1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

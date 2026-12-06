@@ -434,16 +434,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/xconsau/KumbhSans",
+		"repository": "https://github.com/googlefonts/KumbhSans",
 		"revision": "b1c41a8ff0916a5421bd3976c361f1980c0e7cfc"
 	},
 	"provenance": {
 		"directory": "ofl/kumbhsans",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "9eb77bfbe9dd1fae76b0bb6bb25b0d18924feeea",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

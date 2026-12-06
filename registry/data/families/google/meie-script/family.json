@@ -342,16 +342,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/meiescript",
+		"revision": "fece0d7d0557295d6f40e9fb517002ef2c7985ef"
 	},
 	"provenance": {
 		"directory": "ofl/meiescript",
 		"repository": "google/fonts",
-		"revision": "12077dee266da9d755c917c71bd1a10352009682",
+		"revision": "94e35b077c53ce0ea839e8f152ced6ca6ee85801",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

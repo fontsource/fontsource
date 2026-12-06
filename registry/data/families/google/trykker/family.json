@@ -434,10 +434,10 @@
 	"provenance": {
 		"directory": "ofl/trykker",
 		"repository": "google/fonts",
-		"revision": "4da50c25628fcfb374ddf728d8d4a70cc782de3c",
+		"revision": "fc418c118287be59f1cd4d5d019b4bf21011b2e8",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-21",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

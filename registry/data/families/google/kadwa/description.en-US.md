@@ -1,4 +1,4 @@
-Kadwa is a Devanagari typeface family designed by Sol Matas. It is based on the original Latin typeface [Bitter](https://www.google.com/fonts/specimen/Bitter), a slab serif typeface for text.
+Kadwa is a Devanagari typeface family designed by Sol Matas. It is based on the original Latin typeface [Bitter](https://fonts.google.com/specimen/Bitter), a slab serif typeface for text.
 
 People read and interact with text on screens more and more each day. What happens on screen ends up being more important than what comes out of the printer. With the accelerating popularity of electronic books, type designers are working hard to seek out the ideal designs for reading on screen.
 

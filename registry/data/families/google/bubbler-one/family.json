@@ -355,10 +355,10 @@
 	"provenance": {
 		"directory": "ofl/bubblerone",
 		"repository": "google/fonts",
-		"revision": "3c41313a165b20785b6240b1a6b17cc36ab36fe7",
+		"revision": "8369e8d6b422acf339fdfde314cc7aecd6890a9f",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

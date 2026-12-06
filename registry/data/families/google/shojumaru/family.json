@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/shojumaru",
+		"revision": "6404ae0d69635ce78e6a073f1fc651650c48cfeb"
 	},
 	"provenance": {
 		"directory": "ofl/shojumaru",
 		"repository": "google/fonts",
-		"revision": "ea5f5c472951d3e0a8abde22053f710d183dbeee",
+		"revision": "fb07709996e2a9ca0a28f9bfb81608cdf4f40ccc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

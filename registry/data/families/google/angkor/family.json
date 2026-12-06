@@ -192,16 +192,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Angkor",
+		"repository": "https://github.com/googlefonts/Angkor",
 		"revision": "8a6117ad7d97eee87c364657b47f35742df3bba9"
 	},
 	"provenance": {
 		"directory": "ofl/angkor",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "f6f6d310cb5bc9ae0bc08c6d89f809e7603d1ab0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

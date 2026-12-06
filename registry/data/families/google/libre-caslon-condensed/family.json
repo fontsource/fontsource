@@ -485,10 +485,10 @@
 	"provenance": {
 		"directory": "ofl/librecasloncondensed",
 		"repository": "google/fonts",
-		"revision": "ff3102ce83fd23be80ccb965ce32232a10cd0b25",
+		"revision": "f9736ee43038f848f9cf45b1ee69fc36b10ccd26",
 		"type": "github"
 	},
-	"sourceModified": "2026-08-19",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

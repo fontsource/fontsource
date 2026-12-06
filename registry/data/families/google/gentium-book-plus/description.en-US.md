@@ -4,6 +4,6 @@ Gentium Book Plus now extends the same 4 styles/weights of the previous Gentium 
 
 This update brings many other improvements, including a very significant improvement in hinting for Windows users and WOFF2 versions. These fonts cover a far greater character set than the Gentium Book Basic, so are larger, but since GF subsets the difference won't affect users.
 
-You can find here the [Gentium Plus](https://www.google.com/fonts/specimen/Gentium+Plus), a very similar family that has a slightly lighter weight.
+You can find here the [Gentium Plus](https://fonts.google.com/specimen/Gentium+Plus), a very similar family that has a slightly lighter weight.
 
 To contribute, see [github.com/silnrsi/font-gentium](https://github.com/silnrsi/font-gentium).

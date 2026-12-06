@@ -427,16 +427,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/quintessential",
-		"revision": "a3d26ff9183382b8379f368b41b07eb52f1bd193"
+		"repository": "https://github.com/googlefonts/quintessential",
+		"revision": "32ac87daac4bd702e3d00850a9f4d152983c3efb"
 	},
 	"provenance": {
 		"directory": "ofl/quintessential",
 		"repository": "google/fonts",
-		"revision": "bae3e22f27dab2fa3f7d779a72ee3523652b72f3",
+		"revision": "301cce950230d811c62b13028a54fe6fe51f58f0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/stalemate",
+		"revision": "6911bf3eed0f7c702e297573a92b6214343df749"
 	},
 	"provenance": {
 		"directory": "ofl/stalemate",
 		"repository": "google/fonts",
-		"revision": "33e94da7d768b01e25778e4557a7641f48ec23e1",
+		"revision": "1acc7a9d929cce3a5dfe4a392b9ca1aec4c128dc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

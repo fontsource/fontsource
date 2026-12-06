@@ -362,16 +362,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/lobstertwo",
+		"revision": "8cf8dff7f78b624e51452cf065d0dd20fc4aa6d1"
 	},
 	"provenance": {
 		"directory": "ofl/lobstertwo",
 		"repository": "google/fonts",
-		"revision": "e1051bf966ef88f4539d72dde88599ffad3deb16",
+		"revision": "35447e56ca8bd67f4333256ba00aa58e0ff05052",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

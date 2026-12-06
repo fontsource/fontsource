@@ -373,10 +373,10 @@
 	"provenance": {
 		"directory": "ofl/ibmplexsansthai",
 		"repository": "google/fonts",
-		"revision": "d935ac9235ee2071604dd67866959dc7528585d9",
+		"revision": "665a7e1f02a52969aff8b66b4962c1bd5603eb71",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

@@ -559,16 +559,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/kosmynkab/Brygada-1918",
+		"repository": "https://github.com/googlefonts/Brygada-1918",
 		"revision": "8325dc36ca87b8c7b8909c3e048fe90fd7e46c4b"
 	},
 	"provenance": {
 		"directory": "ofl/brygada1918",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "a64efe52f34d096599ffcfd642146a7c864340bc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

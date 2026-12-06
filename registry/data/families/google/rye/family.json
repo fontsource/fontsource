@@ -350,10 +350,10 @@
 	"provenance": {
 		"directory": "ofl/rye",
 		"repository": "google/fonts",
-		"revision": "5b7e57eb0a1df583e917dbce017554f6bd2b263f",
+		"revision": "7737b0a05203cca0d5fbbfe6c2d2ade937b73f75",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

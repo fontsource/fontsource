@@ -1081,10 +1081,10 @@
 	"provenance": {
 		"directory": "ofl/tinos",
 		"repository": "google/fonts",
-		"revision": "ba95515f1333efe9342c2ad988b9c2f6bef6dbad",
+		"revision": "84b6886414da172f80f966b3789c8271d39f3578",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

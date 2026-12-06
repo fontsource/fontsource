@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/frijole",
-		"revision": "0e6ba6cfcc631a3db6c6d6e64e523377176e8eec"
+		"repository": "https://github.com/googlefonts/frijole",
+		"revision": "1dd0cd3ac838d400c876b8d1f9fb7b390c9058fa"
 	},
 	"provenance": {
 		"directory": "ofl/frijole",
 		"repository": "google/fonts",
-		"revision": "6d842ca0a31e5f0a9f189ae46841564b63339d73",
+		"revision": "722c08fc1c33743cf176c9a15ab78f1fd5c23d76",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -378,8 +378,8 @@
 				"weight": 400
 			},
 			"path": "ofl/frijole/Frijole-Regular.ttf",
-			"sha256": "e182bbad0e1ba7eb06d93edb1c97a71f5b7d56e27433fb375f5f7138399ab72c",
-			"size": 227860,
+			"sha256": "f9aa85b85284813f1d310d56f4e174946ceca5481a03dfddd43935069c613c38",
+			"size": 227836,
 			"variant": {
 				"style": "normal",
 				"weight": 400

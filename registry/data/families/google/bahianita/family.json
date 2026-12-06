@@ -503,16 +503,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Bahiana",
-		"revision": "0efedac55f05ea7f6b277b2d63424984e53d005d"
+		"repository": "https://github.com/googlefonts/Bahiana",
+		"revision": "e96af6905aadd095bf2568c44fc643c1b2c412d4"
 	},
 	"provenance": {
 		"directory": "ofl/bahianita",
 		"repository": "google/fonts",
-		"revision": "02f8589047ee36cda6276509c7bc94a04bc49f16",
+		"revision": "752f7c40a4058d9205fc98f2917436d1afcc583e",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

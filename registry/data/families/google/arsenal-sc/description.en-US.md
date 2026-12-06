@@ -4,4 +4,4 @@ Arsenal is a semi-grotesque with traditional forms. It is primarily designed for
 
 Main design features: narrow proportions that allow for economical type-setting, moderate aperture and observable contrast. Notable traits: neutrality, clarity, swiftness.
 
-This is the Small Cap sibling family to the main [Arsenal](https://fonts.google.com/specimen/Arsenal) family.
+This is the Small Caps sibling family to the main [Arsenal](https://fonts.google.com/specimen/Arsenal) family.

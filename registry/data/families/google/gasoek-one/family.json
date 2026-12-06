@@ -355,16 +355,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/JAMO-TYPEFACE/Gasoek",
+		"repository": "https://github.com/googlefonts/Gasoek",
 		"revision": "f6b875c95ad933c5f937c2494ae2337f5aef2694"
 	},
 	"provenance": {
 		"directory": "ofl/gasoekone",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "89231db6b41660bf2ad92d646e0a208e7ba7caf2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

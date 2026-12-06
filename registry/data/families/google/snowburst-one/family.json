@@ -359,10 +359,10 @@
 	"provenance": {
 		"directory": "ofl/snowburstone",
 		"repository": "google/fonts",
-		"revision": "89f758c94c1814dc8edefb4c637fc69fac80e377",
+		"revision": "4d1dc26ed730bc66f922f561b2dccffff230539f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/overlocksc",
+		"revision": "4aeced9bec3bb9583f941cfab54f9908e1bd5189"
 	},
 	"provenance": {
 		"directory": "ofl/overlocksc",
 		"repository": "google/fonts",
-		"revision": "179ef08c451ad953de595700c46cec1fa5d3f302",
+		"revision": "903dc3fb94b12c1eac3ffe9329ff2a8fac46768f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

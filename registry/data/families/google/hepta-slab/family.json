@@ -501,16 +501,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/mjlagattuta/Hepta-Slab",
-		"revision": "4401d23f516b412f1b8472fe705b37b8712b2ecd"
+		"repository": "https://github.com/googlefonts/Hepta-Slab",
+		"revision": "8dd0f95d35d6e691e3006e7a32aaef0cdb84acc9"
 	},
 	"provenance": {
 		"directory": "ofl/heptaslab",
 		"repository": "google/fonts",
-		"revision": "0283aa90b099ad0cbd7b57b1afc08077a114fe62",
+		"revision": "1bfb574c2c5cdaf1819bd1713935fb0ccb87d3d4",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

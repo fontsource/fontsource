@@ -468,16 +468,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/patrickhand",
+		"revision": "a70e130475521d427ad02d34ed04206193ba1a5a"
 	},
 	"provenance": {
 		"directory": "ofl/patrickhand",
 		"repository": "google/fonts",
-		"revision": "aeb9574d3cb4ab2ac5de70a8c730b11662281803",
+		"revision": "3190cedd0acaf1784d074df5ae31b5b7ebe04cd8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

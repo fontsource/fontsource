@@ -470,16 +470,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/petitformalscript",
+		"revision": "0d019408bcc8cc44ebe4ea299d3d131ac4f696c2"
 	},
 	"provenance": {
 		"directory": "ofl/petitformalscript",
 		"repository": "google/fonts",
-		"revision": "84ee6d35bda0acb542b347d8470eb0bef1b63f79",
+		"revision": "6ccc444804be357190dd304a1403ab0a322f765d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

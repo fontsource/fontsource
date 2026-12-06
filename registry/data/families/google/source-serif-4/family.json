@@ -563,10 +563,10 @@
 	"provenance": {
 		"directory": "ofl/sourceserif4",
 		"repository": "google/fonts",
-		"revision": "08dc85da6bca7ae308a6f1d38d0b137465646071",
+		"revision": "b1748ccf964b7a3507317005b54e34c421cd2337",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

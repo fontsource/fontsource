@@ -249,15 +249,15 @@
 	"primaryScript": "Hant",
 	"project": {
 		"repository": "https://github.com/ButTaiwan/bpmfvs",
-		"revision": "20f741c18bb917b63576293906c01e82ddfce032"
+		"revision": "8fa2d3a6f50348d870ea273cb35a7879a82dbac8"
 	},
 	"provenance": {
 		"directory": "ofl/bpmfzihikaistd",
 		"repository": "google/fonts",
-		"revision": "d0b331d2b31bd8d9a5630f742c1de1a5d8e3ddc2",
+		"revision": "2336d4c9f415508a5c8f431b5c93474dbb054dcd",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

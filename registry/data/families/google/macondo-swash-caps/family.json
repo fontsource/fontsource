@@ -357,10 +357,10 @@
 	"provenance": {
 		"directory": "ofl/macondoswashcaps",
 		"repository": "google/fonts",
-		"revision": "1c24dd79b22e9f50ac86f8360241c1fcbd5a3d67",
+		"revision": "03de6d29ea8eacaab134f5fed2d449617e4c3b06",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -440,16 +440,16 @@
 	},
 	"primaryScript": "Knda",
 	"project": {
-		"repository": "https://github.com/DunwichType/Padyakke_Libre",
+		"repository": "https://github.com/googlefonts/Padyakke_Libre",
 		"revision": "6b18f969591fb9d4767478137061cdd5b727a6b4"
 	},
 	"provenance": {
 		"directory": "ofl/padyakkeexpandedone",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "d5a4141a226b0c57596ad894812c235940a723a6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

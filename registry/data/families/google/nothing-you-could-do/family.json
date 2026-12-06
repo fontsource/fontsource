@@ -375,16 +375,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/nothingyoucoulddo",
+		"revision": "e0b976890503a27138d4a62d92745adfe8b74239"
 	},
 	"provenance": {
 		"directory": "ofl/nothingyoucoulddo",
 		"repository": "google/fonts",
-		"revision": "cb3271a955200f72557673e25eced6f5521f2cca",
+		"revision": "672417e1423d4c507241888161992223e437ea78",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

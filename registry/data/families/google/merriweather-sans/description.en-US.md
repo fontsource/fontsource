@@ -2,7 +2,7 @@ Merriweather Sans is a low-contrast semi-condensed sans-serif text typeface fami
 
 Merriweather Sans is an evolving project and will be updated. As of now there are 8 styles: Light, Regular, Bold, and ExtraBold weights in Roman and Italic styles.
 
-There is also [Merriweather](http://www.google.com/fonts/specimen/Merriweather), a serif version which closely harmonizes with the weights and styles of this sans-serif family.
+There is also [Merriweather](https://fonts.google.com/specimen/Merriweather), a serif version which closely harmonizes with the weights and styles of this sans-serif family.
 
 Designed by Eben Sorkin, Merriweather Sans features a large x height, slightly condensed letterforms, a mild diagonal stress and open forms.
 

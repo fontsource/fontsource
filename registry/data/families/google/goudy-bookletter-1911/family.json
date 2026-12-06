@@ -378,16 +378,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/theleagueof/goudy-bookletter-1911",
+		"repository": "https://github.com/googlefonts/goudy-bookletter-1911",
 		"revision": "85ff5b834b4f63feb36fd2053949c19660580e48"
 	},
 	"provenance": {
 		"directory": "ofl/goudybookletter1911",
 		"repository": "google/fonts",
-		"revision": "42b7d94a4645d832aa40e302a5671ab0ab2ae439",
+		"revision": "df6e294ec38b6ce326b588d5c57c251145985bd0",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

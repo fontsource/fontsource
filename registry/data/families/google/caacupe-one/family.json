@@ -438,15 +438,15 @@
 	},
 	"project": {
 		"repository": "https://github.com/googlefonts/caacupe",
-		"revision": "07166dbe0310593a587ac99055a97b32f70b1630"
+		"revision": "9c4e9828f887cbf1bafdae5232d86c644777576e"
 	},
 	"provenance": {
 		"directory": "ofl/caacupeone",
 		"repository": "google/fonts",
-		"revision": "c08c736766aa0dadd691094d725abd0326661495",
+		"revision": "aa97f398ff32ca0a456908d6c79e465942362b3c",
 		"type": "github"
 	},
-	"sourceModified": "2026-08-05",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {
@@ -493,5 +493,8 @@
 		}
 	],
 	"status": "active",
-	"tags": []
+	"tags": [
+		"expressive/awkward",
+		"expressive/loud"
+	]
 }

@@ -756,16 +756,16 @@
 	},
 	"primaryScript": "Hebr",
 	"project": {
-		"repository": "https://github.com/meirsadan/david-libre",
+		"repository": "https://github.com/googlefonts/david-libre",
 		"revision": "15496c1be77e35f3fa3d0df14a2c2c6f9adfd297"
 	},
 	"provenance": {
 		"directory": "ofl/davidlibre",
 		"repository": "google/fonts",
-		"revision": "7380f7cebbf2250460c23fd301b51bcbab162edf",
+		"revision": "d315beddb476151a47040aa8044688f4c2effd9f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

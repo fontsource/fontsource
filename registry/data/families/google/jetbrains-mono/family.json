@@ -501,16 +501,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/JetBrains/JetBrainsMono",
+		"repository": "https://github.com/googlefonts/JetBrainsMono",
 		"revision": "19371302b95d218af43299bce79ddbddd0bc364d"
 	},
 	"provenance": {
 		"directory": "ofl/jetbrainsmono",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "5b2a790a0441798066e4271b1052c4aa2237eeee",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

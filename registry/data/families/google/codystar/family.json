@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/codystar",
-		"revision": "e32d050fbb01232b6a85423b121da89f21bba8b3"
+		"repository": "https://github.com/googlefonts/codystar",
+		"revision": "7bfc4fb2c00bf8460ab02fd1a51583a1de45f859"
 	},
 	"provenance": {
 		"directory": "ofl/codystar",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "c3d7ec5e77cf846666839f407b203cd9bade1f22",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

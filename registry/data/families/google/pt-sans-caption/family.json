@@ -481,16 +481,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/ptsanscaption",
+		"revision": "6c1efcf8b0d2f413ad47ff12512ee7e0b9e54b75"
 	},
 	"provenance": {
 		"directory": "ofl/ptsanscaption",
 		"repository": "google/fonts",
-		"revision": "6d6e07c035ef3c3a3d06b02171da2c3e75d25e75",
+		"revision": "6069452357671faf09ecddc24385cf6d22e2f099",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

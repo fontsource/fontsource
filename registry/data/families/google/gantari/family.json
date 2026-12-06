@@ -418,16 +418,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Lafontype/Gantari",
+		"repository": "https://github.com/googlefonts/Gantari",
 		"revision": "363a3dd5634bfec7e9f7db11ca3e1f4739a182ab"
 	},
 	"provenance": {
 		"directory": "ofl/gantari",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "021a4bf983cc13c0fdca3752b48b64911d80cc6e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

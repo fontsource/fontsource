@@ -2,4 +2,4 @@
 
 Short Stack is a low contrast semi-geometric typeface inspired by childish written letters. Short Stack is sturdy, and clear but also whimsical and fun. Short Stack works well from medium text sizes to larger display sizes.
 
-Source files are available from [Google Code](http://code.google.com/p/googlefontdirectory/). To contribute to the project contact Eben Sorkin.
+Source files are available from [github.com/googlefonts/googlefontdirectory-hg](https://github.com/googlefonts/googlefontdirectory-hg/tree/master/ofl/shortstack/src). To contribute to the project contact Eben Sorkin.

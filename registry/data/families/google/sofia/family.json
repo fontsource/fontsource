@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/sofia",
+		"revision": "93b8a71787b25d62f2976476b5c567c7d4d5acfb"
 	},
 	"provenance": {
 		"directory": "ofl/sofia",
 		"repository": "google/fonts",
-		"revision": "1df26c102087eed5f8ef6b6c9e07c97f4666814f",
+		"revision": "2ebd79431adde3045e9bff8dff997f6c2de13531",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/faster",
+		"repository": "https://github.com/googlefonts/faster",
 		"revision": "c1eb445af08bcc5ce66380f65e56d9d3135cca3c"
 	},
 	"provenance": {
 		"directory": "ofl/fasterone",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "1da59039ff7ab65875c922b94720aa704edca0bc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -427,16 +427,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/berkshireswash",
-		"revision": "1a4fb49d514e01ada8934472cae85cc4590efa58"
+		"repository": "https://github.com/googlefonts/berkshireswash",
+		"revision": "e18507cc4dd27f518716fb03c3937788cb62c2ae"
 	},
 	"provenance": {
 		"directory": "ofl/berkshireswash",
 		"repository": "google/fonts",
-		"revision": "db548d2df61806b37598a2d6839040866c2d6ae2",
+		"revision": "073daa96fb1fe5bfae89c0131575a666cef19c82",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

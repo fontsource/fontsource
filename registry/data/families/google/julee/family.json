@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/julee",
+		"repository": "https://github.com/googlefonts/julee",
 		"revision": "9a2efe6783e9ea590cee62c8aec51670a3dec51d"
 	},
 	"provenance": {
 		"directory": "ofl/julee",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "69786232e7cf76e226ad922e2db839262b03fa9d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

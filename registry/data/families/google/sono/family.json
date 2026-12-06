@@ -474,16 +474,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/sursly/sono",
+		"repository": "https://github.com/googlefonts/sono",
 		"revision": "7dc859025b464e8530d90116782b5407b7b6376d"
 	},
 	"provenance": {
 		"directory": "ofl/sono",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "a22ff60b07db21f65b778a342e456c1ed2db1966",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -523,16 +523,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Jaldi",
-		"revision": "13315457c7dd2cadd03642a2edd9d9552d0c227f"
+		"repository": "https://github.com/googlefonts/Jaldi",
+		"revision": "4460fe009455b96be92bf73d1f66d0490e1e10b3"
 	},
 	"provenance": {
 		"directory": "ofl/jaldi",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "9a85efac1b4864563f03e9396ef437cdcdd5030c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

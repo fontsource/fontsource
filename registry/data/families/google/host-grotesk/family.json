@@ -444,16 +444,16 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
-		"repository": "https://github.com/Element-Type/HostGrotesk",
+		"repository": "https://github.com/googlefonts/HostGrotesk",
 		"revision": "ab2ba6769119e7ae71aa2fab46eedcb993c670a3"
 	},
 	"provenance": {
 		"directory": "ofl/hostgrotesk",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "9c04d002be6c77d45d0a2e4e6508192e7911dfc8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

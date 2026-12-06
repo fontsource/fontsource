@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/actor",
-		"revision": "b1617e5929c9a78c56bbbe056b471cfdbdc13c50"
+		"repository": "https://github.com/googlefonts/actor",
+		"revision": "ddd45a44c902817866bb116bbe405bd532e8765d"
 	},
 	"provenance": {
 		"directory": "ofl/actor",
 		"repository": "google/fonts",
-		"revision": "d72de0f2297b05318463f4855da59ce433f9aaa7",
+		"revision": "5d4ffcc03db42c42546a2d0738ca2efd16389dd9",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

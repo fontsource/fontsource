@@ -501,16 +501,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/RingoSeeber/Petrona",
+		"repository": "https://github.com/googlefonts/Petrona",
 		"revision": "03d4b6dd8af6ecf3a51d3b126bd64e491cb01d18"
 	},
 	"provenance": {
 		"directory": "ofl/petrona",
 		"repository": "google/fonts",
-		"revision": "5e6db02d9f500ab3f4ce24c98dbcb4c9ce6c11e4",
+		"revision": "9489341210392042722926beaf712f417699b451",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

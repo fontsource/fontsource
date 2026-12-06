@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/cyrealtype/Alike-Angular",
+		"repository": "https://github.com/googlefonts/Alike-Angular",
 		"revision": "20765691758ef999907b9a20950d4f57f62de1d1"
 	},
 	"provenance": {
 		"directory": "ofl/alikeangular",
 		"repository": "google/fonts",
-		"revision": "fffdadf0f0c9cc1ec8b407063424a8bfbee05611",
+		"revision": "889cb78deef388c44cdffd525912d71ddf2a677d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -376,16 +376,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/crozynski/comicneue",
+		"repository": "https://github.com/googlefonts/comicneue",
 		"revision": "c5ee07b5eebc4cc6347badfad56cb0c705a2e41e"
 	},
 	"provenance": {
 		"directory": "ofl/comicneue",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "6b14a9ece26ffab0a37c9a697faf75b36f31f883",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

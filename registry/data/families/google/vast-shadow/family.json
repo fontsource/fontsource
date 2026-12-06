@@ -350,10 +350,10 @@
 	"provenance": {
 		"directory": "ofl/vastshadow",
 		"repository": "google/fonts",
-		"revision": "598c28004b036f1be1c43a3a4c622d21a47f5789",
+		"revision": "f3cd2af01928a4af0cd3b2a917b7f66fe9f65dc8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

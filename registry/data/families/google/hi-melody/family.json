@@ -206,16 +206,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/yoondesign/Yoonfont-HiMelody",
-		"revision": "4feb2315457c615527775b455d119e9f3b8c8863"
+		"repository": "https://github.com/googlefonts/himelody",
+		"revision": "a322a95b160571d7bb5a8efc3b64a5f847c80fce"
 	},
 	"provenance": {
 		"directory": "ofl/himelody",
 		"repository": "google/fonts",
-		"revision": "d321138d17fb013551ebf22119cf1bcada1cfd0e",
+		"revision": "bbadec7922531dd605eb0c7e12273e0af3e640d5",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

@@ -432,10 +432,10 @@
 	"provenance": {
 		"directory": "apache/syncopate",
 		"repository": "google/fonts",
-		"revision": "5c938916d392bb1f5c65ecb7f0b5b4a03494d533",
+		"revision": "2e151b3f36cf99b97587932862b1c8607da569f1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

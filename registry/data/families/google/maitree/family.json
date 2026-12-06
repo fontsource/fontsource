@@ -502,16 +502,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/maitree",
+		"repository": "https://github.com/googlefonts/maitree",
 		"revision": "e530c1fb68e167a5e990b8125e62231cbedfe4be"
 	},
 	"provenance": {
 		"directory": "ofl/maitree",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "f236bf4a0cba754c0d698eeade7aea9fe15f66d2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

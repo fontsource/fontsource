@@ -452,16 +452,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/TypeTogether/Playpen-Sans",
+		"repository": "https://github.com/googlefonts/Playpen-Sans",
 		"revision": "7a0794f02170021c04930280b39ab405599f5fb2"
 	},
 	"provenance": {
 		"directory": "ofl/playpensansdeva",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "1879b4c74b9a52e4fe0cefaeb761bfeba100e5c7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

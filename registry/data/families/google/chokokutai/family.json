@@ -488,16 +488,16 @@
 	},
 	"primaryScript": "Hira",
 	"project": {
-		"repository": "https://github.com/go108go/Chokokutai",
+		"repository": "https://github.com/googlefonts/Chokokutai",
 		"revision": "55016eef4cfaf7d9001eeaa64ad5a0a0f20a67c7"
 	},
 	"provenance": {
 		"directory": "ofl/chokokutai",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "4e48c84fcc73133e5acc6b7b983f0fc1a00e4ff1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

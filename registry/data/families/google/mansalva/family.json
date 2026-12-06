@@ -533,16 +533,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/carolinashort/mansalva",
+		"repository": "https://github.com/googlefonts/mansalva",
 		"revision": "192d65ff2d1560ff6399abde05904d910965d483"
 	},
 	"provenance": {
 		"directory": "ofl/mansalva",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "b03dd2e57561d3051fb41e17fd608323a062fde8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

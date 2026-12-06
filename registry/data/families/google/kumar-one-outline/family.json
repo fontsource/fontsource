@@ -414,15 +414,15 @@
 	},
 	"project": {
 		"repository": "https://github.com/itfoundry/kumar",
-		"revision": "3192a79a79202eb715d83fd044e9234a6d0dde66"
+		"revision": "551e277f8fc8f18a5ee11935cf5007bda9930364"
 	},
 	"provenance": {
 		"directory": "ofl/kumaroneoutline",
 		"repository": "google/fonts",
-		"revision": "5546480f6da4d6c414a5b8796d4c8b5d8ff651ef",
+		"revision": "c7d8ba1356f66cabd6c1abddc032bfbdddbce419",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-21",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

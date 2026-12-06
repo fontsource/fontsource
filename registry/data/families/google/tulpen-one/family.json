@@ -353,16 +353,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/tulpenone",
+		"revision": "991f5684e012ee692831edd434bedd44e9dc7080"
 	},
 	"provenance": {
 		"directory": "ofl/tulpenone",
 		"repository": "google/fonts",
-		"revision": "4cfe01306dcf3460c6607b154ea325471799425c",
+		"revision": "543e62cadfaf132c4be7f8911839d967d94e5142",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

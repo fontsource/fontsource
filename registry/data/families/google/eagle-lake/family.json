@@ -427,16 +427,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/eaglelake",
-		"revision": "4e2b26479cf425b115731aa69e380fd2f5fd88e5"
+		"repository": "https://github.com/googlefonts/eaglelake",
+		"revision": "957c07a2eddc7a83def020af9f83fc6a0b9c4bb8"
 	},
 	"provenance": {
 		"directory": "ofl/eaglelake",
 		"repository": "google/fonts",
-		"revision": "1a603d7c60331e3e0b54cbf4466f2622491ad4ca",
+		"revision": "bad2ca74b8604eccde1d13d8c6c49b769fc24909",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

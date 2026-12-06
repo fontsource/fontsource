@@ -43,7 +43,9 @@
 		"bez_Latn",
 		"bi_Latn",
 		"bik_Latn",
+		"bim_Latn",
 		"bjn_Latn",
+		"bjt_Latn",
 		"bng_Latn",
 		"bnm_Latn",
 		"brh_Latn",
@@ -87,6 +89,7 @@
 		"dav_Latn",
 		"de_Latn",
 		"del_Latn",
+		"dgh_Latn",
 		"dri_Latn",
 		"dsb_Latn",
 		"dtp_Latn",
@@ -217,6 +220,7 @@
 		"lv_Latn",
 		"lwo_Latn",
 		"mcf_Latn",
+		"mcu_Latn",
 		"mer_Latn",
 		"mfe_Latn",
 		"mfv_Latn",
@@ -413,6 +417,7 @@
 		"wo_Latn",
 		"xh_Latn",
 		"xog_Latn",
+		"xon_Latn",
 		"yao_Latn",
 		"yap_Latn",
 		"yko_Latn",
@@ -436,18 +441,18 @@
 	},
 	"project": {
 		"repository": "https://github.com/dy/linefont",
-		"revision": "347effeda6955b1aa7febc34e17dcce3e04f5e15"
+		"revision": "ef58ea1d11e6bbd82581031a6ba9ff21bdef04bf"
 	},
 	"provenance": {
 		"directory": "ofl/linefont",
 		"repository": "google/fonts",
-		"revision": "cb90ebb2b68fed2c0b36a8169861066424846ab1",
+		"revision": "05c09d8319ff1001eb1c0e1e5aec0e23b10eccc4",
 		"type": "github"
 	},
 	"sampleText": {
 		"short": "acegikmoqsuwyACEGIKMOQSUWYUSQOMKIGECAywusqomkigeca"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-09-26",
 	"sources": [
 		{
 			"inspection": {
@@ -465,7 +470,7 @@
 						"tag": "wght"
 					}
 				],
-				"codepoints": 406,
+				"codepoints": 409,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -475,11 +480,11 @@
 						"rlig"
 					]
 				},
-				"fontVersion": "Version 3.002;gftools[0.9.33]",
+				"fontVersion": "Version 3.004",
 				"glyphs": 388,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0009-000D, U+0020-007E, U+0085, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0188, U+0218-021B, U+0237, U+02C6-02C7, U+02D8-02DD, U+0300-030C, U+0312, U+0326-0328, U+1680, U+180E, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2000-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2028-2029, U+202F, U+2039-203A, U+205F-2062, U+20AC, U+2122, U+2212, U+3000, U+FEFF",
+				"unicodeRange": "U+0009-000D, U+0020-007E, U+0085, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0188, U+0218-021B, U+0237, U+0243, U+0253-0254, U+02C6-02C7, U+02D8-02DD, U+0300-030C, U+0312, U+0326-0328, U+1680, U+180E, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2000-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2028-2029, U+202F, U+2039-203A, U+205F-2062, U+20AC, U+2122, U+2212, U+3000, U+FEFF",
 				"weight": {
 					"default": 100,
 					"max": 1000,
@@ -487,8 +492,8 @@
 				}
 			},
 			"path": "ofl/linefont/Linefont[wdth,wght].ttf",
-			"sha256": "94cab92c51d91e7cac90f03144fa527a9fc6d1712bbbe09ab04c28cdf922026e",
-			"size": 134384,
+			"sha256": "6b634824364009b14c607fed7db48d107267ad0142f28bc1d8298a91b046c7ce",
+			"size": 123148,
 			"variant": {
 				"style": "normal",
 				"weight": 400

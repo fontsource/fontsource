@@ -433,16 +433,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/joti",
+		"repository": "https://github.com/googlefonts/joti",
 		"revision": "7feedf8bad69029e82ae281c7a100fb639d946e1"
 	},
 	"provenance": {
 		"directory": "ofl/jotione",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "3cd15729aa391c3e58fc69207b11187f384f1ee6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

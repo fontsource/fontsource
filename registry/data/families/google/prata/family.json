@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/cyrealtype/Prata",
+		"repository": "https://github.com/googlefonts/Prata",
 		"revision": "db5f3799a47eb51bbfe0cb572986d26b37f8ec9e"
 	},
 	"provenance": {
 		"directory": "ofl/prata",
 		"repository": "google/fonts",
-		"revision": "b90b3eb144b8f9828f6f812096b330f80862969d",
+		"revision": "9887c467a6e529d8fbb16385e078c30b2f4887e5",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-29",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

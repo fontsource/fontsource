@@ -405,16 +405,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/vernnobile/CodaFont",
+		"repository": "https://github.com/googlefonts/codaFont",
 		"revision": "41ce6c5246c919290b49dc97cc233815428636f2"
 	},
 	"provenance": {
 		"directory": "ofl/coda",
 		"repository": "google/fonts",
-		"revision": "7430a1c935a2bef25ecca6ad3b65464c3b4c375a",
+		"revision": "380fbbbb1126141362f0f32c1146415f608df405",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

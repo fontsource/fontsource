@@ -650,16 +650,16 @@
 	"primaryLanguage": "yue_Hant",
 	"primaryScript": "Hant",
 	"project": {
-		"repository": "https://github.com/chiron-fonts/chiron-go-round-tc",
+		"repository": "https://github.com/googlefonts/chiron-go-round-tc",
 		"revision": "803fb2f0423d5ce9683859cdaa19942896abaf74"
 	},
 	"provenance": {
 		"directory": "ofl/chirongoroundtc",
 		"repository": "google/fonts",
-		"revision": "acff8706bac584c3149c630864fe0d3c07e34561",
+		"revision": "c57a8e82945a6b983ee21e35c1c5360fa71c7fd7",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

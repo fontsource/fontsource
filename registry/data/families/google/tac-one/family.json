@@ -978,16 +978,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Afrotype/tac",
+		"repository": "https://github.com/googlefonts/tac",
 		"revision": "85b9001fb4c9f6801808de5ee2f5e257ad062856"
 	},
 	"provenance": {
 		"directory": "ofl/tacone",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "d39477d02a02e8e85f268f2780439dca41aa8f5a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -474,16 +474,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/SorkinType/Asar",
+		"repository": "https://github.com/googlefonts/Asar",
 		"revision": "d04fb75bf304be9bfb0eff403a1d6ef8dc6c5f94"
 	},
 	"provenance": {
 		"directory": "ofl/asar",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "c5c2141ba5444e99bbd5047239315e45d687612d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

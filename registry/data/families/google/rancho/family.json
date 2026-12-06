@@ -351,16 +351,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/rancho",
+		"revision": "2d5c5f121637546a5cf03255ac78ad26b993c088"
 	},
 	"provenance": {
 		"directory": "apache/rancho",
 		"repository": "google/fonts",
-		"revision": "7e8a8ece304c0294fd7b863226dc1ed524ae495b",
+		"revision": "06e7b3b77f30201d4cbd9dee821b8c2441ca5542",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

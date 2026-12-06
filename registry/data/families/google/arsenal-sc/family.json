@@ -509,16 +509,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/alexeiva/Arsenal",
+		"repository": "https://github.com/googlefonts/Arsenal",
 		"revision": "e34db566b2f5de986eea9b36986d602015d80615"
 	},
 	"provenance": {
 		"directory": "ofl/arsenalsc",
 		"repository": "google/fonts",
-		"revision": "4258e32d2c6f911bed2f1cfe2952270dc29e4e61",
+		"revision": "2f89acafd7177ee531beb2853cf60facdca18d69",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-21",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

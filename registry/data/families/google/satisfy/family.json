@@ -351,16 +351,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/satisfy",
+		"revision": "71c2cb4999531a26319c8c4d290426bdc7ac0284"
 	},
 	"provenance": {
 		"directory": "apache/satisfy",
 		"repository": "google/fonts",
-		"revision": "1bf1ba256af8ffbc25714b1152698916e05fe541",
+		"revision": "95c0aa49784b273b8d6a341ecec4e5f9832dbf02",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

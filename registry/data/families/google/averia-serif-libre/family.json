@@ -353,16 +353,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/averiaseriflibre",
-		"revision": "d1b2ab3fcea4e6a77af02a5e7861ed7753793dfd"
+		"repository": "https://github.com/googlefonts/averiaseriflibre",
+		"revision": "473558d24c41f1a701089e3b054a18884e5a0129"
 	},
 	"provenance": {
 		"directory": "ofl/averiaseriflibre",
 		"repository": "google/fonts",
-		"revision": "6f3c56c74008b97476b4f97e591a5dde93e7cd4d",
+		"revision": "447308a5b4d0d911c7cdc0ce8cbf8b41283d2c4e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

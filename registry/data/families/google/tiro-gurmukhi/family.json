@@ -395,16 +395,16 @@
 	},
 	"primaryScript": "Guru",
 	"project": {
-		"repository": "https://github.com/TiroTypeworks/Indigo",
+		"repository": "https://github.com/googlefonts/Indigo",
 		"revision": "98b5d3a01c534b7029af04a59d31e0d7d90be15a"
 	},
 	"provenance": {
 		"directory": "ofl/tirogurmukhi",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "09019167ebb51ff3869bfc12f1d16dc77b3ef7d0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

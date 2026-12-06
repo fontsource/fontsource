@@ -482,16 +482,16 @@
 	},
 	"primaryScript": "Gujr",
 	"project": {
-		"repository": "https://github.com/anexasajoop/farsan",
+		"repository": "https://github.com/googlefonts/farsan",
 		"revision": "c9b4cee129f5844cfedc850d3d68cf2b518f3a6d"
 	},
 	"provenance": {
 		"directory": "ofl/farsan",
 		"repository": "google/fonts",
-		"revision": "b9b981ba9f472ff815b45eecea7f6f00bf0c8852",
+		"revision": "43386b5dcea2679c9d274be00dd65a9960bca757",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

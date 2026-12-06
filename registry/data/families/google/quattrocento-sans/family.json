@@ -349,16 +349,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/quattrocentosans",
+		"revision": "7fb6e41bc0fae40f1e64cb231e36a797e09a066e"
 	},
 	"provenance": {
 		"directory": "ofl/quattrocentosans",
 		"repository": "google/fonts",
-		"revision": "4451de63a1ffa5485a793fd1b3c7b763039ff200",
+		"revision": "97407c0f4a915363fdc1a1dc65fa848fb15fa58c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

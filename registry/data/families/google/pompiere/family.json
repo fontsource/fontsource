@@ -344,16 +344,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/pompiere",
+		"revision": "5fd68f82e69f978f32254ee4c9fe080d17c15279"
 	},
 	"provenance": {
 		"directory": "ofl/pompiere",
 		"repository": "google/fonts",
-		"revision": "d1e4fd7641d76cb28b9323258de08e04fcdf6565",
+		"revision": "8aa1afc3db8445a51951e8438298abac9883f961",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

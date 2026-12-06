@@ -399,16 +399,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/shadowsintolighttwo",
+		"revision": "a8bb9b5290cde03134fb2a00d6c4c09985c8546d"
 	},
 	"provenance": {
 		"directory": "ofl/shadowsintolighttwo",
 		"repository": "google/fonts",
-		"revision": "f518a44332064db944b008a5ad08106590be838c",
+		"revision": "3398d1d2def1bd12ab6daf740853fa2a0e96c358",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

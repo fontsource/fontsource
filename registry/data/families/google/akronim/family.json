@@ -371,16 +371,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/akronim",
-		"revision": "9288ae0636d38a5b42002d6df8b5906c49fe9b1a"
+		"repository": "https://github.com/googlefonts/akronim",
+		"revision": "8ad7073228a094d5f4d4e9436719adab4992915d"
 	},
 	"provenance": {
 		"directory": "ofl/akronim",
 		"repository": "google/fonts",
-		"revision": "585d3e2e90e8e7a4e463956ea010aeceea9e8193",
+		"revision": "8583fd5501411c72b1dd4d2382ac0edaf51ef218",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

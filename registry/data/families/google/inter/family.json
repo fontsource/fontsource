@@ -985,16 +985,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://www.github.com/rsms/inter",
+		"repository": "https://github.com/googlefonts/inter",
 		"revision": "66647c0bbbe41a850d79d9c76fb13add3378940f"
 	},
 	"provenance": {
 		"directory": "ofl/inter",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "dbfdcd6cf817c18d0ea706577a40d9c490f2d821",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

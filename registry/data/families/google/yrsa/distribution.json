@@ -3,6 +3,10 @@
 		"defaultSubset": "latin",
 		"subsets": [
 			{
+				"definition": "gujarati",
+				"id": "gujarati"
+			},
+			{
 				"definition": "latin",
 				"id": "latin"
 			},

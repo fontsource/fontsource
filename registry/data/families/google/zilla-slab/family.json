@@ -449,10 +449,10 @@
 	"provenance": {
 		"directory": "ofl/zillaslab",
 		"repository": "google/fonts",
-		"revision": "f473a26ceba660d85cf223ff121dea1fe91cfcb6",
+		"revision": "722c08fc1c33743cf176c9a15ab78f1fd5c23d76",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -539,7 +539,7 @@
 				"weight": 700
 			},
 			"path": "ofl/zillaslab/ZillaSlab-BoldItalic.ttf",
-			"sha256": "7951036c92de71e3c88ea01abe031d5bdaddf4639022a3e1cb92322f2e88d2cf",
+			"sha256": "5891a78d63aab318fac4a89d40d4d663d18f6b55b4b0644caf463df6190113f1",
 			"size": 280236,
 			"variant": {
 				"style": "italic",
@@ -631,7 +631,7 @@
 				"weight": 300
 			},
 			"path": "ofl/zillaslab/ZillaSlab-Light.ttf",
-			"sha256": "4c3dfcd4a5bb71ee28b6c2ec8e8bfec720f619bc00e12a13a88f0f233af7f851",
+			"sha256": "4057bfe68f1fb5f880bd68d0b2b5c17035283d21911e6f56ecc14772506e7594",
 			"size": 265056,
 			"variant": {
 				"style": "normal",
@@ -677,7 +677,7 @@
 				"weight": 300
 			},
 			"path": "ofl/zillaslab/ZillaSlab-LightItalic.ttf",
-			"sha256": "899c8f381f7b82a78fd5ac458405b6c212ad25bc11447f235aa097f3faf34b9e",
+			"sha256": "28fd4cd06c9e80c9cb72f5189c7d154d2fc12393021f9245bf1c32103bb136bb",
 			"size": 270260,
 			"variant": {
 				"style": "italic",
@@ -723,7 +723,7 @@
 				"weight": 500
 			},
 			"path": "ofl/zillaslab/ZillaSlab-Medium.ttf",
-			"sha256": "d344b0f60cd5fb2d34c4168d2811ba684163e5665e20cccbcfb6ac822d84a500",
+			"sha256": "04328e442f8c079a8c57e2cc3d06d1a2792bd34c377160c11de26cf149e3960b",
 			"size": 268184,
 			"variant": {
 				"style": "normal",
@@ -769,7 +769,7 @@
 				"weight": 500
 			},
 			"path": "ofl/zillaslab/ZillaSlab-MediumItalic.ttf",
-			"sha256": "de6be2985329891035a3b3863a325a82a918a2018650c3b43fa5c4ae14815f58",
+			"sha256": "93bdd2cd25de443248d36aa4b1e10baf5030cc55c64c03697473fd07f90324ee",
 			"size": 276812,
 			"variant": {
 				"style": "italic",
@@ -861,7 +861,7 @@
 				"weight": 600
 			},
 			"path": "ofl/zillaslab/ZillaSlab-SemiBold.ttf",
-			"sha256": "aafcb295b88d520357db1ecf9a1c3167055e87e9ddf5f63e560cbd139ec2805e",
+			"sha256": "c337e1d25bffc555988958ba3b9cf02264a5af60ecd0e8d7a2432566f014f453",
 			"size": 270088,
 			"variant": {
 				"style": "normal",
@@ -907,7 +907,7 @@
 				"weight": 600
 			},
 			"path": "ofl/zillaslab/ZillaSlab-SemiBoldItalic.ttf",
-			"sha256": "23815b73da57186d64adc71cdab4cd2bbd9be21f71efdce60d9676638f070e2f",
+			"sha256": "df4991523ea245877bf4e0bebd3fd42cbe420d45bb91a85f632dcd29f5068494",
 			"size": 277604,
 			"variant": {
 				"style": "italic",

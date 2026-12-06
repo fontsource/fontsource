@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/puritan",
+		"revision": "c5d7ace52179284d6617c3926a963d803a4f71e2"
 	},
 	"provenance": {
 		"directory": "ofl/puritan",
 		"repository": "google/fonts",
-		"revision": "f23a0528973190b0f10b57a717cb89e519d5ef2d",
+		"revision": "b4752c7e9a194b3f11d53e4adac5ab23d3521408",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

@@ -487,16 +487,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Labrada",
+		"repository": "https://github.com/googlefonts/Labrada",
 		"revision": "b15424f8840bda81f5dfa88f97bb634598faeadc"
 	},
 	"provenance": {
 		"directory": "ofl/labrada",
 		"repository": "google/fonts",
-		"revision": "e2332cf862ac3145c0ee5f24f04f4c1819b2410b",
+		"revision": "20f1f13580817f86c8bde39d1b26f14fb2046a19",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

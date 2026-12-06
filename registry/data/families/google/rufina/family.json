@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/rufina",
+		"revision": "256f968dc45215ed1f4ba81b9e2a405068d63c81"
 	},
 	"provenance": {
 		"directory": "ofl/rufina",
 		"repository": "google/fonts",
-		"revision": "df42574db2ebe8c245d4c5ff01cd258d6190285b",
+		"revision": "0c3980e0c74a548cd7858fbacf84dc9d2b6f20d6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

@@ -43,7 +43,9 @@
 		"bez_Latn",
 		"bi_Latn",
 		"bik_Latn",
+		"bim_Latn",
 		"bjn_Latn",
+		"bjt_Latn",
 		"bng_Latn",
 		"bnm_Latn",
 		"brh_Latn",
@@ -87,6 +89,7 @@
 		"dav_Latn",
 		"de_Latn",
 		"del_Latn",
+		"dgh_Latn",
 		"dri_Latn",
 		"dsb_Latn",
 		"dtp_Latn",
@@ -217,6 +220,7 @@
 		"lv_Latn",
 		"lwo_Latn",
 		"mcf_Latn",
+		"mcu_Latn",
 		"mer_Latn",
 		"mfe_Latn",
 		"mfv_Latn",
@@ -413,6 +417,7 @@
 		"wo_Latn",
 		"xh_Latn",
 		"xog_Latn",
+		"xon_Latn",
 		"yao_Latn",
 		"yap_Latn",
 		"yko_Latn",
@@ -436,18 +441,18 @@
 	},
 	"project": {
 		"repository": "https://github.com/dy/wavefont",
-		"revision": "76d6e2cb12f3cbea3fb2766ae3f849a061a54227"
+		"revision": "76c80f21363cba19c35882f25afac3aa7399ace5"
 	},
 	"provenance": {
 		"directory": "ofl/wavefont",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "475453162ebb3607e70d0c7b77a79d9afd35c967",
 		"type": "github"
 	},
 	"sampleText": {
 		"short": "acegikmoqsuwyACEGIKMOQSUWYUSQOMKIGECAywusqomkigeca"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-09-26",
 	"sources": [
 		{
 			"inspection": {
@@ -471,7 +476,7 @@
 						"tag": "wght"
 					}
 				],
-				"codepoints": 409,
+				"codepoints": 412,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -481,11 +486,11 @@
 						"rvrn"
 					]
 				},
-				"fontVersion": "Version 3.005;gftools[0.9.33]",
+				"fontVersion": "Version 3.008",
 				"glyphs": 159,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0009-000D, U+0020-007E, U+0085, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0188, U+0218-021B, U+0237, U+02C6-02C7, U+02CD, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+1680, U+180E, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2000-200D, U+2013-2015, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2028-2029, U+202F, U+2039-203A, U+205F-2062, U+20AC, U+2122, U+2212, U+2581-2588, U+3000, U+FEFF",
+				"unicodeRange": "U+0009-000D, U+0020-007E, U+0085, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0188, U+0218-021B, U+0237, U+0243, U+0253-0254, U+02C6-02C7, U+02CD, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+1680, U+180E, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2000-200D, U+2013-2015, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2028-2029, U+202F, U+2039-203A, U+205F-2062, U+20AC, U+2122, U+2212, U+2581-2588, U+3000, U+FEFF",
 				"weight": {
 					"default": 100,
 					"max": 1000,
@@ -493,8 +498,8 @@
 				}
 			},
 			"path": "ofl/wavefont/Wavefont[ROND,YELA,wght].ttf",
-			"sha256": "1fbb81718f9e46647f105f6d641d7c5b0e1796f0d0e4a75e9d3134f1acc2f0a3",
-			"size": 95348,
+			"sha256": "2b7f91091568829ddc2df0a367afa24e8f2b625e4684a0b9d9041aae327b5a74",
+			"size": 94352,
 			"variant": {
 				"style": "normal",
 				"weight": 400

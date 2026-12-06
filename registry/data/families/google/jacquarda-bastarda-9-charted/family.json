@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/scfried/soft-type-jacquarda-bastarda",
+		"repository": "https://github.com/googlefonts/soft-type-jacquarda-bastarda",
 		"revision": "ca6bf8560d7e3fd2aae341ffe0838b61b35b3c61"
 	},
 	"provenance": {
 		"directory": "ofl/jacquardabastarda9charted",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "be267432cb5c09ac0b2acbb590f3519ae79c8757",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

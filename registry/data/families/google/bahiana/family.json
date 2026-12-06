@@ -479,16 +479,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Bahiana",
+		"repository": "https://github.com/googlefonts/Bahiana",
 		"revision": "43505501149a661266ef6c7603fe0d6ddd58984e"
 	},
 	"provenance": {
 		"directory": "ofl/bahiana",
 		"repository": "google/fonts",
-		"revision": "85fb94c01ef81a2048180627e679e9d885815114",
+		"revision": "9cfeef61aac4215fb20d4e97bb2125d3c201b9d4",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

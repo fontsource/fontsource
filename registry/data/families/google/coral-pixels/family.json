@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/tanukifont/Coral-Pixels",
+		"repository": "https://github.com/googlefonts/Coral-Pixels",
 		"revision": "2817da74e36af89291ed233f6e2d799554eff991"
 	},
 	"provenance": {
 		"directory": "ofl/coralpixels",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "9f6761c70b3b73c7b2d78f03561eafc3bb702d36",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

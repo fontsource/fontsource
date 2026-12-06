@@ -356,16 +356,16 @@
 	},
 	"primaryScript": "Hira",
 	"project": {
-		"repository": "https://github.com/ManiackersDesign/darumadrop",
+		"repository": "https://github.com/googlefonts/darumadrop",
 		"revision": "ddbe82834bdab1ecc24adad09cc122d6e8678a81"
 	},
 	"provenance": {
 		"directory": "ofl/darumadropone",
 		"repository": "google/fonts",
-		"revision": "7380f7cebbf2250460c23fd301b51bcbab162edf",
+		"revision": "0dd8d22b01ebe929a5b4b98b116aa211efde86fc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -597,16 +597,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/huertatipografica/piazzolla",
+		"repository": "https://github.com/googlefonts/piazzolla",
 		"revision": "fbd775f98a0a27570de0eaf20206860021c68b6b"
 	},
 	"provenance": {
 		"directory": "ofl/piazzolla",
 		"repository": "google/fonts",
-		"revision": "785d8785d824589e379fa0493ef0b9c3f7361b73",
+		"revision": "f9f88c84355fca715524663c4960452a39b4c951",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

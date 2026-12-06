@@ -1000,16 +1000,16 @@
 	"primaryLanguage": "zh_Hant",
 	"primaryScript": "Hant",
 	"project": {
-		"repository": "https://github.com/aaronbell/LxgwWenkaiTC",
+		"repository": "https://github.com/googlefonts/LxgwWenkaiTC",
 		"revision": "a5cf76f5bd1f26cdf74ca1b22b9f6fe17b8d5bc5"
 	},
 	"provenance": {
 		"directory": "ofl/lxgwwenkaitc",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "1eebfb52bde9bff564f1502304a08d7f5057038e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

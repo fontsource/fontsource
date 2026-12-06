@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/mysteryquest",
+		"revision": "d6fb2def7df240b9693cdce60d8f56ec347b4876"
 	},
 	"provenance": {
 		"directory": "ofl/mysteryquest",
 		"repository": "google/fonts",
-		"revision": "87a88828090cfdeac3d3db1d061b8884da6be151",
+		"revision": "3ecabb9e6ffc394f46c7d8b0df6063275b360c82",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

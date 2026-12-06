@@ -18,16 +18,16 @@
 	"primaryLanguage": "en_Latn",
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/impallari/The-Lobster-Font",
-		"revision": "9101378a660fa0b93a03372467df8dfd15647fd9"
+		"repository": "https://github.com/simoncozens/pushster",
+		"revision": "dfafa10ae7fd09fe7498a5255948c8773af60f96"
 	},
 	"provenance": {
 		"directory": "ofl/pushster",
 		"repository": "google/fonts",
-		"revision": "da17f429d1e43ec6191568b5f16032325cd1de81",
+		"revision": "05fab33ab0cebb6703ada395cfc06f0911c3c88b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-13",
 	"sources": [
 		{
 			"inspection": {

@@ -766,13 +766,17 @@
 		"id": "OFL-1.1",
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
+	"project": {
+		"repository": "https://github.com/googlefonts/googlesans",
+		"revision": "5c8f512c5fb42a7be099b951a7c097f96209c78e"
+	},
 	"provenance": {
 		"directory": "ofl/googlesans",
 		"repository": "google/fonts",
-		"revision": "a0e3dbcdc3a3ecfafff3f071159ae0221628922d",
+		"revision": "d4eb04601981780781306966afb88e876652bab4",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-24",
+	"sourceModified": "2026-10-27",
 	"sources": [
 		{
 			"inspection": {

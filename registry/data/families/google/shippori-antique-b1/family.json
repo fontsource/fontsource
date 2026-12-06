@@ -356,16 +356,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/fontdasu/ShipporiAntique",
+		"repository": "https://github.com/googlefonts/ShipporiAntique",
 		"revision": "5653d23ee96e457921b2dbec7692e8e5d243e5fe"
 	},
 	"provenance": {
 		"directory": "ofl/shipporiantiqueb1",
 		"repository": "google/fonts",
-		"revision": "41ec566b323f1f856c4123e3da61ca08dcaac004",
+		"revision": "b855644da83d1ee5e190e80e80997aba0a522896",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

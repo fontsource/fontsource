@@ -507,16 +507,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/sriracha",
+		"repository": "https://github.com/googlefonts/sriracha",
 		"revision": "6c6cf92ed8b0b45caca566d999d2dadc7e35f2fd"
 	},
 	"provenance": {
 		"directory": "ofl/sriracha",
 		"repository": "google/fonts",
-		"revision": "38dfd015906471e06361af6d9d5463bd01c49803",
+		"revision": "06ea631566ed5fe37c853d3db52fc1a332729bac",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-21",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

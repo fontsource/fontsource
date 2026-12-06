@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/novasquare",
+		"revision": "1c1b71e3b6fd5b8de91c48cad0f07aef599580db"
 	},
 	"provenance": {
 		"directory": "ofl/novasquare",
 		"repository": "google/fonts",
-		"revision": "a16dee833a4aebd3b74167c9b9674b2a2fb52610",
+		"revision": "687e8a218e373a27858700e361a51913916b44ef",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

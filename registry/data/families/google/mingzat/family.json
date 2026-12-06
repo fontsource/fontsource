@@ -351,16 +351,16 @@
 	},
 	"primaryScript": "Lepc",
 	"project": {
-		"repository": "https://github.com/silnrsi/font-mingzat",
+		"repository": "https://github.com/googlefonts/font-mingzat",
 		"revision": "613ac08e03fe5cecd4a3cdb636775f4ce33225dd"
 	},
 	"provenance": {
 		"directory": "ofl/mingzat",
 		"repository": "google/fonts",
-		"revision": "ff02c8cbfd7df8c435aaebf8723670468881bbca",
+		"revision": "ca672d4278c69a11d8a1525ad3fbdae3a6bb5216",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

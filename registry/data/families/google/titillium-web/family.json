@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/titilliumweb",
+		"revision": "1ba6c9da5b42feda53468024ce90657fe4112265"
 	},
 	"provenance": {
 		"directory": "ofl/titilliumweb",
 		"repository": "google/fonts",
-		"revision": "6f3aa1348230778648ef2f0bfc85e31627649654",
+		"revision": "9e135c84ab86370cbb9f06fe4c583b6df979798a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

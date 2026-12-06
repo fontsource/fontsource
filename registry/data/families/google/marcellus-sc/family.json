@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/marcellussc",
+		"revision": "1570720f3e805d5788600b57ff9aa8d1546c4ff9"
 	},
 	"provenance": {
 		"directory": "ofl/marcellussc",
 		"repository": "google/fonts",
-		"revision": "1e838fdd5dbb8daec48f4de4f76a1cfff4b3d1ed",
+		"revision": "b0b224f8ce4347634f9bb15171a182c280efef78",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

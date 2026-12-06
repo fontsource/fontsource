@@ -341,16 +341,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/cyrealtype/Adamina",
+		"repository": "https://github.com/googlefonts/Adamina",
 		"revision": "719bd2a68700963ef0870bc707c77bc2b915dc7a"
 	},
 	"provenance": {
 		"directory": "ofl/adamina",
 		"repository": "google/fonts",
-		"revision": "9c632d0a3ae7b7aa2ebfc54af41ebf9235bb01ba",
+		"revision": "877bb279b79e582dcfa73f07accc091aa1ecbf41",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

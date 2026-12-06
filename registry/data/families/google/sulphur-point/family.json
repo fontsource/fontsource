@@ -396,15 +396,15 @@
 	},
 	"project": {
 		"repository": "https://github.com/noponies/sulphur-point",
-		"revision": "2c1a600846ca8b7890a89076aeeb2d43cdaeac23"
+		"revision": "0212c26a5510b9b5f7314b98042468556a9c0bd9"
 	},
 	"provenance": {
 		"directory": "ofl/sulphurpoint",
 		"repository": "google/fonts",
-		"revision": "7ee7795052356e0aaae9ce243979587df2490764",
+		"revision": "3e5667764ccfea32ce0c3d58a3a4756de890adc1",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-13",
 	"sources": [
 		{
 			"inspection": {

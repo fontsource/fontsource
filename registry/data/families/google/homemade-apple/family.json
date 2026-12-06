@@ -351,16 +351,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/homemadeapple",
+		"revision": "551167a70e49a1e787aaba2a6b2828ec3a463cf1"
 	},
 	"provenance": {
 		"directory": "apache/homemadeapple",
 		"repository": "google/fonts",
-		"revision": "f3f19ffe2e295deb31a7df2469fc82918ad9b421",
+		"revision": "e6020868d86a586946b2b80e9fd4c7aac3b5d26e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

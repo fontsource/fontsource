@@ -356,10 +356,10 @@
 	"provenance": {
 		"directory": "ofl/fjordone",
 		"repository": "google/fonts",
-		"revision": "0d401612d0d2813f981b23bc90d8f9b206c90e7c",
+		"revision": "a888cb4b2c0ea2fe2c9f0bed811b6949f3e8aa84",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

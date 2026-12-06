@@ -208,10 +208,10 @@
 	"provenance": {
 		"directory": "ofl/peddana",
 		"repository": "google/fonts",
-		"revision": "34e23e77de38370a29d55a77902f1fcd323da21d",
+		"revision": "907591c34c356dc4309dfe24676e94e5171a7f92",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

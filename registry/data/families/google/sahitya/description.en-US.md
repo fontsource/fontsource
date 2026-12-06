@@ -1,4 +1,4 @@
-Sahitya is a Devanagari typeface family based on the Latin [Alegreya](https://www.google.com/fonts/specimen/Alegreya) fonts. It was designed to match the style and feel of the original Latin characters. Juan Pablo del Peral designed the Latin, and led the design of the Devanagari with Sol Matas.
+Sahitya is a Devanagari typeface family based on the Latin [Alegreya](https://fonts.google.com/specimen/Alegreya) fonts. It was designed to match the style and feel of the original Latin characters. Juan Pablo del Peral designed the Latin, and led the design of the Devanagari with Sol Matas.
 
 Thanks to Erin McLaughlin, Vaishnavi Murthyand, Noopur Datye, Dan Reynolds and José Nicolás Silva for their support and feedback.
 

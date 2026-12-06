@@ -501,16 +501,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Fonthausen/Livvic",
+		"repository": "https://github.com/googlefonts/Livvic",
 		"revision": "30f612bf37946b0462c91ba2b4323e955a519463"
 	},
 	"provenance": {
 		"directory": "ofl/livvic",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "0a520e357f471bf223278cc45359327eb235396f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

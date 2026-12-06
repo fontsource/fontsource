@@ -343,16 +343,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/ovo",
+		"revision": "c773c708edf58adaac5a8fa8b3e6583a9dca556a"
 	},
 	"provenance": {
 		"directory": "ofl/ovo",
 		"repository": "google/fonts",
-		"revision": "c42f4721360a3e7336a65ef038bad5a9579f0f0f",
+		"revision": "7678191c677f605857255fc87b6c891e1dcc009f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

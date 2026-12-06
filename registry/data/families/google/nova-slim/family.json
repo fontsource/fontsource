@@ -431,16 +431,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/novaslim",
+		"revision": "e7bcda8f60c9cd3176301ee5aaa390ee7b82eed7"
 	},
 	"provenance": {
 		"directory": "ofl/novaslim",
 		"repository": "google/fonts",
-		"revision": "8d17a64511fd03ccf1f80e910524c604460f7ae8",
+		"revision": "904f915e6564cf85751119447c86eec98cff90cd",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

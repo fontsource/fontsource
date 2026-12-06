@@ -923,16 +923,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/GaMaamli",
+		"repository": "https://github.com/googlefonts/GaMaamli",
 		"revision": "aed1210a08dacfa86e419caf81fdb42940ee4e2a"
 	},
 	"provenance": {
 		"directory": "ofl/gamaamli",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "1bf91913c8588b0bbb5ad0a97f8c61e8a2bbbb27",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

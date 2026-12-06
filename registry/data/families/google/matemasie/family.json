@@ -454,16 +454,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/YADAMSS/Matemasie-Font",
+		"repository": "https://github.com/googlefonts/Matemasie-Font",
 		"revision": "a6dbde5f9eb448066e8c751ee4c5b4146a7fbc99"
 	},
 	"provenance": {
 		"directory": "ofl/matemasie",
 		"repository": "google/fonts",
-		"revision": "d92a4f3214862c9026ce734e85587dd68d88a5c2",
+		"revision": "0ca458a0263dc0aeae55c86b371bc0973fedc95f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

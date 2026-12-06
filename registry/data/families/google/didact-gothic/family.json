@@ -976,16 +976,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/ossobuffo/didact-gothic",
+		"repository": "https://github.com/googlefonts/didact-gothic",
 		"revision": "adc3106364c1c79dca374283822289a83cf41a77"
 	},
 	"provenance": {
 		"directory": "ofl/didactgothic",
 		"repository": "google/fonts",
-		"revision": "c741144416d5635d5de832dff8ba09292c112036",
+		"revision": "bcfa59ab5b0438368768dd8a08d22e3a2a77d2a0",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

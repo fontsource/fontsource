@@ -502,16 +502,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/Krub",
+		"repository": "https://github.com/googlefonts/Krub",
 		"revision": "c568bc61bd5b8af816057893e527aa55d6f08908"
 	},
 	"provenance": {
 		"directory": "ofl/krub",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "dced990fd3ae3f0e18a63bcdeea9b08c632e4b7c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/clickerscript",
-		"revision": "f8f050697a52a8e2e10009db97c1a18b0099bb6f"
+		"repository": "https://github.com/googlefonts/clickerscript",
+		"revision": "3a25c83b8d44fa4ac972c8a5afd0264cca3e693e"
 	},
 	"provenance": {
 		"directory": "ofl/clickerscript",
 		"repository": "google/fonts",
-		"revision": "4616d5078869dc94a8b1b4b32ebd471f469c547b",
+		"revision": "ceae86cd6a3bd7cfda8ca33ba6a3172f62a9dc5c",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

@@ -479,16 +479,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/EkType/Honk",
+		"repository": "https://github.com/googlefonts/Honk",
 		"revision": "964739fca4b7f5485b21525df1e803fffbe6da99"
 	},
 	"provenance": {
 		"directory": "ofl/honk",
 		"repository": "google/fonts",
-		"revision": "dee2f12eed6aaf3c44eb1030d960c7bb037b650a",
+		"revision": "2383111e0886382c4b212527accc16761db14a2f",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

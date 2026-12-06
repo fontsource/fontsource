@@ -395,16 +395,16 @@
 	},
 	"primaryScript": "Telu",
 	"project": {
-		"repository": "https://github.com/itfoundry/hind-guntur",
+		"repository": "https://github.com/googlefonts/hind-guntur",
 		"revision": "d1f95f8d9a6013297a6a63cc54e48e3885eb5813"
 	},
 	"provenance": {
 		"directory": "ofl/hindguntur",
 		"repository": "google/fonts",
-		"revision": "dfebe21ae47829e4b82fb91593be3ae9471b34eb",
+		"revision": "7552f07c2acffc108394cc86587fb1fbb7dd3068",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

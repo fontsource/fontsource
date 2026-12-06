@@ -486,16 +486,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/lroulh/story-script",
+		"repository": "https://github.com/googlefonts/story-script",
 		"revision": "464caab609d0c56a028a6db52e411b7e4f86a1cf"
 	},
 	"provenance": {
 		"directory": "ofl/storyscript",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "fff9ad10d4928cbbc05567aaa71ff2fdb4caece6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

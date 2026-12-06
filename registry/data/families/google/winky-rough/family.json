@@ -434,16 +434,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/typofactur/winkyrough",
+		"repository": "https://github.com/googlefonts/winkyrough",
 		"revision": "505f77bdee3b09d4290a9a6813d1eded2dea81b5"
 	},
 	"provenance": {
 		"directory": "ofl/winkyrough",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "2133b761c8a60b6cac29b4842b9e7a42d8a13729",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

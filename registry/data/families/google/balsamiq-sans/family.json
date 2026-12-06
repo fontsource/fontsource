@@ -765,16 +765,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/balsamiq/balsamiqsans",
+		"repository": "https://github.com/googlefonts/balsamiqsans",
 		"revision": "b1dca64c3ceeaa3c274f69fae5a6f508b9a4dcc4"
 	},
 	"provenance": {
 		"directory": "ofl/balsamiqsans",
 		"repository": "google/fonts",
-		"revision": "dc4174ea7e6302897638732e11a47f2cc978ec95",
+		"revision": "1f6c318a300e91baa96528861cd335818412339a",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

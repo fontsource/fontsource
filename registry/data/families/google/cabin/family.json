@@ -501,16 +501,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/impallari/Cabin",
+		"repository": "https://github.com/googlefonts/Cabin",
 		"revision": "70efa8c3179359cc50b01ca184fec8a694156140"
 	},
 	"provenance": {
 		"directory": "ofl/cabin",
 		"repository": "google/fonts",
-		"revision": "35af94302aca62d2b12b855fe3780bdf4c7807fc",
+		"revision": "8cbed67cdb7cc5efefd2bda6006f8416d9167191",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

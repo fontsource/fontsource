@@ -517,16 +517,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/impallari/Amiko-Devanagari",
+		"repository": "https://github.com/googlefonts/Amiko-Devanagari",
 		"revision": "069f510b21d2e839950b007f3458eeb6aed073e7"
 	},
 	"provenance": {
 		"directory": "ofl/amiko",
 		"repository": "google/fonts",
-		"revision": "f53cebfa1de2e7a509ad435cbd704b9a0631d30a",
+		"revision": "1c7a31defac758869c09d45d44c4359eff1e2a14",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

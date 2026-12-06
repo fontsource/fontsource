@@ -490,16 +490,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/MuseoModerno",
+		"repository": "https://github.com/googlefonts/MuseoModerno",
 		"revision": "ad2f135bea4525cf6d1f14d488593c0fc6ef82db"
 	},
 	"provenance": {
 		"directory": "ofl/museomoderno",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "9c5a3a6e9e0628e87064ce2a5cfa88cbcc5a36c3",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

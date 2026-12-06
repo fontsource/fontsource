@@ -431,16 +431,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/novaround",
+		"revision": "8f84b5459db7787af0eb60a7326006a2fef7c061"
 	},
 	"provenance": {
 		"directory": "ofl/novaround",
 		"repository": "google/fonts",
-		"revision": "51da5ccd4197987f7183e0cbae904269cca44195",
+		"revision": "f50fcef4c8d0da0156d24a9e0ef1129db596b7b3",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

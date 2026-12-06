@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/caesardressing",
-		"revision": "fb212a606bc3f65a2b3d210c88e938f6090cff15"
+		"repository": "https://github.com/googlefonts/caesardressing",
+		"revision": "ead46ca1c29dd9656cfc7ea6a780afd7a762b55f"
 	},
 	"provenance": {
 		"directory": "ofl/caesardressing",
 		"repository": "google/fonts",
-		"revision": "b4c724343ca847fe0dedcc812e3a13312defa77d",
+		"revision": "01a583718cbc0ab2e769902225195a95acb9bd50",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

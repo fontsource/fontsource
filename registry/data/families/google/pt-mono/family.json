@@ -483,10 +483,10 @@
 	"provenance": {
 		"directory": "ofl/ptmono",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "90a4e69bad951fe47d47dbaf1ac895d203b0756c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

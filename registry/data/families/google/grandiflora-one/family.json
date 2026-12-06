@@ -435,16 +435,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/JAMO-TYPEFACE/Grandiflora",
+		"repository": "https://github.com/googlefonts/Grandiflora",
 		"revision": "5e5d39d3d49c5de0815020ba3996e9725d717e3f"
 	},
 	"provenance": {
 		"directory": "ofl/grandifloraone",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "54f4e2260fbea887ea50a1a56f5f33d8f2a8d26b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

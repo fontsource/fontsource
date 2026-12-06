@@ -356,16 +356,16 @@
 	},
 	"primaryScript": "Hira",
 	"project": {
-		"repository": "https://github.com/ManiackersDesign/monomaniac",
+		"repository": "https://github.com/googlefonts/monomaniac",
 		"revision": "2318283d6dbf3cbe50e8eed3c75a17a425e6bd8c"
 	},
 	"provenance": {
 		"directory": "ofl/monomaniacone",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "5a311a80ba881e91d7b6303469d41a0ed65f5214",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -574,16 +574,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/LivKing/Inclusive-Sans",
+		"repository": "https://github.com/googlefonts/Inclusive-Sans",
 		"revision": "38b8ed1dd67bd25ef4180140492810cf050ef501"
 	},
 	"provenance": {
 		"directory": "ofl/inclusivesans",
 		"repository": "google/fonts",
-		"revision": "207b497e875e3dc4b87f6a38fc2d1af535ddf387",
+		"revision": "189a7fb1f8fa4bb14506848006e874175bbfc65f",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

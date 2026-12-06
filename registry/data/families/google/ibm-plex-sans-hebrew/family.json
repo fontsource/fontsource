@@ -372,10 +372,10 @@
 	"provenance": {
 		"directory": "ofl/ibmplexsanshebrew",
 		"repository": "google/fonts",
-		"revision": "dcb0b312027ab420c08b662812b622f8a9590674",
+		"revision": "7127667435cef4bf396d9627c3562306fa6cda30",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

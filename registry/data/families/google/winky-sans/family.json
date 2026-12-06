@@ -437,16 +437,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/typofactur/winkysans",
+		"repository": "https://github.com/googlefonts/winkysans",
 		"revision": "0c6c255d031c0328fcfcfbee5fbb87289ff18bc2"
 	},
 	"provenance": {
 		"directory": "ofl/winkysans",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "3b96142391f10c1394ca9d73de8cd4020043c16a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

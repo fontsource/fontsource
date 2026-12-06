@@ -434,10 +434,10 @@
 	"provenance": {
 		"directory": "ofl/durusans",
 		"repository": "google/fonts",
-		"revision": "f28eff3142d6945e73b1e1598f7c0a88f196e4d8",
+		"revision": "18cdf1edccb820e88b8c0e85c3a380201691810b",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-04",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

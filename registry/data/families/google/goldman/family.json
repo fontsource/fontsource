@@ -492,16 +492,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/magictype/goldman",
+		"repository": "https://github.com/googlefonts/goldman",
 		"revision": "3fdf428a931f7a39b3f2f1681c16bfa664ca89dd"
 	},
 	"provenance": {
 		"directory": "ofl/goldman",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "53e7c979525b050e5bb223735045c4662bc8caad",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

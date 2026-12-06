@@ -435,10 +435,10 @@
 	"provenance": {
 		"directory": "ofl/metamorphous",
 		"repository": "google/fonts",
-		"revision": "7fb988359820936ba326c9028b80c7538ca1a5fd",
+		"revision": "0af9bfd1aea00e2ae61081230659ebae3aa6ca11",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

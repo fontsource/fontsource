@@ -428,16 +428,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/sonsieone",
+		"revision": "c23746810cfe16ca97967878d09e052497da20bd"
 	},
 	"provenance": {
 		"directory": "ofl/sonsieone",
 		"repository": "google/fonts",
-		"revision": "56e9ff00d51898dbf9de24b396de10ae6607e932",
+		"revision": "8f6cdfb4ab6ff0069dee94521a1310e09644143c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

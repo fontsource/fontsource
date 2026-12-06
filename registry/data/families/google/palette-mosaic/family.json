@@ -192,16 +192,16 @@
 	},
 	"primaryScript": "Hira",
 	"project": {
-		"repository": "https://github.com/shibuyafont/Palette-mosaic-font-mono",
+		"repository": "https://github.com/googlefonts/Palette-mosaic-font-mono",
 		"revision": "461da4c5f2ca2d38a590d27468252b9b4a54e31f"
 	},
 	"provenance": {
 		"directory": "ofl/palettemosaic",
 		"repository": "google/fonts",
-		"revision": "96505abe9c3b3ec1536883c9cc7ccb041b410399",
+		"revision": "c89b4ae6cf9141362e6fe13f4589f90e3a315ce0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -345,16 +345,16 @@
 	},
 	"primaryScript": "Telu",
 	"project": {
-		"repository": "https://github.com/EkType/Anek",
+		"repository": "https://github.com/googlefonts/Anek",
 		"revision": "34074c6b406f4112e20c7ad10254a6e954d0324b"
 	},
 	"provenance": {
 		"directory": "ofl/anektelugu",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "488046475243bb70b295ddca06ae1a278fac1bf8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

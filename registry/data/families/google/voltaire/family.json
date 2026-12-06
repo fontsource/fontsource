@@ -773,16 +773,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Voltaire",
+		"repository": "https://github.com/googlefonts/Voltaire",
 		"revision": "3587d918a1a19e01a9b8f9dbcb504ffc12d04dbe"
 	},
 	"provenance": {
 		"directory": "ofl/voltaire",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "9ee5df29974c3357e8c5ac1c15fe77390c207d0d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

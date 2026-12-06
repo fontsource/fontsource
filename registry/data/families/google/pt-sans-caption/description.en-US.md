@@ -8,4 +8,4 @@ The fonts include standard Western, Central European and Cyrillic code pages, pl
 
 PT Sans is based on Russian sans serif types of the second part of the 20th century, but at the same time has distinctive features of contemporary humanistic designs. The family consists of 8 styles: 4 basic styles, 2 captions styles for small sizes, and 2 narrows styles for economic type setting.
 
-Designed by Alexandra Korolkova, [Olga Umpeleva](https://profiles.google.com/olga.umpeleva/about) and [Vladimir Yefimov](https://profiles.google.com/VladimirJeffYefimov/about) and released by [ParaType](http://www.paratype.com/public/) in 2009.
+Designed by Alexandra Korolkova, Olga Umpeleva and Vladimir Yefimov and released by [ParaType](https://www.paratype.com/) in 2009.

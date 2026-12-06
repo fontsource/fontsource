@@ -357,16 +357,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/silnrsi/font-alkalami",
+		"repository": "https://github.com/googlefonts/font-alkalami",
 		"revision": "aac8fee84607803af27a8c3bdae12056b0ba0aec"
 	},
 	"provenance": {
 		"directory": "ofl/alkalami",
 		"repository": "google/fonts",
-		"revision": "0a732c0180b94fc1a6fc0c73c49a3dc03b44a2f1",
+		"revision": "c0d82f42e9f19596edafa9c693427725e8cb24c2",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

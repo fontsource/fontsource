@@ -203,16 +203,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/zesstype/Black-Han-Sans",
-		"revision": "8809d5944fbf6aa2cd99158cb7ab55629058348a"
+		"repository": "https://github.com/googlefonts/blackhansans",
+		"revision": "41b7d933d1c5d9c570f9f2a71affc5c2f8142818"
 	},
 	"provenance": {
 		"directory": "ofl/blackhansans",
 		"repository": "google/fonts",
-		"revision": "c200187d394c634da4dbeba74d59522ce0875401",
+		"revision": "f8c3ffd0ba0a07b052758dfb419fa10ec228998f",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

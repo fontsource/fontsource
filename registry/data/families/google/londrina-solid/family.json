@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/marcelommp/Londrina-Typeface",
+		"repository": "https://github.com/googlefonts/Londrina-Typeface",
 		"revision": "7f4129ee609e13f4dc9bcdce6f8a08f5d9bc8060"
 	},
 	"provenance": {
 		"directory": "ofl/londrinasolid",
 		"repository": "google/fonts",
-		"revision": "c9d0f51fb813aacc12751647825814f7cdb5e091",
+		"revision": "b4a9ed2f46ae90048d0add04081e363560c0630a",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

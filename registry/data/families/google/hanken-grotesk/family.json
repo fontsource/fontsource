@@ -475,16 +475,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/marcologous/hanken-grotesk",
+		"repository": "https://github.com/googlefonts/hanken-grotesk",
 		"revision": "1ab416e82130b2d3ddb7710abf7ceabf07156a13"
 	},
 	"provenance": {
 		"directory": "ofl/hankengrotesk",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "f7994199ffbeca6b96a96d252c381ff08938dc1b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

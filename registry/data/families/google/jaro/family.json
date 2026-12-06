@@ -980,16 +980,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/agyeiarcher/Jaro",
+		"repository": "https://github.com/googlefonts/Jaro",
 		"revision": "51096c4f8e9e0076709d509b905741470beb972d"
 	},
 	"provenance": {
 		"directory": "ofl/jaro",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "e76d8cf32ac5af5fd8e43a02ea49a4c51d0dc8f0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

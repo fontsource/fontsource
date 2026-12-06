@@ -92,6 +92,22 @@
 		{
 			"style": "normal",
 			"weight": 700
+		},
+		{
+			"style": "italic",
+			"weight": 800
+		},
+		{
+			"style": "normal",
+			"weight": 800
+		},
+		{
+			"style": "italic",
+			"weight": 900
+		},
+		{
+			"style": "normal",
+			"weight": 900
 		}
 	],
 	"variable": [

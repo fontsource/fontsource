@@ -427,16 +427,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/ledger",
+		"revision": "35047d53a9fc5fb41e185e1f4c4a9532eca001b1"
 	},
 	"provenance": {
 		"directory": "ofl/ledger",
 		"repository": "google/fonts",
-		"revision": "17237886deb09de12ff8c5eb26d19ff0c1a36ea9",
+		"revision": "8e7ef6d09aa61329abec4f9faf924893c90925f9",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-02",
 	"sources": [
 		{
 			"inspection": {

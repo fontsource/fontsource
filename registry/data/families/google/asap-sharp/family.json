@@ -508,10 +508,10 @@
 	"provenance": {
 		"directory": "ofl/asapsharp",
 		"repository": "google/fonts",
-		"revision": "ec88c0be4a5efc4be2fbb1c99294f6857dcac171",
+		"revision": "2a799d5f8fcfc6a8c1f25882cb22721cbf4ecba8",
 		"type": "github"
 	},
-	"sourceModified": "2026-08-14",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

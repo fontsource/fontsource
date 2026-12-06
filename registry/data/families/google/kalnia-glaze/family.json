@@ -434,16 +434,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/fridamedrano/Kalnia-Glaze",
+		"repository": "https://github.com/googlefonts/Kalnia-Glaze",
 		"revision": "3338853e096724f548386c608d7c42c63c6c33bd"
 	},
 	"provenance": {
 		"directory": "ofl/kalniaglaze",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "bb96a43ccac88ec19631173bf0c47c239b3bb498",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

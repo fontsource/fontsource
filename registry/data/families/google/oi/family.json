@@ -1052,16 +1052,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/kosbarts/Oi",
+		"repository": "https://github.com/googlefonts/Oi",
 		"revision": "bd7ccfa844054ec4a0b2b17e56c33830646668ea"
 	},
 	"provenance": {
 		"directory": "ofl/oi",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "143fcde4581810f053e1b6caae1ad4613d528c48",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -435,10 +435,10 @@
 	"provenance": {
 		"directory": "ofl/oldenburg",
 		"repository": "google/fonts",
-		"revision": "ae9d3c809fc69f9393ef646dc2022dfe5179dd47",
+		"revision": "a2c5a37e300e332040d0a9aa74776b398baf1905",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

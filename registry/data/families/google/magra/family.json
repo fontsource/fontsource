@@ -420,16 +420,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/magra",
+		"revision": "f884305229b5887dc113d4432be51aa0176df026"
 	},
 	"provenance": {
 		"directory": "ofl/magra",
 		"repository": "google/fonts",
-		"revision": "45fe3cfa41d1e4faaa1078c7637ed803e192b3aa",
+		"revision": "7cefb7573455ed17c53ba29f8e8e240a85444d16",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-02",
 	"sources": [
 		{
 			"inspection": {

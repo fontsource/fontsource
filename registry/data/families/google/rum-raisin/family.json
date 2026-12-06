@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/rumraisin",
+		"revision": "f23ab590ede19223de02cbb7337d3968a8d97457"
 	},
 	"provenance": {
 		"directory": "ofl/rumraisin",
 		"repository": "google/fonts",
-		"revision": "08864a822b78dd27f3ec47f41d0deeafe1f9c1b2",
+		"revision": "bb8e63fab069d70ecdb31b3826d3080334417c7c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

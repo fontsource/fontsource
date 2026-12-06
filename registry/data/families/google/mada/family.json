@@ -547,16 +547,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/aliftype/mada",
+		"repository": "https://github.com/googlefonts/mada",
 		"revision": "2f7dea3a2bad718583bfcc1dc2030cf15401c789"
 	},
 	"provenance": {
 		"directory": "ofl/mada",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "2ba0f6516314b6ae4526ef5ea7d6da6501a184a2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

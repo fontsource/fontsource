@@ -486,16 +486,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/unica",
+		"repository": "https://github.com/googlefonts/unica",
 		"revision": "e92da87539ff465aab50b7767512080bf71e39f1"
 	},
 	"provenance": {
 		"directory": "ofl/unicaone",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "291cd224fe61eb62784e2aafe4f20178815b1fde",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

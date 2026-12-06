@@ -975,16 +975,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/rfuenzalida/Freeman",
+		"repository": "https://github.com/googlefonts/Freeman",
 		"revision": "5ced8a95f5b0e0c3dcea3b033398ba93a56fb687"
 	},
 	"provenance": {
 		"directory": "ofl/freeman",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "760dc325029cdb647e798946ac48a0cd0484321b",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

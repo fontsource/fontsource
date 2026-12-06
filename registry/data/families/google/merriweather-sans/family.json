@@ -514,10 +514,10 @@
 	"provenance": {
 		"directory": "ofl/merriweathersans",
 		"repository": "google/fonts",
-		"revision": "c5afa3ea7e2488eb1c7579a052f612cbbdb903c5",
+		"revision": "13d54d608b8862ee2e1425782a6481d0c4f84b7f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

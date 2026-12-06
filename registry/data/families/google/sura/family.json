@@ -269,15 +269,15 @@
 	"primaryScript": "Deva",
 	"project": {
 		"repository": "https://github.com/huertatipografica/sura",
-		"revision": "d20d15fe0de4a84a9d3a944f87e9c35d4c9da612"
+		"revision": "4e8dd108837963448113957f6084bba337e69381"
 	},
 	"provenance": {
 		"directory": "ofl/sura",
 		"repository": "google/fonts",
-		"revision": "388947f7082dcafcc46a4652f8f60fd47fddcecf",
+		"revision": "2e6974a192c4bd90eddcaed5eeb0ed91cebe06ee",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

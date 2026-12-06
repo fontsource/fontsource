@@ -1,4 +1,4 @@
-Based on [Libre Franklin](https://fonts.google.com/specimen/Libre+Franklin), Public Sans is a strong, neutral typeface for interfaces, text, and headings. It was Developed by the [United States Web Design System](https://v2.designsystem.digital.gov/).
+Based on [Libre Franklin](https://fonts.google.com/specimen/Libre+Franklin), Public Sans is a strong, neutral typeface for interfaces, text, and headings. It was Developed by the [United States Web Design System](https://designsystem.digital.gov/).
 
 The family was upgraded to a variable font in May 2022.
 

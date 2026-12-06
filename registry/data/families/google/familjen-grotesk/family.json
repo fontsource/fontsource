@@ -485,16 +485,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Familjen-Sthlm/Familjen-Grotesk",
+		"repository": "https://github.com/googlefonts/Familjen-Grotesk",
 		"revision": "de7dfe09f6014e43bfad3724ac4a07b95972763c"
 	},
 	"provenance": {
 		"directory": "ofl/familjengrotesk",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "cd1cb0cc5a60f239acaa38ec7e255df09b17488d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

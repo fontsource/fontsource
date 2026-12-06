@@ -433,16 +433,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/lemon",
+		"repository": "https://github.com/googlefonts/lemon",
 		"revision": "88027507a29de7878336812a328d25245c106e9b"
 	},
 	"provenance": {
 		"directory": "ofl/lemon",
 		"repository": "google/fonts",
-		"revision": "e2332cf862ac3145c0ee5f24f04f4c1819b2410b",
+		"revision": "087941847961e8a93be9b8c9534150cd37771199",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

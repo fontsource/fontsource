@@ -433,10 +433,10 @@
 	"provenance": {
 		"directory": "ofl/dmmono",
 		"repository": "google/fonts",
-		"revision": "bfb7c046dea572dca9fdd435481ba2f36b0a1ebc",
+		"revision": "986a8089ce76db1064d1baf745dcde8cde756f45",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-13",
 	"sources": [
 		{
 			"inspection": {

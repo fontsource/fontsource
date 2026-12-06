@@ -427,16 +427,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/englebert",
-		"revision": "0b03ab09eab75a39c93f8fb0432459a7dca74176"
+		"repository": "https://github.com/googlefonts/englebert",
+		"revision": "078d44fadf93ad6d38f472080dbae534734a5ae4"
 	},
 	"provenance": {
 		"directory": "ofl/englebert",
 		"repository": "google/fonts",
-		"revision": "7380f7cebbf2250460c23fd301b51bcbab162edf",
+		"revision": "7fa86f0a69b583116a10f63c6b1b9ab80699b0e6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

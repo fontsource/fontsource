@@ -342,16 +342,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/cyrealtype/Wire-One",
+		"repository": "https://github.com/googlefonts/Wire-One",
 		"revision": "16db96d77889d4a8de2015ca5f3fc965446437d4"
 	},
 	"provenance": {
 		"directory": "ofl/wireone",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "f27cad1ca8ab0c54e196bd70077783ec48050b4f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

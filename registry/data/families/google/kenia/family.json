@@ -331,10 +331,10 @@
 	"provenance": {
 		"directory": "ofl/kenia",
 		"repository": "google/fonts",
-		"revision": "db07a23ae260595b2d038bbf683597eb63f735f8",
+		"revision": "14d30658503dfda63192afe1dbcfa0cda3588d21",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

@@ -425,16 +425,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/mervalescript",
+		"revision": "d8bb7f3c3cb8c6678c143e2057a99e1cab6908ed"
 	},
 	"provenance": {
 		"directory": "ofl/mervalescript",
 		"repository": "google/fonts",
-		"revision": "17c1c70755ed3c7ab97ec8f55803e44cda4c9499",
+		"revision": "2ba9eff459db64afba9fb74acbf31f30e555761c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

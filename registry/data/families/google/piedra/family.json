@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/piedra",
+		"revision": "3de595b6806f064e330bca8a23c8c728b2430e94"
 	},
 	"provenance": {
 		"directory": "ofl/piedra",
 		"repository": "google/fonts",
-		"revision": "26cb0b20ddbfdc2b5dd51cf33b104cfea4a0eacf",
+		"revision": "fd9bae4f6b3e6561970a10d6a0587a42afac3ed8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

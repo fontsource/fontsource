@@ -522,16 +522,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/intel/intel-one-mono",
-		"revision": "99e2d6ca170744c62bfb5f52547435f23720abe1"
+		"repository": "https://github.com/googlefonts/intel-one-mono",
+		"revision": "06572f3e0bbd90622b7f9e8b53e5994a1fd9f593"
 	},
 	"provenance": {
 		"directory": "ofl/intelonemono",
 		"repository": "google/fonts",
-		"revision": "be9aca95b6f652b68f36617b6b50f1cae605baae",
+		"revision": "ed53742506598ca86b533ef450903e60733fd29f",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-02",
+	"sourceModified": "2026-11-08",
 	"sources": [
 		{
 			"inspection": {

@@ -423,16 +423,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/typeoff/martel",
+		"repository": "https://github.com/googlefonts/martel",
 		"revision": "76c161e71bc7c8c9304b4b6c468e9dd2ddc34661"
 	},
 	"provenance": {
 		"directory": "ofl/martel",
 		"repository": "google/fonts",
-		"revision": "65f72f0ad55a7c8f5b1b71bb57addae8b3c06254",
+		"revision": "dc1a746f842b7a5737e2744dc0ec8849daed8d9f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

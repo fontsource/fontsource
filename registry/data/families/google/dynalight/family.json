@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/dynalight",
-		"revision": "af7642053cc1189c5c8a4b93d0b4c1b1c5edcb49"
+		"repository": "https://github.com/googlefonts/dynalight",
+		"revision": "928472e4d0605aeb6330dac07a87d70f84fbcb12"
 	},
 	"provenance": {
 		"directory": "ofl/dynalight",
 		"repository": "google/fonts",
-		"revision": "74f5f222a72b4ea0397a05b9be4bc3fdd14ae51a",
+		"revision": "a2bd67b6650eeb60640dd58b118225fd416008ec",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

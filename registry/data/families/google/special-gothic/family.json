@@ -431,16 +431,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/AlistairMcCready/Special-Gothic",
+		"repository": "https://github.com/googlefonts/Special-Gothic",
 		"revision": "17774cf97eec75a115aebc7ed66a57ce67b88177"
 	},
 	"provenance": {
 		"directory": "ofl/specialgothic",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "c1b1c70b8115a0f4a204f9d57639212130186488",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -477,16 +477,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/domija/Aboreto",
+		"repository": "https://github.com/googlefonts/Aboreto",
 		"revision": "6e64ee7e7ff1c53220d96b88a8d4bf2db9f76735"
 	},
 	"provenance": {
 		"directory": "ofl/aboreto",
 		"repository": "google/fonts",
-		"revision": "fffdadf0f0c9cc1ec8b407063424a8bfbee05611",
+		"revision": "8524394118df0086efab2bed55c9ca3921e2c070",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -429,16 +429,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Outfitio/Outfit-Fonts",
+		"repository": "https://github.com/googlefonts/Outfit-Fonts",
 		"revision": "902773808eb372f70fb34e8946dd1ffe604efc79"
 	},
 	"provenance": {
 		"directory": "ofl/outfit",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "c6f965a0afa8fa6ceb9909884fc9a6c035b5a29f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

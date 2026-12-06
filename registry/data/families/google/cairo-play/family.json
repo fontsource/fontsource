@@ -459,16 +459,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/Gue3bara/Cairo",
+		"repository": "https://github.com/googlefonts/Cairo",
 		"revision": "73d16933c6a0f341c27a69e401da83dcb0d53114"
 	},
 	"provenance": {
 		"directory": "ofl/cairoplay",
 		"repository": "google/fonts",
-		"revision": "3c78ebe15dffc97f3a37c1533f38d8a7c6ae7f14",
+		"revision": "5f2d67ef458e473ef1d0a6ebcd39850069612e7d",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-02",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -349,16 +349,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/nagamaki008/NewTegomin",
+		"repository": "https://github.com/googlefonts/NewTegomin",
 		"revision": "955803d27527edbfb9a416f765b6144215c250df"
 	},
 	"provenance": {
 		"directory": "ofl/newtegomin",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "f1a17c440d031113d1ccebf7594ce3e272557130",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

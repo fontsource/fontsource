@@ -341,16 +341,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/baumans",
-		"revision": "00e0253a48feaa474db9cd5145ec21891f1d7214"
+		"repository": "https://github.com/googlefonts/baumans",
+		"revision": "0940714afd9d51d979f524ab44c920179d172d57"
 	},
 	"provenance": {
 		"directory": "ofl/baumans",
 		"repository": "google/fonts",
-		"revision": "38144810e651a35905a946a7f9e64d7cde14ed62",
+		"revision": "899f393b2d1bd4db4ad8bafccbbf8d2b6b45e649",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

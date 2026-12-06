@@ -774,16 +774,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/dnlzqn/nata-sans",
+		"repository": "https://github.com/googlefonts/nata-sans",
 		"revision": "dd4741f58266ea26270ff1e487856b1ea73eb5b8"
 	},
 	"provenance": {
 		"directory": "ofl/natasans",
 		"repository": "google/fonts",
-		"revision": "18b7347881abd9f97f000549c46141b96a680537",
+		"revision": "a939a8ad78c86608542931f05f88619afc7abc1c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

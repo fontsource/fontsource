@@ -1,8 +1,8 @@
 {
 	"categoriesSource": {
 		"path": "update/current_versions.json",
-		"revision": "737e3324305806514d7909874fa1818ae1808232",
-		"sha256": "e01956b2ac957190eeb6513f6d24533d00c3a62df47aa5a8b00920d8f067576d"
+		"revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+		"sha256": "7b4811efb943f93ee94a4e95d9756047aec786d600c2e134461bc6d570046ad0"
 	},
 	"icons": [
 		{

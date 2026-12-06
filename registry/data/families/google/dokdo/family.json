@@ -200,13 +200,17 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"primaryScript": "Kore",
+	"project": {
+		"repository": "https://github.com/googlefonts/dokdo",
+		"revision": "47a91e8d460eb2891c66c1af36bc675f23855087"
+	},
 	"provenance": {
 		"directory": "ofl/dokdo",
 		"repository": "google/fonts",
-		"revision": "7380f7cebbf2250460c23fd301b51bcbab162edf",
+		"revision": "ea8129a1d51b794b8a5354a8344382a8c9c21738",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

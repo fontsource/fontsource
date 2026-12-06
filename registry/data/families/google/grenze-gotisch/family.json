@@ -498,16 +498,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Grenze-Gotisch",
+		"repository": "https://github.com/googlefonts/Grenze-Gotisch",
 		"revision": "7b5eac166bc3b2a519f98b5c124cb7a11670cc7b"
 	},
 	"provenance": {
 		"directory": "ofl/grenzegotisch",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "20dee7337756860a8bdf90299441dd05900d9465",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

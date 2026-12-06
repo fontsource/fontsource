@@ -582,10 +582,10 @@
 	"provenance": {
 		"directory": "ofl/raleway",
 		"repository": "google/fonts",
-		"revision": "0502fee975d3237bc9fa43b4b221c4e01bfdb054",
+		"revision": "1a41ab4a2620e1e082502f8b884d05ab88d5aba3",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-02",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

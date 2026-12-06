@@ -357,16 +357,16 @@
 	},
 	"primaryScript": "Lisu",
 	"project": {
-		"repository": "https://github.com/silnrsi/font-lisu-bosa",
+		"repository": "https://github.com/googlefonts/font-lisu-bosa",
 		"revision": "95b4da9504f8ba528e001dbfb23adafa314388e3"
 	},
 	"provenance": {
 		"directory": "ofl/lisubosa",
 		"repository": "google/fonts",
-		"revision": "d9c714992c7d908c9093c37c1e945a1be7848791",
+		"revision": "82d789dd82bf0e4c45a94e8804c053ca0394ae36",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

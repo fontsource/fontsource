@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/mrssheppards",
+		"revision": "23a001ba79255fb92a9f75e5efc03e61dc5f0928"
 	},
 	"provenance": {
 		"directory": "ofl/mrssheppards",
 		"repository": "google/fonts",
-		"revision": "40c368969853e6e70e67a3ede013955dcc858011",
+		"revision": "02e2687993d220b1931b17f76e67c85559693eaf",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

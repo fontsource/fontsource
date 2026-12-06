@@ -353,16 +353,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/ruluko",
+		"revision": "f626b3203b4352a3888940fbe275cda7e60dd91f"
 	},
 	"provenance": {
 		"directory": "ofl/ruluko",
 		"repository": "google/fonts",
-		"revision": "83877a00304ce6e148c2a337daa753ef382ce102",
+		"revision": "496ce902ebfb4533006795168eb3eab384138be3",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

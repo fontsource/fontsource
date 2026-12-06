@@ -426,16 +426,16 @@
 	},
 	"primaryScript": "Hebr",
 	"project": {
-		"repository": "https://github.com/fontef/frankruhllibre",
+		"repository": "https://github.com/googlefonts/frankruhllibre",
 		"revision": "2372d1998e51dc011f86554c0d23f1ccf44afddf"
 	},
 	"provenance": {
 		"directory": "ofl/frankruhllibre",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "d02656ab69a1e0e58a41973c6930ec2c306a34c2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

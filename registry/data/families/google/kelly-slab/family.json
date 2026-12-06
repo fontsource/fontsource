@@ -441,16 +441,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/kellyslab",
+		"revision": "c51204fc6194679b309970a621f829f587bb1827"
 	},
 	"provenance": {
 		"directory": "ofl/kellyslab",
 		"repository": "google/fonts",
-		"revision": "ec2a70eddd695b8bfaa89d5c1e8157b5e4443010",
+		"revision": "3b3849b44a947a1e30359f254abd983e3cdc6a10",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

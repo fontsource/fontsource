@@ -545,10 +545,10 @@
 	"provenance": {
 		"directory": "ofl/ibmplexserif",
 		"repository": "google/fonts",
-		"revision": "08420a23d7997d820b65a8aed9a19f04b3538623",
+		"revision": "ddd42eafb287178377d9db887a3d0b8d368d824b",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

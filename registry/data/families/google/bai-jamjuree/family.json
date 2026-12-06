@@ -502,16 +502,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/Bai-Jamjuree",
+		"repository": "https://github.com/googlefonts/Bai-Jamjuree",
 		"revision": "e35cafdf694905d1ac0f27afc587c0e972be1260"
 	},
 	"provenance": {
 		"directory": "ofl/baijamjuree",
 		"repository": "google/fonts",
-		"revision": "c936464ebf3a837c3f9e4164f81a707bf9231dcb",
+		"revision": "4157b82e997f9d040e7c5aee31efa2cfe12b8b74",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

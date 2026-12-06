@@ -377,16 +377,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/fontworks-fonts/RocknRoll",
+		"repository": "https://github.com/googlefonts/RocknRoll",
 		"revision": "29a2aa8bb7ab10702dee769ee681a9baeeb52ec1"
 	},
 	"provenance": {
 		"directory": "ofl/rocknrollone",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "d363150e9f243c53f833302d04724007133effc8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/portersansblock",
+		"revision": "2605fcd37888100996b52afb0bad0b0be333f6a0"
 	},
 	"provenance": {
 		"directory": "ofl/portersansblock",
 		"repository": "google/fonts",
-		"revision": "d6effc48df141c1de34431de55db3261f4e9119e",
+		"revision": "954b566babfbbe3a8896cd323bba8938ad5bb5c7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

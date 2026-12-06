@@ -452,16 +452,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/yanone/kaffeesatz",
+		"repository": "https://github.com/googlefonts/kaffeesatz",
 		"revision": "104c0ced99e8390bf5b138c5ca6065c0f5fcc333"
 	},
 	"provenance": {
 		"directory": "ofl/yanonekaffeesatz",
 		"repository": "google/fonts",
-		"revision": "a1f61ce2c7aac279c317534f2dddd219ef11a1b9",
+		"revision": "04fc44aea199069a2fcb46deaf7530fbc2d18f14",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

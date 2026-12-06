@@ -434,16 +434,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/displaay/Azeret",
+		"repository": "https://github.com/googlefonts/Azeret",
 		"revision": "3d45a6c3e094f08bfc70551b525bd2037cac51ba"
 	},
 	"provenance": {
 		"directory": "ofl/azeretmono",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "fc680355b6e85bae8ee2f8043206b960d10d163e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

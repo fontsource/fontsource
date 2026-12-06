@@ -420,16 +420,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Instrument/instrument-sans",
+		"repository": "https://github.com/googlefonts/instrument-sans",
 		"revision": "7fa22308a3d0c94ee2b3cd537a1196b65db34a3e"
 	},
 	"provenance": {
 		"directory": "ofl/instrumentsans",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "830874326c27dfb33a81dc98b5476bd05a961fe6",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

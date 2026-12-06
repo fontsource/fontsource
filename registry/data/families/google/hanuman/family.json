@@ -191,16 +191,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Hanuman",
+		"repository": "https://github.com/googlefonts/Hanuman",
 		"revision": "7188b3c0e5722ad0126f045d4eeb895176e12c14"
 	},
 	"provenance": {
 		"directory": "ofl/hanuman",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "9cfc8bcb59aa00226fe6db095786d4c99c53496c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

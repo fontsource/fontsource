@@ -649,16 +649,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Alata",
+		"repository": "https://github.com/googlefonts/Alata",
 		"revision": "3b051d2a6181deba154717cfd6be409effe32ffa"
 	},
 	"provenance": {
 		"directory": "ofl/alata",
 		"repository": "google/fonts",
-		"revision": "fffdadf0f0c9cc1ec8b407063424a8bfbee05611",
+		"revision": "6729d84c7c6ef4b1dd1e3f45405d70f8f669f05a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

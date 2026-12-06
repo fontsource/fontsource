@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/originalsurfer",
+		"revision": "84f724ede93b61be0b390e278b9b0a221d0f8dfb"
 	},
 	"provenance": {
 		"directory": "ofl/originalsurfer",
 		"repository": "google/fonts",
-		"revision": "8fbb00486c972def618a8bb25f0c98b775903d7e",
+		"revision": "25c5fcc837b4c26857cd4f2a9949693673309b5e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

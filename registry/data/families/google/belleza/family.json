@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/belleza",
+		"repository": "https://github.com/googlefonts/belleza",
 		"revision": "af3974fe84e2cfd236455a14d2c708264b692167"
 	},
 	"provenance": {
 		"directory": "ofl/belleza",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "2ac81f7303e3081d48d237de8679fa4d77cde3bc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

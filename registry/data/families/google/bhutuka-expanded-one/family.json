@@ -421,16 +421,16 @@
 	},
 	"primaryScript": "Guru",
 	"project": {
-		"repository": "https://github.com/erinmclaughlin/BhuTuka-Extended-One",
+		"repository": "https://github.com/googlefonts/BhuTuka-Extended-One",
 		"revision": "ac2ad17bcd23da70b2c63a4ed794cbb7a7ebaac6"
 	},
 	"provenance": {
 		"directory": "ofl/bhutukaexpandedone",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "7301813d9f8f9899c99def995c54190f307deb47",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

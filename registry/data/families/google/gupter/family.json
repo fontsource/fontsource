@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/octaviopardo/GUPTER",
+		"repository": "https://github.com/googlefonts/GUPTER",
 		"revision": "959e1580e02c8213898597aa076c33eafd0d6db6"
 	},
 	"provenance": {
 		"directory": "ofl/gupter",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "e887e603922a062b5021ac36a203c2d27050d009",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

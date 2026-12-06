@@ -343,16 +343,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/sofadione",
+		"revision": "740886c833cc8c628803959297cc91728c01fb03"
 	},
 	"provenance": {
 		"directory": "ofl/sofadione",
 		"repository": "google/fonts",
-		"revision": "d6ede73bcea3542230384236a17e4fc32dfc56d2",
+		"revision": "104be5252fb60cee653e02266d4135f654965393",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

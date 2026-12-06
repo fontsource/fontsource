@@ -466,10 +466,10 @@
 	"provenance": {
 		"directory": "ofl/castorotitling",
 		"repository": "google/fonts",
-		"revision": "3e6c5547a53a45197307e3976c43715093f11c0e",
+		"revision": "b78efc507bfb7f5522dfbdc2fa70019783b6d1b5",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-10",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

@@ -404,10 +404,10 @@
 	"provenance": {
 		"directory": "ofl/ibmplexsansdevanagari",
 		"repository": "google/fonts",
-		"revision": "13a2fad085ebc42c067af269f32c03d20d31f9fe",
+		"revision": "4df1288e9fb999ecc0c15360634f1396af576e41",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/pathway-gothic",
+		"repository": "https://github.com/googlefonts/pathway-gothic",
 		"revision": "cb77ed5f79d4572096191b7c7dfb157b65abf748"
 	},
 	"provenance": {
 		"directory": "ofl/pathwaygothicone",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "aff9e0846f7e25c059f2210c4eb187d854ec0c10",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

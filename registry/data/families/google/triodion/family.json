@@ -361,16 +361,16 @@
 	"primaryLanguage": "cu_Cyrl",
 	"primaryScript": "Cyrl",
 	"project": {
-		"repository": "https://github.com/slavonic/Triodion",
+		"repository": "https://github.com/googlefonts/Triodion",
 		"revision": "3274de97310bf4660d6fb2a1ea49f771071be4b0"
 	},
 	"provenance": {
 		"directory": "ofl/triodion",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "15f5d0e560df8f06df6a9a03295557d242c46e9f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -434,16 +434,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/indestructible-type/Bodoni",
+		"repository": "https://github.com/googlefonts/Bodoni",
 		"revision": "30ce6cdc354ef179a3b72ba0f0e71826e599348c"
 	},
 	"provenance": {
 		"directory": "ofl/bodonimodasc",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "d044a07d25df2afae730cfb7a87d5f0809d7de5d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {
@@ -577,7 +577,7 @@
 	"status": "active",
 	"tags": [
 		"expressive/calm",
-		"serif/modern",
-		"theme/blackletter"
+		"serif/didone",
+		"serif/modern"
 	]
 }

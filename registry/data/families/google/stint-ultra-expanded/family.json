@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/stintultraexpanded",
+		"revision": "b1a205de61c1fe73bf0e6d9f7e91382a5ae829d4"
 	},
 	"provenance": {
 		"directory": "ofl/stintultraexpanded",
 		"repository": "google/fonts",
-		"revision": "f9eb76b33a54ffc61463da692b2a6b7dc8981bd8",
+		"revision": "536d3c241d47d125412784cb6b8d7f81583d234c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/rougescript",
+		"revision": "c0b63eb3db1f1d0d7ebd368fede988411c0ab7f1"
 	},
 	"provenance": {
 		"directory": "ofl/rougescript",
 		"repository": "google/fonts",
-		"revision": "a0c23382f91ea18b655b4386e43d5dff6562a1a9",
+		"revision": "350d1f05d8940b0697631f4d941a2a84671583f5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

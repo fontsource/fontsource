@@ -32,6 +32,22 @@
 	],
 	"variable": [
 		{
+			"axisKey": "full",
+			"style": "normal"
+		},
+		{
+			"axisKey": "ROND",
+			"style": "normal"
+		},
+		{
+			"axisKey": "standard",
+			"style": "normal"
+		},
+		{
+			"axisKey": "wdth",
+			"style": "normal"
+		},
+		{
 			"axisKey": "wght",
 			"style": "normal"
 		}

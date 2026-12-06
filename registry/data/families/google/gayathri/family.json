@@ -381,16 +381,16 @@
 	},
 	"primaryScript": "Mlym",
 	"project": {
-		"repository": "https://github.com/smc/Gayathri",
+		"repository": "https://github.com/googlefonts/Gayathri",
 		"revision": "5ad0cb435bd61227de1e95dc54ee85bfca671c53"
 	},
 	"provenance": {
 		"directory": "ofl/gayathri",
 		"repository": "google/fonts",
-		"revision": "ac67ce77dcc241dbc0f3b2e7fa686408b63d5d5d",
+		"revision": "84b51c428c9f0b1a0ca1738198a8605ac03c7cd2",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

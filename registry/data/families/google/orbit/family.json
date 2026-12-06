@@ -434,16 +434,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/JAMO-TYPEFACE/Orbit",
+		"repository": "https://github.com/googlefonts/Orbit",
 		"revision": "95122395c6d1fda07aebdf36f566a75678bc3bdd"
 	},
 	"provenance": {
 		"directory": "ofl/orbit",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "6118a80a8847ebf22c01ddb3ddc9872e856948b5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

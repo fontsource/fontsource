@@ -403,10 +403,10 @@
 	"provenance": {
 		"directory": "ofl/atkinsonhyperlegiblemono",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "3a0be2fdd3252b377a0851f0ba01c3609f99b7ab",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

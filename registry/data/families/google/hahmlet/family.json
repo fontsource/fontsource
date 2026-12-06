@@ -503,16 +503,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/hyper-type/hahmlet",
+		"repository": "https://github.com/googlefonts/hahmlet",
 		"revision": "106541144954a9b7037b8d3837097ba660312655"
 	},
 	"provenance": {
 		"directory": "ofl/hahmlet",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "ddfc7df572c50e632dd8a5a70fba9d56ffb696ff",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

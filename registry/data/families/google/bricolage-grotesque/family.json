@@ -450,16 +450,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/ateliertriay/bricolage",
+		"repository": "https://github.com/googlefonts/bricolage",
 		"revision": "84745e5b96261ae5f8c6c856e262fe78d1d6efdd"
 	},
 	"provenance": {
 		"directory": "ofl/bricolagegrotesque",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "f2b2c93db528b83e98aba39a5d17ca0decd5ca63",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

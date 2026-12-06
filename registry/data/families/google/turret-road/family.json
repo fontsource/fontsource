@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/noponies/Turret-Road",
+		"repository": "https://github.com/googlefonts/Turret-Road",
 		"revision": "c77a268e22034f5427de1bbed2d13fdf7b91b1d8"
 	},
 	"provenance": {
 		"directory": "ofl/turretroad",
 		"repository": "google/fonts",
-		"revision": "44a8d54490d35fcf3f05ae2471b9fd921f0d4548",
+		"revision": "ebdd7ea0dce4bd14ab7f8973ef76c25c63302af1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

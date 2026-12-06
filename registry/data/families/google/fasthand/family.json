@@ -192,16 +192,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Fasthand",
+		"repository": "https://github.com/googlefonts/Fasthand",
 		"revision": "048b6cfd785212af6470687da43969cc9bf462d9"
 	},
 	"provenance": {
 		"directory": "ofl/fasthand",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "20ad1b4bac1c4eecb3ec6b3aad0adfebc8ae0ad1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

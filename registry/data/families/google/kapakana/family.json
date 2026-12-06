@@ -347,16 +347,16 @@
 	},
 	"primaryScript": "Hira",
 	"project": {
-		"repository": "https://github.com/nagamaki008/kapakana",
+		"repository": "https://github.com/googlefonts/kapakana",
 		"revision": "0074870cd85239e8c5cf8949da54e0b111333a87"
 	},
 	"provenance": {
 		"directory": "ofl/kapakana",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "eb31db48586b42704aed9eae6083e817c0b51377",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

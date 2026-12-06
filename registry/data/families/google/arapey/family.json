@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/arapey",
+		"repository": "https://github.com/googlefonts/arapey",
 		"revision": "9c06862616bd689aec606d630cf5ad11ec5ea6f2"
 	},
 	"provenance": {
 		"directory": "ofl/arapey",
 		"repository": "google/fonts",
-		"revision": "80c8c46af3f7f1e518539afe92a8b866bdfa856e",
+		"revision": "deeaf6bf18b499ccf1d4808f97ec8ce12be888ce",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

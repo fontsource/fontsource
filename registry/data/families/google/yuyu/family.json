@@ -428,10 +428,10 @@
 	"provenance": {
 		"directory": "ofl/yuyu",
 		"repository": "google/fonts",
-		"revision": "e25bd256837604af95522c7593a5cd19c2f6b104",
+		"revision": "01ed779ba014af1e5845631843134e632d6b3411",
 		"type": "github"
 	},
-	"sourceModified": "2026-08-21",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

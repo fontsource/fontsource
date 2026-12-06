@@ -576,16 +576,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Pinyon",
+		"repository": "https://github.com/googlefonts/Pinyon",
 		"revision": "91d502f9b3a98c210c54916c356caa534cdc4d70"
 	},
 	"provenance": {
 		"directory": "ofl/pinyonscript",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "c02a404afebfc69b5d0898a9a570765d790fa0c0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

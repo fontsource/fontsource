@@ -206,16 +206,16 @@
 	},
 	"primaryScript": "Hans",
 	"project": {
-		"repository": "https://github.com/m4rc1e/longcang",
+		"repository": "https://github.com/googlefonts/longcang",
 		"revision": "37b9a6c0b6e1f07d3d2bd4fb2674050be72b98a6"
 	},
 	"provenance": {
 		"directory": "ofl/longcang",
 		"repository": "google/fonts",
-		"revision": "35e5529ffaf259a96693b048d9d97cdaa76b6837",
+		"revision": "88994e41c56fb2a58df938b5748df30f8b982fa2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

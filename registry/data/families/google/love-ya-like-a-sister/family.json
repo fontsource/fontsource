@@ -409,16 +409,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/loveyalikeasister",
+		"revision": "ac127baf862b5f53245fd3d0845aad767bac4883"
 	},
 	"provenance": {
 		"directory": "ofl/loveyalikeasister",
 		"repository": "google/fonts",
-		"revision": "a6c7ad9f76cd852957604754a88bd0ce68de2251",
+		"revision": "7fb7b7d53d0c25e94c49a7cc11fa7c2c4f08310e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

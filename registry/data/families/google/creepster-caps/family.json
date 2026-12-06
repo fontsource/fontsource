@@ -350,16 +350,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/creepstercaps",
+		"revision": "8cd28318d30827a645eba722063f1577ca465e14"
 	},
 	"provenance": {
 		"directory": "apache/creepstercaps",
 		"repository": "google/fonts",
-		"revision": "1bdc1ad5dca2c5064c4b5896de63738425aa725d",
+		"revision": "a372239f655eb10472c4f614b99d12e605405865",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

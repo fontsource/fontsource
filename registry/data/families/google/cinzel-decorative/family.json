@@ -418,16 +418,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/NDISCOVER/Cinzel",
+		"repository": "https://github.com/googlefonts/Cinzel",
 		"revision": "1c62abfb8d5e27ea0a09169d621b32d24fdb8691"
 	},
 	"provenance": {
 		"directory": "ofl/cinzeldecorative",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "5d2cc6c36247e1cc7077899a7f12eb92471a7d00",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

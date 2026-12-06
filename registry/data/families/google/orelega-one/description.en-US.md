@@ -2,4 +2,4 @@ Orelega is a whimsical Clarendon font with oversized ears. Its design was based 
 
 Orelega is Esperanto for “large-eared”. It is composed of orel- “ear”, -eg- \[augments degree or size\], and -a \[adjective ending\].
 
-To contribute, see [github.com/JapanYoshi/Orelega](https://github.com/JapanYoshi/Orelega)
+To contribute, see [gitlab.com/haleyhalcyon/orelega](https://gitlab.com/haleyhalcyon/orelega)

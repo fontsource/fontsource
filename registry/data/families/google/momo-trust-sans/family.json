@@ -421,16 +421,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/typeassociates/MomoTrustSans",
+		"repository": "https://github.com/googlefonts/MomoTrustSans",
 		"revision": "35a9521152ca14fd2a4300902519a3c00706dd5b"
 	},
 	"provenance": {
 		"directory": "ofl/momotrustsans",
 		"repository": "google/fonts",
-		"revision": "ef9d617423eb7ca0131c48b3345cb451211d54bd",
+		"revision": "726a881bb55e396b1c89d3fb2afb5376f22f3917",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

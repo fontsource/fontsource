@@ -342,16 +342,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/electrolize",
-		"revision": "2450033307b2d9f771649ae84007e59eb4387d1f"
+		"repository": "https://github.com/googlefonts/electrolize",
+		"revision": "e647a282361e11972839dbec0ac337204372abc0"
 	},
 	"provenance": {
 		"directory": "ofl/electrolize",
 		"repository": "google/fonts",
-		"revision": "eb6920819856bfd01255afaf710a675a6168181d",
+		"revision": "965b0fa49521eff84a1e2013a3846374d3435cbc",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

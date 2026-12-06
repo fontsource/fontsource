@@ -363,10 +363,10 @@
 	"provenance": {
 		"directory": "ofl/mochiypopone",
 		"repository": "google/fonts",
-		"revision": "6cf371da494158920f81ca1c0ce4de9112accce2",
+		"revision": "9b8e3f420f5fc6e062b281b62b7e518c09700e47",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -434,10 +434,10 @@
 	"provenance": {
 		"directory": "ofl/plaster",
 		"repository": "google/fonts",
-		"revision": "fd510a41904cc1b96623217faf4f3b792ed7ac7d",
+		"revision": "61abdc0c42492ef90fce3caa2398eee789d7a295",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

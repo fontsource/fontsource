@@ -356,10 +356,10 @@
 	"provenance": {
 		"directory": "ofl/sharetechmono",
 		"repository": "google/fonts",
-		"revision": "c5a3a1b83fb771759f48d1abdee0127eaec63a97",
+		"revision": "f4679e7b21303edc59f32fcb2c9c3c4f4211ce4d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/peralta",
+		"revision": "7e13f488eafb140c68c1e4c23b9f554d7523daa7"
 	},
 	"provenance": {
 		"directory": "ofl/peralta",
 		"repository": "google/fonts",
-		"revision": "5ba9c69c9623191a96ac6939a8932fa70ca408be",
+		"revision": "3236cb4add6a1cfc1d7f79251800f83f55023c70",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

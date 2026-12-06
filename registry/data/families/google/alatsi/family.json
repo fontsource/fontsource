@@ -962,16 +962,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Alatsi",
+		"repository": "https://github.com/googlefonts/Alatsi",
 		"revision": "92b5663a41d41e2912ec46cb4e523303e33f9723"
 	},
 	"provenance": {
 		"directory": "ofl/alatsi",
 		"repository": "google/fonts",
-		"revision": "fffdadf0f0c9cc1ec8b407063424a8bfbee05611",
+		"revision": "ef4c6190f4a3da7113dd32b04eb0fbfa2e494fdc",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

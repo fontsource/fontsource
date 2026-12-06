@@ -357,16 +357,16 @@
 	},
 	"primaryScript": "Hira",
 	"project": {
-		"repository": "https://github.com/mt-funa/Tsukimi-Rounded",
+		"repository": "https://github.com/googlefonts/Tsukimi-Rounded",
 		"revision": "7199ebaed5a78b14f7824cc3ea44f5694e790807"
 	},
 	"provenance": {
 		"directory": "ofl/tsukimirounded",
 		"repository": "google/fonts",
-		"revision": "3f594588069963399f6d2cff1f9e0b93175bad03",
+		"revision": "2fe018ca85be77e09d61233728ab20cbed638d10",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

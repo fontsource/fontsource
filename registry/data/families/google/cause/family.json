@@ -435,16 +435,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/xconsau/Cause",
+		"repository": "https://github.com/googlefonts/Cause",
 		"revision": "d7259fb3079c4d310c89a731c647829fba251495"
 	},
 	"provenance": {
 		"directory": "ofl/cause",
 		"repository": "google/fonts",
-		"revision": "c012075082e17f4dfc3ec8c6e464f87a2a6e652c",
+		"revision": "cc30782e36ec68bab6ecb1e0ac94235099aaffd8",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -471,16 +471,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/PaoloBiagini/Joan",
+		"repository": "https://github.com/googlefonts/Joan",
 		"revision": "981cb73299f7d9164eedcb647e57fb34c9dc1139"
 	},
 	"provenance": {
 		"directory": "ofl/joan",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "acdde44dd138eb1fb9bc74058db0cfdfeefa2146",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

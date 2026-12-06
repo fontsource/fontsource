@@ -367,16 +367,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/FontKai-Kaisei/Kaisei",
+		"repository": "https://github.com/googlefonts/Kaisei",
 		"revision": "b396c906d67ddbfde60c2c78588f8de00b46c891"
 	},
 	"provenance": {
 		"directory": "ofl/kaiseiharunoumi",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "b4944c54b2567c5aa20342a6d52b8d06be0c128e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

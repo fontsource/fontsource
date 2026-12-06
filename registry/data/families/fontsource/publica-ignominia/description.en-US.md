@@ -1,0 +1,1 @@
+Publica Ignominia is a variable sans serif based on Public Sans and, through it, Libre Franklin. Much of the design work is in details a reader can choose: a, g and l each have an alternate drawing, and a slashed zero distinguishes the figure from capital O. The numerals have received particular attention, down to the spacing of the smaller digits that form a fraction.

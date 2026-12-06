@@ -1073,10 +1073,10 @@
 	"provenance": {
 		"directory": "ofl/montserrat",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "26975696d3c3e450ebae6be2da3f2b86ad65500e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

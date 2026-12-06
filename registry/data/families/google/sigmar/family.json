@@ -477,10 +477,10 @@
 	"provenance": {
 		"directory": "ofl/sigmar",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "c2de15f7863fcfa9500208336b08795613c867d5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

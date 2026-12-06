@@ -978,16 +978,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/jobosonchisa/ojuju",
+		"repository": "https://github.com/googlefonts/ojuju",
 		"revision": "61052b2801035d3011c87708bd3367eeabd0bb82"
 	},
 	"provenance": {
 		"directory": "ofl/ojuju",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "d8b38540f6cdb4d47c785b2b3564340416cabaf0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

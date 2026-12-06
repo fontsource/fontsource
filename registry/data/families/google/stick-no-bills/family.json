@@ -396,16 +396,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/mooniak/stick-no-bills-font",
+		"repository": "https://github.com/googlefonts/stick-no-bills-font",
 		"revision": "b7d7f0ce678b7785a3271586d9e59f26dc0f6e7e"
 	},
 	"provenance": {
 		"directory": "ofl/sticknobills",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "eccea7b574bf6ebcf3b08e818f0edba2d38274a5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

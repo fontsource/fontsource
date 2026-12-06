@@ -436,16 +436,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Typedesigners/Anta-Regular",
+		"repository": "https://github.com/googlefonts/Anta-Regular",
 		"revision": "7ef14d1901946d317cb3bc136a895ff6c74c246c"
 	},
 	"provenance": {
 		"directory": "ofl/anta",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "bb765dedb04edd318c28064c45e63f7b5a5c3a71",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

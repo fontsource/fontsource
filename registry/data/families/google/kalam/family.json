@@ -437,16 +437,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/itfoundry/kalam",
+		"repository": "https://github.com/googlefonts/kalam",
 		"revision": "03a4d8a33849b1ad9afdee95006bc66d2d4aed94"
 	},
 	"provenance": {
 		"directory": "ofl/kalam",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "32a897a0689a38fc9377868423efe7a8ab355447",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

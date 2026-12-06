@@ -17,10 +17,10 @@
 	"provenance": {
 		"directory": "ofl/content",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "722c08fc1c33743cf176c9a15ab78f1fd5c23d76",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-03",
 	"sources": [
 		{
 			"inspection": {
@@ -99,7 +99,7 @@
 				"weight": 700
 			},
 			"path": "ofl/content/Content-Bold.ttf",
-			"sha256": "3242d6b22201e6919c784a6d95d0284bc36ef6b38785fe002a8cfab18a3f841f",
+			"sha256": "171b9d266fb65a6229ec8994d69e220f12ec3a278c51b955032cf3ef3b498b26",
 			"size": 306292,
 			"variant": {
 				"style": "normal",
@@ -183,7 +183,7 @@
 				"weight": 400
 			},
 			"path": "ofl/content/Content-Regular.ttf",
-			"sha256": "b470db9d4ce6147203ff917c3ebadf3d31ebc78801a35aac4f7c090bf9b67802",
+			"sha256": "c16106007a707d13830e28da9f222a36ed5815844a5b75cc29069c9798ea0033",
 			"size": 313092,
 			"variant": {
 				"style": "normal",

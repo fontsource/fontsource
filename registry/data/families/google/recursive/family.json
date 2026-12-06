@@ -508,16 +508,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/arrowtype/recursive",
+		"repository": "https://github.com/googlefonts/recursive",
 		"revision": "071fc21f217781110d67e8d0bf5021f31cbdcb85"
 	},
 	"provenance": {
 		"directory": "ofl/recursive",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "ed79e59c9b215ed0598ec648b585a53517f6b68a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

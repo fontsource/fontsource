@@ -400,16 +400,16 @@
 	},
 	"primaryScript": "Taml",
 	"project": {
-		"repository": "https://github.com/enathu/kavivanar",
+		"repository": "https://github.com/googlefonts/kavivanar",
 		"revision": "689a10bac6313880ae05b86aea2ad91979c9880d"
 	},
 	"provenance": {
 		"directory": "ofl/kavivanar",
 		"repository": "google/fonts",
-		"revision": "430548aad6576c8eb3ac429f2e97b974d29394cf",
+		"revision": "38d3edd728dfabc7db7f15c8a66d243e0d11727c",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

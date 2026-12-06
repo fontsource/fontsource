@@ -429,16 +429,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/anrt-type/ANRT-Baskervville",
+		"repository": "https://github.com/googlefonts/ANRT-Baskervville",
 		"revision": "0629447774568fd957d98736487afb000be38b55"
 	},
 	"provenance": {
 		"directory": "ofl/baskervvillesc",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "553094ee5911db3f15ba30ed5d10f0d59cf649cd",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

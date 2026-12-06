@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/patuaone",
+		"revision": "0073acdf3870eb95d551b1a165d6a528e7aa11a8"
 	},
 	"provenance": {
 		"directory": "ofl/patuaone",
 		"repository": "google/fonts",
-		"revision": "acbb6763a57e1672e877e59f29f81c050e23d800",
+		"revision": "2e8880831a40ee826a67f4ad9e7e623e515ef9aa",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

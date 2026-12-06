@@ -439,10 +439,10 @@
 	"provenance": {
 		"directory": "ofl/yantramanav",
 		"repository": "google/fonts",
-		"revision": "cb7d8bcc12d1008508527122ed78aecf6d745115",
+		"revision": "109a47c4e27b8a7dfeb26b4fcc333f6d7bc735c8",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

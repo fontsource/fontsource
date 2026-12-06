@@ -400,10 +400,10 @@
 	"provenance": {
 		"directory": "ofl/cossettetitre",
 		"repository": "google/fonts",
-		"revision": "93e591c49fdd13f460afcf4c07497750db147808",
+		"revision": "65d5129fe233ac8d13bcc4ea7530446b13d4af27",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

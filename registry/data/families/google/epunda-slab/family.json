@@ -516,16 +516,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/typofactur/epundaslab",
+		"repository": "https://github.com/googlefonts/epundaslab",
 		"revision": "b7f3ef7ccf9e7f1c0d8ef23bd5c6017a8c77a268"
 	},
 	"provenance": {
 		"directory": "ofl/epundaslab",
 		"repository": "google/fonts",
-		"revision": "1796e34455b893092713d206e7f23e3e07699f00",
+		"revision": "2aa9b259385512e1960f94a9bbecb53ce9a2c12a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

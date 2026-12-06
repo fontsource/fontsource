@@ -350,16 +350,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/craftygirls",
+		"revision": "79274ee13dfb33f4b28f322f12925b659a17c4fd"
 	},
 	"provenance": {
 		"directory": "apache/craftygirls",
 		"repository": "google/fonts",
-		"revision": "0537729f8f95546e040d0ff9dce96528eabec6f1",
+		"revision": "21cabb360cc3abf336439c65208cf21f0ffc5853",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

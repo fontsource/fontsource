@@ -465,16 +465,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Capriola-VF",
+		"repository": "https://github.com/googlefonts/Capriola-VF",
 		"revision": "048a515c14cebe8ffe4a821c3c9c075450a80b97"
 	},
 	"provenance": {
 		"directory": "ofl/capriola",
 		"repository": "google/fonts",
-		"revision": "f5e66f9520f68fea77bc1a50831f4195ebdeb5ce",
+		"revision": "1551bde65cb2471436e69bf543d43fb05605a3ab",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

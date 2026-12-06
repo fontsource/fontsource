@@ -1087,10 +1087,10 @@
 	"provenance": {
 		"directory": "ofl/iosevkacharon",
 		"repository": "google/fonts",
-		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"revision": "a40731efe97d1e49d6d4871183412f80357d086a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

@@ -356,10 +356,10 @@
 	"provenance": {
 		"directory": "ofl/sevillana",
 		"repository": "google/fonts",
-		"revision": "e58bec748c57d3b54c536ec66c713ab548f8d701",
+		"revision": "5a0c71ac0f308eb237c63912956501ec7830dc6c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

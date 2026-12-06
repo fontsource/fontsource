@@ -503,16 +503,16 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
-		"repository": "https://github.com/cadsondemak/Sarabun",
+		"repository": "https://github.com/googlefonts/Sarabun",
 		"revision": "854cdbc6afa002ff8c2ce6aa7b86f99c7f71c9eb"
 	},
 	"provenance": {
 		"directory": "ofl/sarabun",
 		"repository": "google/fonts",
-		"revision": "88058c714073e72bb1b32baffc2d4ce9bc73944c",
+		"revision": "0e4aaa3b703482fef38ee7385c92084070befd99",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

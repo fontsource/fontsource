@@ -191,16 +191,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Nokora",
+		"repository": "https://github.com/googlefonts/Nokora",
 		"revision": "9c5f991b700b9be3519315a854a7b986e6877ace"
 	},
 	"provenance": {
 		"directory": "ofl/nokora",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "c850a9943b972826207ca2be53a46a4337d13bd0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

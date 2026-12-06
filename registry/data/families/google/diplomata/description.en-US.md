@@ -6,6 +6,6 @@ Its style, similar to Bodoni, has a remarkable degree of horizontal expansion; a
 
 The February 2023 update features a bigger glyphset, fractions and some minor aesthetic modifications.
 
-To improve and expand the use of Diplomata, it was necessary to create [small caps](http://www.google.com/fonts/specimen/Diplomata+SC) and a lower case, which ended up constituting this family that has two variables today.
+To improve and expand the use of Diplomata, it was necessary to create [small caps](https://fonts.google.com/specimen/Diplomata+SC) and a lower case, which ended up constituting this family that has two variables today.
 
 To contribute, see [github.com/etunni/diplomata](https://github.com/etunni/diplomata).

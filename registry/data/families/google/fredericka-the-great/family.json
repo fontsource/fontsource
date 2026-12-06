@@ -351,16 +351,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/frederickathegreat",
-		"revision": "6968170d91ffd9daea400fb4d12bf0173f7d6302"
+		"repository": "https://github.com/googlefonts/frederickathegreat",
+		"revision": "ece6c2d0b4863f4df46bf100022c7bd2b008828f"
 	},
 	"provenance": {
 		"directory": "ofl/frederickathegreat",
 		"repository": "google/fonts",
-		"revision": "f4e5d4d69ca9ea6a906345b45a04292315168f48",
+		"revision": "e89428ea32a3abf9ee2b6f6b9023e63bb5be4ce4",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

@@ -401,16 +401,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/thegraphicant/Matangi",
+		"repository": "https://github.com/googlefonts/Matangi",
 		"revision": "a806f5ac9093cab670d0ce25a2cf5639bcc000ca"
 	},
 	"provenance": {
 		"directory": "ofl/matangi",
 		"repository": "google/fonts",
-		"revision": "7e372ee4c0e93a008574d4044ac839cf8365fcea",
+		"revision": "e11c82bab8f6fb06c0f3d9df26c28467dee238a3",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

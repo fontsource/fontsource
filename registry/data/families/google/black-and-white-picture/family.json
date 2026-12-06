@@ -201,13 +201,17 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"primaryScript": "Kore",
+	"project": {
+		"repository": "https://github.com/googlefonts/blackandwhitepicture",
+		"revision": "75469c6eb209e3b87717e10f604a15fc501b46e2"
+	},
 	"provenance": {
 		"directory": "ofl/blackandwhitepicture",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "923f2c3fc650ad4c56688afe0ce5f87735e08312",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

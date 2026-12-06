@@ -434,16 +434,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/kevinnseptian/SEKUYA",
+		"repository": "https://github.com/googlefonts/SEKUYA",
 		"revision": "74983eccdc3ee4233b3729132398e78eac409d04"
 	},
 	"provenance": {
 		"directory": "ofl/sekuya",
 		"repository": "google/fonts",
-		"revision": "461309c00c36d6f1d05fdb86e4f2fd516aa5832a",
+		"revision": "9935319a8705a66d4806cb6270a29dde6220dab0",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

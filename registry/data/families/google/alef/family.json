@@ -427,10 +427,10 @@
 	"provenance": {
 		"directory": "ofl/alef",
 		"repository": "google/fonts",
-		"revision": "a7e2f6192117ea6283d2b564f05c16c8466d2442",
+		"revision": "c632ad873789bb20b8b302044aa15357394ed085",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

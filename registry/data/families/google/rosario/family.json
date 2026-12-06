@@ -497,16 +497,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Rosario",
+		"repository": "https://github.com/googlefonts/Rosario",
 		"revision": "d8bf83600979c82357d8023243d3d01a386fc7fe"
 	},
 	"provenance": {
 		"directory": "ofl/rosario",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "77f3e25fa262ddc041e96c4bdefd3dd817d1b3f2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -347,16 +347,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/polarsys/b612",
+		"repository": "https://github.com/googlefonts/b612",
 		"revision": "48ac6ba67ecab8123e8e36d6aa05367db0c7b638"
 	},
 	"provenance": {
 		"directory": "ofl/b612mono",
 		"repository": "google/fonts",
-		"revision": "c13390277dfb1fcc7415d84ef7ef9cfc1e52f8c1",
+		"revision": "24d30eae6f74c10d22caa8cff0d5920afd524784",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

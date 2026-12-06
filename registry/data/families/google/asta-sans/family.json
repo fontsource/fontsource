@@ -202,16 +202,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/42dot/Asta-Sans",
+		"repository": "https://github.com/googlefonts/Asta-Sans",
 		"revision": "62b8301ac4b2e2ddf62eadca79b91fa944618848"
 	},
 	"provenance": {
 		"directory": "ofl/astasans",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "1c48101d847bcc271694653cf74ac802b95f32e0",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

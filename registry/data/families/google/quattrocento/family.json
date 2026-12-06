@@ -350,16 +350,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/quattrocento",
-		"revision": "45d612b9dddd01d19d5ff6d3ef1321ced46de524"
+		"repository": "https://github.com/googlefonts/quattrocento",
+		"revision": "7a9fb7eaed5c96f97372a2eca114edffe04d7320"
 	},
 	"provenance": {
 		"directory": "ofl/quattrocento",
 		"repository": "google/fonts",
-		"revision": "dad2cc6cbf96c477c169aee6e4ceb88659036ad4",
+		"revision": "abf594a9aed8ac37c8cec27410df2559fb030cf2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-26",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

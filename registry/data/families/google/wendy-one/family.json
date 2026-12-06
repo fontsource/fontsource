@@ -344,16 +344,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/wendyone",
+		"revision": "2a55e184f195f50bea2541bbfb6ea9f5b8b2c4f4"
 	},
 	"provenance": {
 		"directory": "ofl/wendyone",
 		"repository": "google/fonts",
-		"revision": "72c30836db851fdfc71d3f41da138616a6b5c799",
+		"revision": "cccd4b1eb2202cedea619ae1d7ad57a897bda5b1",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

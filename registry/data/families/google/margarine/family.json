@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/margarine",
+		"revision": "882077c7855681d41e8377e7de3a745a7c16dd39"
 	},
 	"provenance": {
 		"directory": "ofl/margarine",
 		"repository": "google/fonts",
-		"revision": "021e4f3701060346dc43a8cdea7cd677bdb26876",
+		"revision": "f5907f46e95e16e0d83024e15cbd70ea90f50f83",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

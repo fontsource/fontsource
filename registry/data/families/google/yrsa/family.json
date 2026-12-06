@@ -501,16 +501,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/rosettatype/yrsa-rasa",
+		"repository": "https://github.com/googlefonts/yrsa-rasa",
 		"revision": "ec1d6aa68525da0859a43048228aef2c5bff3b40"
 	},
 	"provenance": {
 		"directory": "ofl/yrsa",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "2303d4c02976486f19b03c581d80bfa4d4d2093f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

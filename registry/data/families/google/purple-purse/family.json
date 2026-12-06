@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/purplepurse",
+		"revision": "249707f479dd640756ba7cab2bbf835e448a195b"
 	},
 	"provenance": {
 		"directory": "ofl/purplepurse",
 		"repository": "google/fonts",
-		"revision": "971f278c8b7f8d857068a845432bce451d0366f7",
+		"revision": "aaafef969777f5e45f8939e83cc9bdedf80569e5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

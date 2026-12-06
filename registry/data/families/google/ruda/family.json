@@ -497,16 +497,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/m4rc1e/Ruda-new",
-		"revision": "a63532e04ffb0f46b635cf9e000966155958e19d"
+		"repository": "https://github.com/aaronbell/Ruda-new",
+		"revision": "0a66529fc9d128ae394d716810423f39b295e4a8"
 	},
 	"provenance": {
 		"directory": "ofl/ruda",
 		"repository": "google/fonts",
-		"revision": "6de81676be61cbb4b41d50575467e6abf2209317",
+		"revision": "0d08482a34a28606fe6e42f9f91bf9e7ef60315f",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

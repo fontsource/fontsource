@@ -494,10 +494,10 @@
 	"provenance": {
 		"directory": "ofl/rubikmonoone",
 		"repository": "google/fonts",
-		"revision": "c6119d5a03fa1aac9d4567b98719e2e69b028ec5",
+		"revision": "386c139642cb712c9741686ab66b1197245d6cdf",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

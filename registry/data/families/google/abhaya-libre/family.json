@@ -396,16 +396,16 @@
 	},
 	"primaryScript": "Sinh",
 	"project": {
-		"repository": "https://github.com/mooniak/abhaya-libre-font",
+		"repository": "https://github.com/googlefonts/abhaya-libre-font",
 		"revision": "ade314aa678ceb44f892ed58169c6b270c775d02"
 	},
 	"provenance": {
 		"directory": "ofl/abhayalibre",
 		"repository": "google/fonts",
-		"revision": "62bfd73282597923c7bf3cb936469dd673134336",
+		"revision": "3e53dae0e58c06b04c07b53f24043bee128c98d1",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-21",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -474,16 +474,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/Gabriela",
+		"repository": "https://github.com/googlefonts/Gabriela",
 		"revision": "961e4fb89c38cbe8ddcc3c9268c42d94c834d5da"
 	},
 	"provenance": {
 		"directory": "ofl/gabriela",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "2ac7a6d3139a126f73b5ba675be72672f6e2a17a",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

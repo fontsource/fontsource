@@ -527,16 +527,16 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
-		"repository": "https://github.com/vercel/geist-font",
+		"repository": "https://github.com/googlefonts/geist-font",
 		"revision": "a6d260e6cbc07eafdfad438f33601fe3c38b1e6f"
 	},
 	"provenance": {
 		"directory": "ofl/geist",
 		"repository": "google/fonts",
-		"revision": "718e1db4deb9e4d9d85a0ead1b9f5fde2761ccfd",
+		"revision": "0d11d80dc5c949c0c8e6157fd18d79d6f786c334",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

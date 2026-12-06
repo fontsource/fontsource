@@ -405,16 +405,16 @@
 	},
 	"primaryScript": "Beng",
 	"project": {
-		"repository": "https://github.com/BlackFoundryCom/Atma",
+		"repository": "https://github.com/googlefonts/Atma",
 		"revision": "f805a3068057f9422e57427b4538c7d168684c7a"
 	},
 	"provenance": {
 		"directory": "ofl/atma",
 		"repository": "google/fonts",
-		"revision": "fa3e737fde14b025c4b2b6aaf47de0d4a8697a40",
+		"revision": "b144e0022e72c2581119d4c5b5e69b5c86fe74e4",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

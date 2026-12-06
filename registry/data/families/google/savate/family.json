@@ -980,16 +980,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/maxesnee/savate",
+		"repository": "https://github.com/googlefonts/savate",
 		"revision": "ca21a81c2b28507638e9290e9d2c26ff863dd32d"
 	},
 	"provenance": {
 		"directory": "ofl/savate",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "206a5c5526007843c64f3ae9b189aeabd84079ae",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

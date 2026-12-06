@@ -626,16 +626,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/CatharsisFonts/Cormorant",
+		"repository": "https://github.com/googlefonts/Cormorant",
 		"revision": "cc1bfb51ce6568cb3abf9199ab718d543f6fa189"
 	},
 	"provenance": {
 		"directory": "ofl/cormorantsc",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "05ed0d97625bba76f85bbd3d180b38af741482ea",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

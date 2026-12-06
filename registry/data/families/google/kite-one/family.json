@@ -432,16 +432,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/Kite-One",
+		"repository": "https://github.com/googlefonts/Kite-One",
 		"revision": "be1d4f26c91c29993c47fa4b4857337b0d94e2f2"
 	},
 	"provenance": {
 		"directory": "ofl/kiteone",
 		"repository": "google/fonts",
-		"revision": "130fcfb0ff422fec96b335616b2ca99f91914792",
+		"revision": "419589ec1f167bdefd54e9f2af829ef602034b96",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

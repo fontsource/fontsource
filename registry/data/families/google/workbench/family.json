@@ -343,16 +343,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/jenskutilek/homecomputer-fonts",
+		"repository": "https://github.com/googlefonts/homecomputer-fonts",
 		"revision": "09b2f79d686453d3bc160d04a687488e66962c43"
 	},
 	"provenance": {
 		"directory": "ofl/workbench",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "9ba00ee14f90d099af95e41fe69aa5e4f43a18a2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

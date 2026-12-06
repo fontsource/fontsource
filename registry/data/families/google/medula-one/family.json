@@ -349,16 +349,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/medulaone",
+		"revision": "4a34502cf74cfeb52a2a4cfeb7fd51d9c7831da3"
 	},
 	"provenance": {
 		"directory": "ofl/medulaone",
 		"repository": "google/fonts",
-		"revision": "a71769759ec1c6ab7431f365dd573f8a2ce36723",
+		"revision": "b9634d4edd6cc800be9ce133e9ee6cd826ca7f0c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

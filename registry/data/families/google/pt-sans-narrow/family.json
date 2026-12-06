@@ -481,16 +481,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/ptsansnarrow",
+		"revision": "ff02de9bb277e04d35751bac43e7df176f1382c8"
 	},
 	"provenance": {
 		"directory": "ofl/ptsansnarrow",
 		"repository": "google/fonts",
-		"revision": "7c36d46208de28d9dc5ef3bf8c33716ea89c3ca9",
+		"revision": "77373f364d568b055e63a89b28100eb2779b1c47",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

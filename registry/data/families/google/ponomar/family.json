@@ -374,16 +374,16 @@
 	"primaryLanguage": "cu_Cyrl",
 	"primaryScript": "Cyrl",
 	"project": {
-		"repository": "https://github.com/slavonic/Ponomar",
+		"repository": "https://github.com/googlefonts/Ponomar",
 		"revision": "a3023c5d838ee65b5617f3f9179269160bd177e5"
 	},
 	"provenance": {
 		"directory": "ofl/ponomar",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "33a4fbef242961c61993d46979815a53dd0a88d4",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

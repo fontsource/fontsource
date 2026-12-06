@@ -200,16 +200,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Studio-DRAMA/BBH",
+		"repository": "https://github.com/googlefonts/BBH",
 		"revision": "b8d40ef62b138be4c7c3dac2de117217f261b24b"
 	},
 	"provenance": {
 		"directory": "ofl/bbhhegarty",
 		"repository": "google/fonts",
-		"revision": "0cdca60cfbdaf5944a586d517c283f6077b34e4b",
+		"revision": "7155684d77e9709eebc43762cc93b724047550af",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -501,16 +501,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/djrrb/Bungee",
+		"repository": "https://github.com/googlefonts/Bungee",
 		"revision": "eb03cf69adab5094f6b84e95357789cdf3bfeb99"
 	},
 	"provenance": {
 		"directory": "ofl/bungeeoutline",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "9d9c4bbbe84a02ad87c7d65fd13b3a8d7dbed4f7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

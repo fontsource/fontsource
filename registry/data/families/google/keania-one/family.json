@@ -358,16 +358,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/keaniaone",
+		"revision": "a07dc92b0272b2ae999a6dba00395361e3b81980"
 	},
 	"provenance": {
 		"directory": "ofl/keaniaone",
 		"repository": "google/fonts",
-		"revision": "6331ad2451964bdb84dbad7a3dd22228be3d2448",
+		"revision": "2750fab140c22d55f1dec3bbdefccf921b679339",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

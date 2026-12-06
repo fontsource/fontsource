@@ -486,16 +486,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Omnibus-Type/Grenze",
+		"repository": "https://github.com/googlefonts/Grenze",
 		"revision": "e1be2f305f7b9490dcfd12e799e2dbc2c0cda6eb"
 	},
 	"provenance": {
 		"directory": "ofl/grenze",
 		"repository": "google/fonts",
-		"revision": "87340cbb0ba6cbfc3f6817ad53bd16a37884e0ed",
+		"revision": "a15a11dd88b62480ff398793247e982551c5a947",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

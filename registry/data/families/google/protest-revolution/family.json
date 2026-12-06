@@ -486,16 +486,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/octaviopardo/Protest",
+		"repository": "https://github.com/googlefonts/Protest",
 		"revision": "094e74050a0547c8decd760b4f926321a5e72c6e"
 	},
 	"provenance": {
 		"directory": "ofl/protestrevolution",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "8eaf747353d0e256b9682c07680f8e6915329621",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

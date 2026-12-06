@@ -424,16 +424,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/sixcaps",
+		"revision": "de9fac499d2cc121f55331dc8030364c959aa37f"
 	},
 	"provenance": {
 		"directory": "ofl/sixcaps",
 		"repository": "google/fonts",
-		"revision": "18ed13c956f09a07f652e209508aea021a5e32bf",
+		"revision": "fb1ce2c24a0bcf463a4584eeca840f8d19fbbb53",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

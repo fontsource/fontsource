@@ -402,10 +402,10 @@
 	"provenance": {
 		"directory": "ofl/geomini",
 		"repository": "google/fonts",
-		"revision": "c57113ff3252dd41b14edd7b542fbef6cd863ab1",
+		"revision": "667ad341e756278490f460e699b2d097ae04bdbb",
 		"type": "github"
 	},
-	"sourceModified": "2026-06-03",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

@@ -203,16 +203,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/yoondesign/Yoonfont-KoreaDokdo",
-		"revision": "1bc4d9ec41e5159a839e58a349fa2e88799e93bc"
+		"repository": "https://github.com/googlefonts/eastseadokdo",
+		"revision": "7826832c41f58f84cc819f5c4353ad989db69b49"
 	},
 	"provenance": {
 		"directory": "ofl/eastseadokdo",
 		"repository": "google/fonts",
-		"revision": "779e849d12db887542e15c40d92256f843e32490",
+		"revision": "101f6078da41b607c97c4f6e087022e1549870d4",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

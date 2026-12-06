@@ -539,16 +539,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/Vectro-Type-Foundry/kablammo",
+		"repository": "https://github.com/googlefonts/kablammo",
 		"revision": "cccc120d23cbf65f7f263122407d980a24f65f27"
 	},
 	"provenance": {
 		"directory": "ofl/kablammo",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "8972750ddef32ad1c8e37fe624a256775c161a6f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

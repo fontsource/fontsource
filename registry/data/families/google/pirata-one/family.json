@@ -449,16 +449,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/pirataone",
+		"revision": "1b0f68b6b299bfed3944875ee3327d765a90aa2d"
 	},
 	"provenance": {
 		"directory": "ofl/pirataone",
 		"repository": "google/fonts",
-		"revision": "4388740f91b3711400cb73881786935e37ad7dfd",
+		"revision": "222f19bc2c50503f3c9a62faa19b69349fa54a8e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

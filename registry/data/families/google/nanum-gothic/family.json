@@ -207,16 +207,16 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/nanumgothic",
+		"revision": "1893597aed63d9fecf2e84a70804f60ae490162d"
 	},
 	"provenance": {
 		"directory": "ofl/nanumgothic",
 		"repository": "google/fonts",
-		"revision": "133ccbee9a8b408eb71f31a36ccb9116f5c695ad",
+		"revision": "1c96438dec81b2b5078557d91315e31fb29b9462",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

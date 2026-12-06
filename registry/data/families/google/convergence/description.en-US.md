@@ -4,4 +4,4 @@ In this way, it was possible to converge the inclination of an Upright Sans Seri
 
 The references used to develop this font were Bree from TypeTogether, Parisine de Porchez Typofonderie, and, undeniably, Ludovico Degli Arrighi's manuscript about the structure the "humanistic cursive" that is Convergence.
 
-Designed by [Nicolas Silva](https://plus.google.com/112934564034615336086/posts) ([@zar\_nicolas20](http://twitter.com/zar_nicolas20)) and [John Vargas](https://plus.google.com/104510930456899325757/posts) ([@vargas74](http://twitter.com/vargas74))
+Designed by Nicolas Silva ([@zar\_nicolas20](http://twitter.com/zar_nicolas20)) and John Vargas ([@vargas74](http://twitter.com/vargas74))

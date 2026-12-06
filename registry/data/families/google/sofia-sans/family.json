@@ -467,16 +467,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/lettersoup/Sofia-Sans",
+		"repository": "https://github.com/googlefonts/Sofia-Sans",
 		"revision": "185877d082cebb40facd65143326147431863688"
 	},
 	"provenance": {
 		"directory": "ofl/sofiasans",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "908abf808ab570ee90f11bed86c9e3639298c433",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

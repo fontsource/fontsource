@@ -420,16 +420,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/chankfonts/Teachers-fonts",
+		"repository": "https://github.com/googlefonts/Teachers-fonts",
 		"revision": "71a4377cf26d6d016527557d2c8bd18894d0c7ad"
 	},
 	"provenance": {
 		"directory": "ofl/teachers",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "ea10634bac34cc972bbfe56110299f640664c68f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

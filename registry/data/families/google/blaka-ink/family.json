@@ -436,16 +436,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/Gue3bara/Blaka",
+		"repository": "https://github.com/googlefonts/Blaka",
 		"revision": "7f264eee862d3e94c2cb6a728c6429c2f3b9adc3"
 	},
 	"provenance": {
 		"directory": "ofl/blakaink",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "e5b38e84d5501d317f98e474f9dedb2bc28f9e1c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

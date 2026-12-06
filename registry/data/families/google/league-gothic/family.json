@@ -454,16 +454,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/sursly/league-gothic",
+		"repository": "https://github.com/googlefonts/league-gothic",
 		"revision": "f1d4a1c8c1db3c4a32cc13763c5fbb1776b5d478"
 	},
 	"provenance": {
 		"directory": "ofl/leaguegothic",
 		"repository": "google/fonts",
-		"revision": "e2332cf862ac3145c0ee5f24f04f4c1819b2410b",
+		"revision": "8ffebe29130c319ffde1a8846a65a1ca77f26f53",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

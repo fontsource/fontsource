@@ -351,16 +351,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/mountainsofchristmas",
+		"revision": "85f79958e9e62f99a12dcc4f94a8f5bbf947e7ac"
 	},
 	"provenance": {
 		"directory": "apache/mountainsofchristmas",
 		"repository": "google/fonts",
-		"revision": "85402ba9968a3ac7e32e4a5be29abc1298f52a3a",
+		"revision": "48d1b50de81cf5c7ab37595cc475d69b0dd78c0f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-04",
 	"sources": [
 		{
 			"inspection": {

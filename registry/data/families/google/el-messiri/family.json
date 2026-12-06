@@ -384,16 +384,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/Gue3bara/El-Messiri",
+		"repository": "https://github.com/googlefonts/El-Messiri",
 		"revision": "553b98d8e374318694b50862849af666268fd278"
 	},
 	"provenance": {
 		"directory": "ofl/elmessiri",
 		"repository": "google/fonts",
-		"revision": "7380f7cebbf2250460c23fd301b51bcbab162edf",
+		"revision": "b25522739c915ba7183b43b0db6965da643663c5",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

@@ -397,16 +397,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/mergeone",
+		"revision": "a244e59ac470dc37d946da2a95156791aed68d35"
 	},
 	"provenance": {
 		"directory": "ofl/mergeone",
 		"repository": "google/fonts",
-		"revision": "c39579d87840bc9637e9333abe09f232dd1e7e9a",
+		"revision": "010cbe3eb771e2d39a8abee152514243e2306e4e",
 		"type": "github"
 	},
-	"sourceModified": "2026-09-03",
+	"sourceModified": "2026-11-02",
 	"sources": [
 		{
 			"inspection": {

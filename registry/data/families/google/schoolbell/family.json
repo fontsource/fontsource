@@ -350,16 +350,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/schoolbell",
+		"revision": "d809c212f0683fddc81a5606f74ed8ad0ee0f0ce"
 	},
 	"provenance": {
 		"directory": "apache/schoolbell",
 		"repository": "google/fonts",
-		"revision": "0b623f43ed4b306e7c473c8b8daad06992ade9e8",
+		"revision": "a86eae1074dddc86f65cf473afd7f6d384cf74af",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

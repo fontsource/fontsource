@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/spicyrice",
+		"revision": "5f2a867790a43436e93031f4111fc18140516ba7"
 	},
 	"provenance": {
 		"directory": "ofl/spicyrice",
 		"repository": "google/fonts",
-		"revision": "42136b5b8fe5c44a9f82bf15ad601aa111ddd361",
+		"revision": "5c1c460360ac60cb4300d1917f7f86da2d8f055f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

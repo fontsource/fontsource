@@ -868,16 +868,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Denk-One",
+		"repository": "https://github.com/googlefonts/Denk-One",
 		"revision": "95da30b8aa7bd5fb3045afb2fe054bf1b2e4e029"
 	},
 	"provenance": {
 		"directory": "ofl/denkone",
 		"repository": "google/fonts",
-		"revision": "d9c0d325833eb568b5cb79347cb83124e2b99be4",
+		"revision": "d89bb9cb02dee592ebf0ee962dfd0e030e471c4a",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

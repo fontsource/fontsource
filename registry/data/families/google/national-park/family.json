@@ -485,16 +485,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/benhoepner/National-Park",
+		"repository": "https://github.com/googlefonts/National-Park",
 		"revision": "ef0531a85a833b90713743639e3c5ffb8e345833"
 	},
 	"provenance": {
 		"directory": "ofl/nationalpark",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "de88921b0b2b785896077adddd61597c66d0a8e7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

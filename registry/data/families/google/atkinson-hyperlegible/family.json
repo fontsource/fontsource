@@ -389,10 +389,10 @@
 	"provenance": {
 		"directory": "ofl/atkinsonhyperlegible",
 		"repository": "google/fonts",
-		"revision": "95f4904fc8bcf26d3420fe315560c96417c6dec7",
+		"revision": "5e5a3e04a1af8effa6e5708e4e963a49faff93ab",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

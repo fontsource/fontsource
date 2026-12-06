@@ -437,10 +437,10 @@
 	"provenance": {
 		"directory": "ofl/palanquindark",
 		"repository": "google/fonts",
-		"revision": "c9b7eb4440b70e152303a2cc0fef6b0570dc0387",
+		"revision": "4c0e407066054daeba993a328187b62dcc632980",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

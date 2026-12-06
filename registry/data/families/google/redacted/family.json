@@ -13,19 +13,19 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/christiannaths/redacted-font",
+		"repository": "https://github.com/googlefonts/redacted-font",
 		"revision": "c86d607ca8531631aeff4d3aacb44de05a2ed523"
 	},
 	"provenance": {
 		"directory": "ofl/redacted",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "7a54f02039026deda9ef72125bbb34a89ff1bc52",
 		"type": "github"
 	},
 	"sampleText": {
 		"short": "Wireframe content"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

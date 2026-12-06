@@ -433,16 +433,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/Strait",
+		"repository": "https://github.com/googlefonts/strait",
 		"revision": "527c8d122601563758492117058d6727aa58cd32"
 	},
 	"provenance": {
 		"directory": "ofl/strait",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "154bf410dba9326286b4939f34b28df47841c85e",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

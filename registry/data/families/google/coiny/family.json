@@ -484,10 +484,10 @@
 	"provenance": {
 		"directory": "ofl/coiny",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "331d9ad511f455d8e045d1e3f27dea92b45c572f",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-11-08",
 	"sources": [
 		{
 			"inspection": {

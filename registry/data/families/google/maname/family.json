@@ -481,16 +481,16 @@
 	},
 	"primaryScript": "Sinh",
 	"project": {
-		"repository": "https://github.com/mooniak/maname-font",
+		"repository": "https://github.com/googlefonts/maname-font",
 		"revision": "626ceee1311626c5240a68b0ef27722f44c374af"
 	},
 	"provenance": {
 		"directory": "ofl/maname",
 		"repository": "google/fonts",
-		"revision": "4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+		"revision": "4a9125c53c3e724d0f6849eeca9265e4680fcdbe",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

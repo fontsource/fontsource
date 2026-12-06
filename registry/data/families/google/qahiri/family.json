@@ -220,14 +220,14 @@
 	"provenance": {
 		"directory": "ofl/qahiri",
 		"repository": "google/fonts",
-		"revision": "334d06de39eee58a8f4e1522197b36356f4c5a3d",
+		"revision": "14766f837f0b7fb2bf495770373690b5db6c8909",
 		"type": "github"
 	},
 	"sampleText": {
 		"long": "ولما كان تناسي حقوق الإنسان وازدراؤها قد أفضيا إلى أعمال همجية",
 		"short": "لما كان الاعتراف بالكرامة المتأصلة في جميع"
 	},
-	"sourceModified": "2026-07-24",
+	"sourceModified": "2026-11-13",
 	"sources": [
 		{
 			"inspection": {

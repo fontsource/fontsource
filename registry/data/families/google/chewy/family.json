@@ -350,16 +350,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/chewy",
-		"revision": "7fae11600a5c13c94a0780ec22ae5309264c43d0"
+		"repository": "https://github.com/googlefonts/chewy",
+		"revision": "5e436e35405525b4f3b5d808dc6f809ed1edb093"
 	},
 	"provenance": {
 		"directory": "apache/chewy",
 		"repository": "google/fonts",
-		"revision": "301e764385ba5592427d546a54b50de44ba5212c",
+		"revision": "fa9aa293b6a914742c8347a1d5daed95ffe25067",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

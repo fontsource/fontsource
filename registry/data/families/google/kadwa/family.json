@@ -470,16 +470,16 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
-		"repository": "https://github.com/solmatas/Kadwa",
+		"repository": "https://github.com/googlefonts/Kadwa",
 		"revision": "ec58500fc2026ed3125a609b8c617b4b0c4bce20"
 	},
 	"provenance": {
 		"directory": "ofl/kadwa",
 		"repository": "google/fonts",
-		"revision": "e42af549d1585c3d088aec2b99bbad9b918a4ae2",
+		"revision": "118ffd6c4bf4001f8eb39ac81eb60e5d7945a5a3",
 		"type": "github"
 	},
-	"sourceModified": "2026-05-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

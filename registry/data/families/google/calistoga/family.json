@@ -747,16 +747,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/SorkinType/Calistoga",
+		"repository": "https://github.com/googlefonts/Calistoga",
 		"revision": "61662683b93028d797e7ddb327fd33ff7e2838d4"
 	},
 	"provenance": {
 		"directory": "ofl/calistoga",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "4fd17434755a3e8899bd0dba357a4533b6848fa9",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

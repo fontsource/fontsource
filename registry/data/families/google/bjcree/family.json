@@ -358,15 +358,15 @@
 	"primaryScript": "Cans",
 	"project": {
 		"repository": "https://github.com/silnrsi/font-bjcree",
-		"revision": "7476fb691e64eff8956faf2bd68911cb3e1c65b7"
+		"revision": "5f901e4186ad92623e34879bef0b746a6482bcb7"
 	},
 	"provenance": {
 		"directory": "ofl/bjcree",
 		"repository": "google/fonts",
-		"revision": "a7e3f7dcf087f3482807462789512b0a789609e4",
+		"revision": "1d9f4e5882c28c3849fc6e6d4ff40b9c5c298c08",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-27",
+	"sourceModified": "2026-11-14",
 	"sources": [
 		{
 			"inspection": {

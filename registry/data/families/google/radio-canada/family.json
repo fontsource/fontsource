@@ -624,16 +624,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/cbcrc/radiocanadafonts",
+		"repository": "https://github.com/googlefonts/radiocanadafonts",
 		"revision": "61a4efa847d6361be8e9cd3c656b3256b29d4ff4"
 	},
 	"provenance": {
 		"directory": "ofl/radiocanada",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "a37ca70463e7e12ceb78a9c94f421f877bd29258",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

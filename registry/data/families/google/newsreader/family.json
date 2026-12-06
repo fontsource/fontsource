@@ -485,16 +485,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/productiontype/NewsReader",
+		"repository": "https://github.com/googlefonts/Newsreader",
 		"revision": "1ece6a8bfe5db1a2b90c76cc1fe5d3b2eed5dcf3"
 	},
 	"provenance": {
 		"directory": "ofl/newsreader",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "8f0bd9221b9358fc2dca3cd8919ae95050546be7",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

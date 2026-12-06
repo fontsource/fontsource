@@ -1016,16 +1016,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/TypeTogether/Playpen-Sans",
-		"revision": "354fed4e5d1397aa3a092e6baa41b0064c8340b5"
+		"repository": "https://github.com/googlefonts/Playpen-Sans",
+		"revision": "e9de3f5df6328821ed98775d347b8da652fc47fc"
 	},
 	"provenance": {
 		"directory": "ofl/playpensans",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "ebbb3280531811fef797aa5faea6cbf811d1f7a4",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

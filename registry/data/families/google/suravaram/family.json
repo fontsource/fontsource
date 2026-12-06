@@ -197,10 +197,10 @@
 	"provenance": {
 		"directory": "ofl/suravaram",
 		"repository": "google/fonts",
-		"revision": "eaa1701ab0477076e39d7e3f5d648113b8c22d0c",
+		"revision": "5380836f0207636b45197e24ae4e1400eca03b9b",
 		"type": "github"
 	},
-	"sourceModified": "2026-04-24",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

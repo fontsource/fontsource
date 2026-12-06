@@ -350,10 +350,10 @@
 	"provenance": {
 		"directory": "ofl/spinnaker",
 		"repository": "google/fonts",
-		"revision": "58d95612a50a286dca1b13287c7d3212de2daa82",
+		"revision": "9ecafbc6116e7b0e1faef2f1713c1479eb585ba8",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

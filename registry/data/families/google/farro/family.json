@@ -422,16 +422,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/grayscaleltd/farro",
+		"repository": "https://github.com/googlefonts/farro",
 		"revision": "fa80aadd0c61b6e76d95870579d0650f9d91df76"
 	},
 	"provenance": {
 		"directory": "ofl/farro",
 		"repository": "google/fonts",
-		"revision": "a60a77e14f28abd4ef243a1b5dfc48df0cec5205",
+		"revision": "d11210ba40abe11dd84617005053f14f7e325a61",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

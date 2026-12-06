@@ -532,10 +532,10 @@
 	"provenance": {
 		"directory": "ufl/ubuntu",
 		"repository": "google/fonts",
-		"revision": "4c1746968e564f687b4fd72af187597a4a6f11fe",
+		"revision": "bed55e0de5cfa8f5fb94f9a1f49409b5ec504469",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-15",
 	"sources": [
 		{
 			"inspection": {

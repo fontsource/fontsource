@@ -552,16 +552,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/kosmynkab/Bona-Nova",
+		"repository": "https://github.com/googlefonts/Bona-Nova",
 		"revision": "a5cbdfb8741af20ea5bfe252f0128beed6c8beed"
 	},
 	"provenance": {
 		"directory": "ofl/bonanovasc",
 		"repository": "google/fonts",
-		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"revision": "4c381be2cffc6aaaa4a08a8062f5aa9bc9e09844",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

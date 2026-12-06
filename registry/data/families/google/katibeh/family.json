@@ -463,16 +463,16 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
-		"repository": "https://github.com/Tarobish/Katibeh",
+		"repository": "https://github.com/googlefonts/Katibeh",
 		"revision": "3fde990dc2f1648d63b7fe2841902d268529c1c2"
 	},
 	"provenance": {
 		"directory": "ofl/katibeh",
 		"repository": "google/fonts",
-		"revision": "795a28b9eafcb757914b0e22de95d9f8265cc466",
+		"revision": "519d7728a82469f8d3992432655103452cb49dd3",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-27",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

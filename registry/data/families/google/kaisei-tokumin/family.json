@@ -367,16 +367,16 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
-		"repository": "https://github.com/FontKai-Kaisei/Kaisei",
+		"repository": "https://github.com/googlefonts/Kaisei",
 		"revision": "b396c906d67ddbfde60c2c78588f8de00b46c891"
 	},
 	"provenance": {
 		"directory": "ofl/kaiseitokumin",
 		"repository": "google/fonts",
-		"revision": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+		"revision": "428f99f1c3467a384f5769f263b93329c6adad8c",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

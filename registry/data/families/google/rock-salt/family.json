@@ -351,16 +351,16 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
-		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
-		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+		"repository": "https://github.com/googlefonts/rocksalt",
+		"revision": "549a707ac164f35706d9580c300c916db01c006a"
 	},
 	"provenance": {
 		"directory": "apache/rocksalt",
 		"repository": "google/fonts",
-		"revision": "b91c01c6e3eb21891c27c613b483b3afd68c5410",
+		"revision": "f45dd26e97ecb8f3fdc9415d8b3fdf1e8d9c391d",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-10-23",
 	"sources": [
 		{
 			"inspection": {

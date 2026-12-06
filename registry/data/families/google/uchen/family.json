@@ -375,10 +375,10 @@
 	"provenance": {
 		"directory": "ofl/uchen",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "e7abe8a48ee8796daedff6dc1abd72f3b342ae77",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

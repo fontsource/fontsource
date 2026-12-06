@@ -1044,10 +1044,10 @@
 	"provenance": {
 		"directory": "ofl/firasans",
 		"repository": "google/fonts",
-		"revision": "e345593da2a4d596212542edbd28f2ed08fe6cbe",
+		"revision": "413dae4776d9fd4fdda7651041994200d1d87a76",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-27",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

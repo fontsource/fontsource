@@ -491,16 +491,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/duongtrtype/DTPhudu",
+		"repository": "https://github.com/googlefonts/DTPhudu",
 		"revision": "338aed71470e70e6d00a919489ca7da21792e7e6"
 	},
 	"provenance": {
 		"directory": "ofl/phudu",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "f50971929e7f5eb205028bb6ab5c41ee44f02a67",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

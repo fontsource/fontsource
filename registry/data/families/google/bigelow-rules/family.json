@@ -426,16 +426,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/librefonts/bigelowrules",
-		"revision": "f3ba7414e96d1a940b935d4fa4d2bab47150c7fc"
+		"repository": "https://github.com/googlefonts/bigelowrules",
+		"revision": "d153e877f651c9c839bff2ecd4b8afc7fb07454c"
 	},
 	"provenance": {
 		"directory": "ofl/bigelowrules",
 		"repository": "google/fonts",
-		"revision": "bafad3405341d8f49fe074d5d578407abcb61689",
+		"revision": "018c7f4b2c9a069bbd256e0c78f1c1e580a8d683",
 		"type": "github"
 	},
-	"sourceModified": "2026-02-26",
+	"sourceModified": "2026-11-20",
 	"sources": [
 		{
 			"inspection": {

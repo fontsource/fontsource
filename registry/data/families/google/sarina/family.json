@@ -435,10 +435,10 @@
 	"provenance": {
 		"directory": "ofl/sarina",
 		"repository": "google/fonts",
-		"revision": "b2692516cb83eb9cce0f791ce4c74dfbb3b6808e",
+		"revision": "caf314657f5328d6888669de1dd72264c055bcca",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-25",
+	"sourceModified": "2026-11-18",
 	"sources": [
 		{
 			"inspection": {

@@ -433,16 +433,16 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
-		"repository": "https://github.com/etunni/gilda-display",
+		"repository": "https://github.com/googlefonts/gilda-display",
 		"revision": "640bdfd3d2ee3b533d1f88687a9e4541136254e0"
 	},
 	"provenance": {
 		"directory": "ofl/gildadisplay",
 		"repository": "google/fonts",
-		"revision": "c1eda9233c33ad7775b27efd794f931095cf6133",
+		"revision": "cf6105d3d7f2e3d2009733f9a916ae661d4e5810",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

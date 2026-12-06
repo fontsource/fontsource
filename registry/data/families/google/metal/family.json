@@ -192,16 +192,16 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
-		"repository": "https://github.com/danhhong/Metal",
+		"repository": "https://github.com/googlefonts/Metal",
 		"revision": "2d74e37de805a7bc4fb3f704897fbfd2f4e0ac7f"
 	},
 	"provenance": {
 		"directory": "ofl/metal",
 		"repository": "google/fonts",
-		"revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+		"revision": "86c68deff65dc3b4c6f92fb1f50d22795211fba2",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-12",
+	"sourceModified": "2026-12-02",
 	"sources": [
 		{
 			"inspection": {

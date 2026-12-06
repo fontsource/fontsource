@@ -4,4 +4,4 @@ Those ceramic plates are handmade and each one is unique. Individual handwriting
 
 Sevillana is a generalized character based on that diversity, a headline typeface that can be used in middle and large sizes, it can be used for restaurant menus, concert posters, different kinds of signage etc.
 
-Designed by [Olga Umpeleva](https://profiles.google.com/olga.umpeleva/about) for Brownfox. To contribute to the project contact Gayaneh Bagdasaryan.
+Designed by Olga Umpeleva for [Brownfox](https://brownfox.org/). To contribute to the project contact Gayaneh Bagdasaryan.

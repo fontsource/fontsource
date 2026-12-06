@@ -10,4 +10,4 @@ PT Serif is a transitional serif typeface with humanistic terminals. It is desig
 
 The family consists of six styles: regular and bold weights with corresponding italics form a standard font family for basic text setting; two caption styles in regular and italic are for use in small point sizes.
 
-Designed by Alexandra Korolkova, [Olga Umpeleva](https://profiles.google.com/olga.umpeleva/about) and [Vladimir Yefimov](https://profiles.google.com/VladimirJeffYefimov/about) and released by [ParaType](http://www.paratype.com/public/) in 2010.
+Designed by Alexandra Korolkova, Olga Umpeleva and Vladimir Yefimov and released by [ParaType](https://www.paratype.com/) in 2010.
