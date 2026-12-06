@@ -116,6 +116,10 @@
 	},
 	"overrides": [
 		{
+			"includes": ["packages/core/src/**/*.ts"],
+			"linter": { "rules": { "nursery": { "noUnsafeTypeAssertion": "error" } } }
+		},
+		{
 			"includes": ["api/**/*.ts", "registry/scripts/**/*.ts"],
 			"linter": {
 				"rules": { "correctness": { "useImportExtensions": "error" } }

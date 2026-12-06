@@ -22,26 +22,13 @@ export const determineAxisKey = (
 		(axisKey) => axisKey !== 'ital' && Boolean(variableConfig[axisKey]),
 	);
 
-	if (active.length === 0) {
-		return 'wght'; // Default.
+	if (active.length <= 1) {
+		return active[0] ?? 'wght';
 	}
 
-	const standard = active.filter((axisKey) =>
-		STANDARD_VARIABLE_AXES.has(axisKey),
-	);
-	const custom = active.filter(
-		(axisKey) => !STANDARD_VARIABLE_AXES.has(axisKey),
-	);
-
-	// If there are any custom axes, we prefer those as the default entrypoint since they
-	// are more specific. If there's more than one custom axis, we fall back to `full`.
-	if (custom.length > 0) {
-		return standard.length > 0 || custom.length > 1 ? 'full' : custom[0];
-	}
-
-	// If there are no custom axes, we prefer the standard axes.
-	// If there's more than one, we fall back to `standard`.
-	return standard.length > 1 ? 'standard' : standard[0];
+	return active.every((axis) => STANDARD_VARIABLE_AXES.has(axis))
+		? 'standard'
+		: 'full';
 };
 
 /**
@@ -80,7 +67,7 @@ export const getFaceStyle = (
 		axisKey === 'slnt' || axisKey === 'standard' || axisKey === 'full';
 
 	if (includesSlant && variableConfig.slnt) {
-		return `oblique ${formatSlantValue(variableConfig.slnt)}` as FontStyle;
+		return `oblique ${formatSlantValue(variableConfig.slnt)}`;
 	}
 
 	return style;
@@ -134,16 +121,22 @@ export const selectVariableAxisKey = (
 	const defaultKey = determineAxisKey(variableConfig);
 	// Weight and italic are implicit in the other published bundles.
 	const axes = selectedAxes.filter((axis) => axis !== 'ital');
-	if (axes.length === 0) {
+	const firstAxis = axes[0];
+	if (firstAxis === undefined) {
 		return defaultKey;
 	}
 	if (axes.length === 1) {
-		return published.includes(axes[0]) ? axes[0] : defaultKey;
+		return published.includes(firstAxis) ? firstAxis : defaultKey;
 	}
 
 	const extraAxes = axes.filter((axis) => axis !== 'wght');
-	if (extraAxes.length === 1 && published.includes(extraAxes[0])) {
-		return extraAxes[0];
+	const extra = extraAxes[0];
+	if (
+		extra !== undefined &&
+		extraAxes.length === 1 &&
+		published.includes(extra)
+	) {
+		return extra;
 	}
 	if (
 		axes.every((axis) => STANDARD_VARIABLE_AXES.has(axis)) &&
