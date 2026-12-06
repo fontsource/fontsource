@@ -531,6 +531,7 @@ describe('registry ingestion', () => {
 				registry,
 				[],
 				taxonomy,
+				new Set(),
 			),
 		).rejects.toMatchObject({
 			message: `Failed to parse google/fonts@${revision}:${path}`,
@@ -810,6 +811,31 @@ describe('registry ingestion', () => {
 			fontFiles.revision,
 			freshRegistry,
 		);
+		// A previously missed mapping must recover even if the family didn't change.
+		const legacy = {
+			...ABEL_DISTRIBUTION,
+			characters: {
+				...ABEL_DISTRIBUTION.characters,
+				defaultSubset: 'japanese',
+				subsets: ABEL_DISTRIBUTION.characters.subsets.slice(0, 1),
+			},
+		};
+		await writeFixture(
+			freshRegistry,
+			'families/google/abel/distribution.json',
+			canonicalJson(legacy),
+		);
+		await writeFixture(
+			registry,
+			'families/google/abel/distribution.json',
+			canonicalJson({
+				...legacy,
+				characters: {
+					...legacy.characters,
+					subsets: ABEL_DISTRIBUTION.characters.subsets,
+				},
+			}),
+		);
 		await writeFixture(
 			freshRegistry,
 			'replacements.json',
@@ -878,7 +904,13 @@ describe('registry ingestion', () => {
 		});
 		expect(
 			await readJson(join(registry, 'families/google/abel/distribution.json')),
-		).toEqual(ABEL_DISTRIBUTION);
+		).toEqual({
+			...ABEL_DISTRIBUTION,
+			characters: {
+				...ABEL_DISTRIBUTION.characters,
+				defaultSubset: 'japanese',
+			},
+		});
 		expect(
 			await readJson(
 				join(registry, 'families/google/recursive-sans/distribution.json'),
@@ -888,16 +920,7 @@ describe('registry ingestion', () => {
 			await readJson(
 				join(registry, 'families/google/stale-sans/distribution.json'),
 			),
-		).toEqual({
-			static: [{ weight: 400, style: 'normal' }],
-			characters: {
-				defaultSubset: 'latin',
-				subsets: [
-					{ id: 'japanese', definition: 'japanese' },
-					{ id: 'latin', definition: 'latin' },
-				],
-			},
-		});
+		).toEqual(ABEL_DISTRIBUTION);
 		expect(
 			await readFile(
 				join(registry, 'families/google/stale-sans/license.txt'),

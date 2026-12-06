@@ -223,9 +223,13 @@ const SLICING_BY_SUBSET: Readonly<Partial<Record<string, string>>> = {
 	korean: 'korean-web',
 };
 
+// Family → subset → reviewed reason. Absence from a distribution is not an opt-out.
+const SUBSET_EXCLUSIONS: Record<string, Record<string, string>> = {};
+
 const createGoogleDistribution = (
 	google: GoogleFamily,
 	sources: Family['sources'],
+	subsets: string[],
 ): FamilyDistribution => {
 	const staticVariants = new Map<
 		string,
@@ -283,9 +287,6 @@ const createGoogleDistribution = (
 		}
 	}
 
-	const subsets = Array.from(
-		new Set(google.subsets.filter((subset) => subset !== 'menu')),
-	).toSorted(compareStrings);
 	const slicing = subsets.flatMap((subset) => {
 		const definition = SLICING_BY_SUBSET[subset];
 		return definition ? [{ definition, subset }] : [];
@@ -709,14 +710,11 @@ const inspectFamilySources = async (
 };
 
 const syncGoogleSubsets = async (
-	snapshot: GitSnapshot,
+	id: string,
 	distributionPath: string,
-	previous: Family['provenance'],
-	currentRevision: string,
 	subsets: string[],
+	declared: readonly string[],
 ): Promise<void> => {
-	if (previous.type !== 'github' || previous.revision === currentRevision)
-		return;
 	const distribution = familyDistributionSchema.parse(
 		await readJson(distributionPath),
 	);
@@ -724,18 +722,24 @@ const syncGoogleSubsets = async (
 	if (characters === 'all') return;
 
 	const mapped = new Set(characters.subsets.map(({ id }) => id));
-	const missing = [...new Set(subsets)].filter(
-		(id) => id !== 'menu' && !mapped.has(id),
-	);
-	if (!missing.length) return;
-
-	// An older declaration may have been deliberately omitted from the package.
-	const metadata = snapshot.read(
-		`${previous.directory}/METADATA.pb`,
-		previous.revision,
-	);
-	const prior = parseGoogleFamily(metadata.toString('utf8')).subsets;
-	const additions = missing.filter((id) => !prior.includes(id));
+	for (const subset of mapped) {
+		if (!declared.includes(subset))
+			logger.warn(`${id}: retaining undeclared subset ${subset}`);
+	}
+	const additions = subsets.filter((subset) => {
+		if (mapped.has(subset)) return false;
+		const definition = SLICING_BY_SUBSET[subset];
+		if (definition) {
+			if (characters.slicing) {
+				logger.warn(
+					`${id}: cannot add ${subset} alongside ${characters.slicing.subset} slicing`,
+				);
+				return false;
+			}
+			characters.slicing = { subset, definition };
+		}
+		return true;
+	});
 	if (!additions.length) return;
 	characters.subsets.push(...additions.map((id) => ({ id, definition: id })));
 	characters.subsets.sort((a, b) => compareStrings(a.id, b.id));
@@ -752,6 +756,7 @@ const writeFamily = async (
 	languageCatalog: LanguageCatalog,
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 	isNew: boolean,
+	definitions: ReadonlySet<string>,
 ): Promise<void> => {
 	const { directory, family: google, files } = source;
 	const license = LICENSES[google.license];
@@ -833,22 +838,26 @@ const writeFamily = async (
 		}
 	}
 	const distributionPath = join(output, 'distribution.json');
+	const subsets = [...new Set(google.subsets)]
+		.toSorted(compareStrings)
+		.filter((subset) => {
+			if (subset === 'menu' || SUBSET_EXCLUSIONS[id]?.[subset]) return false;
+			const slicing = SLICING_BY_SUBSET[subset];
+			if (!definitions.has(subset) || (slicing && !definitions.has(slicing))) {
+				logger.warn(`${id}: missing subset definition for ${subset}`);
+				return false;
+			}
+			return true;
+		});
 	if (isNew) {
+		if (!subsets.length && google.subsets.some((subset) => subset !== 'menu'))
+			throw new Error(`${id} has no supported named subsets`);
 		await writeJson(
 			distributionPath,
-			createGoogleDistribution(google, sources),
+			createGoogleDistribution(google, sources, subsets),
 		);
 	} else {
-		const previous = await readJsonIfExists(outputFamilyPath);
-		if (previous) {
-			await syncGoogleSubsets(
-				snapshot,
-				distributionPath,
-				familySchema.parse(previous).provenance,
-				lastChanged.revision,
-				google.subsets,
-			);
-		}
+		await syncGoogleSubsets(id, distributionPath, subsets, google.subsets);
 	}
 	await writeJson(outputFamilyPath, family);
 	if (licensePath) {
@@ -876,6 +885,7 @@ export const generateGoogle = async (
 	root: string,
 	previousFamilyIds: readonly string[],
 	taxonomy: Taxonomy,
+	definitions: ReadonlySet<string>,
 ): Promise<string[]> => {
 	const families = readGoogleFamilies(snapshot);
 	const tagsByFamily = readGoogleTags(snapshot, taxonomy);
@@ -916,6 +926,7 @@ export const generateGoogle = async (
 				languageCatalog,
 				matchLanguages,
 				isNew,
+				definitions,
 			);
 			familyIds.add(id);
 			const processed = index + 1;
