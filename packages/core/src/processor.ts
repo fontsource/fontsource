@@ -32,7 +32,7 @@ import {
 } from './utils';
 import { getFaceStretch, getFaceStyle, pickAxisConfig } from './utils/variable';
 
-const VARIABLE_STYLE_AXIS_MAP: Partial<Record<string, string>> = {
+const VARIABLE_STYLE_AXIS_MAP: Partial<Record<string, keyof StyleValues>> = {
 	wght: 'weight',
 	wdth: 'width',
 	ital: 'italic',
@@ -59,10 +59,10 @@ const extractFontStyle = (
 	}
 
 	if (slantValue !== 0) {
-		const style = `oblique ${formatSlantValue({
+		const style: FontStyle = `oblique ${formatSlantValue({
 			min: slantValue,
 			max: slantValue,
-		})}` as FontStyle;
+		})}`;
 
 		return { weight, style };
 	}
@@ -118,7 +118,7 @@ export const buildFont = async (
 	const fullCharacterSet = {
 		subset: 'full',
 		sliceIndex: 0,
-		codepoints: [] as number[],
+		codepoints: [],
 	};
 	const variableConfig: VariableAxisConfig = {};
 	for (const target of config.targets) {
@@ -154,11 +154,12 @@ export const buildFont = async (
 		}
 		for (const [targetIndex, target] of config.targets.entries()) {
 			const fontRefs = loaded.get(target.source);
-			if (fontRefs?.length !== 1) {
+			const font = fontRefs?.[0];
+			if (!font || fontRefs?.length !== 1) {
 				throw new Error('Expected one face per build source');
 			}
-			const sourceWeight = fontRefs[0].styleValues.weight;
-			const sourceAxes = inspectFontAxes(fontRefs[0]);
+			const sourceWeight = font.styleValues.weight;
+			const sourceAxes = inspectFontAxes(font);
 			const fixedOutline = sourceAxes.length === 0;
 			if (target.type === 'static') {
 				const [min, max] = fixedOutline
@@ -203,23 +204,21 @@ export const buildFont = async (
 			).map((family) => {
 				const styleValues: Partial<
 					Record<keyof StyleValues, SubsetAxisSetting>
-				> = {};
+				> = Object.fromEntries<SubsetAxisSetting>(
+					Object.entries(font.styleValues).map(([key, value]) => [
+						key,
+						{ type: 'single', value: extractStyleValue(value) },
+					]),
+				);
 				const axes: Record<string, SubsetAxisSetting> = {};
 				// Glypht preserves unspecified axes. Pin defaults before retaining the requested bundle.
-				for (const [key, value] of Object.entries(fontRefs[0].styleValues)) {
-					styleValues[key as keyof StyleValues] = {
-						type: 'single',
-						value: extractStyleValue(value),
-					};
-				}
 				for (const axis of family.axes) {
 					axes[axis.tag] = { type: 'single', value: axis.defaultValue };
 				}
 				if (target.type === 'static' && sourceWeight.type === 'variable') {
 					styleValues.weight = { type: 'single', value: target.weight };
 				}
-				const italic = fontRefs[0].styleValues.italic;
-				const slant = fontRefs[0].styleValues.slant;
+				const { italic, slant } = font.styleValues;
 				if (italic.type === 'variable') {
 					styleValues.italic = {
 						type: 'single',
@@ -236,7 +235,7 @@ export const buildFont = async (
 					};
 				} else if (
 					!fixedOutline &&
-					formatStyle(extractFontStyle(fontRefs[0].styleValues).style) !==
+					formatStyle(extractFontStyle(font.styleValues).style) !==
 						formatStyle(target.style)
 				) {
 					throw new Error(
@@ -253,7 +252,7 @@ export const buildFont = async (
 					};
 					const key = VARIABLE_STYLE_AXIS_MAP[tag];
 					if (key) {
-						styleValues[key as keyof StyleValues] = setting;
+						styleValues[key] = setting;
 					} else {
 						axes[tag] = setting;
 					}
@@ -429,7 +428,15 @@ export const buildFont = async (
 	const entrypoints = Object.fromEntries(
 		Array.from(planCSSAssets(faces, variable), ([filename, selected]) => [
 			filename,
-			selected.map((face) => faceIndexes.get(face) as number),
+			selected.map((face) => {
+				const index = faceIndexes.get(face);
+				if (index === undefined) {
+					throw new Error(
+						`CSS entrypoint ${filename} references an unknown face`,
+					);
+				}
+				return index;
+			}),
 		]),
 	);
 

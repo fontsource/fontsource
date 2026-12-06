@@ -35,7 +35,9 @@ export const formatStretchValue = (axis: VariableFontAxis): string =>
 		? `${axis.min}%`
 		: `${axis.min}% ${axis.max}%`;
 
-export const formatSlantValue = (axis: VariableFontAxis): string => {
+export const formatSlantValue = (
+	axis: VariableFontAxis,
+): `${number}deg` | `${number}deg ${number}deg` => {
 	// OpenType slnt and CSS oblique use opposite signs; reverse the endpoints too.
 	const min = Number(axis.min);
 	const max = Number(axis.max);
@@ -49,12 +51,12 @@ export const findClosestWeight = (weights: number[], target = 400): number => {
 	if (weights.length === 0) {
 		return target;
 	}
-	return weights.reduce<number>((closest, current) => {
+	return weights.reduce((closest, current) => {
 		const closestDiff = Math.abs(closest - target);
 		const currentDiff = Math.abs(current - target);
 		return currentDiff < closestDiff ||
 			(currentDiff === closestDiff && current > closest)
 			? current
 			: closest;
-	}, weights[0]);
+	});
 };

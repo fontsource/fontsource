@@ -4,27 +4,25 @@ import { formatUnicodeRanges } from '@glypht/bundler-utils';
 export const codepointsToRangeString = (
 	codepoints: number[] | undefined,
 ): string => {
-	if (!codepoints || codepoints.length === 0) {
+	const sorted = Array.from(new Set(codepoints))
+		.sort((a, b) => a - b)
+		.values();
+	const first = sorted.next();
+	if (first.done) {
 		return '';
 	}
-
-	const sorted = Array.from(new Set(codepoints)).sort((a, b) => a - b);
 	const ranges: (number | [number, number])[] = [];
 
-	let rangeStart = sorted[0] as number;
-	for (let i = 1; i <= sorted.length; i++) {
-		const current = sorted[i];
-		const prev = sorted[i - 1] as number;
-
-		if (current !== prev + 1) {
-			if (rangeStart === prev) {
-				ranges.push(rangeStart);
-			} else {
-				ranges.push([rangeStart, prev]);
-			}
-			rangeStart = current as number;
+	let start = first.value;
+	let end = start;
+	for (const point of sorted) {
+		if (point !== end + 1) {
+			ranges.push(start === end ? start : [start, end]);
+			start = point;
 		}
+		end = point;
 	}
+	ranges.push(start === end ? start : [start, end]);
 
 	return formatUnicodeRanges(ranges).join(', ').toUpperCase();
 };
