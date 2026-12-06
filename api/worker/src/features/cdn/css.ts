@@ -1,5 +1,6 @@
 import {
 	type CSSAsset,
+	determineAxisKey,
 	type FontConfig,
 	generateCSS,
 	generateCSSAssets,
@@ -61,6 +62,10 @@ const findCssAsset = (
 	// Variable package CSS filenames are lowercase even when custom axis tags are not.
 	return generateCSSAssets(config.family, resolveFontFaces(config), {
 		variable: config.variable,
+		// Legacy CDN root CSS predates the source-built package's weight-first default.
+		defaultAxisKey: config.variable
+			? determineAxisKey(config.variable)
+			: undefined,
 		minify: options.minify,
 		// Sources use the formats selected above; only the public URL needs adapting.
 		resolver: ({ source }) => {

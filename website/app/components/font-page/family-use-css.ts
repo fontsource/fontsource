@@ -63,17 +63,23 @@ const buildFamilyUseCSS = ({
 			: jsDelivrResolver(metadata.id, isVariable, fontPackage.version);
 	if (fontPackage.manifest) {
 		const manifest = fontPackage.manifest;
-		const axisKey = activeAxes[0];
-		const entrypoints = styles.flatMap((style) =>
-			(isVariable ? [axisKey] : weights).map(
-				(key) => `${key}${style === 'normal' ? '' : '-italic'}.css`,
-			),
-		);
+		const axis = activeAxes[0]?.toLowerCase();
+		const entrypoints = isVariable
+			? Object.keys(manifest.entrypoints).filter((name) =>
+					[`${axis}.css`, `${axis}-italic.css`].includes(name.toLowerCase()),
+				)
+			: styles.flatMap((style) =>
+					weights.map(
+						(weight) => `${weight}${style === 'normal' ? '' : '-italic'}.css`,
+					),
+				);
 		// Entrypoints define face membership and order, including split Unicode subsets.
 		const indices = new Set(
 			entrypoints.flatMap((filename) => manifest.entrypoints[filename] ?? []),
 		);
-		const faces = Array.from(indices, (index) => manifest.faces[index]);
+		const faces = Array.from(indices, (index) => manifest.faces[index]).filter(
+			(face) => styles.includes(face.style),
+		);
 		return generateCSS(manifest.family, faces, { display, resolver });
 	}
 	const legacy = fontPackage.legacy;

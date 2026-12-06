@@ -36,14 +36,17 @@ const pickStaticIndexCSS = (faces: readonly FontFace[]): string | undefined => {
 const pickVariableIndexCSS = (
 	variable: VariableAxisConfig,
 	facesByCSSFile: ReadonlyMap<string, readonly FontFace[]>,
+	defaultAxisKey?: string,
 ): string | undefined => {
-	// Prefer the primary-axis normal file, but fall back to the italic file.
-	const axisKey = determineAxisKey(variable);
-	const preferred = [`${axisKey}.css`, `${axisKey}-italic.css`].find(
-		(filename) => facesByCSSFile.has(filename),
-	);
-	if (preferred) {
-		return preferred;
+	// Match package root imports: prefer a weight or optical-size bundle over all axes.
+	for (const key of defaultAxisKey
+		? [defaultAxisKey.toLowerCase()]
+		: ['wght', 'opsz', determineAxisKey(variable).toLowerCase()]) {
+		for (const filename of [`${key}.css`, `${key}-italic.css`]) {
+			if (facesByCSSFile.has(filename)) {
+				return filename;
+			}
+		}
 	}
 
 	// Explicit targets may publish only part of the source's available axes.
@@ -82,7 +85,7 @@ const groupFacesByCSSFile = (
 };
 
 const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
-	const style = formatStyle(face.style);
+	const style = formatStyle(face.variantStyle ?? face.style);
 	const isSlice = face.sliceIndex > 0;
 	const isAggregateFace = !subsetIsSliced || isSlice;
 
@@ -91,7 +94,7 @@ const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
 			return [];
 		}
 
-		const axisKey = face.axisKey ?? 'wght';
+		const axisKey = (face.axisKey ?? 'wght').toLowerCase();
 		return [style === 'normal' ? `${axisKey}.css` : `${axisKey}-${style}.css`];
 	}
 
@@ -119,10 +122,11 @@ const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
 export const planCSSAssets = (
 	faces: readonly FontFace[],
 	variable?: VariableAxisConfig,
+	defaultAxisKey?: string,
 ): Map<string, FontFace[]> => {
 	const facesByFile = groupFacesByCSSFile(faces);
 	const indexCSSFile = variable
-		? pickVariableIndexCSS(variable, facesByFile)
+		? pickVariableIndexCSS(variable, facesByFile, defaultAxisKey)
 		: pickStaticIndexCSS(faces);
 	const indexFaces = indexCSSFile ? facesByFile.get(indexCSSFile) : undefined;
 	if (indexFaces) {

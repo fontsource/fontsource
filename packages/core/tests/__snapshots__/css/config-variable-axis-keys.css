@@ -1,4 +1,4 @@
-/* MONO.css */
+/* mono.css */
 @font-face {
   font-family: 'Recursive Variable';
   font-style: normal;
@@ -7,7 +7,7 @@
   src: url(./files/recursive-latin-mono-normal.woff2) format('woff2-variations');
   unicode-range: U+0000-00FF;
 }
-/* MONO-italic.css */
+/* mono-italic.css */
 @font-face {
   font-family: 'Recursive Variable';
   font-style: italic;
