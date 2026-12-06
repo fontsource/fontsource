@@ -5,7 +5,7 @@ import { compareStrings } from './shared.ts';
 
 export type FontCoverage = FontInspection['unicodeRanges'];
 
-const supportsCodepoint = (
+export const supportsCodepoint = (
 	ranges: FontInspection['unicodeRanges'],
 	codepoint: number,
 ): boolean =>

@@ -542,6 +542,52 @@ describe('registry ingestion', () => {
 		});
 	});
 
+	it('derives a separate Latin import for sliced families on first and repeat sync', async () => {
+		const google = await createGoogleRepository();
+		const path = 'ofl/stalesans/METADATA.pb';
+		const metadata = await readFile(join(google.repository, path), 'utf8');
+		await writeFixture(
+			google.repository,
+			path,
+			metadata.replace('subsets: "latin"', 'subsets: "japanese"'),
+		);
+		const revision = commitAll(
+			google.repository,
+			'declare only the sliced repertoire',
+		);
+		const registry = await temporaryDirectory('sliced-family');
+		const taxonomy = taxonomySchema.parse(
+			await readJson(join(import.meta.dirname, '..', 'data', 'taxonomy.json')),
+		);
+		const sync = (ids: string[]) =>
+			generateGoogle(
+				openGitSnapshot(google.repository, revision),
+				registry,
+				ids,
+				taxonomy,
+				new Set(['japanese', 'japanese-web', 'latin']),
+			);
+		const ids = await sync([]);
+		const distribution = join(
+			registry,
+			'families/google/stale-sans/distribution.json',
+		);
+		const first = await readFile(distribution, 'utf8');
+		expect(JSON.parse(first).characters).toEqual({
+			defaultSubset: 'japanese',
+			slicing: { definition: 'japanese-web', subset: 'japanese' },
+			subsets: [
+				{ id: 'japanese', definition: 'japanese' },
+				{ id: 'latin', definition: 'latin' },
+			],
+		});
+		const prior = JSON.parse(first);
+		prior.characters.subsets.pop();
+		await writeFile(distribution, canonicalJson(prior));
+		await sync(ids);
+		expect(await readFile(distribution, 'utf8')).toBe(first);
+	});
+
 	it('adopts Google revisions that remove and later restore variable targets', async () => {
 		const google = await createGoogleRepository();
 		const registry = await temporaryDirectory('axis-drift');

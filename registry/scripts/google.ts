@@ -13,7 +13,11 @@ import {
 	type Variant,
 } from './initial-variants.ts';
 import { normalizeInspection } from './inspection.ts';
-import { createLanguageMatcher, type FontCoverage } from './languages.ts';
+import {
+	createLanguageMatcher,
+	type FontCoverage,
+	supportsCodepoint,
+} from './languages.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';
 import {
 	axisRegistrySchema,
@@ -234,6 +238,11 @@ const SLICING_BY_SUBSET: Readonly<Partial<Record<string, string>>> = {
 	korean: 'korean-web',
 };
 
+const LATIN_LETTERS = Array.from(
+	'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+	(letter) => letter.charCodeAt(0),
+);
+
 const getSlicing = (subsets: string[]) =>
 	subsets.flatMap((subset) => {
 		const definition = SLICING_BY_SUBSET[subset];
@@ -269,7 +278,11 @@ const createGoogleDistribution = (
 	if (slicing.length > 1) {
 		throw new Error(`${google.name} has multiple slicing subsets`);
 	}
-	const defaultSubset = subsets.includes('latin') ? 'latin' : subsets[0];
+	// Inferred Latin is an additional import, not a change of primary script.
+	const defaultSubset =
+		google.subsets.includes('latin') && subsets.includes('latin')
+			? 'latin'
+			: subsets.find((subset) => google.subsets.includes(subset));
 	return {
 		...initialVariants(sources),
 		characters:
@@ -640,6 +653,7 @@ const inspectFamilySources = async (
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 ): Promise<{
 	sources: Family['sources'];
+	coverage: FontCoverage[];
 	languages: string[];
 }> => {
 	const { directory, family, files } = source;
@@ -686,6 +700,7 @@ const inspectFamilySources = async (
 
 	return {
 		sources,
+		coverage,
 		languages:
 			family.languages.length > 0
 				? [...family.languages].toSorted(compareStrings)
@@ -707,7 +722,7 @@ const syncGoogleSubsets = (
 
 	const mapped = new Set(characters.subsets.map(({ id }) => id));
 	for (const subset of mapped) {
-		if (!declared.includes(subset)) {
+		if (!declared.includes(subset) && !subsets.includes(subset)) {
 			warnings.push(`${id}: retaining undeclared subset ${subset}`);
 		}
 	}
@@ -807,13 +822,11 @@ const writeFamily = async (
 		.map((filename) => `${directory}/${filename}`)
 		.find((path) => files.has(path));
 
-	const { sources, languages: detectedLanguages } = await inspectFamilySources(
-		snapshot,
-		id,
-		source,
-		ctx,
-		matchLanguages,
-	);
+	const {
+		sources,
+		coverage,
+		languages: detectedLanguages,
+	} = await inspectFamilySources(snapshot, id, source, ctx, matchLanguages);
 	const languages = new Set(
 		detectedLanguages.filter((language) => languageCatalog[language]),
 	);
@@ -892,6 +905,20 @@ const writeFamily = async (
 			}
 			return true;
 		});
+	// Sliced families may contain a usable Latin alphabet even when upstream
+	// names only the sliced script. Check every face, not just shared punctuation.
+	if (
+		!google.subsets.includes('latin') &&
+		getSlicing(subsets).length > 0 &&
+		definitions.has('latin') &&
+		!SUBSET_EXCLUSIONS[id]?.latin &&
+		coverage.every((face) =>
+			LATIN_LETTERS.every((cp) => supportsCodepoint(face, cp)),
+		)
+	) {
+		subsets.push('latin');
+		subsets.sort(compareStrings);
+	}
 	if (isNew) {
 		if (!subsets.length && google.subsets.some((subset) => subset !== 'menu')) {
 			throw new Error(`${id} has no supported named subsets`);
