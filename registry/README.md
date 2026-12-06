@@ -27,6 +27,12 @@ undeclared mappings. Record deliberate omissions with a reason in
 on demand by the
 [registry sync workflow](../.github/workflows/registry-sync.yml), which
 validates changes before committing them to `main`.
+If a Google update drops a source needed by a distributed weight, style, or axis
+bundle, sync keeps the previous family revision (including its license and
+subsets) only if it still resolves the entire distribution. The job summary
+identifies the target and both revisions. Other families continue updating;
+this family is retried on each sync. Retiring a public target requires an
+explicit distribution change. Ambiguous source selections remain errors.
 Families present in the previous registry but absent from their provider are
 retained with their original sources and marked `deprecated`. A reappearing
 family is generated as active again unless it has a reviewed replacement.

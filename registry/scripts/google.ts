@@ -33,6 +33,11 @@ import {
 	writeJson,
 } from './shared.ts';
 
+import {
+	MissingDistributionSourceError,
+	validateDistributionResolution,
+} from './validator.ts';
+
 const logger = consola.withTag('registry');
 
 type GoogleFont = {
@@ -723,13 +728,11 @@ const inspectFamilySources = async (
 const syncGoogleSubsets = async (
 	id: string,
 	distributionPath: string,
+	distribution: FamilyDistribution,
 	subsets: string[],
 	declared: readonly string[],
 	warnings: string[],
 ): Promise<void> => {
-	const distribution = familyDistributionSchema.parse(
-		await readJson(distributionPath),
-	);
 	const { characters } = distribution;
 	if (characters === 'all') return;
 
@@ -869,9 +872,32 @@ const writeFamily = async (
 			createGoogleDistribution(google, sources, subsets),
 		);
 	} else {
+		const distribution = familyDistributionSchema.parse(
+			await readJson(distributionPath),
+		);
+		try {
+			validateDistributionResolution(distribution, family, id);
+		} catch (error) {
+			if (!(error instanceof MissingDistributionSourceError)) throw error;
+			const recorded = await readJsonIfExists(outputFamilyPath);
+			if (!recorded) throw error;
+			const prior = familySchema.parse(recorded);
+			if (
+				prior.provenance.type !== 'github' ||
+				prior.provenance.repository !== 'google/fonts' ||
+				prior.provenance.revision === lastChanged.revision
+			)
+				throw error;
+			validateDistributionResolution(distribution, prior, id);
+			warnings.push(
+				`${error.message}; retaining ${prior.provenance.revision} instead of ${lastChanged.revision}`,
+			);
+			return;
+		}
 		await syncGoogleSubsets(
 			id,
 			distributionPath,
+			distribution,
 			subsets,
 			google.subsets,
 			warnings,
@@ -961,7 +987,7 @@ export const generateGoogle = async (
 	}
 
 	if (warnings.length) {
-		const report = `Google subset reconciliation:\n${warnings.map((message) => `- ${message}`).join('\n')}\n`;
+		const report = `Google family reconciliation:\n${warnings.map((message) => `- ${message}`).join('\n')}\n`;
 		logger.warn(report);
 		if (process.env.REGISTRY_SYNC_SUMMARY)
 			await appendFile(process.env.REGISTRY_SYNC_SUMMARY, report);
