@@ -9,18 +9,24 @@ import { CarbonAd } from '@/components/CarbonAd';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import classes from '@/styles/browse.module.css';
 import { cacheHeaders } from '@/utils/cache';
+import { websitePreviewHref } from '@/utils/cdn';
 import type { DiscoveryPage } from '@/utils/discovery';
 import { loadDiscoveryData } from '@/utils/discovery.server';
 import { getRecommendedPreviewText } from '@/utils/language/language';
 import { ogMeta } from '@/utils/meta';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-	const { pages, registry, catalogFamilies } = await loadDiscoveryData(
-		request.signal,
-	);
+	const { pages, registry, catalogFamilies, published } =
+		await loadDiscoveryData(request.signal);
 	const tagSpecimens: Record<
 		string,
-		{ id: string; family: string; text: string; direction?: 'ltr' | 'rtl' }
+		{
+			id: string;
+			variable: boolean;
+			family: string;
+			text: string;
+			direction?: 'ltr' | 'rtl';
+		}
 	> = {};
 	const usedFamilies = new Set<string>();
 	for (const page of pages) {
@@ -48,6 +54,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 		usedFamilies.add(family.id);
 		tagSpecimens[page.path] = {
 			id: family.id,
+			variable: !published[family.id].static,
 			family: family.family,
 			text: latinCandidates.includes(family)
 				? page.label
@@ -193,6 +200,7 @@ const TagPreview = ({
 }: {
 	page: DiscoveryPage;
 	specimen?: {
+		variable: boolean;
 		id: string;
 		family: string;
 		text: string;
@@ -203,9 +211,12 @@ const TagPreview = ({
 		rootMargin: '200px',
 	});
 	const previewStatus = useFontPreview({
-		family: specimen?.family ?? '',
+		family: specimen
+			? `${specimen.family}${specimen.variable ? ' Variable' : ''}`
+			: '',
 		text: specimen?.text,
-		stylesheetHref: `https://cdn.jsdelivr.net/fontsource/css/${specimen?.id}@latest/index.css`,
+		stylesheetHref:
+			specimen && websitePreviewHref(specimen.id, specimen.variable),
 		enabled: Boolean(specimen && entry?.isIntersecting),
 	});
 	const ready = previewStatus !== 'loading';
@@ -224,7 +235,9 @@ const TagPreview = ({
 						<span
 							className={classes.tagSpecimen}
 							data-ready={ready || undefined}
-							style={{ fontFamily: `"${specimen.family}"` }}
+							style={{
+								fontFamily: `"${specimen.family}${specimen.variable ? ' Variable' : ''}"`,
+							}}
 							dir={specimen.direction}
 							aria-hidden
 						>
@@ -268,7 +281,7 @@ export default function Browse() {
 				<link
 					key={specimen.id}
 					rel="stylesheet"
-					href={`https://cdn.jsdelivr.net/fontsource/css/${specimen.id}@latest/index.css`}
+					href={websitePreviewHref(specimen.id)}
 				/>
 			))}
 			<header className={classes.header}>

@@ -21,7 +21,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	return data(
 		{
 			...base,
-			previewCSS: base.previewCSS,
+			previewStylesheet: base.previewStylesheet,
 		},
 		{ headers: cacheHeaders.short },
 	);
@@ -55,7 +55,7 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function UsePage() {
-	const { metadata, previewCSS, variable, packages, registry } =
+	const { metadata, previewStylesheet, variable, packages, registry } =
 		useLoaderData<typeof loader>();
 
 	return (
@@ -67,7 +67,7 @@ export default function UsePage() {
 		>
 			<FamilyUse
 				key={metadata.id}
-				previewCSS={previewCSS}
+				previewStylesheet={previewStylesheet}
 				variable={variable}
 				packages={packages}
 				registry={registry}

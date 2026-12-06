@@ -81,7 +81,7 @@ type PreviewEditorState = ObservableObject<PreviewEditorValue>;
 
 interface PreviewEditorProps {
 	metadata: FontPageMetadata;
-	previewCSS: string;
+	previewStylesheet: string;
 	variable?: GetVariableFontResponse;
 	registry: RegistryFamily;
 	languages: ListRegistryLanguagesResponse;

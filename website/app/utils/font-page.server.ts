@@ -1,5 +1,3 @@
-import { generateCSS } from '@fontsource-utils/core/css';
-
 import {
 	getFont,
 	getFontStats,
@@ -12,9 +10,8 @@ import {
 	listPublishedPackages,
 	listRegistryLanguages,
 } from '@/generated/api';
-import { jsDelivrResolver } from '@/utils/cdn';
+import { websitePreviewHref } from '@/utils/cdn';
 import type { FontPackage } from '@/utils/font-package';
-import { getFontPreviewCSS } from '@/utils/font-preview';
 import {
 	loadOptionalRegistryData,
 	loadRequiredRegistryData,
@@ -141,27 +138,12 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 	if (!selected) {
 		throw new Response('Font not found', { status: 404 });
 	}
-	const manifest = selected.manifest;
 	return {
 		metadata: selected.metadata,
 		variable: variablePackage?.variable,
 		registry,
 		packages: { static: staticPackage, variable: variablePackage },
-		previewCSS: manifest
-			? generateCSS(
-					manifest.family,
-					manifest.entrypoints['index.css'].map(
-						(index) => manifest.faces[index],
-					),
-					{
-						resolver: jsDelivrResolver(
-							id,
-							Boolean(variablePackage),
-							selected.version,
-						),
-					},
-				)
-			: getFontPreviewCSS(selected.legacy, selected.variable, selected.version),
+		previewStylesheet: websitePreviewHref(id, Boolean(variablePackage)),
 	};
 };
 

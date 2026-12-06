@@ -28,7 +28,7 @@ import {
 interface FamilyUseProps {
 	packages: { static?: FontPackage; variable?: FontPackage };
 	variable?: GetVariableFontResponse;
-	previewCSS: string;
+	previewStylesheet: string;
 	registry: RegistryFamily;
 }
 
@@ -107,7 +107,7 @@ const getWeightLabel = (weight: number) =>
 		: String(weight);
 
 export const FamilyUse = ({
-	previewCSS,
+	previewStylesheet,
 	variable,
 	packages,
 	registry,
@@ -342,7 +342,7 @@ export const FamilyUse = ({
 			: 'Paste this version-pinned CSS into your project. Font files load from jsDelivr.';
 	return (
 		<section className={classes.page} aria-labelledby="use-heading">
-			<style>{previewCSS}</style>
+			<link rel="stylesheet" href={previewStylesheet} />
 			<div className={classes.heading}>
 				<div>
 					<h2 id="use-heading">Download {metadata.family}</h2>

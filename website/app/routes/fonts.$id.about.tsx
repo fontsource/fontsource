@@ -94,7 +94,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	return data(
 		{
 			...base,
-			previewCSS: base.previewCSS,
+			previewStylesheet: base.previewStylesheet,
 			fontSummary: getFontSummary(
 				base.metadata,
 				getRegistryContent(base.registry)?.description,
@@ -127,7 +127,7 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) =>
 export default function AboutPage() {
 	const {
 		metadata,
-		previewCSS,
+		previewStylesheet,
 		variable,
 		registry,
 		languages,
@@ -148,7 +148,7 @@ export default function AboutPage() {
 			<FamilyAbout
 				key={metadata.id}
 				metadata={metadata}
-				previewCSS={previewCSS}
+				previewStylesheet={previewStylesheet}
 				variable={variable}
 				registry={registry}
 				languages={languages}

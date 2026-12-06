@@ -1,16 +1,9 @@
 import {
 	type CSSFontFace,
-	generateCSS,
 	renderFontFaceRule,
-	resolveFontFaces,
-	selectVariableAxisKey,
 } from '@fontsource-utils/core/css';
 
-import type {
-	GetFontResponse,
-	GetVariableFontResponse,
-} from '../generated/api';
-import { jsDelivrResolver } from './cdn';
+import type { GetFontResponse } from '../generated/api';
 import type { RegistryFamily, RegistrySource } from './registry';
 
 type FontPreviewIdentity = Pick<GetFontResponse, 'family' | 'id' | 'variable'>;
@@ -130,35 +123,4 @@ export const getFontFamilyStack = (
 		genericFamilies.has(fallback) ? fallback : `"${fallback}"`,
 	);
 	return [`"${family}"`, ...quotedFallbacks].join(', ');
-};
-export const getFontPreviewCSS = (
-	metadata: Omit<GetFontResponse, 'variants'>,
-	variable?: GetVariableFontResponse,
-	version = 'latest',
-) => {
-	const unicodeRange = Object.fromEntries(
-		Object.entries(metadata.unicodeRange).map(([key, range]) => [
-			key.replace('[', '').replace(']', ''),
-			range,
-		]),
-	);
-	const unicodeKeys = Object.keys(unicodeRange);
-	const subsets = unicodeKeys.length > 0 ? unicodeKeys : metadata.subsets;
-	const faces = resolveFontFaces(
-		{
-			id: metadata.id,
-			family: metadata.family,
-			subsets,
-			weights: metadata.weights,
-			styles: metadata.styles,
-			unicodeRange,
-			variable: variable?.axes,
-		},
-		variable
-			? [selectVariableAxisKey(variable.axes, Object.keys(variable.axes))]
-			: undefined,
-	);
-	return generateCSS(metadata.family, faces, {
-		resolver: jsDelivrResolver(metadata.id, !!variable, version),
-	});
 };
