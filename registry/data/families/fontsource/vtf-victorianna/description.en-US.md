@@ -1,0 +1,1 @@
+Sébastien Hayez drew Victorianna from English Victorian lettering, and Jérémy Landes developed it into a thin roman and italic. The roman offers three treatments for titling capitals. Below them, lowercase ligatures connect letters in both cuts, giving a name set in mixed case a different texture from an all-capitals heading.

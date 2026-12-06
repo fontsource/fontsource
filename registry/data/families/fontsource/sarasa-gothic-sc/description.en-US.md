@@ -1,0 +1,1 @@
+Sarasa Gothic SC is the Simplified Chinese edition of Sarasa’s proportional sans serif. It sets Inter’s Latin letters alongside Source Han Sans characters, so an English name in a Chinese sentence keeps its natural width. Where a shared Han character has several regional drawings, this edition starts with the Simplified Chinese form.

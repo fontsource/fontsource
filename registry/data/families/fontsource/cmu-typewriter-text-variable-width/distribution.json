@@ -1,0 +1,13 @@
+{
+	"characters": "all",
+	"static": [
+		{
+			"style": "italic",
+			"weight": 500
+		},
+		{
+			"style": "normal",
+			"weight": 500
+		}
+	]
+}

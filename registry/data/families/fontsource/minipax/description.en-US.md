@@ -1,0 +1,1 @@
+Raphaël Ronot took the proportions of Minipax from the type in his own copy of Orwell’s 1984, printed the same year as the novel’s title. He wanted a serif quiet enough for pages of prose, with just enough roughness in the details to suggest the worn, dusty world of the book.

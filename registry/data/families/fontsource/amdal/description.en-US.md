@@ -1,0 +1,1 @@
+AMDAL began with a single phrase in Tifinagh for a Sahara-inspired fashion collection. Walid Bouchouchi built those few letters into a titling face that includes Neo-Tifinagh and Tuareg forms. Its name means “world” in Tamazight, the language of the original lettering.
