@@ -5,6 +5,10 @@
 			{
 				"definition": "latin",
 				"id": "latin"
+			},
+			{
+				"definition": "latin-ext",
+				"id": "latin-ext"
 			}
 		]
 	},

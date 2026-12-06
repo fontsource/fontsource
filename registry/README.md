@@ -17,9 +17,13 @@ pnpm --filter '@fontsource-utils/registry' archive
 All source revisions must be exact 40-character commits. Generation also
 requires complete Git history so per-path provenance is accurate; shallow
 repositories are rejected.
-Generation preserves existing `distribution.json` files. New Google families
-receive an initial distribution from their declared subsets and inspected
-source variants. Registry data is written to `data/` and refreshed weekly or
+New Google families receive an initial distribution from their declared subsets
+and inspected source variants. Every sync reconciles named distributions against
+current declarations and NAM definitions, even when the family did not change.
+Existing mappings, defaults, slicing, variants, and whole-font distributions are
+preserved. Sync warns about missing definitions, slicing conflicts, and retained
+undeclared mappings. Record deliberate omissions with a reason in
+`SUBSET_EXCLUSIONS` in `scripts/google.ts`. Registry data is refreshed weekly or
 on demand by the
 [registry sync workflow](../.github/workflows/registry-sync.yml), which
 validates changes before committing them to `main`.
@@ -173,7 +177,7 @@ without rebuilding fonts. Generated binaries stay outside this repository.
 - `github` provenance can recover a missing source from an exact commit;
   `registry` provenance requires the source to be promoted to R2 first.
 - Distribution is registry state, not derived from legacy catalogs. Provider
-  metadata only initializes new Google families; later syncs preserve it.
+  metadata supplies named subset additions but never removes a public import.
 - Taxonomy describes discovery and context. It does not select input behavior;
   symbol interaction comes only from a catalog's explicit input modes.
 - If a Google Fonts family omits its license file, sync preserves the reviewed

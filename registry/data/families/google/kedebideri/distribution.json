@@ -3,6 +3,10 @@
 		"defaultSubset": "latin",
 		"subsets": [
 			{
+				"definition": "beria-erfe",
+				"id": "beria-erfe"
+			},
+			{
 				"definition": "latin",
 				"id": "latin"
 			}

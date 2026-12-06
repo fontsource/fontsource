@@ -120,12 +120,17 @@ export const generateRegistry = async (
 	);
 	await writeJson(join(root, 'taxonomy.json'), taxonomy);
 
+	logger.start(`Generating subsets from googlefonts/nam-files@${nam.revision}`);
+	const subsets = await generateNam(nam, root);
+	logger.success(`Generated ${subsets.length} subsets`);
+
 	logger.start(`Generating families from google/fonts@${google.revision}`);
 	const googleFamilies = await generateGoogle(
 		google,
 		root,
 		previousGoogleIds,
 		taxonomy,
+		new Set(subsets),
 	);
 	logger.success(`Generated ${googleFamilies.length} Google font families`);
 	for (const id of previousFontsourceIds) {
@@ -181,10 +186,6 @@ export const generateRegistry = async (
 		...googleIconFamilies.map((family) => `google-icons/${family}`),
 		...fontsourceFamilies.map((family) => `fontsource/${family}`),
 	].toSorted(compareStrings);
-
-	logger.start(`Generating subsets from googlefonts/nam-files@${nam.revision}`);
-	const subsets = await generateNam(nam, root);
-	logger.success(`Generated ${subsets.length} subsets`);
 
 	await writeJson(
 		join(root, 'upstreams.json'),

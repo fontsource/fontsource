@@ -7,6 +7,14 @@
 				"id": "cyrillic"
 			},
 			{
+				"definition": "cyrillic-ext",
+				"id": "cyrillic-ext"
+			},
+			{
+				"definition": "hebrew",
+				"id": "hebrew"
+			},
+			{
 				"definition": "latin",
 				"id": "latin"
 			},
