@@ -193,44 +193,47 @@ it('uses published entrypoint order and coverage instead of reconstructing slice
 	);
 });
 
-it('renders a published variable entrypoint without requiring every source-axis package', async () => {
-	const css = buildFamilyUseCSS({
-		fontPackage: {
-			metadata,
-			variable,
-			version: '6.0.0',
-			manifest: {
-				schemaVersion: 1,
-				family: 'Example',
-				sourceModified: '2026-08-01',
-				faces: [
-					{
-						subset: 'all',
-						sliceIndex: 0,
-						weight: '250 800',
-						style: 'oblique 0deg 12deg',
-						isVariable: true,
-						axisKey: 'standard',
-						unicodeRange: '',
-						sources: [
-							{
-								filename: 'example-all-standard-italic.woff2',
-								format: 'woff2',
-							},
-						],
-					},
-				],
-				entrypoints: { 'index.css': [0], 'standard-italic.css': [0] },
+it.each(['standard.css', 'standard-italic.css'])(
+	'renders the emitted slant from %s',
+	async (entrypoint) => {
+		const css = buildFamilyUseCSS({
+			fontPackage: {
+				metadata,
+				variable,
+				version: '6.0.0',
+				manifest: {
+					schemaVersion: 1,
+					family: 'Example',
+					sourceModified: '2026-08-01',
+					faces: [
+						{
+							subset: 'all',
+							sliceIndex: 0,
+							weight: '250 800',
+							style: 'oblique 0deg 12deg',
+							isVariable: true,
+							axisKey: 'standard',
+							unicodeRange: '',
+							sources: [
+								{
+									filename: 'example-all-standard-italic.woff2',
+									format: 'woff2',
+								},
+							],
+						},
+					],
+					entrypoints: { 'index.css': [0], [entrypoint]: [0] },
+				},
 			},
-		},
-		isVariable: true,
-		styles: ['oblique 0deg 12deg'],
-		weights: [],
-		activeAxes: ['standard'],
-		display: 'optional',
-		delivery: 'package',
-	});
-	await expect(css).toMatchFileSnapshot(
-		'./__snapshots__/family-use-manifest-variable.css',
-	);
-});
+			isVariable: true,
+			styles: ['oblique 0deg 12deg'],
+			weights: [],
+			activeAxes: ['standard'],
+			display: 'optional',
+			delivery: 'package',
+		});
+		await expect(css).toMatchFileSnapshot(
+			'./__snapshots__/family-use-manifest-variable.css',
+		);
+	},
+);
