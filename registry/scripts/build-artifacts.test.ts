@@ -9,6 +9,7 @@ import {
 	S3Client,
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
+import { createFontContext, inspectFont } from '@fontsource-utils/core';
 import { expect, it, vi } from 'vitest';
 
 import { packageMetadata } from '../../api/tests/fixtures/publication.ts';
@@ -211,7 +212,7 @@ it('pins both package kinds to one identity and retains discovery if the second 
 		JSON.stringify({
 			revision: 'a'.repeat(40),
 			families: [family],
-			subsets: { latin: { id: 'latin', ranges: [['41', '42']] } },
+			subsets: { latin: { id: 'latin', ranges: [['30', '39']] } },
 		});
 	try {
 		await mkdir(join(inputs, 'recursive/sources'), { recursive: true });
@@ -220,6 +221,22 @@ it('pins both package kinds to one identity and retains discovery if the second 
 		const first = await buildArtifacts(['recursive'], { inputs, out });
 		expect(first.map((item) => item.kind)).toEqual(['static', 'variable']);
 		expect(first[0].artifact).toBe(first[1].artifact);
+		const digits = await readFile(
+			join(
+				out,
+				'prepared/recursive/static',
+				first[0].artifact,
+				'files/recursive-latin-400-normal.woff2',
+			),
+		);
+		const context = createFontContext();
+		try {
+			expect((await inspectFont(context, digits)).features.gsub).toContain(
+				'pnum',
+			);
+		} finally {
+			context.destroy();
+		}
 		family.sources[0].axes[0].max = 2000;
 		await writeFile(join(inputs, 'recursive/snapshot.json'), snapshot());
 		await expect(
