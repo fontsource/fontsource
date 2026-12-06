@@ -3,6 +3,10 @@
 		"defaultSubset": "latin",
 		"subsets": [
 			{
+				"definition": "arabic",
+				"id": "arabic"
+			},
+			{
 				"definition": "latin",
 				"id": "latin"
 			},

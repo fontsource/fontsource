@@ -230,7 +230,15 @@ const getSlicing = (subsets: string[]) =>
 	});
 
 // Family → subset → reviewed reason. Absence from a distribution is not an opt-out.
-const SUBSET_EXCLUSIONS: Record<string, Record<string, string>> = {};
+const SUBSET_EXCLUSIONS: Record<string, Record<string, string>> = {
+	capriola: {
+		vietnamese: 'Full static package build fails in the subsetter; see #1603.',
+	},
+	lusitana: {
+		'latin-ext':
+			'The bold source only contributes U+0020 (space). Revisit when the fonts change.',
+	},
+};
 
 const createGoogleDistribution = (
 	google: GoogleFamily,
