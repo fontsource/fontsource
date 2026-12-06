@@ -209,11 +209,11 @@ importers:
   packages/core:
     dependencies:
       '@glypht/bundler-utils':
-        specifier: 0.0.9
-        version: 0.0.9
+        specifier: 0.0.10
+        version: 0.0.10
       '@glypht/core':
-        specifier: 0.0.9
-        version: 0.0.9
+        specifier: 0.0.10
+        version: 0.0.10
     devDependencies:
       '@vitest/coverage-v8':
         specifier: 'catalog:'
@@ -1362,11 +1362,11 @@ packages:
   '@fumari/image-size@0.1.1':
     resolution: {integrity: sha512-iaiV2wyzJ4mW358NX4CX3yGit+WjKYzpaQ+rldK9BjL/5jFpeV6ruWnZVq7MEyMn3Gd0DLi8g/79NZAAQaGscw==}
 
-  '@glypht/bundler-utils@0.0.9':
-    resolution: {integrity: sha512-DUNFC/3p/ih21xgcup9Z66B75CMgJ1rSBDHkuqKCeEIx5z3qA7VJoZThM/VamDSAu3iZKanvqcu/NZ4JxV8I7Q==}
+  '@glypht/bundler-utils@0.0.10':
+    resolution: {integrity: sha512-He+TkzpmkaJbjStDZtgcPCr6/x/enRwVNHMlK4L8dA903VtiUxPOol1JbLUL4UEqnIoQhGmO50o7px+hm++cPQ==}
 
-  '@glypht/core@0.0.9':
-    resolution: {integrity: sha512-uqRlYm5D8WwWd65hHYoZHM7U0GEMSe3ZKUtBMs17KsF4Xlg5V5y1IsOjydA23mDVSCw4mdX0c8ZSpHNBaiN5gg==}
+  '@glypht/core@0.0.10':
+    resolution: {integrity: sha512-ZjgLfKKJPWwHfh4hskJh++ft33meDPZWSiGHA5pouY6O4TASseddQeyW4MVc+7A7cm7L6B2sgLGz7sdjKsvDCw==}
 
   '@glypht/web-worker@1.7.1':
     resolution: {integrity: sha512-YBtQBbkUgfo6S2280jPn5O8iJpZ6UeogV8TxiLxgzXe1sQfg4Yam0eQeZZiYvFbZE755ym6c4Et+Mk87ViZS1w==}
@@ -6208,11 +6208,11 @@ snapshots:
 
   '@fumari/image-size@0.1.1': {}
 
-  '@glypht/bundler-utils@0.0.9':
+  '@glypht/bundler-utils@0.0.10':
     dependencies:
-      '@glypht/core': 0.0.9
+      '@glypht/core': 0.0.10
 
-  '@glypht/core@0.0.9':
+  '@glypht/core@0.0.10':
     dependencies:
       '@glypht/web-worker': 1.7.1
       '@smol-range/decompress': 0.1.0
