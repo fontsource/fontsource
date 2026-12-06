@@ -1,5 +1,12 @@
 # @fontsource-utils/publish
 
+## [0.6.0](https://github.com/fontsource/fontsource/compare/publish-v0.5.0...publish-v0.6.0) (2026-12-06)
+
+
+### Features
+
+* **publish:** exclude selected npm packages from releases ([#1620](https://github.com/fontsource/fontsource/issues/1620)) ([5b0dfb8](https://github.com/fontsource/fontsource/commit/5b0dfb8f3b4ca74811ac20f2c576f23ce382c0f5))
+
 ## [0.5.0](https://github.com/fontsource/fontsource/compare/publish-v0.4.2...publish-v0.5.0) (2026-11-28)
 
 

@@ -1,5 +1,12 @@
 # @fontsource-utils/cli
 
+## [0.9.1](https://github.com/fontsource/fontsource/compare/cli-v0.9.0...cli-v0.9.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **css:** restore weight-specific subset imports ([#1615](https://github.com/fontsource/fontsource/issues/1615)) ([2b74d2b](https://github.com/fontsource/fontsource/commit/2b74d2b16cbcde5b3cd1520c33f8f137cb35ee3d))
+
 ## [0.9.0](https://github.com/fontsource/fontsource/compare/cli-v0.8.0...cli-v0.9.0) (2026-11-28)
 
 
