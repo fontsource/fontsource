@@ -760,6 +760,8 @@ const syncGoogleSubsets = async (
 	await writeJson(distributionPath, distribution);
 };
 
+type SyncWarnings = { revisions: string[]; subsets: string[] };
+
 const writeFamily = async (
 	snapshot: GitSnapshot,
 	id: string,
@@ -771,7 +773,7 @@ const writeFamily = async (
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 	isNew: boolean,
 	definitions: ReadonlySet<string>,
-	warnings: string[],
+	warnings: SyncWarnings,
 ): Promise<void> => {
 	const { directory, family: google, files } = source;
 	const license = LICENSES[google.license];
@@ -859,7 +861,7 @@ const writeFamily = async (
 			if (subset === 'menu' || SUBSET_EXCLUSIONS[id]?.[subset]) return false;
 			const slicing = SLICING_BY_SUBSET[subset];
 			if (!definitions.has(subset) || (slicing && !definitions.has(slicing))) {
-				warnings.push(`${id}: missing subset definition for ${subset}`);
+				warnings.subsets.push(`${id}: missing subset definition for ${subset}`);
 				return false;
 			}
 			return true;
@@ -889,7 +891,7 @@ const writeFamily = async (
 			)
 				throw error;
 			validateDistributionResolution(distribution, prior, id);
-			warnings.push(
+			warnings.revisions.push(
 				`${error.message}; retaining ${prior.provenance.revision} instead of ${lastChanged.revision}`,
 			);
 			return;
@@ -900,7 +902,7 @@ const writeFamily = async (
 			distribution,
 			subsets,
 			google.subsets,
-			warnings,
+			warnings.subsets,
 		);
 	}
 	await writeJson(outputFamilyPath, family);
@@ -950,7 +952,7 @@ export const generateGoogle = async (
 	}
 	await writeJson(join(root, 'languages.json'), languageCatalog);
 
-	const warnings: string[] = [];
+	const warnings: SyncWarnings = { revisions: [], subsets: [] };
 	const familyIds = new Set(previousFamilyIds);
 	const ctx = createFontContext();
 	const matchLanguages = createLanguageMatcher(languageCatalog);
@@ -986,8 +988,12 @@ export const generateGoogle = async (
 		ctx.destroy();
 	}
 
-	if (warnings.length) {
-		const report = `Google family reconciliation:\n${warnings.map((message) => `- ${message}`).join('\n')}\n`;
+	for (const [title, messages] of [
+		['Retained Google family revisions', warnings.revisions],
+		['Google subset reconciliation', warnings.subsets],
+	] as const) {
+		if (!messages.length) continue;
+		const report = `${title}:\n${messages.map((message) => `- ${message}`).join('\n')}\n\n`;
 		logger.warn(report);
 		if (process.env.REGISTRY_SYNC_SUMMARY)
 			await appendFile(process.env.REGISTRY_SYNC_SUMMARY, report);
