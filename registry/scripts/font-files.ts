@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createFontContext, inspectFont } from '@fontsource-utils/core';
 import { consola } from 'consola';
 import type { GitSnapshot } from './git.ts';
+import { initialVariants } from './initial-variants.ts';
 import { normalizeInspection } from './inspection.ts';
 import { createLanguageMatcher, type FontCoverage } from './languages.ts';
 import {
@@ -16,6 +17,7 @@ import {
 import {
 	compareStrings,
 	normalizeText,
+	pathExists,
 	readJson,
 	sha256,
 	writeJson,
@@ -145,6 +147,13 @@ const writeFamily = async (
 	const output = join(root, 'families', 'fontsource', id);
 	await mkdir(output, { recursive: true });
 	await writeJson(join(output, 'family.json'), family);
+	const distributionPath = join(output, 'distribution.json');
+	if (!(await pathExists(distributionPath))) {
+		await writeJson(distributionPath, {
+			...initialVariants(sources),
+			characters: 'all',
+		});
+	}
 
 	await writeFile(
 		join(output, 'license.txt'),
