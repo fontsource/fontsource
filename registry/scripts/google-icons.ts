@@ -206,6 +206,7 @@ const writeFamily = async (
 		classifications: ['symbols'],
 		tags: TAGS,
 		languages: [],
+		// biome-ignore lint/complexity/useMathMinMax: ISO dates compare lexically; Math.max would coerce these strings to NaN.
 		sourceModified: changed.date > iconsModified ? changed.date : iconsModified,
 		license: LICENSE,
 		project: { repository: PROJECT_URL },

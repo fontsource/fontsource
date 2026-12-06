@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
 	"files": {
 		"includes": [
 			"**",
@@ -31,6 +31,8 @@
 			"cssModules": true
 		}
 	},
+	"markdown": { "formatter": { "enabled": false } },
+	"yaml": { "formatter": { "enabled": false } },
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "single"
@@ -117,12 +119,12 @@
 					"suspicious": {
 						"noLeakedRender": "off",
 						"noReactForwardRef": "error",
-						"noUnknownAttribute": "error"
-					},
-					"nursery": {
+						"noUnknownAttribute": "error",
 						"noJsxLeakedDollar": "error",
-						"noJsxNamespace": "error",
 						"noReactStringRefs": "error"
+					},
+					"correctness": {
+						"noJsxNamespace": "error"
 					}
 				}
 			}
@@ -132,11 +134,13 @@
 			"linter": {
 				"domains": { "test": "all" },
 				"rules": {
-					"nursery": {
+					"suspicious": {
 						"noConditionalExpect": "error",
 						"noIdenticalTestTitle": "error",
+						"useExpect": "error"
+					},
+					"style": {
 						"useConsistentTestIt": "error",
-						"useExpect": "error",
 						"useTestHooksInOrder": "error",
 						"useTestHooksOnTop": "error"
 					}
