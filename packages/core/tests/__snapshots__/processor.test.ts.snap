@@ -22,17 +22,19 @@ exports[`buildFont integration with real fixtures > builds only explicit sparse 
   font-weight: 400;
   src: url(./files/recursive-latin-400-normal.woff2) format(woff2);
   unicode-range: U+20-22;
-}
-
-@font-face {
-  font-family: 'Recursive';
-  font-style: oblique 15deg;
-  font-display: swap;
-  font-weight: 700;
-  src: url(./files/recursive-latin-700-italic.woff2) format(woff2);
-  unicode-range: U+20-22;
 }",
       "filename": "latin.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Recursive';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/recursive-latin-400-normal.woff2) format(woff2);
+  unicode-range: U+20-22;
+}",
+      "filename": "latin-400.css",
     },
     {
       "content": "@font-face {
@@ -59,6 +61,17 @@ exports[`buildFont integration with real fixtures > builds only explicit sparse 
     {
       "content": "@font-face {
   font-family: 'Recursive';
+  font-style: oblique 15deg;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./files/recursive-latin-700-italic.woff2) format(woff2);
+  unicode-range: U+20-22;
+}",
+      "filename": "latin-700-italic.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Recursive';
   font-style: normal;
   font-display: swap;
   font-weight: 400;
@@ -78,12 +91,17 @@ exports[`buildFont integration with real fixtures > builds only explicit sparse 
     "index.css": [
       0,
     ],
+    "latin-400.css": [
+      0,
+    ],
+    "latin-700-italic.css": [
+      1,
+    ],
     "latin-italic.css": [
       1,
     ],
     "latin.css": [
       0,
-      1,
     ],
   },
   "faces": [
@@ -165,11 +183,24 @@ exports[`buildFont integration with real fixtures > deduplicates identical files
   font-weight: 400;
   src: url(./files/abel-full-400-normal.woff2) format(woff2);
 }",
+      "filename": "full-400.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/abel-full-400-normal.woff2) format(woff2);
+}",
       "filename": "index.css",
     },
   ],
   "entrypoints": {
     "400.css": [
+      0,
+    ],
+    "full-400.css": [
       0,
     ],
     "full.css": [
@@ -255,10 +286,32 @@ exports[`buildFont integration with real fixtures > keeps named subset imports s
   font-style: normal;
   font-display: swap;
   font-weight: 400;
+  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
+  unicode-range: U+20-22;
+}",
+      "filename": "latin-400.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
   src: url(./files/abel-japanese-400-normal.woff2) format(woff2);
   unicode-range: U+41-42;
 }",
       "filename": "japanese.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/abel-japanese-400-normal.woff2) format(woff2);
+  unicode-range: U+41-42;
+}",
+      "filename": "japanese-400.css",
     },
     {
       "content": "@font-face {
@@ -301,8 +354,14 @@ exports[`buildFont integration with real fixtures > keeps named subset imports s
       2,
       3,
     ],
+    "japanese-400.css": [
+      1,
+    ],
     "japanese.css": [
       1,
+    ],
+    "latin-400.css": [
+      0,
     ],
     "latin.css": [
       0,
@@ -551,11 +610,24 @@ exports[`buildFont integration with real fixtures > preserves full coverage for 
   font-weight: 400;
   src: url(/fonts/abel-full-400-normal.woff2) format(woff2), url(/fonts/abel-full-400-normal.woff) format(woff);
 }",
+      "filename": "full-400.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url(/fonts/abel-full-400-normal.woff2) format(woff2), url(/fonts/abel-full-400-normal.woff) format(woff);
+}",
       "filename": "index.css",
     },
   ],
   "entrypoints": {
     "400.css": [
+      0,
+    ],
+    "full-400.css": [
       0,
     ],
     "full.css": [

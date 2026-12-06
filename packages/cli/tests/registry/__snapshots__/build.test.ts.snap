@@ -52,7 +52,29 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
   src: url(./files/abel-latin-400-normal.woff2) format(woff2);
   unicode-range: U+41;
 }",
+      "filename": "latin-400.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
+  unicode-range: U+41;
+}",
       "filename": "latin.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/abel-symbols-400-normal.woff2) format(woff2);
+  unicode-range: U+42;
+}",
+      "filename": "symbols-400.css",
     },
     {
       "content": "@font-face {
@@ -76,12 +98,14 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
     "files/abel-symbols-400-normal.woff2",
     "index.css",
     "index.d.css.ts",
+    "latin-400.css",
     "latin.css",
     "manifest.json",
     "metadata.json",
     "package.json",
     "scss",
     "scss/metadata.scss",
+    "symbols-400.css",
     "symbols.css",
   ],
   "manifest": {
@@ -124,8 +148,14 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
         0,
         1,
       ],
+      "latin-400.css": [
+        0,
+      ],
       "latin.css": [
         0,
+      ],
+      "symbols-400.css": [
+        1,
       ],
       "symbols.css": [
         1,
