@@ -32,6 +32,27 @@ it('skips the recorded baseline and detects binary-only changes', async () => {
 	expect(await getChanged(config)).toHaveLength(1);
 });
 
+it('excludes only the configured npm name, even on forced runs', async () => {
+	await fs.outputJson(path.join(root, 'static', 'package.json'), {
+		name: '@fontsource/example',
+		version: '1.0.0',
+	});
+	await fs.outputJson(path.join(root, 'variable', 'package.json'), {
+		name: '@fontsource-variable/example',
+		version: '1.0.0',
+	});
+	const selected = await getChanged({
+		packages: [root],
+		commitMessage: 'release',
+		exclude: ['@fontsource/example'],
+		force: true,
+	});
+	expect(selected.map((pkg) => pkg.name).sort()).toEqual([
+		'@fontsource-variable/example',
+		'font-test',
+	]);
+});
+
 it('propagates packing failures instead of reporting a successful empty scan', async () => {
 	await fs.writeJson(path.join(root, 'font', 'package.json'), {
 		name: 'font-test',
