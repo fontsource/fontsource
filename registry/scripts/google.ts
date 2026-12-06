@@ -5,7 +5,11 @@ import { consola } from 'consola';
 import { parse } from 'csv-parse/sync';
 import TurndownService from 'turndown';
 import type { GitSnapshot } from './git.ts';
-import { initialVariants } from './initial-variants.ts';
+import {
+	distributionVariants,
+	initialVariants,
+	type Variant,
+} from './initial-variants.ts';
 import { normalizeInspection } from './inspection.ts';
 import { createLanguageMatcher, type FontCoverage } from './languages.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';
@@ -28,6 +32,11 @@ import {
 	sha256,
 	writeJson,
 } from './shared.ts';
+
+import {
+	MissingDistributionSourceError,
+	validateDistributionResolution,
+} from './validator.ts';
 
 const logger = consola.withTag('registry');
 
@@ -234,17 +243,24 @@ const SUBSET_EXCLUSIONS: Record<string, Record<string, string>> = {
 	},
 };
 
+const variantsOf = (
+	distribution: Pick<FamilyDistribution, 'static' | 'variable'>,
+) => [...(distribution.static ?? []), ...(distribution.variable ?? [])];
+
+const variantKey = (v: Variant) =>
+	'axisKey' in v
+		? `variable ${v.axisKey} ${v.style}`
+		: `static ${v.weight} ${v.style}`;
+
 const createGoogleDistribution = (
 	google: GoogleFamily,
 	sources: Family['sources'],
 	subsets: string[],
 ): FamilyDistribution => {
 	const slicing = getSlicing(subsets);
-	if (slicing.length > 1) {
+	if (slicing.length > 1)
 		throw new Error(`${google.name} has multiple slicing subsets`);
-	}
 	const defaultSubset = subsets.includes('latin') ? 'latin' : subsets[0];
-
 	return {
 		...initialVariants(sources),
 		characters:
@@ -648,16 +664,13 @@ const inspectFamilySources = async (
 	};
 };
 
-const syncGoogleSubsets = async (
+const syncGoogleSubsets = (
 	id: string,
-	distributionPath: string,
+	distribution: FamilyDistribution,
 	subsets: string[],
 	declared: readonly string[],
 	warnings: string[],
-): Promise<void> => {
-	const distribution = familyDistributionSchema.parse(
-		await readJson(distributionPath),
-	);
+): void => {
 	const { characters } = distribution;
 	if (characters === 'all') return;
 
@@ -682,8 +695,52 @@ const syncGoogleSubsets = async (
 	if (!additions.length) return;
 	characters.subsets.push(...additions.map((id) => ({ id, definition: id })));
 	characters.subsets.sort((a, b) => compareStrings(a.id, b.id));
-	await writeJson(distributionPath, distribution);
 };
+
+// Keep curated targets while they resolve. Only upstream additions and confirmed
+// removals change the package; an invalid registry edit is still an error.
+const reconcileVariants = (
+	id: string,
+	distribution: FamilyDistribution,
+	prior: Family,
+	next: Family,
+	warnings: string[],
+): FamilyDistribution => {
+	const priorPackages = initialVariants(prior.sources);
+	const previous = new Set(variantsOf(priorPackages).map(variantKey));
+	const offered = variantsOf(initialVariants(next.sources));
+	const targets = new Map<string, Variant>();
+	for (const target of variantsOf(distribution)) {
+		const selection: FamilyDistribution = {
+			characters: 'all',
+			...('axisKey' in target ? { variable: [target] } : { static: [target] }),
+		};
+		try {
+			validateDistributionResolution(selection, next, id);
+			targets.set(variantKey(target), target);
+		} catch (error) {
+			if (!(error instanceof MissingDistributionSourceError)) throw error;
+			validateDistributionResolution(selection, prior, id);
+			warnings.push(
+				`${id}: removed ${variantKey(target)} (no longer supported upstream)`,
+			);
+		}
+	}
+	for (const target of offered) {
+		const kind = 'axisKey' in target ? 'variable' : 'static';
+		if (!distribution[kind] && priorPackages[kind]) continue;
+		const key = variantKey(target);
+		if (!previous.has(key)) targets.set(key, target);
+	}
+	// If all curated targets disappeared, initialize from the replacement sources.
+	const variants = targets.size ? [...targets.values()] : offered;
+	return {
+		characters: distribution.characters,
+		...distributionVariants(variants),
+	};
+};
+
+type SyncWarnings = { variants: string[]; subsets: string[] };
 
 const writeFamily = async (
 	snapshot: GitSnapshot,
@@ -696,7 +753,7 @@ const writeFamily = async (
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 	isNew: boolean,
 	definitions: ReadonlySet<string>,
-	warnings: string[],
+	warnings: SyncWarnings,
 ): Promise<void> => {
 	const { directory, family: google, files } = source;
 	const license = LICENSES[google.license];
@@ -784,7 +841,7 @@ const writeFamily = async (
 			if (subset === 'menu' || SUBSET_EXCLUSIONS[id]?.[subset]) return false;
 			const slicing = SLICING_BY_SUBSET[subset];
 			if (!definitions.has(subset) || (slicing && !definitions.has(slicing))) {
-				warnings.push(`${id}: missing subset definition for ${subset}`);
+				warnings.subsets.push(`${id}: missing subset definition for ${subset}`);
 				return false;
 			}
 			return true;
@@ -797,13 +854,35 @@ const writeFamily = async (
 			createGoogleDistribution(google, sources, subsets),
 		);
 	} else {
-		await syncGoogleSubsets(
+		let distribution = familyDistributionSchema.parse(
+			await readJson(distributionPath),
+		);
+		const recorded = await readJsonIfExists(outputFamilyPath);
+		if (recorded) {
+			const prior = familySchema.parse(recorded);
+			if (
+				prior.provenance.type === 'github' &&
+				prior.provenance.repository === 'google/fonts' &&
+				prior.provenance.revision !== lastChanged.revision
+			) {
+				distribution = reconcileVariants(
+					id,
+					distribution,
+					prior,
+					family,
+					warnings.variants,
+				);
+			}
+		}
+		validateDistributionResolution(distribution, family, id);
+		syncGoogleSubsets(
 			id,
-			distributionPath,
+			distribution,
 			subsets,
 			google.subsets,
-			warnings,
+			warnings.subsets,
 		);
+		await writeJson(distributionPath, distribution);
 	}
 	await writeJson(outputFamilyPath, family);
 	if (licensePath) {
@@ -852,7 +931,7 @@ export const generateGoogle = async (
 	}
 	await writeJson(join(root, 'languages.json'), languageCatalog);
 
-	const warnings: string[] = [];
+	const warnings: SyncWarnings = { variants: [], subsets: [] };
 	const familyIds = new Set(previousFamilyIds);
 	const ctx = createFontContext();
 	const matchLanguages = createLanguageMatcher(languageCatalog);
@@ -888,8 +967,12 @@ export const generateGoogle = async (
 		ctx.destroy();
 	}
 
-	if (warnings.length) {
-		const report = `Google subset reconciliation:\n${warnings.map((message) => `- ${message}`).join('\n')}\n`;
+	for (const [title, messages] of [
+		['Removed Google distribution targets', warnings.variants],
+		['Google subset reconciliation', warnings.subsets],
+	] as const) {
+		if (!messages.length) continue;
+		const report = `${title}:\n${messages.map((message) => `- ${message}`).join('\n')}\n\n`;
 		logger.warn(report);
 		if (process.env.REGISTRY_SYNC_SUMMARY)
 			await appendFile(process.env.REGISTRY_SYNC_SUMMARY, report);

@@ -540,6 +540,83 @@ describe('registry ingestion', () => {
 		});
 	});
 
+	it('adopts Google revisions that remove and later restore variable targets', async () => {
+		const google = await createGoogleRepository();
+		const registry = await temporaryDirectory('axis-drift');
+		const taxonomy = taxonomySchema.parse(
+			await readJson(join(import.meta.dirname, '..', 'data', 'taxonomy.json')),
+		);
+		const sync = (revision: string, ids: string[]) =>
+			generateGoogle(
+				openGitSnapshot(google.repository, revision),
+				registry,
+				ids,
+				taxonomy,
+				new Set(['latin']),
+			);
+		const ids = await sync(google.revision, []);
+		const family = join(registry, 'families/google/recursive-sans');
+		await writeFixture(
+			family,
+			'distribution.json',
+			canonicalJson({
+				variable: [{ axisKey: 'CASL', style: 'normal' }],
+				characters: 'all',
+			}),
+		);
+		const path = 'ofl/recursive/Recursive.ttf';
+		await copyFont(google.repository, 'abel-latin-400-normal.ttf', path);
+		await writeFixture(
+			google.repository,
+			'ofl/recursive/OFL.txt',
+			'License for updated source\n',
+		);
+		await writeFixture(
+			google.repository,
+			'ofl/abel/OFL.txt',
+			'Updated Abel license\n',
+		);
+		const dropped = commitAll(google.repository, 'drop variable axes');
+		await sync(dropped, ids);
+		expect(await readJson(join(family, 'distribution.json'))).toEqual({
+			static: [{ weight: 400, style: 'normal' }],
+			characters: 'all',
+		});
+		expect(await readJson(join(family, 'family.json'))).toMatchObject({
+			provenance: { revision: dropped },
+		});
+		expect(await readFile(join(family, 'license.txt'), 'utf8')).toBe(
+			'License for updated source\n',
+		);
+		expect(
+			await readFile(
+				join(registry, 'families/google/abel/license.txt'),
+				'utf8',
+			),
+		).toBe('Updated Abel license\n');
+		await copyFont(google.repository, 'recursive-latin-full-normal.ttf', path);
+		const restored = commitAll(google.repository, 'restore distributed axis');
+		await sync(restored, ids);
+		expect(await readJson(join(family, 'family.json'))).toMatchObject({
+			provenance: { revision: restored },
+		});
+		expect(await readJson(join(family, 'distribution.json'))).toMatchObject({
+			variable: expect.arrayContaining([{ axisKey: 'CASL', style: 'normal' }]),
+		});
+		// A typo in registry state must not be mistaken for upstream drift.
+		await writeFixture(
+			family,
+			'distribution.json',
+			canonicalJson({
+				variable: [{ axisKey: 'GRAD', style: 'normal' }],
+				characters: 'all',
+			}),
+		);
+		await expect(sync(dropped, ids)).rejects.toThrow(
+			'recursive-sans variable GRAD normal must resolve to one source',
+		);
+	});
+
 	it('archives only committed registry data', async () => {
 		const repository = await createGitRepository('committed-registry');
 		await writeFixture(repository, 'registry/data/upstreams.json', '{}\n');

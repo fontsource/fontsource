@@ -166,6 +166,15 @@ const publishedAxisKeys = (
 	return new Set(getVariableAxisKeys(axes));
 };
 
+// Sync can reconcile a removed target, but must never guess between sources.
+export class MissingDistributionSourceError extends Error {}
+
+const requireOneSource = (count: number, message: string): void => {
+	if (count === 0)
+		throw new MissingDistributionSourceError(`${message} (none found)`);
+	assert(count === 1, `${message} (found ${count})`);
+};
+
 export const resolveDistributionSources = (
 	distribution: FamilyDistribution,
 	family: Family,
@@ -210,8 +219,8 @@ export const resolveDistributionSources = (
 				`${context} static ${variant.weight} ${variant.style} is ambiguous`,
 			);
 		}
-		assert(
-			variableMatches.length === 1,
+		requireOneSource(
+			variableMatches.length,
 			`${context} static ${variant.weight} ${variant.style} must resolve to one source`,
 		);
 		return { ...variant, source: variableMatches[0].source.sha256 };
@@ -227,8 +236,8 @@ export const resolveDistributionSources = (
 				return false;
 			return publishedAxisKeys(font).has(variant.axisKey);
 		});
-		assert(
-			matches.length === 1,
+		requireOneSource(
+			matches.length,
 			`${context} variable ${variant.axisKey} ${variant.style} must resolve to one source`,
 		);
 		return { ...variant, source: matches[0].source.sha256 };
