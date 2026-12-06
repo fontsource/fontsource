@@ -124,7 +124,10 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 		RegistryIdParamSchema.parse({ id });
 	}
 	const config = z
-		.object({ packages: z.array(z.string()).min(1) })
+		.object({
+			packages: z.array(z.string()).min(1),
+			exclude: z.array(z.string()).default([]),
+		})
 		.parse(await json(join(repository, 'font-publish.json')));
 	const roots = new Set(
 		config.packages.map((path) =>
@@ -181,6 +184,9 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 			const expected = `@fontsource${kind === 'variable' ? '-variable' : ''}/${metadata.id}`;
 			if (pkg.name !== expected || entry.name !== metadata.id) {
 				throw new Error('Generated package identity mismatch');
+			}
+			if (config.exclude.includes(pkg.name)) {
+				continue;
 			}
 			const previous = baseline.get(pkg.name);
 			const root =

@@ -121,6 +121,24 @@ it('plans v6 locally without publishing, uploading, or modifying the font-files 
 	).toBe('5.2.0');
 });
 
+it('omits excluded npm names without excluding the sibling scope', async () => {
+	await writeJson(join(repository, 'font-publish.json'), {
+		packages: ['fonts/google'],
+		exclude: ['@fontsource/abel'],
+	});
+	expect(await planRelease(['abel'], { fontFiles: repository, out })).toEqual(
+		[],
+	);
+	await writeJson(join(repository, 'font-publish.json'), {
+		packages: ['fonts/google'],
+		exclude: ['@fontsource-variable/abel'],
+	});
+	out = join(root, 'second');
+	expect(
+		await planRelease(['abel'], { fontFiles: repository, out }),
+	).toHaveLength(1);
+});
+
 it('retains unchanged v6 versions and increments only changed packages', async () => {
 	const first = await planRelease(['abel'], { fontFiles: repository, out });
 	await writeJson(join(repository, 'fonts/google/abel/package.json'), {
