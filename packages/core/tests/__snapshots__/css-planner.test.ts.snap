@@ -20,9 +20,31 @@ exports[`CSS package entrypoints > prefers normal static faces and uses italic e
   font-display: swap;
   font-weight: 400;
   src: url(./files/fixture.woff2) format(woff2);
-}
-
-@font-face {
+}",
+      "filename": "latin-italic.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Fixture';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/fixture.woff2) format(woff2);
+}",
+      "filename": "latin-400-italic.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Fixture';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./files/fixture.woff2) format(woff2);
+}",
+      "filename": "700.css",
+    },
+    {
+      "content": "@font-face {
   font-family: 'Fixture';
   font-style: normal;
   font-display: swap;
@@ -34,22 +56,12 @@ exports[`CSS package entrypoints > prefers normal static faces and uses italic e
     {
       "content": "@font-face {
   font-family: 'Fixture';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/fixture.woff2) format(woff2);
-}",
-      "filename": "latin-italic.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Fixture';
   font-style: normal;
   font-display: swap;
   font-weight: 700;
   src: url(./files/fixture.woff2) format(woff2);
 }",
-      "filename": "700.css",
+      "filename": "latin-700.css",
     },
     {
       "content": "@font-face {
@@ -81,7 +93,7 @@ exports[`CSS package entrypoints > prefers normal static faces and uses italic e
   font-weight: 300;
   src: url(./files/fixture.woff2) format(woff2);
 }",
-      "filename": "latin.css",
+      "filename": "latin-italic.css",
     },
     {
       "content": "@font-face {
@@ -91,7 +103,17 @@ exports[`CSS package entrypoints > prefers normal static faces and uses italic e
   font-weight: 300;
   src: url(./files/fixture.woff2) format(woff2);
 }",
-      "filename": "latin-italic.css",
+      "filename": "latin-300-italic.css",
+    },
+    {
+      "content": "@font-face {
+  font-family: 'Fixture';
+  font-style: oblique 12deg;
+  font-display: swap;
+  font-weight: 300;
+  src: url(./files/fixture.woff2) format(woff2);
+}",
+      "filename": "latin.css",
     },
     {
       "content": "@font-face {
@@ -151,9 +173,29 @@ exports[`CSS package entrypoints > preserves named imports while slices replace 
   font-style: normal;
   font-display: swap;
   font-weight: 400;
+  src: url(./files/latin.woff2) format(woff2);
+}",
+    "filename": "latin-400.css",
+  },
+  {
+    "content": "@font-face {
+  font-family: 'Fixture';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
   src: url(./files/japanese.woff2) format(woff2);
 }",
     "filename": "japanese.css",
+  },
+  {
+    "content": "@font-face {
+  font-family: 'Fixture';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/japanese.woff2) format(woff2);
+}",
+    "filename": "japanese-400.css",
   },
   {
     "content": "@font-face {
