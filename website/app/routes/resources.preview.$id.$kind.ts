@@ -1,8 +1,8 @@
 import type { LoaderFunctionArgs } from 'react-router';
 
-import { getPreparedArtifact, listPublishedPackages } from '@/generated/api';
+import { listPublishedPackages } from '@/generated/api';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
-import { loadOptionalRegistryData } from '@/utils/registry-request.server';
+import { loadPreparedPreview } from '@/utils/prepared-preview.server';
 
 // Redirect rather than proxying CSS: relative font URLs must resolve beside the pinned stylesheet.
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
@@ -15,27 +15,14 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 		throw new Response('Unknown preview', { status: 404 });
 	}
 	const options = { signal: request.signal };
-	let degraded = false;
-	const prepared = await loadOptionalRegistryData(
-		getPreparedArtifact({ id, kind }, options),
+	const { prepared, degraded } = await loadPreparedPreview(
+		id,
+		kind,
 		request.signal,
-		'Font preview',
-	).catch((error: unknown) => {
-		if (request.signal.aborted) {
-			throw error;
-		}
-		// Preview delivery is optional; a prepared-service outage must not hide a verified install.
-		console.warn(`Prepared preview unavailable for ${id}/${kind}`);
-		degraded = true;
-		return undefined;
-	});
+	);
 	let location: string;
 	if (prepared) {
-		const css = prepared.files.find((file) => file.path === 'index.css');
-		if (!css) {
-			throw new Response('Incomplete prepared font', { status: 502 });
-		}
-		location = new URL(css.url, 'https://api.fontsource.org').href;
+		location = prepared.href;
 	} else {
 		// Existing installations remain usable while prepared coverage is being backfilled.
 		const version = (await listPublishedPackages(options))[id]?.[kind];
