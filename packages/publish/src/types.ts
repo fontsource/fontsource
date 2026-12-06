@@ -11,6 +11,7 @@ export interface PackageJson {
 
 export interface Context {
 	packages: string[];
+	exclude?: string[];
 	commitMessage: string;
 	updateMessage?: string;
 	git?: Git;
