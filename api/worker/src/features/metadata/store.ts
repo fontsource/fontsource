@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+
 import type { AxisRegistry } from '../../../../shared/axis-registry.ts';
 import type {
 	FontCatalog,

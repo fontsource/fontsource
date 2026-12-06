@@ -1,5 +1,6 @@
 import { Box, Group, Title } from '@mantine/core';
 import { Link, NavLink, useLocation } from 'react-router';
+
 import { IconDownload } from '@/components/icons';
 import { AddToCollectionMenu } from '@/features/collections/AddToCollectionMenu';
 import { FavoriteButton } from '@/features/collections/FavoriteButton';
@@ -9,7 +10,6 @@ import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import { getFontFamilyStack, getFontPreviewFamily } from '@/utils/font-preview';
 import { getRegistryFamilyKind, type RegistryFamily } from '@/utils/registry';
-
 import classes from './FamilyPageShell.module.css';
 import { FontSkeleton } from './FontSkeleton';
 

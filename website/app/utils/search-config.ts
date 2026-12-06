@@ -3,6 +3,7 @@ import { history } from 'instantsearch.js/es/lib/routers';
 import type { BrowserHistoryArgs } from 'instantsearch.js/es/lib/routers/history';
 import type { RouterProps } from 'instantsearch.js/es/middlewares';
 import type { InstantSearchServerState } from 'react-instantsearch';
+
 import type { SearchFacets } from '@/components/search/Dropdowns';
 import {
 	createSearchState,

@@ -1,4 +1,5 @@
 import type { ObservableObject } from '@legendapp/state';
+
 import type {
 	GetRegistrySourceCapabilitiesResponse,
 	GetVariableFontResponse,

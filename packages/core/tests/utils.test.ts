@@ -1,5 +1,6 @@
 import type { StyleValue } from '@glypht/core';
 import { describe, expect, it } from 'vitest';
+
 import {
 	codepointsToRangeString,
 	determineAxisKey,

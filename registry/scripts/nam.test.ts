@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
+
 import { codepointsToRanges, parseNam, parseSlices } from './nam.ts';
 
 const fixture = (directory: string, filename: string): Promise<string> =>

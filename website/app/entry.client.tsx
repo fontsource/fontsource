@@ -3,6 +3,7 @@ import { StrictMode, startTransition } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { isRouteErrorResponse } from 'react-router';
 import { HydratedRouter } from 'react-router/dom';
+
 import { posthogHost, posthogProjectToken } from '@/utils/posthog';
 
 if (import.meta.env.PROD) {

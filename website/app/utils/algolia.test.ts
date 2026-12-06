@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { buildAlgoliaCacheKey } from './algolia';
 
 const keyFor = (path: string) =>

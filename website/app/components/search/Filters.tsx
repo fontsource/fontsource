@@ -10,11 +10,11 @@ import {
 	useSortBy,
 	useToggleRefinement,
 } from 'react-instantsearch';
+
 import { IconTrash } from '@/components/icons';
 import { CollectionFilter } from '@/features/collections/CollectionFilter';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
 import { DEFAULT_SEARCH_INDEX } from '@/utils/algolia-client';
-
 import {
 	CategoriesDropdown,
 	LanguagesDropdown,

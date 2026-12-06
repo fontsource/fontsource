@@ -3,8 +3,10 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+
 import { getHash } from '@fontsource-utils/publish/hash';
 import { z } from 'zod';
+
 import {
 	RegistryFamiliesSchema,
 	RegistryFamilyDetailSchema,

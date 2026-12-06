@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { generateStaticFilename, generateVariableFilename } from '../src/utils';
 
 describe('filename generation', () => {

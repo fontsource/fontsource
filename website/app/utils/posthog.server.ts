@@ -1,5 +1,6 @@
 import { PostHog } from 'posthog-node';
 import { isRouteErrorResponse } from 'react-router';
+
 import { posthogHost, posthogProjectToken } from './posthog';
 
 export async function captureServerError(error: unknown, request: Request) {

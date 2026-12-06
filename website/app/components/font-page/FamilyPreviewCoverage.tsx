@@ -9,7 +9,6 @@ import {
 	findUnmappedCharacters,
 	usesNameLigatures,
 } from '@/utils/registry';
-
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import {

@@ -2,6 +2,7 @@ import type {
 	FontBuildCharacters,
 	FontInspection,
 } from '@fontsource-utils/core';
+
 import { subsetToLanguage } from '@/utils/language/subsets';
 
 export interface CharacterSelection {

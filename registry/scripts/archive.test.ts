@@ -1,6 +1,7 @@
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+
 import {
 	afterAll,
 	beforeAll,
@@ -10,6 +11,7 @@ import {
 	it,
 	vi,
 } from 'vitest';
+
 import {
 	RegistryFamilyDetailSchema,
 	RegistryFamilySymbolsSchema,

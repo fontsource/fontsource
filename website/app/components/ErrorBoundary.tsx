@@ -1,5 +1,6 @@
 import { Button, Center, Flex, Stack, Text, Title } from '@mantine/core';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
+
 import styles from './ErrorBoundary.module.css';
 import { IconGithub } from './icons/Github';
 

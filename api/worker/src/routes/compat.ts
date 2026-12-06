@@ -1,6 +1,7 @@
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
+
 import { RegistryIdParamSchema } from '../../../shared/registry.ts';
 import { UPSTREAM_URLS } from '../constants.ts';
 import type { AppEnv } from '../env.ts';

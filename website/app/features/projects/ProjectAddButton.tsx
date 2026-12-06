@@ -3,6 +3,7 @@ import { notifications } from '@mantine/notifications';
 import { IconCheck, IconStack2, IconX } from '@tabler/icons-react';
 import { useEffect, useId } from 'react';
 import { Link } from 'react-router';
+
 import { useCurrentProjectStore } from './CurrentProjectProvider';
 import { MAX_FONT_SET_SIZE } from './model';
 import classes from './ProjectAddButton.module.css';

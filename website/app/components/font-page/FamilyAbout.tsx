@@ -1,6 +1,7 @@
 import { Tooltip, VisuallyHidden } from '@mantine/core';
 import { useClipboard } from '@mantine/hooks';
 import { Link } from 'react-router';
+
 import { IconCopy } from '@/components/icons';
 import type {
 	GetRegistrySourceCapabilitiesResponse,
@@ -26,7 +27,6 @@ import {
 	type RegistrySource,
 	usesNameLigatures,
 } from '@/utils/registry';
-
 import classes from './FamilyAbout.module.css';
 import { FontSkeleton } from './FontSkeleton';
 import { RegistryMarkdown } from './RegistryMarkdown';

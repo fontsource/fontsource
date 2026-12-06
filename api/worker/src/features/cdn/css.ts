@@ -6,6 +6,7 @@ import {
 	resolveFontFaces,
 } from '@fontsource-utils/core/css';
 import type { Context } from 'hono';
+
 import type {
 	SourceFontMetadata,
 	VariableAxes,

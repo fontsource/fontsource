@@ -1,4 +1,5 @@
 import type { StyleValue } from '@glypht/core';
+
 import type { FontStyle, VariableFontAxis } from '../types';
 
 /** Read a numeric style value from static or variable Glypht output. */

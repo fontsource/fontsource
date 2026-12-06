@@ -1,4 +1,5 @@
 import { create, insertMultiple, search, type ZBSearch } from 'zbsearch';
+
 import { normalizeSearchValue } from './search';
 
 export interface SearchableSymbol {

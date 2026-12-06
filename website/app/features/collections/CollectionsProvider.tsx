@@ -3,7 +3,6 @@ import { createContext, type ReactNode, useContext, useState } from 'react';
 import invariant from 'tiny-invariant';
 
 import { syncValidatedLocalStorage } from '@/utils/legend-persistence';
-
 import classes from './CollectionsProvider.module.css';
 import { collectionsSnapshotSchema } from './model';
 import { type CollectionsStore, createCollectionsStore } from './store';

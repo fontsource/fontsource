@@ -4,7 +4,6 @@ import { Link } from 'react-router';
 
 import { IconDiscord, IconGithub } from '@/components/icons';
 import { LogoText } from '@/components/logo/LogoText';
-
 import classes from './Footer.module.css';
 import { ThemeButton } from './ThemeButton';
 

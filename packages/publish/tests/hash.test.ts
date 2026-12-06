@@ -1,7 +1,9 @@
 import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+
 import path from 'pathe';
 import { afterEach, beforeEach, expect, it } from 'vitest';
+
 import { getAllFiles, getHash } from '../src/hash';
 
 let directory: string;

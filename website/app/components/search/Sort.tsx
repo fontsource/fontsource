@@ -7,10 +7,10 @@ import {
 	VisuallyHidden,
 } from '@mantine/core';
 import { useSortBy } from 'react-instantsearch';
+
 import { DropdownSimple } from '@/components/Dropdown';
 import { IconGrid, IconList } from '@/components/icons';
 import { DEFAULT_SEARCH_INDEX } from '@/utils/algolia-client';
-
 import type { SearchState } from './observables';
 import classes from './Sort.module.css';
 

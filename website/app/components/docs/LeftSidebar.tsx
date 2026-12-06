@@ -7,8 +7,8 @@ import {
 } from 'fumadocs-core/source/client';
 import { useMemo } from 'react';
 import { Link, useLocation, useRouteLoaderData } from 'react-router';
-import { firstInternalPageUrl } from '@/utils/docs/navigation';
 
+import { firstInternalPageUrl } from '@/utils/docs/navigation';
 import classes from './LeftSidebar.module.css';
 
 interface LayoutData {

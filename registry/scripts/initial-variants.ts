@@ -2,6 +2,7 @@ import {
 	getVariableAxisKeys,
 	type VariableAxisConfig,
 } from '@fontsource-utils/core';
+
 import type { Family, FamilyDistribution } from './schema.ts';
 import { compareStrings } from './shared.ts';
 

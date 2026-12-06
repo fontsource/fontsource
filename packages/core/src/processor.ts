@@ -5,12 +5,12 @@ import {
 	sortFontsIntoFamilies,
 } from '@glypht/bundler-utils';
 import type { FontRef, StyleValues } from '@glypht/core';
+
 import type { FontContext } from './context';
 import { type CSSOptions, generateCSSAssets } from './css/assets';
 import { planCSSAssets } from './css/planner';
 import { inspectFontAxes } from './inspection';
 import { normalizeFontBuffer } from './normalize';
-
 import type {
 	FontAsset,
 	FontBuildConfig,

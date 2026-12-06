@@ -2,7 +2,6 @@ import { Container } from '@mantine/core';
 import { Outlet, useMatch } from 'react-router';
 
 import { FontToolsProvider } from '@/components/tools/FontToolsProvider';
-
 import classes from '../styles/global.module.css';
 
 export default function ToolsLayout() {

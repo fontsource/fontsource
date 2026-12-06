@@ -14,6 +14,7 @@ import {
 	useMemo,
 } from 'react';
 import { useLocation } from 'react-router';
+
 import type { GetRegistrySourceCapabilitiesResponse } from '@/generated/api';
 import {
 	getFontPreviewFamily,

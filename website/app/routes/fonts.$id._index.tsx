@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { data, useLoaderData } from 'react-router';
 import invariant from 'tiny-invariant';
+
 import { FamilyPageShell } from '@/components/font-page/FamilyPageShell';
 import { FamilyPreview } from '@/components/font-page/FamilyPreview';
 import { listRegistryAxes } from '@/generated/api';

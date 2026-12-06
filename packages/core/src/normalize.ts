@@ -1,4 +1,5 @@
 import { WoffCompressionContext } from '@glypht/core';
+
 import type { FontContext } from './context';
 
 /** Return an uncompressed OpenType buffer suitable for inspection or rebuilding. */

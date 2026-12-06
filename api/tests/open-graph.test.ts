@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { logger } from '../shared/logger.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { staticWoff2Bytes, variableWoff2Bytes } from './fixtures/fonts.ts';

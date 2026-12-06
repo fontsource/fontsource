@@ -2,7 +2,6 @@ import { Tabs } from '@mantine/core';
 
 import { usePackageManager } from '@/hooks/usePackageManager';
 import { getPackageManagerCommands } from '@/utils/docs/packageManagers';
-
 import { CodeHighlight, CodeWrapper } from './Code';
 import classes from './PackageManagerCode.module.css';
 

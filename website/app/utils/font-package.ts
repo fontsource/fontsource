@@ -1,4 +1,5 @@
 import type { FontFace, FontStyle } from '@fontsource-utils/core/css';
+
 import type {
 	GetFontResponse,
 	GetPackageOutputResponse,

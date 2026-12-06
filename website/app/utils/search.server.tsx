@@ -9,6 +9,7 @@ import {
 	InstantSearchSSRProvider,
 } from 'react-instantsearch';
 import { data, type LoaderFunctionArgs, StaticRouter } from 'react-router';
+
 import type { SearchFacets } from '@/components/search/Dropdowns';
 import { Filters } from '@/components/search/Filters';
 import { InfiniteHits } from '@/components/search/Hits';

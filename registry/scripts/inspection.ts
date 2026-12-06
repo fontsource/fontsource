@@ -1,4 +1,5 @@
 import type { FontInspection } from '@fontsource-utils/core';
+
 import type { FamilySource } from './schema.ts';
 
 const COLOR_TABLES = new Set([

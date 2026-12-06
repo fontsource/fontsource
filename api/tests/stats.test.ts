@@ -5,6 +5,7 @@ import {
 	getQueueResult,
 } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import legacyFontIds from '../shared/legacy-fonts.json';
 import { STATS_CRON } from '../worker/src/constants.ts';
 import type { StatsQueueMessage } from '../worker/src/features/metadata/stats/ingest.ts';

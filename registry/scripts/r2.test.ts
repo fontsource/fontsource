@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+
 import type { PutObjectCommandInput } from '@aws-sdk/client-s3';
 import {
 	GetObjectCommand,
@@ -8,6 +9,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { createFontContext } from '@fontsource-utils/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { sha256 } from './shared.ts';
 
 const s3 = vi.hoisted(() => {

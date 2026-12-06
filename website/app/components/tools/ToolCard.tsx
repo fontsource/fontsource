@@ -1,6 +1,7 @@
 import type { Icon } from '@tabler/icons-react';
 import { IconArrowRight } from '@tabler/icons-react';
 import { Link } from 'react-router';
+
 import styles from './ToolCard.module.css';
 
 interface ToolCardProps {

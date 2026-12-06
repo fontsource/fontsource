@@ -6,6 +6,7 @@ import type {
 	RouterContextProvider,
 } from 'react-router';
 import { ServerRouter } from 'react-router';
+
 import { cloudflareContext } from '@/utils/cloudflare-context';
 import { captureServerError } from '@/utils/posthog.server';
 

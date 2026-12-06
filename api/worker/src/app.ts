@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { etag, RETAINED_304_HEADERS } from 'hono/etag';
 import { HTTPException } from 'hono/http-exception';
+
 import { logger } from '../../shared/logger.ts';
 import { CACHE_POLICIES } from './constants.ts';
 import type { AppEnv } from './env.ts';

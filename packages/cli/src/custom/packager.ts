@@ -1,6 +1,7 @@
 import { renderFontFaceRule } from '@fontsource-utils/core/css';
 import fs from 'fs-extra';
 import path from 'pathe';
+
 import type { Metadata } from '../types';
 import { findClosest, makeFontFilePath } from '../utils';
 

@@ -2,7 +2,6 @@ import { IconChevronRight } from '@tabler/icons-react';
 import { Link } from 'react-router';
 
 import type { Breadcrumb } from '@/utils/docs/navigation';
-
 import classes from './Breadcrumbs.module.css';
 
 interface BreadcrumbsProps {

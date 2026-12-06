@@ -1,5 +1,6 @@
 import { compileString } from 'sass';
 import { expect, it } from 'vitest';
+
 import { packageSass } from '../../src/registry/sass';
 
 it.each([false, true])(

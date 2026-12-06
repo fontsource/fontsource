@@ -1,4 +1,5 @@
 import { type MarkdownToJSX, parser, RuleType } from 'markdown-to-jsx/markdown';
+
 import type { GetFontResponse } from '@/generated/api';
 
 const sentences = new Intl.Segmenter('en', { granularity: 'sentence' });

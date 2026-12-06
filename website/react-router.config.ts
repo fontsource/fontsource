@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import type { Config } from '@react-router/dev/config';
 
 const docsDirectory = fileURLToPath(new URL('./docs', import.meta.url));

@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
 import { expect, it, vi } from 'vitest';
+
 import type { RegistryFamilyDetail } from '../../../../api/shared/registry';
 import { loadBuildInputs } from '../../../../registry/scripts/build/inputs.ts';
 import { loadStaticFontFixture } from '../../../core/tests/font-fixture';

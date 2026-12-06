@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+
 import { createFontContext, inspectFont } from '../src';
 import {
 	loadStaticFontFixture,

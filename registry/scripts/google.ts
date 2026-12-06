@@ -1,9 +1,11 @@
 import { appendFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
+
 import { createFontContext, inspectFont } from '@fontsource-utils/core';
 import { consola } from 'consola';
 import { parse } from 'csv-parse/sync';
 import TurndownService from 'turndown';
+
 import type { GitSnapshot } from './git.ts';
 import {
 	distributionVariants,
@@ -32,7 +34,6 @@ import {
 	sha256,
 	writeJson,
 } from './shared.ts';
-
 import {
 	MissingDistributionSourceError,
 	validateDistributionResolution,

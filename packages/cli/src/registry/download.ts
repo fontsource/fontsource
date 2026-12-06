@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { z } from 'zod';
+
 import { PreparedArtifactSchema } from '../../../../api/shared/prepared-artifacts';
 import { RegistryIdParamSchema } from '../../../../api/shared/registry';
 import { writePackage } from './package';
