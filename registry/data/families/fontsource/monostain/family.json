@@ -79,6 +79,7 @@
 		"csb_Latn",
 		"ctd_Latn",
 		"cwe_Latn",
+		"cy_Latn",
 		"cyo_Latn",
 		"da_Latn",
 		"dav_Latn",
@@ -114,6 +115,7 @@
 		"fur_Latn",
 		"fy_Latn",
 		"ga_Latn",
+		"gag_Latn",
 		"gah_Latn",
 		"gcf_Latn",
 		"gcr_Latn",
@@ -186,6 +188,7 @@
 		"kqn_Latn",
 		"krl_Latn",
 		"ksb_Latn",
+		"ksh_Latn",
 		"ktu_Latn",
 		"ku_Latn",
 		"kun_Latn",
@@ -215,6 +218,7 @@
 		"mer_Latn",
 		"mfe_Latn",
 		"mfv_Latn",
+		"mg_Latn",
 		"mgh_Latn",
 		"mi_Latn",
 		"min_Latn",
@@ -240,11 +244,13 @@
 		"nd_Latn",
 		"ndc_Latn",
 		"ndj_Latn",
+		"nds_Latn",
 		"ng_Latn",
 		"ngl_Latn",
 		"ngp_Latn",
 		"niu_Latn",
 		"njo_Latn",
+		"nl_Latn",
 		"nn_Latn",
 		"nnq_Latn",
 		"no_Latn",
@@ -266,6 +272,7 @@
 		"orh_Latn",
 		"ote_Latn",
 		"otn_Latn",
+		"ovd_Latn",
 		"owl_Latn",
 		"pam_Latn",
 		"pap_Latn",
@@ -277,6 +284,7 @@
 		"pko_Latn",
 		"pl_Latn",
 		"pms_Latn",
+		"pnt_Latn",
 		"pon_Latn",
 		"pov_Latn",
 		"poy_Latn",
@@ -310,8 +318,10 @@
 		"rm_Latn",
 		"rn_Latn",
 		"rng_Latn",
+		"ro_Latn",
 		"rof_Latn",
 		"ruf_Latn",
+		"rup_Latn",
 		"rw_Latn",
 		"rwk_Latn",
 		"saq_Latn",
@@ -359,6 +369,7 @@
 		"tiv_Latn",
 		"tiw_Latn",
 		"tjs_Latn",
+		"tk_Latn",
 		"tke_Latn",
 		"tkl_Latn",
 		"tlh_Latn",
@@ -417,42 +428,47 @@
 		"zu_Latn"
 	],
 	"license": {
-		"attribution": "Planet Renox",
-		"id": "CC0-1.0",
-		"url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt"
+		"attribution": "Copyright 2026 The Monostain Project Authors (https://github.com/PlanetRenox/MonostainFont)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/PlanetRenox/MonostainFont/e2a44068578c2549a32c1f1f7691f0fec3216175/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"repository": "https://github.com/PlanetRenox/MonostainFont",
-		"revision": "8d346adc29c2aeb19d07cb1620a4f3c777759489"
+		"revision": "e2a44068578c2549a32c1f1f7691f0fec3216175"
 	},
 	"provenance": {
 		"directory": "sources/monostain",
 		"repository": "fontsource/font-files",
-		"revision": "2d51f509c646479b6ce4547d3775f6d02e9a8542",
+		"revision": "8d43b4d24a9be5cb5e958cb21cc0345df7bb542f",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-07",
 	"sources": [
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 383,
+				"codepoints": 413,
 				"colorTables": [],
 				"features": {
-					"gpos": [],
-					"gsub": []
+					"gpos": [
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp"
+					]
 				},
-				"fontVersion": "Version 1.000",
-				"glyphs": 384,
+				"fontVersion": "Version 1.100; ttfautohint (v1.8.4.16-eb64)",
+				"glyphs": 415,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-017F, U+0192, U+0237, U+02C6-02C7, U+02D8-02DD, U+03BC, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2194, U+2212, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+2574-2577, U+2580, U+2584, U+2588, U+258C, U+2590",
+				"unicodeRange": "U+0020-007E, U+00A0-00AC, U+00AE-017F, U+0192, U+0218-021B, U+0237, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+03BC, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+2030, U+2039-203A, U+20AC, U+20B9, U+2122, U+2190-2194, U+2212, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+2574-2577, U+2580, U+2584, U+2588, U+258C, U+2590, U+25CC",
 				"weight": 700
 			},
 			"path": "sources/monostain/files/Monostain-Bold.ttf",
-			"sha256": "31beeca9882621d1f6cb58a6c4d7446976ae92e57bc8d0527962aec160b5c30b",
-			"size": 49632,
+			"sha256": "7a347cb35144521304ae36cb404d5a67d9dfe1cd21939ad73f2dad9fd687b6a1",
+			"size": 87512,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -461,22 +477,27 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 383,
+				"codepoints": 413,
 				"colorTables": [],
 				"features": {
-					"gpos": [],
-					"gsub": []
+					"gpos": [
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp"
+					]
 				},
-				"fontVersion": "Version 1.000",
-				"glyphs": 384,
+				"fontVersion": "Version 1.100; ttfautohint (v1.8.4.16-eb64)",
+				"glyphs": 415,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+0020-007E, U+00A0-017F, U+0192, U+0237, U+02C6-02C7, U+02D8-02DD, U+03BC, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2194, U+2212, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+2574-2577, U+2580, U+2584, U+2588, U+258C, U+2590",
+				"unicodeRange": "U+0020-007E, U+00A0-00AC, U+00AE-017F, U+0192, U+0218-021B, U+0237, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+03BC, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+2030, U+2039-203A, U+20AC, U+20B9, U+2122, U+2190-2194, U+2212, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+2574-2577, U+2580, U+2584, U+2588, U+258C, U+2590, U+25CC",
 				"weight": 700
 			},
 			"path": "sources/monostain/files/Monostain-BoldItalic.ttf",
-			"sha256": "35f521395b80a7beefe69ebabf85f6b72b1a2380f3d16b8f4bea0781b3214398",
-			"size": 51988,
+			"sha256": "f551d44a957a0b3fdc0973bc961fddfc31975bd37458a0159f64aaaaca3015ba",
+			"size": 90236,
 			"variant": {
 				"style": "italic",
 				"weight": 700
@@ -485,22 +506,27 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 383,
+				"codepoints": 413,
 				"colorTables": [],
 				"features": {
-					"gpos": [],
-					"gsub": []
+					"gpos": [
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp"
+					]
 				},
-				"fontVersion": "Version 1.000",
-				"glyphs": 384,
+				"fontVersion": "Version 1.100; ttfautohint (v1.8.4.16-eb64)",
+				"glyphs": 415,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+0020-007E, U+00A0-017F, U+0192, U+0237, U+02C6-02C7, U+02D8-02DD, U+03BC, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2194, U+2212, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+2574-2577, U+2580, U+2584, U+2588, U+258C, U+2590",
+				"unicodeRange": "U+0020-007E, U+00A0-00AC, U+00AE-017F, U+0192, U+0218-021B, U+0237, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+03BC, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+2030, U+2039-203A, U+20AC, U+20B9, U+2122, U+2190-2194, U+2212, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+2574-2577, U+2580, U+2584, U+2588, U+258C, U+2590, U+25CC",
 				"weight": 400
 			},
 			"path": "sources/monostain/files/Monostain-Italic.ttf",
-			"sha256": "76dca08c4b481d6904ccc6c9cb7db0fd8513fc324800e9f1e51bd695590c9061",
-			"size": 51936,
+			"sha256": "53510b481339bd2f1cd303f4c656d9b5bf72ba7996294e6b73aea186e93a6d7b",
+			"size": 87508,
 			"variant": {
 				"style": "italic",
 				"weight": 400
@@ -509,22 +535,27 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 383,
+				"codepoints": 413,
 				"colorTables": [],
 				"features": {
-					"gpos": [],
-					"gsub": []
+					"gpos": [
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp"
+					]
 				},
-				"fontVersion": "Version 1.000",
-				"glyphs": 384,
+				"fontVersion": "Version 1.100; ttfautohint (v1.8.4.16-eb64)",
+				"glyphs": 415,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-017F, U+0192, U+0237, U+02C6-02C7, U+02D8-02DD, U+03BC, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2194, U+2212, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+2574-2577, U+2580, U+2584, U+2588, U+258C, U+2590",
+				"unicodeRange": "U+0020-007E, U+00A0-00AC, U+00AE-017F, U+0192, U+0218-021B, U+0237, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+03BC, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+2030, U+2039-203A, U+20AC, U+20B9, U+2122, U+2190-2194, U+2212, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+2574-2577, U+2580, U+2584, U+2588, U+258C, U+2590, U+25CC",
 				"weight": 400
 			},
 			"path": "sources/monostain/files/Monostain-Regular.ttf",
-			"sha256": "d007ae22d737d8e54e93564aabc53c6f8b53f8afb125d3a2acf83c5d77697943",
-			"size": 49576,
+			"sha256": "c2f89cc875227f3d3ac8925b98b49a31a13807992e430ad2b660b1421e27457c",
+			"size": 84672,
 			"variant": {
 				"style": "normal",
 				"weight": 400
