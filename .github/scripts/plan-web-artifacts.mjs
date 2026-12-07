@@ -11,7 +11,13 @@ if (!/^[0-9a-f]{40}$/.test(revision ?? '')) {
 }
 const catalog = new Set((await response.json()).map(({ id }) => id));
 const requested = (process.env.FONT_IDS ?? '').trim();
-const ids = [...(requested ? new Set(requested.split(/\s+/)) : catalog)].sort();
+const selected = requested ? new Set(requested.split(/\s+/)) : new Set(catalog);
+if (!requested && selected.delete('unifontex')) {
+	console.warn(
+		'Skipping unifontex in catalog builds: its BASE table fails subsetting. Request it explicitly to retest.',
+	);
+}
+const ids = [...selected].sort();
 if (!ids.length) {
 	throw new Error('Empty registry catalog');
 }
