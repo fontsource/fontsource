@@ -26,7 +26,7 @@ for (const id of ids) {
 }
 // Amortize setup for small selections; distribute adjacent families across runners.
 const groups = Array.from(
-	{ length: Math.min(4, Math.ceil(ids.length / 50)) },
+	{ length: Math.min(16, Math.ceil(ids.length / 50)) },
 	() => [],
 );
 for (const [i, id] of ids.entries()) {
