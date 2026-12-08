@@ -25,7 +25,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	return data(
 		{
 			...base,
-			previewCSS: base.previewCSS,
+			previewStylesheet: base.previewStylesheet,
 			symbols,
 			capabilities: capabilitiesResult.capabilities,
 			capabilitySource: capabilitiesResult.capabilitySource,
@@ -48,11 +48,18 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) =>
 	});
 
 export default function GlyphsPage() {
-	const { metadata, registry, symbols, capabilities, capabilitySource } =
-		useLoaderData<typeof loader>();
+	const {
+		metadata,
+		previewStylesheet,
+		registry,
+		symbols,
+		capabilities,
+		capabilitySource,
+	} = useLoaderData<typeof loader>();
 
 	return (
 		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="glyphs">
+			<link rel="stylesheet" href={previewStylesheet} />
 			<CharacterExplorer
 				key={metadata.id}
 				metadata={metadata}

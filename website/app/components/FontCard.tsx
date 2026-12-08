@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 
 import type { ListRegistryLanguagesResponse } from '@/generated/api';
 import { useFontPreview } from '@/hooks/useFontPreview';
+import { websitePreviewHref } from '@/utils/cdn';
 import {
 	getDefaultRegistryPreviewSource,
 	getFontFamilyStack,
@@ -72,7 +73,7 @@ const FontCard = ({
 }: FontCardProps) => {
 	const location = useLocation();
 	// Some families publish only a variable package; use its matching CSS and family.
-	const stylesheetHref = `https://cdn.jsdelivr.net/fontsource/css/${font.id}${font.variable ? ':vf' : ''}@latest/index.css`;
+	const stylesheetHref = websitePreviewHref(font.id, font.variable);
 	const { ref, entry } = useIntersection<HTMLDivElement>({
 		rootMargin: '150% 0px',
 	});

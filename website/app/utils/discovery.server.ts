@@ -62,6 +62,7 @@ export const loadDiscoveryData = async (
 		tags: countValues(catalogFamilies.map((family) => family.tags)),
 	};
 	return {
+		published,
 		pages: getDiscoveryPages(counts, taxonomy),
 		catalogFamilies,
 		registry: { families, taxonomy },

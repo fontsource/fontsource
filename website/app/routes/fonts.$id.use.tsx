@@ -9,19 +9,18 @@ import invariant from 'tiny-invariant';
 import { FamilyPageShell } from '@/components/font-page/FamilyPageShell';
 import { FamilyUse } from '@/components/font-page/FamilyUse';
 import { cacheHeaders } from '@/utils/cache';
-import { loadFontPageBase } from '@/utils/font-page.server';
+import { loadFontUsePage } from '@/utils/font-page.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
 
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	const { id } = params;
 	invariant(id, 'Missing font ID!');
-	const basePromise = loadFontPageBase(id, request.signal);
-	const base = await basePromise;
+	const base = await loadFontUsePage(id, request.signal);
 
 	return data(
 		{
 			...base,
-			previewCSS: base.previewCSS,
+			previewStylesheet: base.previewStylesheet,
 		},
 		{ headers: cacheHeaders.short },
 	);
@@ -55,13 +54,14 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function UsePage() {
-	const { metadata, variable, packages, registry } =
+	const { metadata, previewStylesheet, variable, packages, registry } =
 		useLoaderData<typeof loader>();
 
 	return (
 		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="use">
 			<FamilyUse
 				key={metadata.id}
+				previewStylesheet={previewStylesheet}
 				variable={variable}
 				packages={packages}
 				registry={registry}

@@ -202,7 +202,7 @@ const PreviewRuntimeEffects = observer(() => {
 const PreviewProvider = ({
 	children,
 	metadata,
-	previewCSS,
+	previewStylesheet,
 	variable,
 	registry,
 	languages,
@@ -266,7 +266,7 @@ const PreviewProvider = ({
 		() => ({
 			state$,
 			metadata,
-			previewCSS,
+			previewStylesheet,
 			variable,
 			registry,
 			languages,
@@ -283,7 +283,7 @@ const PreviewProvider = ({
 			metadata,
 			registry,
 			symbolNames,
-			previewCSS,
+			previewStylesheet,
 			variable,
 			setup,
 			state$,
@@ -310,16 +310,14 @@ const PreviewFontStyle = observer(() => {
 		: packagePreviewFamily;
 
 	return (
-		<style>
-			{[
-				model.previewCSS,
-				activeSource
-					? getRegistrySourcePreviewCSS(activeSource, activePreviewFamily)
-					: '',
-			]
-				.filter(Boolean)
-				.join('\n')}
-		</style>
+		<>
+			<link rel="stylesheet" href={model.previewStylesheet} />
+			{activeSource && (
+				<style>
+					{getRegistrySourcePreviewCSS(activeSource, activePreviewFamily)}
+				</style>
+			)}
+		</>
 	);
 });
 

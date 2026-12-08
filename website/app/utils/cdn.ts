@@ -1,5 +1,8 @@
 import type { UrlResolver } from '@fontsource-utils/core/css';
 
+export const websitePreviewHref = (id: string, variable = false) =>
+	`/resources/preview/${encodeURIComponent(id)}/${variable ? 'variable' : 'static'}`;
+
 export const getJsDelivrPackageUrl = (
 	packageName: string,
 	version: string,

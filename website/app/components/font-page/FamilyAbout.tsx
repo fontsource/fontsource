@@ -45,7 +45,7 @@ import listClasses from './SearchableMetadataList.module.css';
 
 interface FamilyAboutProps {
 	metadata: FontPageMetadata;
-	previewCSS: string;
+	previewStylesheet: string;
 	variable?: GetVariableFontResponse;
 	registry: RegistryFamily;
 	languages: ListRegistryLanguagesResponse;
@@ -265,7 +265,7 @@ const SearchableAxisList = ({
 
 export const FamilyAbout = ({
 	metadata,
-	previewCSS,
+	previewStylesheet,
 	variable,
 	registry,
 	languages,
@@ -385,11 +385,10 @@ export const FamilyAbout = ({
 	}
 	return (
 		<section className={classes.page} aria-labelledby="about-heading">
-			<style>
-				{source
-					? `${getRegistrySourcePreviewCSS(source, previewFamily)}\n${previewCSS}`
-					: previewCSS}
-			</style>
+			<link rel="stylesheet" href={previewStylesheet} />
+			{source && (
+				<style>{getRegistrySourcePreviewCSS(source, previewFamily)}</style>
+			)}
 
 			<div className={classes.intro}>
 				<div className={classes.story}>
