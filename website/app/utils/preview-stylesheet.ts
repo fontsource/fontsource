@@ -6,6 +6,7 @@ interface PreviewStylesheet {
 const stylesheets = new Map<string, PreviewStylesheet>();
 
 export const loadPreviewStylesheet = (href: string): Promise<void> => {
+	href = new URL(href, document.baseURI).href;
 	const cached = stylesheets.get(href);
 
 	// Browse also renders route-owned links, which disappear on navigation.
