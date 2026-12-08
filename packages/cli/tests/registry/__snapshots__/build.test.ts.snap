@@ -9,8 +9,8 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+41;
+  src: url(./files/abel-symbols-400-normal.woff2) format(woff2);
+  unicode-range: U+42;
 }
 
 @font-face {
@@ -18,8 +18,8 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(./files/abel-symbols-400-normal.woff2) format(woff2);
-  unicode-range: U+42;
+  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
+  unicode-range: U+41;
 }",
       "filename": "400.css",
     },
@@ -29,8 +29,8 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+41;
+  src: url(./files/abel-symbols-400-normal.woff2) format(woff2);
+  unicode-range: U+42;
 }
 
 @font-face {
@@ -38,8 +38,8 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(./files/abel-symbols-400-normal.woff2) format(woff2);
-  unicode-range: U+42;
+  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
+  unicode-range: U+41;
 }",
       "filename": "index.css",
     },
@@ -149,34 +149,19 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
         1,
       ],
       "latin-400.css": [
-        0,
+        1,
       ],
       "latin.css": [
-        0,
+        1,
       ],
       "symbols-400.css": [
-        1,
+        0,
       ],
       "symbols.css": [
-        1,
+        0,
       ],
     },
     "faces": [
-      {
-        "isVariable": false,
-        "sliceIndex": 0,
-        "sources": [
-          {
-            "filename": "abel-latin-400-normal.woff2",
-            "format": "woff2",
-          },
-        ],
-        "stretch": null,
-        "style": "normal",
-        "subset": "latin",
-        "unicodeRange": "U+41",
-        "weight": 400,
-      },
       {
         "isVariable": false,
         "sliceIndex": 0,
@@ -190,6 +175,21 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
         "style": "normal",
         "subset": "symbols",
         "unicodeRange": "U+42",
+        "weight": 400,
+      },
+      {
+        "isVariable": false,
+        "sliceIndex": 0,
+        "sources": [
+          {
+            "filename": "abel-latin-400-normal.woff2",
+            "format": "woff2",
+          },
+        ],
+        "stretch": null,
+        "style": "normal",
+        "subset": "latin",
+        "unicodeRange": "U+41",
         "weight": 400,
       },
     ],
