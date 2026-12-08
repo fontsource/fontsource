@@ -10,6 +10,7 @@ import { publishPackages } from '../src/publish';
 const registry = vi.hoisted(() => ({
 	versions: new Map<string, string>(),
 	fail: new Set<string>(),
+	views: [] as string[],
 	published: [] as string[],
 	credentials: [] as string[],
 }));
@@ -30,6 +31,7 @@ vi.mock('execa', async (importOriginal) => {
 					return actual.execa(command, args, options);
 				}
 				if (command === 'npm' && args[0] === 'view') {
+					registry.views.push(args[1]);
 					const integrity = registry.versions.get(args[1]);
 					return integrity
 						? { exitCode: 0, stdout: JSON.stringify([integrity]), stderr: '' }
@@ -44,7 +46,7 @@ vi.mock('execa', async (importOriginal) => {
 						.basename(args[1])
 						.replace(/-(\d+\.\d+\.\d+)\.tgz$/, '@$1');
 					registry.credentials.push(options?.env?.NPM_CONFIG_USERCONFIG ?? '');
-					if (registry.fail.has(name)) {
+					if (registry.fail.has(name) || registry.versions.has(name)) {
 						return {
 							exitCode: 1,
 							stdout: '',
@@ -87,6 +89,7 @@ beforeEach(async () => {
 	vi.stubEnv('NPM_TOKEN', 'test-not-a-real-token');
 	registry.versions.clear();
 	registry.fail.clear();
+	registry.views.length = 0;
 	registry.published.length = 0;
 	registry.credentials.length = 0;
 });
@@ -113,10 +116,12 @@ it('publishes a finalized tarball and accepts an identical interrupted-run retry
 		published: [],
 		failed: [],
 	});
+	expect(registry.views).toEqual([]);
 	// npm succeeded, but a prior runner did not commit the new local baseline.
 	await fs.writeFile(manifestPath, original);
 	expect((await publishPackages('patch', options)).published).toHaveLength(1);
 	expect(registry.published).toEqual(['font-test@6.0.1']);
+	expect(registry.views).toEqual(['font-test@6.0.1']);
 	for (const file of registry.credentials) {
 		expect(await fs.pathExists(file)).toBe(false);
 	}

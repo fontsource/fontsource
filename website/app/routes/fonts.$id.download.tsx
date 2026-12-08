@@ -7,14 +7,16 @@ import type {
 	LoaderFunctionArgs,
 	MetaFunction,
 } from 'react-router';
-import { useLoaderData, useRevalidator } from 'react-router';
+import { redirect, useLoaderData, useRevalidator } from 'react-router';
 import invariant from 'tiny-invariant';
 
 import { CarbonAd } from '@/components/CarbonAd';
 import styles from '@/components/ErrorBoundary.module.css';
+import { listPublishedPackages } from '@/generated/api';
 import classes from '@/styles/download.module.css';
 import { throwApiResponseError } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
+import { publishedDownloadQuery } from '@/utils/download';
 
 export const meta: MetaFunction = () => [
 	{ title: 'Preparing Download | Fontsource' },
@@ -27,7 +29,19 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	const { id } = params;
 	invariant(id, 'Missing font ID!');
 
-	const downloadUrl = `https://api.fontsource.org/v1/download/${encodeURIComponent(id)}`;
+	const url = new URL(request.url);
+	const versions = {
+		static: url.searchParams.get('static') ?? undefined,
+		variable: url.searchParams.get('variable') ?? undefined,
+	};
+	if (!versions.static && !versions.variable) {
+		const entry = (await listPublishedPackages({ signal: request.signal }))[id];
+		if (!entry) {
+			throw new Response('Font not found', { status: 404 });
+		}
+		return redirect(`${url.pathname}?${publishedDownloadQuery(entry)}`);
+	}
+	const downloadUrl = `https://api.fontsource.org/v1/download/${encodeURIComponent(id)}?${publishedDownloadQuery(versions)}`;
 	const response = await env.API.fetch(downloadUrl, { signal: request.signal });
 
 	if (response.status === 202) {

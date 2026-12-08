@@ -123,6 +123,8 @@ async function buildLocalOutput(
 	return manifest;
 }
 
+class FamilyArtifactError extends Error {}
+
 export async function buildArtifacts(
 	ids: string[],
 	options: ArtifactBuildOptions,
@@ -156,78 +158,104 @@ export async function buildArtifacts(
 	const upload = storage?.upload;
 	const context = createFontContext();
 	const completed: PreparedArtifact[] = [];
+	const failed: string[] = [];
 	try {
 		for (const id of [...new Set(ids)].sort()) {
-			const snapshot = await loadBuildSnapshot(
-				[id],
-				resolve(options.inputs, id),
-				registryUrl,
-				revision,
-			);
-			// Pin subsequent families to the first resolved snapshot too.
-			revision ??= snapshot.revision;
-			const family = snapshot.families[0];
-			const artifact = sha256(
-				JSON.stringify({ processor, family, subsets: snapshot.subsets }),
-			);
-			const pointer = `prepared/${id}/current.json`;
-			const body = Buffer.from(json(artifact));
-			if (options.skipCurrent && (await storage?.isCurrent(pointer, body))) {
-				consola.info(`[artifacts] Already published ${id}`);
-				continue;
-			}
-			const inputs = await snapshot.loadSources();
-			for (const kind of ['static', 'variable'] as const) {
-				if (!family.distribution[kind]) {
+			try {
+				const snapshot = await loadBuildSnapshot(
+					[id],
+					resolve(options.inputs, id),
+					registryUrl,
+					revision,
+				);
+				// Pin subsequent families to the first resolved snapshot too.
+				revision ??= snapshot.revision;
+				const family = snapshot.families[0];
+				const artifact = sha256(
+					JSON.stringify({ processor, family, subsets: snapshot.subsets }),
+				);
+				const pointer = `prepared/${id}/current.json`;
+				const body = Buffer.from(json(artifact));
+				if (options.skipCurrent && (await storage?.isCurrent(pointer, body))) {
+					consola.info(`[artifacts] Already published ${id}`);
 					continue;
 				}
-				const prefix = preparedArtifactPrefix(id, kind, artifact);
-				const directory = resolve(options.out, prefix);
-				const manifest =
-					(await readManifest(join(directory, 'manifest.json'))) ??
-					(await buildLocalOutput(context, inputs, kind, artifact, directory));
-				if (
-					manifest.artifact !== artifact ||
-					manifest.id !== id ||
-					manifest.kind !== kind ||
-					JSON.stringify(manifest.metadata) !== JSON.stringify(family)
-				) {
-					throw new Error(`${id}: artifact identity mismatch`);
-				}
-				for (const file of manifest.files) {
-					const bytes = await readFile(join(directory, file.path));
-					if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
-						throw new Error(
-							`${id}: artifact integrity mismatch for ${file.path}`,
+				const inputs = await snapshot.loadSources();
+				for (const kind of ['static', 'variable'] as const) {
+					if (!family.distribution[kind]) {
+						continue;
+					}
+					const prefix = preparedArtifactPrefix(id, kind, artifact);
+					const directory = resolve(options.out, prefix);
+					const manifest =
+						(await readManifest(join(directory, 'manifest.json'))) ??
+						(await buildLocalOutput(
+							context,
+							inputs,
+							kind,
+							artifact,
+							directory,
+						).catch((cause) => {
+							throw new FamilyArtifactError(
+								`${id}: ${kind} build failed: ${cause}`,
+								{ cause },
+							);
+						}));
+					if (
+						manifest.artifact !== artifact ||
+						manifest.id !== id ||
+						manifest.kind !== kind ||
+						JSON.stringify(manifest.metadata) !== JSON.stringify(family)
+					) {
+						throw new FamilyArtifactError(`${id}: artifact identity mismatch`);
+					}
+					for (const file of manifest.files) {
+						const bytes = await readFile(join(directory, file.path));
+						if (
+							bytes.byteLength !== file.size ||
+							sha256(bytes) !== file.sha256
+						) {
+							throw new FamilyArtifactError(
+								`${id}: artifact integrity mismatch for ${file.path}`,
+							);
+						}
+						await upload?.(
+							`${prefix}/${file.path}`,
+							bytes,
+							file.path.endsWith('.css')
+								? 'text/css; charset=utf-8'
+								: 'font/woff2',
 						);
 					}
+					// Exact manifests can be read once this kind is complete; discovery
+					// waits until every declared kind of the family is ready.
 					await upload?.(
-						`${prefix}/${file.path}`,
-						bytes,
-						file.path.endsWith('.css')
-							? 'text/css; charset=utf-8'
-							: 'font/woff2',
+						`${prefix}/manifest.json`,
+						Buffer.from(json(manifest)),
+						'application/json',
+					);
+					completed.push(manifest);
+					consola.success(
+						`[artifacts] Ready ${id} ${kind}: ${manifest.files.length} files`,
 					);
 				}
-				// Exact manifests can be read once this kind is complete; discovery
-				// waits until every declared kind of the family is ready.
-				await upload?.(
-					`${prefix}/manifest.json`,
-					Buffer.from(json(manifest)),
-					'application/json',
-				);
-				completed.push(manifest);
-				consola.success(
-					`[artifacts] Ready ${id} ${kind}: ${manifest.files.length} files`,
-				);
+				const path = resolve(options.out, pointer);
+				await mkdir(dirname(path), { recursive: true });
+				await writeFile(path, body);
+				await upload?.(pointer, body, 'application/json', true);
+			} catch (error) {
+				if (!(error instanceof FamilyArtifactError) || ids.length === 1) {
+					throw error;
+				}
+				consola.error(error);
+				failed.push(id);
 			}
-			const path = resolve(options.out, pointer);
-			await mkdir(dirname(path), { recursive: true });
-			await writeFile(path, body);
-			await upload?.(pointer, body, 'application/json', true);
 		}
 	} finally {
 		context.destroy();
+	}
+	if (failed.length) {
+		throw new Error(`Failed artifact families: ${failed.join(', ')}`);
 	}
 	return completed;
 }
@@ -282,7 +310,9 @@ async function createUploader() {
 				existing.ContentLength !== body.byteLength ||
 				existing.Metadata?.sha256 !== checksum
 			) {
-				throw new Error(`Existing artifact does not match ${key}`);
+				throw new FamilyArtifactError(
+					`Existing artifact does not match ${key}`,
+				);
 			}
 			return;
 		}

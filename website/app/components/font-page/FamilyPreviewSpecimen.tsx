@@ -16,7 +16,7 @@ import {
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
-	registrySourcePreviewFamily,
+	getRegistrySourcePreviewFamily,
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import type { PreviewMode } from '@/utils/preview-text';
@@ -200,13 +200,18 @@ const PreviewCanvas = observer(() => {
 		Boolean(model.variable),
 	);
 	const activePreviewFamily = activeSource
-		? `${registrySourcePreviewFamily} ${activeSource.sha256.slice(0, 12)}`
+		? getRegistrySourcePreviewFamily(activeSource)
 		: packagePreviewFamily;
 	const fontFamily = getFontFamilyStack(
 		{ ...model.metadata, family: activePreviewFamily },
 		false,
 		model.registry,
 	);
+	// A variable source can render every row; static families with several
+	// weights still need each packaged face for the comparison.
+	const useActiveSourceForCompare =
+		activeSource &&
+		(activeSource.type === 'variable' || availableWeights.length === 1);
 	const sampleLanguage =
 		selectedLanguage ??
 		getRecommendedPreviewLanguage(
@@ -293,8 +298,13 @@ const PreviewCanvas = observer(() => {
 					) : (
 						<FontSkeleton
 							name="font-detail-weight-strip"
-							family={packagePreviewFamily}
+							family={
+								useActiveSourceForCompare
+									? activePreviewFamily
+									: packagePreviewFamily
+							}
 							weights={availableWeights}
+							text={activeText}
 							className={classes.compareSkeleton}
 						>
 							<div className={classes.compareGrid}>
@@ -318,11 +328,13 @@ const PreviewCanvas = observer(() => {
 											styles={{
 												input: {
 													...previewStyle,
-													fontFamily: getFontFamilyStack(
-														model.metadata,
-														Boolean(model.variable),
-														model.registry,
-													),
+													fontFamily: useActiveSourceForCompare
+														? fontFamily
+														: getFontFamilyStack(
+																model.metadata,
+																Boolean(model.variable),
+																model.registry,
+															),
 													fontWeight: value,
 													fontSize: typography.size,
 												},
@@ -363,6 +375,7 @@ const PreviewCanvas = observer(() => {
 			family={activePreviewFamily}
 			weight={typography.weight}
 			style={typography.italic ? 'italic' : 'normal'}
+			text={activeText}
 			className={classes.canvasSkeleton}
 		>
 			{content}

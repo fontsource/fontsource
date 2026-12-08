@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 import { createFontSetArchive } from './downloadFontSet';
 
-const font = (familyId = 'roboto') => ({ familyId });
+const font = (familyId = 'roboto') => ({
+	familyId,
+	versions: { static: '5.0.0' },
+});
 
 const sourceArchive = zipSync({
 	'../outside.txt': strToU8('safe'),
@@ -30,7 +33,7 @@ describe('font set archive', () => {
 	it('rejects incomplete family archives', async () => {
 		await expect(
 			createFontSetArchive([font('roboto'), font('inter')], () => undefined, {
-				getFamilyArchive: async (familyId) => {
+				getFamilyArchive: async ({ familyId }) => {
 					if (familyId === 'inter') {
 						throw new Error('network failed');
 					}

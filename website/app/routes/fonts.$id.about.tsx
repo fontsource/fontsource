@@ -139,12 +139,7 @@ export default function AboutPage() {
 	} = useLoaderData<typeof loader>();
 
 	return (
-		<FamilyPageShell
-			metadata={metadata}
-			registry={registry}
-			variable={variable}
-			tabsValue="about"
-		>
+		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="about">
 			<FamilyAbout
 				key={metadata.id}
 				metadata={metadata}

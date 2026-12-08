@@ -119,6 +119,10 @@ const FontPackageItemSchema = z.object({
 	id: z.string(),
 	packageName: z.string(),
 	packageVersion: z.string(),
+	versions: z.object({
+		static: z.string().optional(),
+		variable: z.string().optional(),
+	}),
 	fontFamily: z.string(),
 });
 

@@ -13,4 +13,21 @@ const triggerBlobDownload = (filename: string, blob: Blob) => {
 	}
 };
 
+export const publishedDownloadQuery = (versions: {
+	static?: string;
+	variable?: string;
+}) => {
+	const query = new URLSearchParams();
+	if (versions.static) {
+		query.set('static', versions.static);
+	}
+	if (versions.variable) {
+		query.set('variable', versions.variable);
+	}
+	if (!query.size) {
+		throw new Error('Missing verified download versions');
+	}
+	return query.toString();
+};
+
 export { triggerBlobDownload };

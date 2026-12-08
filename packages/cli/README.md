@@ -70,7 +70,8 @@ additional families. Optional `--revision <commit>` selects the registry revisio
 `https://api.fontsource.org`). The API must support pinned registry reads.
 
 `--text <text>` restricts characters. `--features ss01,smcp` retains selected
-OpenType features in addition to the standard defaults; a leading minus removes
+OpenType features in addition to the registry web defaults, which retain proportional
+and tabular figures (`pnum`, `tnum`) when present. A leading minus removes
 a feature, for example `--features=ss01,-dlig`. These options affect local output
 only, not official API/CDN assets.
 

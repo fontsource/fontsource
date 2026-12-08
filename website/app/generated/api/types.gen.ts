@@ -587,6 +587,10 @@ export type ResolveFontPackagesResponses = {
             id: string;
             packageName: string;
             packageVersion: string;
+            versions: {
+                static?: string;
+                variable?: string;
+            };
             fontFamily: string;
         }>;
         failedIds: Array<string>;
@@ -2622,7 +2626,10 @@ export type DownloadFontData = {
          */
         id: string;
     };
-    query?: never;
+    query?: {
+        static?: string;
+        variable?: string;
+    };
     url: '/v1/download/{id}';
 };
 

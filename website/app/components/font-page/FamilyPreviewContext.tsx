@@ -19,9 +19,9 @@ import type { GetRegistrySourceCapabilitiesResponse } from '@/generated/api';
 import {
 	getFontPreviewFamily,
 	getRegistrySourcePreviewCSS,
-	registrySourcePreviewFamily,
+	getRegistrySourcePreviewFamily,
 } from '@/utils/font-preview';
-import { getRecommendedPreviewText } from '@/utils/language/language';
+import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
 	clamp,
 	createPreviewEditorSetup,
@@ -244,7 +244,7 @@ const PreviewProvider = ({
 		const language = languages.find(
 			(item) => item.id === location.state?.previewLanguageId,
 		);
-		const recommendedText = getRecommendedPreviewText(
+		const recommendedText = getSupportedRegistryPreviewText(
 			{
 				...metadata,
 				...registry,
@@ -252,6 +252,7 @@ const PreviewProvider = ({
 			},
 			'short',
 			languages,
+			capabilities,
 		);
 		state$.assign({
 			selectedLanguageId: language?.id ?? '',
@@ -305,7 +306,7 @@ const PreviewFontStyle = observer(() => {
 		Boolean(model.variable),
 	);
 	const activePreviewFamily = activeSource
-		? `${registrySourcePreviewFamily} ${activeSource.sha256.slice(0, 12)}`
+		? getRegistrySourcePreviewFamily(activeSource)
 		: packagePreviewFamily;
 
 	return (

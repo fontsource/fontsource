@@ -34,6 +34,7 @@ describe('font set metadata', () => {
 					id: 'inter',
 					packageName: '@fontsource-variable/inter',
 					packageVersion: '5.3.0',
+					versions: { variable: '5.3.0' },
 					fontFamily: 'Inter Variable',
 				},
 			],

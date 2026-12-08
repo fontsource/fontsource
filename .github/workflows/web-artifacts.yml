@@ -1,6 +1,13 @@
 name: Web Artifacts
 
 on:
+  workflow_run:
+    workflows: ['Registry Archive']
+    branches: [main]
+    types: [completed]
+  # Reconcile missed updates and processor-only changes even without an archive run.
+  schedule:
+    - cron: '37 2 * * 4'
   workflow_dispatch:
     inputs:
       fonts:
@@ -21,6 +28,7 @@ concurrency:
 
 jobs:
   plan:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -50,10 +58,10 @@ jobs:
         env:
           FONT_IDS: ${{ matrix.fonts }}
           REVISION: ${{ needs.plan.outputs.revision }}
-          UPLOAD: ${{ inputs.upload }}
-          R2_S3_ENDPOINT: ${{ inputs.upload && secrets.R2_S3_ENDPOINT || '' }}
-          R2_ACCESS_KEY_ID: ${{ inputs.upload && secrets.R2_ACCESS_KEY_ID || '' }}
-          R2_SECRET_ACCESS_KEY: ${{ inputs.upload && secrets.R2_SECRET_ACCESS_KEY || '' }}
+          UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.upload }}
+          R2_S3_ENDPOINT: ${{ (github.event_name != 'workflow_dispatch' || inputs.upload) && secrets.REGISTRY_R2_ENDPOINT || '' }}
+          R2_ACCESS_KEY_ID: ${{ (github.event_name != 'workflow_dispatch' || inputs.upload) && secrets.REGISTRY_R2_ACCESS_KEY_ID || '' }}
+          R2_SECRET_ACCESS_KEY: ${{ (github.event_name != 'workflow_dispatch' || inputs.upload) && secrets.REGISTRY_R2_SECRET_ACCESS_KEY || '' }}
         run: |
           read -ra fonts <<< "$FONT_IDS"
           args=(--revision "$REVISION" --inputs "$RUNNER_TEMP/font-inputs" --out "$RUNNER_TEMP/font-artifacts")

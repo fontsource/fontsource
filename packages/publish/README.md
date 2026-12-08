@@ -18,8 +18,8 @@ npx @fontsource-utils/publish init
 
 1. Hash npm's publishable file list, including font binaries, paths, and package metadata. Only `version` and `publishHash` are excluded from change detection.
 2. Set the selected version and hash, then pack once without lifecycle scripts. These are already-generated font packages.
-3. Publish that tarball and verify its integrity against the exact npm version. An existing version is accepted only when its bytes match.
-4. Commit verified package directories. Failed packages retain their previous version and hash, and the command exits unsuccessfully.
+3. Publish the tarball. A successful npm exit records the new baseline without a registry lookup. If npm fails, accept an already-published version only when its integrity matches the tarball.
+4. Commit successful package directories. Failed packages retain their previous version and hash, and the command exits unsuccessfully.
 
 To skip a package even during forced releases, set `"exclude": ["@fontsource/chiron-sung-hk"]` in `font-publish.json`. Entries match exact npm package names, not directories or family IDs; the variable package is unaffected.
 

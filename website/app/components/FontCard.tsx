@@ -6,6 +6,7 @@ import type { ListRegistryLanguagesResponse } from '@/generated/api';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import { websitePreviewHref } from '@/utils/cdn';
 import {
+	getDefaultRegistryPreviewSource,
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
@@ -15,6 +16,7 @@ import {
 	getRecommendedPreviewLanguage,
 	getRecommendedPreviewText,
 } from '@/utils/language/language';
+import type { RegistryFamily } from '@/utils/registry';
 import classes from './FontCard.module.css';
 import { Skeleton } from './Skeleton';
 
@@ -22,6 +24,7 @@ interface FontCardProps {
 	font: FontSummary;
 	layout?: 'grid' | 'list';
 	preview?: string;
+	selectedPreviewText?: string;
 	previewLanguageId?: string;
 	languages?: ListRegistryLanguagesResponse;
 	previewHeight?: number;
@@ -29,10 +32,39 @@ interface FontCardProps {
 	eagerStylesheet?: boolean;
 }
 
+const registryOrigin = 'https://api.fontsource.org';
+
+const loadRegistryCardFont = async (
+	id: string,
+	family: string,
+	signal: AbortSignal,
+) => {
+	const response = await fetch(
+		`${registryOrigin}/v1/registry/families/${encodeURIComponent(id)}`,
+		{ signal },
+	);
+	if (!response.ok) {
+		throw new Error('Registry font preview unavailable');
+	}
+	const registry = (await response.json()) as RegistryFamily;
+	const source = getDefaultRegistryPreviewSource(registry);
+	if (!source) {
+		throw new Error('Registry font preview source missing');
+	}
+	const urls = [source.previewUrl, source.downloadUrl]
+		.filter(Boolean)
+		.map(
+			(url) =>
+				`url(${JSON.stringify(new URL(url ?? '', registryOrigin).href)})`,
+		);
+	return new FontFace(family, urls.join(', ')).load();
+};
+
 const FontCard = ({
 	font,
 	layout = 'grid',
 	preview,
+	selectedPreviewText,
 	previewLanguageId,
 	languages,
 	previewHeight,
@@ -47,19 +79,25 @@ const FontCard = ({
 	});
 	const previewText =
 		preview ?? getRecommendedPreviewText(font, 'short', languages);
+	const fallbackFamily = `Fontsource Card Preview ${font.id}`;
 	const previewStatus = useFontPreview({
 		family: getFontPreviewFamily(font),
 		text: previewText,
 		stylesheetHref,
 		enabled: eagerStylesheet || Boolean(entry?.isIntersecting),
+		checkCoverage: !font.previewContext,
+		loadFallback: (signal) =>
+			loadRegistryCardFont(font.id, fallbackFamily, signal),
 	});
-	const isFontReady = previewStatus === 'ready';
-	const previewFailed = previewStatus === 'stylesheet-error';
+	const previewFailed = previewStatus === 'unavailable';
 
 	const sampleLanguage =
 		languages?.find((language) => language.id === previewLanguageId) ??
 		getRecommendedPreviewLanguage(font, languages ?? []);
-	const fontFamily = getFontFamilyStack(font, font.variable, font);
+	const fontFamily =
+		previewStatus === 'fallback-ready'
+			? getFontFamilyStack({ ...font, family: fallbackFamily }, false, font)
+			: getFontFamilyStack(font, font.variable, font);
 
 	return (
 		<div className={classes.wrapper} data-layout={layout} ref={ref}>
@@ -72,7 +110,7 @@ const FontCard = ({
 				to={`/fonts/${font.id}`}
 				state={{
 					fontResults: `${location.pathname}${location.search}`,
-					previewText: preview,
+					previewText: selectedPreviewText,
 					previewLanguageId,
 				}}
 			>
@@ -82,7 +120,10 @@ const FontCard = ({
 							Preview unavailable
 						</Text>
 					) : (
-						<Skeleton name="search-hit-preview" loading={!isFontReady}>
+						<Skeleton
+							name="search-hit-preview"
+							loading={previewStatus === 'loading'}
+						>
 							<Text
 								dir={sampleLanguage?.direction}
 								lang={getPreviewLanguageTag(sampleLanguage)}

@@ -28,6 +28,7 @@ import {
 	getRecommendedPreviewLanguage,
 	getRecommendedPreviewText,
 } from '@/utils/language/language';
+import { previewText } from '@/utils/preview-text';
 import classes from './Hits.module.css';
 import type { SearchState } from './observables';
 import { Sort } from './Sort';
@@ -36,6 +37,7 @@ interface AlgoliaMetadata extends BaseHit {
 	objectID: string;
 	family: string;
 	defSubset: string;
+	languageIds?: string[];
 	category: string;
 	variable: boolean;
 }
@@ -137,48 +139,40 @@ const HitComponent = observer(
 			hit.category === 'icons' ||
 			hit.category === 'other';
 
-		// We want a unique preview text for each font if it's not latin
-		const currentPreview = useValue(() => {
-			const customValue = state$.preview.customValue.get();
+		const font = {
+			...preview,
+			id: hit.objectID,
+			family: hit.family,
+			defSubset: hit.defSubset,
+			category: hit.category,
+			variable: hit.variable,
+			languages: hit.languageIds,
+		};
 
-			if (customValue !== '') {
-				return customValue;
-			}
-
-			if (languageSample) {
-				return languageSample;
-			}
-
-			// Use language-specific preview for non-latin fonts when no custom input
-			if (
-				preview?.sampleText ||
+		const customText = useValue(state$.preview.customValue);
+		const preset = useValue(state$.preview.presetValue);
+		const usesRecommended = Boolean(
+			preview?.sampleText ||
 				preview?.previewSubset ||
-				getRecommendedPreviewLanguage(
-					{ ...hit, ...preview },
-					languages ?? [],
-				) ||
-				isNotLatin
-			) {
-				return getRecommendedPreviewText(
-					{ ...hit, ...preview },
-					'short',
-					languages,
-				);
-			}
+				getRecommendedPreviewLanguage(font, languages) ||
+				isNotLatin,
+		);
 
-			return state$.preview.presetValue.get();
-		});
+		const chosenPreset =
+			!usesRecommended && preset !== previewText.search.default.value
+				? preset
+				: undefined;
+		const selectedPreviewText = customText || (languageSample ?? chosenPreset);
+		const currentPreview =
+			selectedPreviewText ??
+			(usesRecommended
+				? getRecommendedPreviewText(font, 'short', languages)
+				: preset);
 
 		return (
 			<FontCard
-				font={{
-					...preview,
-					id: hit.objectID,
-					family: hit.family,
-					defSubset: hit.defSubset,
-					category: hit.category,
-					variable: hit.variable,
-				}}
+				font={font}
+				selectedPreviewText={selectedPreviewText}
 				layout={display}
 				preview={currentPreview}
 				languages={languages}

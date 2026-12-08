@@ -11,6 +11,7 @@ interface ResolvedFontSetFamily {
 	designer?: string;
 	packageName: string;
 	packageVersion: string;
+	versions: { static?: string; variable?: string };
 	fontFamily: string;
 	previewText?: string;
 	license: {

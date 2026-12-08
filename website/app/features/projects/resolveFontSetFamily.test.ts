@@ -6,6 +6,7 @@ const artifact = {
 	id: 'example',
 	packageName: '@fontsource-variable/example',
 	packageVersion: '5.3.0',
+	versions: { variable: '5.3.0' },
 	fontFamily: 'Example Variable',
 };
 
@@ -29,6 +30,7 @@ describe('resolveFontSetFamily', () => {
 			familyId: 'example',
 			packageName: '@fontsource-variable/example',
 			packageVersion: '5.3.0',
+			versions: { variable: '5.3.0' },
 			fontFamily: 'Example Variable',
 			family: 'Example',
 		});

@@ -94,7 +94,6 @@ export default function Font() {
 		<FamilyPageShell
 			metadata={metadata}
 			registry={registry}
-			variable={variable}
 			tabsValue="preview"
 		>
 			<FamilyPreview

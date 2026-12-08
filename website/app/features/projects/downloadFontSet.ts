@@ -1,4 +1,5 @@
-import type { FontSetItem } from './model';
+import { publishedDownloadQuery } from '@/utils/download';
+import type { ResolvedFontSetFamily } from './model';
 
 const DOWNLOAD_ORIGIN = 'https://api.fontsource.org';
 const MAX_ARCHIVE_ATTEMPTS = 20;
@@ -35,8 +36,12 @@ const delay = (milliseconds: number, signal?: AbortSignal) =>
 		signal?.addEventListener('abort', onAbort, { once: true });
 	});
 
-const getArchive = async (familyId: string, signal?: AbortSignal) => {
-	const url = `${DOWNLOAD_ORIGIN}/v1/download/${encodeURIComponent(familyId)}`;
+type ArchiveSelection = Pick<ResolvedFontSetFamily, 'familyId' | 'versions'>;
+const getArchive = async (
+	{ familyId, versions }: ArchiveSelection,
+	signal?: AbortSignal,
+) => {
+	const url = `${DOWNLOAD_ORIGIN}/v1/download/${encodeURIComponent(familyId)}?${publishedDownloadQuery(versions)}`;
 
 	for (let attempt = 0; attempt < MAX_ARCHIVE_ATTEMPTS; attempt += 1) {
 		const response = await fetch(url, { signal });
@@ -84,7 +89,7 @@ interface FontSetArchiveOptions {
 }
 
 const createFontSetArchive = async (
-	items: readonly FontSetItem[],
+	items: readonly ArchiveSelection[],
 	onProgress: (completed: number) => void,
 	{
 		getFamilyArchive = getArchive,
@@ -100,7 +105,7 @@ const createFontSetArchive = async (
 		if (signal?.aborted) {
 			throw abortError();
 		}
-		const archive = await getFamilyArchive(item.familyId, signal);
+		const archive = await getFamilyArchive(item, signal);
 		const familyFiles = await new Promise<Record<string, Uint8Array>>(
 			(resolve, reject) => {
 				unzip(archive, (error, result) => {

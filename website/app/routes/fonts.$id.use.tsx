@@ -58,12 +58,7 @@ export default function UsePage() {
 		useLoaderData<typeof loader>();
 
 	return (
-		<FamilyPageShell
-			metadata={metadata}
-			registry={registry}
-			variable={variable}
-			tabsValue="use"
-		>
+		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="use">
 			<FamilyUse
 				key={metadata.id}
 				previewStylesheet={previewStylesheet}

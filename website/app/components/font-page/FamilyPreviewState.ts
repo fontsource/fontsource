@@ -9,7 +9,7 @@ import type {
 import { getAxisLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import { selectRegistryPreviewSource } from '@/utils/font-preview';
-import { getRecommendedPreviewText } from '@/utils/language/language';
+import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
 	type PreviewMode,
 	previewModeOptions,
@@ -156,7 +156,7 @@ const getActivePreviewText = (model: PreviewEditorModel) => {
 			model.capabilities,
 		);
 	}
-	return getRecommendedPreviewText(
+	return getSupportedRegistryPreviewText(
 		{
 			...model.metadata,
 			...model.registry,
@@ -164,6 +164,7 @@ const getActivePreviewText = (model: PreviewEditorModel) => {
 		},
 		length,
 		model.languages,
+		getActiveCapabilities(model) ?? model.capabilities,
 	);
 };
 

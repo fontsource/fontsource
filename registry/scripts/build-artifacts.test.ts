@@ -9,6 +9,7 @@ import {
 	S3Client,
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
+import { createFontContext, inspectFont } from '@fontsource-utils/core';
 import { expect, it, vi } from 'vitest';
 
 import { packageMetadata } from '../../api/tests/fixtures/publication.ts';
@@ -163,6 +164,23 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		await expect(
 			buildArtifacts(['abel'], { inputs, out, upload: true }),
 		).rejects.toThrow('Existing artifact does not match');
+		// A conflicting immutable object holds back only its own family.
+		await mkdir(join(inputs, 'sibling/sources'), { recursive: true });
+		await writeFile(join(inputs, 'sibling/sources', sha256), source);
+		await writeFile(
+			join(inputs, 'sibling/snapshot.json'),
+			JSON.stringify({
+				revision: 'a'.repeat(40),
+				families: [{ ...family, id: 'sibling' }],
+				subsets: { latin: { id: 'latin', ranges: [['41', '42']] } },
+			}),
+		);
+		uploaded.length = 0;
+		await expect(
+			buildArtifacts(['abel', 'sibling'], { inputs, out, upload: true }),
+		).rejects.toThrow('Failed artifact families: abel');
+		expect(uploaded).not.toContain('prepared/abel/current.json');
+		expect(uploaded).toContain('prepared/sibling/current.json');
 		await writeFile(join(prefix, first.files[0].path), 'corrupt');
 		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
 			'artifact integrity mismatch',
@@ -211,7 +229,7 @@ it('pins both package kinds to one identity and retains discovery if the second 
 		JSON.stringify({
 			revision: 'a'.repeat(40),
 			families: [family],
-			subsets: { latin: { id: 'latin', ranges: [['41', '42']] } },
+			subsets: { latin: { id: 'latin', ranges: [['30', '39']] } },
 		});
 	try {
 		await mkdir(join(inputs, 'recursive/sources'), { recursive: true });
@@ -220,6 +238,22 @@ it('pins both package kinds to one identity and retains discovery if the second 
 		const first = await buildArtifacts(['recursive'], { inputs, out });
 		expect(first.map((item) => item.kind)).toEqual(['static', 'variable']);
 		expect(first[0].artifact).toBe(first[1].artifact);
+		const digits = await readFile(
+			join(
+				out,
+				'prepared/recursive/static',
+				first[0].artifact,
+				'files/recursive-latin-400-normal.woff2',
+			),
+		);
+		const context = createFontContext();
+		try {
+			expect((await inspectFont(context, digits)).features.gsub).toContain(
+				'pnum',
+			);
+		} finally {
+			context.destroy();
+		}
 		family.sources[0].axes[0].max = 2000;
 		await writeFile(join(inputs, 'recursive/snapshot.json'), snapshot());
 		await expect(

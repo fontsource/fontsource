@@ -1,8 +1,12 @@
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { loadPreviewStylesheet } from '@/utils/preview-stylesheet';
+import {
+	createRegistryCodepointMatcher,
+	isRegistryTextSupported,
+} from '@/utils/registry';
 
-type PreviewStatus = 'loading' | 'ready' | 'stylesheet-error';
+type PreviewStatus = 'loading' | 'ready' | 'fallback-ready' | 'unavailable';
 
 interface FontPreviewOptions {
 	family: string;
@@ -11,6 +15,8 @@ interface FontPreviewOptions {
 	enabled?: boolean;
 	weights?: number[];
 	style?: string;
+	loadFallback?: (signal: AbortSignal) => Promise<FontFace>;
+	checkCoverage?: boolean;
 }
 
 interface FontPreviewResult {
@@ -27,6 +33,8 @@ export const useFontPreview = ({
 	enabled = true,
 	weights = defaultWeights,
 	style = 'normal',
+	loadFallback,
+	checkCoverage = false,
 }: FontPreviewOptions): PreviewStatus => {
 	const fonts = useMemo(
 		() =>
@@ -37,6 +45,9 @@ export const useFontPreview = ({
 	);
 	const key = JSON.stringify([fonts, stylesheetHref]);
 	const [result, setResult] = useState<FontPreviewResult>();
+	const recoverPreview = useRef<() => void>(undefined);
+	const status = result?.key === key ? result.status : 'loading';
+	const coverageText = checkCoverage ? text : undefined;
 
 	// Once requested, finish loading even if the card leaves the viewport.
 	const [shouldLoad, setShouldLoad] = useState(enabled);
@@ -45,8 +56,23 @@ export const useFontPreview = ({
 	}
 
 	// Read the latest text when CSS arrives without restarting the load on edits.
-	const onStylesheetLoaded = useEffectEvent(() =>
-		Promise.all(fonts.map((font) => document.fonts.load(font, text))),
+	const loadFonts = useEffectEvent(async () => {
+		const faces = (
+			await Promise.all(fonts.map((font) => document.fonts.load(font, text)))
+		).flat();
+		if (checkCoverage) {
+			const matches = faces.map(createRegistryCodepointMatcher);
+			if (
+				!isRegistryTextSupported(text, (cp) =>
+					matches.some((match) => match(cp)),
+				)
+			) {
+				throw new Error('Preview text is outside the package CSS ranges');
+			}
+		}
+	});
+	const loadFallbackFont = useEffectEvent((signal: AbortSignal) =>
+		loadFallback?.(signal),
 	);
 
 	useEffect(() => {
@@ -54,64 +80,86 @@ export const useFontPreview = ({
 			return;
 		}
 
-		let cancelled = false;
-		let timer: ReturnType<typeof setTimeout> | undefined;
-
+		const controller = new AbortController();
+		let fallback: FontFace | undefined;
 		const settle = (status: PreviewStatus) => {
-			if (cancelled) {
-				return;
+			if (!controller.signal.aborted) {
+				setResult({ key, status });
 			}
-
-			setResult((previous) =>
-				previous?.key === key && previous.status === status
-					? previous
-					: { key, status },
-			);
 		};
 
-		const load = async () => {
-			if (stylesheetHref) {
-				timer = setTimeout(() => settle('stylesheet-error'), 15_000);
-
-				try {
-					// Keep observing a slow stylesheet so it can recover after timeout.
-					await loadPreviewStylesheet(stylesheetHref);
-				} catch {
-					settle('stylesheet-error');
-					return;
-				} finally {
-					clearTimeout(timer);
-				}
-			}
-
-			if (cancelled) {
+		const errorStatus = stylesheetHref ? 'unavailable' : 'ready';
+		let recovering = false;
+		let timer: ReturnType<typeof setTimeout>;
+		const recover = async () => {
+			if (recovering || controller.signal.aborted) {
 				return;
 			}
-
-			// Font errors and timeouts reveal fallback text instead of hiding it.
-			timer = setTimeout(() => settle('ready'), 15_000);
-
+			recovering = true;
+			clearTimeout(timer);
+			timer = setTimeout(() => settle(errorStatus), 15_000);
 			try {
-				await onStylesheetLoaded();
-			} catch (error) {
-				if (!cancelled) {
-					console.warn('Failed to load font preview:', error);
+				fallback = await loadFallbackFont(controller.signal);
+				if (fallback && !controller.signal.aborted) {
+					document.fonts.add(fallback);
+					settle('fallback-ready');
+				} else {
+					settle(errorStatus);
 				}
+			} catch {
+				settle(errorStatus);
 			} finally {
 				clearTimeout(timer);
 			}
+		};
+		recoverPreview.current = () => void recover();
+		timer = setTimeout(recoverPreview.current, 15_000);
 
-			settle('ready');
+		const load = async () => {
+			try {
+				if (stylesheetHref) {
+					await loadPreviewStylesheet(stylesheetHref);
+				}
+				if (!controller.signal.aborted && !recovering) {
+					await loadFonts();
+					if (!recovering) {
+						clearTimeout(timer);
+						settle('ready');
+					}
+				}
+			} catch {
+				void recover();
+			}
 		};
 
 		void load();
 
 		return () => {
-			cancelled = true;
+			recoverPreview.current = undefined;
+			controller.abort();
 			clearTimeout(timer);
+			if (fallback) {
+				document.fonts.delete(fallback);
+			}
 		};
 	}, [shouldLoad, key, stylesheetHref]);
 
-	// Once visible, CSS handles subset loading as the preview text changes.
-	return result?.key === key ? result.status : 'loading';
+	// Keep the visible preview while checking edits. Once the full-coverage
+	// registry face is active, edits don't need another package check.
+	useEffect(() => {
+		if (status !== 'ready' || coverageText === undefined) {
+			return;
+		}
+		let cancelled = false;
+		void loadFonts().catch(() => {
+			if (!cancelled) {
+				recoverPreview.current?.();
+			}
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [status, coverageText]);
+
+	return status;
 };

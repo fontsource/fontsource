@@ -11,6 +11,7 @@ type FontPreview = Pick<
 
 interface FontSummary extends FontPreview {
 	id: string;
+	languages?: RegistryFamily['languages'];
 	family: string;
 	defSubset: string;
 	category: string;

@@ -5,14 +5,13 @@ import type {
 	GetRegistrySourceCapabilitiesResponse,
 	ListRegistryLanguagesResponse,
 } from '@/generated/api';
+import { getSupportedRegistryPreviewText } from './language/language';
 import {
 	findUnmappedCharacters,
 	getRegistryCharacterGroups,
-	getRegistryPreviewText,
 	getRegistrySourcePreviewStyle,
 	getUnicodeCharacter,
 	type RegistryFamily,
-	selectRegistryPreviewLanguage,
 } from './registry';
 
 const source = (sha256: string, type: 'static' | 'variable', weight: number) =>
@@ -186,25 +185,40 @@ describe('registry preview language', () => {
 		primaryScript: 'Jpan',
 	};
 
-	it('selects a sampled family language matching the primary script', () => {
-		expect(selectRegistryPreviewLanguage(japaneseFamily, languages)?.id).toBe(
-			'ja_Jpan',
-		);
-		expect(getRegistryPreviewText(japaneseFamily, languages)).toBe(
-			'美しい日本語',
-		);
-		expect(getRegistryPreviewText(japaneseFamily, languages, 'long')).toBe(
-			'読みやすい日本語の文章です。',
-		);
+	it('uses the supported script even when the package defaults to Latin', () => {
+		expect(
+			getSupportedRegistryPreviewText(
+				{ ...japaneseFamily, defSubset: 'latin' },
+				'long',
+				languages,
+				{
+					...capabilities,
+					unicodeRange: 'U+65E5, U+672C, U+7F8E, U+8A9E, U+3044, U+3057',
+				},
+			),
+		).toBe('美しい日本語');
+	});
+
+	it('uses mapped symbols instead of an English default for an unmapped script', () => {
+		expect(
+			getSupportedRegistryPreviewText(
+				{ ...family, defSubset: 'latin' },
+				'short',
+				[],
+				{ ...capabilities, unicodeRange: 'U+E001-E003' },
+			),
+		).toBe('\uE001\uE002\uE003');
 	});
 
 	it('keeps the reviewed family sample authoritative', () => {
 		expect(
-			getRegistryPreviewText(
+			getSupportedRegistryPreviewText(
 				{
 					...japaneseFamily,
+					defSubset: 'latin',
 					sampleText: { short: '家族の見本' },
 				},
+				'short',
 				languages,
 			),
 		).toBe('家族の見本');

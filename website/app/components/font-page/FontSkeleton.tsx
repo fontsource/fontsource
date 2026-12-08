@@ -9,6 +9,7 @@ interface FontSkeletonProps {
 	weight?: number;
 	weights?: number[];
 	style?: string;
+	text?: string;
 	className?: string;
 	children: ReactNode;
 }
@@ -19,6 +20,7 @@ export const FontSkeleton = ({
 	weight,
 	weights,
 	style,
+	text,
 	className,
 	children,
 }: FontSkeletonProps) => {
@@ -30,6 +32,7 @@ export const FontSkeleton = ({
 		family,
 		weights: observedWeights,
 		style,
+		text,
 	});
 
 	return (

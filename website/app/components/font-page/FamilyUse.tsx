@@ -10,6 +10,7 @@ import { PackageManagerCode } from '@/components/code/PackageManagerCode';
 import { IconDownload, IconExternal } from '@/components/icons';
 import type { GetVariableFontResponse } from '@/generated/api';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
+import { publishedDownloadQuery } from '@/utils/download';
 import {
 	fontWeightNames,
 	formatFontLabel,
@@ -401,7 +402,7 @@ export const FamilyUse = ({
 						<div className={classes.downloadAction}>
 							<a
 								className={classes.primaryButton}
-								href={`/fonts/${metadata.id}/download`}
+								href={`/fonts/${metadata.id}/download?${publishedDownloadQuery({ static: packages.static?.version, variable: packages.variable?.version })}`}
 								target="_blank"
 								rel="noreferrer"
 							>

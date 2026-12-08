@@ -1824,6 +1824,6 @@
 			}
 		}
 	],
-	"status": "active",
+	"status": "deprecated",
 	"tags": []
 }

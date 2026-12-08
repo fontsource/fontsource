@@ -51,7 +51,6 @@ export default function GlyphsPage() {
 	const {
 		metadata,
 		previewStylesheet,
-		variable,
 		registry,
 		symbols,
 		capabilities,
@@ -59,12 +58,7 @@ export default function GlyphsPage() {
 	} = useLoaderData<typeof loader>();
 
 	return (
-		<FamilyPageShell
-			metadata={metadata}
-			registry={registry}
-			variable={variable}
-			tabsValue="glyphs"
-		>
+		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="glyphs">
 			<link rel="stylesheet" href={previewStylesheet} />
 			<CharacterExplorer
 				key={metadata.id}

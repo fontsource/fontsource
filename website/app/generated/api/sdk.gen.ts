@@ -566,8 +566,14 @@ export const getCssFile = <ThrowOnError extends boolean = true>(parameters: {
  */
 export const downloadFont = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
+    static?: string;
+    variable?: string;
 }, options?: Options<never, ThrowOnError>): RequestResult<DownloadFontResponses, DownloadFontErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'id' }] }]);
+    const params = buildClientParams([parameters], [{ args: [
+                { in: 'path', key: 'id' },
+                { in: 'query', key: 'static' },
+                { in: 'query', key: 'variable' }
+            ] }]);
     return (options?.client ?? client).get<DownloadFontResponses, DownloadFontErrors, ThrowOnError, 'data'>({
         responseStyle: 'data',
         url: '/v1/download/{id}',
