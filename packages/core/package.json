@@ -26,8 +26,8 @@
 		"./package.json": "./package.json"
 	},
 	"dependencies": {
-		"@glypht/bundler-utils": "0.0.10",
-		"@glypht/core": "0.0.10"
+		"@glypht/bundler-utils": "1.0.0",
+		"@glypht/core": "1.0.0"
 	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:",
