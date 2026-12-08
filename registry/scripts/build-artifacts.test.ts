@@ -164,6 +164,23 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		await expect(
 			buildArtifacts(['abel'], { inputs, out, upload: true }),
 		).rejects.toThrow('Existing artifact does not match');
+		// A conflicting immutable object holds back only its own family.
+		await mkdir(join(inputs, 'sibling/sources'), { recursive: true });
+		await writeFile(join(inputs, 'sibling/sources', sha256), source);
+		await writeFile(
+			join(inputs, 'sibling/snapshot.json'),
+			JSON.stringify({
+				revision: 'a'.repeat(40),
+				families: [{ ...family, id: 'sibling' }],
+				subsets: { latin: { id: 'latin', ranges: [['41', '42']] } },
+			}),
+		);
+		uploaded.length = 0;
+		await expect(
+			buildArtifacts(['abel', 'sibling'], { inputs, out, upload: true }),
+		).rejects.toThrow('Failed artifact families: abel');
+		expect(uploaded).not.toContain('prepared/abel/current.json');
+		expect(uploaded).toContain('prepared/sibling/current.json');
 		await writeFile(join(prefix, first.files[0].path), 'corrupt');
 		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
 			'artifact integrity mismatch',
