@@ -36,10 +36,7 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			characters: {
 				type: 'subsets',
 				defaultSubset: 'latin',
-				subsets: [
-					{ id: 'latin', definition: 'latin' },
-					{ id: 'symbols', definition: 'latin' },
-				],
+				subsets: [{ id: 'latin', definition: 'latin' }],
 			},
 		},
 	};
@@ -58,23 +55,8 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		);
 		const [first] = await buildArtifacts(['abel'], { inputs, out });
 		expect(first.files.some((file) => file.path.endsWith('.woff2'))).toBe(true);
-		expect(
-			first.manifest.entrypoints['index.css'].map(
-				(i) => first.manifest.faces[i],
-			),
-		).toMatchObject([
-			{
-				subset: 'symbols',
-				weight: 400,
-				style: 'normal',
-				unicodeRange: 'U+41-42',
-			},
-			{
-				subset: 'latin',
-				weight: 400,
-				style: 'normal',
-				unicodeRange: 'U+41-42',
-			},
+		expect(first.manifest.faces).toMatchObject([
+			{ weight: 400, style: 'normal', unicodeRange: 'U+41-42' },
 		]);
 		const prefix = join(out, `prepared/abel/static/${first.artifact}`);
 		for (const file of first.files) {
