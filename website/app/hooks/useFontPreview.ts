@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
-import { loadSpecimenFonts } from '@/utils/load-specimen-fonts';
 import { loadPreviewStylesheet } from '@/utils/preview-stylesheet';
 import {
 	createRegistryCodepointMatcher,
@@ -58,7 +57,20 @@ export const useFontPreview = ({
 
 	// Read the latest text when CSS arrives without restarting the load on edits.
 	const loadFonts = useEffectEvent(async () => {
-		await loadSpecimenFonts(fonts, text);
+		// Normal CSS matching requests only the faces needed for these glyphs;
+		// FontFaceSet.load also requests unused faces with overlapping ranges.
+		const context = document.createElement('canvas').getContext('2d');
+		if (!context) {
+			throw new Error('Unable to measure font preview');
+		}
+		for (const font of fonts) {
+			context.font = font;
+			context.measureText(text);
+		}
+		await document.fonts.ready;
+		if (!stylesheetHref && !checkCoverage) {
+			return;
+		}
 		const faces = [...document.fonts].filter(
 			(face) =>
 				face.status === 'loaded' &&

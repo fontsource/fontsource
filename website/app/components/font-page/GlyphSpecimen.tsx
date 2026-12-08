@@ -2,7 +2,6 @@ import { useIsomorphicEffect } from '@mantine/hooks';
 import type { CSSProperties } from 'react';
 import { useRef, useState } from 'react';
 
-import { loadSpecimenFonts } from '@/utils/load-specimen-fonts';
 import classes from './CharacterExplorer.module.css';
 
 interface GlyphSpecimenProps {
@@ -100,16 +99,13 @@ export const GlyphSpecimen = ({
 	useIsomorphicEffect(() => {
 		setMetrics(undefined);
 		let cancelled = false;
-		const updateMetrics = () => {
+		// Lay out the rendered glyph so the browser requests its matching face.
+		glyphRef.current?.getBBox();
+		void document.fonts.ready.then(() => {
 			if (!cancelled) {
 				setMetrics(measureGlyph(character, canvasFont, showLatinGuides));
 			}
-		};
-
-		void loadSpecimenFonts([canvasFont], character).then(
-			updateMetrics,
-			() => {},
-		);
+		});
 
 		return () => {
 			cancelled = true;
