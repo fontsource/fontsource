@@ -2,6 +2,7 @@ import { useIsomorphicEffect } from '@mantine/hooks';
 import type { CSSProperties } from 'react';
 import { useRef, useState } from 'react';
 
+import { loadSpecimenFonts } from '@/utils/load-specimen-fonts';
 import classes from './CharacterExplorer.module.css';
 
 interface GlyphSpecimenProps {
@@ -105,9 +106,10 @@ export const GlyphSpecimen = ({
 			}
 		};
 
-		void document.fonts
-			.load(canvasFont, character)
-			.then(updateMetrics, () => {});
+		void loadSpecimenFonts([canvasFont], character).then(
+			updateMetrics,
+			() => {},
+		);
 
 		return () => {
 			cancelled = true;

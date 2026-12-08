@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
+import { loadSpecimenFonts } from '@/utils/load-specimen-fonts';
 import { loadPreviewStylesheet } from '@/utils/preview-stylesheet';
 import {
 	createRegistryCodepointMatcher,
@@ -57,9 +58,15 @@ export const useFontPreview = ({
 
 	// Read the latest text when CSS arrives without restarting the load on edits.
 	const loadFonts = useEffectEvent(async () => {
-		const faces = (
-			await Promise.all(fonts.map((font) => document.fonts.load(font, text)))
-		).flat();
+		await loadSpecimenFonts(fonts, text);
+		const faces = [...document.fonts].filter(
+			(face) =>
+				face.status === 'loaded' &&
+				face.family.replace(/^(['"])(.*)\1$/, '$2') === family,
+		);
+		if (stylesheetHref && text.trim() && !faces.length) {
+			throw new Error('Preview font did not load');
+		}
 		if (checkCoverage) {
 			const matches = faces.map(createRegistryCodepointMatcher);
 			if (
