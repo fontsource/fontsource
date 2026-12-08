@@ -33,7 +33,16 @@ export async function buildFamily(
 	let characters: FontBuildCharacters = 'all';
 	if (distribution.characters.type === 'subsets') {
 		const selection = distribution.characters;
-		characters = selection.subsets.map(({ id, definition }) => ({
+		// Later @font-face rules win overlapping ranges. Prefer the declared
+		// default for ordinary bundles, without disturbing numbered slice order.
+		const subsets = selection.slicing
+			? selection.subsets
+			: selection.subsets.toSorted(
+					(a, b) =>
+						Number(a.id === selection.defaultSubset) -
+						Number(b.id === selection.defaultSubset),
+				);
+		characters = subsets.map(({ id, definition }) => ({
 			subset: id,
 			codepoints: expandRanges(inputs.subsets[definition].ranges),
 		}));
