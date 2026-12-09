@@ -47,6 +47,8 @@ jobs:
           git clone --no-checkout --single-branch https://github.com/googlefonts/nam-files.git "$RUNNER_TEMP/nam-files"
           git clone --filter=blob:none --sparse --single-branch https://github.com/fontsource/font-files.git "$RUNNER_TEMP/font-files"
           git -C "$RUNNER_TEMP/font-files" sparse-checkout set sources
+          # Freeze the CSS ranges absent from NAM before offline registry generation.
+          node registry/scripts/google-emoji.ts "$RUNNER_TEMP/google-fonts" registry/data
           # Record immutable upstream commits instead of moving branch names.
           REGISTRY_SYNC_SUMMARY="$GITHUB_STEP_SUMMARY" pnpm --filter '@fontsource-utils/registry' generate \
             "$RUNNER_TEMP/google-fonts" \

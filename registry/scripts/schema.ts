@@ -322,12 +322,19 @@ export const subsetDefinitionSchema = z.strictObject({
 			}),
 		)
 		.optional(),
-	source: z.strictObject({
-		upstream: z.literal('namFiles'),
-		revision: revisionSchema,
-		path: sourcePathSchema,
-		sha256: sha256Schema,
-	}),
+	source: z.discriminatedUnion('upstream', [
+		z.strictObject({
+			upstream: z.literal('namFiles'),
+			revision: revisionSchema,
+			path: sourcePathSchema,
+			sha256: sha256Schema,
+		}),
+		z.strictObject({
+			upstream: z.literal('googleFontsCss'),
+			url: z.url(),
+			sha256: sha256Schema,
+		}),
+	]),
 });
 
 export const axisRegistrySchema = z.record(

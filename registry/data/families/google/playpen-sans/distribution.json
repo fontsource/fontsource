@@ -1,6 +1,10 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"slicing": {
+			"definition": "playpen-sans-emoji-web",
+			"subset": "emoji"
+		},
 		"subsets": [
 			{
 				"definition": "cyrillic",
@@ -9,6 +13,10 @@
 			{
 				"definition": "cyrillic-ext",
 				"id": "cyrillic-ext"
+			},
+			{
+				"definition": "playpen-sans-emoji",
+				"id": "emoji"
 			},
 			{
 				"definition": "greek",

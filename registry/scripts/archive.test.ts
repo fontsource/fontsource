@@ -67,6 +67,7 @@ describe('registry source archive', () => {
 				'axes.json',
 				'languages.json',
 				'taxonomy.json',
+				'google-web',
 				'subsets',
 				...FAMILY_KEYS.map((key) => `families/${key}`),
 			].map((path) =>

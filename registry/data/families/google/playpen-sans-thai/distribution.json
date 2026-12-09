@@ -1,7 +1,15 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"slicing": {
+			"definition": "playpen-sans-thai-emoji-web",
+			"subset": "emoji"
+		},
 		"subsets": [
+			{
+				"definition": "playpen-sans-thai-emoji",
+				"id": "emoji"
+			},
 			{
 				"definition": "latin",
 				"id": "latin"

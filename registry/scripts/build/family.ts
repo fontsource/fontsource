@@ -35,7 +35,8 @@ export async function buildFamily(
 		const selection = distribution.characters;
 		// Later @font-face rules win overlapping ranges. Prefer the declared
 		// default for ordinary bundles, without disturbing numbered slice order.
-		const subsets = selection.slicing
+		const emojiSlices = selection.slicingSubset === 'emoji';
+		const subsets = selection.slicing && !emojiSlices
 			? selection.subsets
 			: selection.subsets.toSorted(
 					(a, b) =>
@@ -51,13 +52,13 @@ export async function buildFamily(
 			const subset = selection.slicingSubset;
 			if (!slices?.length || !subset)
 				throw new Error(`${family.id}: incomplete slicing definition`);
-			characters.push(
-				...slices.map((slice) => ({
+			const sliced = slices.map((slice) => ({
 					subset,
 					sliceIndex: Number(slice.id),
 					codepoints: expandRanges(slice.ranges),
-				})),
-			);
+				}));
+			// Google lists emoji slices before named text faces (digits and spaces overlap).
+			characters = emojiSlices ? [...sliced, ...characters] : [...characters, ...sliced];
 		}
 	}
 	const targets: FontBuildTarget[] = variable
