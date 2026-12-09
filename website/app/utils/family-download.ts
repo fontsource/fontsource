@@ -6,13 +6,16 @@ import type { RegistryFamily } from './registry';
 
 export type PackageVersions = ListPublishedPackagesResponse[string];
 
-async function readDesktopFont(source: RegistryFamily['sources'][number]) {
+async function readDesktopFont(
+	source: RegistryFamily['sources'][number],
+	signal?: AbortSignal,
+) {
 	const digest = source.sha256.replace(/../g, (hex) =>
 		String.fromCharCode(Number.parseInt(hex, 16)),
 	);
 	const response = await fetch(
 		new URL(source.downloadUrl, 'https://api.fontsource.org'),
-		{ integrity: `sha256-${btoa(digest)}` },
+		{ integrity: `sha256-${btoa(digest)}`, signal },
 	);
 	if (!response.ok) {
 		throw new Error(`Original font unavailable: ${source.filename}`);
@@ -20,10 +23,15 @@ async function readDesktopFont(source: RegistryFamily['sources'][number]) {
 	return new Uint8Array(await response.arrayBuffer());
 }
 
-async function readWebPackage(id: string, kind: string, version: string) {
+async function readWebPackage(
+	id: string,
+	kind: string,
+	version: string,
+	signal?: AbortSignal,
+) {
 	const scope = kind === 'variable' ? '@fontsource-variable' : '@fontsource';
 	const url = `https://registry.npmjs.org/${scope}/${id}/-/${id}-${version}.tgz`;
-	const response = await fetch(url);
+	const response = await fetch(url, { signal });
 	if (!response.ok || !response.body) {
 		throw new Error(`Web package unavailable: ${scope}/${id}@${version}`);
 	}
@@ -35,6 +43,7 @@ async function readWebPackage(id: string, kind: string, version: string) {
 export async function createFamilyArchive(
 	{ id, sources, license }: Pick<RegistryFamily, 'id' | 'sources' | 'license'>,
 	versions: PackageVersions,
+	signal?: AbortSignal,
 ) {
 	const parts: BlobPart[] = [];
 	const zip = new Zip((error, chunk) => {
@@ -56,14 +65,14 @@ export async function createFamilyArchive(
 	for (const source of sources) {
 		add(
 			`desktop/${uniqueFilenames ? source.filename : source.path}`,
-			await readDesktopFont(source),
+			await readDesktopFont(source, signal),
 		);
 	}
 	for (const [kind, version] of Object.entries(versions)) {
 		if (!version) {
 			continue;
 		}
-		const entries = await readWebPackage(id, kind, version);
+		const entries = await readWebPackage(id, kind, version, signal);
 		for (const { header, data } of entries) {
 			if (!data) {
 				continue;

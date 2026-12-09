@@ -7,9 +7,10 @@ import invariant from 'tiny-invariant';
 import { CarbonAd } from '@/components/CarbonAd';
 import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
-import { IconExternal } from '@/components/icons';
+import { IconDownload, IconExternal } from '@/components/icons';
 import type { GetVariableFontResponse } from '@/generated/api';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
+import { publishedDownloadQuery } from '@/utils/download';
 import {
 	fontWeightNames,
 	formatFontLabel,
@@ -17,7 +18,6 @@ import {
 } from '@/utils/font-labels';
 import type { FontPackage } from '@/utils/font-package';
 import type { RegistryFamily } from '@/utils/registry';
-import { FamilyDownload } from './FamilyDownload';
 import classes from './FamilyUse.module.css';
 import {
 	buildFamilyUsageCSS,
@@ -401,13 +401,16 @@ export const FamilyUse = ({
 							</p>
 						</div>
 						<div className={classes.downloadAction}>
-							<FamilyDownload
-								registry={registry}
-								versions={{
-									static: packages.static?.version,
-									variable: packages.variable?.version,
-								}}
-							/>
+							<a
+								className={classes.primaryButton}
+								href={`/fonts/${metadata.id}/download?${publishedDownloadQuery({ static: packages.static?.version, variable: packages.variable?.version })}`}
+								target="_blank"
+								rel="noreferrer"
+							>
+								<IconDownload aria-hidden height={18} stroke="currentColor" />
+								Download complete family (.zip)
+								<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+							</a>
 							<Link
 								className={classes.licenseLink}
 								to={`/fonts/${metadata.id}/about#license`}
