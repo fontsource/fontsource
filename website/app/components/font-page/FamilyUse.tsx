@@ -7,10 +7,9 @@ import invariant from 'tiny-invariant';
 import { CarbonAd } from '@/components/CarbonAd';
 import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
-import { IconDownload, IconExternal } from '@/components/icons';
+import { IconExternal } from '@/components/icons';
 import type { GetVariableFontResponse } from '@/generated/api';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
-import { publishedDownloadQuery } from '@/utils/download';
 import {
 	fontWeightNames,
 	formatFontLabel,
@@ -18,6 +17,7 @@ import {
 } from '@/utils/font-labels';
 import type { FontPackage } from '@/utils/font-package';
 import type { RegistryFamily } from '@/utils/registry';
+import { FamilyDownload } from './FamilyDownload';
 import classes from './FamilyUse.module.css';
 import {
 	buildFamilyUsageCSS,
@@ -25,7 +25,6 @@ import {
 	type FontDisplay,
 	fontDisplays,
 } from './family-use-css';
-import { OriginalFontsDownload } from './OriginalFontsDownload';
 
 interface FamilyUseProps {
 	packages: { static?: FontPackage; variable?: FontPackage };
@@ -391,28 +390,24 @@ export const FamilyUse = ({
 				<Tabs.Panel className={classes.taskPanel} value="download">
 					<div className={classes.downloadPanel}>
 						<div className={classes.downloadDetails}>
-							<h3>Original fonts</h3>
+							<h3>Complete family</h3>
 							<p className={classes.downloadOutcome}>
 								Unmodified source files and their license, with all upstream
 								glyphs, axes and features.
 							</p>
 							<p className={classes.downloadContents}>
-								For self-hosting, choose the versioned web package with
-								optimized fonts and CSS.
+								The same ZIP includes the published web fonts and CSS for
+								self-hosting.
 							</p>
 						</div>
 						<div className={classes.downloadAction}>
-							<OriginalFontsDownload registry={registry} />
-							<a
-								className={classes.licenseLink}
-								href={`/fonts/${metadata.id}/download?${publishedDownloadQuery({ static: packages.static?.version, variable: packages.variable?.version })}`}
-								target="_blank"
-								rel="noreferrer"
-							>
-								<IconDownload aria-hidden height={18} stroke="currentColor" />
-								Download web package (.zip)
-								<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
-							</a>
+							<FamilyDownload
+								registry={registry}
+								versions={{
+									static: packages.static?.version,
+									variable: packages.variable?.version,
+								}}
+							/>
 							<Link
 								className={classes.licenseLink}
 								to={`/fonts/${metadata.id}/about#license`}

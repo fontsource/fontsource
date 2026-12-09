@@ -436,6 +436,9 @@ importers:
       markdown-to-jsx:
         specifier: ^9.10.3
         version: 9.10.3(react@19.3.0)
+      modern-tar:
+        specifier: 0.8.5
+        version: 0.8.5
       posthog-js:
         specifier: ^1.434.5
         version: 1.434.5(@types/react@19.3.0)(react@19.3.0)

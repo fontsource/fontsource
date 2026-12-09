@@ -6,21 +6,21 @@ import { triggerBlobDownload } from '@/utils/download';
 import type { RegistryFamily } from '@/utils/registry';
 import classes from './FamilyUse.module.css';
 
-export function OriginalFontsDownload({
+export function FamilyDownload({
 	registry,
+	versions,
 }: {
 	registry: RegistryFamily;
+	versions: { static?: string; variable?: string };
 }) {
 	const [state, setState] = useState<'idle' | 'loading' | 'failed'>('idle');
 	async function download() {
 		setState('loading');
 		try {
-			const { createOriginalFontArchive } = await import(
-				'@/utils/original-fonts'
-			);
+			const { createFamilyArchive } = await import('@/utils/family-download');
 			triggerBlobDownload(
-				`${registry.id}-originals.zip`,
-				await createOriginalFontArchive(registry),
+				`${registry.id}.zip`,
+				await createFamilyArchive(registry, versions),
 			);
 			setState('idle');
 		} catch {
@@ -37,11 +37,11 @@ export function OriginalFontsDownload({
 				}
 				onClick={download}
 			>
-				Download original fonts (.zip)
+				Download family (.zip)
 			</Button>
 			{state === 'failed' && (
 				<span role="alert">
-					Could not download every original file. Please try again.
+					Could not download the complete family. Please try again.
 				</span>
 			)}
 		</>

@@ -37,6 +37,7 @@
 		"clsx": "^2.1.1",
 		"fallback-font": "^1.0.1",
 		"fflate": "^0.8.3",
+		"modern-tar": "0.8.5",
 		"fumadocs-core": "16.15.12",
 		"fumadocs-mdx": "15.4.3",
 		"instantsearch.js": "^4.117.0",
