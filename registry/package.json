@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"compare-google-web": "node scripts/compare-google-web.ts",
 		"plan-release": "pnpm --filter '@fontsource-utils/cli...' --filter '@fontsource-utils/publish' build && node scripts/release.ts",
 		"artifacts": "pnpm --filter '@fontsource-utils/core' build && node scripts/build-artifacts.ts",
 		"archive": "pnpm --filter '@fontsource-utils/core' build && node scripts/archive.ts",
