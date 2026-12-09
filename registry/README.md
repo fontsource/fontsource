@@ -27,4 +27,12 @@ pnpm --filter '@fontsource-utils/registry' artifacts abel --inputs /tmp/font-inp
 
 Use `--revision` and a fresh input directory to select a different snapshot. The [web assets workflow](../.github/workflows/web-artifacts.yml) uploads with `--skip-current`: a matching published family pointer skips source downloads and compilation. Omit that flag to verify individual objects during an upload. The [font package plan](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
 
+Before promoting a package, compare an unpacked named static or variable face with the equivalent Google CSS2 response:
+
+```sh
+node registry/scripts/compare-google-web.ts /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
+```
+
+The optional baseline is the corresponding unpacked promoted package. Removed root CSS imports, missing Google layout tags or tables, and different axes fail the comparison. The report records both file hashes, byte sizes and cmaps for review; raw cmap differences alone do not establish family-wide glyph loss. The Google response is live: retain the report with the release candidate. Sliced bundles, shaping, browser requests and original-source fidelity require separate checks.
+
 See [`package.json`](./package.json) for the other registry commands, including `check:font-files`, `typecheck`, and `test`.
