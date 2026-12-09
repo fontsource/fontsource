@@ -99,15 +99,13 @@ export const GlyphSpecimen = ({
 	useIsomorphicEffect(() => {
 		setMetrics(undefined);
 		let cancelled = false;
-		const updateMetrics = () => {
+		// Lay out the rendered glyph so the browser requests its matching face.
+		glyphRef.current?.getBBox();
+		void document.fonts.ready.then(() => {
 			if (!cancelled) {
 				setMetrics(measureGlyph(character, canvasFont, showLatinGuides));
 			}
-		};
-
-		void document.fonts
-			.load(canvasFont, character)
-			.then(updateMetrics, () => {});
+		});
 
 		return () => {
 			cancelled = true;

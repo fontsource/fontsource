@@ -22,9 +22,11 @@ interface FontPreviewOptions {
 interface FontPreviewResult {
 	key: string;
 	status: PreviewStatus;
+	checkedText?: string;
 }
 
 const defaultWeights = [400];
+let measurementContext: CanvasRenderingContext2D | null;
 
 export const useFontPreview = ({
 	family,
@@ -57,9 +59,28 @@ export const useFontPreview = ({
 
 	// Read the latest text when CSS arrives without restarting the load on edits.
 	const loadFonts = useEffectEvent(async () => {
-		const faces = (
-			await Promise.all(fonts.map((font) => document.fonts.load(font, text)))
-		).flat();
+		// Normal CSS matching requests only the faces needed for these glyphs;
+		// FontFaceSet.load also requests unused faces with overlapping ranges.
+		measurementContext ??= document.createElement('canvas').getContext('2d');
+		if (!measurementContext) {
+			throw new Error('Unable to measure font preview');
+		}
+		for (const font of fonts) {
+			measurementContext.font = font;
+			measurementContext.measureText(text);
+		}
+		await document.fonts.ready;
+		if (!stylesheetHref && !checkCoverage) {
+			return;
+		}
+		const faces = [...document.fonts].filter(
+			(face) =>
+				face.status === 'loaded' &&
+				face.family.replace(/^(['"])(.*)\1$/, '$2') === family,
+		);
+		if (stylesheetHref && text.trim() && !faces.length) {
+			throw new Error('Preview font did not load');
+		}
 		if (checkCoverage) {
 			const matches = faces.map(createRegistryCodepointMatcher);
 			if (
@@ -69,6 +90,7 @@ export const useFontPreview = ({
 			) {
 				throw new Error('Preview text is outside the package CSS ranges');
 			}
+			return text;
 		}
 	});
 	const loadFallbackFont = useEffectEvent((signal: AbortSignal) =>
@@ -82,9 +104,9 @@ export const useFontPreview = ({
 
 		const controller = new AbortController();
 		let fallback: FontFace | undefined;
-		const settle = (status: PreviewStatus) => {
+		const settle = (status: PreviewStatus, checkedText?: string) => {
 			if (!controller.signal.aborted) {
-				setResult({ key, status });
+				setResult({ key, status, checkedText });
 			}
 		};
 
@@ -121,10 +143,10 @@ export const useFontPreview = ({
 					await loadPreviewStylesheet(stylesheetHref);
 				}
 				if (!controller.signal.aborted && !recovering) {
-					await loadFonts();
+					const checkedText = await loadFonts();
 					if (!recovering) {
 						clearTimeout(timer);
-						settle('ready');
+						settle('ready', checkedText);
 					}
 				}
 			} catch {
@@ -147,7 +169,11 @@ export const useFontPreview = ({
 	// Keep the visible preview while checking edits. Once the full-coverage
 	// registry face is active, edits don't need another package check.
 	useEffect(() => {
-		if (status !== 'ready' || coverageText === undefined) {
+		if (
+			status !== 'ready' ||
+			coverageText === undefined ||
+			result?.checkedText === coverageText
+		) {
 			return;
 		}
 		let cancelled = false;
@@ -159,7 +185,7 @@ export const useFontPreview = ({
 		return () => {
 			cancelled = true;
 		};
-	}, [status, coverageText]);
+	}, [status, coverageText, result?.checkedText]);
 
 	return status;
 };
