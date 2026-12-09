@@ -19,6 +19,8 @@ Each `data/families/<provider>/<id>/distribution.json` defines the public varian
 
 ## Build and release
 
+Web packages use the pinned subsetter’s shaping defaults and retain lining, oldstyle, proportional and tabular numerals when the source provides them. Generated CSS does not turn these features on. Other discretionary alternates are not guaranteed in a web subset; original font files retain the full upstream feature set.
+
 The [archive workflow](../.github/workflows/registry-archive.yml) makes validated snapshots available to the API. To build web assets for one family from a snapshot without uploading anything:
 
 ```sh

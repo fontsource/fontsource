@@ -95,7 +95,7 @@ export async function buildFamily(
 		characters,
 		formats: ['woff2'],
 		...overrides,
-		// Keep lining, proportional and tabular figure alternates available to CSS.
-		featureSettings: { lnum: true, pnum: true, tnum: true, ...overrides.featureSettings },
+		// Retain CSS numeral alternates without enabling them in stylesheets.
+		featureSettings: { lnum: true, onum: true, pnum: true, tnum: true, ...overrides.featureSettings },
 	});
 }
