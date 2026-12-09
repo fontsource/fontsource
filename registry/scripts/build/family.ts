@@ -95,7 +95,7 @@ export async function buildFamily(
 		characters,
 		formats: ['woff2'],
 		...overrides,
-		// Preserve CSS proportional-nums and tabular-nums without enabling either in CSS.
-		featureSettings: { pnum: true, tnum: true, ...overrides.featureSettings },
+		// Retain CSS numeral alternates without enabling them in stylesheets.
+		featureSettings: { lnum: true, onum: true, pnum: true, tnum: true, ...overrides.featureSettings },
 	});
 }
