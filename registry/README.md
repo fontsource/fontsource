@@ -15,7 +15,7 @@ pnpm --filter '@fontsource-utils/registry' generate \
 pnpm --filter '@fontsource-utils/registry' validate
 ```
 
-NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, weekly sync freezes the numbered faces from Google's modern CSS2 response in `data/google-web/`. Registry generation replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The named `emoji` import combines the slices. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
+NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `node registry/scripts/google-emoji.ts <google-fonts-checkout> registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The named `emoji` import combines the slices. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
 
 Each `data/families/<provider>/<id>/distribution.json` defines the public variants and subsets. Google sync follows upstream font revisions and reports removed weights, styles, and axis bundles in the job summary. See the [schema](./scripts/schema.ts) and [validator](./scripts/validator.ts) for the record format and checks.
 
