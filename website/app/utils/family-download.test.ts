@@ -6,7 +6,7 @@ import { expect, it, vi } from 'vitest';
 
 import { createFamilyArchive } from './family-download';
 
-it('packs the exact source, not the preview, and rejects changed bytes', async () => {
+it('keeps desktop originals and self-hostable web packages in one ZIP', async () => {
 	const bytes = Uint8Array.of(0, 1, 2, 255);
 	const source = {
 		type: 'static' as const,
@@ -50,13 +50,8 @@ it('packs the exact source, not the preview, and rejects changed bytes', async (
 				? Promise.resolve(new Response(gzipSync(tar) as BodyInit))
 				: fetchSource(url, options),
 		);
-	const archive = unzipSync(
-		new Uint8Array(
-			await (
-				await createFamilyArchive(family, { static: '5.3.1' })
-			).arrayBuffer(),
-		),
-	);
+	const zip = await createFamilyArchive(family, { static: '5.3.1' });
+	const archive = unzipSync(new Uint8Array(await zip.arrayBuffer()));
 	expect(archive['desktop/Regular.ttf']).toEqual(bytes);
 	expect(archive['web/static/files/example.woff2']).toEqual(bytes);
 	expect(strFromU8(archive['web/static/index.css'])).toBe(css);

@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { IconDownload } from '@/components/icons';
 import { triggerBlobDownload } from '@/utils/download';
+import type { PackageVersions } from '@/utils/family-download';
 import type { RegistryFamily } from '@/utils/registry';
 import classes from './FamilyUse.module.css';
 
@@ -11,7 +12,7 @@ export function FamilyDownload({
 	versions,
 }: {
 	registry: RegistryFamily;
-	versions: { static?: string; variable?: string };
+	versions: PackageVersions;
 }) {
 	const [state, setState] = useState<'idle' | 'loading' | 'failed'>('idle');
 	async function download() {

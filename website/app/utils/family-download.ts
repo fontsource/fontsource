@@ -1,11 +1,40 @@
 import { strToU8, Zip, ZipPassThrough } from 'fflate';
 import { unpackTar } from 'modern-tar';
 
+import type { ListPublishedPackagesResponse } from '@/generated/api';
 import type { RegistryFamily } from './registry';
+
+export type PackageVersions = ListPublishedPackagesResponse[string];
+
+async function readDesktopFont(source: RegistryFamily['sources'][number]) {
+	const digest = source.sha256.replace(/../g, (hex) =>
+		String.fromCharCode(Number.parseInt(hex, 16)),
+	);
+	const response = await fetch(
+		new URL(source.downloadUrl, 'https://api.fontsource.org'),
+		{ integrity: `sha256-${btoa(digest)}` },
+	);
+	if (!response.ok) {
+		throw new Error(`Original font unavailable: ${source.filename}`);
+	}
+	return new Uint8Array(await response.arrayBuffer());
+}
+
+async function readWebPackage(id: string, kind: string, version: string) {
+	const scope = kind === 'variable' ? '@fontsource-variable' : '@fontsource';
+	const url = `https://registry.npmjs.org/${scope}/${id}/-/${id}-${version}.tgz`;
+	const response = await fetch(url);
+	if (!response.ok || !response.body) {
+		throw new Error(`Web package unavailable: ${scope}/${id}@${version}`);
+	}
+	return unpackTar(response.body.pipeThrough(new DecompressionStream('gzip')), {
+		strict: true,
+	});
+}
 
 export async function createFamilyArchive(
 	{ id, sources, license }: Pick<RegistryFamily, 'id' | 'sources' | 'license'>,
-	versions: { static?: string; variable?: string },
+	versions: PackageVersions,
 ) {
 	const parts: BlobPart[] = [];
 	const zip = new Zip((error, chunk) => {
@@ -25,39 +54,16 @@ export async function createFamilyArchive(
 		new Set(sources.map((s) => s.filename.toLowerCase())).size ===
 		sources.length;
 	for (const source of sources) {
-		const digest = btoa(
-			String.fromCharCode(
-				...(source.sha256.match(/../g) ?? []).map((pair) =>
-					Number.parseInt(pair, 16),
-				),
-			),
-		);
-		const response = await fetch(
-			new URL(source.downloadUrl, 'https://api.fontsource.org'),
-			{ integrity: `sha256-${digest}` },
-		);
-		if (!response.ok) {
-			throw new Error(`Original font unavailable: ${source.filename}`);
-		}
 		add(
 			`desktop/${uniqueFilenames ? source.filename : source.path}`,
-			new Uint8Array(await response.arrayBuffer()),
+			await readDesktopFont(source),
 		);
 	}
 	for (const [kind, version] of Object.entries(versions)) {
 		if (!version) {
 			continue;
 		}
-		const scope = kind === 'variable' ? '@fontsource-variable' : '@fontsource';
-		const url = `https://registry.npmjs.org/${scope}/${id}/-/${id}-${version}.tgz`;
-		const response = await fetch(url);
-		if (!response.ok || !response.body) {
-			throw new Error(`Web package unavailable: ${scope}/${id}@${version}`);
-		}
-		const entries = await unpackTar(
-			response.body.pipeThrough(new DecompressionStream('gzip')),
-			{ strict: true },
-		);
+		const entries = await readWebPackage(id, kind, version);
 		for (const { header, data } of entries) {
 			if (!data) {
 				continue;
@@ -68,7 +74,7 @@ export async function createFamilyArchive(
 				!path.length ||
 				path.some(
 					(part) =>
-						!part || part === '..' || part === '.' || /[\\\\:]/.test(part),
+						!part || part === '..' || part === '.' || /[\\:]/.test(part),
 				)
 			) {
 				throw new Error('Invalid package path');
