@@ -4,7 +4,7 @@ import { unpackTar } from 'modern-tar';
 import type { ListPublishedPackagesResponse } from '@/generated/api';
 import type { RegistryFamily } from './registry';
 
-export type PackageVersions = ListPublishedPackagesResponse[string];
+type PackageVersions = ListPublishedPackagesResponse[string];
 
 async function readDesktopFont(
 	source: RegistryFamily['sources'][number],
