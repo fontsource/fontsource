@@ -38,6 +38,7 @@ import {
 } from '@/utils/registry';
 import classes from './FamilyAbout.module.css';
 import { FontSkeleton } from './FontSkeleton';
+import { OriginalFontsDownload } from './OriginalFontsDownload';
 import { RegistryMarkdown } from './RegistryMarkdown';
 import { SearchableLanguageList } from './SearchableLanguageList';
 import { SearchableMetadataList } from './SearchableMetadataList';
@@ -698,6 +699,7 @@ export const FamilyAbout = ({
 
 				{sources.length > 0 && (
 					<div className={classes.sourceFiles}>
+						<OriginalFontsDownload registry={registry} />
 						<ul aria-label="Source files">
 							{sources.map((source) => (
 								<SourceFileItem

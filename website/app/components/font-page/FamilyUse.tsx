@@ -25,6 +25,7 @@ import {
 	type FontDisplay,
 	fontDisplays,
 } from './family-use-css';
+import { OriginalFontsDownload } from './OriginalFontsDownload';
 
 interface FamilyUseProps {
 	packages: { static?: FontPackage; variable?: FontPackage };
@@ -390,24 +391,26 @@ export const FamilyUse = ({
 				<Tabs.Panel className={classes.taskPanel} value="download">
 					<div className={classes.downloadPanel}>
 						<div className={classes.downloadDetails}>
-							<h3>Complete family (.zip)</h3>
+							<h3>Original fonts</h3>
 							<p className={classes.downloadOutcome}>
-								Ready for design apps, desktop use, and self-hosting.
+								Unmodified source files and their license, with all upstream
+								glyphs, axes and features.
 							</p>
 							<p className={classes.downloadContents}>
-								Includes the published font files, desktop conversions, CSS, and
-								the original license.
+								For self-hosting, choose the versioned web package with
+								optimized fonts and CSS.
 							</p>
 						</div>
 						<div className={classes.downloadAction}>
+							<OriginalFontsDownload registry={registry} />
 							<a
-								className={classes.primaryButton}
+								className={classes.licenseLink}
 								href={`/fonts/${metadata.id}/download?${publishedDownloadQuery({ static: packages.static?.version, variable: packages.variable?.version })}`}
 								target="_blank"
 								rel="noreferrer"
 							>
 								<IconDownload aria-hidden height={18} stroke="currentColor" />
-								Download complete family (.zip)
+								Download web package (.zip)
 								<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
 							</a>
 							<Link
