@@ -57,10 +57,10 @@ it('packs the exact source, not the preview, and rejects changed bytes', async (
 			).arrayBuffer(),
 		),
 	);
-	expect(archive['originals/ofl/example/Regular.ttf']).toEqual(bytes);
+	expect(archive['desktop/Regular.ttf']).toEqual(bytes);
 	expect(archive['web/static/files/example.woff2']).toEqual(bytes);
 	expect(strFromU8(archive['web/static/index.css'])).toBe(css);
-	expect(strFromU8(archive['originals/LICENSE.txt'])).toBe(family.license.text);
+	expect(strFromU8(archive['desktop/LICENSE.txt'])).toBe(family.license.text);
 	source.downloadUrl = source.previewUrl;
 	await expect(createFamilyArchive(family, {})).rejects.toThrow();
 });

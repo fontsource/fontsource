@@ -392,12 +392,12 @@ export const FamilyUse = ({
 						<div className={classes.downloadDetails}>
 							<h3>Complete family</h3>
 							<p className={classes.downloadOutcome}>
-								Unmodified source files and their license, with all upstream
-								glyphs, axes and features.
+								Open <code>desktop/</code> to install the original fonts for use
+								in design apps.
 							</p>
 							<p className={classes.downloadContents}>
-								The same ZIP includes the published web fonts and CSS for
-								self-hosting.
+								Use <code>web/</code> for self-hosting with optimized fonts and
+								CSS.
 							</p>
 						</div>
 						<div className={classes.downloadAction}>

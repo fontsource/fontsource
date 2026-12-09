@@ -20,7 +20,10 @@ export async function createFamilyArchive(
 		zip.add(file);
 		file.push(bytes, true);
 	}
-	add('originals/LICENSE.txt', strToU8(license.text));
+	add('desktop/LICENSE.txt', strToU8(license.text));
+	const uniqueFilenames =
+		new Set(sources.map((s) => s.filename.toLowerCase())).size ===
+		sources.length;
 	for (const source of sources) {
 		const digest = btoa(
 			String.fromCharCode(
@@ -37,7 +40,7 @@ export async function createFamilyArchive(
 			throw new Error(`Original font unavailable: ${source.filename}`);
 		}
 		add(
-			`originals/${source.path}`,
+			`desktop/${uniqueFilenames ? source.filename : source.path}`,
 			new Uint8Array(await response.arrayBuffer()),
 		);
 	}
