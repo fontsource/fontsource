@@ -30,7 +30,7 @@ Use `--revision` and a fresh input directory to select a different snapshot. The
 Before promoting a package, compare an unpacked named static or variable face with the equivalent Google CSS2 response:
 
 ```sh
-node registry/scripts/compare-google-web.ts /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
+pnpm --dir registry compare-google-web /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
 ```
 
 The optional baseline is the corresponding unpacked promoted package. Removed root CSS imports, missing Google layout tags or tables, and different axes fail the comparison. The report records both file hashes, byte sizes and cmaps for review; raw cmap differences alone do not establish family-wide glyph loss. The Google response is live: retain the report with the release candidate. Sliced bundles, shaping, browser requests and original-source fidelity require separate checks.
