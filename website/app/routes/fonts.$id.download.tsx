@@ -1,22 +1,22 @@
-import { env } from 'cloudflare:workers';
 import { Button, Center, Flex, Loader, Text, Title } from '@mantine/core';
 import { IconCircleCheck } from '@tabler/icons-react';
-import { useEffect, useRef } from 'react';
+import { validateStrict } from 'compare-versions';
+import { useEffect, useRef, useState } from 'react';
 import type {
 	HeadersFunction,
 	LoaderFunctionArgs,
 	MetaFunction,
 } from 'react-router';
-import { redirect, useLoaderData, useRevalidator } from 'react-router';
+import { redirect, useLoaderData } from 'react-router';
 import invariant from 'tiny-invariant';
 
 import { CarbonAd } from '@/components/CarbonAd';
 import styles from '@/components/ErrorBoundary.module.css';
-import { listPublishedPackages } from '@/generated/api';
+import { getRegistryFamily, listPublishedPackages } from '@/generated/api';
 import classes from '@/styles/download.module.css';
-import { throwApiResponseError } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import { publishedDownloadQuery } from '@/utils/download';
+import { loadRequiredRegistryData } from '@/utils/registry-request.server';
 
 export const meta: MetaFunction = () => [
 	{ title: 'Preparing Download | Fontsource' },
@@ -41,59 +41,59 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		}
 		return redirect(`${url.pathname}?${publishedDownloadQuery(entry)}`);
 	}
-	const downloadUrl = `https://api.fontsource.org/v1/download/${encodeURIComponent(id)}?${publishedDownloadQuery(versions)}`;
-	const response = await env.API.fetch(downloadUrl, { signal: request.signal });
-
-	if (response.status === 202) {
-		await response.body?.cancel();
-		return {
-			state: 'building' as const,
-			retryAfter: Number(response.headers.get('Retry-After')) || 3,
-		};
+	for (const version of Object.values(versions)) {
+		if (version !== undefined && !validateStrict(version)) {
+			throw new Response('Invalid package version', { status: 400 });
+		}
 	}
-
-	if (!response.ok) {
-		await throwApiResponseError(response, downloadUrl);
-	}
-	await response.body?.cancel();
-
-	const redirectUrl = new URL(downloadUrl);
-	const etag = response.headers.get('ETag');
-	if (etag) {
-		redirectUrl.searchParams.set('etag', etag);
-	}
-
-	return { state: 'ready' as const, downloadUrl: redirectUrl.toString() };
+	const family = await loadRequiredRegistryData(
+		getRegistryFamily({ id }, { signal: request.signal }),
+		request.signal,
+		'Font registry record',
+	);
+	return { family, versions };
 };
 
 export default function Download() {
-	const download = useLoaderData<typeof loader>();
-	const { revalidate, state } = useRevalidator();
-	const startedDownload = useRef(false);
-
+	const { family, versions } = useLoaderData<typeof loader>();
+	const [url, setUrl] = useState<string>();
+	const [failed, setFailed] = useState(false);
+	const link = useRef<HTMLAnchorElement>(null);
 	useEffect(() => {
-		if (download.state === 'ready') {
-			if (startedDownload.current) {
-				return;
+		const controller = new AbortController();
+		let objectUrl: string | undefined;
+		setUrl(undefined);
+		setFailed(false);
+		async function prepare() {
+			const { createFamilyArchive } = await import('@/utils/family-download');
+			const blob = await createFamilyArchive(
+				family,
+				versions,
+				controller.signal,
+			);
+			if (!controller.signal.aborted) {
+				objectUrl = URL.createObjectURL(blob);
+				setUrl(objectUrl);
 			}
-
-			startedDownload.current = true;
-			window.location.replace(download.downloadUrl);
-			return;
 		}
-
-		if (state !== 'idle') {
-			return;
+		void prepare().catch(() => {
+			if (!controller.signal.aborted) {
+				setFailed(true);
+			}
+		});
+		return () => {
+			controller.abort();
+			if (objectUrl) {
+				URL.revokeObjectURL(objectUrl);
+			}
+		};
+	}, [family, versions]);
+	useEffect(() => {
+		if (url) {
+			link.current?.click();
 		}
-
-		const timeout = setTimeout(() => {
-			void revalidate();
-		}, download.retryAfter * 1000);
-
-		return () => clearTimeout(timeout);
-	}, [download, revalidate, state]);
-
-	const isReady = download.state === 'ready';
+	}, [url]);
+	const isReady = Boolean(url);
 
 	return (
 		<Center className={styles.container}>
@@ -116,19 +116,33 @@ export default function Download() {
 							stroke={1.75}
 						/>
 					) : (
-						<Loader size={48} aria-hidden />
+						!failed && <Loader size={48} aria-hidden />
 					)}
 					<Title order={1} className={styles.title}>
-						{isReady ? 'Your download is ready' : 'Preparing your download'}
+						{failed
+							? 'Could not prepare your download'
+							: isReady
+								? 'Your download is ready'
+								: 'Preparing your download'}
 					</Title>
 					<Text className={styles.description}>
-						{isReady
-							? 'Your download should start automatically. If it does not, use the button below.'
-							: 'New font versions can take up to a minute to prepare. You can keep browsing in the original tab.'}
+						{failed
+							? 'Please try preparing the complete family again.'
+							: isReady
+								? 'Your download should start automatically. If it does not, use the button below.'
+								: 'Keep this tab open while we prepare your ZIP. You can keep browsing in the original tab.'}
 					</Text>
 				</Flex>
-				{isReady && (
-					<Button component="a" href={download.downloadUrl}>
+				{failed && (
+					<Button onClick={() => window.location.reload()}>Try again</Button>
+				)}
+				{url && (
+					<Button
+						component="a"
+						ref={link}
+						href={url}
+						download={`${family.id}.zip`}
+					>
 						Download
 					</Button>
 				)}

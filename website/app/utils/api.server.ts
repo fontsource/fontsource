@@ -4,7 +4,7 @@ import { data } from 'react-router';
 import type { CreateClientConfig } from '@/generated/api/client.gen';
 import { cacheHeaders } from '@/utils/cache';
 
-export const throwApiResponseError = async (
+const throwApiResponseError = async (
 	response: Response,
 	url: string,
 ): Promise<never> => {
