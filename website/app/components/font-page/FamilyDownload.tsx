@@ -38,7 +38,7 @@ export function FamilyDownload({
 				}
 				onClick={download}
 			>
-				Download family (.zip)
+				Download complete family (.zip)
 			</Button>
 			{state === 'failed' && (
 				<span role="alert">

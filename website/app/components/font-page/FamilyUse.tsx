@@ -390,14 +390,14 @@ export const FamilyUse = ({
 				<Tabs.Panel className={classes.taskPanel} value="download">
 					<div className={classes.downloadPanel}>
 						<div className={classes.downloadDetails}>
-							<h3>Complete family</h3>
+							<h3>Complete family (.zip)</h3>
 							<p className={classes.downloadOutcome}>
-								Open <code>desktop/</code> to install the original fonts for use
-								in design apps.
+								Ready for design apps, desktop use, and self-hosting.
 							</p>
 							<p className={classes.downloadContents}>
-								Use <code>web/</code> for self-hosting with optimized fonts and
-								CSS.
+								Includes original fonts and their license in{' '}
+								<code>desktop/</code>, plus optimized fonts and CSS in{' '}
+								<code>web/</code>.
 							</p>
 						</div>
 						<div className={classes.downloadAction}>

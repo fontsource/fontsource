@@ -698,7 +698,6 @@ export const FamilyAbout = ({
 
 				{sources.length > 0 && (
 					<div className={classes.sourceFiles}>
-						<Link to={`/fonts/${registry.id}/use`}>Download family files</Link>
 						<ul aria-label="Source files">
 							{sources.map((source) => (
 								<SourceFileItem
