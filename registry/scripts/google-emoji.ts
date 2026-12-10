@@ -1,10 +1,10 @@
-import { createHash } from 'node:crypto';
 import { glob, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { parseGoogleFamily } from './google.ts';
 import { codepointsToRanges } from './nam.ts';
 import type { SubsetDefinition } from './schema.ts';
+import { pathExists, sha256 } from './shared.ts';
 
 const cssUrl = (family: string) =>
 	`https://fonts.googleapis.com/css2?${new URLSearchParams({ family: `${family}:wght@400`, display: 'swap' })}`;
@@ -77,7 +77,7 @@ const parseEmojiCSS = (css: string, family: string) => {
 		source: {
 			upstream: 'googleFontsCss',
 			url: cssUrl(family),
-			sha256: createHash('sha256').update(css).digest('hex'),
+			sha256: sha256(css),
 		},
 	};
 	return {
@@ -91,14 +91,10 @@ const parseEmojiCSS = (css: string, family: string) => {
 
 export async function readEmojiDefinitions(directory: string) {
 	const result = new Map<string, SubsetDefinition>();
-	for (const name of await readdir(directory).catch(
-		(e: NodeJS.ErrnoException) => {
-			if (e.code === 'ENOENT') {
-				return [];
-			}
-			throw e;
-		},
-	)) {
+	if (!(await pathExists(directory))) {
+		return result;
+	}
+	for (const name of await readdir(directory)) {
 		if (!name.endsWith('.css')) {
 			continue;
 		}
