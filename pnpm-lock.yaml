@@ -415,6 +415,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      compare-versions:
+        specifier: ^6.1.1
+        version: 6.1.1
       fallback-font:
         specifier: ^1.0.1
         version: 1.0.1
@@ -436,6 +439,9 @@ importers:
       markdown-to-jsx:
         specifier: ^9.10.3
         version: 9.10.3(react@19.3.0)
+      modern-tar:
+        specifier: 0.8.5
+        version: 0.8.5
       posthog-js:
         specifier: ^1.434.5
         version: 1.434.5(@types/react@19.3.0)(react@19.3.0)

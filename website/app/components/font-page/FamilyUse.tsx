@@ -395,8 +395,9 @@ export const FamilyUse = ({
 								Ready for design apps, desktop use, and self-hosting.
 							</p>
 							<p className={classes.downloadContents}>
-								Includes the published font files, desktop conversions, CSS, and
-								the original license.
+								Includes original fonts and their license in{' '}
+								<code>desktop/</code>, plus optimized fonts and CSS in{' '}
+								<code>web/</code>.
 							</p>
 						</div>
 						<div className={classes.downloadAction}>
