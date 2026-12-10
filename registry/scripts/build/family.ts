@@ -43,10 +43,14 @@ export async function buildFamily(
 						Number(a.id === selection.defaultSubset) -
 						Number(b.id === selection.defaultSubset),
 				);
-		characters = subsets.map(({ id, definition }) => ({
-			subset: id,
-			codepoints: expandRanges(inputs.subsets[definition].ranges),
-		}));
+		// Only static packages expose the standalone emoji CSS import. Variable
+		// bundles reference the numbered slices, not a second unsliced WOFF2.
+		characters = subsets
+			.filter(({ id }) => !(variable && emojiSlices && id === 'emoji'))
+			.map(({ id, definition }) => ({
+				subset: id,
+				codepoints: expandRanges(inputs.subsets[definition].ranges),
+			}));
 		if (selection.slicing) {
 			const slices = inputs.subsets[selection.slicing].slices;
 			const subset = selection.slicingSubset;
