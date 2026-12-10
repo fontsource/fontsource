@@ -1,7 +1,15 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"slicing": {
+			"definition": "playpen-sans-hebrew-emoji-web",
+			"subset": "emoji"
+		},
 		"subsets": [
+			{
+				"definition": "playpen-sans-hebrew-emoji",
+				"id": "emoji"
+			},
 			{
 				"definition": "hebrew",
 				"id": "hebrew"

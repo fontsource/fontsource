@@ -1,10 +1,18 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"slicing": {
+			"definition": "playpen-sans-deva-emoji-web",
+			"subset": "emoji"
+		},
 		"subsets": [
 			{
 				"definition": "devanagari",
 				"id": "devanagari"
+			},
+			{
+				"definition": "playpen-sans-deva-emoji",
+				"id": "emoji"
 			},
 			{
 				"definition": "latin",

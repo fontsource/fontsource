@@ -1,10 +1,18 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"slicing": {
+			"definition": "playpen-sans-arabic-emoji-web",
+			"subset": "emoji"
+		},
 		"subsets": [
 			{
 				"definition": "arabic",
 				"id": "arabic"
+			},
+			{
+				"definition": "playpen-sans-arabic-emoji",
+				"id": "emoji"
 			},
 			{
 				"definition": "latin",

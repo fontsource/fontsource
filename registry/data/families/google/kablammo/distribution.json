@@ -1,6 +1,10 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"slicing": {
+			"definition": "kablammo-emoji-web",
+			"subset": "emoji"
+		},
 		"subsets": [
 			{
 				"definition": "cyrillic",
@@ -9,6 +13,10 @@
 			{
 				"definition": "cyrillic-ext",
 				"id": "cyrillic-ext"
+			},
+			{
+				"definition": "kablammo-emoji",
+				"id": "emoji"
 			},
 			{
 				"definition": "latin",

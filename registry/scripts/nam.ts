@@ -105,8 +105,9 @@ const buildSubsetDefinition = (
 export const generateNam = async (
 	snapshot: GitSnapshot,
 	root: string,
+	supplemental?: ReadonlyMap<string, SubsetDefinition>,
 ): Promise<string[]> => {
-	const definitions = new Map<string, SubsetDefinition>();
+	const definitions = new Map(supplemental);
 
 	for (const path of snapshot.paths.filter((path) =>
 		/^Lib\/gfsubsets\/data\/[^/]+_unique-glyphs\.nam$/.test(path),

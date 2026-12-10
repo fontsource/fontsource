@@ -6,6 +6,7 @@ import { consola } from 'consola';
 import { generateFontFiles } from './font-files.ts';
 import { openGitSnapshot } from './git.ts';
 import { generateGoogle } from './google.ts';
+import { readEmojiDefinitions } from './google-emoji.ts';
 import { generateGoogleIcons } from './google-icons.ts';
 import { generateNam } from './nam.ts';
 import {
@@ -125,7 +126,11 @@ export const generateRegistry = async (
 	await writeJson(join(root, 'taxonomy.json'), taxonomy);
 
 	logger.start(`Generating subsets from googlefonts/nam-files@${nam.revision}`);
-	const subsets = await generateNam(nam, root);
+	const subsets = await generateNam(
+		nam,
+		root,
+		await readEmojiDefinitions(join(root, 'google-web')),
+	);
 	logger.success(`Generated ${subsets.length} subsets`);
 
 	logger.start(`Generating families from google/fonts@${google.revision}`);

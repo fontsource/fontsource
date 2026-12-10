@@ -876,11 +876,19 @@ const writeFamily = async (
 		}
 	}
 	const distributionPath = join(output, 'distribution.json');
+	const emoji = `${id}-emoji`;
+	const hasEmoji =
+		google.subsets.includes('emoji') &&
+		definitions.has(emoji) &&
+		definitions.has(`${emoji}-web`);
 	const subsets = [...new Set(google.subsets)]
 		.toSorted(compareStrings)
 		.filter((subset) => {
 			if (subset === 'menu' || SUBSET_EXCLUSIONS[id]?.[subset]) {
 				return false;
+			}
+			if (subset === 'emoji' && hasEmoji) {
+				return true;
 			}
 			const slicing = SLICING_BY_SUBSET[subset];
 			if (!definitions.has(subset) || (slicing && !definitions.has(slicing))) {
@@ -889,16 +897,14 @@ const writeFamily = async (
 			}
 			return true;
 		});
+	let distribution: FamilyDistribution;
 	if (isNew) {
 		if (!subsets.length && google.subsets.some((subset) => subset !== 'menu')) {
 			throw new Error(`${id} has no supported named subsets`);
 		}
-		await writeJson(
-			distributionPath,
-			createGoogleDistribution(google, sources, subsets),
-		);
+		distribution = createGoogleDistribution(google, sources, subsets);
 	} else {
-		let distribution = familyDistributionSchema.parse(
+		distribution = familyDistributionSchema.parse(
 			await readJson(distributionPath),
 		);
 		const recorded = await readJsonIfExists(outputFamilyPath);
@@ -926,8 +932,16 @@ const writeFamily = async (
 			google.subsets,
 			warnings.subsets,
 		);
-		await writeJson(distributionPath, distribution);
 	}
+	if (hasEmoji && distribution.characters !== 'all') {
+		const selection = distribution.characters;
+		const named = selection.subsets.find((s) => s.id === 'emoji');
+		if (named && (named.definition === 'emoji' || named.definition === emoji)) {
+			named.definition = emoji;
+			selection.slicing ??= { subset: 'emoji', definition: `${emoji}-web` };
+		}
+	}
+	await writeJson(distributionPath, distribution);
 	await writeJson(outputFamilyPath, family);
 	if (licensePath) {
 		await writeFile(

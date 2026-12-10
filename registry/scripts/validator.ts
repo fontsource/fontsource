@@ -36,6 +36,7 @@ import {
 	normalizeText,
 	pathExists,
 	readJson,
+	sha256,
 } from './shared.ts';
 
 const logger = consola.withTag('registry');
@@ -504,7 +505,9 @@ const validateSubset = async (
 		validateRanges(slice.ranges, `${id} slice ${slice.id}`);
 		for (const codepoint of expandRanges(slice.ranges)) {
 			assert(
-				!union.has(codepoint),
+				// CSS2 repeats sequence components (e.g. VS16) across emoji faces.
+				definition.source.upstream === 'googleFontsCss' ||
+					!union.has(codepoint),
 				`${id} slices overlap at U+${codepoint.toString(16)}`,
 			);
 			union.add(codepoint);
@@ -698,6 +701,20 @@ export const validateRegistry = async (root: string): Promise<void> => {
 		'family-overrides.json',
 		...subsetIds.map((id) => `subsets/${id}.json`),
 	]);
+	for (const [id, definition] of subsets) {
+		if (
+			definition.source.upstream === 'googleFontsCss' &&
+			id.endsWith('-emoji')
+		) {
+			const path = `google-web/${id.slice(0, -'-emoji'.length)}.css`;
+			strictEqual(
+				sha256(await readFile(join(root, path))),
+				definition.source.sha256,
+				`${id} CSS snapshot differs`,
+			);
+			allowed.add(path);
+		}
+	}
 	for (const family of familyKeys) {
 		for (const filename of [
 			'family.json',
