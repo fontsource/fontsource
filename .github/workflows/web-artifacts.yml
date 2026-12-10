@@ -38,6 +38,7 @@ jobs:
       - id: plan
         env:
           FONT_IDS: ${{ inputs.fonts }}
+          ARCHIVE_REVISION: ${{ github.event.workflow_run.head_sha }}
         run: node .github/scripts/plan-web-artifacts.mjs
 
   build:
@@ -67,3 +68,15 @@ jobs:
           args=(--revision "$REVISION" --inputs "$RUNNER_TEMP/font-inputs" --out "$RUNNER_TEMP/font-artifacts")
           if [[ "$UPLOAD" == true ]]; then args+=(--upload --skip-current); fi
           pnpm --filter '@fontsource-utils/registry' artifacts "${args[@]}" -- "${fonts[@]}"
+          {
+            echo "Verified ${#fonts[@]} families at registry revision \`$REVISION\` (upload=$UPLOAD)."
+            echo
+            shopt -s nullglob
+            pointers=("$RUNNER_TEMP"/font-artifacts/prepared/*/current.json)
+            echo "Built ${#pointers[@]} family artifacts:"
+            for pointer in "${pointers[@]}"; do
+              id=$(basename "$(dirname "$pointer")")
+              printf '\n- %s: `%s`' "$id" "$(jq -er . "$pointer")"
+            done
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
