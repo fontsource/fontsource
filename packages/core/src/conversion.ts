@@ -2,7 +2,6 @@ import type { FontContext } from './context';
 import { decodeDesktopFont } from './desktop-font';
 import type { FontInspection } from './inspection';
 import type { FontFileFormat } from './types';
-import { normalizeKebabCase } from './utils';
 
 export interface ConversionResult {
 	filename: string;
@@ -47,55 +46,32 @@ const stripExtension = (name: string): string => {
 	return lastDot === -1 ? name : name.slice(0, lastDot);
 };
 
-const deriveBaseName = async (
-	glyphtContext: FontContext['glyphtContext'],
-	fontBuffer: Uint8Array,
-): Promise<string> => {
-	const fontRefs = await glyphtContext.loadFonts([fontBuffer]);
-
-	try {
-		const [fontRef] = fontRefs;
-
-		if (!fontRef) {
-			return 'font';
-		}
-
-		const family = normalizeKebabCase(fontRef.familyName);
-		const subFamily = normalizeKebabCase(fontRef.subfamilyName);
-		return `${family}-${subFamily}`;
-	} finally {
-		for (const fontRef of fontRefs) {
-			fontRef.destroy();
-		}
-	}
-};
-
 /**
  * Converts a font buffer into multiple webfont formats (TTF, WOFF, WOFF2).
  *
  * @param ctx Shared FontContext to reuse WASM instances.
  * @param buffer The input font data (TTF, OTF, WOFF, or WOFF2).
  * @param formats The target formats to generate.
- * @param name Optional original filename to preserve naming conventions.
+ * @param name Original filename; its basename is used for every output.
  * @returns A promise that resolves to an array of conversion results with data and filenames.
  */
 export const convertFont = async (
 	ctx: FontContext,
 	buffer: Uint8Array,
 	formats: FontFileFormat[],
-	name?: string,
+	name: string,
 ): Promise<ConversionResult[]> => {
-	const { glyphtContext, compressionContext } = ctx;
+	if (!name) {
+		throw new Error('A filename is required for conversion');
+	}
+	const baseName = stripExtension(name);
+	const { compressionContext } = ctx;
 	const uniqueFormats = [...new Set(formats)];
 
 	const { bytes: sfntBytes, extension } = await decodeDesktopFont(ctx, buffer);
 	if (uniqueFormats.includes('ttf') && extension === 'otf') {
 		throw new UnsupportedCffToTtfError();
 	}
-
-	const baseName = name
-		? stripExtension(name)
-		: await deriveBaseName(glyphtContext, sfntBytes);
 
 	return Promise.all(
 		uniqueFormats.map(async (format): Promise<ConversionResult> => {

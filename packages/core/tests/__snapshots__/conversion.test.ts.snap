@@ -1,20 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`convertFont smoke tests > can round-trip from compressed input and derive the basename from font metadata 1`] = `
-{
-  "compressed": {
-    "filename": "fixture.woff2",
-    "format": "woff2",
-    "header": "774f4632",
-  },
-  "roundTripped": {
-    "filename": "abel-regular.woff2",
-    "format": "woff2",
-    "header": "774f4632",
-  },
-}
-`;
-
 exports[`convertFont smoke tests > converts a TTF fixture into multiple output formats 1`] = `
 [
   {

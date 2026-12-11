@@ -64,6 +64,12 @@ source's axes, which can include axes pinned away during the build.
 This replaces the previous inferred source/weight/style cross-product and NAM
 text inputs. Callers must now supply `targets` and `characters` explicitly.
 
+## Converting formats
+
+`convertFont(context, bytes, formats, filename)` requires the original filename.
+For example, passing `Display.Bold.ttf` produces `Display.Bold.woff2` when
+converting to WOFF2. Callers that previously omitted the filename must supply one.
+
 ## Standalone CSS generation
 
 Import `@fontsource-utils/core/css` to generate CSS without loading the font
