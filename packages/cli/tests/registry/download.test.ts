@@ -41,6 +41,7 @@ const artifact = PreparedArtifactSchema.parse({
 let corrupt = false;
 let incomplete = false;
 let mixed = false;
+let current = true;
 let requestedArtifact: string | null = null;
 let origin = '';
 const server = createServer((request, response) => {
@@ -82,7 +83,12 @@ const server = createServer((request, response) => {
 			return;
 		}
 	}
-	if (request.url === '/v1/registry/families/new-math/artifacts/static') {
+	if (
+		(current &&
+			request.url === '/v1/registry/families/new-math/artifacts/static') ||
+		request.url ===
+			`/v1/registry/families/new-math/artifacts/static?artifact=${artifactId}`
+	) {
 		response.setHeader('Content-Type', 'application/json');
 		response.end(
 			JSON.stringify(
@@ -144,6 +150,18 @@ it('assembles exact API bytes and v6 package files over HTTP', async () => {
 		expect(
 			JSON.parse(await readFile(join(pkg, 'manifest.json'), 'utf8')),
 		).toEqual(packageManifest);
+		current = false;
+		const replay = join(directory, 'replay');
+		await downloadPackages(['new-math'], {
+			out: replay,
+			registryUrl: origin,
+			artifact: artifactId,
+		});
+		expect(
+			await readFile(
+				join(replay, 'static/new-math/files/new-math-full-400-normal.woff2'),
+			),
+		).toEqual(bytes);
 		const files = await readdir(pkg, { recursive: true });
 		expect(files).toContain('scss/metadata.scss');
 		expect(files).toContain('CHANGELOG.md');
@@ -153,6 +171,7 @@ it('assembles exact API bytes and v6 package files over HTTP', async () => {
 			downloadPackages(['new-math'], { out, registryUrl: origin }),
 		).rejects.toThrow('already exists');
 	} finally {
+		current = true;
 		await rm(directory, { recursive: true, force: true });
 	}
 });
