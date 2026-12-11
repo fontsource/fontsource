@@ -8,10 +8,10 @@ import { getHash } from '@fontsource-utils/publish/hash';
 import { z } from 'zod';
 
 import {
-	RegistryFamiliesSchema,
 	RegistryFamilyDetailSchema,
 	RegistryIdParamSchema,
 } from '../../api/shared/registry.ts';
+import { loadArtifactCatalog } from './artifact-catalog.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PackageSchema = z
@@ -110,15 +110,10 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 		}
 	}
 	if (!ids.length) {
-		const response = await fetch(new URL('/v1/registry/families', origin), {
-			signal: AbortSignal.timeout(30_000),
-		});
-		if (!response.ok) {
-			throw new Error(`Registry request failed: ${response.status}`);
+		ids = (await loadArtifactCatalog(origin)).eligible;
+		if (!ids.length) {
+			throw new Error('No eligible registry families');
 		}
-		ids = RegistryFamiliesSchema.parse(await response.json()).map(
-			({ id }) => id,
-		);
 	}
 	for (const id of ids) {
 		RegistryIdParamSchema.parse({ id });
