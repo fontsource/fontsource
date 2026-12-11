@@ -46,7 +46,11 @@ export const getVariableAxisKeys = (
 	const standardAxes = direct.filter((key) => STANDARD_PUBLISHED_AXES.has(key));
 	const customAxes = direct.filter((key) => !STANDARD_PUBLISHED_AXES.has(key));
 
-	if (standardAxes.length > 1) {
+	// Optical-size-only packages also published standard.css and its font URLs in v5.
+	if (
+		standardAxes.length > 1 ||
+		(direct.length === 1 && direct[0] === 'opsz')
+	) {
 		axisKeys.add('standard');
 	}
 

@@ -30,6 +30,10 @@
 		{
 			"axisKey": "opsz",
 			"style": "normal"
+		},
+		{
+			"axisKey": "standard",
+			"style": "normal"
 		}
 	]
 }
