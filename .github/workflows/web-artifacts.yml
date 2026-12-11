@@ -38,8 +38,13 @@ jobs:
       - id: plan
         env:
           FONT_IDS: ${{ inputs.fonts }}
-          ARCHIVE_REVISION: ${{ github.event.workflow_run.head_sha }}
-        run: node .github/scripts/plan-web-artifacts.mjs
+        run: |
+          read -ra fonts <<< "$FONT_IDS"
+          plan=$(node registry/scripts/plan-web-artifacts.mjs "${fonts[@]}")
+          revision=$(jq -er .revision <<< "$plan")
+          matrix=$(jq -c '{include: .shards}' <<< "$plan")
+          printf 'revision=%s\nmatrix=%s\n' "$revision" "$matrix" >> "$GITHUB_OUTPUT"
+          printf 'Code: `%s`\n\nRegistry input: `%s`\n' "$GITHUB_SHA" "$revision" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build shard ${{ matrix.shard }}
@@ -57,7 +62,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build web assets
         env:
-          FONT_IDS: ${{ matrix.fonts }}
+          FONT_IDS: ${{ join(matrix.fonts, ' ') }}
           REVISION: ${{ needs.plan.outputs.revision }}
           UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.upload }}
           R2_S3_ENDPOINT: ${{ (github.event_name != 'workflow_dispatch' || inputs.upload) && secrets.REGISTRY_R2_ENDPOINT || '' }}
