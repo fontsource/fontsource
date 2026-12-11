@@ -247,6 +247,16 @@ describe('registry routes', () => {
 			registryRevision: nextRevision,
 		});
 		await putJson(`snapshots/${nextRevision}/api/families.json`, []);
+		const pointer = await dispatch(
+			'https://fontsource.test/v1/registry/revision',
+		);
+		expect(pointer.response.status).toBe(200);
+		expect(pointer.response.headers.get('Cache-Control')).toBe('no-store');
+		expect(pointer.response.headers.get('Cloudflare-CDN-Cache-Control')).toBe(
+			'no-store',
+		);
+		expect(await pointer.response.json()).toEqual({ revision: nextRevision });
+		await pointer.settle();
 		for (const { route, body } of VIEWS) {
 			const result = await dispatch(
 				`https://fontsource.test${route}?revision=${REVISION}`,
@@ -264,6 +274,16 @@ describe('registry routes', () => {
 		);
 		expect(await current.response.json()).toEqual([]);
 		await current.settle();
+	});
+
+	it('does not substitute a revision when the pointer is missing', async () => {
+		await testEnv.REGISTRY.delete('current.json');
+		const pointer = await dispatch(
+			'https://fontsource.test/v1/registry/revision',
+		);
+		expect(pointer.response.status).toBe(502);
+		expect(pointer.response.headers.get('Cache-Control')).toBe('no-store');
+		await pointer.settle();
 	});
 
 	it('rejects invalid and unfinished pinned snapshots without falling back', async () => {

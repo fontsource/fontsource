@@ -15,8 +15,10 @@ import {
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
 } from '../../../shared/registry.ts';
+import { CACHE_POLICIES } from '../constants.ts';
 import type { AppEnv } from '../env.ts';
 import {
+	getCurrentRevision,
 	getRegistrySource,
 	getRegistrySourcePreview,
 	getRegistryView,
@@ -52,6 +54,34 @@ const registryResponses = (schema: z.ZodType) => ({
 		...contentJson(ErrorResponseSchema),
 	},
 });
+
+export class GetRegistryRevisionRoute extends OpenAPIRoute {
+	schema = {
+		tags: ['Registry'],
+		operationId: 'getRegistryRevision',
+		summary: 'Read the current completed registry revision',
+		responses: {
+			'200': {
+				description: 'Current revision for pinned registry requests',
+				...contentJson(
+					z.object({ revision: z.string().regex(/^[0-9a-f]{40}$/) }),
+				),
+			},
+			'502': {
+				description: 'Registry pointer is unavailable or invalid',
+				...contentJson(ErrorResponseSchema),
+			},
+		},
+	};
+
+	async handle(c: AppContext) {
+		return c.json(
+			{ revision: await getCurrentRevision(c) },
+			200,
+			CACHE_POLICIES.noStore,
+		);
+	}
+}
 
 export class ListRegistryFamiliesRoute extends OpenAPIRoute {
 	schema = {

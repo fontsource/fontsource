@@ -279,6 +279,7 @@ describe('metadata routes', () => {
 			'/v1/registry/families/{id}/artifacts/{kind}/{artifact}/{file}',
 			'/v1/registry/families/{id}/symbols',
 			'/v1/registry/languages',
+			'/v1/registry/revision',
 			'/v1/registry/sources/{sha256}',
 			'/v1/registry/sources/{sha256}/capabilities',
 			'/v1/registry/sources/{sha256}/preview/{file}',
