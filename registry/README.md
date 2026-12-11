@@ -21,6 +21,8 @@ Each `data/families/<provider>/<id>/distribution.json` defines the public varian
 
 ## Build and release
 
+Single Day, Song Myung, Stylish and Sunflower retain the v5 `latin.css` and `latin-<weight>.css` imports as standalone Latin faces, not aliases for the sliced Korean bundle. Their v6 WOFF2 cmaps match the promoted 5.3.2 Latin fonts except for Single Day’s U+0009 (tab), which mapped to an empty glyph and is outside the shared Latin repertoire. These imports do not retain the v5 WOFF fallback.
+
 Web packages use the pinned subsetter’s shaping defaults and retain lining, oldstyle, proportional and tabular numerals when the source provides them. Generated CSS does not turn these features on. Other discretionary alternates are not guaranteed in a web subset; original font files retain the full upstream feature set.
 
 The [archive workflow](../.github/workflows/registry-archive.yml) makes validated snapshots available to the API. To build web assets for one family from a snapshot without uploading anything:
