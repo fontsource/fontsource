@@ -62,6 +62,10 @@ describe('variable axis helpers', () => {
 				wght: { min: 100, max: 900 },
 			}),
 		).toEqual(['wght']);
+		expect(getVariableAxisKeys({ opsz: { min: 16, max: 72 } })).toEqual([
+			'opsz',
+			'standard',
+		]);
 		expect(
 			getVariableAxisKeys({
 				MONO: { min: 0, max: 1 },
