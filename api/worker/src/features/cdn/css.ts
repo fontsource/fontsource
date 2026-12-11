@@ -1,5 +1,4 @@
 import {
-	type CSSAsset,
 	determineAxisKey,
 	type FontConfig,
 	generateCSS,
@@ -45,7 +44,7 @@ const createCssResponse = (
 /**
  * Render just the requested stylesheet from legacy package metadata.
  */
-const findCssAsset = (
+const renderLegacyCSS = (
 	metadata: SourceFontMetadata,
 	filename: string,
 	resolvedTag: string,
@@ -53,7 +52,7 @@ const findCssAsset = (
 		minify: boolean;
 		axes?: VariableAxes;
 	},
-): CSSAsset | undefined => {
+): string | undefined => {
 	const formats: FontConfig['formats'] = options.axes
 		? ['woff2']
 		: ['woff2', 'woff'];
@@ -70,7 +69,7 @@ const findCssAsset = (
 			(face) => !face.sliceIndex && `${face.subset}.css` === filename,
 		);
 		if (subset.length) {
-			return { filename, content: generateCSS(config.family, subset, render) };
+			return generateCSS(config.family, subset, render);
 		}
 	}
 	// The legacy CDN root uses its primary axis, not the v6 weight-first default.
@@ -84,14 +83,12 @@ const findCssAsset = (
 	const entrypoints = planCSSEntrypoints(selected, config.variable);
 	const indices = entrypoints[options.axes ? filename.toLowerCase() : filename];
 	return (
-		indices && {
-			filename,
-			content: generateCSS(
-				config.family,
-				indices.map((index) => selected[index]),
-				render,
-			),
-		}
+		indices &&
+		generateCSS(
+			config.family,
+			indices.map((index) => selected[index]),
+			render,
+		)
 	);
 };
 
@@ -138,17 +135,17 @@ export const getCssFile = async (
 			manifest.sourceModified,
 		);
 	}
-	const asset = findCssAsset(metadata, assetFilename, resolvedTag, {
+	const content = renderLegacyCSS(metadata, assetFilename, resolvedTag, {
 		minify: isMinified,
 		axes: tag.isVariable ? axes : undefined,
 	});
 
-	if (!asset) {
+	if (content === undefined) {
 		throw notFound('Not Found. File does not exist.');
 	}
 
 	return createCssResponse(
-		asset.content,
+		content,
 		tag.requestedVersion,
 		metadata.lastModified,
 	);
