@@ -12,3 +12,4 @@ export {
 	type CSSFontFace,
 	renderFontFaceRule,
 } from './face-rule';
+export { planCSSEntrypoints } from './planner';

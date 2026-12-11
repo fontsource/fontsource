@@ -3,7 +3,7 @@ import {
 	determineAxisKey,
 	type FontConfig,
 	generateCSS,
-	generateCSSAssets,
+	planCSSEntrypoints,
 	resolveFontFaces,
 	type UrlResolver,
 } from '@fontsource-utils/core/css';
@@ -43,8 +43,7 @@ const createCssResponse = (
 };
 
 /**
- * Generates all CSS assets for a font package (static or variable) and returns
- * the one matching `filename`, or `undefined` if no asset by that name exists.
+ * Render just the requested stylesheet from legacy package metadata.
  */
 const findCssAsset = (
 	metadata: SourceFontMetadata,
@@ -82,13 +81,17 @@ const findCssAsset = (
 	const selected = rootAxis
 		? faces.filter((face) => face.axisKey === rootAxis)
 		: faces;
-	return generateCSSAssets(config.family, selected, {
-		variable: config.variable,
-		...render,
-	}).find(
-		(asset) =>
-			asset.filename === filename ||
-			(options.axes !== undefined && asset.filename === filename.toLowerCase()),
+	const entrypoints = planCSSEntrypoints(selected, config.variable);
+	const indices = entrypoints[options.axes ? filename.toLowerCase() : filename];
+	return (
+		indices && {
+			filename,
+			content: generateCSS(
+				config.family,
+				indices.map((index) => selected[index]),
+				render,
+			),
+		}
 	);
 };
 
