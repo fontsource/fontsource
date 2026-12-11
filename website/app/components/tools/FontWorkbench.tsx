@@ -109,13 +109,9 @@ export const FontWorkbench = ({ preset }: FontWorkbenchProps) => {
 			artifact.format !== 'css' && artifact.familyId ? [artifact.familyId] : [],
 		),
 	);
-	const optimizedSourceIds = new Set(
-		workbench.families.flatMap((family) =>
-			optimizedFamilyIds.has(family.id) ? family.sourceIds : [],
-		),
-	);
-	const optimizedInputSize = readySources
-		.filter((source) => optimizedSourceIds.has(source.id))
+	const optimizedInputSize = workbench.families
+		.filter((family) => optimizedFamilyIds.has(family.id))
+		.flatMap((family) => family.sources)
 		.reduce((total, source) => total + source.file.size, 0);
 	const optimizedOutputSize = workbench.artifacts
 		.filter((artifact) => artifact.format === 'woff2')

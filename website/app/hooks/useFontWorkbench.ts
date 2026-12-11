@@ -10,7 +10,6 @@ import {
 	planConversionFormats,
 	UnsupportedCffToTtfError,
 } from '@fontsource-utils/core';
-import { Zip, ZipPassThrough } from 'fflate';
 import { useMemo, useState } from 'react';
 
 import { resolveConversionArtifacts } from '@/components/tools/artifacts';
@@ -22,6 +21,7 @@ import {
 } from '@/components/tools/FontToolsProvider';
 import { triggerBlobDownload } from '@/utils/download';
 import { processWithConcurrency } from '@/utils/processWithConcurrency';
+import { createZip } from '@/utils/zip';
 
 export type {
 	FontOutputSettings,
@@ -39,11 +39,15 @@ export interface FontArtifact {
 	familyId?: string;
 }
 
-export interface FontFamilyGroup {
+type InspectedSource = FontSourceEntry & { inspection: FontInspection };
+
+const isInspected = (source: FontSourceEntry): source is InspectedSource =>
+	source.inspection !== null;
+
+interface FontFamilyGroup {
 	id: string;
 	name: string;
-	sourceIds: number[];
-	faces: FontInspection[];
+	sources: InspectedSource[];
 }
 
 const MAX_PROJECT_BYTES = 250 * 1024 ** 2;
@@ -88,20 +92,18 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		const grouped = new Map<string, FontFamilyGroup>();
 
 		for (const source of sources) {
-			const face = source.inspection;
-			if (!face) {
+			if (!isInspected(source)) {
 				continue;
 			}
-			const family = grouped.get(face.familyName) ?? {
-				id: slugify(face.familyName),
-				name: face.familyName,
-				sourceIds: [],
-				faces: [],
+			const { familyName } = source.inspection;
+			const family = grouped.get(familyName) ?? {
+				id: slugify(familyName),
+				name: familyName,
+				sources: [],
 			};
 
-			family.sourceIds.push(source.id);
-			family.faces.push(face);
-			grouped.set(face.familyName, family);
+			family.sources.push(source);
+			grouped.set(familyName, family);
 		}
 
 		const usedIds = new Map<string, number>();
@@ -220,7 +222,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		)
 			.filter(([, enabled]) => enabled)
 			.map(([format]) => format);
-		const validSources = sources.filter((source) => source.inspection);
+		const validSources = sources.filter(isInspected);
 		const ctx = createFontContext();
 		let completed = 0;
 
@@ -312,9 +314,13 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		const { characters, codepoints } = await resolveCharacters(
 			output.characters,
 		);
-		const meaningfulCodepoints = codepoints.filter(
-			(point) => !/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point)),
-		);
+		const pointsToCheck =
+			output.characters.mode === 'text'
+				? codepoints
+				: codepoints.filter(
+						(point) =>
+							!/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point)),
+					);
 		const notices: string[] = [];
 		const ctx = createFontContext();
 		const errors: Record<string, string> = {};
@@ -325,9 +331,6 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 			const processed = await processWithConcurrency(
 				families,
 				async (family, index) => {
-					const familySources = sources.filter((source) =>
-						family.sourceIds.includes(source.id),
-					);
 					const updateFamilyProgress = (value: number) => {
 						totalProgress += value - (familyProgress[index] ?? 0);
 						familyProgress[index] = value;
@@ -343,36 +346,18 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 
 					try {
 						if (characters !== 'all') {
-							const emptySource = familySources.find(
-								(source) =>
-									source.inspection &&
-									!(
-										output.characters.mode === 'text'
-											? codepoints
-											: meaningfulCodepoints
-									).some(
-										(point) =>
-											source.inspection &&
-											hasCharacter(source.inspection, point),
-									),
-							);
-							if (emptySource) {
-								errors[family.id] =
-									`${emptySource.file.name} has none of the selected characters beyond spacing or controls. Choose another set or text.`;
-								return [];
-							}
-							for (const source of familySources) {
-								const missing = (
-									output.characters.mode === 'text'
-										? codepoints
-										: meaningfulCodepoints
-								).filter(
-									(point) =>
-										source.inspection &&
-										!hasCharacter(source.inspection, point),
+							const familyNotices: string[] = [];
+							for (const source of family.sources) {
+								const missing = pointsToCheck.filter(
+									(point) => !hasCharacter(source.inspection, point),
 								);
+								if (missing.length === pointsToCheck.length) {
+									errors[family.id] =
+										`${source.file.name} has none of the selected characters beyond spacing or controls. Choose another set or text.`;
+									return [];
+								}
 								if (missing.length > 0) {
-									notices.push(
+									familyNotices.push(
 										`${source.file.name}: ${missing.length} requested ${missing.length === 1 ? 'character is' : 'characters are'} missing from the source${
 											output.characters.mode === 'text'
 												? ` (${missing
@@ -387,6 +372,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 									);
 								}
 							}
+							notices.push(...familyNotices);
 						}
 						const shared = {
 							id: family.id,
@@ -395,10 +381,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 							formats,
 						};
 						const targets: FontBuildTarget[] = [];
-						for (const { file, inspection } of familySources) {
-							if (!inspection) {
-								continue;
-							}
+						for (const { file, inspection } of family.sources) {
 							const source = new Uint8Array(await file.arrayBuffer());
 							const style =
 								inspection.style === 'oblique' ? 'italic' : inspection.style;
@@ -588,56 +571,23 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		}
 		setIsCreatingZip(true);
 		setProjectError(undefined);
-		let failed = false;
-		const fail = () => {
-			if (failed) {
-				return;
+		try {
+			const zip = createZip();
+			for (const artifact of artifacts) {
+				zip.add(artifact.filename, artifact.data);
 			}
-			failed = true;
+			triggerBlobDownload(
+				preset === 'converter'
+					? 'fontsource-converted.zip'
+					: 'fontsource-webfonts.zip',
+				zip.finish(),
+			);
+		} catch {
 			setProjectError(
 				`The ZIP file could not be created. Try ${preset === 'converter' ? 'Download ZIP' : 'Download package'} again.`,
 			);
+		} finally {
 			setIsCreatingZip(false);
-		};
-
-		try {
-			const zip = new Zip();
-			const chunks: BlobPart[] = [];
-
-			zip.ondata = (error, data, final) => {
-				if (failed) {
-					return;
-				}
-				if (error) {
-					fail();
-					return;
-				}
-				chunks.push(data as BlobPart);
-				if (final) {
-					try {
-						const archive = new Blob(chunks, { type: 'application/zip' });
-						chunks.length = 0;
-						triggerBlobDownload(
-							preset === 'converter'
-								? 'fontsource-converted.zip'
-								: 'fontsource-webfonts.zip',
-							archive,
-						);
-						setIsCreatingZip(false);
-					} catch {
-						fail();
-					}
-				}
-			};
-
-			for (const artifact of artifacts) {
-				const stream = new ZipPassThrough(artifact.filename);
-				zip.add(stream);
-				stream.push(artifact.data, true);
-			}
-			zip.end();
-		} catch {
-			fail();
 		}
 	};
 
