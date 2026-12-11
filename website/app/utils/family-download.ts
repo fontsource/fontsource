@@ -1,8 +1,9 @@
-import { strToU8, Zip, ZipPassThrough } from 'fflate';
+import { strToU8 } from 'fflate';
 import { unpackTar } from 'modern-tar';
 
 import type { ListPublishedPackagesResponse } from '@/generated/api';
 import type { RegistryFamily } from './registry';
+import { createZip } from './zip';
 
 type PackageVersions = ListPublishedPackagesResponse[string];
 
@@ -45,25 +46,13 @@ export async function createFamilyArchive(
 	versions: PackageVersions,
 	signal?: AbortSignal,
 ) {
-	const parts: BlobPart[] = [];
-	const zip = new Zip((error, chunk) => {
-		if (error) {
-			throw error;
-		}
-		parts.push(chunk as BlobPart);
-	});
-	function add(path: string, bytes: Uint8Array) {
-		const file = new ZipPassThrough(path);
-		file.mtime = new Date(1980, 0, 1);
-		zip.add(file);
-		file.push(bytes, true);
-	}
-	add('desktop/LICENSE.txt', strToU8(license.text));
+	const zip = createZip(new Date(1980, 0, 1));
+	zip.add('desktop/LICENSE.txt', strToU8(license.text));
 	const uniqueFilenames =
 		new Set(sources.map((s) => s.filename.toLowerCase())).size ===
 		sources.length;
 	for (const source of sources) {
-		add(
+		zip.add(
 			`desktop/${uniqueFilenames ? source.filename : source.path}`,
 			await readDesktopFont(source, signal),
 		);
@@ -88,9 +77,8 @@ export async function createFamilyArchive(
 			) {
 				throw new Error('Invalid package path');
 			}
-			add(`web/${kind}/${path.join('/')}`, data);
+			zip.add(`web/${kind}/${path.join('/')}`, data);
 		}
 	}
-	zip.end();
-	return new Blob(parts, { type: 'application/zip' });
+	return zip.finish();
 }
