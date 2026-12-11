@@ -88,13 +88,11 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 	const isProcessing = activePreset === preset;
 	const isSessionProcessing = activePreset !== undefined;
 
+	const readySources = useMemo(() => sources.filter(isInspected), [sources]);
 	const families = useMemo<FontFamilyGroup[]>(() => {
 		const grouped = new Map<string, FontFamilyGroup>();
 
-		for (const source of sources) {
-			if (!isInspected(source)) {
-				continue;
-			}
+		for (const source of readySources) {
 			const { familyName } = source.inspection;
 			const family = grouped.get(familyName) ?? {
 				id: slugify(familyName),
@@ -116,7 +114,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 					? family
 					: { ...family, id: `${family.id}-${duplicateCount + 1}` };
 			});
-	}, [sources]);
+	}, [readySources]);
 
 	const resetResults = () => {
 		setCharacterError(undefined);
@@ -222,13 +220,12 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		)
 			.filter(([, enabled]) => enabled)
 			.map(([format]) => format);
-		const validSources = sources.filter(isInspected);
 		const ctx = createFontContext();
 		let completed = 0;
 
 		try {
 			const processed = await processWithConcurrency(
-				validSources,
+				readySources,
 				async (source) => {
 					try {
 						const { formats, skippedTtf } = planConversionFormats(
@@ -263,8 +260,8 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 					} finally {
 						completed++;
 						setProgress({
-							value: (completed / validSources.length) * 100,
-							text: `${completed} of ${validSources.length} ${validSources.length === 1 ? 'font' : 'fonts'} processed`,
+							value: (completed / readySources.length) * 100,
+							text: `${completed} of ${readySources.length} ${readySources.length === 1 ? 'font' : 'fonts'} processed`,
 						});
 					}
 				},
@@ -296,7 +293,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 
 			return {
 				processedCount: processed.processedCount,
-				totalCount: validSources.length,
+				totalCount: readySources.length,
 				stopped: processed.stopped,
 			};
 		} finally {
@@ -597,6 +594,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 
 	return {
 		sources,
+		readySources,
 		families,
 		artifacts,
 		output,
