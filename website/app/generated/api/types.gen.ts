@@ -960,6 +960,42 @@ export type GetFontOpenGraphImageResponses = {
 
 export type GetFontOpenGraphImageResponse = GetFontOpenGraphImageResponses[keyof GetFontOpenGraphImageResponses];
 
+export type GetRegistryRevisionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/registry/revision';
+};
+
+export type GetRegistryRevisionErrors = {
+    /**
+     * Registry pointer is unavailable or invalid
+     */
+    502: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+};
+
+export type GetRegistryRevisionError = GetRegistryRevisionErrors[keyof GetRegistryRevisionErrors];
+
+export type GetRegistryRevisionResponses = {
+    /**
+     * Current revision for pinned registry requests
+     */
+    200: {
+        revision: string;
+    };
+};
+
+export type GetRegistryRevisionResponse = GetRegistryRevisionResponses[keyof GetRegistryRevisionResponses];
+
 export type GetRegistryTaxonomyData = {
     body?: never;
     path?: never;

@@ -32,7 +32,9 @@ const respondWithObject = (
 	return new Response(object.body, { headers });
 };
 
-const getCurrentRevision = async (c: Context<AppEnv>): Promise<string> => {
+export const getCurrentRevision = async (
+	c: Context<AppEnv>,
+): Promise<string> => {
 	const object = await c.env.REGISTRY.get('current.json');
 	if (!object) {
 		throw badGateway('Bad Gateway. Registry snapshot is unavailable.');

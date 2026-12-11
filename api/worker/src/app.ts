@@ -38,6 +38,7 @@ import {
 import {
 	GetRegistryFamilyRoute,
 	GetRegistryFamilySymbolsRoute,
+	GetRegistryRevisionRoute,
 	GetRegistrySourceCapabilitiesRoute,
 	GetRegistrySourcePreviewRoute,
 	GetRegistrySourceRoute,
@@ -195,6 +196,7 @@ openapi.get('/v1/stats/:id', GetFontStatsRoute);
 openapi.get('/v1/version/:id', GetFontVersionsRoute);
 openapi.get('/og/fonts/:id', GetFontOpenGraphRoute);
 
+openapi.get('/v1/registry/revision', GetRegistryRevisionRoute);
 openapi.get('/v1/registry/taxonomy', GetRegistryTaxonomyRoute);
 openapi.get('/v1/registry/families', ListRegistryFamiliesRoute);
 openapi.get('/v1/registry/families/:id', GetRegistryFamilyRoute);
