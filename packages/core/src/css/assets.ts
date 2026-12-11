@@ -5,7 +5,7 @@ import type {
 	VariableAxisConfig,
 } from '../types';
 import { type CSSRenderOptions, renderFontFaceRule } from './face-rule';
-import { planCSSAssets } from './planner';
+import { planCSSEntrypoints } from './planner';
 
 export interface CSSOptions extends CSSRenderOptions {
 	resolver?: UrlResolver;
@@ -55,21 +55,22 @@ const generateCSS = (
 		.map((face) => renderFontFace(face, family, options))
 		.join(options.minify ? '' : '\n\n');
 
-// Group resolved faces into published CSS assets.
-const generateCSSAssets = (
+// Package builds render exactly the ordered face indices persisted in their manifest.
+export const renderCSSAssets = (
 	family: string,
 	faces: readonly FontFace[],
-	options: CSSOptions & { variable?: VariableAxisConfig } = {},
+	entrypoints: Record<string, number[]>,
+	options: CSSOptions = {},
 ): CSSAsset[] => {
-	const facesByFile = planCSSAssets(faces, options.variable);
-
-	// Subset, weight and index entrypoints share faces. Resolve URLs and render
-	// each face once per build, without retaining anything between builds.
 	const rendered = new Map<FontFace, string>();
-	return Array.from(facesByFile, ([filename, faces]) => ({
+	return Object.entries(entrypoints).map(([filename, indices]) => ({
 		filename,
-		content: faces
-			.map((face) => {
+		content: indices
+			.map((index) => {
+				const face = faces[index];
+				if (!face) {
+					throw new Error(`Unknown face ${index} in ${filename}`);
+				}
 				const css = rendered.get(face) ?? renderFontFace(face, family, options);
 				rendered.set(face, css);
 				return css;
@@ -77,5 +78,17 @@ const generateCSSAssets = (
 			.join(options.minify ? '' : '\n\n'),
 	}));
 };
+
+const generateCSSAssets = (
+	family: string,
+	faces: readonly FontFace[],
+	options: CSSOptions & { variable?: VariableAxisConfig } = {},
+): CSSAsset[] =>
+	renderCSSAssets(
+		family,
+		faces,
+		planCSSEntrypoints(faces, options.variable),
+		options,
+	);
 
 export { generateCSS, generateCSSAssets };

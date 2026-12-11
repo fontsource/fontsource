@@ -35,7 +35,8 @@ const pickStaticIndexCSS = (faces: readonly FontFace[]): string | undefined => {
 
 const pickVariableIndexCSS = (
 	variable: VariableAxisConfig,
-	facesByCSSFile: ReadonlyMap<string, readonly FontFace[]>,
+	faces: readonly FontFace[],
+	entrypoints: ReadonlyMap<string, readonly number[]>,
 ): string | undefined => {
 	// Match package root imports: prefer a weight or optical-size bundle over all axes.
 	for (const key of [
@@ -44,18 +45,20 @@ const pickVariableIndexCSS = (
 		determineAxisKey(variable).toLowerCase(),
 	]) {
 		for (const filename of [`${key}.css`, `${key}-italic.css`]) {
-			if (facesByCSSFile.has(filename)) {
+			if (entrypoints.has(filename)) {
 				return filename;
 			}
 		}
 	}
 
 	// Explicit targets may publish only part of the source's available axes.
-	const available = [...facesByCSSFile].filter(([, faces]) =>
-		faces.some((face) => face.isVariable),
+	const available = [...entrypoints].filter(([, indices]) =>
+		indices.some((index) => faces[index]?.isVariable),
 	);
-	return (available.find(([, faces]) =>
-		faces.some((face) => face.isVariable && face.style === 'normal'),
+	return (available.find(([, indices]) =>
+		indices.some(
+			(index) => faces[index]?.isVariable && faces[index]?.style === 'normal',
+		),
 	) ?? available[0])?.[0];
 };
 
@@ -63,21 +66,21 @@ const pickVariableIndexCSS = (
 // italic face contributes to both `400-italic.css` and `latin-italic.css`.
 const groupFacesByCSSFile = (
 	faces: readonly FontFace[],
-): Map<string, FontFace[]> => {
-	const facesByCSSFile = new Map<string, FontFace[]>();
+): Map<string, number[]> => {
+	const facesByCSSFile = new Map<string, number[]>();
 	// Slices replace their named subset, not other scripts such as Cyrillic.
 	const slicedSubsets = new Set(
 		faces.filter((face) => face.sliceIndex > 0).map((face) => face.subset),
 	);
 
-	for (const face of faces) {
+	for (const [index, face] of faces.entries()) {
 		for (const cssFile of getCSSFiles(face, slicedSubsets.has(face.subset))) {
 			const cssFaces = facesByCSSFile.get(cssFile);
 
 			if (cssFaces) {
-				cssFaces.push(face);
+				cssFaces.push(index);
 			} else {
-				facesByCSSFile.set(cssFile, [face]);
+				facesByCSSFile.set(cssFile, [index]);
 			}
 		}
 	}
@@ -125,17 +128,17 @@ const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
 };
 
 /** Select the exact faces behind each published CSS entrypoint. */
-export const planCSSAssets = (
+export const planCSSEntrypoints = (
 	faces: readonly FontFace[],
 	variable?: VariableAxisConfig,
-): Map<string, FontFace[]> => {
+): Record<string, number[]> => {
 	const facesByFile = groupFacesByCSSFile(faces);
 	const indexCSSFile = variable
-		? pickVariableIndexCSS(variable, facesByFile)
+		? pickVariableIndexCSS(variable, faces, facesByFile)
 		: pickStaticIndexCSS(faces);
 	const indexFaces = indexCSSFile ? facesByFile.get(indexCSSFile) : undefined;
 	if (indexFaces) {
 		facesByFile.set('index.css', indexFaces);
 	}
-	return facesByFile;
+	return Object.fromEntries(facesByFile);
 };

@@ -7,8 +7,8 @@ import {
 import type { FontRef, StyleValues } from '@glypht/core';
 
 import type { FontContext } from './context';
-import { type CSSOptions, generateCSSAssets } from './css/assets';
-import { planCSSAssets } from './css/planner';
+import { type CSSOptions, renderCSSAssets } from './css/assets';
+import { planCSSEntrypoints } from './css/planner';
 import { inspectFontAxes } from './inspection';
 import { normalizeFontBuffer } from './normalize';
 import type {
@@ -420,28 +420,9 @@ export const buildFont = async (
 	const variable = config.targets.some((target) => target.type === 'variable')
 		? variableConfig
 		: undefined;
-	const cssAssets = generateCSSAssets(config.family, faces, {
-		...options.css,
-		variable,
-	});
-	const faceIndexes = new Map(faces.map((face, index) => [face, index]));
-	const entrypoints = Object.fromEntries(
-		Array.from(planCSSAssets(faces, variable), ([filename, selected]) => [
-			filename,
-			selected.map((face) => {
-				const index = faceIndexes.get(face);
-				if (index === undefined) {
-					throw new Error(
-						`CSS entrypoint ${filename} references an unknown face`,
-					);
-				}
-				return index;
-			}),
-		]),
-	);
-
+	const entrypoints = planCSSEntrypoints(faces, variable);
 	return {
-		css: cssAssets,
+		css: renderCSSAssets(config.family, faces, entrypoints, options.css),
 		fonts: [...fontAssets.values()],
 		faces,
 		entrypoints,

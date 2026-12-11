@@ -1,9 +1,8 @@
 import {
-	type CSSAsset,
 	determineAxisKey,
 	type FontConfig,
 	generateCSS,
-	generateCSSAssets,
+	planCSSEntrypoints,
 	resolveFontFaces,
 	type UrlResolver,
 } from '@fontsource-utils/core/css';
@@ -43,10 +42,9 @@ const createCssResponse = (
 };
 
 /**
- * Generates all CSS assets for a font package (static or variable) and returns
- * the one matching `filename`, or `undefined` if no asset by that name exists.
+ * Render just the requested stylesheet from legacy package metadata.
  */
-const findCssAsset = (
+const renderLegacyCSS = (
 	metadata: SourceFontMetadata,
 	filename: string,
 	resolvedTag: string,
@@ -54,7 +52,7 @@ const findCssAsset = (
 		minify: boolean;
 		axes?: VariableAxes;
 	},
-): CSSAsset | undefined => {
+): string | undefined => {
 	const formats: FontConfig['formats'] = options.axes
 		? ['woff2']
 		: ['woff2', 'woff'];
@@ -71,7 +69,7 @@ const findCssAsset = (
 			(face) => !face.sliceIndex && `${face.subset}.css` === filename,
 		);
 		if (subset.length) {
-			return { filename, content: generateCSS(config.family, subset, render) };
+			return generateCSS(config.family, subset, render);
 		}
 	}
 	// The legacy CDN root uses its primary axis, not the v6 weight-first default.
@@ -82,13 +80,15 @@ const findCssAsset = (
 	const selected = rootAxis
 		? faces.filter((face) => face.axisKey === rootAxis)
 		: faces;
-	return generateCSSAssets(config.family, selected, {
-		variable: config.variable,
-		...render,
-	}).find(
-		(asset) =>
-			asset.filename === filename ||
-			(options.axes !== undefined && asset.filename === filename.toLowerCase()),
+	const entrypoints = planCSSEntrypoints(selected, config.variable);
+	const indices = entrypoints[options.axes ? filename.toLowerCase() : filename];
+	return (
+		indices &&
+		generateCSS(
+			config.family,
+			indices.map((index) => selected[index]),
+			render,
+		)
 	);
 };
 
@@ -135,17 +135,17 @@ export const getCssFile = async (
 			manifest.sourceModified,
 		);
 	}
-	const asset = findCssAsset(metadata, assetFilename, resolvedTag, {
+	const content = renderLegacyCSS(metadata, assetFilename, resolvedTag, {
 		minify: isMinified,
 		axes: tag.isVariable ? axes : undefined,
 	});
 
-	if (!asset) {
+	if (content === undefined) {
 		throw notFound('Not Found. File does not exist.');
 	}
 
 	return createCssResponse(
-		asset.content,
+		content,
 		tag.requestedVersion,
 		metadata.lastModified,
 	);
