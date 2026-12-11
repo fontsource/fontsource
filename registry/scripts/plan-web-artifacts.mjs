@@ -1,6 +1,8 @@
 const registry = 'https://api.fontsource.org/v1/registry';
 const pointer = await fetch(`${registry}/revision`);
-if (!pointer.ok) throw new Error(`Registry pointer: ${pointer.status}`);
+if (!pointer.ok) {
+	throw new Error(`Registry pointer: ${pointer.status}`);
+}
 const { revision } = await pointer.json();
 if (typeof revision !== 'string' || !/^[0-9a-f]{40}$/.test(revision)) {
 	throw new Error('Invalid registry revision');
