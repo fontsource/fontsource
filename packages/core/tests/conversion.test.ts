@@ -9,6 +9,7 @@ import {
 import {
 	loadCffFontFixture,
 	loadStaticFontFixture,
+	loadStaticWoff2Fixture,
 	loadVariableFontFixture,
 } from './font-fixture';
 
@@ -85,26 +86,17 @@ describe('convertFont smoke tests', () => {
 		}
 	});
 
-	it('can round-trip from compressed input using its filename', async () => {
-		const buffer = loadStaticFontFixture();
-
+	it('keeps the basename of a compressed input with multiple extensions', async () => {
 		const ctx = createFontContext();
-
 		try {
-			const [compressed] = await convertFont(
+			const [result] = await convertFont(
 				ctx,
-				buffer,
+				loadStaticWoff2Fixture(),
 				['woff2'],
-				'fixture.ttf',
+				'Display.Bold.woff2',
 			);
-			const [roundTripped] = await convertFont(
-				ctx,
-				compressed.data,
-				['woff2'],
-				compressed.filename,
-			);
-			expect(roundTripped.filename).toBe('fixture.woff2');
-			expect(getHeader(roundTripped.data)).toBe(getHeader(compressed.data));
+			expect(result.filename).toBe('Display.Bold.woff2');
+			expect(getHeader(result.data)).toBe('774f4632');
 		} finally {
 			ctx.destroy();
 		}
