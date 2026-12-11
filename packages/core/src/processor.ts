@@ -1,6 +1,7 @@
 import {
 	exportFonts,
 	type FamilySettings,
+	formatUnicodeRanges,
 	type SubsetAxisSetting,
 	sortFontsIntoFamilies,
 } from '@glypht/bundler-utils';
@@ -21,7 +22,6 @@ import type {
 	WebFontFormat,
 } from './types';
 import {
-	codepointsToRangeString,
 	extractStyleValue,
 	formatAxisValue,
 	formatSlantValue,
@@ -102,24 +102,13 @@ export const buildFont = async (
 		assetFormats.push('woff');
 	}
 
-	const characterSets = new Map(
-		(config.characters === 'all' ? [] : config.characters).map((set, index) => [
-			`fontsource-${index + 1}`,
-			{ ...set, sliceIndex: set.sliceIndex ?? 0 },
-		]),
-	);
-	if (!keepAllCharacters && characterSets.size === 0) {
+	const characterSets = config.characters === 'all' ? [] : config.characters;
+	if (!keepAllCharacters && !characterSets.length) {
 		throw new Error('At least one character subset is required');
 	}
-	const includeCharacters = [...characterSets].map(([name, set]) => ({
-		name,
-		includeUnicodeRanges: set.codepoints,
+	const includeCharacters = characterSets.map(({ codepoints }) => ({
+		includeUnicodeRanges: codepoints,
 	}));
-	const fullCharacterSet = {
-		subset: 'full',
-		sliceIndex: 0,
-		codepoints: [],
-	};
 	const variableConfig: VariableAxisConfig = {};
 	for (const target of config.targets) {
 		if (target.type === 'variable') {
@@ -295,31 +284,20 @@ export const buildFont = async (
 					retainedAxes.map(({ tag, ...range }) => [tag, range]),
 				);
 
-				// Glypht omits charset names when exactly one selection is exported.
-				const charsetName = exported.charsetNameOrIndex;
-				const characterSet = keepAllCharacters
-					? fullCharacterSet
-					: typeof charsetName === 'string'
-						? characterSets.get(charsetName)
-						: charsetName === null && characterSets.size === 1
-							? characterSets.values().next().value
-							: undefined;
-				if (!characterSet) {
+				// Unnamed selections use their input index, or null for a single selection.
+				const index = exported.charsetNameOrIndex ?? 0;
+				const selection = keepAllCharacters
+					? { subset: 'full', sliceIndex: 0 }
+					: typeof index === 'number' && characterSets[index];
+				if (!selection) {
 					throw new Error('Exported font has no matching character selection');
 				}
-
-				const { subset: subsetName, sliceIndex } = characterSet;
+				const { subset: subsetName, sliceIndex = 0 } = selection;
 				const unicodeRange = keepAllCharacters
 					? ''
-					: codepointsToRangeString(
-							characterSet.codepoints.filter((point) =>
-								exported.font.unicodeRanges.some((range) =>
-									typeof range === 'number'
-										? range === point
-										: range[0] <= point && point <= range[1],
-								),
-							),
-						);
+					: formatUnicodeRanges(exported.font.unicodeRanges)
+							.join(', ')
+							.toUpperCase();
 				if (!keepAllCharacters && !unicodeRange) {
 					continue;
 				}

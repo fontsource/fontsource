@@ -8,14 +8,8 @@ import {
 import type { RegistryFamilyDetail } from '../../../api/shared/registry.ts';
 import type { BuildInputs } from './inputs.ts';
 
-const expandRanges = (ranges: [string, string][]): number[] =>
-	ranges.flatMap(([start, end]) => {
-		const first = Number.parseInt(start, 16);
-		return Array.from(
-			{ length: Number.parseInt(end, 16) - first + 1 },
-			(_, index) => first + index,
-		);
-	});
+const numericRanges = (ranges: [string, string][]): [number, number][] =>
+	ranges.map(([start, end]) => [Number.parseInt(start, 16), Number.parseInt(end, 16)]);
 
 export async function buildFamily(
 	context: FontContext,
@@ -49,7 +43,7 @@ export async function buildFamily(
 			.filter(({ id }) => !(variable && emojiSlices && id === 'emoji'))
 			.map(({ id, definition }) => ({
 				subset: id,
-				codepoints: expandRanges(inputs.subsets[definition].ranges),
+				codepoints: numericRanges(inputs.subsets[definition].ranges),
 			}));
 		if (selection.slicing) {
 			const slices = inputs.subsets[selection.slicing].slices;
@@ -59,7 +53,7 @@ export async function buildFamily(
 			const sliced = slices.map((slice) => ({
 					subset,
 					sliceIndex: Number(slice.id),
-					codepoints: expandRanges(slice.ranges),
+					codepoints: numericRanges(slice.ranges),
 				}));
 			// Google lists emoji slices before named text faces (digits and spaces overlap).
 			characters = emojiSlices ? [...sliced, ...characters] : [...characters, ...sliced];
