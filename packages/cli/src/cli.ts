@@ -52,6 +52,10 @@ cli
 		'--registry-url <url>',
 		'Registry API origin (default: https://api.fontsource.org)',
 	)
+	.option(
+		'--artifact <id>',
+		'Use an immutable prepared artifact for one family',
+	)
 	.action(async (fonts: string[], options: DownloadOptions) => {
 		try {
 			if (!options.out) {

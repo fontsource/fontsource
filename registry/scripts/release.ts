@@ -41,6 +41,7 @@ export interface ReleaseOptions {
 	fontFiles: string;
 	out: string;
 	registryUrl?: string;
+	artifact?: string;
 }
 
 function inside(root: string, path: string): string {
@@ -109,6 +110,9 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 			throw error;
 		}
 	}
+	if (options.artifact !== undefined && ids.length !== 1) {
+		throw new Error('A pinned artifact requires exactly one family');
+	}
 	if (!ids.length) {
 		const response = await fetch(new URL('/v1/registry/families', origin), {
 			signal: AbortSignal.timeout(30_000),
@@ -165,6 +169,7 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 			join(output, 'packages'),
 			'--registry-url',
 			origin,
+			...(options.artifact ? ['--artifact', options.artifact] : []),
 		],
 		ROOT,
 	);
@@ -249,6 +254,7 @@ if (import.meta.main) {
 			out: { type: 'string' },
 			fonts: { type: 'string' },
 			'registry-url': { type: 'string' },
+			artifact: { type: 'string' },
 		},
 	});
 	if (!values['font-files'] || !values.out) {
@@ -258,5 +264,6 @@ if (import.meta.main) {
 		fontFiles: values['font-files'],
 		out: values.out,
 		registryUrl: values['registry-url'],
+		artifact: values.artifact,
 	});
 }
