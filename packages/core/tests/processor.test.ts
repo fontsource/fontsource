@@ -137,7 +137,7 @@ describe('buildFont integration with real fixtures', () => {
 		const result = await build({
 			family: 'Abel',
 			characters: [
-				{ subset: 'latin', codepoints: [32, 33, 34, 0x10ffff] },
+				{ subset: 'latin', codepoints: [34, [32, 33], 32, 0x10ffff] },
 				{ subset: 'missing', codepoints: [0x10ffff] },
 				{ subset: 'japanese', codepoints: [65, 66] },
 				{ subset: 'japanese', sliceIndex: 1, codepoints: [65] },

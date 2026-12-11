@@ -47,7 +47,7 @@ try {
 Reuse a context across builds, then destroy it. Variable targets specify their
 source, style, axis bundle, and axes; omitted axes are pinned to source defaults.
 Use `characters: 'all'` to preserve complete source coverage, or provide
-`{ subset, codepoints, sliceIndex? }` selections. CSS ranges reflect the requested
+`{ subset, codepoints, sliceIndex? }` selections. Each `codepoints` entry is a number or an inclusive `[start, end]` pair. CSS ranges reflect the requested
 codepoints present in each generated face; full-font faces omit the descriptor.
 
 Builds default to WOFF2 and Glypht/HarfBuzz's web feature defaults: retain normal

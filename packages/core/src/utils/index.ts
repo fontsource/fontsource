@@ -9,7 +9,6 @@ export {
 	formatStyle,
 } from './style';
 export { normalizeKebabCase } from './text';
-export { codepointsToRangeString } from './unicode';
 export {
 	determineAxisKey,
 	getVariableAxisKeys,
