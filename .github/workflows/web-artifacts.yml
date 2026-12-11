@@ -44,7 +44,7 @@ jobs:
           revision=$(jq -er .revision <<< "$plan")
           matrix=$(jq -c '{include: .shards}' <<< "$plan")
           printf 'revision=%s\nmatrix=%s\n' "$revision" "$matrix" >> "$GITHUB_OUTPUT"
-          printf 'Code: `%s`\n\nRegistry input: `%s`\n' "$GITHUB_SHA" "$revision" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Code: %s\n\nRegistry input: %s\n' "$GITHUB_SHA" "$revision" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build shard ${{ matrix.shard }}
@@ -81,7 +81,7 @@ jobs:
             echo "Built ${#pointers[@]} family artifacts:"
             for pointer in "${pointers[@]}"; do
               id=$(basename "$(dirname "$pointer")")
-              printf '\n- %s: `%s`' "$id" "$(jq -er . "$pointer")"
+              printf '\n- %s: %s' "$id" "$(jq -er . "$pointer")"
             done
             echo
           } >> "$GITHUB_STEP_SUMMARY"
