@@ -21,6 +21,8 @@ Each `data/families/<provider>/<id>/distribution.json` defines the public varian
 
 ## Build and release
 
+For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Explicit `--text` builds and curated custom selections stay limited to the requested characters.
+
 Single Day, Song Myung, Stylish and Sunflower retain the v5 `latin.css` and `latin-<weight>.css` imports as standalone Latin faces, not aliases for the sliced Korean bundle. Their v6 WOFF2 cmaps match the promoted 5.3.2 Latin fonts except for Single Day’s U+0009 (tab), which mapped to an empty glyph and is outside the shared Latin repertoire. These imports do not retain the v5 WOFF fallback.
 
 Web packages use the pinned subsetter’s shaping defaults and retain lining, oldstyle, proportional and tabular numerals when the source provides them. Generated CSS does not turn these features on. Other discretionary alternates are not guaranteed in a web subset; original font files retain the full upstream feature set.

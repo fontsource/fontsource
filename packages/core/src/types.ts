@@ -123,6 +123,8 @@ export type FontBuildTarget =
 export interface FontBuildConfig extends FontIdentity {
 	targets: FontBuildTarget[];
 	characters: FontBuildCharacters;
+	/** Include source codepoints outside the bundled subsets as an extra face. */
+	includeRemainingCharacters?: boolean;
 	/** Override the subsetter's web defaults; true retains a feature, false removes it. */
 	featureSettings?: Record<string, boolean>;
 	formats?: WebFontFormat[];

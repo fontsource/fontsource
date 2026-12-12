@@ -147,6 +147,49 @@ describe('buildFont integration with real fixtures', () => {
 		});
 		expect(packageOutput(result)).toMatchSnapshot();
 	});
+	it('fills only the gaps in each source’s aggregate coverage, even when all slices are empty', async () => {
+		const result = await build({
+			family: 'Example',
+			includeRemainingCharacters: true,
+			characters: [
+				{ subset: 'latin', codepoints: [[67, 0x2212], [32, 65], 33] },
+				// The standalone import includes B, but the web slice does not.
+				{ subset: 'symbols', codepoints: [65, 66] },
+				{ subset: 'symbols', sliceIndex: 1, codepoints: [0x10ffff] },
+			],
+			targets: [
+				{
+					type: 'static',
+					source: loadStaticFontFixture(),
+					weight: 400,
+					style: 'normal',
+				},
+				{
+					type: 'static',
+					source: loadCffFontFixture(),
+					weight: 700,
+					style: 'normal',
+				},
+			],
+		});
+		const subsets = (name: string) =>
+			result.entrypoints[name].map((index) => result.faces[index].subset);
+		expect(subsets('index.css')).toEqual(['latin', 'extra']);
+		expect(subsets('symbols-400.css')).toEqual(['symbols']);
+		expect(subsets('700.css')).toEqual(['latin']);
+		const extra = result.fonts.filter((asset) =>
+			asset.filename.includes('-extra-'),
+		);
+		expect(extra).toHaveLength(1);
+		const ctx = createFontContext();
+		try {
+			expect((await inspectFont(ctx, extra[0].content)).unicodeRanges).toEqual([
+				66,
+			]);
+		} finally {
+			ctx.destroy();
+		}
+	});
 	it('pins excluded axes and respects variable style selection', async () => {
 		const source = loadVariableFontFixture();
 		const axes = {
