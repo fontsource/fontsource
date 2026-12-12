@@ -57,14 +57,17 @@ const sortMap: Record<string, string> = {
 	random: 'prod_RANDOM',
 };
 
-const parseSubsets = (value: unknown): string[] | undefined => {
-	const subsets = (Array.isArray(value) ? value : [value])
-		.filter((subset): subset is string => typeof subset === 'string')
-		// Split comma-separated values and flatten the resulting arrays.
-		.flatMap((subset) => subset.split(',').filter(Boolean));
+const refinementFacets = [
+	['subsets', 'subsets'],
+	['classifications', 'classifications'],
+	['tags', 'tags'],
+	['languageIds', 'languages'],
+] as const;
 
-	return subsets.length > 0 ? subsets : undefined;
-};
+const parseRefinements = (value: unknown): string[] =>
+	(Array.isArray(value) ? value : [value])
+		.filter((item): item is string => typeof item === 'string')
+		.flatMap((item) => item.split(',').filter(Boolean));
 
 const createPageSearchState = (
 	discovery?: DiscoveryPage,
@@ -117,76 +120,51 @@ const routing = (
 			stateToRoute(uiState) {
 				const index = uiState[indexName];
 				const collectionId = state$.collectionId.peek();
-				const result = {
-					...(index.query ? { query: index.query } : {}),
-					...(collectionId ? { collection: collectionId } : {}),
-					// RefinementList facets
-					...(index.refinementList?.subsets?.length
-						? { subsets: index.refinementList.subsets.join(',') }
-						: {}),
-					...(index.refinementList?.classifications?.length
-						? {
-								classifications: index.refinementList.classifications.join(','),
-							}
-						: {}),
-					...(index.refinementList?.tags?.length
-						? { tags: index.refinementList.tags.join(',') }
-						: {}),
-					...(index.refinementList?.languageIds?.length
-						? { languages: index.refinementList.languageIds.join(',') }
-						: {}),
-					// Menu facets
-					...(index.menu?.category ? { category: index.menu.category } : {}),
-					// Variable toggle
-					...(index.toggle?.variable === true ? { variable: true } : {}),
-					// Sortby map
-					...(index.sortBy ? { sort: sortMap[index.sortBy] } : {}),
-				};
-				return result;
+				const route: SearchRouteState = {};
+				if (index.query) {
+					route.query = index.query;
+				}
+				if (collectionId) {
+					route.collection = collectionId;
+				}
+				for (const [facet, param] of refinementFacets) {
+					const values = index.refinementList?.[facet];
+					if (values?.length) {
+						route[param] = values.join(',');
+					}
+				}
+				if (index.menu?.category) {
+					route.category = index.menu.category;
+				}
+				if (index.toggle?.variable === true) {
+					route.variable = true;
+				}
+				if (index.sortBy) {
+					route.sort = sortMap[index.sortBy];
+				}
+				return route;
 			},
-			routeToState(routeState) {
-				const resolvedRouteState = discovery
-					? { ...discovery.routeState, ...routeState }
-					: routeState;
-				const subsets = parseSubsets(resolvedRouteState.subsets);
-				const classifications = parseSubsets(
-					resolvedRouteState.classifications,
-				);
-				const tags = parseSubsets(resolvedRouteState.tags);
-				const languageIds = parseSubsets(resolvedRouteState.languages);
-				state$.collectionId.set(resolvedRouteState.collection ?? null);
-
-				const state = {
-					query:
-						typeof resolvedRouteState.query === 'string'
-							? resolvedRouteState.query.slice(0, MAX_SEARCH_QUERY_LENGTH)
-							: '',
-					// RefinementList facets
-					refinementList: {
-						...(subsets?.length ? { subsets } : {}),
-						...(classifications?.length ? { classifications } : {}),
-						...(tags?.length ? { tags } : {}),
-						...(languageIds?.length ? { languageIds } : {}),
+			routeToState(route) {
+				state$.collectionId.set(route.collection ?? null);
+				const refinementList: Record<string, string[]> = {};
+				for (const [facet, param] of refinementFacets) {
+					const values = parseRefinements(route[param]);
+					if (values.length) {
+						refinementList[facet] = values;
+					}
+				}
+				return {
+					[indexName]: {
+						query:
+							typeof route.query === 'string'
+								? route.query.slice(0, MAX_SEARCH_QUERY_LENGTH)
+								: '',
+						refinementList,
+						...(route.category ? { menu: { category: route.category } } : {}),
+						...(route.variable ? { toggle: { variable: true } } : {}),
+						...(route.sort ? { sortBy: sortMap[route.sort] } : {}),
 					},
-					// Menu facets
-					...(resolvedRouteState.category
-						? { menu: { category: resolvedRouteState.category } }
-						: {}),
-					// Variable toggle
-					...(resolvedRouteState.variable
-						? { toggle: { variable: true } }
-						: {}),
-					// Sortby map
-					...(resolvedRouteState.sort
-						? {
-								sortBy: sortMap[resolvedRouteState.sort],
-							}
-						: {}),
 				};
-				const result = {
-					[indexName]: state,
-				};
-				return result;
 			},
 		},
 	};
