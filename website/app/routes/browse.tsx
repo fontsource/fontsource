@@ -139,9 +139,8 @@ const groupDescriptions: Record<string, string> = {
 	theme: 'Visual treatments and references to periods, materials, and styles.',
 };
 
-type DirectoryEntry = Awaited<
-	ReturnType<typeof loader>
->['data']['pages'][number];
+type BrowseData = Awaited<ReturnType<typeof loader>>['data'];
+type DirectoryEntry = BrowseData['pages'][number];
 
 const Directory = ({ pages }: { pages: DirectoryEntry[] }) => (
 	<ul className={classes.directory}>
@@ -203,25 +202,17 @@ const TagPreview = ({
 	specimen,
 }: {
 	page: DirectoryEntry;
-	specimen?: {
-		variable: boolean;
-		id: string;
-		family: string;
-		text: string;
-		direction?: 'ltr' | 'rtl';
-	};
+	specimen: BrowseData['tagSpecimens'][string];
 }) => {
 	const { ref, entry } = useIntersection<HTMLLIElement>({
 		rootMargin: '200px',
 	});
+	const family = `${specimen.family}${specimen.variable ? ' Variable' : ''}`;
 	const previewStatus = useFontPreview({
-		family: specimen
-			? `${specimen.family}${specimen.variable ? ' Variable' : ''}`
-			: '',
-		text: specimen?.text,
-		stylesheetHref:
-			specimen && websitePreviewHref(specimen.id, specimen.variable),
-		enabled: Boolean(specimen && entry?.isIntersecting),
+		family,
+		text: specimen.text,
+		stylesheetHref: websitePreviewHref(specimen.id, specimen.variable),
+		enabled: entry?.isIntersecting === true,
 	});
 	const ready = previewStatus !== 'loading';
 	return (
@@ -234,22 +225,16 @@ const TagPreview = ({
 						<span className={classes.srOnly}> families</span>
 					</span>
 				</span>
-				{specimen && (
-					<>
-						<span
-							className={classes.tagSpecimen}
-							data-ready={ready || undefined}
-							style={{
-								fontFamily: `"${specimen.family}${specimen.variable ? ' Variable' : ''}"`,
-							}}
-							dir={specimen.direction}
-							aria-hidden
-						>
-							{specimen.text}
-						</span>
-						<span className={classes.specimenCredit}>{specimen.family}</span>
-					</>
-				)}
+				<span
+					className={classes.tagSpecimen}
+					data-ready={ready || undefined}
+					style={{ fontFamily: `"${family}"` }}
+					dir={specimen.direction}
+					aria-hidden
+				>
+					{specimen.text}
+				</span>
+				<span className={classes.specimenCredit}>{specimen.family}</span>
 			</Link>
 		</li>
 	);
