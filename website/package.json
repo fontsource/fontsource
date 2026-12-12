@@ -9,6 +9,7 @@
 	"scripts": {
 		"build": "react-router build && node scripts/upload-sourcemaps.ts",
 		"deploy": "cf deploy --prebuilt",
+		"deploy:preview": "cf workers versions create --prebuilt",
 		"dev": "react-router dev",
 		"start": "vite preview",
 		"test": "vitest run",
