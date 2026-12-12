@@ -1,3 +1,5 @@
+import type { ListPublishedPackagesResponse } from '@/generated/api';
+
 const triggerBlobDownload = (filename: string, blob: Blob) => {
 	const objectUrl = URL.createObjectURL(blob);
 	const anchor = document.createElement('a');
@@ -13,21 +15,17 @@ const triggerBlobDownload = (filename: string, blob: Blob) => {
 	}
 };
 
-export const publishedDownloadQuery = (versions: {
-	static?: string;
-	variable?: string;
-}) => {
+export const publishedDownloadQuery = (
+	versions?: ListPublishedPackagesResponse[string],
+) => {
 	const query = new URLSearchParams();
-	if (versions.static) {
+	if (versions?.static) {
 		query.set('static', versions.static);
 	}
-	if (versions.variable) {
+	if (versions?.variable) {
 		query.set('variable', versions.variable);
 	}
-	if (!query.size) {
-		throw new Error('Missing verified download versions');
-	}
-	return query.toString();
+	return query.size ? query.toString() : undefined;
 };
 
 export { triggerBlobDownload };
