@@ -41,6 +41,25 @@ const upsertStatsPeriod = (
 			total = excluded.total`,
 	).bind(packageName, period.provider, period.year, period.total);
 
+export const getStatsTotal = async (
+	env: Env,
+	provider: StatsPeriodWrite['provider'],
+	monthly: boolean,
+): Promise<number> => {
+	// Monthly counts live on packages, so joining periods would count them once per year.
+	const statement = monthly
+		? env.STATS.prepare(
+				`SELECT SUM(${provider === 'npm' ? 'npm_monthly' : 'jsdelivr_monthly'}) AS total
+				FROM stats_packages WHERE active = 1`,
+			)
+		: env.STATS.prepare(
+				`SELECT SUM(s.total) AS total
+				FROM stats_periods s JOIN stats_packages p ON p.package_name = s.package_name
+				WHERE p.active = 1 AND s.provider = ?`,
+			).bind(provider);
+	return (await statement.first<number>('total')) ?? 0;
+};
+
 export const getStats = async (
 	env: Env,
 	familyId?: string,
