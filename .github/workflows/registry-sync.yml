@@ -62,16 +62,16 @@ jobs:
         run: |
           pnpm --filter '@fontsource-utils/registry' validate
           # Generation owns registry data only.
-          git diff --exit-code -- . ':(exclude)registry/data'
+          git diff --exit-code HEAD -- . ':(exclude)registry/data'
 
       - name: Commit registry snapshot
         run: |
           git add -A -- registry/data
-          if git diff --cached --quiet; then exit 0; fi
+          if git diff --cached --quiet -- registry/data; then exit 0; fi
 
           git config user.name 'fontsource-release[bot]'
           git config user.email '306564713+fontsource-release[bot]@users.noreply.github.com'
-          git commit -m 'chore(registry): update metadata snapshot'
+          git commit -m 'chore(registry): update metadata snapshot' -- registry/data
 
           # Replay only the snapshot if main advances. Never combine registry edits.
           for attempt in 1 2 3; do
