@@ -1,4 +1,4 @@
-import { copyFile, rm } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { consola } from 'consola';
@@ -29,7 +29,7 @@ import {
 } from './shared.ts';
 import {
 	listFamilyKeys,
-	validateDistributionResolution,
+	selectPreviewSubset,
 	validateRegistry,
 } from './validator.ts';
 
@@ -52,6 +52,17 @@ export const applyFamilyOverrides = async (
 			const path = join(root, 'families', familyKey, 'family.json');
 			const family = familySchema.parse(await readJson(path));
 			const updated = { ...family, ...override };
+			if (override.previewSubset) {
+				const distribution = familyDistributionSchema.parse(
+					await readJson(
+						join(root, 'families', familyKey, 'distribution.json'),
+					),
+				);
+				updated.previewSubset = selectPreviewSubset(
+					distribution,
+					override.previewSubset,
+				);
+			}
 			if (
 				updated.primaryLanguage &&
 				!updated.languages.includes(updated.primaryLanguage)
@@ -134,7 +145,7 @@ export const generateRegistry = async (
 	logger.success(`Generated ${subsets.length} subsets`);
 
 	logger.start(`Generating families from google/fonts@${google.revision}`);
-	const googleFamilies = await generateGoogle(
+	const { ids: googleFamilies, heldMigrations } = await generateGoogle(
 		google,
 		root,
 		previousGoogleIds,
@@ -146,24 +157,7 @@ export const generateRegistry = async (
 		if (!googleFamilies.includes(id)) {
 			continue;
 		}
-		const previous = join(root, 'families', 'fontsource', id);
-		const output = join(root, 'families', 'google', id);
-		const distribution = familyDistributionSchema.parse(
-			await readJson(join(previous, 'distribution.json')),
-		);
-		const family = familySchema.parse(
-			await readJson(join(output, 'family.json')),
-		);
-		validateDistributionResolution(
-			distribution,
-			family,
-			`${id} Google migration`,
-		);
-		await copyFile(
-			join(previous, 'distribution.json'),
-			join(output, 'distribution.json'),
-		);
-		await rm(previous, { recursive: true });
+		await rm(join(root, 'families', 'fontsource', id), { recursive: true });
 		logger.info(`Migrated ${id} from Fontsource to Google`);
 	}
 	logger.start(
@@ -186,7 +180,8 @@ export const generateRegistry = async (
 		root,
 		previousFontsourceIds,
 		languages,
-		googleFamilies,
+		// An unsuccessful takeover must not refresh or deprecate the old record.
+		[...googleFamilies, ...heldMigrations],
 	);
 	logger.success(
 		`Generated ${fontsourceFamilies.length} Fontsource font families`,
@@ -195,7 +190,9 @@ export const generateRegistry = async (
 	const families = [
 		...googleFamilies.map((family) => `google/${family}`),
 		...googleIconFamilies.map((family) => `google-icons/${family}`),
-		...fontsourceFamilies.map((family) => `fontsource/${family}`),
+		...[...fontsourceFamilies, ...heldMigrations].map(
+			(family) => `fontsource/${family}`,
+		),
 	].toSorted(compareStrings);
 
 	await writeJson(

@@ -6,9 +6,9 @@ import { createFontContext, inspectFont } from '@fontsource-utils/core';
 import { consola } from 'consola';
 
 import type { GitSnapshot } from './git.ts';
-import { initialVariants } from './initial-variants.ts';
 import { normalizeInspection } from './inspection.ts';
 import { createLanguageMatcher, type FontCoverage } from './languages.ts';
+import { syncDistribution } from './provider-distribution.ts';
 import {
 	type Family,
 	familySchema,
@@ -19,7 +19,6 @@ import {
 import {
 	compareStrings,
 	normalizeText,
-	pathExists,
 	readJson,
 	sha256,
 	writeJson,
@@ -75,6 +74,7 @@ const writeFamily = async (
 	root: string,
 	ctx: ReturnType<typeof createFontContext>,
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
+	onHold?: (message: string) => void,
 ): Promise<void> => {
 	const { directory, files, metadata: sourceMetadata } = source;
 	const { sourceFiles: declaredSourceFiles, ...sourceMetadataWithoutFiles } =
@@ -149,15 +149,19 @@ const writeFamily = async (
 		sources,
 	});
 	const output = join(root, 'families', 'fontsource', id);
-	await mkdir(output, { recursive: true });
-	await writeJson(join(output, 'family.json'), family);
-	const distributionPath = join(output, 'distribution.json');
-	if (!(await pathExists(distributionPath))) {
-		await writeJson(distributionPath, {
-			...initialVariants(sources),
-			characters: 'all',
-		});
+	const distribution = await syncDistribution(
+		output,
+		id,
+		family,
+		undefined,
+		onHold,
+	);
+	if (!distribution) {
+		return;
 	}
+	await mkdir(output, { recursive: true });
+	await writeJson(join(output, 'distribution.json'), distribution);
+	await writeJson(join(output, 'family.json'), family);
 
 	await writeFile(
 		join(output, 'license.txt'),
@@ -182,6 +186,7 @@ export const generateFontFiles = async (
 	previousFamilyIds: readonly string[],
 	languages: LanguageCatalog,
 	googleFamilyIds: readonly string[],
+	onHold?: (message: string) => void,
 ): Promise<string[]> => {
 	const googleIds = new Set(googleFamilyIds);
 	const families = readFamilies(snapshot).filter(
@@ -194,7 +199,7 @@ export const generateFontFiles = async (
 	const matchLanguages = createLanguageMatcher(languages);
 	try {
 		for (const [index, family] of families.entries()) {
-			await writeFamily(snapshot, family, root, ctx, matchLanguages);
+			await writeFamily(snapshot, family, root, ctx, matchLanguages, onHold);
 			familyIds.add(family.metadata.id);
 			const processed = index + 1;
 			if (processed % 25 === 0 && processed < families.length) {

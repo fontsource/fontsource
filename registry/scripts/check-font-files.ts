@@ -58,6 +58,9 @@ try {
 		previousFamilyIds,
 		languages,
 		googleFamilyIds,
+		(message) => {
+			throw new Error(message);
+		},
 	);
 	await writeJson(join(root, 'upstreams.json'), {
 		...upstreams,
