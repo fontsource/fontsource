@@ -1,7 +1,6 @@
 {
 	"include": [
 		".react-router/types/**/*",
-		".source/**/*.ts",
 		"../packages/core/src/**/*.ts",
 		"**/*.ts",
 		"**/*.tsx",

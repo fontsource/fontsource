@@ -26,10 +26,6 @@
 				// Routes are registered dynamically by React Router's flatRoutes helper.
 				"app/routes/**/*.{ts,tsx}"
 			],
-			// Fumadocs generates these local modules during React Router type generation.
-			"paths": {
-				"collections/*": [".source/*"]
-			},
 			"vite": { "config": [] },
 			"react-router": { "config": ["react-router.config.ts"] },
 			"ignoreIssues": {

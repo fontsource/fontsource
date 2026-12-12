@@ -1,7 +1,4 @@
-import {
-	type PlaceholderData,
-	renderPlaceholder,
-} from 'fumadocs-core/mdx-plugins/remark-llms.runtime';
+import { asMarkdown } from 'fumadocs-core/server';
 
 import { cacheHeaders } from '../cache';
 import { getCanonicalUrl } from '../meta';
@@ -12,37 +9,25 @@ const docsPrefix = '/docs/';
 const markdownSuffix = '.md';
 const cacheDocsMarkdown = import.meta.env.PROD;
 
-interface MarkdownPage {
-	url: string;
-	data: {
-		title: string;
-		getText: (format: 'processed') => Promise<string>;
-	};
-}
+type MarkdownPage = NonNullable<ReturnType<typeof source.getPage>>;
 
 const markdownCache = new Map<string, Promise<string>>();
 let allDocsMarkdown: Promise<string> | undefined;
 
-const markdownFence = '```';
-
-const renderMarkdownCodeBlock = (language: string, code: string) =>
-	[`${markdownFence}${language}`, code, markdownFence].join('\n');
-
-const renderPackageManagerCode = ({ attributes }: PlaceholderData) => {
-	const cmd = attributes.cmd;
-
-	return typeof cmd === 'string'
-		? renderMarkdownCodeBlock('sh', getPackageManagerCommandBlock(cmd))
-		: '';
+const PackageManagerCode = ({ cmd }: { cmd: string }) => {
+	asMarkdown();
+	return ['```sh', getPackageManagerCommandBlock(cmd), '```'].join('\n');
 };
 
-const normalizeProcessedMarkdown = (markdown: string) =>
-	renderPlaceholder(markdown.trimStart(), {
-		PackageManagerCode: renderPackageManagerCode,
+const renderDocsPageMarkdown = async (page: MarkdownPage) => {
+	const content = source.getPage(page.slugs, {
+		props: { components: { PackageManagerCode } },
 	});
-
-const renderDocsPageMarkdown = async (page: MarkdownPage) =>
-	normalizeProcessedMarkdown(await page.data.getText('processed'));
+	if (!content) {
+		throw new Error(`Unknown docs page: ${page.url}`);
+	}
+	return (await content.data.getText('processed')).trimStart();
+};
 
 const getMarkdownRoute = (pathname: string) => {
 	if (!pathname.startsWith(docsPrefix) || !pathname.endsWith(markdownSuffix)) {
