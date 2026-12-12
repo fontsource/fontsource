@@ -2,10 +2,7 @@ import { ok as assert, deepStrictEqual, strictEqual } from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
-import {
-	getVariableAxisKeys,
-	type VariableAxisConfig,
-} from '@fontsource-utils/core';
+import { getVariableAxisKeys } from '@fontsource-utils/core';
 import { consola } from 'consola';
 import type { z } from 'zod';
 
@@ -155,30 +152,20 @@ const fontSupportsWeight = (
 		? font.weight === weight
 		: font.weight.min <= weight && font.weight.max >= weight;
 
-const publishedAxisKeys = (
-	font: FamilySource['inspection'],
-): ReadonlySet<string> => {
-	const axes: VariableAxisConfig = Object.fromEntries(
-		font.axes.map((axis) => [
-			axis.tag,
-			{
-				min: axis.min,
-				max: axis.max,
-				default: axis.default,
-			},
-		]),
+export const publishedAxisKeys = (font: FamilySource['inspection']) =>
+	getVariableAxisKeys(
+		Object.fromEntries(font.axes.map((axis) => [axis.tag, axis])),
 	);
-	return new Set(getVariableAxisKeys(axes));
-};
 
-// Sync can reconcile a removed target, but must never guess between sources.
-export class MissingDistributionSourceError extends Error {}
+export class DistributionSourceError extends Error {}
 
 const requireOneSource = (count: number, message: string): void => {
 	if (count === 0) {
-		throw new MissingDistributionSourceError(`${message} (none found)`);
+		throw new DistributionSourceError(`${message} (none found)`);
 	}
-	assert(count === 1, `${message} (found ${count})`);
+	if (count !== 1) {
+		throw new DistributionSourceError(`${message} (found ${count})`);
+	}
 };
 
 export const resolveDistributionSources = (
@@ -225,7 +212,7 @@ export const resolveDistributionSources = (
 			);
 		});
 		if (staticMatches.length > 1 && variableMatches.length !== 1) {
-			throw new Error(
+			throw new DistributionSourceError(
 				`${context} static ${variant.weight} ${variant.style} is ambiguous`,
 			);
 		}
@@ -245,7 +232,7 @@ export const resolveDistributionSources = (
 			) {
 				return false;
 			}
-			return publishedAxisKeys(font).has(variant.axisKey);
+			return publishedAxisKeys(font).includes(variant.axisKey);
 		});
 		requireOneSource(
 			matches.length,
@@ -265,13 +252,27 @@ export const validateDistributionResolution = (
 	resolveDistributionSources(distribution, family, context);
 };
 
+// A preview preference may outlive an upstream subset. Never advertise a
+// missing import; use the normal fallback until the subset returns.
+export const selectPreviewSubset = (
+	{ characters }: FamilyDistribution,
+	preferred: string,
+) =>
+	characters !== 'all' && characters.subsets.some(({ id }) => id === preferred)
+		? preferred
+		: undefined;
+
 const validateFamily = async (
 	root: string,
 	key: string,
 	subsets: ReadonlyMap<string, SubsetDefinition>,
 	taxonomy: Taxonomy,
 	languages: LanguageCatalog,
-): Promise<{ id: string; family: Family }> => {
+): Promise<{
+	id: string;
+	family: Family;
+	distribution: FamilyDistribution;
+}> => {
 	const { id } = parseFamilyKey(key);
 	const directory = join(root, 'families', key);
 	const family = await validateCanonicalJson(
@@ -480,7 +481,7 @@ const validateFamily = async (
 		assert(!family.previewSubset, `${id} cannot select a preview subset`);
 	}
 	validateDistributionResolution(distribution, family, id);
-	return { id, family };
+	return { id, family, distribution };
 };
 
 const validateSubset = async (
@@ -671,7 +672,7 @@ export const validateRegistry = async (root: string): Promise<void> => {
 		if (override.previewSubset !== undefined) {
 			strictEqual(
 				family.family.previewSubset,
-				override.previewSubset,
+				selectPreviewSubset(family.distribution, override.previewSubset),
 				`${id} preview subset override is not applied`,
 			);
 		}
