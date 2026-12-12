@@ -17,13 +17,15 @@ pnpm --filter '@fontsource-utils/registry' validate
 
 NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `node registry/scripts/google-emoji.ts <google-fonts-checkout> registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import also retains the cmap union of the six promoted v5.3.1 families’ named emoji fonts. This fixed compatibility repertoire applies only to that import, never to the numbered faces fetched by ordinary stylesheets. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
 
-Each `data/families/<provider>/<id>/distribution.json` defines the public variants and subsets. Google sync follows upstream font revisions and reports removed weights, styles, and axis bundles in the job summary. See the [schema](./scripts/schema.ts) and [validator](./scripts/validator.ts) for the record format and checks.
+Sync generates `data/families/<provider>/<id>/distribution.json` from current source files, including weights, styles and axis bundles. Google’s current subset declarations and available definitions determine its named imports and slicing. A still-available default subset keeps its priority. Custom families may specify a character selection; otherwise they use the full font.
+
+Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](./scripts/schema.ts) and [validator](./scripts/validator.ts).
 
 ## Build and release
 
 For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Explicit `--text` builds and curated custom selections stay limited to the requested characters.
 
-Single Day, Song Myung, Stylish and Sunflower retain the v5 `latin.css` and `latin-<weight>.css` imports as standalone Latin faces, not aliases for the sliced Korean bundle. Their v6 WOFF2 cmaps match the promoted 5.3.2 Latin fonts except for Single Day’s U+0009 (tab), which mapped to an empty glyph and is outside the shared Latin repertoire. These imports do not retain the v5 WOFF fallback.
+Named imports follow current declarations. Single Day, Song Myung, Stylish and Sunflower now serve Latin characters through their aggregate stylesheets rather than separate `latin.css` imports.
 
 Web packages use the pinned subsetter’s shaping defaults and retain lining, oldstyle, proportional and tabular numerals when the source provides them. Generated CSS does not turn these features on. Other discretionary alternates are not guaranteed in a web subset; original font files retain the full upstream feature set.
 

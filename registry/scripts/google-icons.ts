@@ -5,6 +5,7 @@ import { createFontContext, inspectFont } from '@fontsource-utils/core';
 
 import type { GitSnapshot } from './git.ts';
 import { normalizeInspection } from './inspection.ts';
+import { syncDistribution } from './provider-distribution.ts';
 import { type FamilyIcons, familyIconsSchema, familySchema } from './schema.ts';
 import {
 	compareStrings,
@@ -182,19 +183,6 @@ const writeFamily = async (
 		snapshot,
 		codepointsPath(definition.fontPath),
 	);
-	const missingCodepoints = new Set(
-		icons.icons
-			.map((icon) => icon.codepoint)
-			.filter(
-				(codepoint) => !supportsCodepoint(inspected.unicodeRanges, codepoint),
-			),
-	);
-	if (missingCodepoints.size > 0) {
-		throw new Error(
-			`${definition.id} codepoint manifest references ${missingCodepoints.size} missing glyphs`,
-		);
-	}
-
 	const changed = snapshot.lastChanged(definition.fontPath);
 	const family = familySchema.parse({
 		family: definition.family,
@@ -223,17 +211,32 @@ const writeFamily = async (
 		],
 	});
 	const output = join(root, 'families', 'google-icons', definition.id);
+	const license = normalizeText(snapshot.read('LICENSE').toString('utf8'));
+	const distribution = await syncDistribution(output, definition.id, family);
+	if (!distribution) {
+		return;
+	}
+	const missingCodepoints = new Set(
+		icons.icons
+			.map((icon) => icon.codepoint)
+			.filter(
+				(codepoint) => !supportsCodepoint(inspected.unicodeRanges, codepoint),
+			),
+	);
+	if (missingCodepoints.size > 0) {
+		throw new Error(
+			`${definition.id} codepoint manifest references ${missingCodepoints.size} missing glyphs`,
+		);
+	}
 	await mkdir(output, { recursive: true });
+	await writeJson(join(output, 'distribution.json'), distribution);
 	await writeJson(join(output, 'family.json'), family);
 	await writeJson(join(output, 'icons.json'), icons);
 	await writeFile(
 		join(output, 'description.en-US.md'),
 		normalizeText(description(definition)),
 	);
-	await writeFile(
-		join(output, 'license.txt'),
-		normalizeText(snapshot.read('LICENSE').toString('utf8')),
-	);
+	await writeFile(join(output, 'license.txt'), license);
 };
 
 const currentFamilies = (

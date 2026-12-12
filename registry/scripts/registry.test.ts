@@ -471,39 +471,11 @@ const createFontFilesRepository = async (): Promise<{
 };
 
 const seedRegistryRequirements = async (root: string): Promise<void> => {
-	const families = [
-		'fontsource/example',
-		'fontsource/symbols',
-		'google/abel',
-		'google-icons/material-icons',
-		'google-icons/material-icons-outlined',
-		'google-icons/material-icons-round',
-		'google-icons/material-icons-sharp',
-		'google-icons/material-icons-two-tone',
-		'google-icons/material-symbols-outlined',
-		'google-icons/material-symbols-rounded',
-		'google-icons/material-symbols-sharp',
-	];
-	await Promise.all(
-		families.map((family) =>
-			writeFixture(
-				root,
-				`families/${family}/distribution.json`,
-				canonicalJson(
-					family === 'google/abel'
-						? ABEL_DISTRIBUTION
-						: {
-								static: [{ weight: 400, style: 'normal' }],
-								characters: 'all',
-							},
-				),
-			),
-		),
-	);
 	await writeFixture(
 		root,
 		'family-overrides.json',
 		canonicalJson({
+			abel: { previewSubset: 'symbols2' },
 			example: {
 				languages: [],
 				sampleText: { short: 'ABC' },
@@ -542,82 +514,61 @@ describe('registry ingestion', () => {
 		});
 	});
 
-	it('adopts Google revisions that remove and later restore variable targets', async () => {
+	it('follows removed and restored source capabilities, including the default subset and slicing', async () => {
 		const google = await createGoogleRepository();
 		const registry = await temporaryDirectory('axis-drift');
 		const taxonomy = taxonomySchema.parse(
 			await readJson(join(import.meta.dirname, '..', 'data', 'taxonomy.json')),
 		);
+		const definitions = new Set(['latin', 'japanese', 'japanese-web']);
 		const sync = (revision: string, ids: string[]) =>
 			generateGoogle(
 				openGitSnapshot(google.repository, revision),
 				registry,
 				ids,
 				taxonomy,
-				new Set(['latin']),
+				definitions,
 			);
-		const ids = await sync(google.revision, []);
+		const { ids } = await sync(google.revision, []);
 		const family = join(registry, 'families/google/recursive-sans');
-		await writeFixture(
-			family,
-			'distribution.json',
-			canonicalJson({
-				variable: [{ axisKey: 'CASL', style: 'normal' }],
-				characters: 'all',
-			}),
-		);
 		const path = 'ofl/recursive/Recursive.ttf';
+		const metadata = join(google.repository, 'ofl/recursive/METADATA.pb');
+		const original = await readFile(metadata, 'utf8');
 		await copyFont(google.repository, 'abel-latin-400-normal.ttf', path);
-		await writeFixture(
-			google.repository,
-			'ofl/recursive/OFL.txt',
-			'License for updated source\n',
+		await writeFile(
+			metadata,
+			original.replace('subsets: "latin"', 'subsets: "japanese"'),
 		);
-		await writeFixture(
+		const dropped = commitAll(
 			google.repository,
-			'ofl/abel/OFL.txt',
-			'Updated Abel license\n',
+			'replace variable font and repertoire',
 		);
-		const dropped = commitAll(google.repository, 'drop variable axes');
 		await sync(dropped, ids);
-		expect(await readJson(join(family, 'distribution.json'))).toEqual({
-			static: [{ weight: 400, style: 'normal' }],
-			characters: 'all',
-		});
 		expect(await readJson(join(family, 'family.json'))).toMatchObject({
 			provenance: { revision: dropped },
 		});
-		expect(await readFile(join(family, 'license.txt'), 'utf8')).toBe(
-			'License for updated source\n',
-		);
-		expect(
-			await readFile(
-				join(registry, 'families/google/abel/license.txt'),
-				'utf8',
-			),
-		).toBe('Updated Abel license\n');
-		await copyFont(google.repository, 'recursive-latin-full-normal.ttf', path);
-		const restored = commitAll(google.repository, 'restore distributed axis');
-		await sync(restored, ids);
-		expect(await readJson(join(family, 'family.json'))).toMatchObject({
-			provenance: { revision: restored },
+		expect(await readJson(join(family, 'distribution.json'))).toEqual({
+			static: [{ weight: 400, style: 'normal' }],
+			characters: {
+				defaultSubset: 'japanese',
+				subsets: [{ id: 'japanese', definition: 'japanese' }],
+				slicing: { subset: 'japanese', definition: 'japanese-web' },
+			},
 		});
-		expect(await readJson(join(family, 'distribution.json'))).toMatchObject({
-			variable: expect.arrayContaining([{ axisKey: 'CASL', style: 'normal' }]),
-		});
-		// A typo in registry state must not be mistaken for upstream drift.
-		await writeFixture(
-			family,
-			'distribution.json',
-			canonicalJson({
-				variable: [{ axisKey: 'GRAD', style: 'normal' }],
-				characters: 'all',
-			}),
-		);
+		definitions.delete('japanese-web');
 		await expect(sync(dropped, ids)).rejects.toThrow(
-			'recursive-sans variable GRAD normal must resolve to one source',
+			'recursive-sans: missing subset definition for japanese',
 		);
-	});
+		await copyFont(google.repository, 'recursive-latin-full-normal.ttf', path);
+		await writeFile(metadata, original);
+		await sync(
+			commitAll(google.repository, 'restore variable font and Latin'),
+			ids,
+		);
+		expect(await readJson(join(family, 'distribution.json'))).toEqual(
+			RECURSIVE_DISTRIBUTION,
+		);
+	}, 30_000);
 
 	it('archives only committed registry data', async () => {
 		const repository = await createGitRepository('committed-registry');
@@ -758,6 +709,56 @@ describe('registry ingestion', () => {
 		expect(symbols).not.toHaveProperty('primaryLanguage');
 	});
 
+	it('retains a family only while competing sources cannot be resolved', async () => {
+		const source = await createFontFilesRepository();
+		const registry = await temporaryDirectory('font-files-drift');
+		const sync = (revision: string, ids: string[]) =>
+			generateFontFiles(
+				openGitSnapshot(source.repository, revision),
+				registry,
+				ids,
+				TEST_LANGUAGES,
+				[],
+			);
+		const ids = await sync(source.revision, []);
+		const output = join(registry, 'families/fontsource/example');
+		const directory = join(source.repository, 'sources/example');
+		const metadataPath = join(directory, 'metadata.json');
+		const metadata = sourceFamilySchema.parse(await readJson(metadataPath));
+		for (const name of ['Bold', 'OtherBold']) {
+			const path = `files/${name}.ttf`;
+			await copyFont(directory, 'abel-latin-400-normal.ttf', path);
+			metadata.sourceFiles.push({
+				path,
+				variant: { weight: 700, style: 'normal' },
+			});
+		}
+		await writeFile(metadataPath, canonicalJson(metadata));
+		const accepted = await treeHashes(output);
+		await sync(commitAll(source.repository, 'add competing bold sources'), ids);
+		expect(await treeHashes(output)).toEqual(accepted);
+		metadata.sourceFiles.pop();
+		await rm(join(directory, 'files/OtherBold.ttf'));
+		await writeFile(metadataPath, canonicalJson(metadata));
+		await sync(commitAll(source.repository, 'remove duplicate bold'), ids);
+		expect(await readJson(join(output, 'distribution.json'))).toEqual({
+			characters: 'all',
+			static: [
+				{ weight: 400, style: 'normal' },
+				{ weight: 700, style: 'normal' },
+			],
+		});
+
+		metadata.sourceFiles.pop();
+		await rm(join(directory, 'files/Bold.ttf'));
+		await writeFile(metadataPath, canonicalJson(metadata));
+		await sync(commitAll(source.repository, 'remove bold'), ids);
+		expect(await readJson(join(output, 'distribution.json'))).toEqual({
+			characters: 'all',
+			static: [{ weight: 400, style: 'normal' }],
+		});
+	}, 30_000);
+
 	it('rejects packaged webfonts as sources', () => {
 		expect(
 			sourceFamilySchema.safeParse({
@@ -770,7 +771,7 @@ describe('registry ingestion', () => {
 		).toBe(false);
 	});
 
-	it('migrates Fontsource families to Google without losing their distribution or restoring the old provider', async () => {
+	it('adopts the current Google distribution on migration without restoring the old provider', async () => {
 		const google = await createGoogleRepository();
 		const googleIcons = await createGoogleIconsRepository();
 		const nam = await createNamRepository();
@@ -790,12 +791,7 @@ describe('registry ingestion', () => {
 				registry,
 			);
 		await generate(google.revision);
-		const previous = join(registry, 'families/fontsource/example');
 		const output = join(registry, 'families/google/example');
-		const distribution = await readFile(
-			join(previous, 'distribution.json'),
-			'utf8',
-		);
 		await cp(
 			join(google.repository, 'ofl/abel'),
 			join(google.repository, 'ofl/example'),
@@ -804,31 +800,22 @@ describe('registry ingestion', () => {
 		await writeFixture(
 			google.repository,
 			'ofl/example/METADATA.pb',
-			(
-				await readFile(join(google.repository, 'ofl/abel/METADATA.pb'), 'utf8')
-			).replaceAll('name: "Abel"', 'name: "Example"'),
+			(await readFile(join(google.repository, 'ofl/abel/METADATA.pb'), 'utf8'))
+				.replaceAll('name: "Abel"', 'name: "Example"')
+				.replace('weight: 400', 'weight: 700'),
 		);
 		const migrationRevision = commitAll(
 			google.repository,
-			'add Example to Google',
+			'offer only bold for Example',
 		);
-
-		// A takeover must not silently drop a previously published variant.
-		await writeFixture(
-			registry,
-			'families/fontsource/example/distribution.json',
-			canonicalJson({
-				static: [{ weight: 700, style: 'normal' }],
-				characters: 'all',
-			}),
-		);
-		const previousHashes = await treeHashes(previous);
-		await expect(generate(migrationRevision)).rejects.toThrow(
-			'example Google migration static 700 normal must resolve to one source',
-		);
-		expect(await treeHashes(previous)).toEqual(previousHashes);
-		await writeFile(join(previous, 'distribution.json'), distribution);
 		await generate(migrationRevision);
+		const distribution = canonicalJson({
+			static: [{ weight: 700, style: 'normal' }],
+			characters: {
+				defaultSubset: 'latin',
+				subsets: [{ id: 'latin', definition: 'latin' }],
+			},
+		});
 		expect(await listFamilyKeys(registry)).toContain('google/example');
 		expect(await listFamilyKeys(registry)).not.toContain('fontsource/example');
 		expect(await readFile(join(output, 'distribution.json'), 'utf8')).toBe(
@@ -884,6 +871,9 @@ describe('registry ingestion', () => {
 			canonicalJson({ abel: 'recursive-sans' }),
 		);
 
+		expect(
+			await readJson(join(registry, 'families/google/abel/family.json')),
+		).not.toHaveProperty('previewSubset');
 		await rm(join(google.repository, 'ofl/stalesans/OFL.txt'));
 		const metadataPath = join(google.repository, 'ofl/stalesans/METADATA.pb');
 		await writeFile(
@@ -950,6 +940,7 @@ describe('registry ingestion', () => {
 			languages: ['en_Latn'],
 			primaryLanguage: 'en_Latn',
 			primaryScript: 'Latn',
+			previewSubset: 'symbols2',
 			sampleText: {
 				short: 'All people are born free',
 				long: 'All people are born free and equal',
@@ -996,9 +987,9 @@ describe('registry ingestion', () => {
 		).toEqual({
 			...ABEL_DISTRIBUTION,
 			characters: {
-				...ABEL_DISTRIBUTION.characters,
+				defaultSubset: 'latin',
 				subsets: [
-					...ABEL_DISTRIBUTION.characters.subsets,
+					{ id: 'latin', definition: 'latin' },
 					{ id: 'symbols2', definition: 'symbols2' },
 				],
 			},
