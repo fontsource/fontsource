@@ -10,8 +10,8 @@ import {
 import { IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
 
-import type { FontSourceEntry } from '@/hooks/useFontWorkbench';
 import classes from './FontWorkbench.module.css';
+import type { FontSourceEntry } from './model';
 import { formatFileSize } from './utils';
 
 interface FileListProps {

@@ -10,8 +10,8 @@ import {
 import { IconDownload } from '@tabler/icons-react';
 import { useState } from 'react';
 
-import type { FontArtifact } from '@/hooks/useFontWorkbench';
 import classes from './FontWorkbench.module.css';
+import type { FontArtifact } from './model';
 import { formatFileSize } from './utils';
 
 interface ResultsTableProps {

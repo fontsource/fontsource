@@ -1,4 +1,3 @@
-import type { FontInspection } from '@fontsource-utils/core';
 import {
 	createContext,
 	type Dispatch,
@@ -13,24 +12,12 @@ import {
 } from 'react';
 import invariant from 'tiny-invariant';
 
-import type { CharacterSelection } from './model';
-
-export type FontToolPreset = 'converter' | 'optimizer';
-
-export interface FontSourceEntry {
-	id: number;
-	file: File;
-	inspection: FontInspection | null;
-	error?: string;
-}
-
-export interface FontOutputSettings {
-	characters: CharacterSelection;
-	formats: { woff2: boolean; woff: boolean; ttf: boolean };
-	includeCss: boolean;
-	display: string;
-	path: string;
-}
+import {
+	defaultOutput,
+	type FontOutputSettings,
+	type FontSourceEntry,
+	type FontToolPreset,
+} from './model';
 
 interface FontToolsSession {
 	nextSourceId: RefObject<number>;
@@ -45,14 +32,6 @@ interface FontToolsSession {
 	setActivePreset: Dispatch<SetStateAction<FontToolPreset | undefined>>;
 }
 
-const defaultOutput = (preset: FontToolPreset): FontOutputSettings => ({
-	characters: { mode: 'all', subsets: [], text: '' },
-	formats: { woff2: true, woff: false, ttf: false },
-	includeCss: preset === 'optimizer',
-	display: 'swap',
-	path: './files',
-});
-
 const FontToolsContext = createContext<FontToolsSession | undefined>(undefined);
 
 export const FontToolsProvider = ({ children }: { children: ReactNode }) => {
@@ -65,12 +44,12 @@ export const FontToolsProvider = ({ children }: { children: ReactNode }) => {
 	}));
 	const [activePreset, setActivePreset] = useState<FontToolPreset>();
 
-	useEffect(
-		() => () => {
+	useEffect(() => {
+		stopRequested.current = false;
+		return () => {
 			stopRequested.current = true;
-		},
-		[],
-	);
+		};
+	}, []);
 
 	const session = useMemo(
 		() => ({

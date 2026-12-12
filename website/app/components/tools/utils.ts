@@ -7,6 +7,9 @@ export const textCodepoints = (text: string) => {
 	return Array.from(characters, (character) => character.codePointAt(0) ?? 0);
 };
 
+export const webfontUrl = (path: string, filename: string) =>
+	`${path.trim().replace(/\/$/, '') || '.'}/${filename}`;
+
 export const formatFileSize = (bytes: number): string => {
 	if (bytes === 0) {
 		return '0 bytes';
