@@ -1,3 +1,4 @@
+import type { FontInspection } from '@fontsource-utils/core';
 import { featureMetadata } from '@glypht/bundler-utils/feature-metadata.js';
 
 import type {
@@ -10,6 +11,9 @@ type RegistryFamily = GetRegistryFamilyResponse;
 type RegistrySource = RegistryFamily['sources'][number];
 type UnicodeRange = readonly [number, number];
 type RegistryFamilyKind = 'text' | 'symbols';
+
+export const formatCodepoint = (point: number) =>
+	`U+${point.toString(16).toUpperCase().padStart(4, '0')}`;
 
 const maxUnicodeCodepoint = 0x10ffff;
 const isUnicodeScalarValue = (value: number) =>
@@ -64,24 +68,21 @@ const selectRegistryFamilyLanguages = (
 };
 
 const parseRegistryUnicodeRange = (value: string): UnicodeRange[] =>
-	value
-		.split(',')
-		.flatMap((range) => {
-			const match = /^U\+([\dA-F]{1,6})(?:-([\dA-F]{1,6}))?$/iu.exec(
-				range.trim(),
-			);
-			if (!match) {
-				return [];
-			}
+	value.split(',').flatMap((range) => {
+		const match = /^U\+([\dA-F]{1,6})(?:-([\dA-F]{1,6}))?$/iu.exec(
+			range.trim(),
+		);
+		if (!match) {
+			return [];
+		}
 
-			const start = Number.parseInt(match[1] ?? '', 16);
-			const end = Number.parseInt(match[2] ?? match[1] ?? '', 16);
-			if (start > end || start < 0 || end > maxUnicodeCodepoint) {
-				return [];
-			}
-			return [[start, end] as const];
-		})
-		.sort((a, b) => a[0] - b[0]);
+		const start = Number.parseInt(match[1] ?? '', 16);
+		const end = Number.parseInt(match[2] ?? match[1] ?? '', 16);
+		if (start > end || start < 0 || end > maxUnicodeCodepoint) {
+			return [];
+		}
+		return [[start, end] as const];
+	});
 
 const includesCodepoint = (ranges: readonly UnicodeRange[], value: number) => {
 	let lower = 0;
@@ -105,10 +106,34 @@ const includesCodepoint = (ranges: readonly UnicodeRange[], value: number) => {
 	return false;
 };
 
-const createRegistryCodepointMatcher = (
-	capabilities: Pick<GetRegistrySourceCapabilitiesResponse, 'unicodeRange'>,
-) => {
-	const ranges = parseRegistryUnicodeRange(capabilities.unicodeRange);
+export type CharacterCoverage =
+	| Pick<GetRegistrySourceCapabilitiesResponse, 'unicodeRange'>
+	| Pick<FontInspection, 'unicodeRanges'>;
+
+function coverageRanges(source: CharacterCoverage): UnicodeRange[] {
+	const ranges =
+		'unicodeRange' in source
+			? parseRegistryUnicodeRange(source.unicodeRange)
+			: source.unicodeRanges.map(
+					(range): UnicodeRange =>
+						typeof range === 'number' ? [range, range] : range,
+				);
+
+	// Binary search and glyph enumeration both need disjoint ranges.
+	const merged: UnicodeRange[] = [];
+	for (const range of ranges.sort((a, b) => a[0] - b[0])) {
+		const last = merged.at(-1);
+		if (last && range[0] <= last[1]) {
+			merged[merged.length - 1] = [last[0], Math.max(last[1], range[1])];
+		} else {
+			merged.push(range);
+		}
+	}
+	return merged;
+}
+
+const createRegistryCodepointMatcher = (source: CharacterCoverage) => {
+	const ranges = coverageRanges(source);
 	return (value: number) => includesCodepoint(ranges, value);
 };
 
@@ -136,7 +161,7 @@ type RegistryCharacterGroups = Record<
 >;
 
 const getRegistryCharacterGroups = (
-	capabilities?: GetRegistrySourceCapabilitiesResponse,
+	capabilities?: CharacterCoverage,
 ): RegistryCharacterGroups | undefined => {
 	if (!capabilities) {
 		return;
@@ -150,9 +175,7 @@ const getRegistryCharacterGroups = (
 		punctuation: [],
 		symbols: [],
 	};
-	for (const [start, end] of parseRegistryUnicodeRange(
-		capabilities.unicodeRange,
-	)) {
+	for (const [start, end] of coverageRanges(capabilities)) {
 		for (let codepoint = start; codepoint <= end; codepoint += 1) {
 			const character = getUnicodeCharacter(codepoint);
 			if (!character) {
@@ -196,7 +219,7 @@ const getRegistrySourcePreviewStyle = (source?: RegistrySource) => {
 
 const findUnmappedCharacters = (
 	value: string,
-	capabilities?: GetRegistrySourceCapabilitiesResponse,
+	capabilities?: CharacterCoverage,
 	supportsCodepoint?: (value: number) => boolean,
 ): string[] => {
 	if (!capabilities) {
@@ -205,14 +228,10 @@ const findUnmappedCharacters = (
 	const isMapped =
 		supportsCodepoint ?? createRegistryCodepointMatcher(capabilities);
 
-	return Array.from(
-		new Set(
-			Array.from(value).filter(
-				(character) =>
-					isBrowsableCharacter(character) &&
-					!isMapped(character.codePointAt(0) ?? 0),
-			),
-		),
+	return [...new Set(value)].filter(
+		(character) =>
+			isBrowsableCharacter(character) &&
+			!isMapped(character.codePointAt(0) ?? 0),
 	);
 };
 
@@ -366,6 +385,32 @@ const featureLabels: Record<string, string> = {
 	vpal: 'Proportional Vertical Metrics',
 	vrt2: 'Vertical Rotation Forms',
 };
+
+export const enabledByDefaultFeatureTags = new Set([
+	'calt',
+	'clig',
+	'kern',
+	'liga',
+]);
+const excludedFeatureTags = new Set([
+	'ccmp',
+	'locl',
+	'mark',
+	'mkmk',
+	'rlig',
+	'rvrn',
+]);
+
+type FeatureSource = Pick<GetRegistrySourceCapabilitiesResponse, 'features'>;
+
+const getOpenTypeTags = ({ features }: FeatureSource) =>
+	[...new Set([...features.gsub, ...features.gpos])].sort();
+
+// Required shaping features are part of the font but not preview switches.
+export const getPreviewFeatureTags = (source?: FeatureSource) =>
+	source
+		? getOpenTypeTags(source).filter((tag) => !excludedFeatureTags.has(tag))
+		: [];
 
 const getOpenTypeFeatureName = (tag: string) =>
 	featureLabels[tag] ?? featureMetadata(tag).name ?? tag.toUpperCase();

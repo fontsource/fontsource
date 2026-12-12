@@ -4,13 +4,13 @@ import {
 	useDebouncedValue,
 	useElementSize,
 	useMergedRef,
+	useMounted,
 } from '@mantine/hooks';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
 	type CSSProperties,
 	type KeyboardEvent,
 	useDeferredValue,
-	useEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -18,10 +18,7 @@ import {
 
 import { DropdownSimple } from '@/components/Dropdown';
 import { IconCopy, IconSearch } from '@/components/icons';
-import type {
-	GetRegistryFamilySymbolsResponse,
-	GetRegistrySourceCapabilitiesResponse,
-} from '@/generated/api';
+import type { GetRegistryFamilySymbolsResponse } from '@/generated/api';
 import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
@@ -29,7 +26,9 @@ import {
 	registrySourcePreviewFamily,
 } from '@/utils/font-preview';
 import {
+	type CharacterCoverage,
 	createRegistryCodepointMatcher,
+	formatCodepoint,
 	getRegistryCharacterGroups,
 	getRegistrySourcePreviewStyle,
 	getUnicodeCharacter,
@@ -52,7 +51,7 @@ interface CharacterExplorerProps {
 	metadata: FontPageMetadata;
 	registry: RegistryFamily;
 	symbols?: GetRegistryFamilySymbolsResponse;
-	capabilities: GetRegistrySourceCapabilitiesResponse;
+	capabilities: CharacterCoverage;
 	capabilitySource: RegistrySource;
 }
 
@@ -128,15 +127,9 @@ const getResultNoun = (
 };
 
 const getCodePoints = (characters: string) =>
-	Array.from(characters)
-		.map(
-			(character) =>
-				`U+${(character.codePointAt(0) ?? 0)
-					.toString(16)
-					.toUpperCase()
-					.padStart(4, '0')}`,
-		)
-		.join(' ');
+	Array.from(characters, (character) =>
+		formatCodepoint(character.codePointAt(0) ?? 0),
+	).join(' ');
 
 const isCombiningMark = (character: string) => /^\p{M}+$/u.test(character);
 
@@ -159,8 +152,6 @@ const getSymbolCodepoint = (value: string) => {
 	return getUnicodeCharacter(codepoint) ? codepoint : undefined;
 };
 const isSymbolKey = (value: string) => value.includes(symbolSearchSeparator);
-const formatCodepoint = (codepoint: number) =>
-	`U+${codepoint.toString(16).toUpperCase().padStart(4, '0')}`;
 const getSymbolDisplayValue = (value: string, useNameLigature: boolean) => {
 	if (!isSymbolKey(value)) {
 		return getDisplayCharacter(value) ?? value;
@@ -196,8 +187,7 @@ export const CharacterExplorer = ({
 		() => createRegistryCodepointMatcher(capabilities),
 		[capabilities],
 	);
-	const [mounted, setMounted] = useState(false);
-	useEffect(() => setMounted(true), []);
+	const mounted = useMounted();
 	const catalog = useMemo(() => {
 		const mappedSymbols = symbols?.filter((symbol) =>
 			supportsCodepoint(symbol.codepoint),

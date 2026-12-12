@@ -13,7 +13,7 @@ import {
 } from 'react';
 import invariant from 'tiny-invariant';
 
-import type { CharacterSelection } from './characters';
+import type { CharacterSelection } from './model';
 
 export type FontToolPreset = 'converter' | 'optimizer';
 

@@ -17,6 +17,8 @@ import {
 } from '@/utils/preview-text';
 import {
 	createRegistryCodepointMatcher,
+	enabledByDefaultFeatureTags,
+	getPreviewFeatureTags,
 	getRegistryFamilyKind,
 	getSupportedPreviewFallback,
 	isRegistryTextSupported,
@@ -101,16 +103,6 @@ interface PreviewEditorModel
 const modeLabels = previewModeOptions;
 const defaultCapabilitiesKey = 'default';
 
-const enabledByDefaultFeatureTags = new Set(['calt', 'clig', 'kern', 'liga']);
-const excludedFeatureTags = new Set([
-	'ccmp',
-	'locl',
-	'mark',
-	'mkmk',
-	'rlig',
-	'rvrn',
-]);
-
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, value));
 
@@ -190,17 +182,6 @@ const getVerifiedLanguages = (
 		);
 	});
 };
-
-const getFeatureTags = (
-	capabilities?: GetRegistrySourceCapabilitiesResponse,
-) =>
-	capabilities
-		? Array.from(
-				new Set([...capabilities.features.gsub, ...capabilities.features.gpos]),
-			)
-				.filter((tag) => !excludedFeatureTags.has(tag))
-				.sort()
-		: [];
 
 const getPreviewAxes = (
 	source: RegistrySource | undefined,
@@ -317,7 +298,7 @@ const createPreviewEditorSetup = ({
 				.map((axis) => [axis.tag, axis.default]),
 		),
 		featureValues: Object.fromEntries(
-			getFeatureTags(capabilities).map((tag) => [
+			getPreviewFeatureTags(capabilities).map((tag) => [
 				tag,
 				enabledByDefaultFeatureTags.has(tag),
 			]),
@@ -371,7 +352,7 @@ const getActiveLanguages = (model: PreviewEditorModel) =>
 const getActiveFeatureTags = (model: PreviewEditorModel) =>
 	model.familyKind === 'symbols'
 		? []
-		: getFeatureTags(getActiveCapabilities(model));
+		: getPreviewFeatureTags(getActiveCapabilities(model));
 
 const updateCurrentTypography = (
 	model: PreviewEditorModel,

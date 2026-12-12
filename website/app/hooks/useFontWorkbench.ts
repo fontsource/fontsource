@@ -19,8 +19,13 @@ import {
 	type FontToolPreset,
 	useFontToolsSession,
 } from '@/components/tools/FontToolsProvider';
+import { characterSelectionError } from '@/components/tools/model';
 import { triggerBlobDownload } from '@/utils/download';
 import { processWithConcurrency } from '@/utils/processWithConcurrency';
+import {
+	createRegistryCodepointMatcher,
+	formatCodepoint,
+} from '@/utils/registry';
 import { createZip } from '@/utils/zip';
 
 export type {
@@ -48,6 +53,33 @@ interface FontFamilyGroup {
 	id: string;
 	name: string;
 	sources: InspectedSource[];
+}
+
+function coverageNotice(
+	file: File,
+	points: number[],
+	supports: (point: number) => boolean,
+	exact: boolean,
+) {
+	// A large character set only needs a count, never an array of missing glyphs.
+	let count = 0;
+	const examples: string[] = [];
+	for (const point of points) {
+		if (supports(point)) {
+			continue;
+		}
+		count++;
+		if (exact && count <= 8) {
+			examples.push(formatCodepoint(point));
+		}
+	}
+	if (!count) {
+		return;
+	}
+	const sample = exact
+		? ` (${examples.join(', ')}${count > 8 ? ', …' : ''})`
+		: '';
+	return `${file.name}: ${count} requested ${count === 1 ? 'character is' : 'characters are'} missing from the source${sample}. Other fonts may be used for these characters.`;
 }
 
 const MAX_PROJECT_BYTES = 250 * 1024 ** 2;
@@ -302,9 +334,7 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 	};
 
 	const runPackageBuild = async () => {
-		const { hasCharacter, resolveCharacters } = await import(
-			'@/components/tools/characters'
-		);
+		const { resolveCharacters } = await import('@/components/tools/characters');
 		const formats = (['woff2', 'woff'] as const).filter(
 			(format) => output.formats[format],
 		);
@@ -345,28 +375,22 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 						if (characters !== 'all') {
 							const familyNotices: string[] = [];
 							for (const source of family.sources) {
-								const missing = pointsToCheck.filter(
-									(point) => !hasCharacter(source.inspection, point),
+								const supports = createRegistryCodepointMatcher(
+									source.inspection,
 								);
-								if (missing.length === pointsToCheck.length) {
+								if (!pointsToCheck.some(supports)) {
 									errors[family.id] =
 										`${source.file.name} has none of the selected characters beyond spacing or controls. Choose another set or text.`;
 									return [];
 								}
-								if (missing.length > 0) {
-									familyNotices.push(
-										`${source.file.name}: ${missing.length} requested ${missing.length === 1 ? 'character is' : 'characters are'} missing from the source${
-											output.characters.mode === 'text'
-												? ` (${missing
-														.slice(0, 8)
-														.map(
-															(point) =>
-																`U+${point.toString(16).toUpperCase().padStart(4, '0')}`,
-														)
-														.join(', ')}${missing.length > 8 ? ', …' : ''})`
-												: ''
-										}. Other fonts may be used for these characters.`,
-									);
+								const notice = coverageNotice(
+									source.file,
+									pointsToCheck,
+									supports,
+									output.characters.mode === 'text',
+								);
+								if (notice) {
+									familyNotices.push(notice);
 								}
 							}
 							notices.push(...familyNotices);
@@ -480,19 +504,10 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 			return;
 		}
 
-		if (packageOutput && output.characters.mode !== 'all') {
-			if (
-				output.characters.mode === 'text'
-					? !output.characters.text.trim()
-					: output.characters.subsets.length === 0
-			) {
-				setCharacterError(
-					output.characters.mode === 'text'
-						? 'Enter the text you want to keep.'
-						: 'Choose at least one character set.',
-				);
-				return;
-			}
+		const problem = packageOutput && characterSelectionError(output.characters);
+		if (problem) {
+			setCharacterError(problem);
+			return;
 		}
 
 		setCharacterError(undefined);

@@ -1,11 +1,13 @@
 import '@mantine/core/styles/Radio.css';
 import '@mantine/core/styles/Pill.css';
 import '@mantine/core/styles/PillsInput.css';
+
 import { Group, MultiSelect, Radio, Textarea } from '@mantine/core';
 import { useEffect, useRef } from 'react';
 
-import { type CharacterSelection, characterSetOptions } from './characters';
+import { characterSetOptions } from './characters';
 import classes from './FontWorkbench.module.css';
+import type { CharacterSelection } from './model';
 import { ToolOptions } from './ToolOptions';
 
 interface CharacterSelectorProps {
