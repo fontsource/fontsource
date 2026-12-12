@@ -7,6 +7,7 @@ export interface SearchableSymbol {
 	codepoint: number;
 }
 
+// ZBSearch stores the symbol key as the document ID. Only names should match queries.
 const symbolSearchSchema = {
 	name: 'string',
 } as const;
@@ -35,8 +36,8 @@ export const createSymbolSearch = (
 		name: normalizeSearchValue(symbol.name),
 	}));
 
-	// biome-ignore lint/nursery/noFloatingPromises: zbsearch inserts synchronously with its default index and no async hooks.
-	insertMultiple(database, documents);
+	// With the default index and no async hooks, ZBSearch inserts synchronously.
+	void insertMultiple(database, documents);
 
 	return { database, documents, symbols };
 };

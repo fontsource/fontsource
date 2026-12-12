@@ -199,17 +199,17 @@ export const CharacterExplorer = ({
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
 	const catalog = useMemo(() => {
-		const mapped = symbols?.filter((symbol) =>
+		const mappedSymbols = symbols?.filter((symbol) =>
 			supportsCodepoint(symbol.codepoint),
 		);
-		if (!mapped?.length) {
+		if (!mappedSymbols?.length) {
 			return;
 		}
 
 		const all: string[] = [];
 		const groups: Record<string, string[]> = { all };
 		const labels: { label: string; value: string }[] = [];
-		for (const symbol of mapped) {
+		for (const symbol of mappedSymbols) {
 			const key = getSymbolSearchKey(symbol);
 			all.push(key);
 			for (const category of new Set(symbol.categories)) {
@@ -223,7 +223,7 @@ export const CharacterExplorer = ({
 		}
 		labels.sort((a, b) => a.label.localeCompare(b.label));
 		labels.unshift({ label: 'All categories', value: 'all' });
-		return { groups, labels, search: createSymbolSearch(mapped) };
+		return { groups, labels, search: createSymbolSearch(mappedSymbols) };
 	}, [symbols, supportsCodepoint]);
 
 	const hasCatalogEntries = Boolean(catalog);
@@ -271,8 +271,9 @@ export const CharacterExplorer = ({
 			if (activeGroup === 'all') {
 				return matches;
 			}
-			const active = new Set(activeCharacters);
-			return matches.filter((entry) => active.has(entry));
+			// Filter the ranked results, not the category, to preserve search order.
+			const categoryKeys = new Set(activeCharacters);
+			return matches.filter((entry) => categoryKeys.has(entry));
 		}
 
 		return activeCharacters.filter(
