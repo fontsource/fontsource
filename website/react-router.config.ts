@@ -49,5 +49,7 @@ const prerenderRoutes = [
 
 export default {
 	ssr: true,
+	// Keep navigation independent of /__manifest requests, even on first load.
+	routeDiscovery: { mode: 'initial' },
 	prerender: prerenderRoutes,
 } satisfies Config;
