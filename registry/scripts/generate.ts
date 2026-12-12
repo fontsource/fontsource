@@ -70,13 +70,13 @@ export const applyReplacements = async (
 ): Promise<void> => {
 	await Promise.all(
 		families.map(async (familyKey) => {
+			const id = familyKey.slice(familyKey.indexOf('/') + 1);
+			if (!Object.hasOwn(replacements, id)) {
+				return;
+			}
 			const path = join(root, 'families', familyKey, 'family.json');
 			const family = familySchema.parse(await readJson(path));
-			const id = familyKey.slice(familyKey.indexOf('/') + 1);
-			await writeJson(path, {
-				...family,
-				status: replacements[id] ? 'deprecated' : family.status,
-			});
+			await writeJson(path, { ...family, status: 'deprecated' });
 		}),
 	);
 };
