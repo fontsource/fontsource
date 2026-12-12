@@ -291,7 +291,7 @@ export const getBinaryAsset = async (
 	const parsedTag = parseFontTag(tag);
 	const pinnedVersion = isPinnedVersion(parsedTag.version);
 
-	const read = (version: string) =>
+	const readBinary = (version: string) =>
 		getStoredBinaryObject(c, getBinaryKey({ ...parsedTag, version }, file));
 	const respond = (asset: R2Object | R2ObjectBody, version: string) =>
 		respondWithObject(
@@ -303,13 +303,13 @@ export const getBinaryAsset = async (
 
 	// Pinned cache hits need no catalog or manifest lookup.
 	if (pinnedVersion) {
-		const existing = await read(parsedTag.version);
+		const existing = await readBinary(parsedTag.version);
 		if (existing) {
 			return respond(existing, parsedTag.version);
 		}
 	}
 
-	// Resolve version (for floating) or validate font exists (for pinned)
+	// Resolve floating versions and validate cache misses before starting a build.
 	const resolved = await resolveFontRequest(c, parsedTag);
 	const sourceFilename = resolved.manifest
 		? findManifestSource(resolved.manifest, resolved.tag, file)
@@ -326,14 +326,15 @@ export const getBinaryAsset = async (
 
 	const { version } = resolved.tag;
 	if (!pinnedVersion) {
-		const existing = await read(version);
+		// Pinned requests already checked this key before resolving metadata.
+		const existing = await readBinary(version);
 		if (existing) {
 			return respond(existing, version);
 		}
 	}
 
 	await ensurePackageBuilt(c, resolved);
-	const built = await read(version);
+	const built = await readBinary(version);
 	if (!built) {
 		throw notFound('Not Found. File does not exist.');
 	}

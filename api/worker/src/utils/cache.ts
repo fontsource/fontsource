@@ -28,6 +28,7 @@ export const respondWithObject = (
 	headers.set('ETag', object.httpEtag);
 	headers.set('Last-Modified', object.uploaded.toUTCString());
 
+	// R2 returns metadata without a body when a conditional read finds no change.
 	if (!('body' in object)) {
 		return new Response(null, { status: 304, headers });
 	}
