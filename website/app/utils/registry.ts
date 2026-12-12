@@ -68,24 +68,21 @@ const selectRegistryFamilyLanguages = (
 };
 
 const parseRegistryUnicodeRange = (value: string): UnicodeRange[] =>
-	value
-		.split(',')
-		.flatMap((range) => {
-			const match = /^U\+([\dA-F]{1,6})(?:-([\dA-F]{1,6}))?$/iu.exec(
-				range.trim(),
-			);
-			if (!match) {
-				return [];
-			}
+	value.split(',').flatMap((range) => {
+		const match = /^U\+([\dA-F]{1,6})(?:-([\dA-F]{1,6}))?$/iu.exec(
+			range.trim(),
+		);
+		if (!match) {
+			return [];
+		}
 
-			const start = Number.parseInt(match[1] ?? '', 16);
-			const end = Number.parseInt(match[2] ?? match[1] ?? '', 16);
-			if (start > end || start < 0 || end > maxUnicodeCodepoint) {
-				return [];
-			}
-			return [[start, end] as const];
-		})
-		.sort((a, b) => a[0] - b[0]);
+		const start = Number.parseInt(match[1] ?? '', 16);
+		const end = Number.parseInt(match[2] ?? match[1] ?? '', 16);
+		if (start > end || start < 0 || end > maxUnicodeCodepoint) {
+			return [];
+		}
+		return [[start, end] as const];
+	});
 
 const includesCodepoint = (ranges: readonly UnicodeRange[], value: number) => {
 	let lower = 0;
@@ -114,15 +111,25 @@ export type CharacterCoverage =
 	| Pick<FontInspection, 'unicodeRanges'>;
 
 function coverageRanges(source: CharacterCoverage): UnicodeRange[] {
-	if ('unicodeRange' in source) {
-		return parseRegistryUnicodeRange(source.unicodeRange);
+	const ranges =
+		'unicodeRange' in source
+			? parseRegistryUnicodeRange(source.unicodeRange)
+			: source.unicodeRanges.map(
+					(range): UnicodeRange =>
+						typeof range === 'number' ? [range, range] : range,
+				);
+
+	// Binary search and glyph enumeration both need disjoint ranges.
+	const merged: UnicodeRange[] = [];
+	for (const range of ranges.sort((a, b) => a[0] - b[0])) {
+		const last = merged.at(-1);
+		if (last && range[0] <= last[1]) {
+			merged[merged.length - 1] = [last[0], Math.max(last[1], range[1])];
+		} else {
+			merged.push(range);
+		}
 	}
-	return source.unicodeRanges
-		.map(
-			(range): UnicodeRange =>
-				typeof range === 'number' ? [range, range] : range,
-		)
-		.sort((a, b) => a[0] - b[0]);
+	return merged;
 }
 
 const createRegistryCodepointMatcher = (source: CharacterCoverage) => {

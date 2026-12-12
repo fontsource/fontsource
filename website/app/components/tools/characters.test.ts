@@ -68,7 +68,7 @@ describe('optimizer character selection', () => {
 				await resolveCharacters({
 					mode: 'text',
 					subsets: [],
-					text: 'A😀e\u0301A\n',
+					text: 'A😀e\u0301A\r\n\t',
 				})
 			).codepoints,
 		).toEqual([65, 101, 769, 0x1f600]);

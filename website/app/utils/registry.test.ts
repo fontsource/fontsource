@@ -103,6 +103,12 @@ describe('registry character capabilities', () => {
 		expect(groups?.symbols).toEqual(groups?.all);
 	});
 
+	it('counts overlapping inspected ranges once without dropping their endpoints', () => {
+		const coverage = { unicodeRanges: [66, [65, 70] as const, 68] };
+		expect(getRegistryCharacterGroups(coverage)?.all.join('')).toBe('ABCDEF');
+		expect(findUnmappedCharacters('EFG', coverage)).toEqual(['G']);
+	});
+
 	it('reports unique visible characters without a cmap entry', () => {
 		expect(findUnmappedCharacters('A B? B', capabilities)).toEqual(['B', '?']);
 	});
