@@ -12,11 +12,11 @@
 		"src"
 	],
 	"devDependencies": {
-		"@fontsource-variable/recursive": "5.2.8",
-		"@fontsource/carlito": "5.2.8",
-		"@fontsource/noto-sans-jp": "5.2.9",
+		"@fontsource-variable/recursive": "5.3.1",
+		"@fontsource/carlito": "5.3.1",
+		"@fontsource/noto-sans-jp": "5.3.2",
 		"@vitest/coverage-v8": "catalog:",
-		"sass": "^1.62.1",
+		"sass": "^1.109.0",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	},
