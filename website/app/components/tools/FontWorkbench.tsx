@@ -3,6 +3,7 @@ import {
 	Button,
 	Checkbox,
 	Code,
+	Group,
 	Progress,
 	Select,
 	Stack,
@@ -16,12 +17,13 @@ import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
 import { CarbonAd } from '@/components/CarbonAd';
+import { useCatalogFont } from '@/hooks/useCatalogFont';
 import { useFontWorkbench } from '@/hooks/useFontWorkbench';
 import { FileList } from './FileList';
 import { FileUpload } from './FileUpload';
 import classes from './FontWorkbench.module.css';
 import { FormatSelector } from './FormatSelector';
-import type { FontToolPreset } from './model';
+import type { CatalogRequest, FontToolPreset } from './model';
 import { ResultsTable } from './ResultsTable';
 import { formatFileSize, webfontUrl } from './utils';
 
@@ -29,6 +31,7 @@ const CharacterSelector = lazy(() => import('./CharacterSelector'));
 
 interface FontWorkbenchProps {
 	preset: FontToolPreset;
+	initial?: CatalogRequest;
 }
 
 const pageContent = {
@@ -78,8 +81,15 @@ const sizeComparison = (inputSize: number, outputSize: number) => {
 	};
 };
 
-export const FontWorkbench = ({ preset }: FontWorkbenchProps) => {
+export const FontWorkbench = ({
+	preset,
+	initial = null,
+}: FontWorkbenchProps) => {
 	const workbench = useFontWorkbench(preset);
+	const { opening, problem, retry, clearCatalog } = useCatalogFont(
+		initial,
+		workbench,
+	);
 	const resultsRef = useRef<HTMLElement>(null);
 	const wasProcessing = useRef(false);
 	const uploadRef = useRef<HTMLDivElement>(null);
@@ -222,11 +232,36 @@ export const FontWorkbench = ({ preset }: FontWorkbenchProps) => {
 				{completionAnnouncement}
 			</VisuallyHidden>
 
+			{opening && (
+				<Group>
+					<Text role="status">Opening {opening.family}…</Text>
+					<Button variant="subtle" onClick={clearCatalog}>
+						Cancel
+					</Button>
+				</Group>
+			)}
+			{problem && (
+				<Alert color="red" role="alert">
+					{problem}
+					{retry && (
+						<Button variant="subtle" onClick={retry}>
+							Try again
+						</Button>
+					)}
+				</Alert>
+			)}
 			<FileUpload
 				ref={uploadRef}
-				onDrop={workbench.addFiles}
+				onDrop={(files) => {
+					if (!workbench.sources.length) {
+						clearCatalog();
+					}
+					void workbench.addFiles(files);
+				}}
 				onReject={workbench.rejectFiles}
-				disabled={workbench.isSessionProcessing || workbench.isInspecting}
+				disabled={
+					!!opening || workbench.isSessionProcessing || workbench.isInspecting
+				}
 				compact={workbench.sources.length > 0}
 			/>
 
@@ -246,8 +281,16 @@ export const FontWorkbench = ({ preset }: FontWorkbenchProps) => {
 				>
 					<FileList
 						sources={workbench.sources}
-						onRemove={workbench.removeSource}
-						onClear={workbench.clearAll}
+						onRemove={(id) => {
+							if (workbench.sources.find((s) => s.id === id)?.registry) {
+								clearCatalog();
+							}
+							workbench.removeSource(id);
+						}}
+						onClear={() => {
+							clearCatalog();
+							workbench.clearAll();
+						}}
 						onFocusFallback={() => uploadRef.current?.focus()}
 						disabled={workbench.isSessionProcessing}
 						collapsed={hasResults}

@@ -1,10 +1,20 @@
 import { Stack, Text, Title } from '@mantine/core';
-import { Link, type MetaFunction } from 'react-router';
+import {
+	Link,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+	useLoaderData,
+} from 'react-router';
 
+import { loadCatalogFont } from '@/components/tools/catalog.server';
 import { FontWorkbench } from '@/components/tools/FontWorkbench';
 import { getCanonicalUrl, ogMeta } from '@/utils/meta';
 
-export const meta: MetaFunction = () => [
+export const loader = ({ request, url }: LoaderFunctionArgs) =>
+	loadCatalogFont(url, request.signal);
+
+export const meta: MetaFunction = ({ location }) => [
+	...(location.search ? [{ name: 'robots', content: 'noindex, follow' }] : []),
 	...ogMeta({
 		title: 'Webfont Optimizer — Subset Fonts & WOFF2 | Fontsource',
 		description:
@@ -33,9 +43,10 @@ export const meta: MetaFunction = () => [
 ];
 
 export default function OptimizerPage() {
+	const initial = useLoaderData<typeof loader>();
 	return (
 		<>
-			<FontWorkbench preset="optimizer" />
+			<FontWorkbench preset="optimizer" initial={initial} />
 			<Stack component="section" mt="xl" maw="65ch" gap="sm">
 				<Title order={2} size="h3">
 					Smaller webfonts with font subsetting

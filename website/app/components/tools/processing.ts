@@ -248,6 +248,10 @@ export async function runPackageBuild(
 	const resolver: UrlResolver = ({ source }) =>
 		webfontUrl(output.path, source.filename);
 	const cssOptions = { display: output.display, resolver };
+	const featureSettings =
+		single && output.features?.length
+			? Object.fromEntries(output.features.map((tag) => [tag, true]))
+			: undefined;
 	const notices: string[] = [];
 	const ctx = createFontContext();
 	const errors: Record<string, string> = {};
@@ -305,6 +309,7 @@ export async function runPackageBuild(
 						family: family.name,
 						characters,
 						formats,
+						featureSettings,
 						targets,
 					};
 					const result = await buildFont(ctx, config, {

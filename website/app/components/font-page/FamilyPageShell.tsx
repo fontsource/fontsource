@@ -26,6 +26,18 @@ interface FontPageLocationState {
 	fontResults?: string;
 }
 
+function familyNavigation(
+	{ state, key }: ReturnType<typeof useLocation>,
+	fromPreview: boolean,
+) {
+	return {
+		fontResults: state?.fontResults,
+		previewLanguageId: state?.previewLanguageId,
+		searchKey: state?.searchKey,
+		previewKey: fromPreview ? key : state?.previewKey,
+	};
+}
+
 interface FamilyPageShellProps {
 	metadata: FontPageMetadata;
 	registry: RegistryFamily;
@@ -145,7 +157,10 @@ export const FamilyActions = ({
 				<Link
 					className={classes.getFont}
 					to={`/fonts/${metadata.id}/use`}
-					state={location.state}
+					state={familyNavigation(
+						location,
+						location.pathname === `/fonts/${metadata.id}`,
+					)}
 				>
 					<IconDownload aria-hidden height={18} stroke="currentColor" />
 					Get font
@@ -179,7 +194,7 @@ export const FamilyTabs = ({
 					<NavLink
 						key={tab.value}
 						to={`/fonts/${metadata.id}${tab.suffix}`}
-						state={location.state}
+						state={familyNavigation(location, contained)}
 						className={classes.tab}
 						end={tab.value === 'preview'}
 						prefetch="intent"

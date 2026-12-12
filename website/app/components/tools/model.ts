@@ -4,10 +4,32 @@ import type { RegistrySource } from '@/utils/registry';
 
 export const MAX_PROJECT_BYTES = 250 * 1024 ** 2;
 
+export interface FamilyPreview {
+	text: string;
+	size: number;
+	tracking: number;
+	alignment: 'start' | 'center' | 'end';
+	lineHeight: number;
+	axes: Record<string, number>;
+	features: Record<string, boolean>;
+}
+
+export interface CatalogFont {
+	id: string;
+	family: string;
+	license: string;
+	source: Pick<
+		RegistrySource,
+		'sha256' | 'filename' | 'downloadUrl' | 'declaredVariant'
+	>;
+}
+export type CatalogRequest = CatalogFont | { problem: string } | null;
+
 interface FamilyExport {
 	family: string;
 	declaredVariant?: RegistrySource['declaredVariant'];
 	license: string;
+	preview?: FamilyPreview;
 	styleCSS?: string;
 }
 
@@ -29,6 +51,7 @@ export interface CharacterSelection {
 
 export interface FontOutputSettings {
 	characters: CharacterSelection;
+	features?: string[];
 	fixedWeight?: number;
 	formats: { woff2: boolean; woff: boolean; ttf: boolean };
 	includeCss: boolean;

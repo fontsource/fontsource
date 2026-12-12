@@ -13,9 +13,10 @@ import {
 	IconAlignRight,
 } from '@tabler/icons-react';
 import { type CSSProperties, useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 
 import { DropdownSimple } from '@/components/Dropdown';
+import { rememberPreview } from '@/components/tools/preview';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
 	getFontFamilyStack,
@@ -273,6 +274,41 @@ const PreviewCanvas = observer(() => {
 			...(featureSettings ? [`font-feature-settings: ${featureSettings}`] : []),
 		],
 	);
+	const { key } = useLocation();
+	useEffect(() => {
+		if (!activeSource || mode === 'compare' || model.familyKind === 'symbols') {
+			return;
+		}
+		rememberPreview({
+			key,
+			familyId: model.metadata.id,
+			sourceHash: activeSource.sha256,
+			styleCSS,
+			preview: {
+				text: activeText,
+				size: typography.size,
+				tracking: typography.tracking,
+				alignment: typography.alignment,
+				lineHeight: typography.lineHeight,
+				axes: { ...axisValues, wght: typography.weight },
+				features: Object.fromEntries(
+					featureTags.map((tag) => [tag, !!featureValues[tag]]),
+				),
+			},
+		});
+	}, [
+		activeSource,
+		mode,
+		model.familyKind,
+		model.metadata.id,
+		key,
+		activeText,
+		typography,
+		axisValues,
+		featureTags,
+		featureValues,
+		styleCSS,
+	]);
 	const editorHeader = (
 		<div className={classes.editorHeader}>
 			<label htmlFor={textInputId}>{editorLabel}</label>
