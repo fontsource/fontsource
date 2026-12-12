@@ -2,7 +2,7 @@ import '@mantine/core/styles/Radio.css';
 import '@mantine/core/styles/Pill.css';
 import '@mantine/core/styles/PillsInput.css';
 
-import { Group, MultiSelect, Radio, Textarea } from '@mantine/core';
+import { MultiSelect, Radio, Text, Textarea } from '@mantine/core';
 import { useEffect, useRef } from 'react';
 
 import { characterSetOptions } from './characters';
@@ -12,6 +12,7 @@ import { ToolOptions } from './ToolOptions';
 
 interface CharacterSelectorProps {
 	value: CharacterSelection;
+	previewText?: string;
 	onChange: (value: CharacterSelection) => void;
 	disabled?: boolean;
 	error?: string;
@@ -19,35 +20,54 @@ interface CharacterSelectorProps {
 
 const CharacterSelector = ({
 	value,
+	previewText,
 	onChange,
 	disabled = false,
 	error,
 }: CharacterSelectorProps) => {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const textRef = useRef<HTMLTextAreaElement>(null);
+	const usingPreview =
+		previewText !== undefined &&
+		(value.mode !== 'text' || value.linked === true);
 	useEffect(() => {
 		if (error) {
-			(textRef.current ?? inputRef.current)?.focus();
+			(usingPreview && value.mode === 'text'
+				? document.getElementById('tool-preview-text')
+				: (textRef.current ?? inputRef.current)
+			)?.focus();
 		}
-	}, [error]);
+	}, [error, usingPreview, value.mode]);
 	return (
-		<ToolOptions title="Characters to Keep">
+		<ToolOptions title="Characters to keep">
 			<Radio.Group
 				aria-label="Characters to keep"
 				value={value.mode}
 				onChange={(mode) =>
-					onChange({ ...value, mode: mode as CharacterSelection['mode'] })
+					onChange({
+						...value,
+						mode: mode as CharacterSelection['mode'],
+						linked: mode === 'text' && previewText !== undefined,
+						text:
+							mode === 'text' && previewText !== undefined
+								? previewText
+								: value.text,
+					})
 				}
 			>
-				<Group mt="sm">
+				<div className={classes.choices}>
 					<Radio value="all" label="All characters" disabled={disabled} />
 					<Radio
 						value="subsets"
 						label="Choose character sets"
 						disabled={disabled}
 					/>
-					<Radio value="text" label="Enter text" disabled={disabled} />
-				</Group>
+					<Radio
+						value="text"
+						label={usingPreview ? 'Preview text only' : 'Enter text'}
+						disabled={disabled}
+					/>
+				</div>
 			</Radio.Group>
 
 			{value.mode === 'subsets' && (
@@ -68,7 +88,19 @@ const CharacterSelector = ({
 					onChange={(subsets) => onChange({ ...value, subsets })}
 				/>
 			)}
-			{value.mode === 'text' && (
+			{value.mode === 'text' && usingPreview && (
+				<Text
+					mt="sm"
+					size="sm"
+					className={classes.supportingText}
+					c={error ? 'red' : undefined}
+					role={error ? 'alert' : 'status'}
+					id="preview-selection-hint"
+				>
+					{error ?? 'Only use this for text that won’t change.'}
+				</Text>
+			)}
+			{value.mode === 'text' && !usingPreview && (
 				<Textarea
 					ref={textRef}
 					error={error}

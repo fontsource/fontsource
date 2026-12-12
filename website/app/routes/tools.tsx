@@ -1,21 +1,34 @@
 import { Container } from '@mantine/core';
-import { Outlet, useMatch } from 'react-router';
+import {
+	type LoaderFunctionArgs,
+	Outlet,
+	useLoaderData,
+	useMatch,
+} from 'react-router';
 
-import { FontToolsProvider } from '@/components/tools/FontToolsProvider';
-import classes from '../styles/global.module.css';
+import { loadCatalogFont } from '@/components/tools/catalog.server';
+import { FontWorkbench } from '@/components/tools/FontWorkbench';
+import classes from '@/styles/global.module.css';
+
+export const loader = ({ request, url }: LoaderFunctionArgs) =>
+	loadCatalogFont(url, request.signal);
 
 export default function ToolsLayout() {
-	const isToolsIndex = useMatch('/tools') !== null;
-
-	if (isToolsIndex) {
-		return <Outlet />;
-	}
-
+	const initial = useLoaderData<typeof loader>();
+	const converter = useMatch('/tools/converter');
+	const optimizer = useMatch('/tools/optimizer');
+	// The children supply entry copy and metadata. Keep one editor and export
+	// job mounted when navigating between tools.
 	return (
 		<Container className={classes.container}>
-			<FontToolsProvider>
+			<FontWorkbench
+				initialPreset={
+					converter ? 'converter' : optimizer ? 'optimizer' : undefined
+				}
+				initial={initial}
+			>
 				<Outlet />
-			</FontToolsProvider>
+			</FontWorkbench>
 		</Container>
 	);
 }

@@ -1,6 +1,5 @@
 import type { MetaFunction } from 'react-router';
 
-import { FontWorkbench } from '@/components/tools/FontWorkbench';
 import { getCanonicalUrl, ogMeta } from '@/utils/meta';
 
 export const meta: MetaFunction = () => {
@@ -33,8 +32,13 @@ export const meta: MetaFunction = () => {
 	];
 };
 
-const ConverterPage = () => {
-	return <FontWorkbench preset="converter" />;
-};
-
-export default ConverterPage;
+export default function ConverterPage() {
+	return (
+		<>
+			<h1>Font converter</h1>
+			<p>
+				Convert fonts to WOFF2 or WOFF for the web, or to TTF for desktop apps.
+			</p>
+		</>
+	);
+}

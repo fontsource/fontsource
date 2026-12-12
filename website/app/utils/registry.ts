@@ -403,7 +403,7 @@ const excludedFeatureTags = new Set([
 
 type FeatureSource = Pick<GetRegistrySourceCapabilitiesResponse, 'features'>;
 
-const getOpenTypeTags = ({ features }: FeatureSource) =>
+export const getOpenTypeTags = ({ features }: FeatureSource) =>
 	[...new Set([...features.gsub, ...features.gpos])].sort();
 
 // Required shaping features are part of the font but not preview switches.

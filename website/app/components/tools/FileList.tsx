@@ -20,7 +20,6 @@ interface FileListProps {
 	onClear: () => void;
 	onFocusFallback: () => void;
 	disabled?: boolean;
-	collapsed?: boolean;
 }
 
 const SOURCE_PREVIEW_LIMIT = 5;
@@ -54,7 +53,7 @@ interface SourceTableProps {
 	disabled: boolean;
 }
 
-const buildDuplicateFilenameLabels = (
+export const buildDuplicateFilenameLabels = (
 	sources: FontSourceEntry[],
 ): ReadonlyMap<number, string> => {
 	const groups = new Map<string, FontSourceEntry[]>();
@@ -142,6 +141,7 @@ const SourceTable = ({
 								<Table.Td ta="right">
 									<ActionIcon
 										variant="subtle"
+										size="lg"
 										color="red"
 										aria-label={`Remove ${source.file.name}${duplicateFilenameLabels.get(source.id) ?? ''}`}
 										onClick={() => onRemove(source.id)}
@@ -177,123 +177,78 @@ export const FileList = ({
 	onClear,
 	onFocusFallback,
 	disabled = false,
-	collapsed = false,
 }: FileListProps) => {
 	const titleRef = useRef<HTMLHeadingElement>(null);
+	const [open, setOpen] = useState(false);
 	const [expanded, setExpanded] = useState(false);
-	if (sources.length === 0) {
-		return null;
-	}
-
 	const totalSize = sources.reduce(
 		(total, source) => total + source.file.size,
 		0,
 	);
-	const batchSummary = `${sources.length} ${sources.length === 1 ? 'file' : 'files'} · ${formatFileSize(totalSize)}`;
-	const readableCount = sources.filter((source) => source.inspection).length;
-	const unreadableCount = sources.filter(
+	const unreadable = sources.filter(
 		(source) => !source.inspection && source.error,
 	).length;
-	const readingCount = sources.length - readableCount - unreadableCount;
-	const inspectionSummary =
-		readingCount > 0 || unreadableCount > 0
-			? [
-					readableCount > 0 ? `${readableCount} ready` : undefined,
-					readingCount > 0
-						? `Reading ${readingCount} ${readingCount === 1 ? 'file' : 'files'}…`
-						: undefined,
-					unreadableCount > 0 ? `${unreadableCount} unreadable` : undefined,
-				]
-					.filter(Boolean)
-					.join(' · ')
-			: undefined;
-	const inspectionState = unreadableCount > 0 ? 'warning' : 'reading';
-	// Keep text inside elements that React owns when browser translation replaces it.
-	const fullBatchSummary = (
-		<>
-			<span>{batchSummary}</span>
-			{inspectionSummary && (
-				<span className={classes.batchStatus} data-state={inspectionState}>
-					{` · ${inspectionSummary}`}
-				</span>
-			)}
-		</>
-	);
-	const restoreFocus = (hasRemainingSources: boolean) => {
+	const reading = sources.filter(
+		(source) => !source.inspection && !source.error,
+	).length;
+	const ready = sources.length - unreadable - reading;
+	const collapsed = ready === sources.length;
+
+	function removeSource(id: number) {
+		onRemove(id);
+		// When the last row disappears, focus the file picker instead.
 		requestAnimationFrame(() => {
-			if (hasRemainingSources) {
-				titleRef.current?.focus();
+			if (titleRef.current) {
+				titleRef.current.focus();
 			} else {
 				onFocusFallback();
 			}
 		});
-	};
-	const removeSource = (id: number) => {
-		onRemove(id);
-		restoreFocus(sources.some((source) => source.id !== id));
-	};
-	const clearSources = () => {
-		onClear();
-		restoreFocus(false);
-	};
-
-	if (collapsed) {
-		return (
-			<details className={classes.sourceDetails}>
-				<summary>
-					<span className={classes.sourceDetailsTitle}>Font Files</span>
-					<span className={classes.supportingText}>{fullBatchSummary}</span>
-				</summary>
-				<Stack gap="sm" className={classes.sourceDetailsContent}>
-					<Group justify="flex-end">
-						<Button
-							variant="subtle"
-							color="red"
-							onClick={clearSources}
-							disabled={disabled}
-						>
-							Remove all files
-						</Button>
-					</Group>
-					<SourceTable
-						sources={sources}
-						onRemove={removeSource}
-						disabled={disabled}
-						expanded={expanded}
-						onToggleExpanded={() => setExpanded((current) => !current)}
-					/>
-				</Stack>
-			</details>
-		);
 	}
 
-	return (
-		<Stack gap="sm">
-			<Group justify="space-between">
-				<div>
-					<Title
-						ref={titleRef}
-						order={2}
-						size="h3"
-						tabIndex={-1}
-						className={classes.fileListTitle}
-					>
-						Font Files
-					</Title>
-					<Text size="sm" mt={4} className={classes.supportingText}>
-						{fullBatchSummary}
-					</Text>
-				</div>
+	const list = (
+		<Stack
+			gap="sm"
+			className={collapsed ? classes.sourceDetailsContent : undefined}
+		>
+			<Group justify={collapsed ? 'flex-end' : 'space-between'}>
+				{!collapsed && (
+					<div>
+						<Title
+							ref={titleRef}
+							order={2}
+							size="h3"
+							tabIndex={-1}
+							className={classes.fileListTitle}
+						>
+							Font files
+						</Title>
+						<Text size="sm" mt={4} className={classes.supportingText}>
+							<span>
+								{sources.length} {sources.length === 1 ? 'file' : 'files'} ·{' '}
+								{formatFileSize(totalSize)}
+							</span>
+							<span
+								className={classes.batchStatus}
+								data-state={unreadable ? 'warning' : 'reading'}
+							>
+								{ready > 0 && ` · ${ready} ready`}
+								{reading > 0 &&
+									` · Reading ${reading} ${reading === 1 ? 'file' : 'files'}…`}
+								{unreadable > 0 && ` · ${unreadable} unreadable`}
+							</span>
+						</Text>
+					</div>
+				)}
 				<Button
 					variant="subtle"
 					color="red"
-					onClick={clearSources}
+					onClick={onClear}
 					disabled={disabled}
 				>
 					Remove all files
 				</Button>
 			</Group>
-
 			<SourceTable
 				sources={sources}
 				onRemove={removeSource}
@@ -302,5 +257,22 @@ export const FileList = ({
 				onToggleExpanded={() => setExpanded((current) => !current)}
 			/>
 		</Stack>
+	);
+	if (!collapsed) {
+		return list;
+	}
+	return (
+		<details
+			className={classes.sourceDetails}
+			onToggle={(event) => setOpen(event.currentTarget.open)}
+		>
+			<summary>
+				Manage files{' '}
+				<span className={classes.supportingText}>
+					· {formatFileSize(totalSize)}
+				</span>
+			</summary>
+			{open && list}
+		</details>
 	);
 };

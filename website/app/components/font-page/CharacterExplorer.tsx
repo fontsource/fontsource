@@ -50,11 +50,13 @@ import { FontSkeleton } from './FontSkeleton';
 import { GlyphSpecimen } from './GlyphSpecimen';
 
 interface CharacterExplorerProps {
-	metadata: FontPageMetadata;
-	registry: RegistryFamily;
+	metadata: Pick<FontPageMetadata, 'id' | 'family'>;
+	registry?: RegistryFamily;
+	localFace?: string;
+	onSubset?: (text: string) => void;
 	symbols?: GetRegistryFamilySymbolsResponse;
 	capabilities: CharacterCoverage;
-	capabilitySource: RegistrySource;
+	capabilitySource?: RegistrySource;
 }
 
 const glyphCellSize = 58;
@@ -182,9 +184,11 @@ export const CharacterExplorer = ({
 	symbols,
 	capabilities,
 	capabilitySource,
+	localFace,
+	onSubset,
 }: CharacterExplorerProps) => {
-	const catalogExpected = Boolean(registry.symbols);
-	const hasNamedLigatures = usesNameLigatures(registry);
+	const catalogExpected = Boolean(registry?.symbols);
+	const hasNamedLigatures = registry ? usesNameLigatures(registry) : false;
 	const [collecting, setCollecting] = useState(false);
 	const picked = useSet<string>();
 	const chosenText = Array.from(picked).join('');
@@ -273,8 +277,10 @@ export const CharacterExplorer = ({
 	const mergedCatalogRef = useMergedRef(catalogRef, catalogSizeRef);
 	const characterClipboard = useClipboard({ timeout: 1500 });
 	const codeClipboard = useClipboard({ timeout: 1500 });
-	const sourceCSS = getRegistrySourcePreviewCSS(capabilitySource);
-	const previewFamily = registrySourcePreviewFamily;
+	const sourceCSS = capabilitySource
+		? getRegistrySourcePreviewCSS(capabilitySource)
+		: undefined;
+	const previewFamily = localFace ?? registrySourcePreviewFamily;
 	const fontFamily = `"${previewFamily}", "Fallback Outline"`;
 	const deferredQuery = useDeferredValue(query);
 	const matchingCharacters = useMemo(() => {
@@ -396,7 +402,7 @@ export const CharacterExplorer = ({
 	const specimenStyle: CSSProperties = {
 		fontFamily,
 		fontFeatureSettings: hasNamedLigatures ? '"liga"' : undefined,
-		direction: registry.primaryDirection ?? 'ltr',
+		direction: registry?.primaryDirection ?? 'ltr',
 		...sourcePreviewStyle,
 	};
 	const heading = catalogExpected ? 'Symbol Explorer' : 'Glyph Explorer';
@@ -557,18 +563,24 @@ export const CharacterExplorer = ({
 	);
 
 	return (
-		<section className={classes.page} aria-labelledby="characters-heading">
+		<section
+			className={localFace ? classes.embedded : classes.page}
+			aria-labelledby={localFace ? undefined : 'characters-heading'}
+		>
 			<style>{sourceCSS}</style>
-			<div className={classes.headingRow}>
-				<div>
-					<h2 id="characters-heading">{heading}</h2>
-					<p>
-						{collecting
-							? 'Select the characters you need. Select one again to remove it.'
-							: description}
-					</p>
+
+			{!localFace && (
+				<div className={classes.headingRow}>
+					<div>
+						<h2 id="characters-heading">{heading}</h2>
+						<p>
+							{collecting
+								? 'Select the characters you need. Select one again to remove it.'
+								: description}
+						</p>
+					</div>
 				</div>
-			</div>
+			)}
 
 			<div className={classes.filters}>
 				<label
@@ -629,7 +641,7 @@ export const CharacterExplorer = ({
 				<span aria-live="polite" aria-atomic="true">
 					{announcedResultSummary}
 				</span>
-				{!catalogExpected && (
+				{!catalogExpected && (onSubset || (registry && capabilitySource)) && (
 					<button
 						type="button"
 						aria-pressed={collecting}
@@ -665,11 +677,21 @@ export const CharacterExplorer = ({
 								Clear
 							</button>
 						)}
-						<SubsetAction
-							registry={registry}
-							source={capabilitySource}
-							text={chosenText}
-						/>
+						{registry && capabilitySource ? (
+							<SubsetAction
+								registry={registry}
+								source={capabilitySource}
+								text={chosenText}
+							/>
+						) : (
+							<button
+								type="button"
+								disabled={!picked.size}
+								onClick={() => onSubset?.(chosenText)}
+							>
+								Use selected characters
+							</button>
+						)}
 					</div>
 				) : (
 					renderInspector(classes.mobileInspector)

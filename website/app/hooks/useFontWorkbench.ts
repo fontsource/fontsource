@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
-import { useFontToolsSession } from '@/components/tools/FontToolsProvider';
 import {
 	characterSelectionError,
 	defaultOutput,
@@ -12,25 +11,27 @@ import {
 	type InspectedSource,
 	MAX_PROJECT_BYTES,
 	selectedFormats,
+	type ToolPreview,
 } from '@/components/tools/model';
 import { triggerBlobDownload } from '@/utils/download';
 
 const isInspected = (source: FontSourceEntry): source is InspectedSource =>
 	source.inspection !== null;
+const defaultOutputs = () => ({
+	optimizer: defaultOutput('optimizer'),
+	converter: defaultOutput('converter'),
+});
 
-export function useFontWorkbench(preset: FontToolPreset) {
-	const {
-		nextSourceId,
-		stopRequested,
-		sources: inputs,
-		setSources: setInputs,
-		outputs,
-		setOutputs,
-		activePreset,
-		setActivePreset,
-	} = useFontToolsSession();
-	const isProcessing = activePreset === preset;
-	const isSessionProcessing = activePreset !== undefined;
+export function useFontWorkbench(initialPreset?: FontToolPreset) {
+	const nextSourceId = useRef(0);
+	const stopRequested = useRef(false);
+	const [inputs, setInputs] = useState<FontSourceEntry[]>([]);
+	const [preview, setPreview] = useState<ToolPreview>({});
+	const [outputs, setOutputs] = useState(defaultOutputs);
+	const [preset, setPreset] = useState<FontToolPreset>(
+		initialPreset ?? 'optimizer',
+	);
+	const [isProcessing, setIsProcessing] = useState(false);
 	const [result, setResult] = useState<{
 		artifacts: FontArtifact[];
 		errors: Record<string, string>;
@@ -55,7 +56,19 @@ export function useFontWorkbench(preset: FontToolPreset) {
 				: source,
 		);
 	}, [inputs, result, packageOutput]);
+	useEffect(() => {
+		stopRequested.current = false;
+		return () => {
+			stopRequested.current = true;
+		};
+	}, []);
+
 	const readySources = useMemo(() => sources.filter(isInspected), [sources]);
+	const single = readySources.length === 1 ? readySources[0] : undefined;
+	const weightAxis = single?.inspection.axes.find(
+		(axis) => axis.tag === 'wght',
+	);
+	const fixedWeight = weightAxis ? output.fixedWeight : undefined;
 	const families = useMemo(() => groupFamilies(readySources), [readySources]);
 	const isInspecting = sources.some(
 		(source) => !source.inspection && !source.error,
@@ -71,6 +84,54 @@ export function useFontWorkbench(preset: FontToolPreset) {
 		setOutputs((current) => ({ ...current, [preset]: next }));
 		resetResults();
 	};
+
+	function changeMode(mode: FontToolPreset) {
+		resetResults();
+		setPreset(mode);
+	}
+
+	// Explicit entry links select a mode without discarding an active job or
+	// its downloads. The generic Tools link keeps the current session as-is.
+	const followEntry = useEffectEvent((entry?: FontToolPreset) => {
+		const next = entry ?? (sources.length ? preset : 'optimizer');
+		if (next !== preset && !isProcessing && !artifacts.length) {
+			changeMode(next);
+		}
+	});
+	useEffect(() => {
+		followEntry(initialPreset);
+	}, [initialPreset]);
+
+	function editPreview(text: string) {
+		setPreview((prev) => ({ ...prev, text }));
+		const { characters } = outputs.optimizer;
+		if (!single || characters.mode !== 'text' || !characters.linked) {
+			return;
+		}
+		setOutputs((prev) => ({
+			...prev,
+			optimizer: { ...prev.optimizer, characters: { ...characters, text } },
+		}));
+		if (packageOutput) {
+			resetResults();
+		}
+	}
+	function selectCharacters(text: string) {
+		setPreview((prev) => ({ ...prev, text }));
+		setOutputs((prev) => ({
+			...prev,
+			optimizer: {
+				...prev.optimizer,
+				characters: {
+					mode: 'text',
+					text,
+					subsets: [],
+					linked: Boolean(single),
+				},
+			},
+		}));
+		changeMode('optimizer');
+	}
 
 	const addFiles = async (
 		files: File[],
@@ -110,6 +171,7 @@ export function useFontWorkbench(preset: FontToolPreset) {
 						const features = Object.entries(registry.preview?.features ?? {})
 							.filter(([, on]) => on)
 							.map(([tag]) => tag);
+						setPreview({ text: selection ?? registry.preview?.text });
 						setOutputs((prev) => ({
 							...prev,
 							optimizer: {
@@ -118,13 +180,32 @@ export function useFontWorkbench(preset: FontToolPreset) {
 								characters:
 									selection === undefined
 										? { mode: 'all', subsets: [], text: '' }
-										: { mode: 'text', text: selection, subsets: [] },
+										: {
+												mode: 'text',
+												text: selection,
+												subsets: [],
+												linked: true,
+											},
 							},
 						}));
 					}
 					setInputs((current) =>
 						current.map((entry) => (entry.id === source.id ? source : entry)),
 					);
+					// Freeze the shared subset when the preview becomes a file picker.
+					if (
+						source.inspection &&
+						single &&
+						outputs.optimizer.characters.linked
+					) {
+						setOutputs((prev) => ({
+							...prev,
+							optimizer: {
+								...prev.optimizer,
+								characters: { ...prev.optimizer.characters, linked: false },
+							},
+						}));
+					}
 				},
 				() => stopRequested.current,
 			);
@@ -143,21 +224,36 @@ export function useFontWorkbench(preset: FontToolPreset) {
 	function clearAll() {
 		resetResults();
 		setInputs([]);
-		setOutputs({
-			converter: defaultOutput('converter'),
-			optimizer: defaultOutput('optimizer'),
-		});
+		setPreset(initialPreset ?? 'optimizer');
+		setPreview({});
+		setOutputs(defaultOutputs());
 	}
 
 	function removeSource(id: number) {
-		if (sources.find((entry) => entry.id === id)?.registry) {
-			setOutputs((prev) => ({
-				...prev,
-				optimizer: defaultOutput('optimizer'),
-			}));
+		if (sources.length === 1) {
+			clearAll();
+			return;
 		}
+		const source = sources.find((item) => item.id === id);
 		resetResults();
 		setInputs((current) => current.filter((entry) => entry.id !== id));
+		if (source?.inspection) {
+			if (id === (preview.id ?? readySources[0]?.id)) {
+				setPreview({});
+			}
+			if (id === readySources[0]?.id) {
+				setOutputs((prev) => ({
+					...prev,
+					optimizer: single
+						? defaultOutput('optimizer')
+						: {
+								...prev.optimizer,
+								fixedWeight: undefined,
+								features: undefined,
+							},
+				}));
+			}
+		}
 	}
 	const rejectFiles = () => {
 		setProjectNotice(undefined);
@@ -167,7 +263,7 @@ export function useFontWorkbench(preset: FontToolPreset) {
 	};
 
 	const processFiles = async () => {
-		if (isSessionProcessing || isInspecting || !readySources.length) {
+		if (isProcessing || isInspecting || !readySources.length) {
 			return;
 		}
 		if (!selectedFormats(output.formats).length) {
@@ -180,7 +276,7 @@ export function useFontWorkbench(preset: FontToolPreset) {
 			return;
 		}
 		resetResults();
-		setActivePreset(preset);
+		setIsProcessing(true);
 		stopRequested.current = false;
 		setIsStopping(false);
 		setProgress({
@@ -215,7 +311,7 @@ export function useFontWorkbench(preset: FontToolPreset) {
 		} finally {
 			stopRequested.current = false;
 			setIsStopping(false);
-			setActivePreset((current) => (current === preset ? undefined : current));
+			setIsProcessing(false);
 		}
 	};
 	const stopProcessing = () => {
@@ -278,11 +374,18 @@ export function useFontWorkbench(preset: FontToolPreset) {
 	return {
 		sources,
 		readySources,
-		activePreset,
-		isSessionProcessing,
-		packageOutput,
+		single,
+		fixedWeight,
+		weightAxis,
+		preview,
+		setPreview,
+		editPreview,
+		selectCharacters,
+		changeMode,
+		preset,
 		families,
 		artifacts,
+		hasResults: artifacts.length > 0 && !isProcessing,
 		output,
 		updateOutput,
 		familyErrors: packageOutput ? (result?.errors ?? {}) : {},

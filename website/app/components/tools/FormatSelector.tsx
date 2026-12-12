@@ -1,4 +1,4 @@
-import { Checkbox, Group, Text } from '@mantine/core';
+import { Checkbox, Text } from '@mantine/core';
 
 import classes from './FontWorkbench.module.css';
 import { ToolOptions } from './ToolOptions';
@@ -18,7 +18,7 @@ interface FormatSelectorProps {
 const formatOptions = [
 	{
 		key: 'woff2',
-		label: 'WOFF2 (recommended)',
+		label: 'WOFF2',
 		description: 'For modern websites.',
 	},
 	{ key: 'woff', label: 'WOFF', description: 'For older browsers.' },
@@ -33,11 +33,8 @@ export const FormatSelector = ({
 	const hasFormat = Object.values(formats).some(Boolean);
 
 	return (
-		<ToolOptions title="Output Formats">
-			<Text size="sm" className={classes.supportingText}>
-				Choose one or more formats.
-			</Text>
-			<Group mt="sm" gap="xl" align="flex-start">
+		<ToolOptions title="Output formats">
+			<div className={classes.choices}>
 				{formatOptions.map(({ key, label, description }) => (
 					<Checkbox
 						key={key}
@@ -52,7 +49,7 @@ export const FormatSelector = ({
 						}
 					/>
 				))}
-			</Group>
+			</div>
 			{!hasFormat && (
 				<Text size="xs" c="red" mt="xs" role="alert">
 					Select at least one output format.

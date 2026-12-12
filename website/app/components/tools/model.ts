@@ -44,6 +44,7 @@ export interface FontSourceEntry {
 }
 
 export interface CharacterSelection {
+	linked?: boolean;
 	mode: 'all' | 'subsets' | 'text';
 	subsets: string[];
 	text: string;
@@ -70,6 +71,14 @@ export function characterSelectionError(selection: CharacterSelection) {
 
 export const selectedFormats = (formats: FontOutputSettings['formats']) =>
 	(['woff2', 'woff', 'ttf'] as const).filter((format) => formats[format]);
+
+export interface ToolPreview {
+	id?: number;
+	text?: string;
+	size?: number;
+	axes?: Record<string, number>;
+	features?: Record<string, boolean>;
+}
 
 type ArtifactFormat = FontFileFormat | 'css' | 'license';
 

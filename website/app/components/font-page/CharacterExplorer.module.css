@@ -162,6 +162,10 @@
 	overflow: hidden;
 }
 
+.embedded {
+	min-width: 0;
+}
+
 .explorer[data-selecting] {
 	grid-template-columns: minmax(0, 1fr);
 

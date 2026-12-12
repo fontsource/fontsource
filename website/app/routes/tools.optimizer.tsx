@@ -1,17 +1,6 @@
-import { Stack, Text, Title } from '@mantine/core';
-import {
-	Link,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-	useLoaderData,
-} from 'react-router';
+import type { MetaFunction } from 'react-router';
 
-import { loadCatalogFont } from '@/components/tools/catalog.server';
-import { FontWorkbench } from '@/components/tools/FontWorkbench';
 import { getCanonicalUrl, ogMeta } from '@/utils/meta';
-
-export const loader = ({ request, url }: LoaderFunctionArgs) =>
-	loadCatalogFont(url, request.signal);
 
 export const meta: MetaFunction = ({ location }) => [
 	...(location.search ? [{ name: 'robots', content: 'noindex, follow' }] : []),
@@ -43,25 +32,12 @@ export const meta: MetaFunction = ({ location }) => [
 ];
 
 export default function OptimizerPage() {
-	const initial = useLoaderData<typeof loader>();
 	return (
 		<>
-			<FontWorkbench preset="optimizer" initial={initial} />
-			<Stack component="section" mt="xl" maw="65ch" gap="sm">
-				<Title order={2} size="h3">
-					Smaller webfonts with font subsetting
-				</Title>
-				<Text>
-					Font subsetting removes characters you do not need. Choose character
-					sets for a website or exact text for a logo or heading, then download
-					WOFF2 files and matching @font-face CSS. Savings depend on your fonts
-					and selection.
-				</Text>
-				<Text>
-					Only need a different file format? Use the{' '}
-					<Link to="/tools/converter">font converter</Link>.
-				</Text>
-			</Stack>
+			<h1>Webfont optimizer</h1>
+			<p>
+				Choose which characters to keep and get a WOFF2 font with matching CSS.
+			</p>
 		</>
 	);
 }
