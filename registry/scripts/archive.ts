@@ -178,7 +178,6 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 		id,
 		family,
 		icons,
-		licenseText,
 		characters,
 		sources: resolved,
 	} of families) {
@@ -286,10 +285,9 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 					languages: family.languages,
 					dateAdded: family.dateAdded,
 					license: {
-						id: family.license.id,
-						url: family.license.url,
+						...publicFamily.license,
 						attribution: family.license.attribution,
-						text: licenseText,
+						text: contents.get(`${directory}/license.txt`)?.toString('utf8'),
 					},
 					project: family.project,
 					provenance:

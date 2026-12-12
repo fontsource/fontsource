@@ -464,7 +464,6 @@ const validateFamily = async (
 		id,
 		family,
 		icons,
-		licenseText,
 		characters: distribution.characters,
 		sources: resolveDistributionSources(distribution, family, id),
 	};
