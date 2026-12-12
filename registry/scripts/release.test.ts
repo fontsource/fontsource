@@ -76,6 +76,7 @@ beforeEach(async () => {
 			provider: 'google',
 		});
 		await writeJson(join(directory, 'manifest.json'), packageManifest);
+		await writeFile(join(directory, 'index.css'), '@font-face {}');
 		await writeFile(
 			join(directory, 'files/abel-latin-400-normal.woff2'),
 			'web font bytes',
@@ -139,7 +140,7 @@ it('omits excluded npm names without excluding the sibling scope', async () => {
 	).toHaveLength(1);
 });
 
-it('retains unchanged v6 versions and increments only changed packages', async () => {
+it('keeps unchanged versions, patches updates and bumps the major for a removed CSS import', async () => {
 	const first = await planRelease(['abel'], { fontFiles: repository, out });
 	await writeJson(join(repository, 'fonts/google/abel/package.json'), {
 		name: '@fontsource/abel',
@@ -160,6 +161,14 @@ it('retains unchanged v6 versions and increments only changed packages', async (
 	out = join(root, 'changed');
 	const changed = await planRelease(['abel'], { fontFiles: repository, out });
 	expect(changed).toMatchObject([{ version: '6.2.4', changed: true }]);
+
+	await writeFile(
+		join(repository, 'fonts/google/abel/latin.css'),
+		'@font-face {}',
+	);
+	out = join(root, 'removed-import');
+	const removed = await planRelease(['abel'], { fontFiles: repository, out });
+	expect(removed).toMatchObject([{ version: '7.0.0', changed: true }]);
 });
 
 it.each([

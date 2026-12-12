@@ -66,6 +66,24 @@ const run = (entry: string, args: string[], cwd: string) =>
 		);
 	});
 
+// A v6 import removal changes the next version, not whether we can release.
+// Compare local package roots only. The v5 → v6 migration is already a major.
+async function nextVersion(
+	previous: string | undefined,
+	source: string,
+	version: string,
+) {
+	const [major, minor, patch] = version.split('.').map(Number);
+	if (!previous || major < 6) {
+		return '6.0.0';
+	}
+	const current = new Set(await readdir(source));
+	const removed = (await readdir(previous)).some(
+		(file) => file.endsWith('.css') && !current.has(file),
+	);
+	return removed ? `${major + 1}.0.0` : `${major}.${minor}.${patch + 1}`;
+}
+
 async function availableVersion(name: string, candidate: string, hash: string) {
 	let version = candidate;
 	while (true) {
@@ -213,16 +231,17 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 			} else {
 				delete pkg.publishHash;
 			}
-			await writeJson(join(source, 'package.json'), pkg);
 			const hash = await getHash(source);
 			const changed = hash !== previous?.metadata.publishHash;
 			if (changed) {
-				const [major, minor, patch] = pkg.version.split('.').map(Number);
-				pkg.version =
-					previous && major >= 6 ? `${major}.${minor}.${patch + 1}` : '6.0.0';
-				pkg.version = await availableVersion(pkg.name, pkg.version, hash);
-				await writeJson(join(source, 'package.json'), pkg);
+				const candidate = await nextVersion(
+					previous ? join(repository, previous.path) : undefined,
+					source,
+					pkg.version,
+				);
+				pkg.version = await availableVersion(pkg.name, candidate, hash);
 			}
+			await writeJson(join(source, 'package.json'), pkg);
 			plan.push({
 				name: pkg.name,
 				id: metadata.id,

@@ -41,7 +41,9 @@ Use `--revision` and a fresh input directory to select a different snapshot. The
 
 Artifact IDs combine the parsed family and subset records with a processor fingerprint. The fingerprint covers the build profile, Node version, lockfile, compiled core, family builder, and prepared manifest generation and serialization. Registry validation and upload orchestration are not build inputs. Keep output changes in the fingerprinted modules and add new output dependencies to `processorIdentity` in [the builder](./scripts/build-artifacts.ts).
 
-Before promoting a package, compare an unpacked named static or variable face with the equivalent Google CSS2 response:
+The planner compares each package with a complete local `font-files` checkout. New packages and upgrades from v5 start at 6.0.0. For a changed v6 or later package, losing a root CSS file advances the major version; other changes advance the patch. This checks import paths, not changes in character coverage or shaping. Pin an exact npm version if an application depends on a particular repertoire.
+
+For an optional comparison, check an unpacked named static or variable face with the equivalent Google CSS2 response:
 
 ```sh
 pnpm --dir registry compare-google-web /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
