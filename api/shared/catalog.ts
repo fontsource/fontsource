@@ -57,59 +57,6 @@ export interface SourceFontMetadata extends SourceFontSummary {
 }
 
 export type FontCatalog = Record<string, SourceFontMetadata>;
-export type VariableCatalog = Record<string, VariableFontDetail>;
-
-interface FontVariantUrls {
-	woff2: string;
-	woff: string;
-	ttf: string;
-}
-
-type FontSubsetVariants = Record<string, { url: FontVariantUrls }>;
-type FontStyleVariants = Record<string, FontSubsetVariants>;
-export type FontVariants = Record<string, FontStyleVariants>;
-
-export interface FontListItem extends SourceFontSummary {
-	variable: boolean;
-	license: string;
-}
-
-export interface FontDetail extends FontListItem {
-	version: string;
-	source: string;
-	npmVersion?: string;
-	unicodeRange: UnicodeRangeMap;
-	variants: FontVariants;
-}
-
-interface VariableFontDetail {
-	family: string;
-	axes: VariableAxes;
-}
-
-export type FontListQueryKey =
-	| 'family'
-	| 'subsets'
-	| 'weights'
-	| 'styles'
-	| 'variable'
-	| 'lastModified'
-	| 'category'
-	| 'version'
-	| 'type';
-
-export type FontFilterQueryKey =
-	| 'id'
-	| 'family'
-	| 'subsets'
-	| 'weights'
-	| 'styles'
-	| 'defSubset'
-	| 'variable'
-	| 'lastModified'
-	| 'category'
-	| 'license'
-	| 'type';
 
 /**
  * Returns the union of explicit subset names and unicode-range keys.

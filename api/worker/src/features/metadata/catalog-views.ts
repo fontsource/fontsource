@@ -1,15 +1,16 @@
 import type {
 	FontCatalog,
+	SourceFontMetadata,
+} from '../../../../shared/catalog.ts';
+import { getMetadataSubsetKeys } from '../../../../shared/catalog.ts';
+import { UPSTREAM_URLS } from '../../constants.ts';
+import type {
 	FontDetail,
 	FontFilterQueryKey,
 	FontListItem,
 	FontListQueryKey,
-	FontVariants,
-	SourceFontMetadata,
 	VariableCatalog,
-} from '../../../../shared/catalog.ts';
-import { getMetadataSubsetKeys } from '../../../../shared/catalog.ts';
-import { UPSTREAM_URLS } from '../../constants.ts';
+} from '../../schemas/metadata.ts';
 
 const buildFontListItem = (metadata: SourceFontMetadata): FontListItem => ({
 	id: metadata.id,
@@ -30,7 +31,7 @@ export const buildFontDetail = (
 	metadata: SourceFontMetadata,
 	packageVersion?: string,
 ): FontDetail => {
-	const variants: FontVariants = {};
+	const variants: FontDetail['variants'] = {};
 
 	for (const weight of packageVersion ? metadata.weights : []) {
 		variants[String(weight)] = variants[String(weight)] ?? {};

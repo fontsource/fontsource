@@ -1,36 +1,13 @@
 import type { Context } from 'hono';
 
 import type { AppEnv } from '../../../env.ts';
+import { AxisRegistryQuerySchema } from '../../../schemas/metadata.ts';
 import { badRequest, notFound } from '../../../utils/errors.ts';
 import { getAxisRegistry } from '../store.ts';
 
-type QueryMap = Record<string, string[]>;
-
-/**
- * Validates query params against the allowed keys and normalises values by splitting
- * on commas and stripping empty strings. This lets callers pass either repeated
- * params (`?tag=WGHT&tag=OPSZ`) or a comma-separated list (`?tag=WGHT,OPSZ`).
- */
-const normalizeQueryValues = <Key extends string>(
-	queries: QueryMap,
-	allowedKeys: ReadonlySet<Key>,
-): Partial<Record<Key, string[]>> => {
-	const normalized: Partial<Record<Key, string[]>> = {};
-
-	for (const [key, values] of Object.entries(queries)) {
-		if (!allowedKeys.has(key as Key)) {
-			throw badRequest('Bad Request. Invalid query parameter.');
-		}
-
-		normalized[key as Key] = values
-			.flatMap((value) => value.split(','))
-			.filter(Boolean);
-	}
-
-	return normalized;
-};
-
-const AXIS_REGISTRY_QUERY_KEYS = new Set(['name', 'tag'] as const);
+const queryKeys = AxisRegistryQuerySchema.keyof().array();
+const splitValues = (values: string[] = []) =>
+	values.flatMap((value) => value.split(',')).filter(Boolean);
 
 /**
  * Lists `/axes`, with optional filtering by axis name or tag.
@@ -38,12 +15,12 @@ const AXIS_REGISTRY_QUERY_KEYS = new Set(['name', 'tag'] as const);
 export const listAxisRegistry = async (
 	c: Context<AppEnv>,
 ): Promise<Response> => {
-	const queries = normalizeQueryValues(
-		c.req.queries(),
-		AXIS_REGISTRY_QUERY_KEYS,
-	);
-	const tagQueries = queries.tag ?? [];
-	const nameQueries = queries.name ?? [];
+	const queries = c.req.queries();
+	if (!queryKeys.safeParse(Object.keys(queries)).success) {
+		throw badRequest('Bad Request. Invalid query parameter.');
+	}
+	const tagQueries = splitValues(queries.tag);
+	const nameQueries = splitValues(queries.name);
 
 	if (tagQueries.length === 0 && nameQueries.length === 0) {
 		return c.json(await getAxisRegistry(c), 200);
