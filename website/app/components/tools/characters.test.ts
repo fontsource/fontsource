@@ -81,6 +81,8 @@ describe('font exports', () => {
 			groupFamilies([source]),
 			{
 				...defaultOutput('optimizer'),
+				path: '/assets/fonts/',
+				display: 'fallback',
 				characters: { mode: 'text', subsets: [], text: 'Abba é' },
 			},
 			job,
@@ -98,7 +100,8 @@ describe('font exports', () => {
 		}
 		expect(supports(90)).toBe(false);
 		const css = strFromU8(zip['abel/index.css']);
-		expect(css).toContain('url(./files/abel-custom-400-normal.woff2)');
+		expect(css).toContain('url(/assets/fonts/abel-custom-400-normal.woff2)');
+		expect(css).toContain('font-display: fallback;');
 		expect(css).toContain('.specimen { font-size: 42px; }');
 		expect(strFromU8(zip['abel/LICENSE.txt'])).toBe('Fixture license');
 	});

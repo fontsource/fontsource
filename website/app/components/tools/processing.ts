@@ -308,7 +308,6 @@ export async function runPackageBuild(
 						targets,
 					};
 					const result = await buildFont(ctx, config, {
-						css: cssOptions,
 						onProgress: updateFamilyProgress,
 					});
 
