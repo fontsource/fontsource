@@ -2,6 +2,8 @@ import { Button, Group, Text } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
 import { Link, useLocation } from 'react-router';
 
+import { rememberSearch } from '@/components/tools/preview';
+import { FavoriteButton } from '@/features/collections/FavoriteButton';
 import type { ListRegistryLanguagesResponse } from '@/generated/api';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import { websitePreviewHref } from '@/utils/cdn';
@@ -110,9 +112,12 @@ const FontCard = ({
 				to={`/fonts/${font.id}`}
 				state={{
 					fontResults: `${location.pathname}${location.search}`,
-					previewText: selectedPreviewText,
+					searchKey: location.key,
 					previewLanguageId,
 				}}
+				onClick={() =>
+					rememberSearch(location.key, font.id, selectedPreviewText)
+				}
 			>
 				<div className={classes.preview}>
 					{previewFailed ? (
@@ -147,6 +152,9 @@ const FontCard = ({
 					)}
 				</Group>
 			</Link>
+			<div className={classes.save}>
+				<FavoriteButton font={font} />
+			</div>
 			{previewFailed && (
 				<Button
 					pos="absolute"

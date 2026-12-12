@@ -372,6 +372,52 @@
 	z-index: 1;
 }
 
+.editorHeader:has(.previewActions) {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
+	flex-wrap: wrap;
+	inset-block-start: 12px;
+
+	@media (--lt-xs) {
+		position: static;
+		padding: 12px 18px 0;
+
+		+ .canvas {
+			padding-top: 12px;
+		}
+	}
+}
+
+.previewActions {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+
+	button {
+		background: transparent;
+		padding: 0;
+		min-height: 40px;
+		border: 0;
+		color: light-dark(#473ef6, #c2bfff);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	button:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	button:disabled {
+		color: var(--preview-text-muted);
+		cursor: default;
+	}
+}
+
 .editorHeader label {
 	color: var(--preview-text-muted);
 	font-size: var(--preview-type-label);

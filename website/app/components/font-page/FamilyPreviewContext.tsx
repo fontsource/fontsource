@@ -15,6 +15,7 @@ import {
 } from 'react';
 import { useLocation } from 'react-router';
 
+import { readSearch } from '@/components/tools/preview';
 import type { GetRegistrySourceCapabilitiesResponse } from '@/generated/api';
 import {
 	getFontPreviewFamily,
@@ -240,7 +241,7 @@ const PreviewProvider = ({
 			return;
 		}
 
-		const previewText = location.state?.previewText;
+		const previewText = readSearch(location.state.searchKey, metadata.id);
 		const language = languages.find(
 			(item) => item.id === location.state?.previewLanguageId,
 		);

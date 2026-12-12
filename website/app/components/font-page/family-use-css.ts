@@ -129,11 +129,19 @@ const buildFamilyUsageCSS = (
 	isVariable: boolean,
 	weight: number,
 	style: FontPageMetadata['styles'][number],
+	declarations: string[] = [],
 ) => {
 	const family =
 		`${metadata.family}${isVariable ? ' Variable' : ''}`.replaceAll("'", "\\'");
 
-	return `body {\n  font-family: '${family}', ${fallbackFamilies[metadata.category]};\n  font-weight: ${weight};\n  font-style: ${style.split(' ').slice(0, 2).join(' ')};\n}`;
+	const rules = [
+		`font-family: '${family}', ${fallbackFamilies[metadata.category]}`,
+		`font-weight: ${weight}`,
+		`font-style: ${style.split(' ').slice(0, 2).join(' ')}`,
+		...declarations,
+	];
+	const selector = declarations.length ? '.specimen' : 'body';
+	return `${selector} {\n  ${rules.join(';\n  ')};\n}`;
 };
 
 export {
