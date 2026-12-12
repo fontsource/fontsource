@@ -31,7 +31,7 @@
 		"modern-tar": "0.8.7",
 		"pino": "10.4.0",
 		"pino-std-serializers": "7.1.0",
-		"takumi-js": "2.22.1",
+		"takumi-js": "2.23.0",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
