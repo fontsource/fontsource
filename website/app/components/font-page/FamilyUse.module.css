@@ -139,6 +139,41 @@
 	padding: 36px 40px;
 }
 
+.customDownload {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+	align-items: center;
+	gap: 48px;
+	padding: 24px 40px;
+	border-top: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
+
+	button {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 16px;
+		border: 1px solid light-dark(var(--mantine-color-border-0),var(--mantine-color-border-1));
+		border-radius: 4px;
+		background: transparent;
+		color: light-dark(#473ef6,#c2bfff);
+		font: inherit;
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	button:hover {border-color: currentColor;}
+	button:disabled {cursor: wait;}
+	@media (max-width:64em) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+		button {max-width: 520px;}
+	}
+	@media (--lt-sm) {padding: 20px;}
+}
+
 .webPanel {
 	max-width: 960px;
 	margin: 0 auto;

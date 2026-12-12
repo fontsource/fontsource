@@ -1,13 +1,14 @@
 import type { FontStyle } from '@fontsource-utils/core/css';
 import { SegmentedControl, Tabs, VisuallyHidden } from '@mantine/core';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import invariant from 'tiny-invariant';
 
 import { CarbonAd } from '@/components/CarbonAd';
 import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
 import { IconDownload, IconExternal } from '@/components/icons';
+import { SubsetAction } from '@/components/tools/SubsetAction';
 import type { GetVariableFontResponse } from '@/generated/api';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
 import { publishedDownloadQuery } from '@/utils/download';
@@ -108,6 +109,7 @@ const getWeightLabel = (weight: number) =>
 
 export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 	const [searchParams, setSearchParams] = useSearchParams();
+	const location = useLocation();
 	const supportsVariable = Boolean(packages.variable);
 	const supportsStatic = Boolean(packages.static);
 	const defaultFormat: FamilyFormat = supportsVariable ? 'variable' : 'static';
@@ -160,6 +162,7 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 			next.set(parameter, value);
 		}
 		setSearchParams(next, {
+			state: location.state,
 			flushSync: true,
 			preventScrollReset: true,
 		});
@@ -422,6 +425,17 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 							</Link>
 						</div>
 					</div>
+					{!registry.symbols && (
+						<div className={classes.customDownload}>
+							<div className={classes.downloadDetails}>
+								<h3>Custom webfont</h3>
+								<p>
+									Choose which characters to keep and get a WOFF2 file with CSS.
+								</p>
+							</div>
+							<SubsetAction registry={registry} />
+						</div>
+					)}
 				</Tabs.Panel>
 
 				<Tabs.Panel className={classes.taskPanel} value="web">

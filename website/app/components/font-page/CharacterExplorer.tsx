@@ -5,6 +5,7 @@ import {
 	useElementSize,
 	useMergedRef,
 	useMounted,
+	useSet,
 } from '@mantine/hooks';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -18,6 +19,7 @@ import {
 
 import { DropdownSimple } from '@/components/Dropdown';
 import { IconCopy, IconSearch } from '@/components/icons';
+import { SubsetAction } from '@/components/tools/SubsetAction';
 import type { GetRegistryFamilySymbolsResponse } from '@/generated/api';
 import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
@@ -183,6 +185,32 @@ export const CharacterExplorer = ({
 }: CharacterExplorerProps) => {
 	const catalogExpected = Boolean(registry.symbols);
 	const hasNamedLigatures = usesNameLigatures(registry);
+	const [collecting, setCollecting] = useState(false);
+	const picked = useSet<string>();
+	const chosenText = Array.from(picked).join('');
+	const [selected, setSelected] = useState('');
+	function focusCharacter(character: string, button: HTMLButtonElement) {
+		setSelected(character);
+		// The mobile inspector above the grid can grow when a glyph gains focus.
+		if (button.matches(':focus-visible')) {
+			requestAnimationFrame(() => {
+				if (document.activeElement === button) {
+					button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+				}
+			});
+		}
+	}
+	function choose(character: string) {
+		setSelected(character);
+		if (!collecting) {
+			return;
+		}
+		if (picked.has(character)) {
+			picked.delete(character);
+		} else {
+			picked.add(character);
+		}
+	}
 	const supportsCodepoint = useMemo(
 		() => createRegistryCodepointMatcher(capabilities),
 		[capabilities],
@@ -243,7 +271,6 @@ export const CharacterExplorer = ({
 	const { ref: catalogSizeRef, width: catalogWidth } =
 		useElementSize<HTMLDivElement>();
 	const mergedCatalogRef = useMergedRef(catalogRef, catalogSizeRef);
-	const [selected, setSelected] = useState('');
 	const characterClipboard = useClipboard({ timeout: 1500 });
 	const codeClipboard = useClipboard({ timeout: 1500 });
 	const sourceCSS = getRegistrySourcePreviewCSS(capabilitySource);
@@ -312,10 +339,18 @@ export const CharacterExplorer = ({
 	const virtualGridHeight = mounted
 		? rowVirtualizer.getTotalSize()
 		: renderedRows.length * glyphCellSize;
-	const activeCharacter = matchingCharacters.includes(selected)
-		? selected
-		: undefined;
-	const focusableCharacter = activeCharacter ?? matchingCharacters[0];
+	const activeIndex = matchingCharacters.indexOf(selected);
+	const activeCharacter = matchingCharacters[activeIndex];
+	// Overscan rows are mounted but offscreen. Tabbing to one would move
+	// the list away from the glyphs the user just scrolled to.
+	const top = rowVirtualizer.scrollOffset ?? 0;
+	const bottom = top + (rowVirtualizer.scrollRect?.height ?? glyphCellSize);
+	const activeRow = Math.floor(activeIndex / columnCount);
+	const focusableCharacter =
+		activeRow * glyphCellSize >= top &&
+		(activeRow + 1) * glyphCellSize <= bottom
+			? activeCharacter
+			: characterRows[Math.ceil(top / glyphCellSize)]?.[0];
 	const resultNoun = getResultNoun(
 		activeGroup,
 		matchingCharacters.length,
@@ -524,11 +559,14 @@ export const CharacterExplorer = ({
 	return (
 		<section className={classes.page} aria-labelledby="characters-heading">
 			<style>{sourceCSS}</style>
-
 			<div className={classes.headingRow}>
 				<div>
 					<h2 id="characters-heading">{heading}</h2>
-					<p>{description}</p>
+					<p>
+						{collecting
+							? 'Select the characters you need. Select one again to remove it.'
+							: description}
+					</p>
 				</div>
 			</div>
 
@@ -591,6 +629,19 @@ export const CharacterExplorer = ({
 				<span aria-live="polite" aria-atomic="true">
 					{announcedResultSummary}
 				</span>
+				{!catalogExpected && (
+					<button
+						type="button"
+						aria-pressed={collecting}
+						onClick={() => setCollecting(!collecting)}
+					>
+						{collecting
+							? 'Inspect individually'
+							: picked.size
+								? `Resume selection (${picked.size})`
+								: 'Select characters'}
+					</button>
+				)}
 			</div>
 
 			<FontSkeleton
@@ -603,9 +654,31 @@ export const CharacterExplorer = ({
 				}
 				style={sourcePreviewStyle.fontStyle}
 			>
-				{renderInspector(classes.mobileInspector)}
+				{collecting ? (
+					<div className={classes.selection}>
+						<span role="status">{picked.size} selected</span>
+						<span className={classes.picks} style={specimenStyle}>
+							{chosenText}
+						</span>
+						{picked.size > 0 && (
+							<button type="button" onClick={() => picked.clear()}>
+								Clear
+							</button>
+						)}
+						<SubsetAction
+							registry={registry}
+							source={capabilitySource}
+							text={chosenText}
+						/>
+					</div>
+				) : (
+					renderInspector(classes.mobileInspector)
+				)}
 
-				<div className={classes.explorer}>
+				<div
+					className={classes.explorer}
+					data-selecting={collecting || undefined}
+				>
 					<div className={classes.catalog} ref={mergedCatalogRef}>
 						<fieldset
 							className={classes.grid}
@@ -651,10 +724,16 @@ export const CharacterExplorer = ({
 																? `${getSymbolName(character)}${hasNamedLigatures ? `, name ligature ${getSymbolName(character)}` : ''}${symbolLabel}`
 																: `${getCharacterName(character)}, ${getCodePoints(character)}${isCombiningMark(character) ? `, previewed on ${markPreviewBase.trim() || 'a spacing guide'}` : ''}`
 														}
-														aria-pressed={activeCharacter === character}
+														aria-pressed={
+															collecting
+																? picked.has(character)
+																: activeCharacter === character
+														}
 														tabIndex={focusableCharacter === character ? 0 : -1}
-														onClick={() => setSelected(character)}
-														onFocus={() => setSelected(character)}
+														onClick={() => choose(character)}
+														onFocus={(event) =>
+															focusCharacter(character, event.currentTarget)
+														}
 														onKeyDown={(event) => moveGlyphFocus(event, index)}
 													>
 														{displayCharacter}
@@ -684,7 +763,7 @@ export const CharacterExplorer = ({
 						</fieldset>
 					</div>
 
-					{renderInspector(classes.desktopInspector)}
+					{!collecting && renderInspector(classes.desktopInspector)}
 				</div>
 			</FontSkeleton>
 		</section>

@@ -13,9 +13,10 @@ import {
 	IconAlignRight,
 } from '@tabler/icons-react';
 import { type CSSProperties, useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 
 import { DropdownSimple } from '@/components/Dropdown';
+import { rememberPreview } from '@/components/tools/preview';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
 	getFontFamilyStack,
@@ -232,7 +233,12 @@ const PreviewCanvas = observer(() => {
 		...featureTags.map((tag) => `"${tag}" ${featureValues[tag] ? 1 : 0}`),
 		...(hasNamedLigatures && !featureTags.includes('liga') ? ['"liga" 1'] : []),
 	].join(', ');
-	const variationSettings = Object.entries(axisValues)
+	const variationAxes =
+		activeSource?.type === 'variable' &&
+		activeSource.axes.some((axis) => axis.tag === 'ital')
+			? { ...axisValues, ital: Number(typography.italic) }
+			: axisValues;
+	const variationSettings = Object.entries(variationAxes)
 		.map(([axis, value]) => `"${axis}" ${value}`)
 		.join(', ');
 	const previewStyle = {
@@ -273,6 +279,41 @@ const PreviewCanvas = observer(() => {
 			...(featureSettings ? [`font-feature-settings: ${featureSettings}`] : []),
 		],
 	);
+	const { key } = useLocation();
+	useEffect(() => {
+		if (!activeSource || mode === 'compare' || model.familyKind === 'symbols') {
+			return;
+		}
+		rememberPreview({
+			key,
+			familyId: model.metadata.id,
+			sourceHash: activeSource.sha256,
+			styleCSS,
+			preview: {
+				text: activeText,
+				size: typography.size,
+				tracking: typography.tracking,
+				alignment: typography.alignment,
+				lineHeight: typography.lineHeight,
+				axes: { ...variationAxes, wght: typography.weight },
+				features: Object.fromEntries(
+					featureTags.map((tag) => [tag, !!featureValues[tag]]),
+				),
+			},
+		});
+	}, [
+		activeSource,
+		mode,
+		model.familyKind,
+		model.metadata.id,
+		key,
+		activeText,
+		typography,
+		variationAxes,
+		featureTags,
+		featureValues,
+		styleCSS,
+	]);
 	const editorHeader = (
 		<div className={classes.editorHeader}>
 			<label htmlFor={textInputId}>{editorLabel}</label>

@@ -7,7 +7,9 @@ import type { Config } from '@react-router/dev/config';
 const docsDirectory = fileURLToPath(new URL('./docs', import.meta.url));
 const mdxExtension = '.mdx';
 
-const staticPageRoutes = ['/tools', '/tools/converter', '/tools/optimizer'];
+// Optimizer links can request a registry source. A static HTML or .data
+// asset would bypass the loader regardless of the query string.
+const staticPageRoutes = ['/tools', '/tools/converter'];
 const staticResourceRoutes = ['/llms.txt', '/llms-full.txt', '/robots.txt'];
 
 const getDocsPageRoutes = (directory: string): string[] => {

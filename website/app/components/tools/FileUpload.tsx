@@ -1,12 +1,11 @@
 import { Group, Stack, Text } from '@mantine/core';
 import { Dropzone } from '@mantine/dropzone';
 import { IconUpload, IconX } from '@tabler/icons-react';
-import type { Ref } from 'react';
 
 import classes from './FileUpload.module.css';
 
 interface FileUploadProps {
-	ref?: Ref<HTMLDivElement>;
+	id: string;
 	onDrop: (files: File[]) => void;
 	onReject: () => void;
 	disabled?: boolean;
@@ -18,13 +17,13 @@ export function FileUpload({
 	onReject,
 	disabled,
 	compact,
-	ref,
+	id,
 }: FileUploadProps) {
 	const iconSize = compact ? 20 : 52;
 
 	return (
 		<Dropzone
-			ref={ref}
+			id={id}
 			aria-disabled={disabled || undefined}
 			aria-label={compact ? 'Add more font files' : 'Choose font files'}
 			onDrop={onDrop}

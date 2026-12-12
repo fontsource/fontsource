@@ -162,6 +162,53 @@
 	overflow: hidden;
 }
 
+.explorer[data-selecting] {
+	grid-template-columns: minmax(0, 1fr);
+
+	.virtualRow > button[aria-pressed='true'] {
+		background: var(--mantine-color-purple-0);
+		color: white;
+	}
+}
+
+.selection {
+	display: flex;
+	align-items: center;
+	gap: 4px 16px;
+	flex-wrap: wrap;
+	padding: 8px 16px;
+	margin-bottom: 12px;
+	border-radius: 4px;
+	background: light-dark(#f5f7f9, #121b31);
+	font-size: 14px;
+
+	button {
+		padding: 0;
+		min-height: 40px;
+		border: none;
+		background: transparent;
+		color: light-dark(#473ef6, #c2bfff);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	button:disabled {
+		color: light-dark(#52617a, #9ca8bd);
+		cursor: default;
+	}
+}
+
+.picks {
+	flex: 1 1 96px;
+	min-width: 0;
+	max-height: 3em;
+	overflow: auto;
+	overflow-wrap: anywhere;
+	font-size: 24px;
+	line-height: 1.5;
+}
+
 .catalog {
 	box-sizing: border-box;
 	min-width: 0;

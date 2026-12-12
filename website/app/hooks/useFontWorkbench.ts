@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useFontToolsSession } from '@/components/tools/FontToolsProvider';
 import {
 	characterSelectionError,
+	defaultOutput,
 	type FontArtifact,
 	type FontOutputSettings,
 	type FontSourceEntry,
@@ -71,12 +72,17 @@ export function useFontWorkbench(preset: FontToolPreset) {
 		resetResults();
 	};
 
-	const addFiles = async (files: File[]) => {
+	const addFiles = async (
+		files: File[],
+		registry?: FontSourceEntry['registry'],
+		selection?: string,
+	) => {
 		setProjectError(undefined);
 		setProjectNotice(undefined);
 		const entries: FontSourceEntry[] = files.map((file) => ({
 			id: nextSourceId.current++,
 			file,
+			registry,
 			inspection: null,
 		}));
 		if (entries.length === 0) {
@@ -100,6 +106,22 @@ export function useFontWorkbench(preset: FontToolPreset) {
 			await inspectFiles(
 				entries,
 				(source) => {
+					if (registry && source.inspection) {
+						const features = Object.entries(registry.preview?.features ?? {})
+							.filter(([, on]) => on)
+							.map(([tag]) => tag);
+						setOutputs((prev) => ({
+							...prev,
+							optimizer: {
+								...defaultOutput('optimizer'),
+								features,
+								characters:
+									selection === undefined
+										? { mode: 'all', subsets: [], text: '' }
+										: { mode: 'text', text: selection, subsets: [] },
+							},
+						}));
+					}
 					setInputs((current) =>
 						current.map((entry) => (entry.id === source.id ? source : entry)),
 					);
@@ -121,9 +143,19 @@ export function useFontWorkbench(preset: FontToolPreset) {
 	function clearAll() {
 		resetResults();
 		setInputs([]);
+		setOutputs({
+			converter: defaultOutput('converter'),
+			optimizer: defaultOutput('optimizer'),
+		});
 	}
 
 	function removeSource(id: number) {
+		if (sources.find((entry) => entry.id === id)?.registry) {
+			setOutputs((prev) => ({
+				...prev,
+				optimizer: defaultOutput('optimizer'),
+			}));
+		}
 		resetResults();
 		setInputs((current) => current.filter((entry) => entry.id !== id));
 	}
@@ -272,3 +304,4 @@ export function useFontWorkbench(preset: FontToolPreset) {
 		downloadAll,
 	};
 }
+export type Workbench = ReturnType<typeof useFontWorkbench>;

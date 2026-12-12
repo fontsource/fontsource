@@ -2,27 +2,11 @@ import { strToU8 } from 'fflate';
 import { unpackTar } from 'modern-tar';
 
 import type { ListPublishedPackagesResponse } from '@/generated/api';
+import { readDesktopFont } from './original-font';
 import type { RegistryFamily } from './registry';
 import { createZip } from './zip';
 
 type PackageVersions = ListPublishedPackagesResponse[string];
-
-async function readDesktopFont(
-	source: RegistryFamily['sources'][number],
-	signal?: AbortSignal,
-) {
-	const digest = source.sha256.replace(/../g, (hex) =>
-		String.fromCharCode(Number.parseInt(hex, 16)),
-	);
-	const response = await fetch(
-		new URL(source.downloadUrl, 'https://api.fontsource.org'),
-		{ integrity: `sha256-${btoa(digest)}`, signal },
-	);
-	if (!response.ok) {
-		throw new Error(`Original font unavailable: ${source.filename}`);
-	}
-	return new Uint8Array(await response.arrayBuffer());
-}
 
 async function readWebPackage(
 	id: string,
