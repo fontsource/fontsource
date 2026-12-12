@@ -207,7 +207,11 @@ export function useFontWorkbench(preset: FontToolPreset) {
 				artifact.filename.split('/').pop() ?? artifact.filename,
 				new Blob([artifact.data as BlobPart], {
 					type:
-						artifact.format === 'css' ? 'text/css' : `font/${artifact.format}`,
+						artifact.format === 'license'
+							? 'text/plain'
+							: artifact.format === 'css'
+								? 'text/css'
+								: `font/${artifact.format}`,
 				}),
 			);
 		} catch {

@@ -97,8 +97,8 @@ export const FontWorkbench = ({ preset }: FontWorkbenchProps) => {
 		}
 		wasProcessing.current = workbench.isProcessing;
 	}, [hasResults, workbench.isProcessing]);
-	const failedFamilies = workbench.families.filter(
-		(family) => workbench.familyErrors[family.id],
+	const failedFamilies = workbench.families.filter((family) =>
+		Object.hasOwn(workbench.familyErrors, family.id),
 	);
 	const failedConversionSources =
 		preset === 'converter' ? readySources.filter((source) => source.error) : [];
