@@ -129,8 +129,8 @@ const HitComponent = observer(
 		const display = useValue(state$.display);
 		const size = useValue(state$.size);
 
-		// Change preview text if hit.defSubset is not latin or if it's an ico
-		const isNotLatin =
+		// Latin presets may not render in other scripts or in symbol fonts.
+		const needsFontSample =
 			hit.defSubset !== 'latin' ||
 			hit.category === 'icons' ||
 			hit.category === 'other';
@@ -150,7 +150,7 @@ const HitComponent = observer(
 			font.sampleText ||
 				font.previewSubset ||
 				font.primaryLanguage ||
-				isNotLatin,
+				needsFontSample,
 		);
 
 		const chosenPreset =

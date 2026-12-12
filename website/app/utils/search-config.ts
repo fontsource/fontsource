@@ -33,6 +33,7 @@ interface SearchRouteState {
 	variable?: boolean;
 }
 
+// Keep languageIds as a refinement facet. Cards need only the preview chosen at index time.
 const catalogSearchParameters = {
 	hitsPerPage: 48,
 	attributesToRetrieve: [
