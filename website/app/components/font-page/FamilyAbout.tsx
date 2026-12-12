@@ -18,6 +18,7 @@ import {
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
 	getDefaultRegistryPreviewSource,
+	getFamilyWeightLabel,
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getRegistrySourcePreviewCSS,
@@ -346,7 +347,6 @@ export const FamilyAbout = ({
 		(language) => language.id === registry.primaryLanguage,
 	);
 	const axes = Object.entries(variable?.axes ?? {});
-	const hasVariableWeight = axes.some(([axis]) => axis === 'wght');
 	const sources = registry.sources;
 	const sourceFormats = Array.from(
 		new Set(sources.map((source) => source.format.toUpperCase())),
@@ -552,10 +552,8 @@ export const FamilyAbout = ({
 							{metadata.variable ? 'Styles and axes' : 'Styles and weights'}
 						</h3>
 						<p className={classes.styleSummary}>
-							{hasVariableWeight && metadata.weights.length === 1
-								? 'A continuous range of weights'
-								: `${metadata.weights.length} ${metadata.weights.length === 1 ? 'weight' : 'weights'}`}{' '}
-							· {metadata.styles.map(formatFontLabel).join(', ')}
+							{getFamilyWeightLabel(metadata, source?.weight)} ·{' '}
+							{metadata.styles.map(formatFontLabel).join(', ')}
 						</p>
 						{axes.length > 0 ? (
 							<>

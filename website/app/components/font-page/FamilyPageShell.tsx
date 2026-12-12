@@ -9,6 +9,7 @@ import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
 	getDefaultRegistryPreviewSource,
+	getFamilyWeightLabel,
 	getFontFamilyStack,
 	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
@@ -61,7 +62,6 @@ export const FamilyIdentity = ({
 }) => {
 	const source = getDefaultRegistryPreviewSource(registry);
 	const category = formatFontLabel(metadata.category);
-	const weightLabel = `${metadata.weights.length} ${metadata.weights.length === 1 ? 'weight' : 'weights'}`;
 	const classification = registry.classifications[0]
 		? formatFontLabel(registry.classifications[0])
 		: category;
@@ -119,7 +119,7 @@ export const FamilyIdentity = ({
 			<div className={classes.compactMetadata}>
 				<span>{classification}</span>
 				<span>{metadata.variable ? 'Variable' : 'Static'}</span>
-				<span>{weightLabel}</span>
+				<span>{getFamilyWeightLabel(metadata, source?.weight)}</span>
 			</div>
 		</div>
 	);
