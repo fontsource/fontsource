@@ -15,22 +15,22 @@ allowBuilds:
 
 catalog:
   '@biomejs/biome': 2.6.10
-  '@cloudflare/vite-plugin': 1.57.1
-  '@vitest/coverage-v8': 4.1.11
+  '@cloudflare/vite-plugin': 1.72.2
+  '@vitest/coverage-v8': 5.1.2
   esbuild: 0.28.2
-  knip: 6.32.0
-  tsdown: 0.22.9
-  tsx: 4.23.13
+  knip: 6.55.0
+  tsdown: 0.23.10
+  tsx: 4.23.15
   typescript: 7.0.2
-  vite: 8.3.0
-  vitest: 4.1.11
-  wrangler: 4.136.1
+  vite: 8.4.2
+  vitest: 5.1.2
+  wrangler: 4.173.1
 
 catalogs:
-  node20:
-    '@types/node': 20.19.43
+  node22:
+    '@types/node': 22.20.8
   node24:
-    '@types/node': 24.13.5
+    '@types/node': 24.19.5
 
 catalogMode: manual
 cleanupUnusedCatalogs: true
