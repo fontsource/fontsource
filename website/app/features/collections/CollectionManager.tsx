@@ -244,16 +244,11 @@ const ManageCollectionsModal = ({
 			return;
 		}
 
-		const existingIds = new Set(
-			projectStore.getItems().map((item) => item.familyId),
-		);
-		const existingCount = collection.fontIds.filter((familyId) =>
-			existingIds.has(familyId),
-		).length;
-		const { addedCount, limitReached } = projectStore.addItems(
-			collection.fontIds.map((familyId) => ({ familyId })),
-		);
-		const skippedCount = collection.fontIds.length - existingCount - addedCount;
+		const result = projectStore.addFamilies(collection.fontIds);
+		if (!result) {
+			return;
+		}
+		const { addedCount, existingCount, skippedCount } = result;
 		const importSummary = [
 			addedCount > 0
 				? `${addedCount} ${addedCount === 1 ? 'font' : 'fonts'} added`
@@ -264,7 +259,6 @@ const ManageCollectionsModal = ({
 			skippedCount > 0
 				? `${skippedCount} skipped because the font set is full`
 				: undefined,
-			limitReached && skippedCount === 0 ? 'font set limit reached' : undefined,
 		].filter(Boolean);
 		setAnnouncement(`${collection.name}: ${importSummary.join(', ')}.`);
 	};

@@ -31,8 +31,7 @@ const currentProjectSnapshotSchema = z
 		...new Map(items.map((item) => [item.familyId, item])).values(),
 	]);
 
-type FontSetItem = z.infer<typeof fontSetItemSchema>;
 type CurrentProjectSnapshot = z.infer<typeof currentProjectSnapshotSchema>;
 
-export type { CurrentProjectSnapshot, FontSetItem, ResolvedFontSetFamily };
+export type { CurrentProjectSnapshot, ResolvedFontSetFamily };
 export { currentProjectSnapshotSchema, MAX_FONT_SET_SIZE };

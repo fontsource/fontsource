@@ -1,10 +1,6 @@
 import { observable, syncState } from '@legendapp/state';
 
-import {
-	type CurrentProjectSnapshot,
-	type FontSetItem,
-	MAX_FONT_SET_SIZE,
-} from './model';
+import { type CurrentProjectSnapshot, MAX_FONT_SET_SIZE } from './model';
 
 const createCurrentProjectStore = (
 	initialSnapshot: CurrentProjectSnapshot = [],
@@ -15,54 +11,25 @@ const createCurrentProjectStore = (
 	const isReady = () => ready$.peek();
 	const getItems = () => state$.map((item$) => item$.get());
 
-	const addItem = (
-		item: FontSetItem,
-	): 'added' | 'exists' | 'full' | 'not-ready' => {
+	const addFamilies = (familyIds: readonly string[]) => {
 		if (!isReady()) {
-			return 'not-ready';
+			return;
 		}
 
-		const items = state$.peek();
-		if (items.some((current) => current.familyId === item.familyId)) {
-			return 'exists';
-		}
-		if (items.length >= MAX_FONT_SET_SIZE) {
-			return 'full';
+		const current = state$.peek();
+		const missing = new Set(familyIds);
+		for (const { familyId } of current) {
+			missing.delete(familyId);
 		}
 
-		state$.unshift({ familyId: item.familyId });
-		return 'added';
-	};
-
-	const addItems = (
-		items: readonly FontSetItem[],
-	): { addedCount: number; limitReached: boolean } => {
-		if (!isReady()) {
-			return { addedCount: 0, limitReached: false };
-		}
-
-		const currentItems = state$.peek();
-		const existingIds = new Set(currentItems.map((item) => item.familyId));
-		const missingItems = items.filter((item) => {
-			if (existingIds.has(item.familyId)) {
-				return false;
-			}
-			existingIds.add(item.familyId);
-			return true;
-		});
-		const additions = missingItems.slice(
-			0,
-			Math.max(0, MAX_FONT_SET_SIZE - currentItems.length),
-		);
-		if (additions.length > 0) {
-			state$.set([
-				...additions.map(({ familyId }) => ({ familyId })),
-				...currentItems,
-			]);
+		const additions = [...missing].slice(0, MAX_FONT_SET_SIZE - current.length);
+		if (additions.length) {
+			state$.set([...additions.map((familyId) => ({ familyId })), ...current]);
 		}
 		return {
 			addedCount: additions.length,
-			limitReached: additions.length < missingItems.length,
+			existingCount: familyIds.length - missing.size,
+			skippedCount: missing.size - additions.length,
 		};
 	};
 
@@ -87,8 +54,7 @@ const createCurrentProjectStore = (
 		state$,
 		ready$,
 		getItems,
-		addItem,
-		addItems,
+		addFamilies,
 		removeItem,
 		clear,
 	};

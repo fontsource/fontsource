@@ -183,7 +183,7 @@ const CurrentProjectPage = () => {
 			return;
 		}
 		setReloadVersion((current) => current + 1);
-		store.addItem({ familyId: removedItem.familyId });
+		store.addFamilies([removedItem.familyId]);
 		setRemovedItem(undefined);
 	};
 
