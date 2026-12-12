@@ -9,6 +9,7 @@ import {
 import { consola } from 'consola';
 import type { z } from 'zod';
 
+import { codepointHex, supportsCodepoint } from './inspection.ts';
 import {
 	axisRegistrySchema,
 	type Family,
@@ -35,7 +36,6 @@ import {
 	compareStrings,
 	normalizeText,
 	pathExists,
-	readJson,
 	sha256,
 } from './shared.ts';
 
@@ -70,12 +70,9 @@ const validateCanonicalJson = async <Schema extends z.ZodType>(
 	path: string,
 	schema: Schema,
 ): Promise<z.output<Schema>> => {
-	const value = schema.parse(await readJson(path));
-	strictEqual(
-		await readFile(path, 'utf8'),
-		canonicalJson(value),
-		`${path} is not canonical JSON`,
-	);
+	const text = await readFile(path, 'utf8');
+	const value = schema.parse(JSON.parse(text));
+	strictEqual(text, canonicalJson(value), `${path} is not canonical JSON`);
 	return value;
 };
 
@@ -109,14 +106,6 @@ const isVariationSelector = (codepoint: number): boolean =>
 	// Variation sequences are inspected separately from the base cmap range.
 	(codepoint >= 0xfe00 && codepoint <= 0xfe0f) ||
 	(codepoint >= 0xe0100 && codepoint <= 0xe01ef);
-
-const supportsCodepoint = (unicodeRange: string, codepoint: number): boolean =>
-	unicodeRange.split(', ').some((range) => {
-		const [startValue, endValue = startValue] = range.slice(2).split('-');
-		const start = Number.parseInt(startValue ?? '', 16);
-		const end = Number.parseInt(endValue ?? '', 16);
-		return codepoint >= start && codepoint <= end;
-	});
 
 const expandRanges = (
 	ranges: ReadonlyArray<readonly [string, string]>,
@@ -257,22 +246,14 @@ export const resolveDistributionSources = (
 	return { static: staticVariants, variable: variableVariants };
 };
 
-export const validateDistributionResolution = (
-	distribution: FamilyDistribution,
-	family: Family,
-	context: string,
-): void => {
-	resolveDistributionSources(distribution, family, context);
-};
-
 const validateFamily = async (
 	root: string,
 	key: string,
 	subsets: ReadonlyMap<string, SubsetDefinition>,
 	taxonomy: Taxonomy,
 	languages: LanguageCatalog,
-): Promise<{ id: string; family: Family }> => {
-	const { id } = parseFamilyKey(key);
+) => {
+	const { provider, id } = parseFamilyKey(key);
 	const directory = join(root, 'families', key);
 	const family = await validateCanonicalJson(
 		join(directory, 'family.json'),
@@ -315,6 +296,13 @@ const validateFamily = async (
 		`${id} license.txt is not normalized`,
 	);
 
+	// Array.from iterates Unicode code points rather than UTF-16 code units.
+	const sample = new Set(
+		Array.from(Object.values(family.sampleText ?? {}).join(''))
+			.filter((character) => character.trim())
+			.map((character) => character.codePointAt(0) as number)
+			.filter((codepoint) => !isVariationSelector(codepoint)),
+	);
 	for (const source of family.sources) {
 		const file = source.inspection;
 		assertSortedUnique(
@@ -323,6 +311,7 @@ const validateFamily = async (
 			`${source.path} color tables`,
 		);
 		assertSortedUnique(file.axes, (axis) => axis.tag, `${source.path} axes`);
+		const coverage: [number, number][] = [];
 		let previousCodepoint = -2;
 		let codepoints = 0;
 		for (const range of file.unicodeRange.split(', ')) {
@@ -339,6 +328,9 @@ const validateFamily = async (
 			);
 			codepoints += end - start + 1;
 			previousCodepoint = end;
+			if (sample.size) {
+				coverage.push([start, end]);
+			}
 		}
 		strictEqual(
 			codepoints,
@@ -365,31 +357,19 @@ const validateFamily = async (
 				`${source.path} has an invalid ${axis.tag} range`,
 			);
 		}
-	}
-	if (family.sampleText) {
-		// Array.from iterates Unicode code points rather than UTF-16 code units.
-		const codepoints = new Set(
-			Array.from(Object.values(family.sampleText).join(''))
-				.filter((character) => character.trim())
-				.map((character) => character.codePointAt(0) as number)
-				.filter((codepoint) => !isVariationSelector(codepoint)),
-		);
-		for (const source of family.sources) {
-			for (const codepoint of codepoints) {
-				assert(
-					supportsCodepoint(source.inspection.unicodeRange, codepoint),
-					`${id} sample text contains U+${codepoint
-						.toString(16)
-						.toUpperCase()
-						.padStart(4, '0')} missing from ${source.path}`,
-				);
-			}
+		for (const codepoint of sample) {
+			assert(
+				supportsCodepoint(coverage, codepoint),
+				`${id} sample text contains U+${codepointHex(codepoint)} missing from ${source.path}`,
+			);
 		}
 	}
 
 	const iconsPath = join(directory, 'icons.json');
-	if (await pathExists(iconsPath)) {
-		const manifest = await validateCanonicalJson(iconsPath, familyIconsSchema);
+	const icons = (await pathExists(iconsPath))
+		? await validateCanonicalJson(iconsPath, familyIconsSchema)
+		: undefined;
+	if (icons) {
 		assert(
 			family.provenance.type === 'github',
 			`${id} icon source repository is not defined by family provenance`,
@@ -399,12 +379,12 @@ const validateFamily = async (
 			`${id} has icons but is not classified as symbols`,
 		);
 		assertSortedUnique(
-			manifest.inputModes,
+			icons.inputModes,
 			(value) => value,
 			`${id} icon input modes`,
 		);
 		assertSortedUnique(
-			manifest.icons,
+			icons.icons,
 			(icon) => `${icon.name}\0${icon.codepoint.toString(16).padStart(6, '0')}`,
 			`${id} icons`,
 		);
@@ -479,8 +459,14 @@ const validateFamily = async (
 	} else {
 		assert(!family.previewSubset, `${id} cannot select a preview subset`);
 	}
-	validateDistributionResolution(distribution, family, id);
-	return { id, family };
+	return {
+		provider,
+		id,
+		family,
+		icons,
+		characters: distribution.characters,
+		sources: resolveDistributionSources(distribution, family, id),
+	};
 };
 
 const validateSubset = async (
@@ -518,13 +504,23 @@ const validateSubset = async (
 	return definition;
 };
 
-export const listFiles = async (root: string): Promise<string[]> =>
-	(await readdir(root, { recursive: true, withFileTypes: true }))
-		.filter((entry) => !entry.isDirectory())
-		.map((entry) =>
-			relative(root, join(entry.parentPath, entry.name)).replaceAll('\\', '/'),
-		)
-		.toSorted(compareStrings);
+const listFiles = async (root: string): Promise<string[]> => {
+	const files: string[] = [];
+	for (const entry of await readdir(root, {
+		recursive: true,
+		withFileTypes: true,
+	})) {
+		if (entry.isDirectory()) {
+			continue;
+		}
+		const path = join(entry.parentPath, entry.name);
+		if (entry.isSymbolicLink()) {
+			assert(await pathExists(path), `Broken registry symlink: ${path}`);
+		}
+		files.push(relative(root, path).replaceAll('\\', '/'));
+	}
+	return files.toSorted(compareStrings);
+};
 
 export const listFamilyKeys = async (root: string): Promise<string[]> => {
 	const keys: string[] = [];
@@ -549,7 +545,7 @@ export const listFamilyKeys = async (root: string): Promise<string[]> => {
 	return keys.toSorted(compareStrings);
 };
 
-export const listSubsetIds = async (root: string): Promise<string[]> => {
+const listSubsetIds = async (root: string): Promise<string[]> => {
 	const subsetsRoot = join(root, 'subsets');
 	if (!(await pathExists(subsetsRoot))) {
 		return [];
@@ -560,7 +556,7 @@ export const listSubsetIds = async (root: string): Promise<string[]> => {
 		.toSorted(compareStrings);
 };
 
-export const validateRegistry = async (root: string): Promise<void> => {
+export const validateRegistry = async (root: string) => {
 	await validateCanonicalJson(join(root, 'upstreams.json'), upstreamsSchema);
 	const familyKeys = await listFamilyKeys(root);
 	const subsetIds = await listSubsetIds(root);
@@ -647,33 +643,19 @@ export const validateRegistry = async (root: string): Promise<void> => {
 	for (const [id, override] of Object.entries(familyOverrides)) {
 		const family = familiesById.get(id);
 		assert(family, `Family override ${id} does not exist`);
-		if (override.languages !== undefined) {
-			deepStrictEqual(
-				family.family.languages,
-				override.languages,
-				`${id} language override is not applied`,
-			);
-		}
-		if (override.sampleText !== undefined) {
-			deepStrictEqual(
-				family.family.sampleText,
-				override.sampleText,
-				`${id} sample text override is not applied`,
-			);
-		}
-		if (override.previewContext !== undefined) {
-			deepStrictEqual(
-				family.family.previewContext,
-				override.previewContext,
-				`${id} preview context override is not applied`,
-			);
-		}
-		if (override.previewSubset !== undefined) {
-			strictEqual(
-				family.family.previewSubset,
-				override.previewSubset,
-				`${id} preview subset override is not applied`,
-			);
+		for (const [field, label] of [
+			['languages', 'language'],
+			['sampleText', 'sample text'],
+			['previewContext', 'preview context'],
+			['previewSubset', 'preview subset'],
+		] as const) {
+			if (override[field] !== undefined) {
+				deepStrictEqual(
+					family.family[field],
+					override[field],
+					`${id} ${label} override is not applied`,
+				);
+			}
 		}
 	}
 	for (const [id, replacedBy] of Object.entries(replacements)) {
@@ -689,7 +671,10 @@ export const validateRegistry = async (root: string): Promise<void> => {
 			`Replacement target ${replacedBy} must be active`,
 		);
 	}
-	await validateCanonicalJson(join(root, 'axes.json'), axisRegistrySchema);
+	const axes = await validateCanonicalJson(
+		join(root, 'axes.json'),
+		axisRegistrySchema,
+	);
 
 	const allowed = new Set<string>([
 		'upstreams.json',
@@ -724,15 +709,23 @@ export const validateRegistry = async (root: string): Promise<void> => {
 			'description.en-US.md',
 			'article.en-US.md',
 		]) {
-			const path = `families/${family}/${filename}`;
-			if (await pathExists(join(root, path))) {
-				allowed.add(path);
-			}
+			allowed.add(`families/${family}/${filename}`);
 		}
 	}
-	for (const path of await listFiles(root)) {
+	const files = await listFiles(root);
+	for (const path of files) {
 		assert(allowed.has(path), `Unlisted or unsupported registry file: ${path}`);
 	}
+	return {
+		files,
+		families,
+		subsets,
+		axes,
+		languages,
+		taxonomy,
+		familyTags,
+		replacements,
+	};
 };
 
 if (import.meta.main) {

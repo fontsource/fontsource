@@ -36,7 +36,7 @@ import {
 } from './shared.ts';
 import {
 	MissingDistributionSourceError,
-	validateDistributionResolution,
+	resolveDistributionSources,
 } from './validator.ts';
 
 const logger = consola.withTag('registry');
@@ -747,13 +747,13 @@ const reconcileVariants = (
 			...('axisKey' in target ? { variable: [target] } : { static: [target] }),
 		};
 		try {
-			validateDistributionResolution(selection, next, id);
+			resolveDistributionSources(selection, next, id);
 			targets.set(variantKey(target), target);
 		} catch (error) {
 			if (!(error instanceof MissingDistributionSourceError)) {
 				throw error;
 			}
-			validateDistributionResolution(selection, prior, id);
+			resolveDistributionSources(selection, prior, id);
 			warnings.push(
 				`${id}: removed ${variantKey(target)} (no longer supported upstream)`,
 			);
@@ -924,7 +924,7 @@ const writeFamily = async (
 				);
 			}
 		}
-		validateDistributionResolution(distribution, family, id);
+		resolveDistributionSources(distribution, family, id);
 		syncGoogleSubsets(
 			id,
 			distribution,

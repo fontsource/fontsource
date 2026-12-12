@@ -29,7 +29,7 @@ import {
 } from './shared.ts';
 import {
 	listFamilyKeys,
-	validateDistributionResolution,
+	resolveDistributionSources,
 	validateRegistry,
 } from './validator.ts';
 
@@ -154,11 +154,7 @@ export const generateRegistry = async (
 		const family = familySchema.parse(
 			await readJson(join(output, 'family.json')),
 		);
-		validateDistributionResolution(
-			distribution,
-			family,
-			`${id} Google migration`,
-		);
+		resolveDistributionSources(distribution, family, `${id} Google migration`);
 		await copyFile(
 			join(previous, 'distribution.json'),
 			join(output, 'distribution.json'),

@@ -4,7 +4,7 @@ import { dirname, extname, join } from 'node:path';
 import { createFontContext, inspectFont } from '@fontsource-utils/core';
 
 import type { GitSnapshot } from './git.ts';
-import { normalizeInspection } from './inspection.ts';
+import { normalizeInspection, supportsCodepoint } from './inspection.ts';
 import { type FamilyIcons, familyIconsSchema, familySchema } from './schema.ts';
 import {
 	compareStrings,
@@ -154,16 +154,6 @@ const readIcons = (
 		modified: changed.date,
 	};
 };
-
-const supportsCodepoint = (
-	ranges: Awaited<ReturnType<typeof inspectFont>>['unicodeRanges'],
-	codepoint: number,
-): boolean =>
-	ranges.some((range) =>
-		typeof range === 'number'
-			? range === codepoint
-			: range[0] <= codepoint && codepoint <= range[1],
-	);
 
 const description = ({ family, set }: FamilyDefinition): string =>
 	set === 'symbols'
