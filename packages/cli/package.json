@@ -34,7 +34,7 @@
 	},
 	"devDependencies": {
 		"@types/fs-extra": "^11.0.1",
-		"@types/node": "catalog:node20",
+		"@types/node": "catalog:node22",
 		"@vitest/coverage-v8": "catalog:",
 		"sass": "^1.62.1",
 		"tsdown": "catalog:",

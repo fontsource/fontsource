@@ -33,7 +33,7 @@ export const meta: MetaFunction = () => {
 	];
 };
 
-export const ConverterPage = () => {
+const ConverterPage = () => {
 	return <FontWorkbench preset="converter" />;
 };
 
