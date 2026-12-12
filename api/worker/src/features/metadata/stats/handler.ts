@@ -1,38 +1,13 @@
 import type { Context } from 'hono';
+import type { z } from 'zod';
 
 import { buildStatsResponse } from '../../../../../shared/stats.ts';
 import { CACHE_POLICIES } from '../../../constants.ts';
 import type { AppEnv } from '../../../env.ts';
+import type { StatsBadgeMetricSchema } from '../../../schemas/metadata.ts';
 import { notFound } from '../../../utils/errors.ts';
 import { getPublishedPackages } from '../store.ts';
-import { getStats } from './repository.ts';
-
-const badgeConfig = {
-	'npm-monthly': {
-		field: 'npmDownloadMonthly',
-		label: 'downloads',
-		suffix: '/month',
-		color: 'brightgreen',
-	},
-	'npm-total': {
-		field: 'npmDownloadTotal',
-		label: 'downloads',
-		suffix: '',
-		color: 'brightgreen',
-	},
-	'jsdelivr-monthly': {
-		field: 'jsDelivrHitsMonthly',
-		label: 'jsDelivr',
-		suffix: '/month',
-		color: 'ff5627',
-	},
-	'jsdelivr-total': {
-		field: 'jsDelivrHitsTotal',
-		label: 'jsDelivr',
-		suffix: '',
-		color: 'ff5627',
-	},
-} as const;
+import { getStats, getStatsTotal } from './repository.ts';
 
 const compactNumber = new Intl.NumberFormat('en', {
 	notation: 'compact',
@@ -50,21 +25,18 @@ export const listStats = async (c: Context<AppEnv>): Promise<Response> =>
  */
 export const getStatsBadge = async (
 	c: Context<AppEnv>,
-	metric: keyof typeof badgeConfig,
+	metric: z.infer<typeof StatsBadgeMetricSchema>,
 ): Promise<Response> => {
-	const config = badgeConfig[metric];
-	const stats = await getStats(c.env);
-	const total = Object.values(stats).reduce(
-		(sum, family) => sum + family.total[config.field],
-		0,
-	);
+	const npm = metric.startsWith('npm-');
+	const monthly = metric.endsWith('-monthly');
+	const total = await getStatsTotal(c.env, npm ? 'npm' : 'jsdelivr', monthly);
 
 	return c.json(
 		{
 			schemaVersion: 1,
-			label: config.label,
-			message: `${compactNumber.format(total)}${config.suffix}`,
-			color: config.color,
+			label: npm ? 'downloads' : 'jsDelivr',
+			message: `${compactNumber.format(total)}${monthly ? '/month' : ''}`,
+			color: npm ? 'brightgreen' : 'ff5627',
 		},
 		200,
 		CACHE_POLICIES.stats,

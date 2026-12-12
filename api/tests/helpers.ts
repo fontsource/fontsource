@@ -148,7 +148,8 @@ export const seedStats = async (env: Env): Promise<void> => {
 		env.STATS.prepare(
 			`INSERT INTO stats_periods (package_name, provider, year, total)
 			VALUES
-				('@fontsource/abel', 'npm', 2026, 70),
+				('@fontsource/abel', 'npm', 2025, 30),
+				('@fontsource/abel', 'npm', 2026, 40),
 				('@fontsource/abel', 'jsdelivr', 2026, 150),
 				('fontsource-abel', 'npm', 2026, 30),
 				('fontsource-abel', 'jsdelivr', 2026, 50),
