@@ -1,11 +1,10 @@
 import type { ActionFunctionArgs } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { listRegistryFamilies, resolveFontPackages } from '@/generated/api';
+import { resolveFontPackages } from '@/generated/api';
 import { action } from '@/routes/resources.font-set-items';
 
 vi.mock('@/generated/api', () => ({
-	listRegistryFamilies: vi.fn(),
 	resolveFontPackages: vi.fn(),
 }));
 
@@ -36,30 +35,35 @@ describe('font set metadata', () => {
 					packageVersion: '5.3.0',
 					versions: { variable: '5.3.0' },
 					fontFamily: 'Inter Variable',
+					registry: {
+						id: 'inter',
+						family: 'Inter',
+						provider: 'google',
+						status: 'active',
+						classifications: ['sans-serif'],
+						tags: [],
+						sourceModified: '2026-08-25',
+						axes: ['wght'],
+						license: { id: 'OFL-1.1', url: 'https://openfontlicense.org' },
+					},
+				},
+				{
+					id: 'legacy',
+					packageName: '@fontsource/legacy',
+					packageVersion: '5.0.0',
+					versions: { static: '5.0.0' },
+					fontFamily: 'Legacy',
 				},
 			],
 			failedIds: ['unpublished'],
 		});
-		vi.mocked(listRegistryFamilies).mockResolvedValue([
-			{
-				id: 'inter',
-				family: 'Inter',
-				provider: 'google',
-				status: 'active',
-				classifications: ['sans-serif'],
-				tags: [],
-				sourceModified: '2026-08-25',
-				axes: ['wght'],
-				license: { id: 'OFL-1.1', url: 'https://openfontlicense.org' },
-			},
-		]);
 		const result = await action(
-			requestFor(['inter', 'inter', 'unpublished', '../invalid']),
+			requestFor(['inter', 'inter', 'legacy', 'unpublished', '../invalid']),
 		);
 		expect(result).toMatchObject({
 			requestId: 'request-1',
 			items: [{ familyId: 'inter', packageVersion: '5.3.0' }],
-			failedIds: ['../invalid', 'unpublished'],
+			failedIds: ['../invalid', 'legacy', 'unpublished'],
 		});
 	});
 });

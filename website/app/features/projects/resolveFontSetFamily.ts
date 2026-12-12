@@ -1,19 +1,11 @@
-import type {
-	ListRegistryFamiliesResponse,
-	ResolveFontPackagesResponse,
-} from '@/generated/api';
+import type { ResolveFontPackagesResponse } from '@/generated/api';
 import type { ResolvedFontSetFamily } from './model';
 
-interface ResolveFontSetFamilyOptions {
-	artifact: ResolveFontPackagesResponse['items'][number];
-	registry: ListRegistryFamiliesResponse[number];
-}
-
-const resolveFontSetFamily = ({
-	artifact,
-	registry,
-}: ResolveFontSetFamilyOptions): ResolvedFontSetFamily | undefined => {
-	if (!registry.license) {
+const resolveFontSetFamily = (
+	artifact: ResolveFontPackagesResponse['items'][number],
+): ResolvedFontSetFamily | undefined => {
+	const { registry } = artifact;
+	if (!registry?.license) {
 		return;
 	}
 

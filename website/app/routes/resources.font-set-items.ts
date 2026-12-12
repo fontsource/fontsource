@@ -2,7 +2,7 @@ import type { ActionFunctionArgs } from 'react-router';
 
 import { MAX_FONT_SET_SIZE } from '@/features/projects/model';
 import { resolveFontSetFamily } from '@/features/projects/resolveFontSetFamily';
-import { listRegistryFamilies, resolveFontPackages } from '@/generated/api';
+import { resolveFontPackages } from '@/generated/api';
 
 const familyIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_FAMILY_ID_LENGTH = 96;
@@ -40,21 +40,13 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 	}
 
 	try {
-		const options = { signal: request.signal };
-		const [packages, registryFamilies] = await Promise.all([
-			resolveFontPackages({ ids: validIds }, options),
-			listRegistryFamilies(undefined, options),
-		]);
-		const registryById = new Map(
-			registryFamilies.map((family) => [family.id, family]),
+		const packages = await resolveFontPackages(
+			{ ids: validIds, includeRegistry: true },
+			{ signal: request.signal },
 		);
-		const items = packages.items.flatMap((artifact) => {
-			const registry = registryById.get(artifact.id);
-			const item = registry
-				? resolveFontSetFamily({ artifact, registry })
-				: undefined;
-			return item ? [item] : [];
-		});
+		const items = packages.items
+			.map(resolveFontSetFamily)
+			.filter((item) => item !== undefined);
 		const resolvedIds = new Set(items.map((item) => item.familyId));
 		return {
 			requestId,
