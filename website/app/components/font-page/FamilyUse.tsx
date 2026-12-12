@@ -229,6 +229,10 @@ export const FamilyUse = ({
 		? `@fontsource-variable/${metadata.id}`
 		: `@fontsource/${metadata.id}`;
 	const packageVersion = selectedPackage.version;
+	const downloadQuery = publishedDownloadQuery({
+		static: packages.static?.version,
+		variable: packages.variable?.version,
+	});
 	const npmPackageUrl = `https://www.npmjs.com/package/${packageName}`;
 	const jsDelivrPackagePageUrl = `https://www.jsdelivr.com/package/npm/${packageName}`;
 	const fontFaceCSS = customSetup
@@ -401,16 +405,22 @@ export const FamilyUse = ({
 							</p>
 						</div>
 						<div className={classes.downloadAction}>
-							<a
-								className={classes.primaryButton}
-								href={`/fonts/${metadata.id}/download?${publishedDownloadQuery({ static: packages.static?.version, variable: packages.variable?.version })}`}
-								target="_blank"
-								rel="noreferrer"
-							>
-								<IconDownload aria-hidden height={18} stroke="currentColor" />
-								Download complete family (.zip)
-								<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
-							</a>
+							{downloadQuery ? (
+								<a
+									className={classes.primaryButton}
+									href={`/fonts/${metadata.id}/download?${downloadQuery}`}
+									target="_blank"
+									rel="noreferrer"
+								>
+									<IconDownload aria-hidden height={18} stroke="currentColor" />
+									Download complete family (.zip)
+									<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+								</a>
+							) : (
+								<p className={classes.downloadOutcome}>
+									The family ZIP is currently unavailable.
+								</p>
+							)}
 							<Link
 								className={classes.licenseLink}
 								to={`/fonts/${metadata.id}/about#license`}

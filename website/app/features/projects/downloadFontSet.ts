@@ -41,7 +41,14 @@ const getArchive = async (
 	{ familyId, versions }: ArchiveSelection,
 	signal?: AbortSignal,
 ) => {
-	const url = `${DOWNLOAD_ORIGIN}/v1/download/${encodeURIComponent(familyId)}?${publishedDownloadQuery(versions)}`;
+	const query = publishedDownloadQuery(versions);
+	if (!query) {
+		throw new FontSetArchiveError(
+			`No published versions for ${familyId}`,
+			'invalid-family',
+		);
+	}
+	const url = `${DOWNLOAD_ORIGIN}/v1/download/${encodeURIComponent(familyId)}?${query}`;
 
 	for (let attempt = 0; attempt < MAX_ARCHIVE_ATTEMPTS; attempt += 1) {
 		const response = await fetch(url, { signal });

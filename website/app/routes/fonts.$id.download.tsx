@@ -36,10 +36,11 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	};
 	if (!versions.static && !versions.variable) {
 		const entry = (await listPublishedPackages({ signal: request.signal }))[id];
-		if (!entry) {
+		const query = publishedDownloadQuery(entry);
+		if (!query) {
 			throw new Response('Font not found', { status: 404 });
 		}
-		return redirect(`${url.pathname}?${publishedDownloadQuery(entry)}`);
+		return redirect(`${url.pathname}?${query}`);
 	}
 	for (const version of Object.values(versions)) {
 		if (version !== undefined && !validateStrict(version)) {
