@@ -290,8 +290,23 @@ const featureDescriptions: Record<string, string> = {
 	zero: 'Distinguishes zero from the letter O, commonly with a slash.',
 };
 
+// Prefer the shorter or more explicit labels used in the inspector.
+const featureLabels: Record<string, string> = {
+	ccmp: 'Glyph Composition',
+	fwid: 'Full-width Forms',
+	hwid: 'Half-width Forms',
+	jp78: 'JIS 1978 Forms',
+	jp83: 'JIS 1983 Forms',
+	jp90: 'JIS 1990 Forms',
+	titl: 'Titling Alternates',
+	vert: 'Vertical Writing Forms',
+	vhal: 'Vertical Alternate Half Metrics',
+	vpal: 'Proportional Vertical Metrics',
+	vrt2: 'Vertical Rotation Forms',
+};
+
 const getOpenTypeFeatureName = (tag: string) =>
-	featureMetadata(tag).name ?? tag.toUpperCase();
+	featureLabels[tag] ?? featureMetadata(tag).name ?? tag.toUpperCase();
 
 const getOpenTypeFeatureDescription = (tag: string) => {
 	if (/^ss\d{2}$/.test(tag)) {
