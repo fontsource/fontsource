@@ -110,7 +110,9 @@ export const generateRegistry = async (
 		['LICENSE', 'font', 'variablefont'],
 	);
 	const nam = openGitSnapshot(namRepository, namRevision);
-	const fontFiles = openGitSnapshot(fontFilesRepository, fontFilesRevision);
+	const fontFiles = openGitSnapshot(fontFilesRepository, fontFilesRevision, [
+		'sources',
+	]);
 	const previousFamilies = await listFamilyKeys(root);
 	const replacementsValue = await readJsonIfExists(
 		join(root, 'replacements.json'),

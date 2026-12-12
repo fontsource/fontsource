@@ -366,7 +366,11 @@ describe('metadata routes', () => {
 		expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
 	});
 
-	it('refreshes scheduled metadata caches from upstream', async () => {
+	it('refreshes axes without replacing catalog updates', async () => {
+		await testEnv.METADATA.put(
+			KV_KEYS.catalog,
+			JSON.stringify({ current: true }),
+		);
 		await testEnv.METADATA.put(
 			KV_KEYS.publishedPackages,
 			JSON.stringify({ abel: { static: '5.0.0' } }),
@@ -379,15 +383,15 @@ describe('metadata routes', () => {
 		await worker.scheduled(ctrl, testEnv, ctx);
 		await waitOnExecutionContext(ctx);
 
-		expect({
-			catalog: await testEnv.METADATA.get(KV_KEYS.catalog, { type: 'json' }),
-			publishedPackages: await testEnv.METADATA.get(KV_KEYS.publishedPackages, {
-				type: 'json',
-			}),
-			axisRegistry: await testEnv.METADATA.get(KV_KEYS.axisRegistry, {
-				type: 'json',
-			}),
-		}).toMatchSnapshot();
+		expect(await testEnv.METADATA.get(KV_KEYS.catalog, 'json')).toEqual({
+			current: true,
+		});
+		expect(
+			await testEnv.METADATA.get(KV_KEYS.publishedPackages, 'json'),
+		).toEqual({ abel: { static: '5.0.0' } });
+		expect(
+			await testEnv.METADATA.get(KV_KEYS.axisRegistry, 'json'),
+		).toMatchSnapshot();
 	});
 
 	it('lists all variable fonts', async () => {

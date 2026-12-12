@@ -52,31 +52,6 @@ resolve both npm scopes independently and archive actual package files.
 
 ### Published packages
 
-`GET /v1/packages` reads `metadata/published.json` from Font Files through the
-existing KV metadata refresh. It contains only verified static/variable package
-versions. Merge the Font Files producer and its initial index before deploying
-this consumer. Failed refreshes preserve the stored index.
-
-`GET /v1/packages/:id/:kind/:version` reads an exact V6 package's manifest and
-frozen registry metadata (`kind` is `static` or `variable`). It does not depend on
-the index: the producer uses this endpoint to verify output before promoting it.
-Registry membership describes source availability, not npm publication.
-
-### How the catalog fits together
-
-| Data | Owner | Answers |
-| --- | --- | --- |
-| Source registry | Registry pipeline | What is this font and how can it be built? |
-| `published.json` | Font Files reconciliation | Which verified static and variable versions are available? |
-| Versioned `manifest.json` and `metadata.json` | Published package | What did this exact build contain? |
-
-A registry entry alone does not make a font available for installation. The
-publication index selects versions; V6 consumers use those versions' manifests
-for filenames, CSS entrypoints, and subsets. V5 consumers retain the legacy
-metadata path because those packages have no output manifest. Static and variable
-packages can have different versions, including a V5/V6 mix.
-
-Roll out the committed publication index first, then the package API. Refresh
-Algolia from that index before deploying the website consumers. The search update
-replaces records, so review its dry-run output before the first refresh.
-This migration does not rebuild or publish V6 font packages.
+`GET /v1/packages` lists verified static and variable versions independently.
+`GET /v1/packages/:id/:kind/:version` reads the exact V6 manifest and metadata
+without consulting that index, so a package can be verified before it is listed.

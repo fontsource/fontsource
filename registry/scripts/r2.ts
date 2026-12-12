@@ -9,6 +9,7 @@ import {
 import { convertFont, type FontContext } from '@fontsource-utils/core';
 
 import { REGISTRY_PREVIEW_VERSION } from '../views.ts';
+import { archiveManifestSchema } from './schema.ts';
 import { sha256 } from './shared.ts';
 
 const BUCKET = 'fontsource-registry';
@@ -36,6 +37,23 @@ const client = new S3Client({
 	requestChecksumCalculation: 'WHEN_REQUIRED',
 });
 
+export const readManifest = async (revision: string) => {
+	const key = `snapshots/${revision}/manifest.json`;
+	const { Body } = await client.send(
+		new GetObjectCommand({ Bucket: BUCKET, Key: key }),
+	);
+	if (!Body) {
+		throw new Error(`Missing ${key}`);
+	}
+	const manifest = archiveManifestSchema.parse(
+		JSON.parse(await Body.transformToString()),
+	);
+	if (manifest.registryRevision !== revision) {
+		throw new Error(`Wrong revision in ${key}`);
+	}
+	return manifest;
+};
+
 const headObject = async (
 	key: string,
 ): Promise<HeadObjectCommandOutput | undefined> => {
@@ -54,20 +72,17 @@ const headObject = async (
 	}
 };
 
-const objectMatches = async (
-	key: string,
-	size: number,
-	expectedSha256: string,
-	contentType?: string,
-): Promise<boolean> => {
+const objectMatches = async ({
+	key,
+	size,
+	sha256,
+	contentType,
+}: ImmutableObject) => {
 	const object = await headObject(key);
 	if (!object) {
 		return false;
 	}
-	if (
-		object.ContentLength !== size ||
-		object.Metadata?.sha256 !== expectedSha256
-	) {
+	if (object.ContentLength !== size || object.Metadata?.sha256 !== sha256) {
 		throw new Error(`Existing R2 object does not match ${key}`);
 	}
 	return !contentType || object.ContentType === contentType;
@@ -82,14 +97,10 @@ interface ImmutableObject {
 }
 
 export const putObject = async (object: ImmutableObject): Promise<void> => {
-	if (
-		await objectMatches(
-			object.key,
-			object.size,
-			object.sha256,
-			object.contentType,
-		)
-	) {
+	// Snapshot keys are new on the common path. Create them atomically instead
+	// of paying for a HEAD on every view. Shared sources are usually reusable.
+	const snapshot = object.key.startsWith('snapshots/');
+	if (!snapshot && (await objectMatches(object))) {
 		return;
 	}
 	if (!object.read) {
@@ -106,12 +117,21 @@ export const putObject = async (object: ImmutableObject): Promise<void> => {
 			new PutObjectCommand({
 				Bucket: BUCKET,
 				Key: object.key,
+				IfNoneMatch: snapshot ? '*' : undefined,
 				Body: body,
 				ContentType: object.contentType,
 				Metadata: { sha256: object.sha256 },
 			}),
 		);
 	} catch (error) {
+		if (
+			snapshot &&
+			error instanceof S3ServiceException &&
+			error.$metadata.httpStatusCode === 412 &&
+			(await objectMatches(object))
+		) {
+			return;
+		}
 		throw new Error(`Unable to upload ${object.key}`, { cause: error });
 	}
 };

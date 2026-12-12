@@ -1,0 +1,385 @@
+name: Catalog Update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'registry/data/**'
+      - 'registry/scripts/archive.ts'
+      - 'registry/scripts/content.ts'
+      - 'registry/scripts/r2.ts'
+      - 'registry/scripts/schema.ts'
+      - 'registry/scripts/shared.ts'
+      - 'registry/scripts/search.ts'
+      - 'registry/scripts/build/**'
+      - 'registry/views.ts'
+      - 'packages/core/src/**'
+      - 'packages/core/package.json'
+      - 'api/shared/prepared-artifacts.ts'
+      - 'api/shared/package-output.ts'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      update:
+        description: Catalog operation
+        type: choice
+        options: [artifacts, font-files, registry, sync, search]
+        default: artifacts
+      fonts:
+        description: Family IDs for artifacts (space-separated, empty for the default set)
+        type: string
+      upload:
+        description: Upload maintenance builds to R2
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-update
+  queue: max
+
+env:
+  UPDATE: ${{ inputs.update || (github.event_name == 'schedule' && 'sync' || 'registry') }}
+
+jobs:
+  sync:
+    # The generating run already owns the snapshot it just pushed.
+    if: github.ref == 'refs/heads/main' && github.event.head_commit.author.name != 'fontsource-release[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      code: ${{ steps.snapshot.outputs.code }}
+      revision: ${{ steps.snapshot.outputs.revision }}
+      base: ${{ steps.snapshot.outputs.base }}
+      full: ${{ steps.snapshot.outputs.full }}
+      files: ${{ steps.snapshot.outputs.files }}
+
+    steps:
+      - name: Create registry commit token
+        if: &sync-sources env.UPDATE == 'sync' || env.UPDATE == 'font-files'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          token: ${{ steps.app-token.outputs.token || github.token }}
+
+      - name: Fetch font-files
+        if: *sync-sources
+        run: |
+          git clone --filter=blob:none --sparse --single-branch \
+            https://github.com/fontsource/font-files.git "$RUNNER_TEMP/font-files"
+
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        if: *sync-sources
+      - run: pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
+        if: *sync-sources
+
+      - name: Update changed families
+        if: env.UPDATE == 'font-files'
+        run: pnpm --dir registry run sync:font-files "$RUNNER_TEMP/font-files" --sparse
+
+      - name: Sync all providers
+        if: env.UPDATE == 'sync'
+        run: |
+          git -C "$RUNNER_TEMP/font-files" sparse-checkout set sources
+
+          # Keep full history for provenance. Read the icons and NAM trees directly from Git.
+          git clone --filter=blob:none --sparse --single-branch \
+            https://github.com/google/fonts.git "$RUNNER_TEMP/google-fonts"
+          git -C "$RUNNER_TEMP/google-fonts" sparse-checkout set ofl apache ufl axisregistry tags lang
+          git clone --filter=blob:none --no-checkout --single-branch \
+            https://github.com/google/material-design-icons.git "$RUNNER_TEMP/google-icons"
+          git clone --no-checkout --single-branch \
+            https://github.com/googlefonts/nam-files.git "$RUNNER_TEMP/nam-files"
+
+          inputs=()
+          for provider in google-fonts google-icons nam-files font-files; do
+            repo="$RUNNER_TEMP/$provider"
+            inputs+=("$repo" "$(git -C "$repo" rev-parse HEAD)")
+          done
+          REGISTRY_SYNC_SUMMARY="$GITHUB_STEP_SUMMARY" \
+            pnpm --filter '@fontsource-utils/registry' generate "${inputs[@]}"
+
+      - name: Commit registry snapshot
+        if: *sync-sources
+        run: |
+          git diff --exit-code HEAD -- . ':(exclude)registry/data'
+          git add -A -- registry/data
+          if git diff --cached --quiet -- registry/data; then exit 0; fi
+
+          git config user.name 'fontsource-release[bot]'
+          git config user.email '306564713+fontsource-release[bot]@users.noreply.github.com'
+          git commit -m 'chore(registry): update metadata snapshot' -- registry/data
+
+          # Replay only the snapshot if main advances. Never combine registry edits.
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            if ! git diff --quiet HEAD^ FETCH_HEAD -- registry/data; then
+              echo '::error::Registry data changed during sync. Regenerate from the latest main.'
+              exit 1
+            fi
+            git rebase --onto FETCH_HEAD HEAD^
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Snapshot push failed (attempt $attempt of 3)."
+          done
+          exit 1
+
+      - name: Pin catalog inputs
+        shell: bash
+        id: snapshot
+        run: |
+          code=$(git rev-parse HEAD)
+          base=$(curl -fsS --retry 3 https://api.fontsource.org/v1/registry/revision | jq -er .revision)
+          revision=$base
+
+          # Maintenance and search use the live snapshot. Only changed build
+          # inputs or a full sync require checking every family's artifacts.
+          if [[ "$UPDATE" != artifacts && "$UPDATE" != search ]]; then
+            git fetch --depth=1 origin "$base"
+            processor=(
+              packages/core/{src,package.json} registry/scripts/{build,content.ts}
+              api/shared/{prepared-artifacts,package-output}.ts mise.toml
+            )
+            registry=(
+              registry/data registry/views.ts
+              registry/scripts/{archive,r2,schema,shared}.ts
+            )
+
+            if [[ "$UPDATE" == sync ]] || ! git diff --quiet "$base" HEAD -- "${processor[@]}"; then
+              echo "full=true" >> "$GITHUB_OUTPUT"
+              revision=$code
+            elif ! git diff --quiet "$base" HEAD -- "${registry[@]}"; then
+              revision=$code
+            fi
+          fi
+
+          {
+            echo "code=$code"
+            echo "base=$base"
+            echo "revision=$revision"
+          } >> "$GITHUB_OUTPUT"
+
+          if [[ "$UPDATE" == artifacts ]]; then exit 0; fi
+
+          if [[ -d "$RUNNER_TEMP/font-files" ]]; then
+            files=$(git -C "$RUNNER_TEMP/font-files" rev-parse HEAD)
+          else
+            files=$(git ls-remote https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "Registry: $base → $revision; font-files: $files" >> "$GITHUB_STEP_SUMMARY"
+
+  archive:
+    needs: sync
+    runs-on: ubuntu-latest
+    if: >-
+      needs.sync.outputs.revision != needs.sync.outputs.base ||
+      needs.sync.outputs.full || inputs.update == 'artifacts'
+    outputs:
+      matrix: ${{ steps.stage.outputs.matrix || steps.manual.outputs.matrix }}
+
+    steps:
+      - &checkout-code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.sync.outputs.code }}
+      - &setup
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - &install
+        run: pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
+
+      - name: Stage snapshot and select affected families
+        id: stage
+        if: env.UPDATE != 'artifacts'
+        env:
+          REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
+          REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
+          REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
+          BASELINE: ${{ needs.sync.outputs.full != 'true' && needs.sync.outputs.base || '' }}
+        run: pnpm --filter '@fontsource-utils/registry' run archive --stage "$BASELINE"
+
+      - name: Plan maintenance builds
+        id: manual
+        if: env.UPDATE == 'artifacts'
+        env:
+          REVISION: ${{ needs.sync.outputs.revision }}
+          FONT_IDS: ${{ inputs.fonts }}
+        run: |
+          read -ra fonts <<< "$FONT_IDS"
+          matrix=$(node registry/scripts/plan-web-artifacts.ts "$REVISION" "${fonts[@]}")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build shard ${{ matrix.shard }}
+    needs: [sync, archive]
+    if: needs.archive.outputs.matrix != ''
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.archive.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    env:
+      UPLOAD: ${{ inputs.update != 'artifacts' || inputs.upload }}
+
+    steps:
+      - &check-retry
+        name: Check the planned revision before retrying
+        if: github.run_attempt > 1
+        env:
+          BASE: ${{ needs.sync.outputs.base }}
+        run: |
+          current=$(curl -fsS --retry 3 https://api.fontsource.org/v1/registry/revision | jq -er .revision)
+          test "$current" = "$BASE"
+
+      # Shards and promotion use the archived data, not the source tree.
+      - &checkout-tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.sync.outputs.code }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/registry/data/
+      - *setup
+      - *install
+
+      - name: Build web assets
+        env:
+          FONT_IDS: ${{ join(matrix.fonts, ' ') }}
+          REVISION: ${{ needs.sync.outputs.revision }}
+          R2_S3_ENDPOINT: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ENDPOINT || '' }}
+          R2_ACCESS_KEY_ID: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ACCESS_KEY_ID || '' }}
+          R2_SECRET_ACCESS_KEY: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_SECRET_ACCESS_KEY || '' }}
+        run: |
+          read -ra fonts <<< "$FONT_IDS"
+          args=(
+            --revision "$REVISION"
+            --inputs "$RUNNER_TEMP/font-inputs"
+            --out "$RUNNER_TEMP/font-artifacts"
+          )
+          if [[ "$UPLOAD" == true ]]; then
+            args+=(--upload --skip-current)
+          fi
+          if [[ "$UPDATE" != artifacts ]]; then
+            args+=(--stage "$RUNNER_TEMP/shard-${{ matrix.shard }}.json")
+          fi
+
+          pnpm --filter '@fontsource-utils/registry' artifacts "${args[@]}" -- "${fonts[@]}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.UPDATE != 'artifacts'
+        with:
+          name: pointers-${{ matrix.shard }}
+          path: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+          overwrite: true
+
+  promote:
+    needs: [sync, archive, build]
+    if: >-
+      !cancelled() && needs.archive.result == 'success' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      inputs.update != 'artifacts'
+    runs-on: ubuntu-latest
+
+    steps:
+      - *check-retry
+      - *checkout-tools
+      - *setup
+      - *install
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.build.result == 'success'
+        with:
+          pattern: pointers-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/pointers
+
+      - name: Promote the completed snapshot
+        env:
+          REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
+          REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
+          REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
+          R2_S3_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
+          MATRIX: ${{ needs.archive.outputs.matrix }}
+        run: |
+          shards=$(jq '.include | length' <<< "${MATRIX:-null}")
+          pnpm --filter '@fontsource-utils/registry' run archive \
+            --promote "$RUNNER_TEMP/pointers" "$shards"
+
+  search:
+    needs: [sync, archive, build, promote]
+    if: >-
+      !cancelled() && !failure() && needs.sync.result == 'success' &&
+      inputs.update != 'artifacts'
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout-code
+
+      - name: Check out the promoted registry data
+        env:
+          REVISION: ${{ needs.sync.outputs.revision }}
+          FILES: ${{ needs.sync.outputs.files }}
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            test "$(git ls-remote https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)" = "$FILES"
+          fi
+          test "$(curl -fsS --retry 3 https://api.fontsource.org/v1/registry/revision | jq -er .revision)" = "$REVISION"
+
+          if [[ "$(git rev-parse HEAD)" != "$REVISION" ]]; then
+            git fetch --depth=1 origin "$REVISION"
+            git restore --source="$REVISION" -- registry/data
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: fontsource/font-files
+          ref: ${{ needs.sync.outputs.files }}
+          path: font-files
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /metadata/fontsource.json
+            /metadata/published.json
+          persist-credentials: false
+
+      - *setup
+      - *install
+      - run: pnpm --filter '@fontsource-utils/core' build
+
+      - name: Verify packages and prepare search records
+        run: node registry/scripts/search.ts font-files/metadata > "$RUNNER_TEMP/records.json"
+
+      - name: Refresh API metadata
+        working-directory: api
+        env: &cloudflare
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          metadata="$GITHUB_WORKSPACE/font-files/metadata"
+          pnpm exec wrangler kv key put catalog --binding METADATA --remote \
+            --path "$metadata/fontsource.json"
+          pnpm exec wrangler kv key put published_packages --binding METADATA --remote \
+            --path "$metadata/published.json"
+
+      - name: Replace search records
+        env:
+          ALGOLIA_ADMIN_KEY: ${{ secrets.ALGOLIA_ADMIN_KEY }}
+        run: node registry/scripts/search.ts --publish "$RUNNER_TEMP/records.json"
+
+      - name: Invalidate cached search results
+        working-directory: api
+        env: *cloudflare
+        run: |
+          pnpm exec wrangler kv key put --config ../website/wrangler.toml \
+            catalog-revision "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --binding ALGOLIA --remote

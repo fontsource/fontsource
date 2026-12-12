@@ -507,6 +507,9 @@ importers:
       '@fontsource-utils/publish':
         specifier: workspace:*
         version: link:../packages/publish
+      algoliasearch:
+        specifier: ^5.66.0
+        version: 5.66.0
       consola:
         specifier: ^3.1.0
         version: 3.4.2
