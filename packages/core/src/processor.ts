@@ -47,31 +47,40 @@ const buffersEqual = (left: Uint8Array, right: Uint8Array): boolean => {
 	return left.every((value, index) => value === right[index]);
 };
 
-// Glypht intersects these gaps with each target's cmap. Empty faces are
-// omitted, and the CSS uses only the ranges mapped by that source.
-function uncoveredRanges(
-	selections: FontCharacterSet[],
-	slicedSubsets: ReadonlySet<string>,
-): [number, number][] {
-	const ranges = selections
-		.filter((face) => isBundled(face, slicedSubsets))
-		.flatMap((face) => face.codepoints)
-		.map((range) =>
-			typeof range === 'number' ? ([range, range] as const) : range,
-		)
-		.sort(([a], [b]) => a - b);
-	const gaps: [number, number][] = [];
-	let next = 0;
-	for (const [start, end] of ranges) {
-		if (start > next) {
-			gaps.push([next, start - 1]);
+type CodepointRange = readonly [number, number];
+const MAX_CODEPOINT = 0x10ffff;
+
+// Both endpoints are inclusive. For example, [1, 3] and [6, 8] leave [4, 5].
+function uncoveredRanges(covered: CodepointRange[]): CodepointRange[] {
+	const gaps: CodepointRange[] = [];
+	let gapStart = 0;
+	for (const [start, end] of covered.toSorted(([a], [b]) => a - b)) {
+		if (gapStart < start) {
+			gaps.push([gapStart, start - 1]);
 		}
-		next = Math.max(next, end + 1);
+		// Overlapping or nested ranges must never move the cursor backwards.
+		gapStart = Math.max(gapStart, end + 1);
 	}
-	if (next <= 0x10ffff) {
-		gaps.push([next, 0x10ffff]);
+	if (gapStart <= MAX_CODEPOINT) {
+		gaps.push([gapStart, MAX_CODEPOINT]);
 	}
 	return gaps;
+}
+
+function bundledRanges(
+	selections: FontCharacterSet[],
+	slicedSubsets: ReadonlySet<string>,
+): CodepointRange[] {
+	const ranges: CodepointRange[] = [];
+	for (const selection of selections) {
+		if (!isBundled(selection, slicedSubsets)) {
+			continue;
+		}
+		for (const point of selection.codepoints) {
+			ranges.push(typeof point === 'number' ? [point, point] : point);
+		}
+	}
+	return ranges;
 }
 
 /** Convert Glypht style values into Fontsource weight/style metadata. */
@@ -135,19 +144,20 @@ export const buildFont = async (
 	if (!keepAllCharacters && !characterSets.length) {
 		throw new Error('At least one character subset is required');
 	}
-	// Keep standalone imports out of the bundle even if every requested
-	// slice is empty: their characters are already covered by the extra face.
-	const slicedSubsets =
-		config.includeRemainingCharacters && !keepAllCharacters
-			? getSlicedSubsets(characterSets)
-			: undefined;
-	if (slicedSubsets) {
+	// Plan from requested slices, not emitted files. Even if every slice is
+	// empty, the standalone import must stay out of the aggregate stylesheet.
+	let slicedSubsets: ReadonlySet<string> | undefined;
+	if (config.includeRemainingCharacters && !keepAllCharacters) {
+		slicedSubsets = getSlicedSubsets(characterSets);
 		if (characterSets.some((face) => face.subset === 'extra')) {
 			throw new Error(
 				'The extra subset is reserved when including remaining characters',
 			);
 		}
-		const codepoints = uncoveredRanges(characterSets, slicedSubsets);
+		// Glypht intersects the gaps with each source's character map. We skip
+		// empty faces below, so a fully covered source emits no extra file.
+		const covered = bundledRanges(characterSets, slicedSubsets);
+		const codepoints = uncoveredRanges(covered);
 		if (codepoints.length) {
 			characterSets.push({ subset: 'extra', codepoints });
 		}
