@@ -1,8 +1,8 @@
-import { Group, Stack, Text } from '@mantine/core';
 import { Dropzone } from '@mantine/dropzone';
-import { IconUpload, IconX } from '@tabler/icons-react';
+import { IconPlus, IconUpload } from '@tabler/icons-react';
 
 import classes from './FileUpload.module.css';
+import { MAX_PROJECT_BYTES } from './model';
 
 interface FileUploadProps {
 	id: string;
@@ -19,16 +19,14 @@ export function FileUpload({
 	compact,
 	id,
 }: FileUploadProps) {
-	const iconSize = compact ? 20 : 52;
-
 	return (
 		<Dropzone
 			id={id}
 			aria-disabled={disabled || undefined}
-			aria-label={compact ? 'Add more font files' : 'Choose font files'}
+			aria-label={compact ? 'Add files' : 'Choose font files'}
 			onDrop={onDrop}
 			onReject={onReject}
-			maxSize={250 * 1024 ** 2} // 250MB
+			maxSize={MAX_PROJECT_BYTES}
 			accept={{
 				'font/ttf': ['.ttf'],
 				'font/otf': ['.otf'],
@@ -39,42 +37,32 @@ export function FileUpload({
 			inputProps={{ 'aria-hidden': true }}
 			className={classes.dropzone}
 			data-compact={compact || undefined}
+			aria-describedby={compact ? undefined : 'tool-file-types'}
 			role="button"
 		>
-			<Group
-				justify={compact ? 'flex-start' : 'center'}
-				gap={compact ? 'sm' : 'xl'}
-				wrap={compact ? 'nowrap' : 'wrap'}
-				className={classes.content}
-			>
-				<Dropzone.Accept>
-					<IconUpload
-						className={classes.acceptIcon}
-						stroke={1.5}
-						size={iconSize}
-					/>
-				</Dropzone.Accept>
-				<Dropzone.Reject>
-					<IconX className={classes.rejectIcon} stroke={1.5} size={iconSize} />
-				</Dropzone.Reject>
-				<Dropzone.Idle>
-					<IconUpload
-						className={classes.idleIcon}
-						stroke={1.5}
-						size={iconSize}
-					/>
-				</Dropzone.Idle>
-				<Stack gap={compact ? 0 : 7} style={{ minWidth: 0 }}>
-					<Text size={compact ? 'md' : 'xl'}>
-						{compact ? 'Add More Font Files' : 'Drop Font Files or Browse'}
-					</Text>
-					{!compact && (
-						<Text size="sm" className={classes.supportingText}>
-							TTF, OTF, WOFF, WOFF2 · 250 MB max
-						</Text>
-					)}
-				</Stack>
-			</Group>
+			<div className={classes.picker}>
+				{compact ? (
+					<>
+						<IconPlus aria-hidden size={17} /> Add files
+					</>
+				) : (
+					<>
+						<div>
+							<Dropzone.Idle>
+								<span className={classes.prompt}>
+									<span className={classes.browse}>
+										<IconUpload size={18} aria-hidden /> Choose font files
+									</span>
+									<span>or drop them here</span>
+								</span>
+							</Dropzone.Idle>
+							<Dropzone.Accept>Drop to open your fonts</Dropzone.Accept>
+							<Dropzone.Reject>Choose a supported font file</Dropzone.Reject>
+						</div>
+						<p id="tool-file-types">TTF, OTF, WOFF or WOFF2 · 250 MB total</p>
+					</>
+				)}
+			</div>
 		</Dropzone>
 	);
 }

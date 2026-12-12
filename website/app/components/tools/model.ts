@@ -44,6 +44,7 @@ export interface FontSourceEntry {
 }
 
 export interface CharacterSelection {
+	linked?: boolean;
 	mode: 'all' | 'subsets' | 'text';
 	subsets: string[];
 	text: string;
@@ -71,6 +72,14 @@ export function characterSelectionError(selection: CharacterSelection) {
 export const selectedFormats = (formats: FontOutputSettings['formats']) =>
 	(['woff2', 'woff', 'ttf'] as const).filter((format) => formats[format]);
 
+export interface ToolPreview {
+	id?: number;
+	text?: string;
+	size?: number;
+	axes?: Record<string, number>;
+	features?: Record<string, boolean>;
+}
+
 type ArtifactFormat = FontFileFormat | 'css' | 'license';
 
 export interface FontArtifact {
@@ -84,6 +93,39 @@ export interface FontArtifact {
 }
 
 export type InspectedSource = FontSourceEntry & { inspection: FontInspection };
+
+// The editor and a linked export must agree even after removing the selected file.
+export function resolvePreview(
+	sources: InspectedSource[],
+	preview: ToolPreview,
+	settings: FontOutputSettings,
+) {
+	const current =
+		sources.find((source) => source.id === preview.id) ?? sources[0];
+	const previewText =
+		preview.text ?? current?.registry?.preview?.text ?? 'Daydream';
+	const { characters } = settings;
+	const output =
+		sources.length === 1 && characters.linked
+			? { ...settings, characters: { ...characters, text: previewText } }
+			: settings;
+	return { current, previewText, output };
+}
+
+export function originalStyleCSS(
+	source: InspectedSource | undefined,
+	output: FontOutputSettings,
+) {
+	const registry = source?.registry;
+	if (!registry?.styleCSS || output.fixedWeight !== undefined) {
+		return;
+	}
+	// Don't advertise a specimen that depends on a deselected feature.
+	const missingFeature = Object.entries(registry.preview?.features ?? {}).some(
+		([tag, on]) => on && !output.features?.includes(tag),
+	);
+	return missingFeature ? undefined : registry.styleCSS;
+}
 
 export interface FontFamilyGroup {
 	id: string;
