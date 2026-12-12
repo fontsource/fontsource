@@ -1,5 +1,6 @@
 import { useValue } from '@legendapp/state/react';
 import { Box, Button, Checkbox, Group } from '@mantine/core';
+import { useDebouncedCallback } from '@mantine/hooks';
 import { useCallback } from 'react';
 import {
 	Configure,
@@ -64,16 +65,21 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 	} = useToggleRefinement({
 		attribute: 'variable',
 	});
-	const { refine: clearQueries } = useSearchBox();
+	const { query, refine } = useSearchBox();
+	const search = useDebouncedCallback(refine, 300);
 	const { refine: clearRefinements } = useClearRefinements();
 	const { refine: clearSortBy } = useSortBy({
 		items: getSortItems(),
 	});
 
+	const clearSearch = () => {
+		search.cancel();
+		refine('');
+		clearRefinements();
+	};
 	const handleClearRefinement = () => {
 		state$.collectionId.set(null);
-		clearQueries('');
-		clearRefinements();
+		clearSearch();
 		clearSortBy(DEFAULT_SEARCH_INDEX);
 	};
 	const handleCollectionChange = useCallback(
@@ -91,7 +97,7 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 		<Box className={classes.container}>
 			<Configure filters={collectionFilter} />
 			<div className={classes.controls}>
-				<SearchBar />
+				<SearchBar query={query} onSearch={search} />
 				<PreviewSelector state$={state$} />
 				{collection?.kind === 'favorites' && (
 					<PreviewSelector state$={state$} mobile />
@@ -141,8 +147,7 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 						<Button
 							variant="subtle"
 							onClick={() => {
-								clearQueries('');
-								clearRefinements();
+								clearSearch();
 								handleCollectionChange(favorites.id);
 								if (favorites.fontIds.length > 1) {
 									state$.display.set('list');

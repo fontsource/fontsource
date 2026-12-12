@@ -265,6 +265,7 @@ const PreviewCanvas = observer(() => {
 			`font-size: ${typography.size}px`,
 			`line-height: ${typography.lineHeight}`,
 			`letter-spacing: ${typography.tracking}px`,
+			`direction: ${previewDirection}`,
 			`text-align: ${typography.alignment}`,
 			...(variationSettings
 				? [`font-variation-settings: ${variationSettings}`]

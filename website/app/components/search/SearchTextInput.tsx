@@ -1,24 +1,24 @@
 import { TextInput } from '@mantine/core';
-import { useDebouncedCallback, useFocusWithin } from '@mantine/hooks';
+import { useFocusWithin } from '@mantine/hooks';
 import { useState } from 'react';
-import { useSearchBox } from 'react-instantsearch';
 
 import { IconSearch, SearchByAlgolia } from '@/components/icons';
 import { MAX_SEARCH_QUERY_LENGTH } from '@/utils/search';
 import classes from './SearchTextInput.module.css';
 
-const SearchBar = () => {
+const SearchBar = ({
+	query,
+	onSearch,
+}: {
+	query: string;
+	onSearch: (value: string) => void;
+}) => {
 	const { ref, focused } = useFocusWithin();
-	const { query, refine } = useSearchBox();
 	const [inputValue, setInputValue] = useState(query);
-
-	const handleSearch = useDebouncedCallback((value: string) => {
-		refine(value);
-	}, 300);
 
 	const onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 		setInputValue(event.currentTarget.value);
-		handleSearch(event.currentTarget.value);
+		onSearch(event.currentTarget.value);
 	};
 
 	// Track when the InstantSearch query changes to synchronize it with
