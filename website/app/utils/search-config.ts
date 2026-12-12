@@ -11,12 +11,10 @@ import {
 } from '@/components/search/observables';
 import { DEFAULT_SEARCH_INDEX } from '@/utils/algolia-client';
 import type { DiscoveryPage } from '@/utils/discovery';
-import type { FontPreview } from '@/utils/font-summary';
 import { getPreviewText } from '@/utils/language/language';
 import { MAX_SEARCH_QUERY_LENGTH } from '@/utils/search';
 
 export interface SearchProps extends SearchFacets {
-	previews: Record<string, FontPreview>;
 	discovery?: DiscoveryPage;
 	hasCollectionFilter: boolean;
 	serverState?: InstantSearchServerState;
@@ -35,15 +33,17 @@ interface SearchRouteState {
 	variable?: boolean;
 }
 
-export const hitsPerPage = 48;
-
-const attributesToRetrieve = [
-	'family',
-	'defSubset',
-	'category',
-	'variable',
-	'languageIds',
-];
+const catalogSearchParameters = {
+	hitsPerPage: 48,
+	attributesToRetrieve: [
+		'family',
+		'defSubset',
+		'category',
+		'variable',
+		'preview',
+	],
+	attributesToHighlight: [],
+};
 
 const sortMap: Record<string, string> = {
 	[DEFAULT_SEARCH_INDEX]: 'popular',
@@ -170,4 +170,4 @@ const routing = (
 	};
 };
 
-export { attributesToRetrieve, createPageSearchState, routing };
+export { catalogSearchParameters, createPageSearchState, routing };
