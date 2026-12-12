@@ -19,20 +19,20 @@ export const resolveFontPackages = async (
 		getPublishedPackages(c),
 		readRegistryView(c, 'families.json', RegistryFamiliesSchema),
 	]);
-	const byId = new Map(families.map((family) => [family.id, family]));
+	const summariesById = new Map(families.map((family) => [family.id, family]));
 	const items: z.infer<typeof FontPackageResponseSchema>['items'] = [];
 	const failedIds: string[] = [];
 	for (const id of new Set(ids)) {
-		const registry = byId.get(id);
+		const summary = summariesById.get(id);
 		const entry = published[id];
 		const version = entry?.variable ?? entry?.static;
 		// A few published V5 families predate the source registry.
-		const family =
-			registry?.family ??
+		const familyName =
+			summary?.family ??
 			(version && Number(version.split('.')[0]) < 6
 				? (await getFontById(c, id))?.family
 				: undefined);
-		if (!family || !version) {
+		if (!familyName || !version) {
 			failedIds.push(id);
 			continue;
 		}
@@ -42,8 +42,8 @@ export const resolveFontPackages = async (
 			packageName: `@fontsource${variable ? '-variable' : ''}/${id}`,
 			packageVersion: version,
 			versions: entry,
-			registry: includeRegistry ? registry : undefined,
-			fontFamily: variable ? `${family} Variable` : family,
+			registry: includeRegistry ? summary : undefined,
+			fontFamily: variable ? `${familyName} Variable` : familyName,
 		});
 	}
 	return c.json({ items, failedIds });
