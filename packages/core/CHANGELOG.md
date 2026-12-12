@@ -1,5 +1,26 @@
 # @fontsource-utils/core
 
+## [0.8.0](https://github.com/fontsource/fontsource/compare/core-v0.7.1...core-v0.8.0) (2026-12-12)
+
+
+### Features
+
+* **conversion:** require a filename for converted fonts ([#1664](https://github.com/fontsource/fontsource/issues/1664)) ([a50bf00](https://github.com/fontsource/fontsource/commit/a50bf008a79949015de29d6f73296fe16266c52a))
+* **registry:** sync font distributions with upstream capabilities ([#1683](https://github.com/fontsource/fontsource/issues/1683)) ([2533904](https://github.com/fontsource/fontsource/commit/2533904bb094c4009d5bfff7a817a7cb538ac244))
+
+
+### Bug Fixes
+
+* **fonts:** use deterministic woff2 compression ([#1647](https://github.com/fontsource/fontsource/issues/1647)) ([02b2609](https://github.com/fontsource/fontsource/commit/02b2609ced17405b6cf4025498462ea1c79270eb))
+* **registry:** cover characters missing from google web subsets ([#1682](https://github.com/fontsource/fontsource/issues/1682)) ([d134373](https://github.com/fontsource/fontsource/commit/d134373730779bec4fb3c09eb92512170787f42f))
+* **registry:** restore contrast and optical size package imports ([#1669](https://github.com/fontsource/fontsource/issues/1669)) ([f18dc2f](https://github.com/fontsource/fontsource/commit/f18dc2f9a0cc344e1d5416669397f19ceccf651a))
+
+
+### Performance Improvements
+
+* **css:** plan stylesheet entrypoints once ([#1663](https://github.com/fontsource/fontsource/issues/1663)) ([9f41d16](https://github.com/fontsource/fontsource/commit/9f41d16b42cdc033e456a9774557d071668caecb))
+* **subsetting:** pass unicode intervals directly to glypht ([#1665](https://github.com/fontsource/fontsource/issues/1665)) ([0861b33](https://github.com/fontsource/fontsource/commit/0861b336a280c73dcbef599fb10a7f41930f14a5))
+
 ## [0.7.1](https://github.com/fontsource/fontsource/compare/core-v0.7.0...core-v0.7.1) (2026-12-06)
 
 

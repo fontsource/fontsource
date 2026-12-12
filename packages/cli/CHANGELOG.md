@@ -1,5 +1,13 @@
 # @fontsource-utils/cli
 
+## [0.9.3](https://github.com/fontsource/fontsource/compare/cli-v0.9.2...cli-v0.9.3) (2026-12-12)
+
+
+### Bug Fixes
+
+* **registry:** cover characters missing from google web subsets ([#1682](https://github.com/fontsource/fontsource/issues/1682)) ([d134373](https://github.com/fontsource/fontsource/commit/d134373730779bec4fb3c09eb92512170787f42f))
+* **registry:** prefer the default subset in unsliced web bundles ([#1650](https://github.com/fontsource/fontsource/issues/1650)) ([31cbe72](https://github.com/fontsource/fontsource/commit/31cbe7209e7ada43124ab2783cfa506870236ea6))
+
 ## [0.9.2](https://github.com/fontsource/fontsource/compare/cli-v0.9.1...cli-v0.9.2) (2026-12-06)
 
 
