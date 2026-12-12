@@ -94,7 +94,7 @@ jobs:
         if: env.UPDATE == 'font-files' && steps.sources.outputs.generate
         run: |
           mapfile -t changed < "$RUNNER_TEMP/changed"
-          pnpm --dir registry check:font-files "$RUNNER_TEMP/font-files" --write "${changed[@]}"
+          pnpm --filter '@fontsource-utils/registry' run check:font-files "$RUNNER_TEMP/font-files" --write "${changed[@]}"
       - name: Sync all providers
         if: env.UPDATE == 'sync'
         run: |
@@ -183,7 +183,7 @@ jobs:
           REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
           REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
           BASELINE: ${{ needs.sync.outputs.full != 'true' && needs.sync.outputs.base || '' }}
-        run: pnpm --dir registry archive --stage "$BASELINE"
+        run: pnpm --filter '@fontsource-utils/registry' run archive --stage "$BASELINE"
       - name: Plan maintenance builds
         id: manual
         if: env.UPDATE == 'artifacts'
@@ -284,7 +284,7 @@ jobs:
           MATRIX: ${{ needs.archive.outputs.matrix }}
         run: |
           shards=$(jq -n --argjson matrix "${MATRIX:-null}" '$matrix.include | length')
-          pnpm --dir registry archive --promote "$RUNNER_TEMP/pointers" "$shards"
+          pnpm --filter '@fontsource-utils/registry' run archive --promote "$RUNNER_TEMP/pointers" "$shards"
 
   search:
     needs: [sync, archive, build, promote]
@@ -325,18 +325,20 @@ jobs:
       - name: Verify publication data and prepare search records
         run: node registry/scripts/search.ts font-files/metadata > "$RUNNER_TEMP/records.json"
       - name: Refresh API metadata
+        working-directory: api
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          pnpm --dir api exec wrangler kv key put catalog --binding METADATA --remote --path "$GITHUB_WORKSPACE/font-files/metadata/fontsource.json"
-          pnpm --dir api exec wrangler kv key put published_packages --binding METADATA --remote --path "$GITHUB_WORKSPACE/font-files/metadata/published.json"
+          pnpm exec wrangler kv key put catalog --binding METADATA --remote --path "$GITHUB_WORKSPACE/font-files/metadata/fontsource.json"
+          pnpm exec wrangler kv key put published_packages --binding METADATA --remote --path "$GITHUB_WORKSPACE/font-files/metadata/published.json"
       - name: Replace search records
         env:
           ALGOLIA_ADMIN_KEY: ${{ secrets.ALGOLIA_ADMIN_KEY }}
         run: node registry/scripts/search.ts --publish "$RUNNER_TEMP/records.json"
       - name: Refresh cached search results
+        working-directory: website
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: pnpm --dir website exec wrangler kv key put catalog-revision "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --binding ALGOLIA --remote
+        run: pnpm exec wrangler kv key put catalog-revision "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --binding ALGOLIA --remote
