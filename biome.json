@@ -9,7 +9,7 @@
 			"!**/build",
 			"!**/.source",
 			"!**/.wrangler",
-			"!**/worker-configuration.d.ts",
+			"!**/.cloudflare",
 			"!**/.react-router",
 			"!registry/data",
 			"!website/app/generated/api",

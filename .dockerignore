@@ -3,6 +3,7 @@
 .pnpm-store
 **/.dev.vars
 **/.wrangler
+**/.cloudflare
 **/coverage
 **/dist
 **/build

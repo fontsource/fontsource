@@ -8,7 +8,7 @@ if (process.env.POSTHOG_API_KEY) {
 			'sourcemap',
 			'process',
 			'--directory',
-			'build',
+			'.cloudflare/output',
 			'--release-name',
 			'fontsource-website',
 			'--release-mode',
