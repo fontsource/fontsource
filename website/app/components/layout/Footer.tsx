@@ -52,7 +52,12 @@ export const Footer = ({ ...other }: ContainerProps) => {
 	return (
 		<Box component="footer" className={classes.header} {...other}>
 			<Container className={classes.inner}>
-				<Link to="/" prefetch="intent" className={classes.logo}>
+				<Link
+					to="/"
+					prefetch="intent"
+					className={classes.logo}
+					aria-label="Fontsource home"
+				>
 					<LogoText height={31} />
 				</Link>
 				<Box className={classes.links}>

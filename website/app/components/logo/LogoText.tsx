@@ -13,13 +13,13 @@ const LogoText = ({ height, isHeader, ...others }: LogoProps) => {
 	const markFill = isHeader ? theme.colors.text[0] : theme.colors.text[1];
 	return (
 		<svg
+			aria-hidden="true"
 			height={height ?? 31}
 			viewBox="0 0 161 31"
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"
 			{...others}
 		>
-			<title>Fontsource Logo</title>
 			<rect y="0.5" width="30" height="30" rx="4" fill={markWrapFill} />
 			<path
 				fillRule="evenodd"

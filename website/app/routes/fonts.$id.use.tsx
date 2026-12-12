@@ -17,13 +17,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	invariant(id, 'Missing font ID!');
 	const base = await loadFontUsePage(id, request.signal);
 
-	return data(
-		{
-			...base,
-			previewStylesheet: base.previewStylesheet,
-		},
-		{ headers: cacheHeaders.short },
-	);
+	return data(base, { headers: cacheHeaders.short });
 };
 
 export const shouldRevalidate = ({
@@ -54,14 +48,13 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function UsePage() {
-	const { metadata, previewStylesheet, variable, packages, registry } =
+	const { metadata, variable, packages, registry } =
 		useLoaderData<typeof loader>();
 
 	return (
 		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="use">
 			<FamilyUse
 				key={metadata.id}
-				previewStylesheet={previewStylesheet}
 				variable={variable}
 				packages={packages}
 				registry={registry}
