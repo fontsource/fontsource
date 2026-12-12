@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { RegistryFamiliesSchema } from '../../../../registry/views.ts';
 import {
 	FONT_CATEGORIES,
 	FONT_STYLES,
@@ -113,9 +114,14 @@ export const VersionResponseSchema = z.object({
 
 export const FontPackageRequestSchema = z.object({
 	ids: z.array(z.string().min(1)).max(100),
+	includeRegistry: z
+		.boolean()
+		.optional()
+		.describe('Include each available registry family summary'),
 });
 
 const FontPackageItemSchema = z.object({
+	registry: RegistryFamiliesSchema.element.optional(),
 	id: z.string(),
 	packageName: z.string(),
 	packageVersion: z.string(),

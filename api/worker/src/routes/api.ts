@@ -148,7 +148,7 @@ export class ResolveFontPackagesRoute extends OpenAPIRoute {
 
 	async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
-		return resolveFontPackages(c, data.body.ids);
+		return resolveFontPackages(c, data.body);
 	}
 }
 
