@@ -185,6 +185,33 @@ describe('metadata routes', () => {
 		});
 	});
 
+	it('includes only requested registry summaries when opted in', async () => {
+		const { response, settle } = await dispatch(
+			new Request('https://fontsource.test/v1/font-packages', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					ids: ['recursive', 'missing'],
+					includeRegistry: true,
+				}),
+			}),
+		);
+		expect(await response.json()).toMatchObject({
+			items: [
+				{
+					id: 'recursive',
+					registry: {
+						id: 'recursive',
+						family: 'Recursive',
+						classifications: ['serif'],
+					},
+				},
+			],
+			failedIds: ['missing'],
+		});
+		await settle();
+	});
+
 	it('redirects legacy font download aliases to jsDelivr like the public API', async () => {
 		const { response, settle } = await dispatch(
 			new Request('https://fontsource.test/v1/fonts/abel/download.zip', {

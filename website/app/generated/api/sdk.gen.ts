@@ -146,8 +146,9 @@ export const getFont = <ThrowOnError extends boolean = true>(parameters: {
  */
 export const resolveFontPackages = <ThrowOnError extends boolean = true>(parameters: {
     ids: Array<string>;
+    includeRegistry?: boolean;
 }, options?: Options<never, ThrowOnError>): RequestResult<ResolveFontPackagesResponses, unknown, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'body', key: 'ids' }] }]);
+    const params = buildClientParams([parameters], [{ args: [{ in: 'body', key: 'ids' }, { in: 'body', key: 'includeRegistry' }] }]);
     return (options?.client ?? client).post<ResolveFontPackagesResponses, unknown, ThrowOnError, 'data'>({
         responseStyle: 'data',
         url: '/v1/font-packages',

@@ -572,6 +572,10 @@ export type GetFontResponse = GetFontResponses[keyof GetFontResponses];
 export type ResolveFontPackagesData = {
     body?: {
         ids: Array<string>;
+        /**
+         * Include each available registry family summary
+         */
+        includeRegistry?: boolean;
     };
     path?: never;
     query?: never;
@@ -584,6 +588,46 @@ export type ResolveFontPackagesResponses = {
      */
     200: {
         items: Array<{
+            registry?: {
+                id: string;
+                family: string;
+                displayName?: string;
+                provider: string;
+                status: 'active' | 'deprecated';
+                replacedBy?: string;
+                classifications: Array<'serif' | 'sans-serif' | 'slab-serif' | 'display' | 'handwriting' | 'monospace' | 'symbols'>;
+                tags: Array<string>;
+                sourceModified: string;
+                axes: Array<string>;
+                primaryLanguage?: string;
+                primaryScript?: string;
+                primaryDirection?: 'ltr' | 'rtl';
+                /**
+                 * Reviewed package subset for previews and default acquisition
+                 */
+                previewSubset?: string;
+                sampleText?: {
+                    /**
+                     * Compact preview text
+                     */
+                    short: string;
+                    /**
+                     * Extended preview text
+                     */
+                    long?: string;
+                };
+                /**
+                 * Fallback families needed to demonstrate the font in its intended context
+                 */
+                previewContext?: {
+                    fallbackFamilies: Array<string>;
+                };
+                designer?: string;
+                license?: {
+                    id: string;
+                    url: string;
+                };
+            };
             id: string;
             packageName: string;
             packageVersion: string;
