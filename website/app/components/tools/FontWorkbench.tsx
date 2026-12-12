@@ -13,7 +13,7 @@ import {
 	VisuallyHidden,
 } from '@mantine/core';
 import { IconBolt, IconPlayerStop, IconTransform } from '@tabler/icons-react';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router';
 
 import { CarbonAd } from '@/components/CarbonAd';
@@ -92,7 +92,7 @@ export const FontWorkbench = ({
 	);
 	const resultsRef = useRef<HTMLElement>(null);
 	const wasProcessing = useRef(false);
-	const uploadRef = useRef<HTMLDivElement>(null);
+	const pickerId = useId();
 	const content = pageContent[preset];
 	const { readySources } = workbench;
 	const hasOutputFormat = Object.values(workbench.output.formats).some(Boolean);
@@ -251,7 +251,7 @@ export const FontWorkbench = ({
 				</Alert>
 			)}
 			<FileUpload
-				ref={uploadRef}
+				id={pickerId}
 				onDrop={(files) => {
 					if (!workbench.sources.length) {
 						clearCatalog();
@@ -291,8 +291,8 @@ export const FontWorkbench = ({
 							clearCatalog();
 							workbench.clearAll();
 						}}
-						onFocusFallback={() => uploadRef.current?.focus()}
-						disabled={workbench.isSessionProcessing}
+						onFocusFallback={() => document.getElementById(pickerId)?.focus()}
+						disabled={workbench.isSessionProcessing || workbench.isInspecting}
 						collapsed={hasResults}
 					/>
 				</section>

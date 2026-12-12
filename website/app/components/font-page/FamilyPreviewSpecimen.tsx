@@ -233,7 +233,12 @@ const PreviewCanvas = observer(() => {
 		...featureTags.map((tag) => `"${tag}" ${featureValues[tag] ? 1 : 0}`),
 		...(hasNamedLigatures && !featureTags.includes('liga') ? ['"liga" 1'] : []),
 	].join(', ');
-	const variationSettings = Object.entries(axisValues)
+	const variationAxes =
+		activeSource?.type === 'variable' &&
+		activeSource.axes.some((axis) => axis.tag === 'ital')
+			? { ...axisValues, ital: Number(typography.italic) }
+			: axisValues;
+	const variationSettings = Object.entries(variationAxes)
 		.map(([axis, value]) => `"${axis}" ${value}`)
 		.join(', ');
 	const previewStyle = {
@@ -290,7 +295,7 @@ const PreviewCanvas = observer(() => {
 				tracking: typography.tracking,
 				alignment: typography.alignment,
 				lineHeight: typography.lineHeight,
-				axes: { ...axisValues, wght: typography.weight },
+				axes: { ...variationAxes, wght: typography.weight },
 				features: Object.fromEntries(
 					featureTags.map((tag) => [tag, !!featureValues[tag]]),
 				),
@@ -304,7 +309,7 @@ const PreviewCanvas = observer(() => {
 		key,
 		activeText,
 		typography,
-		axisValues,
+		variationAxes,
 		featureTags,
 		featureValues,
 		styleCSS,

@@ -101,27 +101,27 @@ export function useFontWorkbench(preset: FontToolPreset) {
 
 		resetResults();
 		setInputs((current) => [...current, ...entries]);
-		if (registry) {
-			const features = Object.entries(registry.preview?.features ?? {})
-				.filter(([, on]) => on)
-				.map(([tag]) => tag);
-			setOutputs((prev) => ({
-				...prev,
-				optimizer: {
-					...defaultOutput('optimizer'),
-					features,
-					characters:
-						selection === undefined
-							? { mode: 'all', subsets: [], text: '' }
-							: { mode: 'text', text: selection, subsets: [] },
-				},
-			}));
-		}
 		try {
 			const { inspectFiles } = await import('@/components/tools/processing');
 			await inspectFiles(
 				entries,
 				(source) => {
+					if (registry && source.inspection) {
+						const features = Object.entries(registry.preview?.features ?? {})
+							.filter(([, on]) => on)
+							.map(([tag]) => tag);
+						setOutputs((prev) => ({
+							...prev,
+							optimizer: {
+								...defaultOutput('optimizer'),
+								features,
+								characters:
+									selection === undefined
+										? { mode: 'all', subsets: [], text: '' }
+										: { mode: 'text', text: selection, subsets: [] },
+							},
+						}));
+					}
 					setInputs((current) =>
 						current.map((entry) => (entry.id === source.id ? source : entry)),
 					);

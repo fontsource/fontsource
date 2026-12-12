@@ -168,9 +168,12 @@ async function buildTarget(
 ): Promise<FontBuildTarget> {
 	const source = new Uint8Array(await file.arrayBuffer());
 	const variant = registry?.declaredVariant;
+	const italic = registry?.preview?.axes.ital;
+	const sourceStyle =
+		inspection.style === 'oblique' ? 'italic' : inspection.style;
 	const style =
 		variant?.style ??
-		(inspection.style === 'oblique' ? 'italic' : inspection.style);
+		(italic === undefined ? sourceStyle : italic ? 'italic' : 'normal');
 	if (fixedWeight === undefined && inspection.axes.length) {
 		return {
 			type: 'variable',
@@ -338,8 +341,16 @@ export async function runPackageBuild(
 							single && fixedWeight === undefined
 								? registry?.styleCSS
 								: undefined;
+						// A retained ital axis can render either style; match the requested
+						// variant instead of advertising only the file's default style.
+						const faces = result.faces.map((face) =>
+							face.variantStyle &&
+							face.axes?.some((axis) => axis.tag === 'ital')
+								? { ...face, style: face.variantStyle }
+								: face,
+						);
 						const css =
-							generateCSS(family.name, result.faces, cssOptions) +
+							generateCSS(family.name, faces, cssOptions) +
 							(style ? `\n${style}\n` : '');
 						if (css) {
 							familyArtifacts.push({
