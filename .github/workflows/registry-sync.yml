@@ -64,11 +64,17 @@ jobs:
           # Generation owns registry data only.
           git diff --exit-code -- . ':(exclude)registry/data'
 
-      - name: Commit
-        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
-        with:
-          commit_message: 'chore(registry): update metadata snapshot'
-          file_pattern: registry/data
-          commit_user_name: 'fontsource-release[bot]'
-          commit_user_email: '306564713+fontsource-release[bot]@users.noreply.github.com'
-          commit_author: 'fontsource-release[bot] <306564713+fontsource-release[bot]@users.noreply.github.com>'
+      - name: Commit registry snapshot
+        run: |
+          git add -A -- registry/data
+          if git diff --cached --quiet; then exit 0; fi
+
+          git config user.name 'fontsource-release[bot]'
+          git config user.email '306564713+fontsource-release[bot]@users.noreply.github.com'
+          git commit -m 'chore(registry): update metadata snapshot'
+
+          # Keep unrelated merges, but never combine two registry snapshots.
+          git fetch origin main
+          git diff --exit-code HEAD^ FETCH_HEAD -- registry/data
+          git rebase FETCH_HEAD
+          git push origin HEAD:main
