@@ -8,7 +8,7 @@ import {
 	planConversionFormats,
 	UnsupportedCffToTtfError,
 } from '@fontsource-utils/core';
-import type { UrlResolver } from '@fontsource-utils/core/css';
+import { generateCSS, type UrlResolver } from '@fontsource-utils/core/css';
 
 import { processWithConcurrency } from '@/utils/processWithConcurrency';
 import {
@@ -17,14 +17,14 @@ import {
 } from '@/utils/registry';
 import { createZip } from '@/utils/zip';
 import { resolveConversionArtifacts } from './artifacts';
-import type {
-	FontArtifact,
-	FontFamilyGroup,
-	FontOutputSettings,
-	FontSourceEntry,
-	InspectedSource,
+import {
+	type FontArtifact,
+	type FontFamilyGroup,
+	type FontOutputSettings,
+	type FontSourceEntry,
+	type InspectedSource,
+	selectedFormats,
 } from './model';
-import { selectedFormats } from './model';
 import { webfontUrl } from './utils';
 
 interface Job {
@@ -62,6 +62,15 @@ export async function inspectFiles(
 	}
 }
 
+function licenseFile(license: string, familyId?: string): FontArtifact {
+	return {
+		filename: familyId ? `${familyId}/LICENSE.txt` : 'LICENSE.txt',
+		format: 'license',
+		familyId,
+		data: new TextEncoder().encode(license),
+	};
+}
+
 export async function runConversion(
 	readySources: InspectedSource[],
 	output: FontOutputSettings,
@@ -90,6 +99,9 @@ export async function runConversion(
 						formats,
 						source.file.name,
 					);
+					for (const file of converted) {
+						await inspectFont(ctx, file.data);
+					}
 					return { source, converted, skippedTtf };
 				} catch (error) {
 					errors[source.id] =
@@ -128,8 +140,17 @@ export async function runConversion(
 				`Renamed ${resolved.renamedArtifactCount} output ${resolved.renamedArtifactCount === 1 ? 'file' : 'files'} to avoid duplicate ${resolved.renamedArtifactCount === 1 ? 'filename' : 'filenames'}.`,
 			);
 		}
+		const artifacts: FontArtifact[] = resolved.artifacts;
+		// Only one catalog source can be opened in a session. Don't include
+		// its license when only other (local) files converted successfully.
+		const licensed = processed.results.find(
+			({ source, converted }) => source.registry && converted.length,
+		)?.source.registry;
+		if (licensed) {
+			artifacts.push(licenseFile(licensed.license));
+		}
 		return {
-			artifacts: resolved.artifacts,
+			artifacts,
 			errors,
 			notices,
 			processedCount: processed.processedCount,
@@ -141,13 +162,16 @@ export async function runConversion(
 	}
 }
 
-async function buildTarget({
-	file,
-	inspection,
-}: InspectedSource): Promise<FontBuildTarget> {
+async function buildTarget(
+	{ file, inspection, registry }: InspectedSource,
+	fixedWeight?: number,
+): Promise<FontBuildTarget> {
 	const source = new Uint8Array(await file.arrayBuffer());
-	const style = inspection.style === 'oblique' ? 'italic' : inspection.style;
-	if (inspection.axes.length) {
+	const variant = registry?.declaredVariant;
+	const style =
+		variant?.style ??
+		(inspection.style === 'oblique' ? 'italic' : inspection.style);
+	if (fixedWeight === undefined && inspection.axes.length) {
 		return {
 			type: 'variable',
 			source,
@@ -161,7 +185,10 @@ async function buildTarget({
 		type: 'static',
 		source,
 		style,
-		weight: typeof weight === 'number' ? weight : weight.default,
+		weight:
+			fixedWeight ??
+			variant?.weight ??
+			(typeof weight === 'number' ? weight : weight.default),
 	};
 }
 
@@ -197,17 +224,27 @@ export async function runPackageBuild(
 	output: FontOutputSettings,
 	{ onProgress, shouldStop }: Job,
 ) {
+	const single =
+		families.length === 1 && families[0].sources.length === 1
+			? families[0].sources[0]
+			: undefined;
+	const fixedWeight = single?.inspection.axes.some(
+		(axis) => axis.tag === 'wght',
+	)
+		? output.fixedWeight
+		: undefined;
 	const { resolveCharacters } = await import('./characters');
 	const formats = (['woff2', 'woff'] as const).filter(
 		(format) => output.formats[format],
 	);
 	const { characters, codepoints } = await resolveCharacters(output.characters);
+	// Spacing and control characters still go into a valid subset, but a
+	// space shared with an unsupported script isn't a usable export.
+	const visiblePoints = codepoints.filter(
+		(point) => !/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point)),
+	);
 	const exact = output.characters.mode === 'text';
-	const pointsToCheck = exact
-		? codepoints
-		: codepoints.filter(
-				(point) => !/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point)),
-			);
+	const pointsToCheck = exact ? codepoints : visiblePoints;
 	const resolver: UrlResolver = ({ source }) =>
 		webfontUrl(output.path, source.filename);
 	const cssOptions = { display: output.display, resolver };
@@ -241,7 +278,7 @@ export async function runPackageBuild(
 							const supports = createRegistryCodepointMatcher(
 								source.inspection,
 							);
-							if (!pointsToCheck.some(supports)) {
+							if (!visiblePoints.some(supports)) {
 								errors[family.id] =
 									`${source.file.name} has none of the selected characters beyond spacing or controls. Choose another set or text.`;
 								return [];
@@ -261,7 +298,7 @@ export async function runPackageBuild(
 
 					const targets: FontBuildTarget[] = [];
 					for (const source of family.sources) {
-						targets.push(await buildTarget(source));
+						targets.push(await buildTarget(source, fixedWeight));
 					}
 					const config: FontBuildConfig = {
 						id: family.id,
@@ -276,7 +313,10 @@ export async function runPackageBuild(
 					});
 
 					for (const font of result.fonts) {
+						const inspected = await inspectFont(ctx, font.content);
 						familyArtifacts.push({
+							inspection:
+								single && font.format === 'woff2' ? inspected : undefined,
 							filename: `${family.id}/${font.filename}`,
 							format: font.format,
 							data: font.content,
@@ -284,10 +324,19 @@ export async function runPackageBuild(
 						});
 					}
 
+					const registry = family.sources.find((s) => s.registry)?.registry;
+					if (registry) {
+						familyArtifacts.push(licenseFile(registry.license, family.id));
+					}
 					if (output.includeCss) {
-						const css = result.css.find(
-							(asset) => asset.filename === 'index.css',
-						)?.content;
+						// A package's index.css can be a single default face. A custom ZIP needs every selected face.
+						const style =
+							single && fixedWeight === undefined
+								? registry?.styleCSS
+								: undefined;
+						const css =
+							generateCSS(family.name, result.faces, cssOptions) +
+							(style ? `\n${style}\n` : '');
 						if (css) {
 							familyArtifacts.push({
 								filename: `${family.id}/index.css`,

@@ -1,12 +1,22 @@
 import type { FontFileFormat, FontInspection } from '@fontsource-utils/core';
 
+import type { RegistrySource } from '@/utils/registry';
+
 export const MAX_PROJECT_BYTES = 250 * 1024 ** 2;
+
+interface FamilyExport {
+	family: string;
+	declaredVariant?: RegistrySource['declaredVariant'];
+	license: string;
+	styleCSS?: string;
+}
 
 export type FontToolPreset = 'converter' | 'optimizer';
 
 export interface FontSourceEntry {
 	id: number;
 	file: File;
+	registry?: FamilyExport;
 	inspection: FontInspection | null;
 	error?: string;
 }
@@ -19,6 +29,7 @@ export interface CharacterSelection {
 
 export interface FontOutputSettings {
 	characters: CharacterSelection;
+	fixedWeight?: number;
 	formats: { woff2: boolean; woff: boolean; ttf: boolean };
 	includeCss: boolean;
 	display: string;
@@ -37,12 +48,14 @@ export function characterSelectionError(selection: CharacterSelection) {
 export const selectedFormats = (formats: FontOutputSettings['formats']) =>
 	(['woff2', 'woff', 'ttf'] as const).filter((format) => formats[format]);
 
-type ArtifactFormat = FontFileFormat | 'css';
+type ArtifactFormat = FontFileFormat | 'css' | 'license';
 
 export interface FontArtifact {
 	filename: string;
 	format: ArtifactFormat;
 	data: Uint8Array;
+	/** Retained only for the single webfont comparison. */
+	inspection?: FontInspection;
 	sourceId?: number;
 	familyId?: string;
 }
@@ -58,7 +71,7 @@ export interface FontFamilyGroup {
 export function groupFamilies(sources: InspectedSource[]): FontFamilyGroup[] {
 	const groups = new Map<string, InspectedSource[]>();
 	for (const source of sources) {
-		const name = source.inspection.familyName;
+		const name = source.registry?.family ?? source.inspection.familyName;
 		const entries = groups.get(name);
 		if (entries) {
 			entries.push(source);
