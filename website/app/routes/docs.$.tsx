@@ -13,12 +13,12 @@ import { PageActions } from '@/components/docs/PageActions';
 import { Pager } from '@/components/docs/Pager';
 import { Toc } from '@/components/docs/Toc';
 import { cacheHeaders } from '@/utils/cache';
+import { docsClient } from '@/utils/docs/collection';
 import type { Breadcrumb, Pager as PagerData } from '@/utils/docs/navigation';
 import { getBreadcrumbs, getPager } from '@/utils/docs/navigation';
 import { source } from '@/utils/docs/source.server';
 import { mdxComponents } from '@/utils/mdx/getMdxComponent';
 import { ogMeta } from '@/utils/meta';
-import browserCollections from '../../.source/browser';
 
 interface FrontMatter {
 	title: string;
@@ -47,26 +47,13 @@ const permanentRedirects: Record<string, string> = {
 		'https://vuetifyjs.com/en/getting-started/installation/#fonts',
 };
 
-interface ContentProps {
-	title: string;
-	titleId?: string;
-	markdownUrl: string;
-}
-
-const docsContentLoader =
-	browserCollections.docs.createClientLoader<ContentProps>({
-		component({ default: MDX }, { title, titleId, markdownUrl }) {
-			return (
-				<>
-					<Balancer as="h1" id={titleId} className={classes.title}>
-						{title}
-					</Balancer>
-					<PageActions markdownUrl={markdownUrl} />
-					<MDX components={mdxComponents} />
-				</>
-			);
-		},
-	});
+const getContent = (path: string) => {
+	const page = docsClient.getPage(path);
+	if (!page) {
+		throw new Error(`Unknown docs page: ${path}`);
+	}
+	return page;
+};
 
 const editUrl = (path: string) =>
 	`https://github.com/fontsource/fontsource/edit/main/website/docs/${path}`;
@@ -107,7 +94,7 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 		throw new Response('Not found', { status: 404 });
 	}
 
-	await docsContentLoader.preload(page.path);
+	const { toc } = await getContent(page.path).load();
 
 	return data<LoaderData>(
 		{
@@ -118,7 +105,7 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 				title: page.data.title,
 				description: page.data.description,
 			},
-			toc: page.data.toc,
+			toc,
 			pager: getPager(source.pageTree, page.url),
 			breadcrumbs: getBreadcrumbs(source.pageTree, page.url),
 		},
@@ -132,7 +119,7 @@ export const clientLoader = async ({
 	serverLoader,
 }: ClientLoaderFunctionArgs) => {
 	const loaderData = await serverLoader<LoaderData>();
-	await docsContentLoader.preload(loaderData.path);
+	await getContent(loaderData.path).preload();
 	return loaderData;
 };
 
@@ -150,19 +137,21 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 
 export default function DocsPage() {
 	const loaderData = useLoaderData<typeof loader>() as LoaderData;
+	const MDX = getContent(loaderData.path).body;
+	const titleId = loaderData.toc
+		.find((item) => item.depth === 1 && item.url.startsWith('#'))
+		?.url.slice(1);
 
 	return (
 		<BalancerProvider>
 			<div className={classes.page}>
 				<article className={classes.article}>
 					<Breadcrumbs items={loaderData.breadcrumbs} />
-					{docsContentLoader.useContent(loaderData.path, {
-						title: loaderData.frontmatter.title,
-						titleId: loaderData.toc
-							.find((item) => item.depth === 1 && item.url.startsWith('#'))
-							?.url.slice(1),
-						markdownUrl: loaderData.markdownUrl,
-					})}
+					<Balancer as="h1" id={titleId} className={classes.title}>
+						{loaderData.frontmatter.title}
+					</Balancer>
+					<PageActions markdownUrl={loaderData.markdownUrl} />
+					<MDX components={mdxComponents} />
 					<Pager pager={loaderData.pager} />
 				</article>
 				<Toc toc={loaderData.toc} editUrl={loaderData.editUrl} />
