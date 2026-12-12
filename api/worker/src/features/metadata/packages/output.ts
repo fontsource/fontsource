@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
-import { RegistryFamilyDetailSchema } from '../../../../../shared/registry.ts';
+import { RegistryFamilyDetailSchema } from '../../../../../../registry/views.ts';
 import {
 	fetchCachedJson,
 	fetchPackageOutput,

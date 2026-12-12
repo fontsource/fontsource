@@ -1,9 +1,9 @@
-import { hash } from 'node:crypto';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
-export const compareStrings = (left: string, right: string): number =>
-	left < right ? -1 : left > right ? 1 : 0;
+import { compareStrings } from './content.ts';
+
+export { compareStrings, sha256 } from './content.ts';
 
 const sortJsonKeys = (value: unknown): unknown => {
 	if (Array.isArray(value)) {
@@ -22,9 +22,6 @@ const sortJsonKeys = (value: unknown): unknown => {
 
 export const canonicalJson = (value: unknown): string =>
 	`${JSON.stringify(sortJsonKeys(value), null, '\t')}\n`;
-
-export const sha256 = (value: string | Uint8Array): string =>
-	hash('sha256', value);
 
 export const readJson = async (path: string): Promise<unknown> =>
 	JSON.parse(await readFile(path, 'utf8'));

@@ -5,7 +5,7 @@ import {
 	type FontBuildTarget,
 	type FontContext,
 } from '@fontsource-utils/core';
-import type { RegistryFamilyDetail } from '../../../api/shared/registry.ts';
+import type { RegistryFamilyDetail } from '../../views.ts';
 import type { BuildInputs } from './inputs.ts';
 
 const numericRanges = (ranges: [string, string][]): [number, number][] =>

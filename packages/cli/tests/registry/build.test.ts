@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 import { expect, it, vi } from 'vitest';
 
-import type { RegistryFamilyDetail } from '../../../../api/shared/registry';
 import { loadBuildInputs } from '../../../../registry/scripts/build/inputs.ts';
+import type { RegistryFamilyDetail } from '../../../../registry/views.ts';
 import { loadStaticFontFixture } from '../../../core/tests/font-fixture';
 import { buildPackages } from '../../src/registry/build';
 

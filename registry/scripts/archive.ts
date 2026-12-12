@@ -17,7 +17,7 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '../../api/shared/registry.ts';
+} from '../views.ts';
 import { assertGitPathClean, getGitRevision } from './git.ts';
 import { putCurrentObject, putObject, putSourcePreview } from './r2.ts';
 import {

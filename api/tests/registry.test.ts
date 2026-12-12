@@ -11,7 +11,7 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '../shared/registry.ts';
+} from '../../registry/views.ts';
 import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
 
 const REVISION = '1'.repeat(40);

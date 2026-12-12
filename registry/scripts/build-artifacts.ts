@@ -11,16 +11,17 @@ import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
 	preparedArtifactPrefix,
-	preparedArtifactUrl,
 } from '../../api/shared/prepared-artifacts.ts';
-import { RegistryFamiliesSchema } from '../../api/shared/registry.ts';
-import { buildFamily } from './build/family.ts';
+import { RegistryFamiliesSchema } from '../views.ts';
 import { type BuildInputs, loadBuildSnapshot } from './build/inputs.ts';
-import { compareStrings, sha256 } from './shared.ts';
+import {
+	artifactJson,
+	buildPreparedOutput,
+	PROFILE,
+} from './build/prepared-output.ts';
+import { sha256 } from './content.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const PROFILE = 'web-1';
-const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 export interface ArtifactBuildOptions {
 	inputs: string;
@@ -31,8 +32,8 @@ export interface ArtifactBuildOptions {
 	skipCurrent?: boolean;
 }
 
-// Include the actual processor and locked dependencies so a code-only update
-// cannot accidentally reuse an older web build.
+// The parsed family and subsets are keyed separately. Hash the generators and
+// manifest serializers, not registry validators or the upload/skip workflow.
 const processorIdentity = async () => {
 	const processorFiles: string[] = [];
 	for await (const path of glob('packages/core/dist/**/*.js', { cwd: ROOT })) {
@@ -42,22 +43,31 @@ const processorIdentity = async () => {
 		throw new Error('Build @fontsource-utils/core before preparing artifacts');
 	}
 	const paths = [
-		...processorFiles,
+		...processorFiles.sort(),
 		'pnpm-lock.yaml',
 		'api/shared/prepared-artifacts.ts',
 		'api/shared/package-output.ts',
-		'api/shared/registry.ts',
 		'registry/scripts/build/family.ts',
-		'registry/scripts/build-artifacts.ts',
-		'registry/scripts/shared.ts',
+		'registry/scripts/build/prepared-output.ts',
+		'registry/scripts/content.ts',
 	];
 	const hash = createHash('sha256')
 		.update(PROFILE)
 		.update(process.versions.node);
-	for (const path of paths.sort()) {
-		hash.update(path).update(await readFile(join(ROOT, path)));
+	for (const path of paths) {
+		hash.update(sha256(await readFile(join(ROOT, path))));
 	}
-	return hash.digest('hex');
+	const digest = hash.digest('hex');
+
+	// Preserve the published IDs from 83d429872a only for its byte-identical
+	// processor. Remove this bridge after the next processor-wide rebuild.
+	if (
+		digest ===
+		'730aff7e2e6e5479cf6ba40c4fca0441360997ecfb7ed2a9ba47a5224772bcd2'
+	) {
+		return '26276b5d097c92ee4c9af488a896d7fa7771421b7054af9fabdd69a0d9f3a506';
+	}
+	return digest;
 };
 
 const readManifest = async (path: string) => {
@@ -80,46 +90,19 @@ async function buildLocalOutput(
 	artifact: string,
 	directory: string,
 ) {
-	const [family] = inputs.families;
-	const { id } = family;
-	consola.info(`[artifacts] Building ${id} ${kind}`);
-	const result = await buildFamily(
+	consola.info(`[artifacts] Building ${inputs.families[0].id} ${kind}`);
+	const { assets, manifest } = await buildPreparedOutput(
 		context,
-		family,
 		inputs,
-		kind === 'variable',
-	);
-	const assets = [...result.fonts, ...result.css].sort((a, b) =>
-		compareStrings(a.filename, b.filename),
-	);
-	const url = preparedArtifactUrl(id, kind, artifact);
-	const manifest = PreparedArtifactSchema.parse({
-		schemaVersion: 1,
-		id,
 		kind,
 		artifact,
-		profile: PROFILE,
-		metadata: family,
-		manifest: {
-			schemaVersion: 1,
-			family: family.family,
-			sourceModified: family.sourceModified,
-			faces: result.faces,
-			entrypoints: result.entrypoints,
-		},
-		files: assets.map(({ filename, content }) => ({
-			path: filename,
-			size: Buffer.byteLength(content),
-			sha256: sha256(content),
-			url: `${url}/${filename}`,
-		})),
-	});
+	);
 	for (const { filename, content } of assets) {
 		const path = join(directory, filename);
 		await mkdir(dirname(path), { recursive: true });
 		await writeFile(path, content);
 	}
-	await writeFile(join(directory, 'manifest.json'), json(manifest));
+	await writeFile(join(directory, 'manifest.json'), artifactJson(manifest));
 	return manifest;
 }
 
@@ -175,7 +158,7 @@ export async function buildArtifacts(
 					JSON.stringify({ processor, family, subsets: snapshot.subsets }),
 				);
 				const pointer = `prepared/${id}/current.json`;
-				const body = Buffer.from(json(artifact));
+				const body = Buffer.from(artifactJson(artifact));
 				if (options.skipCurrent && (await storage?.isCurrent(pointer, body))) {
 					consola.info(`[artifacts] Already published ${id}`);
 					continue;
@@ -231,7 +214,7 @@ export async function buildArtifacts(
 					// waits until every declared kind of the family is ready.
 					await upload?.(
 						`${prefix}/manifest.json`,
-						Buffer.from(json(manifest)),
+						Buffer.from(artifactJson(manifest)),
 						'application/json',
 					);
 					completed.push(manifest);

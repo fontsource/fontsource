@@ -1,13 +1,13 @@
 import type { Context } from 'hono';
 import wasmModule, { init as initWasm, Renderer } from 'takumi-js/wasm';
 
-import logoSvg from '../../../../../website/public/logo.svg?raw';
-import type { SourceFontMetadata } from '../../../../shared/catalog.ts';
-import { logger } from '../../../../shared/logger.ts';
 import {
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
-} from '../../../../shared/registry.ts';
+} from '../../../../../registry/views.ts';
+import logoSvg from '../../../../../website/public/logo.svg?raw';
+import type { SourceFontMetadata } from '../../../../shared/catalog.ts';
+import { logger } from '../../../../shared/logger.ts';
 import { toResponseBody } from '../../../../shared/response.ts';
 import { fetchPackageAssetBytes } from '../../../../shared/upstream.ts';
 import type { AppEnv } from '../../env.ts';

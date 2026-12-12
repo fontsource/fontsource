@@ -54,6 +54,11 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			}),
 		);
 		const [first] = await buildArtifacts(['abel'], { inputs, out });
+		// The schema move must reuse the existing pointer. Retire with the
+		// processorIdentity bridge at the next processor-wide rebuild.
+		expect(first.artifact).toBe(
+			'a1a229a140863783f200e7346b26eefa802dd0a351f73c0a6cd68314332f31a0',
+		);
 		expect(first.files.some((file) => file.path.endsWith('.woff2'))).toBe(true);
 		expect(first.manifest.faces).toMatchObject([
 			{ weight: 400, style: 'normal', unicodeRange: 'U+41-42' },
