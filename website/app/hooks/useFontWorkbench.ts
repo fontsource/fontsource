@@ -10,6 +10,7 @@ import {
 	groupFamilies,
 	type InspectedSource,
 	MAX_PROJECT_BYTES,
+	resolvePreview,
 	selectedFormats,
 	type ToolPreview,
 } from '@/components/tools/model';
@@ -42,7 +43,6 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 	const [isCreatingZip, setIsCreatingZip] = useState(false);
 	const [isStopping, setIsStopping] = useState(false);
 	const [progress, setProgress] = useState({ value: 0, text: '' });
-	const output = outputs[preset];
 	const packageOutput = preset === 'optimizer';
 	const artifacts = result?.artifacts ?? [];
 	// A conversion failure belongs to that export, not to the source inspection.
@@ -64,6 +64,11 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 	}, []);
 
 	const readySources = useMemo(() => sources.filter(isInspected), [sources]);
+	const { current, previewText, output } = resolvePreview(
+		readySources,
+		preview,
+		outputs[preset],
+	);
 	const single = readySources.length === 1 ? readySources[0] : undefined;
 	const weightAxis = single?.inspection.axes.find(
 		(axis) => axis.tag === 'wght',
@@ -104,15 +109,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 
 	function editPreview(text: string) {
 		setPreview((prev) => ({ ...prev, text }));
-		const { characters } = outputs.optimizer;
-		if (!single || characters.mode !== 'text' || !characters.linked) {
-			return;
-		}
-		setOutputs((prev) => ({
-			...prev,
-			optimizer: { ...prev.optimizer, characters: { ...characters, text } },
-		}));
-		if (packageOutput) {
+		if (output.characters.linked) {
 			resetResults();
 		}
 	}
@@ -167,44 +164,48 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 			await inspectFiles(
 				entries,
 				(source) => {
-					if (registry && source.inspection) {
-						const features = Object.entries(registry.preview?.features ?? {})
-							.filter(([, on]) => on)
-							.map(([tag]) => tag);
-						setPreview({ text: selection ?? registry.preview?.text });
-						setOutputs((prev) => ({
-							...prev,
-							optimizer: {
-								...defaultOutput('optimizer'),
-								features,
-								characters:
-									selection === undefined
-										? { mode: 'all', subsets: [], text: '' }
-										: {
-												mode: 'text',
-												text: selection,
-												subsets: [],
-												linked: true,
-											},
-							},
-						}));
-					}
 					setInputs((current) =>
 						current.map((entry) => (entry.id === source.id ? source : entry)),
 					);
-					// Freeze the shared subset when the preview becomes a file picker.
-					if (
-						source.inspection &&
-						single &&
-						outputs.optimizer.characters.linked
-					) {
-						setOutputs((prev) => ({
-							...prev,
-							optimizer: {
-								...prev.optimizer,
-								characters: { ...prev.optimizer.characters, linked: false },
-							},
-						}));
+					if (!source.inspection) {
+						return;
+					}
+					if (registry) {
+						const optimizer = defaultOutput('optimizer');
+						optimizer.features = Object.entries(
+							registry.preview?.features ?? {},
+						)
+							.filter(([, on]) => on)
+							.map(([tag]) => tag);
+						if (selection !== undefined) {
+							optimizer.characters = {
+								mode: 'text',
+								text: selection,
+								subsets: [],
+								linked: true,
+							};
+						}
+						setPreview({ text: selection ?? registry.preview?.text });
+						setOutputs((prev) => ({ ...prev, optimizer }));
+					} else if (single) {
+						// A readable second font makes the subset independent of the editor.
+						setOutputs((prev) => {
+							const { characters } = prev.optimizer;
+							if (!characters.linked) {
+								return prev;
+							}
+							return {
+								...prev,
+								optimizer: {
+									...prev.optimizer,
+									characters: {
+										...characters,
+										text: previewText,
+										linked: false,
+									},
+								},
+							};
+						});
 					}
 				},
 				() => stopRequested.current,
@@ -238,7 +239,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		resetResults();
 		setInputs((current) => current.filter((entry) => entry.id !== id));
 		if (source?.inspection) {
-			if (id === (preview.id ?? readySources[0]?.id)) {
+			if (id === current?.id) {
 				setPreview({});
 			}
 			if (id === readySources[0]?.id) {
@@ -374,6 +375,8 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 	return {
 		sources,
 		readySources,
+		current,
+		previewText,
 		single,
 		fixedWeight,
 		weightAxis,

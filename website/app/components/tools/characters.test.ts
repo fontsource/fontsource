@@ -10,7 +10,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createRegistryCodepointMatcher } from '@/utils/registry';
 import { resolveCharacters } from './characters';
-import { defaultOutput, groupFamilies } from './model';
+import {
+	characterSelectionError,
+	defaultOutput,
+	type FamilyPreview,
+	groupFamilies,
+	resolvePreview,
+} from './model';
 import {
 	createToolArchive,
 	runConversion,
@@ -31,6 +37,16 @@ async function readSource(ctx: FontContext, name: string) {
 		inspection: await inspectFont(ctx, bytes),
 	};
 }
+
+const preview: FamilyPreview = {
+	text: 'Abba é XYZ',
+	size: 42,
+	tracking: 0,
+	alignment: 'start',
+	lineHeight: 1.15,
+	axes: {},
+	features: {},
+};
 
 describe('font exports', () => {
 	let ctx: FontContext;
@@ -68,23 +84,36 @@ describe('font exports', () => {
 		expect(partial.errors[catalog.id]).toContain('TTF');
 	});
 
-	it('packages exact text with usable CSS and the original license', async () => {
+	it('packages the restored catalog preview with matching CSS and license', async () => {
 		const source = {
 			...(await readSource(ctx, 'abel-latin-400-normal.woff2')),
 			registry: {
 				family: 'Abel',
 				license: 'Fixture license',
+				preview,
 				styleCSS: '.specimen { font-size: 42px; }',
 			},
 		};
-		const { artifacts } = await runPackageBuild(
-			groupFamilies([source]),
+		// Removing the second, selected file clears the editor overrides.
+		const { output, previewText } = resolvePreview(
+			[source],
+			{},
 			{
 				...defaultOutput('optimizer'),
 				path: '/assets/fonts/',
 				display: 'fallback',
-				characters: { mode: 'text', subsets: [], text: 'Abba é' },
+				characters: {
+					mode: 'text',
+					linked: true,
+					text: 'Daydream',
+					subsets: [],
+				},
 			},
+		);
+		expect(previewText).toBe('Abba é XYZ');
+		const { artifacts } = await runPackageBuild(
+			groupFamilies([source]),
+			output,
 			job,
 		);
 		const zip = unzipSync(
@@ -95,15 +124,65 @@ describe('font exports', () => {
 		const supports = createRegistryCodepointMatcher(
 			await inspectFont(ctx, font),
 		);
-		for (const character of 'Abba é') {
+		for (const character of 'Abba é XYZ') {
 			expect(supports(character.codePointAt(0) ?? 0)).toBe(true);
 		}
-		expect(supports(90)).toBe(false);
+		expect(supports(68)).toBe(false);
 		const css = strFromU8(zip['abel/index.css']);
 		expect(css).toContain('url(/assets/fonts/abel-custom-400-normal.woff2)');
 		expect(css).toContain('font-display: fallback;');
+		expect(css).toContain('U+58-5A');
 		expect(css).toContain('.specimen { font-size: 42px; }');
 		expect(strFromU8(zip['abel/LICENSE.txt'])).toBe('Fixture license');
+	});
+
+	it('preserves empty edits and independent text selections', async () => {
+		const abel = {
+			...(await readSource(ctx, 'abel-latin-400-normal.woff2')),
+			registry: { family: 'Abel', license: 'OFL', preview },
+		};
+		const settings = defaultOutput('optimizer');
+		settings.characters = {
+			mode: 'text',
+			linked: true,
+			text: 'ABBA',
+			subsets: [],
+		};
+		const empty = resolvePreview([abel], { text: '' }, settings);
+		expect(characterSelectionError(empty.output.characters)).toBe(
+			'Enter the text you want to keep.',
+		);
+		settings.characters.linked = false;
+		expect(
+			resolvePreview([abel], { text: 'Edited' }, settings).output.characters
+				.text,
+		).toBe('ABBA');
+	});
+
+	it('omits the original style if a requested feature is no longer retained', async () => {
+		const source = {
+			...(await readSource(ctx, 'recursive-latin-full-normal.ttf')),
+			registry: {
+				family: 'Recursive',
+				license: 'OFL',
+				preview: { ...preview, features: { pnum: true } },
+				styleCSS: '.specimen { font-feature-settings: "pnum" 1; }',
+			},
+		};
+		const { artifacts } = await runPackageBuild(
+			groupFamilies([source]),
+			{
+				...defaultOutput('optimizer'),
+				features: [],
+				characters: { mode: 'text', subsets: [], text: '123' },
+			},
+			job,
+		);
+		const css = strFromU8(
+			artifacts.find((item) => item.format === 'css')?.data ?? new Uint8Array(),
+		);
+		expect(css).toContain('@font-face');
+		expect(css).not.toContain('.specimen');
 	});
 
 	it('does not offer an empty export when only spaces are supported', async () => {

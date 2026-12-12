@@ -11,16 +11,15 @@ import {
 	findUnmappedCharacters,
 	formatCodepoint,
 } from '@/utils/registry';
-import { defaultSample, type LoadedFont } from './fonts';
+import type { LoadedFont } from './fonts';
 import classes from './Specimen.module.css';
 
 export function useSpecimen(
 	font: LoadedFont,
-	{ preview, setPreview, editPreview: setText }: Workbench,
+	{ preview, previewText: text, setPreview, editPreview: setText }: Workbench,
 ) {
 	const small = useMediaQuery('(max-width: 48em)');
 	const original = font.registry?.preview;
-	const text = preview.text ?? original?.text ?? defaultSample;
 	const { size, axes: overrides, features = {} } = preview;
 	const setSize = (size: number) => setPreview({ ...preview, size });
 	const setFeatures = (values: Record<string, boolean>) =>
@@ -119,12 +118,16 @@ export function Axis({
 	spec: Specimen;
 	axis: FontInspectionAxis;
 }) {
+	const fractional =
+		axis.tag !== 'ital' &&
+		(axis.max - axis.min <= 1 ||
+			![axis.min, axis.max, axis.default].every(Number.isInteger));
 	return (
 		<Range
 			label={getAxisLabel(axis.tag)}
 			min={axis.min}
 			max={axis.max}
-			step={axis.max - axis.min < 1 ? 0.01 : 1}
+			step={fractional ? 0.01 : 1}
 			value={spec.axes[axis.tag] ?? axis.default}
 			onChange={(value) => spec.changeAxis(axis.tag, value)}
 		/>
@@ -135,8 +138,8 @@ export function Size({ spec }: { spec: Specimen }) {
 		<Range
 			label="Size"
 			unit=" px"
-			min={12}
-			max={160}
+			min={8}
+			max={300}
 			value={spec.size}
 			onChange={spec.setSize}
 		/>

@@ -2,8 +2,6 @@ import { useEffect, useId, useState } from 'react';
 
 import type { InspectedSource } from './model';
 
-export const defaultSample = 'Daydream';
-
 export type LoadedFont = InspectedSource & { face: string | null };
 
 // Registration is only for rendering. File inspection belongs to the shared batch.

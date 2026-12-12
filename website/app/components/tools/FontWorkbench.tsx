@@ -9,6 +9,7 @@ import {
 import { IconLock, IconX } from '@tabler/icons-react';
 import {
 	type ReactNode,
+	useCallback,
 	useId,
 	useLayoutEffect,
 	useMemo,
@@ -56,6 +57,7 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 	const {
 		hasResults,
 		readySources,
+		current,
 		sources,
 		preview,
 		setPreview,
@@ -67,7 +69,11 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 
 	// A forwarded ref replaces react-dropzone's own keyboard target.
 	const pickerId = useId();
-	const focusPicker = () => document.getElementById(pickerId)?.focus();
+	const focusPicker = useCallback(
+		() => document.getElementById(pickerId)?.focus(),
+		[pickerId],
+	);
+	const focusAfterCancel = useRef(false);
 	const { height } = useViewportSize();
 	const sourceColumn = useStickyColumn<HTMLDivElement>(height);
 	const exportColumn = useStickyColumn<HTMLElement>(height);
@@ -75,14 +81,19 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 		initial,
 		workbench,
 	);
-	const current =
-		readySources.find((s) => s.id === preview.id) ?? readySources[0];
 	const duplicates = useMemo(
 		() => buildDuplicateFilenameLabels(readySources),
 		[readySources],
 	);
 	const face = useFace(current?.file);
 	const [sampleStatus, setSampleStatus] = useState<'loading' | 'failed'>();
+	const sampleRequest = useRef<AbortController | null>(null);
+	// History navigation can open a catalog font while the example is in flight.
+	useLayoutEffect(() => {
+		if (!opening) {
+			return () => sampleRequest.current?.abort();
+		}
+	}, [opening]);
 	const mounted = useMounted();
 	const disabled =
 		!mounted ||
@@ -90,24 +101,39 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 		isInspecting ||
 		!!opening ||
 		sampleStatus === 'loading';
+	// Navigation can resolve before React commits the enabled picker.
+	useLayoutEffect(() => {
+		if (!disabled && focusAfterCancel.current) {
+			focusAfterCancel.current = false;
+			if (document.activeElement === document.body) {
+				focusPicker();
+			}
+		}
+	}, [disabled, focusPicker]);
+
 	async function example() {
 		clearCatalog();
+		const request = new AbortController();
+		sampleRequest.current = request;
 		setSampleStatus('loading');
 		try {
 			const [response, { default: license }] = await Promise.all([
-				fetch(sampleUrl),
+				fetch(sampleUrl, { signal: request.signal }),
 				import('@fontsource-variable/ibm-plex-sans/LICENSE?raw'),
 			]);
 			if (!response.ok) {
 				throw new Error('Example unavailable');
 			}
-			await workbench.addFiles(
-				[new File([await response.blob()], 'ibm-plex-sans-latin.woff2')],
-				{ family: 'IBM Plex Sans', license },
-			);
+			const bytes = await response.blob();
+			if (!request.signal.aborted) {
+				await workbench.addFiles(
+					[new File([bytes], 'ibm-plex-sans-latin.woff2')],
+					{ family: 'IBM Plex Sans', license },
+				);
+			}
 			setSampleStatus(undefined);
 		} catch {
-			setSampleStatus('failed');
+			setSampleStatus(request.signal.aborted ? undefined : 'failed');
 		}
 	}
 	function subset(text: string) {
@@ -137,7 +163,10 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 							<button
 								type="button"
 								className={classes.link}
-								onClick={clearCatalog}
+								onClick={() => {
+									focusAfterCancel.current = true;
+									clearCatalog();
+								}}
 								disabled={!mounted}
 							>
 								Cancel

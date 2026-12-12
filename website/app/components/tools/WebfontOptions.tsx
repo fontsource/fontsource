@@ -13,8 +13,7 @@ import type { Workbench } from '@/hooks/useFontWorkbench';
 import { getOpenTypeFeatureName, getOpenTypeTags } from '@/utils/registry';
 import CharacterSelector from './CharacterSelector';
 import classes from './FontWorkbench.module.css';
-import { defaultSample } from './fonts';
-import type { FontOutputSettings } from './model';
+import { type FontOutputSettings, originalStyleCSS } from './model';
 import { Range } from './Specimen';
 import { webfontUrl } from './utils';
 
@@ -39,10 +38,7 @@ export function WebfontOptions({
 	const [advanced, setAdvanced] = useState(false);
 	const available =
 		advanced && single ? getOpenTypeTags(single.inspection) : [];
-	const styleCSS =
-		workbench.fixedWeight === undefined
-			? single?.registry?.styleCSS
-			: undefined;
+	const styleCSS = originalStyleCSS(single, output);
 	const zipContents = [
 		workbench.fixedWeight !== undefined
 			? `WOFF2 (weight ${workbench.fixedWeight})`
@@ -59,11 +55,9 @@ export function WebfontOptions({
 		<Stack gap="sm">
 			<CharacterSelector
 				value={output.characters}
-				previewText={
-					single ? (workbench.preview.text ?? defaultSample) : undefined
-				}
+				canLinkPreview={!!single}
 				error={workbench.characterError}
-				disabled={disabled}
+				disabled={disabled || workbench.isInspecting}
 				onChange={(characters) => update({ characters })}
 			/>
 			<details

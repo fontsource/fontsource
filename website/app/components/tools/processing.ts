@@ -23,6 +23,7 @@ import {
 	type FontOutputSettings,
 	type FontSourceEntry,
 	type InspectedSource,
+	originalStyleCSS,
 	selectedFormats,
 } from './model';
 import { webfontUrl } from './utils';
@@ -337,10 +338,7 @@ export async function runPackageBuild(
 					}
 					if (output.includeCss) {
 						// A package's index.css can be a single default face. A custom ZIP needs every selected face.
-						const style =
-							single && fixedWeight === undefined
-								? registry?.styleCSS
-								: undefined;
+						const style = originalStyleCSS(single, output);
 						// A retained ital axis can render either style; match the requested
 						// variant instead of advertising only the file's default style.
 						const faces = result.faces.map((face) =>

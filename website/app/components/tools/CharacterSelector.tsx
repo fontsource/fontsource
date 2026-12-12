@@ -8,11 +8,10 @@ import { useEffect, useRef } from 'react';
 import { characterSetOptions } from './characters';
 import classes from './FontWorkbench.module.css';
 import type { CharacterSelection } from './model';
-import { ToolOptions } from './ToolOptions';
 
 interface CharacterSelectorProps {
 	value: CharacterSelection;
-	previewText?: string;
+	canLinkPreview: boolean;
 	onChange: (value: CharacterSelection) => void;
 	disabled?: boolean;
 	error?: string;
@@ -20,7 +19,7 @@ interface CharacterSelectorProps {
 
 const CharacterSelector = ({
 	value,
-	previewText,
+	canLinkPreview,
 	onChange,
 	disabled = false,
 	error,
@@ -28,8 +27,7 @@ const CharacterSelector = ({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const textRef = useRef<HTMLTextAreaElement>(null);
 	const usingPreview =
-		previewText !== undefined &&
-		(value.mode !== 'text' || value.linked === true);
+		canLinkPreview && (value.mode !== 'text' || value.linked === true);
 	useEffect(() => {
 		if (error) {
 			(usingPreview && value.mode === 'text'
@@ -39,19 +37,16 @@ const CharacterSelector = ({
 		}
 	}, [error, usingPreview, value.mode]);
 	return (
-		<ToolOptions title="Characters to keep">
+		<div>
 			<Radio.Group
-				aria-label="Characters to keep"
+				label="Characters to keep"
+				classNames={{ label: classes.legend }}
 				value={value.mode}
 				onChange={(mode) =>
 					onChange({
 						...value,
 						mode: mode as CharacterSelection['mode'],
-						linked: mode === 'text' && previewText !== undefined,
-						text:
-							mode === 'text' && previewText !== undefined
-								? previewText
-								: value.text,
+						linked: mode === 'text' && canLinkPreview,
 					})
 				}
 			>
@@ -118,7 +113,7 @@ const CharacterSelector = ({
 					}
 				/>
 			)}
-		</ToolOptions>
+		</div>
 	);
 };
 
