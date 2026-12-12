@@ -58,7 +58,7 @@ const Sort = observer(({ count, state$ }: SortProps) => {
 				{count === 1 ? 'font family' : 'font families'}
 			</Text>
 			<Group>
-				<Group visibleFrom="sm">
+				<Group className={classes.viewOptions}>
 					<DropdownSimple
 						label={sortMap[currentRefinement]}
 						items={sortMenuItems}

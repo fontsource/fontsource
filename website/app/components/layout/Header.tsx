@@ -182,7 +182,7 @@ export const Header = ({ ...other }: ContainerProps) => {
 						<LogoText height={31} isHeader />
 					</Link>
 					{isFontPage && <HeaderSearch />}
-					<Box className={classes.links} visibleFrom="sm">
+					<Box className={classes.links}>
 						<Tooltip.Group openDelay={600} closeDelay={100}>
 							<Group gap="md" justify="right">
 								<HeaderNavLink label="Fonts" to="/" />
@@ -210,7 +210,7 @@ export const Header = ({ ...other }: ContainerProps) => {
 							</Group>
 						</Tooltip.Group>
 					</Box>
-					<Group gap="sm" hiddenFrom="sm">
+					<Group className={classes.mobileMenu} gap="sm">
 						<SelectedFontsLink count={projectCount} ready={projectReady} />
 						<Burger
 							className={classes.burger}

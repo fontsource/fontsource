@@ -64,7 +64,6 @@ const PreviewSelector = observer(({ state$ }: PreviewProps) => {
 			className={classes.wrapper}
 			gap={0}
 			justify="space-between"
-			visibleFrom="sm"
 			wrap="nowrap"
 		>
 			<Menu shadow="md">

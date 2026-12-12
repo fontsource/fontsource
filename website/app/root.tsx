@@ -193,7 +193,7 @@ export const Layout = ({ children }: LayoutProps) => {
 				/>
 			</head>
 			<body>
-				<MantineProvider theme={theme}>
+				<MantineProvider theme={theme} withGlobalClasses={false}>
 					<ReactRouterProvider>
 						<Notifications
 							position="bottom-right"
