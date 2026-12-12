@@ -149,13 +149,7 @@ const writeFamily = async (
 		sources,
 	});
 	const output = join(root, 'families', 'fontsource', id);
-	const distribution = await syncDistribution(
-		output,
-		id,
-		family,
-		undefined,
-		onHold,
-	);
+	const distribution = await syncDistribution(output, id, family, { onHold });
 	if (!distribution) {
 		return;
 	}

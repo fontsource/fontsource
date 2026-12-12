@@ -250,9 +250,12 @@ const googleCharacters = (
 		if (subset === 'menu' || SUBSET_EXCLUSIONS[id]?.[subset]) {
 			continue;
 		}
-		const emoji = subset === 'emoji' && definitions.has(`${id}-emoji`);
-		const definition = emoji ? `${id}-emoji` : subset;
-		const slices = emoji ? `${definition}-web` : SLICING_BY_SUBSET[subset];
+		const hasEmojiSnapshot =
+			subset === 'emoji' && definitions.has(`${id}-emoji`);
+		const definition = hasEmojiSnapshot ? `${id}-emoji` : subset;
+		const slices = hasEmojiSnapshot
+			? `${definition}-web`
+			: SLICING_BY_SUBSET[subset];
 		if (!definitions.has(definition) || (slices && !definitions.has(slices))) {
 			const message = `${id}: missing subset definition for ${subset}`;
 			// A broken NAM snapshot is not a withdrawal by Google.
@@ -800,15 +803,17 @@ const writeFamily = async (
 		migrating ? previous : output,
 		id,
 		family,
-		(characters) =>
-			googleCharacters(
-				id,
-				google.subsets,
-				definitions,
-				characters,
-				warnings.subsets,
-			),
-		(message) => warnings.variants.push(message),
+		{
+			selectCharacters: (characters) =>
+				googleCharacters(
+					id,
+					google.subsets,
+					definitions,
+					characters,
+					warnings.subsets,
+				),
+			onHold: (message) => warnings.variants.push(message),
+		},
 	);
 	if (!distribution) {
 		return false;
