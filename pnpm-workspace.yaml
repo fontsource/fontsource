@@ -29,11 +29,11 @@ catalog:
 catalogs:
   node22:
     '@types/node': 22.20.8
-  node24:
-    '@types/node': 24.19.5
+  node26:
+    '@types/node': 26.6.12
 
 catalogMode: manual
-cleanupUnusedCatalogs: true
+catalogPrune: true
 engineStrict: true
 injectWorkspacePackages: true
 minimumReleaseAgeExclude:

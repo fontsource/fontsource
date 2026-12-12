@@ -25,7 +25,7 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
-		"@types/node": "catalog:node24",
+		"@types/node": "catalog:node26",
 		"@types/turndown": "5.0.6",
 		"typescript": "catalog:",
 		"vitest": "catalog:"

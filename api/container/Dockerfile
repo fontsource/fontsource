@@ -1,8 +1,8 @@
-FROM node:24.18.0-bookworm-slim AS workspace
+FROM node:26.15.0-bookworm-slim AS workspace
 
 WORKDIR /app
 
-RUN npm install --global pnpm@11.14.0
+RUN npm install --global pnpm@12.29.0
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY api/package.json ./api/package.json
@@ -24,7 +24,7 @@ RUN pnpm --filter '@fontsource-utils/core' build
 RUN pnpm --filter 'api' container:build
 RUN pnpm --filter 'api' --prod deploy /app/deploy
 
-FROM node:24.18.0-bookworm-slim AS runtime
+FROM node:26.15.0-bookworm-slim AS runtime
 
 WORKDIR /app
 
