@@ -73,8 +73,15 @@ jobs:
           git config user.email '306564713+fontsource-release[bot]@users.noreply.github.com'
           git commit -m 'chore(registry): update metadata snapshot'
 
-          # Keep unrelated merges, but never combine two registry snapshots.
-          git fetch origin main
-          git diff --exit-code HEAD^ FETCH_HEAD -- registry/data
-          git rebase FETCH_HEAD
-          git push origin HEAD:main
+          # Replay only the snapshot if main advances. Never combine registry edits.
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            if ! git diff --quiet HEAD^ FETCH_HEAD -- registry/data; then
+              echo '::error::Registry data changed during sync. Regenerate from the latest main.'
+              exit 1
+            fi
+            git rebase --onto FETCH_HEAD HEAD^
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Snapshot push failed (attempt $attempt of 3)."
+          done
+          exit 1
