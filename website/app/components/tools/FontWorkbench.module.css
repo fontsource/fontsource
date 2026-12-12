@@ -3,6 +3,10 @@
 		var(--mantine-color-border-0),
 		var(--mantine-color-border-1)
 	);
+	--mantine-color-error: light-dark(
+		var(--mantine-color-red-9),
+		var(--mantine-color-red-4)
+	);
 	--muted: light-dark(#52617a, #9ca8bd);
 	--action: light-dark(#473ef6, #c2bfff);
 	display: grid;
@@ -305,8 +309,9 @@
 	font-weight: 600;
 }
 
-.batchStatus[data-state="warning"] {
-	color: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-4));
+.batchStatus[data-state="warning"],
+.errorText {
+	color: var(--mantine-color-error);
 }
 
 .fieldset {
