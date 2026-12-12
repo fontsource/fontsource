@@ -1,6 +1,8 @@
+import { execFileSync } from 'node:child_process';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 
 import { consola } from 'consola';
 
@@ -18,28 +20,68 @@ import { listFamilyKeys, validateRegistry } from './validator.ts';
 
 const logger = consola.withTag('registry');
 
-const [repository, mode, ...directories] = process.argv.slice(2);
-const update = mode === '--write';
-if (!repository || (mode && !update) || (update && !directories.length)) {
+const { values, positionals } = parseArgs({
+	allowPositionals: true,
+	options: {
+		write: { type: 'boolean' },
+		sparse: { type: 'boolean' },
+	},
+});
+const [repository] = positionals;
+if (
+	!repository ||
+	positionals.length !== 1 ||
+	(values.sparse && !values.write)
+) {
 	throw new Error(
-		'Usage: check-font-files.ts <font-files-repo> [--write sources/<id> ...]',
+		'Usage: check-font-files.ts <font-files-repo> [--write [--sparse]]',
 	);
 }
 
 assertGitPathClean(repository, 'sources');
 const revision = getGitRevision(repository);
+const data = join(import.meta.dirname, '..', 'data');
+const upstreams = upstreamsSchema.parse(
+	await readJson(join(data, 'upstreams.json')),
+);
 
-// The PR check scans every family in a disposable copy. A catalog update
-// hydrates only the directories changed since the last recorded upstream.
+// Compare both ends of renames so the previous family can be deprecated.
+const changed = new Set<string>();
+if (values.write) {
+	const range = `${upstreams.fontFiles.revision}..${revision}`;
+	const paths = execFileSync(
+		'git',
+		['diff', '--name-only', '--no-renames', '-z', range, '--', 'sources/'],
+		{ cwd: repository, encoding: 'utf8' },
+	);
+	for (const path of paths.split('\0')) {
+		const directory = path.match(/^(sources\/[^/]+)\//)?.[1];
+		if (directory) {
+			changed.add(directory);
+		}
+	}
+
+	if (!changed.size) {
+		logger.success('No font-files source changes');
+		process.exit(0);
+	}
+
+	// Fetch all selected blobs at once in a disposable partial clone.
+	if (values.sparse) {
+		execFileSync('git', ['sparse-checkout', 'set', ...changed], {
+			cwd: repository,
+			stdio: 'inherit',
+		});
+	}
+}
+
+// PR checks scan all families in a disposable copy.
 const snapshot = openGitSnapshot(
 	repository,
 	revision,
-	update ? directories : ['sources'],
+	values.write ? [...changed] : ['sources'],
 );
-const changed = new Set(directories);
-
-const data = join(import.meta.dirname, '..', 'data');
-const temporary = update
+const temporary = values.write
 	? undefined
 	: await mkdtemp(join(tmpdir(), 'fontsource-registry-'));
 const root = temporary ? join(temporary, 'data') : data;
@@ -49,9 +91,6 @@ try {
 		await cp(data, root, { recursive: true });
 	}
 
-	const upstreams = upstreamsSchema.parse(
-		await readJson(join(root, 'upstreams.json')),
-	);
 	const languages = languageCatalogSchema.parse(
 		await readJson(join(root, 'languages.json')),
 	);
@@ -67,7 +106,7 @@ try {
 		.filter((family) => family.startsWith('fontsource/'))
 		.map((family) => family.slice('fontsource/'.length))
 		// Include deletions, but never deprecate an unselected family.
-		.filter((id) => !update || changed.has(`sources/${id}`));
+		.filter((id) => !values.write || changed.has(`sources/${id}`));
 	const googleFamilyIds = familyKeys
 		.filter((family) => family.startsWith('google/'))
 		.map((family) => family.slice('google/'.length));
@@ -84,13 +123,6 @@ try {
 		},
 	);
 
-	await writeJson(join(root, 'upstreams.json'), {
-		...upstreams,
-		fontFiles: {
-			repository: 'fontsource/font-files',
-			revision,
-		},
-	});
 	await applyFamilyOverrides(root, await listFamilyKeys(root), familyOverrides);
 	await applyReplacements(
 		root,
@@ -99,6 +131,11 @@ try {
 	);
 
 	await validateRegistry(root);
+	if (values.write) {
+		// Failed validation must leave the same changes available for retry.
+		upstreams.fontFiles.revision = revision;
+		await writeJson(join(root, 'upstreams.json'), upstreams);
+	}
 	logger.success(`Checked ${familyIds.length} Fontsource font families`);
 } finally {
 	if (temporary) {

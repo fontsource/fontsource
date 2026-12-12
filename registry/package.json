@@ -11,6 +11,7 @@
 		"test": "pnpm --filter '@fontsource-utils/core' --filter '@fontsource-utils/publish' build && vitest run",
 		"typecheck": "pnpm --filter '@fontsource-utils/core' --filter '@fontsource-utils/publish' build && tsc --noEmit",
 		"validate": "pnpm --filter '@fontsource-utils/core' build && node scripts/validator.ts",
+		"sync:font-files": "pnpm run check:font-files --write",
 		"check:font-files": "pnpm --filter '@fontsource-utils/core' build && node scripts/check-font-files.ts"
 	},
 	"dependencies": {

@@ -593,30 +593,36 @@ export const publishArchive = async (
 if (import.meta.main) {
 	assertGitPathClean(REPOSITORY_ROOT, 'registry/data');
 	const revision = getGitRevision(REPOSITORY_ROOT);
-	const [action, input, shards] = process.argv.slice(2);
+	const [action, ...args] = process.argv.slice(2);
+	if (args.some((arg) => arg.startsWith('-'))) {
+		throw new Error('Specify only one archive action');
+	}
 
+	const [input, shards] = args;
 	if (action === '--promote') {
-		await readManifest(revision);
-		if (input) {
-			await promoteArtifacts(input, Number(shards));
+		if (args.length !== 2 || !input || !/^\d+$/.test(shards)) {
+			throw new Error(
+				'Usage: archive --promote <pointer-directory> <shard-count>',
+			);
 		}
-	} else {
+		await readManifest(revision);
+		await promoteArtifacts(input, Number(shards));
+		await promoteArchive(revision);
+	} else if (action === '--stage' && args.length <= 1) {
 		const previous = input ? await readManifest(input) : undefined;
 		const matrix = await publishArchive(REGISTRY_ROOT, revision, previous);
-		if (
-			action === '--stage' &&
-			matrix.include.length &&
-			process.env.GITHUB_OUTPUT
-		) {
+		if (matrix.include.length && process.env.GITHUB_OUTPUT) {
 			await appendFile(
 				process.env.GITHUB_OUTPUT,
 				`matrix=${JSON.stringify(matrix)}\n`,
 			);
 		}
-	}
-
-	// Staged snapshots wait for the build shards. A direct archive goes live immediately.
-	if (action !== '--stage') {
+	} else if (action === '--publish' && !args.length) {
+		await publishArchive(REGISTRY_ROOT, revision);
 		await promoteArchive(revision);
+	} else {
+		throw new Error(
+			'Specify --stage [baseline], --promote <pointer-directory> <shard-count> or --publish',
+		);
 	}
 }

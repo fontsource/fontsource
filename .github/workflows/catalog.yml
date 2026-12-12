@@ -59,7 +59,7 @@ jobs:
 
     steps:
       - name: Create registry commit token
-        if: env.UPDATE == 'sync' || env.UPDATE == 'font-files'
+        if: &sync-sources env.UPDATE == 'sync' || env.UPDATE == 'font-files'
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -72,42 +72,26 @@ jobs:
           ref: main
           token: ${{ steps.app-token.outputs.token || github.token }}
 
-      - name: Select font-files sources
-        shell: bash
-        if: env.UPDATE == 'sync' || env.UPDATE == 'font-files'
-        id: sources
+      - name: Fetch font-files
+        if: *sync-sources
         run: |
-          files="$RUNNER_TEMP/font-files"
           git clone --filter=blob:none --sparse --single-branch \
-            https://github.com/fontsource/font-files.git "$files"
-
-          if [[ "$UPDATE" == sync ]]; then
-            git -C "$files" sparse-checkout set sources
-          else
-            previous=$(jq -er .fontFiles.revision registry/data/upstreams.json)
-            git -C "$files" diff --name-only --no-renames "$previous" HEAD -- sources/ |
-              cut -d/ -f1,2 | sort -u > "$RUNNER_TEMP/changed"
-
-            if [[ ! -s "$RUNNER_TEMP/changed" ]]; then exit 0; fi
-            git -C "$files" sparse-checkout set --stdin < "$RUNNER_TEMP/changed"
-          fi
-          echo "generate=true" >> "$GITHUB_OUTPUT"
+            https://github.com/fontsource/font-files.git "$RUNNER_TEMP/font-files"
 
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-        if: steps.sources.outputs.generate
+        if: *sync-sources
       - run: pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
-        if: steps.sources.outputs.generate
+        if: *sync-sources
 
       - name: Update changed families
-        if: env.UPDATE == 'font-files' && steps.sources.outputs.generate
-        run: |
-          mapfile -t changed < "$RUNNER_TEMP/changed"
-          pnpm --filter '@fontsource-utils/registry' run check:font-files \
-            "$RUNNER_TEMP/font-files" --write "${changed[@]}"
+        if: env.UPDATE == 'font-files'
+        run: pnpm --dir registry run sync:font-files "$RUNNER_TEMP/font-files" --sparse
 
       - name: Sync all providers
         if: env.UPDATE == 'sync'
         run: |
+          git -C "$RUNNER_TEMP/font-files" sparse-checkout set sources
+
           # Keep full history for provenance. Read the icons and NAM trees directly from Git.
           git clone --filter=blob:none --sparse --single-branch \
             https://github.com/google/fonts.git "$RUNNER_TEMP/google-fonts"
@@ -126,7 +110,7 @@ jobs:
             pnpm --filter '@fontsource-utils/registry' generate "${inputs[@]}"
 
       - name: Commit registry snapshot
-        if: steps.sources.outputs.generate
+        if: *sync-sources
         run: |
           git diff --exit-code HEAD -- . ':(exclude)registry/data'
           git add -A -- registry/data

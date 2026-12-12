@@ -58,8 +58,12 @@ snapshot. A license or description change also requires a new build because
 the manifest includes that metadata.
 
 Each build shard uploads its files before handing off the family pointers.
-Promotion waits for all shards. Maintenance builds (`artifacts`) never promote
-a registry snapshot or refresh search.
+Promotion waits for all shards. The workflow runs `archive --stage` before
+builds and `archive --promote` afterward. A direct `archive --publish` makes
+the snapshot live without waiting for builds.
+
+Maintenance builds (`artifacts`) never promote a registry snapshot or refresh
+search.
 
 - **Build failed:** retry failed jobs. If the live revision changed, start a fresh run.
 - **Search failed:** run `search` against the promoted registry and latest
@@ -76,6 +80,17 @@ Archive and build uploads require R2 access to both buckets. Search needs
 needs Actions write access to this repository.
 
 ### Local checks
+
+Check all families in a temporary copy, or update the local registry from the
+changes since the font-files commit in `data/upstreams.json`:
+
+```sh
+pnpm --dir registry run check:font-files /path/to/font-files
+pnpm --dir registry run sync:font-files /path/to/font-files
+```
+
+Both commands need full Git history. Only pass `--sparse` to `sync:font-files`
+on a disposable clone: it resets the sparse checkout to the changed families.
 
 Preview search records and build one family without uploading:
 
