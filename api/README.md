@@ -52,15 +52,14 @@ resolve both npm scopes independently and archive actual package files.
 
 ### Published packages
 
+`GET /v1/packages` lists verified static and variable versions.
 [Catalog Update](../.github/workflows/catalog.yml) writes the legacy catalog and
-verified publication index from one font-files commit to KV. `GET /v1/packages`
-returns only verified static/variable versions. Cold misses still read upstream;
-the scheduled refresh updates the axis registry, not these two indexes.
+publication index to KV from the same font-files commit. A cold miss reads
+upstream. The scheduled refresh updates only the axis registry.
 
-`GET /v1/packages/:id/:kind/:version` reads an exact V6 package's manifest and
-frozen registry metadata (`kind` is `static` or `variable`). It does not depend on
-the index: the producer uses this endpoint to verify output before promoting it.
-Registry membership describes source availability, not npm publication.
+`GET /v1/packages/:id/:kind/:version` reads an exact V6 manifest and frozen
+metadata for a `static` or `variable` package. It bypasses the index so font-files
+can verify a package before listing it.
 
 ### How the catalog fits together
 
@@ -76,7 +75,9 @@ for filenames, CSS entrypoints, and subsets. V5 consumers retain the legacy
 metadata path because those packages have no output manifest. Static and variable
 packages can have different versions, including a V5/V6 mix.
 
-Roll out the committed publication index first, then the package API. Refresh
-Algolia from that index before deploying the website consumers. The search update
-replaces records, so review its dry-run output before the first refresh.
-This migration does not rebuild or publish V6 font packages.
+For the first rollout, commit the publication index before deploying the
+package API. Review the [dry run](../registry/README.md#local-checks) before
+replacing Algolia records, then refresh search before deploying the website.
+
+To retry a failed refresh, run [Catalog Update](../.github/workflows/catalog.yml)
+with `search`. This replaces the search index without republishing fonts.

@@ -20,7 +20,7 @@ import { compareStrings, readJson, sha256 } from './shared.ts';
 import { listFamilyKeys } from './validator.ts';
 
 // V5 search fields differ from the public API projection (e.g. slab-serif).
-const LegacyMetadata = z.object({
+const legacyMetadataSchema = z.object({
 	family: z.string().min(1),
 	subsets: z.array(z.string()).min(1),
 	weights: z.array(z.number()).min(1),
@@ -29,7 +29,8 @@ const LegacyMetadata = z.object({
 	defSubset: z.string().min(1),
 	lastModified: z.iso.date(),
 });
-type Metadata = z.infer<typeof LegacyMetadata> & { variable: boolean };
+type SearchFields = z.infer<typeof legacyMetadataSchema>;
+
 type Family = Pick<
 	RegistryFamily,
 	| 'family'
@@ -44,16 +45,18 @@ type Family = Pick<
 	| 'sampleText'
 	| 'previewContext'
 >;
+
 interface Taxonomy {
 	classifications: Record<string, { label: string }>;
 	tags: Record<string, { label: string }>;
 }
+
 interface Registry {
 	families: Map<string, Family>;
 	languages: Record<string, { script: string; sampleText?: { short: string } }>;
 	languageIndexVersion: string;
 	taxonomy: Taxonomy;
-	legacy: Record<string, z.infer<typeof LegacyMetadata>>;
+	legacy: Record<string, SearchFields>;
 }
 
 export function languageIndexVersion(
@@ -62,24 +65,26 @@ export function languageIndexVersion(
 	const membership = [...families]
 		.sort(([a], [b]) => compareStrings(a, b))
 		.map(([id, family]) => [id, [...family.languages].sort()]);
+
 	return sha256(JSON.stringify(membership));
 }
 
 async function readRegistry(metadata: string): Promise<Registry> {
 	const directory = join(import.meta.dirname, '../data');
 	const families = new Map<string, Family>();
+
 	const reads = fastq.promise(async (key: string) => {
 		const family = (await readJson(
 			join(directory, 'families', key, 'family.json'),
 		)) as Family;
 		families.set(key.split('/')[1], family);
 	}, 16);
-	await Promise.all(
-		(await listFamilyKeys(directory)).map((key) => reads.push(key)),
-	);
+	const keys = await listFamilyKeys(directory);
+	await Promise.all(keys.map((key) => reads.push(key)));
 	if (!families.size) {
 		throw new Error('Registry contains no families');
 	}
+
 	const tags = familyTagsSchema.parse(
 		await readJson(join(directory, 'family-tags.json')),
 	);
@@ -88,10 +93,11 @@ async function readRegistry(metadata: string): Promise<Registry> {
 			families.get(id)?.tags.push(tag);
 		}
 	}
+
 	return {
 		families,
 		legacy: z
-			.record(z.string(), LegacyMetadata)
+			.record(z.string(), legacyMetadataSchema)
 			.parse(await readJson(join(metadata, 'fontsource.json'))),
 		languages: languageCatalogSchema.parse(
 			await readJson(join(directory, 'languages.json')),
@@ -120,6 +126,7 @@ function previewLanguage(family: Family, languages: Registry['languages']) {
 	if (family.languages.length) {
 		return family.languages.filter(hasScriptSample).sort()[0];
 	}
+
 	// Without membership, only an unambiguous sample is safe.
 	const candidates = Object.keys(languages).filter(hasScriptSample);
 	return candidates.length === 1 ? candidates[0] : undefined;
@@ -127,7 +134,8 @@ function previewLanguage(family: Family, languages: Registry['languages']) {
 
 function catalogPreview(family: Family, languages: Registry['languages']) {
 	const { sampleText, previewSubset, previewContext } = family;
-	// A curated sample or subset takes precedence over a language recommendation.
+
+	// Prefer a curated sample or subset over a language recommendation.
 	const primaryLanguage =
 		sampleText || previewSubset
 			? undefined
@@ -143,28 +151,130 @@ function catalogPreview(family: Family, languages: Registry['languages']) {
 	};
 }
 
-export function projectRecord(
+// Include both ends of a variable range, even when they fall between CSS steps.
+const STANDARD_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900];
+
+function weightFacets(weight: number | string) {
+	if (typeof weight === 'number') {
+		return [weight];
+	}
+
+	const [min, max = min] = weight.split(' ').map(Number);
+	return [min, max, ...STANDARD_WEIGHTS.filter((w) => w >= min && w <= max)];
+}
+
+async function manifestFields(
 	id: string,
-	metadata: Metadata,
+	kind: keyof PublishedPackages[string],
+	version: string,
+	family?: Family,
+): Promise<SearchFields> {
+	const response = await fetch(
+		`https://api.fontsource.org/v1/packages/${id}/${kind}/${version}`,
+		{ signal: AbortSignal.timeout(30_000) },
+	);
+	if (!response.ok) {
+		throw new Error(
+			`Package output ${id}/${kind}@${version}: ${response.status}`,
+		);
+	}
+
+	const { manifest, metadata } = (await response.json()) as z.infer<
+		typeof PublishedPackageOutputSchema
+	>;
+	const { characters } = metadata.distribution;
+	const classification = family?.classifications.find(
+		(value) => value !== 'symbols',
+	);
+	const fallback = metadata.symbols?.inputModes.includes('name-ligature')
+		? 'icons'
+		: 'other';
+
+	return {
+		family: manifest.family,
+		subsets: manifest.faces.map((face) => face.subset),
+		weights: manifest.faces.flatMap(({ weight }) => weightFacets(weight)),
+		styles: manifest.faces.map(({ style }) =>
+			style === 'normal' ? 'normal' : 'italic',
+		),
+		category:
+			classification === 'slab-serif' ? 'serif' : (classification ?? fallback),
+		defSubset: characters.type === 'all' ? 'full' : characters.defaultSubset,
+		lastModified: manifest.sourceModified,
+	};
+}
+
+async function publishedFields(
+	id: string,
+	versions: PublishedPackages[string],
+	registry: Registry,
+): Promise<SearchFields> {
+	// Static comes first: its default subset wins when both scopes are published.
+	const scopes = (['static', 'variable'] as const).flatMap((kind) => {
+		const version = versions[kind];
+		if (!version) {
+			return [];
+		}
+		return [{ kind, version, legacy: Number(version.split('.')[0]) < 6 }];
+	});
+
+	const legacy = registry.legacy[id];
+	if (!legacy && scopes.some((scope) => scope.legacy)) {
+		throw new Error(`Missing legacy metadata for ${id}`);
+	}
+
+	// Preserve V5 names and facet ordering until at least one scope has a manifest.
+	if (scopes.every((scope) => scope.legacy)) {
+		return legacy;
+	}
+
+	const family = registry.families.get(id);
+	const packages = await Promise.all(
+		scopes.map((scope) =>
+			scope.legacy
+				? legacy
+				: manifestFields(id, scope.kind, scope.version, family),
+		),
+	);
+
+	// Facets describe the union of both packages, not valid file combinations.
+	return {
+		...packages[0],
+		family: family?.family ?? packages[0].family,
+		subsets: [...new Set(packages.flatMap((pkg) => pkg.subsets))].sort(),
+		weights: [...new Set(packages.flatMap((pkg) => pkg.weights))].sort(
+			(a, b) => a - b,
+		),
+		styles: [...new Set(packages.flatMap((pkg) => pkg.styles))].sort(),
+		lastModified: packages
+			.map((pkg) => pkg.lastModified)
+			.sort((a, b) => compareStrings(b, a))[0],
+	};
+}
+
+export async function projectPublishedRecord(
+	id: string,
+	versions: PublishedPackages[string],
 	registry: Registry,
 	downloadMonth: number,
 	randomIndex: number,
 ) {
+	const { lastModified, ...metadata } = await publishedFields(
+		id,
+		versions,
+		registry,
+	);
 	const family = registry.families.get(id);
 	const classifications = family?.classifications ?? [];
 	const preview = family && catalogPreview(family, registry.languages);
 	const tags = [...new Set(family?.tags)].sort();
+
 	return {
 		objectID: id,
 		...(preview && { preview }),
-		family: metadata.family,
-		subsets: metadata.subsets,
-		weights: metadata.weights,
-		styles: metadata.styles,
-		category: metadata.category,
-		defSubset: metadata.defSubset,
-		variable: metadata.variable,
-		lastModified: Math.floor(new Date(metadata.lastModified).getTime() / 1000),
+		...metadata,
+		variable: Boolean(versions.variable),
+		lastModified: Math.floor(new Date(lastModified).getTime() / 1000),
 		downloadMonth,
 		randomIndex,
 		classifications,
@@ -180,114 +290,6 @@ export function projectRecord(
 	};
 }
 
-// Search facets summarize available styles and weights, not a Cartesian list of files.
-export async function projectPublishedRecord(
-	id: string,
-	versions: PublishedPackages[string],
-	registry: Registry,
-	downloadMonth: number,
-	randomIndex: number,
-) {
-	// V5 has no manifest. Preserve its existing facets until that scope moves to V6.
-	const legacy = registry.legacy[id];
-	if (
-		Object.values(versions).every(
-			(version) => Number(version.split('.')[0]) < 6,
-		)
-	) {
-		if (!legacy) {
-			throw new Error(`Missing legacy metadata for ${id}`);
-		}
-		return projectRecord(
-			id,
-			{ ...legacy, variable: Boolean(versions.variable) },
-			registry,
-			downloadMonth,
-			randomIndex,
-		);
-	}
-	// Static comes first so its default subset remains the default for mixed scopes.
-	const packages: z.infer<typeof LegacyMetadata>[] = await Promise.all(
-		(['static', 'variable'] as const)
-			.flatMap((kind) =>
-				versions[kind] ? [{ kind, version: versions[kind] }] : [],
-			)
-			.map(async ({ kind, version }) => {
-				if (Number(version.split('.')[0]) < 6) {
-					if (!legacy) {
-						throw new Error(`Missing legacy metadata for ${id}`);
-					}
-					return legacy;
-				}
-				const response = await fetch(
-					`https://api.fontsource.org/v1/packages/${id}/${kind}/${version}`,
-					{ signal: AbortSignal.timeout(30_000) },
-				);
-				if (!response.ok) {
-					throw new Error(
-						`Package output ${id}/${kind}@${version}: ${response.status}`,
-					);
-				}
-				const { manifest, metadata } = (await response.json()) as z.infer<
-					typeof PublishedPackageOutputSchema
-				>;
-				const characters = metadata.distribution.characters;
-				const weights = manifest.faces.flatMap(({ weight }) => {
-					if (typeof weight === 'number') {
-						return [weight];
-					}
-					const [min, max = min] = weight.split(' ').map(Number);
-					return [
-						min,
-						max,
-						...Array.from({ length: 9 }, (_, i) => (i + 1) * 100).filter(
-							(value) => value >= min && value <= max,
-						),
-					];
-				});
-				return {
-					family: manifest.family,
-					subsets: manifest.faces.map((face) => face.subset),
-					weights,
-					styles: manifest.faces.map((face) =>
-						face.style === 'normal' ? 'normal' : 'italic',
-					),
-					defSubset:
-						characters.type === 'all' ? 'full' : characters.defaultSubset,
-					lastModified: manifest.sourceModified,
-					category:
-						registry.families
-							.get(id)
-							?.classifications.map((value) =>
-								value === 'slab-serif' ? 'serif' : value,
-							)
-							.find((value) => value !== 'symbols') ??
-						(metadata.symbols?.inputModes.includes('name-ligature')
-							? 'icons'
-							: 'other'),
-				};
-			}),
-	);
-	if (!packages.length) {
-		throw new Error(`No published package for ${id}`);
-	}
-	// Search facets summarize both scopes; they do not describe valid file combinations.
-	const metadata = {
-		...packages[0],
-		family: registry.families.get(id)?.family ?? packages[0].family,
-		subsets: [...new Set(packages.flatMap((pkg) => pkg.subsets))].sort(),
-		weights: [...new Set(packages.flatMap((pkg) => pkg.weights))].sort(
-			(a, b) => a - b,
-		),
-		styles: [...new Set(packages.flatMap((pkg) => pkg.styles))].sort(),
-		variable: Boolean(versions.variable),
-		lastModified: packages
-			.map((pkg) => pkg.lastModified)
-			.sort((a, b) => compareStrings(b, a))[0],
-	};
-	return projectRecord(id, metadata, registry, downloadMonth, randomIndex);
-}
-
 async function searchRecords(metadata: string) {
 	const registry = await readRegistry(metadata);
 	const published = PublishedPackagesSchema.parse(
@@ -300,6 +302,7 @@ async function searchRecords(metadata: string) {
 			`Registry missing ${missing.length} legacy families; retaining with empty new facets: ${missing.join(', ')}`,
 		);
 	}
+
 	const response = await fetch('https://api.fontsource.org/v1/stats');
 	if (!response.ok) {
 		throw new Error(`Failed to fetch stats: ${response.status}`);
@@ -308,12 +311,14 @@ async function searchRecords(metadata: string) {
 		string,
 		{ total: { npmDownloadMonthly: number } }
 	>;
+
 	const queue = fastq.promise(async (index: number) => {
 		const id = ids[index];
 		const downloads = stats[id]?.total.npmDownloadMonthly ?? 0;
 		if (!Number.isSafeInteger(downloads) || downloads < 0) {
 			throw new Error(`Invalid monthly downloads for ${id}`);
 		}
+
 		return projectPublishedRecord(
 			id,
 			published[id],
@@ -332,12 +337,15 @@ if (import.meta.main) {
 		if (!key) {
 			throw new Error('ALGOLIA_ADMIN_KEY is required');
 		}
-		const records = (await readJson(path)) as ReturnType<
-			typeof projectRecord
-		>[];
+
+		const records = (await readJson(path)) as Awaited<
+			ReturnType<typeof searchRecords>
+		>;
 		if (!records.length) {
 			throw new Error('Refusing to publish an empty index');
 		}
+
+		// Randomize ranking only at publication so dry runs stay reproducible.
 		for (let i = records.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1));
 			[records[i].randomIndex, records[j].randomIndex] = [
@@ -345,6 +353,7 @@ if (import.meta.main) {
 				records[i].randomIndex,
 			];
 		}
+
 		await algoliasearch('WNATE69PVR', key).replaceAllObjects({
 			indexName: 'prod_NAME',
 			objects: records,

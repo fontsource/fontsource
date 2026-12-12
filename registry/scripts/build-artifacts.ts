@@ -24,6 +24,8 @@ import {
 	PROFILE,
 } from './build/prepared-output.ts';
 import { sha256 } from './content.ts';
+import { fetchFamilyCatalog } from './plan-web-artifacts.ts';
+import { readJson } from './shared.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -55,6 +57,7 @@ const processorIdentity = async () => {
 		'registry/scripts/build/prepared-output.ts',
 		'registry/scripts/content.ts',
 	];
+
 	// Resolve only the processor's runtime dependency tree. Store paths vary
 	// between runners, and website or tooling upgrades must not rebuild fonts.
 	const [core] = JSON.parse(
@@ -67,6 +70,7 @@ const processorIdentity = async () => {
 			},
 		),
 	);
+
 	const hash = createHash('sha256')
 		.update(
 			JSON.stringify(core.dependencies, (key, value) =>
@@ -83,9 +87,7 @@ const processorIdentity = async () => {
 
 const readManifest = async (path: string) => {
 	try {
-		return PreparedArtifactSchema.parse(
-			JSON.parse(await readFile(path, 'utf8')),
-		);
+		return PreparedArtifactSchema.parse(await readJson(path));
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
 			return undefined;
@@ -119,6 +121,79 @@ async function buildLocalOutput(
 
 class FamilyArtifactError extends Error {}
 
+async function prepareFamily(
+	context: FontContext,
+	inputs: BuildInputs,
+	artifact: string,
+	out: string,
+	upload?: Awaited<ReturnType<typeof createUploader>>['upload'],
+) {
+	const [family] = inputs.families;
+	const { id } = family;
+	const completed: PreparedArtifact[] = [];
+
+	for (const kind of ['static', 'variable'] as const) {
+		if (!family.distribution[kind]) {
+			continue;
+		}
+
+		const prefix = preparedArtifactPrefix(id, kind, artifact);
+		const directory = resolve(out, prefix);
+		let manifest = await readManifest(join(directory, 'manifest.json'));
+		if (!manifest) {
+			try {
+				manifest = await buildLocalOutput(
+					context,
+					inputs,
+					kind,
+					artifact,
+					directory,
+				);
+			} catch (cause) {
+				throw new FamilyArtifactError(`${id}: ${kind} build failed: ${cause}`, {
+					cause,
+				});
+			}
+		}
+
+		if (
+			manifest.artifact !== artifact ||
+			manifest.id !== id ||
+			manifest.kind !== kind ||
+			JSON.stringify(manifest.metadata) !== JSON.stringify(family)
+		) {
+			throw new FamilyArtifactError(`${id}: artifact identity mismatch`);
+		}
+
+		for (const file of manifest.files) {
+			const bytes = await readFile(join(directory, file.path));
+			if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
+				throw new FamilyArtifactError(
+					`${id}: artifact integrity mismatch for ${file.path}`,
+				);
+			}
+			await upload?.(
+				`${prefix}/${file.path}`,
+				bytes,
+				file.path.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2',
+			);
+		}
+
+		// Publish the manifest only after verifying all its files.
+		await upload?.(
+			`${prefix}/manifest.json`,
+			Buffer.from(artifactJson(manifest)),
+			'application/json',
+		);
+		completed.push(manifest);
+		consola.success(
+			`[artifacts] Ready ${id} ${kind}: ${manifest.files.length} files`,
+		);
+	}
+
+	return completed;
+}
+
 export async function buildArtifacts(
 	ids: string[],
 	options: ArtifactBuildOptions,
@@ -126,27 +201,11 @@ export async function buildArtifacts(
 	const registryUrl = options.registryUrl ?? 'https://api.fontsource.org';
 	let revision = options.revision;
 	if (!ids.length) {
-		const url = new URL('/v1/registry/families', registryUrl);
-		if (revision) {
-			url.searchParams.set('revision', revision);
-		}
-		const response = await fetch(url);
-		if (!response.ok) {
-			throw new Error(`Registry families: ${response.status}`);
-		}
-		const resolved = response.headers.get('X-Registry-Revision');
-		if (
-			!resolved ||
-			!/^[0-9a-f]{40}$/.test(resolved) ||
-			(revision && resolved !== revision)
-		) {
-			throw new Error('Missing or mismatched registry revision');
-		}
-		revision = resolved;
-		ids = RegistryFamiliesSchema.parse(await response.json()).map(
-			(family) => family.id,
-		);
+		const catalog = await fetchFamilyCatalog(registryUrl, revision);
+		revision = catalog.revision;
+		ids = RegistryFamiliesSchema.parse(catalog.families).map(({ id }) => id);
 	}
+
 	const processor = await processorIdentity();
 	const storage = options.upload ? await createUploader() : undefined;
 	const upload = storage?.upload;
@@ -154,6 +213,7 @@ export async function buildArtifacts(
 	const completed: PreparedArtifact[] = [];
 	const pointers: Record<string, string> = {};
 	const failed: string[] = [];
+
 	try {
 		for (const id of [...new Set(ids)].sort()) {
 			try {
@@ -165,7 +225,8 @@ export async function buildArtifacts(
 				);
 				// Pin subsequent families to the first resolved snapshot too.
 				revision ??= snapshot.revision;
-				const family = snapshot.families[0];
+
+				const [family] = snapshot.families;
 				const artifact = sha256(
 					JSON.stringify({ processor, family, subsets: snapshot.subsets }),
 				);
@@ -175,65 +236,18 @@ export async function buildArtifacts(
 					consola.info(`[artifacts] Already published ${id}`);
 					continue;
 				}
+
 				const inputs = await snapshot.loadSources();
-				for (const kind of ['static', 'variable'] as const) {
-					if (!family.distribution[kind]) {
-						continue;
-					}
-					const prefix = preparedArtifactPrefix(id, kind, artifact);
-					const directory = resolve(options.out, prefix);
-					const manifest =
-						(await readManifest(join(directory, 'manifest.json'))) ??
-						(await buildLocalOutput(
-							context,
-							inputs,
-							kind,
-							artifact,
-							directory,
-						).catch((cause) => {
-							throw new FamilyArtifactError(
-								`${id}: ${kind} build failed: ${cause}`,
-								{ cause },
-							);
-						}));
-					if (
-						manifest.artifact !== artifact ||
-						manifest.id !== id ||
-						manifest.kind !== kind ||
-						JSON.stringify(manifest.metadata) !== JSON.stringify(family)
-					) {
-						throw new FamilyArtifactError(`${id}: artifact identity mismatch`);
-					}
-					for (const file of manifest.files) {
-						const bytes = await readFile(join(directory, file.path));
-						if (
-							bytes.byteLength !== file.size ||
-							sha256(bytes) !== file.sha256
-						) {
-							throw new FamilyArtifactError(
-								`${id}: artifact integrity mismatch for ${file.path}`,
-							);
-						}
-						await upload?.(
-							`${prefix}/${file.path}`,
-							bytes,
-							file.path.endsWith('.css')
-								? 'text/css; charset=utf-8'
-								: 'font/woff2',
-						);
-					}
-					// Exact manifests can be read once this kind is complete; discovery
-					// waits until every declared kind of the family is ready.
-					await upload?.(
-						`${prefix}/manifest.json`,
-						Buffer.from(artifactJson(manifest)),
-						'application/json',
-					);
-					completed.push(manifest);
-					consola.success(
-						`[artifacts] Ready ${id} ${kind}: ${manifest.files.length} files`,
-					);
-				}
+				const manifests = await prepareFamily(
+					context,
+					inputs,
+					artifact,
+					options.out,
+					upload,
+				);
+				completed.push(...manifests);
+
+				// Discovery waits for every declared kind of the family.
 				pointers[id] = artifact;
 				if (!options.stage) {
 					const path = resolve(options.out, pointer);
@@ -252,13 +266,16 @@ export async function buildArtifacts(
 	} finally {
 		context.destroy();
 	}
+
 	if (failed.length) {
 		throw new Error(`Failed artifact families: ${failed.join(', ')}`);
 	}
-	// A failed shard must not hand off even the families it finished.
+
+	// Only complete shards may hand off pointers.
 	if (options.stage) {
 		await writeFile(options.stage, JSON.stringify(pointers));
 	}
+
 	if (import.meta.main && process.env.GITHUB_STEP_SUMMARY) {
 		const built = Object.entries(pointers).map(
 			([id, artifact]) => `- ${id}: ${artifact}`,
@@ -279,14 +296,14 @@ export async function buildArtifacts(
 export async function promoteArtifacts(directory: string, shards: number) {
 	const pointers = new Map<string, string>();
 	for (let i = 1; i <= shards; i++) {
-		const contents = await readFile(join(directory, `shard-${i}.json`), 'utf8');
-		const shard = z
-			.record(IdSchema, PreparedArtifactIdSchema)
-			.parse(JSON.parse(contents));
+		const contents = await readJson(join(directory, `shard-${i}.json`));
+		const shard = z.record(IdSchema, PreparedArtifactIdSchema).parse(contents);
 		for (const [id, artifact] of Object.entries(shard)) {
 			pointers.set(id, artifact);
 		}
 	}
+
+	// Validate every shard before changing the first live pointer.
 	const { upload } = await createUploader();
 	const promote = fastq.promise(async ([id, artifact]: [string, string]) => {
 		await upload(

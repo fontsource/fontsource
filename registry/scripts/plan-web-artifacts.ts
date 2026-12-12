@@ -8,13 +8,15 @@ export function artifactMatrix(families: string[], requested: string[] = []) {
 			'Skipping unifontex: its BASE table fails subsetting. Request it explicitly to retest.',
 		);
 	}
+
 	const ids = [...selected].sort();
 	for (const id of ids) {
 		if (!IdSchema.safeParse(id).success || !catalog.has(id)) {
 			throw new Error(`Invalid registry family: ${id}`);
 		}
 	}
-	// Amortize setup for small selections; distribute adjacent families across runners.
+
+	// Keep small batches together and spread adjacent families across runners.
 	const groups: string[][] = Array.from(
 		{ length: Math.min(16, Math.ceil(ids.length / 50)) },
 		() => [],
@@ -25,30 +27,46 @@ export function artifactMatrix(families: string[], requested: string[] = []) {
 	return { include: groups.map((fonts, i) => ({ shard: i + 1, fonts })) };
 }
 
-// Manual maintenance builds use an existing snapshot, not a fresh archive.
+export async function fetchFamilyCatalog(
+	registryUrl: string,
+	revision?: string,
+) {
+	const url = new URL('/v1/registry/families', registryUrl);
+	if (revision) {
+		url.searchParams.set('revision', revision);
+	}
+	const response = await fetch(url);
+	if (!response.ok) {
+		throw new Error(`Registry families: ${response.status}`);
+	}
+	const resolved = response.headers.get('X-Registry-Revision');
+	if (
+		!resolved ||
+		!/^[0-9a-f]{40}$/.test(resolved) ||
+		(revision && resolved !== revision)
+	) {
+		throw new Error('Missing or mismatched registry revision');
+	}
+
+	const families = (await response.json()) as { id: string }[];
+	return { revision: resolved, families };
+}
+
+// Maintenance builds use the live snapshot rather than staging a new one.
 if (import.meta.main) {
 	const [revision, ...requested] = process.argv.slice(2);
-	const response = await fetch(
-		`https://api.fontsource.org/v1/registry/families?revision=${revision}`,
-	);
-	if (
-		!response.ok ||
-		response.headers.get('X-Registry-Revision') !== revision
-	) {
-		throw new Error(
-			`Unable to resolve registry families at ${revision}: ${response.status}`,
-		);
+	if (!revision) {
+		throw new Error('Specify a registry revision for maintenance builds');
 	}
-	const families = (await response.json()) as { id: string }[];
+
+	const { families } = await fetchFamilyCatalog(
+		'https://api.fontsource.org',
+		revision,
+	);
 	if (!families.length) {
 		throw new Error('Empty registry catalog');
 	}
-	console.log(
-		JSON.stringify(
-			artifactMatrix(
-				families.map(({ id }) => id),
-				requested,
-			),
-		),
-	);
+
+	const ids = families.map(({ id }) => id);
+	console.log(JSON.stringify(artifactMatrix(ids, requested)));
 }

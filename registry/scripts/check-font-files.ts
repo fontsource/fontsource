@@ -28,6 +28,7 @@ if (!repository || (mode && !update) || (update && !directories.length)) {
 
 assertGitPathClean(repository, 'sources');
 const revision = getGitRevision(repository);
+
 // The PR check scans every family in a disposable copy. A catalog update
 // hydrates only the directories changed since the last recorded upstream.
 const snapshot = openGitSnapshot(
@@ -36,6 +37,7 @@ const snapshot = openGitSnapshot(
 	update ? directories : ['sources'],
 );
 const changed = new Set(directories);
+
 const data = join(import.meta.dirname, '..', 'data');
 const temporary = update
 	? undefined
@@ -46,6 +48,7 @@ try {
 	if (temporary) {
 		await cp(data, root, { recursive: true });
 	}
+
 	const upstreams = upstreamsSchema.parse(
 		await readJson(join(root, 'upstreams.json')),
 	);
@@ -58,6 +61,7 @@ try {
 	const familyOverrides = familyOverridesSchema.parse(
 		await readJson(join(root, 'family-overrides.json')),
 	);
+
 	const familyKeys = await listFamilyKeys(root);
 	const previousFamilyIds = familyKeys
 		.filter((family) => family.startsWith('fontsource/'))
@@ -79,6 +83,7 @@ try {
 			throw new Error(message);
 		},
 	);
+
 	await writeJson(join(root, 'upstreams.json'), {
 		...upstreams,
 		fontFiles: {
@@ -92,6 +97,7 @@ try {
 		familyIds.map((family) => `fontsource/${family}`),
 		replacements,
 	);
+
 	await validateRegistry(root);
 	logger.success(`Checked ${familyIds.length} Fontsource font families`);
 } finally {
