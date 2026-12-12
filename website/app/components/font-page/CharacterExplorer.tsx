@@ -95,10 +95,6 @@ const symbolCategoryLabels: Record<string, string> = {
 	toggle: 'Toggles',
 };
 
-type CatalogSymbol = GetRegistryFamilySymbolsResponse[number] & {
-	categories?: string[];
-};
-
 const getSymbolCategoryValue = (category: string) => `category:${category}`;
 const getSymbolCategoryLabel = (category: string) =>
 	symbolCategoryLabels[category] ?? formatFontLabel(category);
@@ -200,89 +196,59 @@ export const CharacterExplorer = ({
 		() => createRegistryCodepointMatcher(capabilities),
 		[capabilities],
 	);
-	const mappedSymbols = useMemo(
-		() =>
-			(symbols as CatalogSymbol[] | undefined)?.filter((symbol) =>
-				supportsCodepoint(symbol.codepoint),
-			),
-		[supportsCodepoint, symbols],
-	);
-	const symbolCount = mappedSymbols?.length ?? 0;
-	const hasCatalogEntries = symbolCount > 0;
-	const [resolvedCharacterGroups, setResolvedCharacterGroups] =
-		useState<ReturnType<typeof getRegistryCharacterGroups>>();
-	useEffect(() => {
-		// Unicode category data is runtime-owned. Resolve after hydration so Node
-		// and browsers with different Unicode versions cannot disagree during SSR.
-		setResolvedCharacterGroups(getRegistryCharacterGroups(capabilities));
-	}, [capabilities]);
-	const symbolEntries = useMemo(
-		() => mappedSymbols?.map(getSymbolSearchKey) ?? [],
-		[mappedSymbols],
-	);
-	const symbolCategories = useMemo(() => {
-		return Array.from(
-			new Set(
-				mappedSymbols?.flatMap((symbol) => symbol.categories ?? []) ?? [],
-			),
-		).sort((left, right) =>
-			getSymbolCategoryLabel(left).localeCompare(getSymbolCategoryLabel(right)),
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => setMounted(true), []);
+	const catalog = useMemo(() => {
+		const mappedSymbols = symbols?.filter((symbol) =>
+			supportsCodepoint(symbol.codepoint),
 		);
-	}, [mappedSymbols]);
-	const symbolCategoriesByKey = useMemo(() => {
-		return new Map(
-			mappedSymbols?.map((symbol) => [
-				getSymbolSearchKey(symbol),
-				symbol.categories ?? [],
-			]) ?? [],
-		);
-	}, [mappedSymbols]);
-	const symbolSearch = useMemo(
-		() =>
-			hasCatalogEntries && mappedSymbols
-				? createSymbolSearch(mappedSymbols)
-				: undefined,
-		[hasCatalogEntries, mappedSymbols],
-	);
-	const explorerGroups: Record<string, readonly string[]> = useMemo(() => {
-		if (hasCatalogEntries) {
-			return Object.fromEntries([
-				['all', symbolEntries],
-				...symbolCategories.map((category) => [
-					getSymbolCategoryValue(category),
-					symbolEntries.filter((entry) =>
-						symbolCategoriesByKey.get(entry)?.includes(category),
-					),
-				]),
-			]);
+		if (!mappedSymbols?.length) {
+			return;
 		}
-		return resolvedCharacterGroups ?? emptyCharacterGroups;
-	}, [
-		hasCatalogEntries,
-		resolvedCharacterGroups,
-		symbolCategories,
-		symbolCategoriesByKey,
-		symbolEntries,
-	]);
-	const groupLabels = hasCatalogEntries
-		? [
-				{ label: 'All categories', value: 'all' },
-				...symbolCategories.map((category) => ({
-					label: getSymbolCategoryLabel(category),
-					value: getSymbolCategoryValue(category),
-				})),
-			]
-		: registryCharacterGroupLabels.filter(
-				(item) => (explorerGroups[item.value]?.length ?? 0) > 0,
-			);
+
+		const all: string[] = [];
+		const groups: Record<string, string[]> = { all };
+		const labels: { label: string; value: string }[] = [];
+		for (const symbol of mappedSymbols) {
+			const key = getSymbolSearchKey(symbol);
+			all.push(key);
+			for (const category of new Set(symbol.categories)) {
+				const value = getSymbolCategoryValue(category);
+				if (!groups[value]) {
+					groups[value] = [];
+					labels.push({ label: getSymbolCategoryLabel(category), value });
+				}
+				groups[value].push(key);
+			}
+		}
+		labels.sort((a, b) => a.label.localeCompare(b.label));
+		labels.unshift({ label: 'All categories', value: 'all' });
+		return { groups, labels, search: createSymbolSearch(mappedSymbols) };
+	}, [symbols, supportsCodepoint]);
+
+	const hasCatalogEntries = Boolean(catalog);
+	const symbolSearch = catalog?.search;
+	// Unicode categories can differ across runtimes. Resolve after hydration.
+	const characterGroups = useMemo(
+		() =>
+			mounted && !catalog
+				? getRegistryCharacterGroups(capabilities)
+				: undefined,
+		[mounted, catalog, capabilities],
+	);
+	const explorerGroups: Record<string, readonly string[]> =
+		catalog?.groups ?? characterGroups ?? emptyCharacterGroups;
+	const groupLabels =
+		catalog?.labels ??
+		registryCharacterGroupLabels.filter(
+			(item) => (explorerGroups[item.value]?.length ?? 0) > 0,
+		);
 	const defaultGroup = 'all';
 	const [group, setGroup] = useState(defaultGroup);
 	const activeGroup = groupLabels.some((item) => item.value === group)
 		? group
 		: defaultGroup;
 	const [query, setQuery] = useState('');
-	const [mounted, setMounted] = useState(false);
-	useEffect(() => setMounted(true), []);
 	const catalogRef = useRef<HTMLDivElement>(null);
 	const { ref: catalogSizeRef, width: catalogWidth } =
 		useElementSize<HTMLDivElement>();
@@ -301,35 +267,23 @@ export const CharacterExplorer = ({
 			return activeCharacters;
 		}
 		if (symbolSearch) {
-			const activeCharacterSet = new Set(activeCharacters);
-			return searchSymbolCatalog(symbolSearch, deferredQuery).filter((entry) =>
-				activeCharacterSet.has(entry),
-			);
+			const matches = searchSymbolCatalog(symbolSearch, deferredQuery);
+			if (activeGroup === 'all') {
+				return matches;
+			}
+			// Filter the ranked results, not the category, to preserve search order.
+			const categoryKeys = new Set(activeCharacters);
+			return matches.filter((entry) => categoryKeys.has(entry));
 		}
 
-		return activeCharacters.filter((character) => {
-			const catalogEntry = isSymbolKey(character);
-			const displayCharacter = getSymbolDisplayValue(
-				character,
-				hasNamedLigatures,
-			);
-			const searchableCharacter = normalizeSearchValue(displayCharacter);
-			const codePoint = catalogEntry
-				? (getSymbolCodepoint(character)?.toString(16).toLowerCase() ??
-					searchableCharacter)
-				: getCodePoints(character).toLowerCase();
-			return (
-				searchableCharacter.includes(normalized) ||
-				codePoint.includes(normalized)
-			);
-		});
-	}, [
-		deferredQuery,
-		explorerGroups,
-		activeGroup,
-		hasNamedLigatures,
-		symbolSearch,
-	]);
+		return activeCharacters.filter(
+			(character) =>
+				normalizeSearchValue(
+					getDisplayCharacter(character) ?? character,
+				).includes(normalized) ||
+				getCodePoints(character).toLowerCase().includes(normalized),
+		);
+	}, [deferredQuery, explorerGroups, activeGroup, symbolSearch]);
 	const columnCount = Math.max(
 		1,
 		Math.floor(
@@ -724,7 +678,7 @@ export const CharacterExplorer = ({
 							{matchingCharacters.length === 0 && (
 								<div className={classes.empty}>
 									<p>
-										{!resolvedCharacterGroups
+										{!characterGroups && !catalog
 											? 'Exact source coverage is not published for this font.'
 											: query
 												? `No ${hasCatalogEntries ? 'symbols' : 'characters'} match “${query}”.`

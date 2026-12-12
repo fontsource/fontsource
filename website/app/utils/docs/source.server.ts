@@ -1,9 +1,8 @@
 import type { SortedResult } from 'fumadocs-core/search';
 import { createFromSource } from 'fumadocs-core/search/server';
 import { llms, loader } from 'fumadocs-core/source';
-import type { SerializedPageTree } from 'fumadocs-core/source/client';
 
-import { docs } from '../../../.source/server';
+import { docs } from './collection';
 
 export const source = loader({
 	baseUrl: '/docs',
@@ -12,17 +11,10 @@ export const source = loader({
 
 const docsSearch = createFromSource(source);
 const cacheDocsData = import.meta.env.PROD;
-let serializedPageTree: Promise<SerializedPageTree> | undefined;
 let docsLLMsIndex: string | undefined;
 
-export const getSerializedPageTree = () => {
-	if (!cacheDocsData) {
-		return source.serializePageTree(source.pageTree);
-	}
-
-	serializedPageTree ??= source.serializePageTree(source.pageTree);
-	return serializedPageTree;
-};
+export const getSerializedPageTree = () =>
+	source.serializePageTree(source.pageTree);
 
 export const searchDocs = (
 	query: string,
