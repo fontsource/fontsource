@@ -1,19 +1,10 @@
 import type { FontInspection } from '@fontsource-utils/core';
 
+import { supportsCodepoint } from './inspection.ts';
 import type { LanguageCatalog } from './schema.ts';
 import { compareStrings } from './shared.ts';
 
 export type FontCoverage = FontInspection['unicodeRanges'];
-
-const supportsCodepoint = (
-	ranges: FontInspection['unicodeRanges'],
-	codepoint: number,
-): boolean =>
-	ranges.some((range) =>
-		typeof range === 'number'
-			? range === codepoint
-			: range[0] <= codepoint && codepoint <= range[1],
-	);
 
 export const createLanguageMatcher = (catalog: LanguageCatalog) => {
 	const requirements = Object.entries(catalog).flatMap(([id, language]) =>

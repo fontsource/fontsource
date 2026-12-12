@@ -22,29 +22,12 @@ import { assertGitPathClean, getGitRevision } from './git.ts';
 import { putCurrentObject, putObject, putSourcePreview } from './r2.ts';
 import {
 	archiveManifestSchema,
-	axisRegistrySchema,
+	type FamilyDistribution,
 	type FamilySource,
-	familyDistributionSchema,
-	familyIconsSchema,
-	familySchema,
-	familyTagsSchema,
-	languageCatalogSchema,
-	replacementRegistrySchema,
-	subsetDefinitionSchema,
-	taxonomySchema,
 } from './schema.ts';
+import { canonicalJson, compareStrings, sha256 } from './shared.ts';
 import {
-	canonicalJson,
-	compareStrings,
-	readJson,
-	readJsonIfExists,
-	sha256,
-} from './shared.ts';
-import {
-	listFamilyKeys,
-	listFiles,
-	listSubsetIds,
-	resolveDistributionSources,
+	type resolveDistributionSources,
 	validateRegistry,
 } from './validator.ts';
 
@@ -72,17 +55,6 @@ interface SourceFile {
 const createJsonFile = (path: string, value: unknown): ArchiveFile => {
 	const bytes = Buffer.from(canonicalJson(value));
 	return { path, bytes, size: bytes.byteLength, sha256: sha256(bytes) };
-};
-
-const readTextIfExists = async (path: string): Promise<string | undefined> => {
-	try {
-		return await readFile(path, 'utf8');
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-			return undefined;
-		}
-		throw error;
-	}
 };
 
 const sourceCapabilities = (source: FamilySource) =>
@@ -130,7 +102,7 @@ const selectPreviewSource = (
 };
 
 const resolvePublicCharacterDistribution = (
-	characters: ReturnType<typeof familyDistributionSchema.parse>['characters'],
+	characters: FamilyDistribution['characters'],
 ) => {
 	if (characters === 'all') {
 		return { type: 'all' } as const;
@@ -151,22 +123,23 @@ const resolvePublicCharacterDistribution = (
 };
 
 const createArchivePlan = async (root: string, registryRevision: string) => {
-	await validateRegistry(root);
-
+	const {
+		files,
+		families,
+		subsets,
+		axes,
+		languages,
+		taxonomy,
+		familyTags,
+		replacements,
+	} = await validateRegistry(root);
 	const registry = await Promise.all(
-		(await listFiles(root)).map(async (path): Promise<ArchiveFile> => {
+		files.map(async (path) => {
 			const bytes = await readFile(join(root, path));
 			return { path, bytes, size: bytes.byteLength, sha256: sha256(bytes) };
 		}),
 	);
-	const familyKeys = await listFamilyKeys(root);
-	const subsetIds = await listSubsetIds(root);
-	const replacements = replacementRegistrySchema.parse(
-		await readJson(join(root, 'replacements.json')),
-	);
-	const familyTags = familyTagsSchema.parse(
-		await readJson(join(root, 'family-tags.json')),
-	);
+	const contents = new Map(registry.map(({ path, bytes }) => [path, bytes]));
 	const curatedTags = new Map<string, string[]>();
 	for (const [tag, ids] of Object.entries(familyTags)) {
 		for (const id of ids) {
@@ -175,9 +148,6 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			curatedTags.set(id, tags);
 		}
 	}
-	const languages = languageCatalogSchema.parse(
-		await readJson(join(root, 'languages.json')),
-	);
 	const getLanguageDirection = (
 		language: (typeof languages)[string],
 	): 'ltr' | 'rtl' => {
@@ -203,14 +173,15 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 	const familySummaries: z.infer<typeof RegistryFamiliesSchema> = [];
 	const familyViews: ArchiveFile[] = [];
 	const symbolViews: ArchiveFile[] = [];
-	for (const familyKey of familyKeys) {
-		const [provider, id] = familyKey.split('/') as [string, string];
-		const directory = join(root, 'families', familyKey);
-		const family = familySchema.parse(
-			await readJson(join(directory, 'family.json')),
-		);
-		const iconsValue = await readJsonIfExists(join(directory, 'icons.json'));
-		const icons = iconsValue ? familyIconsSchema.parse(iconsValue) : undefined;
+	for (const {
+		provider,
+		id,
+		family,
+		icons,
+		licenseText,
+		characters,
+		sources: resolved,
+	} of families) {
 		if (icons) {
 			symbolViews.push(
 				createJsonFile(
@@ -219,12 +190,9 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 				),
 			);
 		}
-		const distribution = familyDistributionSchema.parse(
-			await readJson(join(directory, 'distribution.json')),
-		);
 		const publicDistribution = {
-			...resolveDistributionSources(distribution, family, id),
-			characters: resolvePublicCharacterDistribution(distribution.characters),
+			...resolved,
+			characters: resolvePublicCharacterDistribution(characters),
 		};
 		const previewSource = selectPreviewSource(publicDistribution);
 		const distributedSources = new Set([
@@ -275,11 +243,13 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			}
 			return { ...common, type: 'static' as const, weight };
 		});
-		const [description, article, licenseText] = await Promise.all([
-			readTextIfExists(join(directory, 'description.en-US.md')),
-			readTextIfExists(join(directory, 'article.en-US.md')),
-			readFile(join(directory, 'license.txt'), 'utf8'),
-		]);
+		const directory = `families/${provider}/${id}`;
+		const description = contents
+			.get(`${directory}/description.en-US.md`)
+			?.toString('utf8');
+		const article = contents
+			.get(`${directory}/article.en-US.md`)
+			?.toString('utf8');
 		const publicFamily = {
 			id,
 			family: family.family,
@@ -391,36 +361,28 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			source.capabilities,
 		),
 	);
-	const subsets = await Promise.all(
-		subsetIds.map(async (id) => {
-			const subset = subsetDefinitionSchema.parse(
-				await readJson(join(root, 'subsets', `${id}.json`)),
-			);
-			return createJsonFile(
-				`subsets/${id}.json`,
-				RegistrySubsetSchema.parse({
-					id,
-					ranges: subset.ranges,
-					slices: subset.slices?.map((slice) => ({
-						id: slice.id,
-						ranges: slice.ranges,
-					})),
-				}),
-			);
-		}),
-	);
-	const axes = axisRegistrySchema.parse(
-		await readJson(join(root, 'axes.json')),
-	);
-	const taxonomy = taxonomySchema.parse(
-		await readJson(join(root, 'taxonomy.json')),
-	);
+	const subsetViews = Array.from(subsets, ([id, subset]) => {
+		return createJsonFile(
+			`subsets/${id}.json`,
+			RegistrySubsetSchema.parse({
+				id,
+				ranges: subset.ranges,
+				slices: subset.slices?.map((slice) => ({
+					id: slice.id,
+					ranges: slice.ranges,
+				})),
+			}),
+		);
+	});
 	const views = [
 		createJsonFile(
 			'families.json',
 			RegistryFamiliesSchema.parse(familySummaries),
 		),
-		createJsonFile('subsets.json', RegistrySubsetsSchema.parse(subsetIds)),
+		createJsonFile(
+			'subsets.json',
+			RegistrySubsetsSchema.parse([...subsets.keys()]),
+		),
 		createJsonFile(
 			'languages.json',
 			RegistryLanguagesSchema.parse(languageSummaries),
@@ -430,7 +392,7 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 		...familyViews,
 		...symbolViews,
 		...capabilityViews,
-		...subsets,
+		...subsetViews,
 	].toSorted((left, right) => compareStrings(left.path, right.path));
 
 	return {

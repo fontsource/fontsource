@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Family, FamilyDistribution } from './schema.ts';
-import {
-	resolveDistributionSources,
-	validateDistributionResolution,
-} from './validator.ts';
+import { resolveDistributionSources } from './validator.ts';
 
 const sourceCapabilities = {
 	glyphs: 1,
@@ -58,10 +55,10 @@ describe('distribution resolution', () => {
 		};
 
 		expect(() =>
-			validateDistributionResolution(distribution, family, 'neuton'),
+			resolveDistributionSources(distribution, family, 'neuton'),
 		).not.toThrow();
 		expect(() =>
-			validateDistributionResolution(
+			resolveDistributionSources(
 				{
 					...distribution,
 					static: [...variants, { weight: 300, style: 'italic' }],
@@ -165,10 +162,10 @@ describe('distribution resolution', () => {
 		};
 
 		expect(() =>
-			validateDistributionResolution(distribution, family, 'example'),
+			resolveDistributionSources(distribution, family, 'example'),
 		).not.toThrow();
 		expect(() =>
-			validateDistributionResolution(
+			resolveDistributionSources(
 				{
 					...distribution,
 					variable: [{ axisKey: 'mono', style: 'normal' }],
