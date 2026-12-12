@@ -1,6 +1,10 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:recommended", "group:allNonMajor"],
+	"extends": [
+		"config:recommended",
+		"group:allNonMajor",
+		":approveMajorUpdates"
+	],
 	"labels": ["dependencies"],
 	"prConcurrentLimit": 5,
 	"rangeStrategy": "replace",
