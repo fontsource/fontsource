@@ -559,6 +559,16 @@ describe('registry ingestion', () => {
 		await expect(sync(dropped, ids)).rejects.toThrow(
 			'recursive-sans: missing subset definition for japanese',
 		);
+		definitions.add('recursive-sans-emoji');
+		definitions.add('recursive-sans-emoji-web');
+		await writeFile(
+			metadata,
+			original.replace('subsets: "latin"', 'subsets: "emoji"'),
+		);
+		await sync(commitAll(google.repository, 'declare only emoji'), ids);
+		expect(await readJson(join(family, 'distribution.json'))).toMatchObject({
+			characters: 'all',
+		});
 		await copyFont(google.repository, 'recursive-latin-full-normal.ttf', path);
 		await writeFile(metadata, original);
 		await sync(
