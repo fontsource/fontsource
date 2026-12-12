@@ -7,6 +7,7 @@ import {
 } from '../../../../shared/prepared-artifacts.ts';
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
+import { respondWithObject } from '../../utils/cache.ts';
 import { badGateway, notFound } from '../../utils/errors.ts';
 
 const readManifest = async (
@@ -95,15 +96,9 @@ export const getPreparedArtifactFile = async (
 	) {
 		throw badGateway('Bad Gateway. Font artifact file is missing or invalid.');
 	}
-	const headers = new Headers(CACHE_POLICIES.immutable);
-	headers.set('ETag', object.httpEtag);
-	headers.set(
-		'Content-Type',
+	return respondWithObject(
+		object,
 		path.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2',
+		CACHE_POLICIES.immutable,
 	);
-	headers.set('Last-Modified', object.uploaded.toUTCString());
-	return new Response('body' in object ? object.body : null, {
-		status: 'body' in object ? 200 : 304,
-		headers,
-	});
 };
