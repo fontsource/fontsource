@@ -12,7 +12,7 @@ const SizeSlider = observer(({ state$ }: SizeSliderProps) => {
 	const size = useValue(state$.size);
 
 	return (
-		<Group className={classes.wrapper} gap={12} wrap="nowrap">
+		<Group className={classes.wrapper} gap={12} visibleFrom="md" wrap="nowrap">
 			<Box className={classes.value}>
 				<Text>{size} px</Text>
 			</Box>

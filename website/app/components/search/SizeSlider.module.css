@@ -1,10 +1,6 @@
 /* SideSlider */
 
 .wrapper {
-	@media not (--gt-md) {
-		display: none;
-	}
-
 	padding: 0 30px;
 	min-height: 54px;
 

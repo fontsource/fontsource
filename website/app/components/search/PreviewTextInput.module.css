@@ -1,9 +1,5 @@
 /* PreviewTextInput */
 .wrapper {
-	@media not (--gt-sm) {
-		display: none;
-	}
-
 	padding: 0 24px;
 
 	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));

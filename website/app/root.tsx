@@ -103,7 +103,7 @@ import {
 } from 'react-router';
 
 import { ErrorBoundary as ErrorBoundaryComponent } from '@/components/ErrorBoundary';
-import { AppShell } from '@/components/layout/AppShell';
+import { AppShell, SkipLink } from '@/components/layout/AppShell';
 import { CollectionsProvider } from '@/features/collections/CollectionsProvider';
 import { CurrentProjectProvider } from '@/features/projects/CurrentProjectProvider';
 import notificationClasses from '@/styles/notifications.module.css';
@@ -193,26 +193,31 @@ export const Layout = ({ children }: LayoutProps) => {
 				/>
 			</head>
 			<body>
-				<MantineProvider theme={theme} withGlobalClasses={false}>
-					<ReactRouterProvider>
-						<Notifications
-							position="bottom-right"
-							containerWidth={520}
-							zIndex={1000}
-							transitionDuration={0}
-							allowDragDismiss={false}
-							allowScrollDismiss={false}
-							classNames={{ root: notificationClasses.container }}
-						/>
-						<CollectionsProvider>
-							<CurrentProjectProvider>
-								<AppShell>{children}</AppShell>
-							</CurrentProjectProvider>
-						</CollectionsProvider>
-					</ReactRouterProvider>
-					<ScrollRestoration />
-					<Scripts />
-				</MantineProvider>
+				<SkipLink />
+				{/* React preserves styles directly under body during hydration recovery.
+				    Keep Mantine's styles in the subtree React replaces. */}
+				<div style={{ display: 'contents' }}>
+					<MantineProvider theme={theme}>
+						<ReactRouterProvider>
+							<Notifications
+								position="bottom-right"
+								containerWidth={520}
+								zIndex={1000}
+								transitionDuration={0}
+								allowDragDismiss={false}
+								allowScrollDismiss={false}
+								classNames={{ root: notificationClasses.container }}
+							/>
+							<CollectionsProvider>
+								<CurrentProjectProvider>
+									<AppShell>{children}</AppShell>
+								</CurrentProjectProvider>
+							</CollectionsProvider>
+						</ReactRouterProvider>
+						<ScrollRestoration />
+						<Scripts />
+					</MantineProvider>
+				</div>
 			</body>
 		</html>
 	);

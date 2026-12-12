@@ -8,14 +8,17 @@ interface AppShellProps {
 	children: React.ReactNode;
 }
 
+export const SkipLink = () => (
+	<a className={classes.skipLink} href="#main-content">
+		Skip to content
+	</a>
+);
+
 export const AppShell = ({ children }: AppShellProps) => {
 	const isNotHome = useLocation().pathname !== '/';
 
 	return (
 		<>
-			<a className={classes.skipLink} href="#main-content">
-				Skip to content
-			</a>
 			<Header />
 			<main id="main-content" tabIndex={-1}>
 				{children}

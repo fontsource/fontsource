@@ -11,12 +11,6 @@
 	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
 }
 
-.viewOptions {
-	@media not (--gt-sm) {
-		display: none;
-	}
-}
-
 .control {
 	border-radius: 6px;
 
