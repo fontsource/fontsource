@@ -57,17 +57,7 @@ const processorIdentity = async () => {
 	for (const path of paths) {
 		hash.update(sha256(await readFile(join(ROOT, path))));
 	}
-	const digest = hash.digest('hex');
-
-	// Preserve the published IDs from 83d429872a only for its byte-identical
-	// processor. Remove this bridge after the next processor-wide rebuild.
-	if (
-		digest ===
-		'730aff7e2e6e5479cf6ba40c4fca0441360997ecfb7ed2a9ba47a5224772bcd2'
-	) {
-		return '26276b5d097c92ee4c9af488a896d7fa7771421b7054af9fabdd69a0d9f3a506';
-	}
-	return digest;
+	return hash.digest('hex');
 };
 
 const readManifest = async (path: string) => {
