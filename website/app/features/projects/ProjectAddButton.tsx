@@ -30,8 +30,8 @@ const ProjectAddButton = ({ displayName, familyId }: ProjectAddButtonProps) => {
 	);
 
 	const addItem = () => {
-		const result = store.addItem({ familyId });
-		if (result !== 'added' && result !== 'full') {
+		const result = store.addFamilies([familyId]);
+		if (!result || result.existingCount) {
 			return;
 		}
 
@@ -46,7 +46,7 @@ const ProjectAddButton = ({ displayName, familyId }: ProjectAddButtonProps) => {
 			renderNotification: () => (
 				<div className={classes.toast}>
 					<span>
-						{result === 'added' ? (
+						{result.addedCount ? (
 							<>
 								<strong>{displayName}</strong> added to your font set.
 							</>
@@ -55,7 +55,7 @@ const ProjectAddButton = ({ displayName, familyId }: ProjectAddButtonProps) => {
 						)}
 					</span>
 					<div>
-						{result === 'added' && (
+						{result.addedCount > 0 && (
 							<button
 								type="button"
 								onClick={() => {
