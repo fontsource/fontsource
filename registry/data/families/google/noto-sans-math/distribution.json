@@ -1,21 +1,5 @@
 {
-	"characters": {
-		"defaultSubset": "latin",
-		"subsets": [
-			{
-				"definition": "cyrillic",
-				"id": "cyrillic"
-			},
-			{
-				"definition": "latin",
-				"id": "latin"
-			},
-			{
-				"definition": "math",
-				"id": "math"
-			}
-		]
-	},
+	"characters": "all",
 	"static": [
 		{
 			"style": "normal",

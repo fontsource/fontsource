@@ -7,10 +7,6 @@
 				"id": "latin"
 			},
 			{
-				"definition": "latin-ext",
-				"id": "latin-ext"
-			},
-			{
 				"definition": "telugu",
 				"id": "telugu"
 			}

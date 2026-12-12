@@ -1,0 +1,1 @@
+IBM Plex Sans TC brings the open shapes of Plex Sans into mixed Traditional Chinese and Latin text. Its eight weights include a Text cut for giving dense characters a little more presence without moving up to Medium.

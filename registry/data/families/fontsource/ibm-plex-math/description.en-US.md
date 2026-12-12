@@ -1,0 +1,1 @@
+IBM Plex Math carries the Plex family into mathematical typesetting. Its growing delimiters can frame a tall fraction or a matrix while smaller characters sit above and below the line in exponents and indices.

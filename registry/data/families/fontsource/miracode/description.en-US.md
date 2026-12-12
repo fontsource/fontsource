@@ -1,0 +1,1 @@
+Miracode traces the pixels of Monocraft with straight lines and curves. The angular outlines keep a hint of the original grid, while tails and serifs help narrow letters such as i and l fill a full column.

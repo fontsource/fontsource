@@ -1,0 +1,1 @@
+Designed in Seattle for command-line interfaces, Server Mono keeps every character on a predictable grid. Its single weight comes with a slanted companion for emphasis without changing the length of a line.

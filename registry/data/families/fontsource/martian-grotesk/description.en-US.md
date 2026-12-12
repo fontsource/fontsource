@@ -1,0 +1,1 @@
+Roman Shamin drew Martian Grotesk as a proportional companion to Martian Mono. Its letters can narrow to fit a label or stretch to twice their normal width for a headline, independently of their weight.

@@ -1,11 +1,11 @@
 {
 	"fontFiles": {
 		"repository": "fontsource/font-files",
-		"revision": "8d43b4d24a9be5cb5e958cb21cc0345df7bb542f"
+		"revision": "010063ffdefa2dc5d6402df13eeff6256d2e0fb8"
 	},
 	"googleFonts": {
 		"repository": "google/fonts",
-		"revision": "4662aa00aa3cbe69de11428b65ead922c2ab9683"
+		"revision": "97b86ff6f36da243cc5de16185f9e82eebec2970"
 	},
 	"googleIcons": {
 		"repository": "google/material-design-icons",

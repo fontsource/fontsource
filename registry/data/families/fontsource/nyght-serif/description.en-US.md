@@ -1,0 +1,1 @@
+Maksym Kobuzan pairs sweeping curves with blade-like serifs and spurs in Nyght Serif. The contrast grows especially striking in the steep italics. Alongside its extended Latin alphabet, the family includes Ukrainian Cyrillic.

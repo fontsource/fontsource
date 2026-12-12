@@ -1,0 +1,1 @@
+Selçuk Çukur drew Obvia around the repeated circles and straight strokes of a geometric sans. Its proportional spacing distinguishes it from the companion Obvia Mono, even when the two are set at the same weight.

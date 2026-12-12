@@ -1,0 +1,1 @@
+Ahmed Hatem built Ioskeley Mono on Iosevka, giving the lowercase a distinctive single-storey g. This normal-width edition pairs upright and italic faces across ten weights, including a SemiLight between Light and Regular.

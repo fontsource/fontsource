@@ -1,0 +1,1 @@
+Source Han Serif brings the contrasting strokes and triangular terminals of East Asian book typography to a variable family. The Japanese-default edition includes regional forms for Chinese and Korean alongside Latin, Greek and Cyrillic letters.
