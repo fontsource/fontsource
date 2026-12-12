@@ -21,50 +21,20 @@ const MIN_SUPPORTED_CDN_MAJOR = 5;
 const normalizeVersion = (version: string): string =>
 	version.replace(VERSION_PREFIX_PATTERN, '');
 
-/**
- * Normalises, deduplicates, and sorts a version list in descending semver order.
- * Versions that do not match the exact `MAJOR.MINOR.PATCH` format are discarded.
- */
-const sortVersionsDesc = (versions: readonly string[]): string[] => {
-	const seen = new Set<string>();
+// Metadata includes prereleases; floating CDN tags resolve to stable versions only.
+const sortVersionsDesc = (
+	versions: readonly string[],
+	pattern = EXACT_VERSION_PATTERN,
+) =>
+	[
+		...new Set(
+			versions.map(normalizeVersion).filter((value) => pattern.test(value)),
+		),
+	].sort((left, right) => compareVersions(right, left));
 
-	return versions
-		.map(normalizeVersion)
-		.filter((value) => EXACT_VERSION_PATTERN.test(value))
-		.filter((value) => {
-			if (seen.has(value)) {
-				return false;
-			}
-
-			seen.add(value);
-			return true;
-		})
-		.sort((left, right) => compareVersions(right, left));
-};
-
-/**
- * Normalises, deduplicates, and sorts the published version list for metadata
- * responses. Unlike `sortVersionsDesc`, this retains prerelease entries so the
- * public `/v1/version` payload matches the published registry.
- */
 export const sortPublishedVersionsDesc = (
 	versions: readonly string[],
-): string[] => {
-	const seen = new Set<string>();
-
-	return versions
-		.map(normalizeVersion)
-		.filter((value) => PUBLISHED_VERSION_PATTERN.test(value))
-		.filter((value) => {
-			if (seen.has(value)) {
-				return false;
-			}
-
-			seen.add(value);
-			return true;
-		})
-		.sort((left, right) => compareVersions(right, left));
-};
+): string[] => sortVersionsDesc(versions, PUBLISHED_VERSION_PATTERN);
 
 /** Returns true when `version` is an exact `MAJOR.MINOR.PATCH` string. */
 export const isPinnedVersion = (version: string): boolean =>
