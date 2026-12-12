@@ -8,12 +8,11 @@ export interface SearchableSymbol {
 }
 
 const symbolSearchSchema = {
-	key: 'string',
 	name: 'string',
 } as const;
 
 interface SymbolSearchDocument {
-	key: string;
+	id: string;
 	name: string;
 }
 
@@ -32,7 +31,7 @@ export const createSymbolSearch = (
 ): SymbolSearchIndex => {
 	const database = create({ schema: symbolSearchSchema });
 	const documents = symbols.map((symbol) => ({
-		key: getSymbolSearchKey(symbol),
+		id: getSymbolSearchKey(symbol),
 		name: normalizeSearchValue(symbol.name),
 	}));
 
@@ -48,7 +47,7 @@ export const searchSymbolCatalog = (
 ) => {
 	const trimmed = query.trim();
 	if (!trimmed) {
-		return index.documents.map((document) => document.key);
+		return index.documents.map((document) => document.id);
 	}
 
 	const enteredCharacter = Array.from(trimmed);
@@ -96,10 +95,10 @@ export const searchSymbolCatalog = (
 				match.rank !== undefined,
 		)
 		.sort((left, right) => left.rank - right.rank)
-		.map((match) => match.document);
+		.map((match) => match.document.id);
 
 	if (normalized.length < 3) {
-		return directMatches.map((document) => document.key);
+		return directMatches;
 	}
 
 	const results = search(index.database, {
@@ -114,9 +113,6 @@ export const searchSymbolCatalog = (
 	}
 
 	return Array.from(
-		new Set([
-			...directMatches.map((document) => document.key),
-			...results.hits.map((hit) => hit.document.key),
-		]),
+		new Set([...directMatches, ...results.hits.map((hit) => hit.id)]),
 	);
 };
