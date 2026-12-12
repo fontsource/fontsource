@@ -54,6 +54,10 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			}),
 		);
 		const [first] = await buildArtifacts(['abel'], { inputs, out });
+		// Retire with the website-only processorIdentity bridge.
+		expect(first.artifact).toBe(
+			'08501d7c6f17756f32ced7c933c7b5f95b4c159269b5f903bfc0b27e1d95b5cb',
+		);
 		expect(first.files.some((file) => file.path.endsWith('.woff2'))).toBe(true);
 		expect(first.manifest.faces).toMatchObject([
 			{ weight: 400, style: 'normal', unicodeRange: 'U+41-42' },

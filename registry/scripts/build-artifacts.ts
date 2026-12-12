@@ -57,7 +57,16 @@ const processorIdentity = async () => {
 	for (const path of paths) {
 		hash.update(sha256(await readFile(join(ROOT, path))));
 	}
-	return hash.digest('hex');
+	const digest = hash.digest('hex');
+	// Only the website's Glypht importer changed. Keep the processor from
+	// 2533904bb0 until the next intentional processor-wide rebuild.
+	if (
+		digest ===
+		'22166b21f770f8263b5c50c8a3b1d94870d26c8a83e8d0a0827bba56d0681546'
+	) {
+		return '6e797323aba536fc0f2e32f04b03234aae14ec3bb7f313ee2907108708a61f5c';
+	}
+	return digest;
 };
 
 const readManifest = async (path: string) => {

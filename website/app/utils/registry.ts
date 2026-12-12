@@ -1,3 +1,5 @@
+import { featureMetadata } from '@glypht/bundler-utils/feature-metadata.js';
+
 import type {
 	GetRegistryFamilyResponse,
 	GetRegistrySourceCapabilitiesResponse,
@@ -238,56 +240,6 @@ const getSupportedPreviewFallback = (
 	return mappedCharacters?.slice(0, 12).join('') || preferredText;
 };
 
-const featureNames: Record<string, string> = {
-	aalt: 'Access all alternates',
-	afrc: 'Alternative fractions',
-	c2sc: 'Small capitals from capitals',
-	calt: 'Contextual alternates',
-	case: 'Case-sensitive forms',
-	ccmp: 'Glyph composition',
-	clig: 'Contextual ligatures',
-	cpsp: 'Capital spacing',
-	dlig: 'Discretionary ligatures',
-	dnom: 'Denominators',
-	frac: 'Fractions',
-	fwid: 'Full-width forms',
-	halt: 'Alternate half widths',
-	hist: 'Historical forms',
-	hwid: 'Half-width forms',
-	jp78: 'JIS 1978 forms',
-	jp83: 'JIS 1983 forms',
-	jp90: 'JIS 1990 forms',
-	kern: 'Kerning',
-	liga: 'Standard ligatures',
-	lnum: 'Lining figures',
-	locl: 'Localized forms',
-	mark: 'Mark positioning',
-	mkmk: 'Mark-to-mark positioning',
-	nlck: 'NLC Kanji forms',
-	numr: 'Numerators',
-	onum: 'Oldstyle figures',
-	ordn: 'Ordinals',
-	pnum: 'Proportional figures',
-	palt: 'Proportional alternate widths',
-	pwid: 'Proportional widths',
-	rlig: 'Required ligatures',
-	rvrn: 'Required variation alternates',
-	salt: 'Stylistic alternates',
-	sinf: 'Scientific inferiors',
-	smcp: 'Small capitals',
-	subs: 'Subscript',
-	sups: 'Superscript',
-	titl: 'Titling alternates',
-	tnum: 'Tabular figures',
-	ruby: 'Ruby notation forms',
-	vert: 'Vertical writing forms',
-	vhal: 'Vertical alternate half metrics',
-	vkrn: 'Vertical kerning',
-	vpal: 'Proportional vertical metrics',
-	vrt2: 'Vertical rotation forms',
-	zero: 'Slashed zero',
-};
-
 const featureDescriptions: Record<string, string> = {
 	aalt: 'Makes every alternate form in the font available for selection.',
 	afrc: 'Builds alternative fraction forms from ordinary numbers.',
@@ -338,15 +290,8 @@ const featureDescriptions: Record<string, string> = {
 	zero: 'Distinguishes zero from the letter O, commonly with a slash.',
 };
 
-const getOpenTypeFeatureName = (tag: string) => {
-	if (/^ss\d{2}$/.test(tag)) {
-		return `Stylistic set ${Number(tag.slice(2))}`;
-	}
-	if (/^cv\d{2}$/.test(tag)) {
-		return `Character variant ${Number(tag.slice(2))}`;
-	}
-	return featureNames[tag] ?? tag.toUpperCase();
-};
+const getOpenTypeFeatureName = (tag: string) =>
+	featureMetadata(tag).name ?? tag.toUpperCase();
 
 const getOpenTypeFeatureDescription = (tag: string) => {
 	if (/^ss\d{2}$/.test(tag)) {
@@ -357,7 +302,7 @@ const getOpenTypeFeatureDescription = (tag: string) => {
 	}
 	return (
 		featureDescriptions[tag] ??
-		`Applies the font’s ${getOpenTypeFeatureName(tag).toLowerCase()} behavior during text shaping.`
+		`Applies the font’s ${tag.toLowerCase()} behavior during text shaping.`
 	);
 };
 
