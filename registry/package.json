@@ -14,15 +14,15 @@
 		"check:font-files": "pnpm --filter '@fontsource-utils/core' build && node scripts/check-font-files.ts"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "^3.1090.0",
+		"@aws-sdk/client-s3": "^3.1189.0",
 		"@fontsource-utils/core": "workspace:*",
 		"@fontsource-utils/publish": "workspace:*",
 		"consola": "^3.1.0",
-		"csv-parse": "^7.0.1",
-		"fastq": "^1.20.1",
-		"protobufjs": "8.7.1",
-		"turndown": "7.2.4",
-		"zod": "4.6.5"
+		"csv-parse": "^7.0.3",
+		"fastq": "^1.20.3",
+		"protobufjs": "8.8.1",
+		"turndown": "7.2.5",
+		"zod": "4.6.7"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:node24",
