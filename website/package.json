@@ -23,7 +23,7 @@
 		"@fontsource-variable/ibm-plex-sans": "^5.3.1",
 		"@fontsource-variable/source-code-pro": "^5.3.2",
 		"@glypht/bundler-utils": "1.0.0",
-		"@legendapp/state": "3.0.0-beta.47",
+		"@legendapp/state": "3.0.0-beta.48",
 		"@mantine/code-highlight": "^9.9.1",
 		"@mantine/core": "^9.9.1",
 		"@mantine/dropzone": "^9.9.1",
