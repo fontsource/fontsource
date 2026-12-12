@@ -6,52 +6,29 @@ import { getChanged } from './changed';
 import type { BumpFlags, BumpObject, ChangedList } from './types';
 import { mergeFlags, writeUpdate } from './utils';
 
-export const isValidBumpArg = (bumpArg: string): boolean => {
-	const validBumpArgs = new Set(['patch', 'minor', 'major', 'from-package']);
+const isIncrement = (value: string) =>
+	value === 'major' || value === 'minor' || value === 'patch';
 
-	// If it isn't a bumpArg in the set and isn't a semver version number
-	if (!validBumpArgs.has(bumpArg) && !semver.valid(bumpArg)) {
-		return false;
-	}
-	return true;
-};
+export const isValidBumpArg = (bumpArg: string): boolean =>
+	isIncrement(bumpArg) ||
+	bumpArg === 'from-package' ||
+	semver.valid(bumpArg) !== null;
 
 export const bumpValue = (
 	oldVersion: string,
 	bumpArg: string,
 ): string | false => {
-	// Check if valid semver version and if invalid return false
-	const arr = semver.valid(oldVersion)?.split('.');
-	if (arr) {
-		if (bumpArg === 'patch') {
-			const newNum = Number(arr[2]) + 1;
-			arr[2] = String(newNum);
-			return arr.join('.');
-		}
-		if (bumpArg === 'minor') {
-			const newNum = Number(arr[1]) + 1;
-			arr[1] = String(newNum);
-			arr[2] = '0';
-			return arr.join('.');
-		}
-		if (bumpArg === 'major') {
-			const newNum = Number(arr[0]) + 1;
-			arr[0] = String(newNum);
-			arr[1] = '0';
-			arr[2] = '0';
-			return arr.join('.');
-		}
-		if (bumpArg === 'from-package') {
-			return arr.join('.');
-		}
-		// Else just return number version
-		if (semver.valid(bumpArg)) {
-			return bumpArg;
-		}
-
+	const version = semver.valid(oldVersion);
+	if (!version) {
 		return false;
 	}
-	return false;
+	if (isIncrement(bumpArg)) {
+		return semver.inc(version, bumpArg) ?? false;
+	}
+	if (bumpArg === 'from-package') {
+		return version;
+	}
+	return semver.valid(bumpArg) ? bumpArg : false;
 };
 
 export const bumpPackages = async (diff: ChangedList, version: string) => {

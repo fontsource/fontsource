@@ -45,6 +45,12 @@ describe('bump values', () => {
 		expect(newVersion2).toBe('2.0.0');
 	});
 
+	it('promotes prereleases without leaving identifier fragments', () => {
+		expect(bumpValue('1.2.3-beta.1', 'patch')).toBe('1.2.3');
+		expect(bumpValue('1.2.0-beta.1', 'minor')).toBe('1.2.0');
+		expect(bumpValue('2.0.0-rc.1', 'major')).toBe('2.0.0');
+	});
+
 	it('version number', () => {
 		const newVersion = bumpValue('1.0.0', '2.5.1');
 		expect(newVersion).toBe('2.5.1');
