@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { glob, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, glob, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -152,6 +152,7 @@ export async function buildArtifacts(
 	const upload = storage?.upload;
 	const context = createFontContext();
 	const completed: PreparedArtifact[] = [];
+	const pointers: Record<string, string> = {};
 	const failed: string[] = [];
 	try {
 		for (const id of [...new Set(ids)].sort()) {
@@ -233,10 +234,11 @@ export async function buildArtifacts(
 						`[artifacts] Ready ${id} ${kind}: ${manifest.files.length} files`,
 					);
 				}
-				const path = resolve(options.out, pointer);
-				await mkdir(dirname(path), { recursive: true });
-				await writeFile(path, body);
+				pointers[id] = artifact;
 				if (!options.stage) {
+					const path = resolve(options.out, pointer);
+					await mkdir(dirname(path), { recursive: true });
+					await writeFile(path, body);
 					await upload?.(pointer, body, 'application/json', true);
 				}
 			} catch (error) {
@@ -253,13 +255,23 @@ export async function buildArtifacts(
 	if (failed.length) {
 		throw new Error(`Failed artifact families: ${failed.join(', ')}`);
 	}
+	// A failed shard must not hand off even the families it finished.
 	if (options.stage) {
-		// Hand off just the completed pointers, never font bytes. A failed shard
-		// must not expose even the families it finished before failing.
-		const pointers = Object.fromEntries(
-			completed.map(({ id, artifact }) => [id, artifact]),
-		);
 		await writeFile(options.stage, JSON.stringify(pointers));
+	}
+	if (import.meta.main && process.env.GITHUB_STEP_SUMMARY) {
+		const built = Object.entries(pointers).map(
+			([id, artifact]) => `- ${id}: ${artifact}`,
+		);
+		await appendFile(
+			process.env.GITHUB_STEP_SUMMARY,
+			[
+				`Verified ${ids.length} families at \`${revision}\` (upload=${Boolean(options.upload)}).`,
+				`Built ${built.length} family artifacts:`,
+				...built,
+				'',
+			].join('\n'),
+		);
 	}
 	return completed;
 }

@@ -40,13 +40,7 @@ import {
 	subsetDefinitionSchema,
 	taxonomySchema,
 } from './schema.ts';
-import {
-	canonicalJson,
-	compareStrings,
-	readJson,
-	readJsonIfExists,
-	sha256,
-} from './shared.ts';
+import { canonicalJson, compareStrings, sha256 } from './shared.ts';
 import {
 	listFamilyKeys,
 	listFiles,
@@ -63,7 +57,7 @@ const logger = consola.withTag('registry');
 
 interface ArchiveFile {
 	path: string;
-	bytes: Uint8Array;
+	bytes: Buffer;
 	size: number;
 	sha256: string;
 }
@@ -79,17 +73,6 @@ interface SourceFile {
 const createJsonFile = (path: string, value: unknown): ArchiveFile => {
 	const bytes = Buffer.from(canonicalJson(value));
 	return { path, bytes, size: bytes.byteLength, sha256: sha256(bytes) };
-};
-
-const readTextIfExists = async (path: string): Promise<string | undefined> => {
-	try {
-		return await readFile(path, 'utf8');
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-			return undefined;
-		}
-		throw error;
-	}
 };
 
 const sourceCapabilities = (source: FamilySource) =>
@@ -171,14 +154,19 @@ const createArchivePlan = async (
 			return { path, bytes, size: bytes.byteLength, sha256: sha256(bytes) };
 		}),
 	);
+	// Use exactly the bytes hashed for the manifest, including optional files.
+	const files = new Map(registry.map(({ path, bytes }) => [path, bytes]));
+	const text = (path: string) => files.get(path)?.toString('utf8');
+	const json = (path: string): unknown => {
+		const value = text(path);
+		return value === undefined ? undefined : JSON.parse(value);
+	};
 	const familyKeys = await listFamilyKeys(root);
 	const subsetIds = await listSubsetIds(root);
 	const replacements = replacementRegistrySchema.parse(
-		await readJson(join(root, 'replacements.json')),
+		json('replacements.json'),
 	);
-	const familyTags = familyTagsSchema.parse(
-		await readJson(join(root, 'family-tags.json')),
-	);
+	const familyTags = familyTagsSchema.parse(json('family-tags.json'));
 	const curatedTags = new Map<string, string[]>();
 	for (const [tag, ids] of Object.entries(familyTags)) {
 		for (const id of ids) {
@@ -187,9 +175,7 @@ const createArchivePlan = async (
 			curatedTags.set(id, tags);
 		}
 	}
-	const languages = languageCatalogSchema.parse(
-		await readJson(join(root, 'languages.json')),
-	);
+	const languages = languageCatalogSchema.parse(json('languages.json'));
 	const getLanguageDirection = (
 		language: (typeof languages)[string],
 	): 'ltr' | 'rtl' => {
@@ -210,24 +196,18 @@ const createArchivePlan = async (
 			sampleText: language.sampleText,
 		}))
 		.toSorted((left, right) => compareStrings(left.id, right.id));
-	const subsets = await Promise.all(
-		subsetIds.map(async (id) => {
-			const subset = subsetDefinitionSchema.parse(
-				await readJson(join(root, 'subsets', `${id}.json`)),
-			);
-			return createJsonFile(
-				`subsets/${id}.json`,
-				RegistrySubsetSchema.parse({
-					id,
-					ranges: subset.ranges,
-					slices: subset.slices?.map((slice) => ({
-						id: slice.id,
-						ranges: slice.ranges,
-					})),
-				}),
-			);
-		}),
-	);
+	const subsets = subsetIds.map((id) => {
+		const path = `subsets/${id}.json`;
+		const subset = subsetDefinitionSchema.parse(json(path));
+		return createJsonFile(
+			path,
+			RegistrySubsetSchema.parse({
+				id,
+				ranges: subset.ranges,
+				slices: subset.slices?.map(({ id, ranges }) => ({ id, ranges })),
+			}),
+		);
+	});
 
 	const previousViews = new Map(
 		previous?.views.map((file) => [file.path, file.sha256]),
@@ -245,11 +225,9 @@ const createArchivePlan = async (
 	const symbolViews: ArchiveFile[] = [];
 	for (const familyKey of familyKeys) {
 		const [provider, id] = familyKey.split('/') as [string, string];
-		const directory = join(root, 'families', familyKey);
-		const family = familySchema.parse(
-			await readJson(join(directory, 'family.json')),
-		);
-		const iconsValue = await readJsonIfExists(join(directory, 'icons.json'));
+		const directory = `families/${familyKey}`;
+		const family = familySchema.parse(json(`${directory}/family.json`));
+		const iconsValue = json(`${directory}/icons.json`);
 		const icons = iconsValue ? familyIconsSchema.parse(iconsValue) : undefined;
 		if (icons) {
 			symbolViews.push(
@@ -260,7 +238,7 @@ const createArchivePlan = async (
 			);
 		}
 		const distribution = familyDistributionSchema.parse(
-			await readJson(join(directory, 'distribution.json')),
+			json(`${directory}/distribution.json`),
 		);
 		const publicDistribution = {
 			...resolveDistributionSources(distribution, family, id),
@@ -312,11 +290,9 @@ const createArchivePlan = async (
 			}
 			return { ...common, type: 'static' as const, weight };
 		});
-		const [description, article, licenseText] = await Promise.all([
-			readTextIfExists(join(directory, 'description.en-US.md')),
-			readTextIfExists(join(directory, 'article.en-US.md')),
-			readFile(join(directory, 'license.txt'), 'utf8'),
-		]);
+		const description = text(`${directory}/description.en-US.md`);
+		const article = text(`${directory}/article.en-US.md`);
+		const licenseText = text(`${directory}/license.txt`);
 		const publicFamily = {
 			id,
 			family: family.family,
@@ -445,12 +421,8 @@ const createArchivePlan = async (
 			source.capabilities,
 		),
 	);
-	const axes = axisRegistrySchema.parse(
-		await readJson(join(root, 'axes.json')),
-	);
-	const taxonomy = taxonomySchema.parse(
-		await readJson(join(root, 'taxonomy.json')),
-	);
+	const axes = axisRegistrySchema.parse(json('axes.json'));
+	const taxonomy = taxonomySchema.parse(json('taxonomy.json'));
 	const views = [
 		createJsonFile(
 			'families.json',
