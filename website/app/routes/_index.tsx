@@ -31,9 +31,8 @@ import {
 } from '@/utils/algolia-client';
 import { ogMeta } from '@/utils/meta';
 import {
-	attributesToRetrieve,
+	catalogSearchParameters,
 	createPageSearchState,
-	hitsPerPage,
 	routing,
 	type SearchProps,
 } from '@/utils/search-config';
@@ -89,7 +88,6 @@ export function CatalogSearchPage() {
 		hasCollectionFilter,
 		serverState,
 		serverUrl,
-		previews,
 		languages,
 		taxonomy,
 	} = useLoaderData<SearchProps>();
@@ -135,10 +133,7 @@ export function CatalogSearchPage() {
 				routing={routing(serverUrl, state$, discovery, navigateSearch)}
 				future={{ preserveSharedStateOnUnmount: true }}
 			>
-				<Configure
-					attributesToRetrieve={attributesToRetrieve}
-					hitsPerPage={hitsPerPage}
-				/>
+				<Configure {...catalogSearchParameters} />
 				{discovery && (
 					<ContentHeader
 						title={discovery.heading}
@@ -159,11 +154,7 @@ export function CatalogSearchPage() {
 					</Box>
 				</Box>
 				<Box className={classes.container}>
-					<InfiniteHits
-						state$={state$}
-						previews={previews}
-						languages={languages}
-					/>
+					<InfiniteHits state$={state$} languages={languages} />
 					<ScrollToTop containerId="#hits" targetRef={searchRef} />
 				</Box>
 			</InstantSearch>

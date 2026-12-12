@@ -25,7 +25,6 @@ import type { ListRegistryLanguagesResponse } from '@/generated/api';
 import type { FontPreview } from '@/utils/font-summary';
 import {
 	getPreviewText,
-	getRecommendedPreviewLanguage,
 	getRecommendedPreviewText,
 } from '@/utils/language/language';
 import { previewText } from '@/utils/preview-text';
@@ -37,7 +36,7 @@ interface AlgoliaMetadata extends BaseHit {
 	objectID: string;
 	family: string;
 	defSubset: string;
-	languageIds?: string[];
+	preview?: FontPreview;
 	category: string;
 	variable: boolean;
 }
@@ -46,7 +45,6 @@ interface HitComponentProps {
 	languageSample?: string;
 	languages: ListRegistryLanguagesResponse;
 	previewLanguageId?: string;
-	preview?: FontPreview;
 	state$: SearchState;
 	hit: AlgoliaMetadata;
 	eagerStylesheet?: boolean;
@@ -54,7 +52,6 @@ interface HitComponentProps {
 
 interface InfiniteHitsProps {
 	languages: ListRegistryLanguagesResponse;
-	previews: Record<string, FontPreview>;
 	state$: SearchState;
 }
 
@@ -125,7 +122,6 @@ const HitComponent = observer(
 		eagerStylesheet,
 		hit,
 		state$,
-		preview,
 		languageSample,
 		languages,
 		previewLanguageId,
@@ -133,29 +129,28 @@ const HitComponent = observer(
 		const display = useValue(state$.display);
 		const size = useValue(state$.size);
 
-		// Change preview text if hit.defSubset is not latin or if it's an ico
-		const isNotLatin =
+		// Latin presets may not render in other scripts or in symbol fonts.
+		const needsFontSample =
 			hit.defSubset !== 'latin' ||
 			hit.category === 'icons' ||
 			hit.category === 'other';
 
 		const font = {
-			...preview,
+			...hit.preview,
 			id: hit.objectID,
 			family: hit.family,
 			defSubset: hit.defSubset,
 			category: hit.category,
 			variable: hit.variable,
-			languages: hit.languageIds,
 		};
 
 		const customText = useValue(state$.preview.customValue);
 		const preset = useValue(state$.preview.presetValue);
 		const usesRecommended = Boolean(
-			preview?.sampleText ||
-				preview?.previewSubset ||
-				getRecommendedPreviewLanguage(font, languages) ||
-				isNotLatin,
+			font.sampleText ||
+				font.previewSubset ||
+				font.primaryLanguage ||
+				needsFontSample,
 		);
 
 		const chosenPreset =
@@ -225,7 +220,7 @@ const LoadingRow = ({ display, previewHeight }: LoadingPlaceholderProps) => (
 );
 
 const InfiniteHits = observer((props: InfiniteHitsProps) => {
-	const { state$, previews, languages } = props;
+	const { state$, languages } = props;
 	const collectionsStore = useCollectionsStore();
 	const collectionId = useValue(state$.collectionId);
 	const collections = useValue(collectionsStore.getCollections);
@@ -471,7 +466,6 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 													key={hit.objectID}
 													state$={state$}
 													hit={hit}
-													preview={previews[hit.objectID]}
 													eagerStylesheet={
 														virtualRow.index === 0 &&
 														hitIndex < eagerStylesheetCount
@@ -499,7 +493,6 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 								key={hit.objectID}
 								state$={state$}
 								hit={hit}
-								preview={previews[hit.objectID]}
 								eagerStylesheet={index < eagerStylesheetCount}
 							/>
 						))}

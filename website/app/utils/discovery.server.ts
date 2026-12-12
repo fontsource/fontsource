@@ -1,5 +1,4 @@
 import {
-	type GetRegistryTaxonomyResponse,
 	getRegistryTaxonomy,
 	type ListRegistryFamiliesResponse,
 	listPublishedPackages,
@@ -7,11 +6,6 @@ import {
 } from '@/generated/api';
 import { DEFAULT_SEARCH_INDEX, searchClient } from '@/utils/algolia-client';
 import { getDiscoveryPages } from '@/utils/discovery';
-
-export interface DiscoveryRegistry {
-	families: ListRegistryFamiliesResponse;
-	taxonomy: GetRegistryTaxonomyResponse;
-}
 
 export const loadDiscoveryData = async (signal?: AbortSignal) => {
 	// Reuse search facets for shipped subset routes; registry describes source coverage.
@@ -68,6 +62,6 @@ export const loadDiscoveryData = async (signal?: AbortSignal) => {
 		pages: getDiscoveryPages(counts, taxonomy),
 		catalogFamilies,
 		familiesByTag,
-		registry: { families, taxonomy },
+		taxonomy,
 	};
 };

@@ -1,4 +1,4 @@
-const ALGOLIA_CACHE_KEY_PREFIX = 'algolia:ssr:search-v3';
+const ALGOLIA_CACHE_KEY_PREFIX = 'algolia:ssr:search-v4';
 
 export const buildAlgoliaCacheKey = async (
 	requestUrl: string,
