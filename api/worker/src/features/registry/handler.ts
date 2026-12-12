@@ -4,33 +4,13 @@ import { z } from 'zod';
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { RegistryQuerySchema } from '../../schemas/registry.ts';
-import { toHttpDate } from '../../utils/cache.ts';
+import { respondWithObject } from '../../utils/cache.ts';
 import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
 
 const CurrentSnapshotSchema = z.strictObject({
 	schemaVersion: z.literal(1),
 	registryRevision: z.string().regex(/^[0-9a-f]{40}$/),
 });
-
-const respondWithObject = (
-	object: R2Object | R2ObjectBody,
-	contentType: string,
-	cachePolicy: HeadersInit,
-): Response => {
-	const headers = new Headers(cachePolicy);
-	headers.set('Content-Type', contentType);
-	headers.set('ETag', object.httpEtag);
-	const lastModified = toHttpDate(object.uploaded);
-	if (lastModified) {
-		headers.set('Last-Modified', lastModified);
-	}
-
-	if (!('body' in object)) {
-		return new Response(null, { status: 304, headers });
-	}
-
-	return new Response(object.body, { headers });
-};
 
 export const getCurrentRevision = async (
 	c: Context<AppEnv>,

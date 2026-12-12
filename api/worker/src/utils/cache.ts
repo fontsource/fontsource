@@ -16,3 +16,24 @@ export const toHttpDate = (
 
 	return date.toUTCString();
 };
+
+export const respondWithObject = (
+	object: R2Object | R2ObjectBody,
+	contentType: string,
+	cachePolicy: HeadersInit,
+	filename?: string,
+): Response => {
+	const headers = new Headers(cachePolicy);
+	headers.set('Content-Type', contentType);
+	headers.set('ETag', object.httpEtag);
+	headers.set('Last-Modified', object.uploaded.toUTCString());
+
+	if (!('body' in object)) {
+		return new Response(null, { status: 304, headers });
+	}
+
+	if (filename) {
+		headers.set('Content-Disposition', `attachment; filename="${filename}"`);
+	}
+	return new Response(object.body, { headers });
+};

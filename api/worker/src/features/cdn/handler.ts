@@ -10,7 +10,6 @@ import {
 	resolveFontPackageManifest,
 } from '../../../../shared/font-package-manifest.ts';
 import type { PackageOutputManifest } from '../../../../shared/package-output.ts';
-import { toResponseBody } from '../../../../shared/response.ts';
 import { getBinaryKey, getDownloadKey } from '../../../../shared/storage.ts';
 import {
 	fetchPackageFileList,
@@ -24,7 +23,7 @@ import {
 	startDownloadBuild,
 } from '../../container/client.ts';
 import type { AppEnv } from '../../env.ts';
-import { toHttpDate } from '../../utils/cache.ts';
+import { respondWithObject } from '../../utils/cache.ts';
 import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
 import {
 	isPinnedVersion,
@@ -49,20 +48,6 @@ export type ResolvedFontRequest = { tag: ResolvedAssetTag } & (
 	| { manifest: PackageOutputManifest; metadata?: never; axes?: never }
 	| { manifest?: never; metadata: SourceFontMetadata; axes?: VariableAxes }
 );
-
-interface BinaryMetadata {
-	etag?: string;
-	lastModified?: string;
-}
-
-type StoredBinaryAsset =
-	| (BinaryMetadata & {
-			body: ReadableStream<Uint8Array> | Uint8Array;
-			state: 'body';
-	  })
-	| (BinaryMetadata & {
-			state: 'not_modified';
-	  });
 
 export const getAssetCachePolicy = (requestedVersion: string) =>
 	isPinnedVersion(requestedVersion)
@@ -114,47 +99,11 @@ export const resolveFontRequest = async (
 	return { tag, metadata, axes };
 };
 
-/**
- * Attempts to read a binary asset from R2, honouring conditional request
- * headers (`If-None-Match`, `If-Modified-Since`) via R2's built-in `onlyIf`
- * option. Returns `undefined` when the object does not exist in R2, and a
- * `not_modified` state object when the conditional check short-circuits.
- */
-const getStoredBinaryAsset = async (
-	c: Context<AppEnv>,
-	tag: Pick<ParsedFontTag, 'id' | 'isVariable' | 'version'>,
-	file: string,
-	requestHeaders?: Headers,
-): Promise<StoredBinaryAsset | undefined> =>
-	getStoredBinaryObject(c, getBinaryKey(tag, file), requestHeaders);
-
-const getStoredBinaryObject = async (
-	c: Context<AppEnv>,
-	key: string,
-	requestHeaders?: Headers,
-): Promise<StoredBinaryAsset | undefined> => {
-	const onlyIf =
-		requestHeaders &&
-		(requestHeaders.has('If-None-Match') ||
-			requestHeaders.has('If-Modified-Since'))
-			? requestHeaders
-			: undefined;
-	const existing = await c.env.FONTS.get(key, onlyIf ? { onlyIf } : undefined);
-
-	return existing
-		? existing.body === undefined
-			? {
-					state: 'not_modified',
-					etag: existing.httpEtag,
-					lastModified: toHttpDate(existing.uploaded),
-				}
-			: {
-					state: 'body',
-					body: existing.body,
-					etag: existing.httpEtag,
-					lastModified: toHttpDate(existing.uploaded),
-				}
-		: undefined;
+const getStoredBinaryObject = (c: Context<AppEnv>, key: string) => {
+	const headers = c.req.raw.headers;
+	const conditional =
+		headers.has('If-None-Match') || headers.has('If-Modified-Since');
+	return c.env.FONTS.get(key, conditional ? { onlyIf: headers } : undefined);
 };
 
 const getExtension = (
@@ -170,12 +119,6 @@ const getExtension = (
 		? (extension as keyof typeof CONTENT_TYPES)
 		: undefined;
 };
-
-const toAttachmentFilename = (
-	id: string,
-	version: string,
-	file: string,
-): string => `${id}_${version}_${file}`;
 
 const ensurePublishedPinnedAsset = async (
 	resolved: ResolvedFontRequest,
@@ -217,41 +160,6 @@ const ensurePublishedPinnedAsset = async (
 	}
 };
 
-/**
- * Builds the binary CDN response, including conditional requests and stable
- * download filenames.
- */
-const respondWithBinary = (
-	body: StoredBinaryAsset,
-	options: {
-		cachePolicy: HeadersInit;
-		contentType: keyof typeof CONTENT_TYPES;
-		filename: string;
-	},
-): Response => {
-	const headers = new Headers(options.cachePolicy);
-	headers.set('Content-Type', CONTENT_TYPES[options.contentType]);
-
-	if (body.etag) {
-		headers.set('ETag', body.etag);
-	}
-
-	if (body.lastModified) {
-		headers.set('Last-Modified', body.lastModified);
-	}
-
-	if (body.state === 'not_modified') {
-		return new Response(null, { status: 304, headers });
-	}
-
-	headers.set(
-		'Content-Disposition',
-		`attachment; filename="${options.filename}"`,
-	);
-
-	return new Response(toResponseBody(body.body), { status: 200, headers });
-};
-
 export const getDownloadAsset = async (
 	c: Context<AppEnv>,
 	id: string,
@@ -279,17 +187,17 @@ export const getDownloadAsset = async (
 		variableVersion,
 		pinned,
 	);
-	const readDownload = () =>
-		getStoredBinaryObject(c, downloadKey, c.req.raw.headers);
-	const respond = (asset: StoredBinaryAsset) =>
-		respondWithBinary(asset, {
-			cachePolicy: {
+	const readDownload = () => getStoredBinaryObject(c, downloadKey);
+	const respond = (asset: R2Object | R2ObjectBody) =>
+		respondWithObject(
+			asset,
+			CONTENT_TYPES.zip,
+			{
 				...CACHE_POLICIES.floating,
 				'Cache-Control': 'public, no-cache',
 			},
-			contentType: 'zip',
-			filename: `${id}.zip`,
-		});
+			`${id}.zip`,
+		);
 
 	const existing = await readDownload();
 	if (existing) {
@@ -383,19 +291,22 @@ export const getBinaryAsset = async (
 	const parsedTag = parseFontTag(tag);
 	const pinnedVersion = isPinnedVersion(parsedTag.version);
 
-	// Fast-path: pinned version already in R2
-	const pinned = pinnedVersion
-		? await getStoredBinaryAsset(c, parsedTag, file, c.req.raw.headers)
-		: undefined;
+	const read = (version: string) =>
+		getStoredBinaryObject(c, getBinaryKey({ ...parsedTag, version }, file));
+	const respond = (asset: R2Object | R2ObjectBody, version: string) =>
+		respondWithObject(
+			asset,
+			CONTENT_TYPES[contentType],
+			getAssetCachePolicy(parsedTag.version),
+			`${parsedTag.id}_${version}_${file}`,
+		);
 
-	if (pinned) {
-		// Exact-version requests can skip metadata resolution entirely when the
-		// object is already in R2.
-		return respondWithBinary(pinned, {
-			cachePolicy: getAssetCachePolicy(parsedTag.version),
-			contentType,
-			filename: toAttachmentFilename(parsedTag.id, parsedTag.version, file),
-		});
+	// Pinned cache hits need no catalog or manifest lookup.
+	if (pinnedVersion) {
+		const existing = await read(parsedTag.version);
+		if (existing) {
+			return respond(existing, parsedTag.version);
+		}
 	}
 
 	// Resolve version (for floating) or validate font exists (for pinned)
@@ -413,42 +324,18 @@ export const getBinaryAsset = async (
 		await ensurePublishedPinnedAsset(resolved, file, sourceFilename);
 	}
 
-	// For pinned versions, the fast-path already checked R2 and missed,
-	// so skip straight to build. For floating versions, try R2 with the resolved version.
-	const respond = (asset: StoredBinaryAsset) =>
-		respondWithBinary(asset, {
-			cachePolicy: getAssetCachePolicy(resolved.tag.requestedVersion),
-			contentType,
-			filename: toAttachmentFilename(
-				resolved.tag.id,
-				resolved.tag.version,
-				file,
-			),
-		});
-
+	const { version } = resolved.tag;
 	if (!pinnedVersion) {
-		const existing = await getStoredBinaryAsset(
-			c,
-			resolved.tag,
-			file,
-			c.req.raw.headers,
-		);
-
+		const existing = await read(version);
 		if (existing) {
-			return respond(existing);
+			return respond(existing, version);
 		}
 	}
 
 	await ensurePackageBuilt(c, resolved);
-	const built = await getStoredBinaryAsset(
-		c,
-		resolved.tag,
-		file,
-		c.req.raw.headers,
-	);
-
+	const built = await read(version);
 	if (!built) {
 		throw notFound('Not Found. File does not exist.');
 	}
-	return respond(built);
+	return respond(built, version);
 };
