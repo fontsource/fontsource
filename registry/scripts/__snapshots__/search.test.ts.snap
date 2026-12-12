@@ -1,0 +1,193 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`projects published package outputs with frozen defaults and current registry facets 1`] = `
+{
+  "both": {
+    "category": "sans-serif",
+    "classificationLabels": [
+      "Sans Serif",
+    ],
+    "classifications": [
+      "sans-serif",
+    ],
+    "defSubset": "full",
+    "designer": "Designer",
+    "displayName": "Roboto",
+    "downloadMonth": 12,
+    "family": "Roboto",
+    "languageIds": [
+      "ja_Jpan",
+      "ja_Hira",
+      "zh_Hant",
+    ],
+    "languageIndexVersion": "a014ea07a0e77dcf1e38f4ce8063f7ab9ac42b92fb517794e6b520073161f23f",
+    "lastModified": 1767225600,
+    "objectID": "roboto",
+    "randomIndex": 0,
+    "styles": [
+      "italic",
+      "normal",
+    ],
+    "subsets": [
+      "full",
+      "greek",
+    ],
+    "tagLabels": [
+      "Easy Reading",
+      "Geometric",
+    ],
+    "tags": [
+      "purpose/easy-reading",
+      "sans/geometric",
+    ],
+    "variable": true,
+    "weights": [
+      300,
+      400,
+      500,
+      600,
+      700,
+    ],
+  },
+  "mixed": {
+    "category": "sans-serif",
+    "classificationLabels": [
+      "Sans Serif",
+    ],
+    "classifications": [
+      "sans-serif",
+    ],
+    "defSubset": "latin",
+    "designer": "Designer",
+    "displayName": "Roboto",
+    "downloadMonth": 12,
+    "family": "Roboto",
+    "languageIds": [
+      "ja_Jpan",
+      "ja_Hira",
+      "zh_Hant",
+    ],
+    "languageIndexVersion": "a014ea07a0e77dcf1e38f4ce8063f7ab9ac42b92fb517794e6b520073161f23f",
+    "lastModified": 1771459200,
+    "objectID": "roboto",
+    "randomIndex": 0,
+    "styles": [
+      "italic",
+      "normal",
+    ],
+    "subsets": [
+      "cyrillic",
+      "cyrillic-ext",
+      "greek",
+      "greek-ext",
+      "latin",
+      "latin-ext",
+      "math",
+      "symbols",
+      "vietnamese",
+    ],
+    "tagLabels": [
+      "Easy Reading",
+      "Geometric",
+    ],
+    "tags": [
+      "purpose/easy-reading",
+      "sans/geometric",
+    ],
+    "variable": true,
+    "weights": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+    ],
+  },
+  "static": {
+    "category": "serif",
+    "classificationLabels": [
+      "Slab Serif",
+    ],
+    "classifications": [
+      "slab-serif",
+    ],
+    "defSubset": "full",
+    "designer": "Designer",
+    "displayName": "Roboto",
+    "downloadMonth": 12,
+    "family": "Roboto",
+    "languageIds": [
+      "ja_Jpan",
+      "ja_Hira",
+      "zh_Hant",
+    ],
+    "languageIndexVersion": "a014ea07a0e77dcf1e38f4ce8063f7ab9ac42b92fb517794e6b520073161f23f",
+    "lastModified": 1767225600,
+    "objectID": "roboto",
+    "randomIndex": 0,
+    "styles": [
+      "normal",
+    ],
+    "subsets": [
+      "full",
+    ],
+    "tagLabels": [
+      "Easy Reading",
+      "Geometric",
+    ],
+    "tags": [
+      "purpose/easy-reading",
+      "sans/geometric",
+    ],
+    "variable": false,
+    "weights": [
+      400,
+    ],
+  },
+  "variable": {
+    "category": "icons",
+    "classificationLabels": [],
+    "classifications": [],
+    "defSubset": "greek",
+    "designer": "Designer",
+    "displayName": "Roboto",
+    "downloadMonth": 12,
+    "family": "Roboto",
+    "languageIds": [
+      "ja_Jpan",
+      "ja_Hira",
+      "zh_Hant",
+    ],
+    "languageIndexVersion": "a014ea07a0e77dcf1e38f4ce8063f7ab9ac42b92fb517794e6b520073161f23f",
+    "lastModified": 1767225600,
+    "objectID": "roboto",
+    "randomIndex": 0,
+    "styles": [
+      "italic",
+    ],
+    "subsets": [
+      "greek",
+    ],
+    "tagLabels": [
+      "Easy Reading",
+      "Geometric",
+    ],
+    "tags": [
+      "purpose/easy-reading",
+      "sans/geometric",
+    ],
+    "variable": true,
+    "weights": [
+      300,
+      400,
+      500,
+      600,
+      700,
+    ],
+  },
+}
+`;

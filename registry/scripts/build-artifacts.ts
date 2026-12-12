@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { glob, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -6,13 +7,16 @@ import { parseArgs } from 'node:util';
 
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
+import fastq from 'fastq';
+import { z } from 'zod';
 
 import {
 	type PreparedArtifact,
+	PreparedArtifactIdSchema,
 	PreparedArtifactSchema,
 	preparedArtifactPrefix,
 } from '../../api/shared/prepared-artifacts.ts';
-import { RegistryFamiliesSchema } from '../views.ts';
+import { IdSchema, RegistryFamiliesSchema } from '../views.ts';
 import { type BuildInputs, loadBuildSnapshot } from './build/inputs.ts';
 import {
 	artifactJson,
@@ -30,6 +34,7 @@ export interface ArtifactBuildOptions {
 	revision?: string;
 	upload?: boolean;
 	skipCurrent?: boolean;
+	stage?: string;
 }
 
 // The parsed family and subsets are keyed separately. Hash the generators and
@@ -44,14 +49,30 @@ const processorIdentity = async () => {
 	}
 	const paths = [
 		...processorFiles.sort(),
-		'pnpm-lock.yaml',
 		'api/shared/prepared-artifacts.ts',
 		'api/shared/package-output.ts',
 		'registry/scripts/build/family.ts',
 		'registry/scripts/build/prepared-output.ts',
 		'registry/scripts/content.ts',
 	];
+	// Resolve only the processor's runtime dependency tree. Store paths vary
+	// between runners, and website or tooling upgrades must not rebuild fonts.
+	const [core] = JSON.parse(
+		execFileSync(
+			'pnpm',
+			['list', '--prod', '--depth', 'Infinity', '--lockfile-only', '--json'],
+			{
+				cwd: join(ROOT, 'packages/core'),
+				encoding: 'utf8',
+			},
+		),
+	);
 	const hash = createHash('sha256')
+		.update(
+			JSON.stringify(core.dependencies, (key, value) =>
+				key === 'path' ? undefined : value,
+			),
+		)
 		.update(PROFILE)
 		.update(process.versions.node);
 	for (const path of paths) {
@@ -215,7 +236,9 @@ export async function buildArtifacts(
 				const path = resolve(options.out, pointer);
 				await mkdir(dirname(path), { recursive: true });
 				await writeFile(path, body);
-				await upload?.(pointer, body, 'application/json', true);
+				if (!options.stage) {
+					await upload?.(pointer, body, 'application/json', true);
+				}
 			} catch (error) {
 				if (!(error instanceof FamilyArtifactError) || ids.length === 1) {
 					throw error;
@@ -230,7 +253,38 @@ export async function buildArtifacts(
 	if (failed.length) {
 		throw new Error(`Failed artifact families: ${failed.join(', ')}`);
 	}
+	if (options.stage) {
+		// Hand off just the completed pointers, never font bytes. A failed shard
+		// must not expose even the families it finished before failing.
+		const pointers = Object.fromEntries(
+			completed.map(({ id, artifact }) => [id, artifact]),
+		);
+		await writeFile(options.stage, JSON.stringify(pointers));
+	}
 	return completed;
+}
+
+export async function promoteArtifacts(directory: string, shards: number) {
+	const pointers = new Map<string, string>();
+	for (let i = 1; i <= shards; i++) {
+		const contents = await readFile(join(directory, `shard-${i}.json`), 'utf8');
+		const shard = z
+			.record(IdSchema, PreparedArtifactIdSchema)
+			.parse(JSON.parse(contents));
+		for (const [id, artifact] of Object.entries(shard)) {
+			pointers.set(id, artifact);
+		}
+	}
+	const { upload } = await createUploader();
+	const promote = fastq.promise(async ([id, artifact]: [string, string]) => {
+		await upload(
+			`prepared/${id}/current.json`,
+			Buffer.from(artifactJson(artifact)),
+			'application/json',
+			true,
+		);
+	}, 8);
+	await Promise.all([...pointers].map((entry) => promote.push(entry)));
 }
 
 async function createUploader() {
@@ -323,6 +377,7 @@ if (import.meta.main) {
 			revision: { type: 'string' },
 			upload: { type: 'boolean', default: false },
 			'skip-current': { type: 'boolean', default: false },
+			stage: { type: 'string' },
 		},
 	});
 	if (!values.inputs || !values.out) {
@@ -335,5 +390,6 @@ if (import.meta.main) {
 		revision: values.revision,
 		upload: values.upload,
 		skipCurrent: values['skip-current'],
+		stage: values.stage,
 	});
 }

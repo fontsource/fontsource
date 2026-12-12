@@ -18,19 +18,34 @@ import { listFamilyKeys, validateRegistry } from './validator.ts';
 
 const logger = consola.withTag('registry');
 
-const [repository] = process.argv.slice(2);
-if (!repository || process.argv.length !== 3) {
-	throw new Error('Usage: check-font-files.ts <font-files-repo>');
+const [repository, mode, ...directories] = process.argv.slice(2);
+const update = mode === '--write';
+if (!repository || (mode && !update) || (update && !directories.length)) {
+	throw new Error(
+		'Usage: check-font-files.ts <font-files-repo> [--write sources/<id> ...]',
+	);
 }
 
 assertGitPathClean(repository, 'sources');
 const revision = getGitRevision(repository);
-const snapshot = openGitSnapshot(repository, revision);
-const temporary = await mkdtemp(join(tmpdir(), 'fontsource-registry-'));
-const root = join(temporary, 'data');
+// The PR check scans every family in a disposable copy. A catalog update
+// hydrates only the directories changed since the last recorded upstream.
+const snapshot = openGitSnapshot(
+	repository,
+	revision,
+	update ? directories : ['sources'],
+);
+const changed = new Set(directories);
+const data = join(import.meta.dirname, '..', 'data');
+const temporary = update
+	? undefined
+	: await mkdtemp(join(tmpdir(), 'fontsource-registry-'));
+const root = temporary ? join(temporary, 'data') : data;
 
 try {
-	await cp(join(import.meta.dirname, '..', 'data'), root, { recursive: true });
+	if (temporary) {
+		await cp(data, root, { recursive: true });
+	}
 	const upstreams = upstreamsSchema.parse(
 		await readJson(join(root, 'upstreams.json')),
 	);
@@ -46,7 +61,9 @@ try {
 	const familyKeys = await listFamilyKeys(root);
 	const previousFamilyIds = familyKeys
 		.filter((family) => family.startsWith('fontsource/'))
-		.map((family) => family.slice('fontsource/'.length));
+		.map((family) => family.slice('fontsource/'.length))
+		// Include deletions, but never deprecate an unselected family.
+		.filter((id) => !update || changed.has(`sources/${id}`));
 	const googleFamilyIds = familyKeys
 		.filter((family) => family.startsWith('google/'))
 		.map((family) => family.slice('google/'.length));
@@ -78,5 +95,7 @@ try {
 	await validateRegistry(root);
 	logger.success(`Checked ${familyIds.length} Fontsource font families`);
 } finally {
-	await rm(temporary, { recursive: true, force: true });
+	if (temporary) {
+		await rm(temporary, { recursive: true, force: true });
+	}
 }

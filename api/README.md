@@ -52,10 +52,10 @@ resolve both npm scopes independently and archive actual package files.
 
 ### Published packages
 
-`GET /v1/packages` reads `metadata/published.json` from Font Files through the
-existing KV metadata refresh. It contains only verified static/variable package
-versions. Merge the Font Files producer and its initial index before deploying
-this consumer. Failed refreshes preserve the stored index.
+[Catalog Update](../.github/workflows/catalog.yml) writes the legacy catalog and
+verified publication index from one font-files commit to KV. `GET /v1/packages`
+returns only verified static/variable versions. Cold misses still read upstream;
+the scheduled refresh updates the axis registry, not these two indexes.
 
 `GET /v1/packages/:id/:kind/:version` reads an exact V6 package's manifest and
 frozen registry metadata (`kind` is `static` or `variable`). It does not depend on

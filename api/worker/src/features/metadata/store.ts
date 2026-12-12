@@ -68,10 +68,8 @@ const readKvJsonOrRefresh = async <T>(
 	key: string,
 	refresh: (env: AppEnv['Bindings']) => Promise<T>,
 ): Promise<T> => {
-	const cached = await c.env.METADATA.get<T>(key, {
-		type: 'json',
-		cacheTtl: KV_CACHE_TTLS.metadata,
-	});
+	// Catalog Update pushes changes directly to KV. Use its default 60s edge TTL.
+	const cached = await c.env.METADATA.get<T>(key, 'json');
 
 	return cached ?? (await refresh(c.env));
 };

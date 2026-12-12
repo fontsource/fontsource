@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { appendFile, readFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 
 import { createFontContext } from '@fontsource-utils/core';
@@ -18,8 +18,15 @@ import {
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
 } from '../views.ts';
+import { promoteArtifacts } from './build-artifacts.ts';
 import { assertGitPathClean, getGitRevision } from './git.ts';
-import { putCurrentObject, putObject, putSourcePreview } from './r2.ts';
+import { artifactMatrix } from './plan-web-artifacts.ts';
+import {
+	putCurrentObject,
+	putObject,
+	putSourcePreview,
+	readManifest,
+} from './r2.ts';
 import {
 	archiveManifestSchema,
 	axisRegistrySchema,
@@ -150,7 +157,12 @@ const resolvePublicCharacterDistribution = (
 	} as const;
 };
 
-const createArchivePlan = async (root: string, registryRevision: string) => {
+type Manifest = z.infer<typeof archiveManifestSchema>;
+const createArchivePlan = async (
+	root: string,
+	registryRevision: string,
+	previous?: Manifest,
+) => {
 	await validateRegistry(root);
 
 	const registry = await Promise.all(
@@ -198,6 +210,34 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			sampleText: language.sampleText,
 		}))
 		.toSorted((left, right) => compareStrings(left.id, right.id));
+	const subsets = await Promise.all(
+		subsetIds.map(async (id) => {
+			const subset = subsetDefinitionSchema.parse(
+				await readJson(join(root, 'subsets', `${id}.json`)),
+			);
+			return createJsonFile(
+				`subsets/${id}.json`,
+				RegistrySubsetSchema.parse({
+					id,
+					ranges: subset.ranges,
+					slices: subset.slices?.map((slice) => ({
+						id: slice.id,
+						ranges: slice.ranges,
+					})),
+				}),
+			);
+		}),
+	);
+
+	const previousViews = new Map(
+		previous?.views.map((file) => [file.path, file.sha256]),
+	);
+	const changed = (file: ArchiveFile) =>
+		previousViews.get(file.path) !== file.sha256;
+	const changedSubsets = new Set(
+		subsets.filter(changed).map((file) => basename(file.path, '.json')),
+	);
+	const builds: string[] = [];
 	const sourceMap = new Map<string, SourceFile>();
 	const previewHashes = new Set<string>();
 	const familySummaries: z.infer<typeof RegistryFamiliesSchema> = [];
@@ -231,9 +271,6 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			...(publicDistribution.static?.map(({ source }) => source) ?? []),
 			...(publicDistribution.variable?.map(({ source }) => source) ?? []),
 		]);
-		for (const hash of distributedSources) {
-			previewHashes.add(hash);
-		}
 		const axes = [
 			...new Set(
 				family.sources.flatMap(({ inspection }) =>
@@ -308,49 +345,66 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			},
 		};
 		familySummaries.push(publicFamily);
-		familyViews.push(
-			createJsonFile(
-				`families/${id}.json`,
-				RegistryFamilyDetailSchema.parse({
-					...publicFamily,
-					languages: family.languages,
-					dateAdded: family.dateAdded,
-					license: {
-						id: family.license.id,
-						url: family.license.url,
-						attribution: family.license.attribution,
-						text: licenseText,
-					},
-					project: family.project,
-					provenance:
-						family.provenance.type === 'github'
-							? {
-									type: family.provenance.type,
-									repository: `https://github.com/${family.provenance.repository}`,
-									revision: family.provenance.revision,
-								}
-							: { type: family.provenance.type },
-					content:
-						description || article
-							? {
-									'en-US': {
-										description,
-										article,
-									},
-								}
-							: undefined,
-					symbols: icons
+		const view = createJsonFile(
+			`families/${id}.json`,
+			RegistryFamilyDetailSchema.parse({
+				...publicFamily,
+				languages: family.languages,
+				dateAdded: family.dateAdded,
+				license: {
+					id: family.license.id,
+					url: family.license.url,
+					attribution: family.license.attribution,
+					text: licenseText,
+				},
+				project: family.project,
+				provenance:
+					family.provenance.type === 'github'
 						? {
-								catalogUrl: `/v1/registry/families/${id}/symbols`,
-								inputModes: icons.inputModes,
+								type: family.provenance.type,
+								repository: `https://github.com/${family.provenance.repository}`,
+								revision: family.provenance.revision,
+							}
+						: { type: family.provenance.type },
+				content:
+					description || article
+						? {
+								'en-US': {
+									description,
+									article,
+								},
 							}
 						: undefined,
-					sources,
-					previewSource,
-					distribution: publicDistribution,
-				}),
-			),
+				symbols: icons
+					? {
+							catalogUrl: `/v1/registry/families/${id}/symbols`,
+							inputModes: icons.inputModes,
+						}
+					: undefined,
+				sources,
+				previewSource,
+				distribution: publicDistribution,
+			}),
 		);
+		familyViews.push(view);
+		// Match the builder's family and subset inputs. A completed, unchanged
+		// family already has every distributed source preview in the archive.
+		const characters = distribution.characters;
+		if (changed(view)) {
+			builds.push(id);
+			for (const hash of distributedSources) {
+				previewHashes.add(hash);
+			}
+		} else if (
+			characters !== 'all' &&
+			(characters.subsets.some(({ definition }) =>
+				changedSubsets.has(definition),
+			) ||
+				(characters.slicing &&
+					changedSubsets.has(characters.slicing.definition)))
+		) {
+			builds.push(id);
+		}
 		for (const source of family.sources) {
 			let read: SourceFile['read'];
 			if (family.provenance.type === 'github') {
@@ -391,24 +445,6 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			source.capabilities,
 		),
 	);
-	const subsets = await Promise.all(
-		subsetIds.map(async (id) => {
-			const subset = subsetDefinitionSchema.parse(
-				await readJson(join(root, 'subsets', `${id}.json`)),
-			);
-			return createJsonFile(
-				`subsets/${id}.json`,
-				RegistrySubsetSchema.parse({
-					id,
-					ranges: subset.ranges,
-					slices: subset.slices?.map((slice) => ({
-						id: slice.id,
-						ranges: slice.ranges,
-					})),
-				}),
-			);
-		}),
-	);
 	const axes = axisRegistrySchema.parse(
 		await readJson(join(root, 'axes.json')),
 	);
@@ -437,6 +473,7 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 		registry,
 		views,
 		sources,
+		builds,
 		previewSources: sources.filter(({ sha256 }) => previewHashes.has(sha256)),
 		manifest: archiveManifestSchema.parse({
 			schemaVersion: 1,
@@ -478,37 +515,54 @@ const readSource = async (
 	return response.bytes();
 };
 
+export const promoteArchive = async (registryRevision: string) => {
+	await putCurrentObject(
+		Buffer.from(canonicalJson({ schemaVersion: 1, registryRevision })),
+	);
+};
+
 export const publishArchive = async (
 	root: string,
 	registryRevision: string,
-): Promise<void> => {
+	previous?: Manifest,
+) => {
 	logger.start(`Planning snapshot ${registryRevision}`);
-	const plan = await createArchivePlan(root, registryRevision);
+	const plan = await createArchivePlan(root, registryRevision, previous);
 	logger.success(
 		`Planned ${plan.registry.length} registry files, ${plan.views.length} API views, and ${plan.sources.length} source fonts`,
 	);
 	const manifestBytes = Buffer.from(canonicalJson(plan.manifest));
 
+	// Only a completed snapshot can vouch for existing content-addressed objects.
+	// Full reconciliations omit the baseline and recheck everything in storage.
+	const knownRegistry = new Set(previous?.registry.map((file) => file.sha256));
+	const knownSources = new Map(
+		previous?.sources.map((file) => [file.sha256, file.size]),
+	);
 	const registryObjects = [
 		...new Map(plan.registry.map((file) => [file.sha256, file])).values(),
 	];
 	const objects = [
-		...registryObjects.map((file) => ({
-			key: `registry/sha256/${file.sha256}`,
-			size: file.size,
-			sha256: file.sha256,
-			read: async () => file.bytes,
-		})),
+		...registryObjects
+			.filter((file) => !knownRegistry.has(file.sha256))
+			.map((file) => ({
+				key: `registry/sha256/${file.sha256}`,
+				size: file.size,
+				sha256: file.sha256,
+				read: async () => file.bytes,
+			})),
 		...plan.views.map((file) => ({
 			key: `snapshots/${registryRevision}/api/${file.path}`,
 			size: file.size,
 			sha256: file.sha256,
 			read: async () => file.bytes,
 		})),
-		...plan.sources.map((source) => ({
-			...source,
-			key: `sources/sha256/${source.sha256}`,
-		})),
+		...plan.sources
+			.filter((source) => knownSources.get(source.sha256) !== source.size)
+			.map((source) => ({
+				...source,
+				key: `sources/sha256/${source.sha256}`,
+			})),
 	];
 	logger.start(`Processing ${objects.length} archive objects`);
 	const uploads = fastq.promise(putObject, CONCURRENCY);
@@ -523,18 +577,15 @@ export const publishArchive = async (
 		}),
 	);
 	logger.success(`Processed ${objects.length} archive objects`);
-	logger.start(
-		`Archiving ${plan.previewSources.length} full-source WOFF2 previews`,
-	);
+	const previews = plan.previewSources;
+	logger.start(`Archiving ${previews.length} full-source WOFF2 previews`);
 	const ctx = createFontContext();
 	try {
 		// Compress one source at a time to bound WASM memory for large CJK fonts.
-		for (const [index, source] of plan.previewSources.entries()) {
+		for (const [index, source] of previews.entries()) {
 			await putSourcePreview(ctx, source);
 			if ((index + 1) % 500 === 0) {
-				logger.info(
-					`Processed ${index + 1}/${plan.previewSources.length} previews`,
-				);
+				logger.info(`Processed ${index + 1}/${previews.length} previews`);
 			}
 		}
 	} finally {
@@ -547,17 +598,34 @@ export const publishArchive = async (
 		sha256: sha256(manifestBytes),
 		read: async () => manifestBytes,
 	});
-	await putCurrentObject(
-		Buffer.from(canonicalJson({ schemaVersion: 1, registryRevision })),
-	);
-
 	logger.success(
 		`Archived snapshot ${registryRevision} with ${plan.registry.length} registry files, ${plan.views.length} API views, and ${plan.sources.length} source fonts`,
 	);
+	return artifactMatrix(plan.builds);
 };
 
 if (import.meta.main) {
 	assertGitPathClean(REPOSITORY_ROOT, 'registry/data');
 	const revision = getGitRevision(REPOSITORY_ROOT);
-	await publishArchive(REGISTRY_ROOT, revision);
+	const [action, path, shards] = process.argv.slice(2);
+	if (action === '--promote') {
+		await readManifest(revision);
+		if (path) {
+			await promoteArtifacts(path, Number(shards));
+		}
+		await promoteArchive(revision);
+	} else {
+		const previous = path ? await readManifest(path) : undefined;
+		const matrix = await publishArchive(REGISTRY_ROOT, revision, previous);
+		if (action === '--stage') {
+			if (matrix.include.length && process.env.GITHUB_OUTPUT) {
+				await appendFile(
+					process.env.GITHUB_OUTPUT,
+					`matrix=${JSON.stringify(matrix)}\n`,
+				);
+			}
+		} else {
+			await promoteArchive(revision);
+		}
+	}
 }

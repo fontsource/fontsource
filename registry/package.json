@@ -17,6 +17,7 @@
 		"@aws-sdk/client-s3": "^3.1189.0",
 		"@fontsource-utils/core": "workspace:*",
 		"@fontsource-utils/publish": "workspace:*",
+		"algoliasearch": "^5.66.0",
 		"consola": "^3.1.0",
 		"csv-parse": "^7.0.3",
 		"fastq": "^1.20.3",

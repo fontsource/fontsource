@@ -4,7 +4,9 @@ Fontsource’s registry records which source fonts, variants, and subsets each f
 
 ## Sync and validate
 
-The [weekly sync](../.github/workflows/registry-sync.yml) generates and validates the registry before committing changes to `main`. To reproduce a snapshot locally, use the four repositories and exact commits in [`data/upstreams.json`](./data/upstreams.json). Use full Git history; the generator needs it to determine when each source changed.
+[Catalog Update](../.github/workflows/catalog.yml) runs on registry changes, on notification from font-files, and weekly for upstream discovery and reconciliation. The `font-files` update compares `sources/` with the last recorded upstream commit, including deletions. Only those directories are checked out and inspected. The weekly `sync` updates all providers. Both validate the registry before committing to `main`.
+
+To reproduce a snapshot locally, use the four repositories and exact commits in [`data/upstreams.json`](./data/upstreams.json). Use full Git history; the generator needs it to determine when each source changed.
 
 Run from the repository root:
 
@@ -31,15 +33,25 @@ Web packages use the pinned subsetter’s shaping defaults and retain lining, ol
 
 Akshar’s `ctrs.css` and `full.css` retain both `CTRS` and `wght`; the root and `wght.css` remain weight-only. For optical-size-only families such as Ballet, Jaro and Hedvig Letters Serif, use `opsz.css` instead of `standard.css`.
 
-The [archive workflow](../.github/workflows/registry-archive.yml) makes validated snapshots available to the API. To build web assets for one family from a snapshot without uploading anything:
+## Catalog operations
+
+Catalog Update stages an immutable snapshot. It compares the public family and subset digests with the last promoted manifest, reuses archived originals and queues affected families. A changed frozen family record (including its license or description) needs a new artifact manifest. Each shard uploads immutable files and hands off only its completed pointers. Promotion waits for every shard. If a shard fails, retry failed jobs before starting another update; if the catalog has advanced, start a fresh run instead.
+
+- `registry`: reconcile the current main branch without fetching font providers.
+- `artifacts`: check the live snapshot or a space-separated list of families. Uploads are off by default. This does not change the registry or search.
+- `search`: refresh availability and search from the promoted registry and current font-files indexes without building fonts. Use this to recover a failed projection, not another npm release.
+
+Search uses only verified versions in `metadata/published.json`. V5 scopes retain legacy facets; V6 uses exact manifests. The job validates and renders all records before writing Cloudflare KV, replacing Algolia records and advancing the website search cache key. It requires the existing R2 credentials for archive/build, `ALGOLIA_ADMIN_KEY` for search and Cloudflare KV write access to API `METADATA` and website `ALGOLIA`. The font-files notification needs Actions write access to this repository.
+
+Preview records locally with `node registry/scripts/search.ts /path/to/font-files/metadata` after building core. To build web assets for one family without uploading anything:
 
 ```sh
 pnpm --filter '@fontsource-utils/registry' artifacts abel --inputs /tmp/font-inputs --out /tmp/font-artifacts
 ```
 
-Use `--revision` and a fresh input directory to select a different snapshot. The [web assets workflow](../.github/workflows/web-artifacts.yml) uploads with `--skip-current`: a matching published family pointer skips source downloads and compilation. Omit that flag to verify individual objects during an upload. The [font package plan](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
+Use `--revision` and a fresh input directory to select a different snapshot. Catalog Update uploads with `--skip-current`: a matching published family pointer skips source downloads and compilation. Omit that flag to verify individual objects during an upload. The [font package plan](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
 
-Artifact IDs combine the parsed family and subset records with a processor fingerprint. The fingerprint covers the build profile, Node version, lockfile, compiled core, family builder, and prepared manifest generation and serialization. Registry validation and upload orchestration are not build inputs. Keep output changes in the fingerprinted modules and add new output dependencies to `processorIdentity` in [the builder](./scripts/build-artifacts.ts).
+Artifact IDs combine the parsed family and subset records with a processor fingerprint. The fingerprint covers the build profile, Node version, resolved core runtime dependencies, compiled core, family builder, and prepared manifest generation and serialization. Registry validation and upload orchestration are not build inputs. Keep output changes in the fingerprinted modules and add new output dependencies to `processorIdentity` in [the builder](./scripts/build-artifacts.ts).
 
 Before promoting a package, compare an unpacked named static or variable face with the equivalent Google CSS2 response:
 

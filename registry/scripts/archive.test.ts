@@ -26,7 +26,7 @@ const r2 = vi.hoisted(() => ({
 
 vi.mock('./r2.ts', () => r2);
 
-import { publishArchive } from './archive.ts';
+import { promoteArchive, publishArchive } from './archive.ts';
 import {
 	archiveManifestSchema,
 	familyOverridesSchema,
@@ -229,6 +229,8 @@ describe('registry source archive', () => {
 		);
 
 		await publishArchive(root, REVISION);
+		expect(r2.putCurrentObject).not.toHaveBeenCalled();
+		await promoteArchive(REVISION);
 
 		expect(keys.at(-2)).toBe(`snapshots/${REVISION}/manifest.json`);
 		expect(keys.at(-1)).toBe('current.json');
@@ -507,6 +509,38 @@ describe('registry source archive', () => {
 			},
 		});
 		expect(JSON.stringify(languageCatalog)).not.toContain('requiredCodepoints');
+	});
+
+	it('plans only changed families and users of changed subsets from the last complete archive', async () => {
+		await publishArchive(root, REVISION);
+		const [manifest] = r2.putObject.mock.calls.at(-1) ?? [];
+		const previous = archiveManifestSchema.parse(
+			JSON.parse(Buffer.from(await manifest.read()).toString('utf8')),
+		);
+		r2.putObject.mockClear();
+		r2.putSourcePreview.mockClear();
+		expect(await publishArchive(root, 'b'.repeat(40), previous)).toEqual({
+			include: [],
+		});
+		expect(r2.putSourcePreview).not.toHaveBeenCalled();
+		expect(
+			r2.putObject.mock.calls.every(([file]) =>
+				file.key.startsWith('snapshots/'),
+			),
+		).toBe(true);
+
+		for (const view of previous.views) {
+			if (
+				view.path === 'families/abel.json' ||
+				view.path === 'subsets/japanese-web.json'
+			) {
+				view.sha256 = '0'.repeat(64);
+			}
+		}
+		expect(await publishArchive(root, 'c'.repeat(40), previous)).toEqual({
+			include: [{ shard: 1, fonts: ['abel', 'noto-sans-jp'] }],
+		});
+		expect(r2.putSourcePreview).toHaveBeenCalledTimes(1);
 	});
 
 	it('does not promote a snapshot when a preview cannot be archived', async () => {

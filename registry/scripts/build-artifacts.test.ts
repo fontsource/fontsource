@@ -17,7 +17,7 @@ import {
 	loadStaticFontFixture,
 	loadVariableFontFixture,
 } from '../../packages/core/tests/font-fixture.ts';
-import { buildArtifacts } from './build-artifacts.ts';
+import { buildArtifacts, promoteArtifacts } from './build-artifacts.ts';
 
 it('builds verified web artifacts offline, reuses them, and rejects corrupted cached bytes', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'fontsource-artifacts-'));
@@ -123,7 +123,18 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		).rejects.toThrow('Upload interrupted');
 		expect(uploaded.some((key) => key.endsWith('.json'))).toBe(false);
 		interrupted = false;
-		await buildArtifacts(['abel'], { inputs, out, upload: true });
+		await buildArtifacts(['abel'], {
+			inputs,
+			out,
+			upload: true,
+			stage: join(directory, 'shard-1.json'),
+		});
+		expect(uploaded).not.toContain('prepared/abel/current.json');
+		await expect(promoteArtifacts(directory, 2)).rejects.toThrow(
+			'shard-2.json',
+		);
+		expect(uploaded).not.toContain('prepared/abel/current.json');
+		await promoteArtifacts(directory, 1);
 		expect(uploaded.slice(-2)).toEqual([
 			`prepared/abel/static/${first.artifact}/manifest.json`,
 			'prepared/abel/current.json',

@@ -337,62 +337,15 @@ exports[`metadata routes > matches public metadata response for /v1/version/recu
 }
 `;
 
-exports[`metadata routes > refreshes scheduled metadata caches from upstream 1`] = `
+exports[`metadata routes > refreshes axes without replacing catalog updates 1`] = `
 {
-  "axisRegistry": {
-    "MONO": {
-      "default": 0,
-      "description": "Monospace axis",
-      "max": 1,
-      "min": 0,
-      "name": "Monospace",
-      "precision": 1,
-    },
-  },
-  "catalog": {
-    "abel": {
-      "category": "sans-serif",
-      "defSubset": "latin",
-      "family": "Abel",
-      "id": "abel",
-      "lastModified": "2024-01-01",
-      "license": {
-        "attribution": "Example",
-        "type": "OFL-1.1",
-        "url": "https://example.com/ofl",
-      },
-      "source": "https://example.com",
-      "styles": [
-        "normal",
-      ],
-      "subsets": [
-        "latin",
-      ],
-      "type": "google",
-      "unicodeRange": {
-        "latin": "U+0000-00FF",
-      },
-      "variable": false,
-      "version": "v1",
-      "weights": [
-        400,
-      ],
-    },
-  },
-  "publishedPackages": {
-    "abel": {
-      "static": "5.0.0",
-    },
-    "new-math": {
-      "static": "6.0.0",
-    },
-    "recursive": {
-      "static": "5.0.0",
-      "variable": "5.0.0",
-    },
-    "variable-only": {
-      "variable": "6.0.1",
-    },
+  "MONO": {
+    "default": 0,
+    "description": "Monospace axis",
+    "max": 1,
+    "min": 0,
+    "name": "Monospace",
+    "precision": 1,
   },
 }
 `;
