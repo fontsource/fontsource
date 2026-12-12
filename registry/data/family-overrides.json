@@ -330,6 +330,11 @@
 			"short": "Wireframe content"
 		}
 	},
+	"rosmaryn-esoteric": {
+		"sampleText": {
+			"short": "☉ ☽ ♄ ☰ ☷ ䷀ ䷁"
+		}
+	},
 	"stix-two-math": {
 		"languages": [],
 		"sampleText": {
