@@ -181,6 +181,13 @@ export const FontFilterQuerySchema = z.object({
 	type: z.string().optional().describe('Filter by font type'),
 });
 
+export type FontListItem = z.infer<typeof FontListItemSchema>;
+export type FontDetail = z.infer<typeof FontDetailSchema>;
+export type VariableCatalog = z.infer<typeof VariableCatalogSchema>;
+export type VersionResponse = z.infer<typeof VersionResponseSchema>;
+export type FontListQueryKey = keyof typeof FontlistQuerySchema.shape;
+export type FontFilterQueryKey = keyof typeof FontFilterQuerySchema.shape;
+
 export const AxisRegistryQuerySchema = z.object({
 	tag: z
 		.union([z.string(), z.array(z.string())])

@@ -3,9 +3,7 @@ import type { Context } from 'hono';
 import type { AxisRegistry } from '../../../../shared/axis-registry.ts';
 import type {
 	FontCatalog,
-	FontListQueryKey,
 	SourceFontMetadata,
-	VariableCatalog,
 } from '../../../../shared/catalog.ts';
 import type { PublishedPackages } from '../../../../shared/published-packages.ts';
 import { fetchPackageVersions } from '../../../../shared/upstream.ts';
@@ -15,6 +13,11 @@ import {
 	KV_KEYS,
 } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
+import type {
+	FontListQueryKey,
+	VariableCatalog,
+	VersionResponse,
+} from '../../schemas/metadata.ts';
 import { sortPublishedVersionsDesc } from '../font-tag.ts';
 import {
 	buildFontIndex,
@@ -26,13 +29,6 @@ import {
 	refreshCatalog,
 	refreshPublishedPackages,
 } from './refresh.ts';
-
-export interface VersionResponse {
-	latest: string;
-	static: string[];
-	latestVariable?: string;
-	variable?: string[];
-}
 
 export const buildVersionResponse = (
 	staticVersions: readonly string[],
