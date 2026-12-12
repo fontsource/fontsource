@@ -26,11 +26,13 @@ export async function captureServerError(error: unknown, request: Request) {
 		posthog.on('error', (captureError) => {
 			console.error('Failed to report server error to PostHog', captureError);
 		});
-		await posthog.captureExceptionImmediate(error, undefined, {
-			source: 'website-server',
-			pathname: new URL(request.url).pathname,
-			method: request.method,
-			$process_person_profile: false,
+		await posthog.captureExceptionImmediate(error, {
+			properties: {
+				source: 'website-server',
+				pathname: new URL(request.url).pathname,
+				method: request.method,
+				$process_person_profile: false,
+			},
 		});
 	} catch (captureError) {
 		console.error('Failed to report server error to PostHog', captureError);

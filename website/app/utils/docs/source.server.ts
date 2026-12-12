@@ -13,7 +13,7 @@ export const source = loader({
 const docsSearch = createFromSource(source);
 const cacheDocsData = import.meta.env.PROD;
 let serializedPageTree: Promise<SerializedPageTree> | undefined;
-let docsLLMsIndex: Promise<string> | undefined;
+let docsLLMsIndex: string | undefined;
 
 export const getSerializedPageTree = () => {
 	if (!cacheDocsData) {
