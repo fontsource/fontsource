@@ -1,5 +1,12 @@
 # @fontsource-utils/publish
 
+## [0.6.2](https://github.com/fontsource/fontsource/compare/publish-v0.6.1...publish-v0.6.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **publish:** use semver to increment prerelease versions ([#1693](https://github.com/fontsource/fontsource/issues/1693)) ([b471ce1](https://github.com/fontsource/fontsource/commit/b471ce17464667905a785f3914fcd7c7579bd4e5))
+
 ## [0.6.1](https://github.com/fontsource/fontsource/compare/publish-v0.6.0...publish-v0.6.1) (2026-12-06)
 
 
