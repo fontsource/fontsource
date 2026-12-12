@@ -17,19 +17,16 @@ const fixture = (directory: string, filename: string): Promise<string> =>
 		'utf8',
 	);
 
-it('keeps legacy text coverage in the standalone emoji import, not its web slices', async () => {
+it('derives standalone emoji coverage from the same numbered web faces', async () => {
 	const definitions = await readEmojiDefinitions(
 		resolve(import.meta.dirname, '../data/google-web'),
 	);
-	const covers = (id: string, cp: number) =>
-		definitions
-			.get(id)
-			?.ranges.some(
-				([lo, hi]) =>
-					Number.parseInt(lo, 16) <= cp && cp <= Number.parseInt(hi, 16),
-			);
-	expect(covers('kablammo-emoji', 0x0102)).toBe(true); // Ă in the v5 standalone font
-	expect(covers('kablammo-emoji-web', 0x0102)).toBe(false);
+	const web = definitions.get('kablammo-emoji-web');
+	expect(web?.slices?.length).toBeGreaterThan(0);
+	expect(definitions.get('kablammo-emoji')).toEqual({
+		ranges: web?.ranges,
+		source: web?.source,
+	});
 });
 
 describe('NAM normalization', () => {

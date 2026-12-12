@@ -9,11 +9,6 @@ import { pathExists, sha256 } from './shared.ts';
 const cssUrl = (family: string) =>
 	`https://fonts.googleapis.com/css2?${new URLSearchParams({ family: `${family}:wght@400`, display: 'swap' })}`;
 
-// Frozen compatibility floor, not a web slice definition. Union of the cmaps of
-// all 41 static *-emoji-*-normal.woff2 files in the six v5.3.1 npm packages.
-const legacyNamedEmoji =
-	'U+D,U+20-7E,U+A0-FF,U+102-103,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308-309,U+323,U+329,U+2009,U+200B,U+200D,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193-2199,U+2212,U+2215,U+2600,U+2620,U+262E,U+2639-263A,U+2648-2653,U+2665,U+26A0-26A1,U+26CE,U+2705,U+2708,U+270D,U+270F,U+2728,U+274C,U+FEFF,U+1F310,U+1F31E,U+1F320,U+1F33C,U+1F355,U+1F382,U+1F3A8,U+1F3AF,U+1F3C5,U+1F3E0,U+1F440-1F441,U+1F444,U+1F446,U+1F44D-1F44E,U+1F451,U+1F47B,U+1F47D,U+1F48E,U+1F496,U+1F4A5,U+1F4A9,U+1F4D6,U+1F4E3,U+1F525,U+1F552,U+1F609,U+1F60D,U+1F632,U+1F635,U+1F643,U+1F6F8,U+1F984,U+1F996,U+1F9E9,U+1FA90,U+1FAAB';
-
 function parseRanges(ranges: string) {
 	const points: number[] = [];
 	for (const token of ranges.split(',')) {
@@ -82,10 +77,7 @@ const parseEmojiCSS = (css: string, family: string) => {
 	};
 	return {
 		web,
-		named: {
-			source: web.source,
-			ranges: codepointsToRanges([...points, ...parseRanges(legacyNamedEmoji)]),
-		},
+		named: { source: web.source, ranges: web.ranges },
 	};
 };
 

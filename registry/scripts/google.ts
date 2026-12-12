@@ -240,6 +240,10 @@ const googleCharacters = (
 	previous: FamilyDistribution['characters'],
 	warnings: string[],
 ): FamilyDistribution['characters'] => {
+	// Frozen web slices describe mixed families, not emoji-only fonts.
+	if (declared.every((subset) => subset === 'menu' || subset === 'emoji')) {
+		return 'all';
+	}
 	const subsets: Array<{ id: string; definition: string }> = [];
 	let slicing: { subset: string; definition: string } | undefined;
 	for (const subset of [...new Set(declared)].sort(compareStrings)) {
@@ -267,10 +271,7 @@ const googleCharacters = (
 		subsets.push({ id: subset, definition });
 	}
 	if (!subsets.length) {
-		if (declared.some((subset) => subset !== 'menu' && subset !== 'emoji')) {
-			throw new Error(`${id} has no supported named subsets`);
-		}
-		return 'all';
+		throw new Error(`${id} has no supported named subsets`);
 	}
 	const preferred = previous === 'all' ? undefined : previous.defaultSubset;
 	const defaultSubset =
