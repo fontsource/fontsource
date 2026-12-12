@@ -8,28 +8,12 @@ import {
 import { DEFAULT_SEARCH_INDEX, searchClient } from '@/utils/algolia-client';
 import { getDiscoveryPages } from '@/utils/discovery';
 
-const countValues = (familyValues: string[][]): Record<string, number> => {
-	const counts: Record<string, number> = {};
-
-	for (const value of familyValues) {
-		const values = new Set(value);
-		for (const item of values) {
-			counts[item] = (counts[item] ?? 0) + 1;
-		}
-	}
-
-	return counts;
-};
-
 export interface DiscoveryRegistry {
 	families: ListRegistryFamiliesResponse;
 	taxonomy: GetRegistryTaxonomyResponse;
 }
 
-export const loadDiscoveryData = async (
-	signal?: AbortSignal,
-	_pathname?: string,
-) => {
+export const loadDiscoveryData = async (signal?: AbortSignal) => {
 	// Reuse search facets for shipped subset routes; registry describes source coverage.
 	const [published, families, taxonomy, search] = await Promise.all([
 		listPublishedPackages({ signal }),
@@ -46,25 +30,44 @@ export const loadDiscoveryData = async (
 			],
 		}),
 	]);
-	const catalogFamilies = families.filter((family) =>
-		Object.hasOwn(published, family.id),
-	);
+	const catalogFamilies: ListRegistryFamiliesResponse = [];
+	const familiesByTag: Record<string, ListRegistryFamiliesResponse> = {};
+	const classifications: Record<string, number> = {};
+	let variable = 0;
+	for (const family of families) {
+		if (!Object.hasOwn(published, family.id)) {
+			continue;
+		}
+		catalogFamilies.push(family);
+		if (published[family.id].variable) {
+			variable++;
+		}
+		for (const id of family.classifications) {
+			classifications[id] = (classifications[id] ?? 0) + 1;
+		}
+		for (const tag of family.tags) {
+			familiesByTag[tag] ??= [];
+			familiesByTag[tag].push(family);
+		}
+	}
 	const facets = search.results[0].facets ?? {};
-
 	const counts = {
 		subsets: facets.subsets ?? {},
 		categories: facets.category ?? {},
-		variable: catalogFamilies.filter((family) => published[family.id].variable)
-			.length,
-		classifications: countValues(
-			catalogFamilies.map((family) => family.classifications),
+		classifications,
+		variable,
+		tags: Object.fromEntries(
+			Object.entries(familiesByTag).map(([tag, members]) => [
+				tag,
+				members.length,
+			]),
 		),
-		tags: countValues(catalogFamilies.map((family) => family.tags)),
 	};
 	return {
 		published,
 		pages: getDiscoveryPages(counts, taxonomy),
 		catalogFamilies,
+		familiesByTag,
 		registry: { families, taxonomy },
 	};
 };

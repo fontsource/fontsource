@@ -39,6 +39,7 @@ export const getDiscoveryPages = (
 	counts: DiscoveryCounts,
 	taxonomy: GetRegistryTaxonomyResponse,
 ): DiscoveryPage[] => {
+	const tags = Object.entries(taxonomy.tags);
 	const pages: DiscoveryPage[] = [
 		...Object.entries(languageDiscoveryContent).map(([subset, content]) => {
 			const label = subsetToLanguage(subset);
@@ -79,9 +80,9 @@ export const getDiscoveryPages = (
 			path: '/categories/icons',
 			routeState: { category: 'icons' },
 		},
-		...Object.entries(taxonomy.tags).map(([id, tag]) => {
+		...tags.map(([id, tag]) => {
 			const group = taxonomy.tagGroups[id.split('/')[0]];
-			const duplicateLabel = Object.entries(taxonomy.tags).some(
+			const duplicateLabel = tags.some(
 				([otherId, other]) => otherId !== id && other.label === tag.label,
 			);
 			const label =

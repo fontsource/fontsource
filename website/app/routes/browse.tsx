@@ -10,14 +10,14 @@ import { useFontPreview } from '@/hooks/useFontPreview';
 import classes from '@/styles/browse.module.css';
 import { cacheHeaders } from '@/utils/cache';
 import { websitePreviewHref } from '@/utils/cdn';
-import type { DiscoveryPage } from '@/utils/discovery';
 import { loadDiscoveryData } from '@/utils/discovery.server';
 import { getRecommendedPreviewText } from '@/utils/language/language';
 import { ogMeta } from '@/utils/meta';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-	const { pages, registry, catalogFamilies, published } =
-		await loadDiscoveryData(request.signal);
+	const { pages, registry, familiesByTag, published } = await loadDiscoveryData(
+		request.signal,
+	);
 	const tagSpecimens: Record<
 		string,
 		{
@@ -34,41 +34,41 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 		if (!tag) {
 			continue;
 		}
-		const candidates = catalogFamilies.filter((family) =>
-			family.tags.includes(tag),
-		);
-		const latinCandidates = candidates.filter((family) => {
-			return (
+		const candidates = familiesByTag[tag];
+		const latin = candidates.filter(
+			(family) =>
 				family.primaryScript === 'Latn' &&
-				!family.classifications.includes('symbols')
-			);
-		});
+				!family.classifications.includes('symbols'),
+		);
+		const preferred = latin.length ? latin : candidates;
 		const family =
-			latinCandidates.find((family) => !usedFamilies.has(family.id)) ??
-			latinCandidates[0] ??
-			candidates.find((family) => !usedFamilies.has(family.id)) ??
-			candidates[0];
-		if (!family) {
-			continue;
-		}
+			preferred.find((item) => !usedFamilies.has(item.id)) ?? preferred[0];
 		usedFamilies.add(family.id);
 		tagSpecimens[page.path] = {
 			id: family.id,
 			variable: !published[family.id].static,
 			family: family.family,
-			text: latinCandidates.includes(family)
+			text: latin.length
 				? page.label
 				: getRecommendedPreviewText({
 						...family,
 						defSubset: family.previewSubset ?? 'latin',
 					}),
-			direction: latinCandidates.includes(family)
-				? 'ltr'
-				: family.primaryDirection,
+			direction: latin.length ? 'ltr' : family.primaryDirection,
 		};
 	}
 	return data(
-		{ pages, tagGroups: registry.taxonomy.tagGroups, tagSpecimens },
+		{
+			pages: pages.map(({ path, count, label, kind, routeState }) => ({
+				path,
+				count,
+				label,
+				kind,
+				tag: routeState.tags,
+			})),
+			tagGroups: registry.taxonomy.tagGroups,
+			tagSpecimens,
+		},
 		{ headers: cacheHeaders.short },
 	);
 };
@@ -139,7 +139,10 @@ const groupDescriptions: Record<string, string> = {
 	theme: 'Visual treatments and references to periods, materials, and styles.',
 };
 
-const Directory = ({ pages }: { pages: DiscoveryPage[] }) => (
+type BrowseData = Awaited<ReturnType<typeof loader>>['data'];
+type DirectoryEntry = BrowseData['pages'][number];
+
+const Directory = ({ pages }: { pages: DirectoryEntry[] }) => (
 	<ul className={classes.directory}>
 		{pages.map((page) => (
 			<li key={page.path}>
@@ -155,7 +158,7 @@ const Directory = ({ pages }: { pages: DiscoveryPage[] }) => (
 	</ul>
 );
 
-const Categories = ({ pages }: { pages: DiscoveryPage[] }) => (
+const Categories = ({ pages }: { pages: DirectoryEntry[] }) => (
 	<ul className={classes.categories}>
 		{pages.map((page) => {
 			const specimen = specimens[page.path];
@@ -198,26 +201,18 @@ const TagPreview = ({
 	page,
 	specimen,
 }: {
-	page: DiscoveryPage;
-	specimen?: {
-		variable: boolean;
-		id: string;
-		family: string;
-		text: string;
-		direction?: 'ltr' | 'rtl';
-	};
+	page: DirectoryEntry;
+	specimen: BrowseData['tagSpecimens'][string];
 }) => {
 	const { ref, entry } = useIntersection<HTMLLIElement>({
 		rootMargin: '200px',
 	});
+	const family = `${specimen.family}${specimen.variable ? ' Variable' : ''}`;
 	const previewStatus = useFontPreview({
-		family: specimen
-			? `${specimen.family}${specimen.variable ? ' Variable' : ''}`
-			: '',
-		text: specimen?.text,
-		stylesheetHref:
-			specimen && websitePreviewHref(specimen.id, specimen.variable),
-		enabled: Boolean(specimen && entry?.isIntersecting),
+		family,
+		text: specimen.text,
+		stylesheetHref: websitePreviewHref(specimen.id, specimen.variable),
+		enabled: entry?.isIntersecting === true,
 	});
 	const ready = previewStatus !== 'loading';
 	return (
@@ -230,22 +225,16 @@ const TagPreview = ({
 						<span className={classes.srOnly}> families</span>
 					</span>
 				</span>
-				{specimen && (
-					<>
-						<span
-							className={classes.tagSpecimen}
-							data-ready={ready || undefined}
-							style={{
-								fontFamily: `"${specimen.family}${specimen.variable ? ' Variable' : ''}"`,
-							}}
-							dir={specimen.direction}
-							aria-hidden
-						>
-							{specimen.text}
-						</span>
-						<span className={classes.specimenCredit}>{specimen.family}</span>
-					</>
-				)}
+				<span
+					className={classes.tagSpecimen}
+					data-ready={ready || undefined}
+					style={{ fontFamily: `"${family}"` }}
+					dir={specimen.direction}
+					aria-hidden
+				>
+					{specimen.text}
+				</span>
+				<span className={classes.specimenCredit}>{specimen.family}</span>
 			</Link>
 		</li>
 	);
@@ -256,7 +245,7 @@ export default function Browse() {
 	const [query, setQuery] = useState('');
 	const normalizedQuery = query.trim().toLocaleLowerCase();
 	const matchingPages = pages.filter((page) => {
-		const group = page.routeState.tags?.split('/')[0];
+		const group = page.tag?.split('/')[0];
 		return `${page.label} ${group ? (tagGroups[group]?.label ?? '') : ''}`
 			.toLocaleLowerCase()
 			.includes(normalizedQuery);
@@ -268,9 +257,7 @@ export default function Browse() {
 		.map(([id, group]) => ({
 			id,
 			label: group.label,
-			pages: matchingPages.filter((page) =>
-				page.routeState.tags?.startsWith(`${id}/`),
-			),
+			pages: matchingPages.filter((page) => page.tag?.startsWith(`${id}/`)),
 		}))
 		.filter((group) => group.pages.length > 0)
 		.sort((a, b) => a.label.localeCompare(b.label));
