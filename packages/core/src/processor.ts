@@ -54,7 +54,8 @@ const MAX_CODEPOINT = 0x10ffff;
 function uncoveredRanges(covered: CodepointRange[]): CodepointRange[] {
 	const gaps: CodepointRange[] = [];
 	let gapStart = 0;
-	for (const [start, end] of covered.toSorted(([a], [b]) => a - b)) {
+	covered.sort(([startA], [startB]) => startA - startB);
+	for (const [start, end] of covered) {
 		if (gapStart < start) {
 			gaps.push([gapStart, start - 1]);
 		}
