@@ -1,7 +1,7 @@
 {
 	"compilerOptions": {
 		"target": "esnext",
-		"lib": ["es2023", "dom"],
+		"lib": ["es2025", "dom"],
 		"module": "preserve",
 		"moduleResolution": "bundler",
 		"moduleDetection": "force",
