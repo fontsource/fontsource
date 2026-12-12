@@ -1,6 +1,7 @@
 import { Stack, Text } from '@mantine/core';
 import { IconExternalLink } from '@tabler/icons-react';
 import type * as PageTree from 'fumadocs-core/page-tree';
+import { findPath } from 'fumadocs-core/page-tree';
 import {
 	deserializePageTree,
 	type SerializedPageTree,
@@ -29,23 +30,12 @@ const nodeKey = (node: PageTree.Node) =>
 const normalizePathname = (pathname: string) =>
 	pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
 
-const containsCurrentPage = (
-	node: PageTree.Node,
-	currentPath: string,
-): boolean => {
-	if (node.type === 'page') {
-		return currentPath === node.url;
-	}
-	if (node.type !== 'folder') {
-		return false;
-	}
-
-	if (node.index && currentPath === node.index.url) {
-		return true;
-	}
-
-	return node.children.some((child) => containsCurrentPage(child, currentPath));
-};
+const containsCurrentPage = (folder: PageTree.Folder, currentPath: string) =>
+	findPath(
+		[folder],
+		(node) => node.type === 'page' && node.url === currentPath,
+		{ includeSeparator: false },
+	) !== null;
 
 const activeRootFolder = (tree: PageTree.Root, currentPath: string) => {
 	return tree.children.find(
