@@ -52,32 +52,6 @@ resolve both npm scopes independently and archive actual package files.
 
 ### Published packages
 
-`GET /v1/packages` lists verified static and variable versions.
-[Catalog Update](../.github/workflows/catalog.yml) writes the legacy catalog and
-publication index to KV from the same font-files commit. A cold miss reads
-upstream. The scheduled refresh updates only the axis registry.
-
-`GET /v1/packages/:id/:kind/:version` reads an exact V6 manifest and frozen
-metadata for a `static` or `variable` package. It bypasses the index so font-files
-can verify a package before listing it.
-
-### How the catalog fits together
-
-| Data | Owner | Answers |
-| --- | --- | --- |
-| Source registry | Registry pipeline | What is this font and how can it be built? |
-| `published.json` | Font Files reconciliation | Which verified static and variable versions are available? |
-| Versioned `manifest.json` and `metadata.json` | Published package | What did this exact build contain? |
-
-A registry entry alone does not make a font available for installation. The
-publication index selects versions; V6 consumers use those versions' manifests
-for filenames, CSS entrypoints, and subsets. V5 consumers retain the legacy
-metadata path because those packages have no output manifest. Static and variable
-packages can have different versions, including a V5/V6 mix.
-
-For the first rollout, commit the publication index before deploying the
-package API. Review the [dry run](../registry/README.md#local-checks) before
-replacing Algolia records, then refresh search before deploying the website.
-
-To retry a failed refresh, run [Catalog Update](../.github/workflows/catalog.yml)
-with `search`. This replaces the search index without republishing fonts.
+`GET /v1/packages` lists verified static and variable versions independently.
+`GET /v1/packages/:id/:kind/:version` reads the exact V6 manifest and metadata
+without consulting that index, so a package can be verified before it is listed.
