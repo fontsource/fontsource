@@ -12,7 +12,7 @@ import { compareStrings, pathExists, readJson } from './shared.ts';
 import {
 	DistributionSourceError,
 	publishedAxisKeys,
-	validateDistributionResolution,
+	resolveDistributionSources,
 } from './validator.ts';
 
 const STATIC_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
@@ -115,7 +115,7 @@ export async function syncDistribution(
 		characters: selectCharacters ? selectCharacters(previous) : previous,
 	});
 	try {
-		validateDistributionResolution(distribution, family, id);
+		resolveDistributionSources(distribution, family, id);
 		return distribution;
 	} catch (error) {
 		// Never guess between competing sources or write a partial family.
