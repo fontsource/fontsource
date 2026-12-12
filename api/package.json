@@ -5,17 +5,18 @@
 	"type": "module",
 	"scripts": {
 		"build": "pnpm --filter '@fontsource-utils/core' run build && vite build",
-		"cf-typegen": "wrangler types",
+		"cf-typegen": "cf workers types",
 		"container:build": "tsx scripts/build-container.ts",
 		"container:start": "node container/dist/server.mjs",
-		"deploy": "pnpm run build && wrangler deploy",
+		"deploy": "cf deploy --prebuilt",
+		"deploy:preview": "cf workers versions create --prebuilt",
 		"dev": "pnpm --filter '@fontsource-utils/core' run build && vite dev",
 		"generate:website-client": "pnpm --filter '@fontsource-utils/core' run build && tsx scripts/generate-website-client.ts",
 		"preview": "pnpm run build && vite preview",
 		"test": "pnpm --filter '@fontsource-utils/core' run build && vitest run && vitest run --config vitest.container.config.ts",
 		"test:coverage": "pnpm --filter '@fontsource-utils/core' run build && vitest run --coverage && vitest run --coverage --config vitest.container.config.ts",
 		"test:watch": "pnpm --filter '@fontsource-utils/core' run build && vitest",
-		"typecheck": "pnpm --filter '@fontsource-utils/core' run build && tsc -p worker/tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p container/tsconfig.json --noEmit"
+		"typecheck": "pnpm cf-typegen && pnpm --filter '@fontsource-utils/core' run build && tsc -p worker/tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p container/tsconfig.json --noEmit"
 	},
 	"dependencies": {
 		"@cloudflare/containers": "^0.3.7",
@@ -42,12 +43,12 @@
 		"@types/node": "catalog:node26",
 		"@vitest/coverage-istanbul": "5.1.2",
 		"@vitest/coverage-v8": "catalog:",
+		"cf": "catalog:",
 		"esbuild": "catalog:",
 		"msw": "3.0.10",
 		"tsx": "catalog:",
 		"typescript": "6.0.3",
 		"vite": "catalog:",
-		"vitest": "catalog:",
-		"wrangler": "catalog:"
+		"vitest": "catalog:"
 	}
 }

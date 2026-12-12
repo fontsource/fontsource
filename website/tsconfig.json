@@ -8,7 +8,7 @@
 		"**/.server/**/*.tsx",
 		"**/.client/**/*.ts",
 		"**/.client/**/*.tsx",
-		"worker-configuration.d.ts",
+		".cloudflare/types/index.d.ts",
 		"vite.config.ts"
 	],
 	"compilerOptions": {

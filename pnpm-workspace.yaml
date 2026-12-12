@@ -15,8 +15,9 @@ allowBuilds:
 
 catalog:
   '@biomejs/biome': 2.6.10
-  '@cloudflare/vite-plugin': 1.72.2
+  '@cloudflare/vite-plugin': 2.0.3
   '@vitest/coverage-v8': 5.1.2
+  cf: 1.1.0
   esbuild: 0.28.2
   knip: 6.55.0
   tsdown: 0.23.10
@@ -24,7 +25,6 @@ catalog:
   typescript: 7.0.2
   vite: 8.4.2
   vitest: 5.1.2
-  wrangler: 4.173.1
 
 catalogs:
   node22:

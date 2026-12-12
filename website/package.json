@@ -8,14 +8,15 @@
 	"type": "module",
 	"scripts": {
 		"build": "react-router build && node scripts/upload-sourcemaps.ts",
-		"deploy": "wrangler deploy",
+		"deploy": "cf deploy --prebuilt",
+		"deploy:preview": "cf workers versions create --prebuilt",
 		"dev": "react-router dev",
-		"start": "wrangler dev",
+		"start": "vite preview",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"test:watch": "vitest",
-		"typecheck": "react-router typegen && tsc",
-		"typegen": "wrangler types"
+		"typecheck": "pnpm typegen && react-router typegen && tsc",
+		"typegen": "cf workers types"
 	},
 	"dependencies": {
 		"@algolia/requester-fetch": "^5.66.0",
@@ -71,12 +72,12 @@
 		"@vitejs/plugin-react": "^6.3.1",
 		"@vitest/coverage-v8": "catalog:",
 		"babel-plugin-react-compiler": "^1.0.0",
+		"cf": "catalog:",
 		"lightningcss": "^1.33.0",
 		"remark-smartypants": "^3.1.0",
 		"terser": "^5.51.4",
 		"typescript": "catalog:",
 		"vite": "catalog:",
-		"vitest": "catalog:",
-		"wrangler": "catalog:"
+		"vitest": "catalog:"
 	}
 }
