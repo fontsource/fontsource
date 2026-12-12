@@ -79,7 +79,9 @@ The build writes `static/<id>` and `variable/<id>` packages with WOFF2 fonts,
 CSS entrypoints, the original license, and registry metadata. Root CSS covers all
 declared character sets at the default weight/style. Full-repertoire fonts omit
 `unicode-range`. Partial output is discarded on failure; existing output is never
-overwritten. Building does not publish or upload anything.
+overwritten. Building does not publish or upload anything. To replay a single
+family after discovery changes, pass `--artifact <id>` to `build` with the
+64-character `artifact` ID from its prepared manifest, not the registry commit.
 
 For local development, run `pnpm --dir packages/core build`, then
 `pnpm --dir packages/cli cli build-local ...` with the same arguments.

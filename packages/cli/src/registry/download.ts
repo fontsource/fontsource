@@ -5,13 +5,17 @@ import { dirname, join, resolve } from 'node:path';
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { z } from 'zod';
 
-import { PreparedArtifactSchema } from '../../../../api/shared/prepared-artifacts';
+import {
+	PreparedArtifactIdSchema,
+	PreparedArtifactSchema,
+} from '../../../../api/shared/prepared-artifacts';
 import { RegistryIdParamSchema } from '../../../../api/shared/registry';
 import { writePackage } from './package';
 
 export interface DownloadOptions {
 	out: string;
 	registryUrl?: string;
+	artifact?: string;
 }
 
 /** Assemble published-shape packages without initializing the font processor. */
@@ -20,6 +24,12 @@ export async function downloadPackages(
 	options: DownloadOptions,
 ) {
 	const families = z.array(RegistryIdParamSchema.shape.id).min(1).parse(ids);
+	if (options.artifact !== undefined) {
+		PreparedArtifactIdSchema.parse(options.artifact);
+		if (families.length !== 1) {
+			throw new Error('--artifact requires one family');
+		}
+	}
 	const origin = new URL(options.registryUrl ?? 'https://api.fontsource.org');
 	const output = resolve(options.out);
 	try {
@@ -38,7 +48,7 @@ export async function downloadPackages(
 		for (const id of new Set(families)) {
 			const found = new Set<string>();
 			const expected = new Set<string>();
-			let pinned: string | undefined;
+			let pinned = options.artifact;
 			for (const kind of ['static', 'variable'] as const) {
 				const url = new URL(
 					`/v1/registry/families/${id}/artifacts/${kind}`,
