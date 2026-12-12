@@ -1,5 +1,6 @@
 import { useObservable, useValue } from '@legendapp/state/react';
 import { Box } from '@mantine/core';
+import { useIntersection } from '@mantine/hooks';
 import { useEffect, useRef } from 'react';
 import {
 	Configure,
@@ -99,7 +100,9 @@ export function CatalogSearchPage() {
 	const location = useLocation();
 	const navigation = useNavigation();
 	const navigationState = useRef(navigation.state);
-	const searchRef = useRef<HTMLDivElement>(null);
+	const { ref: searchRef, entry } = useIntersection<HTMLDivElement>({
+		threshold: 0.5,
+	});
 	navigationState.current = navigation.state;
 	// Ignore delayed search URL writes once React Router is leaving this page.
 	const navigateSearch = (url: string) => {
@@ -164,7 +167,10 @@ export function CatalogSearchPage() {
 						previews={previews}
 						languages={languages}
 					/>
-					<ScrollToTop containerId="#hits" targetRef={searchRef} />
+					<ScrollToTop
+						containerId="#hits"
+						visible={entry?.isIntersecting === false}
+					/>
 				</Box>
 			</InstantSearch>
 		</InstantSearchSSRProvider>

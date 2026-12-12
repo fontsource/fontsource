@@ -1,12 +1,11 @@
 import { ActionIcon, Portal, Transition } from '@mantine/core';
-import { useEffect, useState } from 'react';
 
 import { IconUp } from '../icons/Up';
 import classes from './ScrollToTop.module.css';
 
 interface ScrollToTopProps {
 	containerId: string;
-	targetRef: React.RefObject<HTMLElement | null>;
+	visible: boolean;
 }
 
 const scrollUp = () => {
@@ -16,32 +15,10 @@ const scrollUp = () => {
 	});
 };
 
-const ScrollToTop = ({ containerId, targetRef }: ScrollToTopProps) => {
-	const [showButton, setShowButton] = useState(false);
-
-	useEffect(() => {
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				setShowButton(!entry.isIntersecting);
-			},
-			{ threshold: 0.5 },
-		);
-
-		const targetNode = targetRef.current;
-		if (targetNode) {
-			observer.observe(targetNode);
-		}
-
-		return () => {
-			if (targetNode) {
-				observer.unobserve(targetNode);
-			}
-		};
-	}, [targetRef]);
-
+const ScrollToTop = ({ containerId, visible }: ScrollToTopProps) => {
 	return (
 		<Transition
-			mounted={showButton}
+			mounted={visible}
 			transition="fade-up"
 			duration={300}
 			timingFunction="ease"
