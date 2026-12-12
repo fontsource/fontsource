@@ -1,0 +1,334 @@
+import {
+	buildFont,
+	convertFont,
+	createFontContext,
+	type FontBuildConfig,
+	type FontBuildTarget,
+	inspectFont,
+	planConversionFormats,
+	UnsupportedCffToTtfError,
+} from '@fontsource-utils/core';
+import type { UrlResolver } from '@fontsource-utils/core/css';
+
+import { processWithConcurrency } from '@/utils/processWithConcurrency';
+import {
+	createRegistryCodepointMatcher,
+	formatCodepoint,
+} from '@/utils/registry';
+import { createZip } from '@/utils/zip';
+import { resolveConversionArtifacts } from './artifacts';
+import type {
+	FontArtifact,
+	FontFamilyGroup,
+	FontOutputSettings,
+	FontSourceEntry,
+	InspectedSource,
+} from './model';
+import { selectedFormats } from './model';
+import { webfontUrl } from './utils';
+
+interface Job {
+	onProgress: (progress: { value: number; text: string }) => void;
+	shouldStop: () => boolean;
+}
+
+export async function inspectFiles(
+	entries: FontSourceEntry[],
+	onRead: (source: FontSourceEntry) => void,
+	shouldStop: Job['shouldStop'],
+) {
+	const ctx = createFontContext();
+	try {
+		await processWithConcurrency(
+			entries,
+			async (entry) => {
+				try {
+					const inspection = await inspectFont(
+						ctx,
+						new Uint8Array(await entry.file.arrayBuffer()),
+					);
+					onRead({ ...entry, inspection });
+				} catch {
+					onRead({
+						...entry,
+						error: 'We couldn’t read this font. Try another copy.',
+					});
+				}
+			},
+			shouldStop,
+		);
+	} finally {
+		ctx.destroy();
+	}
+}
+
+export async function runConversion(
+	readySources: InspectedSource[],
+	output: FontOutputSettings,
+	{ onProgress, shouldStop }: Job,
+) {
+	const errors: Record<string, string> = {};
+	const requestedFormats = selectedFormats(output.formats);
+	const ctx = createFontContext();
+	let completed = 0;
+
+	try {
+		const processed = await processWithConcurrency(
+			readySources,
+			async (source) => {
+				try {
+					const { formats, skippedTtf } = planConversionFormats(
+						source.inspection,
+						requestedFormats,
+					);
+					if (formats.length === 0) {
+						throw new UnsupportedCffToTtfError();
+					}
+					const converted = await convertFont(
+						ctx,
+						new Uint8Array(await source.file.arrayBuffer()),
+						formats,
+						source.file.name,
+					);
+					return { source, converted, skippedTtf };
+				} catch (error) {
+					errors[source.id] =
+						error instanceof UnsupportedCffToTtfError
+							? error.message
+							: 'We could not convert this font. Try another copy.';
+					return { source, converted: [], skippedTtf: false };
+				} finally {
+					completed++;
+					onProgress({
+						value: (completed / readySources.length) * 100,
+						text: `${completed} of ${readySources.length} ${readySources.length === 1 ? 'font' : 'fonts'} processed`,
+					});
+				}
+			},
+			shouldStop,
+		);
+
+		const resolved = resolveConversionArtifacts(
+			processed.results.map(({ source, converted }) => ({
+				sourceId: source.id,
+				results: converted,
+			})),
+		);
+		const skippedTtfCount = processed.results.filter(
+			({ skippedTtf }) => skippedTtf,
+		).length;
+		const notices: string[] = [];
+		if (skippedTtfCount > 0) {
+			notices.push(
+				`TTF could not be created for ${skippedTtfCount} ${skippedTtfCount === 1 ? 'font' : 'fonts'}. Other selected formats are ready below.`,
+			);
+		}
+		if (resolved.renamedArtifactCount > 0) {
+			notices.push(
+				`Renamed ${resolved.renamedArtifactCount} output ${resolved.renamedArtifactCount === 1 ? 'file' : 'files'} to avoid duplicate ${resolved.renamedArtifactCount === 1 ? 'filename' : 'filenames'}.`,
+			);
+		}
+		return {
+			artifacts: resolved.artifacts,
+			errors,
+			notices,
+			processedCount: processed.processedCount,
+			totalCount: readySources.length,
+			stopped: processed.stopped,
+		};
+	} finally {
+		ctx.destroy();
+	}
+}
+
+async function buildTarget({
+	file,
+	inspection,
+}: InspectedSource): Promise<FontBuildTarget> {
+	const source = new Uint8Array(await file.arrayBuffer());
+	const style = inspection.style === 'oblique' ? 'italic' : inspection.style;
+	if (inspection.axes.length) {
+		return {
+			type: 'variable',
+			source,
+			style,
+			axisKey: 'full',
+			axes: Object.fromEntries(inspection.axes.map((axis) => [axis.tag, axis])),
+		};
+	}
+	const { weight } = inspection;
+	return {
+		type: 'static',
+		source,
+		style,
+		weight: typeof weight === 'number' ? weight : weight.default,
+	};
+}
+
+function coverageNotice(
+	file: File,
+	points: number[],
+	supports: (point: number) => boolean,
+	exact: boolean,
+) {
+	// A large character set only needs a count, never an array of missing glyphs.
+	let count = 0;
+	const examples: string[] = [];
+	for (const point of points) {
+		if (supports(point)) {
+			continue;
+		}
+		count++;
+		if (exact && count <= 8) {
+			examples.push(formatCodepoint(point));
+		}
+	}
+	if (!count) {
+		return;
+	}
+	const sample = exact
+		? ` (${examples.join(', ')}${count > 8 ? ', …' : ''})`
+		: '';
+	return `${file.name}: ${count} requested ${count === 1 ? 'character is' : 'characters are'} missing from the source${sample}. Other fonts may be used for these characters.`;
+}
+
+export async function runPackageBuild(
+	families: FontFamilyGroup[],
+	output: FontOutputSettings,
+	{ onProgress, shouldStop }: Job,
+) {
+	const { resolveCharacters } = await import('./characters');
+	const formats = (['woff2', 'woff'] as const).filter(
+		(format) => output.formats[format],
+	);
+	const { characters, codepoints } = await resolveCharacters(output.characters);
+	const exact = output.characters.mode === 'text';
+	const pointsToCheck = exact
+		? codepoints
+		: codepoints.filter(
+				(point) => !/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point)),
+			);
+	const resolver: UrlResolver = ({ source }) =>
+		webfontUrl(output.path, source.filename);
+	const cssOptions = { display: output.display, resolver };
+	const notices: string[] = [];
+	const ctx = createFontContext();
+	const errors: Record<string, string> = {};
+	const familyProgress = Array<number>(families.length).fill(0);
+	let totalProgress = 0;
+
+	try {
+		const processed = await processWithConcurrency(
+			families,
+			async (family, index) => {
+				const updateFamilyProgress = (value: number) => {
+					totalProgress += value - (familyProgress[index] ?? 0);
+					familyProgress[index] = value;
+					onProgress({
+						value: (totalProgress / families.length) * 100,
+						text:
+							families.length === 1
+								? `Optimizing ${family.name}…`
+								: `Optimizing ${families.length} font families…`,
+					});
+				};
+				const familyArtifacts: FontArtifact[] = [];
+
+				try {
+					if (characters !== 'all') {
+						const familyNotices: string[] = [];
+						for (const source of family.sources) {
+							const supports = createRegistryCodepointMatcher(
+								source.inspection,
+							);
+							if (!pointsToCheck.some(supports)) {
+								errors[family.id] =
+									`${source.file.name} has none of the selected characters beyond spacing or controls. Choose another set or text.`;
+								return [];
+							}
+							const notice = coverageNotice(
+								source.file,
+								pointsToCheck,
+								supports,
+								exact,
+							);
+							if (notice) {
+								familyNotices.push(notice);
+							}
+						}
+						notices.push(...familyNotices);
+					}
+
+					const targets: FontBuildTarget[] = [];
+					for (const source of family.sources) {
+						targets.push(await buildTarget(source));
+					}
+					const config: FontBuildConfig = {
+						id: family.id,
+						family: family.name,
+						characters,
+						formats,
+						targets,
+					};
+					const result = await buildFont(ctx, config, {
+						css: cssOptions,
+						onProgress: updateFamilyProgress,
+					});
+
+					for (const font of result.fonts) {
+						familyArtifacts.push({
+							filename: `${family.id}/${font.filename}`,
+							format: font.format,
+							data: font.content,
+							familyId: family.id,
+						});
+					}
+
+					if (output.includeCss) {
+						const css = result.css.find(
+							(asset) => asset.filename === 'index.css',
+						)?.content;
+						if (css) {
+							familyArtifacts.push({
+								filename: `${family.id}/index.css`,
+								format: 'css',
+								data: new TextEncoder().encode(css),
+								familyId: family.id,
+							});
+						}
+					}
+				} catch (error) {
+					errors[family.id] =
+						error instanceof Error &&
+						error.message.startsWith('Multiple distinct fonts would be written')
+							? 'This family has more than one file for the same weight and style. Remove the duplicate and try again.'
+							: 'We could not optimize this family. Try another copy of its font files.';
+					return [];
+				} finally {
+					updateFamilyProgress(1);
+				}
+
+				return familyArtifacts;
+			},
+			shouldStop,
+		);
+		return {
+			artifacts: processed.results.flat(),
+			errors,
+			notices,
+			processedCount: processed.processedCount,
+			totalCount: families.length,
+			stopped: processed.stopped,
+		};
+	} finally {
+		ctx.destroy();
+	}
+}
+
+export function createToolArchive(artifacts: FontArtifact[]) {
+	const zip = createZip();
+	for (const artifact of artifacts) {
+		zip.add(artifact.filename, artifact.data);
+	}
+	return zip.finish();
+}

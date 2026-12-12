@@ -1,114 +1,39 @@
-import {
-	buildFont,
-	convertFont,
-	createFontContext,
-	type FontBuildConfig,
-	type FontBuildTarget,
-	type FontFileFormat,
-	type FontInspection,
-	inspectFont,
-	planConversionFormats,
-	UnsupportedCffToTtfError,
-} from '@fontsource-utils/core';
 import { useMemo, useState } from 'react';
 
-import { resolveConversionArtifacts } from '@/components/tools/artifacts';
+import { useFontToolsSession } from '@/components/tools/FontToolsProvider';
 import {
+	characterSelectionError,
+	type FontArtifact,
 	type FontOutputSettings,
 	type FontSourceEntry,
 	type FontToolPreset,
-	useFontToolsSession,
-} from '@/components/tools/FontToolsProvider';
-import { characterSelectionError } from '@/components/tools/model';
+	groupFamilies,
+	type InspectedSource,
+	MAX_PROJECT_BYTES,
+	selectedFormats,
+} from '@/components/tools/model';
 import { triggerBlobDownload } from '@/utils/download';
-import { processWithConcurrency } from '@/utils/processWithConcurrency';
-import {
-	createRegistryCodepointMatcher,
-	formatCodepoint,
-} from '@/utils/registry';
-import { createZip } from '@/utils/zip';
-
-export type {
-	FontOutputSettings,
-	FontSourceEntry,
-	FontToolPreset,
-} from '@/components/tools/FontToolsProvider';
-
-type ArtifactFormat = FontFileFormat | 'css';
-
-export interface FontArtifact {
-	filename: string;
-	format: ArtifactFormat;
-	data: Uint8Array;
-	sourceId?: number;
-	familyId?: string;
-}
-
-type InspectedSource = FontSourceEntry & { inspection: FontInspection };
 
 const isInspected = (source: FontSourceEntry): source is InspectedSource =>
 	source.inspection !== null;
 
-interface FontFamilyGroup {
-	id: string;
-	name: string;
-	sources: InspectedSource[];
-}
-
-function coverageNotice(
-	file: File,
-	points: number[],
-	supports: (point: number) => boolean,
-	exact: boolean,
-) {
-	// A large character set only needs a count, never an array of missing glyphs.
-	let count = 0;
-	const examples: string[] = [];
-	for (const point of points) {
-		if (supports(point)) {
-			continue;
-		}
-		count++;
-		if (exact && count <= 8) {
-			examples.push(formatCodepoint(point));
-		}
-	}
-	if (!count) {
-		return;
-	}
-	const sample = exact
-		? ` (${examples.join(', ')}${count > 8 ? ', …' : ''})`
-		: '';
-	return `${file.name}: ${count} requested ${count === 1 ? 'character is' : 'characters are'} missing from the source${sample}. Other fonts may be used for these characters.`;
-}
-
-const MAX_PROJECT_BYTES = 250 * 1024 ** 2;
-
-const slugify = (value: string): string =>
-	value
-		.toLowerCase()
-		.normalize('NFKD')
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/(^-|-$)/g, '') || 'font';
-
-const clearProcessingErrors = (sources: FontSourceEntry[]): FontSourceEntry[] =>
-	sources.map((source) =>
-		source.inspection ? { ...source, error: undefined } : source,
-	);
-
-export const useFontWorkbench = (preset: FontToolPreset) => {
+export function useFontWorkbench(preset: FontToolPreset) {
 	const {
 		nextSourceId,
 		stopRequested,
-		sources,
-		setSources,
+		sources: inputs,
+		setSources: setInputs,
 		outputs,
 		setOutputs,
 		activePreset,
 		setActivePreset,
 	} = useFontToolsSession();
-	const [artifacts, setArtifacts] = useState<FontArtifact[]>([]);
-	const [familyErrors, setFamilyErrors] = useState<Record<string, string>>({});
+	const isProcessing = activePreset === preset;
+	const isSessionProcessing = activePreset !== undefined;
+	const [result, setResult] = useState<{
+		artifacts: FontArtifact[];
+		errors: Record<string, string>;
+	}>();
 	const [characterError, setCharacterError] = useState<string>();
 	const [projectError, setProjectError] = useState<string>();
 	const [projectNotice, setProjectNotice] = useState<string>();
@@ -117,42 +42,26 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 	const [progress, setProgress] = useState({ value: 0, text: '' });
 	const output = outputs[preset];
 	const packageOutput = preset === 'optimizer';
-	const isProcessing = activePreset === preset;
-	const isSessionProcessing = activePreset !== undefined;
-
-	const readySources = useMemo(() => sources.filter(isInspected), [sources]);
-	const families = useMemo<FontFamilyGroup[]>(() => {
-		const grouped = new Map<string, FontFamilyGroup>();
-
-		for (const source of readySources) {
-			const { familyName } = source.inspection;
-			const family = grouped.get(familyName) ?? {
-				id: slugify(familyName),
-				name: familyName,
-				sources: [],
-			};
-
-			family.sources.push(source);
-			grouped.set(familyName, family);
+	const artifacts = result?.artifacts ?? [];
+	// A conversion failure belongs to that export, not to the source inspection.
+	const sources = useMemo(() => {
+		if (!result || packageOutput) {
+			return inputs;
 		}
-
-		const usedIds = new Map<string, number>();
-		return [...grouped.values()]
-			.sort((a, b) => a.name.localeCompare(b.name))
-			.map((family) => {
-				const duplicateCount = usedIds.get(family.id) ?? 0;
-				usedIds.set(family.id, duplicateCount + 1);
-				return duplicateCount === 0
-					? family
-					: { ...family, id: `${family.id}-${duplicateCount + 1}` };
-			});
-	}, [readySources]);
-
+		return inputs.map((source) =>
+			result.errors[source.id]
+				? { ...source, error: result.errors[source.id] }
+				: source,
+		);
+	}, [inputs, result, packageOutput]);
+	const readySources = useMemo(() => sources.filter(isInspected), [sources]);
+	const families = useMemo(() => groupFamilies(readySources), [readySources]);
+	const isInspecting = sources.some(
+		(source) => !source.inspection && !source.error,
+	);
 	const resetResults = () => {
 		setCharacterError(undefined);
-		setArtifacts([]);
-		setFamilyErrors({});
-		setSources(clearProcessingErrors);
+		setResult(undefined);
 		setProjectError(undefined);
 		setProjectNotice(undefined);
 	};
@@ -185,60 +94,39 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		}
 
 		resetResults();
-		setSources((current) => [...current, ...entries]);
-		const ctx = createFontContext();
-
+		setInputs((current) => [...current, ...entries]);
 		try {
-			await processWithConcurrency(
+			const { inspectFiles } = await import('@/components/tools/processing');
+			await inspectFiles(
 				entries,
-				async (entry) => {
-					try {
-						const inspection = await inspectFont(
-							ctx,
-							new Uint8Array(await entry.file.arrayBuffer()),
-						);
-
-						setSources((current) =>
-							current.map((source) =>
-								source.id === entry.id ? { ...source, inspection } : source,
-							),
-						);
-					} catch {
-						setSources((current) =>
-							current.map((source) =>
-								source.id === entry.id
-									? {
-											...source,
-											error:
-												'We could not read this file as a font. Try another copy.',
-										}
-									: source,
-							),
-						);
-					}
+				(source) => {
+					setInputs((current) =>
+						current.map((entry) => (entry.id === source.id ? source : entry)),
+					);
 				},
 				() => stopRequested.current,
 			);
-		} finally {
-			ctx.destroy();
+		} catch {
+			setInputs((current) =>
+				current.filter(
+					(source) => source.inspection || !entries.includes(source),
+				),
+			);
+			setProjectError(
+				'The font tools couldn’t load. Check your connection and try again.',
+			);
 		}
 	};
 
-	const removeSource = (id: number) => {
-		setProjectNotice(undefined);
-		setSources((current) => current.filter((source) => source.id !== id));
+	function clearAll() {
 		resetResults();
-	};
+		setInputs([]);
+	}
 
-	const clearAll = () => {
-		setCharacterError(undefined);
-		setSources([]);
-		setArtifacts([]);
-		setFamilyErrors({});
-		setProjectError(undefined);
-		setProjectNotice(undefined);
-	};
-
+	function removeSource(id: number) {
+		resetResults();
+		setInputs((current) => current.filter((entry) => entry.id !== id));
+	}
 	const rejectFiles = () => {
 		setProjectNotice(undefined);
 		setProjectError(
@@ -246,277 +134,21 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		);
 	};
 
-	const runConversion = async () => {
-		const requestedFormats = (
-			Object.entries(output.formats) as [FontFileFormat, boolean][]
-		)
-			.filter(([, enabled]) => enabled)
-			.map(([format]) => format);
-		const ctx = createFontContext();
-		let completed = 0;
-
-		try {
-			const processed = await processWithConcurrency(
-				readySources,
-				async (source) => {
-					try {
-						const { formats, skippedTtf } = planConversionFormats(
-							source.inspection,
-							requestedFormats,
-						);
-						if (formats.length === 0) {
-							throw new UnsupportedCffToTtfError();
-						}
-						const converted = await convertFont(
-							ctx,
-							new Uint8Array(await source.file.arrayBuffer()),
-							formats,
-							source.file.name,
-						);
-						return { source, converted, skippedTtf };
-					} catch (error) {
-						setSources((current) =>
-							current.map((entry) =>
-								entry.id === source.id
-									? {
-											...entry,
-											error:
-												error instanceof UnsupportedCffToTtfError
-													? error.message
-													: 'We could not convert this font. Try another copy.',
-										}
-									: entry,
-							),
-						);
-						return { source, converted: [], skippedTtf: false };
-					} finally {
-						completed++;
-						setProgress({
-							value: (completed / readySources.length) * 100,
-							text: `${completed} of ${readySources.length} ${readySources.length === 1 ? 'font' : 'fonts'} processed`,
-						});
-					}
-				},
-				() => stopRequested.current,
-			);
-
-			const resolved = resolveConversionArtifacts(
-				processed.results.map(({ source, converted }) => ({
-					sourceId: source.id,
-					results: converted,
-				})),
-			);
-			setArtifacts(resolved.artifacts);
-			const skippedTtfCount = processed.results.filter(
-				({ skippedTtf }) => skippedTtf,
-			).length;
-			const notices: string[] = [];
-			if (skippedTtfCount > 0) {
-				notices.push(
-					`TTF could not be created for ${skippedTtfCount} ${skippedTtfCount === 1 ? 'font' : 'fonts'}. Other selected formats are ready below.`,
-				);
-			}
-			if (resolved.renamedArtifactCount > 0) {
-				notices.push(
-					`Renamed ${resolved.renamedArtifactCount} output ${resolved.renamedArtifactCount === 1 ? 'file' : 'files'} to avoid duplicate ${resolved.renamedArtifactCount === 1 ? 'filename' : 'filenames'}.`,
-				);
-			}
-			setProjectNotice(notices.join(' ') || undefined);
-
-			return {
-				processedCount: processed.processedCount,
-				totalCount: readySources.length,
-				stopped: processed.stopped,
-			};
-		} finally {
-			ctx.destroy();
-		}
-	};
-
-	const runPackageBuild = async () => {
-		const { resolveCharacters } = await import('@/components/tools/characters');
-		const formats = (['woff2', 'woff'] as const).filter(
-			(format) => output.formats[format],
-		);
-		const { characters, codepoints } = await resolveCharacters(
-			output.characters,
-		);
-		const pointsToCheck =
-			output.characters.mode === 'text'
-				? codepoints
-				: codepoints.filter(
-						(point) =>
-							!/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point)),
-					);
-		const notices: string[] = [];
-		const ctx = createFontContext();
-		const errors: Record<string, string> = {};
-		const familyProgress = Array<number>(families.length).fill(0);
-		let totalProgress = 0;
-
-		try {
-			const processed = await processWithConcurrency(
-				families,
-				async (family, index) => {
-					const updateFamilyProgress = (value: number) => {
-						totalProgress += value - (familyProgress[index] ?? 0);
-						familyProgress[index] = value;
-						setProgress({
-							value: (totalProgress / families.length) * 100,
-							text:
-								families.length === 1
-									? `Optimizing ${family.name}…`
-									: `Optimizing ${families.length} font families…`,
-						});
-					};
-					const familyArtifacts: FontArtifact[] = [];
-
-					try {
-						if (characters !== 'all') {
-							const familyNotices: string[] = [];
-							for (const source of family.sources) {
-								const supports = createRegistryCodepointMatcher(
-									source.inspection,
-								);
-								if (!pointsToCheck.some(supports)) {
-									errors[family.id] =
-										`${source.file.name} has none of the selected characters beyond spacing or controls. Choose another set or text.`;
-									return [];
-								}
-								const notice = coverageNotice(
-									source.file,
-									pointsToCheck,
-									supports,
-									output.characters.mode === 'text',
-								);
-								if (notice) {
-									familyNotices.push(notice);
-								}
-							}
-							notices.push(...familyNotices);
-						}
-						const shared = {
-							id: family.id,
-							family: family.name,
-							characters,
-							formats,
-						};
-						const targets: FontBuildTarget[] = [];
-						for (const { file, inspection } of family.sources) {
-							const source = new Uint8Array(await file.arrayBuffer());
-							const style =
-								inspection.style === 'oblique' ? 'italic' : inspection.style;
-							targets.push(
-								inspection.axes.length > 0
-									? {
-											type: 'variable',
-											source,
-											style,
-											axisKey: 'full',
-											axes: Object.fromEntries(
-												inspection.axes.map((axis) => [axis.tag, axis]),
-											),
-										}
-									: {
-											type: 'static',
-											source,
-											style,
-											weight:
-												typeof inspection.weight === 'number'
-													? inspection.weight
-													: inspection.weight.default,
-										},
-							);
-						}
-						const config: FontBuildConfig = { ...shared, targets };
-						const result = await buildFont(ctx, config, {
-							css: {
-								display: output.display,
-								resolver: ({ source }) =>
-									`${output.path.trim().replace(/\/$/, '') || '.'}/${source.filename}`,
-							},
-							onProgress: updateFamilyProgress,
-						});
-
-						for (const font of result.fonts) {
-							familyArtifacts.push({
-								filename: `${family.id}/${font.filename}`,
-								format: font.format,
-								data: font.content,
-								familyId: family.id,
-							});
-						}
-
-						if (output.includeCss) {
-							const css = result.css.find(
-								(asset) => asset.filename === 'index.css',
-							);
-							if (css) {
-								familyArtifacts.push({
-									filename: `${family.id}/index.css`,
-									format: 'css',
-									data: new TextEncoder().encode(css.content),
-									familyId: family.id,
-								});
-							}
-						}
-					} catch (error) {
-						errors[family.id] =
-							error instanceof Error &&
-							error.message.startsWith(
-								'Multiple distinct fonts would be written',
-							)
-								? 'This family has more than one file for the same weight and style. Remove the duplicate and try again.'
-								: 'We could not optimize this family. Try another copy of its font files.';
-					} finally {
-						updateFamilyProgress(1);
-					}
-
-					return familyArtifacts;
-				},
-				() => stopRequested.current,
-			);
-			setArtifacts(processed.results.flat());
-			setFamilyErrors(errors);
-			if (notices.length > 0) {
-				setProjectNotice(notices.join(' '));
-			}
-
-			return {
-				processedCount: processed.processedCount,
-				totalCount: families.length,
-				stopped: processed.stopped,
-			};
-		} finally {
-			ctx.destroy();
-		}
-	};
-
 	const processFiles = async () => {
-		if (isSessionProcessing || sources.length === 0) {
+		if (isSessionProcessing || isInspecting || !readySources.length) {
 			return;
 		}
-		const formatCount = packageOutput
-			? Number(output.formats.woff) + Number(output.formats.woff2)
-			: Object.values(output.formats).filter(Boolean).length;
-		if (formatCount === 0) {
+		if (!selectedFormats(output.formats).length) {
 			setProjectError('Select at least one output format.');
 			return;
 		}
-
 		const problem = packageOutput && characterSelectionError(output.characters);
 		if (problem) {
 			setCharacterError(problem);
 			return;
 		}
-
-		setCharacterError(undefined);
+		resetResults();
 		setActivePreset(preset);
-		setProjectError(undefined);
-		setProjectNotice(undefined);
-		setArtifacts([]);
-		setFamilyErrors({});
-		setSources(clearProcessingErrors);
 		stopRequested.current = false;
 		setIsStopping(false);
 		setProgress({
@@ -527,14 +159,21 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		});
 
 		try {
+			const jobs = await import('@/components/tools/processing');
+			const job = {
+				onProgress: setProgress,
+				shouldStop: () => stopRequested.current,
+			};
 			const result = packageOutput
-				? await runPackageBuild()
-				: await runConversion();
+				? await jobs.runPackageBuild(families, output, job)
+				: await jobs.runConversion(readySources, output, job);
+			setResult({ artifacts: result.artifacts, errors: result.errors });
 			if (result.stopped) {
-				setProjectNotice(
-					`${packageOutput ? 'Optimization' : 'Conversion'} stopped after ${result.processedCount} of ${result.totalCount} ${packageOutput ? 'families' : 'fonts'}. Any completed files are ready below.`,
+				result.notices.push(
+					`${packageOutput ? 'Optimization' : 'Conversion'} stopped after ${result.processedCount} of ${result.totalCount} ${packageOutput ? 'families' : 'fonts'}.`,
 				);
 			}
+			setProjectNotice(result.notices.join(' ') || undefined);
 		} catch {
 			setProjectError(
 				packageOutput
@@ -547,7 +186,6 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 			setActivePreset((current) => (current === preset ? undefined : current));
 		}
 	};
-
 	const stopProcessing = () => {
 		if (!isProcessing || isStopping) {
 			return;
@@ -577,55 +215,49 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		}
 	};
 
-	const downloadAll = () => {
-		if (artifacts.length === 0 || isCreatingZip) {
+	const downloadAll = async () => {
+		if (!artifacts.length || isCreatingZip) {
 			return;
 		}
 		setIsCreatingZip(true);
 		setProjectError(undefined);
 		try {
-			const zip = createZip();
-			for (const artifact of artifacts) {
-				zip.add(artifact.filename, artifact.data);
-			}
+			const { createToolArchive } = await import(
+				'@/components/tools/processing'
+			);
 			triggerBlobDownload(
 				preset === 'converter'
 					? 'fontsource-converted.zip'
 					: 'fontsource-webfonts.zip',
-				zip.finish(),
+				createToolArchive(artifacts),
 			);
 		} catch {
 			setProjectError(
-				`The ZIP file could not be created. Try ${preset === 'converter' ? 'Download ZIP' : 'Download package'} again.`,
+				'The ZIP couldn’t be created. Try again or download the individual files.',
 			);
 		} finally {
 			setIsCreatingZip(false);
 		}
 	};
-
-	const isInspecting = sources.some(
-		(source) => !source.inspection && !source.error,
-	);
-
 	return {
 		sources,
 		readySources,
+		activePreset,
+		isSessionProcessing,
+		packageOutput,
 		families,
 		artifacts,
 		output,
 		updateOutput,
-		familyErrors,
+		familyErrors: packageOutput ? (result?.errors ?? {}) : {},
 		projectError,
 		characterError,
 		projectNotice,
 		isInspecting,
 		isProcessing,
 		isStopping,
-		isSessionProcessing,
-		activePreset,
 		isCreatingZip,
 		progress,
-		packageOutput,
 		addFiles,
 		rejectFiles,
 		removeSource,
@@ -635,4 +267,4 @@ export const useFontWorkbench = (preset: FontToolPreset) => {
 		downloadArtifact,
 		downloadAll,
 	};
-};
+}

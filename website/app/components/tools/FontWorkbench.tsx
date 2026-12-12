@@ -16,16 +16,14 @@ import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
 import { CarbonAd } from '@/components/CarbonAd';
-import {
-	type FontToolPreset,
-	useFontWorkbench,
-} from '@/hooks/useFontWorkbench';
+import { useFontWorkbench } from '@/hooks/useFontWorkbench';
 import { FileList } from './FileList';
 import { FileUpload } from './FileUpload';
 import classes from './FontWorkbench.module.css';
 import { FormatSelector } from './FormatSelector';
+import type { FontToolPreset } from './model';
 import { ResultsTable } from './ResultsTable';
-import { formatFileSize } from './utils';
+import { formatFileSize, webfontUrl } from './utils';
 
 const CharacterSelector = lazy(() => import('./CharacterSelector'));
 
@@ -139,8 +137,7 @@ export const FontWorkbench = ({ preset }: FontWorkbenchProps) => {
 	]
 		.filter(Boolean)
 		.join(' · ');
-	const outputPath = workbench.output.path.trim().replace(/\/$/, '') || '.';
-	const cssUrlPreview = `url('${outputPath}/font-file.woff2')`;
+	const cssUrlPreview = `url('${webfontUrl(workbench.output.path, 'font-file.woff2')}')`;
 	const actionLabel =
 		readySources.length === 0
 			? content.action
