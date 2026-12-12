@@ -47,6 +47,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 		const items = packages.items
 			.map(resolveFontSetFamily)
 			.filter((item) => item !== undefined);
+		// Published packages without registry or license data also count as failures.
 		const resolvedIds = new Set(items.map((item) => item.familyId));
 		return {
 			requestId,
