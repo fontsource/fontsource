@@ -17,7 +17,8 @@ export const PreparedArtifactPathSchema = z
 export const PreparedArtifactSchema = z
 	.object({
 		schemaVersion: z.literal(1),
-		...PreparedArtifactParamsSchema.shape,
+		id: PreparedArtifactParamsSchema.shape.id,
+		kind: PreparedArtifactParamsSchema.shape.kind,
 		artifact: PreparedArtifactIdSchema,
 		profile: z.string().min(1),
 		metadata: RegistryFamilyDetailSchema,

@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'registry/data/**'
+      - 'registry/scripts/content.ts'
       - 'registry/scripts/archive.ts'
       - 'registry/scripts/r2.ts'
       - 'registry/scripts/schema.ts'
