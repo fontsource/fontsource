@@ -49,6 +49,9 @@ source, style, axis bundle, and axes; omitted axes are pinned to source defaults
 Use `characters: 'all'` to preserve complete source coverage, or provide
 `{ subset, codepoints, sliceIndex? }` selections. Each `codepoints` entry is a number or an inclusive `[start, end]` pair. CSS ranges reflect the requested
 codepoints present in each generated face; full-font faces omit the descriptor.
+With explicit selections, set `includeRemainingCharacters: true` to add an
+`extra` face for source characters outside the aggregate stylesheet's ranges.
+This reserves the subset name `extra` and omits the face when nothing remains.
 
 Builds default to WOFF2 and Glypht/HarfBuzz's web feature defaults: retain normal
 shaping and positioning, and remove discretionary alternates. `featureSettings`
@@ -111,9 +114,9 @@ to Latin. Callers must supply coverage matching the referenced artifact.
 
 `buildFont()` returns resolved `faces`, package `css`, and `entrypoints` mapping
 CSS filenames to ordered indexes in `faces`. Persist that mapping alongside the
-faces when serving published packages; later readers need not repeat the build
-planner to discover what an entrypoint contains. Render those faces
-directly when different CSS output is needed. Metadata-based callers first use
+faces when serving published packages. To rerender an entrypoint, pass its
+mapped faces to `generateCSS`. Replanning from faces alone can include a
+standalone subset whose numbered slices were all empty. Metadata-based callers first use
 `resolveFontFaces(config, axisKeys?)` to plan filenames and select variable
 bundles, then pass the result to either generator. Axis selections use distinct,
 case-sensitive metadata tags: omitted means all bundles, an empty list means none.

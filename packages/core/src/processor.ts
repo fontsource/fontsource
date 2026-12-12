@@ -9,13 +9,14 @@ import type { FontRef, StyleValues } from '@glypht/core';
 
 import type { FontContext } from './context';
 import { type CSSOptions, renderCSSAssets } from './css/assets';
-import { planCSSEntrypoints } from './css/planner';
+import { getSlicedSubsets, isBundled, planCSSEntrypoints } from './css/planner';
 import { inspectFontAxes } from './inspection';
 import { normalizeFontBuffer } from './normalize';
 import type {
 	FontAsset,
 	FontBuildConfig,
 	FontBuildResult,
+	FontCharacterSet,
 	FontFace,
 	FontStyle,
 	VariableAxisConfig,
@@ -45,6 +46,33 @@ const buffersEqual = (left: Uint8Array, right: Uint8Array): boolean => {
 	}
 	return left.every((value, index) => value === right[index]);
 };
+
+// Glypht intersects these gaps with each target's cmap. Empty faces are
+// omitted, and the CSS uses only the ranges mapped by that source.
+function uncoveredRanges(
+	selections: FontCharacterSet[],
+	slicedSubsets: ReadonlySet<string>,
+): [number, number][] {
+	const ranges = selections
+		.filter((face) => isBundled(face, slicedSubsets))
+		.flatMap((face) => face.codepoints)
+		.map((range) =>
+			typeof range === 'number' ? ([range, range] as const) : range,
+		)
+		.sort(([a], [b]) => a - b);
+	const gaps: [number, number][] = [];
+	let next = 0;
+	for (const [start, end] of ranges) {
+		if (start > next) {
+			gaps.push([next, start - 1]);
+		}
+		next = Math.max(next, end + 1);
+	}
+	if (next <= 0x10ffff) {
+		gaps.push([next, 0x10ffff]);
+	}
+	return gaps;
+}
 
 /** Convert Glypht style values into Fontsource weight/style metadata. */
 const extractFontStyle = (
@@ -102,9 +130,27 @@ export const buildFont = async (
 		assetFormats.push('woff');
 	}
 
-	const characterSets = config.characters === 'all' ? [] : config.characters;
+	const characterSets =
+		config.characters === 'all' ? [] : [...config.characters];
 	if (!keepAllCharacters && !characterSets.length) {
 		throw new Error('At least one character subset is required');
+	}
+	// Keep standalone imports out of the bundle even if every requested
+	// slice is empty: their characters are already covered by the extra face.
+	const slicedSubsets =
+		config.includeRemainingCharacters && !keepAllCharacters
+			? getSlicedSubsets(characterSets)
+			: undefined;
+	if (slicedSubsets) {
+		if (characterSets.some((face) => face.subset === 'extra')) {
+			throw new Error(
+				'The extra subset is reserved when including remaining characters',
+			);
+		}
+		const codepoints = uncoveredRanges(characterSets, slicedSubsets);
+		if (codepoints.length) {
+			characterSets.push({ subset: 'extra', codepoints });
+		}
 	}
 	const includeCharacters = characterSets.map(({ codepoints }) => ({
 		includeUnicodeRanges: codepoints,
@@ -398,7 +444,7 @@ export const buildFont = async (
 	const variable = config.targets.some((target) => target.type === 'variable')
 		? variableConfig
 		: undefined;
-	const entrypoints = planCSSEntrypoints(faces, variable);
+	const entrypoints = planCSSEntrypoints(faces, variable, slicedSubsets);
 	return {
 		css: renderCSSAssets(config.family, faces, entrypoints, options.css),
 		fonts: [...fontAssets.values()],

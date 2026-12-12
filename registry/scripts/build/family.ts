@@ -92,6 +92,7 @@ export async function buildFamily(
 		family: family.family,
 		targets,
 		characters,
+		includeRemainingCharacters: family.provider === 'google' && !overrides.characters,
 		formats: ['woff2'],
 		...overrides,
 		// Retain CSS numeral alternates without enabling them in stylesheets.

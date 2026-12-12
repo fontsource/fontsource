@@ -1,4 +1,4 @@
-import type { FontFace, VariableAxisConfig } from '../types';
+import type { FontCharacterSet, FontFace, VariableAxisConfig } from '../types';
 import { findClosestWeight, formatStyle } from '../utils/style';
 import { determineAxisKey } from '../utils/variable';
 
@@ -62,19 +62,31 @@ const pickVariableIndexCSS = (
 	) ?? available[0])?.[0];
 };
 
+type Selection = Pick<FontCharacterSet, 'subset' | 'sliceIndex'>;
+
+export const getSlicedSubsets = (selections: readonly Selection[]) =>
+	new Set(
+		selections
+			.filter((face) => (face.sliceIndex ?? 0) > 0)
+			.map((face) => face.subset),
+	);
+
+// Numbered slices replace only their own standalone subset in aggregate CSS.
+export const isBundled = (
+	face: Selection,
+	slicedSubsets: ReadonlySet<string>,
+) => (face.sliceIndex ?? 0) > 0 || !slicedSubsets.has(face.subset);
+
 // One resolved face can feed multiple published CSS files, for example a static
 // italic face contributes to both `400-italic.css` and `latin-italic.css`.
 const groupFacesByCSSFile = (
 	faces: readonly FontFace[],
+	slicedSubsets: ReadonlySet<string>,
 ): Map<string, number[]> => {
 	const facesByCSSFile = new Map<string, number[]>();
-	// Slices replace their named subset, not other scripts such as Cyrillic.
-	const slicedSubsets = new Set(
-		faces.filter((face) => face.sliceIndex > 0).map((face) => face.subset),
-	);
 
 	for (const [index, face] of faces.entries()) {
-		for (const cssFile of getCSSFiles(face, slicedSubsets.has(face.subset))) {
+		for (const cssFile of getCSSFiles(face, isBundled(face, slicedSubsets))) {
 			const cssFaces = facesByCSSFile.get(cssFile);
 
 			if (cssFaces) {
@@ -99,10 +111,9 @@ const groupFacesByCSSFile = (
 	return facesByCSSFile;
 };
 
-const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
+const getCSSFiles = (face: FontFace, isAggregateFace: boolean): string[] => {
 	const style = formatStyle(face.variantStyle ?? face.style);
 	const isSlice = face.sliceIndex > 0;
-	const isAggregateFace = !subsetIsSliced || isSlice;
 
 	if (face.isVariable) {
 		if (!isAggregateFace) {
@@ -131,8 +142,9 @@ const getCSSFiles = (face: FontFace, subsetIsSliced = false): string[] => {
 export const planCSSEntrypoints = (
 	faces: readonly FontFace[],
 	variable?: VariableAxisConfig,
+	slicedSubsets: ReadonlySet<string> = getSlicedSubsets(faces),
 ): Record<string, number[]> => {
-	const facesByFile = groupFacesByCSSFile(faces);
+	const facesByFile = groupFacesByCSSFile(faces, slicedSubsets);
 	const indexCSSFile = variable
 		? pickVariableIndexCSS(variable, faces, facesByFile)
 		: pickStaticIndexCSS(faces);
