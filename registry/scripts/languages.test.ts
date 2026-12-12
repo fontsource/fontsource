@@ -22,4 +22,5 @@ it('reports only languages supported by every source face', () => {
 	);
 
 	expect(matchLanguages([[[65, 66], 913], [[65, 66]]])).toEqual(['en_Latn']);
+	expect(matchLanguages([[[65, 66], 913]])).toEqual(['el_Grek', 'en_Latn']);
 });
