@@ -43,6 +43,20 @@ describe('buildFamilyUseCSS', () => {
 }`);
 	});
 
+	it('scopes copied preview styles to the specimen', () => {
+		const css = buildFamilyUsageCSS(metadata, true, 600, 'italic', [
+			'font-size: 42px',
+			'font-variation-settings: "wdth" 80',
+		]);
+		expect(css).toBe(`.specimen {
+  font-family: 'Example Variable', sans-serif;
+  font-weight: 600;
+  font-style: italic;
+  font-size: 42px;
+  font-variation-settings: "wdth" 80;
+}`);
+	});
+
 	it('generates all selected static faces as WOFF2 with display behavior', async () => {
 		const css = buildFamilyUseCSS({
 			fontPackage: { metadata, legacy: metadata, version: '5.3.0' },

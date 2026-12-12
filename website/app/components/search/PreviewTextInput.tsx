@@ -7,7 +7,7 @@ import {
 	Menu,
 	TextInput,
 } from '@mantine/core';
-import { Fragment } from 'react';
+import { type ChangeEvent, Fragment } from 'react';
 
 import { IconCaret } from '@/components/icons';
 import { previewText } from '@/utils/preview-text';
@@ -16,6 +16,7 @@ import classes from './PreviewTextInput.module.css';
 
 interface PreviewProps {
 	state$: SearchState;
+	mobile?: boolean;
 }
 
 const PreviewMenuDivider = ({ label, ...others }: DividerProps) => {
@@ -54,10 +55,20 @@ const ItemButton = ({ label, value, state$ }: ItemButtonProps) => {
 	);
 };
 
-const PreviewSelector = observer(({ state$ }: PreviewProps) => {
+const PreviewSelector = observer(({ state$, mobile }: PreviewProps) => {
 	const presetLabel = useValue(state$.preview.presetLabel);
 	const customValue = useValue(state$.preview.customValue);
 	const label = customValue === '' ? presetLabel : 'Custom';
+	const input = {
+		'aria-label': 'Custom preview text',
+		placeholder: 'Enter preview text',
+		value: customValue,
+		onChange: (event: ChangeEvent<HTMLInputElement>) =>
+			state$.preview.customValue.set(event.currentTarget.value),
+	};
+	if (mobile) {
+		return <TextInput {...input} hiddenFrom="sm" mx="lg" my="xs" size="md" />;
+	}
 
 	return (
 		<Group
@@ -94,12 +105,7 @@ const PreviewSelector = observer(({ state$ }: PreviewProps) => {
 				</Menu.Dropdown>
 			</Menu>
 			<TextInput
-				aria-label="Custom preview text"
-				value={customValue}
-				onChange={(e) => {
-					state$.preview.customValue.set(e.currentTarget.value);
-				}}
-				placeholder="Enter preview text"
+				{...input}
 				variant="unstyled"
 				classNames={{ root: classes.inputRoot, input: classes.input }}
 			/>

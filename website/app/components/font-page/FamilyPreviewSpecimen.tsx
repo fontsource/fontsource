@@ -1,6 +1,11 @@
 import { batch } from '@legendapp/state';
 import { observer, useValue } from '@legendapp/state/react';
-import { SegmentedControl, Textarea, VisuallyHidden } from '@mantine/core';
+import {
+	CopyButton,
+	SegmentedControl,
+	Textarea,
+	VisuallyHidden,
+} from '@mantine/core';
 import {
 	IconAdjustmentsHorizontal,
 	IconAlignCenter,
@@ -34,6 +39,7 @@ import {
 	updateCurrentTypography,
 } from './FamilyPreviewState';
 import { FontSkeleton } from './FontSkeleton';
+import { buildFamilyUsageCSS } from './family-use-css';
 
 const PreviewToolbar = observer(() => {
 	const model = usePreviewEditor();
@@ -250,9 +256,36 @@ const PreviewCanvas = observer(() => {
 				: 'Paragraph text';
 	const textInputId = `font-preview-${mode}-text`;
 	const setActiveText = (text: string) => model.state$.customText.set(text);
+	const styleCSS = buildFamilyUsageCSS(
+		model.metadata,
+		activeSource ? activeSource.type === 'variable' : Boolean(model.variable),
+		typography.weight,
+		typography.italic ? 'italic' : 'normal',
+		[
+			`font-size: ${typography.size}px`,
+			`line-height: ${typography.lineHeight}`,
+			`letter-spacing: ${typography.tracking}px`,
+			`text-align: ${typography.alignment}`,
+			...(variationSettings
+				? [`font-variation-settings: ${variationSettings}`]
+				: []),
+			...(featureSettings ? [`font-feature-settings: ${featureSettings}`] : []),
+		],
+	);
 	const editorHeader = (
 		<div className={classes.editorHeader}>
 			<label htmlFor={textInputId}>{editorLabel}</label>
+			{mode !== 'compare' && model.familyKind !== 'symbols' && (
+				<div className={classes.previewActions}>
+					<CopyButton value={styleCSS}>
+						{({ copied, copy }) => (
+							<button type="button" onClick={copy}>
+								{copied ? 'Copied' : 'Copy style CSS'}
+							</button>
+						)}
+					</CopyButton>
+				</div>
+			)}
 		</div>
 	);
 

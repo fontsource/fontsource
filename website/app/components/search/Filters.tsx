@@ -47,6 +47,7 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 	const collectionId = useValue(state$.collectionId);
 	const collections = useValue(collectionsStore.getCollections);
 	const collection = collections.find((item) => item.id === collectionId);
+	const favorites = collections.find((item) => item.kind === 'favorites');
 	const collectionFilter = collection
 		? buildCollectionFilter(collection.fontIds)
 		: '';
@@ -92,6 +93,9 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 			<div className={classes.controls}>
 				<SearchBar />
 				<PreviewSelector state$={state$} />
+				{collection?.kind === 'favorites' && (
+					<PreviewSelector state$={state$} mobile />
+				)}
 				<SizeSlider state$={state$} />
 			</div>
 			<Box className={classes.filters}>
@@ -133,6 +137,24 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 							variableRefine(variableValue);
 						}}
 					/>
+					{!collection && favorites && favorites.fontIds.length > 0 && (
+						<Button
+							variant="subtle"
+							onClick={() => {
+								clearQueries('');
+								clearRefinements();
+								handleCollectionChange(favorites.id);
+								if (favorites.fontIds.length > 1) {
+									state$.display.set('list');
+								}
+							}}
+						>
+							{favorites.fontIds.length > 1
+								? 'Compare favorites'
+								: 'View favorites'}{' '}
+							({favorites.fontIds.length})
+						</Button>
+					)}
 					<Button
 						leftSection={<IconTrash aria-hidden="true" />}
 						variant="subtle"

@@ -46,7 +46,21 @@
 	width: 100%;
 }
 
+.save {
+	position: absolute;
+	inset-block-end: 20px;
+	inset-inline-end: 16px;
+}
+
 .text-group {
+	padding-inline-end: 40px;
+	column-gap: 12px;
+	row-gap: 0;
+
+	> span:last-child:not(:first-child) {
+		color: light-dark(#52617a, #9ca8bd);
+		font-weight: 400;
+	}
 	padding-top: 16px;
 	width: 100%;
 	justify-content: space-between;
