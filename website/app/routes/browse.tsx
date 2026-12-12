@@ -10,14 +10,14 @@ import { useFontPreview } from '@/hooks/useFontPreview';
 import classes from '@/styles/browse.module.css';
 import { cacheHeaders } from '@/utils/cache';
 import { websitePreviewHref } from '@/utils/cdn';
-import type { DiscoveryPage } from '@/utils/discovery';
 import { loadDiscoveryData } from '@/utils/discovery.server';
 import { getRecommendedPreviewText } from '@/utils/language/language';
 import { ogMeta } from '@/utils/meta';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-	const { pages, registry, catalogFamilies, published } =
-		await loadDiscoveryData(request.signal);
+	const { pages, registry, familiesByTag, published } = await loadDiscoveryData(
+		request.signal,
+	);
 	const tagSpecimens: Record<
 		string,
 		{
@@ -34,41 +34,41 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 		if (!tag) {
 			continue;
 		}
-		const candidates = catalogFamilies.filter((family) =>
-			family.tags.includes(tag),
-		);
-		const latinCandidates = candidates.filter((family) => {
-			return (
+		const candidates = familiesByTag[tag];
+		const latin = candidates.filter(
+			(family) =>
 				family.primaryScript === 'Latn' &&
-				!family.classifications.includes('symbols')
-			);
-		});
+				!family.classifications.includes('symbols'),
+		);
+		const preferred = latin.length ? latin : candidates;
 		const family =
-			latinCandidates.find((family) => !usedFamilies.has(family.id)) ??
-			latinCandidates[0] ??
-			candidates.find((family) => !usedFamilies.has(family.id)) ??
-			candidates[0];
-		if (!family) {
-			continue;
-		}
+			preferred.find((item) => !usedFamilies.has(item.id)) ?? preferred[0];
 		usedFamilies.add(family.id);
 		tagSpecimens[page.path] = {
 			id: family.id,
 			variable: !published[family.id].static,
 			family: family.family,
-			text: latinCandidates.includes(family)
+			text: latin.length
 				? page.label
 				: getRecommendedPreviewText({
 						...family,
 						defSubset: family.previewSubset ?? 'latin',
 					}),
-			direction: latinCandidates.includes(family)
-				? 'ltr'
-				: family.primaryDirection,
+			direction: latin.length ? 'ltr' : family.primaryDirection,
 		};
 	}
 	return data(
-		{ pages, tagGroups: registry.taxonomy.tagGroups, tagSpecimens },
+		{
+			pages: pages.map(({ path, count, label, kind, routeState }) => ({
+				path,
+				count,
+				label,
+				kind,
+				tag: routeState.tags,
+			})),
+			tagGroups: registry.taxonomy.tagGroups,
+			tagSpecimens,
+		},
 		{ headers: cacheHeaders.short },
 	);
 };
@@ -139,7 +139,11 @@ const groupDescriptions: Record<string, string> = {
 	theme: 'Visual treatments and references to periods, materials, and styles.',
 };
 
-const Directory = ({ pages }: { pages: DiscoveryPage[] }) => (
+type DirectoryEntry = Awaited<
+	ReturnType<typeof loader>
+>['data']['pages'][number];
+
+const Directory = ({ pages }: { pages: DirectoryEntry[] }) => (
 	<ul className={classes.directory}>
 		{pages.map((page) => (
 			<li key={page.path}>
@@ -155,7 +159,7 @@ const Directory = ({ pages }: { pages: DiscoveryPage[] }) => (
 	</ul>
 );
 
-const Categories = ({ pages }: { pages: DiscoveryPage[] }) => (
+const Categories = ({ pages }: { pages: DirectoryEntry[] }) => (
 	<ul className={classes.categories}>
 		{pages.map((page) => {
 			const specimen = specimens[page.path];
@@ -198,7 +202,7 @@ const TagPreview = ({
 	page,
 	specimen,
 }: {
-	page: DiscoveryPage;
+	page: DirectoryEntry;
 	specimen?: {
 		variable: boolean;
 		id: string;
@@ -256,7 +260,7 @@ export default function Browse() {
 	const [query, setQuery] = useState('');
 	const normalizedQuery = query.trim().toLocaleLowerCase();
 	const matchingPages = pages.filter((page) => {
-		const group = page.routeState.tags?.split('/')[0];
+		const group = page.tag?.split('/')[0];
 		return `${page.label} ${group ? (tagGroups[group]?.label ?? '') : ''}`
 			.toLocaleLowerCase()
 			.includes(normalizedQuery);
@@ -268,9 +272,7 @@ export default function Browse() {
 		.map(([id, group]) => ({
 			id,
 			label: group.label,
-			pages: matchingPages.filter((page) =>
-				page.routeState.tags?.startsWith(`${id}/`),
-			),
+			pages: matchingPages.filter((page) => page.tag?.startsWith(`${id}/`)),
 		}))
 		.filter((group) => group.pages.length > 0)
 		.sort((a, b) => a.label.localeCompare(b.label));
