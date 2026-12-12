@@ -16,7 +16,7 @@ import {
 	RegistryFamilyDetailSchema,
 	RegistryFamilySymbolsSchema,
 	RegistrySourceCapabilitiesSchema,
-} from '../../api/shared/registry.ts';
+} from '../views.ts';
 
 const r2 = vi.hoisted(() => ({
 	putCurrentObject: vi.fn(),

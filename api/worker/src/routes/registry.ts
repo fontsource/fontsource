@@ -7,13 +7,15 @@ import {
 	RegistryFamiliesSchema,
 	RegistryFamilyDetailSchema,
 	RegistryFamilySymbolsSchema,
-	RegistryIdParamSchema,
 	RegistryLanguagesSchema,
 	RegistrySourceCapabilitiesSchema,
-	RegistrySourceParamSchema,
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
+} from '../../../../registry/views.ts';
+import {
+	RegistryIdParamSchema,
+	RegistrySourceParamSchema,
 } from '../../../shared/registry.ts';
 import { CACHE_POLICIES } from '../constants.ts';
 import type { AppEnv } from '../env.ts';

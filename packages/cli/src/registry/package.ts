@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import type { FontBuildResult } from '@fontsource-utils/core';
 
 import type { PackageOutputManifest } from '../../../../api/shared/package-output';
-import type { RegistryFamilyDetail } from '../../../../api/shared/registry';
+import type { RegistryFamilyDetail } from '../../../../registry/views.ts';
 import { packageSass } from './sass';
 
 /** Package only generated outputs; frozen build inputs stay outside the package. */

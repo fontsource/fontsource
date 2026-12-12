@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
+import { RegistryFamilyDetailSchema } from '../../registry/views.ts';
 import { PackageOutputSchema } from './package-output.ts';
-import {
-	RegistryFamilyDetailSchema,
-	RegistryIdParamSchema,
-} from './registry.ts';
+import { RegistryIdParamSchema } from './registry.ts';
 
 export const PreparedArtifactIdSchema = z.string().regex(/^[0-9a-f]{64}$/);
 export const PreparedArtifactParamsSchema = RegistryIdParamSchema.extend({

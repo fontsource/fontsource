@@ -3,11 +3,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import {
+	IdSchema,
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
-	RegistryIdParamSchema,
 	RegistrySubsetSchema,
-} from '../../../api/shared/registry.ts';
+} from '../../views.ts';
 
 type Subset = ReturnType<typeof RegistrySubsetSchema.parse>;
 
@@ -56,7 +56,7 @@ export async function loadBuildSnapshot(
 	registryUrl: string,
 	requestedRevision?: string,
 ) {
-	for (const id of ids) RegistryIdParamSchema.parse({ id });
+	for (const id of ids) IdSchema.parse(id);
 	let revision = requestedRevision;
 	let families: RegistryFamilyDetail[] = [];
 	let subsets: Record<string, Subset> = {};

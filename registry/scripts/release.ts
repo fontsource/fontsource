@@ -8,10 +8,10 @@ import { getHash } from '@fontsource-utils/publish/hash';
 import { z } from 'zod';
 
 import {
+	IdSchema,
 	RegistryFamiliesSchema,
 	RegistryFamilyDetailSchema,
-	RegistryIdParamSchema,
-} from '../../api/shared/registry.ts';
+} from '../views.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PackageSchema = z
@@ -121,7 +121,7 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 		);
 	}
 	for (const id of ids) {
-		RegistryIdParamSchema.parse({ id });
+		IdSchema.parse(id);
 	}
 	const config = z
 		.object({

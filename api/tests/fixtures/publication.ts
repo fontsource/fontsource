@@ -1,5 +1,5 @@
+import type { RegistryFamilyDetail } from '../../../registry/views.ts';
 import type { PackageOutputManifest } from '../../shared/package-output.ts';
-import type { RegistryFamilyDetail } from '../../shared/registry.ts';
 
 export const publishedPackages = {
 	abel: { static: '5.0.0' },

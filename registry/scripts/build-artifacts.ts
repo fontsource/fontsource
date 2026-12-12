@@ -13,7 +13,7 @@ import {
 	preparedArtifactPrefix,
 	preparedArtifactUrl,
 } from '../../api/shared/prepared-artifacts.ts';
-import { RegistryFamiliesSchema } from '../../api/shared/registry.ts';
+import { RegistryFamiliesSchema } from '../views.ts';
 import { buildFamily } from './build/family.ts';
 import { type BuildInputs, loadBuildSnapshot } from './build/inputs.ts';
 import { compareStrings, sha256 } from './shared.ts';
@@ -46,7 +46,7 @@ const processorIdentity = async () => {
 		'pnpm-lock.yaml',
 		'api/shared/prepared-artifacts.ts',
 		'api/shared/package-output.ts',
-		'api/shared/registry.ts',
+		'registry/views.ts',
 		'registry/scripts/build/family.ts',
 		'registry/scripts/build-artifacts.ts',
 		'registry/scripts/shared.ts',
