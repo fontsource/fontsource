@@ -39,7 +39,7 @@
 		"@cloudflare/vitest-plugin": "^1.11.3",
 		"@hey-api/openapi-ts": "0.99.0",
 		"@msw/cloudflare": "0.2.0",
-		"@types/node": "catalog:node24",
+		"@types/node": "catalog:node26",
 		"@vitest/coverage-istanbul": "5.1.2",
 		"@vitest/coverage-v8": "catalog:",
 		"esbuild": "catalog:",

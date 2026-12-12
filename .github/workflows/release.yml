@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: 24.18.0
-  PNPM_VERSION: 11.14.0
+  NODE_VERSION: 26.15.0
+  PNPM_VERSION: 12.29.0
 
 jobs:
   release:
