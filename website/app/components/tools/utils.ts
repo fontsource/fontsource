@@ -1,3 +1,10 @@
+// Newlines and tabs lay out text; they aren't requested glyphs.
+export const textCodepoints = (text: string) =>
+	Array.from(
+		new Set(text.replace(/[\r\n\t]/gu, '')),
+		(character) => character.codePointAt(0) ?? 0,
+	);
+
 export const formatFileSize = (bytes: number): string => {
 	if (bytes === 0) {
 		return '0 bytes';

@@ -7,7 +7,8 @@ import {
 } from '@fontsource-utils/core';
 import { describe, expect, it } from 'vitest';
 
-import { hasCharacter, resolveCharacters } from './characters';
+import { createRegistryCodepointMatcher } from '@/utils/registry';
+import { resolveCharacters } from './characters';
 
 describe('optimizer character selection', () => {
 	it('builds a smaller font from exact text with matching CSS', async () => {
@@ -35,19 +36,30 @@ describe('optimizer character selection', () => {
 			expect(result.fonts).toHaveLength(1);
 			const font = result.fonts[0];
 			expect(font.content.length).toBeLessThan(source.length);
-			const inspected = await inspectFont(ctx, font.content);
+			const supports = createRegistryCodepointMatcher(
+				await inspectFont(ctx, font.content),
+			);
 			for (const character of 'Abba é') {
-				expect(hasCharacter(inspected, character.codePointAt(0) ?? 0)).toBe(
-					true,
-				);
+				expect(supports(character.codePointAt(0) ?? 0)).toBe(true);
 			}
-			expect(hasCharacter(inspected, 90)).toBe(false);
+			expect(supports(90)).toBe(false);
 			expect(
 				result.css.find((file) => file.filename === 'index.css')?.content,
 			).toContain(font.filename);
 		} finally {
 			ctx.destroy();
 		}
+	});
+
+	it('combines character sets without repeating shared characters', async () => {
+		const { codepoints } = await resolveCharacters({
+			mode: 'subsets',
+			subsets: ['latin', 'greek'],
+			text: '',
+		});
+		expect(codepoints).toContain(0x41);
+		expect(codepoints).toContain(0x391);
+		expect(new Set(codepoints).size).toBe(codepoints.length);
 	});
 
 	it('retains supplementary and combining characters and rejects empty selections', async () => {
