@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
-import { access, mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { join } from 'node:path';
 
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { z } from 'zod';
@@ -8,6 +7,7 @@ import { z } from 'zod';
 import { PreparedArtifactSchema } from '../../../../api/shared/prepared-artifacts';
 import { RegistryIdParamSchema } from '../../../../api/shared/registry';
 import { writePackage } from './package';
+import { newOutputPath, stage } from './storage';
 
 export interface DownloadOptions {
 	out: string;
@@ -21,18 +21,10 @@ export async function downloadPackages(
 ) {
 	const families = z.array(RegistryIdParamSchema.shape.id).min(1).parse(ids);
 	const origin = new URL(options.registryUrl ?? 'https://api.fontsource.org');
-	const output = resolve(options.out);
-	try {
-		await access(output);
-		throw new Error(`Output already exists: ${output}`);
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-			throw error;
-		}
-	}
-	await mkdir(dirname(output), { recursive: true });
-	const temporary = await mkdtemp(
-		join(dirname(output), '.fontsource-download-'),
+	const output = await newOutputPath(options.out);
+	const { temporary, commit, cleanup } = await stage(
+		output,
+		'.fontsource-download-',
 	);
 	try {
 		for (const id of new Set(families)) {
@@ -122,8 +114,8 @@ export async function downloadPackages(
 				);
 			}
 		}
-		await rename(temporary, output);
+		await commit();
 	} finally {
-		await rm(temporary, { recursive: true, force: true });
+		await cleanup();
 	}
 }

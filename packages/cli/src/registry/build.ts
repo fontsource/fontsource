@@ -1,5 +1,4 @@
-import { access, mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { createFontContext } from '@fontsource-utils/core';
 import { z } from 'zod';
@@ -8,6 +7,7 @@ import { RegistryIdParamSchema } from '../../../../api/shared/registry';
 import { buildFamily } from '../../../../registry/scripts/build/family.ts';
 import { loadBuildInputs } from '../../../../registry/scripts/build/inputs.ts';
 import { writePackage } from './package';
+import { newOutputPath, stage } from './storage';
 
 export interface PackageBuildOptions {
 	inputs: string;
@@ -45,23 +45,17 @@ export async function buildPackages(
 						),
 					),
 				];
-	const output = resolve(options.out);
-	try {
-		await access(output);
-		throw new Error(`Output already exists: ${output}`);
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-			throw error;
-		}
-	}
+	const output = await newOutputPath(options.out);
 	const inputs = await loadBuildInputs(
 		[...new Set(families)],
 		resolve(options.inputs),
 		options.registryUrl ?? 'https://api.fontsource.org',
 		options.revision,
 	);
-	await mkdir(dirname(output), { recursive: true });
-	const temporary = await mkdtemp(join(dirname(output), '.fontsource-build-'));
+	const { temporary, commit, cleanup } = await stage(
+		output,
+		'.fontsource-build-',
+	);
 	const context = createFontContext();
 	try {
 		for (const family of inputs.families) {
@@ -87,9 +81,9 @@ export async function buildPackages(
 				);
 			}
 		}
-		await rename(temporary, output);
+		await commit();
 	} finally {
 		context.destroy();
-		await rm(temporary, { recursive: true, force: true });
+		await cleanup();
 	}
 }

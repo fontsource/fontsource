@@ -7,9 +7,7 @@ import type { PackageOutputManifest } from '../../../../api/shared/package-outpu
 import type { RegistryFamilyDetail } from '../../../../registry/views.ts';
 import { packageSass } from './sass';
 
-/** Package only generated outputs; frozen build inputs stay outside the package. */
-export async function writePackage(
-	directory: string,
+function packageAssets(
 	family: RegistryFamilyDetail,
 	result: FontBuildResult,
 	variable: boolean,
@@ -19,7 +17,7 @@ export async function writePackage(
 	}
 	const name = `@fontsource${variable ? '-variable' : ''}/${family.id}`;
 	const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
-	const assets = [
+	return [
 		...result.fonts,
 		...result.css,
 		{ filename: 'LICENSE', content: family.license.text },
@@ -79,7 +77,16 @@ export async function writePackage(
 			content: `# ${family.family}\n\nSelf-host the ${family.family} font.\n\n\`\`\`js\nimport '${name}';\n\`\`\`\n`,
 		},
 	];
-	for (const asset of assets) {
+}
+
+/** Package only generated outputs; frozen build inputs stay outside the package. */
+export async function writePackage(
+	directory: string,
+	family: RegistryFamilyDetail,
+	result: FontBuildResult,
+	variable: boolean,
+) {
+	for (const asset of packageAssets(family, result, variable)) {
 		const path = join(directory, asset.filename);
 		await mkdir(dirname(path), { recursive: true });
 		await writeFile(path, asset.content);
