@@ -29,6 +29,16 @@ export const getFontPreviewFamily = (
 export const getDefaultRegistryPreviewSource = (registry: RegistryFamily) =>
 	registry.sources.find(({ sha256 }) => sha256 === registry.previewSource);
 
+export const getFamilyWeightLabel = (
+	{ variable, weights }: Pick<GetFontResponse, 'variable' | 'weights'>,
+	weight?: RegistrySource['weight'],
+) => {
+	if (variable && typeof weight === 'object') {
+		return `Weights ${weight.min}–${weight.max}`;
+	}
+	return `${weights.length} ${weights.length === 1 ? 'weight' : 'weights'}`;
+};
+
 export const getRegistrySourcePreviewCSS = (
 	source: RegistrySource,
 	fontFamily = registrySourcePreviewFamily,

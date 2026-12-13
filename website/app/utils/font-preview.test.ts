@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	getFamilyWeightLabel,
 	getFontFamilyStack,
 	getRegistrySourcePreviewCSS,
 	selectRegistryPreviewSource,
@@ -30,6 +31,26 @@ const registry: RegistryFamily = {
 		characters: { type: 'all' },
 	},
 };
+
+describe('getFamilyWeightLabel', () => {
+	it('shows the same range for a variable preview and its published weights', () => {
+		const range = { min: 100, max: 900, default: 400 };
+		for (const weights of [[400], [100, 400, 900]]) {
+			expect(getFamilyWeightLabel({ variable: true, weights }, range)).toBe(
+				'Weights 100–900',
+			);
+		}
+	});
+
+	it('counts fixed weights even when another axis is variable', () => {
+		expect(getFamilyWeightLabel({ variable: true, weights: [400] }, 400)).toBe(
+			'1 weight',
+		);
+		expect(
+			getFamilyWeightLabel({ variable: false, weights: [400, 700] }, 400),
+		).toBe('2 weights');
+	});
+});
 
 describe('getFontFamilyStack', () => {
 	it('uses the static family when variable metadata is unavailable', () => {
