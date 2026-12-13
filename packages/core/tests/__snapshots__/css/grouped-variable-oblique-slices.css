@@ -1,0 +1,36 @@
+/* wght-italic.css */
+@font-face {
+  font-family: 'Fixture Variable';
+  font-style: oblique 0deg 15deg;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./files/japanese-7.woff2) format('woff2-variations');
+  unicode-range: U+3041-3042;
+}
+
+@font-face {
+  font-family: 'Fixture Variable';
+  font-style: oblique 0deg 15deg;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./files/japanese-12.woff2) format('woff2-variations');
+  unicode-range: U+3044-3045;
+}
+/* index.css */
+@font-face {
+  font-family: 'Fixture Variable';
+  font-style: oblique 0deg 15deg;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./files/japanese-7.woff2) format('woff2-variations');
+  unicode-range: U+3041-3042;
+}
+
+@font-face {
+  font-family: 'Fixture Variable';
+  font-style: oblique 0deg 15deg;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./files/japanese-12.woff2) format('woff2-variations');
+  unicode-range: U+3044-3045;
+}
