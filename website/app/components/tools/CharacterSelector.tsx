@@ -87,8 +87,7 @@ const CharacterSelector = ({
 				<Text
 					mt="sm"
 					size="sm"
-					className={classes.supportingText}
-					c={error ? 'red' : undefined}
+					className={error ? classes.errorText : classes.supportingText}
 					role={error ? 'alert' : 'status'}
 					id="preview-selection-hint"
 				>

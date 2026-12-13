@@ -51,7 +51,7 @@ export const FormatSelector = ({
 				))}
 			</div>
 			{!hasFormat && (
-				<Text size="xs" c="red" mt="xs" role="alert">
+				<Text size="xs" className={classes.errorText} mt="xs" role="alert">
 					Select at least one output format.
 				</Text>
 			)}
