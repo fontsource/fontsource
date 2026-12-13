@@ -414,8 +414,8 @@ export const CharacterExplorer = ({
 			: `Browse the characters in ${metadata.family}, view their Unicode values, and copy individual characters.`;
 	const searchPlaceholder =
 		hasCatalogEntries && hasNamedLigatures
-			? 'Search symbols by name or code point'
-			: 'Search characters or code points';
+			? 'Name or code point'
+			: 'Character or code point';
 	const moveGlyphFocus = (
 		event: KeyboardEvent<HTMLButtonElement>,
 		index: number,
