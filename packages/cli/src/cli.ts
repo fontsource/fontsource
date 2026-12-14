@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 
+import {
+	type DownloadOptions,
+	downloadPackages,
+} from '@fontsource-utils/packager/download';
 import { cac } from 'cac';
 import { consola } from 'consola';
 
@@ -8,7 +12,6 @@ import { create } from './custom/create';
 import { rebuild } from './custom/rebuilder';
 import { verify, verifyAll } from './custom/verify';
 import { buildPackages, type PackageBuildOptions } from './registry/build';
-import { type DownloadOptions, downloadPackages } from './registry/download';
 
 const cli = cac('fontsource');
 

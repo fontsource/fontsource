@@ -1,13 +1,13 @@
 import { join, resolve } from 'node:path';
 
 import { createFontContext } from '@fontsource-utils/core';
+import { writePackage } from '@fontsource-utils/packager';
+import { newOutputPath, stage } from '@fontsource-utils/packager/storage';
 import { z } from 'zod';
 
 import { RegistryIdParamSchema } from '../../../../api/shared/registry';
 import { buildFamily } from '../../../../registry/scripts/build/family.ts';
 import { loadBuildInputs } from '../../../../registry/scripts/build/inputs.ts';
-import { writePackage } from './package';
-import { newOutputPath, stage } from './storage';
 
 export interface PackageBuildOptions {
 	inputs: string;

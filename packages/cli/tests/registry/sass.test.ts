@@ -1,7 +1,7 @@
 import { compileString } from 'sass';
 import { expect, it } from 'vitest';
 
-import { packageSass } from '../../src/registry/sass';
+import { packageSass } from '../../../packager/src/render/sass';
 
 it.each([false, true])(
 	'exposes the emitted font filename to Sass',

@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { downloadPackages } from '@fontsource-utils/packager/download';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
 import {
@@ -14,7 +15,6 @@ import {
 	packageManifest,
 	packageMetadata,
 } from '../../../../api/tests/fixtures/publication';
-import { downloadPackages } from '../../src/registry/download';
 
 const bytes = Buffer.from('verified web-font bytes');
 const artifactId = 'a'.repeat(64);

@@ -4,10 +4,10 @@ import { join } from 'node:path';
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { z } from 'zod';
 
-import { PreparedArtifactSchema } from '../../../../api/shared/prepared-artifacts';
-import { RegistryIdParamSchema } from '../../../../api/shared/registry';
-import { writePackage } from './package';
-import { newOutputPath, stage } from './storage';
+import { PreparedArtifactSchema } from '../../../api/shared/prepared-artifacts.ts';
+import { RegistryIdParamSchema } from '../../../api/shared/registry.ts';
+import { writePackage } from './render/package.ts';
+import { newOutputPath, stage } from './storage.ts';
 
 export interface DownloadOptions {
 	out: string;
