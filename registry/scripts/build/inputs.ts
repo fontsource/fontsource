@@ -24,6 +24,22 @@ export interface BuildInputs {
 	sources: Map<string, Uint8Array>;
 }
 
+// Retry temporary upstream failures only, before parsing or verifying the response.
+export async function fetchRegistryInput(url: URL) {
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(url);
+		if (
+			attempt >= 2 ||
+			![500, 502, 503, 504].includes(response.status) ||
+			response.headers.has('Retry-After')
+		) {
+			return response;
+		}
+		await response.body?.cancel();
+		await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
+	}
+}
+
 const referencedSources = (family: RegistryFamilyDetail) => {
 	const hashes = new Set(
 		[
@@ -70,7 +86,7 @@ export async function loadBuildSnapshot(
 	const request = async (path: string, metadata: boolean) => {
 		const url = new URL(path, registryUrl);
 		if (metadata && revision) url.searchParams.set('revision', revision);
-		const response = await fetch(url);
+		const response = await fetchRegistryInput(url);
 		if (!response.ok)
 			throw new Error(`${url}: ${response.status} ${response.statusText}`);
 		if (metadata) {

@@ -13,7 +13,11 @@ import {
 	preparedArtifactPrefix,
 } from '../../api/shared/prepared-artifacts.ts';
 import { RegistryFamiliesSchema } from '../views.ts';
-import { type BuildInputs, loadBuildSnapshot } from './build/inputs.ts';
+import {
+	type BuildInputs,
+	fetchRegistryInput,
+	loadBuildSnapshot,
+} from './build/inputs.ts';
 import {
 	artifactJson,
 	buildPreparedOutput,
@@ -109,7 +113,7 @@ export async function buildArtifacts(
 		if (revision) {
 			url.searchParams.set('revision', revision);
 		}
-		const response = await fetch(url);
+		const response = await fetchRegistryInput(url);
 		if (!response.ok) {
 			throw new Error(`Registry families: ${response.status}`);
 		}
