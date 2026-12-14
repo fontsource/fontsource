@@ -17,11 +17,8 @@ it('inspects an original before submission metadata exists', async ({
 	onTestFinished(() => rm(root, { recursive: true, force: true }));
 	const path = join(root, 'recursive.ttf');
 	await writeFile(path, loadVariableFontFixture());
-	await expect(cli('inspect', path)).resolves.toMatchObject({
-		variable: true,
-		axes: expect.arrayContaining([
-			expect.objectContaining({ tag: 'wght', min: 300, max: 1000 }),
-		]),
+	const inspection = await cli('inspect', path);
+	expect(inspection).toMatchSnapshot({
 		unicodeRange: expect.stringContaining('U+'),
 	});
 });

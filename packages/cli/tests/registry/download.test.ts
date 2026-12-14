@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -146,6 +146,25 @@ it('renders the eligible catalog from manifests only and builds the exact prepar
 		cli('build', '--without-fonts', 'new-math', '--out', out),
 	).rejects.toThrow('already exists');
 	expect(await readFile(join(pkg, 'index.css'), 'utf8')).toBe(css);
+
+	requests.length = 0;
+	const warm = join(root, 'warm');
+	await cli('build', 'new-math', '--out', warm);
+	expect(await readFile(join(warm, 'static/new-math', font))).toEqual(bytes);
+	expect(requests).toEqual([
+		`${base}/static`,
+		`${base}/variable?artifact=${artifact}`,
+	]);
+	const hash = createHash('sha256').update(bytes).digest('hex');
+	await writeFile(
+		join(root, 'fontsource', 'objects', hash.slice(0, 2), hash),
+		Buffer.alloc(bytes.length),
+	);
+	const failed = join(root, 'failed');
+	await expect(cli('build', 'new-math', '--out', failed)).rejects.toThrow(
+		'artifact integrity mismatch',
+	);
+	await expect(readdir(failed)).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 it.each([

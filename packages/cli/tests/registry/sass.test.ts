@@ -1,4 +1,11 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+	cp,
+	mkdtemp,
+	readdir,
+	readFile,
+	rm,
+	writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +28,17 @@ it('compiles the generated static and variable Sass entrypoints from a real offl
 	await mockPreparedRegistry(root, source, snapshot);
 	const out = join(root, 'out');
 	await cli('build', 'recursive', '--out', out);
+
+	const variableRoot = join(out, 'variable/recursive');
+	const read = (file: string) => readFile(join(variableRoot, file), 'utf8');
+	expect({
+		metadata: JSON.parse(await read('metadata.json')),
+		entrypoints: JSON.parse(await read('manifest.json')).entrypoints,
+		files: (await readdir(variableRoot, { recursive: true }))
+			.map((file) => file.replaceAll('\\', '/'))
+			.sort(),
+		defaultCss: await read('index.css'),
+	}).toMatchSnapshot();
 
 	const loadPaths = [
 		out,
