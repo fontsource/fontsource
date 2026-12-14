@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import fetchRetry from 'fetch-retry';
 import { z } from 'zod';
 import {
 	IdSchema,
@@ -24,21 +25,22 @@ export interface BuildInputs {
 	sources: Map<string, Uint8Array>;
 }
 
-// Retry temporary upstream failures only, before parsing or verifying the response.
-export async function fetchRegistryInput(url: URL) {
-	for (let attempt = 0; ; attempt++) {
-		const response = await fetch(url);
+export const fetchRegistryInput = fetchRetry((url: URL) => fetch(url), {
+	retryDelay: (attempt) => 500 * 2 ** attempt,
+	// A custom retryOn owns the attempt limit in fetch-retry.
+	async retryOn(attempt, _error, response) {
 		if (
 			attempt >= 2 ||
+			!response ||
 			![500, 502, 503, 504].includes(response.status) ||
 			response.headers.has('Retry-After')
 		) {
-			return response;
+			return false;
 		}
 		await response.body?.cancel();
-		await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
-	}
-}
+		return true;
+	},
+});
 
 const referencedSources = (family: RegistryFamilyDetail) => {
 	const hashes = new Set(
