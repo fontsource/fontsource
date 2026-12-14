@@ -14,7 +14,17 @@ const COLOR_TABLES = new Set([
 ]);
 const BITMAP_TABLES = new Set(['CBDT', 'EBDT', 'sbix']);
 
-const codepointHex = (value: number): string =>
+export const supportsCodepoint = (
+	ranges: FontInspection['unicodeRanges'],
+	codepoint: number,
+): boolean =>
+	ranges.some((range) =>
+		typeof range === 'number'
+			? range === codepoint
+			: range[0] <= codepoint && codepoint <= range[1],
+	);
+
+export const codepointHex = (value: number): string =>
 	value.toString(16).toUpperCase().padStart(4, '0');
 
 const outlineKind = (

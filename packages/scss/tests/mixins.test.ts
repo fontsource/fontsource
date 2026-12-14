@@ -58,7 +58,7 @@ const compileSass = (family: string, params?: string[]) => {
 	const options = ['$metadata: font.$metadata', ...(params ?? [])].join(', ');
 
 	const res = compileString(`${metadata}${mixins}@include faces(${options})`, {
-		importers: [new NodePackageImporter()],
+		importers: [new NodePackageImporter(import.meta.dirname)],
 	});
 
 	return res.css.toString();
@@ -75,20 +75,18 @@ describe('sass mixins', () => {
 		expect(compileSass('@fontsource/carlito')).toMatchSnapshot();
 	});
 
-	it('should compile sass for numeric and non numeric unicode subset font successfully', async () => {
-		expect(compileSass('@fontsource/noto-sans-jp')).toMatchSnapshot();
-	});
-
-	it('should compile sass for only japanese numeric unicode subsets font successfully', async () => {
-		expect(
-			compileSass('@fontsource/noto-sans-jp', ['$subsets: japanese']),
-		).toMatchSnapshot();
-	});
-
-	it('should compile sass for only latin non numeric unicode subset font successfully', async () => {
-		expect(
-			compileSass('@fontsource/noto-sans-jp', ['$subsets: latin']),
-		).toMatchSnapshot();
+	it('selects the numbered Japanese slices and the named Latin face from the complete stylesheet', () => {
+		const id = '@fontsource/noto-sans-jp';
+		const css = compileSass(id);
+		expect(css).toMatchSnapshot();
+		const japanese = compileSass(id, ['$subsets: japanese']);
+		const latin = compileSass(id, ['$subsets: latin']);
+		expect(japanese).toContain('noto-sans-jp-0-400-normal.woff2');
+		expect(japanese).toContain('noto-sans-jp-119-400-normal.woff2');
+		expect(japanese.match(/@font-face/g)).toHaveLength(120);
+		expect(latin).toContain('noto-sans-jp-latin-400-normal.woff2');
+		expect(latin.match(/@font-face/g)).toHaveLength(1);
+		expect(css).toContain(`${japanese}\n${latin}`);
 	});
 
 	it('should compile sass for variable font successfully', async () => {
@@ -97,14 +95,18 @@ describe('sass mixins', () => {
 		).toMatchSnapshot();
 	});
 
-	it.each(['all', 'full', 'wdth', '(wdth, wght)', 'standard'])(
-		'should compile %s axes successfully',
-		(axes) => {
-			expect(
-				compileMetadataSass(standardVariableMetadata, axes),
-			).toMatchSnapshot();
-		},
-	);
+	it('uses the available width bundle for equivalent axis selections', () => {
+		const width = compileMetadataSass(standardVariableMetadata, 'wdth');
+		expect(width).toMatchSnapshot();
+		for (const axes of ['all', 'full', '(wdth, wght)']) {
+			expect(compileMetadataSass(standardVariableMetadata, axes), axes).toBe(
+				width,
+			);
+		}
+		expect(
+			compileMetadataSass(standardVariableMetadata, 'standard'),
+		).toMatchSnapshot();
+	});
 
 	it('should use the default weight for a variable font without wght', () => {
 		expect(

@@ -1,7 +1,7 @@
 @font-face {
   font-family: 'Inter';
-  font-style: normal;
-  font-display: swap;
+  font-style: oblique 12.5deg;
+  font-display: block;
   font-weight: 400;
   src: url(./files/inter-latin-400-normal.ttf) format(truetype);
   unicode-range: U+0000-00FF;

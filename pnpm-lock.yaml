@@ -358,6 +358,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@fontsource-utils/packager':
+        specifier: workspace:*
+        version: link:../packager
       '@types/fs-extra':
         specifier: ^11.0.1
         version: 11.0.4
@@ -404,6 +407,22 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.1.2)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/packager:
+    dependencies:
+      '@fontsource-utils/core':
+        specifier: workspace:*
+        version: link:../core
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: catalog:node22
+        version: 22.20.8
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
 
   packages/publish:
     dependencies:

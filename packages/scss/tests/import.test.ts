@@ -1,40 +1,19 @@
 import { compileString, NodePackageImporter } from 'sass';
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 
-const compileSass = (path: string) => {
-	const res = compileString(`@use ${path};`, {
-		importers: [new NodePackageImporter()],
-	});
-
-	return res.css.toString();
-};
-
-describe('scss imports', () => {
-	it('should import with default path', async () => {
-		expect(compileSass("'pkg:@fontsource/carlito'")).toMatchSnapshot();
-	});
-
-	it('should import with default path and namespace', async () => {
-		expect(
-			compileSass("'pkg:@fontsource/carlito' as carlito"),
-		).toMatchSnapshot();
-	});
-
-	it('should import with default css path', async () => {
-		expect(
-			compileSass("'pkg:@fontsource/carlito/index.css'"),
-		).toMatchSnapshot();
-	});
-
-	it('should import with default css path and namespace', async () => {
-		expect(
-			compileSass("'pkg:@fontsource/carlito/index.css' as carlito"),
-		).toMatchSnapshot();
-	});
-
-	it('should import with weight path and extension', async () => {
-		expect(
-			compileSass("'pkg:@fontsource/carlito/400.css' as carlito"),
-		).toMatchSnapshot();
-	});
+it('resolves the same Carlito stylesheet through root, CSS and weight imports', () => {
+	const compile = (specifier: string) =>
+		compileString(`@use ${specifier};`, {
+			importers: [new NodePackageImporter(import.meta.dirname)],
+		}).css;
+	const root = compile("'pkg:@fontsource/carlito'");
+	expect(root).toMatchSnapshot();
+	for (const specifier of [
+		"'pkg:@fontsource/carlito' as carlito",
+		"'pkg:@fontsource/carlito/index.css'",
+		"'pkg:@fontsource/carlito/index.css' as carlito",
+		"'pkg:@fontsource/carlito/400.css' as carlito",
+	]) {
+		expect(compile(specifier), specifier).toBe(root);
+	}
 });

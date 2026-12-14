@@ -1,0 +1,22 @@
+{
+	"name": "@fontsource-utils/packager",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/render/package.ts",
+		"./download": "./src/download.ts",
+		"./storage": "./src/storage.ts"
+	},
+	"scripts": {
+		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
+	},
+	"dependencies": {
+		"@fontsource-utils/core": "workspace:*",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:node22",
+		"typescript": "catalog:"
+	}
+}
