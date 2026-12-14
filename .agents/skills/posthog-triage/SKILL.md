@@ -1,6 +1,6 @@
 ---
 name: posthog-triage
-description: Triage Fontsource PostHog alerts and linked GitHub issues. Decide what to fix, monitor, close, group, or suppress.
+description: Triage Fontsource PostHog alerts and linked GitHub issues. Decide what to fix, close, or suppress and group confirmed duplicates.
 ---
 
 # PostHog triage
@@ -23,19 +23,25 @@ groups and existing rules, prioritizing broken tasks and affected users.
   likely harm outweighs maintenance and regression risk. One severe failure
   can justify action. Give temporary workarounds a removal condition.
 
-## Decide separately
+## Choose one outcome
 
-- **GitHub:** Keep a ticket only for a justified fix or a concrete follow-up.
-  For monitoring, name when to recheck and what would change the decision.
-  Close acceptable failures as not planned. Close as completed only after
+GitHub is for engineering work. Never keep a ticket open just to watch it.
+
+- **Fix:** Keep one ticket for a confirmed product bug worth fixing. Name the
+  failing task and the smallest useful change. Close as completed only after
   verifying the shipped fix and checking for recurrence on the new release.
-- **Grouping:** Merge confirmed duplicates, keep one tracking ticket if needed,
-  and close duplicates separately. Group future events by shared cause, not
-  just matching messages. Check why existing rules missed them.
-- **Suppression:** Closing a ticket doesn't mean dropping events. Suppress only
-  the individual issue for isolated, unactionable browser noise. Suppress
-  future matches only for confirmed external noise or expected recovery.
-  Keep hydration, download failures and uncertain cases visible.
+- **Close:** If no fix is justified, close as not planned. Leave the PostHog
+  issue visible. Reopen only when new evidence justifies action.
+- **Suppress:** For confirmed noise, close as not planned and suppress the
+  individual PostHog issue. Suppress future matches only for confirmed
+  external noise or expected recovery. Keep hydration, download failures
+  and uncertain cases visible.
+
+## Group duplicates
+
+Merge confirmed duplicates in PostHog and close duplicate tickets separately.
+Group future events by shared cause, not just matching messages. Check why
+existing rules missed them.
 
 Preview proposed rules over 30 days across all statuses, including test
 accounts. Prefer library, exception type and stable message over bundle names.
