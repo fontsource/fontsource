@@ -35,6 +35,7 @@ const highlighterLanguages = [
 	() => import('shiki/langs/jsx.mjs'),
 	() => import('shiki/langs/scss.mjs'),
 	() => import('shiki/langs/shellscript.mjs'),
+	() => import('shiki/langs/svelte.mjs'),
 	() => import('shiki/langs/tsx.mjs'),
 	() => import('shiki/langs/typescript.mjs'),
 ] satisfies LanguageInput[];
