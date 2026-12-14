@@ -1,32 +1,34 @@
 import type { Context } from 'hono';
-import { z } from 'zod';
+import type { z } from 'zod';
 
+import { CurrentSnapshotSchema } from '../../../../shared/registry.ts';
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { RegistryQuerySchema } from '../../schemas/registry.ts';
 import { respondWithObject } from '../../utils/cache.ts';
 import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
 
-const CurrentSnapshotSchema = z.strictObject({
-	schemaVersion: z.literal(1),
-	registryRevision: z.string().regex(/^[0-9a-f]{40}$/),
-});
-
-export const getCurrentRevision = async (
-	c: Context<AppEnv>,
-): Promise<string> => {
+export const getCurrentSnapshot = async (c: Context<AppEnv>) => {
 	const object = await c.env.REGISTRY.get('current.json');
 	if (!object) {
 		throw badGateway('Bad Gateway. Registry snapshot is unavailable.');
 	}
 
-	const current = CurrentSnapshotSchema.safeParse(await object.json());
+	const current = CurrentSnapshotSchema.safeParse(
+		await object.json().catch(() => null),
+	);
 	if (!current.success) {
 		throw badGateway('Bad Gateway. Registry snapshot pointer is invalid.');
 	}
 
-	return current.data.registryRevision;
+	return {
+		revision: current.data.registryRevision,
+		artifacts: object.customMetadata?.artifacts,
+	};
 };
+
+export const getCurrentRevision = async (c: Context<AppEnv>) =>
+	(await getCurrentSnapshot(c)).revision;
 
 export const getRegistryView = async (
 	c: Context<AppEnv>,
