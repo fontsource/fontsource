@@ -20,6 +20,7 @@
 		"consola": "^3.1.0",
 		"csv-parse": "^7.0.3",
 		"fastq": "^1.20.3",
+		"ky": "2.3.0",
 		"protobufjs": "8.8.1",
 		"turndown": "7.2.5",
 		"zod": "4.6.7"

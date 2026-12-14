@@ -18,6 +18,32 @@ import {
 	loadVariableFontFixture,
 } from '../../packages/core/tests/font-fixture.ts';
 import { buildArtifacts } from './build-artifacts.ts';
+import { fetchRegistryInput } from './registry-client.ts';
+
+it.each([
+	{ statuses: [500, 200], expected: 200 },
+	{ statuses: [502, 503, 504], expected: 504 },
+	{ statuses: [404], expected: 404 },
+])('bounds registry retries for $statuses', async ({ statuses, expected }) => {
+	vi.useFakeTimers();
+	const request = vi.spyOn(globalThis, 'fetch');
+	try {
+		request.mockRejectedValue(new Error('unexpected retry'));
+		for (const status of statuses) {
+			request.mockResolvedValueOnce(new Response(null, { status }));
+		}
+		const url = new URL('https://example.com/family?revision=abc');
+		const result = fetchRegistryInput(url);
+		await vi.runAllTimersAsync();
+		expect((await result).status).toBe(expected);
+		expect(request.mock.calls.map(([input]) => new Request(input).url)).toEqual(
+			statuses.map(() => url.href),
+		);
+	} finally {
+		request.mockRestore();
+		vi.useRealTimers();
+	}
+});
 
 it('builds verified web artifacts offline, reuses them, and rejects corrupted cached bytes', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'fontsource-artifacts-'));

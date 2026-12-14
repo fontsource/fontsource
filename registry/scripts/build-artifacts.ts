@@ -20,6 +20,7 @@ import {
 	PROFILE,
 } from './build/prepared-output.ts';
 import { sha256 } from './content.ts';
+import { fetchRegistryInput } from './registry-client.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -109,7 +110,7 @@ export async function buildArtifacts(
 		if (revision) {
 			url.searchParams.set('revision', revision);
 		}
-		const response = await fetch(url);
+		const response = await fetchRegistryInput(url);
 		if (!response.ok) {
 			throw new Error(`Registry families: ${response.status}`);
 		}

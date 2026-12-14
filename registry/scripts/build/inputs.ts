@@ -8,6 +8,7 @@ import {
 	RegistryFamilyDetailSchema,
 	RegistrySubsetSchema,
 } from '../../views.ts';
+import { fetchRegistryInput } from '../registry-client.ts';
 
 type Subset = ReturnType<typeof RegistrySubsetSchema.parse>;
 
@@ -70,7 +71,7 @@ export async function loadBuildSnapshot(
 	const request = async (path: string, metadata: boolean) => {
 		const url = new URL(path, registryUrl);
 		if (metadata && revision) url.searchParams.set('revision', revision);
-		const response = await fetch(url);
+		const response = await fetchRegistryInput(url);
 		if (!response.ok)
 			throw new Error(`${url}: ${response.status} ${response.statusText}`);
 		if (metadata) {
