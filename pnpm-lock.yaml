@@ -516,9 +516,9 @@ importers:
       fastq:
         specifier: ^1.20.3
         version: 1.20.3
-      fetch-retry:
-        specifier: 6.0.0
-        version: 6.0.0
+      ky:
+        specifier: 2.3.0
+        version: 2.3.0
       protobufjs:
         specifier: 8.8.1
         version: 8.8.1
@@ -3479,9 +3479,6 @@ packages:
       picomatch:
         optional: true
 
-  fetch-retry@6.0.0:
-    resolution: {integrity: sha512-BUFj1aMubgib37I3v4q78fYo63Po7t4HUPTpQ6/QE6yK6cIQrP+W43FYToeTEyg5m2Y7eFUtijUuAv/PDlWuag==}
-
   fflate@0.4.9:
     resolution: {integrity: sha512-zdxgIEddhfsyCaWpJ2SdXEP8ZMrKJ6+5jl4OupODcywU0IhRk6gdXuVGcPICyfx2H97hVK7xmJtRLPjkxAX8Vw==}
 
@@ -3882,6 +3879,10 @@ packages:
     resolution: {integrity: sha512-in9W70/o85y4Ogy060DARmwvzVkvqfurrVX0yOyOFyMV2qlqVXIAt9GumiG5pIH1WfK5ZjUZllLNQ253N5HxXQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
+
+  ky@2.3.0:
+    resolution: {integrity: sha512-xHHet508jUmMN2J7v50YZLirF6+exNSm9EfBWZ3mDyO3bEhV6c77AWKws51SX7VIElm8UHU5TvDZCQ3mTnScIw==}
+    engines: {node: '>=22'}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -7867,8 +7868,6 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  fetch-retry@6.0.0: {}
-
   fflate@0.4.9: {}
 
   fflate@0.8.4: {}
@@ -8270,6 +8269,8 @@ snapshots:
       yaml: 2.9.1
     transitivePeerDependencies:
       - '@clack/prompts'
+
+  ky@2.3.0: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

@@ -17,8 +17,8 @@ import {
 	loadStaticFontFixture,
 	loadVariableFontFixture,
 } from '../../packages/core/tests/font-fixture.ts';
-import { fetchRegistryInput } from './build/inputs.ts';
 import { buildArtifacts } from './build-artifacts.ts';
+import { fetchRegistryInput } from './registry-client.ts';
 
 it.each([
 	{ statuses: [500, 200], expected: 200 },
@@ -36,7 +36,9 @@ it.each([
 		const result = fetchRegistryInput(url);
 		await vi.runAllTimersAsync();
 		expect((await result).status).toBe(expected);
-		expect(request.mock.calls).toEqual(statuses.map(() => [url]));
+		expect(request.mock.calls.map(([input]) => new Request(input).url)).toEqual(
+			statuses.map(() => url.href),
+		);
 	} finally {
 		request.mockRestore();
 		vi.useRealTimers();

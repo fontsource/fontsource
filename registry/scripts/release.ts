@@ -12,6 +12,7 @@ import {
 	RegistryFamiliesSchema,
 	RegistryFamilyDetailSchema,
 } from '../views.ts';
+import { fetchRegistryInput } from './registry-client.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PackageSchema = z
@@ -110,9 +111,10 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 		}
 	}
 	if (!ids.length) {
-		const response = await fetch(new URL('/v1/registry/families', origin), {
-			signal: AbortSignal.timeout(30_000),
-		});
+		const response = await fetchRegistryInput(
+			new URL('/v1/registry/families', origin),
+			AbortSignal.timeout(30_000),
+		);
 		if (!response.ok) {
 			throw new Error(`Registry request failed: ${response.status}`);
 		}

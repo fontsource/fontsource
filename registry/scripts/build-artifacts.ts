@@ -13,17 +13,14 @@ import {
 	preparedArtifactPrefix,
 } from '../../api/shared/prepared-artifacts.ts';
 import { RegistryFamiliesSchema } from '../views.ts';
-import {
-	type BuildInputs,
-	fetchRegistryInput,
-	loadBuildSnapshot,
-} from './build/inputs.ts';
+import { type BuildInputs, loadBuildSnapshot } from './build/inputs.ts';
 import {
 	artifactJson,
 	buildPreparedOutput,
 	PROFILE,
 } from './build/prepared-output.ts';
 import { sha256 } from './content.ts';
+import { fetchRegistryInput } from './registry-client.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 

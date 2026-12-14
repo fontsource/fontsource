@@ -62,7 +62,8 @@ it('freezes one registry revision, builds a package offline, and rejects changed
 		},
 	};
 	try {
-		vi.stubGlobal('fetch', async (url: URL) => {
+		vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+			const url = new URL(new Request(input).url);
 			if (url.pathname === family.sources[0].downloadUrl) {
 				return new Response(Buffer.from(source));
 			}
