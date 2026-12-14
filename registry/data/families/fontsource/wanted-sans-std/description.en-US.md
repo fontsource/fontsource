@@ -1,0 +1,1 @@
+Wanted Sans Std is the Latin edition of Wanted Lab’s typeface. It keeps the rounded geometry of the Latin letters and the full range from Regular to ExtraBlack, without the Hangul characters of its companion.

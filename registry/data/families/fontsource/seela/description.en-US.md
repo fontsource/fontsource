@@ -1,0 +1,1 @@
+Teardrop terminals give Seela the character of traditional Sinhala book lettering. The Unicode edition extends Pushpananda Ekanayake’s original Regular into heavier weights and includes the joined forms needed for Pali texts.

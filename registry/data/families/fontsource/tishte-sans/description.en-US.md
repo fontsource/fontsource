@@ -1,0 +1,1 @@
+Designed in Mari El, Tishte Sans extends Arimo for interfaces that mix Mari and Russian. It includes the dotted vowels and the letter Ҥ alongside modern Greek and extended Latin, with matching italics from Regular to ExtraBold.

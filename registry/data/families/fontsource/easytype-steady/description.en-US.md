@@ -1,0 +1,1 @@
+EasyType Steady gives the letters of Noto Sans the most room of the three EasyType designs. The wider rhythm and extra emphasis on parts of each letter reflect Andrzej Marczewski’s experiments with slowing the pace of reading.

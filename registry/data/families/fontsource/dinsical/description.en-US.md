@@ -1,0 +1,1 @@
+Whimsical adapted DINish for the short labels that sit inside diagrams. Each digit takes up the same width by default, keeping columns of numbers aligned, while the italic switches to a single-storey a.

@@ -1,0 +1,78 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Tathagata Biswas, Noopur Datye, Ananda Maharjan",
+	"family": "Nithya Ranjana NU",
+	"languages": [
+		"new_Newa",
+		"sa_Newa"
+	],
+	"license": {
+		"attribution": "The Nithya Ranjana Project Authors, Ek Type and Callijatra",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/EkType/Nithya-Ranjana/7eeeea106fb80c357ccde9e16dca43d9e4bf40f0/OFL.txt"
+	},
+	"primaryScript": "Newa",
+	"project": {
+		"repository": "https://github.com/EkType/Nithya-Ranjana",
+		"revision": "7eeeea106fb80c357ccde9e16dca43d9e4bf40f0"
+	},
+	"provenance": {
+		"directory": "sources/nithya-ranjana-nu",
+		"repository": "fontsource/font-files",
+		"revision": "b6b85dff56399bd0b35f684cb7a78aae6a85c2f2",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-14",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 133,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"abvm",
+						"blwm",
+						"dist",
+						"mark"
+					],
+					"gsub": [
+						"aalt",
+						"abvs",
+						"akhn",
+						"blws",
+						"cjct",
+						"half",
+						"haln",
+						"pres",
+						"psts",
+						"rclt",
+						"rkrf",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss03",
+						"ss04"
+					]
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 1747,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-0023, U+0025, U+0027-002F, U+003A-003F, U+005B, U+005D, U+007B-007D, U+00A0, U+00B0, U+00D7, U+00F7, U+0FC6, U+200C-200D, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2055, U+2212, U+25CC, U+11400-11445, U+11447, U+11449-1144C, U+1144E, U+11450-11459, U+11460-11461",
+				"weight": 400
+			},
+			"path": "sources/nithya-ranjana-nu/files/NithyaRanjanaNU-Regular.otf",
+			"sha256": "22a12a91e119953d45eb07095376db4ffdd23904112c53ead1dfab9906691528",
+			"size": 360832,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

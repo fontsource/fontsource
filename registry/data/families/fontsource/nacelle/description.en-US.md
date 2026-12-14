@@ -1,0 +1,1 @@
+Sora Sagano returned to Aileron with the same goal: a neo-grotesque whose letters are easy to tell apart in an interface. For Nacelle he reconsidered the spacing and proportions throughout the family, from the fine strokes of Thin to the dense forms of Black.
