@@ -58,6 +58,15 @@ export interface SourceFontMetadata extends SourceFontSummary {
 
 export type FontCatalog = Record<string, SourceFontMetadata>;
 
+/** The v5 catalog stores numeric slice ranges as `[0]`, but publishes `0` files. */
+export const legacyRanges = (ranges: UnicodeRangeMap) =>
+	Object.fromEntries(
+		Object.entries(ranges).map(([key, range]) => [
+			key.replace(/^\[|\]$/g, ''),
+			range,
+		]),
+	);
+
 /**
  * Returns the union of explicit subset names and unicode-range keys.
  *
@@ -67,10 +76,7 @@ export type FontCatalog = Record<string, SourceFontMetadata>;
 export const getMetadataSubsetKeys = (
 	metadata: SourceFontMetadata,
 ): string[] => {
-	const unicodeKeys = Object.keys(metadata.unicodeRange).map((key) =>
-		// Normalize upstream keys by stripping optional brackets.
-		key.replace(/^\[|\]$/g, ''),
-	);
+	const unicodeKeys = Object.keys(legacyRanges(metadata.unicodeRange));
 
 	return unicodeKeys.length > 0
 		? Array.from(new Set([...unicodeKeys, ...metadata.subsets]))

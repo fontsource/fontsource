@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 
+import { requirePackageFileList } from '../../../../../shared/upstream.ts';
 import type { AppEnv } from '../../../env.ts';
 import {
 	FontFilterQuerySchema,
@@ -74,9 +75,15 @@ export const getFont = async (
 	const version = sortPublishedVersionsDesc(
 		await getPublishedVersions(id, false),
 	).find((value) => /^5\.\d+\.\d+$/.test(value));
+	const published = version
+		? {
+				version,
+				files: await requirePackageFileList(id, version),
+			}
+		: undefined;
 
 	return c.json(
-		buildFontDetail(font, version),
+		buildFontDetail(font, published),
 		200,
 		lastModified ? { 'Last-Modified': lastModified } : {},
 	);

@@ -428,6 +428,7 @@ describe('cdn routes', () => {
 			expect(response.status).toBe(200);
 			expect(css).toContain('latin-400-normal.woff2');
 			expect(css).toContain('latin-400-italic.woff2');
+			expect(css).not.toContain('latin-700-italic');
 			expect(css).not.toContain('latin-ext');
 		});
 
@@ -437,7 +438,7 @@ describe('cdn routes', () => {
 				JSON.stringify({ familypack: { static: '5.0.0' } }),
 			);
 			const { response, settle } = await dispatch(
-				'https://fontsource.test/css/familypack@latest/latin.min.css',
+				'https://fontsource.test/css/familypack@5/latin.min.css',
 			);
 			const css = await response.text();
 			await settle();
@@ -461,6 +462,96 @@ describe('cdn routes', () => {
 				'text/css; charset=utf-8',
 			);
 			expect(css).toMatchSnapshot();
+		});
+
+		it.each([
+			['playwrite-ar', '5.3.1', 'fallback-wght-normal.woff2'],
+			['dinish', '5.2.1', 'latin-wght-normal.woff2'],
+		])(
+			'serves the shipped v5 root and its cold binary for %s',
+			async (id, version, file) => {
+				const wght = { min: '100', max: '400', default: '400', step: '1' };
+				const variable =
+					id === 'dinish'
+						? {
+								wght,
+								wdth: { min: '75', max: '125', default: '100', step: '1' },
+							}
+						: { wght };
+				await testEnv.METADATA.put(
+					KV_KEYS.catalog,
+					JSON.stringify({
+						[id]: {
+							...testCatalog.abel,
+							id,
+							variable,
+							unicodeRange: id === 'dinish' ? {} : { latin: 'U+0000-00FF' },
+						},
+					}),
+				);
+				clearMetadataCachesForTest();
+				mockUpstreamResponses({
+					[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource-variable/${id}@${version}?structure=flat`]:
+						Response.json({ files: [{ name: `/files/${id}-${file}` }] }),
+				});
+				const tag = `${id}:vf@${version}`;
+				const css = await textSnapshot(
+					`https://fontsource.test/css/${tag}/index.css`,
+				);
+				expect(css.status).toBe(200);
+				expect(css.body).toContain(`/fonts/${tag}/${file}`);
+				expect(css.body.match(/@font-face/g)).toHaveLength(1);
+				expect(css.body).not.toContain('unicode-range:');
+				const builder = installArtifactBuilderMock(testEnv);
+				builder.buildVersion.mockImplementation(async () => {
+					await testEnv.FONTS.put(
+						`${id}@${version}/variable/${file}`,
+						variableWoff2Bytes,
+					);
+					return {
+						state: 'ready',
+						buildKey: `build:${id}@${version}:variable`,
+					};
+				});
+				const asset = await dispatch(
+					`https://fontsource.test/fonts/${tag}/${file}`,
+				);
+				expect(asset.response.status).toBe(200);
+				expect(new Uint8Array(await asset.response.arrayBuffer())).toEqual(
+					variableWoff2Bytes,
+				);
+				await asset.settle();
+				const absent = await textSnapshot(
+					`https://fontsource.test/fonts/${tag}/fallback-wght-italic.woff2`,
+				);
+				expect(absent.status).toBe(404);
+				expect(builder.buildVersion).toHaveBeenCalledTimes(1);
+			},
+		);
+
+		it('recovers missing v5 axes from the requested variable version, not the current sibling', async () => {
+			const lineal = { ...testCatalog.abel, id: 'lineal', family: 'Lineal' };
+			await testEnv.METADATA.put(KV_KEYS.catalog, JSON.stringify({ lineal }));
+			const name = '@fontsource-variable/lineal@5.2.2';
+			const file = 'latin-wght-normal.woff2';
+			mockUpstreamResponses({
+				[`${UPSTREAM_URLS.jsdelivrNpm}/${name}/metadata.json`]: Response.json({
+					...lineal,
+					variable: {
+						wght: { min: '0', max: '1500', default: '0', step: '1' },
+					},
+				}),
+				[`${UPSTREAM_URLS.jsdelivrPackage}/${name}?structure=flat`]:
+					Response.json({
+						files: [{ name: `/files/lineal-${file}` }],
+					}),
+			});
+			const css = await textSnapshot(
+				'https://fontsource.test/css/lineal:vf@5.2.2/index.css',
+			);
+			expect(css.status).toBe(200);
+			expect(css.body).toContain('font-weight: 1 1000;');
+			expect(css.body).toContain(`lineal:vf@5.2.2/${file}`);
 		});
 
 		it('serves published CSS filenames for custom variable axes', async () => {

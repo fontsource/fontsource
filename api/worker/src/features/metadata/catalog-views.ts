@@ -29,26 +29,41 @@ const buildFontListItem = (metadata: SourceFontMetadata): FontListItem => ({
 /** Builds the full font detail response, including its nested variant map. */
 export const buildFontDetail = (
 	metadata: SourceFontMetadata,
-	packageVersion?: string,
+	published?: { version: string; files: ReadonlySet<string> },
 ): FontDetail => {
 	const variants: FontDetail['variants'] = {};
 
-	for (const weight of packageVersion ? metadata.weights : []) {
-		variants[String(weight)] = variants[String(weight)] ?? {};
-
-		for (const style of metadata.styles) {
-			variants[String(weight)][style] = variants[String(weight)][style] ?? {};
-
-			for (const subset of getMetadataSubsetKeys(metadata)) {
-				const url = `${UPSTREAM_URLS.publicCdn}/fonts/${metadata.id}@${packageVersion}/${subset}-${weight}-${style}`;
-				variants[String(weight)][style][subset] = {
-					url: {
-						woff2: `${url}.woff2`,
-						woff: `${url}.woff`,
-						ttf: `${url}.ttf`,
-					},
-				};
+	if (published) {
+		// v5 has no manifest. Its independent facets cannot establish that a face exists.
+		const subsets = new Set(getMetadataSubsetKeys(metadata));
+		for (const file of published.files) {
+			const match = /^(.+)-(\d+)-(normal|italic)\.woff2$/.exec(file);
+			if (!match) {
+				continue;
 			}
+			const [, subset, weight, style] = match;
+			if (
+				!subsets.has(subset) ||
+				!metadata.weights.includes(Number(weight)) ||
+				!metadata.styles.some((value) => value === style)
+			) {
+				continue;
+			}
+			const base = `${UPSTREAM_URLS.publicCdn}/fonts/${metadata.id}@${published.version}`;
+			const stem = file.slice(0, -'.woff2'.length);
+			// The documented v1 variant includes both published web formats.
+			if (!published.files.has(`${stem}.woff`)) {
+				continue;
+			}
+			variants[weight] ??= {};
+			variants[weight][style] ??= {};
+			variants[weight][style][subset] = {
+				url: {
+					woff2: `${base}/${file}`,
+					woff: `${base}/${stem}.woff`,
+					ttf: `${base}/${stem}.ttf`,
+				},
+			};
 		}
 	}
 

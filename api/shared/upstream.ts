@@ -137,6 +137,32 @@ export const fetchPackageFileList = async (
 	);
 };
 
+/** Never advertise legacy URLs from an unavailable or malformed file inventory. */
+export const requirePackageFileList = async (
+	id: string,
+	version: string,
+	variable = false,
+) => {
+	try {
+		const files = await fetchPackageFileList(id, version, variable);
+		if (files.size) {
+			return files;
+		}
+	} catch (error) {
+		if (
+			error instanceof UpstreamNotFoundError &&
+			!(await isPackageVersionPublished(id, version, variable))
+		) {
+			throw new HTTPException(404, {
+				message: `Unable to resolve version "${version}"`,
+			});
+		}
+	}
+	throw new HTTPException(502, {
+		message: 'Bad Gateway. Unable to read published package files.',
+	});
+};
+
 export const isPackageVersionPublished = async (
 	id: string,
 	version: string,

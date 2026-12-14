@@ -222,7 +222,7 @@ describe('container artifact builder', () => {
 			id: 'familypack',
 		};
 
-		await expect(buildArtifacts(request)).resolves.toBe(13);
+		await expect(buildArtifacts(request)).resolves.toBe(16);
 
 		const zipPut = putObject.mock.calls.find(
 			([key]) => key === 'familypack@1.0.0/download.zip',

@@ -337,6 +337,85 @@ exports[`metadata routes > matches public metadata response for /v1/version/recu
 }
 `;
 
+exports[`metadata routes > only advertises published WOFF2 variants, without empty styles or weights 1`] = `
+{
+  "category": "sans-serif",
+  "defSubset": "latin",
+  "family": "Family Pack",
+  "id": "familypack",
+  "lastModified": "2024-01-03",
+  "license": "OFL-1.1",
+  "source": "https://example.com",
+  "styles": [
+    "normal",
+    "italic",
+  ],
+  "subsets": [
+    "latin",
+    "latin-ext",
+  ],
+  "type": "google",
+  "unicodeRange": {
+    "latin": "U+0000-00FF",
+    "latin-ext": "U+0100-024F",
+  },
+  "variable": false,
+  "variants": {
+    "400": {
+      "italic": {
+        "latin": {
+          "url": {
+            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-italic.ttf",
+            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-italic.woff",
+            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-italic.woff2",
+          },
+        },
+      },
+      "normal": {
+        "latin": {
+          "url": {
+            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-normal.ttf",
+            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-normal.woff",
+            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-normal.woff2",
+          },
+        },
+        "latin-ext": {
+          "url": {
+            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-400-normal.ttf",
+            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-400-normal.woff",
+            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-400-normal.woff2",
+          },
+        },
+      },
+    },
+    "700": {
+      "normal": {
+        "latin": {
+          "url": {
+            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-700-normal.ttf",
+            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-700-normal.woff",
+            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-700-normal.woff2",
+          },
+        },
+        "latin-ext": {
+          "url": {
+            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-700-normal.ttf",
+            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-700-normal.woff",
+            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-700-normal.woff2",
+          },
+        },
+      },
+    },
+  },
+  "version": "v1",
+  "weights": [
+    400,
+    700,
+    900,
+  ],
+}
+`;
+
 exports[`metadata routes > refreshes scheduled metadata caches from upstream 1`] = `
 {
   "axisRegistry": {
