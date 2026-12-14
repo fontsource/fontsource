@@ -146,7 +146,7 @@ export const FamilyActions = ({
 	return (
 		<Group className={classes.actions} gap="sm" wrap="wrap">
 			<div className={classes.utilityActions}>
-				<FavoriteButton font={fontSummary} withLabel={false} />
+				<FavoriteButton font={fontSummary} />
 				<AddToCollectionMenu font={fontSummary} />
 			</div>
 			<ProjectAddButton
