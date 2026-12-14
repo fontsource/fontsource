@@ -1,20 +1,15 @@
-import { spawn } from 'node:child_process';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { getHash } from '@fontsource-utils/publish/hash';
+import { packageName } from '@fontsource-utils/packager';
+import { downloadPackages } from '@fontsource-utils/packager/download';
+import { replayPackage } from '@fontsource-utils/packager/replay';
 import { z } from 'zod';
 
-import {
-	IdSchema,
-	RegistryFamiliesSchema,
-	RegistryFamilyDetailSchema,
-} from '../views.ts';
-import { fetchRegistryInput } from './registry-client.ts';
+import { IdSchema, Sha256Schema } from '../views.ts';
+import { loadArtifactCatalog } from './artifact-catalog.ts';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PackageSchema = z
 	.object({
 		name: z.string().regex(/^@fontsource(?:-variable)?\/[a-z0-9][a-z0-9-]*$/),
@@ -42,6 +37,7 @@ export interface ReleaseOptions {
 	fontFiles: string;
 	out: string;
 	registryUrl?: string;
+	artifact?: string;
 }
 
 function inside(root: string, path: string): string {
@@ -52,20 +48,6 @@ function inside(root: string, path: string): string {
 	}
 	return result;
 }
-
-const run = (entry: string, args: string[], cwd: string) =>
-	new Promise<void>((resolve, reject) => {
-		const child = spawn(process.execPath, [join(ROOT, entry), ...args], {
-			cwd,
-			stdio: 'inherit',
-		});
-		child.once('error', reject);
-		child.once('exit', (code) =>
-			code === 0
-				? resolve()
-				: reject(new Error(`${entry} exited with ${code}`)),
-		);
-	});
 
 async function availableVersion(name: string, candidate: string, hash: string) {
 	let version = candidate;
@@ -110,17 +92,17 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 			throw error;
 		}
 	}
-	if (!ids.length) {
-		const response = await fetchRegistryInput(
-			new URL('/v1/registry/families', origin),
-			AbortSignal.timeout(30_000),
-		);
-		if (!response.ok) {
-			throw new Error(`Registry request failed: ${response.status}`);
+	if (options.artifact !== undefined) {
+		if (ids.length !== 1) {
+			throw new Error('A pinned artifact requires exactly one family');
 		}
-		ids = RegistryFamiliesSchema.parse(await response.json()).map(
-			({ id }) => id,
-		);
+		Sha256Schema.parse(options.artifact);
+	}
+	if (!ids.length) {
+		ids = (await loadArtifactCatalog(origin)).eligible;
+		if (!ids.length) {
+			throw new Error('No eligible registry families');
+		}
 	}
 	for (const id of ids) {
 		IdSchema.parse(id);
@@ -158,18 +140,12 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 		}
 	}
 	await mkdir(output, { recursive: true });
-	await run(
-		'packages/cli/dist/cli.mjs',
-		[
-			'build',
-			...ids,
-			'--out',
-			join(output, 'packages'),
-			'--registry-url',
-			origin,
-		],
-		ROOT,
-	);
+	await downloadPackages(ids, {
+		out: join(output, 'packages'),
+		textOnly: false,
+		origin,
+		pinned: options.artifact,
+	});
 	const plan: ReleasePackage[] = [];
 	for (const kind of ['static', 'variable'] as const) {
 		const directory = join(output, 'packages', kind);
@@ -179,18 +155,18 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 				continue;
 			}
 			const source = join(directory, entry.name);
-			const metadata = RegistryFamilyDetailSchema.parse(
-				await json(join(source, 'metadata.json')),
-			);
-			const pkg = PackageSchema.parse(await json(join(source, 'package.json')));
-			const expected = `@fontsource${kind === 'variable' ? '-variable' : ''}/${metadata.id}`;
-			if (pkg.name !== expected || entry.name !== metadata.id) {
-				throw new Error('Generated package identity mismatch');
-			}
-			if (config.exclude.includes(pkg.name)) {
+			const name = packageName(entry.name, kind === 'variable');
+			if (config.exclude.includes(name)) {
 				continue;
 			}
-			const previous = baseline.get(pkg.name);
+			const generated = await replayPackage(entry.name, kind, {
+				from: join(output, 'packages'),
+			});
+			if (!generated) {
+				throw new Error(`Missing package ${name}`);
+			}
+			const { metadata, hash } = generated;
+			const previous = baseline.get(name);
 			const root =
 				kind === 'variable'
 					? metadata.provider === 'google-icons'
@@ -209,29 +185,26 @@ export async function planRelease(ids: string[], options: ReleaseOptions) {
 			if (!/^[a-zA-Z0-9_./-]+$/.test(destination)) {
 				throw new Error(`Unsupported package directory ${destination}`);
 			}
-			pkg.version = previous?.metadata.version ?? '6.0.0';
-			if (previous?.metadata.publishHash) {
-				pkg.publishHash = previous.metadata.publishHash;
-			} else {
-				delete pkg.publishHash;
-			}
-			await writeJson(join(source, 'package.json'), pkg);
-			const hash = await getHash(source);
+			let version = previous?.metadata.version ?? '6.0.0';
 			const changed = hash !== previous?.metadata.publishHash;
 			if (changed) {
-				const [major, minor, patch] = pkg.version.split('.').map(Number);
-				pkg.version =
+				const [major, minor, patch] = version.split('.').map(Number);
+				version =
 					previous && major >= 6 ? `${major}.${minor}.${patch + 1}` : '6.0.0';
-				pkg.version = await availableVersion(pkg.name, pkg.version, hash);
-				await writeJson(join(source, 'package.json'), pkg);
+				version = await availableVersion(name, version, hash);
 			}
+			const descriptor = join(source, 'package.json');
+			const pkg = z
+				.record(z.string(), z.unknown())
+				.parse(await json(descriptor));
+			await writeJson(descriptor, { ...pkg, version, publishHash: hash });
 			plan.push({
-				name: pkg.name,
+				name,
 				id: metadata.id,
 				kind,
 				directory: relative(output, source),
 				destination,
-				version: pkg.version,
+				version,
 				hash,
 				changed,
 			});
@@ -251,6 +224,7 @@ if (import.meta.main) {
 			out: { type: 'string' },
 			fonts: { type: 'string' },
 			'registry-url': { type: 'string' },
+			artifact: { type: 'string' },
 		},
 	});
 	if (!values['font-files'] || !values.out) {
@@ -260,5 +234,6 @@ if (import.meta.main) {
 		fontFiles: values['font-files'],
 		out: values.out,
 		registryUrl: values['registry-url'],
+		artifact: values.artifact,
 	});
 }

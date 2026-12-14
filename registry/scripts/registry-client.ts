@@ -25,9 +25,12 @@ const registry = ky.create({
 	},
 });
 
-export async function fetchRegistryInput(url: URL, signal?: AbortSignal) {
+export async function fetchRegistryInput(
+	url: URL,
+	options: Pick<RequestInit, 'signal' | 'redirect'> = {},
+) {
 	try {
-		return await registry.get(url, { signal });
+		return await registry.get(url, options);
 	} catch (error) {
 		if (isNetworkError(error)) {
 			throw error.cause;

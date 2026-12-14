@@ -1,0 +1,24 @@
+@font-face {
+  font-family: "Recursive";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+30-39;
+  src: url("fonts/recursive-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Recursive Variable";
+  font-style: normal;
+  font-weight: 300 1000;
+  font-display: swap;
+  unicode-range: U+30-39;
+  src: url("@fontsource-variable/recursive/files/recursive-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Already Variable";
+  font-style: normal;
+  font-weight: 300 1000;
+  font-display: swap;
+  unicode-range: U+30-39;
+  src: url("@fontsource-variable/recursive/files/recursive-latin-wght-normal.woff2") format("woff2-variations");
+}

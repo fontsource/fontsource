@@ -1,7 +1,5 @@
 import { join } from 'node:path';
 
-import { consola } from 'consola';
-
 import {
 	type Family,
 	type FamilyDistribution,
@@ -32,7 +30,7 @@ function variableStyles({
 	return [style === 'italic' ? 'italic' : 'normal'];
 }
 
-const sourceVariants = (sources: Family['sources']) => {
+export const sourceVariants = (sources: Family['sources']) => {
 	const staticVariants = new Map<string, StaticVariant>();
 	const variableVariants = new Map<string, VariableVariant>();
 
@@ -96,7 +94,7 @@ export async function syncDistribution(
 	family: Family,
 	{
 		selectCharacters,
-		onHold = (message) => consola.warn(message),
+		onHold,
 	}: {
 		selectCharacters?: (previous: Characters) => Characters;
 		onHold?: (message: string) => void;
@@ -122,7 +120,13 @@ export async function syncDistribution(
 		if (!existing || !(error instanceof DistributionSourceError)) {
 			throw error;
 		}
-		onHold(`Retaining previous ${id}: ${error.message}`);
+		const message = `Retaining previous ${id}: ${error.message}`;
+		if (onHold) {
+			onHold(message);
+		} else {
+			const { consola } = await import('consola');
+			consola.warn(message);
+		}
 		return undefined;
 	}
 }

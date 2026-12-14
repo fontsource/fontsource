@@ -19,8 +19,8 @@ export const packageMetadata: RegistryFamilyDetail = {
 	axes: [],
 	languages: [],
 	license: {
-		id: 'OFL-1.1',
-		url: 'https://openfontlicense.org',
+		id: 'LicenseRef-Test',
+		url: 'https://example.com/license',
 		text: 'Test license',
 	},
 	provenance: { type: 'registry' },

@@ -330,30 +330,9 @@ importers:
 
   packages/cli:
     dependencies:
-      '@clack/prompts':
-        specifier: ^1.9.0
-        version: 1.9.0
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core
-      cac:
-        specifier: ^7.1.1
-        version: 7.1.1
-      consola:
-        specifier: ^3.1.0
-        version: 3.4.2
-      fs-extra:
-        specifier: ^11.4.1
-        version: 11.4.1
-      json-stringify-pretty-compact:
-        specifier: ^4.0.0
-        version: 4.0.0
-      pathe:
-        specifier: ^2.0.3
-        version: 2.0.3
-      picocolors:
-        specifier: ^1.0.0
-        version: 1.1.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -361,9 +340,9 @@ importers:
       '@fontsource-utils/packager':
         specifier: workspace:*
         version: link:../packager
-      '@types/fs-extra':
-        specifier: ^11.0.1
-        version: 11.0.4
+      '@fontsource-utils/registry':
+        specifier: workspace:*
+        version: link:../../registry
       '@types/node':
         specifier: catalog:node22
         version: 22.20.8
@@ -382,6 +361,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@22.20.8)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -523,9 +505,9 @@ importers:
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../packages/core
-      '@fontsource-utils/publish':
+      '@fontsource-utils/packager':
         specifier: workspace:*
-        version: link:../packages/publish
+        version: link:../packages/packager
       consola:
         specifier: ^3.1.0
         version: 3.4.2

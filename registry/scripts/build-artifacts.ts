@@ -140,7 +140,7 @@ export async function buildArtifacts(
 					[id],
 					resolve(options.inputs, id),
 					registryUrl,
-					revision,
+					{ revision },
 				);
 				// Pin subsequent families to the first resolved snapshot too.
 				revision ??= snapshot.revision;

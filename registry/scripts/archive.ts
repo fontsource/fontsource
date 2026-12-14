@@ -6,6 +6,7 @@ import { consola } from 'consola';
 import fastq from 'fastq';
 import type { z } from 'zod';
 
+import { licenseAttribution } from '../../api/shared/package-metadata.ts';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
@@ -286,7 +287,7 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 					dateAdded: family.dateAdded,
 					license: {
 						...publicFamily.license,
-						attribution: family.license.attribution,
+						attribution: licenseAttribution(family.license.attribution),
 						text: contents.get(`${directory}/license.txt`)?.toString('utf8'),
 					},
 					project: family.project,

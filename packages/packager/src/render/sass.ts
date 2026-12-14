@@ -26,7 +26,19 @@ const sass = (value: unknown): string => {
 export const packageSass = (
 	id: string,
 	family: string,
-	result: FontBuildResult,
+	result: Pick<FontBuildResult, 'faces' | 'entrypoints'>,
 	variable: boolean,
 ) =>
-	`$metadata: ${sass({ id, family, variable, faces: result.faces, entrypoints: result.entrypoints })} !default;\n`;
+	`$metadata: (
+  'id': ${quote(id)},
+  'family': ${quote(family)},
+  'variable': ${variable},
+  'faces': (
+${result.faces.map(({ weight, style, stretch, unicodeRange, sources }) => `    ${sass({ weight, style, stretch, unicodeRange, sources })},`).join('\n')}
+  ),
+  'entrypoints': (
+${Object.entries(result.entrypoints)
+	.map(([path, indices]) => `    ${quote(path)}: ${sass(indices)},`)
+	.join('\n')}
+  ),
+) !default;\n`;

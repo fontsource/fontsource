@@ -1,28 +1,24 @@
-import { deepStrictEqual } from 'node:assert/strict';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { createFontContext, inspectFont } from '@fontsource-utils/core';
+import { createFontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
 
 import type { GitSnapshot } from './git.ts';
-import { normalizeInspection } from './inspection.ts';
-import { createLanguageMatcher, type FontCoverage } from './languages.ts';
+import { createLanguageMatcher } from './languages.ts';
 import { syncDistribution } from './provider-distribution.ts';
 import {
-	type Family,
 	familySchema,
 	type LanguageCatalog,
 	type SourceFamily,
-	sourceFamilySchema,
 } from './schema.ts';
 import {
 	compareStrings,
 	normalizeText,
 	readJson,
-	sha256,
 	writeJson,
 } from './shared.ts';
+import { inspectSources, parseSubmission } from './submissions.ts';
 
 const FONT_FILES_REPOSITORY = 'fontsource/font-files';
 const logger = consola.withTag('registry');
@@ -54,13 +50,10 @@ const readFamilies = (snapshot: GitSnapshot): FontFilesFamily[] => {
 		if (!files.has(metadataPath)) {
 			throw new Error(`${directory} is missing metadata.json`);
 		}
-		const metadata = sourceFamilySchema.parse(
+		const metadata = parseSubmission(
+			directory.slice('sources/'.length),
 			JSON.parse(snapshot.read(metadataPath).toString('utf8')),
 		);
-		const id = directory.slice('sources/'.length);
-		if (metadata.id !== id) {
-			throw new Error(`${directory} metadata ID must be ${id}`);
-		}
 		families.push({ directory, files, metadata });
 	}
 	return families.toSorted((left, right) =>
@@ -77,46 +70,20 @@ const writeFamily = async (
 	onHold?: (message: string) => void,
 ): Promise<void> => {
 	const { directory, files, metadata: sourceMetadata } = source;
-	const { sourceFiles: declaredSourceFiles, ...sourceMetadataWithoutFiles } =
-		sourceMetadata;
+	const { sourceFiles: _files, ...sourceMetadataWithoutFiles } = sourceMetadata;
 	const licensePath = `${directory}/license.txt`;
 	if (!files.has(licensePath)) {
 		throw new Error(`${directory} is missing license.txt`);
 	}
-	const declaredFiles = declaredSourceFiles.map((file) => ({
-		...file,
-		path: `${directory}/${file.path}`,
-	}));
 	const actualPaths = Array.from(files)
 		.filter((path) => path.startsWith(`${directory}/files/`))
-		.toSorted(compareStrings);
-	for (const path of actualPaths) {
-		if (!/\.(?:otf|ttf)$/i.test(path)) {
-			throw new Error(`${path} must be a TTF or OTF source`);
-		}
-	}
-	deepStrictEqual(
-		declaredFiles.map((file) => file.path).toSorted(compareStrings),
+		.map((path) => path.slice(directory.length + 1));
+	const { sources, coverage } = await inspectSources(
+		ctx,
+		sourceMetadata,
 		actualPaths,
-		`${sourceMetadata.id} metadata must declare every source file`,
+		(path) => snapshot.read(`${directory}/${path}`),
 	);
-
-	const sources: Family['sources'] = [];
-	const coverage: FontCoverage[] = [];
-	for (const sourceFile of declaredFiles.toSorted((left, right) =>
-		compareStrings(left.path, right.path),
-	)) {
-		const contents = snapshot.read(sourceFile.path);
-		const inspected = await inspectFont(ctx, new Uint8Array(contents));
-		sources.push({
-			path: sourceFile.path,
-			sha256: sha256(contents),
-			size: contents.byteLength,
-			variant: sourceFile.variant,
-			inspection: normalizeInspection(inspected),
-		});
-		coverage.push(inspected.unicodeRanges);
-	}
 	const lastChanged = snapshot.lastChanged(directory);
 	const languages = new Set(
 		sourceMetadata.languages ?? matchLanguages(coverage),

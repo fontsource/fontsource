@@ -16,21 +16,22 @@ Import the mixins and font metadata. This example uses the "Recursive" font fami
 // Recommended: Use NodePackageImporter().
 @use "pkg:@fontsource-utils/scss" as fontsource;
 @use "pkg:@fontsource-variable/recursive/scss" as recursive;
-
-// Direct import: Adjust the path to `node_modules` if necessary.
-@use "../node_modules/@fontsource-utils/src/mixins.scss" as fontsource;
-@use "../node_modules/@fontsource-variable/recursive/scss/metadata.scss" as recursive;
 ```
 
 - `NodePackageImporter()` reference: [`sass-lang.com`](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls)
 
 ### Usage
 
-Use the `faces` mixin to generate `@font-face` rules:
+For v6 packages, select an actual stylesheet from `manifest.json`:
 
 ```scss
-@include fontsource.faces($metadata: recursive.$metadata);
+@include fontsource.entrypoint(recursive.$metadata); // index.css
 ```
+
+Pass a filename such as `'wght.css'` as the second argument to select another
+entrypoint. Your bundler must resolve npm asset URLs; otherwise copy `files/`
+and pass its public URL as `$directory`. Check the emitted fonts, not just the
+compiled CSS. The `faces` and `generator` mixins take v5 metadata only.
 
 Learn more in the [Fontsource SCSS documentation](https://fontsource.org/docs/getting-started/sass-introduction).
 

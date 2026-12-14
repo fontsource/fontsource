@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`freezes one registry revision, builds a package offline, and rejects changed source bytes 1`] = `
+exports[`builds a complete package from prepared artifacts 1`] = `
 {
   "css": [
     {
@@ -30,7 +30,10 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
   src: url(./files/abel-extra-400-normal.woff2) format(woff2);
   unicode-range: U+20-40, U+43-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
 }",
-      "filename": "400.css",
+      "filenames": [
+        "400.css",
+        "index.css",
+      ],
     },
     {
       "content": "@font-face {
@@ -41,47 +44,10 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
   src: url(./files/abel-extra-400-normal.woff2) format(woff2);
   unicode-range: U+20-40, U+43-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
 }",
-      "filename": "extra-400.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-extra-400-normal.woff2) format(woff2);
-  unicode-range: U+20-40, U+43-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
-}",
-      "filename": "extra.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-symbols-400-normal.woff2) format(woff2);
-  unicode-range: U+42;
-}
-
-@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+41;
-}
-
-@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-extra-400-normal.woff2) format(woff2);
-  unicode-range: U+20-40, U+43-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
-}",
-      "filename": "index.css",
+      "filenames": [
+        "extra-400.css",
+        "extra.css",
+      ],
     },
     {
       "content": "@font-face {
@@ -92,18 +58,10 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
   src: url(./files/abel-latin-400-normal.woff2) format(woff2);
   unicode-range: U+41;
 }",
-      "filename": "latin-400.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+41;
-}",
-      "filename": "latin.css",
+      "filenames": [
+        "latin-400.css",
+        "latin.css",
+      ],
     },
     {
       "content": "@font-face {
@@ -114,23 +72,106 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
   src: url(./files/abel-symbols-400-normal.woff2) format(woff2);
   unicode-range: U+42;
 }",
-      "filename": "symbols-400.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-symbols-400-normal.woff2) format(woff2);
-  unicode-range: U+42;
-}",
-      "filename": "symbols.css",
+      "filenames": [
+        "symbols-400.css",
+        "symbols.css",
+      ],
     },
   ],
+  "descriptor": {
+    "description": "Self-host the Abel font.",
+    "exports": {
+      ".": {
+        "default": "./index.css",
+        "types": "./index.d.css.ts",
+      },
+      "./400": {
+        "default": "./400.css",
+        "types": "./index.d.css.ts",
+      },
+      "./400.css": {
+        "default": "./400.css",
+        "types": "./index.d.css.ts",
+      },
+      "./LICENSE": "./LICENSE",
+      "./extra": {
+        "default": "./extra.css",
+        "types": "./index.d.css.ts",
+      },
+      "./extra-400": {
+        "default": "./extra-400.css",
+        "types": "./index.d.css.ts",
+      },
+      "./extra-400.css": {
+        "default": "./extra-400.css",
+        "types": "./index.d.css.ts",
+      },
+      "./extra.css": {
+        "default": "./extra.css",
+        "types": "./index.d.css.ts",
+      },
+      "./files/*": "./files/*",
+      "./index": {
+        "default": "./index.css",
+        "types": "./index.d.css.ts",
+      },
+      "./index.css": {
+        "default": "./index.css",
+        "types": "./index.d.css.ts",
+      },
+      "./latin": {
+        "default": "./latin.css",
+        "types": "./index.d.css.ts",
+      },
+      "./latin-400": {
+        "default": "./latin-400.css",
+        "types": "./index.d.css.ts",
+      },
+      "./latin-400.css": {
+        "default": "./latin-400.css",
+        "types": "./index.d.css.ts",
+      },
+      "./latin.css": {
+        "default": "./latin.css",
+        "types": "./index.d.css.ts",
+      },
+      "./manifest.json": "./manifest.json",
+      "./metadata.json": "./metadata.json",
+      "./package.json": "./package.json",
+      "./scss": "./scss/metadata.scss",
+      "./scss/*": "./scss/*",
+      "./symbols": {
+        "default": "./symbols.css",
+        "types": "./index.d.css.ts",
+      },
+      "./symbols-400": {
+        "default": "./symbols-400.css",
+        "types": "./index.d.css.ts",
+      },
+      "./symbols-400.css": {
+        "default": "./symbols-400.css",
+        "types": "./index.d.css.ts",
+      },
+      "./symbols.css": {
+        "default": "./symbols.css",
+        "types": "./index.d.css.ts",
+      },
+    },
+    "funding": "https://github.com/sponsors/ayuhito",
+    "homepage": "https://fontsource.org/fonts/abel",
+    "license": "OFL-1.1",
+    "main": "index.css",
+    "name": "@fontsource/abel",
+    "publishHash": "",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/fontsource/font-files.git",
+    },
+    "types": "index.d.css.ts",
+    "version": "6.0.0",
+  },
   "files": [
     "400.css",
-    "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "extra-400.css",
@@ -152,36 +193,6 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
     "symbols.css",
   ],
   "manifest": {
-    "description": "Self-host the Abel font.",
-    "exports": {
-      ".": {
-        "default": "./index.css",
-        "types": "./index.d.css.ts",
-      },
-      "./*": "./*.css",
-      "./*.css": "./*.css",
-      "./LICENSE": "./LICENSE",
-      "./files/*": "./files/*",
-      "./manifest.json": "./manifest.json",
-      "./metadata.json": "./metadata.json",
-      "./package.json": "./package.json",
-      "./scss": "./scss/metadata.scss",
-      "./scss/*": "./scss/*",
-    },
-    "funding": "https://github.com/sponsors/ayuhito",
-    "homepage": "https://fontsource.org/fonts/abel",
-    "license": "OFL-1.1",
-    "main": "index.css",
-    "name": "@fontsource/abel",
-    "publishHash": "",
-    "repository": {
-      "type": "git",
-      "url": "https://github.com/fontsource/font-files.git",
-    },
-    "types": "index.d.css.ts",
-    "version": "6.0.0",
-  },
-  "output": {
     "entrypoints": {
       "400.css": [
         0,
@@ -263,5 +274,37 @@ exports[`freezes one registry revision, builds a package offline, and rejects ch
     "schemaVersion": 1,
     "sourceModified": "2026-01-01",
   },
+  "metadata": {
+    "category": "sans-serif",
+    "defaultSubset": "latin",
+    "family": "Abel",
+    "id": "abel",
+    "provider": "google",
+    "schemaVersion": 1,
+    "styles": [
+      "normal",
+    ],
+    "subsets": [
+      "extra",
+      "latin",
+      "symbols",
+    ],
+    "variable": false,
+    "weights": [
+      400,
+    ],
+  },
+  "readme": "# Abel
+
+Self-host the Abel font.
+
+\`\`\`js
+import '@fontsource/abel';
+\`\`\`
+
+[License](./LICENSE): OFL-1.1
+",
+  "types": "export {};
+",
 }
 `;

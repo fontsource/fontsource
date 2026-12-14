@@ -1,66 +1,177 @@
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 import type { FontBuildResult } from '@fontsource-utils/core';
+import { renderCSSAssets } from '@fontsource-utils/core/css';
 
-import type { PackageOutputManifest } from '../../../../api/shared/package-output';
+import {
+	describePackage,
+	type PackageMetadata,
+} from '../../../../api/shared/package-metadata.ts';
+import {
+	matchesPackageScope,
+	type PackageOutputManifest,
+	PackageOutputSchema,
+} from '../../../../api/shared/package-output.ts';
+import type { PreparedArtifact } from '../../../../api/shared/prepared-artifacts.ts';
 import type { RegistryFamilyDetail } from '../../../../registry/views.ts';
-import { packageSass } from './sass';
+import { packageSass } from './sass.ts';
 
-function packageAssets(
-	family: RegistryFamilyDetail,
-	result: FontBuildResult,
-	variable: boolean,
+export const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+export const digest = (value: Uint8Array | string) =>
+	createHash('sha256').update(value).digest('hex');
+export const packageName = (id: string, variable: boolean) =>
+	`@fontsource${variable ? '-variable' : ''}/${id}`;
+
+export function renderStyles(manifest: PackageOutputManifest) {
+	return renderCSSAssets(manifest.family, manifest.faces, manifest.entrypoints);
+}
+
+// Catch the v5 fallback and truncated notices, not legal compliance. Never
+// synthesize a copyright notice or repair license bytes in a package build.
+export function assertPackageLicense(
+	metadata: Pick<PackageMetadata, 'id' | 'provider'>,
+	license: string,
+	text: string,
 ) {
-	if (!result.css.some((asset) => asset.filename === 'index.css')) {
-		throw new Error(`${family.id}: build produced no index.css`);
+	if (!license.trim() || !text.trim()) {
+		throw new Error(`Empty license for ${metadata.id}`);
 	}
-	const name = `@fontsource${variable ? '-variable' : ''}/${family.id}`;
-	const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+	const terms = text.toUpperCase().replace(/\s+/g, ' ');
+	if (
+		license === 'Apache-2.0' &&
+		(!terms.includes('APACHE LICENSE') ||
+			!terms.includes('VERSION 2.0') ||
+			!terms.includes('GRANT OF COPYRIGHT LICENSE') ||
+			!terms.includes('END OF TERMS AND CONDITIONS'))
+	) {
+		throw new Error(`${metadata.id}: incomplete Apache license`);
+	}
+	if (license !== 'OFL-1.1') {
+		return;
+	}
+	if (
+		(metadata.provider === 'google' || metadata.provider === 'google-icons') &&
+		/^Google Inc\.\s+This Font Software is licensed under the SIL Open Font License/i.test(
+			text.trimStart(),
+		)
+	) {
+		throw new Error(`${metadata.id}: review legacy license attribution`);
+	}
+	if (
+		!terms.includes('SIL OPEN FONT LICENSE') ||
+		!terms.includes('PERMISSION IS HEREBY GRANTED') ||
+		!terms.includes('TERMINATION') ||
+		!terms.includes('THE FONT SOFTWARE IS PROVIDED')
+	) {
+		throw new Error(`${metadata.id}: incomplete OFL license`);
+	}
+}
+
+// Check the actual package URLs, including their order. Pinned styles need not
+// have the same formatting as the installed renderer.
+export function assertStyleReferences(
+	name: string,
+	manifest: PackageOutputManifest,
+	filename: string,
+	css: string,
+) {
+	const expected = manifest.entrypoints[filename]?.flatMap((index) =>
+		manifest.faces[index].sources.map((source) => `./files/${source.filename}`),
+	);
+	const urls = Array.from(
+		css
+			.replace(/\/\*[\s\S]*?\*\//g, '')
+			.matchAll(/url\(\s*(['"]?)([^'"()\s]+)\1\s*\)/gi),
+		([, , url]) => url,
+	);
+	if (!isDeepStrictEqual(expected, urls)) {
+		throw new Error(`${name}: incorrect font references in ${filename}`);
+	}
+}
+
+export function assertFontInventory(
+	name: string,
+	manifest: PackageOutputManifest,
+	files: Record<string, unknown>,
+) {
+	const referenced = new Set(
+		manifest.faces.flatMap((face) =>
+			face.sources.map((source) => `files/${source.filename}`),
+		),
+	);
+	if (!isDeepStrictEqual(referenced, new Set(Object.keys(files)))) {
+		throw new Error(`Invalid font inventory ${name}`);
+	}
+}
+
+export interface PackageRecipe {
+	metadata: PackageMetadata;
+	manifest: PackageOutputManifest;
+	license: string;
+	version?: string;
+	publishHash?: string;
+}
+
+export function packageText({
+	metadata,
+	manifest,
+	license,
+	version = '6.0.0',
+	publishHash = '',
+}: PackageRecipe) {
+	const name = packageName(metadata.id, metadata.variable);
+	const readme = [
+		`# ${metadata.family}`,
+		`Self-host the ${metadata.family} font.`,
+		`\`\`\`js\nimport '${name}';\n\`\`\``,
+		`[License](./LICENSE): ${license}`,
+	];
+	if (metadata.attribution) {
+		// Keep upstream notices literal, not executable Markdown.
+		readme.push(metadata.attribution.replace(/^/gm, '    '));
+	}
+	// Share one empty declaration, but never claim a missing stylesheet exists.
+	const styles: Record<string, { types: string; default: string }> = {};
+	for (const filename of Object.keys(manifest.entrypoints).sort()) {
+		const target = { types: './index.d.css.ts', default: `./${filename}` };
+		styles[`./${filename}`] = target;
+		styles[`./${filename.slice(0, -4)}`] = target;
+	}
 	return [
-		...result.fonts,
-		...result.css,
-		{ filename: 'LICENSE', content: family.license.text },
 		{ filename: 'index.d.css.ts', content: 'export {};\n' },
-		{ filename: 'metadata.json', content: json(family) },
+		{ filename: 'metadata.json', content: json(metadata) },
 		{
 			filename: 'scss/metadata.scss',
-			content: packageSass(family.id, family.family, result, variable),
+			content: packageSass(
+				metadata.id,
+				metadata.family,
+				manifest,
+				metadata.variable,
+			),
 		},
-		{
-			filename: 'CHANGELOG.md',
-			content:
-				'# Changelog\n\nSee the [Fontsource release history](https://github.com/fontsource/font-files/commits/main).\n',
-		},
-		{
-			filename: 'manifest.json',
-			content: json({
-				schemaVersion: 1,
-				family: family.family,
-				sourceModified: family.sourceModified,
-				faces: result.faces,
-				entrypoints: result.entrypoints,
-			} satisfies PackageOutputManifest),
-		},
+		{ filename: 'manifest.json', content: json(manifest) },
 		{
 			filename: 'package.json',
 			content: json({
 				name,
-				version: '6.0.0',
-				description: `Self-host the ${family.family} font.`,
-				license: family.license.id,
-				homepage: `https://fontsource.org/fonts/${family.id}`,
+				version,
+				description: `Self-host the ${metadata.family} font.`,
+				license: license,
+				homepage: `https://fontsource.org/fonts/${metadata.id}`,
 				repository: {
 					type: 'git',
 					url: 'https://github.com/fontsource/font-files.git',
 				},
 				funding: 'https://github.com/sponsors/ayuhito',
-				publishHash: '',
+				publishHash,
 				main: 'index.css',
 				types: 'index.d.css.ts',
 				exports: {
 					'.': { types: './index.d.css.ts', default: './index.css' },
-					'./*.css': './*.css',
+					...styles,
 					'./files/*': './files/*',
 					'./LICENSE': './LICENSE',
 					'./package.json': './package.json',
@@ -68,27 +179,88 @@ function packageAssets(
 					'./manifest.json': './manifest.json',
 					'./scss': './scss/metadata.scss',
 					'./scss/*': './scss/*',
-					'./*': './*.css',
 				},
 			}),
 		},
 		{
 			filename: 'README.md',
-			content: `# ${family.family}\n\nSelf-host the ${family.family} font.\n\n\`\`\`js\nimport '${name}';\n\`\`\`\n`,
+			content: `${readme.join('\n\n')}\n`,
 		},
 	];
 }
 
-/** Package only generated outputs; frozen build inputs stay outside the package. */
+export async function writeAssets(
+	directory: string,
+	assets: { filename: string; content: string | Uint8Array }[],
+) {
+	for (const asset of assets) {
+		const path = join(directory, asset.filename);
+		await mkdir(dirname(path), { recursive: true });
+		await writeFile(path, asset.content);
+	}
+}
+
 export async function writePackage(
 	directory: string,
 	family: RegistryFamilyDetail,
 	result: FontBuildResult,
 	variable: boolean,
+	prepared?: Pick<PreparedArtifact, 'artifact' | 'files'> & {
+		copyCss?: boolean;
+	},
 ) {
-	for (const asset of packageAssets(family, result, variable)) {
-		const path = join(directory, asset.filename);
-		await mkdir(dirname(path), { recursive: true });
-		await writeFile(path, asset.content);
+	const manifest = PackageOutputSchema.parse({
+		schemaVersion: 1,
+		family: family.family,
+		sourceModified: family.sourceModified,
+		faces: result.faces,
+		entrypoints: result.entrypoints,
+	});
+	const metadata = describePackage(family, manifest);
+	assertPackageLicense(metadata, family.license.id, family.license.text);
+	if (
+		!matchesPackageScope(manifest, family.id, variable) ||
+		new Set(result.css.map(({ filename }) => filename)).size !==
+			Object.keys(manifest.entrypoints).length
+	) {
+		throw new Error(`${family.id}: invalid package output`);
 	}
+	for (const { filename, content } of result.css) {
+		assertStyleReferences(family.id, manifest, filename, content);
+	}
+	const binaries =
+		prepared?.files.filter((file) => file.path.endsWith('.woff2')) ??
+		result.fonts.map(({ filename, content }) => ({
+			path: filename,
+			sha256: digest(content),
+			size: content.byteLength,
+		}));
+	const files = Object.fromEntries(
+		binaries
+			.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
+			.map(({ path, sha256, size }) => [path, { sha256, size }]),
+	);
+	assertFontInventory(family.id, manifest, files);
+	await writeAssets(directory, [
+		...result.fonts,
+		...result.css,
+		{ filename: 'LICENSE', content: family.license.text },
+		...packageText({ metadata, manifest, license: family.license.id }),
+	]);
+	// A pinned artifact can predate the installed CSS renderer. Preserve its checksums
+	// only for exact copies; a rendered proposal uses the current renderer instead.
+	const css = prepared?.copyCss
+		? Object.fromEntries(
+				prepared.files
+					.filter(({ path }) => path.endsWith('.css'))
+					.map(({ path, sha256 }) => [path, sha256]),
+			)
+		: undefined;
+	const kind = variable ? 'variable' : 'static';
+	await writeAssets(join(directory, '../../inventory', kind), [
+		{
+			filename: `${family.id}.json`,
+			content: json({ artifact: prepared?.artifact, files, css }),
+		},
+	]);
 }
