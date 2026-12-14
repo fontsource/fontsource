@@ -3,7 +3,6 @@ import { useIntersection } from '@mantine/hooks';
 import { Link, useLocation } from 'react-router';
 
 import { rememberSearch } from '@/components/tools/preview';
-import { FavoriteButton } from '@/features/collections/FavoriteButton';
 import type { ListRegistryLanguagesResponse } from '@/generated/api';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import { websitePreviewHref } from '@/utils/cdn';
@@ -152,9 +151,6 @@ const FontCard = ({
 					)}
 				</Group>
 			</Link>
-			<div className={classes.save}>
-				<FavoriteButton font={font} />
-			</div>
 			{previewFailed && (
 				<Button
 					pos="absolute"
