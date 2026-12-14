@@ -121,7 +121,7 @@ describe('cdn routes', () => {
 				'new-math@6.0.0/full-400-normal.woff2',
 				staticWoff2Bytes,
 			);
-			return { state: 'ready', buildKey: 'build:new-math@6.0.0:static' };
+			return { state: 'ready', buildKey: 'build:new-math@6.0.0:static-web' };
 		});
 		const binary = await dispatch(
 			'https://fontsource.test/fonts/new-math@6.0.0/full-400-normal.woff2',
@@ -131,6 +131,9 @@ describe('cdn routes', () => {
 			staticWoff2Bytes,
 		);
 		await binary.settle();
+		expect(builder.buildVersion).toHaveBeenCalledWith(
+			expect.objectContaining({ mode: 'static-web' }),
+		);
 		const absent = await dispatch(
 			'https://fontsource.test/fonts/new-math@6.0.0/full-400-normal.woff',
 		);
