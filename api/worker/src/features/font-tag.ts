@@ -12,7 +12,8 @@ export interface ParsedFontTag {
 }
 
 const VERSION_PREFIX_PATTERN = /^v/i;
-const EXACT_VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+const STABLE_VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+const RC_VERSION_PATTERN = /^(?:[6-9]|[1-9]\d+)\.\d+\.\d+-rc\.(?:0|[1-9]\d*)$/;
 const PUBLISHED_VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const MAJOR_ONLY_PATTERN = /^(\d+)$/;
 const MAJOR_MINOR_PATTERN = /^(\d+)\.(\d+)$/;
@@ -24,7 +25,7 @@ const normalizeVersion = (version: string): string =>
 // Metadata includes prereleases; floating CDN tags resolve to stable versions only.
 const sortVersionsDesc = (
 	versions: readonly string[],
-	pattern = EXACT_VERSION_PATTERN,
+	pattern = STABLE_VERSION_PATTERN,
 ) =>
 	[
 		...new Set(
@@ -36,9 +37,13 @@ export const sortPublishedVersionsDesc = (
 	versions: readonly string[],
 ): string[] => sortVersionsDesc(versions, PUBLISHED_VERSION_PATTERN);
 
-/** Returns true when `version` is an exact `MAJOR.MINOR.PATCH` string. */
-export const isPinnedVersion = (version: string): boolean =>
-	EXACT_VERSION_PATTERN.test(normalizeVersion(version));
+/** Exact release candidates are readable for verification, never for floating selectors. */
+export const isPinnedVersion = (version: string): boolean => {
+	const requested = normalizeVersion(version);
+	return (
+		STABLE_VERSION_PATTERN.test(requested) || RC_VERSION_PATTERN.test(requested)
+	);
+};
 
 const isBelowSupportedCdnMajor = (version: string): boolean => {
 	const requested = normalizeVersion(version);
@@ -120,7 +125,7 @@ export const resolveVersionTag = (
 		return normalized[0];
 	}
 
-	if (EXACT_VERSION_PATTERN.test(requested)) {
+	if (STABLE_VERSION_PATTERN.test(requested)) {
 		const matched = normalized.find((candidate) => candidate === requested);
 		if (!matched) {
 			throw notFound(`Unable to resolve version "${version}"`);

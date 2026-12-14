@@ -5,7 +5,7 @@ description: Retrieve current npm package version information for a Fontsource f
 
 # Version
 
-The Version endpoint provides NPM version information for each package.
+This endpoint lists published versions, including prereleases. `latest` and `latestVariable` are the highest listed versions, not npm dist-tags. For installation and downloads, use the verified stable versions in `GET /v1/packages`.
 
 ## HTTP Request
 
@@ -21,9 +21,9 @@ Returns an object with:
 
 | Attribute      | Type                     | Description                                   |
 | -------------- | ------------------------ | --------------------------------------------- |
-| latest         | string                   | Latest static NPM version                     |
+| latest         | string                   | Highest listed static version                     |
 | static         | string[]                 | Static NPM versions sorted newest to oldest   |
-| latestVariable | Optional&lt;string&gt;   | Latest variable NPM version                   |
+| latestVariable | Optional&lt;string&gt;   | Highest listed variable version                   |
 | variable       | Optional&lt;string[]&gt; | Variable NPM versions sorted newest to oldest |
 
 ### Response example

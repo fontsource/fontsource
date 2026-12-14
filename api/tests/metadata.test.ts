@@ -82,6 +82,19 @@ describe('metadata routes', () => {
 		},
 	);
 
+	it('does not guess URLs when a legacy family only has a v6 static package', async () => {
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel`]: Response.json({
+				versions: [{ version: '6.0.0' }],
+			}),
+		});
+		const { status, body } = await jsonSnapshot(
+			'https://fontsource.test/v1/fonts/abel',
+		);
+		expect(status).toBe(200);
+		expect(body).toHaveProperty('variants', {});
+	});
+
 	it('keeps API cache headers on conditional metadata responses', async () => {
 		const first = await dispatch('https://fontsource.test/v1/fonts/abel');
 		await first.settle();

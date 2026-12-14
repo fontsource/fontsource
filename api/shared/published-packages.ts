@@ -10,13 +10,14 @@ export const PackageVersionSchema = z
 	.string()
 	.refine(validateStrict, 'Expected an exact package version');
 export const PackageKindSchema = z.enum(['static', 'variable']);
+const PromotedVersionSchema = PackageVersionSchema.regex(/^\d+\.\d+\.\d+$/);
 export const PublishedPackagesSchema = z
 	.record(
 		RegistryIdParamSchema.shape.id,
 		z
 			.object({
-				static: PackageVersionSchema.optional(),
-				variable: PackageVersionSchema.optional(),
+				static: PromotedVersionSchema.optional(),
+				variable: PromotedVersionSchema.optional(),
 			})
 			.refine(
 				(entry) => entry.static || entry.variable,

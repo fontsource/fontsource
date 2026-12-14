@@ -1,5 +1,29 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`cdn routes > pins candidates explicitly without advancing floating selectors or the download pair 1`] = `
+{
+  "candidate": "@font-face {
+  font-family: 'New Math';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/abel@6.0.0-rc.0/full-400-normal.woff2) format(woff2);
+}",
+  "download": {
+    "state": "building",
+    "version": "5.0.0",
+  },
+  "latest": "@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff2) format(woff2), url(https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff) format(woff);
+  unicode-range: U+0000-00FF;
+}",
+}
+`;
+
 exports[`cdn routes > preserves the published variable index and numbered slices 1`] = `
 {
   "body": "@font-face {

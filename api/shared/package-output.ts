@@ -64,3 +64,19 @@ export const PackageOutputSchema = z
 	);
 
 export type PackageOutputManifest = z.infer<typeof PackageOutputSchema>;
+
+export const matchesPackageScope = (
+	manifest: PackageOutputManifest,
+	id: string,
+	variable: boolean,
+) =>
+	manifest.faces.every(
+		(face) =>
+			face.isVariable === variable &&
+			face.sources.every(
+				(source) =>
+					source.format === 'woff2' &&
+					source.filename.startsWith(`${id}-`) &&
+					source.filename.endsWith('.woff2'),
+			),
+	);
