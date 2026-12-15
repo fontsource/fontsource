@@ -14,9 +14,11 @@ pnpm --dir packages/packager typecheck
 ```
 
 - `@fontsource-utils/packager` renders package text, CSS, Sass and inventories.
+- `/content` hashes package contents independently of version stamps. `/identity`
+  identifies the renderer and computes expected hashes from pinned registry inputs.
 - `/download` reads pinned prepared artifacts and checks the downloaded bytes.
-- `/replay` reconstructs or verifies local trees. Verification never repairs its input.
+- `/replay` verifies package text and inventories or materializes packages for the publisher. It never repairs its input.
 - `/storage` stages output and caches verified objects.
 
-Version selection and npm publication belong to the publisher. Test the package
+Version selection and npm publication belong to the [publisher](../publish/README.md). Test the package
 format through the [CLI](../cli/README.md) with `pnpm --dir packages/cli test`.

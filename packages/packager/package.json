@@ -5,7 +5,9 @@
 	"type": "module",
 	"exports": {
 		".": "./src/render/package.ts",
+		"./content": "./src/render/content.ts",
 		"./download": "./src/download.ts",
+		"./identity": "./src/identity.ts",
 		"./replay": "./src/replay.ts",
 		"./storage": "./src/storage.ts"
 	},

@@ -51,19 +51,13 @@ const referencedSources = (family: RegistryFamilyDetail) => {
 
 /** Freeze metadata at one revision and verify the exact source bytes on every build. */
 export async function loadBuildSnapshot(
-	ids: string[],
+	id: string,
 	directory: string,
 	registryUrl: string,
-	options: {
-		revision?: string;
-		offline?: boolean;
-		definitions?: SubsetCache;
-	} = {},
+	{ revision, definitions }: { revision?: string; definitions: SubsetCache },
 ) {
-	for (const id of ids) IdSchema.parse(id);
-	const { offline, definitions } = options;
-	let { revision } = options;
-	let families: RegistryFamilyDetail[] = [];
+	IdSchema.parse(id);
+	let family: RegistryFamilyDetail;
 	let subsets: Record<string, Subset> = {};
 	let frozen: string | undefined;
 	try {
@@ -73,7 +67,6 @@ export async function loadBuildSnapshot(
 	}
 
 	const request = async (path: string, metadata: boolean) => {
-		if (offline) throw new Error(`Missing offline snapshot in ${directory}`);
 		const url = new URL(path, registryUrl);
 		if (url.origin !== new URL(registryUrl).origin)
 			throw new Error('Unexpected registry origin');
@@ -111,75 +104,48 @@ export async function loadBuildSnapshot(
 		if (revision && revision !== snapshot.revision)
 			throw new Error('Frozen inputs use a different revision');
 		revision = snapshot.revision;
-		families = snapshot.families;
+		const match = snapshot.families.find((entry) => entry.id === id);
+		if (!match)
+			throw new Error(`${id} is not in the frozen inputs; use a new --inputs directory`);
+		family = match;
 		subsets = snapshot.subsets;
-		families = ids.map((id) => {
-			const family = families.find((family) => family.id === id);
-			if (!family)
-				throw new Error(
-					`${id} is not in the frozen inputs; use a new --inputs directory`,
-				);
-			return family;
-		});
 	} else {
-		for (const id of ids) {
-			const family = RegistryFamilyDetailSchema.parse(
-				await (await request(`/v1/registry/families/${id}`, true)).json(),
-			);
-			if (family.id !== id)
-				throw new Error(`Registry returned ${family.id} for ${id}`);
-			families.push(family);
-			for (const definition of requiredDefinitions(family)) {
-				if (subsets[definition]) continue;
-				// Share reads within one run, but hash only this family's definitions in declaration order.
-				const key = `${registryUrl}/${revision}/${definition}`;
-				const pending = definitions?.get(key) ?? readSubset(definition);
-				definitions?.set(key, pending);
-				subsets[definition] = await pending;
-			}
+		const response = await request(`/v1/registry/families/${id}`, true);
+		family = RegistryFamilyDetailSchema.parse(await response.json());
+		if (family.id !== id)
+			throw new Error(`Registry returned ${family.id} for ${id}`);
+		// Share reads within one run, but hash only this family's definitions in declaration order.
+		for (const definition of requiredDefinitions(family)) {
+			const key = `${registryUrl}/${revision}/${definition}`;
+			const pending = definitions.get(key) ?? readSubset(definition);
+			definitions.set(key, pending);
+			subsets[definition] = await pending;
 		}
 	}
 	if (!revision || !/^[0-9a-f]{40}$/.test(revision))
 		throw new Error('Invalid registry revision');
 
-	const snapshot = { revision, families, subsets };
+	const snapshot = { revision, families: [family], subsets };
 	// Metadata includes the source digests; defer downloading fonts until a build is needed.
-	// The catalog CLI consumes one family at a time instead of retaining all original fonts.
-	const loadSources = async (
-		consume?: (family: RegistryFamilyDetail, inputs: BuildInputs) => Promise<void>,
-	): Promise<BuildInputs> => {
+	const loadSources = async (): Promise<BuildInputs> => {
 		if (!frozen) await mkdir(join(directory, 'sources'), { recursive: true });
 		const sources = new Map<string, Uint8Array>();
-		for (const family of families) {
-			for (const source of referencedSources(family)) {
-				if (sources.has(source.sha256)) continue;
-				const bytes = frozen
-					? await readFile(join(directory, 'sources', source.sha256))
-					: new Uint8Array(
-							await (await request(source.downloadUrl, false)).arrayBuffer(),
-						);
-				if (
-					bytes.byteLength !== source.size ||
-					sha256(bytes) !== source.sha256
-				) {
-					throw new Error(
-						`${family.id}: source integrity mismatch for ${source.sha256}`,
-					);
-				}
-				if (!frozen)
-					await writeFile(join(directory, 'sources', source.sha256), bytes);
-				sources.set(source.sha256, bytes);
+		for (const source of referencedSources(family)) {
+			const path = join(directory, 'sources', source.sha256);
+			const bytes = frozen
+				? await readFile(path)
+				: new Uint8Array(await (await request(source.downloadUrl, false)).arrayBuffer());
+			if (bytes.byteLength !== source.size || sha256(bytes) !== source.sha256) {
+				throw new Error(`${id}: source integrity mismatch for ${source.sha256}`);
 			}
-			if (consume) {
-				await consume(family, { ...snapshot, sources });
-				sources.clear();
-			}
+			if (!frozen) await writeFile(path, bytes);
+			sources.set(source.sha256, bytes);
 		}
 		if (!frozen) {
 			// A complete snapshot is committed last; interrupted downloads are never replayed.
 			await writeFile(
 				join(directory, 'snapshot.json'),
-				`${JSON.stringify({ revision, families, subsets }, null, 2)}\n`,
+				`${JSON.stringify(snapshot, null, 2)}\n`,
 				{ flag: 'wx' },
 			);
 		}

@@ -52,7 +52,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ -n "$RETRY_TAG" ]]; then
-            [[ "$RETRY_TAG" =~ ^(cli|core|publish|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            [[ "$RETRY_TAG" =~ ^(cli|core|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
             gh release view "$RETRY_TAG" -R "$GITHUB_REPOSITORY" --json isDraft | jq -e '.isDraft == false' >/dev/null
             packages=$(jq -cn --arg tag "$RETRY_TAG" '[{path:("packages/" + ($tag | split("-v")[0])), tag:$tag}]')
           else
@@ -125,7 +125,7 @@ jobs:
       - name: Publish
         working-directory: ${{ matrix.path }}
         env:
-          # V5 uses the default tools. Registry-based builds must opt in until cutover.
-          NPM_TAG: ${{ (matrix.path == 'packages/cli' || matrix.path == 'packages/publish') && 'next' || 'latest' }}
+          # Keep the registry-based CLI opt-in until v5 has retired.
+          NPM_TAG: ${{ matrix.path == 'packages/cli' && 'next' || 'latest' }}
         run: |
           npm publish "$RUNNER_TEMP/package.tgz" --access public --tag "$NPM_TAG"

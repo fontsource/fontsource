@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { glob, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -13,7 +14,11 @@ import {
 	preparedArtifactPrefix,
 } from '../../api/shared/prepared-artifacts.ts';
 import { RegistryFamiliesSchema } from '../views.ts';
-import { type BuildInputs, loadBuildSnapshot } from './build/inputs.ts';
+import {
+	type BuildInputs,
+	loadBuildSnapshot,
+	type SubsetCache,
+} from './build/inputs.ts';
 import {
 	artifactJson,
 	buildPreparedOutput,
@@ -21,6 +26,7 @@ import {
 } from './build/prepared-output.ts';
 import { sha256 } from './content.ts';
 import { fetchRegistryInput } from './registry-client.ts';
+import { readJson } from './shared.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -35,7 +41,7 @@ export interface ArtifactBuildOptions {
 
 // The parsed family and subsets are keyed separately. Hash the generators and
 // manifest serializers, not registry validators or the upload/skip workflow.
-const processorIdentity = async () => {
+export const processorIdentity = async () => {
 	const processorFiles: string[] = [];
 	for await (const path of glob('packages/core/dist/**/*.js', { cwd: ROOT })) {
 		processorFiles.push(path);
@@ -45,14 +51,32 @@ const processorIdentity = async () => {
 	}
 	const paths = [
 		...processorFiles.sort(),
-		'pnpm-lock.yaml',
 		'api/shared/prepared-artifacts.ts',
 		'api/shared/package-output.ts',
 		'registry/scripts/build/family.ts',
 		'registry/scripts/build/prepared-output.ts',
 		'registry/scripts/content.ts',
 	];
+
+	// Resolve only the processor's runtime dependency tree. Store paths vary
+	// between runners, and website or tooling upgrades must not rebuild fonts.
+	const [core] = JSON.parse(
+		execFileSync(
+			'pnpm',
+			['list', '--prod', '--depth', 'Infinity', '--lockfile-only', '--json'],
+			{
+				cwd: join(ROOT, 'packages/core'),
+				encoding: 'utf8',
+			},
+		),
+	);
+
 	const hash = createHash('sha256')
+		.update(
+			JSON.stringify(core.dependencies, (key, value) =>
+				key === 'path' ? undefined : value,
+			),
+		)
 		.update(PROFILE)
 		.update(process.versions.node);
 	for (const path of paths) {
@@ -61,11 +85,14 @@ const processorIdentity = async () => {
 	return hash.digest('hex');
 };
 
+export const artifactIdentity = (
+	processor: string,
+	{ families: [family], subsets }: Pick<BuildInputs, 'families' | 'subsets'>,
+) => sha256(JSON.stringify({ processor, family, subsets }));
+
 const readManifest = async (path: string) => {
 	try {
-		return PreparedArtifactSchema.parse(
-			JSON.parse(await readFile(path, 'utf8')),
-		);
+		return PreparedArtifactSchema.parse(await readJson(path));
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
 			return undefined;
@@ -127,6 +154,7 @@ export async function buildArtifacts(
 			(family) => family.id,
 		);
 	}
+	const definitions: SubsetCache = new Map();
 	const processor = await processorIdentity();
 	const storage = options.upload ? await createUploader() : undefined;
 	const upload = storage?.upload;
@@ -137,17 +165,15 @@ export async function buildArtifacts(
 		for (const id of [...new Set(ids)].sort()) {
 			try {
 				const snapshot = await loadBuildSnapshot(
-					[id],
+					id,
 					resolve(options.inputs, id),
 					registryUrl,
-					{ revision },
+					{ revision, definitions },
 				);
 				// Pin subsequent families to the first resolved snapshot too.
 				revision ??= snapshot.revision;
 				const family = snapshot.families[0];
-				const artifact = sha256(
-					JSON.stringify({ processor, family, subsets: snapshot.subsets }),
-				);
+				const artifact = artifactIdentity(processor, snapshot);
 				const pointer = `prepared/${id}/current.json`;
 				const body = Buffer.from(artifactJson(artifact));
 				if (options.skipCurrent && (await storage?.isCurrent(pointer, body))) {

@@ -2,7 +2,7 @@ import { IdSchema } from '../views.ts';
 import { fetchRegistryInput } from './registry-client.ts';
 
 // UnifontEX's BASE table fails subsetting. Explicit maintenance retests remain possible.
-const isDefaultArtifact = (id: string) => id !== 'unifontex';
+export const isDefaultArtifact = (id: string) => id !== 'unifontex';
 
 async function fetchFamilyCatalog(origin: string, revision?: string) {
 	const url = new URL('/v1/registry/families', origin);

@@ -1,208 +1,152 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-import { confirm, isCancel } from '@clack/prompts';
-import { consola } from 'consola';
-import * as dotenv from 'dotenv';
-import { execa } from 'execa';
-import fs from 'fs-extra';
-import PQueue from 'p-queue';
-import path from 'pathe';
+import { json } from '@fontsource-utils/packager';
+import { z } from 'zod';
 
-import { bumpPackages } from './bump';
-import { getChanged } from './changed';
+import { PackageSchema } from './baseline.ts';
 import {
-	getCommitMessage,
-	getGitConfig,
-	gitAdd,
-	gitCommit,
-	gitPush,
-	gitRemoteAdd,
-} from './git';
-import type { BumpObject, PublishFlags } from './types';
-import { mergeFlags, writeUpdate } from './utils';
+	type Approval,
+	type Candidate,
+	type Release,
+	readTarball,
+	verifyRelease,
+} from './tarball.ts';
 
-export interface PublishReport {
-	published: BumpObject[];
-	failed: { name: string; path: string; version: string; error: string }[];
+const NpmPackageSchema = PackageSchema.extend({
+	dist: z.object({ integrity: z.string().startsWith('sha512-') }).optional(),
+});
+
+// Only an explicit 404 means that an immutable version is free.
+export async function npmPackage(name: string, version: string) {
+	const response = await fetch(
+		`https://registry.npmjs.org/${name}/${version}`,
+		{
+			redirect: 'error',
+			signal: AbortSignal.timeout(30_000),
+		},
+	);
+	if (response.status === 404) {
+		return;
+	}
+	if (!response.ok) {
+		throw new Error(
+			`Cannot resolve ${name}@${version}: npm returned ${response.status}`,
+		);
+	}
+	const published = NpmPackageSchema.parse(await response.json());
+	if (published.name !== name || published.version !== version) {
+		throw new Error(`npm package identity mismatch for ${name}@${version}`);
+	}
+	return published;
 }
 
-async function registryIntegrity(spec: string): Promise<string | null> {
-	const result = await execa(
-		'npm',
-		['view', spec, 'dist.integrity', '--json'],
-		{ reject: false },
-	);
-	const value: unknown = JSON.parse(result.stdout || '{}');
-	if (result.exitCode !== 0) {
-		if (
-			typeof value === 'object' &&
-			value !== null &&
-			'error' in value &&
-			typeof value.error === 'object' &&
-			value.error !== null &&
-			'code' in value.error &&
-			value.error.code === 'E404'
-		) {
-			return null;
-		}
-		throw new Error(`Cannot verify ${spec}: ${result.stderr}`);
-	}
-	const integrity =
-		Array.isArray(value) && value.length === 1 ? value[0] : value;
-	if (typeof integrity !== 'string' || !integrity.startsWith('sha512-')) {
-		throw new Error(`Missing package integrity for ${spec}`);
-	}
-	return integrity;
-}
-
-async function packPublish(
-	pkg: BumpObject,
-	provenance: boolean,
-): Promise<void> {
-	const spec = `${pkg.name}@${pkg.bumpVersion}`;
-	const manifestPath = path.join(pkg.path, 'package.json');
-	const original = await fs.readFile(manifestPath);
-	const temporary = await fs.mkdtemp(
-		path.join(tmpdir(), 'fontsource-publish-'),
-	);
-	let verified = false;
-	try {
-		// The hash belongs in the published package, not only in the local baseline.
-		await writeUpdate(pkg, { version: true, hash: true });
-		const { stdout } = await execa(
-			'npm',
-			['pack', '--json', '--ignore-scripts', '--pack-destination', temporary],
-			{ cwd: pkg.path },
-		);
-		const [packed] = Object.values(JSON.parse(stdout)) as [
-			{ filename: string; integrity: string },
-		];
-		if (
-			!packed.integrity?.startsWith('sha512-') ||
-			path.basename(packed.filename) !== packed.filename
-		) {
-			throw new Error(`Invalid packed output for ${spec}`);
-		}
-		const npmrc = path.join(temporary, '.npmrc');
-		await fs.writeFile(
-			npmrc,
-			// biome-ignore lint/suspicious/noTemplateCurlyInString: npm resolves the environment variable.
-			'//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n',
-			{ mode: 0o600 },
-		);
-		const result = await execa(
+async function publishOne(
+	root: string,
+	entry: Candidate,
+	archive: string,
+	tag: 'rc' | 'staged',
+) {
+	const { name, version } = entry;
+	let remote = await npmPackage(name, version);
+	if (!remote) {
+		// Never pass the mutable review path to npm. Recheck the bytes copied into our private directory.
+		await writeFile(archive, await readTarball(root, entry), { flag: 'wx' });
+		const result = spawnSync(
 			'npm',
 			[
 				'publish',
-				path.join(temporary, packed.filename),
+				archive,
+				'--ignore-scripts',
 				'--access',
 				'public',
 				'--tag',
-				'latest',
-				'--ignore-scripts',
-				...(provenance ? ['--provenance'] : []),
+				tag,
+				'--provenance',
+				'--registry=https://registry.npmjs.org/',
+				'--@fontsource:registry=https://registry.npmjs.org/',
+				'--@fontsource-variable:registry=https://registry.npmjs.org/',
 			],
-			{
-				env: { NPM_CONFIG_USERCONFIG: npmrc },
-				reject: false,
-			},
+			{ encoding: 'utf8' },
 		);
-		if (result.exitCode !== 0) {
-			// A retry may target bytes npm already accepted before the runner stopped.
-			const integrity = await registryIntegrity(spec);
-			if (integrity === null) {
-				throw new Error(`Publication failed for ${spec}: ${result.stderr}`);
+		await rm(archive, { force: true });
+		// npm can accept the bytes even when the runner loses the acknowledgement.
+		remote = await npmPackage(name, version);
+		if (!remote) {
+			if (result.status === 0) {
+				throw new Error('Not yet visible on npm; recheck before retrying');
 			}
-			if (integrity !== packed.integrity) {
-				throw new Error(
-					`Published payload differs for ${spec}; refusing to accept it as a retry`,
-				);
-			}
+			// Do not copy npm output, which can contain credentials, into the receipt.
+			const code = /^npm (?:error|ERR!) code (E[A-Z0-9_]+)$/m.exec(
+				result.stderr ?? '',
+			)?.[1];
+			throw new Error(
+				`npm publish failed (${code ?? result.status ?? 'spawn error'}); check access and provenance permissions`,
+			);
 		}
-		verified = true;
-		consola.success(`Published ${spec}`);
-	} finally {
-		try {
-			if (!verified) {
-				await fs.writeFile(manifestPath, original);
-			}
-		} finally {
-			await fs.remove(temporary);
-		}
+	}
+	if (remote.dist?.integrity !== entry.integrity) {
+		throw new Error('Registry integrity does not match the approved tarball');
 	}
 }
 
-export const publishPackages = async (
-	version: string,
-	options: PublishFlags,
-): Promise<PublishReport> => {
-	dotenv.config();
-	// A failed new attempt must never leave a previous run's success report behind.
-	if (options.report) {
-		await fs.remove(options.report);
+export async function publishApproved(
+	root: string,
+	channel: Release['channel'],
+	{
+		approveRelease,
+		approveSelection,
+		allowStable,
+	}: Approval & { allowStable?: boolean },
+) {
+	if (Boolean(allowStable) !== (channel === 'stable')) {
+		throw new Error('Only stable publication requires --allow-stable');
 	}
-	if (!process.env.NPM_TOKEN) {
-		throw new Error('Missing NPM access token (NPM_TOKEN).');
+	const release = await verifyRelease(root, {
+		approveRelease,
+		approveSelection,
+	});
+	if (channel !== release.channel) {
+		throw new Error('Wrong channel for approved release');
 	}
-	if (options.git !== false && !process.env.GITHUB_TOKEN) {
-		throw new Error('Missing GitHub token (GITHUB_TOKEN).');
-	}
-	const config = await mergeFlags(options);
-	const bumped = await bumpPackages(await getChanged(config), version);
-	if (!config.yes && bumped.length > 0) {
-		const yes = await confirm({ message: 'Publish packages?' });
-		if (!yes || isCancel(yes)) {
-			throw new Error('Publish cancelled.');
+	const { changed, releaseDigest } = release;
+	await rm(join(root, 'publication.json'), { force: true });
+	const temp = await mkdtemp(join(tmpdir(), 'fontsource-publish-'));
+	const verified: string[] = [];
+	const failed: { name: string; message: string }[] = [];
+	try {
+		for (const entry of changed) {
+			try {
+				await publishOne(
+					root,
+					entry,
+					join(temp, `${entry.kind}-${entry.id}.tgz`),
+					channel === 'rc' ? 'rc' : 'staged',
+				);
+			} catch (error) {
+				failed.push({
+					name: entry.name,
+					message: error instanceof Error ? error.message : String(error),
+				});
+				continue;
+			}
+			verified.push(entry.name);
+			console.log(`Verified ${entry.name}@${entry.version}`);
 		}
-	}
-	const queue = new PQueue({ concurrency: 8 });
-	const report: PublishReport = { published: [], failed: [] };
-	await Promise.all(
-		bumped
-			.filter((pkg) => !pkg.noPublish)
-			.map((pkg) =>
-				queue.add(async () => {
-					try {
-						await packPublish(pkg, Boolean(options.provenance));
-						report.published.push(pkg);
-					} catch (error) {
-						report.failed.push({
-							name: pkg.name,
-							path: pkg.path,
-							version: pkg.bumpVersion,
-							error: error instanceof Error ? error.message : String(error),
-						});
-					}
-				}),
-			),
-	);
-	report.published.sort((a, b) => a.path.localeCompare(b.path));
-	report.failed.sort((a, b) => a.path.localeCompare(b.path));
-	if (options.report) {
-		const target = path.resolve(options.report);
-		await fs.ensureDir(path.dirname(target));
-		const temporary = await fs.mkdtemp(
-			path.join(path.dirname(target), '.publish-report-'),
-		);
-		try {
-			const staged = path.join(temporary, 'report.json');
-			await fs.writeJson(staged, report, { spaces: 2 });
-			await fs.rename(staged, target);
-		} finally {
-			await fs.remove(temporary);
+		const receipt = join(root, `.publication-${crypto.randomUUID()}.json`);
+		await writeFile(receipt, json({ releaseDigest, verified, failed }), {
+			flag: 'wx',
+			flush: true,
+		});
+		await rename(receipt, join(root, 'publication.json'));
+		if (failed.length) {
+			throw new Error(
+				failed.map((row) => `${row.name}: ${row.message}`).join('\n'),
+			);
 		}
+	} finally {
+		await rm(temp, { recursive: true, force: true });
 	}
-	if (options.git !== false && report.published.length > 0) {
-		const { name } = await getGitConfig();
-		await gitAdd(report.published.map((pkg) => pkg.path));
-		await gitCommit(getCommitMessage(config, report.published));
-		await gitRemoteAdd(name);
-		await gitPush();
-	}
-	if (report.failed.length > 0) {
-		throw new Error(
-			`Failed to publish ${report.failed.map((pkg) => `${pkg.name}@${pkg.version}: ${pkg.error}`).join('\n')}`,
-		);
-	}
-	return report;
-};
+}

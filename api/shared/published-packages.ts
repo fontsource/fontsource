@@ -15,7 +15,7 @@ export const PublishedPackagesSchema = z
 	.record(
 		RegistryIdParamSchema.shape.id,
 		z
-			.object({
+			.strictObject({
 				static: PromotedVersionSchema.optional(),
 				variable: PromotedVersionSchema.optional(),
 			})
