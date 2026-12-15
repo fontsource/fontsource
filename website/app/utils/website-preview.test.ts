@@ -9,6 +9,7 @@ import {
 	getVariableFont,
 	listPublishedPackages,
 } from '@/generated/api';
+import { loader as useLoader } from '../routes/fonts.$id.use';
 import { loader } from '../routes/resources.preview.$id.$kind';
 import { websitePreviewHref } from './cdn';
 import { getPackageManagerCommands } from './docs/packageManagers';
@@ -195,6 +196,72 @@ it('keeps both promoted scopes usable by tabs opened before the loader changed',
 	expect(getVariableFont).toHaveBeenCalledTimes(1);
 	expect(getPackageOutput).not.toHaveBeenCalled();
 });
+
+it.each(['registry', 'axes', 'slices'])(
+	'reloads old install tabs when %s data is unavailable without looping',
+	async (missing) => {
+		const id = 'example';
+		const url = new URL(
+			'https://fontsource.test/fonts/example/use?tab=install',
+		);
+		vi.mocked(listPublishedPackages).mockResolvedValue({
+			example: { variable: '5.2.2' },
+		});
+		vi.mocked(getFont, { partial: true }).mockResolvedValue({
+			id,
+			family: 'Example',
+		});
+		if (missing === 'registry') {
+			vi.mocked(getRegistryFamily).mockRejectedValue(
+				new Response(null, { status: 404 }),
+			);
+		} else {
+			vi.mocked(getRegistryFamily, {
+				partial: true,
+				deep: true,
+			}).mockResolvedValue({
+				id,
+				distribution: {
+					characters: {
+						type: 'subsets',
+						slicing: missing === 'slices' ? 'japanese' : undefined,
+					},
+				},
+			});
+		}
+		if (missing === 'axes') {
+			vi.mocked(getVariableFont).mockRejectedValue(
+				new Response(null, { status: 404 }),
+			);
+		} else {
+			vi.mocked(getVariableFont).mockResolvedValue({
+				family: 'Example',
+				axes: {},
+			});
+		}
+		const load = (request: Request) =>
+			useLoader({
+				request,
+				params: { id },
+				context: new RouterContextProvider(),
+				url,
+				pattern: '/fonts/:id/use',
+			});
+		const response = await load(
+			new Request(`${url.origin}${url.pathname}.data${url.search}`),
+		).catch((error: Response) => error);
+		if (!(response instanceof Response)) {
+			throw new Error('Expected a document redirect');
+		}
+		expect(response.headers.get('Location')).toBe(
+			'/fonts/example/use?tab=install',
+		);
+		expect(response.headers.get('X-Remix-Reload-Document')).toBe('true');
+		await expect(load(new Request(url))).resolves.toMatchObject({
+			data: { metadata: { id } },
+		});
+	},
+);
 
 it('previews the variable stylesheet even when the legacy catalog has no axes', async () => {
 	const missing = new Response(null, { status: 404 });
