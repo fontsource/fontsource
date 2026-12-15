@@ -14,11 +14,10 @@ import {
 import { useClipboard } from '@mantine/hooks';
 import cx from 'clsx';
 import {
-	Children,
 	type ComponentProps,
 	isValidElement,
-	type ReactElement,
 	type ReactNode,
+	useRef,
 } from 'react';
 
 import { IconCopy } from '@/components/icons';
@@ -29,42 +28,10 @@ import {
 	highlightLanguage,
 } from './highlight';
 
-interface ElementWithCodeProps {
-	children?: ReactNode;
-	className?: string;
-}
-
-const getNodeText = (node: ReactNode): string => {
-	if (typeof node === 'string' || typeof node === 'number') {
-		return String(node);
-	}
-
-	if (Array.isArray(node)) {
-		return node.map(getNodeText).join('');
-	}
-
-	if (isValidElement<ElementWithCodeProps>(node)) {
-		return getNodeText(node.props.children);
-	}
-
-	return '';
-};
-
-const getLanguageFromClassName = (className?: string) =>
-	className
-		?.split(' ')
-		.find((name) => name.startsWith('language-'))
-		?.replace('language-', '') ?? '';
-
-const getCodeChild = (children: ReactNode) =>
-	Children.toArray(children).find((child) =>
-		isValidElement<ElementWithCodeProps>(child),
-	) as ReactElement<ElementWithCodeProps> | undefined;
-
 interface CodeWrapperProps {
 	children: ReactNode;
 	language?: string;
-	code: string;
+	code: string | (() => string);
 }
 
 export const CodeWrapper = ({ children, language, code }: CodeWrapperProps) => {
@@ -100,7 +67,7 @@ export const CodeWrapper = ({ children, language, code }: CodeWrapperProps) => {
 						className={classes.copy}
 						aria-label={copyLabel}
 						onClick={() => {
-							clipboard.copy(code);
+							clipboard.copy(typeof code === 'string' ? code : code());
 						}}
 					>
 						<IconCopy aria-hidden="true" stroke="white" />
@@ -121,7 +88,6 @@ export const CodeHighlight = ({ code, language }: CodeHighlightProps) => (
 		<MantineCodeHighlight
 			className={classes.highlight}
 			classNames={{
-				code: classes['code-inner'],
 				pre: classes.code,
 				scrollarea: classes.scrollarea,
 			}}
@@ -142,36 +108,25 @@ export const CodePre = ({
 	icon: _icon,
 	...props
 }: CodePreProps) => {
-	const codeChild = getCodeChild(children);
-	const codeChildren = codeChild?.props.children ?? children;
-	const language =
-		getLanguageFromClassName(codeChild?.props.className) ||
-		getLanguageFromClassName(className);
-	const code = getNodeText(codeChildren).trimEnd();
+	const preRef = useRef<HTMLPreElement>(null);
+	const codeProps = isValidElement<ComponentProps<'code'>>(children)
+		? children.props
+		: { children };
+	const language = codeProps.className?.match(/(?:^|\s)language-(\S+)/)?.[1];
 
+	// Fumadocs emits highlighted HTML, not necessarily React text children.
 	return (
-		<CodeWrapper language={highlightLanguage(language)} code={code}>
-			<pre {...props} className={cx(classes.code, className)}>
-				<code className={cx(classes['code-inner'], codeChild?.props.className)}>
-					{codeChildren}
-				</code>
+		<CodeWrapper
+			language={language}
+			code={() => preRef.current?.textContent ?? ''}
+		>
+			<pre {...props} ref={preRef} className={cx(classes.code, className)}>
+				<code {...codeProps} />
 			</pre>
 		</CodeWrapper>
 	);
 };
 
-export const CodeMdx = (props: CodeProps) => {
-	const language = getLanguageFromClassName(props.className);
-
-	if (language === '') {
-		return <MantineCode className={classes['inline-code']} {...props} />;
-	}
-
-	const code = props.children?.toString().trim() ?? '';
-
-	return (
-		<CodeWrapper language={highlightLanguage(language)} code={code}>
-			<CodeHighlight code={code} language={language} />
-		</CodeWrapper>
-	);
-};
+export const CodeMdx = (props: CodeProps) => (
+	<MantineCode className={classes['inline-code']} {...props} />
+);

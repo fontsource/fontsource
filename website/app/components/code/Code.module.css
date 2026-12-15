@@ -61,8 +61,7 @@
 	}
 }
 
-.code,
-.highlight :global(pre) {
+pre.code {
 	box-sizing: border-box;
 	position: relative;
 	max-width: 100%;
@@ -93,13 +92,11 @@
 	--ch-background: #01112c;
 }
 
-.code :global(span),
-.highlight :global(span) {
+.code :global(span) {
 	color: var(--shiki-light, inherit);
 }
 
-.code code,
-.highlight :global(code) {
+.code code {
 	display: grid;
 	min-width: max-content;
 	padding: 0;
@@ -108,13 +105,11 @@
 	line-height: inherit;
 }
 
-.code :global(.line),
-.highlight :global(.line) {
+.code :global(.line) {
 	min-height: 1.4875rem;
 }
 
-.code :global(.highlighted),
-.highlight :global(.highlighted) {
+.code :global(.highlighted) {
 	display: inline-block;
 	width: calc(100% + var(--mantine-spacing-md) * 2);
 	margin-inline: calc(var(--mantine-spacing-md) * -1);
@@ -122,32 +117,23 @@
 	background: rgba(98, 91, 248, 0.16);
 }
 
-.code :global(.diff.add),
-.highlight :global(.diff.add) {
+.code :global(.diff.add) {
 	background: rgba(187, 233, 220, 0.12);
 }
 
-.code :global(.diff.remove),
-.highlight :global(.diff.remove) {
+.code :global(.diff.remove) {
 	background: rgba(242, 194, 89, 0.12);
-}
-
-.code-inner {
-	display: grid;
-	min-width: max-content;
 }
 
 .scrollarea {
 	border-radius: 0.625rem;
 }
 
-:global([data-mantine-color-scheme='dark']) .code:global(.shiki),
-:global([data-mantine-color-scheme='dark']) .highlight :global(.shiki) {
+:global([data-mantine-color-scheme='dark']) .code:global(.shiki) {
 	background: var(--shiki-dark-bg, #01112c) !important;
 }
 
-:global([data-mantine-color-scheme='dark']) .code :global(span),
-:global([data-mantine-color-scheme='dark']) .highlight :global(span) {
+:global([data-mantine-color-scheme='dark']) .code :global(span) {
 	color: var(--shiki-dark, var(--shiki-light, inherit)) !important;
 }
 
