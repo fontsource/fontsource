@@ -74,19 +74,20 @@ export const loadSearch = async (
 	discoveryTaxonomy?: GetRegistryTaxonomyResponse,
 ) => {
 	const options = { signal: request.signal };
-	const [languages, taxonomy] = await Promise.all([
+	const { env, ctx } = context.get(cloudflareContext);
+	const requestUrl = new URL(request.url);
+	const hasCollectionFilter = requestUrl.searchParams.has('collection');
+	const [languages, taxonomy, revision] = await Promise.all([
 		listRegistryLanguages(undefined, options),
 		discoveryTaxonomy ?? getRegistryTaxonomy(undefined, options),
+		hasCollectionFilter ? null : env.ALGOLIA.get('catalog-revision'),
 	]);
 	const facets = { languages, taxonomy };
-	const requestUrl = new URL(request.url);
 	const serverUrl = `${PUBLIC_ORIGIN}${requestUrl.pathname}${requestUrl.search}`;
-	const hasCollectionFilter = requestUrl.searchParams.has('collection');
 	let serverState: InstantSearchServerState | undefined;
 	// Collection membership exists only in localStorage and is unavailable to SSR.
 	if (!hasCollectionFilter) {
-		const { env, ctx } = context.get(cloudflareContext);
-		const cacheKey = await buildAlgoliaCacheKey(serverUrl);
+		const cacheKey = await buildAlgoliaCacheKey(serverUrl, revision);
 		const cachedState = cacheKey
 			? await env.ALGOLIA.get<InstantSearchServerState>(cacheKey, 'json')
 			: null;

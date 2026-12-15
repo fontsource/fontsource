@@ -21,7 +21,7 @@ v5 font-files checkout and review the verified versions before updating the inde
 Text-only proposal review does not require an index.
 
 [Catalog Update](../../registry/README.md#publish-font-packages) can also call this
-dry run after building web artifacts. It passes `--expect-revision <sha>` to reject
+dry run after refreshing discovery. It passes `--expect-revision <sha>` to reject
 a different live snapshot before packing. This is a check, not an override. If a
 pinned artifact is missing after a processor change, finish the matching artifact
 build rather than using an older preview. Review the `font-release-attempt-N`

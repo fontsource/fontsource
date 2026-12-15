@@ -1,5 +1,6 @@
-import { readFile } from 'node:fs/promises';
+import { appendFile, readFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
 
 import { createFontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
@@ -7,6 +8,7 @@ import fastq from 'fastq';
 import type { z } from 'zod';
 
 import { licenseAttribution } from '../../api/shared/package-metadata.ts';
+import type { PreparedCatalogSchema } from '../../api/shared/registry.ts';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
@@ -19,14 +21,26 @@ import {
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
 } from '../views.ts';
+import { isDefaultArtifact } from './artifact-catalog.ts';
+import { requiredDefinitions } from './build/inputs.ts';
+import { artifactIdentity, processorIdentity } from './build-artifacts.ts';
 import { assertGitPathClean, getGitRevision } from './git.ts';
-import { putCurrentObject, putObject, putSourcePreview } from './r2.ts';
+import { artifactMatrix } from './plan-web-artifacts.ts';
+import {
+	putCurrentObject,
+	putObject,
+	putSourcePreview,
+	readCurrentSnapshot,
+	readManifest,
+	readPreparedCatalog,
+} from './r2.ts';
 import {
 	archiveManifestSchema,
+	type Family,
 	type FamilyDistribution,
 	type FamilySource,
 } from './schema.ts';
-import { canonicalJson, compareStrings, sha256 } from './shared.ts';
+import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
 import {
 	type resolveDistributionSources,
 	validateRegistry,
@@ -40,7 +54,7 @@ const logger = consola.withTag('registry');
 
 interface ArchiveFile {
 	path: string;
-	bytes: Uint8Array;
+	bytes: Buffer;
 	size: number;
 	sha256: string;
 }
@@ -57,6 +71,13 @@ const createJsonFile = (path: string, value: unknown): ArchiveFile => {
 	const bytes = Buffer.from(canonicalJson(value));
 	return { path, bytes, size: bytes.byteLength, sha256: sha256(bytes) };
 };
+
+const fileObject = (key: string, { bytes, size, sha256 }: ArchiveFile) => ({
+	key,
+	size,
+	sha256,
+	read: async () => bytes,
+});
 
 const sourceCapabilities = (source: FamilySource) =>
 	RegistrySourceCapabilitiesSchema.parse({
@@ -123,24 +144,72 @@ const resolvePublicCharacterDistribution = (
 	} as const;
 };
 
-const createArchivePlan = async (root: string, registryRevision: string) => {
-	const {
-		files,
-		families,
-		subsets,
-		axes,
-		languages,
-		taxonomy,
-		familyTags,
-		replacements,
-	} = await validateRegistry(root);
+const readRegistryFiles = async (root: string, paths: string[]) => {
 	const registry = await Promise.all(
-		files.map(async (path) => {
+		paths.map(async (path): Promise<ArchiveFile> => {
 			const bytes = await readFile(join(root, path));
 			return { path, bytes, size: bytes.byteLength, sha256: sha256(bytes) };
 		}),
 	);
-	const contents = new Map(registry.map(({ path, bytes }) => [path, bytes]));
+
+	// Use exactly the bytes hashed for the manifest, including optional files.
+	const files = new Map(registry.map(({ path, bytes }) => [path, bytes]));
+	const text = (path: string) => files.get(path)?.toString('utf8');
+	return { registry, text };
+};
+
+const manifestEntry = ({ path, size, sha256 }: ArchiveFile) => ({
+	path,
+	size,
+	sha256,
+});
+
+const addSource = (
+	sources: Map<string, SourceFile>,
+	source: FamilySource,
+	provenance: Family['provenance'],
+	contentType: SourceFile['contentType'],
+) => {
+	const { sha256, size, path } = source;
+	const previous = sources.get(sha256);
+	const capabilities = sourceCapabilities(source);
+
+	if (previous && previous.contentType !== contentType) {
+		throw new Error(`Source ${sha256} is declared as both TTF and OTF`);
+	}
+	if (
+		previous &&
+		canonicalJson(previous.capabilities) !== canonicalJson(capabilities)
+	) {
+		throw new Error(`Source ${sha256} has conflicting capabilities`);
+	}
+
+	// A shared source can be fetched if any family pins it to GitHub.
+	const read =
+		provenance.type === 'github'
+			? () => readSource(path, provenance.repository, provenance.revision)
+			: previous?.read;
+	sources.set(sha256, { size, sha256, contentType, capabilities, read });
+};
+
+type Manifest = z.infer<typeof archiveManifestSchema>;
+
+const createArchivePlan = async (
+	root: string,
+	registryRevision: string,
+	previous?: Manifest,
+) => {
+	const {
+		files,
+		families,
+		subsets,
+		replacements,
+		familyTags,
+		languages,
+		axes,
+		taxonomy,
+	} = await validateRegistry(root);
+	const { registry, text } = await readRegistryFiles(root, files);
 	const curatedTags = new Map<string, string[]>();
 	for (const [tag, ids] of Object.entries(familyTags)) {
 		for (const id of ids) {
@@ -149,6 +218,7 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			curatedTags.set(id, tags);
 		}
 	}
+
 	const getLanguageDirection = (
 		language: (typeof languages)[string],
 	): 'ltr' | 'rtl' => {
@@ -169,11 +239,29 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			sampleText: language.sampleText,
 		}))
 		.toSorted((left, right) => compareStrings(left.id, right.id));
+
+	const definitions: Record<string, z.infer<typeof RegistrySubsetSchema>> = {};
+	const subsetViews = Array.from(subsets, ([id, subset]) => {
+		const path = `subsets/${id}.json`;
+		definitions[id] = RegistrySubsetSchema.parse({
+			id,
+			ranges: subset.ranges,
+			slices: subset.slices?.map(({ id, ranges }) => ({ id, ranges })),
+		});
+		return createJsonFile(path, definitions[id]);
+	});
+
+	const previousViews = new Map(
+		previous?.views.map((file) => [file.path, file.sha256]),
+	);
+	const processor = await processorIdentity();
+	const pointers: Record<string, string> = {};
 	const sourceMap = new Map<string, SourceFile>();
 	const previewHashes = new Set<string>();
 	const familySummaries: z.infer<typeof RegistryFamiliesSchema> = [];
 	const familyViews: ArchiveFile[] = [];
 	const symbolViews: ArchiveFile[] = [];
+
 	for (const {
 		provider,
 		id,
@@ -182,6 +270,7 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 		characters,
 		sources: resolved,
 	} of families) {
+		const directory = `families/${provider}/${id}`;
 		if (icons) {
 			symbolViews.push(
 				createJsonFile(
@@ -190,6 +279,7 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 				),
 			);
 		}
+
 		const publicDistribution = {
 			...resolved,
 			characters: resolvePublicCharacterDistribution(characters),
@@ -199,9 +289,6 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			...(publicDistribution.static?.map(({ source }) => source) ?? []),
 			...(publicDistribution.variable?.map(({ source }) => source) ?? []),
 		]);
-		for (const hash of distributedSources) {
-			previewHashes.add(hash);
-		}
 		const axes = [
 			...new Set(
 				family.sources.flatMap(({ inspection }) =>
@@ -209,9 +296,12 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 				),
 			),
 		].toSorted(compareStrings);
+
 		const sources = family.sources.map((source) => {
 			const variable = source.inspection.axes.length > 0;
 			const format = source.path.toLowerCase().endsWith('.otf') ? 'otf' : 'ttf';
+			addSource(sourceMap, source, family.provenance, `font/${format}`);
+
 			const common = {
 				sha256: source.sha256,
 				filename: basename(source.path),
@@ -243,13 +333,10 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			}
 			return { ...common, type: 'static' as const, weight };
 		});
-		const directory = `families/${provider}/${id}`;
-		const description = contents
-			.get(`${directory}/description.en-US.md`)
-			?.toString('utf8');
-		const article = contents
-			.get(`${directory}/article.en-US.md`)
-			?.toString('utf8');
+
+		const description = text(`${directory}/description.en-US.md`);
+		const article = text(`${directory}/article.en-US.md`);
+		const licenseText = text(`${directory}/license.txt`);
 		const publicFamily = {
 			id,
 			family: family.family,
@@ -278,79 +365,65 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			},
 		};
 		familySummaries.push(publicFamily);
-		familyViews.push(
-			createJsonFile(
-				`families/${id}.json`,
-				RegistryFamilyDetailSchema.parse({
-					...publicFamily,
-					languages: family.languages,
-					dateAdded: family.dateAdded,
-					license: {
-						...publicFamily.license,
-						attribution: licenseAttribution(family.license.attribution),
-						text: contents.get(`${directory}/license.txt`)?.toString('utf8'),
-					},
-					project: family.project,
-					provenance:
-						family.provenance.type === 'github'
-							? {
-									type: family.provenance.type,
-									repository: `https://github.com/${family.provenance.repository}`,
-									revision: family.provenance.revision,
-								}
-							: { type: family.provenance.type },
-					content:
-						description || article
-							? {
-									'en-US': {
-										description,
-										article,
-									},
-								}
-							: undefined,
-					symbols: icons
-						? {
-								catalogUrl: `/v1/registry/families/${id}/symbols`,
-								inputModes: icons.inputModes,
-							}
-						: undefined,
-					sources,
-					previewSource,
-					distribution: publicDistribution,
-				}),
-			),
-		);
-		for (const source of family.sources) {
-			let read: SourceFile['read'];
-			if (family.provenance.type === 'github') {
-				const { repository, revision } = family.provenance;
-				read = () => readSource(source.path, repository, revision);
-			}
-			const previous = sourceMap.get(source.sha256);
-			const capabilities = sourceCapabilities(source);
-			const contentType = source.path.toLowerCase().endsWith('.otf')
-				? 'font/otf'
-				: 'font/ttf';
-			if (previous && previous.contentType !== contentType) {
-				throw new Error(
-					`Source ${source.sha256} is declared as both TTF and OTF`,
-				);
-			}
-			if (
-				previous &&
-				canonicalJson(previous.capabilities) !== canonicalJson(capabilities)
-			) {
-				throw new Error(`Source ${source.sha256} has conflicting capabilities`);
-			}
-			sourceMap.set(source.sha256, {
-				size: source.size,
-				sha256: source.sha256,
-				contentType,
-				capabilities,
-				read: read ?? previous?.read,
+
+		const detail = RegistryFamilyDetailSchema.parse({
+			...publicFamily,
+			languages: family.languages,
+			dateAdded: family.dateAdded,
+			license: {
+				id: family.license.id,
+				url: family.license.url,
+				attribution: licenseAttribution(family.license.attribution),
+				text: licenseText,
+			},
+			project: family.project,
+			provenance:
+				family.provenance.type === 'github'
+					? {
+							type: family.provenance.type,
+							repository: `https://github.com/${family.provenance.repository}`,
+							revision: family.provenance.revision,
+						}
+					: { type: family.provenance.type },
+			content:
+				description || article
+					? {
+							'en-US': {
+								description,
+								article,
+							},
+						}
+					: undefined,
+			symbols: icons
+				? {
+						catalogUrl: `/v1/registry/families/${id}/symbols`,
+						inputModes: icons.inputModes,
+					}
+				: undefined,
+			sources,
+			previewSource,
+			distribution: publicDistribution,
+		});
+		const view = createJsonFile(`families/${id}.json`, detail);
+		familyViews.push(view);
+
+		// Select and verify builds using the builder's actual inputs, not a list of paths.
+		if (isDefaultArtifact(id)) {
+			const required = [...requiredDefinitions(detail)];
+			pointers[id] = artifactIdentity(processor, {
+				families: [detail],
+				subsets: Object.fromEntries(
+					required.map((key) => [key, definitions[key]]),
+				),
 			});
 		}
+		if (previousViews.get(view.path) !== view.sha256) {
+			for (const hash of distributedSources) {
+				previewHashes.add(hash);
+			}
+		}
 	}
+
 	const sources = [...sourceMap.values()].toSorted((left, right) =>
 		compareStrings(left.sha256, right.sha256),
 	);
@@ -360,19 +433,6 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 			source.capabilities,
 		),
 	);
-	const subsetViews = Array.from(subsets, ([id, subset]) => {
-		return createJsonFile(
-			`subsets/${id}.json`,
-			RegistrySubsetSchema.parse({
-				id,
-				ranges: subset.ranges,
-				slices: subset.slices?.map((slice) => ({
-					id: slice.id,
-					ranges: slice.ranges,
-				})),
-			}),
-		);
-	});
 	const views = [
 		createJsonFile(
 			'families.json',
@@ -398,20 +458,13 @@ const createArchivePlan = async (root: string, registryRevision: string) => {
 		registry,
 		views,
 		sources,
+		pointers,
 		previewSources: sources.filter(({ sha256 }) => previewHashes.has(sha256)),
 		manifest: archiveManifestSchema.parse({
 			schemaVersion: 1,
 			registryRevision,
-			registry: registry.map(({ path, size, sha256 }) => ({
-				path,
-				size,
-				sha256,
-			})),
-			views: views.map(({ path, size, sha256 }) => ({
-				path,
-				size,
-				sha256,
-			})),
+			registry: registry.map(manifestEntry),
+			views: views.map(manifestEntry),
 			sources: sources.map((source) => ({
 				size: source.size,
 				sha256: source.sha256,
@@ -439,38 +492,67 @@ const readSource = async (
 	return response.bytes();
 };
 
+type Pointers = z.infer<typeof PreparedCatalogSchema>;
+const changedArtifacts = (next: Pointers, previous?: Pointers) =>
+	artifactMatrix(Object.keys(next).filter((id) => next[id] !== previous?.[id]));
+
+// Recompute the required handoff from immutable data, even if CI lost a matrix output.
+export async function promoteArchive(
+	registryRevision: string,
+	directory: string,
+	{ etag, previous }: { etag: string; previous?: Pointers },
+) {
+	await readManifest(registryRevision);
+	const { pointers, hash } = await readPreparedCatalog(registryRevision);
+	for (const { shard, fonts } of changedArtifacts(pointers, previous).include) {
+		const result = await readJson(join(directory, `shard-${shard}.json`));
+		const expected = Object.fromEntries(fonts.map((id) => [id, pointers[id]]));
+		if (!isDeepStrictEqual(result, expected)) {
+			throw new Error(`Incomplete or mismatched artifact shard ${shard}`);
+		}
+	}
+	await putCurrentObject(
+		Buffer.from(canonicalJson({ schemaVersion: 1, registryRevision })),
+		hash,
+		etag,
+	);
+}
+
 export const publishArchive = async (
 	root: string,
 	registryRevision: string,
-): Promise<void> => {
+	{ previous, pointers }: { previous?: Manifest; pointers?: Pointers } = {},
+) => {
 	logger.start(`Planning snapshot ${registryRevision}`);
-	const plan = await createArchivePlan(root, registryRevision);
+	const plan = await createArchivePlan(root, registryRevision, previous);
 	logger.success(
 		`Planned ${plan.registry.length} registry files, ${plan.views.length} API views, and ${plan.sources.length} source fonts`,
 	);
-	const manifestBytes = Buffer.from(canonicalJson(plan.manifest));
 
+	// Only a completed snapshot can vouch for existing content-addressed objects.
+	// Full reconciliations omit the baseline and recheck everything in storage.
+	const knownRegistry = new Set(previous?.registry.map((file) => file.sha256));
+	const knownSources = new Map(
+		previous?.sources.map((file) => [file.sha256, file.size]),
+	);
 	const registryObjects = [
 		...new Map(plan.registry.map((file) => [file.sha256, file])).values(),
 	];
 	const objects = [
-		...registryObjects.map((file) => ({
-			key: `registry/sha256/${file.sha256}`,
-			size: file.size,
-			sha256: file.sha256,
-			read: async () => file.bytes,
-		})),
-		...plan.views.map((file) => ({
-			key: `snapshots/${registryRevision}/api/${file.path}`,
-			size: file.size,
-			sha256: file.sha256,
-			read: async () => file.bytes,
-		})),
-		...plan.sources.map((source) => ({
-			...source,
-			key: `sources/sha256/${source.sha256}`,
-		})),
+		...registryObjects
+			.filter((file) => !knownRegistry.has(file.sha256))
+			.map((file) => fileObject(`registry/sha256/${file.sha256}`, file)),
+		...plan.views.map((file) =>
+			fileObject(`snapshots/${registryRevision}/api/${file.path}`, file),
+		),
+		...plan.sources
+			.filter((source) => knownSources.get(source.sha256) !== source.size)
+			.map((source) => ({
+				...source,
+				key: `sources/sha256/${source.sha256}`,
+			})),
 	];
+
 	logger.start(`Processing ${objects.length} archive objects`);
 	const uploads = fastq.promise(putObject, CONCURRENCY);
 	let processed = 0;
@@ -484,41 +566,90 @@ export const publishArchive = async (
 		}),
 	);
 	logger.success(`Processed ${objects.length} archive objects`);
-	logger.start(
-		`Archiving ${plan.previewSources.length} full-source WOFF2 previews`,
-	);
+
+	const previews = plan.previewSources;
+	logger.start(`Archiving ${previews.length} full-source WOFF2 previews`);
 	const ctx = createFontContext();
 	try {
 		// Compress one source at a time to bound WASM memory for large CJK fonts.
-		for (const [index, source] of plan.previewSources.entries()) {
+		for (const [index, source] of previews.entries()) {
 			await putSourcePreview(ctx, source);
 			if ((index + 1) % 500 === 0) {
-				logger.info(
-					`Processed ${index + 1}/${plan.previewSources.length} previews`,
-				);
+				logger.info(`Processed ${index + 1}/${previews.length} previews`);
 			}
 		}
 	} finally {
 		ctx.destroy();
 	}
-	logger.start('Publishing snapshot manifest');
-	await putObject({
-		key: `snapshots/${registryRevision}/manifest.json`,
-		size: manifestBytes.byteLength,
-		sha256: sha256(manifestBytes),
-		read: async () => manifestBytes,
-	});
-	await putCurrentObject(
-		Buffer.from(canonicalJson({ schemaVersion: 1, registryRevision })),
-	);
 
-	logger.success(
-		`Archived snapshot ${registryRevision} with ${plan.registry.length} registry files, ${plan.views.length} API views, and ${plan.sources.length} source fonts`,
+	const index = createJsonFile(
+		`snapshots/${registryRevision}/artifacts.json`,
+		plan.pointers,
 	);
+	await putObject(fileObject(index.path, index));
+	const manifest = createJsonFile(
+		`snapshots/${registryRevision}/manifest.json`,
+		plan.manifest,
+	);
+	await putObject(fileObject(manifest.path, manifest));
+	logger.success(`Archived snapshot ${registryRevision}`);
+	return changedArtifacts(plan.pointers, pointers);
 };
 
 if (import.meta.main) {
 	assertGitPathClean(REPOSITORY_ROOT, 'registry/data');
 	const revision = getGitRevision(REPOSITORY_ROOT);
-	await publishArchive(REGISTRY_ROOT, revision);
+	const {
+		values: { stage, promote, base, full },
+	} = parseArgs({
+		options: {
+			stage: { type: 'boolean' },
+			promote: { type: 'string' },
+			base: { type: 'string' },
+			full: { type: 'boolean' },
+		},
+	});
+	if (!base || Boolean(stage) === Boolean(promote)) {
+		throw new Error(
+			'Specify --base <live-revision> [--full] and either --stage or --promote <shard-directory>',
+		);
+	}
+	const live = await readCurrentSnapshot();
+	if (live.revision !== base) {
+		// A successful switch may have lost its acknowledgement.
+		if (
+			promote &&
+			live.revision === revision &&
+			live.artifacts === (await readPreparedCatalog(revision)).hash
+		) {
+			process.exit(0);
+		}
+		throw new Error('The live registry changed; replan the catalog update');
+	}
+	// A legacy pointer has no catalog to reuse. Verify every family on first cutover.
+	const prior =
+		!full && live.artifacts !== undefined
+			? await readPreparedCatalog(base)
+			: undefined;
+	if (prior && prior.hash !== live.artifacts) {
+		throw new Error('Wrong live artifact index');
+	}
+	if (promote) {
+		await promoteArchive(revision, promote, {
+			etag: live.etag,
+			previous: prior?.pointers,
+		});
+	} else {
+		const previous = full ? undefined : await readManifest(base);
+		const matrix = await publishArchive(REGISTRY_ROOT, revision, {
+			previous,
+			pointers: prior?.pointers,
+		});
+		if (matrix.include.length && process.env.GITHUB_OUTPUT) {
+			await appendFile(
+				process.env.GITHUB_OUTPUT,
+				`matrix=${JSON.stringify(matrix)}\n`,
+			);
+		}
+	}
 }

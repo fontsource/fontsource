@@ -22,16 +22,20 @@ const r2 = vi.hoisted(() => ({
 	putCurrentObject: vi.fn(),
 	putObject: vi.fn(),
 	putSourcePreview: vi.fn(),
+	readManifest: vi.fn(),
+	readPreparedCatalog: vi.fn(),
 }));
 
 vi.mock('./r2.ts', () => r2);
 
-import { publishArchive } from './archive.ts';
+import { promoteArchive, publishArchive } from './archive.ts';
 import {
 	archiveManifestSchema,
 	familyOverridesSchema,
+	familySchema,
 	familyTagsSchema,
 	replacementRegistrySchema,
+	subsetDefinitionSchema,
 } from './schema.ts';
 import { readJson, writeJson } from './shared.ts';
 
@@ -228,8 +232,36 @@ describe('registry source archive', () => {
 			},
 		);
 
-		await publishArchive(root, REVISION);
+		const matrix = await publishArchive(root, REVISION);
+		expect(r2.putCurrentObject).not.toHaveBeenCalled();
+		const [index] = r2.putObject.mock.calls.at(-2) ?? [];
+		const pointers = JSON.parse((await index.read()).toString());
+		expect(Object.keys(pointers).sort()).toEqual(matrix.include[0].fonts);
+		expect(matrix).toMatchSnapshot();
+		r2.readPreparedCatalog.mockResolvedValue({ pointers, hash: index.sha256 });
+		const directory = await mkdtemp(join(tmpdir(), 'pointers-'));
+		try {
+			const promote = () =>
+				promoteArchive(REVISION, directory, { etag: 'base' });
+			await expect(promote()).rejects.toThrow('shard-1.json');
+			const shard = join(directory, 'shard-1.json');
+			await writeJson(shard, { ...pointers, abel: 'c'.repeat(64) });
+			await expect(promote()).rejects.toThrow('mismatched artifact shard');
+			expect(r2.putCurrentObject).not.toHaveBeenCalled();
+			await writeJson(shard, pointers);
+			r2.putCurrentObject.mockRejectedValueOnce(new Error('switch failed'));
+			await expect(promote()).rejects.toThrow('switch failed');
+			await promote();
+			expect(r2.putCurrentObject).toHaveBeenLastCalledWith(
+				expect.any(Uint8Array),
+				index.sha256,
+				'base',
+			);
+		} finally {
+			await rm(directory, { recursive: true, force: true });
+		}
 
+		expect(keys.at(-3)).toBe(`snapshots/${REVISION}/artifacts.json`);
 		expect(keys.at(-2)).toBe(`snapshots/${REVISION}/manifest.json`);
 		expect(keys.at(-1)).toBe('current.json');
 		expect(unexpectedPreviewFlags).toEqual([]);
@@ -511,6 +543,71 @@ describe('registry source archive', () => {
 			},
 		});
 		expect(JSON.stringify(languageCatalog)).not.toContain('requiredCodepoints');
+	});
+
+	it('plans only changed families and users of changed subsets from the last complete archive', async () => {
+		await publishArchive(root, REVISION);
+		const [manifest] = r2.putObject.mock.calls.at(-1) ?? [];
+		const previous = archiveManifestSchema.parse(
+			JSON.parse(Buffer.from(await manifest.read()).toString('utf8')),
+		);
+		const [index] = r2.putObject.mock.calls.at(-2) ?? [];
+		const pointers = JSON.parse((await index.read()).toString());
+		r2.putObject.mockClear();
+		r2.putSourcePreview.mockClear();
+		expect(
+			await publishArchive(root, 'b'.repeat(40), { previous, pointers }),
+		).toEqual({
+			include: [],
+		});
+		expect(r2.putSourcePreview).not.toHaveBeenCalled();
+		expect(
+			r2.putObject.mock.calls.every(([file]) =>
+				file.key.startsWith('snapshots/'),
+			),
+		).toBe(true);
+
+		const copy = await mkdtemp(join(tmpdir(), 'archive-change-'));
+		try {
+			await cp(root, copy, { recursive: true });
+			const abel = join(copy, 'families/google/abel/family.json');
+			const subset = join(copy, 'subsets/japanese-web.json');
+			const family = familySchema.parse(await readJson(abel));
+			await writeJson(abel, { ...family, displayName: 'Abel Test' });
+			const japanese = subsetDefinitionSchema.parse(await readJson(subset));
+			const [first, second] = japanese.slices ?? [];
+			[first.ranges, second.ranges] = [second.ranges, first.ranges];
+			await writeJson(subset, japanese);
+			expect(
+				await publishArchive(copy, 'c'.repeat(40), { previous, pointers }),
+			).toEqual({
+				include: [{ shard: 1, fonts: ['abel', 'noto-sans-jp'] }],
+			});
+			expect(r2.putSourcePreview).toHaveBeenCalledTimes(1);
+			const [next] = r2.putObject.mock.calls.at(-2) ?? [];
+			const updated = JSON.parse((await next.read()).toString());
+			r2.readPreparedCatalog.mockResolvedValue({
+				pointers: updated,
+				hash: next.sha256,
+			});
+			const revision = 'c'.repeat(40);
+			await writeJson(join(copy, 'shard-1.json'), {
+				abel: updated.abel,
+				'noto-sans-jp': updated['noto-sans-jp'],
+			});
+			await promoteArchive(revision, copy, {
+				etag: 'base',
+				previous: pointers,
+			});
+			expect(updated.bravura).toBe(pointers.bravura);
+			expect(r2.putCurrentObject).toHaveBeenCalledWith(
+				expect.any(Uint8Array),
+				next.sha256,
+				'base',
+			);
+		} finally {
+			await rm(copy, { recursive: true, force: true });
+		}
 	});
 
 	it('does not promote a snapshot when a preview cannot be archived', async () => {

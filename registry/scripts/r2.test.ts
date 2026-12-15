@@ -29,7 +29,13 @@ vi.mock('@aws-sdk/client-s3', async (importOriginal) => {
 	};
 });
 
-import { putCurrentObject, putObject, putSourcePreview } from './r2.ts';
+import {
+	putCurrentObject,
+	putObject,
+	putSourcePreview,
+	readCurrentSnapshot,
+	readPreparedCatalog,
+} from './r2.ts';
 
 describe('R2 source archive', () => {
 	beforeEach(() => {
@@ -194,20 +200,63 @@ describe('R2 source archive', () => {
 		expect(read).not.toHaveBeenCalled();
 	});
 
-	it('overwrites the current snapshot pointer', async () => {
-		const body = new TextEncoder().encode('current');
-		s3.send.mockClear();
-		s3.send.mockResolvedValueOnce({});
-
-		await putCurrentObject(body);
-
-		const command = s3.send.mock.calls[0]?.[0];
+	it('switches the registry and artifact index only if the planned baseline is still live', async () => {
+		const revision = 'a'.repeat(40);
+		const body = JSON.stringify({
+			schemaVersion: 1,
+			registryRevision: revision,
+		});
+		const pointers = { abel: 'b'.repeat(64) };
+		const index = JSON.stringify(pointers);
+		const hash = sha256(index);
+		const etag = '"base-etag"';
+		const current = {
+			Body: { transformToString: async () => body },
+			ETag: etag,
+		};
+		s3.send.mockResolvedValueOnce(current);
+		expect(await readCurrentSnapshot()).toEqual({
+			revision,
+			etag,
+			artifacts: undefined,
+		});
+		const replacement = Buffer.from(body);
+		s3.send.mockRejectedValueOnce(new Error('Precondition failed'));
+		await expect(putCurrentObject(replacement, hash, etag)).rejects.toThrow(
+			'Unable to upload current.json',
+		);
+		const command = s3.send.mock.calls.at(-1)?.[0];
 		expect(command).toBeInstanceOf(PutObjectCommand);
 		expect(command?.input).toEqual({
 			Bucket: 'fontsource-registry',
 			Key: 'current.json',
-			Body: body,
+			IfMatch: etag,
+			Body: replacement,
+			Metadata: { artifacts: hash },
 			ContentType: 'application/json',
 		});
+		s3.send.mockResolvedValueOnce({
+			...current,
+			Metadata: { artifacts: hash },
+		});
+		expect(await readCurrentSnapshot()).toEqual({
+			revision,
+			etag,
+			artifacts: hash,
+		});
+		for (const data of [undefined, '{}']) {
+			s3.send.mockResolvedValueOnce({
+				Body: { transformToString: async () => data },
+				Metadata: { sha256: hash },
+			});
+			await expect(readPreparedCatalog(revision)).rejects.toThrow(
+				'Missing or corrupt',
+			);
+		}
+		s3.send.mockResolvedValueOnce({
+			Body: { transformToString: async () => index },
+			Metadata: { sha256: hash },
+		});
+		expect(await readPreparedCatalog(revision)).toEqual({ pointers, hash });
 	});
 });

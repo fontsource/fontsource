@@ -3,7 +3,13 @@ import { expect, it } from 'vitest';
 import { buildAlgoliaCacheKey } from './algolia';
 
 const keyFor = (path: string) =>
-	buildAlgoliaCacheKey(`https://fontsource.org${path}`);
+	buildAlgoliaCacheKey(`https://fontsource.org${path}`, 'current');
+
+it('refreshes the same search when a new index goes live', async () => {
+	expect(await keyFor('/')).not.toBe(
+		await buildAlgoliaCacheKey('https://fontsource.org/', 'previous'),
+	);
+});
 
 it('shares cache entries across tracking parameters and independent filter ordering', async () => {
 	expect(await keyFor('/?utm_source=bot')).toBe(await keyFor('/'));
