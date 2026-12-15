@@ -163,14 +163,19 @@ it('keeps legacy search results installable without claiming a registry source',
 	});
 });
 
-it('keeps both promoted scopes installable without reconstructing legacy axes', async () => {
+it('keeps both promoted scopes usable by tabs opened before the loader changed', async () => {
 	vi.mocked(getRegistryFamily, { partial: true }).mockResolvedValue({
 		id: 'lineal',
 	});
 	vi.mocked(getFont, { partial: true }).mockResolvedValue({
 		id: 'lineal',
 		family: 'Lineal',
+		subsets: ['latin'],
+		unicodeRange: { latin: 'U+0000-00FF' },
+		variants: {},
 	});
+	const axes = { wght: { min: '100', max: '900', default: '400', step: '1' } };
+	vi.mocked(getVariableFont).mockResolvedValue({ family: 'Lineal', axes });
 	const page = await loadFontUsePage('lineal', request.signal, {
 		static: '5.1.0',
 		variable: '5.2.2',
@@ -179,7 +184,15 @@ it('keeps both promoted scopes installable without reconstructing legacy axes', 
 	expect(page.previewStylesheet).toBe(
 		'https://cdn.jsdelivr.net/npm/@fontsource-variable/lineal@5.2.2/index.css',
 	);
-	expect(getVariableFont).not.toHaveBeenCalled();
+	for (const pkg of Object.values(page.packages)) {
+		expect(pkg?.legacy).toEqual({
+			subsets: ['latin'],
+			unicodeRange: { latin: 'U+0000-00FF' },
+		});
+	}
+	expect(page.packages.variable?.variable?.axes).toEqual(axes);
+	expect(page.variable?.axes).toEqual(axes);
+	expect(getVariableFont).toHaveBeenCalledTimes(1);
 	expect(getPackageOutput).not.toHaveBeenCalled();
 });
 

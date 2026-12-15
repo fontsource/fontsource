@@ -32,4 +32,5 @@ export interface FontPackage {
 	metadata: FontPageMetadata;
 	variable?: GetVariableFontResponse;
 	manifest?: FontManifest;
+	legacy?: Pick<GetFontResponse, 'subsets' | 'unicodeRange'>;
 }

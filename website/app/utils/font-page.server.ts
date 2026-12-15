@@ -134,11 +134,24 @@ const loadFontUsePage = async (
 			legacyDetail ??= getFont({ id }, options);
 			const {
 				variants: _variants,
-				unicodeRange: _ranges,
+				unicodeRange,
 				...metadata
 			} = await legacyDetail;
+			// Tabs opened before the manifest-only UI still read these loader fields
+			// when navigating to Custom CSS. Don't send the full variants inventory.
+			const legacy = { subsets: metadata.subsets, unicodeRange };
+			const variable =
+				kind === 'variable'
+					? await loadOptionalRegistryData(
+							getVariableFont({ id }, options),
+							signal,
+							'Variable font axes',
+						)
+					: undefined;
 			return {
 				version,
+				legacy,
+				variable,
 				metadata: { ...metadata, version, variable: variableAvailable },
 			};
 		}
@@ -180,11 +193,7 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 		// The variable stylesheet still declares the Variable family without axis details.
 		const variable =
 			kind === 'variable' && !page.variable
-				? ((await loadOptionalRegistryData(
-						getVariableFont({ id }, { signal }),
-						signal,
-						'Variable font axes',
-					)) ?? { family: page.metadata.family, axes: {} })
+				? { family: page.metadata.family, axes: {} }
 				: page.variable;
 		return { ...page, variable, registry: page.registry };
 	}
