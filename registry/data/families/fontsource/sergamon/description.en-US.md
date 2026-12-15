@@ -1,0 +1,1 @@
+Sergamon fits each character into an eight-by-sixteen pixel grid like a hardware terminal. Box drawings and braille patterns share that grid. Programming operators stay separate, so two equal signs occupy two cells.

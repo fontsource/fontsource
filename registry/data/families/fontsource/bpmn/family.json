@@ -1,0 +1,55 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "Camunda Services GmbH",
+	"family": "bpmn",
+	"languages": [],
+	"license": {
+		"attribution": "camunda Services GmbH; Copyright (c) 2014-present, Camunda Services GmbH",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/bpmn-io/bpmn-font/f2e373668b4ea1473d651d08b51fe234717dac9c/LICENSE"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/bpmn-io/bpmn-font",
+		"revision": "f2e373668b4ea1473d651d08b51fe234717dac9c"
+	},
+	"provenance": {
+		"directory": "sources/bpmn",
+		"repository": "fontsource/font-files",
+		"revision": "4a5945e070f5edea1bfcdad2dd40d8c9220f6b3c",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-16",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 109,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"liga"
+					]
+				},
+				"fontVersion": "Version 1.0",
+				"glyphs": 110,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+E801, U+E804-E80F, U+E811-E82F, U+E831-E869, U+E86B, U+E8C3-E8C5, U+E8DB-E8DC, U+E8E0-E8E1",
+				"weight": 400
+			},
+			"path": "sources/bpmn/files/bpmn.ttf",
+			"sha256": "dc0ed1bbe9a4ec02aefc12d63948caa3896f61928c676bf3724ad13b3ed4a8be",
+			"size": 48652,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

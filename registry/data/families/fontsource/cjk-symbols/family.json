@@ -1,0 +1,57 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "Ryoko Nishizuka, Frank Grießhammer, Paul D. Hunt, CMEX, But Ko, Ken Lunde",
+	"family": "CJK Symbols",
+	"languages": [
+		"ain_Kana",
+		"ja_Hira",
+		"ja_Kana"
+	],
+	"license": {
+		"attribution": "© 2007–2024 Adobe, But Ko, CMEX, Creative Commons Corporation, GlyphWiki & Night Koo. Copyright 2017-2022 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Source is a trademark of Adobe in the United States and/or other countries. Copyright © 2014-2024 Unicode, Inc.",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/unicode-org/cjk-symbols/9c0aa17ebfc2fd53f5f610b01e1b9e440b898954/LICENSE"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/unicode-org/cjk-symbols",
+		"revision": "9c0aa17ebfc2fd53f5f610b01e1b9e440b898954"
+	},
+	"provenance": {
+		"directory": "sources/cjk-symbols",
+		"repository": "fontsource/font-files",
+		"revision": "8208062bae65a6af979c6bd3af1c3d07c312ce75",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-16",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1770,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 2.001;hotconv 1.1.1;makeotfexe 2.6.0",
+				"glyphs": 1771,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+02EA-02EB, U+2460-24FF, U+2776-2793, U+2FF0-303F, U+3041-3096, U+3099-30FF, U+3105-312F, U+3131-318E, U+3190-31E5, U+31EF-321E, U+3220-33FF, U+FE10-FE19, U+FE30-FE52, U+FE54-FE66, U+FE68-FE6B, U+FF01-FFBE, U+FFC2-FFC7, U+FFCA-FFCF, U+FFD2-FFD7, U+FFDA-FFDC, U+FFE0-FFE6, U+FFE8-FFEE, U+1F100-1F1AD, U+1F1E6-1F202, U+1F210-1F23B, U+1F240-1F248, U+1F250-1F251, U+1F260-1F265",
+				"weight": 400
+			},
+			"path": "sources/cjk-symbols/files/CJKSymbols-Regular.otf",
+			"sha256": "9d24bd969065c42e090b369540a0a12401b2343c37305789b502a72628a1990e",
+			"size": 404020,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

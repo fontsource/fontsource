@@ -1,0 +1,1 @@
+Denpa Font rounds the corners of BIZ UDGothic and adds symbols used in Japanese television captions and program guides. Its characters occupy either half or full cells, keeping columns aligned in broadcast listings.

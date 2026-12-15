@@ -1,0 +1,1 @@
+Ken Lunde’s Tally Marks covers two counting systems: the successive strokes of the character 正 and the Western tally marks for one and five. Applications that render OpenType SVG show the tallies in red; others use monochrome outlines.

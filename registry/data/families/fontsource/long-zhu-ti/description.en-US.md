@@ -1,0 +1,1 @@
+LongZhuTi carries the lively shapes of RocknRoll One into Simplified Chinese. The designers expanded the Japanese display face to cover everyday Chinese text and the characters used to name chemical elements.

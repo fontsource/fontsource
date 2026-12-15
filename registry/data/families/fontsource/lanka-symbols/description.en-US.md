@@ -1,0 +1,1 @@
+Lanka Symbols is a community collection of Sri Lankan pictograms maintained by Mooniak. It assigns icons to private-use characters. The project is experimental, and its maintainers advise against using it on production websites.

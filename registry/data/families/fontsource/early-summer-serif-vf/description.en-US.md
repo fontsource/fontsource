@@ -1,0 +1,1 @@
+Early Summer Serif adapts Source Han Serif to the conventions of traditional Chinese print. Its variable weight ranges from 250 to 900, and localized forms change the punctuation according to the language of the text.
