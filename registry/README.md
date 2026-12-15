@@ -4,7 +4,7 @@ Fontsource’s registry records which source fonts, variants, and subsets each f
 
 ## Sync and validate
 
-The [weekly sync](../.github/workflows/registry-sync.yml) generates and validates the registry before committing changes to `main`. To reproduce a snapshot locally, use the four repositories and exact commits in [`data/upstreams.json`](./data/upstreams.json). Use full Git history; the generator needs it to determine when each source changed.
+[Catalog Update](../.github/workflows/catalog.yml) runs a weekly sync that generates and validates the registry before committing changes to `main`. To reproduce a snapshot locally, use the four repositories and exact commits in [`data/upstreams.json`](./data/upstreams.json). Use full Git history; the generator needs it to determine when each source changed.
 
 Run from the repository root:
 
@@ -31,15 +31,17 @@ Web packages use the pinned subsetter’s shaping defaults and retain lining, ol
 
 Akshar’s `ctrs.css` and `full.css` retain both `CTRS` and `wght`; the root and `wght.css` remain weight-only. For optical-size-only families such as Ballet, Jaro and Hedvig Letters Serif, use `opsz.css` instead of `standard.css`.
 
-The [archive workflow](../.github/workflows/registry-archive.yml) makes validated snapshots available to the API. To build web assets for one family from a snapshot without uploading anything:
+Catalog Update archives snapshots for the API and builds web assets from that same revision. Choose `sync` for all providers, `font-files` for community changes, or `registry` to archive main without syncing. For maintenance, `artifacts` uses the live snapshot and uploads only when requested. To build web assets for one family from a snapshot without uploading anything:
 
 ```sh
 pnpm --filter '@fontsource-utils/registry' artifacts abel --inputs /tmp/font-inputs --out /tmp/font-artifacts
 ```
 
-Use `--revision` and a fresh input directory to select a different snapshot. The [web assets workflow](../.github/workflows/web-artifacts.yml) uploads with `--skip-current`: a matching published family pointer skips source downloads and compilation. Omit that flag to verify individual objects during an upload. The [font package dry run](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
+Use `--revision` and a fresh input directory to select a different snapshot. Catalog Update uploads with `--skip-current`: a matching published family pointer skips source downloads and compilation. Omit that flag to verify individual objects during an upload. The [font package dry run](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
 
 ## Publish font packages
+
+On a manual `sync`, `font-files` or `registry` run, choose `rc` or `stable` under `packages` to pack after every shard succeeds. Set `package_fonts` to comma-separated family IDs to limit the review. This never publishes to npm.
 
 The registry supplies prepared packages for a pinned snapshot. The private
 [publisher](../packages/publish/README.md) selects versions, packs the archives

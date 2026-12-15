@@ -324,6 +324,7 @@ async function dryRun(channel: 'rc' | 'stable') {
 		join(root, 'cache'),
 		'--channel',
 		channel,
+		...(channel === 'stable' ? ['--expect-revision', snapshot.revision] : []),
 	]);
 	expect(upload).not.toHaveBeenCalled();
 	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs']);
@@ -347,6 +348,19 @@ it('rejects changed selection, channel, stale processor and corrupt last archive
 	timeout: 20000,
 }, async () => {
 	const { args, prepared, changed } = await dryRun('rc');
+	const stale = join(root, 'stale');
+	await expect(
+		publish([
+			'--dry-run',
+			'--font-files',
+			repository,
+			'--expect-revision',
+			'b'.repeat(40),
+			'--out',
+			stale,
+		]),
+	).rejects.toThrow('Expected registry revision');
+	await expect(readdir(stale)).rejects.toMatchObject({ code: 'ENOENT' });
 	prepared[0].profile = 'stale';
 	await expect(
 		prepareRelease([], {

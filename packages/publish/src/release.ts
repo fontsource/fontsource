@@ -47,6 +47,7 @@ export interface ReleaseOptions {
 	fontFiles: string;
 	out: string;
 	channel: Release['channel'];
+	expectedRevision?: string;
 	packages?: string;
 	cache?: string;
 	offline?: boolean;
@@ -67,6 +68,15 @@ export async function prepareRelease(
 	const catalog = packages
 		? undefined
 		: await loadArtifactCatalog('https://api.fontsource.org');
+	// A catalog run can require its own promotion, never select an unpublished snapshot.
+	if (
+		options.expectedRevision !== undefined &&
+		catalog?.revision !== options.expectedRevision
+	) {
+		throw new Error(
+			`Expected registry revision ${options.expectedRevision}, got ${catalog?.revision}`,
+		);
+	}
 	const ids = requested.length
 		? z.array(IdSchema).parse([...new Set(requested)])
 		: catalog

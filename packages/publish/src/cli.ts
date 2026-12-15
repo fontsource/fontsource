@@ -7,7 +7,7 @@ import { publishApproved } from './publish.ts';
 import { prepareRelease } from './release.ts';
 import { verifyRelease } from './tarball.ts';
 
-const usage = `pnpm fonts:publish --dry-run --font-files DIR [--out release] [--channel rc|stable] [--fonts id,id] [--packages DIR --offline] [--cache DIR]
+const usage = `pnpm fonts:publish --dry-run --font-files DIR [--out release] [--channel rc|stable] [--fonts id,id] [--expect-revision SHA | --packages DIR --offline] [--cache DIR]
 pnpm fonts:publish --dry-run --from DIR [--offline] [--out TEXT_DIR]
 pnpm fonts:publish --from DIR --channel rc|stable --approve-selection SHA256 --approve-release SHA256 [--allow-stable]`;
 
@@ -20,6 +20,7 @@ export async function publish(args: string[]) {
 			'font-files': { type: 'string' },
 			out: { type: 'string' },
 			fonts: { type: 'string' },
+			'expect-revision': { type: 'string' },
 			channel: { type: 'string' },
 			packages: { type: 'string' },
 			cache: { type: 'string' },
@@ -37,6 +38,7 @@ export async function publish(args: string[]) {
 	const {
 		'dry-run': dryRun,
 		'font-files': fontFiles,
+		'expect-revision': expectedRevision,
 		from,
 		out,
 		fonts,
@@ -50,6 +52,9 @@ export async function publish(args: string[]) {
 	} = values;
 	if (channel !== undefined && channel !== 'rc' && channel !== 'stable') {
 		throw new Error('Expected --channel rc or stable');
+	}
+	if (expectedRevision !== undefined && (from || packages)) {
+		throw new Error('--expect-revision requires a registry dry run');
 	}
 	if (!from) {
 		if (
@@ -65,6 +70,7 @@ export async function publish(args: string[]) {
 			fontFiles,
 			out: out ?? 'release',
 			channel: channel ?? 'rc',
+			expectedRevision,
 			packages,
 			offline,
 			cache,

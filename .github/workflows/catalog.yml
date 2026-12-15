@@ -1,0 +1,225 @@
+name: Catalog Update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'registry/data/**'
+      - 'registry/scripts/archive.ts'
+      - 'registry/scripts/build/**'
+      - 'registry/scripts/build-artifacts.ts'
+      - 'registry/scripts/content.ts'
+      - 'registry/scripts/inspection.ts'
+      - 'registry/scripts/validator.ts'
+      - 'registry/scripts/r2.ts'
+      - 'registry/scripts/schema.ts'
+      - 'registry/scripts/shared.ts'
+      - 'registry/views.ts'
+      - 'api/shared/prepared-artifacts.ts'
+      - 'api/shared/package-output.ts'
+      - 'packages/core/src/**'
+      - 'packages/core/package.json'
+      - 'packages/core/tsdown.config.ts'
+      - 'mise.toml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+  schedule:
+    - cron: '0 3 * * 1'
+    - cron: '37 2 * * 4'
+  workflow_dispatch:
+    inputs:
+      update:
+        description: Catalog operation
+        type: choice
+        options: [artifacts, registry, sync, font-files]
+        default: artifacts
+      fonts:
+        description: Artifact maintenance only (space-separated family IDs)
+        type: string
+      upload:
+        description: Upload maintenance builds to R2
+        type: boolean
+        default: false
+      packages:
+        description: Pack for review after sync, font-files or registry (never publishes)
+        type: choice
+        options: [none, rc, stable]
+        default: none
+      package_fonts:
+        description: Package review only (comma-separated family IDs, empty packs the catalog)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-update
+  queue: max
+
+env:
+  UPDATE: ${{ inputs.update || (github.event.schedule == '0 3 * * 1' && 'sync') || (github.event_name == 'schedule' && 'artifacts') || 'registry' }}
+
+jobs:
+  plan:
+    # Sync continues with the commit it pushes; don't start a second archive.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      !(github.event_name == 'push' && github.actor == 'fontsource-release[bot]' &&
+        github.event.head_commit.message == 'chore(registry): update metadata snapshot')
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.plan.outputs.code }}
+      files: ${{ steps.plan.outputs.files }}
+      revision: ${{ steps.plan.outputs.revision }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Create registry commit token
+        if: &sync env.UPDATE == 'sync' || env.UPDATE == 'font-files'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+          token: ${{ steps.app-token.outputs.token || github.token }}
+
+      - name: Reject stale pushes and reuse the live snapshot for processor changes
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          live=$(curl -fsS --retry 3 https://api.fontsource.org/v1/registry/revision | jq -er .revision)
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$live...$GITHUB_SHA" --jq .status)
+          [[ "$status" == ahead || "$status" == identical ]]
+          git fetch --depth=1 origin "$BEFORE"
+          if git diff --quiet "$BEFORE" HEAD -- registry/data registry/views.ts registry/scripts/{archive,content,inspection,validator,r2,schema,shared}.ts; then
+            echo 'UPDATE=artifacts' >> "$GITHUB_ENV"
+          fi
+
+      - &setup
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - &install
+        run: pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
+
+      - name: Fetch font-files
+        if: *sync
+        run: git clone --filter=blob:none --sparse --single-branch https://github.com/fontsource/font-files.git "$RUNNER_TEMP/font-files"
+
+      - name: Sync changed community families
+        if: env.UPDATE == 'font-files'
+        run: pnpm --dir registry run sync:font-files "$RUNNER_TEMP/font-files" --sparse
+
+      - name: Sync all providers
+        if: env.UPDATE == 'sync'
+        run: |
+          git -C "$RUNNER_TEMP/font-files" sparse-checkout set sources
+          git clone --filter=blob:none --sparse --single-branch https://github.com/google/fonts.git "$RUNNER_TEMP/google-fonts"
+          git -C "$RUNNER_TEMP/google-fonts" sparse-checkout set ofl apache ufl axisregistry tags lang
+          git clone --filter=blob:none --no-checkout --single-branch https://github.com/google/material-design-icons.git "$RUNNER_TEMP/google-icons"
+          git clone --no-checkout --single-branch https://github.com/googlefonts/nam-files.git "$RUNNER_TEMP/nam-files"
+          inputs=()
+          for provider in google-fonts google-icons nam-files font-files; do
+            repo="$RUNNER_TEMP/$provider"
+            inputs+=("$repo" "$(git -C "$repo" rev-parse HEAD)")
+          done
+          REGISTRY_SYNC_SUMMARY="$GITHUB_STEP_SUMMARY" pnpm --filter '@fontsource-utils/registry' generate "${inputs[@]}"
+
+      - name: Commit validated snapshot
+        if: *sync
+        run: |
+          git diff --exit-code HEAD -- . ':(exclude)registry/data'
+          git add -A -- registry/data
+          if git diff --cached --quiet -- registry/data; then exit 0; fi
+          git config user.name 'fontsource-release[bot]'
+          git config user.email '306564713+fontsource-release[bot]@users.noreply.github.com'
+          git commit -m 'chore(registry): update metadata snapshot' -- registry/data
+          # Retry unrelated main updates without combining registry edits.
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git diff --quiet HEAD^ FETCH_HEAD -- registry/data || exit 1
+            git rebase --onto FETCH_HEAD HEAD^
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Snapshot push failed (attempt $attempt of 3)."
+          done
+          exit 1
+
+      - name: Archive snapshot
+        if: env.UPDATE != 'artifacts'
+        env:
+          REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
+          REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
+          REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
+        run: pnpm --filter '@fontsource-utils/registry' archive
+
+      - name: Plan web artifacts
+        id: plan
+        shell: bash
+        env:
+          FONT_IDS: ${{ inputs.fonts }}
+          REVIEW: ${{ inputs.packages == 'rc' || inputs.packages == 'stable' }}
+        run: |
+          code=$(git rev-parse HEAD)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [[ "$UPDATE" == artifacts ]]; then
+            read -ra fonts <<< "$FONT_IDS"
+            node registry/scripts/plan-web-artifacts.ts "" "${fonts[@]}" >> "$GITHUB_OUTPUT"
+          else
+            node registry/scripts/plan-web-artifacts.ts "$code" >> "$GITHUB_OUTPUT"
+            if [[ "$REVIEW" == true ]]; then
+              if [[ -d "$RUNNER_TEMP/font-files" ]]; then
+                files=$(git -C "$RUNNER_TEMP/font-files" rev-parse HEAD)
+              else
+                files=$(git ls-remote --exit-code https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)
+              fi
+              echo "files=$files" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+  build:
+    name: Build shard ${{ matrix.shard }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    env:
+      UPLOAD: ${{ inputs.update != 'artifacts' || inputs.upload }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.code }}
+          persist-credentials: false
+      - *setup
+      - *install
+      - name: Build web assets
+        env:
+          FONT_IDS: ${{ join(matrix.fonts, ' ') }}
+          REVISION: ${{ needs.plan.outputs.revision }}
+          R2_S3_ENDPOINT: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ENDPOINT || '' }}
+          R2_ACCESS_KEY_ID: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ACCESS_KEY_ID || '' }}
+          R2_SECRET_ACCESS_KEY: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_SECRET_ACCESS_KEY || '' }}
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            test "$(git rev-parse HEAD)" = "$(git ls-remote --exit-code https://github.com/fontsource/fontsource.git refs/heads/main | cut -f1)"
+            test "$(curl -fsS --retry 3 https://api.fontsource.org/v1/registry/revision | jq -er .revision)" = "$REVISION"
+          fi
+          read -ra fonts <<< "$FONT_IDS"
+          args=(--revision "$REVISION" --inputs "$RUNNER_TEMP/font-inputs" --out "$RUNNER_TEMP/font-artifacts")
+          if [[ "$UPLOAD" == true ]]; then args+=(--upload --skip-current); fi
+          pnpm --filter '@fontsource-utils/registry' artifacts "${args[@]}" -- "${fonts[@]}"
+
+  review-packages:
+    needs: [plan, build]
+    if: needs.plan.outputs.files != ''
+    uses: ./.github/workflows/font-release.yml
+    with:
+      code: ${{ needs.plan.outputs.code }}
+      files: ${{ needs.plan.outputs.files }}
+      revision: ${{ needs.plan.outputs.revision }}
+      rc: ${{ inputs.packages == 'rc' }}
+      fonts: ${{ inputs.package_fonts }}
