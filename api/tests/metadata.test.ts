@@ -164,6 +164,45 @@ describe('metadata routes', () => {
 		expect(body).toHaveProperty('variants', {});
 	});
 
+	it.each([404, 503])(
+		'serves legacy CSS and variants from the exact package tree when the flat list returns %i',
+		async (status) => {
+			const url = `${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0`;
+			mockUpstreamResponses({
+				[`${url}?structure=flat`]: new Response(null, { status }),
+				[url]: Response.json({
+					name: '@fontsource/abel',
+					version: '5.0.0',
+					files: [
+						{
+							type: 'directory',
+							name: 'files',
+							files: ['woff', 'woff2'].map((format) => ({
+								type: 'file',
+								name: `abel-latin-400-normal.${format}`,
+							})),
+						},
+					],
+				}),
+			});
+			const detail = await jsonSnapshot(
+				'https://fontsource.test/v1/fonts/abel',
+			);
+			expect(detail.body).toHaveProperty('variants.400.normal.latin.url.woff2');
+			for (const [filename, expected] of [
+				['index.css', 200],
+				['missing.css', 404],
+			] as const) {
+				const css = await dispatch(
+					`https://fontsource.test/css/abel@5.0.0/${filename}`,
+				);
+				expect(css.response.status).toBe(expected);
+				await css.response.text();
+				await css.settle();
+			}
+		},
+	);
+
 	it('never redirects an absent WOFF2 variant or fabricates a file list during an outage', async () => {
 		const absent = await dispatch(
 			'https://fontsource.test/v1/fonts/abel/latin-700-italic.woff2',
@@ -174,13 +213,17 @@ describe('metadata routes', () => {
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
 				new Response(null, { status: 503 }),
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0`]: new Response(
+				null,
+				{ status: 503 },
+			),
 		});
 		expect(
 			(await jsonSnapshot('https://fontsource.test/v1/fonts/abel')).status,
 		).toBe(502);
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
-				Response.json({ files: [{ name: '/files/abel-bogus' }] }),
+				Response.json({ files: [{ name: '/files/abel-bogus.woff2' }] }),
 		});
 		expect(
 			(await jsonSnapshot('https://fontsource.test/v1/fonts/abel')).status,
