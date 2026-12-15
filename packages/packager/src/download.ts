@@ -12,13 +12,13 @@ import { forEachInBatches, readObject, stage } from './storage.ts';
 export const registryUrl = 'https://api.fontsource.org';
 
 // Pin the second scope to the first, even if discovery changes between requests.
-async function resolveFamily(id: string, origin: string, pinned?: string) {
+export async function resolveFamily(id: string, pinned?: string) {
 	const artifacts: PreparedArtifact[] = [];
 	const kinds = ['static', 'variable'] as const;
 	for (const kind of kinds) {
 		const url = new URL(
 			`/v1/registry/families/${id}/artifacts/${kind}`,
-			origin,
+			registryUrl,
 		);
 		if (pinned) {
 			url.searchParams.set('artifact', pinned);
@@ -59,7 +59,7 @@ async function resolveFamily(id: string, origin: string, pinned?: string) {
 	return artifacts;
 }
 
-function writePreparedText(out: string, artifact: PreparedArtifact) {
+export function writePreparedText(out: string, artifact: PreparedArtifact) {
 	return writePackage(
 		join(out, artifact.kind, artifact.id),
 		artifact.metadata,
@@ -69,15 +69,11 @@ function writePreparedText(out: string, artifact: PreparedArtifact) {
 	);
 }
 
-async function downloadPackage(
-	out: string,
-	artifact: PreparedArtifact,
-	origin: string,
-) {
+async function downloadPackage(out: string, artifact: PreparedArtifact) {
 	const directory = join(out, artifact.kind, artifact.id);
 	const css: FontBuildResult['css'] = [];
 	await forEachInBatches(artifact.files, async (file) => {
-		const bytes = await readObject(file, new URL(file.url, origin));
+		const bytes = await readObject(file, new URL(file.url, registryUrl));
 		if (file.path.endsWith('.woff2')) {
 			// Don't hold a full family of verified fonts in memory.
 			await writeAssets(directory, [{ filename: file.path, content: bytes }]);
@@ -102,18 +98,13 @@ async function downloadPackage(
 
 export function downloadPackages(
 	ids: string[],
-	{
-		out,
-		textOnly,
-		origin = registryUrl,
-		pinned,
-	}: { out: string; textOnly: boolean; origin?: string; pinned?: string },
+	{ out, textOnly }: { out: string; textOnly: boolean },
 ) {
 	return stage(out, async (temporary) => {
 		const write = textOnly ? writePreparedText : downloadPackage;
 		const build = async (id: string) => {
-			for (const artifact of await resolveFamily(id, origin, pinned)) {
-				await write(temporary, artifact, origin);
+			for (const artifact of await resolveFamily(id)) {
+				await write(temporary, artifact);
 			}
 		};
 		// Batch reviews by family, but binary downloads by file to bound memory.

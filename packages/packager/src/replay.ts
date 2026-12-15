@@ -14,13 +14,13 @@ import {
 } from '../../../api/shared/package-output.ts';
 import { preparedArtifactUrl } from '../../../api/shared/prepared-artifacts.ts';
 import { IdSchema, Sha256Schema } from '../../../registry/views.ts';
+import { registryUrl } from './download.ts';
 import { packageContentHash } from './render/content.ts';
 import {
 	assertFontInventory,
 	assertPackageLicense,
 	assertStyleReferences,
 	digest,
-	json,
 	packageName,
 	packageText,
 	renderStyles,
@@ -32,7 +32,6 @@ import {
 	readJson,
 	readLocalObject,
 	readObject,
-	stage,
 } from './storage.ts';
 
 const Inventory = z.strictObject({
@@ -51,30 +50,9 @@ const Package = z.object({
 });
 const kinds = ['static', 'variable'] as const;
 
-export interface ReplayOptions {
-	from: string;
-	// Without a destination, verify the existing tree in place.
-	out?: string;
-	textOnly?: boolean;
-	cache?: string;
-	registryUrl?: string;
-	offline?: boolean;
-}
-
-export async function info(root: string, id: string) {
-	IdSchema.parse(id);
-	const result: Record<string, z.infer<typeof PackageMetadataSchema>> = {};
-	for (const kind of kinds) {
-		const path = join(root, kind, id, 'metadata.json');
-		if (await exists(path)) {
-			result[kind] = PackageMetadataSchema.parse(await readJson(path));
-		}
-	}
-	if (!Object.keys(result).length) {
-		throw new Error(`Missing package ${id}`);
-	}
-	return result;
-}
+type ReplayOptions =
+	| { from: string; textOnly: true }
+	| { from: string; out: string; cache?: string; offline?: boolean };
 
 export async function localIds(root: string) {
 	const ids = new Set<string>();
@@ -173,7 +151,7 @@ async function readPackage(
 	assertFontInventory(source, manifest, inventory.files);
 	const license = await readFile(join(source, 'LICENSE'), 'utf8');
 	assertPackageLicense(metadata, pkg.license, license);
-	return { source, index, metadata, manifest, pkg, inventory, license };
+	return { source, metadata, manifest, pkg, inventory, license };
 }
 
 // Recreate text from the checked-in contract. No live registry metadata is consulted.
@@ -182,62 +160,53 @@ export async function replayPackage(
 	kind: (typeof kinds)[number],
 	options: ReplayOptions,
 ) {
-	const { from, out, textOnly } = options;
-	const input = await readPackage(from, id, kind);
+	const input = await readPackage(options.from, id, kind);
 	if (!input) {
 		return;
 	}
-	const { source, index, metadata, manifest, pkg, inventory, license } = input;
-	if (out && textOnly) {
-		// Explicit render switches from frozen CSS to the installed processor.
-		delete inventory.css;
-	}
+	const { source, metadata, manifest, pkg, inventory, license } = input;
 	const styles = inventory.css
 		? await readPinnedStyles(source, manifest, inventory.css)
 		: renderStyles(manifest);
 	for (const { filename, content } of styles) {
 		assertStyleReferences(pkg.name, manifest, filename, content);
 	}
-	const render = (publishHash = '') => [
-		...packageText({ ...pkg, metadata, manifest, publishHash }),
+	const assets = [
+		...packageText({ ...pkg, metadata, manifest }),
 		...styles,
 		{ filename: 'LICENSE', content: license },
 	];
-	let assets = render(pkg.publishHash);
 	const hash = packageContentHash(
 		assets.map(({ filename, content }) => [filename, content]),
 		inventory.files,
 	);
 	if (pkg.publishHash && pkg.publishHash !== hash) {
-		if (!out) {
-			throw new Error(`${pkg.name}: stale publishHash`);
-		}
-		// A template change creates a new proposal, not proof of publication.
-		assets = render();
+		throw new Error(`${pkg.name}: stale publishHash`);
 	}
 
-	const fonts = textOnly ? [] : Object.entries(inventory.files);
-	if (out) {
-		const directory = join(out, kind, id);
+	if ('out' in options) {
+		const directory = join(options.out, kind, id);
 		await writeAssets(directory, assets);
-		await writeAssets(out, [{ filename: index, content: json(inventory) }]);
-		await forEachInBatches(fonts, async ([filename, ref]) => {
-			const path = join(source, filename);
-			let content: Uint8Array;
-			if (await exists(path)) {
-				content = await readLocalObject(path, ref);
-			} else {
-				if (!inventory.artifact) {
-					throw new Error(`No prepared artifact for ${path}`);
+		await forEachInBatches(
+			Object.entries(inventory.files),
+			async ([filename, ref]) => {
+				const path = join(source, filename);
+				let content: Uint8Array;
+				if (await exists(path)) {
+					content = await readLocalObject(path, ref);
+				} else {
+					if (!inventory.artifact) {
+						throw new Error(`No prepared artifact for ${path}`);
+					}
+					const url = new URL(
+						`${preparedArtifactUrl(id, kind, inventory.artifact)}/${filename}`,
+						registryUrl,
+					);
+					content = await readObject(ref, url, options);
 				}
-				const url = new URL(
-					`${preparedArtifactUrl(id, kind, inventory.artifact)}/${filename}`,
-					options.registryUrl ?? 'https://api.fontsource.org',
-				);
-				content = await readObject(ref, url, options);
-			}
-			await writeAssets(directory, [{ filename, content }]);
-		});
+				await writeAssets(directory, [{ filename, content }]);
+			},
+		);
 	} else {
 		// Verification must not repair missing files from the cache or network.
 		for (const { filename, content } of assets) {
@@ -248,14 +217,8 @@ export async function replayPackage(
 				throw new Error(`${pkg.name}: stale ${filename}`);
 			}
 		}
-		await forEachInBatches(fonts, async ([filename, ref]) => {
-			await readLocalObject(join(source, filename), ref);
-		});
-		const expected = [
-			...assets.map(({ filename }) => filename),
-			...fonts.map(([filename]) => filename),
-		].sort();
-		if (!isDeepStrictEqual(expected, await filesAt(source, !!textOnly))) {
+		const expected = assets.map(({ filename }) => filename).sort();
+		if (!isDeepStrictEqual(expected, await filesAt(source, true))) {
 			throw new Error(`Wrong package file set: ${source}`);
 		}
 	}
@@ -264,41 +227,5 @@ export async function replayPackage(
 		sourceModified: manifest.sourceModified,
 		hash,
 		artifact: inventory.artifact,
-		files: assets.length + fonts.length,
-		css: Object.keys(manifest.entrypoints).length,
 	};
-}
-
-export async function replay(
-	ids: string[],
-	{ out, ...options }: ReplayOptions,
-) {
-	const totals = { packages: 0, files: 0, css: 0 };
-	const run = async (temporary?: string) => {
-		for (const id of new Set(ids)) {
-			IdSchema.parse(id);
-			const before = totals.packages;
-			for (const kind of kinds) {
-				const result = await replayPackage(id, kind, {
-					...options,
-					out: temporary,
-				});
-				if (!result) {
-					continue;
-				}
-				totals.packages++;
-				totals.files += result.files;
-				totals.css += result.css;
-			}
-			if (before === totals.packages) {
-				throw new Error(`Missing package ${id}`);
-			}
-		}
-	};
-	if (out === undefined) {
-		await run();
-	} else {
-		await stage(out, run);
-	}
-	return totals;
 }

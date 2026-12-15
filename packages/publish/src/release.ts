@@ -1,0 +1,202 @@
+import { rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+
+import { digest, json, packageName } from '@fontsource-utils/packager';
+import { localIds, replayPackage } from '@fontsource-utils/packager/replay';
+import { readJson, stage } from '@fontsource-utils/packager/storage';
+import {
+	isDefaultArtifact,
+	loadArtifactCatalog,
+} from '@fontsource-utils/registry/catalog';
+import { prepareRegistryPackages } from '@fontsource-utils/registry/prepared';
+import { IdSchema } from '@fontsource-utils/registry/views';
+import { z } from 'zod';
+
+import { loadBaseline } from './baseline.ts';
+import { npmPackage } from './publish.ts';
+import {
+	pack,
+	type Release,
+	selectionDigest,
+	verifyRelease,
+} from './tarball.ts';
+
+function incrementLast(version: string) {
+	const last = version.lastIndexOf('.') + 1;
+	return version.slice(0, last) + String(Number(version.slice(last)) + 1);
+}
+
+async function availableVersion(name: string, version: string, hash: string) {
+	while (true) {
+		const published = await npmPackage(name, version);
+		if (!published) {
+			return { version };
+		}
+		// An earlier run may have published without updating font-files.
+		if (published.publishHash === hash) {
+			if (!published.dist) {
+				throw new Error(`Missing archive integrity for ${name}@${version}`);
+			}
+			return { version, integrity: published.dist.integrity };
+		}
+		version = incrementLast(version);
+	}
+}
+
+export interface ReleaseOptions {
+	fontFiles: string;
+	out: string;
+	channel: Release['channel'];
+	packages?: string;
+	cache?: string;
+	offline?: boolean;
+}
+
+// Only called for a fresh dry run. Publication never selects versions or packs files.
+export async function prepareRelease(
+	requested: string[],
+	options: ReleaseOptions,
+) {
+	const { packages, channel, offline, out } = options;
+	if (offline && !packages) {
+		throw new Error('Offline builds require --packages');
+	}
+	const base = await loadBaseline(resolve(options.fontFiles), {
+		index: packages ? 'optional' : 'required',
+	});
+	const catalog = packages
+		? undefined
+		: await loadArtifactCatalog('https://api.fontsource.org');
+	const ids = requested.length
+		? z.array(IdSchema).parse([...new Set(requested)])
+		: catalog
+			? catalog.eligible
+			: (await localIds(resolve(packages ?? ''))).filter(isDefaultArtifact);
+	if (!ids.length) {
+		throw new Error('No eligible candidates');
+	}
+	if (
+		catalog &&
+		ids.some((id) => !catalog.catalog.has(id) || !isDefaultArtifact(id))
+	) {
+		throw new Error(
+			'Requested family is missing or held from official releases',
+		);
+	}
+	ids.sort();
+	const { selection, releaseDigest, changed } = await stage(
+		out,
+		async (root) => {
+			const scopes: Release['scopes'] = [];
+			const work = join(root, 'work');
+			const from = packages ? resolve(packages) : join(work, 'registry');
+			const frozen = catalog
+				? await prepareRegistryPackages(ids, catalog.revision, from)
+				: undefined;
+			const built = join(work, 'packages');
+			for (const id of ids) {
+				const before = scopes.length;
+				for (const kind of ['static', 'variable'] as const) {
+					const name = packageName(id, kind === 'variable');
+					const expected = frozen?.scopes.get(name);
+					const review = await replayPackage(id, kind, {
+						from,
+						textOnly: true,
+					});
+					if (
+						frozen &&
+						(expected?.hash !== review?.hash ||
+							expected?.artifact !== review?.artifact)
+					) {
+						throw new Error(
+							`${name}: candidate does not match frozen registry inputs`,
+						);
+					}
+					if (!review) {
+						continue;
+					}
+					const { hash, artifact } = review;
+					const scope = { id, kind, artifact, hash };
+					if (base.exclude.has(name)) {
+						scopes.push({ ...scope, status: 'excluded' });
+						continue;
+					}
+					if (base.stampedPackage(id, kind)?.metadata.publishHash === hash) {
+						scopes.push({ ...scope, status: 'unchanged' });
+						continue;
+					}
+					const destination = base.destination(
+						id,
+						kind,
+						review.metadata.provider,
+					);
+					const previous = base.published[id]?.[kind];
+					const next =
+						previous && Number.parseInt(previous, 10) >= 6
+							? incrementLast(previous)
+							: '6.0.0';
+					const proposed = channel === 'rc' ? `${next}-rc.0` : next;
+					const { version, integrity: occupied } = offline
+						? { version: proposed, integrity: undefined }
+						: await availableVersion(name, proposed, hash);
+					const entry = {
+						...scope,
+						status: 'ready' as const,
+						destination,
+						version,
+					};
+					await replayPackage(id, kind, {
+						from,
+						out: built,
+						offline,
+						cache: options.cache,
+					});
+					const source = join(built, kind, id);
+					const descriptor = join(source, 'package.json');
+					const pkg = z
+						.record(z.string(), z.unknown())
+						.parse(await readJson(descriptor));
+					await writeFile(
+						descriptor,
+						json({ ...pkg, version, publishHash: hash }),
+					);
+					const integrity = await pack(root, source, { ...entry, name });
+					if (occupied && occupied !== integrity) {
+						throw new Error(
+							`${name}@${version}: different archive integrity; recover the original release`,
+						);
+					}
+					scopes.push({ ...entry, integrity });
+					await rm(source, { recursive: true });
+				}
+				if (before === scopes.length) {
+					throw new Error(`Missing package ${id}`);
+				}
+			}
+			await rm(work, { recursive: true, force: true });
+			const release: Release = {
+				schemaVersion: 1,
+				channel,
+				baseline: base.fingerprint,
+				registry: frozen?.registry ?? null,
+				scopes,
+			};
+			const manifest = json(release);
+			await writeFile(join(root, 'manifest.json'), manifest);
+			const selection = selectionDigest(release);
+			return verifyRelease(
+				root,
+				selection
+					? { approveRelease: digest(manifest), approveSelection: selection }
+					: undefined,
+			);
+		},
+	);
+	console.log(
+		selection
+			? `Registry selection SHA-256: ${selection}`
+			: 'Local packages: not eligible for publication',
+	);
+	console.log(`Release SHA-256: ${releaseDigest}`);
+	return changed;
+}

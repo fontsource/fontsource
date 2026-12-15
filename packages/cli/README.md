@@ -70,4 +70,5 @@ replace the legacy CLI pinned by the v5 publication workflow.
 
 For original-source builds, use the [registry tooling](../../registry/README.md#build-locally).
 For custom character selections or feature settings, use [Core](../core/README.md#building-from-sources).
-A local CLI build cannot authorize publication.
+The [private publisher](../publish/README.md) verifies review trees and sealed
+archives offline. A local CLI build cannot authorize publication.

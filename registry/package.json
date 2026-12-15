@@ -5,13 +5,15 @@
 	"type": "module",
 	"exports": {
 		"./catalog": "./scripts/artifact-catalog.ts",
+		"./content": "./scripts/content.ts",
+		"./prepared": "./scripts/prepared-packages.ts",
+		"./published": "./scripts/published.ts",
 		"./submissions": "./scripts/submissions.ts",
 		"./views": "./views.ts"
 	},
 	"scripts": {
 		"compare-google-web": "node scripts/compare-google-web.ts",
 		"search": "node scripts/search.ts",
-		"plan-release": "pnpm --filter '@fontsource-utils/core' build && node scripts/release.ts",
 		"artifacts": "pnpm --filter '@fontsource-utils/core' build && node scripts/build-artifacts.ts",
 		"archive": "pnpm --filter '@fontsource-utils/core' build && node scripts/archive.ts",
 		"generate": "pnpm --filter '@fontsource-utils/core' build && node scripts/generate.ts",

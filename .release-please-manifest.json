@@ -1,6 +1,5 @@
 {
 	"packages/cli": "0.9.2",
 	"packages/core": "0.7.1",
-	"packages/publish": "0.6.1",
 	"packages/scss": "0.2.4"
 }

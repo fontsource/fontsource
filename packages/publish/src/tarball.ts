@@ -1,0 +1,244 @@
+import { execFileSync } from 'node:child_process';
+import { hash } from 'node:crypto';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+
+import {
+	assertPackageLicense,
+	assertStyleReferences,
+	digest,
+	json,
+	packageName,
+	writeAssets,
+} from '@fontsource-utils/packager';
+import { packageContentHash } from '@fontsource-utils/packager/content';
+import { compareStrings } from '@fontsource-utils/registry/content';
+import { PROFILE } from '@fontsource-utils/registry/prepared';
+import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
+import { unpackTar } from 'modern-tar';
+import { z } from 'zod';
+
+import {
+	matchesOutput,
+	PackageMetadataSchema,
+} from '../../../api/shared/package-metadata.ts';
+import { PackageOutputSchema } from '../../../api/shared/package-output.ts';
+
+const scope = {
+	id: IdSchema,
+	kind: z.enum(['static', 'variable']),
+	artifact: Sha256Schema.optional(),
+	hash: Sha256Schema,
+};
+const Ready = z.strictObject({
+	...scope,
+	status: z.literal('ready'),
+	destination: z.string().regex(/^fonts\/[a-z-]+\/[a-z0-9-]+$/),
+	version: z
+		.string()
+		.regex(/^(?:[6-9]|[1-9]\d+)\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?$/),
+	integrity: z.string().regex(/^sha512-[A-Za-z0-9+/]{86}==$/),
+});
+const Manifest = z.strictObject({
+	schemaVersion: z.literal(1),
+	channel: z.enum(['rc', 'stable']),
+	baseline: Sha256Schema,
+	registry: z
+		.strictObject({
+			registryRevision: z.string().regex(/^[a-f0-9]{40}$/),
+			processor: Sha256Schema,
+			packager: Sha256Schema,
+			profile: z.literal(PROFILE),
+		})
+		.nullable(),
+	scopes: z
+		.array(
+			z.discriminatedUnion('status', [
+				Ready,
+				z.strictObject({ ...scope, status: z.enum(['unchanged', 'excluded']) }),
+			]),
+		)
+		.min(1),
+});
+export type Release = z.infer<typeof Manifest>;
+export type Candidate = z.infer<typeof Ready> & { name: string };
+export interface Approval {
+	approveRelease: string;
+	approveSelection: string;
+}
+
+// npm flattens the scope separator. Keep the two scopes apart: @fontsource/variable-x
+// and @fontsource-variable/x would otherwise overwrite each other's archive.
+export function tarball(
+	root: string,
+	{ name, kind, version }: Pick<Candidate, 'name' | 'kind' | 'version'>,
+) {
+	return join(
+		root,
+		'tarballs',
+		kind,
+		`${name.slice(1).replace('/', '-')}-${version}.tgz`,
+	);
+}
+
+const integrity = (bytes: Buffer) =>
+	`sha512-${hash('sha512', bytes, 'base64')}`;
+
+export async function pack(
+	root: string,
+	source: string,
+	entry: Omit<Candidate, 'integrity'>,
+) {
+	const target = join(root, 'tarballs', entry.kind);
+	await mkdir(target, { recursive: true });
+	execFileSync(
+		'npm',
+		[
+			'pack',
+			'--offline',
+			'--ignore-scripts',
+			'--silent',
+			'--pack-destination',
+			target,
+		],
+		{ cwd: source },
+	);
+	return integrity(await readFile(tarball(root, entry)));
+}
+
+export async function readTarball(root: string, entry: Candidate) {
+	const bytes = await readFile(tarball(root, entry));
+	if (integrity(bytes) !== entry.integrity) {
+		throw new Error(`Integrity mismatch: ${entry.name}`);
+	}
+	return bytes;
+}
+
+async function inspect(bytes: Buffer, entry: Candidate, out?: string) {
+	const files = new Map<string, Uint8Array>();
+	for (const { header, data } of await unpackTar(
+		gunzipSync(bytes, { maxOutputLength: 512 * 1024 * 1024 }),
+		{ strict: true },
+	)) {
+		const name = header.name.slice('package/'.length);
+		if (
+			!data?.length ||
+			header.type !== 'file' ||
+			!header.name.startsWith('package/') ||
+			files.has(name) ||
+			!/^(?:(?:files|scss)\/)?[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)
+		) {
+			throw new Error(`Invalid archive entry: ${header.name}`);
+		}
+		files.set(name, data);
+	}
+	const textFile = (path: string) =>
+		Buffer.from(files.get(path) ?? []).toString();
+	const read = (name: string) => JSON.parse(textFile(name));
+	const pkg = read('package.json');
+	const manifest = PackageOutputSchema.parse(read('manifest.json'));
+	const metadata = PackageMetadataSchema.parse(read('metadata.json'));
+	const required = new Set([
+		'package.json',
+		'manifest.json',
+		'metadata.json',
+		'LICENSE',
+		'index.d.css.ts',
+		'README.md',
+		'scss/metadata.scss',
+		...Object.keys(manifest.entrypoints),
+		...manifest.faces.flatMap((face) =>
+			face.sources.map((source) => `files/${source.filename}`),
+		),
+	]);
+	if (
+		pkg.name !== entry.name ||
+		pkg.version !== entry.version ||
+		pkg.publishHash !== entry.hash ||
+		packageContentHash(files) !== entry.hash ||
+		metadata.id !== entry.id ||
+		!matchesOutput(metadata, manifest, entry.kind === 'variable') ||
+		files.size !== required.size ||
+		[...required].some((name) => !files.has(name))
+	) {
+		throw new Error(`Incomplete or inconsistent archive for ${entry.name}`);
+	}
+	assertPackageLicense(metadata, pkg.license, textFile('LICENSE'));
+	for (const path of Object.keys(manifest.entrypoints)) {
+		assertStyleReferences(entry.name, manifest, path, textFile(path));
+	}
+	if (!out) {
+		return;
+	}
+	const fonts: Record<string, { sha256: string; size: number }> = {};
+	const text: { filename: string; content: Uint8Array }[] = [];
+	for (const [filename, content] of [...files].sort(([a], [b]) =>
+		compareStrings(a, b),
+	)) {
+		if (filename.startsWith('files/')) {
+			fonts[filename] = { sha256: digest(content), size: content.byteLength };
+		} else {
+			text.push({ filename, content });
+		}
+	}
+	await writeAssets(join(out, entry.kind, entry.id), text);
+	await writeAssets(join(out, 'inventory', entry.kind), [
+		{
+			filename: `${entry.id}.json`,
+			content: json({ artifact: entry.artifact, files: fonts }),
+		},
+	]);
+}
+
+// The trusted selection commits to scope membership, destinations, versions and content
+// before packing. The release digest additionally binds the exact compressed bytes.
+export function selectionDigest(release: Release) {
+	if (!release.registry) {
+		return;
+	}
+	return digest(
+		JSON.stringify(release, (key, value) =>
+			key === 'integrity' ? undefined : value,
+		),
+	);
+}
+
+export async function verifyRelease(
+	root: string,
+	approval?: Approval,
+	out?: string,
+) {
+	const bytes = await readFile(join(root, 'manifest.json'));
+	const releaseDigest = digest(bytes);
+	if (approval && releaseDigest !== approval.approveRelease) {
+		throw new Error('Release does not match approval');
+	}
+	const release = Manifest.parse(JSON.parse(bytes.toString()));
+	const selection = selectionDigest(release);
+	if (approval && (!selection || selection !== approval.approveSelection)) {
+		throw new Error('Registry selection does not match approval');
+	}
+	const changed: Candidate[] = [];
+	const seen = new Set<string>();
+	for (const row of release.scopes) {
+		const name = packageName(row.id, row.kind === 'variable');
+		if (seen.has(name) || (release.registry && !row.artifact)) {
+			throw new Error(`Invalid release scope: ${name}`);
+		}
+		seen.add(name);
+		if (row.status !== 'ready') {
+			continue;
+		}
+		if (
+			!row.destination.endsWith(`/${row.id}`) ||
+			row.version.includes('-rc.') !== (release.channel === 'rc')
+		) {
+			throw new Error(`Wrong destination or version: ${name}`);
+		}
+		const entry = { ...row, name };
+		await inspect(await readTarball(root, entry), entry, out);
+		changed.push(entry);
+	}
+	return { ...release, releaseDigest, selection, changed };
+}
