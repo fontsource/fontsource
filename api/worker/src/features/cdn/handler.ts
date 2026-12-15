@@ -67,16 +67,24 @@ export const resolveFontRequest = async (
 	rawTag: string | ParsedFontTag,
 ): Promise<ResolvedFontRequest> => {
 	const parsedTag = typeof rawTag === 'string' ? parseFontTag(rawTag) : rawTag;
-	const versions = isPinnedVersion(parsedTag.version)
-		? undefined
-		: await getPublishedVersions(parsedTag.id, parsedTag.isVariable);
-	// Preserve the legacy unknown-family response when no package versions exist.
-	if (versions?.length === 0 && !(await getFontById(c, parsedTag.id))) {
-		throw notFound('Not Found. Font does not exist.');
+	let version = parsedTag.version;
+	if (!isPinnedVersion(version)) {
+		// v5 ranges predate the promotion index. Never discover a new major from npm inventory.
+		if (/^5(?:\.\d+)?$/.test(version)) {
+			version = resolveVersionTag(
+				version,
+				await getPublishedVersions(parsedTag.id, parsedTag.isVariable),
+			);
+		} else {
+			const promoted = (await getPublishedPackages(c))[parsedTag.id]?.[
+				parsedTag.isVariable ? 'variable' : 'static'
+			];
+			if (!promoted) {
+				throw notFound('Not Found. Font does not exist.');
+			}
+			version = resolveVersionTag(version, [promoted]);
+		}
 	}
-	const version = versions
-		? resolveVersionTag(parsedTag.version, versions)
-		: parsedTag.version;
 	const tag = { ...parsedTag, requestedVersion: parsedTag.version, version };
 	// Older packages predate manifests and retain their legacy catalog behavior.
 	if (Number(version.split('.')[0]) >= 6) {
@@ -166,27 +174,16 @@ export const getDownloadAsset = async (
 	selection?: { static?: string; variable?: string },
 ): Promise<Response> => {
 	const pinned = Boolean(selection?.static || selection?.variable);
-	let staticVersion = selection?.static;
-	let variableVersion = selection?.variable;
-	if (!pinned) {
-		const [s, v] = await Promise.all([
-			getPublishedVersions(id, false),
-			getPublishedVersions(id, true),
-		]);
-		staticVersion = s.length ? resolveVersionTag('latest', s) : undefined;
-		variableVersion = v.length ? resolveVersionTag('latest', v) : undefined;
-	}
+	const versions = pinned ? selection : (await getPublishedPackages(c))[id];
+	const staticVersion = versions?.static;
+	const variableVersion = versions?.variable;
 	if (!staticVersion && !variableVersion) {
 		throw notFound(
 			'Unable to resolve download: no published versions available',
 		);
 	}
-	const downloadKey = getDownloadKey(
-		id,
-		staticVersion,
-		variableVersion,
-		pinned,
-	);
+	// Equal sibling versions used to collide with the static-only ZIP.
+	const downloadKey = getDownloadKey(id, staticVersion, variableVersion, true);
 	const readDownload = () => getStoredBinaryObject(c, downloadKey);
 	const respond = (asset: R2Object | R2ObjectBody) =>
 		respondWithObject(
@@ -216,7 +213,7 @@ export const getDownloadAsset = async (
 		}
 	}
 	const build = await startDownloadBuild(c, {
-		...(pinned && { pinned: true }),
+		pinned: true,
 		mode: 'download',
 		staticVersion,
 		variableVersion,

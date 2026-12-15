@@ -2,6 +2,7 @@ import { zipSync } from 'fflate';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getBuildKey } from '../shared/build.ts';
 import type { SourceFontMetadata } from '../shared/catalog.ts';
 import type { PackageOutputManifest } from '../shared/package-output.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
@@ -12,6 +13,7 @@ import {
 	variableWoff2Bytes,
 } from './fixtures/fonts.ts';
 import { testCatalog } from './fixtures/metadata.ts';
+import { packageManifest, publishedPackages } from './fixtures/publication.ts';
 import {
 	dispatch,
 	installArtifactBuilderMock,
@@ -73,32 +75,66 @@ describe('cdn routes', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('renders exact manifest entrypoints without legacy catalog coverage or formats', async () => {
-		const manifest: PackageOutputManifest = {
-			schemaVersion: 1,
-			family: 'New Math',
-			sourceModified: '2026-01-01',
+	it('pins candidates explicitly without advancing floating selectors or the download pair', async () => {
+		const rc = '6.0.0-rc.0';
+		const manifest = {
+			...packageManifest,
 			faces: [
 				{
-					subset: 'full',
-					weight: 400,
-					style: 'normal',
-					isVariable: false,
-					sliceIndex: 0,
-					unicodeRange: '',
+					...packageManifest.faces[0],
 					sources: [
-						{ filename: 'new-math-full-400-normal.woff2', format: 'woff2' },
+						{ filename: 'abel-full-400-normal.woff2', format: 'woff2' },
 					],
 				},
 			],
-			entrypoints: { 'index.css': [0], '400.css': [0] },
 		};
 		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/manifest.json`]:
+			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/abel@${rc}/manifest.json`]:
 				Response.json(manifest),
-			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/new-math`]: Response.json({
-				versions: [{ version: '6.0.0' }],
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel`]: Response.json({
+				versions: [{ version: '6.0.0' }, { version: rc }, { version: '5.0.0' }],
 			}),
+		});
+		const exact = await textSnapshot(
+			`https://fontsource.test/css/abel@${rc}/index.css`,
+		);
+		const floating = await textSnapshot(
+			'https://fontsource.test/css/abel@latest/index.css',
+		);
+		const download = await jsonSnapshot(
+			'https://fontsource.test/v1/download/abel',
+		);
+		expect(exact.body).toContain(`abel@${rc}/full-400-normal.woff2`);
+		expect({
+			candidate: exact.body,
+			latest: floating.body,
+			download: download.body,
+		}).toMatchSnapshot();
+		await testEnv.FONTS.put(`abel@${rc}/full-400-normal.woff2`, 'candidate');
+		expect(
+			(
+				await textSnapshot(
+					`https://fontsource.test/fonts/abel@${rc}/full-400-normal.woff2`,
+				)
+			).body,
+		).toBe('candidate');
+		expect(floating.body).toContain('abel@5.0.0/');
+		for (const selector of ['6', '6.0']) {
+			expect(
+				(
+					await textSnapshot(
+						`https://fontsource.test/css/abel@${selector}/index.css`,
+					)
+				).status,
+			).toBe(404);
+		}
+		expect(download.body).toMatchObject({ version: '5.0.0' });
+	});
+
+	it('renders exact manifest entrypoints without legacy catalog coverage or formats', async () => {
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/manifest.json`]:
+				Response.json(packageManifest),
 		});
 		expect({
 			pinned: await textSnapshot(
@@ -164,20 +200,72 @@ describe('cdn routes', () => {
 			})),
 			entrypoints: { 'wght.css': [0, 1], 'index.css': [1, 0] },
 		};
+		const slicesOnly = Response.json(manifest);
+		// The standalone subset remains directly addressable, not bundled twice.
+		manifest.faces.push({
+			...manifest.faces[0],
+			sliceIndex: 0,
+			unicodeRange: 'U+41-42',
+			sources: [
+				{
+					filename: 'new-variable-japanese-wght-normal.woff2',
+					format: 'woff2',
+				},
+			],
+		});
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/new-variable@6.0.0/manifest.json`]:
 				Response.json(manifest),
+			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/new-variable@6.0.0-rc.0/manifest.json`]:
+				slicesOnly,
 		});
 		expect(
 			await textSnapshot(
 				'https://fontsource.test/css/new-variable:vf@6.0.0/index.css',
 			),
 		).toMatchSnapshot();
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({
+				'new-variable': { variable: '6.0.0' },
+			}),
+		);
+		const builder = installArtifactBuilderMock(testEnv);
+		const base =
+			'https://fontsource.test/fonts/new-variable:vf@latest/japanese-wght-normal';
+		expect((await textSnapshot(`${base}-8.woff2`)).status).toBe(404);
+		expect(
+			(await textSnapshot(`${base.replace('@latest', '@6.0.0-rc.0')}.woff2`))
+				.status,
+		).toBe(404);
+		expect(builder.buildVersion).not.toHaveBeenCalled();
+		const key = 'new-variable@6.0.0/variable/japanese-wght-normal';
+		builder.buildVersion.mockImplementation(async () => {
+			await testEnv.FONTS.put(`${key}.woff2`, variableWoff2Bytes);
+			await testEnv.FONTS.put(`${key}-7.woff2`, staticWoff2Bytes);
+			return { state: 'ready', buildKey: 'build:new-variable@6.0.0:variable' };
+		});
+		for (const [suffix, bytes] of [
+			['', variableWoff2Bytes],
+			['-7', staticWoff2Bytes],
+		] as const) {
+			await testEnv.FONTS.delete(`${key}${suffix}.woff2`);
+			builder.buildVersion.mockClear();
+			const { response, settle } = await dispatch(`${base}${suffix}.woff2`);
+			expect(response.status).toBe(200);
+			expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+			await settle();
+			expect(builder.buildVersion).toHaveBeenCalledExactlyOnceWith({
+				mode: 'variable',
+				tag: { id: 'new-variable', version: '6.0.0' },
+			});
+		}
 	});
 
 	it.each([
 		['unavailable', () => new Response(null, { status: 404 })],
 		['invalid', () => Response.json({ schemaVersion: 2 })],
+		['wrong-family', () => Response.json(packageManifest)],
 		['failed', () => new Response(null, { status: 500 })],
 	] as const)(
 		'fails closed for a %s manifest instead of inventing legacy CSS',
@@ -293,7 +381,7 @@ describe('cdn routes', () => {
 				variableWoff2Bytes,
 			);
 			await testEnv.FONTS.put(
-				'recursive@5.0.0/download.zip',
+				'downloads/recursive/static-5.0.0/variable-5.0.0.zip',
 				zipSync({
 					'static/recursive-latin-400-normal.woff2': staticWoff2Bytes,
 					'static/recursive-latin-400-normal.woff': new Uint8Array([1]),
@@ -304,7 +392,7 @@ describe('cdn routes', () => {
 				}),
 			);
 			await testEnv.FONTS.put(
-				'abel@5.0.0/download.zip',
+				'downloads/abel/static-5.0.0/variable-none.zip',
 				zipSync({
 					'static/abel-latin-400-normal.woff2': staticWoff2Bytes,
 					'static/abel-latin-400-normal.woff': new Uint8Array([1]),
@@ -344,6 +432,10 @@ describe('cdn routes', () => {
 		});
 
 		it('serves minified CSS aliases', async () => {
+			await testEnv.METADATA.put(
+				KV_KEYS.publishedPackages,
+				JSON.stringify({ familypack: { static: '5.0.0' } }),
+			);
 			const { response, settle } = await dispatch(
 				'https://fontsource.test/css/familypack@latest/latin.min.css',
 			);
@@ -471,21 +563,57 @@ describe('cdn routes', () => {
 	])(
 		'resolves downloads from published packages absent from the catalog: %j',
 		async (versions) => {
-			mockUpstreamResponses({
-				[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/new-math`]:
-					Response.json({
-						versions: versions.static.map((version) => ({ version })),
-					}),
-				[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource-variable/new-math`]:
-					Response.json({
-						versions: versions.variable.map((version) => ({ version })),
-					}),
-			});
+			await testEnv.METADATA.put(
+				KV_KEYS.publishedPackages,
+				JSON.stringify({
+					...publishedPackages,
+					'new-math':
+						versions.static.length || versions.variable.length
+							? { static: versions.static[0], variable: versions.variable[0] }
+							: undefined,
+				}),
+			);
 			expect(
 				await jsonSnapshot('https://fontsource.test/v1/download/new-math'),
 			).toMatchSnapshot();
 		},
 	);
+
+	it('isolates rolling-deployment ZIP builds by destination and sibling versions', () => {
+		const request = {
+			mode: 'download',
+			id: 'abel',
+			staticVersion: '5.0.0',
+		} as const;
+		const pinned = { ...request, pinned: true };
+		expect(
+			new Set([
+				getBuildKey(request),
+				getBuildKey(pinned),
+				getBuildKey({ ...pinned, variableVersion: '5.0.0' }),
+				getBuildKey({ ...pinned, variableVersion: '6.0.0' }),
+			]).size,
+		).toBe(4);
+	});
+
+	it('does not reuse the static-only ZIP when the same version of the variable package becomes available', async () => {
+		const url = 'https://fontsource.test/v1/download/new-math';
+		await testEnv.FONTS.put(
+			'downloads/new-math/static-6.0.0/variable-none.zip',
+			'static only',
+		);
+		expect((await textSnapshot(url)).body).toBe('static only');
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({ 'new-math': { static: '6.0.0', variable: '6.0.0' } }),
+		);
+		expect((await jsonSnapshot(url)).status).toBe(202);
+		await testEnv.FONTS.put(
+			'downloads/new-math/static-6.0.0/variable-6.0.0.zip',
+			'both',
+		);
+		expect((await textSnapshot(url)).body).toBe('both');
+	});
 
 	it('rejects unsafe family identifiers before resolving download packages', async () => {
 		const result = await dispatch(
@@ -498,6 +626,10 @@ describe('cdn routes', () => {
 
 	it('returns accepted while building, then serves the stored download with conditional caching', async () => {
 		const url = 'https://fontsource.test/v1/download/recursive';
+		await testEnv.FONTS.put(
+			'recursive@5.0.0/download.zip',
+			'old static-only zip',
+		);
 		const accepted = await dispatch(url);
 		expect(accepted.response.status).toBe(202);
 		expect(await accepted.response.json()).toEqual({
@@ -511,7 +643,10 @@ describe('cdn routes', () => {
 		const archive = zipSync({
 			LICENSE: new TextEncoder().encode('Example License'),
 		});
-		await testEnv.FONTS.put('recursive@5.0.0/download.zip', archive);
+		await testEnv.FONTS.put(
+			'downloads/recursive/static-5.0.0/variable-5.0.0.zip',
+			archive,
+		);
 		const ready = await dispatch(url);
 		expect(ready.response.status).toBe(200);
 		expect(ready.response.headers.get('Content-Disposition')).toBe(
@@ -575,20 +710,10 @@ describe('cdn routes', () => {
 
 	it('combines independent latest package versions in the canonical download', async () => {
 		installArtifactBuilderMock(testEnv);
-		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/recursive`]: new Response(
-				JSON.stringify({
-					versions: [{ version: '5.0.0' }],
-				}),
-			),
-			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource-variable/recursive`]:
-				new Response(
-					JSON.stringify({
-						versions: [{ version: '1.1.0' }],
-					}),
-				),
-		});
-		clearMetadataCachesForTest();
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({ recursive: { static: '5.0.0', variable: '1.1.0' } }),
+		);
 
 		const accepted = await dispatch(
 			'https://fontsource.test/v1/download/recursive',
@@ -598,7 +723,7 @@ describe('cdn routes', () => {
 		await accepted.settle();
 
 		await testEnv.FONTS.put(
-			'recursive@5.0.0+vf@1.1.0/download.zip',
+			'downloads/recursive/static-5.0.0/variable-1.1.0.zip',
 			zipSync({ LICENSE: new TextEncoder().encode('Example License') }),
 		);
 
@@ -625,7 +750,9 @@ describe('cdn routes', () => {
 			'attachment; filename="recursive.zip"',
 		);
 		expect(
-			await testEnv.FONTS.head('recursive@5.0.0+vf@1.1.0/download.zip'),
+			await testEnv.FONTS.head(
+				'downloads/recursive/static-5.0.0/variable-1.1.0.zip',
+			),
 		).not.toBeNull();
 
 		expect(variableLatestResponse.status).toBe(302);
@@ -646,6 +773,10 @@ describe('cdn routes', () => {
 		});
 		clearMetadataCachesForTest();
 
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({ recursive: { variable: '1.1.0' } }),
+		);
 		const versionResult = await dispatch(
 			'https://fontsource.test/v1/version/recursive',
 		);
@@ -668,7 +799,7 @@ describe('cdn routes', () => {
 		await accepted.settle();
 
 		await testEnv.FONTS.put(
-			'recursive:vf@1.1.0/download.zip',
+			'downloads/recursive/static-none/variable-1.1.0.zip',
 			zipSync({ LICENSE: new TextEncoder().encode('Example License') }),
 		);
 

@@ -7,7 +7,7 @@ import {
 } from '../../../schemas/metadata.ts';
 import { toHttpDate } from '../../../utils/cache.ts';
 import { badRequest, notFound } from '../../../utils/errors.ts';
-import { resolveVersionTag } from '../../font-tag.ts';
+import { sortPublishedVersionsDesc } from '../../font-tag.ts';
 import { buildFontDetail, filterFontIndex } from '../catalog-views.ts';
 import {
 	getFontById,
@@ -70,11 +70,10 @@ export const getFont = async (
 	}
 
 	const lastModified = toHttpDate(font.lastModified);
-	const versions = await getPublishedVersions(id, false);
-	// Variable-only families still expose legacy metadata, without static URLs.
-	const version = versions.length
-		? resolveVersionTag('5', versions)
-		: undefined;
+	// A v6 static release does not supply URLs for a legacy variable sibling.
+	const version = sortPublishedVersionsDesc(
+		await getPublishedVersions(id, false),
+	).find((value) => /^5\.\d+\.\d+$/.test(value));
 
 	return c.json(
 		buildFontDetail(font, version),

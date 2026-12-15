@@ -1,6 +1,6 @@
 import { HTTPException } from 'hono/http-exception';
 
-import { PackageOutputSchema } from './package-output.ts';
+import { matchesPackageScope, PackageOutputSchema } from './package-output.ts';
 
 interface JsDelivrPackageResponse {
 	versions?: Array<{ version: string }>;
@@ -200,7 +200,7 @@ export const fetchPackageOutput = async (
 		const parsed = PackageOutputSchema.safeParse(
 			await fetchCachedJson<unknown>(url, 86400),
 		);
-		if (!parsed.success) {
+		if (!parsed.success || !matchesPackageScope(parsed.data, id, isVariable)) {
 			throw new HTTPException(502, {
 				message: 'Bad Gateway. Invalid package output manifest.',
 			});
