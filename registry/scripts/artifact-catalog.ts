@@ -1,10 +1,13 @@
+import { z } from 'zod';
+
 import { IdSchema } from '../views.ts';
-import { fetchRegistryInput } from './registry-client.ts';
+import { fetchRegistryInput, registryRevision } from './registry-client.ts';
+import { revisionSchema } from './schema.ts';
 
 // UnifontEX's BASE table fails subsetting. Explicit maintenance retests remain possible.
 export const isDefaultArtifact = (id: string) => id !== 'unifontex';
 
-async function fetchFamilyCatalog(origin: string, revision?: string) {
+export async function fetchFamilyCatalog(origin: string, revision?: string) {
 	const url = new URL('/v1/registry/families', origin);
 	if (revision) {
 		url.searchParams.set('revision', revision);
@@ -15,24 +18,29 @@ async function fetchFamilyCatalog(origin: string, revision?: string) {
 	if (!response.ok) {
 		throw new Error(`Registry families: ${response.status}`);
 	}
-	const resolved = response.headers.get('X-Registry-Revision');
-	if (
-		!resolved ||
-		!/^[0-9a-f]{40}$/.test(resolved) ||
-		(revision && resolved !== revision)
-	) {
-		throw new Error('Missing or mismatched registry revision');
-	}
+	const resolved = registryRevision(response, revision);
 	const families: unknown = await response.json();
 	if (!Array.isArray(families) || !families.length) {
 		throw new Error('Empty registry catalog');
 	}
-	return { revision: resolved, families };
+	const catalog = new Set<string>();
+	for (const record of families) {
+		const id = record?.id;
+		if (!IdSchema.safeParse(id).success || catalog.has(id)) {
+			throw new Error(`Invalid registry family: ${id}`);
+		}
+		catalog.add(id);
+	}
+	return {
+		revision: resolved,
+		catalog,
+		eligible: [...catalog].filter(isDefaultArtifact),
+	};
 }
 
 export async function loadArtifactCatalog(origin: string, pinned?: string) {
-	let revision: unknown = pinned;
-	if (revision === undefined) {
+	let snapshot: unknown = { revision: pinned };
+	if (pinned === undefined) {
 		const pointer = await fetchRegistryInput(
 			new URL('/v1/registry/revision', origin),
 			{
@@ -42,31 +50,11 @@ export async function loadArtifactCatalog(origin: string, pinned?: string) {
 		if (!pointer.ok) {
 			throw new Error(`Registry pointer: ${pointer.status}`);
 		}
-		const value: unknown = await pointer.json();
-		revision =
-			value && typeof value === 'object' && 'revision' in value
-				? value.revision
-				: undefined;
+		snapshot = await pointer.json();
 	}
-	if (typeof revision !== 'string' || !/^[0-9a-f]{40}$/.test(revision)) {
+	const parsed = z.object({ revision: revisionSchema }).safeParse(snapshot);
+	if (!parsed.success) {
 		throw new Error('Invalid registry revision');
 	}
-	const { families } = await fetchFamilyCatalog(origin, revision);
-	const catalog = new Set<string>();
-	for (const record of families) {
-		const id = record?.id;
-		if (
-			typeof id !== 'string' ||
-			!IdSchema.safeParse(id).success ||
-			catalog.has(id)
-		) {
-			throw new Error(`Invalid registry family: ${id}`);
-		}
-		catalog.add(id);
-	}
-	return {
-		revision,
-		catalog,
-		eligible: [...catalog].filter(isDefaultArtifact),
-	};
+	return fetchFamilyCatalog(origin, parsed.data.revision);
 }

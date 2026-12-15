@@ -13,7 +13,7 @@ import {
 	PreparedArtifactSchema,
 	preparedArtifactPrefix,
 } from '../../api/shared/prepared-artifacts.ts';
-import { RegistryFamiliesSchema } from '../views.ts';
+import { fetchFamilyCatalog } from './artifact-catalog.ts';
 import {
 	type BuildInputs,
 	loadBuildSnapshot,
@@ -25,7 +25,6 @@ import {
 	PROFILE,
 } from './build/prepared-output.ts';
 import { sha256 } from './content.ts';
-import { fetchRegistryInput } from './registry-client.ts';
 import { readJson } from './shared.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -133,26 +132,9 @@ export async function buildArtifacts(
 	const registryUrl = options.registryUrl ?? 'https://api.fontsource.org';
 	let revision = options.revision;
 	if (!ids.length) {
-		const url = new URL('/v1/registry/families', registryUrl);
-		if (revision) {
-			url.searchParams.set('revision', revision);
-		}
-		const response = await fetchRegistryInput(url);
-		if (!response.ok) {
-			throw new Error(`Registry families: ${response.status}`);
-		}
-		const resolved = response.headers.get('X-Registry-Revision');
-		if (
-			!resolved ||
-			!/^[0-9a-f]{40}$/.test(resolved) ||
-			(revision && resolved !== revision)
-		) {
-			throw new Error('Missing or mismatched registry revision');
-		}
-		revision = resolved;
-		ids = RegistryFamiliesSchema.parse(await response.json()).map(
-			(family) => family.id,
-		);
+		const catalog = await fetchFamilyCatalog(registryUrl, revision);
+		revision = catalog.revision;
+		ids = catalog.eligible;
 	}
 	const definitions: SubsetCache = new Map();
 	const processor = await processorIdentity();
