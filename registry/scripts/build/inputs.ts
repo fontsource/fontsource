@@ -8,13 +8,14 @@ import {
 	RegistrySubsetSchema,
 } from '../../views.ts';
 import { sha256 } from '../content.ts';
-import { fetchRegistryInput } from '../registry-client.ts';
+import { fetchRegistryInput, registryRevision } from '../registry-client.ts';
+import { revisionSchema } from '../schema.ts';
 
 type Subset = ReturnType<typeof RegistrySubsetSchema.parse>;
 export type SubsetCache = Map<string, Promise<Subset>>;
 
 const SnapshotSchema = z.object({
-	revision: z.string().regex(/^[0-9a-f]{40}$/),
+	revision: revisionSchema,
 	families: z.array(RegistryFamilyDetailSchema),
 	subsets: z.record(z.string(), RegistrySubsetSchema),
 });
@@ -77,17 +78,7 @@ export async function loadBuildSnapshot(
 		});
 		if (!response.ok)
 			throw new Error(`${url}: ${response.status} ${response.statusText}`);
-		if (metadata) {
-			const resolved = response.headers.get('X-Registry-Revision');
-			if (
-				!resolved ||
-				!/^[0-9a-f]{40}$/.test(resolved) ||
-				(revision && resolved !== revision)
-			) {
-				throw new Error(`${url}: missing or mismatched registry revision`);
-			}
-			revision = resolved;
-		}
+		if (metadata) revision = registryRevision(response, revision);
 		return response;
 	};
 
@@ -122,7 +113,7 @@ export async function loadBuildSnapshot(
 			subsets[definition] = await pending;
 		}
 	}
-	if (!revision || !/^[0-9a-f]{40}$/.test(revision))
+	if (!revision)
 		throw new Error('Invalid registry revision');
 
 	const snapshot = { revision, families: [family], subsets };

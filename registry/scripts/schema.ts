@@ -10,7 +10,7 @@ export const familyProviderSchema = z.enum([
 	'google-icons',
 	'fontsource',
 ]);
-const revisionSchema = z.string().regex(/^[0-9a-f]{40}$/);
+export const revisionSchema = z.string().regex(/^[0-9a-f]{40}$/);
 const sha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
 const dateSchema = z.iso.date();
 const finiteNumberSchema = z.number().finite();

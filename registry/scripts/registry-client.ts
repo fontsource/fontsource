@@ -1,5 +1,17 @@
 import ky, { isNetworkError } from 'ky';
 
+import { revisionSchema } from './schema.ts';
+
+export function registryRevision(response: Response, expected?: string) {
+	const revision = revisionSchema.safeParse(
+		response.headers.get('X-Registry-Revision'),
+	);
+	if (!revision.success || (expected && revision.data !== expected)) {
+		throw new Error('Missing or mismatched registry revision');
+	}
+	return revision.data;
+}
+
 const registry = ky.create({
 	timeout: false,
 	throwHttpErrors: false,
