@@ -57,10 +57,10 @@ existing KV metadata refresh. It contains only verified static/variable package
 versions. Merge the Font Files producer and its initial index before deploying
 this consumer. Failed refreshes preserve the stored index.
 
-`GET /v1/packages/:id/:kind/:version` reads an exact V6 package's manifest and
-frozen registry metadata (`kind` is `static` or `variable`). It does not depend on
-the index: the producer uses this endpoint to verify output before promoting it.
-Registry membership describes source availability, not npm publication.
+`GET /v1/packages/:id/:kind/:version` verifies an exact v6 package's compact
+`metadata.json` against its manifest and requested scope (`static` or `variable`).
+The endpoint does not require promotion. Full registry details belong to prepared
+previews, not published packages. Deploy the website reader before this API change.
 
 ### How the catalog fits together
 

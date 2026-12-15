@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+import limitConcur from 'limit-concur';
 import type { z } from 'zod';
 
 import { RegistryFamiliesSchema } from '../../../../../../registry/views.ts';
@@ -8,43 +9,59 @@ import type {
 	FontPackageResponseSchema,
 } from '../../../schemas/metadata.ts';
 import { readRegistryView } from '../../registry/handler.ts';
-import { getFontById, getPublishedPackages } from '../store.ts';
+import { getFontIndex, getPublishedPackages } from '../store.ts';
+import { readPackageMetadata } from './output.ts';
 
 /** Resolve only promoted packages, preserving the existing variable preference. */
 export const resolveFontPackages = async (
 	c: Context<AppEnv>,
-	{ ids, includeRegistry }: z.infer<typeof FontPackageRequestSchema>,
+	{
+		ids: requestedIds,
+		includeRegistry,
+	}: z.infer<typeof FontPackageRequestSchema>,
 ): Promise<Response> => {
 	const [published, families] = await Promise.all([
 		getPublishedPackages(c),
-		readRegistryView(c, 'families.json', RegistryFamiliesSchema),
+		includeRegistry
+			? readRegistryView(c, 'families.json', RegistryFamiliesSchema)
+			: [],
 	]);
-	const summariesById = new Map(families.map((family) => [family.id, family]));
-	const items: z.infer<typeof FontPackageResponseSchema>['items'] = [];
-	const failedIds: string[] = [];
-	for (const id of new Set(ids)) {
-		const summary = summariesById.get(id);
-		const entry = published[id];
-		const version = entry?.variable ?? entry?.static;
-		// A few published V5 families predate the source registry.
-		const familyName =
-			summary?.family ??
-			(version && Number(version.split('.')[0]) < 6
-				? (await getFontById(c, id))?.family
-				: undefined);
-		if (!familyName || !version) {
-			failedIds.push(id);
-			continue;
+	const summaries = new Map(families.map((family) => [family.id, family]));
+	let legacy: ReturnType<typeof getFontIndex> | undefined;
+	const ids = [...new Set(requestedIds)];
+	const resolve = limitConcur(6, async (id: string) => {
+		const versions = published[id];
+		const version = versions?.variable ?? versions?.static;
+		if (!version) {
+			return;
 		}
-		const variable = Boolean(entry.variable);
-		items.push({
+		const variable = Boolean(versions.variable);
+		let family: string | undefined;
+		if (Number.parseInt(version, 10) >= 6) {
+			family = (
+				await readPackageMetadata(id, version, variable).catch(() => undefined)
+			)?.family;
+		} else {
+			legacy ??= getFontIndex(c);
+			family =
+				(await legacy).find((font) => font.id === id)?.family ??
+				summaries.get(id)?.family;
+		}
+		if (!family) {
+			return;
+		}
+		return {
 			id,
 			packageName: `@fontsource${variable ? '-variable' : ''}/${id}`,
 			packageVersion: version,
-			versions: entry,
-			registry: includeRegistry ? summary : undefined,
-			fontFamily: variable ? `${familyName} Variable` : familyName,
-		});
-	}
+			versions,
+			registry: summaries.get(id),
+			fontFamily: variable ? `${family} Variable` : family,
+		};
+	});
+	const results = await Promise.all(ids.map((id) => resolve(id)));
+	const items: z.infer<typeof FontPackageResponseSchema>['items'] =
+		results.filter((item) => item !== undefined);
+	const failedIds = ids.filter((_, index) => !results[index]);
 	return c.json({ items, failedIds });
 };

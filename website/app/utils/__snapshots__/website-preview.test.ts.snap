@@ -1,51 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`can load either exact package response while the API rolls over 1`] = `
-{
-  "metadata": {
-    "category": "serif",
-    "defSubset": "full",
-    "family": "New Math",
-    "id": "new-math",
-    "lastModified": "2026-01-01",
-    "source": "",
-    "styles": [
-      "normal",
-    ],
-    "variable": false,
-    "version": "6.0.0",
-    "weightRange": undefined,
-    "weights": [
-      500,
-    ],
-  },
-  "stylesheet": "https://cdn.jsdelivr.net/npm/@fontsource/new-math@6.0.0/index.css",
-}
-`;
-
-exports[`can load either exact package response while the API rolls over 2`] = `
-{
-  "metadata": {
-    "category": "serif",
-    "defSubset": "full",
-    "family": "New Math",
-    "id": "new-math",
-    "lastModified": "2026-01-01",
-    "source": "",
-    "styles": [
-      "normal",
-    ],
-    "variable": false,
-    "version": "6.0.0",
-    "weightRange": undefined,
-    "weights": [
-      500,
-    ],
-  },
-  "stylesheet": "https://cdn.jsdelivr.net/npm/@fontsource/new-math@6.0.0/index.css",
-}
-`;
-
 exports[`pins historical installs across all package managers 1`] = `
 [
   {
@@ -65,4 +19,28 @@ exports[`pins historical installs across all package managers 1`] = `
     "value": "bun",
   },
 ]
+`;
+
+exports[`uses the shipped name and manifest only for the v6 scope of a mixed family 1`] = `
+{
+  "metadata": {
+    "category": "serif",
+    "defSubset": "full",
+    "family": "New Math",
+    "id": "new-math",
+    "lastModified": "2026-01-01",
+    "source": "",
+    "styles": [
+      "normal",
+    ],
+    "variable": true,
+    "version": "6.0.0",
+    "weightRange": undefined,
+    "weights": [
+      500,
+    ],
+  },
+  "stylesheet": "https://cdn.jsdelivr.net/npm/@fontsource-variable/new-math@5.2.1/index.css",
+  "variableFamily": "Legacy Math",
+}
 `;

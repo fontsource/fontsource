@@ -277,7 +277,35 @@ describe('metadata routes', () => {
 		expect(body).toEqual({ state: 'building', version: '5.0.0' });
 	});
 
-	it('resolves standard packages for multiple font families', async () => {
+	it('resolves saved sets using the exact promoted CSS family, not the current registry name', async () => {
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/metadata.json`]:
+				Response.json({
+					schemaVersion: 1,
+					id: 'new-math',
+					family: 'Original Math',
+					provider: 'other',
+					category: 'serif',
+					variable: false,
+					weights: [400],
+					styles: ['normal'],
+					subsets: ['full'],
+					defaultSubset: 'full',
+				}),
+			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/variable-only@6.0.1/metadata.json`]:
+				Response.json({
+					schemaVersion: 1,
+					id: 'variable-only',
+					family: 'Variable Only',
+					provider: 'other',
+					category: 'serif',
+					variable: true,
+					weights: ['100 900'],
+					styles: ['normal'],
+					subsets: ['full'],
+					defaultSubset: 'full',
+				}),
+		});
 		const { response, settle } = await dispatch(
 			new Request('https://fontsource.test/v1/font-packages', {
 				method: 'POST',
@@ -318,7 +346,7 @@ describe('metadata routes', () => {
 					id: 'new-math',
 					packageName: '@fontsource/new-math',
 					packageVersion: '6.0.0',
-					fontFamily: 'New Math',
+					fontFamily: 'Original Math',
 					versions: { static: '6.0.0' },
 				},
 				{

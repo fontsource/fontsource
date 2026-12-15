@@ -66,7 +66,7 @@ it('loads a prepared family page while its install version is still v5', async (
 	expect(page.previewStylesheet).toBe(`https://api.fontsource.org${url}`);
 });
 
-it('can load either exact package response while the API rolls over', async () => {
+it('uses the shipped name and manifest only for the v6 scope of a mixed family', async () => {
 	const id = 'new-math';
 	const family = 'New Math';
 	const manifest = {
@@ -77,35 +77,25 @@ it('can load either exact package response while the API rolls over', async () =
 		id,
 		family: 'Renamed upstream',
 	});
-	const rich = {
+	vi.mocked(getFont, { partial: true }).mockResolvedValue({
 		id,
-		family,
-		classifications: ['slab-serif' as const],
-		license: { id: 'OFL-1.1', attribution: 'New Math Authors' },
-		distribution: {
-			characters: { type: 'subsets' as const, defaultSubset: 'latin' },
-		},
-	};
-	const compact = {
-		id,
-		family,
-		category: 'serif',
-		defaultSubset: 'full',
-	} as const;
-	for (const metadata of [rich, compact]) {
-		vi.mocked(getPackageOutput, {
-			partial: true,
-			deep: true,
-		}).mockResolvedValueOnce({
-			metadata,
-			manifest,
-		});
-		const page = await loadFontUsePage(id, request.signal, { static: '6.0.0' });
-		expect({
-			metadata: page.metadata,
-			stylesheet: page.previewStylesheet,
-		}).toMatchSnapshot();
-	}
+		family: 'Legacy Math',
+	});
+	vi.mocked(getPackageOutput, { partial: true, deep: true }).mockResolvedValue({
+		metadata: { id, family, category: 'serif', defaultSubset: 'full' },
+		manifest,
+	});
+	const page = await loadFontUsePage(id, request.signal, {
+		static: '6.0.0',
+		variable: '5.2.1',
+	});
+	expect(page.packages.static?.manifest).toEqual(manifest);
+	expect(page.packages.variable?.manifest).toBeUndefined();
+	expect({
+		metadata: page.packages.static?.metadata,
+		variableFamily: page.packages.variable?.metadata.family,
+		stylesheet: page.previewStylesheet,
+	}).toMatchSnapshot();
 });
 
 it('pins historical installs across all package managers', () => {
