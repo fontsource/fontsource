@@ -1,0 +1,1 @@
+Bastien Sozeau gave Lil Grotesk a geometric skeleton with almost circular bowls. The slightly playful proportions are most apparent in short lines, where the round letters repeat across a poster or a wordmark.

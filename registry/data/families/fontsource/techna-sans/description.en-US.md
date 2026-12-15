@@ -1,0 +1,1 @@
+Carl Enlund drew Techna Sans with headlines in mind. The single Regular cut has the heft of a bold face, with little contrast between strokes. Sharp endings interrupt the round forms of its partly geometric alphabet.

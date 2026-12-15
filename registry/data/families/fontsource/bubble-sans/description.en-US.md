@@ -1,0 +1,1 @@
+Bubble Sans takes its cue from the hand lettering in comic books of the early 2000s. Its capital forms keep an even voice across speech bubbles, with small variations in the strokes suggesting the movement of the pen.

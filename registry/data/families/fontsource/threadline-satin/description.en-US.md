@@ -1,0 +1,1 @@
+Threadline Satin draws its strokes with the close-set threads of a satin stitch. The fill gives the letters a more continuous outline than Threadline Running, helping Regular and Bold stay clear at modest sizes.

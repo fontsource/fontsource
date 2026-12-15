@@ -1,0 +1,1 @@
+Ertekin Erdin began sketching Nafile in Barcelona, drawing on Gothic architecture, Catalan modernism and arabesque ornament. The letters can stretch from tightly condensed to broad and open, with a separate control for the weight of the strokes.

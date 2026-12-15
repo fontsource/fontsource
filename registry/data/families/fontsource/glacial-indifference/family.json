@@ -476,10 +476,10 @@
 	"provenance": {
 		"directory": "sources/glacial-indifference",
 		"repository": "fontsource/font-files",
-		"revision": "1d6372613bca85450339fbd94c1aa64eacecd519",
+		"revision": "217d4e04b2042c60a925f86f0f2616db0af34295",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-15",
 	"sources": [
 		{
 			"inspection": {

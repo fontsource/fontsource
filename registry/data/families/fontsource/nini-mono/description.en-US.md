@@ -1,0 +1,1 @@
+Sayantan Roy widened narrow letters and added serifs to forms such as i and l to fill the fixed cells of Nini Mono. Where several strokes crowd together in m and w, the pen gets thinner to leave room for the gaps.

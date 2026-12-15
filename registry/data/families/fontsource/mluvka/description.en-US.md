@@ -1,0 +1,1 @@
+Jiří Krblich reworked the proportions and stroke contrast of Plus Jakarta Sans for Mluvka. The third edition adjusts the rhythm of the letters in running text and stretches from ExtraLight to Black on a continuous weight axis.

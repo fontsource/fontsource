@@ -1,0 +1,1 @@
+Open counters and a slashed zero help distinguish similar shapes in aluck Ultralegible. Its designers matched the weight of the Cyrillic strokes to the Latin and added serifs to the Ukrainian І and Ї to set them apart from simple vertical lines.

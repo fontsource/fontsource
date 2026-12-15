@@ -1,0 +1,1 @@
+Thanos Poulakidas drew Aldot with Greek and Latin text in mind. Its moderate stroke contrast sits between old-style and transitional serifs, and the varying heights of the old-style figures follow the rhythm of lowercase letters.

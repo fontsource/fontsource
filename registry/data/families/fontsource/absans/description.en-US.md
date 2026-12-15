@@ -1,0 +1,1 @@
+Valerio Monopoli drew Absans for everyday communication, looking back to the grotesques of the early twentieth century. Small irregularities in the shapes of the letters break up the even rhythm of the single Regular weight.

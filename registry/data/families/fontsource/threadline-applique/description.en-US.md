@@ -1,0 +1,1 @@
+Threadline Applique borrows the sewn edges of fabric shapes laid on top of another cloth. In both Regular and Bold, the detail follows the edges of the letters rather than filling them with a woven pattern.

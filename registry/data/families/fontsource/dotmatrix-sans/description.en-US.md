@@ -1,0 +1,1 @@
+DotMatrix Sans switches the printer to proportional spacing. Narrow letters take up less room than wide ones, giving paragraphs a more varied rhythm while keeping the slightly irregular rows of dots in DotMatrix Mono.

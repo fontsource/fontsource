@@ -1,0 +1,1 @@
+Dev Chauhan designed Curto Serif for editorial titles and brand lettering. Its upright and italic alphabets share a continuous range from Regular to Bold, so a title can change direction for emphasis without changing weight.

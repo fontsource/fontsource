@@ -1,0 +1,1 @@
+Threadline Plain is the quietest member of Shravanpuri Goswami’s family of stitched lettering. Its simple strokes keep short labels clear at the small sizes where the loops and woven textures of the other designs can get lost.

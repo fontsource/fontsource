@@ -1,0 +1,1 @@
+Ahmi Darrow built Remedy Sans for RemedyOS from geometric strokes with rounded ends. Five weights include a Semilight cut between Light and Regular, giving the letters a finer line without going all the way down to Light.

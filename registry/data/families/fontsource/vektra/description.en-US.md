@@ -1,0 +1,1 @@
+Vektra builds science-fiction lettering from a single flat-ended stroke. Semicircles joined by straight sides give the round capitals the outline of a running track, while triangular forms break up the curves.

@@ -1,0 +1,1 @@
+Ortica Linear pairs the flowing curves of a calligraphic serif with sharply pointed stroke endings. The contrast is clearest in Light, where the fine strokes make the points look almost like thorns. Benedetta Bovani drew it as a companion to the straight-sided Ortica Angular.

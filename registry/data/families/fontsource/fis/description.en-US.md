@@ -1,0 +1,1 @@
+Fis recreates the narrow white gaps between rows on a thermal receipt. Serkan Kösemek doubled the resolution of the Modul grid to smooth the steps on curves and diagonals. Most letters occupy a 16-dot cell, with extra room for wide ligatures and symbols.

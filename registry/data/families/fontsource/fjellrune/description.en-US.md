@@ -1,0 +1,1 @@
+Fjellrune borrows the angular strokes of carved runestones for its Latin letters and Elder Futhark runes. With ligatures enabled, angle brackets around one to three initials turn into an octagonal shield enclosing the letters.

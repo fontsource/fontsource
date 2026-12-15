@@ -1,0 +1,1 @@
+Stefan Schmidt drew DotMatrix Code on the grid of the nine-pin print head in an Epson FX-80. Programming ligatures join arrows and comparison operators while keeping the characters in their original cells, so adjacent columns stay aligned.

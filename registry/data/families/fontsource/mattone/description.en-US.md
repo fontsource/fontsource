@@ -1,0 +1,1 @@
+Mattone began as a display face in 2017. Nunzio Mazzaferro kept its wide letters and emphatically round curves when he redrew it in 2021, adjusting the design for longer passages and smaller sizes. The curves are especially prominent in the Black weight.
