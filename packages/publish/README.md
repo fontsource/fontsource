@@ -20,6 +20,13 @@ placeholder such as `0.0.0-stage`, rerun `bun run published --pending` in a clea
 v5 font-files checkout and review the verified versions before updating the index.
 Text-only proposal review does not require an index.
 
+[Catalog Update](../../registry/README.md#publish-font-packages) can also call this
+dry run after building web artifacts. It passes `--expect-revision <sha>` to reject
+a different live snapshot before packing. This is a check, not an override. If a
+pinned artifact is missing after a processor change, finish the matching artifact
+build rather than using an older preview. Review the `font-release-attempt-N`
+artifact for the successful run attempt.
+
 Review `release/manifest.json` for exclusions, unchanged packages, versions
 and destinations. The exact npm
 archives are in `release/tarballs/{static,variable}`. Use a new `--out` for each run.
