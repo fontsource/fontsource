@@ -5,7 +5,21 @@ description: Configure Dart Sass package imports for Fontsource font packages.
 
 # Introduction
 
-When using Fontsource in a Sass/SCSS project, you will need to configure your Sass compiler to resolve the [`pkg:`](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls) import directive to resolve the font stylesheets from the NPM package.
+For standard stylesheets, [import the CSS from your application entry file](/docs/getting-started/install). Sass can inline a package stylesheet without rebasing its relative `./files/` URLs, leaving the fonts out of the build.
+
+## V6 entrypoints
+
+For Sass customization, install `@fontsource-utils/scss` with your v6 font package. The `entrypoint` mixin uses actual faces in the order recorded by `manifest.json`.
+
+```scss
+@use "pkg:@fontsource-utils/scss" as fs;
+@use "pkg:@fontsource/open-sans/scss" as font;
+
+@include fs.entrypoint(font.$metadata);
+@include fs.entrypoint(font.$metadata, "700.css");
+```
+
+Choose a stylesheet listed in the installed package. Check that the bundler emits the WOFF2 files. If you copy the files yourself, set `$directory` to the public URL of their directory.
 
 ## Configuration
 
@@ -26,28 +40,15 @@ If you are using the JavaScript API to compile your Sass files, you can use the 
 ```js
 const sass = require('sass');
 
-sass.compileString('@use "pkg:@fontsource-variable/roboto', {
+sass.compileString('@use "pkg:@fontsource-variable/roboto/scss" as roboto;', {
   importers: [new sass.NodePackageImporter()]
 });
 ```
 
-### Direct URLs
+## V5 packages
 
-If you cannot use the `pkg:` import directive, you can still import the Fontsource stylesheets using the direct URI to the CSS file. Here's an example of importing the Open Sans font using the direct URL:
-
-```scss
-// Adjust path as necessary.
-@use "../node_modules/@fontsource-utils/src/mixins.scss" as fontsource;
-@use "../node_modules/@fontsource-variable/recursive/scss/metadata.scss" as recursive;
-```
-
-## Usage
-
-Once configured, you can import Fontsource stylesheets using the `@use` rule in your Sass/SCSS files.
+The older mixins expect the v5 metadata map and reject v6 packages.
 
 - [Import Stylesheets](/docs/getting-started/sass-import)
-
-For more advanced usage, you can use the mixins to generate a highly customizable CSS file for your font.
-
 - [Faces Mixin](/docs/getting-started/faces-mixin)
 - [Generator Mixin](/docs/getting-started/generator-mixin)
