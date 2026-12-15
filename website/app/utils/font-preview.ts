@@ -4,6 +4,7 @@ import {
 } from '@fontsource-utils/core/css';
 
 import type { GetFontResponse } from '../generated/api';
+import type { FontPageMetadata } from './font-package';
 import type { RegistryFamily, RegistrySource } from './registry';
 
 type FontPreviewIdentity = Pick<GetFontResponse, 'family' | 'id' | 'variable'>;
@@ -30,9 +31,16 @@ export const getDefaultRegistryPreviewSource = (registry: RegistryFamily) =>
 	registry.sources.find(({ sha256 }) => sha256 === registry.previewSource);
 
 export const getFamilyWeightLabel = (
-	{ variable, weights }: Pick<GetFontResponse, 'variable' | 'weights'>,
+	{
+		variable,
+		weights,
+		weightRange,
+	}: Pick<FontPageMetadata, 'variable' | 'weights' | 'weightRange'>,
 	weight?: RegistrySource['weight'],
 ) => {
+	if (variable && weightRange) {
+		return `Weights ${weightRange}`;
+	}
 	if (variable && typeof weight === 'object') {
 		return `Weights ${weight.min}–${weight.max}`;
 	}

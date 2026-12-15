@@ -1,34 +1,44 @@
+import { redirect } from 'react-router';
+
 import {
+	type GetFontResponse,
 	type GetPackageOutputResponse,
+	type GetRegistryFamilyResponse,
 	getFont,
 	getFontStats,
 	getPackageOutput,
 	getRegistryFamily,
 	getRegistryFamilySymbols,
 	getRegistrySourceCapabilities,
-	getRegistrySubset,
 	getVariableFont,
 	type ListPublishedPackagesResponse,
 	listPublishedPackages,
 	listRegistryLanguages,
 } from '@/generated/api';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
-import type { FontPackage } from '@/utils/font-package';
+import type { FontManifest, FontPackage } from '@/utils/font-package';
 import {
 	loadOptionalRegistryData,
 	loadRequiredRegistryData,
 } from '@/utils/registry-request.server';
+import {
+	describePackage,
+	type PackageMetadata,
+} from '../../../api/shared/package-metadata';
 import { loadPreparedPreview } from './prepared-preview.server';
 
 const presentOutput = (
-	output: Pick<GetPackageOutputResponse, 'metadata' | 'manifest'>,
+	output: {
+		metadata: PackageMetadata | GetRegistryFamilyResponse;
+		manifest: GetPackageOutputResponse['manifest'];
+	},
 	kind: 'static' | 'variable',
 	version: string,
 	variableAvailable: boolean,
 ): FontPackage => {
 	const family = output.metadata;
 	// OpenAPI renders template-literal font styles as string; API validates this schema.
-	const manifest = output.manifest as NonNullable<FontPackage['manifest']>;
+	const manifest = output.manifest as FontManifest;
 	const faces = manifest.faces;
 	const variable =
 		kind === 'variable'
@@ -49,11 +59,8 @@ const presentOutput = (
 					),
 				}
 			: undefined;
-	const category =
-		family.classifications
-			.map((value) => (value === 'slab-serif' ? 'serif' : value))
-			.find((value) => value !== 'symbols') ??
-		(family.symbols?.inputModes.includes('name-ligature') ? 'icons' : 'other');
+	const { category, defaultSubset } =
+		'category' in family ? family : describePackage(family, manifest);
 	return {
 		version,
 		manifest,
@@ -62,6 +69,9 @@ const presentOutput = (
 			id: family.id,
 			family: family.family,
 			category,
+			weightRange: variable?.axes.wght
+				? `${variable.axes.wght.min}–${variable.axes.wght.max}`
+				: undefined,
 			weights: [
 				...new Set(
 					faces.flatMap((face) =>
@@ -76,14 +86,11 @@ const presentOutput = (
 				),
 			],
 			styles: [...new Set(faces.map((face) => face.style))],
-			defSubset:
-				family.distribution.characters.type === 'subsets'
-					? family.distribution.characters.defaultSubset
-					: faces[0].subset,
+			defSubset: defaultSubset,
 			variable: variableAvailable,
 			version,
-			lastModified: family.sourceModified,
-			source: family.project?.repository ?? '',
+			lastModified: manifest.sourceModified,
+			source: 'project' in family ? (family.project?.repository ?? '') : '',
 		},
 	};
 };
@@ -103,12 +110,19 @@ const loadFontUsePage = async (
 ) => {
 	const options = { signal };
 	versions ??= await loadVersions(id, signal);
-	const registry = await loadRequiredRegistryData(
+	// A verified legacy package can outlive its source registry entry.
+	const loadRegistry = Object.values(versions).some(
+		(version) => version && Number.parseInt(version, 10) >= 6,
+	)
+		? loadRequiredRegistryData
+		: loadOptionalRegistryData;
+	const registry = await loadRegistry(
 		getRegistryFamily({ id }, options),
 		signal,
 		'Font registry record',
 	);
 	const variableAvailable = Boolean(versions.variable);
+	let legacyDetail: Promise<GetFontResponse> | undefined;
 	const loadPackage = async (
 		kind: 'static' | 'variable',
 		version?: string,
@@ -117,27 +131,29 @@ const loadFontUsePage = async (
 			return;
 		}
 		if (Number(version.split('.')[0]) < 6) {
-			const { variants: _variants, ...legacy } = await getFont({ id }, options);
+			legacyDetail ??= getFont({ id }, options);
+			const {
+				variants: _variants,
+				unicodeRange,
+				...metadata
+			} = await legacyDetail;
+			// Tabs opened before the manifest-only UI still read these loader fields
+			// when navigating to Custom CSS. Don't send the full variants inventory.
+			const legacy = { subsets: metadata.subsets, unicodeRange };
 			const variable =
 				kind === 'variable'
-					? await getVariableFont({ id }, options)
+					? await loadOptionalRegistryData(
+							getVariableFont({ id }, options),
+							signal,
+							'Variable font axes',
+						)
 					: undefined;
-			const characters = registry.distribution.characters;
-			const subsetDefinitions =
-				characters.type === 'subsets' &&
-				characters.slicing &&
-				characters.slicingSubset
-					? [
-							{
-								...(await getRegistrySubset(
-									{ id: characters.slicing },
-									options,
-								)),
-								id: characters.slicingSubset,
-							},
-						]
-					: [];
-			return { version, legacy, metadata: legacy, variable, subsetDefinitions };
+			return {
+				version,
+				legacy,
+				variable,
+				metadata: { ...metadata, version, variable: variableAvailable },
+			};
 		}
 		const output = await getPackageOutput({ id, kind, version }, options);
 		return presentOutput(output, kind, version, variableAvailable);
@@ -157,7 +173,7 @@ const loadFontUsePage = async (
 		registry,
 		packages: { static: staticPackage, variable: variablePackage },
 		previewStylesheet: getJsDelivrPackageUrl(
-			`@fontsource${variablePackage ? '-variable' : ''}/${id}`,
+			`@fontsource${selected === variablePackage ? '-variable' : ''}/${id}`,
 			selected.version,
 			'index.css',
 		),
@@ -170,7 +186,16 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 	const kind = versions.variable ? 'variable' : 'static';
 	const { prepared } = await loadPreparedPreview(id, kind, signal);
 	if (!prepared) {
-		return loadFontUsePage(id, signal, versions);
+		const page = await loadFontUsePage(id, signal, versions);
+		if (!page.registry) {
+			throw redirect(`/fonts/${encodeURIComponent(id)}/use?tab=web`);
+		}
+		// The variable stylesheet still declares the Variable family without axis details.
+		const variable =
+			kind === 'variable' && !page.variable
+				? { family: page.metadata.family, axes: {} }
+				: page.variable;
+		return { ...page, variable, registry: page.registry };
 	}
 	const version = versions[kind];
 	if (!version) {

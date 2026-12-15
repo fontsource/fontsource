@@ -7,10 +7,11 @@ import classes from './PackageManagerCode.module.css';
 
 export interface PackageManagerProps {
 	cmd: string;
+	exact?: boolean;
 }
 
-export const PackageManagerCode = ({ cmd }: PackageManagerProps) => {
-	const commands = getPackageManagerCommands(cmd);
+export const PackageManagerCode = ({ cmd, exact }: PackageManagerProps) => {
+	const commands = getPackageManagerCommands(cmd, exact);
 
 	const [packageManager, setPackageManager] = usePackageManager('npm');
 

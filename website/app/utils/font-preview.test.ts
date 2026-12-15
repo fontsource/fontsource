@@ -42,6 +42,15 @@ describe('getFamilyWeightLabel', () => {
 		}
 	});
 
+	it('prefers the installed package range over a newer preview source', () => {
+		expect(
+			getFamilyWeightLabel(
+				{ variable: true, weights: [400], weightRange: '300–800' },
+				{ min: 100, max: 900, default: 400 },
+			),
+		).toBe('Weights 300–800');
+	});
+
 	it('counts fixed weights even when another axis is variable', () => {
 		expect(getFamilyWeightLabel({ variable: true, weights: [400] }, 400)).toBe(
 			'1 weight',
