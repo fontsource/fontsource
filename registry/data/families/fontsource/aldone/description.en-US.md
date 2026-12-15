@@ -1,0 +1,1 @@
+Pietro Gregorini took inspiration from the lettering of Italian type designer Aldo Novarese for Aldone. Its five weights share a compact set of Latin letters, digits and punctuation drawn with little contrast between strokes.

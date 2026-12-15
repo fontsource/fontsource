@@ -1,0 +1,1 @@
+Voskresensky pairs early East Slavic manuscript lettering with archaic Znamenny chant notation. Nikita Simmons drew the Cyrillic after the Voskresensky Hirmologion, and Aleksandr Andreev studied photographs of medieval chant books for the musical signs.

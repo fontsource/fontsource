@@ -1,0 +1,1 @@
+Aporetic Serif Mono uses slab serifs to fill the space around narrow letters in a fixed cell. It shares its rounded curves and restrained italics with the other faces in Protesilaos Stavrou’s adaptation of Iosevka.

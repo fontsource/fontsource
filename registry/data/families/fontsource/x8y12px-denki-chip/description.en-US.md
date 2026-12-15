@@ -1,0 +1,1 @@
+Denki Chip sets chunky Japanese lettering on a pixel grid. The kanji take a little more room than the hiragana and katakana, giving a line of mixed text an uneven rhythm. The font also supports vertical setting.

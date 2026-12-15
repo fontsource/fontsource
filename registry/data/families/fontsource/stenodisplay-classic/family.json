@@ -1,0 +1,55 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Kaoffie",
+	"family": "Stenodisplay Classic",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright 2021, Kaoffie",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/Kaoffie/steno_font/bbfc2cd0d33bf32564ee4540d5441059dc0b33e0/LICENSE.md"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://github.com/Kaoffie/steno_font",
+		"revision": "bbfc2cd0d33bf32564ee4540d5441059dc0b33e0"
+	},
+	"provenance": {
+		"directory": "sources/stenodisplay-classic",
+		"repository": "fontsource/font-files",
+		"revision": "6400fc0641b09bf53bf96daf32fa216f723ccd65",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-15",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 41,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"liga"
+					]
+				},
+				"fontVersion": "Version 2.0",
+				"glyphs": 103,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0023, U+002A, U+002D, U+002F-0039, U+0041-005A",
+				"weight": 400
+			},
+			"path": "sources/stenodisplay-classic/files/Stenodisplay-Classic.ttf",
+			"sha256": "7dd479348bbc2ce74f368cba21f0d8de8f653d5f438e3f1b786d17a477fbef74",
+			"size": 66032,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

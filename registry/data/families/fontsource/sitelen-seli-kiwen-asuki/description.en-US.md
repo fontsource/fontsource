@@ -1,0 +1,1 @@
+Rebecca Bettencourt’s handwritten sitelen pona font turns Toki Pona words typed in Latin letters into symbols. In the asuki edition, a hyphen or plus sign combines words into compounds, and square brackets enclose a name in a cartouche.

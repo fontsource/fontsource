@@ -1,0 +1,1 @@
+Matrix Sans starts with the five-by-seven capitals of a dot-matrix display. The Regular cut connects adjacent square dots, evoking the lettering of early home computers, while narrow letters take less space than wide ones.

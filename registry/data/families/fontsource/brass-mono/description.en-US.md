@@ -1,0 +1,1 @@
+Peter Fonseca drew Brass Mono with twentieth-century electrical equipment and mechanical lettering in mind. This edition keeps punctuation marks separate, even when two of them form a programming operator.

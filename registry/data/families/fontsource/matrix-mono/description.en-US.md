@@ -1,0 +1,1 @@
+Matrix Mono redraws Brad Neil’s dot-matrix alphabet for a fixed grid. Extra space around narrow letters and adjustments to wider shapes keep columns aligned without changing the square pixels of the Regular cut.

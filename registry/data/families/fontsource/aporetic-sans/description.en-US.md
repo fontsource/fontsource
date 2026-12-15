@@ -1,0 +1,1 @@
+Protesilaos Stavrou rounded the shapes of Iosevka for small text in his editor. Aporetic Sans lets narrow letters take less space than wide ones, giving prose a different rhythm from the fixed-width companion.

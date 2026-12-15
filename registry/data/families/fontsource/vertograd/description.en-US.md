@@ -1,0 +1,1 @@
+Vertograd supplies ornamental Cyrillic initials for the openings of liturgical passages. The letters follow the large drop capitals known as bukvitsi in Russian Orthodox books, rather than the smaller type used to set running text.

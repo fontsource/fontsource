@@ -1,0 +1,55 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "Fredrick R. Brennan",
+	"family": "FRBCistercian",
+	"languages": [],
+	"license": {
+		"attribution": "(c) 2020 Fredrick R. Brennan <copypaste@kittens.ph>",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/ctrlcctrlv/FRBCistercian/a350317aa96f041a0cf775544f583fa24d30963e/LICENSE"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/ctrlcctrlv/FRBCistercian",
+		"revision": "a350317aa96f041a0cf775544f583fa24d30963e"
+	},
+	"provenance": {
+		"directory": "sources/frb-cistercian",
+		"repository": "fontsource/font-files",
+		"revision": "21b7b513d24fdc209f510be0b24d9a29509523d9",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-15",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 38,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark"
+					],
+					"gsub": []
+				},
+				"fontVersion": "Version 001.000",
+				"glyphs": 39,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+200B, U+100002-100026",
+				"weight": 400
+			},
+			"path": "sources/frb-cistercian/files/FRBCistercian.otf",
+			"sha256": "53b86418c691acdf33bb0d1f1bedae732a76313d7f83adeca41423b9dfe0a6a8",
+			"size": 17736,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

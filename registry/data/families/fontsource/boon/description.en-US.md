@@ -1,0 +1,1 @@
+Sungsit Sawaiwan designed Boon for setting Thai in web browsers, where vowels and tone marks need space above and below the line. The family pairs five weights from Light to Bold with matching italics.

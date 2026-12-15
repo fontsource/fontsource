@@ -1,0 +1,55 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Rasmus Andersson",
+	"family": "Hovden Stitch",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright (c) 2002-2018 Rasmus Andersson <me@rsms.me>",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/rsms/hovden-stitch/cadfbf97cc1e28b4515ea1e377ff9eda779ff9d2/LICENSE.txt"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://github.com/rsms/hovden-stitch",
+		"revision": "cadfbf97cc1e28b4515ea1e377ff9eda779ff9d2"
+	},
+	"provenance": {
+		"directory": "sources/hovden-stitch",
+		"repository": "fontsource/font-files",
+		"revision": "e473ca67eb1e0472ffb8f0c71e5c3aa2f6c9f3a0",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-15",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 96,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"\u0000\u0000\u0000\u0000"
+					]
+				},
+				"fontVersion": "Version 1.000;PS 001.000;hotconv 1.0.88;makeotf.lib2.5.64775",
+				"glyphs": 97,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-0060, U+007B-007E, U+00A0, U+00A6, U+00AB, U+00AD, U+00B4, U+00BB, U+00C4-00C6, U+00C9, U+00D6-00D8, U+00DC, U+00DF, U+00F7, U+02C6, U+02DC-02DD, U+2013, U+2022, U+2039-203A, U+2044, U+F000",
+				"weight": 400
+			},
+			"path": "sources/hovden-stitch/files/HovdenStitch-Regular.otf",
+			"sha256": "f4a7bb04dc3f323dd0a7002d3aaf4b876ecea45a025dc626bc1b4ce3c0e36246",
+			"size": 29816,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

@@ -1,0 +1,1 @@
+Matt LaGrandeur expanded the lettering on California’s state flag into a full alphabet. California Gothic carries the heavy strokes and narrow proportions of the words “California Republic” across an all-caps alphabet, figures and punctuation.

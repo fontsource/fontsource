@@ -1,0 +1,1 @@
+Pennstander Math extends the handwritten shapes of Pennstander to equations. Its OpenType math tables guide the placement of fractions, roots and scripts, with nine weights to match the surrounding text.

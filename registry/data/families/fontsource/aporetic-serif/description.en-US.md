@@ -1,0 +1,1 @@
+Aporetic Serif brings the slab serifs of the Aporetic family to proportionally spaced text. Its rounded letterforms echo those of Serif Mono so paragraphs can sit alongside listings in the same editor.

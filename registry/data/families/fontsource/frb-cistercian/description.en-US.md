@@ -1,0 +1,1 @@
+FRB Cistercian represents medieval numerals built around a vertical staff. The components use private-use characters listed in the project’s codepoint chart rather than the ordinary digits on a keyboard.

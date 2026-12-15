@@ -1,0 +1,1 @@
+Wei Huang developed Prodigy Sans from Work Sans for a DesignStudio commission. Rounder shapes and lower contrast distinguish the bold end of the family, while tighter spacing brings the lighter letters closer together.

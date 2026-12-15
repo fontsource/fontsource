@@ -1,0 +1,1 @@
+Iosvmata widens the narrow cells of Iosevka to 550 units and gives punctuation more weight. The designer started from Pragmasevka and adjusted symbols that can be hard to pick out among letters in dense code.

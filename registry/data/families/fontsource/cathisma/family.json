@@ -1,0 +1,74 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Vlad Dorosh, Aleksandr Andreev",
+	"family": "Cathisma",
+	"languages": [
+		"abq_Cyrl",
+		"be_Cyrl",
+		"bg_Cyrl",
+		"bs_Cyrl",
+		"cnr_Cyrl",
+		"crh_Cyrl",
+		"krc_Cyrl",
+		"kum_Cyrl",
+		"lfn_Cyrl",
+		"mdf_Cyrl",
+		"mk_Cyrl",
+		"myv_Cyrl",
+		"nog_Cyrl",
+		"ru_Cyrl",
+		"sr_Cyrl"
+	],
+	"license": {
+		"attribution": "Copyright 2025 The Cathisma Project Authors (https://github.com/slavonic/Cathisma.git); Copyright 2025 The Cathisma Project Authors (https://github.com/slavonic/Cathisma)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/slavonic/Cathisma/edcbab86afbbe509865c4deffb3428f6baa73cf7/OFL.txt"
+	},
+	"primaryScript": "Cyrl",
+	"project": {
+		"repository": "https://github.com/slavonic/Cathisma",
+		"revision": "edcbab86afbbe509865c4deffb3428f6baa73cf7"
+	},
+	"provenance": {
+		"directory": "sources/cathisma",
+		"repository": "fontsource/font-files",
+		"revision": "45f0e1b11530a932f654345362005c2581067838",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-15",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-0022, U+0027-002A, U+002C-002F, U+003A-003B, U+005B, U+005D, U+0060, U+00A0, U+00AB-00AD, U+00B6-00B7, U+00BB, U+0300-0301, U+0306, U+0308, U+030F, U+0311, U+033E, U+0400-0467, U+046E-047F, U+0482-0483, U+0486-0487, U+1C82, U+2002-200D, U+2013-2014, U+2018-201A, U+201C-201E, U+2027, U+202F, U+2DE1-2DE5, U+2DE9-2DEA, U+2DEC-2DEF, U+2DF1, U+2E2F, U+A64A-A64D, U+A656-A657, U+A673, U+A67C, U+A67E, U+E000, U+E002, U+E004-E005, U+F4E1-F4E2, U+F4E9-F4EA, U+F4EC-F4ED, U+F4F1",
+				"weight": 400
+			},
+			"path": "sources/cathisma/files/Cathisma-Regular.ttf",
+			"sha256": "43b3d37a02e7ccfae6202a884fac6608720ca7f4596ec771d73dd3ed655509b1",
+			"size": 49016,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

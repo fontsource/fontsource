@@ -1,0 +1,1 @@
+Secuela is Fernando Haro’s condensed geometric sans with a neo-Gothic influence. Upright and italic letters share a continuous weight range from Light to Extra Bold, with small capitals and alternate figures.

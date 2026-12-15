@@ -1,0 +1,1 @@
+Julius Ross adapted the hand lettering of Grandstander for writing about mathematics. Pennstander pairs nine upright weights with italics and shares its rounded strokes with the symbols in Pennstander Math.

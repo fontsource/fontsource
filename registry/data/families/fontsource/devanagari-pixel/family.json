@@ -1,0 +1,105 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Shankar Sivarajan",
+	"family": "Devanagari Pixel",
+	"languages": [
+		"awa_Deva",
+		"bap_Deva",
+		"bjj_Deva",
+		"brx_Deva",
+		"byh_Deva",
+		"chx_Deva",
+		"dhi_Deva",
+		"dhw_Deva",
+		"doi_Deva",
+		"dty_Deva",
+		"gju_Deva",
+		"gom_Deva",
+		"hi_Deva",
+		"hne_Deva",
+		"hoc_Deva",
+		"kgj_Deva",
+		"khr_Deva",
+		"kok_Deva",
+		"kru_Deva",
+		"lhm_Deva",
+		"mai_Deva",
+		"mr_Deva",
+		"ne_Deva",
+		"new_Deva",
+		"nnp_Deva",
+		"rab_Deva",
+		"sa_Deva",
+		"sat_Deva",
+		"sd_Deva",
+		"taj_Deva",
+		"thf_Deva",
+		"ths_Deva",
+		"unr_Deva",
+		"unx_Deva",
+		"xsr_Deva",
+		"ybh_Deva"
+	],
+	"license": {
+		"attribution": "Shankar Sivarajan",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/shankarsivarajan/DevanagariPixel/307f681d9113351b4904d422a8a04f38aed0fa0b/OFL.txt"
+	},
+	"primaryScript": "Deva",
+	"project": {
+		"repository": "https://github.com/shankarsivarajan/DevanagariPixel",
+		"revision": "307f681d9113351b4904d422a8a04f38aed0fa0b"
+	},
+	"provenance": {
+		"directory": "sources/devanagari-pixel",
+		"repository": "fontsource/font-files",
+		"revision": "3e3c4d16d601f076aa74f1bbc39fd3d6810ebea9",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-15",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 115,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"blwf",
+						"blws",
+						"half",
+						"nukt",
+						"pres",
+						"psts",
+						"rkrf",
+						"rphf",
+						"vatu"
+					]
+				},
+				"fontVersion": "Version 1.0",
+				"glyphs": 201,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+00A0, U+0900-0939, U+093C-094D, U+0950-0952, U+0958-0970, U+0978-097C, U+097E-097F, U+200C-200D",
+				"weight": 400
+			},
+			"path": "sources/devanagari-pixel/files/DevanagariPixel.ttf",
+			"sha256": "6ff01ccabbad4eb33e7230b44aa365baf02c41c8f9f7499e8748bfcd3b818db1",
+			"size": 49848,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

@@ -1,0 +1,1 @@
+Buernia extended the sharp, projecting strokes of Reggae One to simplified Chinese. Tiejili SC covers all 8,105 characters in the Table of General Standard Chinese Characters and adds pinyin, bopomofo and Suzhou numerals.
