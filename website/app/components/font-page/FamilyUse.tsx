@@ -9,7 +9,6 @@ import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
 import { IconDownload, IconExternal } from '@/components/icons';
 import { SubsetAction } from '@/components/tools/SubsetAction';
-import type { GetVariableFontResponse } from '@/generated/api';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
 import { publishedDownloadQuery } from '@/utils/download';
 import {
@@ -25,12 +24,13 @@ import {
 	buildFamilyUseCSS,
 	type FontDisplay,
 	fontDisplays,
+	sharedVariableWeights,
+	staticWeights,
 } from './family-use-css';
 
 interface FamilyUseProps {
 	packages: { static?: FontPackage; variable?: FontPackage };
-	variable?: GetVariableFontResponse;
-	registry: RegistryFamily;
+	registry?: RegistryFamily;
 }
 
 type Method = 'package' | 'cdn';
@@ -51,6 +51,7 @@ interface RequiredOptionGroupProps<T extends number | string> {
 	onChange: (value: T) => void;
 	options: readonly T[];
 	selected: readonly T[];
+	single?: boolean;
 	toLabel: (value: T) => string;
 }
 
@@ -61,6 +62,7 @@ const RequiredOptionGroup = <T extends number | string>({
 	onChange,
 	options,
 	selected,
+	single,
 	toLabel,
 }: RequiredOptionGroupProps<T>) => (
 	<fieldset className={classes.optionGroup} aria-describedby={`${id}-help`}>
@@ -77,9 +79,10 @@ const RequiredOptionGroup = <T extends number | string>({
 					<label htmlFor={inputId} key={option}>
 						<input
 							id={inputId}
-							type="checkbox"
+							type={single ? 'radio' : 'checkbox'}
+							name={single ? id : undefined}
 							checked={checked}
-							disabled={checked && selected.length === 1}
+							disabled={!single && checked && selected.length === 1}
 							onChange={() => onChange(option)}
 						/>
 						<span>{toLabel(option)}</span>
@@ -107,49 +110,39 @@ const getWeightLabel = (weight: number) =>
 		? `${weight} ${fontWeightNames[weight]}`
 		: String(weight);
 
-export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
+export const FamilyUse = ({ packages, registry }: FamilyUseProps) => {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const location = useLocation();
-	const supportsVariable = Boolean(packages.variable);
-	const supportsStatic = Boolean(packages.static);
-	const defaultFormat: FamilyFormat = supportsVariable ? 'variable' : 'static';
-	const [format, setFormat] = useState<FamilyFormat>(defaultFormat);
-	const isVariable = format === 'variable' && supportsVariable;
-	const selectedPackage = isVariable ? packages.variable : packages.static;
+	const [format, setFormat] = useState<FamilyFormat>(
+		packages.variable ? 'variable' : 'static',
+	);
+	const selectedPackage = packages[format];
+	const isVariable = format === 'variable';
 	invariant(selectedPackage, 'Selected package is unavailable');
 	const metadata = selectedPackage.metadata;
-	const recommendedStyle = metadata.styles.includes('normal')
-		? 'normal'
-		: (metadata.styles[0] ?? 'normal');
-	const recommendedWeight = metadata.weights.includes(400)
-		? 400
-		: (metadata.weights[0] ?? 400);
-	const availableAxes = selectedPackage.manifest
-		? [
-				...new Set(
-					selectedPackage.manifest.faces.flatMap((face) =>
-						face.axisKey ? [face.axisKey] : [],
-					),
-				),
-			]
-		: Object.keys(variable?.axes ?? {}).filter(
-				(axis) => axis.toLowerCase() !== 'ital',
-			);
-	const defaultActiveAxes = selectedPackage.manifest
-		? [
-				selectedPackage.manifest.faces[
-					selectedPackage.manifest.entrypoints['index.css'][0]
-				].axisKey ?? availableAxes[0],
-			].filter((axis): axis is string => Boolean(axis))
-		: availableAxes.includes('wght')
-			? ['wght']
-			: availableAxes.slice(0, 1);
+	const { manifest } = selectedPackage;
+	const customSetup =
+		Boolean(manifest) && searchParams.get('setup') === 'custom';
+	const faces = manifest?.faces ?? [];
+	const rootFace = manifest && faces[manifest.entrypoints['index.css'][0]];
+	const recommendedStyle =
+		rootFace?.style ??
+		(metadata.styles.includes('normal') ? 'normal' : metadata.styles[0]);
+	const recommendedWeight =
+		typeof rootFace?.weight === 'number'
+			? rootFace.weight
+			: metadata.weights.includes(400)
+				? 400
+				: (metadata.weights[0] ?? 400);
+	const availableAxes = [
+		...new Set(faces.flatMap(({ axisKey }) => (axisKey ? [axisKey] : []))),
+	];
+	const defaultAxis = rootFace?.axisKey ?? availableAxes[0];
 
 	const path: AcquisitionPath =
-		searchParams.get('tab') === 'web' ? 'web' : 'download';
+		!registry || searchParams.get('tab') === 'web' ? 'web' : 'download';
 	const method: Method =
 		searchParams.get('method') === 'cdn' ? 'cdn' : 'package';
-	const customSetup = searchParams.get('setup') === 'custom';
 
 	const setNavigationChoice = (
 		parameter: NavigationParameter,
@@ -167,60 +160,57 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 			preventScrollReset: true,
 		});
 	};
-	const [selectedStyles, setSelectedStyles] = useState<FontStyle[]>([
-		recommendedStyle,
-	]);
-	const [selectedWeights, setSelectedWeights] = useState<number[]>([
-		recommendedWeight,
-	]);
-	const [activeAxes, setActiveAxes] = useState<string[]>(defaultActiveAxes);
+	const [selectedStyles, setSelectedStyles] = useState<FontStyle[]>([]);
+	const [selectedWeights, setSelectedWeights] = useState<number[]>([]);
+	const [axisOverride, setAxis] = useState<string>();
 	const [fontDisplay, setFontDisplay] = useState<FontDisplay>('swap');
-	const selectedAxis = availableAxes.includes(activeAxes[0])
-		? activeAxes[0]
-		: defaultActiveAxes[0];
-	const packageStyles =
-		selectedPackage.manifest && isVariable
-			? metadata.styles.filter((style) =>
-					selectedPackage.manifest?.faces.some(
-						(face) => face.axisKey === selectedAxis && face.style === style,
-					),
-				)
-			: metadata.styles;
-	const availableStyles = [
-		...packageStyles.filter((style) => style === 'normal'),
-		...packageStyles.filter((style) => style !== 'normal'),
-	];
+	const selectedAxis = customSetup
+		? (axisOverride ?? defaultAxis)
+		: defaultAxis;
+	const availableStyles = metadata.styles
+		.filter((style) =>
+			faces.some(
+				(face) => face.axisKey === selectedAxis && face.style === style,
+			),
+		)
+		.sort((a, b) => Number(b === 'normal') - Number(a === 'normal'));
+	const singleStyle =
+		availableStyles.length > 1 &&
+		(isVariable
+			? !sharedVariableWeights(faces, selectedAxis, availableStyles)
+			: !staticWeights(faces, availableStyles).length);
 	const chosenStyles = availableStyles.filter((style) =>
 		selectedStyles.includes(style),
 	);
-	const styles = chosenStyles.length
-		? chosenStyles
-		: availableStyles.slice(0, 1);
-	const availableWeights =
-		selectedPackage.manifest && !isVariable
-			? metadata.weights.filter((weight) =>
-					styles.every((style) =>
-						selectedPackage.manifest?.faces.some(
-							(face) => face.weight === weight && face.style === style,
-						),
-					),
-				)
-			: metadata.weights;
+	const defaultStyle = availableStyles.includes(recommendedStyle)
+		? recommendedStyle
+		: availableStyles[0];
+	const styles =
+		customSetup && chosenStyles.length
+			? singleStyle
+				? chosenStyles.slice(0, 1)
+				: chosenStyles
+			: [defaultStyle ?? recommendedStyle];
+	const availableWeights = isVariable
+		? metadata.weights
+		: staticWeights(faces, styles);
 	const chosenWeights = availableWeights.filter((weight) =>
 		selectedWeights.includes(weight),
 	);
-	const weights = chosenWeights.length
-		? chosenWeights
-		: availableWeights.slice(0, 1);
+	const weights =
+		customSetup && chosenWeights.length
+			? chosenWeights
+			: availableWeights.includes(recommendedWeight)
+				? [recommendedWeight]
+				: availableWeights.slice(0, 1);
 
 	const primaryStyle = styles[0] ?? recommendedStyle;
 	const primaryWeight = weights[0] ?? recommendedWeight;
 	const isDefaultSetup =
-		format === defaultFormat &&
 		sameValues(styles, [recommendedStyle]) &&
 		fontDisplay === 'swap' &&
 		(isVariable
-			? sameValues(activeAxes, defaultActiveAxes)
+			? selectedAxis === defaultAxis
 			: sameValues(weights, [recommendedWeight]));
 	const packageName = isVariable
 		? `@fontsource-variable/${metadata.id}`
@@ -232,17 +222,19 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 	});
 	const npmPackageUrl = `https://www.npmjs.com/package/${packageName}`;
 	const jsDelivrPackagePageUrl = `https://www.jsdelivr.com/package/npm/${packageName}`;
-	const fontFaceCSS = customSetup
-		? buildFamilyUseCSS({
-				fontPackage: selectedPackage,
-				isVariable,
-				styles,
-				weights: isVariable ? metadata.weights : weights,
-				activeAxes: selectedPackage.manifest ? [selectedAxis] : activeAxes,
-				display: fontDisplay,
-				delivery: method,
-			})
-		: '';
+	const fontFaceCSS =
+		customSetup && manifest
+			? buildFamilyUseCSS({
+					manifest,
+					id: metadata.id,
+					version: packageVersion,
+					styles,
+					weights,
+					axis: selectedAxis,
+					display: fontDisplay,
+					delivery: method,
+				})
+			: '';
 	const standardImport =
 		method === 'package'
 			? `import '${packageName}';`
@@ -251,34 +243,31 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 					packageVersion,
 					'index.css',
 				)}');`;
-	const selectedFaceWeights = selectedPackage.manifest?.faces
-		.filter(
-			(face) => face.axisKey === selectedAxis && styles.includes(face.style),
-		)
-		.flatMap((face) => String(face.weight).split(' ').map(Number));
-	const minWeight = selectedFaceWeights?.length
-		? Math.min(...selectedFaceWeights)
-		: variable?.axes.wght
-			? Number(variable.axes.wght.min)
-			: Math.min(...metadata.weights);
-	const maxWeight = selectedFaceWeights?.length
-		? Math.max(...selectedFaceWeights)
-		: variable?.axes.wght
-			? Number(variable.axes.wght.max)
-			: Math.max(...metadata.weights);
+	const bounds = isVariable
+		? sharedVariableWeights(faces, selectedAxis, styles)
+		: undefined;
+	const minWeight = bounds?.min ?? primaryWeight;
+	const maxWeight = bounds?.max ?? primaryWeight;
 
-	const variableWeightRange = `${minWeight}–${maxWeight}`;
-	const usageCSS = buildFamilyUsageCSS(
-		metadata,
-		isVariable,
-		isVariable
-			? Math.min(maxWeight, Math.max(minWeight, primaryWeight))
-			: primaryWeight,
-		primaryStyle,
-	);
-	const usageDescription = isVariable
-		? `Apply the family, then choose any font weight from ${variableWeightRange}.`
-		: `Apply the selected ${getWeightLabel(primaryWeight).toLowerCase()} ${primaryStyle} face.`;
+	const variableWeightRange =
+		minWeight < maxWeight ? `${minWeight}–${maxWeight}` : undefined;
+	const usageCSS = !manifest
+		? buildFamilyUsageCSS(metadata, isVariable)
+		: buildFamilyUsageCSS(
+				metadata,
+				isVariable,
+				isVariable
+					? Math.min(maxWeight, Math.max(minWeight, primaryWeight))
+					: primaryWeight,
+				primaryStyle,
+			);
+	const usageDescription = !manifest
+		? 'Apply the family from the imported stylesheet.'
+		: isVariable
+			? variableWeightRange
+				? `Apply the family, then choose any font weight from ${variableWeightRange}.`
+				: `Apply the family at weight ${minWeight}.`
+			: `Apply the selected ${getWeightLabel(primaryWeight).toLowerCase()} ${primaryStyle} face.`;
 	const developerResources = (
 		<nav className={classes.resourceLinks} aria-label="Developer resources">
 			<a href={npmPackageUrl} target="_blank" rel="noreferrer">
@@ -296,15 +285,16 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 			</Link>
 		</nav>
 	);
-	const resetToSimpleSetup = () => {
-		setFormat(defaultFormat);
-		setSelectedStyles([recommendedStyle]);
-		setSelectedWeights([recommendedWeight]);
-		setActiveAxes(defaultActiveAxes);
+	const resetOptions = () => {
+		setSelectedStyles([]);
+		setSelectedWeights([]);
+		setAxis(undefined);
 		setFontDisplay('swap');
 	};
 	const formatDescription = isVariable
-		? `Covers every weight from ${variableWeightRange} in each selected style. Best for flexible typography.`
+		? variableWeightRange
+			? `Covers weights ${variableWeightRange} in the selected styles.`
+			: `The selected axes use weight ${minWeight}.`
 		: 'Creates CSS for only the fixed weights and styles you select.';
 	const packageImportLead = (
 		<>
@@ -321,11 +311,19 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 			unicode ranges
 		</a>
 	);
-	const standardImportDescription = isVariable ? (
+	const standardImportDescription = !manifest ? (
+		method === 'package' ? (
+			packageImportLead
+		) : (
+			'Add this to your CSS.'
+		)
+	) : isVariable ? (
 		<>
-			{method === 'package' ? packageImportLead : 'Add this to your CSS.'} All
-			weights from {variableWeightRange} are available, while {unicodeRangeLink}{' '}
-			let the browser fetch only the characters it needs.
+			{method === 'package' ? packageImportLead : 'Add this to your CSS.'}{' '}
+			{variableWeightRange
+				? `The stylesheet covers weights ${variableWeightRange}.`
+				: `The stylesheet uses weight ${minWeight}.`}{' '}
+			The browser uses {unicodeRangeLink} to fetch the characters it needs.
 		</>
 	) : method === 'package' ? (
 		<>
@@ -346,9 +344,13 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 		<section className={classes.page} aria-labelledby="use-heading">
 			<div className={classes.heading}>
 				<div>
-					<h2 id="use-heading">Download {metadata.family}</h2>
+					<h2 id="use-heading">
+						{registry ? 'Download' : 'Install'} {metadata.family}
+					</h2>
 					<p>
-						Download the font family for design apps, or add it to your website.
+						{registry
+							? 'Download the font family for design apps, or add it to your website.'
+							: 'The original files are unavailable. You can still use the published web font.'}
 					</p>
 				</div>
 				<CarbonAd layout="horizontal" slotClassName={classes.headingSponsor} />
@@ -363,7 +365,7 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 				}}
 			>
 				<Tabs.List className={classes.taskTabs} grow>
-					<Tabs.Tab value="download">
+					<Tabs.Tab value="download" disabled={!registry}>
 						<span className={classes.taskTabLabel}>
 							<strong>Download files</strong>
 							<small className={classes.taskTabDesktop}>
@@ -387,56 +389,63 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 					</Tabs.Tab>
 				</Tabs.List>
 
-				<Tabs.Panel className={classes.taskPanel} value="download">
-					<div className={classes.downloadPanel}>
-						<div className={classes.downloadDetails}>
-							<h3>Complete family (.zip)</h3>
-							<p className={classes.downloadOutcome}>
-								Ready for design apps, desktop use, and self-hosting.
-							</p>
-							<p className={classes.downloadContents}>
-								Includes original fonts and their license in{' '}
-								<code>desktop/</code>, plus optimized fonts and CSS in{' '}
-								<code>web/</code>.
-							</p>
-						</div>
-						<div className={classes.downloadAction}>
-							{downloadQuery ? (
-								<a
-									className={classes.primaryButton}
-									href={`/fonts/${metadata.id}/download?${downloadQuery}`}
-									target="_blank"
-									rel="noreferrer"
-								>
-									<IconDownload aria-hidden height={18} stroke="currentColor" />
-									Download complete family (.zip)
-									<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
-								</a>
-							) : (
-								<p className={classes.downloadOutcome}>
-									The family ZIP is currently unavailable.
-								</p>
-							)}
-							<Link
-								className={classes.licenseLink}
-								to={`/fonts/${metadata.id}/about#license`}
-							>
-								Read the {registry.license.id} license
-							</Link>
-						</div>
-					</div>
-					{!registry.symbols && (
-						<div className={classes.customDownload}>
+				{registry && (
+					<Tabs.Panel className={classes.taskPanel} value="download">
+						<div className={classes.downloadPanel}>
 							<div className={classes.downloadDetails}>
-								<h3>Custom webfont</h3>
-								<p>
-									Choose which characters to keep and get a WOFF2 file with CSS.
+								<h3>Complete family (.zip)</h3>
+								<p className={classes.downloadOutcome}>
+									Ready for design apps, desktop use, and self-hosting.
+								</p>
+								<p className={classes.downloadContents}>
+									Includes original fonts and their license in{' '}
+									<code>desktop/</code>, plus optimized fonts and CSS in{' '}
+									<code>web/</code>.
 								</p>
 							</div>
-							<SubsetAction registry={registry} />
+							<div className={classes.downloadAction}>
+								{downloadQuery ? (
+									<a
+										className={classes.primaryButton}
+										href={`/fonts/${metadata.id}/download?${downloadQuery}`}
+										target="_blank"
+										rel="noreferrer"
+									>
+										<IconDownload
+											aria-hidden
+											height={18}
+											stroke="currentColor"
+										/>
+										Download complete family (.zip)
+										<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+									</a>
+								) : (
+									<p className={classes.downloadOutcome}>
+										The family ZIP is currently unavailable.
+									</p>
+								)}
+								<Link
+									className={classes.licenseLink}
+									to={`/fonts/${metadata.id}/about#license`}
+								>
+									Read the {registry.license.id} license
+								</Link>
+							</div>
 						</div>
-					)}
-				</Tabs.Panel>
+						{!registry.symbols && (
+							<div className={classes.customDownload}>
+								<div className={classes.downloadDetails}>
+									<h3>Custom webfont</h3>
+									<p>
+										Choose which characters to keep and get a WOFF2 file with
+										CSS.
+									</p>
+								</div>
+								<SubsetAction registry={registry} />
+							</div>
+						)}
+					</Tabs.Panel>
+				)}
 
 				<Tabs.Panel className={classes.taskPanel} value="web">
 					<div className={classes.webPanel}>
@@ -454,19 +463,39 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 									onChange={(value) => setNavigationChoice('method', value)}
 								/>
 							</fieldset>
-							<fieldset className={classes.controlGroup}>
-								<legend className={classes.controlLabel}>CSS output</legend>
-								<SegmentedControl<'simple' | 'custom'>
-									className={classes.setupSwitch}
-									fullWidth
-									value={customSetup ? 'custom' : 'simple'}
-									data={[
-										{ label: 'Standard', value: 'simple' },
-										{ label: 'Custom CSS', value: 'custom' },
-									]}
-									onChange={(value) => setNavigationChoice('setup', value)}
-								/>
-							</fieldset>
+							{packages.static && packages.variable && (
+								<fieldset className={classes.controlGroup}>
+									<legend className={classes.controlLabel}>Font type</legend>
+									<SegmentedControl<FamilyFormat>
+										className={classes.formatControl}
+										fullWidth
+										value={format}
+										data={[
+											{ label: 'Variable', value: 'variable' },
+											{ label: 'Static', value: 'static' },
+										]}
+										onChange={(value) => {
+											setFormat(value);
+											resetOptions();
+										}}
+									/>
+								</fieldset>
+							)}
+							{manifest && (
+								<fieldset className={classes.controlGroup}>
+									<legend className={classes.controlLabel}>CSS output</legend>
+									<SegmentedControl<'simple' | 'custom'>
+										className={classes.setupSwitch}
+										fullWidth
+										value={customSetup ? 'custom' : 'simple'}
+										data={[
+											{ label: 'Standard', value: 'simple' },
+											{ label: 'Custom CSS', value: 'custom' },
+										]}
+										onChange={(value) => setNavigationChoice('setup', value)}
+									/>
+								</fieldset>
+							)}
 
 							<p className={classes.deliveryNote}>
 								{method === 'package'
@@ -492,45 +521,30 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 										<button
 											type="button"
 											className={classes.resetButton}
-											onClick={resetToSimpleSetup}
+											onClick={resetOptions}
 										>
 											Reset options
 										</button>
 									)}
 								</div>
 
-								{supportsStatic && supportsVariable && (
-									<fieldset
-										className={classes.formatSwitch}
-										aria-describedby="font-format-help"
-									>
-										<legend>Font type</legend>
-										<SegmentedControl<FamilyFormat>
-											className={classes.formatControl}
-											value={format}
-											data={[
-												{ label: 'Variable', value: 'variable' },
-												{ label: 'Static', value: 'static' },
-											]}
-											onChange={setFormat}
-										/>
-										<p className={classes.selectionHelp} id="font-format-help">
-											{formatDescription}
-										</p>
-									</fieldset>
-								)}
-								{!(supportsStatic && supportsVariable) && (
-									<p className={classes.formatSummary}>{formatDescription}</p>
-								)}
+								<p className={classes.formatSummary}>{formatDescription}</p>
 
 								{availableStyles.length > 1 && (
 									<RequiredOptionGroup
-										description="Choose one or more. At least one is required."
+										description={
+											singleStyle
+												? 'Choose one style. These styles have different weights.'
+												: 'Choose one or more. At least one is required.'
+										}
+										single={singleStyle}
 										id={`${metadata.id}-style`}
 										legend="Styles"
 										onChange={(style) =>
-											setSelectedStyles((current) =>
-												toggleRequiredValue(current, style, availableStyles),
+											setSelectedStyles(
+												singleStyle
+													? [style]
+													: toggleRequiredValue(styles, style, availableStyles),
 											)
 										}
 										options={availableStyles}
@@ -545,8 +559,8 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 										id={`${metadata.id}-weight`}
 										legend="Weights"
 										onChange={(weight) =>
-											setSelectedWeights((current) =>
-												toggleRequiredValue(current, weight, availableWeights),
+											setSelectedWeights(
+												toggleRequiredValue(weights, weight, availableWeights),
 											)
 										}
 										options={availableWeights}
@@ -557,22 +571,19 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 
 								{isVariable && availableAxes.length > 1 && (
 									<RequiredOptionGroup
-										description="Choose the available variable font files for your project."
+										description="Choose one axis bundle."
+										single
 										id={`${metadata.id}-active-axis`}
 										legend="Variable axes"
-										onChange={(axis) =>
-											setActiveAxes((current) =>
-												selectedPackage.manifest
-													? [axis]
-													: toggleRequiredValue(current, axis, availableAxes),
-											)
-										}
+										onChange={(axis) => setAxis(axis)}
 										options={availableAxes}
-										selected={
-											selectedPackage.manifest ? [selectedAxis] : activeAxes
-										}
+										selected={[selectedAxis]}
 										toLabel={(axis) =>
-											axis === 'standard' ? 'All axes' : getAxisLabel(axis)
+											axis === 'standard'
+												? 'Standard axes'
+												: axis === 'full'
+													? 'All axes'
+													: getAxisLabel(axis)
 										}
 									/>
 								)}
@@ -608,7 +619,10 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 							{method === 'package' && (
 								<li className={classes.instructionStep}>
 									<div className={classes.instructionBody}>
-										<PackageManagerCode cmd={packageName} />
+										<PackageManagerCode
+											cmd={`${packageName}@${packageVersion}`}
+											exact
+										/>
 										{developerResources}
 									</div>
 								</li>
@@ -625,7 +639,7 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 											}
 											language={method === 'package' ? 'js' : 'css'}
 										/>
-									) : (
+									) : fontFaceCSS ? (
 										<CopyCodeBlock
 											code={fontFaceCSS}
 											description={fontFaceExplanation}
@@ -633,20 +647,27 @@ export const FamilyUse = ({ variable, packages, registry }: FamilyUseProps) => {
 											language="css"
 											scrollable
 										/>
+									) : (
+										<p role="status">
+											No font files match these options. Choose another setting
+											or use the standard stylesheet.
+										</p>
 									)}
 									{method === 'cdn' && developerResources}
 								</div>
 							</li>
-							<li className={classes.instructionStep}>
-								<div className={classes.instructionBody}>
-									<CopyCodeBlock
-										code={usageCSS}
-										description={usageDescription}
-										label="Use the font"
-										language="css"
-									/>
-								</div>
-							</li>
+							{(!customSetup || fontFaceCSS) && (
+								<li className={classes.instructionStep}>
+									<div className={classes.instructionBody}>
+										<CopyCodeBlock
+											code={usageCSS}
+											description={usageDescription}
+											label="Use the font"
+											language="css"
+										/>
+									</div>
+								</li>
+							)}
 						</ol>
 					</div>
 				</Tabs.Panel>

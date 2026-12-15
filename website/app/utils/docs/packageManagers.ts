@@ -9,10 +9,10 @@ export const packageManagerValues = packageManagers.map(
 	(manager) => manager.value,
 );
 
-export const getPackageManagerCommands = (cmd: string) =>
+export const getPackageManagerCommands = (cmd: string, exact = false) =>
 	packageManagers.map(({ command, value }) => ({
 		value,
-		command: command(cmd),
+		command: command(exact ? `-E ${cmd}` : cmd),
 	}));
 
 export const getPackageManagerCommandBlock = (cmd: string) =>

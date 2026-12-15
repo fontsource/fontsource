@@ -1,13 +1,25 @@
 import { RouterContextProvider } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { getPreparedArtifact, listPublishedPackages } from '@/generated/api';
+import {
+	getFont,
+	getPackageOutput,
+	getPreparedArtifact,
+	getRegistryFamily,
+	getVariableFont,
+	listPublishedPackages,
+} from '@/generated/api';
 import { loader } from '../routes/resources.preview.$id.$kind';
 import { websitePreviewHref } from './cdn';
-import { loadFontPageBase } from './font-page.server';
+import { getPackageManagerCommands } from './docs/packageManagers';
+import { loadFontPageBase, loadFontUsePage } from './font-page.server';
 
 vi.mock('@/generated/api', () => ({
+	getFont: vi.fn(),
+	getPackageOutput: vi.fn(),
 	getPreparedArtifact: vi.fn(),
+	getRegistryFamily: vi.fn(),
+	getVariableFont: vi.fn(),
 	listPublishedPackages: vi.fn(),
 }));
 const request = new Request(
@@ -36,6 +48,7 @@ it('loads a prepared family page while its install version is still v5', async (
 			id: 'new-math',
 			family: 'New Math',
 			classifications: ['serif'],
+			license: { id: 'OFL-1.1' },
 			distribution: { characters: { type: 'all' } },
 			sourceModified: '2026-01-01',
 		},
@@ -50,6 +63,145 @@ it('loads a prepared family page while its install version is still v5', async (
 		styles: ['normal'],
 	});
 	expect(page.previewStylesheet).toBe(`https://api.fontsource.org${url}`);
+});
+
+it('can load either exact package response while the API rolls over', async () => {
+	const id = 'new-math';
+	const family = 'New Math';
+	const manifest = {
+		sourceModified: '2026-01-01',
+		faces: [{ weight: 500, style: 'normal', subset: 'full' }],
+	};
+	vi.mocked(getRegistryFamily, { partial: true }).mockResolvedValue({
+		id,
+		family: 'Renamed upstream',
+	});
+	const rich = {
+		id,
+		family,
+		classifications: ['slab-serif' as const],
+		license: { id: 'OFL-1.1', attribution: 'New Math Authors' },
+		distribution: {
+			characters: { type: 'subsets' as const, defaultSubset: 'latin' },
+		},
+	};
+	const compact = {
+		id,
+		family,
+		category: 'serif',
+		defaultSubset: 'full',
+	} as const;
+	for (const metadata of [rich, compact]) {
+		vi.mocked(getPackageOutput, {
+			partial: true,
+			deep: true,
+		}).mockResolvedValueOnce({
+			metadata,
+			manifest,
+		});
+		const page = await loadFontUsePage(id, request.signal, { static: '6.0.0' });
+		expect({
+			metadata: page.metadata,
+			stylesheet: page.previewStylesheet,
+		}).toMatchSnapshot();
+	}
+});
+
+it('pins historical installs across all package managers', () => {
+	expect(
+		getPackageManagerCommands('@fontsource/andada@4.5.0', true),
+	).toMatchSnapshot();
+});
+
+it('keeps legacy search results installable without claiming a registry source', async () => {
+	const id = 'material-symbols';
+	const version = '5.3.13';
+	vi.mocked(listPublishedPackages).mockResolvedValue({
+		[id]: { static: version },
+	});
+	vi.mocked(getPreparedArtifact).mockRejectedValue(
+		new Response(null, { status: 404 }),
+	);
+	vi.mocked(getRegistryFamily).mockRejectedValue(
+		new Response(null, { status: 404 }),
+	);
+	vi.mocked(getFont, { partial: true, deep: true }).mockResolvedValue({
+		id,
+		family: 'Material Symbols',
+		variants: {
+			400: {
+				normal: {
+					latin: {
+						url: {
+							woff2: `https://cdn.fontsource.org/fonts/${id}@${version}/latin-400-normal.woff2`,
+						},
+					},
+				},
+			},
+		},
+	});
+	const redirect = await loadFontPageBase(id, request.signal).catch(
+		(error: unknown) => error,
+	);
+	expect.assert(redirect instanceof Response);
+	expect(redirect.status).toBe(302);
+	expect(redirect.headers.get('Location')).toBe(
+		'/fonts/material-symbols/use?tab=web',
+	);
+	const page = await loadFontUsePage(id, request.signal);
+	expect(page.registry).toBeUndefined();
+	expect(page.packages.static?.version).toBe(version);
+	expect(page.previewStylesheet).toBe(
+		'https://cdn.jsdelivr.net/npm/@fontsource/material-symbols@5.3.13/index.css',
+	);
+	expect(page.packages.static?.manifest).toBeUndefined();
+	vi.mocked(getRegistryFamily).mockRejectedValue(
+		new Response(null, { status: 502 }),
+	);
+	await expect(loadFontUsePage(id, request.signal)).rejects.toMatchObject({
+		status: 503,
+	});
+});
+
+it('keeps both promoted scopes installable without reconstructing legacy axes', async () => {
+	vi.mocked(getRegistryFamily, { partial: true }).mockResolvedValue({
+		id: 'lineal',
+	});
+	vi.mocked(getFont, { partial: true }).mockResolvedValue({
+		id: 'lineal',
+		family: 'Lineal',
+	});
+	const page = await loadFontUsePage('lineal', request.signal, {
+		static: '5.1.0',
+		variable: '5.2.2',
+	});
+	expect(page.packages.static?.version).toBe('5.1.0');
+	expect(page.previewStylesheet).toBe(
+		'https://cdn.jsdelivr.net/npm/@fontsource-variable/lineal@5.2.2/index.css',
+	);
+	expect(getVariableFont).not.toHaveBeenCalled();
+	expect(getPackageOutput).not.toHaveBeenCalled();
+});
+
+it('previews the variable stylesheet even when the legacy catalog has no axes', async () => {
+	const missing = new Response(null, { status: 404 });
+	vi.mocked(getPreparedArtifact).mockRejectedValue(missing);
+	vi.mocked(getVariableFont).mockRejectedValue(missing);
+	vi.mocked(listPublishedPackages).mockResolvedValue({
+		lineal: { static: '5.1.0', variable: '5.2.2' },
+	});
+	vi.mocked(getRegistryFamily, { partial: true }).mockResolvedValue({
+		id: 'lineal',
+	});
+	vi.mocked(getFont, { partial: true }).mockResolvedValue({
+		id: 'lineal',
+		family: 'Lineal',
+	});
+	const page = await loadFontPageBase('lineal', request.signal);
+	expect(page.variable).toEqual({ family: 'Lineal', axes: {} });
+	expect(page.previewStylesheet).toBe(
+		'https://cdn.jsdelivr.net/npm/@fontsource-variable/lineal@5.2.2/index.css',
+	);
 });
 
 it('uses the immutable web build without consulting npm', async () => {

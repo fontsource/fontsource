@@ -81,7 +81,9 @@ const CurrentProjectPage = () => {
 	const [zipError, setZipError] = useState<string>();
 	const zipAbortController = useRef<AbortController | undefined>(undefined);
 	const zipBusy = zipDownloadState === 'preparing';
-	const packageNames = items.map((item) => item.packageName).join(' ');
+	const packageSpecs = items
+		.map((item) => `${item.packageName}@${item.packageVersion}`)
+		.join(' ');
 	const collectionFonts = items.map((item) => ({
 		id: item.familyId,
 		family: item.family,
@@ -300,7 +302,7 @@ const CurrentProjectPage = () => {
 								<div className={classes.codeStack}>
 									{method === 'package' ? (
 										<>
-											<PackageManagerCode cmd={packageNames} />
+											<PackageManagerCode cmd={packageSpecs} exact />
 											<CopyCodeBlock
 												label="Import fonts"
 												description="Import these stylesheets once in your app’s entry file."

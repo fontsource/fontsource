@@ -182,7 +182,7 @@
 
 .deliveryHeader {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
 	align-items: start;
 	column-gap: 32px;
 	row-gap: 20px;
@@ -286,7 +286,6 @@
 	background: light-dark(#121b31, #e6ebf0);
 }
 
-.formatSwitch,
 .optionGroup {
 	margin: 0;
 	padding: 0;
@@ -406,15 +405,6 @@
 	line-height: 1.4;
 }
 
-.formatSwitch {
-	display: grid;
-	gap: 10px;
-}
-
-.formatControl {
-	max-width: 320px;
-}
-
 .configurationHeading span {
 	color: light-dark(#52617a, #9ca8bd);
 	font-size: 14px;
@@ -453,13 +443,11 @@
 }
 
 .configurationHeading,
-.configuration > .formatSwitch,
 .configuration > .formatSummary {
 	grid-column: 1 / -1;
 }
 
-.optionGroup legend,
-.formatSwitch legend {
+.optionGroup legend {
 	margin-bottom: 10px;
 	font-size: 14px;
 	font-weight: 650;
@@ -648,10 +636,6 @@
 	.configuration {
 		grid-template-columns: 1fr;
 		row-gap: 26px;
-	}
-
-	.formatControl {
-		max-width: none;
 	}
 
 	.resetButton {
