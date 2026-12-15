@@ -4,11 +4,7 @@ export { ArtifactBuilder } from './container/binding.ts';
 
 import { METADATA_CRON, STATS_CRON } from './constants.ts';
 import { parseEnv } from './env.ts';
-import {
-	refreshAxisRegistry,
-	refreshCatalog,
-	refreshPublishedPackages,
-} from './features/metadata/refresh.ts';
+import { refreshAxisRegistry } from './features/metadata/refresh.ts';
 import {
 	consumeStatsQueue,
 	type StatsQueueMessage,
@@ -44,11 +40,9 @@ const worker = {
 		}
 
 		if (event.cron === METADATA_CRON) {
-			await Promise.all([
-				refreshCatalog(env),
-				refreshAxisRegistry(env),
-				refreshPublishedPackages(env),
-			]);
+			// Catalog Update owns both release indexes. A cached upstream response
+			// must not roll them back after a release.
+			await refreshAxisRegistry(env);
 		}
 	},
 

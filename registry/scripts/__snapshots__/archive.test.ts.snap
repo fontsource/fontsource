@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`registry source archive > publishes archive objects before the manifest and current pointer 1`] = `
+{
+  "include": [
+    {
+      "fonts": [
+        "abel",
+        "adwaita-sans",
+        "alegreya-sans",
+        "bravura",
+        "dejavu-math",
+        "dseg7-classic",
+        "ek-mukta",
+        "ibm-plex-mono",
+        "jsmath-cmr10",
+        "material-icons",
+        "metropolis",
+        "mukta",
+        "nebula-sans",
+        "noto-color-emoji-compat-test",
+        "noto-sans-jp",
+        "yakuhanjp",
+      ],
+      "shard": 1,
+    },
+  ],
+}
+`;

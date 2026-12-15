@@ -8,7 +8,12 @@ import {
 } from '@aws-sdk/client-s3';
 import { convertFont, type FontContext } from '@fontsource-utils/core';
 
+import {
+	CurrentSnapshotSchema,
+	PreparedCatalogSchema,
+} from '../../api/shared/registry.ts';
 import { REGISTRY_PREVIEW_VERSION } from '../views.ts';
+import { archiveManifestSchema } from './schema.ts';
 import { sha256 } from './shared.ts';
 
 const BUCKET = 'fontsource-registry';
@@ -36,6 +41,23 @@ const client = new S3Client({
 	requestChecksumCalculation: 'WHEN_REQUIRED',
 });
 
+export const readManifest = async (revision: string) => {
+	const key = `snapshots/${revision}/manifest.json`;
+	const { Body } = await client.send(
+		new GetObjectCommand({ Bucket: BUCKET, Key: key }),
+	);
+	if (!Body) {
+		throw new Error(`Missing ${key}`);
+	}
+	const manifest = archiveManifestSchema.parse(
+		JSON.parse(await Body.transformToString()),
+	);
+	if (manifest.registryRevision !== revision) {
+		throw new Error(`Wrong revision in ${key}`);
+	}
+	return manifest;
+};
+
 const headObject = async (
 	key: string,
 ): Promise<HeadObjectCommandOutput | undefined> => {
@@ -54,20 +76,47 @@ const headObject = async (
 	}
 };
 
-const objectMatches = async (
-	key: string,
-	size: number,
-	expectedSha256: string,
-	contentType?: string,
-): Promise<boolean> => {
+export async function readCurrentSnapshot() {
+	const { Body, ETag, Metadata } = await client.send(
+		new GetObjectCommand({ Bucket: BUCKET, Key: 'current.json' }),
+	);
+	if (!Body || !ETag) {
+		throw new Error('Missing current snapshot');
+	}
+	const { registryRevision } = CurrentSnapshotSchema.parse(
+		JSON.parse(await Body.transformToString()),
+	);
+	return {
+		revision: registryRevision,
+		etag: ETag,
+		artifacts: Metadata?.artifacts,
+	};
+}
+
+export async function readPreparedCatalog(revision: string) {
+	const key = `snapshots/${revision}/artifacts.json`;
+	const { Body, Metadata } = await client.send(
+		new GetObjectCommand({ Bucket: BUCKET, Key: key }),
+	);
+	const bytes = await Body?.transformToString();
+	if (!bytes || !Metadata?.sha256 || sha256(bytes) !== Metadata.sha256) {
+		throw new Error(`Missing or corrupt ${key}`);
+	}
+	const pointers = PreparedCatalogSchema.parse(JSON.parse(bytes));
+	return { pointers, hash: Metadata.sha256 };
+}
+
+const objectMatches = async ({
+	key,
+	size,
+	sha256,
+	contentType,
+}: ImmutableObject) => {
 	const object = await headObject(key);
 	if (!object) {
 		return false;
 	}
-	if (
-		object.ContentLength !== size ||
-		object.Metadata?.sha256 !== expectedSha256
-	) {
+	if (object.ContentLength !== size || object.Metadata?.sha256 !== sha256) {
 		throw new Error(`Existing R2 object does not match ${key}`);
 	}
 	return !contentType || object.ContentType === contentType;
@@ -82,14 +131,10 @@ interface ImmutableObject {
 }
 
 export const putObject = async (object: ImmutableObject): Promise<void> => {
-	if (
-		await objectMatches(
-			object.key,
-			object.size,
-			object.sha256,
-			object.contentType,
-		)
-	) {
+	// Snapshot keys are new on the common path. Create them atomically instead
+	// of paying for a HEAD on every view. Shared sources are usually reusable.
+	const snapshot = object.key.startsWith('snapshots/');
+	if (!snapshot && (await objectMatches(object))) {
 		return;
 	}
 	if (!object.read) {
@@ -106,12 +151,21 @@ export const putObject = async (object: ImmutableObject): Promise<void> => {
 			new PutObjectCommand({
 				Bucket: BUCKET,
 				Key: object.key,
+				IfNoneMatch: snapshot ? '*' : undefined,
 				Body: body,
 				ContentType: object.contentType,
 				Metadata: { sha256: object.sha256 },
 			}),
 		);
 	} catch (error) {
+		if (
+			snapshot &&
+			error instanceof S3ServiceException &&
+			error.$metadata.httpStatusCode === 412 &&
+			(await objectMatches(object))
+		) {
+			return;
+		}
 		throw new Error(`Unable to upload ${object.key}`, { cause: error });
 	}
 };
@@ -161,13 +215,19 @@ export const putSourcePreview = async (
 	}
 };
 
-export const putCurrentObject = async (body: Uint8Array): Promise<void> => {
+export const putCurrentObject = async (
+	body: Uint8Array,
+	artifacts: string,
+	etag: string,
+): Promise<void> => {
 	try {
 		await client.send(
 			new PutObjectCommand({
 				Bucket: BUCKET,
 				Key: 'current.json',
+				IfMatch: etag,
 				Body: body,
+				Metadata: { artifacts },
 				ContentType: 'application/json',
 			}),
 		);

@@ -2,6 +2,7 @@ const ALGOLIA_CACHE_KEY_PREFIX = 'algolia:ssr:search-v4';
 
 export const buildAlgoliaCacheKey = async (
 	requestUrl: string,
+	revision: string | null,
 ): Promise<string | undefined> => {
 	const url = new URL(requestUrl);
 	// qs preserves malformed escapes that URLSearchParams replaces or repairs.
@@ -42,7 +43,11 @@ export const buildAlgoliaCacheKey = async (
 	const digest = await crypto.subtle.digest(
 		'SHA-256',
 		new TextEncoder().encode(
-			JSON.stringify([url.pathname, new URLSearchParams(params).toString()]),
+			JSON.stringify([
+				revision,
+				url.pathname,
+				new URLSearchParams(params).toString(),
+			]),
 		),
 	);
 	const hash = Array.from(new Uint8Array(digest), (byte) =>

@@ -1,7 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
 
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
-import { refreshPublishedPackages } from '../worker/src/features/metadata/refresh.ts';
+import { fetchPublishedPackages } from '../worker/src/features/metadata/refresh.ts';
 import {
 	packageManifest,
 	publishedPackages,
@@ -70,6 +70,17 @@ it('verifies an exact candidate without promoting it', async () => {
 	);
 });
 
+it('serves a cold publication index without racing the catalog writer', async () => {
+	await testEnv.METADATA.delete(KV_KEYS.publishedPackages);
+	mockUpstreamResponses({
+		[UPSTREAM_URLS.publishedPackages]: Response.json(publishedPackages),
+	});
+	expect(
+		(await jsonSnapshot('https://fontsource.test/v1/packages')).body,
+	).toEqual(publishedPackages);
+	expect(await testEnv.METADATA.get(KV_KEYS.publishedPackages)).toBeNull();
+});
+
 it.each(['latest', '6.0.0-rc.0'])(
 	'rejects %s as a promotion and retains the previous index',
 	async (version) => {
@@ -78,7 +89,7 @@ it.each(['latest', '6.0.0-rc.0'])(
 				broken: { static: version },
 			}),
 		});
-		await expect(refreshPublishedPackages(testEnv)).rejects.toThrow();
+		await expect(fetchPublishedPackages()).rejects.toThrow();
 		expect(
 			await testEnv.METADATA.get(KV_KEYS.publishedPackages, 'json'),
 		).toEqual(publishedPackages);

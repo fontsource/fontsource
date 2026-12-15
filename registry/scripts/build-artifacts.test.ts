@@ -13,12 +13,11 @@ import { createFontContext, inspectFont } from '@fontsource-utils/core';
 import { expect, it, vi } from 'vitest';
 
 import { packageMetadata } from '../../api/tests/fixtures/publication.ts';
-import {
-	loadStaticFontFixture,
-	loadVariableFontFixture,
-} from '../../packages/core/tests/font-fixture.ts';
+import { loadStaticFontFixture } from '../../packages/core/tests/font-fixture.ts';
 import { buildArtifacts } from './build-artifacts.ts';
+import { recursiveFixture } from './fixtures/recursive.ts';
 import { fetchRegistryInput } from './registry-client.ts';
+import { readJson, writeJson } from './shared.ts';
 
 it.each([
 	{ statuses: [500, 200], expected: 200 },
@@ -68,17 +67,21 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 	};
 	const inputs = join(directory, 'inputs');
 	const out = join(directory, 'out');
+	const sourcePath = join(inputs, 'abel/sources', sha256);
+	const snapshot = {
+		revision: 'a'.repeat(40),
+		families: [family],
+		subsets: { latin: { id: 'latin', ranges: [['41', '42']] } },
+	};
+	const upload = { inputs, out, upload: true };
 	try {
 		await mkdir(join(inputs, 'abel/sources'), { recursive: true });
-		await writeFile(join(inputs, 'abel/sources', sha256), source);
-		await writeFile(
-			join(inputs, 'abel/snapshot.json'),
-			JSON.stringify({
-				revision: 'a'.repeat(40),
-				families: [family],
-				subsets: { latin: { id: 'latin', ranges: [['41', '42']] } },
-			}),
-		);
+		await writeFile(sourcePath, source);
+		await writeJson(join(inputs, 'abel/snapshot.json'), snapshot);
+		const shard = join(directory, 'shard-1.json');
+		await expect(
+			buildArtifacts(['abel'], { inputs, out, stage: shard }),
+		).rejects.toThrow('--stage requires --upload');
 		const [first] = await buildArtifacts(['abel'], { inputs, out });
 		expect(first.files.some((file) => file.path.endsWith('.woff2'))).toBe(true);
 		expect(first.manifest.faces).toMatchObject([
@@ -140,73 +143,66 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			},
 		);
 		await expect(
-			buildArtifacts(['abel'], {
-				inputs,
-				out,
-				upload: true,
-				skipCurrent: true,
-			}),
+			buildArtifacts(['abel'], { ...upload, skipCurrent: true }),
 		).rejects.toThrow('Upload interrupted');
 		expect(uploaded.some((key) => key.endsWith('.json'))).toBe(false);
 		interrupted = false;
-		await buildArtifacts(['abel'], { inputs, out, upload: true });
-		expect(uploaded.slice(-2)).toEqual([
-			`prepared/abel/static/${first.artifact}/manifest.json`,
-			'prepared/abel/current.json',
-		]);
+		await buildArtifacts(['abel'], { ...upload, stage: shard });
+		expect(uploaded).not.toContain('prepared/abel/current.json');
+		const marker = `prepared/abel/static/${first.artifact}/manifest.json`;
+		expect(uploaded.at(-1)).toBe(marker);
+		const staged = await readFile(shard, 'utf8');
+		expect(JSON.parse(staged)).toEqual({ abel: first.artifact });
+		await rm(shard);
 		uploaded.length = 0;
 		// A published family needs neither source bytes nor a local output directory.
-		const sourcePath = join(inputs, 'abel/sources', sha256);
 		await rm(sourcePath);
 		const fresh = join(directory, 'fresh');
 		expect(
 			await buildArtifacts(['abel'], {
-				inputs,
+				...upload,
 				out: fresh,
-				upload: true,
+				stage: shard,
 				skipCurrent: true,
 			}),
 		).toEqual([]);
 		expect(uploaded).toEqual([]);
-		expect(
-			await readFile(join(fresh, 'prepared/abel/current.json')).catch(
-				(err: NodeJS.ErrnoException) => err.code,
-			),
-		).toBe('ENOENT');
+		await expect(
+			readFile(join(fresh, 'prepared/abel/current.json')),
+		).rejects.toMatchObject({ code: 'ENOENT' });
+		await writeFile(sourcePath, 'changed');
+		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
+			'source integrity mismatch',
+		);
 		await writeFile(sourcePath, source);
-		objects.delete('prepared/abel/current.json');
-		await buildArtifacts(['abel'], {
-			inputs,
-			out,
-			upload: true,
-			skipCurrent: true,
-		});
-		expect(uploaded).toEqual(['prepared/abel/current.json']);
+		expect(await readFile(shard, 'utf8')).toBe(staged);
+		objects.delete(marker);
+		await buildArtifacts(['abel'], { ...upload, skipCurrent: true });
+		expect(uploaded).toEqual([marker]);
 		const [file] = first.files;
 		objects.set(`prepared/abel/static/${first.artifact}/${file.path}`, {
 			ContentLength: file.size,
 			Metadata: { sha256: '0'.repeat(64) },
 		});
-		await expect(
-			buildArtifacts(['abel'], { inputs, out, upload: true }),
-		).rejects.toThrow('Existing artifact does not match');
+		await expect(buildArtifacts(['abel'], upload)).rejects.toThrow(
+			'Existing artifact does not match',
+		);
 		// A conflicting immutable object holds back only its own family.
 		await mkdir(join(inputs, 'sibling/sources'), { recursive: true });
 		await writeFile(join(inputs, 'sibling/sources', sha256), source);
-		await writeFile(
-			join(inputs, 'sibling/snapshot.json'),
-			JSON.stringify({
-				revision: 'a'.repeat(40),
-				families: [{ ...family, id: 'sibling' }],
-				subsets: { latin: { id: 'latin', ranges: [['41', '42']] } },
-			}),
-		);
+		await writeJson(join(inputs, 'sibling/snapshot.json'), {
+			...snapshot,
+			families: [{ ...family, id: 'sibling' }],
+		});
 		uploaded.length = 0;
-		await expect(
-			buildArtifacts(['abel', 'sibling'], { inputs, out, upload: true }),
-		).rejects.toThrow('Failed artifact families: abel');
+		await expect(buildArtifacts(['abel', 'sibling'], upload)).rejects.toThrow(
+			'Failed artifact families: abel',
+		);
 		expect(uploaded).not.toContain('prepared/abel/current.json');
-		expect(uploaded).toContain('prepared/sibling/current.json');
+		expect(uploaded).not.toContain('prepared/sibling/current.json');
+		expect(uploaded.at(-1)).toMatch(
+			/^prepared\/sibling\/static\/\w+\/manifest.json$/,
+		);
 		await writeFile(join(prefix, first.files[0].path), 'corrupt');
 		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
 			'artifact integrity mismatch',
@@ -222,45 +218,15 @@ it('pins both package kinds to one identity and retains discovery if the second 
 	const directory = await mkdtemp(
 		join(tmpdir(), 'fontsource-family-artifacts-'),
 	);
-	const source = loadVariableFontFixture();
-	const sha256 = createHash('sha256').update(source).digest('hex');
-	const family = {
-		...packageMetadata,
-		id: 'recursive',
-		family: 'Recursive',
-		previewSource: sha256,
-		sources: [
-			{
-				...packageMetadata.sources[0],
-				sha256,
-				size: source.byteLength,
-				type: 'variable',
-				weight: { min: 300, max: 1000, default: 300 },
-				axes: [{ tag: 'wght', min: 300, max: 1000, default: 300 }],
-			},
-		],
-		distribution: {
-			static: [{ weight: 400, style: 'normal', source: sha256 }],
-			variable: [{ axisKey: 'wght', style: 'normal', source: sha256 }],
-			characters: {
-				type: 'subsets',
-				defaultSubset: 'latin',
-				subsets: [{ id: 'latin', definition: 'latin' }],
-			},
-		},
-	};
+	const { source, sha256, snapshot } = recursiveFixture();
+	const [family] = snapshot.families;
 	const inputs = join(directory, 'inputs');
 	const out = join(directory, 'out');
-	const snapshot = () =>
-		JSON.stringify({
-			revision: 'a'.repeat(40),
-			families: [family],
-			subsets: { latin: { id: 'latin', ranges: [['30', '39']] } },
-		});
+	const snapshotPath = join(inputs, 'recursive/snapshot.json');
 	try {
 		await mkdir(join(inputs, 'recursive/sources'), { recursive: true });
 		await writeFile(join(inputs, 'recursive/sources', sha256), source);
-		await writeFile(join(inputs, 'recursive/snapshot.json'), snapshot());
+		await writeJson(snapshotPath, snapshot);
 		const first = await buildArtifacts(['recursive'], { inputs, out });
 		expect(first.map((item) => item.kind)).toEqual(['static', 'variable']);
 		expect(first[0].artifact).toBe(first[1].artifact);
@@ -281,23 +247,21 @@ it('pins both package kinds to one identity and retains discovery if the second 
 			context.destroy();
 		}
 		family.sources[0].axes[0].max = 2000;
-		await writeFile(join(inputs, 'recursive/snapshot.json'), snapshot());
+		await writeJson(snapshotPath, snapshot);
 		await expect(
 			buildArtifacts(['recursive'], { inputs, out }),
 		).rejects.toThrow();
 		const pointer = join(out, 'prepared/recursive/current.json');
-		expect(JSON.parse(await readFile(pointer, 'utf8'))).toBe(first[0].artifact);
+		expect(await readJson(pointer)).toBe(first[0].artifact);
 		family.sources[0].axes[0].max = 1000;
 		const { static: _removed, ...variableOnly } = family.distribution;
-		const next = JSON.parse(snapshot());
-		next.families[0].distribution = variableOnly;
-		await writeFile(
-			join(inputs, 'recursive/snapshot.json'),
-			JSON.stringify(next),
-		);
+		await writeJson(snapshotPath, {
+			...snapshot,
+			families: [{ ...family, distribution: variableOnly }],
+		});
 		const [latest] = await buildArtifacts(['recursive'], { inputs, out });
 		expect(latest.kind).toBe('variable');
-		expect(JSON.parse(await readFile(pointer, 'utf8'))).toBe(latest.artifact);
+		expect(await readJson(pointer)).toBe(latest.artifact);
 		expect(latest.artifact).not.toBe(first[0].artifact);
 	} finally {
 		await rm(directory, { recursive: true, force: true });

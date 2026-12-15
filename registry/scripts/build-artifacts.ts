@@ -36,6 +36,7 @@ export interface ArtifactBuildOptions {
 	revision?: string;
 	upload?: boolean;
 	skipCurrent?: boolean;
+	stage?: string;
 }
 
 // The parsed family and subsets are keyed separately. Hash the generators and
@@ -125,10 +126,86 @@ async function buildLocalOutput(
 
 class FamilyArtifactError extends Error {}
 
+async function prepareFamily(
+	context: FontContext,
+	inputs: BuildInputs,
+	artifact: string,
+	out: string,
+	upload?: Awaited<ReturnType<typeof createUploader>>['upload'],
+) {
+	const [family] = inputs.families;
+	const { id } = family;
+	const completed: PreparedArtifact[] = [];
+
+	for (const kind of ['static', 'variable'] as const) {
+		if (!family.distribution[kind]) {
+			continue;
+		}
+
+		const prefix = preparedArtifactPrefix(id, kind, artifact);
+		const directory = resolve(out, prefix);
+		let manifest = await readManifest(join(directory, 'manifest.json'));
+		if (!manifest) {
+			try {
+				manifest = await buildLocalOutput(
+					context,
+					inputs,
+					kind,
+					artifact,
+					directory,
+				);
+			} catch (cause) {
+				throw new FamilyArtifactError(`${id}: ${kind} build failed: ${cause}`, {
+					cause,
+				});
+			}
+		}
+
+		if (
+			manifest.artifact !== artifact ||
+			manifest.id !== id ||
+			manifest.kind !== kind ||
+			JSON.stringify(manifest.metadata) !== JSON.stringify(family)
+		) {
+			throw new FamilyArtifactError(`${id}: artifact identity mismatch`);
+		}
+
+		for (const file of manifest.files) {
+			const bytes = await readFile(join(directory, file.path));
+			if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
+				throw new FamilyArtifactError(
+					`${id}: artifact integrity mismatch for ${file.path}`,
+				);
+			}
+			await upload?.(
+				`${prefix}/${file.path}`,
+				bytes,
+				file.path.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2',
+			);
+		}
+
+		// Publish the manifest only after verifying all its files.
+		await upload?.(
+			`${prefix}/manifest.json`,
+			Buffer.from(artifactJson(manifest)),
+			'application/json',
+		);
+		completed.push(manifest);
+		consola.success(
+			`[artifacts] Ready ${id} ${kind}: ${manifest.files.length} files`,
+		);
+	}
+
+	return completed;
+}
+
 export async function buildArtifacts(
 	ids: string[],
 	options: ArtifactBuildOptions,
 ): Promise<PreparedArtifact[]> {
+	if (options.stage && !options.upload) {
+		throw new Error('--stage requires --upload');
+	}
 	const registryUrl = options.registryUrl ?? 'https://api.fontsource.org';
 	let revision = options.revision;
 	if (!ids.length) {
@@ -136,13 +213,15 @@ export async function buildArtifacts(
 		revision = catalog.revision;
 		ids = catalog.eligible;
 	}
+
 	const definitions: SubsetCache = new Map();
 	const processor = await processorIdentity();
 	const storage = options.upload ? await createUploader() : undefined;
-	const upload = storage?.upload;
 	const context = createFontContext();
 	const completed: PreparedArtifact[] = [];
+	const pointers: Record<string, string> = {};
 	const failed: string[] = [];
+
 	try {
 		for (const id of [...new Set(ids)].sort()) {
 			try {
@@ -154,77 +233,35 @@ export async function buildArtifacts(
 				);
 				// Pin subsequent families to the first resolved snapshot too.
 				revision ??= snapshot.revision;
-				const family = snapshot.families[0];
+
 				const artifact = artifactIdentity(processor, snapshot);
-				const pointer = `prepared/${id}/current.json`;
-				const body = Buffer.from(artifactJson(artifact));
-				if (options.skipCurrent && (await storage?.isCurrent(pointer, body))) {
-					consola.info(`[artifacts] Already published ${id}`);
+				if (
+					options.skipCurrent &&
+					(await storage?.complete(snapshot.families[0], artifact))
+				) {
+					pointers[id] = artifact;
+					consola.info(`[artifacts] Already prepared ${id}`);
 					continue;
 				}
+
 				const inputs = await snapshot.loadSources();
-				for (const kind of ['static', 'variable'] as const) {
-					if (!family.distribution[kind]) {
-						continue;
-					}
-					const prefix = preparedArtifactPrefix(id, kind, artifact);
-					const directory = resolve(options.out, prefix);
-					const manifest =
-						(await readManifest(join(directory, 'manifest.json'))) ??
-						(await buildLocalOutput(
-							context,
-							inputs,
-							kind,
-							artifact,
-							directory,
-						).catch((cause) => {
-							throw new FamilyArtifactError(
-								`${id}: ${kind} build failed: ${cause}`,
-								{ cause },
-							);
-						}));
-					if (
-						manifest.artifact !== artifact ||
-						manifest.id !== id ||
-						manifest.kind !== kind ||
-						JSON.stringify(manifest.metadata) !== JSON.stringify(family)
-					) {
-						throw new FamilyArtifactError(`${id}: artifact identity mismatch`);
-					}
-					for (const file of manifest.files) {
-						const bytes = await readFile(join(directory, file.path));
-						if (
-							bytes.byteLength !== file.size ||
-							sha256(bytes) !== file.sha256
-						) {
-							throw new FamilyArtifactError(
-								`${id}: artifact integrity mismatch for ${file.path}`,
-							);
-						}
-						await upload?.(
-							`${prefix}/${file.path}`,
-							bytes,
-							file.path.endsWith('.css')
-								? 'text/css; charset=utf-8'
-								: 'font/woff2',
-						);
-					}
-					// Exact manifests can be read once this kind is complete; discovery
-					// waits until every declared kind of the family is ready.
-					await upload?.(
-						`${prefix}/manifest.json`,
-						Buffer.from(artifactJson(manifest)),
-						'application/json',
-					);
-					completed.push(manifest);
-					consola.success(
-						`[artifacts] Ready ${id} ${kind}: ${manifest.files.length} files`,
-					);
+				const manifests = await prepareFamily(
+					context,
+					inputs,
+					artifact,
+					options.out,
+					storage?.upload,
+				);
+				completed.push(...manifests);
+
+				// Discovery waits for every declared kind of the family.
+				pointers[id] = artifact;
+				if (!options.stage) {
+					// Local discovery only. Uploads must never move the live catalog.
+					const path = resolve(options.out, `prepared/${id}/current.json`);
+					await mkdir(dirname(path), { recursive: true });
+					await writeFile(path, artifactJson(artifact));
 				}
-				const path = resolve(options.out, pointer);
-				await mkdir(dirname(path), { recursive: true });
-				await writeFile(path, body);
-				await upload?.(pointer, body, 'application/json', true);
 			} catch (error) {
 				if (!(error instanceof FamilyArtifactError) || ids.length === 1) {
 					throw error;
@@ -236,9 +273,16 @@ export async function buildArtifacts(
 	} finally {
 		context.destroy();
 	}
+
 	if (failed.length) {
 		throw new Error(`Failed artifact families: ${failed.join(', ')}`);
 	}
+
+	// Only complete shards may hand off pointers.
+	if (options.stage) {
+		await writeFile(options.stage, JSON.stringify(pointers));
+	}
+
 	return completed;
 }
 
@@ -278,15 +322,10 @@ async function createUploader() {
 			return undefined;
 		}
 	};
-	const upload = async (
-		key: string,
-		body: Uint8Array,
-		contentType: string,
-		mutable = false,
-	) => {
+	const upload = async (key: string, body: Uint8Array, contentType: string) => {
 		const target = { Bucket: 'fontsource-artifacts', Key: key };
 		const checksum = sha256(body);
-		const existing = !mutable && (await head(key));
+		const existing = await head(key);
 		if (existing) {
 			if (
 				existing.ContentLength !== body.byteLength ||
@@ -304,20 +343,29 @@ async function createUploader() {
 				Body: body,
 				ContentType: contentType,
 				Metadata: { sha256: checksum },
-				CacheControl: mutable
-					? 'no-cache'
-					: 'public, max-age=31536000, immutable',
+				CacheControl: 'public, max-age=31536000, immutable',
 			}),
 		);
 	};
 	return {
 		upload,
-		async isCurrent(key: string, body: Uint8Array) {
-			const current = await head(key);
-			return (
-				current?.ContentLength === body.byteLength &&
-				current.Metadata?.sha256 === sha256(body)
-			);
+		async complete(family: BuildInputs['families'][number], artifact: string) {
+			// A manifest is written last, only after every immutable object is verified.
+			for (const kind of ['static', 'variable'] as const) {
+				if (!family.distribution[kind]) {
+					continue;
+				}
+				const manifest = await head(
+					`${preparedArtifactPrefix(family.id, kind, artifact)}/manifest.json`,
+				);
+				if (
+					!manifest?.ContentLength ||
+					!/^[0-9a-f]{64}$/.test(manifest.Metadata?.sha256 ?? '')
+				) {
+					return false;
+				}
+			}
+			return true;
 		},
 	};
 }
@@ -332,6 +380,7 @@ if (import.meta.main) {
 			revision: { type: 'string' },
 			upload: { type: 'boolean', default: false },
 			'skip-current': { type: 'boolean', default: false },
+			stage: { type: 'string' },
 		},
 	});
 	if (!values.inputs || !values.out) {
@@ -344,5 +393,6 @@ if (import.meta.main) {
 		revision: values.revision,
 		upload: values.upload,
 		skipCurrent: values['skip-current'],
+		stage: values.stage,
 	});
 }

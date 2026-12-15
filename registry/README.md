@@ -2,9 +2,11 @@
 
 Fontsource’s registry records which source fonts, variants, and subsets each family distributes. This repository stores the metadata and licenses in [`data/`](./data/), not the font binaries.
 
-## Sync and validate
+## Reproduce a snapshot
 
-[Catalog Update](../.github/workflows/catalog.yml) runs a weekly sync that generates and validates the registry before committing changes to `main`. To reproduce a snapshot locally, use the four repositories and exact commits in [`data/upstreams.json`](./data/upstreams.json). Use full Git history; the generator needs it to determine when each source changed.
+Use the four repositories and exact commits in
+[`data/upstreams.json`](./data/upstreams.json). The generator needs full Git
+history to determine when each source changed.
 
 Run from the repository root:
 
@@ -21,7 +23,55 @@ Sync generates `data/families/<provider>/<id>/distribution.json` from current so
 
 Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](./scripts/schema.ts) and [validator](./scripts/validator.ts).
 
-## Build and release
+## Catalog updates
+
+[Catalog Update](../.github/workflows/catalog.yml) serializes changes on `main`.
+It replaces the separate sync, archive and web artifact workflows. Deploy the
+[compatible API reader](../api/README.md#prepared-previews) first. Retire old
+pointer writers and enable this workflow before enabling font-files notifications.
+
+| Operation | Effect |
+| --- | --- |
+| `sync` | Weekly refresh of all providers and full storage reconciliation. |
+| `font-files` | Compare the recorded and current source trees, including deletions and both sides of moves. Validate before advancing the source revision. |
+| `registry` | Check the current main branch against the live registry. Relevant pushes request this operation. |
+| `artifacts` | Maintenance on the live snapshot. Upload is opt-in and only fills immutable storage; it never switches discovery or refreshes search. |
+| `search` | Refresh API metadata and search from the live snapshot and a pinned font-files checkout, without rebuilding fonts. |
+
+The workflow pins the tooling commit, live base, target revision and font-files
+commit. For a new snapshot, `archive --stage --base <live-revision>` writes
+immutable sources, views, previews and a complete family → artifact index before
+the snapshot manifest. The manifest makes pinned reads possible, not live.
+Only changed identities need builds. An identity covers the processor, family
+and its referenced subset definitions. The first migration and `--full` check
+all eligible families. UnifontEX is held by default; name it explicitly for a
+maintenance retest. A completed manifest permits reuse without downloading
+fonts; this is not a byte audit of every stored asset.
+
+Only upload runs can hand off completed shard identities, including reused builds.
+`archive --promote <shard-directory> --base <live-revision>` (with the same
+`--full` setting) verifies those receipts against the immutable index. No shards
+are needed for an unchanged index. One conditional write selects both the
+registry revision and index digest in `current.json`. Never run these storage
+commands for a local build. Retry failed shards while the base is still live;
+a repeated promotion recognizes an already completed switch. If another
+revision won, start a new run. Roll back discovery by restoring the previous
+selection **including its object metadata**; retain pinned objects and the old
+family pointers for pre-migration snapshots.
+
+Font-files dispatches `font-files` for source changes and `search` for index
+changes, manual rebuilds or completed v5 releases, including failures. These are wakeups, not
+publication evidence. Search uses `metadata/published.json` per scope, legacy
+catalog fields for v5, verified exact outputs for v6 and the selected registry
+for discovery facets. A legacy-only family can still be installed without
+originals. The workflow verifies the package outputs and prepares search records
+before promoting the snapshot. It checks the live revision before refreshing API
+metadata, replacing Algolia records and invalidating cached searches. These are separate
+writes: rerun `search` after a partial refresh or rollback. For a read-only
+comparison, `node registry/scripts/search.ts ../font-files/metadata > records.json`
+reads public stats and any exact v6 outputs but does not publish.
+
+## Web package behavior
 
 For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Curated custom selections stay limited to the requested characters.
 
@@ -31,24 +81,35 @@ Web packages use the pinned subsetter’s shaping defaults and retain lining, ol
 
 Akshar’s `ctrs.css` and `full.css` retain both `CTRS` and `wght`; the root and `wght.css` remain weight-only. For optical-size-only families such as Ballet, Jaro and Hedvig Letters Serif, use `opsz.css` instead of `standard.css`.
 
-Catalog Update archives snapshots for the API and builds web assets from that same revision. Choose `sync` for all providers, `font-files` for community changes, or `registry` to archive main without syncing. For maintenance, `artifacts` uses the live snapshot and uploads only when requested. To build web assets for one family from a snapshot without uploading anything:
+## Build locally
+
+Build a family from the registry without uploading it:
 
 ```sh
 pnpm --filter '@fontsource-utils/registry' artifacts abel --inputs /tmp/font-inputs --out /tmp/font-artifacts
 ```
 
-Use `--revision` and a fresh input directory to select a different snapshot. Catalog Update uploads with `--skip-current`: a matching published family pointer skips source downloads and compilation. Omit that flag to verify individual objects during an upload. The [font package dry run](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
+Use `--revision` with a fresh input directory to select another snapshot.
 
 ## Publish font packages
 
-On a manual `sync`, `font-files` or `registry` run, choose `rc` or `stable` under `packages` to pack after every shard succeeds. Set `package_fonts` to comma-separated family IDs to limit the review. This never publishes to npm.
+To prepare packages in the same Catalog Update run, manually choose `sync`,
+`font-files` or `registry` and set `packages` to `rc` or `stable`. Use
+`package_fonts` for a comma-separated selection such as `abel,inter`; leave it
+empty for all eligible families. The catalog update itself is **live**. Only the
+package step is a dry run, and scheduled or push runs never request it.
 
-The registry supplies prepared packages for a pinned snapshot. The private
-[publisher](../packages/publish/README.md) selects versions, packs the archives
-and verifies them for publication. See its [review and adoption instructions](../packages/publish/README.md#review-and-adopt-packages)
-for staging package text in font-files.
+After a successful refresh, the read-only job uses the same tooling and font-files
+commits and requires the promoted registry revision. It keeps the catalog queue
+until packing finishes. A packing failure does not undo promotion or search.
+Use [Font Package Dry Run](../.github/workflows/font-release.yml) for a separate
+review of the current inputs without changing the catalog.
 
-Artifact IDs combine the parsed family and subset records with a processor fingerprint. The fingerprint covers the build profile, Node version, lockfile, compiled core, family builder, and prepared manifest generation and serialization. Registry validation and upload orchestration are not build inputs. Keep output changes in the fingerprinted modules and add new output dependencies to `processorIdentity` in [the builder](./scripts/build-artifacts.ts).
+The [publisher](../packages/publish/README.md) verifies the archives but does not
+publish them during either workflow. Publishing approved archives runs from
+font-files for npm provenance. Only confirmed versions feed the next search refresh.
+
+## Compare package output
 
 Before promoting a package, compare an unpacked named static or variable face with the equivalent Google CSS2 response:
 

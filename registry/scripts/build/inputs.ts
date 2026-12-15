@@ -28,7 +28,7 @@ export interface BuildInputs {
 }
 
 // The archive and builder must hash the same definitions, in declaration order.
-function requiredDefinitions(family: RegistryFamilyDetail) {
+export function requiredDefinitions(family: RegistryFamilyDetail) {
 	const { characters } = family.distribution;
 	if (characters.type === 'all') return new Set<string>();
 	const required = new Set(characters.subsets.map((subset) => subset.definition));
