@@ -56,9 +56,9 @@ exports[`serves promoted versions and exact outputs independently of catalog mem
         "id": "new-math",
         "languages": [],
         "license": {
-          "id": "OFL-1.1",
+          "id": "LicenseRef-Test",
           "text": "Test license",
-          "url": "https://openfontlicense.org",
+          "url": "https://example.com/license",
         },
         "previewSource": "2222222222222222222222222222222222222222222222222222222222222222",
         "provenance": {

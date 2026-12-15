@@ -1,4 +1,3 @@
-import type { FontFace } from '@fontsource-utils/core/css';
 import { z } from 'zod';
 
 const FontStyleSchema = z.union([
@@ -8,7 +7,7 @@ const FontStyleSchema = z.union([
 ]);
 
 // Published package data is a versioned contract, independent of today's catalog.
-const FaceSchema: z.ZodType<FontFace> = z.object({
+const FaceSchema = z.object({
 	subset: z.string(),
 	weight: z.union([z.number(), z.string()]),
 	style: FontStyleSchema,
@@ -50,7 +49,7 @@ export const PackageOutputSchema = z
 		sourceModified: z.iso.date(),
 		faces: z.array(FaceSchema).min(1),
 		entrypoints: z.record(
-			z.string().endsWith('.css'),
+			z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.css$/),
 			z.array(z.number().int().nonnegative()).min(1),
 		),
 	})

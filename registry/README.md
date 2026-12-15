@@ -23,7 +23,7 @@ Coverage, features, variants and subsets can shrink as well as grow. Ambiguous s
 
 ## Build and release
 
-For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Explicit `--text` builds and curated custom selections stay limited to the requested characters.
+For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Curated custom selections stay limited to the requested characters.
 
 Named imports follow current declarations. Single Day, Song Myung, Stylish and Sunflower now serve Latin characters through their aggregate stylesheets rather than separate `latin.css` imports.
 
@@ -38,6 +38,8 @@ pnpm --filter '@fontsource-utils/registry' artifacts abel --inputs /tmp/font-inp
 ```
 
 Use `--revision` and a fresh input directory to select a different snapshot. The [web assets workflow](../.github/workflows/web-artifacts.yml) uploads with `--skip-current`: a matching published family pointer skips source downloads and compilation. Omit that flag to verify individual objects during an upload. The [font package plan](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
+
+The plan reads package summaries from the [packager](../packages/packager/README.md) and skips held families when selecting the full catalog. To replay a single family, pass `--fonts <id> --artifact <sha256>` to `plan-release`.
 
 Artifact IDs combine the parsed family and subset records with a processor fingerprint. The fingerprint covers the build profile, Node version, lockfile, compiled core, family builder, and prepared manifest generation and serialization. Registry validation and upload orchestration are not build inputs. Keep output changes in the fingerprinted modules and add new output dependencies to `processorIdentity` in [the builder](./scripts/build-artifacts.ts).
 

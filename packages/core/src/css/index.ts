@@ -7,7 +7,12 @@ export {
 	getFaceStyle,
 	selectVariableAxisKey,
 } from '../utils/variable';
-export { generateCSS, generateCSSAssets, type UrlResolver } from './assets';
+export {
+	generateCSS,
+	generateCSSAssets,
+	renderCSSAssets,
+	type UrlResolver,
+} from './assets';
 export {
 	type CSSFontFace,
 	renderFontFaceRule,

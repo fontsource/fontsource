@@ -6,6 +6,7 @@
 	"exports": {
 		".": "./src/render/package.ts",
 		"./download": "./src/download.ts",
+		"./replay": "./src/replay.ts",
 		"./storage": "./src/storage.ts"
 	},
 	"scripts": {

@@ -434,6 +434,10 @@ describe('registry source archive', () => {
 		expect(iconFamily).toMatchObject({
 			id: 'material-icons',
 			provider: 'google-icons',
+			license: {
+				id: 'Apache-2.0',
+				text: expect.stringContaining('Apache License'),
+			},
 			classifications: ['symbols'],
 			tags: ['special-use/icons'],
 			languages: [],

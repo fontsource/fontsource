@@ -1,8 +1,9 @@
-import { EventEmitter } from 'node:events';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { renderStyles, writePackage } from '@fontsource-utils/packager';
+import { replay } from '@fontsource-utils/packager/replay';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import {
@@ -14,31 +15,9 @@ import { planRelease } from './release.ts';
 const commands = vi.hoisted(() => ({
 	build: async () => {},
 }));
-vi.mock('node:child_process', async (original) => {
-	const actual = await original<typeof import('node:child_process')>();
-	return {
-		...actual,
-		spawn: (command: string, args: string[], options: unknown) => {
-			if (args[0]?.endsWith('/packages/cli/dist/cli.mjs')) {
-				const child = new EventEmitter();
-				queueMicrotask(async () => {
-					try {
-						await commands.build();
-						child.emit('exit', 0);
-					} catch (error) {
-						child.emit('error', error);
-					}
-				});
-				return child;
-			}
-			return actual.spawn(
-				command,
-				args,
-				options as import('node:child_process').SpawnOptions,
-			);
-		},
-	};
-});
+vi.mock('@fontsource-utils/packager/download', () => ({
+	downloadPackages: () => commands.build(),
+}));
 
 let root: string;
 let repository: string;
@@ -65,20 +44,25 @@ beforeEach(async () => {
 	npmVersions.clear();
 	commands.build = async () => {
 		const directory = join(out, 'packages/static/abel');
-		await mkdir(join(directory, 'files'), { recursive: true });
-		await writeJson(join(directory, 'package.json'), {
-			name: '@fontsource/abel',
-			version: '6.0.0',
-		});
-		await writeJson(join(directory, 'metadata.json'), {
-			...packageMetadata,
-			id: 'abel',
-			provider: 'google',
-		});
-		await writeJson(join(directory, 'manifest.json'), packageManifest);
-		await writeFile(
-			join(directory, 'files/abel-latin-400-normal.woff2'),
-			'web font bytes',
+		const filename = 'abel-full-400-normal.woff2';
+		const manifest = structuredClone(packageManifest);
+		manifest.family = 'Abel';
+		manifest.faces[0].sources[0].filename = filename;
+		await writePackage(
+			directory,
+			{ ...packageMetadata, id: 'abel', family: 'Abel', provider: 'google' },
+			{
+				...manifest,
+				css: renderStyles(manifest),
+				fonts: [
+					{
+						filename: `files/${filename}`,
+						format: 'woff2',
+						content: Buffer.from('web font bytes'),
+					},
+				],
+			},
+			false,
 		);
 	};
 	vi.stubGlobal(
@@ -121,6 +105,27 @@ it('plans v6 locally without publishing, uploading, or modifying the font-files 
 	).toBe('5.2.0');
 });
 
+it('never sends a held-only catalog or an ambiguous pin to the builder', async () => {
+	const revision = 'b'.repeat(40);
+	vi.stubGlobal(
+		'fetch',
+		vi
+			.fn()
+			.mockResolvedValueOnce(Response.json({ revision }))
+			.mockResolvedValueOnce(
+				Response.json([{ id: 'unifontex' }], {
+					headers: { 'X-Registry-Revision': revision },
+				}),
+			),
+	);
+	await expect(planRelease([], { fontFiles: repository, out })).rejects.toThrow(
+		'No eligible registry families',
+	);
+	await expect(
+		planRelease([], { fontFiles: repository, out, artifact: 'a'.repeat(64) }),
+	).rejects.toThrow('exactly one family');
+});
+
 it('omits excluded npm names without excluding the sibling scope', async () => {
 	await writeJson(join(repository, 'font-publish.json'), {
 		packages: ['fonts/google'],
@@ -152,6 +157,9 @@ it('retains unchanged v6 versions and increments only changed packages', async (
 		out,
 	});
 	expect(unchanged).toMatchObject([{ version: '6.2.3', changed: false }]);
+	await expect(
+		replay(['abel'], { from: join(out, 'packages'), offline: true }),
+	).resolves.toMatchObject({ packages: 1 });
 	await writeJson(join(repository, 'fonts/google/abel/package.json'), {
 		name: '@fontsource/abel',
 		version: '6.2.3',

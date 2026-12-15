@@ -3,7 +3,6 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
 import { getVariableAxisKeys } from '@fontsource-utils/core';
-import { consola } from 'consola';
 import type { z } from 'zod';
 
 import { codepointHex, supportsCodepoint } from './inspection.ts';
@@ -35,8 +34,6 @@ import {
 	pathExists,
 	sha256,
 } from './shared.ts';
-
-const logger = consola.withTag('registry');
 
 const parseFamilyKey = (
 	key: string,
@@ -159,7 +156,7 @@ const requireOneSource = (count: number, message: string): void => {
 
 export const resolveDistributionSources = (
 	distribution: FamilyDistribution,
-	family: Family,
+	family: Pick<Family, 'sources'>,
 	context: string,
 ): {
 	static?: Array<
@@ -243,6 +240,30 @@ export const selectPreviewSubset = (
 		? preferred
 		: undefined;
 
+export function sampleCodepoints(sampleText: Family['sampleText']) {
+	// Array.from iterates Unicode code points rather than UTF-16 code units.
+	return new Set(
+		Array.from(Object.values(sampleText ?? {}).join(''))
+			.filter((character) => character.trim())
+			.map((character) => character.codePointAt(0) as number)
+			.filter((codepoint) => !isVariationSelector(codepoint)),
+	);
+}
+
+export function assertSampleCoverage(
+	id: string,
+	path: string,
+	sample: ReadonlySet<number>,
+	coverage: Parameters<typeof supportsCodepoint>[0],
+) {
+	for (const codepoint of sample) {
+		assert(
+			supportsCodepoint(coverage, codepoint),
+			`${id} sample text contains U+${codepointHex(codepoint)} missing from ${path}`,
+		);
+	}
+}
+
 const validateFamily = async (
 	root: string,
 	key: string,
@@ -293,13 +314,7 @@ const validateFamily = async (
 		`${id} license.txt is not normalized`,
 	);
 
-	// Array.from iterates Unicode code points rather than UTF-16 code units.
-	const sample = new Set(
-		Array.from(Object.values(family.sampleText ?? {}).join(''))
-			.filter((character) => character.trim())
-			.map((character) => character.codePointAt(0) as number)
-			.filter((codepoint) => !isVariationSelector(codepoint)),
-	);
+	const sample = sampleCodepoints(family.sampleText);
 	for (const source of family.sources) {
 		const file = source.inspection;
 		assertSortedUnique(
@@ -354,12 +369,7 @@ const validateFamily = async (
 				`${source.path} has an invalid ${axis.tag} range`,
 			);
 		}
-		for (const codepoint of sample) {
-			assert(
-				supportsCodepoint(coverage, codepoint),
-				`${id} sample text contains U+${codepointHex(codepoint)} missing from ${source.path}`,
-			);
-		}
+		assertSampleCoverage(id, source.path, sample, coverage);
 	}
 
 	const iconsPath = join(directory, 'icons.json');
@@ -554,6 +564,8 @@ const listSubsetIds = async (root: string): Promise<string[]> => {
 };
 
 export const validateRegistry = async (root: string) => {
+	const { consola } = await import('consola');
+	const logger = consola.withTag('registry');
 	await validateCanonicalJson(join(root, 'upstreams.json'), upstreamsSchema);
 	const familyKeys = await listFamilyKeys(root);
 	const subsetIds = await listSubsetIds(root);
@@ -738,9 +750,3 @@ export const validateRegistry = async (root: string) => {
 		replacements,
 	};
 };
-
-if (import.meta.main) {
-	logger.start('Validating registry');
-	await validateRegistry(join(import.meta.dirname, '..', 'data'));
-	logger.success('Registry is valid');
-}

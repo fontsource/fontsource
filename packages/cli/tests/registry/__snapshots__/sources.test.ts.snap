@@ -1,0 +1,70 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`inspects an original before submission metadata exists 1`] = `
+{
+  "axes": [
+    {
+      "default": 0,
+      "max": 1,
+      "min": 0,
+      "tag": "CASL",
+    },
+    {
+      "default": 0.5,
+      "max": 1,
+      "min": 0,
+      "tag": "CRSV",
+    },
+    {
+      "default": 0,
+      "max": 1,
+      "min": 0,
+      "tag": "MONO",
+    },
+    {
+      "default": 0,
+      "max": 0,
+      "min": -15,
+      "tag": "slnt",
+    },
+    {
+      "default": 300,
+      "max": 1000,
+      "min": 300,
+      "tag": "wght",
+    },
+  ],
+  "codepoints": 233,
+  "colorTables": [],
+  "family": "Recursive Sans Linear Light",
+  "features": {
+    "gpos": [
+      "kern",
+      "mark",
+      "mkmk",
+    ],
+    "gsub": [
+      "ccmp",
+      "dnom",
+      "frac",
+      "liga",
+      "locl",
+      "numr",
+      "pnum",
+      "rvrn",
+    ],
+  },
+  "fontVersion": "Version 1.085",
+  "glyphs": 354,
+  "outline": "glyf",
+  "style": "normal",
+  "subfamily": "Regular",
+  "unicodeRange": StringContaining "U+",
+  "variable": true,
+  "weight": {
+    "default": 300,
+    "max": 1000,
+    "min": 300,
+  },
+}
+`;

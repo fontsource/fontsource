@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { RegistryFamilyDetailSchema } from '../../registry/views.ts';
-import { PackageOutputSchema } from './package-output.ts';
+import { matchesPackageScope, PackageOutputSchema } from './package-output.ts';
 import { RegistryIdParamSchema } from './registry.ts';
 
 export const PreparedArtifactIdSchema = z.string().regex(/^[0-9a-f]{64}$/);
@@ -51,14 +51,13 @@ export const PreparedArtifactSchema = z
 			Object.keys(value.manifest.entrypoints).some(
 				(path) => !paths.has(path),
 			) ||
-			value.manifest.faces.some(
-				(face) =>
-					face.isVariable !== (value.kind === 'variable') ||
-					face.sources.some(
-						(source) =>
-							source.format !== 'woff2' ||
-							!paths.has(`files/${source.filename}`),
-					),
+			!matchesPackageScope(
+				value.manifest,
+				value.id,
+				value.kind === 'variable',
+			) ||
+			value.manifest.faces.some((face) =>
+				face.sources.some((source) => !paths.has(`files/${source.filename}`)),
 			) ||
 			value.files.some(
 				(file) =>

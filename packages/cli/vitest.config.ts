@@ -6,6 +6,7 @@ export default defineConfig({
 			allowExternal: true,
 			include: ['src/**/*.ts', '../packager/src/**/*.ts'],
 		},
-		clearMocks: true,
+		unstubEnvs: true,
+		unstubGlobals: true,
 	},
 });

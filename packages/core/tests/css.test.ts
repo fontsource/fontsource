@@ -282,6 +282,9 @@ it('distinguishes a math subset from an unrestricted face', async () => {
 		unicodeRange: 'U+2190-2300',
 		sources: [{ format: 'woff2', filename: 'noto-sans-math-400-normal.woff2' }],
 	};
+	await expect(generateCSS('Noto Sans Math', [math])).toMatchFileSnapshot(
+		'./__snapshots__/css/faces-math.css',
+	);
 	await expect(stylesheets('Noto Sans Math', [math])).toMatchFileSnapshot(
 		'./__snapshots__/css/grouped-math.css',
 	);
@@ -317,6 +320,50 @@ it('preserves published CJK filenames, ranges, display and URL overrides', async
 			resolver: ({ source }) => `https://example.com/5.3.0/${source.filename}`,
 		}),
 	).toMatchFileSnapshot('./__snapshots__/css/faces-published-cjk.css');
+});
+
+it('preserves standalone WOFF, fixed slant and unrecognized axis faces', async () => {
+	await expect(
+		generateCSS('Inter', [
+			{
+				...latin,
+				sources: [{ format: 'woff', filename: 'inter-latin-400-normal.woff' }],
+			},
+		]),
+	).toMatchFileSnapshot('./__snapshots__/css/face-static-woff.css');
+	await expect(
+		generateCSS('TestFont', [
+			{
+				...variable,
+				weight: '300 600',
+				style: 'oblique 12deg',
+				axisKey: 'standard',
+				sources: [
+					{ format: 'woff2', filename: 'testfont-latin-standard-italic.woff2' },
+				],
+			},
+		]),
+	).toMatchFileSnapshot('./__snapshots__/css/face-variable-fixed-slant.css');
+	await expect(
+		generateCSS('Inter', [
+			{
+				...variable,
+				axisKey: 'none',
+				sources: [{ format: 'woff2', filename: 'no-axis.woff2' }],
+			},
+		]),
+	).toMatchFileSnapshot('./__snapshots__/css/face-variable-no-axis.css');
+});
+
+it('defaults to wght when the declared custom axis was not published', () => {
+	const assets = generateCSSAssets('Inter', [variable], {
+		variable: { CTRS: { min: 0, max: 100 }, wght },
+	});
+	expect(assets.map(({ filename }) => filename)).toEqual([
+		'wght.css',
+		'index.css',
+	]);
+	expect(assets[1].content).toBe(assets[0].content);
 });
 
 it('emits the correct legacy format and decimal slant', async () => {

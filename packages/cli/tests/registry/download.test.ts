@@ -1,184 +1,237 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
-import { createServer } from 'node:http';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { downloadPackages } from '@fontsource-utils/packager/download';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
-import {
-	PreparedArtifactSchema,
-	preparedArtifactUrl,
-} from '../../../../api/shared/prepared-artifacts';
 import {
 	packageManifest,
 	packageMetadata,
 } from '../../../../api/tests/fixtures/publication';
+import { cli } from '../../src/commands';
 
 const bytes = Buffer.from('verified web-font bytes');
-const artifactId = 'a'.repeat(64);
+const artifact = 'a'.repeat(64);
+const revision = 'b'.repeat(40);
+const base = '/v1/registry/families/new-math/artifacts';
+const font = 'files/new-math-full-400-normal.woff2';
+const css = `/* pinned */ @font-face{src:url('./${font}') format('woff2')}`;
 const assets = new Map([
-	['index.css', Buffer.from('@font-face {font-family: "New Math";}')],
-	['400.css', Buffer.from('@font-face {font-family: "New Math";}')],
-	['files/new-math-full-400-normal.woff2', bytes],
+	['index.css', Buffer.from(css)],
+	['400.css', Buffer.from(css)],
+	[font, bytes],
 ]);
-const artifact = PreparedArtifactSchema.parse({
-	schemaVersion: 1,
-	id: 'new-math',
-	kind: 'static',
-	artifact: artifactId,
-	profile: 'test',
-	metadata: packageMetadata,
-	manifest: packageManifest,
-	files: [...assets].map(([path, content]) => ({
-		path,
-		sha256: createHash('sha256').update(content).digest('hex'),
-		size: content.length,
-		url: `${preparedArtifactUrl('new-math', 'static', artifactId)}/${path}`,
-	})),
-});
-let corrupt = false;
-let incomplete = false;
-let mixed = false;
-let requestedArtifact: string | null = null;
-let origin = '';
-const server = createServer((request, response) => {
-	const requestUrl = new URL(request.url ?? '/', 'http://localhost');
-	if (
-		requestUrl.pathname === '/v1/registry/families/new-math/artifacts/variable'
-	) {
-		requestedArtifact = requestUrl.searchParams.get('artifact');
-		if (mixed) {
-			const different = 'b'.repeat(64);
-			response.setHeader('Content-Type', 'application/json');
-			response.end(
-				JSON.stringify({
-					...artifact,
-					kind: 'variable',
-					artifact: different,
-					metadata: {
-						...artifact.metadata,
-						distribution: {
-							...artifact.metadata.distribution,
-							variable: [
-								{ source: '2'.repeat(64), style: 'normal', axisKey: 'wght' },
-							],
-						},
-					},
-					manifest: {
-						...artifact.manifest,
-						faces: artifact.manifest.faces.map((face) => ({
-							...face,
-							isVariable: true,
-						})),
-					},
-					files: artifact.files.map((file) => ({
-						...file,
-						url: `${preparedArtifactUrl('new-math', 'variable', different)}/${file.path}`,
-					})),
-				}),
-			);
-			return;
-		}
-	}
-	if (request.url === '/v1/registry/families/new-math/artifacts/static') {
-		response.setHeader('Content-Type', 'application/json');
-		response.end(
-			JSON.stringify(
-				incomplete
-					? {
-							...artifact,
-							metadata: {
-								...artifact.metadata,
-								distribution: {
-									...artifact.metadata.distribution,
-									variable: [
-										{
-											source: '2'.repeat(64),
-											style: 'normal',
-											axisKey: 'wght',
-										},
-									],
-								},
+
+function prepared(
+	kind: 'static' | 'variable',
+	identity: string,
+	both: boolean,
+) {
+	return {
+		schemaVersion: 1,
+		id: 'new-math',
+		kind,
+		artifact: identity,
+		profile: 'test',
+		metadata: {
+			...packageMetadata,
+			distribution: {
+				...packageMetadata.distribution,
+				variable: both
+					? [
+							{
+								source: packageMetadata.previewSource,
+								style: 'normal',
+								axisKey: 'wght',
 							},
-						}
-					: artifact,
-			),
+						]
+					: undefined,
+			},
+		},
+		manifest: {
+			...packageManifest,
+			faces: packageManifest.faces.map((face) => ({
+				...face,
+				isVariable: kind === 'variable',
+			})),
+		},
+		files: [...assets].map(([path, content]) => ({
+			path,
+			sha256: createHash('sha256').update(content).digest('hex'),
+			size: content.length,
+			url: `${base}/${kind}/${identity}/${path}`,
+		})),
+	};
+}
+
+function registry(failure?: 'corrupt' | 'incomplete' | 'mixed') {
+	const requests: string[] = [];
+	vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+		const url = new URL(new Request(input).url);
+		const path = url.pathname + url.search;
+		requests.push(path);
+		if (path === '/v1/registry/revision') {
+			return Response.json({ revision });
+		}
+		if (path === `/v1/registry/families?revision=${revision}`) {
+			return Response.json([{ id: 'new-math' }, { id: 'unifontex' }], {
+				headers: { 'X-Registry-Revision': revision },
+			});
+		}
+		if (path === `${base}/static`) {
+			return Response.json(
+				prepared(
+					'static',
+					artifact,
+					failure === 'incomplete' || failure === 'mixed',
+				),
+			);
+		}
+		if (path === `${base}/variable?artifact=${artifact}`) {
+			return failure === 'mixed'
+				? Response.json(prepared('variable', 'b'.repeat(64), true))
+				: new Response(null, { status: 404 });
+		}
+		const prefix = `${base}/static/${artifact}/`;
+		const file = assets.get(path.slice(prefix.length));
+		if (!file || !path.startsWith(prefix)) {
+			throw new Error(`Unexpected URL: ${url}`);
+		}
+		return new Response(
+			failure === 'corrupt' ? Buffer.alloc(file.length) : file,
 		);
-		return;
-	}
-	const file = artifact.files.find((file) => file.url === request.url);
-	if (!file) {
-		response.statusCode = 404;
-		response.end();
-		return;
-	}
-	response.end(corrupt ? Buffer.from('corrupt') : assets.get(file.path));
-});
-beforeAll(async () => {
-	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-	const address = server.address();
-	if (!address || typeof address === 'string') {
-		throw new Error('Missing server address');
-	}
-	origin = `http://127.0.0.1:${address.port}`;
-});
-afterAll(async () => {
-	server.closeAllConnections();
-	await new Promise<void>((resolve, reject) =>
-		server.close((error) => (error ? reject(error) : resolve())),
+	});
+	return requests;
+}
+
+it('renders the eligible catalog from manifests only and builds the exact prepared bytes', async ({
+	onTestFinished,
+}) => {
+	const root = await mkdtemp(join(tmpdir(), 'fontsource-download-'));
+	onTestFinished(() => rm(root, { recursive: true, force: true }));
+	vi.stubEnv('XDG_CACHE_HOME', root);
+	const text = join(root, 'text');
+	const out = join(root, 'packages');
+	const requests = registry();
+	await cli('build', '--without-fonts', '--all', '--out', text);
+	expect(requests).toEqual([
+		'/v1/registry/revision',
+		`/v1/registry/families?revision=${revision}`,
+		`${base}/static`,
+		`${base}/variable?artifact=${artifact}`,
+	]);
+	const proposal = join(text, 'static/new-math');
+	expect(await readdir(proposal)).not.toContain('files');
+	const rendered = await readFile(join(proposal, 'index.css'), 'utf8');
+	expect(rendered).toContain(`url(./${font})`);
+	expect(rendered).not.toContain('/* pinned */');
+
+	await cli('build', 'new-math', '--out', out);
+	const pkg = join(out, 'static/new-math');
+	expect(await readFile(join(pkg, font))).toEqual(bytes);
+	expect(await readFile(join(pkg, 'index.css'), 'utf8')).toBe(css);
+	expect(
+		JSON.parse(await readFile(join(pkg, 'manifest.json'), 'utf8')),
+	).toEqual(packageManifest);
+	expect(
+		JSON.parse(
+			await readFile(join(out, 'inventory/static/new-math.json'), 'utf8'),
+		),
+	).toMatchObject({
+		artifact,
+		css: { 'index.css': createHash('sha256').update(css).digest('hex') },
+	});
+	await expect(
+		cli('build', '--without-fonts', 'new-math', '--out', out),
+	).rejects.toThrow('already exists');
+	expect(await readFile(join(pkg, 'index.css'), 'utf8')).toBe(css);
+
+	requests.length = 0;
+	const warm = join(root, 'warm');
+	await cli('build', 'new-math', '--out', warm);
+	expect(await readFile(join(warm, 'static/new-math', font))).toEqual(bytes);
+	expect(requests).toEqual([
+		`${base}/static`,
+		`${base}/variable?artifact=${artifact}`,
+	]);
+	const hash = createHash('sha256').update(bytes).digest('hex');
+	await writeFile(
+		join(root, 'fontsource', 'objects', hash.slice(0, 2), hash),
+		Buffer.alloc(bytes.length),
 	);
+	const failed = join(root, 'failed');
+	await expect(cli('build', 'new-math', '--out', failed)).rejects.toThrow(
+		'artifact integrity mismatch',
+	);
+	await expect(readdir(failed)).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
-it('assembles exact API bytes and v6 package files over HTTP', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'fontsource-download-test-'));
-	try {
-		const out = join(directory, 'packages');
-		await downloadPackages(['new-math'], { out, registryUrl: origin });
-		const pkg = join(out, 'static', 'new-math');
-		expect(requestedArtifact).toBe(artifactId);
-		expect(
-			await readFile(join(pkg, 'files/new-math-full-400-normal.woff2')),
-		).toEqual(bytes);
-		expect(
-			JSON.parse(await readFile(join(pkg, 'manifest.json'), 'utf8')),
-		).toEqual(packageManifest);
-		const files = await readdir(pkg, { recursive: true });
-		expect(files).toContain('scss/metadata.scss');
-		expect(files).toContain('CHANGELOG.md');
-		expect(files).not.toContain('unicode.json');
-		expect(files).not.toContain('scss/mixins.scss');
-		await expect(
-			downloadPackages(['new-math'], { out, registryUrl: origin }),
-		).rejects.toThrow('already exists');
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
-});
-
-it.each(['corrupt', 'incomplete', 'mixed'])(
-	'does not leave a partial package for %s assets',
-	async (failure) => {
-		const directory = await mkdtemp(
-			join(tmpdir(), 'fontsource-download-test-'),
-		);
-		corrupt = failure === 'corrupt';
-		incomplete = failure === 'incomplete';
-		mixed = failure === 'mixed';
+it.each([
+	['corrupt', 'artifact integrity mismatch'],
+	['incomplete', 'missing completed artifacts'],
+	['mixed', 'artifact identity mismatch'],
+] as const)(
+	'discards incomplete output for %s assets',
+	async (failure, message) => {
+		const root = await mkdtemp(join(tmpdir(), 'fontsource-download-'));
 		try {
+			vi.stubEnv('XDG_CACHE_HOME', root);
+			registry(failure);
 			await expect(
-				downloadPackages(['new-math'], {
-					out: join(directory, 'packages'),
-					registryUrl: origin,
-				}),
-			).rejects.toThrow();
-			expect(await readdir(directory)).toEqual([]);
+				cli('build', 'new-math', '--out', join(root, 'out')),
+			).rejects.toThrow(message);
+			expect(await readdir(root)).toEqual([]);
 		} finally {
-			corrupt = false;
-			incomplete = false;
-			mixed = false;
-			await rm(directory, { recursive: true, force: true });
+			await rm(root, { recursive: true, force: true });
 		}
 	},
 );
+
+it('drains concurrent family renders before discarding a failed batch', async ({
+	onTestFinished,
+}) => {
+	const root = await mkdtemp(join(tmpdir(), 'fontsource-batch-'));
+	onTestFinished(() => rm(root, { recursive: true, force: true }));
+	const requests = registry();
+	const respond = globalThis.fetch;
+	vi.stubGlobal('fetch', async (url: URL) => {
+		if (url.pathname.includes('/broken/')) {
+			return new Response(null, { status: 503 });
+		}
+		return respond(url);
+	});
+	await expect(
+		cli(
+			'build',
+			'--without-fonts',
+			'broken',
+			'new-math',
+			'--out',
+			join(root, 'out'),
+		),
+	).rejects.toThrow('broken: artifact request failed (503)');
+	expect(requests).toContain(`${base}/variable?artifact=${artifact}`);
+	expect(await readdir(root)).toEqual([]);
+});
+
+it('rejects invalid selections and removed options before any request', async () => {
+	vi.stubGlobal('fetch', vi.fn());
+	await expect(cli('build')).rejects.toThrow('IDs or --all');
+	await expect(cli('build', '--all', 'new-math')).rejects.toThrow(
+		'IDs or --all',
+	);
+	await expect(
+		cli('build', '--without-fonts', '../new-math'),
+	).rejects.toThrow();
+	await expect(cli('render', 'new-math')).rejects.toThrow('Unknown command');
+	await expect(cli('verify', 'sources/example', '--all')).rejects.toThrow(
+		'Usage',
+	);
+	await expect(cli('inspect', 'a.ttf', 'b.ttf')).rejects.toThrow('Usage');
+	await expect(cli('fetch', 'new-math')).rejects.toThrow('Unknown command');
+	await expect(cli('build', 'new-math', '--offline')).rejects.toThrow(
+		'--offline',
+	);
+	expect(fetch).not.toHaveBeenCalled();
+});
