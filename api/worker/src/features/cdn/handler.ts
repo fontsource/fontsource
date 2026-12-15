@@ -15,6 +15,7 @@ import {
 	fetchPackageFileList,
 	fetchPackageOutput,
 	isPackageVersionPublished,
+	requirePackageFileList,
 	UpstreamNotFoundError,
 } from '../../../../shared/upstream.ts';
 import { CACHE_POLICIES, CONTENT_TYPES } from '../../constants.ts';
@@ -36,6 +37,7 @@ import {
 	getPublishedPackages,
 	getPublishedVersions,
 } from '../metadata/store.ts';
+import { readLegacyVariablePackage } from '../metadata/variable/handler.ts';
 
 interface ResolvedAssetTag extends Omit<ParsedFontTag, 'version'> {
 	/** The version string as originally requested (e.g. "latest", "1", "1.2"). */
@@ -97,13 +99,10 @@ export const resolveFontRequest = async (
 	if (!metadata) {
 		throw notFound('Not Found. Font does not exist.');
 	}
-	const axes =
-		metadata.variable && typeof metadata.variable === 'object'
-			? metadata.variable
-			: undefined;
-	if (tag.isVariable && !axes) {
-		throw notFound(`Not Found. Variable metadata for ${tag.id} not found.`);
-	}
+	const axes = tag.isVariable
+		? metadata.variable ||
+			(await readLegacyVariablePackage(tag.id, version)).axes
+		: undefined;
 	return { tag, metadata, axes };
 };
 
@@ -315,9 +314,20 @@ export const getBinaryAsset = async (
 				{ file, isVariable: resolved.tag.isVariable },
 			)?.sourceFilename;
 	if (!sourceFilename) {
-		throw notFound('Not Found. File does not exist.');
-	}
-	if (pinnedVersion && !resolved.manifest) {
+		// The static catalog cannot describe a variable-only fallback. Verify
+		// its exact name against the package before starting a cold build.
+		if (
+			resolved.manifest ||
+			!parsedTag.isVariable ||
+			!file.startsWith('fallback-') ||
+			!file.endsWith('.woff2') ||
+			!(
+				await requirePackageFileList(parsedTag.id, resolved.tag.version, true)
+			).has(file)
+		) {
+			throw notFound('Not Found. File does not exist.');
+		}
+	} else if (pinnedVersion && !resolved.manifest) {
 		await ensurePublishedPinnedAsset(resolved, file, sourceFilename);
 	}
 

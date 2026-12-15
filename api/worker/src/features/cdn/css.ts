@@ -12,7 +12,11 @@ import type {
 	SourceFontMetadata,
 	VariableAxes,
 } from '../../../../shared/catalog.ts';
-import { buildFontConfig } from '../../../../shared/font-config.ts';
+import {
+	buildFontConfig,
+	legacyVariableSubsets,
+} from '../../../../shared/font-config.ts';
+import { requirePackageFileList } from '../../../../shared/upstream.ts';
 import { UPSTREAM_URLS } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { toHttpDate } from '../../utils/cache.ts';
@@ -51,6 +55,7 @@ const renderLegacyCSS = (
 	options: {
 		minify: boolean;
 		axes?: VariableAxes;
+		files: ReadonlySet<string>;
 	},
 ): string | undefined => {
 	const formats: FontConfig['formats'] = options.axes
@@ -58,7 +63,34 @@ const renderLegacyCSS = (
 		: ['woff2', 'woff'];
 	const config = buildFontConfig(metadata, { formats, axes: options.axes });
 
-	const faces = resolveFontFaces(config);
+	if (config.variable) {
+		config.subsets = legacyVariableSubsets(config.subsets, options.files);
+	}
+	// In v5 a numeric slice can also be a weight (e.g. Noto Sans JP's 100.css).
+	// Keep its original filename, but don't group it as a subset for weight imports.
+	const weightImport =
+		!config.variable &&
+		(filename === 'index.css' ||
+			config.weights.some(
+				(weight) =>
+					filename === `${weight}.css` || filename === `${weight}-italic.css`,
+			));
+	const faces = resolveFontFaces(config).flatMap((face) => {
+		const sources = face.sources.filter((source) =>
+			options.files.has(getPublicFilename(metadata.id, source.filename)),
+		);
+		if (!sources.some((source) => source.format === 'woff2')) {
+			return [];
+		}
+		const sliceIndex =
+			weightImport && /^\d+$/.test(face.subset)
+				? Number(face.subset)
+				: face.sliceIndex;
+		return [{ ...face, sources, sliceIndex }];
+	});
+	if (!faces.length) {
+		return;
+	}
 	const resolver: UrlResolver = ({ source }) =>
 		`${UPSTREAM_URLS.publicCdn}/fonts/${resolvedTag}/${getPublicFilename(metadata.id, source.filename)}`;
 	const render = { minify: options.minify, resolver };
@@ -77,9 +109,8 @@ const renderLegacyCSS = (
 		config.variable && filename === 'index.css'
 			? determineAxisKey(config.variable)
 			: undefined;
-	const selected = rootAxis
-		? faces.filter((face) => face.axisKey === rootAxis)
-		: faces;
+	const primary = rootAxis && faces.filter((face) => face.axisKey === rootAxis);
+	const selected = primary?.length ? primary : faces;
 	const entrypoints = planCSSEntrypoints(selected, config.variable);
 	const indices = entrypoints[options.axes ? filename.toLowerCase() : filename];
 	return (
@@ -137,7 +168,8 @@ export const getCssFile = async (
 	}
 	const content = renderLegacyCSS(metadata, assetFilename, resolvedTag, {
 		minify: isMinified,
-		axes: tag.isVariable ? axes : undefined,
+		axes,
+		files: await requirePackageFileList(tag.id, tag.version, tag.isVariable),
 	});
 
 	if (content === undefined) {

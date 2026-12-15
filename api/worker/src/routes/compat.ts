@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { PackageVersionSchema } from '../../../shared/published-packages.ts';
 import { RegistryIdParamSchema } from '../../../shared/registry.ts';
+import { requirePackageFileList } from '../../../shared/upstream.ts';
 import { UPSTREAM_URLS } from '../constants.ts';
 import type { AppEnv } from '../env.ts';
 import { getDownloadAsset } from '../features/cdn/handler.ts';
@@ -13,6 +14,7 @@ import {
 	ErrorResponseSchema,
 	FileRedirectParamSchema,
 } from '../schemas/common.ts';
+import { notFound } from '../utils/errors.ts';
 
 type AppContext = Context<AppEnv>;
 
@@ -97,6 +99,12 @@ export class LegacyFontFileRedirectRoute extends OpenAPIRoute {
 			await getPublishedVersions(id, false),
 		);
 
+		if (file.endsWith('.woff2') || file.endsWith('.woff')) {
+			const files = await requirePackageFileList(id, version);
+			if (!files.has(file)) {
+				throw notFound('Not Found. File does not exist.');
+			}
+		}
 		return c.redirect(
 			`${UPSTREAM_URLS.publicCdn}/fonts/${id}@${version}/${file}`,
 			301,
