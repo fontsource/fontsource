@@ -7,12 +7,13 @@ export interface BuildVersionTag {
 }
 
 export interface BuildPackageRequest {
-	mode: 'static' | 'variable';
+	mode: 'static' | 'static-web' | 'variable';
 	tag: BuildVersionTag;
 }
 
 export interface BuildDownloadRequest {
 	mode: 'download';
+	// During a rolling deployment, older Workers still read the unpinned ZIP key.
 	pinned?: boolean;
 	staticVersion?: string;
 	variableVersion?: string;

@@ -333,7 +333,7 @@ export const getBinaryAsset = async (
 		}
 	}
 
-	await ensurePackageBuilt(c, resolved);
+	await ensurePackageBuilt(c, resolved, file);
 	const built = await readBinary(version);
 	if (!built) {
 		throw notFound('Not Found. File does not exist.');

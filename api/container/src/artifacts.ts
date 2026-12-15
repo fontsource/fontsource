@@ -120,18 +120,19 @@ const buildStaticArtifacts = async (
 	}
 };
 
-const buildVariableArtifacts = (
+const buildWebArtifacts = (
 	tag: BuildVersionTag,
 	packageFiles: ReadonlyMap<string, Uint8Array>,
+	assetKey: typeof getVariableAssetKey,
 ): BuiltArtifact[] => {
 	const sources = [...packageFiles].filter(([filename]) =>
 		filename.endsWith('.woff2'),
 	);
-	console.log(`[artifacts] variable build plan: files=${sources.length}`);
+	console.log(`[artifacts] web build plan: files=${sources.length}`);
 
 	return sources.map(([filename, bytes]) =>
 		createArtifact(
-			getVariableAssetKey(tag.id, tag.version, filename),
+			assetKey(tag.id, tag.version, filename),
 			filename,
 			bytes,
 			'woff2',
@@ -182,9 +183,13 @@ const buildPackageArtifacts = async (
 	);
 
 	const built =
-		request.mode === 'variable'
-			? buildVariableArtifacts(request.tag, packageFiles)
-			: await buildStaticArtifacts(request.tag, packageFiles);
+		request.mode === 'static'
+			? await buildStaticArtifacts(request.tag, packageFiles)
+			: buildWebArtifacts(
+					request.tag,
+					packageFiles,
+					request.mode === 'variable' ? getVariableAssetKey : getStaticAssetKey,
+				);
 
 	if (built.length === 0) {
 		throw new Error(
@@ -227,9 +232,10 @@ const buildDownloadArtifacts = async (
 			: [];
 	const variableArtifacts =
 		request.variableVersion && variablePackage
-			? buildVariableArtifacts(
+			? buildWebArtifacts(
 					{ id, version: request.variableVersion },
 					variablePackage,
+					getVariableAssetKey,
 				)
 			: [];
 	if (request.staticVersion && staticArtifacts.length === 0) {

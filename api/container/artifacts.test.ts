@@ -144,6 +144,16 @@ describe('container artifact builder', () => {
 		);
 	});
 
+	it('copies v6 web fonts without also decoding desktop files', async () => {
+		await buildArtifacts({
+			mode: 'static-web',
+			tag: { id: 'abel', version: '6.0.0-rc.0' },
+		});
+		expect(putObject.mock.calls.map(([key]) => key)).toEqual([
+			'abel@6.0.0-rc.0/latin-400-normal.woff2',
+		]);
+	});
+
 	it('publishes CFF as OTF and includes it in downloads', async () => {
 		const tarball = await createPackageTarball(
 			'abel',
