@@ -36,55 +36,22 @@ exports[`serves promoted versions and exact outputs independently of catalog mem
         "sourceModified": "2026-01-01",
       },
       "metadata": {
-        "axes": [],
-        "classifications": [
-          "serif",
-        ],
-        "distribution": {
-          "characters": {
-            "type": "all",
-          },
-          "static": [
-            {
-              "source": "2222222222222222222222222222222222222222222222222222222222222222",
-              "style": "normal",
-              "weight": 400,
-            },
-          ],
-        },
+        "category": "serif",
+        "defaultSubset": "full",
         "family": "New Math",
         "id": "new-math",
-        "languages": [],
-        "license": {
-          "id": "LicenseRef-Test",
-          "text": "Test license",
-          "url": "https://example.com/license",
-        },
-        "previewSource": "2222222222222222222222222222222222222222222222222222222222222222",
-        "provenance": {
-          "type": "registry",
-        },
         "provider": "other",
-        "sourceModified": "2026-01-01",
-        "sources": [
-          {
-            "capabilitiesUrl": "/v1/registry/sources/2222222222222222222222222222222222222222222222222222222222222222/capabilities",
-            "codepointCount": 1,
-            "downloadUrl": "/v1/registry/sources/2222222222222222222222222222222222222222222222222222222222222222",
-            "filename": "Math.ttf",
-            "fontVersion": null,
-            "format": "ttf",
-            "glyphCount": 1,
-            "path": "Math.ttf",
-            "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
-            "size": 1,
-            "style": "normal",
-            "type": "static",
-            "weight": 400,
-          },
+        "schemaVersion": 1,
+        "styles": [
+          "normal",
         ],
-        "status": "active",
-        "tags": [],
+        "subsets": [
+          "full",
+        ],
+        "variable": false,
+        "weights": [
+          400,
+        ],
       },
       "version": "6.0.0",
     },

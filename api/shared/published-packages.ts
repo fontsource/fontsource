@@ -1,7 +1,7 @@
 import { validateStrict } from 'compare-versions';
 import { z } from 'zod';
 
-import { RegistryFamilyDetailSchema } from '../../registry/views.ts';
+import { PackageMetadataSchema } from './package-metadata.ts';
 import { PackageOutputSchema } from './package-output.ts';
 import { RegistryIdParamSchema } from './registry.ts';
 
@@ -34,5 +34,5 @@ export const PublishedPackageOutputSchema = z.object({
 	kind: PackageKindSchema,
 	version: PackageVersionSchema,
 	manifest: PackageOutputSchema,
-	metadata: RegistryFamilyDetailSchema,
+	metadata: PackageMetadataSchema,
 });
