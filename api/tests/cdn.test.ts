@@ -408,6 +408,35 @@ describe('cdn routes', () => {
 			).toMatchSnapshot();
 		});
 
+		it('keeps v5 weight imports separate from numbered slices with the same name', async () => {
+			await testEnv.METADATA.put(
+				KV_KEYS.catalog,
+				JSON.stringify({
+					abel: {
+						...testCatalog.abel,
+						weights: [100, 400],
+						unicodeRange: { '[100]': 'U+3000', latin: 'U+0041' },
+					},
+				}),
+			);
+			mockUpstreamResponses({
+				[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
+					Response.json({
+						files: ['100-100', '100-400', 'latin-100'].map((stem) => ({
+							name: `/files/abel-${stem}-normal.woff2`,
+						})),
+					}),
+			});
+			const css = await textSnapshot(
+				'https://fontsource.test/css/abel@5.0.0/100.css',
+			);
+			expect(css.status).toBe(200);
+			expect(css.body.match(/@font-face/g)).toHaveLength(2);
+			expect(css.body).toContain('100-100-normal.woff2');
+			expect(css.body).toContain('latin-100-normal.woff2');
+			expect(css.body).not.toContain('100-400-normal.woff2');
+		});
+
 		it('preserves both styles at pinned legacy subset URLs', async () => {
 			await testEnv.METADATA.put(
 				KV_KEYS.catalog,

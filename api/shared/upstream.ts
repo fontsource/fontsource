@@ -145,8 +145,10 @@ export const requirePackageFileList = async (
 ) => {
 	try {
 		const files = await fetchPackageFileList(id, version, variable);
-		if (files.size) {
-			return files;
+		for (const file of files) {
+			if (file.endsWith('.woff2')) {
+				return files;
+			}
 		}
 	} catch (error) {
 		if (

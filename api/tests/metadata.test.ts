@@ -69,7 +69,11 @@ describe('metadata routes', () => {
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
 				Response.json({
-					files: [{ name: '/files/abel-latin-400-normal.woff2' }],
+					files: [
+						{ name: '/files/abel-latin-400-normal.woff2' },
+						{ name: '/files/abel-latin-0400-normal.woff2' },
+						{ name: '/files/abel-latin-0400-normal.woff' },
+					],
 				}),
 		});
 		const detail = await jsonSnapshot('https://fontsource.test/v1/fonts/abel');
@@ -170,6 +174,13 @@ describe('metadata routes', () => {
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
 				new Response(null, { status: 503 }),
+		});
+		expect(
+			(await jsonSnapshot('https://fontsource.test/v1/fonts/abel')).status,
+		).toBe(502);
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
+				Response.json({ files: [{ name: '/files/abel-bogus' }] }),
 		});
 		expect(
 			(await jsonSnapshot('https://fontsource.test/v1/fonts/abel')).status,

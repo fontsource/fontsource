@@ -66,13 +66,27 @@ const renderLegacyCSS = (
 	if (config.variable) {
 		config.subsets = legacyVariableSubsets(config.subsets, options.files);
 	}
+	// In v5 a numeric slice can also be a weight (e.g. Noto Sans JP's 100.css).
+	// Keep its original filename, but don't group it as a subset for weight imports.
+	const weightImport =
+		!config.variable &&
+		(filename === 'index.css' ||
+			config.weights.some(
+				(weight) =>
+					filename === `${weight}.css` || filename === `${weight}-italic.css`,
+			));
 	const faces = resolveFontFaces(config).flatMap((face) => {
 		const sources = face.sources.filter((source) =>
 			options.files.has(getPublicFilename(metadata.id, source.filename)),
 		);
-		return sources.some((source) => source.format === 'woff2')
-			? [{ ...face, sources }]
-			: [];
+		if (!sources.some((source) => source.format === 'woff2')) {
+			return [];
+		}
+		const sliceIndex =
+			weightImport && /^\d+$/.test(face.subset)
+				? Number(face.subset)
+				: face.sliceIndex;
+		return [{ ...face, sources, sliceIndex }];
 	});
 	if (!faces.length) {
 		return;

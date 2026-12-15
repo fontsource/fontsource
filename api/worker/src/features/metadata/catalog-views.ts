@@ -37,7 +37,7 @@ export const buildFontDetail = (
 		// v5 has no manifest. Its independent facets cannot establish that a face exists.
 		const subsets = new Set(getMetadataSubsetKeys(metadata));
 		for (const file of published.files) {
-			const match = /^(.+)-(\d+)-(normal|italic)\.woff2$/.exec(file);
+			const match = /^(.+)-([1-9]\d*)-(normal|italic)\.woff2$/.exec(file);
 			if (!match) {
 				continue;
 			}
