@@ -1,6 +1,15 @@
 import type { RegistryFamilyDetail } from '../../../../../registry/views.ts';
 import type { SourceFontMetadata } from '../../../../shared/catalog.ts';
 
+export type OpenGraphMetadata = Pick<
+	SourceFontMetadata,
+	'family' | 'category'
+> & {
+	variable: boolean;
+	weightLabel: string;
+	license: string;
+};
+
 const DEFAULT_ICON_LIGATURES = ['search', 'favorite', 'check_circle'] as const;
 
 export const getOpenGraphIconLigatures = (
@@ -28,7 +37,7 @@ export const getOpenGraphSpecimenText = (
 ): string => registry.sampleText?.short ?? 'Aa';
 
 export const shouldUseOpenGraphPreviewTitle = (
-	metadata: SourceFontMetadata,
+	metadata: OpenGraphMetadata,
 	registry: RegistryFamilyDetail,
 ): boolean =>
 	metadata.category !== 'icons' &&

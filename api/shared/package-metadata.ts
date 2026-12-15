@@ -35,7 +35,7 @@ function summarizeFaces({ faces }: Pick<PackageOutputManifest, 'faces'>) {
 	};
 }
 
-const packageCategory = (
+export const packageCategory = (
 	family: RegistryFamilyDetail,
 ): PackageMetadata['category'] =>
 	family.classifications

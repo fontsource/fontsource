@@ -6,15 +6,23 @@ import {
 	RegistryFamilyDetailSchema,
 } from '../../../../../registry/views.ts';
 import logoSvg from '../../../../../website/public/logo.svg?raw';
-import type { SourceFontMetadata } from '../../../../shared/catalog.ts';
 import { logger } from '../../../../shared/logger.ts';
+import { packageCategory } from '../../../../shared/package-metadata.ts';
+import type { PublishedPackages } from '../../../../shared/published-packages.ts';
 import { toResponseBody } from '../../../../shared/response.ts';
-import { fetchPackageAssetBytes } from '../../../../shared/upstream.ts';
+import {
+	fetchPackageAssetBytes,
+	fetchPackageFileList,
+	fetchPackageOutput,
+} from '../../../../shared/upstream.ts';
 import type { AppEnv } from '../../env.ts';
 import { notFound } from '../../utils/errors.ts';
-import { getFontById } from '../metadata/store.ts';
+import { getFontById, getPublishedPackages } from '../metadata/store.ts';
 import { readRegistryView } from '../registry/handler.ts';
-import { getOpenGraphPreviewSubset } from './font-presentation.ts';
+import {
+	getOpenGraphPreviewSubset,
+	type OpenGraphMetadata,
+} from './font-presentation.ts';
 import {
 	createFontOpenGraphNode,
 	fitOpenGraphText,
@@ -55,21 +63,46 @@ const createRenderer = async (): Promise<Renderer> => {
 };
 
 const loadPreviewFont = async (
-	metadata: SourceFontMetadata,
+	c: Context<AppEnv>,
 	registry: RegistryFamilyDetail,
-): Promise<Uint8Array> => {
-	const style = metadata.styles.includes('normal')
-		? 'normal'
-		: (metadata.styles[0] ?? 'normal');
-	const weight = metadata.weights.includes(400)
-		? 400
-		: (metadata.weights[0] ?? 400);
-	const file = `${getOpenGraphPreviewSubset(metadata, registry)}-${weight}-${style}.woff2`;
-	return fetchPackageAssetBytes(metadata.id, 'latest', file);
+	versions: PublishedPackages[string],
+): Promise<Uint8Array | undefined> => {
+	const { id } = registry;
+	const version = versions.static ?? versions.variable;
+	if (!version) {
+		return;
+	}
+	const variable = !versions.static;
+	if (Number.parseInt(version, 10) >= 6) {
+		const { faces, entrypoints } = await fetchPackageOutput(
+			id,
+			version,
+			variable,
+		);
+		const root = entrypoints['index.css'].map((index) => faces[index]);
+		const face =
+			root.find(
+				(entry) => entry.subset === (registry.previewSubset ?? 'latin'),
+			) ?? root[0];
+		const file = face.sources[0].filename.slice(id.length + 1);
+		return fetchPackageAssetBytes(id, version, file, variable);
+	}
+	const metadata = await getFontById(c, id);
+	if (!metadata) {
+		return;
+	}
+	const files = await fetchPackageFileList(id, version, variable);
+	const subset = getOpenGraphPreviewSubset(metadata, registry);
+	const fonts = [...files].filter((file) => file.endsWith('.woff2'));
+	const file =
+		fonts.find((name) => name === `${subset}-400-normal.woff2`) ??
+		fonts.find((name) => name.startsWith(`${subset}-`)) ??
+		fonts[0];
+	return file ? fetchPackageAssetBytes(id, version, file, variable) : undefined;
 };
 
 const renderImage = async (
-	metadata: SourceFontMetadata,
+	metadata: OpenGraphMetadata,
 	registry: RegistryFamilyDetail,
 	font: Uint8Array | undefined,
 ): Promise<Uint8Array<ArrayBufferLike>> => {
@@ -118,8 +151,8 @@ export const getFontOpenGraphImage = async (
 	c: Context<AppEnv>,
 	id: string,
 ): Promise<Response> => {
-	const metadata = await getFontById(c, id);
-	if (!metadata) {
+	const versions = (await getPublishedPackages(c))[id];
+	if (!versions) {
 		throw notFound(`Not Found. Font "${id}" does not exist.`);
 	}
 	const registry = await readRegistryView(
@@ -129,12 +162,28 @@ export const getFontOpenGraphImage = async (
 		'Not Found. Registry family does not exist.',
 	);
 
+	const weights = new Set(
+		registry.distribution.static?.map((entry) => entry.weight),
+	);
+	const axis = registry.sources
+		.flatMap((source) => (source.type === 'variable' ? source.axes : []))
+		.find((item) => item.tag === 'wght');
+	const metadata: OpenGraphMetadata = {
+		family: registry.family,
+		category: packageCategory(registry),
+		license: registry.license.id,
+		variable: Boolean(versions.variable),
+		weightLabel:
+			axis && versions.variable
+				? `${axis.min}–${axis.max}`
+				: `${weights.size || 1} weight${weights.size > 1 ? 's' : ''}`,
+	};
 	let image: Uint8Array<ArrayBufferLike>;
 	try {
 		image = await renderImage(
 			metadata,
 			registry,
-			await loadPreviewFont(metadata, registry),
+			await loadPreviewFont(c, registry, versions),
 		);
 	} catch (error) {
 		logger.error(
@@ -147,7 +196,7 @@ export const getFontOpenGraphImage = async (
 	const headers = new Headers({
 		'Content-Type': 'image/png',
 	});
-	const lastModified = Date.parse(metadata.lastModified);
+	const lastModified = Date.parse(registry.sourceModified);
 	if (!Number.isNaN(lastModified)) {
 		headers.set('Last-Modified', new Date(lastModified).toUTCString());
 	}
