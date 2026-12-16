@@ -1,0 +1,14 @@
+{
+	"compilerOptions": {
+		"target": "es2022",
+		"module": "nodenext",
+		"strict": true,
+		"skipLibCheck": true,
+		"declaration": true,
+		"allowImportingTsExtensions": true,
+		"rootDir": "src",
+		"outDir": "dist",
+		"types": []
+	},
+	"include": ["src"]
+}

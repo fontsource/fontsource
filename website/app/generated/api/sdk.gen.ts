@@ -364,7 +364,7 @@ export const getPreparedArtifact = <ThrowOnError extends boolean = true>(paramet
 };
 
 /**
- * Get a completed web font or stylesheet
+ * Get a completed stylesheet
  */
 export const getPreparedArtifactFile = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -387,7 +387,7 @@ export const getPreparedArtifactFile = <ThrowOnError extends boolean = true>(par
 };
 
 /**
- * Get a completed web font or stylesheet
+ * Get a completed web font
  */
 export const getPreparedArtifactFont = <ThrowOnError extends boolean = true>(parameters: {
     id: string;

@@ -112,6 +112,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check generated SDK
+        run: |
+          pnpm --filter api generate:client
+          test -z "$(git status --porcelain -- packages/api/src/generated packages/api/openapi.json)"
+
       - name: Check generated website API client
         run: |
           pnpm --filter api generate:website-client
