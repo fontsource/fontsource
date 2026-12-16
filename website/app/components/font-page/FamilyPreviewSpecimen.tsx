@@ -1,6 +1,6 @@
 import { batch } from '@legendapp/state';
 import { observer, useValue } from '@legendapp/state/react';
-import { CopyButton, Textarea, VisuallyHidden } from '@mantine/core';
+import { Textarea, VisuallyHidden } from '@mantine/core';
 import {
 	IconAdjustmentsHorizontal,
 	IconAlignCenter,
@@ -11,6 +11,7 @@ import { type CSSProperties, useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
 import { DropdownSimple } from '@/components/Dropdown';
+import { CopyAction } from '@/design-system/controls/CopyAction';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
@@ -316,13 +317,7 @@ const PreviewCanvas = observer(() => {
 			<label htmlFor={textInputId}>{editorLabel}</label>
 			{mode !== 'compare' && model.familyKind !== 'symbols' && (
 				<div className={classes.previewActions}>
-					<CopyButton value={styleCSS}>
-						{({ copied, copy }) => (
-							<button type="button" onClick={copy}>
-								{copied ? 'Copied' : 'Copy style CSS'}
-							</button>
-						)}
-					</CopyButton>
+					<CopyAction inline value={styleCSS} label="Copy style CSS" />
 				</div>
 			)}
 		</div>

@@ -177,14 +177,6 @@
 	}
 }
 
-@media (pointer: coarse) {
-	.fontRow > button,
-	.unavailableFontRow > button {
-		min-width: 44px;
-		min-height: 44px;
-	}
-}
-
 @media (--lt-md) {
 	.intro {
 		flex-direction: column;

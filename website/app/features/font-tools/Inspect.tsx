@@ -1,6 +1,6 @@
-import { Button, CopyButton } from '@mantine/core';
 import { useMemo, useState } from 'react';
 
+import { CopyAction } from '@/design-system/controls/CopyAction';
 import { SearchField } from '@/design-system/controls/SearchField';
 import { FeatureList } from '@/design-system/patterns/FeatureList';
 import { getAxisLabel } from '@/utils/font-labels';
@@ -163,13 +163,7 @@ export function Inspect({
 								<details>
 									<summary>Preview CSS</summary>
 									<pre>{css}</pre>
-									<CopyButton value={css}>
-										{({ copied, copy }) => (
-											<Button variant="default" onClick={copy}>
-												{copied ? 'Copied' : 'Copy CSS'}
-											</Button>
-										)}
-									</CopyButton>
+									<CopyAction value={css} label="Copy CSS" />
 								</details>
 								<p>These settings change the preview, not the exported font.</p>
 							</div>
