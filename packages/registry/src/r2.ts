@@ -76,13 +76,6 @@ const headObject = async (
 	}
 };
 
-// A failed shard may leave a complete, non-live snapshot behind. Its layout
-// is immutable too, even if the rollout setting changes before the retry.
-export async function snapshotLayout(revision: string) {
-	const marker = await headObject(`snapshots/${revision}/manifest.json`);
-	return marker && marker.Metadata?.views === 'indexed';
-}
-
 export async function readCurrentSnapshot() {
 	const { Body, ETag, Metadata } = await client.send(
 		new GetObjectCommand({ Bucket: BUCKET, Key: 'current.json' }),
@@ -134,7 +127,7 @@ interface ImmutableObject {
 	size: number;
 	sha256: string;
 	contentType?: string;
-	indexedViews?: boolean;
+	metadata?: Record<string, string>;
 	read?: () => Promise<Uint8Array>;
 }
 
@@ -164,7 +157,7 @@ export const putObject = async (object: ImmutableObject): Promise<void> => {
 				ContentType: object.contentType,
 				Metadata: {
 					sha256: object.sha256,
-					...(object.indexedViews && { views: 'indexed' }),
+					...object.metadata,
 				},
 			}),
 		);
@@ -230,7 +223,6 @@ export const putCurrentObject = async (
 	body: Uint8Array,
 	artifacts: string,
 	etag: string,
-	indexedViews?: boolean,
 ): Promise<void> => {
 	try {
 		await client.send(
@@ -239,7 +231,7 @@ export const putCurrentObject = async (
 				Key: 'current.json',
 				IfMatch: etag,
 				Body: body,
-				Metadata: { artifacts, ...(indexedViews && { views: 'indexed' }) },
+				Metadata: { artifacts, views: 'indexed' },
 				ContentType: 'application/json',
 			}),
 		);

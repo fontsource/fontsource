@@ -205,7 +205,6 @@ jobs:
         id: stage
         if: env.UPDATE != 'artifacts'
         env: &archive-env
-          REGISTRY_INDEXED_VIEWS: ${{ vars.REGISTRY_INDEXED_VIEWS }}
           REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
           REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
           REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}

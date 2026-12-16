@@ -117,7 +117,6 @@ describe('registry source archive', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		r2.putObject.mockResolvedValue(undefined);
-		r2.readManifest.mockResolvedValue({ registryRevision: REVISION });
 	});
 	afterAll(async () => {
 		if (root) {
@@ -142,26 +141,7 @@ describe('registry source archive', () => {
 		const previewHashes = new Set<string>();
 		const distributedHashes = new Set<string>();
 		const unexpectedPreviewFlags: string[] = [];
-		const wantedViews = new Set([
-			'families.json',
-			'families/abel.json',
-			'families/adwaita-sans.json',
-			'families/alegreya-sans.json',
-			'families/bravura.json',
-			'families/dejavu-math.json',
-			'families/dseg7-classic.json',
-			'families/ek-mukta.json',
-			'families/ibm-plex-mono.json',
-			'families/jsmath-cmr10.json',
-			'families/material-icons.json',
-			'families/material-icons/symbols.json',
-			'families/metropolis.json',
-			'families/nebula-sans.json',
-			'families/noto-sans-jp.json',
-			'families/noto-color-emoji-compat-test.json',
-			'families/yakuhanjp.json',
-			'languages.json',
-		]);
+		const bodies = new Map<string, unknown>();
 		let manifest: unknown;
 		let current: unknown;
 		let sourceContentType: string | undefined;
@@ -180,46 +160,15 @@ describe('registry source archive', () => {
 						Buffer.from(await object.read()).toString('utf8'),
 					);
 				}
-				const marker = '/api/';
-				const viewIndex = object.key.indexOf(marker);
-				if (viewIndex >= 0) {
-					const path = object.key.slice(viewIndex + marker.length);
-					if (path.startsWith('families/') && !path.endsWith('/symbols.json')) {
-						const family = RegistryFamilyDetailSchema.parse(
-							JSON.parse(Buffer.from(await object.read()).toString('utf8')),
-						);
-						const distributed = new Set(
-							[
-								...(family.distribution.static ?? []),
-								...(family.distribution.variable ?? []),
-							].map(({ source }) => source),
-						);
-						for (const source of family.sources) {
-							if (
-								Boolean(source.previewUrl) !== distributed.has(source.sha256)
-							) {
-								unexpectedPreviewFlags.push(`${path}: ${source.sha256}`);
-							}
-						}
-						for (const hash of distributed) {
-							distributedHashes.add(hash);
-						}
-					}
-					if (wantedViews.has(path)) {
-						const value = JSON.parse(
-							Buffer.from(await object.read()).toString('utf8'),
-						);
-						views.set(path, value);
-						if (
-							path === 'families/abel.json' ||
-							path === 'families/adwaita-sans.json' ||
-							path === 'families/ibm-plex-mono.json'
-						) {
-							for (const source of value.sources) {
-								wantedViews.add(`sources/${source.sha256}/capabilities.json`);
-							}
-						}
-					}
+				if (
+					object.key.startsWith('views/') ||
+					object.key.includes('/api/') ||
+					object.key.includes('/view-index/')
+				) {
+					bodies.set(
+						object.key,
+						JSON.parse(Buffer.from(await object.read()).toString()),
+					);
 				}
 			},
 		);
@@ -236,6 +185,36 @@ describe('registry source archive', () => {
 		);
 
 		const matrix = await publishArchive(root, REVISION);
+		for (const { path, sha256 } of archiveManifestSchema.parse(manifest)
+			.views) {
+			if (!path.includes('/')) {
+				views.set(path, bodies.get(`snapshots/${REVISION}/api/${path}`));
+				continue;
+			}
+			expect(bodies.get(viewIndexKey(REVISION, path))).toHaveProperty(
+				[path],
+				sha256,
+			);
+			const value = bodies.get(`views/sha256/${sha256}`);
+			views.set(path, value);
+			if (path.startsWith('families/') && !path.endsWith('/symbols.json')) {
+				const family = RegistryFamilyDetailSchema.parse(value);
+				const distributed = new Set(
+					[
+						...(family.distribution.static ?? []),
+						...(family.distribution.variable ?? []),
+					].map(({ source }) => source),
+				);
+				for (const source of family.sources) {
+					if (Boolean(source.previewUrl) !== distributed.has(source.sha256)) {
+						unexpectedPreviewFlags.push(`${path}: ${source.sha256}`);
+					}
+				}
+				for (const hash of distributed) {
+					distributedHashes.add(hash);
+				}
+			}
+		}
 		expect(r2.putCurrentObject).not.toHaveBeenCalled();
 		const [index] = r2.putObject.mock.calls.at(-2) ?? [];
 		const pointers = JSON.parse((await index.read()).toString());
@@ -259,7 +238,6 @@ describe('registry source archive', () => {
 				expect.any(Uint8Array),
 				index.sha256,
 				'base',
-				undefined,
 			);
 		} finally {
 			await rm(directory, { recursive: true, force: true });
@@ -273,11 +251,6 @@ describe('registry source archive', () => {
 		expect(keys.some((key) => key.startsWith('registry/sha256/'))).toBe(true);
 		expect(keys.some((key) => key.startsWith('sources/sha256/'))).toBe(true);
 		expect(sourceContentType).toMatch(/^font\/(?:otf|ttf)$/);
-		expect(
-			keys.some(
-				(key) => key === `snapshots/${REVISION}/api/families/abel.json`,
-			),
-		).toBe(true);
 		expect(manifest).toMatchObject({
 			schemaVersion: 1,
 			registryRevision: REVISION,
@@ -549,32 +522,6 @@ describe('registry source archive', () => {
 		expect(JSON.stringify(languageCatalog)).not.toContain('requiredCodepoints');
 	});
 
-	it('reuses nested views only after a complete indexed snapshot', async () => {
-		await publishArchive(root, REVISION, { indexed: true });
-		const uploaded = r2.putObject.mock.calls.map(([object]) => object);
-		const previous = archiveManifestSchema.parse(
-			JSON.parse((await uploaded.at(-1).read()).toString()),
-		);
-		const abel = previous.views.find(
-			(file) => file.path === 'families/abel.json',
-		);
-		expect(
-			uploaded.some((file) => file.key === `views/sha256/${abel?.sha256}`),
-		).toBe(true);
-		expect(uploaded.at(-1).indexedViews).toBe(true);
-		r2.putObject.mockClear();
-		const next = 'b'.repeat(40);
-		await publishArchive(root, next, { previous, indexed: true });
-		const objects = r2.putObject.mock.calls.map(([object]) => object);
-		expect(objects.some((file) => file.key.startsWith('views/'))).toBe(false);
-		const bucket = objects.find(
-			(file) => file.key === viewIndexKey(next, 'families/abel.json'),
-		);
-		expect(
-			JSON.parse((await bucket.read()).toString())['families/abel.json'],
-		).toBe(abel?.sha256);
-	});
-
 	it('plans only changed families and users of changed subsets from the last complete archive', async () => {
 		await publishArchive(root, REVISION);
 		const [manifest] = r2.putObject.mock.calls.at(-1) ?? [];
@@ -591,6 +538,7 @@ describe('registry source archive', () => {
 			include: [],
 		});
 		expect(r2.putSourcePreview).not.toHaveBeenCalled();
+		expect(previous.indexedViews).toBe(true);
 		expect(
 			r2.putObject.mock.calls.every(([file]) =>
 				file.key.startsWith('snapshots/'),
@@ -634,7 +582,6 @@ describe('registry source archive', () => {
 				expect.any(Uint8Array),
 				next.sha256,
 				'base',
-				undefined,
 			);
 		} finally {
 			await rm(copy, { recursive: true, force: true });

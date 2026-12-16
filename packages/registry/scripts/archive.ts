@@ -14,11 +14,7 @@ const { values } = parseArgs({
 if (!values.base) {
 	throw new Error('Specify --base <revision>');
 }
-const matrix = await archiveRegistry({
-	...values,
-	base: values.base,
-	indexed: process.env.REGISTRY_INDEXED_VIEWS === 'true',
-});
+const matrix = await archiveRegistry({ ...values, base: values.base });
 if (matrix?.include.length && process.env.GITHUB_OUTPUT) {
 	await appendFile(
 		process.env.GITHUB_OUTPUT,

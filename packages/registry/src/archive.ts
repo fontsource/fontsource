@@ -46,7 +46,6 @@ import {
 	readCurrentSnapshot,
 	readManifest,
 	readPreparedCatalog,
-	snapshotLayout,
 } from './r2.ts';
 import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
 
@@ -467,6 +466,7 @@ const createArchivePlan = async (
 			schemaVersion: 1,
 			registryRevision,
 			registry: registry.map(manifestEntry),
+			indexedViews: true,
 			views: views.map(manifestEntry),
 			sources: sources.map((source) => ({
 				size: source.size,
@@ -505,7 +505,7 @@ export async function promoteArchive(
 	directory: string,
 	{ etag, previous }: { etag: string; previous?: Pointers },
 ) {
-	const manifest = await readManifest(registryRevision);
+	await readManifest(registryRevision);
 	const { pointers, hash } = await readPreparedCatalog(registryRevision);
 	for (const { shard, fonts } of changedArtifacts(pointers, previous).include) {
 		const result = await readJson(join(directory, `shard-${shard}.json`));
@@ -518,29 +518,29 @@ export async function promoteArchive(
 		Buffer.from(canonicalJson({ schemaVersion: 1, registryRevision })),
 		hash,
 		etag,
-		manifest.indexedViews,
 	);
 }
 
 function viewObjects(
 	revision: string,
 	views: ArchiveFile[],
-	indexed: boolean,
 	previous?: Manifest,
 ) {
 	const objects: ReturnType<typeof fileObject>[] = [];
 	const known = new Set(
-		previous?.indexedViews ? previous.views.map((file) => file.sha256) : [],
+		previous?.indexedViews
+			? previous.views
+					.filter((file) => file.path.includes('/'))
+					.map((file) => file.sha256)
+			: [],
 	);
 	const indexes = new Map<string, Record<string, string>>();
-	if (indexed) {
-		// Write empty buckets too: a missing bucket means an incomplete snapshot.
-		for (let i = 0; i < VIEW_BUCKETS; i++) {
-			indexes.set(viewIndexKey(revision, i), {});
-		}
+	// Write empty buckets too: a missing bucket means an incomplete snapshot.
+	for (let i = 0; i < VIEW_BUCKETS; i++) {
+		indexes.set(viewIndexKey(revision, i), {});
 	}
 	for (const file of views) {
-		if (!indexed || !file.path.includes('/')) {
+		if (!file.path.includes('/')) {
 			objects.push(fileObject(`snapshots/${revision}/api/${file.path}`, file));
 			continue;
 		}
@@ -563,11 +563,7 @@ function viewObjects(
 export const publishArchive = async (
 	root: string,
 	registryRevision: string,
-	{
-		previous,
-		pointers,
-		indexed = false,
-	}: { previous?: Manifest; pointers?: Pointers; indexed?: boolean } = {},
+	{ previous, pointers }: { previous?: Manifest; pointers?: Pointers } = {},
 ) => {
 	logger.start(`Planning snapshot ${registryRevision}`);
 	const plan = await createArchivePlan(root, registryRevision, previous);
@@ -588,7 +584,7 @@ export const publishArchive = async (
 		...registryObjects
 			.filter((file) => !knownRegistry.has(file.sha256))
 			.map((file) => fileObject(`registry/sha256/${file.sha256}`, file)),
-		...viewObjects(registryRevision, plan.views, indexed, previous),
+		...viewObjects(registryRevision, plan.views, previous),
 		...plan.sources
 			.filter((source) => knownSources.get(source.sha256) !== source.size)
 			.map((source) => ({
@@ -633,11 +629,11 @@ export const publishArchive = async (
 	await putObject(fileObject(index.path, index));
 	const manifest = createJsonFile(
 		`snapshots/${registryRevision}/manifest.json`,
-		indexed ? { ...plan.manifest, indexedViews: true } : plan.manifest,
+		plan.manifest,
 	);
 	await putObject({
 		...fileObject(manifest.path, manifest),
-		indexedViews: indexed,
+		metadata: { views: 'indexed' },
 	});
 	logger.success(`Archived snapshot ${registryRevision}`);
 	return changedArtifacts(plan.pointers, pointers);
@@ -645,13 +641,11 @@ export const publishArchive = async (
 
 export async function archiveRegistry({
 	base,
-	indexed,
 	full,
 	stage,
 	promote,
 }: {
 	base: string;
-	indexed?: boolean;
 	full?: boolean;
 	stage?: boolean;
 	promote?: string;
@@ -690,9 +684,7 @@ export async function archiveRegistry({
 		});
 	} else {
 		const previous = full ? undefined : await readManifest(base);
-		const layout = await snapshotLayout(revision);
 		return publishArchive(registryData, revision, {
-			indexed: layout ?? indexed,
 			previous,
 			pointers: prior?.pointers,
 		});
