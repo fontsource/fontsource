@@ -30,12 +30,13 @@
 		}
 	},
 	"scripts": {
-		"build": "tsdown src/index.ts --format esm --dts --platform neutral",
+		"build": "tsdown",
 		"test": "node --test tests/*.test.ts",
 		"typecheck": "tsc --noEmit",
 		"prepack": "pnpm run build"
 	},
 	"devDependencies": {
+		"@arethetypeswrong/core": "0.18.5",
 		"tsdown": "catalog:",
 		"typescript": "catalog:"
 	}

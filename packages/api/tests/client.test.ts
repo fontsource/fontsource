@@ -8,7 +8,7 @@ import {
 	getRegistrySource,
 } from '../src/index.ts';
 
-it('uses production by default and throws the API error body', async () => {
+it('uses production by default and preserves HTTP status and the API error body', async () => {
 	await assert.rejects(
 		getFont(
 			{ id: 'missing' },
@@ -22,8 +22,29 @@ it('uses production by default and throws the API error body', async () => {
 				},
 			},
 		),
-		{ error: 'Not found' },
+		{
+			name: 'ApiError',
+			status: 404,
+			message: 'Not found',
+			body: { error: 'Not found' },
+		},
 	);
+});
+
+it('does not turn transport failures into HTTP errors or retry them', async () => {
+	const failure = new TypeError('offline');
+	let requests = 0;
+	const client = createClient({
+		fetch: async () => {
+			requests++;
+			throw failure;
+		},
+	});
+	await assert.rejects(
+		getFont({ id: 'roboto' }, { client }),
+		(error) => error === failure,
+	);
+	assert.equal(requests, 1);
 });
 
 it('decodes font bytes and CSS through a custom transport', async () => {

@@ -13,6 +13,26 @@ export type Config = Omit<
 	'throwOnError' | 'parseAs' | 'responseStyle'
 >;
 
+export class ApiError extends Error {
+	readonly status: number;
+	readonly response: Response;
+	readonly body: unknown;
+
+	constructor(response: Response, body: unknown) {
+		const message =
+			body && typeof body === 'object' && 'error' in body ? body.error : body;
+		super(
+			typeof message === 'string' && message
+				? message
+				: response.statusText || `HTTP ${response.status}`,
+		);
+		this.name = 'ApiError';
+		this.status = response.status;
+		this.response = response;
+		this.body = body;
+	}
+}
+
 // Hey API falls back to JSON for unrecognized media types, including font/*.
 function configure(instance: Client) {
 	instance.interceptors.response.use((response, _request, options) => {
@@ -24,6 +44,9 @@ function configure(instance: Client) {
 		}
 		return response;
 	});
+	instance.interceptors.error.use((error, response) =>
+		response && !response.ok ? new ApiError(response, error) : error,
+	);
 	return instance;
 }
 
