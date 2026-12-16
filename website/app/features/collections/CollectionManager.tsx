@@ -212,7 +212,7 @@ const ManageCollectionsModal = ({
 		getCollectionNameLength(formatCollectionName(editingName)) >
 		MAX_COLLECTION_NAME_LENGTH;
 	const editingNameError = duplicateEditName
-		? 'Name already in use.'
+		? 'A collection with this name already exists.'
 		: editingNameTooLong
 			? `Collection names must be ${MAX_COLLECTION_NAME_LENGTH} characters or fewer.`
 			: undefined;
@@ -301,12 +301,12 @@ const ManageCollectionsModal = ({
 						)}
 						<Group className={classes.controls} justify="space-between">
 							<TextInput
-								aria-label="Find a collection"
+								aria-label="Search collections"
 								attributes={{ input: { dir: 'auto' } }}
 								data-autofocus
 								leftSection={<IconSearch size={16} />}
 								onChange={(event) => setQuery(event.currentTarget.value)}
-								placeholder="Find a collection"
+								placeholder="Search collections"
 								ref={searchRef}
 								value={query}
 							/>

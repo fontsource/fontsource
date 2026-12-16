@@ -8,14 +8,14 @@ import { AddToCollectionMenu } from './AddToCollectionMenu';
 import { CollectionFilter } from './CollectionFilter';
 import { FavoriteButton } from './FavoriteButton';
 
-const meta = {} satisfies Meta;
+const meta = { parameters: { layout: 'fullscreen' } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 function Actions({ ready = true }: { ready?: boolean }) {
 	const [value, onChange] = useState<string | null>(null);
 	return (
 		<Stores ready={ready}>
-			<Group>
+			<Group p="md">
 				<FavoriteButton font={metadata} />
 				<AddToCollectionMenu font={metadata} />
 				<CollectionFilter value={value} onChange={onChange} />

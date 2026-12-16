@@ -125,18 +125,18 @@ export default function Download() {
 					)}
 					<Title order={1} className={styles.title}>
 						{failed
-							? 'Could not prepare your download'
+							? 'We couldn’t prepare your download'
 							: isReady
 								? 'Your download is ready'
 								: 'Preparing your download'}
 					</Title>
-					<Text className={styles.description}>
-						{failed
-							? 'Please try preparing the complete family again.'
-							: isReady
-								? 'Your download should start automatically. If it does not, use the button below.'
-								: 'Keep this tab open while we prepare your ZIP. You can keep browsing in the original tab.'}
-					</Text>
+					{!failed && (
+						<Text className={styles.description}>
+							{isReady
+								? 'Your download should start automatically.'
+								: 'Keep this tab open while we create your ZIP.'}
+						</Text>
+					)}
 				</Flex>
 				{failed && (
 					<Button onClick={() => window.location.reload()}>Try again</Button>
@@ -148,7 +148,7 @@ export default function Download() {
 						href={url}
 						download={`${family.id}.zip`}
 					>
-						Download
+						Download ZIP
 					</Button>
 				)}
 				{isReady && (

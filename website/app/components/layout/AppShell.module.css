@@ -1,3 +1,12 @@
+.storageWarning {
+ margin: 0;
+ padding: 12px 16px;
+ color: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-2));
+ background: light-dark(var(--mantine-color-red-0), var(--mantine-color-red-9));
+ text-align: center;
+ font-size: 0.9375rem;
+}
+
 .skipLink {
 	opacity: 0;
 	pointer-events: none;

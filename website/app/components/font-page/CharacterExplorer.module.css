@@ -144,7 +144,7 @@
 	min-width: 0;
 }
 
-.explorer[data-selecting] {
+.explorer[data-grid-only] {
 	grid-template-columns: minmax(0, 1fr);
 
 	.virtualRow > button[aria-pressed='true'] {

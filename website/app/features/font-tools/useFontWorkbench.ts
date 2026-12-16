@@ -87,7 +87,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		);
 		if (totalBytes > MAX_PROJECT_BYTES) {
 			setProjectError(
-				'The selected files would exceed the 250 MB batch limit. Remove some font files or choose fewer files.',
+				'The combined file size exceeds 250 MB. Remove some files or select fewer at a time.',
 			);
 			return;
 		}
@@ -200,8 +200,8 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		} catch {
 			setProjectError(
 				packageOutput
-					? 'Optimization could not finish. Your font files are still available. Try again.'
-					: 'Conversion could not finish. Your font files are still available. Try again.',
+					? 'Couldn’t optimize the fonts. Your files are still open. Try again.'
+					: 'Couldn’t convert the fonts. Your files are still open. Try again.',
 			);
 		} finally {
 			stopRequested.current = false;

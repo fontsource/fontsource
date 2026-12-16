@@ -88,7 +88,7 @@ export function WebfontOptions({
 									label="Use one weight"
 									description={
 										single && single.inspection.axes.length > 1
-											? 'Creates a static font. Other axes use their defaults.'
+											? 'Creates a static font at the selected weight. Other axes use their default values.'
 											: 'Creates a static font.'
 									}
 									classNames={{ description: classes.supportingText }}
@@ -120,7 +120,7 @@ export function WebfontOptions({
 						{available.length > 0 && (
 							<MultiSelect
 								label="Keep extra OpenType features"
-								description="Use CSS to turn these features on."
+								description="Keep these features in the font so you can enable them with CSS."
 								placeholder="Choose features"
 								searchable
 								disabled={disabled}
@@ -144,7 +144,7 @@ export function WebfontOptions({
 						/>
 						<Checkbox
 							label="Include CSS"
-							description="One index.css per family with @font-face rules."
+							description="Creates an index.css file with @font-face rules for each family."
 							classNames={{ description: classes.supportingText }}
 							checked={output.includeCss}
 							disabled={disabled}
@@ -158,7 +158,7 @@ export function WebfontOptions({
 							<>
 								{styleCSS && (
 									<details>
-										<summary>Original style in index.css</summary>
+										<summary>CSS for the original style</summary>
 										<Code block className={classes.pathPreview}>
 											{styleCSS}
 										</Code>

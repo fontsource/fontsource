@@ -53,9 +53,6 @@
 			font-weight: 400;
 		}
 	}
-	p {
-		margin-top: 8px;
-	}
 }
 
 .utilities {
@@ -88,11 +85,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 24px;
-	> div:first-child {
-		min-width: 0;
-	}
 	p {
-		margin-top: 8px;
 		max-width: 65ch;
 	}
 }

@@ -197,7 +197,7 @@ describe('font exports', () => {
 		);
 		expect(artifacts).toEqual([]);
 		expect(Object.values(errors)[0]).toContain(
-			'none of the selected characters',
+			'doesn’t support any visible characters',
 		);
 	});
 

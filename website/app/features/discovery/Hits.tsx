@@ -98,25 +98,40 @@ export const getRowClassName = (display: Display) =>
 		? `${classes['result-row']} ${classes['list-mode']}`
 		: classes['result-row'];
 
-const getNoResultsMessage = (
-	collectionMessage: string | undefined,
-	hasQuery: boolean,
-	hasActiveFilters: boolean,
-) => {
-	if (collectionMessage) {
-		return collectionMessage;
+interface EmptyResultsProps {
+	collection?: { kind: string; name: string; fontIds: readonly string[] };
+	hasQuery: boolean;
+	hasActiveFilters: boolean;
+}
+
+function getNoResultsMessage({
+	collection,
+	hasQuery,
+	hasActiveFilters,
+}: EmptyResultsProps) {
+	if (collection?.fontIds.length === 0) {
+		return collection.kind === 'favorites'
+			? 'No favorites yet. Select the heart on a font to save it here.'
+			: 'This collection is empty. Choose All fonts to find fonts to add.';
 	}
+	const message = collection
+		? `No matching fonts in ${collection.name}.`
+		: 'No matching fonts.';
 	if (hasQuery && hasActiveFilters) {
-		return 'No font families match your search and filters. Try a different search or remove a filter.';
+		return `${message} Try another search or remove a filter.`;
 	}
 	if (hasQuery) {
-		return 'No font families match your search. Try a different search.';
+		return `${message} Try another search.`;
 	}
 	if (hasActiveFilters) {
-		return 'No font families match these filters. Try removing a filter.';
+		return collection
+			? `${message} Try removing a filter.`
+			: 'No fonts match these filters. Try removing one.';
 	}
-	return 'No font families are available right now.';
-};
+	return collection
+		? `No fonts in ${collection.name} are available right now.`
+		: 'No fonts are available right now.';
+}
 
 const HitComponent = observer(
 	({
@@ -238,18 +253,10 @@ export const SearchFailure = ({ refresh }: { refresh: () => void }) => (
 	</Box>
 );
 
-export const EmptyResults = ({
-	collectionMessage,
-	hasQuery,
-	hasActiveFilters,
-}: {
-	collectionMessage?: string;
-	hasQuery: boolean;
-	hasActiveFilters: boolean;
-}) => (
+export const EmptyResults = (props: EmptyResultsProps) => (
 	<Box>
 		<Text aria-atomic="true" role="status">
-			{getNoResultsMessage(collectionMessage, hasQuery, hasActiveFilters)}
+			{getNoResultsMessage(props)}
 		</Text>
 	</Box>
 );
@@ -259,11 +266,6 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 	const collectionId = useValue(state$.collectionId);
 	const collections = useValue(collectionsStore.getCollections);
 	const collection = collections.find((item) => item.id === collectionId);
-	const collectionMessage = collection
-		? collection.fontIds.length === 0
-			? `${collection.name} is empty. Choose All fonts to find fonts to add.`
-			: `No font families in ${collection.name} match these filters. Try removing a filter.`
-		: undefined;
 	const display = state$.display.get();
 	const loadingStatusId = useId();
 	const resultsRootRef = useRef<HTMLDivElement | null>(null);
@@ -438,9 +440,7 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 	// The `__isArtificial` flag makes sure to not display the No Results message
 	// when no hits have been returned yet.
 	if (status !== 'error' && !results.__isArtificial && results.nbHits === 0) {
-		return (
-			<EmptyResults {...{ collectionMessage, hasQuery, hasActiveFilters }} />
-		);
+		return <EmptyResults {...{ collection, hasQuery, hasActiveFilters }} />;
 	}
 
 	return (

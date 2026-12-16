@@ -63,6 +63,15 @@ The documented rationale for Fontsource includes performance, version locking, p
 4. Treat font metadata, licensing, generated output, and public integration contracts as product truth.
 5. Prefer accurate, inspectable guidance over broad marketing claims.
 
+## Voice and terminology
+
+Write for people choosing their first font as well as developers integrating it. Keep **Download files** and **Developer setup** distinct. Use the same names for the same choices across family pages, font sets, and tools.
+
+- Teach a term where it helps someone make a decision. For example, explain subsetting by showing which characters will remain in the font.
+- Prefer precise typography terms. A glyph is not always a character, and a character subset does not guarantee language support.
+- Say each thing once. Add help when it explains a consequence or trade-off, not to describe a button or repeat a heading.
+- Explain failures in terms of what happened and what someone can do next. Distinguish a limitation of the original font from a change made during export.
+
 ## Accessibility & Inclusion
 
 There is no currently mandated accessibility standard. Improving accessibility is an ongoing product goal and a meaningful bonus for current work.

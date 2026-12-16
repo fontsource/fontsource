@@ -238,6 +238,10 @@ export const FamilyAbout = ({
 		label: taxonomy.tags[id]?.label ?? formatFontLabel(id),
 	}));
 	const languageCount = registry.languages.length;
+	const languageLabel =
+		languageCount === 1
+			? '1 language'
+			: `${languageCount.toLocaleString('en')} languages`;
 	const primaryLanguage = languages.find(
 		(language) => language.id === registry.primaryLanguage,
 	);
@@ -264,7 +268,7 @@ export const FamilyAbout = ({
 		new Set([...capabilities.features.gsub, ...capabilities.features.gpos]),
 	).sort();
 	let coverageDescription =
-		'Exact language coverage is not listed. Downloadable subsets describe character groups, not guaranteed language support.';
+		'Language coverage isn’t listed. Character subsets don’t guarantee full support for a language.';
 	if (hasCatalog) {
 		coverageDescription = hasNamedLigatures
 			? 'This family includes a catalog of named symbol ligatures and their Unicode mappings.'
@@ -274,9 +278,7 @@ export const FamilyAbout = ({
 	} else if (registry.primaryScript) {
 		coverageDescription = `${scriptLabels[registry.primaryScript]} is the primary writing system.`;
 	} else if (languageCount > 0) {
-		coverageDescription = `${languageCount.toLocaleString('en')} languages are listed for this family.`;
-	} else {
-		coverageDescription = 'Language support is not listed for this family.';
+		coverageDescription = `${languageLabel} ${languageCount === 1 ? 'is' : 'are'} listed for this family.`;
 	}
 	return (
 		<section className={classes.page} aria-labelledby="about-heading">
@@ -338,8 +340,8 @@ export const FamilyAbout = ({
 								? hasNamedLigatures
 									? 'Named symbol catalog'
 									: 'Symbol catalog'
-								: registry.languages.length > 0
-									? `${registry.languages.length.toLocaleString('en')} languages`
+								: languageCount > 0
+									? languageLabel
 									: 'Not listed'}
 						</dd>
 					</div>
@@ -388,7 +390,6 @@ export const FamilyAbout = ({
 				<section className={classes.taxonomy} aria-labelledby="tags-heading">
 					<div>
 						<h2 id="tags-heading">Style and character</h2>
-						<p>Visual characteristics associated with this family.</p>
 					</div>
 					<ul>
 						{tags.map((tag) => (
@@ -416,7 +417,6 @@ export const FamilyAbout = ({
 				<div className={classes.sectionHeading}>
 					<div>
 						<h2 id="coverage-heading">Characters and features</h2>
-						<p>What this family includes and how its files are structured.</p>
 					</div>
 					<Link to={`/fonts/${metadata.id}/glyphs`}>Explore glyphs →</Link>
 				</div>
@@ -517,7 +517,6 @@ export const FamilyAbout = ({
 				<div className={classes.sectionHeading}>
 					<div>
 						<h2 id="license-heading">License</h2>
-						<p>Complete terms and attribution for this font.</p>
 					</div>
 					<a href={registry.license.url} target="_blank" rel="noreferrer">
 						View license source →
