@@ -20,7 +20,6 @@ import type {
 	FontFace,
 	FontStyle,
 	VariableAxisConfig,
-	WebFontFormat,
 } from './types';
 import {
 	extractStyleValue,
@@ -144,21 +143,18 @@ function inspectSource(fonts: FontRef[]) {
 	if (!font || fonts.length !== 1) {
 		throw new Error('Expected one face per build source');
 	}
-	return {
-		font,
-		sourceAxes: inspectFontAxes(font),
-	};
+	const sourceAxes = inspectFontAxes(font);
+	return { font, sourceAxes, fixedOutline: sourceAxes.length === 0 };
 }
 
 function targetSettings(
-	{ font, sourceAxes }: ReturnType<typeof inspectSource>,
+	{ font, sourceAxes, fixedOutline }: ReturnType<typeof inspectSource>,
 	target: FontBuildConfig['targets'][number],
 	includeCharacters: CharacterSetSettings[] | 'all',
 	features: Record<string, boolean> = {},
 ): FamilySettings {
 	const sourceWeight = font.styleValues.weight;
 
-	const fixedOutline = sourceAxes.length === 0;
 	if (target.type === 'static') {
 		const [min, max] = fixedOutline
 			? [1, 1000] // CSS weight descriptor, not an axis coordinate.
@@ -168,31 +164,6 @@ function targetSettings(
 		if (!(target.weight >= min && target.weight <= max)) {
 			throw new Error(
 				`Source does not support requested weight ${target.weight}`,
-			);
-		}
-	}
-
-	const axisConfig =
-		target.type === 'variable'
-			? pickAxisConfig(target.axes, target.axisKey)
-			: undefined;
-	for (const [tag, range] of Object.entries(axisConfig ?? {})) {
-		if (!range) {
-			continue;
-		}
-		const sourceAxis = sourceAxes.find((axis) => axis.tag === tag);
-		const min = Number(range.min);
-		const max = Number(range.max);
-		if (
-			!sourceAxis ||
-			!Number.isFinite(min) ||
-			!Number.isFinite(max) ||
-			min > max ||
-			min < sourceAxis.min ||
-			max > sourceAxis.max
-		) {
-			throw new Error(
-				`Source does not support requested ${tag} range ${min} ${max}`,
 			);
 		}
 	}
@@ -234,13 +205,32 @@ function targetSettings(
 	) {
 		throw new Error(`Source does not support requested style ${target.style}`);
 	}
-	for (const [tag, axis] of Object.entries(axisConfig ?? {})) {
-		if (!axis) {
+	const axisConfig =
+		target.type === 'variable'
+			? pickAxisConfig(target.axes, target.axisKey)
+			: undefined;
+	for (const [tag, range] of Object.entries(axisConfig ?? {})) {
+		if (!range) {
 			continue;
+		}
+		const sourceAxis = sourceAxes.find((axis) => axis.tag === tag);
+		const min = Number(range.min);
+		const max = Number(range.max);
+		if (
+			!sourceAxis ||
+			!Number.isFinite(min) ||
+			!Number.isFinite(max) ||
+			min > max ||
+			min < sourceAxis.min ||
+			max > sourceAxis.max
+		) {
+			throw new Error(
+				`Source does not support requested ${tag} range ${min} ${max}`,
+			);
 		}
 		const setting: SubsetAxisSetting = {
 			type: 'variable',
-			value: { min: Number(axis.min), max: Number(axis.max) },
+			value: { min, max },
 		};
 		const key = VARIABLE_STYLE_AXIS_MAP[tag];
 		if (key) {
@@ -298,27 +288,15 @@ export async function compileFont(
 	const familyId = config.id ?? normalizeKebabCase(config.family);
 	const { characterSets, slicedSubsets, includeCharacters, keepAllCharacters } =
 		planCharacters(config);
-	const requestedFormats = new Set(config.formats ?? ['woff2']);
+	const requested = config.formats ?? ['woff2'];
 	const exportFormats = {
-		woff: requestedFormats.has('woff'),
-		woff2: requestedFormats.has('woff2'),
+		woff: requested.includes('woff'),
+		woff2: requested.includes('woff2'),
 	};
-
-	// Determine which formats to export based on config and availability.
-	const assetFormats: WebFontFormat[] = [];
-	if (exportFormats.woff2) {
-		assetFormats.push('woff2');
-	}
-	if (exportFormats.woff) {
-		assetFormats.push('woff');
-	}
-
-	const variableConfig: VariableAxisConfig = {};
-	for (const target of config.targets) {
-		if (target.type === 'variable') {
-			Object.assign(variableConfig, target.axes);
-		}
-	}
+	const assetFormats = (['woff2', 'woff'] as const).filter(
+		(format) => exportFormats[format],
+	);
+	let variable: VariableAxisConfig | undefined;
 	// Generate a unique key for each face based on its defining properties.
 	const getFaceKey = (
 		face: Pick<
@@ -349,9 +327,13 @@ export async function compileFont(
 				source = inspectSource(fonts);
 				loaded.set(target.source, source);
 			}
-			const fixedOutline = source.sourceAxes.length === 0;
+
 			const isVariableFont = target.type === 'variable';
-			const axisKey = target.type === 'variable' ? target.axisKey : undefined;
+			const axisKey = isVariableFont ? target.axisKey : undefined;
+			if (isVariableFont) {
+				variable ??= {};
+				Object.assign(variable, target.axes);
+			}
 			const familySettings = targetSettings(
 				source,
 				target,
@@ -376,7 +358,7 @@ export async function compileFont(
 				// Fixed outlines have no coordinates to select: the distribution names
 				// the CSS face, even when OS/2 uses a different weight or style.
 				const { weight, style } =
-					target.type === 'static' && fixedOutline
+					!isVariableFont && source.fixedOutline
 						? target
 						: extractFontStyle(exported.font.styleValues);
 				const retainedAxes = inspectFontAxes(exported.font);
@@ -494,9 +476,6 @@ export async function compileFont(
 	// Convert the face map into an array for CSS generation.
 	const faces = Array.from(faceMap.values());
 
-	const variable = config.targets.some((target) => target.type === 'variable')
-		? variableConfig
-		: undefined;
 	const entrypoints = planCSSEntrypoints(faces, variable, slicedSubsets);
 	return {
 		fonts: [...fontAssets.values()],
