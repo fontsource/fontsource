@@ -8,9 +8,9 @@ import { currentProjectSnapshotSchema } from './model';
 import { type CurrentProjectStore, createCurrentProjectStore } from './store';
 
 const STORAGE_KEY = 'fontsource.font-set';
-const CurrentProjectContext = createContext<CurrentProjectStore | undefined>(
-	undefined,
-);
+export const CurrentProjectContext = createContext<
+	CurrentProjectStore | undefined
+>(undefined);
 
 const CurrentProjectProvider = ({ children }: { children: ReactNode }) => {
 	const [store] = useState(createCurrentProjectStore);
