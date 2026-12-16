@@ -10,6 +10,8 @@ import {
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
+import { fetchRegistryInput } from '@fontsource-utils/registry/client';
+
 import { digest } from './render/package.ts';
 
 export const readJson = async (path: string): Promise<unknown> =>
@@ -110,9 +112,9 @@ export async function readObject(
 	if (options.offline) {
 		throw new Error(`Missing offline object ${ref.sha256}`);
 	}
-	const response = await fetch(url, {
+	const response = await fetchRegistryInput(url, {
 		redirect: 'error',
-		signal: AbortSignal.timeout(60000),
+		signal: AbortSignal.timeout(90_000),
 	});
 	if (!response.ok) {
 		throw new Error(`${url.pathname}: download failed (${response.status})`);

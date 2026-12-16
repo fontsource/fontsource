@@ -74,7 +74,7 @@ export async function loadBuildSnapshot(
 		if (target.origin !== origin) throw new Error('Unexpected registry origin');
 		const response = await fetchRegistryInput(url, {
 			redirect: 'error',
-			signal: AbortSignal.timeout(60_000),
+			signal: AbortSignal.timeout(90_000),
 		});
 		if (!response.ok)
 			throw new Error(`${target}: ${response.status} ${response.statusText}`);

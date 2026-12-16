@@ -4,6 +4,7 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./client": "./src/registry-client.ts",
 		"./catalog": "./src/artifact-catalog.ts",
 		"./content": "./src/content.ts",
 		"./published": "./src/published.ts",

@@ -17,7 +17,7 @@ export async function fetchFamilyCatalog(origin: string, revision?: string) {
 		{ revision },
 		{
 			baseUrl: new URL(origin).origin,
-			signal: AbortSignal.timeout(30_000),
+			signal: AbortSignal.timeout(90_000),
 			fetch: async (input) => {
 				const response = await fetchRegistryInput(new Request(input));
 				if (response.ok) {
@@ -53,7 +53,7 @@ export async function loadArtifactCatalog(origin: string, pinned?: string) {
 	if (pinned === undefined) {
 		snapshot = await getRegistryRevision({
 			baseUrl: new URL(origin).origin,
-			signal: AbortSignal.timeout(30_000),
+			signal: AbortSignal.timeout(90_000),
 			fetch: (input) => fetchRegistryInput(new Request(input)),
 		});
 	}

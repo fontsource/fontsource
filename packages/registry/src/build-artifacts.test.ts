@@ -21,7 +21,7 @@ import { readJson, writeJson } from './shared.ts';
 
 it.each([
 	{ statuses: [500, 200], expected: 200 },
-	{ statuses: [502, 503, 504], expected: 504 },
+	{ statuses: [429, 502, 503, 500, 504], expected: 504 },
 	{ statuses: [404], expected: 404 },
 ])('bounds registry retries for $statuses', async ({ statuses, expected }) => {
 	vi.useFakeTimers();
@@ -29,10 +29,17 @@ it.each([
 	try {
 		request.mockRejectedValue(new Error('unexpected retry'));
 		for (const status of statuses) {
-			request.mockResolvedValueOnce(new Response(null, { status }));
+			request.mockResolvedValueOnce(
+				new Response(null, {
+					status,
+					headers: status === 429 ? { 'Retry-After': '2' } : {},
+				}),
+			);
 		}
 		const url = new URL('https://example.com/family?revision=abc');
 		const result = fetchRegistryInput(url);
+		await vi.advanceTimersByTimeAsync(statuses[0] === 429 ? 1999 : 0);
+		expect(request).toHaveBeenCalledTimes(1);
 		await vi.runAllTimersAsync();
 		expect((await result).status).toBe(expected);
 		expect(request.mock.calls.map(([input]) => new Request(input).url)).toEqual(
