@@ -7,21 +7,28 @@ import classes from './CurrentProjectPage.module.css';
 import type { ResolvedFontSetFamily } from './model';
 import { getCdnStylesheetUrl } from './output';
 
-const FontSetFamilyRow = ({
-	busy,
-	item,
-	onRemove,
-}: {
+interface RowProps {
 	busy: boolean;
 	item: ResolvedFontSetFamily;
 	onRemove: () => void;
-}) => {
+}
+
+const FontSetFamilyRow = (props: RowProps) => (
+	<FontSetRow {...props} stylesheet={getCdnStylesheetUrl(props.item)} />
+);
+
+export const FontSetRow = ({
+	busy,
+	item,
+	onRemove,
+	stylesheet,
+}: RowProps & { stylesheet?: string }) => {
 	const useSpecimenFont =
 		item.classification !== 'symbols' || Boolean(item.previewText);
 	return (
 		<article className={classes.fontRow}>
-			{useSpecimenFont && (
-				<link rel="stylesheet" href={getCdnStylesheetUrl(item)} />
+			{useSpecimenFont && stylesheet && (
+				<link rel="stylesheet" href={stylesheet} />
 			)}
 			<div
 				className={classes.specimen}

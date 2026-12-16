@@ -61,27 +61,12 @@ const searchSkeletonRows = [
 ];
 
 export const SearchDialog = ({ open, onClose }: SearchDialogProps) => {
-	const inputId = useId();
-	const resultsId = useId();
-	const statusId = useId();
-	const inputRef = useRef<HTMLInputElement>(null);
 	const [query, setQuery] = useState('');
 	const [results, setResults] = useState<SearchResult[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [searchFailed, setSearchFailed] = useState(false);
 	const [retryCount, setRetryCount] = useState(0);
 	const trimmedQuery = query.trim();
-	const showSearchSkeleton = trimmedQuery.length >= 2 && loading;
-	const showSearchError = trimmedQuery.length >= 2 && !loading && searchFailed;
-	const statusMessage =
-		trimmedQuery.length < 2
-			? 'Search by page title, heading, or text.'
-			: loading
-				? 'Searching...'
-				: !searchFailed && results.length === 0
-					? 'No results found.'
-					: undefined;
-
 	useEffect(() => {
 		if (!open) {
 			return;
@@ -131,6 +116,60 @@ export const SearchDialog = ({ open, onClose }: SearchDialogProps) => {
 	}, [open, retryCount, trimmedQuery]);
 
 	return (
+		<SearchDialogView
+			open={open}
+			onClose={onClose}
+			query={query}
+			results={results}
+			loading={loading}
+			searchFailed={searchFailed}
+			onQuery={(value) => {
+				setRetryCount(0);
+				setQuery(value);
+			}}
+			onRetry={() => {
+				setSearchFailed(false);
+				setLoading(true);
+				setRetryCount((count) => count + 1);
+			}}
+		/>
+	);
+};
+
+export function SearchDialogView({
+	open,
+	onClose,
+	query,
+	results,
+	loading,
+	searchFailed,
+	onQuery,
+	onRetry,
+}: SearchDialogProps & {
+	query: string;
+	results: SearchResult[];
+	loading: boolean;
+	searchFailed: boolean;
+	onQuery: (value: string) => void;
+	onRetry: () => void;
+}) {
+	const inputId = useId();
+	const resultsId = useId();
+	const statusId = useId();
+	const inputRef = useRef<HTMLInputElement>(null);
+	const trimmedQuery = query.trim();
+	const showSearchSkeleton = trimmedQuery.length >= 2 && loading;
+	const showSearchError = trimmedQuery.length >= 2 && !loading && searchFailed;
+	const statusMessage =
+		trimmedQuery.length < 2
+			? 'Search by page title, heading, or text.'
+			: loading
+				? 'Searching...'
+				: !searchFailed && results.length === 0
+					? 'No results found.'
+					: undefined;
+
+	return (
 		<Modal
 			opened={open}
 			onClose={onClose}
@@ -164,8 +203,7 @@ export const SearchDialog = ({ open, onClose }: SearchDialogProps) => {
 					aria-describedby={statusMessage ? statusId : undefined}
 					value={query}
 					onChange={(event) => {
-						setRetryCount(0);
-						setQuery(event.currentTarget.value);
+						onQuery(event.currentTarget.value);
 					}}
 					placeholder="Search documentation..."
 				/>
@@ -179,9 +217,7 @@ export const SearchDialog = ({ open, onClose }: SearchDialogProps) => {
 						<button
 							type="button"
 							onClick={() => {
-								setSearchFailed(false);
-								setLoading(true);
-								setRetryCount((count) => count + 1);
+								onRetry();
 								inputRef.current?.focus();
 							}}
 						>
@@ -239,4 +275,4 @@ export const SearchDialog = ({ open, onClose }: SearchDialogProps) => {
 			</div>
 		</Modal>
 	);
-};
+}

@@ -8,7 +8,7 @@ import { collectionsSnapshotSchema } from './model';
 import { type CollectionsStore, createCollectionsStore } from './store';
 
 const STORAGE_KEY = 'fontsource.collections';
-const CollectionsContext = createContext<CollectionsStore | undefined>(
+export const CollectionsContext = createContext<CollectionsStore | undefined>(
 	undefined,
 );
 

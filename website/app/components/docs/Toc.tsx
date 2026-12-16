@@ -12,7 +12,18 @@ interface TocProps {
 	editUrl: string;
 }
 
-export const Toc = ({ toc, editUrl }: TocProps) => (
+export const Toc = (props: TocProps) => (
+	<TocNavigation
+		{...props}
+		sponsor={<CarbonAd className={classes.sponsor} />}
+	/>
+);
+
+export const TocNavigation = ({
+	toc,
+	editUrl,
+	sponsor,
+}: TocProps & { sponsor?: React.ReactNode }) => (
 	<aside className={classes.aside}>
 		{toc.length > 0 && (
 			<AnchorProvider toc={toc} single>
@@ -46,6 +57,6 @@ export const Toc = ({ toc, editUrl }: TocProps) => (
 				<IconExternalLink size={14} stroke={1.8} aria-hidden="true" />
 			</a>
 		</Stack>
-		<CarbonAd className={classes.sponsor} />
+		{sponsor}
 	</aside>
 );
