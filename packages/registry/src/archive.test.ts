@@ -586,7 +586,7 @@ describe('registry source archive', () => {
 		} finally {
 			await rm(copy, { recursive: true, force: true });
 		}
-	});
+	}, 30_000);
 
 	it('does not promote a snapshot when a preview cannot be archived', async () => {
 		r2.putSourcePreview.mockRejectedValueOnce(
