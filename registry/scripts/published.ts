@@ -17,18 +17,7 @@ export async function readPublishedOutput(
 ) {
 	const data = await getPackageOutput(
 		{ id, kind, version },
-		{
-			signal: AbortSignal.timeout(30_000),
-			fetch: async (input) => {
-				const response = await fetch(input);
-				if (!response.ok) {
-					throw new Error(
-						`Package output ${id}/${kind}@${version}: ${response.status}`,
-					);
-				}
-				return response;
-			},
-		},
+		{ signal: AbortSignal.timeout(30_000) },
 	);
 	// Release confirmation and search require a sealed summary, not a registry view.
 	const output = PublishedPackageOutputSchema.extend({

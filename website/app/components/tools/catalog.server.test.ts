@@ -4,7 +4,10 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { loadCatalogFont } from './catalog.server';
 
 vi.mock('cloudflare:workers', () => ({ env: {} }));
-vi.mock('@fontsource-utils/api', () => ({ getRegistryFamily: vi.fn() }));
+vi.mock(import('@fontsource-utils/api'), async (original) => ({
+	...(await original()),
+	getRegistryFamily: vi.fn(),
+}));
 const catalog = vi.mocked(getRegistryFamily, { partial: true, deep: true });
 const load = (query: string) =>
 	loadCatalogFont(new URL(`https://fontsource.test/tools/optimizer${query}`));

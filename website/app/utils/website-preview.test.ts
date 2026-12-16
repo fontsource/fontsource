@@ -16,7 +16,8 @@ import { getPackageManagerCommands } from './docs/packageManagers';
 import { loadFontPageBase, loadFontUsePage } from './font-page.server';
 
 vi.mock('cloudflare:workers', () => ({ env: {} }));
-vi.mock('@fontsource-utils/api', () => ({
+vi.mock(import('@fontsource-utils/api'), async (original) => ({
+	...(await original()),
 	getFont: vi.fn(),
 	getPackageOutput: vi.fn(),
 	getPreparedArtifact: vi.fn(),

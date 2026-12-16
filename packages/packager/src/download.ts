@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { getPreparedArtifact } from '@fontsource-utils/api';
+import { ApiError, getPreparedArtifact } from '@fontsource-utils/api';
 import type { FontBuildResult } from '@fontsource-utils/core';
 
 import {
@@ -19,24 +19,15 @@ export async function resolveFamily(id: string, pinned?: string) {
 	for (const kind of kinds) {
 		const data = await getPreparedArtifact(
 			{ id, kind, artifact: pinned },
-			{
-				signal: AbortSignal.timeout(30_000),
-				fetch: async (input) => {
-					const response = await fetch(input);
-					if (response.status === 404) {
-						throw response;
-					}
-					if (!response.ok) {
-						throw new Error(
-							`${id}: artifact request failed (${response.status})`,
-						);
-					}
-					return response;
-				},
-			},
+			{ signal: AbortSignal.timeout(30_000) },
 		).catch((error: unknown) => {
-			if (error instanceof Response && error.status === 404) {
-				return undefined;
+			if (error instanceof ApiError) {
+				if (error.status === 404) {
+					return undefined;
+				}
+				throw new Error(`${id}: artifact request failed (${error.status})`, {
+					cause: error,
+				});
 			}
 			throw error;
 		});

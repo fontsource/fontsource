@@ -20,10 +20,9 @@ export async function fetchFamilyCatalog(origin: string, revision?: string) {
 			signal: AbortSignal.timeout(30_000),
 			fetch: async (input) => {
 				const response = await fetchRegistryInput(new Request(input));
-				if (!response.ok) {
-					throw new Error(`Registry families: ${response.status}`);
+				if (response.ok) {
+					resolved = registryRevision(response, revision);
 				}
-				resolved = registryRevision(response, revision);
 				return response;
 			},
 		},
@@ -55,13 +54,7 @@ export async function loadArtifactCatalog(origin: string, pinned?: string) {
 		snapshot = await getRegistryRevision({
 			baseUrl: new URL(origin).origin,
 			signal: AbortSignal.timeout(30_000),
-			fetch: async (input) => {
-				const response = await fetchRegistryInput(new Request(input));
-				if (!response.ok) {
-					throw new Error(`Registry pointer: ${response.status}`);
-				}
-				return response;
-			},
+			fetch: (input) => fetchRegistryInput(new Request(input)),
 		});
 	}
 	const parsed = z.object({ revision: revisionSchema }).safeParse(snapshot);

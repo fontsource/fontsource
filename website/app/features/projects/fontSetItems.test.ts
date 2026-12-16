@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { action } from '@/routes/resources.font-set-items';
 
 vi.mock('cloudflare:workers', () => ({ env: {} }));
-vi.mock('@fontsource-utils/api', () => ({
+vi.mock(import('@fontsource-utils/api'), async (original) => ({
+	...(await original()),
 	resolveFontPackages: vi.fn(),
 }));
 

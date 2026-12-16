@@ -321,13 +321,6 @@ async function searchRecords(metadata: string) {
 	const data = await listStats({
 		parseAs: 'json',
 		signal: AbortSignal.timeout(30_000),
-		fetch: async (input) => {
-			const response = await fetch(input);
-			if (!response.ok) {
-				throw new Error(`Failed to fetch stats: ${response.status}`);
-			}
-			return response;
-		},
 	});
 
 	const stats = z
