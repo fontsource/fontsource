@@ -7,22 +7,21 @@ const { values, positionals } = parseArgs({
 	options: {
 		inputs: { type: 'string' },
 		out: { type: 'string' },
-		'registry-url': { type: 'string' },
 		revision: { type: 'string' },
-		upload: { type: 'boolean', default: false },
-		'skip-current': { type: 'boolean', default: false },
+		repair: { type: 'boolean' },
 		stage: { type: 'string' },
+		base: { type: 'string' },
 	},
 });
-if (!values.inputs || !values.out) {
-	throw new Error('Specify --inputs and --out directories');
+const { revision, stage, base, repair, inputs, out } = values;
+if (repair && revision && !stage && !base && !inputs && !out) {
+	await buildArtifacts(positionals, { revision, repair });
+} else if (stage && revision && !repair && !inputs && !out) {
+	await buildArtifacts(positionals, { revision, stage, base });
+} else if (inputs && out && !repair && !stage && !base) {
+	await buildArtifacts(positionals, { revision, inputs, out });
+} else {
+	throw new Error(
+		'Specify --inputs and --out, --revision and --stage [--base], or --revision and --repair',
+	);
 }
-await buildArtifacts(positionals, {
-	inputs: values.inputs,
-	out: values.out,
-	registryUrl: values['registry-url'],
-	revision: values.revision,
-	upload: values.upload,
-	skipCurrent: values['skip-current'],
-	stage: values.stage,
-});

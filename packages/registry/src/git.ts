@@ -99,3 +99,22 @@ export const openGitSnapshot = (
 		},
 	};
 };
+
+export const readPinnedSource = async (
+	path: string,
+	repository: string,
+	revision: string,
+): Promise<Uint8Array> => {
+	// Some source fonts exceed jsDelivr's per-file limit, so read the pinned
+	// GitHub object directly and let the registry hash verify the response.
+	const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+	const response = await fetch(
+		`https://raw.githubusercontent.com/${repository}/${revision}/${encodedPath}`,
+	);
+	if (!response.ok) {
+		throw new Error(
+			`Unable to fetch ${path}: ${response.status} ${response.statusText}`,
+		);
+	}
+	return response.bytes();
+};
