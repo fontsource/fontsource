@@ -1,6 +1,6 @@
-import { appendFile, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { isDeepStrictEqual, parseArgs } from 'node:util';
+import { isDeepStrictEqual } from 'node:util';
 
 import { createFontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
@@ -594,19 +594,19 @@ export const publishArchive = async (
 	return changedArtifacts(plan.pointers, pointers);
 };
 
-if (import.meta.main) {
+export async function archiveRegistry({
+	base,
+	full,
+	stage,
+	promote,
+}: {
+	base: string;
+	full?: boolean;
+	stage?: boolean;
+	promote?: string;
+}) {
 	assertGitPathClean(repositoryRoot, 'registry/data');
 	const revision = getGitRevision(repositoryRoot);
-	const {
-		values: { stage, promote, base, full },
-	} = parseArgs({
-		options: {
-			stage: { type: 'boolean' },
-			promote: { type: 'string' },
-			base: { type: 'string' },
-			full: { type: 'boolean' },
-		},
-	});
 	if (!base || Boolean(stage) === Boolean(promote)) {
 		throw new Error(
 			'Specify --base <live-revision> [--full] and either --stage or --promote <shard-directory>',
@@ -620,7 +620,7 @@ if (import.meta.main) {
 			live.revision === revision &&
 			live.artifacts === (await readPreparedCatalog(revision)).hash
 		) {
-			process.exit(0);
+			return;
 		}
 		throw new Error('The live registry changed; replan the catalog update');
 	}
@@ -639,15 +639,9 @@ if (import.meta.main) {
 		});
 	} else {
 		const previous = full ? undefined : await readManifest(base);
-		const matrix = await publishArchive(registryData, revision, {
+		return publishArchive(registryData, revision, {
 			previous,
 			pointers: prior?.pointers,
 		});
-		if (matrix.include.length && process.env.GITHUB_OUTPUT) {
-			await appendFile(
-				process.env.GITHUB_OUTPUT,
-				`matrix=${JSON.stringify(matrix)}\n`,
-			);
-		}
 	}
 }

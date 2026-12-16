@@ -99,7 +99,7 @@ export const generateRegistry = async (
 	namRevision: string,
 	fontFilesRepository: string,
 	fontFilesRevision: string,
-	root: string,
+	root = registryData,
 ): Promise<void> => {
 	const google = openGitSnapshot(googleRepository, googleRevision);
 	const googleIcons = openGitSnapshot(
@@ -225,42 +225,3 @@ export const generateRegistry = async (
 	await validateRegistry(root);
 	logger.success('Registry is valid');
 };
-
-if (import.meta.main) {
-	const [
-		googleRepository,
-		googleRevision,
-		googleIconsRepository,
-		googleIconsRevision,
-		namRepository,
-		namRevision,
-		fontFilesRepository,
-		fontFilesRevision,
-	] = process.argv.slice(2);
-	if (
-		!googleRepository ||
-		!googleRevision ||
-		!googleIconsRepository ||
-		!googleIconsRevision ||
-		!namRepository ||
-		!namRevision ||
-		!fontFilesRepository ||
-		!fontFilesRevision ||
-		process.argv.length !== 10
-	) {
-		throw new Error(
-			'Usage: generate.ts <google-fonts-repo> <google-commit> <google-icons-repo> <google-icons-commit> <nam-files-repo> <nam-commit> <font-files-repo> <font-files-commit>',
-		);
-	}
-	await generateRegistry(
-		googleRepository,
-		googleRevision,
-		googleIconsRepository,
-		googleIconsRevision,
-		namRepository,
-		namRevision,
-		fontFilesRepository,
-		fontFilesRevision,
-		registryData,
-	);
-}

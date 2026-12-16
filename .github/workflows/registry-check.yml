@@ -32,4 +32,6 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check
-        run: pnpm --filter '@fontsource-utils/registry' check:font-files "$GITHUB_WORKSPACE/font-files"
+        run: |
+          pnpm --filter '@fontsource-utils/core' build
+          pnpm maintain registry check "$GITHUB_WORKSPACE/font-files"

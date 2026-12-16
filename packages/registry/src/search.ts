@@ -96,8 +96,10 @@ interface Registry {
 	legacy: Record<string, SearchFields>;
 }
 
-async function readRegistry(metadata: string): Promise<Registry> {
-	const directory = registryData;
+async function readRegistry(
+	metadata: string,
+	directory: string,
+): Promise<Registry> {
 	const families = new Map<string, Family>();
 
 	const reads = fastq.promise(async (key: string) => {
@@ -301,8 +303,11 @@ export async function projectPublishedRecord(
 	};
 }
 
-async function searchRecords(metadata: string) {
-	const registry = await readRegistry(metadata);
+export async function searchRecords(
+	metadata: string,
+	directory = registryData,
+) {
+	const registry = await readRegistry(metadata, directory);
 	const published = PublishedPackagesSchema.parse(
 		await readJson(join(metadata, 'published.json')),
 	);
@@ -346,36 +351,26 @@ async function searchRecords(metadata: string) {
 	return Promise.all(ids.map((_, index) => queue.push(index)));
 }
 
-if (import.meta.main) {
-	const [input, path] = process.argv.slice(2);
-	if (input === '--publish') {
-		const key = process.env.ALGOLIA_ADMIN_KEY;
-		if (!key) {
-			throw new Error('ALGOLIA_ADMIN_KEY is required');
-		}
-
-		const records = (await readJson(path)) as Awaited<
-			ReturnType<typeof searchRecords>
-		>;
-		if (!records.length) {
-			throw new Error('Refusing to publish an empty index');
-		}
-
-		// Randomize ranking only at publication so dry runs stay reproducible.
-		for (let i = records.length - 1; i > 0; i--) {
-			const j = Math.floor(Math.random() * (i + 1));
-			[records[i].randomIndex, records[j].randomIndex] = [
-				records[j].randomIndex,
-				records[i].randomIndex,
-			];
-		}
-
-		await algoliasearch('WNATE69PVR', key).replaceAllObjects({
-			indexName: 'prod_NAME',
-			objects: records,
-		});
-		console.log(`Indexed ${records.length} families`);
-	} else {
-		console.log(JSON.stringify(await searchRecords(input)));
+export async function publishSearch(path: string, key: string) {
+	const records = (await readJson(path)) as Awaited<
+		ReturnType<typeof searchRecords>
+	>;
+	if (!records.length) {
+		throw new Error('Refusing to publish an empty index');
 	}
+
+	// Randomize ranking only at publication so dry runs stay reproducible.
+	for (let i = records.length - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[records[i].randomIndex, records[j].randomIndex] = [
+			records[j].randomIndex,
+			records[i].randomIndex,
+		];
+	}
+
+	await algoliasearch('WNATE69PVR', key).replaceAllObjects({
+		indexName: 'prod_NAME',
+		objects: records,
+	});
+	return records.length;
 }

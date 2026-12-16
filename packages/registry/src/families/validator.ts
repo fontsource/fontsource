@@ -4,7 +4,12 @@ import { join } from 'node:path';
 
 import type { z } from 'zod';
 
-import { listFamilyKeys, listFiles, listSubsetIds } from '../data.ts';
+import {
+	listFamilyKeys,
+	listFiles,
+	listSubsetIds,
+	registryData,
+} from '../data.ts';
 import {
 	canonicalJson,
 	compareStrings,
@@ -357,7 +362,7 @@ const validateSubset = async (
 	return definition;
 };
 
-export const validateRegistry = async (root: string) => {
+export const validateRegistry = async (root = registryData) => {
 	const { consola } = await import('consola');
 	const logger = consola.withTag('registry');
 	await validateCanonicalJson(join(root, 'upstreams.json'), upstreamsSchema);
