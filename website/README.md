@@ -13,6 +13,24 @@ pnpm dev
 
 Use `pnpm typecheck`, `pnpm test`, and `pnpm build` for local validation.
 
+## Component workbench
+
+From `website/`, run `pnpm storybook` and open http://127.0.0.1:6016.
+`pnpm build-storybook` builds a standalone catalog in `dist/storybook/`.
+
+- Colocate `*.stories.tsx` with the component. Set up a sidebar prefix in
+  `.storybook/main.ts` for new component directories. Keep cross-feature
+  compositions and local fixtures in `stories/`. Include meaningful boundary
+  states and reuse the actual component in comparisons rather than copying it.
+  Keep one story per useful starting state. Use Controls for small variations
+  and play functions only to reveal otherwise hidden UI, not to exercise clicks.
+
+Shared browser styles, fonts and aliases live in `app/styles/base.ts` and
+`vite.shared.ts`. Keep Cloudflare and React Router build plugins in the app
+config. Storybook uses `react-docgen` for component props. The
+`@typescript/native` alias keeps `tsc` on TypeScript 7; update its version with
+the workspace TypeScript pin. See [the design guide](DESIGN.md) for visual decisions.
+
 ## Error tracking
 
 Production builds report browser, React Router, hydration, and server errors to
