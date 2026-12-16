@@ -28,6 +28,29 @@ interface FontPreviewResult {
 const defaultWeights = [400];
 let measurementContext: CanvasRenderingContext2D | null;
 
+async function loadPreviewFaces(family: string, fonts: string[], text: string) {
+	// Normal CSS matching requests only the faces needed for these glyphs;
+	// FontFaceSet.load also requests unused faces with overlapping ranges.
+	measurementContext ??= document.createElement('canvas').getContext('2d');
+	if (!measurementContext) {
+		throw new Error('Unable to measure font preview');
+	}
+	for (const font of fonts) {
+		measurementContext.font = font;
+		measurementContext.measureText(text);
+	}
+
+	// document.fonts.ready would block cached previews on unrelated downloads.
+	const faces = [...document.fonts].filter(
+		(face) =>
+			face.status !== 'unloaded' &&
+			face.family.replace(/^(['"])(.*)\1$/, '$2') === family,
+	);
+	const loading = faces.filter((face) => face.status === 'loading');
+	await Promise.allSettled(loading.map((face) => face.loaded));
+	return faces.filter((face) => face.status === 'loaded');
+}
+
 export const useFontPreview = ({
 	family,
 	text = 'BESbswy',
@@ -59,39 +82,20 @@ export const useFontPreview = ({
 
 	// Read the latest text when CSS arrives without restarting the load on edits.
 	const loadFonts = useEffectEvent(async () => {
-		// Normal CSS matching requests only the faces needed for these glyphs;
-		// FontFaceSet.load also requests unused faces with overlapping ranges.
-		measurementContext ??= document.createElement('canvas').getContext('2d');
-		if (!measurementContext) {
-			throw new Error('Unable to measure font preview');
-		}
-		for (const font of fonts) {
-			measurementContext.font = font;
-			measurementContext.measureText(text);
-		}
-		await document.fonts.ready;
-		if (!stylesheetHref && !checkCoverage) {
-			return;
-		}
-		const faces = [...document.fonts].filter(
-			(face) =>
-				face.status === 'loaded' &&
-				face.family.replace(/^(['"])(.*)\1$/, '$2') === family,
-		);
+		const faces = await loadPreviewFaces(family, fonts, text);
 		if (stylesheetHref && text.trim() && !faces.length) {
 			throw new Error('Preview font did not load');
 		}
-		if (checkCoverage) {
-			const matches = faces.map(createRegistryCodepointMatcher);
-			if (
-				!isRegistryTextSupported(text, (cp) =>
-					matches.some((match) => match(cp)),
-				)
-			) {
-				throw new Error('Preview text is outside the package CSS ranges');
-			}
-			return text;
+		if (!checkCoverage) {
+			return;
 		}
+		const matches = faces.map(createRegistryCodepointMatcher);
+		if (
+			!isRegistryTextSupported(text, (cp) => matches.some((match) => match(cp)))
+		) {
+			throw new Error('Preview text is outside the package CSS ranges');
+		}
+		return text;
 	});
 	const loadFallbackFont = useEffectEvent((signal: AbortSignal) =>
 		loadFallback?.(signal),
@@ -142,12 +146,13 @@ export const useFontPreview = ({
 				if (stylesheetHref) {
 					await loadPreviewStylesheet(stylesheetHref);
 				}
-				if (!controller.signal.aborted && !recovering) {
-					const checkedText = await loadFonts();
-					if (!recovering) {
-						clearTimeout(timer);
-						settle('ready', checkedText);
-					}
+				if (controller.signal.aborted || recovering) {
+					return;
+				}
+				const checkedText = await loadFonts();
+				if (!recovering) {
+					clearTimeout(timer);
+					settle('ready', checkedText);
 				}
 			} catch {
 				void recover();
