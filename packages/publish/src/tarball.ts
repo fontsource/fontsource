@@ -24,6 +24,8 @@ import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { unpackTar } from 'modern-tar';
 import { z } from 'zod';
 
+import { checkProviderPath } from './baseline.ts';
+
 const scope = {
 	id: IdSchema,
 	kind: z.enum(['static', 'variable']),
@@ -33,7 +35,11 @@ const scope = {
 const Ready = z.strictObject({
 	...scope,
 	status: z.literal('ready'),
-	destination: z.string().regex(/^fonts\/[a-z-]+\/[a-z0-9-]+$/),
+	destination: z
+		.string()
+		.regex(
+			/^fonts\/(?:[a-z-]+|(?:google|google-icons|fontsource)\/(?:static|variable))\/[a-z0-9-]+$/,
+		),
 	version: z
 		.string()
 		.regex(/^(?:[6-9]|[1-9]\d+)\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?$/),
@@ -154,6 +160,7 @@ async function inspect(bytes: Buffer, entry: Candidate, out?: string) {
 	const pkg = read('package.json');
 	const manifest = PackageOutputSchema.parse(read('manifest.json'));
 	const metadata = PackageMetadataSchema.parse(read('metadata.json'));
+	checkProviderPath(entry.destination, entry.id, entry.kind, metadata.provider);
 	const required = new Set([
 		'package.json',
 		'manifest.json',

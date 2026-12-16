@@ -24,6 +24,22 @@ interface LocalPackage {
 	metadata: z.infer<typeof PackageSchema>;
 }
 
+export function checkProviderPath(
+	path: string,
+	id: string,
+	kind: Kind,
+	provider: string,
+) {
+	if (
+		path.split('/').length === 4 &&
+		path !== `fonts/${provider}/${kind}/${id}`
+	) {
+		throw new Error(
+			`Provider changed for ${packageName(id, kind === 'variable')}`,
+		);
+	}
+}
+
 export async function loadBaseline(
 	repository: string,
 	{
@@ -33,6 +49,7 @@ export async function loadBaseline(
 ) {
 	const config = z
 		.object({
+			providerLayout: z.literal(true).optional(),
 			packages: z.array(z.string()).min(1),
 			exclude: z.array(z.string()).default([]),
 		})
@@ -47,6 +64,16 @@ export async function loadBaseline(
 			throw new Error(`Unsupported package root ${root}`);
 		}
 	}
+	const nested = new Map<string, Kind>();
+	if (config.providerLayout) {
+		for (const provider of ['google', 'google-icons', 'fontsource']) {
+			for (const kind of ['static', 'variable'] as const) {
+				const root = `fonts/${provider}/${kind}`;
+				nested.set(root, kind);
+				roots.add(root);
+			}
+		}
+	}
 	const path = join(repository, 'metadata/published.json');
 	const published: PublishedPackages =
 		index === 'required' || (index === 'optional' && (await exists(path)))
@@ -54,6 +81,10 @@ export async function loadBaseline(
 			: {};
 	const packages = new Map<string, LocalPackage>();
 	for (const root of roots) {
+		// Git omits empty directories as individual packages migrate.
+		if (config.providerLayout && !(await exists(join(repository, root)))) {
+			continue;
+		}
 		for (const entry of await readdir(join(repository, root), {
 			withFileTypes: true,
 		})) {
@@ -61,10 +92,20 @@ export async function loadBaseline(
 				continue;
 			}
 			const directory = join(root, entry.name);
+			if (nested.has(directory)) {
+				if (await exists(join(repository, directory, 'package.json'))) {
+					throw new Error(`Reserved package directory ${directory}`);
+				}
+				continue;
+			}
 			const metadata = PackageSchema.parse(
 				await readJson(join(repository, directory, 'package.json')),
 			);
-			if (metadata.name.split('/')[1] !== entry.name) {
+			const kind = nested.get(root);
+			if (
+				metadata.name.split('/')[1] !== entry.name ||
+				(kind && metadata.name !== packageName(entry.name, kind === 'variable'))
+			) {
 				throw new Error(`Unexpected package directory ${directory}`);
 			}
 			if (packages.has(metadata.name)) {
@@ -119,6 +160,17 @@ export async function loadBaseline(
 		// Changing upstream provider must not silently move an existing package.
 		destination(id: string, kind: Kind, provider: string) {
 			const existing = packages.get(packageName(id, kind === 'variable'));
+			if (config.providerLayout) {
+				const root = `fonts/${provider}/${kind}`;
+				if (!nested.has(root)) {
+					throw new Error(`Unsupported provider ${provider}`);
+				}
+				// Only migrate flat v5 paths. A subsequent provider change requires review.
+				if (existing) {
+					checkProviderPath(existing.path, id, kind, provider);
+				}
+				return join(root, id);
+			}
 			if (existing) {
 				return existing.path;
 			}

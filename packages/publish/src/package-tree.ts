@@ -15,7 +15,7 @@ import { PublishedPackagesSchema } from '@fontsource-utils/registry/published-pa
 import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
 
-import { loadBaseline } from './baseline.ts';
+import { checkProviderPath, loadBaseline } from './baseline.ts';
 import { type Approval, type Candidate, verifyRelease } from './tarball.ts';
 
 type Baseline = Awaited<ReturnType<typeof loadBaseline>>;
@@ -115,7 +115,11 @@ async function exportTree(base: Baseline, from: string, out: string) {
 	}
 	for (const id of await localIds(out)) {
 		for (const kind of kinds) {
-			await replayPackage(id, kind, { from: out, textOnly: true });
+			const pkg = await replayPackage(id, kind, { from: out, textOnly: true });
+			const original = base.packages.get(packageName(id, kind === 'variable'));
+			if (pkg && original) {
+				checkProviderPath(original.path, id, kind, pkg.metadata.provider);
+			}
 		}
 	}
 }
