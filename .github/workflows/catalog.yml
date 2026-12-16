@@ -319,7 +319,10 @@ jobs:
           persist-credentials: false
 
       - *setup
-      - *install
+      - name: Install registry tooling and Wrangler
+        run: |
+          pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
+          pnpm --filter '@fontsource-utils/core' build
 
       - name: Verify packages and prepare search records
         run: pnpm --silent --dir packages/registry run search "$GITHUB_WORKSPACE/font-files/metadata" > "$RUNNER_TEMP/records.json"
