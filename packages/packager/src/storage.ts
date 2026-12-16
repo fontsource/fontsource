@@ -50,8 +50,8 @@ export async function stage<T>(
 export async function forEachInBatches<T>(
 	items: readonly T[],
 	processItem: (item: T) => Promise<void>,
+	batchSize = 6,
 ) {
-	const batchSize = 6;
 	for (let i = 0; i < items.length; i += batchSize) {
 		const results = await Promise.allSettled(
 			items.slice(i, i + batchSize).map(processItem),
