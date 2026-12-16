@@ -47,6 +47,23 @@ it('does not turn transport failures into HTTP errors or retry them', async () =
 	assert.equal(requests, 1);
 });
 
+it('preserves cancellation while reading an error response', async () => {
+	const failure = new DOMException('Cancelled', 'AbortError');
+	const fetch = async () =>
+		new Response(
+			new ReadableStream({
+				start(controller) {
+					controller.error(failure);
+				},
+			}),
+			{ status: 404 },
+		);
+	await assert.rejects(
+		getFont({ id: 'roboto' }, { fetch }),
+		(error) => error === failure,
+	);
+});
+
 it('decodes font bytes and CSS through a custom transport', async () => {
 	const client = createClient({
 		baseUrl: 'https://example.org',
