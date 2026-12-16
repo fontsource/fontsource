@@ -1,9 +1,10 @@
-import { Button, SegmentedControl, Tabs } from '@mantine/core';
+import { Button, Tabs } from '@mantine/core';
 import { IconDownload } from '@tabler/icons-react';
 import { Link, useSearchParams } from 'react-router';
 
 import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import classes from './CurrentProjectPage.module.css';
 import type { ResolvedFontSetFamily } from './model';
 import { getCdnStylesheetUrl, getFontSetUsageCSS } from './output';
@@ -86,7 +87,7 @@ export function FontSetOutput({
 								? 'Install the packages to serve the fonts with your app.'
 								: 'Load the stylesheets from jsDelivr in your HTML.'}
 						</p>
-						<SegmentedControl
+						<SegmentedField
 							aria-label="Font delivery"
 							value={method}
 							onChange={(value) =>

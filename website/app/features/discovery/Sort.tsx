@@ -1,15 +1,10 @@
 import { observer, useValue } from '@legendapp/state/react';
-import {
-	Group,
-	SegmentedControl,
-	Text,
-	Tooltip,
-	VisuallyHidden,
-} from '@mantine/core';
+import { Group, Text, Tooltip, VisuallyHidden } from '@mantine/core';
 import { useSortBy } from 'react-instantsearch';
 
 import { DropdownSimple } from '@/components/Dropdown';
 import { IconGrid, IconList } from '@/components/icons';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { DEFAULT_SEARCH_INDEX } from '@/utils/algolia-client';
 import type { SearchState } from './observables';
 import classes from './Sort.module.css';
@@ -93,9 +88,9 @@ export function ResultControls({
 						Display
 					</Text>
 					<Tooltip label="Change view" openDelay={600} closeDelay={100}>
-						<SegmentedControl<'grid' | 'list'>
+						<SegmentedField<'grid' | 'list'>
 							aria-label="Display mode"
-							className={classes.control}
+							density="icon"
 							value={display}
 							onChange={setDisplay}
 							data={[

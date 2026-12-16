@@ -1,5 +1,5 @@
 import type { FontStyle } from '@fontsource-utils/core/css';
-import { SegmentedControl, Tabs, VisuallyHidden } from '@mantine/core';
+import { Tabs, VisuallyHidden } from '@mantine/core';
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import invariant from 'tiny-invariant';
@@ -9,6 +9,7 @@ import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
 import { IconDownload, IconExternal } from '@/components/icons';
 import { RequiredOptionGroup } from '@/design-system/controls/OptionGroup';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
 import { publishedDownloadQuery } from '@/utils/download';
 import {
@@ -246,8 +247,7 @@ export const Installation = ({
 			<div className={classes.deliveryHeader}>
 				<fieldset className={classes.controlGroup}>
 					<legend className={classes.controlLabel}>Delivery</legend>
-					<SegmentedControl<Method>
-						className={classes.methodSwitch}
+					<SegmentedField<Method>
 						fullWidth
 						value={method}
 						data={[
@@ -260,8 +260,7 @@ export const Installation = ({
 				{packages.static && packages.variable && (
 					<fieldset className={classes.controlGroup}>
 						<legend className={classes.controlLabel}>Font type</legend>
-						<SegmentedControl<FamilyFormat>
-							className={classes.formatControl}
+						<SegmentedField<FamilyFormat>
 							fullWidth
 							value={format}
 							data={[
@@ -278,8 +277,7 @@ export const Installation = ({
 				{manifest && (
 					<fieldset className={classes.controlGroup}>
 						<legend className={classes.controlLabel}>CSS output</legend>
-						<SegmentedControl<'simple' | 'custom'>
-							className={classes.setupSwitch}
+						<SegmentedField<'simple' | 'custom'>
 							fullWidth
 							value={customSetup ? 'custom' : 'simple'}
 							data={[

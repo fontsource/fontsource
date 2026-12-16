@@ -1,11 +1,6 @@
 import { batch } from '@legendapp/state';
 import { observer, useValue } from '@legendapp/state/react';
-import {
-	CopyButton,
-	SegmentedControl,
-	Textarea,
-	VisuallyHidden,
-} from '@mantine/core';
+import { CopyButton, Textarea, VisuallyHidden } from '@mantine/core';
 import {
 	IconAdjustmentsHorizontal,
 	IconAlignCenter,
@@ -16,6 +11,7 @@ import { type CSSProperties, useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
 import { DropdownSimple } from '@/components/Dropdown';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
 	getFontFamilyStack,
@@ -129,7 +125,8 @@ const PreviewToolbar = observer(() => {
 	return (
 		<div className={classes.specimenToolbar}>
 			{model.familyKind !== 'symbols' && (
-				<SegmentedControl
+				<SegmentedField
+					density="compact"
 					className={classes.modeChooser}
 					aria-label="Preview view"
 					value={mode}

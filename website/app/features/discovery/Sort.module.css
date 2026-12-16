@@ -10,19 +10,3 @@
 
 	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
 }
-
-.control {
-	border-radius: 6px;
-
-	background-color: light-dark(var(--mantine-color-button-0), var(--mantine-color-button-1));
-
-	label {
-		padding: 5px;
-
-		span {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-		}
-	}
-}

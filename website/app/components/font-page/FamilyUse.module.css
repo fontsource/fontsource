@@ -275,23 +275,6 @@
 	background: light-dark(#121b31, #e6ebf0);
 }
 
-.methodSwitch,
-.setupSwitch,
-.formatControl {
-	--sc-padding: 0;
-	--sc-transition-duration: 120ms;
-
-	width: 100%;
-	padding: 0;
-	border: light-dark(
-		1px solid var(--mantine-color-border-0),
-		1px solid var(--mantine-color-border-1)
-	);
-	border-radius: 4px;
-	background: transparent;
-	overflow: hidden;
-}
-
 .resetButton {
 	border: 0;
 	background: transparent;
@@ -302,63 +285,6 @@
 		background-color 120ms ease,
 		color 120ms ease,
 		box-shadow 120ms ease;
-}
-
-.methodSwitch :global(.mantine-SegmentedControl-label),
-.setupSwitch :global(.mantine-SegmentedControl-label),
-.formatControl :global(.mantine-SegmentedControl-label) {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 44px;
-	padding: 0 18px;
-	color: var(--fs-muted);
-	font-size: 14px;
-	font-weight: 600;
-	transition:
-		background-color 120ms ease,
-		color 120ms ease;
-}
-
-.methodSwitch :global(.mantine-SegmentedControl-control)::before,
-.setupSwitch :global(.mantine-SegmentedControl-control)::before,
-.formatControl :global(.mantine-SegmentedControl-control)::before {
-	border-color: light-dark(
-		var(--mantine-color-border-0),
-		var(--mantine-color-border-1)
-	);
-}
-
-.methodSwitch
-	:global(.mantine-SegmentedControl-label:not([data-active]):hover),
-.formatControl
-	:global(.mantine-SegmentedControl-label:not([data-active]):hover) {
-	background: light-dark(#f5f7f9, #121b31);
-	color: var(--mantine-color-purple-0);
-}
-
-.methodSwitch :global(.mantine-SegmentedControl-label[data-active]),
-.setupSwitch :global(.mantine-SegmentedControl-label[data-active]),
-.formatControl :global(.mantine-SegmentedControl-label[data-active]) {
-	color: light-dark(#4338ca, #c2bfff);
-}
-
-.methodSwitch :global(.mantine-SegmentedControl-indicator),
-.setupSwitch :global(.mantine-SegmentedControl-indicator),
-.formatControl :global(.mantine-SegmentedControl-indicator) {
-	border: 0;
-	border-radius: 0;
-	background: light-dark(#f5f7f9, #0f1626);
-	box-shadow: inset 0 -2px 0 var(--mantine-color-purple-0);
-}
-
-.setupSwitch
-	:global(.mantine-SegmentedControl-label:not([data-active]):hover) {
-	color: light-dark(#4338ca, #c2bfff);
-}
-
-.setupSwitch :global(.mantine-SegmentedControl-indicator) {
-	background: light-dark(#f8f9fb, #0f1626);
 }
 
 .deliveryNote {
@@ -508,19 +434,6 @@
 	outline-offset: -3px;
 }
 
-.methodSwitch:has(input:focus-visible),
-.setupSwitch:has(input:focus-visible),
-.formatControl:has(input:focus-visible) {
-	outline: 2px solid var(--mantine-color-purple-0);
-	outline-offset: 2px;
-}
-
-.methodSwitch input:focus-visible + label,
-.setupSwitch input:focus-visible + label,
-.formatControl input:focus-visible + label {
-	outline: 0;
-}
-
 @media (max-width: 64em) {
 	.downloadPanel {
 		grid-template-columns: 1fr;
@@ -565,18 +478,20 @@
 		gap: 12px;
 	}
 
-	.controlGroup {
-		display: block;
-		position: relative;
-		min-height: 44px;
-		padding-left: 84px;
-	}
+	@media (min-width: 25em) {
+		.controlGroup {
+			display: block;
+			position: relative;
+			min-height: 44px;
+			padding-left: 84px;
+		}
 
-	.controlLabel {
-		position: absolute;
-		top: 50%;
-		left: 0;
-		transform: translateY(-50%);
+		.controlLabel {
+			position: absolute;
+			top: 50%;
+			left: 0;
+			transform: translateY(-50%);
+		}
 	}
 
 	.instructionStep {
@@ -610,11 +525,6 @@
 		padding: 20px;
 	}
 
-	.methodSwitch :global(.mantine-SegmentedControl-label),
-	.setupSwitch :global(.mantine-SegmentedControl-label) {
-		padding-inline: 8px;
-	}
-
 	.primaryButton {
 		width: 100%;
 		white-space: normal;
@@ -625,15 +535,6 @@
 	.primaryButton,
 	.taskTabs button,
 	.resetButton {
-		transition: none;
-	}
-
-	.methodSwitch :global(.mantine-SegmentedControl-indicator),
-	.setupSwitch :global(.mantine-SegmentedControl-indicator),
-	.formatControl :global(.mantine-SegmentedControl-indicator),
-	.methodSwitch :global(.mantine-SegmentedControl-label),
-	.setupSwitch :global(.mantine-SegmentedControl-label),
-	.formatControl :global(.mantine-SegmentedControl-label) {
 		transition: none;
 	}
 }

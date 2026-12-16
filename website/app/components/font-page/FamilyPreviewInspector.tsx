@@ -1,9 +1,10 @@
 import { observer, useValue } from '@legendapp/state/react';
-import { Drawer, SegmentedControl } from '@mantine/core';
+import { Drawer } from '@mantine/core';
 import { IconItalic, IconRestore } from '@tabler/icons-react';
 
 import { RangeField } from '@/design-system/controls/RangeField';
 import { SearchField } from '@/design-system/controls/SearchField';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { FeatureList } from '@/design-system/patterns/FeatureList';
 import {
 	getOpenTypeFeatureDescription,
@@ -96,7 +97,8 @@ export const PreviewTypographyControls = observer(
 								Switches between upright and italic forms.
 							</p>
 						</div>
-						<SegmentedControl
+						<SegmentedField
+							density="compact"
 							fullWidth
 							aria-label="Font style"
 							aria-describedby={`${idPrefix}-style-description`}
@@ -417,7 +419,8 @@ const PreviewInspector = observer(
 				)}
 				{sections.length > 1 && (
 					<div className={classes.inspectorSectionChooser}>
-						<SegmentedControl
+						<SegmentedField
+							density="compact"
 							fullWidth
 							aria-label="Settings section"
 							value={activeSection}

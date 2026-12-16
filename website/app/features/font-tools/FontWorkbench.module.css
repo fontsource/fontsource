@@ -195,18 +195,6 @@
 	> .link {
 		justify-self: start;
 	}
-	:global(.mantine-SegmentedControl-root) {
-		padding: 4px;
-	}
-	:global(.mantine-SegmentedControl-label) {
-		padding-block: 10px;
-		color: var(--muted);
-		font-size: 0.9375rem;
-		font-weight: 600;
-	}
-	:global(.mantine-SegmentedControl-label[data-active]) {
-		color: var(--action);
-	}
 }
 
 .sponsor {
@@ -281,12 +269,6 @@
 	}
 	.export {
 		gap: 10px;
-	}
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.export :global(.mantine-SegmentedControl-indicator) {
-		transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 	}
 }
 
