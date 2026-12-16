@@ -255,11 +255,12 @@ jobs:
 
       - name: Build web assets
         env:
+          BASE: ${{ !needs.sync.outputs.full && inputs.update != 'artifacts' && needs.sync.outputs.base || '' }}
           FONT_IDS: ${{ join(matrix.fonts, ' ') }}
           REVISION: ${{ needs.sync.outputs.revision }}
-          R2_S3_ENDPOINT: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ENDPOINT || '' }}
-          R2_ACCESS_KEY_ID: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ACCESS_KEY_ID || '' }}
-          R2_SECRET_ACCESS_KEY: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_SECRET_ACCESS_KEY || '' }}
+          REGISTRY_R2_ENDPOINT: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ENDPOINT || '' }}
+          REGISTRY_R2_ACCESS_KEY_ID: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ACCESS_KEY_ID || '' }}
+          REGISTRY_R2_SECRET_ACCESS_KEY: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_SECRET_ACCESS_KEY || '' }}
         run: |
           read -ra fonts <<< "$FONT_IDS"
           args=(
@@ -267,6 +268,7 @@ jobs:
             --inputs "$RUNNER_TEMP/font-inputs"
             --out "$RUNNER_TEMP/font-artifacts"
           )
+          if [[ -n "$BASE" ]]; then args+=(--base "$BASE"); fi
           if [[ "$UPLOAD" == true ]]; then
             args+=(--upload --skip-current)
           fi

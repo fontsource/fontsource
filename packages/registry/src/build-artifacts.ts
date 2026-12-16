@@ -1,6 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { glob, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
@@ -8,26 +6,24 @@ import { consola } from 'consola';
 import fastq from 'fastq';
 
 import { fetchFamilyCatalog } from './artifact-catalog.ts';
+import {
+	artifactIdentity,
+	compilationIdentity,
+	processorIdentities,
+} from './artifacts/identity.ts';
 import { ArtifactConflict, createUploader } from './artifacts/storage.ts';
 import { compileFamily, planFamily } from './build/family.ts';
-import {
-	type BuildInputs,
-	loadBuildSnapshot,
-	type SubsetCache,
-} from './build/inputs.ts';
-import {
-	artifactJson,
-	PROFILE,
-	preparedOutput,
-} from './build/prepared-output.ts';
+import { loadBuildSnapshot, type SubsetCache } from './build/inputs.ts';
+import { artifactJson, preparedOutput } from './build/prepared-output.ts';
 import { sha256 } from './content.ts';
-import { repositoryRoot } from './data.ts';
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
 	preparedArtifactPrefix,
 } from './formats/prepared-artifacts.ts';
 import { readJson } from './shared.ts';
+
+export { artifactIdentity, processorIdentity } from './artifacts/identity.ts';
 
 export interface ArtifactBuildOptions {
 	inputs: string;
@@ -37,60 +33,8 @@ export interface ArtifactBuildOptions {
 	upload?: boolean;
 	skipCurrent?: boolean;
 	stage?: string;
+	base?: string;
 }
-
-// The parsed family and subsets are keyed separately. Hash the generators and
-// manifest serializers, not registry validators or the upload/skip workflow.
-export const processorIdentity = async () => {
-	const processorFiles: string[] = [];
-	for await (const path of glob('packages/core/dist/**/*.js', {
-		cwd: repositoryRoot,
-	})) {
-		processorFiles.push(path);
-	}
-	if (!processorFiles.length) {
-		throw new Error('Build @fontsource-utils/core before preparing artifacts');
-	}
-	const paths = [
-		...processorFiles.sort(),
-		'packages/registry/src/formats/prepared-artifacts.ts',
-		'packages/registry/src/formats/package-output.ts',
-		'packages/registry/src/build/family.ts',
-		'packages/registry/src/build/prepared-output.ts',
-		'packages/registry/src/content.ts',
-	];
-
-	// Resolve only the processor's runtime dependency tree. Store paths vary
-	// between runners, and website or tooling upgrades must not rebuild fonts.
-	const [core] = JSON.parse(
-		execFileSync(
-			'pnpm',
-			['list', '--prod', '--depth', 'Infinity', '--lockfile-only', '--json'],
-			{
-				cwd: join(repositoryRoot, 'packages/core'),
-				encoding: 'utf8',
-			},
-		),
-	);
-
-	const hash = createHash('sha256')
-		.update(
-			JSON.stringify(core.dependencies, (key, value) =>
-				key === 'path' ? undefined : value,
-			),
-		)
-		.update(PROFILE)
-		.update(process.versions.node);
-	for (const path of paths) {
-		hash.update(sha256(await readFile(join(repositoryRoot, path))));
-	}
-	return hash.digest('hex');
-};
-
-export const artifactIdentity = (
-	processor: string,
-	{ families: [family], subsets }: Pick<BuildInputs, 'families' | 'subsets'>,
-) => sha256(JSON.stringify({ processor, family, subsets }));
 
 const readManifest = async (path: string) => {
 	try {
@@ -103,40 +47,21 @@ const readManifest = async (path: string) => {
 	}
 };
 
-async function buildLocalOutput(
-	context: FontContext,
-	inputs: BuildInputs,
-	kind: PreparedArtifact['kind'],
-	artifact: string,
-	directory: string,
-) {
-	consola.info(`[artifacts] Building ${inputs.families[0].id} ${kind}`);
-	const [family] = inputs.families;
-	const compiled = await compileFamily(
-		context,
-		planFamily(family, inputs.subsets, kind),
-		inputs.sources,
-	);
-	const { assets, manifest } = preparedOutput(family, kind, artifact, compiled);
-	for (const { filename, content } of assets) {
-		const path = join(directory, filename);
-		await mkdir(dirname(path), { recursive: true });
-		await writeFile(path, content);
-	}
-	await writeFile(join(directory, 'manifest.json'), artifactJson(manifest));
-	return manifest;
-}
-
 class FamilyArtifactError extends Error {}
 
 async function prepareFamily(
 	context: FontContext,
-	inputs: BuildInputs,
+	snapshot: Awaited<ReturnType<typeof loadBuildSnapshot>>,
+	compiler: string,
 	artifact: string,
 	out: string,
-	upload?: Awaited<ReturnType<typeof createUploader>>['upload'],
+	storage?: Awaited<ReturnType<typeof createUploader>>,
 ) {
-	const [family] = inputs.families;
+	const [family] = snapshot.families;
+	// Standalone builds always verify and freeze the complete source set.
+	if (!storage || !snapshot.remote) {
+		await snapshot.loadSources();
+	}
 	const { id } = family;
 	const completed: PreparedArtifact[] = [];
 
@@ -147,23 +72,37 @@ async function prepareFamily(
 
 		const prefix = preparedArtifactPrefix(id, kind, artifact);
 		const directory = resolve(out, prefix);
-		let manifest = await readManifest(join(directory, 'manifest.json'));
+		const plan = planFamily(family, snapshot.subsets, kind);
+		const compilation = compilationIdentity(compiler, plan);
+		const marker = join(directory, 'manifest.json');
+		let manifest = await readManifest(marker);
+		const reuse = !manifest
+			? await storage?.reuse(id, kind, compilation)
+			: undefined;
 		if (!manifest) {
 			try {
-				manifest = await buildLocalOutput(
-					context,
-					inputs,
-					kind,
-					artifact,
-					directory,
-				);
+				const compiled =
+					reuse?.prior ??
+					(await compileFamily(
+						context,
+						plan,
+						(
+							await snapshot.loadSources(plan.targets)
+						).sources,
+					));
+				const output = preparedOutput(family, kind, artifact, compiled);
+				manifest = output.manifest;
+				for (const { filename, content } of output.assets) {
+					const path = join(directory, filename);
+					await mkdir(dirname(path), { recursive: true });
+					await writeFile(path, content);
+				}
 			} catch (cause) {
 				throw new FamilyArtifactError(`${id}: ${kind} build failed: ${cause}`, {
 					cause,
 				});
 			}
 		}
-
 		if (
 			manifest.artifact !== artifact ||
 			manifest.id !== id ||
@@ -175,13 +114,21 @@ async function prepareFamily(
 
 		const files = fastq.promise(
 			async (file: PreparedArtifact['files'][number]) => {
-				const bytes = await readFile(join(directory, file.path));
+				const path = join(directory, file.path);
+				const cached = reuse && file.path.endsWith('.woff2');
+				const bytes = cached
+					? await reuse.read(file.path)
+					: await readFile(path);
 				if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
 					throw new FamilyArtifactError(
 						`${id}: artifact integrity mismatch for ${file.path}`,
 					);
 				}
-				await upload?.(
+				if (cached) {
+					await mkdir(dirname(path), { recursive: true });
+					await writeFile(path, bytes);
+				}
+				await storage?.upload(
 					`${prefix}/${file.path}`,
 					bytes,
 					file.path.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2',
@@ -200,10 +147,14 @@ async function prepareFamily(
 		}
 
 		// Publish the manifest only after verifying all its files.
-		await upload?.(
+		const body = Buffer.from(artifactJson(manifest));
+		await writeFile(marker, body);
+		await storage?.upload(
 			`${prefix}/manifest.json`,
-			Buffer.from(artifactJson(manifest)),
+			body,
 			'application/json',
+			sha256(body),
+			compilation,
 		);
 		completed.push(manifest);
 		consola.success(
@@ -230,8 +181,10 @@ export async function buildArtifacts(
 	}
 
 	const definitions: SubsetCache = new Map();
-	const processor = await processorIdentity();
-	const storage = options.upload ? await createUploader() : undefined;
+	const { processor, compiler } = await processorIdentities();
+	const storage = options.upload
+		? await createUploader(options.base)
+		: undefined;
 	const context = createFontContext();
 	const completed: PreparedArtifact[] = [];
 	const pointers: Record<string, string> = {};
@@ -259,13 +212,13 @@ export async function buildArtifacts(
 					continue;
 				}
 
-				const inputs = await snapshot.loadSources();
 				const manifests = await prepareFamily(
 					context,
-					inputs,
+					snapshot,
+					compiler,
 					artifact,
 					options.out,
-					storage?.upload,
+					storage,
 				);
 				completed.push(...manifests);
 

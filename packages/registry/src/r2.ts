@@ -26,7 +26,7 @@ const requireEnv = (name: string): string => {
 	return value;
 };
 
-const client = new S3Client({
+export const client = new S3Client({
 	endpoint: requireEnv('REGISTRY_R2_ENDPOINT'),
 	credentials: {
 		accessKeyId: requireEnv('REGISTRY_R2_ACCESS_KEY_ID'),
@@ -104,6 +104,23 @@ export async function readPreparedCatalog(revision: string) {
 	}
 	const pointers = PreparedCatalogSchema.parse(JSON.parse(bytes));
 	return { pointers, hash: Metadata.sha256 };
+}
+
+export async function readBaseline(
+	base: string,
+	live: Awaited<ReturnType<typeof readCurrentSnapshot>>,
+) {
+	if (live.revision !== base) {
+		throw new Error('The live registry changed; replan the catalog update');
+	}
+	if (!live.artifacts) {
+		return;
+	}
+	const prior = await readPreparedCatalog(base);
+	if (prior.hash !== live.artifacts) {
+		throw new Error('Wrong live artifact index');
+	}
+	return prior.pointers;
 }
 
 const objectMatches = async ({

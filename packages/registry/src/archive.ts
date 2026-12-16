@@ -8,8 +8,8 @@ import fastq from 'fastq';
 import type { z } from 'zod';
 
 import { isDefaultArtifact } from './artifact-catalog.ts';
+import { artifactIdentity, processorIdentity } from './artifacts/identity.ts';
 import { requiredDefinitions } from './build/inputs.ts';
-import { artifactIdentity, processorIdentity } from './build-artifacts.ts';
 import { registryData, repositoryRoot } from './data.ts';
 import type { resolveDistributionSources } from './families/distribution.ts';
 import {
@@ -43,6 +43,7 @@ import {
 	putCurrentObject,
 	putObject,
 	putSourcePreview,
+	readBaseline,
 	readCurrentSnapshot,
 	readManifest,
 	readPreparedCatalog,
@@ -670,23 +671,17 @@ export async function archiveRegistry({
 		throw new Error('The live registry changed; replan the catalog update');
 	}
 	// A legacy pointer has no catalog to reuse. Verify every family on first cutover.
-	const prior =
-		!full && live.artifacts !== undefined
-			? await readPreparedCatalog(base)
-			: undefined;
-	if (prior && prior.hash !== live.artifacts) {
-		throw new Error('Wrong live artifact index');
-	}
+	const pointers = full ? undefined : await readBaseline(base, live);
 	if (promote) {
 		await promoteArchive(revision, promote, {
 			etag: live.etag,
-			previous: prior?.pointers,
+			previous: pointers,
 		});
 	} else {
 		const previous = full ? undefined : await readManifest(base);
 		return publishArchive(registryData, revision, {
 			previous,
-			pointers: prior?.pointers,
+			pointers,
 		});
 	}
 }

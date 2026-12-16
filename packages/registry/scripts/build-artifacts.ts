@@ -12,6 +12,7 @@ const { values, positionals } = parseArgs({
 		upload: { type: 'boolean', default: false },
 		'skip-current': { type: 'boolean', default: false },
 		stage: { type: 'string' },
+		base: { type: 'string' },
 	},
 });
 if (!values.inputs || !values.out) {
@@ -25,4 +26,5 @@ await buildArtifacts(positionals, {
 	upload: values.upload,
 	skipCurrent: values['skip-current'],
 	stage: values.stage,
+	base: values.base,
 });

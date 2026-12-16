@@ -49,6 +49,13 @@ all eligible families. UnifontEX is held by default; name it explicitly for a
 maintenance retest. A completed manifest permits reuse without downloading
 fonts; this is not a byte audit of every stored asset.
 
+Incremental shards compare each static and variable build plan with the
+corresponding live manifest's `compilation` object metadata. This digest binds
+source hashes, ordered selections, targets, features and the compiler. A match
+reuses verified WOFF2 files and the face map, not the old CSS or family metadata.
+A missing key triggers compilation. A checksum mismatch stops promotion. Only
+complete sets of originals are saved as replayable input snapshots.
+
 Deploy the indexed API reader before merging the archive writer. The first
 new snapshot seeds immutable `views/sha256/<digest>` objects. Later snapshots
 reuse unchanged nested views through 32 per-revision indexes. The five root

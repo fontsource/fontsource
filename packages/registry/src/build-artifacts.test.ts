@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+	GetObjectCommand,
 	HeadObjectCommand,
 	PutObjectCommand,
 	S3Client,
@@ -14,8 +15,14 @@ import { expect, it, vi } from 'vitest';
 
 import { packageMetadata } from '../../../api/tests/fixtures/publication.ts';
 import { loadStaticFontFixture } from '../../core/tests/font-fixture.ts';
+import { compilationIdentity } from './artifacts/identity.ts';
+import { planFamily } from './build/family.ts';
 import { buildArtifacts } from './build-artifacts.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
+import {
+	RegistryFamilyDetailSchema,
+	RegistrySubsetSchema,
+} from './formats/views.ts';
 import { fetchRegistryInput } from './registry-client.ts';
 import { readJson, writeJson } from './shared.ts';
 
@@ -106,13 +113,41 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		vi.stubEnv('R2_ACCESS_KEY_ID', 'test');
 		vi.stubEnv('R2_SECRET_ACCESS_KEY', 'test');
 		const uploaded: string[] = [];
+		const bodies = new Map<string, Uint8Array>();
 		const objects = new Map<
 			string,
 			{ ContentLength: number; Metadata?: Record<string, string> }
 		>();
+		const catalog = JSON.stringify({ abel: first.artifact });
+		const catalogHash = createHash('sha256').update(catalog).digest('hex');
 		let interrupted = true;
 		vi.spyOn(S3Client.prototype, 'send').mockImplementation(
 			async (command: unknown) => {
+				if (command instanceof GetObjectCommand) {
+					const key = command.input.Key ?? '';
+					if (key === 'current.json') {
+						return {
+							Body: {
+								transformToString: async () =>
+									JSON.stringify({
+										schemaVersion: 1,
+										registryRevision: snapshot.revision,
+									}),
+							},
+							ETag: 'live',
+							Metadata: { artifacts: catalogHash },
+						};
+					}
+					if (key === `snapshots/${snapshot.revision}/artifacts.json`) {
+						return {
+							Body: { transformToString: async () => catalog },
+							Metadata: { sha256: catalogHash },
+						};
+					}
+					return {
+						Body: { transformToByteArray: async () => bodies.get(key) },
+					};
+				}
 				if (command instanceof HeadObjectCommand) {
 					const object = objects.get(command.input.Key ?? '');
 					if (object) {
@@ -134,6 +169,7 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 				if (!(command.input.Body instanceof Uint8Array)) {
 					throw new Error('Expected bytes');
 				}
+				bodies.set(key, command.input.Body);
 				objects.set(key, {
 					ContentLength: command.input.Body.byteLength,
 					Metadata: command.input.Metadata,
@@ -179,6 +215,62 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		objects.delete(marker);
 		await buildArtifacts(['abel'], { ...upload, skipCurrent: true });
 		expect(uploaded).toEqual([marker]);
+		// A display name change must re-render CSS without downloading originals.
+		vi.stubEnv('REGISTRY_R2_ENDPOINT', 'https://r2.test');
+		vi.stubEnv('REGISTRY_R2_ACCESS_KEY_ID', 'test');
+		vi.stubEnv('REGISTRY_R2_SECRET_ACCESS_KEY', 'test');
+		const next = 'b'.repeat(40);
+		const renamed = { ...family, family: 'New Abel' };
+		const request = vi
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (input) => {
+				const url = String(input instanceof Request ? input.url : input);
+				const data = url.includes('/families/abel')
+					? renamed
+					: url.includes('/subsets/latin')
+						? snapshot.subsets.latin
+						: undefined;
+				if (!data) {
+					throw new Error(`Unexpected source download ${url}`);
+				}
+				return Response.json(data, {
+					headers: { 'X-Registry-Revision': next },
+				});
+			});
+		const incremental = {
+			...upload,
+			base: snapshot.revision,
+			revision: next,
+			inputs: join(directory, 'next'),
+			out: join(directory, 'updated'),
+			stage: join(directory, 'new-shard'),
+		};
+		const font = first.files.find((file) => file.path.endsWith('.woff2'));
+		if (!font) {
+			throw new Error('Missing fixture font');
+		}
+		const key = `prepared/abel/static/${first.artifact}/${font.path}`;
+		const original = bodies.get(key);
+		if (!original) {
+			throw new Error('Missing uploaded font');
+		}
+		bodies.set(key, Buffer.from('corrupt'));
+		await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
+			'artifact integrity mismatch',
+		);
+		await expect(readFile(incremental.stage)).rejects.toMatchObject({
+			code: 'ENOENT',
+		});
+		bodies.set(key, original);
+		const [updated] = await buildArtifacts(['abel'], incremental);
+		expect(updated.artifact).not.toBe(first.artifact);
+		expect(updated.files.find((file) => file.path === font.path)?.sha256).toBe(
+			font.sha256,
+		);
+		expect(
+			updated.files.find((file) => file.path === 'index.css')?.sha256,
+		).not.toBe(first.files.find((file) => file.path === 'index.css')?.sha256);
+		request.mockRestore();
 		const [file] = first.files;
 		objects.set(`prepared/abel/static/${first.artifact}/${file.path}`, {
 			ContentLength: file.size,
@@ -211,6 +303,31 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		vi.restoreAllMocks();
 		vi.unstubAllEnvs();
 		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+it('invalidates only the affected compilation unless coverage or the engine changes', () => {
+	const { snapshot } = recursiveFixture();
+	const family = RegistryFamilyDetailSchema.parse(snapshot.families[0]);
+	const subsets = { latin: RegistrySubsetSchema.parse(snapshot.subsets.latin) };
+	const keys = (compiler = 'a') =>
+		(['static', 'variable'] as const).map((kind) =>
+			compilationIdentity(compiler, planFamily(family, subsets, kind)),
+		);
+	const original = keys();
+	const source = family.sources[0];
+	if (source.type !== 'variable') {
+		throw new Error('Expected variable fixture');
+	}
+	source.axes[0].max = 900;
+	const changed = keys();
+	expect(changed[0]).toBe(original[0]);
+	expect(changed[1]).not.toBe(original[1]);
+	subsets.latin.ranges = [['30', '38']];
+	const narrowed = keys();
+	for (const i of [0, 1]) {
+		expect(narrowed[i]).not.toBe(changed[i]);
+		expect(keys('b')[i]).not.toBe(narrowed[i]);
 	}
 });
 

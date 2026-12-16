@@ -18,13 +18,13 @@ export function preparedOutput(
 	family: BuildInputs['families'][number],
 	kind: PreparedArtifact['kind'],
 	artifact: string,
-	result: Omit<FontBuildResult, 'css'>,
+	result: Omit<FontBuildResult, 'css'> | PreparedArtifact,
 ) {
 	const { id } = family;
-	const css = renderCSSAssets(family.family, result.faces, result.entrypoints);
-	const assets = [...result.fonts, ...css].sort((a, b) =>
-		compareStrings(a.filename, b.filename),
-	);
+	const reused = 'manifest' in result;
+	const output = reused ? result.manifest : result;
+	const css = renderCSSAssets(family.family, output.faces, output.entrypoints);
+	const assets = reused ? css : [...result.fonts, ...css];
 	const url = preparedArtifactUrl(id, kind, artifact);
 	const manifest = PreparedArtifactSchema.parse({
 		schemaVersion: 1,
@@ -33,13 +33,20 @@ export function preparedOutput(
 		artifact,
 		profile: PROFILE,
 		metadata: family,
-		manifest: packageOutput(family, result),
-		files: assets.map(({ filename, content }) => ({
-			path: filename,
-			size: Buffer.byteLength(content),
-			sha256: sha256(content),
-			url: `${url}/${filename}`,
-		})),
+		manifest: packageOutput(family, output),
+		files: [
+			...(reused
+				? result.files
+						.filter((file) => file.path.endsWith('.woff2'))
+						.map((file) => ({ ...file, url: `${url}/${file.path}` }))
+				: []),
+			...assets.map(({ filename, content }) => ({
+				path: filename,
+				size: Buffer.byteLength(content),
+				sha256: sha256(content),
+				url: `${url}/${filename}`,
+			})),
+		].sort((a, b) => compareStrings(a.path, b.path)),
 	});
 	return { assets, manifest };
 }
