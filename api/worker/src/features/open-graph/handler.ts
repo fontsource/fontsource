@@ -18,7 +18,7 @@ import {
 import type { AppEnv } from '../../env.ts';
 import { notFound } from '../../utils/errors.ts';
 import { getFontById, getPublishedPackages } from '../metadata/store.ts';
-import { readRegistryView } from '../registry/handler.ts';
+import { readRegistryView } from '../registry/views.ts';
 import {
 	getOpenGraphPreviewSubset,
 	type OpenGraphMetadata,
@@ -156,7 +156,7 @@ export const getFontOpenGraphImage = async (
 		throw notFound(`Not Found. Font "${id}" does not exist.`);
 	}
 	const registry = await readRegistryView(
-		c,
+		c.env.REGISTRY,
 		`families/${id}.json`,
 		RegistryFamilyDetailSchema,
 		'Not Found. Registry family does not exist.',
