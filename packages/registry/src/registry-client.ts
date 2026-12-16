@@ -16,21 +16,33 @@ const registry = ky.create({
 	timeout: false,
 	throwHttpErrors: false,
 	retry: {
-		limit: 2,
-		delay: (attempt) => 500 * 2 ** (attempt - 1),
-		// Disable automatic network retries; only the status hook can retry.
-		shouldRetry: () => false,
+		limit: 4,
+		delay: (attempt) => 1000 * 2 ** (attempt - 1),
+		jitter: (delay) => delay * (0.5 + Math.random() / 2),
 	},
 	hooks: {
 		// Retry from headers alone, without waiting for an error body.
 		afterResponse: [
 			({ response, retryCount, options }) => {
 				if (
-					retryCount < options.retry.limit &&
-					[500, 502, 503, 504].includes(response.status) &&
-					!response.headers.has('Retry-After')
+					retryCount >= options.retry.limit ||
+					![429, 500, 502, 503, 504].includes(response.status)
 				) {
+					return;
+				}
+				const header = response.headers.get('Retry-After');
+				if (!header) {
 					return ky.retry();
+				}
+				const delay = /^\d+$/.test(header)
+					? Number(header) * 1000
+					: Date.parse(header) - Date.now();
+				if (Number.isNaN(delay)) {
+					return ky.retry();
+				}
+				// Never retry earlier than requested or sleep indefinitely.
+				if (delay <= 60_000) {
+					return ky.retry({ delay: Math.max(0, delay) });
 				}
 			},
 		],

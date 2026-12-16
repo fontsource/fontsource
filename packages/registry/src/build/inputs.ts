@@ -74,7 +74,7 @@ export async function loadBuildSnapshot(
 		}
 		const response = await fetchRegistryInput(url, {
 			redirect: 'error',
-			signal: AbortSignal.timeout(60_000),
+			signal: AbortSignal.timeout(90_000),
 		});
 		if (!response.ok) {
 			throw new Error(`${target}: ${response.status} ${response.statusText}`);

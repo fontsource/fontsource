@@ -33,30 +33,38 @@ export async function prepareRegistryPackages(
 	const packager = await packagerIdentity();
 	const definitions: SubsetCache = new Map();
 	const scopes = new Map<string, { artifact: string; hash: string }>();
-	await forEachConcurrent(ids, async (id) => {
-		const snapshot = await loadBuildSnapshot(
-			id,
-			join(out, 'snapshots', id),
-			registryUrl,
-			{ revision, definitions },
-		);
-		const [family] = snapshot.families;
-		const artifact = artifactIdentity(processor, snapshot);
-		const outputs = await resolveFamily(id, artifact);
-		for (const output of outputs) {
-			if (
-				output.profile !== PROFILE ||
-				!isDeepStrictEqual(output.metadata, family)
-			) {
-				throw new Error(
-					`${id}: prepared output does not match the registry snapshot`,
-				);
+	// Each family reads its snapshot and pinned manifests before binary downloads.
+	await forEachConcurrent(
+		ids,
+		async (id) => {
+			const snapshot = await loadBuildSnapshot(
+				id,
+				join(out, 'snapshots', id),
+				registryUrl,
+				{ revision, definitions },
+			);
+			const [family] = snapshot.families;
+			const artifact = artifactIdentity(processor, snapshot);
+			const outputs = await resolveFamily(id, artifact);
+			for (const output of outputs) {
+				if (
+					output.profile !== PROFILE ||
+					!isDeepStrictEqual(output.metadata, family)
+				) {
+					throw new Error(
+						`${id}: prepared output does not match the registry snapshot`,
+					);
+				}
+				const name = packageName(id, output.kind === 'variable');
+				scopes.set(name, {
+					artifact,
+					hash: preparedPackageHash(family, output),
+				});
+				await writePreparedText(out, output);
 			}
-			const name = packageName(id, output.kind === 'variable');
-			scopes.set(name, { artifact, hash: preparedPackageHash(family, output) });
-			await writePreparedText(out, output);
-		}
-	});
+		},
+		3,
+	);
 	return {
 		registry: {
 			registryRevision: revision,

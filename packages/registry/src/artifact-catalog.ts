@@ -15,7 +15,7 @@ export async function loadArtifactCatalog(origin: string) {
 	const baseUrl = new URL(origin).origin;
 	const snapshot: unknown = await getRegistryRevision({
 		baseUrl,
-		signal: AbortSignal.timeout(30_000),
+		signal: AbortSignal.timeout(90_000),
 		fetch: (input) => fetchRegistryInput(new Request(input)),
 	});
 	const parsed = z.object({ revision: revisionSchema }).safeParse(snapshot);
@@ -27,7 +27,7 @@ export async function loadArtifactCatalog(origin: string) {
 		{ revision },
 		{
 			baseUrl,
-			signal: AbortSignal.timeout(30_000),
+			signal: AbortSignal.timeout(90_000),
 			fetch: async (input) => {
 				const response = await fetchRegistryInput(new Request(input));
 				if (response.ok) {

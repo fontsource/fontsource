@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { ApiError, getPreparedArtifact } from '@fontsource-utils/api';
 import type { FontBuildResult } from '@fontsource-utils/core';
+import { fetchRegistryInput } from '@fontsource-utils/registry/client';
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
@@ -19,7 +20,13 @@ export async function resolveFamily(id: string, pinned?: string) {
 	for (const kind of kinds) {
 		const data = await getPreparedArtifact(
 			{ id, kind, artifact: pinned },
-			{ signal: AbortSignal.timeout(30_000) },
+			{
+				fetch: (input) =>
+					fetchRegistryInput(new Request(input), {
+						signal: AbortSignal.timeout(90_000),
+						redirect: 'error',
+					}),
+			},
 		).catch((error: unknown) => {
 			if (error instanceof ApiError) {
 				if (error.status === 404) {
