@@ -1,6 +1,7 @@
 import { useValue } from '@legendapp/state/react';
 import { Box, Button, Checkbox, Group } from '@mantine/core';
 import { useDebouncedCallback } from '@mantine/hooks';
+import { IconRestore } from '@tabler/icons-react';
 import { useCallback } from 'react';
 import {
 	Configure,
@@ -8,14 +9,11 @@ import {
 	useInstantSearch,
 	useRefinementList,
 	useSearchBox,
-	useSortBy,
 	useToggleRefinement,
 } from 'react-instantsearch';
 
-import { IconTrash } from '@/components/icons';
 import { CollectionFilter } from '@/features/collections/CollectionFilter';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
-import { DEFAULT_SEARCH_INDEX } from '@/utils/algolia-client';
 import {
 	CategoriesDropdown,
 	LanguagesDropdown,
@@ -26,7 +24,6 @@ import type { SearchState } from './observables';
 import { PreviewSelector } from './PreviewTextInput';
 import { SearchBar } from './SearchTextInput';
 import { SizeSlider } from './SizeSlider';
-import { getSortItems } from './Sort';
 
 interface FilterProps extends SearchFacets {
 	state$: SearchState;
@@ -67,21 +64,9 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 	});
 	const { query, refine } = useSearchBox();
 	const search = useDebouncedCallback(refine, 300);
-	const { refine: clearRefinements } = useClearRefinements();
-	const { refine: clearSortBy } = useSortBy({
-		items: getSortItems(),
-	});
+	const { refine: clearRefinements, canRefine: hasFilters } =
+		useClearRefinements();
 
-	const clearSearch = () => {
-		search.cancel();
-		refine('');
-		clearRefinements();
-	};
-	const handleClearRefinement = () => {
-		state$.collectionId.set(null);
-		clearSearch();
-		clearSortBy(DEFAULT_SEARCH_INDEX);
-	};
 	const handleCollectionChange = useCallback(
 		(value: string | null) => {
 			state$.collectionId.set(value);
@@ -99,15 +84,23 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 			<div className={classes.controls}>
 				<SearchBar query={query} onSearch={search} />
 				<PreviewSelector state$={state$} />
-				{collection?.kind === 'favorites' && (
-					<PreviewSelector state$={state$} mobile />
-				)}
 				<SizeSlider state$={state$} />
 			</div>
 			<Box className={classes.filters}>
 				<div className={classes.dropdowns}>
 					<CollectionFilter
 						onChange={handleCollectionChange}
+						onCompareFavorites={
+							favorites && favorites.fontIds.length > 1
+								? () => {
+										search.cancel();
+										refine('');
+										clearRefinements();
+										handleCollectionChange(favorites.id);
+										state$.display.set('list');
+									}
+								: undefined
+						}
 						value={collectionId}
 					/>
 					<CategoriesDropdown taxonomy={taxonomy} />
@@ -143,33 +136,19 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 							variableRefine(variableValue);
 						}}
 					/>
-					{!collection && favorites && favorites.fontIds.length > 0 && (
+					{(hasFilters || collection) && (
 						<Button
+							leftSection={<IconRestore size={16} aria-hidden />}
 							variant="subtle"
+							className={classes.button}
 							onClick={() => {
-								clearSearch();
-								handleCollectionChange(favorites.id);
-								if (favorites.fontIds.length > 1) {
-									state$.display.set('list');
-								}
+								clearRefinements();
+								handleCollectionChange(null);
 							}}
 						>
-							{favorites.fontIds.length > 1
-								? 'Compare favorites'
-								: 'View favorites'}{' '}
-							({favorites.fontIds.length})
+							Clear filters
 						</Button>
 					)}
-					<Button
-						leftSection={<IconTrash aria-hidden="true" />}
-						variant="subtle"
-						className={classes.button}
-						onClick={() => {
-							handleClearRefinement();
-						}}
-					>
-						Clear filters
-					</Button>
 				</Group>
 			</Box>
 		</Box>

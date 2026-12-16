@@ -24,6 +24,13 @@
 	}
 }
 
+@media (prefers-reduced-motion: reduce) {
+	.wrapper:is(:hover, :focus-within) {
+		transform: none;
+		transition: none;
+	}
+}
+
 .link {
 	display: flex;
 	width: 100%;

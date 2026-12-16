@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
 
 import { cards } from '../../../stories/fixtures/Discovery';
 import { FontCardView } from './FontCard';
@@ -27,7 +28,9 @@ type Story = StoryObj<typeof meta>;
 export const Grid: Story = {};
 export const List: Story = { args: { layout: 'list' } };
 export const Loading: Story = { args: { previewStatus: 'loading' } };
-export const Unavailable: Story = { args: { previewStatus: 'unavailable' } };
+export const Unavailable: Story = {
+	args: { previewStatus: 'unavailable', onRetry: fn() },
+};
 export const LongName: Story = {
 	args: {
 		font: {

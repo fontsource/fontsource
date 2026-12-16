@@ -6,7 +6,7 @@ import {
 	UnstyledButton,
 	VisuallyHidden,
 } from '@mantine/core';
-import { IconPlus, IconSettings } from '@tabler/icons-react';
+import { IconHeart, IconPlus, IconSettings } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 
 import classes from '@/components/Dropdown.module.css';
@@ -21,11 +21,16 @@ import { normalizeCollectionName } from './model';
 const ALL_FONTS_VALUE = 'all-fonts';
 
 interface CollectionFilterProps {
+	onCompareFavorites?: () => void;
 	onChange: (collectionId: string | null) => void;
 	value: string | null;
 }
 
-const CollectionFilter = ({ onChange, value }: CollectionFilterProps) => {
+const CollectionFilter = ({
+	onChange,
+	value,
+	onCompareFavorites,
+}: CollectionFilterProps) => {
 	const store = useCollectionsStore();
 	const ready = useValue(store.ready$);
 	const collections = useValue(store.getCollections);
@@ -138,6 +143,15 @@ const CollectionFilter = ({ onChange, value }: CollectionFilterProps) => {
 							)}
 						</ScrollArea.Autosize>
 					</Menu.RadioGroup>
+					{onCompareFavorites && !normalizedQuery && (
+						<Menu.Item
+							closeMenuOnClick
+							leftSection={<IconHeart size={16} aria-hidden />}
+							onClick={onCompareFavorites}
+						>
+							Compare favorites
+						</Menu.Item>
+					)}
 					<Menu.Divider />
 					<Menu.Item
 						closeMenuOnClick

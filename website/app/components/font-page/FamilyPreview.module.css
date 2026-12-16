@@ -703,7 +703,10 @@
 }
 
 .sectionHeading button {
-	min-height: 32px;
+	min-width: 36px;
+	min-height: 36px;
+	justify-content: center;
+	border-radius: 4px;
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -719,15 +722,25 @@
 	transition: color 120ms ease;
 }
 
+.sectionHeading[data-typography] {
+	justify-content: flex-end;
+
+	&:has(button:disabled) {
+		display: none;
+	}
+}
+
+.sectionHeading[data-typography] button {
+	padding-inline: 8px;
+}
+
 .sectionHeading button:not(:disabled):hover {
 	color: var(--mantine-color-purple-0);
-	text-decoration: underline;
-	text-underline-offset: 3px;
+	background: var(--mantine-color-purple-light);
 }
 
 .sectionHeading button:disabled {
-	color: var(--preview-text-disabled);
-	cursor: default;
+	visibility: hidden;
 }
 
 .sectionHeading button:focus-visible {

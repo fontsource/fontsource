@@ -16,7 +16,6 @@ import classes from './PreviewTextInput.module.css';
 
 interface PreviewProps {
 	state$: SearchState;
-	mobile?: boolean;
 }
 
 const PreviewMenuDivider = ({ label, ...others }: DividerProps) => {
@@ -55,7 +54,7 @@ const ItemButton = ({ label, value, state$ }: ItemButtonProps) => {
 	);
 };
 
-const PreviewSelector = observer(({ state$, mobile }: PreviewProps) => {
+const PreviewSelector = observer(({ state$ }: PreviewProps) => {
 	const presetLabel = useValue(state$.preview.presetLabel);
 	const customValue = useValue(state$.preview.customValue);
 	const label = customValue === '' ? presetLabel : 'Custom';
@@ -66,16 +65,12 @@ const PreviewSelector = observer(({ state$, mobile }: PreviewProps) => {
 		onChange: (event: ChangeEvent<HTMLInputElement>) =>
 			state$.preview.customValue.set(event.currentTarget.value),
 	};
-	if (mobile) {
-		return <TextInput {...input} hiddenFrom="sm" mx="lg" my="xs" size="md" />;
-	}
 
 	return (
 		<Group
 			className={classes.wrapper}
 			gap={0}
 			justify="space-between"
-			visibleFrom="sm"
 			wrap="nowrap"
 		>
 			<Menu shadow="md">

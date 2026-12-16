@@ -9,6 +9,7 @@ import {
 type PreviewStatus = 'loading' | 'ready' | 'fallback-ready' | 'unavailable';
 
 interface FontPreviewOptions {
+	attempt?: number;
 	family: string;
 	text?: string;
 	stylesheetHref?: string;
@@ -52,6 +53,7 @@ async function loadPreviewFaces(family: string, fonts: string[], text: string) {
 }
 
 export const useFontPreview = ({
+	attempt = 0,
 	family,
 	text = 'BESbswy',
 	stylesheetHref,
@@ -68,7 +70,7 @@ export const useFontPreview = ({
 			),
 		[family, weights, style],
 	);
-	const key = JSON.stringify([fonts, stylesheetHref]);
+	const key = JSON.stringify([fonts, stylesheetHref, attempt]);
 	const [result, setResult] = useState<FontPreviewResult>();
 	const recoverPreview = useRef<() => void>(undefined);
 	const status = result?.key === key ? result.status : 'loading';

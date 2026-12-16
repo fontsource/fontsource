@@ -14,6 +14,14 @@
 	@media (--lt-md) {
 		border-right: none;
 	}
+	@media (--lt-sm) {
+		border-left: none;
+		min-height: 52px;
+		padding-inline: 12px 24px;
+		.input {
+			font-size: 1rem;
+		}
+	}
 }
 
 .button {
@@ -32,7 +40,8 @@
 }
 
 .inputRoot {
-	width: 60%;
+	flex: 1;
+	min-width: 0;
 }
 
 .input {

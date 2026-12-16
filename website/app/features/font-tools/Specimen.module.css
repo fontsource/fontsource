@@ -20,7 +20,7 @@
 .editor .sample:focus {
 	outline: none;
 }
-.editor:has([aria-invalid="true"]) {
+.editor:has([aria-invalid='true']) {
 	outline-color: var(--mantine-color-red-6);
 }
 .editor .sample {
@@ -44,11 +44,14 @@
 	margin: 16px 0 4px;
 }
 
-.reset {
-	margin-left: auto;
+.editorActions {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	column-gap: 24px;
 }
-.reset,
-.editHint {
+
+.editorActions button {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -82,6 +85,12 @@
 }
 
 .details {
+	> details + details {
+		border-top: 1px solid var(--line);
+	}
+	> details[open] {
+		padding-bottom: 14px;
+	}
 	fieldset {
 		padding: 0;
 		margin: 0;
@@ -94,8 +103,7 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
 	gap: 16px 32px;
-	padding-block: 8px 16px;
-	border-bottom: 1px solid var(--line);
+	padding-top: 8px;
 	font-size: 0.9375rem;
 }
 
@@ -179,7 +187,7 @@
 		margin: 8px 0 0;
 	}
 
-	.reset {
+	.editorActions button {
 		font-size: 0.875rem;
 	}
 	.settings input {

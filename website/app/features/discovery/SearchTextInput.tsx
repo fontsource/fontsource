@@ -36,7 +36,6 @@ const SearchBar = ({
 			placeholder="Search fonts"
 			aria-label="Search fonts"
 			variant="unstyled"
-			// className={classes.wrapper}
 			classNames={{
 				wrapper: classes.wrapper,
 				input: classes.input,

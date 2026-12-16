@@ -26,13 +26,15 @@ function Features({ spec, features }: { spec: Specimen; features: string[] }) {
 	);
 	return (
 		<>
-			<SearchField
-				compact
-				label="Search OpenType features"
-				placeholder="Search by name or tag"
-				value={search}
-				onChange={setSearch}
-			/>
+			{features.length > 8 && (
+				<SearchField
+					compact
+					label="Search OpenType features"
+					placeholder="Search by name or tag"
+					value={search}
+					onChange={setSearch}
+				/>
+			)}
 			<div className={classes.features}>
 				<FeatureList
 					tags={filtered}
@@ -139,27 +141,17 @@ export function Inspect({
 			<div className={classes.controls}>
 				<Size spec={spec} />
 				{spec.weight && <Axis spec={spec} axis={spec.weight} />}
-				<button
-					type="button"
-					className={classes.reset}
-					aria-label="Reset preview settings"
-					disabled={!spec.canReset}
-					onClick={spec.reset}
-				>
-					Reset
-				</button>
 			</div>
-			<details
-				className={classes.details}
-				onToggle={(e) => {
-					if (e.currentTarget.open) {
-						setShowDetails(true);
-					}
-				}}
-			>
-				<summary>Font details</summary>
-				{showDetails && (
-					<>
+			<div className={classes.details}>
+				<details
+					onToggle={(e) => {
+						if (e.currentTarget.open) {
+							setShowDetails(true);
+						}
+					}}
+				>
+					<summary>Font details</summary>
+					{showDetails && (
 						<div className={classes.split}>
 							<div>
 								<Metadata font={font} batch={!workbench.single} />
@@ -168,18 +160,6 @@ export function Inspect({
 								{otherAxes.map((axis) => (
 									<Axis key={axis.tag} spec={spec} axis={axis} />
 								))}
-								{features.length > 0 && (
-									<details
-										onToggle={(event) =>
-											setShowFeatures(event.currentTarget.open)
-										}
-									>
-										<summary>Preview OpenType features</summary>
-										{showFeatures && (
-											<Features spec={spec} features={features} />
-										)}
-									</details>
-								)}
 								<details>
 									<summary>Preview CSS</summary>
 									<pre>{css}</pre>
@@ -194,39 +174,42 @@ export function Inspect({
 								<p>These settings change the preview, not the exported font.</p>
 							</div>
 						</div>
-						{font.face && (
-							<details
-								onToggle={(event) => setGlyphs(event.currentTarget.open)}
-							>
-								<summary>Glyphs and characters</summary>
-								{glyphs && (
-									<fieldset disabled={disabled}>
-										<LazyPanel
-											name="characters"
-											load={async () =>
-												(
-													await import(
-														'@/components/font-page/CharacterExplorer'
-													)
-												).CharacterExplorer
-											}
-											panelProps={{
-												metadata: {
-													family: font.inspection.familyName,
-													id: String(font.id),
-												},
-												localFace: font.face,
-												capabilities: font.inspection,
-												onSubset,
-											}}
-										/>
-									</fieldset>
-								)}
-							</details>
-						)}
-					</>
+					)}
+				</details>
+				{features.length > 0 && (
+					<details
+						onToggle={(event) => setShowFeatures(event.currentTarget.open)}
+					>
+						<summary>Preview OpenType features</summary>
+						{showFeatures && <Features spec={spec} features={features} />}
+					</details>
 				)}
-			</details>
+				{font.face && (
+					<details onToggle={(event) => setGlyphs(event.currentTarget.open)}>
+						<summary>Glyphs and characters</summary>
+						{glyphs && (
+							<fieldset disabled={disabled}>
+								<LazyPanel
+									name="characters"
+									load={async () =>
+										(await import('@/components/font-page/CharacterExplorer'))
+											.CharacterExplorer
+									}
+									panelProps={{
+										metadata: {
+											family: font.inspection.familyName,
+											id: String(font.id),
+										},
+										localFace: font.face,
+										capabilities: font.inspection,
+										onSubset,
+									}}
+								/>
+							</fieldset>
+						)}
+					</details>
+				)}
+			</div>
 		</div>
 	);
 }

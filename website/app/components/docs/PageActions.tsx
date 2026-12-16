@@ -1,5 +1,5 @@
 import { Group, UnstyledButton } from '@mantine/core';
-import { IconCopy, IconFileText, IconRobot } from '@tabler/icons-react';
+import { IconCopy, IconFileText } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 
 import classes from './PageActions.module.css';
@@ -81,10 +81,6 @@ export const PageActions = ({ markdownUrl }: PageActionsProps) => {
 			>
 				<IconFileText size={16} stroke={1.8} aria-hidden="true" />
 				<span>View Markdown</span>
-			</UnstyledButton>
-			<UnstyledButton component="a" href="/llms.txt" className={classes.action}>
-				<IconRobot size={16} stroke={1.8} aria-hidden="true" />
-				<span>LLMs.txt</span>
 			</UnstyledButton>
 		</Group>
 	);

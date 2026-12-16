@@ -1,5 +1,5 @@
-import { Button } from '@mantine/core';
-import { IconExternalLink, IconTrash } from '@tabler/icons-react';
+import { ActionIcon, Tooltip } from '@mantine/core';
+import { IconExternalLink, IconX } from '@tabler/icons-react';
 import { Link } from 'react-router';
 
 import { formatFontLabel } from '@/utils/font-labels';
@@ -11,6 +11,32 @@ interface RowProps {
 	busy: boolean;
 	item: ResolvedFontSetFamily;
 	onRemove: () => void;
+}
+
+export function RemoveFamily({
+	family,
+	busy,
+	onRemove,
+}: {
+	family: string;
+	busy: boolean;
+	onRemove: () => void;
+}) {
+	const label = `Remove ${family} from font set`;
+	return (
+		<Tooltip label={label}>
+			<ActionIcon
+				variant="subtle"
+				size="lg"
+				color="gray"
+				aria-label={label}
+				disabled={busy}
+				onClick={onRemove}
+			>
+				<IconX size={18} aria-hidden />
+			</ActionIcon>
+		</Tooltip>
+	);
 }
 
 const FontSetFamilyRow = (props: RowProps) => (
@@ -67,18 +93,9 @@ export const FontSetRow = ({
 					>
 						Developer setup
 					</Link>
-					<Button
-						variant="subtle"
-						color="gray"
-						disabled={busy}
-						leftSection={<IconTrash aria-hidden size={16} />}
-						aria-label={`Remove ${item.family} from font set`}
-						onClick={onRemove}
-					>
-						Remove
-					</Button>
 				</div>
 			</div>
+			<RemoveFamily family={item.family} busy={busy} onRemove={onRemove} />
 		</article>
 	);
 };

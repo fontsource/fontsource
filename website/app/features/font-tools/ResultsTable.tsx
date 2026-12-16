@@ -13,7 +13,6 @@ interface ResultsTableProps {
 	onDownload: (artifact: FontArtifact) => void;
 	onDownloadAll: () => void;
 	isCreatingZip?: boolean;
-	directDownload?: boolean;
 	verification?: ReactNode;
 }
 
@@ -24,7 +23,6 @@ export const ResultsTable = ({
 	onDownload,
 	onDownloadAll,
 	isCreatingZip = false,
-	directDownload,
 	verification,
 }: ResultsTableProps) => {
 	const [expanded, setExpanded] = useState(false);
@@ -39,7 +37,11 @@ export const ResultsTable = ({
 	const hiddenCount = Math.max(0, artifacts.length - previewLimit);
 
 	const direct =
-		directDownload && artifacts.length === 1 ? artifacts[0] : undefined;
+		artifacts.length === 1 &&
+		artifacts[0].format !== 'license' &&
+		artifacts[0].format !== 'css'
+			? artifacts[0]
+			: undefined;
 	const files = open && (
 		<>
 			<ul className={classes.resultsList}>
@@ -93,9 +95,7 @@ export const ResultsTable = ({
 						{title}
 					</Title>
 					<Text size="sm" mt={4} className={classes.supportingText}>
-						{direct
-							? `${direct.filename} · ${formatFileSize(direct.data.byteLength)}`
-							: description}
+						{description}
 					</Text>
 				</div>
 				<Button
@@ -107,16 +107,18 @@ export const ResultsTable = ({
 				</Button>
 			</div>
 
-			{!direct && (
+			{(verification || !direct) && (
 				<div>
 					{verification}
-					<details
-						className={classes.individual}
-						onToggle={(event) => setOpen(event.currentTarget.open)}
-					>
-						<summary>Individual files ({artifacts.length})</summary>
-						{files}
-					</details>
+					{!direct && (
+						<details
+							className={classes.individual}
+							onToggle={(event) => setOpen(event.currentTarget.open)}
+						>
+							<summary>Individual files ({artifacts.length})</summary>
+							{files}
+						</details>
+					)}
 				</div>
 			)}
 		</Stack>
