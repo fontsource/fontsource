@@ -4,8 +4,8 @@ import { useMediaQuery } from '@mantine/hooks';
 import { IconPencil, IconRestore } from '@tabler/icons-react';
 import { type CSSProperties, useMemo, useRef } from 'react';
 
+import { AxisField } from '@/design-system/controls/AxisField';
 import { RangeField } from '@/design-system/controls/RangeField';
-import { getAxisLabel } from '@/utils/font-labels';
 import {
 	createRegistryCodepointMatcher,
 	findUnmappedCharacters,
@@ -83,18 +83,11 @@ export function Axis({
 	spec: Specimen;
 	axis: FontInspectionAxis;
 }) {
-	const fractional =
-		axis.tag !== 'ital' &&
-		(axis.max - axis.min <= 1 ||
-			![axis.min, axis.max, axis.default].every(Number.isInteger));
 	return (
-		<RangeField
-			variant="compact"
-			label={getAxisLabel(axis.tag)}
-			min={axis.min}
-			max={axis.max}
-			step={fractional ? 0.01 : 1}
-			value={spec.axes[axis.tag] ?? axis.default}
+		<AxisField
+			axis={axis}
+			compact
+			value={spec.axes[axis.tag]}
 			onChange={(value) => spec.changeAxis(axis.tag, value)}
 		/>
 	);

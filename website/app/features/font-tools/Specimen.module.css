@@ -143,11 +143,10 @@
 .facts dd {
 	margin: 0;
 }
-.features {
+.features > ul {
 	overflow: auto;
 	max-height: 24rem;
 	padding: 3px 8px;
-	gap: 0;
 }
 
 .warn {

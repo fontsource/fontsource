@@ -2,14 +2,11 @@ import { observer, useValue } from '@legendapp/state/react';
 import { Drawer } from '@mantine/core';
 import { IconItalic, IconRestore } from '@tabler/icons-react';
 
+import { AxisField } from '@/design-system/controls/AxisField';
 import { RangeField } from '@/design-system/controls/RangeField';
 import { SearchField } from '@/design-system/controls/SearchField';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
-import { FeatureList } from '@/design-system/patterns/FeatureList';
-import {
-	getOpenTypeFeatureDescription,
-	getOpenTypeFeatureName,
-} from '@/utils/registry';
+import { FeaturePicker } from '@/design-system/patterns/FeaturePicker';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
@@ -27,12 +24,6 @@ import {
 	typographyMatches,
 	updateCurrentTypography,
 } from './FamilyPreviewState';
-
-const exclusiveFeatureGroups = [
-	['lnum', 'onum'],
-	['pnum', 'tnum'],
-	['subs', 'sups'],
-] as const;
 
 export const PreviewTypographyControls = observer(
 	({ idPrefix }: { idPrefix: string }) => {
@@ -222,16 +213,11 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 			)}
 			<div className={classes.controlList}>
 				{filteredAxes.map((axis) => (
-					<RangeField
+					<AxisField
 						key={axis.tag}
 						id={`${idPrefix}-axis-${axis.tag}`}
-						label={axis.name}
-						tag={axis.tag}
-						description={axis.description}
-						value={axisValues[axis.tag] ?? axis.default}
-						min={axis.min}
-						max={axis.max}
-						step={axis.step}
+						axis={axis}
+						value={axisValues[axis.tag]}
 						onChange={(value) =>
 							model.state$.axisValues.set({
 								...model.state$.axisValues.peek(),
@@ -255,36 +241,12 @@ const PreviewFeatureControls = observer(() => {
 	const featureTags = useValue(() => getActiveFeatureTags(model));
 	const featureValues = useValue(model.state$.featureValues);
 	const featureQuery = useValue(model.state$.featureQuery);
-	const query = normalizeSearchValue(featureQuery);
-	const filteredFeatures = query
-		? featureTags.filter((tag) =>
-				normalizeSearchValue(
-					`${getOpenTypeFeatureName(tag)} ${tag} ${getOpenTypeFeatureDescription(tag)}`,
-				).includes(query),
-			)
-		: featureTags;
+
 	const changed = featureTags.some(
 		(tag) =>
 			Boolean(featureValues[tag]) !== enabledByDefaultFeatureTags.has(tag),
 	);
-	const toggleFeature = (tag: string) => {
-		const values = model.state$.featureValues.peek();
-		const enabled = !values[tag];
-		const next = { ...values, [tag]: enabled };
-		if (enabled) {
-			for (const group of exclusiveFeatureGroups) {
-				if (!(group as readonly string[]).includes(tag)) {
-					continue;
-				}
-				for (const peer of group) {
-					if (peer !== tag) {
-						next[peer] = false;
-					}
-				}
-			}
-		}
-		model.state$.featureValues.set(next);
-	};
+
 	return (
 		<section className={classes.inspectorSection}>
 			<div className={classes.sectionHeading}>
@@ -307,29 +269,13 @@ const PreviewFeatureControls = observer(() => {
 			{featureTags.length === 0 ? (
 				<PreviewCapabilitiesStatus />
 			) : (
-				<>
-					{featureTags.length > 8 && (
-						<SearchField
-							compact
-							label="Search OpenType features"
-							placeholder={`Search ${featureTags.length} features`}
-							value={featureQuery}
-							onChange={model.state$.featureQuery.set}
-						/>
-					)}
-					{filteredFeatures.length > 0 && (
-						<FeatureList
-							tags={filteredFeatures}
-							isEnabled={(tag) => Boolean(featureValues[tag])}
-							onChange={toggleFeature}
-						/>
-					)}
-				</>
-			)}
-			{query && filteredFeatures.length === 0 && (
-				<p className={classes.emptyState} role="status">
-					No OpenType features match “{featureQuery}”.
-				</p>
+				<FeaturePicker
+					tags={featureTags}
+					values={featureValues}
+					onChange={model.state$.featureValues.set}
+					search={featureQuery}
+					onSearch={model.state$.featureQuery.set}
+				/>
 			)}
 		</section>
 	);
