@@ -44,9 +44,6 @@
 	margin: 16px 0 4px;
 }
 
-.controls .range {
-	flex: 1;
-}
 .reset {
 	margin-left: auto;
 }
@@ -76,38 +73,12 @@
 	}
 }
 
-.range,
 .features,
 .settings {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
 	min-width: 0;
-}
-
-.range {
-	width: 100%;
-	gap: 4px;
-	font-size: 0.9375rem;
-	font-weight: 550;
-
-	span {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
-	}
-	.value {
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-		font-weight: 450;
-	}
-	input {
-		cursor: pointer;
-		margin: 0;
-		height: 28px;
-		width: 100%;
-	}
 }
 
 .details {
@@ -167,37 +138,8 @@
 .features {
 	overflow: auto;
 	max-height: 24rem;
-	padding: 3px;
+	padding: 3px 8px;
 	gap: 0;
-}
-.features label {
-	display: flex;
-	align-items: baseline;
-	gap: 12px;
-	cursor: pointer;
-	padding: 14px 0;
-	border-bottom: 1px solid var(--line);
-	font-weight: 550;
-	& input {
-		flex-shrink: 0;
-		width: 17px;
-		height: 17px;
-		align-self: flex-start;
-		margin-top: 3px;
-	}
-	& small {
-		display: block;
-		margin-top: 4px;
-		font-weight: 400;
-		line-height: 1.5;
-	}
-	& code {
-		flex: none;
-		white-space: nowrap;
-		margin-left: auto;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
 }
 
 .warn {
@@ -236,10 +178,7 @@
 		gap: 16px;
 		margin: 8px 0 0;
 	}
-	.controls .range span {
-		gap: 4px;
-		flex-wrap: wrap;
-	}
+
 	.reset {
 		font-size: 0.875rem;
 	}
@@ -251,12 +190,5 @@
 @media (max-width: 23em) {
 	.controls {
 		gap: 10px;
-	}
-	.controls .range,
-	.reset {
-		font-size: 0.875rem;
-	}
-	.controls .range .value {
-		white-space: nowrap;
 	}
 }

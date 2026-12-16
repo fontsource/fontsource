@@ -1,3 +1,4 @@
+import { OptionGroup } from '@/design-system/controls/OptionGroup';
 import '@mantine/core/styles/Radio.css';
 import '@mantine/core/styles/Pill.css';
 import '@mantine/core/styles/PillsInput.css';
@@ -38,19 +39,18 @@ const CharacterSelector = ({
 	}, [error, usingPreview, value.mode]);
 	return (
 		<div>
-			<Radio.Group
-				label="Characters to keep"
-				classNames={{ label: classes.legend }}
-				value={value.mode}
-				onChange={(mode) =>
-					onChange({
-						...value,
-						mode: mode as CharacterSelection['mode'],
-						linked: mode === 'text' && canLinkPreview,
-					})
-				}
-			>
-				<div className={classes.choices}>
+			<OptionGroup title="Characters to keep">
+				<Radio.Group
+					aria-label="Characters to keep"
+					value={value.mode}
+					onChange={(mode) =>
+						onChange({
+							...value,
+							mode: mode as CharacterSelection['mode'],
+							linked: mode === 'text' && canLinkPreview,
+						})
+					}
+				>
 					<Radio value="all" label="All characters" disabled={disabled} />
 					<Radio
 						value="subsets"
@@ -62,8 +62,8 @@ const CharacterSelector = ({
 						label={usingPreview ? 'Preview text only' : 'Enter text'}
 						disabled={disabled}
 					/>
-				</div>
-			</Radio.Group>
+				</Radio.Group>
+			</OptionGroup>
 
 			{value.mode === 'subsets' && (
 				<MultiSelect

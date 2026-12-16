@@ -1,7 +1,7 @@
 import { Checkbox, Text } from '@mantine/core';
 
+import { OptionGroup } from '@/design-system/controls/OptionGroup';
 import classes from './FontWorkbench.module.css';
-import { ToolOptions } from './ToolOptions';
 
 interface Formats {
 	ttf: boolean;
@@ -33,28 +33,25 @@ export const FormatSelector = ({
 	const hasFormat = Object.values(formats).some(Boolean);
 
 	return (
-		<ToolOptions title="Output formats">
-			<div className={classes.choices}>
-				{formatOptions.map(({ key, label, description }) => (
-					<Checkbox
-						key={key}
-						label={label}
-						description={
-							<span className={classes.supportingText}>{description}</span>
-						}
-						checked={formats[key]}
-						disabled={disabled}
-						onChange={({ currentTarget: { checked } }) =>
-							onChange(key, checked)
-						}
-					/>
-				))}
-			</div>
+		<OptionGroup title="Output formats">
+			{formatOptions.map(({ key, label, description }) => (
+				<Checkbox
+					key={key}
+					label={label}
+					description={
+						<span className={classes.supportingText}>{description}</span>
+					}
+					checked={formats[key]}
+					disabled={disabled}
+					onChange={({ currentTarget: { checked } }) => onChange(key, checked)}
+				/>
+			))}
+
 			{!hasFormat && (
 				<Text size="xs" className={classes.errorText} mt="xs" role="alert">
 					Select at least one output format.
 				</Text>
 			)}
-		</ToolOptions>
+		</OptionGroup>
 	);
 };

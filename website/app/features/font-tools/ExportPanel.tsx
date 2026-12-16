@@ -7,7 +7,7 @@ import {
 	VisuallyHidden,
 } from '@mantine/core';
 import { IconPlayerStop } from '@tabler/icons-react';
-import { useEffect, useRef } from 'react';
+import { type ComponentProps, useEffect, useRef } from 'react';
 
 import classes from './FontWorkbench.module.css';
 import { FormatSelector } from './FormatSelector';
@@ -29,7 +29,21 @@ function savings(input: number, output: number) {
 	return percent >= -1 ? 'About the same size' : 'Larger as WOFF2';
 }
 
-function DownloadResults({ workbench }: { workbench: Workbench }) {
+function DownloadResults({
+	workbench,
+}: {
+	workbench: Pick<
+		Workbench,
+		| 'artifacts'
+		| 'families'
+		| 'single'
+		| 'preset'
+		| 'output'
+		| 'downloadArtifact'
+		| 'downloadAll'
+		| 'isCreatingZip'
+	>;
+}) {
 	const { artifacts, families, single, preset, output } = workbench;
 	const resultsRef = useRef<HTMLElement>(null);
 	useEffect(() => {
@@ -89,8 +103,16 @@ function DownloadResults({ workbench }: { workbench: Workbench }) {
 	);
 }
 
-export function ExportPanel({ workbench }: { workbench: Workbench }) {
-	const { readySources, preset, output, isProcessing, hasResults } = workbench;
+function ExportSettings({
+	workbench,
+}: {
+	workbench: ComponentProps<typeof WebfontOptions>['workbench'] &
+		Pick<
+			Workbench,
+			'preset' | 'stopProcessing' | 'processFiles' | 'isStopping' | 'progress'
+		>;
+}) {
+	const { readySources, preset, output, isProcessing } = workbench;
 	const converted = preset === 'converter';
 	const formats = selectedFormats(output.formats);
 	const actionLabel =
@@ -100,6 +122,69 @@ export function ExportPanel({ workbench }: { workbench: Workbench }) {
 				(readySources.length > 1 ? 's' : '');
 	const invalidPath =
 		!converted && output.includeCss && /[\s"'()\\]/u.test(output.path.trim());
+	return (
+		<>
+			<section className={classes.settings}>
+				{converted ? (
+					<FormatSelector
+						formats={output.formats}
+						onChange={(format, checked) =>
+							workbench.updateOutput({
+								...output,
+								formats: { ...output.formats, [format]: checked },
+							})
+						}
+						disabled={isProcessing}
+					/>
+				) : (
+					<WebfontOptions workbench={workbench} invalidPath={invalidPath} />
+				)}
+			</section>
+			<Button
+				className={classes.primaryAction}
+				size="md"
+				leftSection={isProcessing && <IconPlayerStop size={18} aria-hidden />}
+				onClick={
+					isProcessing ? workbench.stopProcessing : workbench.processFiles
+				}
+				disabled={
+					workbench.isStopping ||
+					(!isProcessing &&
+						(workbench.isInspecting || !formats.length || invalidPath))
+				}
+			>
+				{workbench.isStopping
+					? 'Stopping…'
+					: isProcessing
+						? preset === 'optimizer'
+							? 'Stop optimization'
+							: 'Stop conversion'
+						: actionLabel}
+			</Button>
+			{isProcessing && (
+				<Stack gap={6}>
+					<Progress
+						value={workbench.progress.value}
+						aria-label={workbench.progress.text}
+					/>
+					<Text size="xs" className={classes.supportingText}>
+						{workbench.progress.text}
+					</Text>
+				</Stack>
+			)}
+		</>
+	);
+}
+
+export function ExportPanel({
+	workbench,
+}: {
+	workbench: ComponentProps<typeof ExportSettings>['workbench'] &
+		ComponentProps<typeof DownloadResults>['workbench'] &
+		Pick<Workbench, 'familyErrors' | 'hasResults'>;
+}) {
+	const { readySources, hasResults } = workbench;
+	const converted = workbench.preset === 'converter';
 	const failures = converted
 		? readySources.flatMap((s) =>
 				s.error ? [`${s.file.name}: ${s.error}`] : [],
@@ -114,60 +199,7 @@ export function ExportPanel({ workbench }: { workbench: Workbench }) {
 			<VisuallyHidden role="status" aria-atomic="true">
 				{hasResults ? 'Your download is ready.' : ''}
 			</VisuallyHidden>
-			{!hasResults && (
-				<>
-					<section className={classes.settings}>
-						{converted ? (
-							<FormatSelector
-								formats={output.formats}
-								onChange={(format, checked) =>
-									workbench.updateOutput({
-										...output,
-										formats: { ...output.formats, [format]: checked },
-									})
-								}
-								disabled={isProcessing}
-							/>
-						) : (
-							<WebfontOptions workbench={workbench} invalidPath={invalidPath} />
-						)}
-					</section>
-					<Button
-						className={classes.primaryAction}
-						size="md"
-						leftSection={
-							isProcessing && <IconPlayerStop size={18} aria-hidden />
-						}
-						onClick={
-							isProcessing ? workbench.stopProcessing : workbench.processFiles
-						}
-						disabled={
-							workbench.isStopping ||
-							(!isProcessing &&
-								(workbench.isInspecting || !formats.length || invalidPath))
-						}
-					>
-						{workbench.isStopping
-							? 'Stopping…'
-							: isProcessing
-								? preset === 'optimizer'
-									? 'Stop optimization'
-									: 'Stop conversion'
-								: actionLabel}
-					</Button>
-					{isProcessing && (
-						<Stack gap={6}>
-							<Progress
-								value={workbench.progress.value}
-								aria-label={workbench.progress.text}
-							/>
-							<Text size="xs" className={classes.supportingText}>
-								{workbench.progress.text}
-							</Text>
-						</Stack>
-					)}
-				</>
-			)}
+			{!hasResults && <ExportSettings workbench={workbench} />}
 			{failures.length > 0 && (
 				<Alert
 					color="red"

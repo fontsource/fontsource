@@ -9,11 +9,11 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 
+import { RangeField } from '@/design-system/controls/RangeField';
 import { getOpenTypeFeatureName, getOpenTypeTags } from '@/utils/registry';
 import CharacterSelector from './CharacterSelector';
 import classes from './FontWorkbench.module.css';
 import { type FontOutputSettings, originalStyleCSS } from './model';
-import { Range } from './Specimen';
 import type { Workbench } from './useFontWorkbench';
 import { webfontUrl } from './utils';
 
@@ -29,7 +29,19 @@ export function WebfontOptions({
 	workbench,
 	invalidPath,
 }: {
-	workbench: Workbench;
+	workbench: Pick<
+		Workbench,
+		| 'output'
+		| 'single'
+		| 'readySources'
+		| 'isProcessing'
+		| 'updateOutput'
+		| 'fixedWeight'
+		| 'characterError'
+		| 'isInspecting'
+		| 'weightAxis'
+		| 'preview'
+	>;
 	invalidPath: boolean;
 }) {
 	const { output, single, readySources, isProcessing: disabled } = workbench;
@@ -93,7 +105,8 @@ export function WebfontOptions({
 									}
 								/>
 								{workbench.fixedWeight !== undefined && (
-									<Range
+									<RangeField
+										variant="compact"
 										label="Export weight"
 										min={workbench.weightAxis.min}
 										max={workbench.weightAxis.max}

@@ -8,12 +8,12 @@ import {
 import { strFromU8, unzipSync } from 'fflate';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import type { FamilyPreview } from '@/utils/preview-handoff';
 import { createRegistryCodepointMatcher } from '@/utils/registry';
 import { resolveCharacters } from './characters';
 import {
 	characterSelectionError,
 	defaultOutput,
-	type FamilyPreview,
 	groupFamilies,
 	resolvePreview,
 } from './model';
