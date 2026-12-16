@@ -50,39 +50,13 @@ const usePreviewEditor = () => {
 	return model;
 };
 
-const PreviewRuntimeEffects = observer(() => {
+const PreviewCapabilitiesLoader = observer(() => {
 	const model = usePreviewEditor();
 	const activeSource = useValue(() => getActiveSource(model));
 	const capabilitiesBySource = useValue(model.state$.capabilitiesBySource);
-	const adjustableAxes = useValue(() => getAdjustableAxes(model));
-	const activeAxes = useValue(() => getActiveAxes(model));
-	const featureTags = useValue(() => getActiveFeatureTags(model));
-	const mode = useValue(model.state$.mode);
-	const weight = useValue(model.state$.typographyByMode[mode].weight);
 	const hasCachedCapabilities = activeSource
 		? capabilitiesBySource[activeSource.sha256] !== undefined
 		: false;
-
-	useIsomorphicEffect(() => {
-		if (
-			model.familyKind === 'symbols' ||
-			!window.matchMedia(compactPreviewQuery).matches
-		) {
-			return;
-		}
-
-		const initialHeadline = model.initialTypography.headline;
-		const previousSize = initialHeadline.size;
-		const compactSize = Math.min(previousSize, compactHeadlineMaxSize);
-		if (compactSize === previousSize) {
-			return;
-		}
-
-		initialHeadline.size = compactSize;
-		if (model.state$.typographyByMode.headline.size.peek() === previousSize) {
-			model.state$.typographyByMode.headline.size.set(compactSize);
-		}
-	}, [model]);
 
 	useEffect(() => {
 		if (!activeSource || hasCachedCapabilities) {
@@ -155,6 +129,37 @@ const PreviewRuntimeEffects = observer(() => {
 			controller.abort();
 		};
 	}, [activeSource, hasCachedCapabilities, model]);
+
+	return null;
+});
+
+const PreviewRuntimeEffects = observer(() => {
+	const model = usePreviewEditor();
+	const adjustableAxes = useValue(() => getAdjustableAxes(model));
+	const activeAxes = useValue(() => getActiveAxes(model));
+	const featureTags = useValue(() => getActiveFeatureTags(model));
+	const mode = useValue(model.state$.mode);
+	const weight = useValue(model.state$.typographyByMode[mode].weight);
+	useIsomorphicEffect(() => {
+		if (
+			model.familyKind === 'symbols' ||
+			!window.matchMedia(compactPreviewQuery).matches
+		) {
+			return;
+		}
+
+		const initialHeadline = model.initialTypography.headline;
+		const previousSize = initialHeadline.size;
+		const compactSize = Math.min(previousSize, compactHeadlineMaxSize);
+		if (compactSize === previousSize) {
+			return;
+		}
+
+		initialHeadline.size = compactSize;
+		if (model.state$.typographyByMode.headline.size.peek() === previousSize) {
+			model.state$.typographyByMode.headline.size.set(compactSize);
+		}
+	}, [model]);
 
 	useEffect(() => {
 		const current = model.state$.axisValues.peek();
@@ -322,4 +327,9 @@ const PreviewFontStyle = observer(() => {
 	);
 });
 
-export { PreviewFontStyle, PreviewProvider, usePreviewEditor };
+export {
+	PreviewCapabilitiesLoader,
+	PreviewFontStyle,
+	PreviewProvider,
+	usePreviewEditor,
+};

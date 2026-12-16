@@ -8,6 +8,7 @@ import {
 	sharedVariableWeights,
 	staticWeights,
 } from './family-use-css';
+import { resolveInstallation } from './installation';
 
 const metadata = {
 	id: 'example',
@@ -36,6 +37,32 @@ const regular: FontFace = {
 	unicodeRange: 'U+0000-00FF',
 	sources: [{ filename: 'example-latin-400-normal.woff2', format: 'woff2' }],
 };
+
+it('uses the available weight when a custom style excludes the selected weight', () => {
+	const { usageCSS } = resolveInstallation(
+		{
+			version: metadata.version,
+			metadata: { ...metadata, variable: false },
+			manifest: {
+				...manifest,
+				faces: [regular, { ...regular, style: 'italic', weight: 700 }],
+				entrypoints: { 'index.css': [0] },
+			},
+		},
+		{
+			isVariable: false,
+			customSetup: true,
+			selectedStyles: ['italic'],
+			selectedWeights: [400],
+			fontDisplay: 'swap',
+		},
+	);
+	expect(usageCSS).toBe(`body {
+  font-family: 'Example', sans-serif;
+  font-weight: 700;
+  font-style: italic;
+}`);
+});
 
 it('uses the imported family without guessing a legacy weight or style', () => {
 	expect(buildFamilyUsageCSS(metadata, false)).toBe(`body {

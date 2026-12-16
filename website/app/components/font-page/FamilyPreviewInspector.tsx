@@ -1,14 +1,10 @@
 import { observer, useValue } from '@legendapp/state/react';
-import {
-	Drawer,
-	NumberInput,
-	SegmentedControl,
-	Slider,
-	Switch,
-	VisuallyHidden,
-} from '@mantine/core';
-import { IconItalic, IconSearch } from '@tabler/icons-react';
+import { Drawer, SegmentedControl } from '@mantine/core';
+import { IconItalic } from '@tabler/icons-react';
 
+import { RangeField } from '@/design-system/controls/RangeField';
+import { SearchField } from '@/design-system/controls/SearchField';
+import { FeatureList } from '@/design-system/patterns/FeatureList';
 import {
 	getOpenTypeFeatureDescription,
 	getOpenTypeFeatureName,
@@ -17,7 +13,6 @@ import { normalizeSearchValue } from '@/utils/search';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import {
-	clamp,
 	enabledByDefaultFeatureTags,
 	getActiveAxes,
 	getActiveFeatureTags,
@@ -37,148 +32,6 @@ const exclusiveFeatureGroups = [
 	['pnum', 'tnum'],
 	['subs', 'sups'],
 ] as const;
-
-const formatNumber = (value: number) =>
-	Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
-
-const formatPixels = (value: number) => `${formatNumber(value)} px`;
-
-const RangeControl = ({
-	id,
-	label,
-	tag,
-	description,
-	value,
-	min,
-	max,
-	step,
-	onChange,
-	formatValue = formatNumber,
-	unit,
-	marks,
-	restrictToMarks = false,
-	fixed = false,
-}: {
-	id: string;
-	label: string;
-	tag?: string;
-	description?: string;
-	value: number;
-	min: number;
-	max: number;
-	step: number;
-	onChange: (value: number) => void;
-	formatValue?: (value: number) => string;
-	unit?: string;
-	marks?: Array<{ value: number }>;
-	restrictToMarks?: boolean;
-	fixed?: boolean;
-}) => {
-	const descriptionId = description ? `${id}-description` : undefined;
-	const decimalScale = step < 1 ? String(step).split('.')[1]?.length : 0;
-	const setValue = (nextValue: number) => {
-		if (Number.isFinite(nextValue)) {
-			onChange(clamp(nextValue, min, max));
-		}
-	};
-
-	return (
-		<div className={classes.rangeControl}>
-			<div className={classes.rangeHeading}>
-				<div className={classes.rangeLabel}>
-					<label htmlFor={`${id}-value`}>{label}</label>
-					{tag && <code>{tag}</code>}
-				</div>
-				{fixed ? (
-					<output
-						className={classes.fixedValue}
-						aria-label={`${label}: ${formatValue(value)}`}
-					>
-						{formatValue(value)}
-					</output>
-				) : (
-					<NumberInput
-						id={`${id}-value`}
-						className={classes.numberControl}
-						classNames={{ input: classes.numberInput }}
-						aria-describedby={descriptionId}
-						value={value}
-						min={min}
-						max={max}
-						step={step}
-						decimalScale={decimalScale}
-						suffix={unit ? ` ${unit}` : undefined}
-						hideControls
-						clampBehavior="strict"
-						aria-valuemax={max}
-						aria-valuemin={min}
-						aria-valuenow={value}
-						aria-valuetext={formatValue(value)}
-						role="spinbutton"
-						onChange={(nextValue) => {
-							if (typeof nextValue === 'number') {
-								setValue(nextValue);
-							}
-						}}
-					/>
-				)}
-				{description && (
-					<p id={descriptionId} className={classes.controlDescription}>
-						{description}
-					</p>
-				)}
-			</div>
-			{!fixed && (
-				<div className={classes.sliderGroup}>
-					<Slider
-						classNames={{ root: classes.slider, bar: classes.sliderBar }}
-						color="purple.0"
-						size="sm"
-						thumbSize={20}
-						thumbLabel={description ? `${label}. ${description}` : label}
-						thumbValueText={(currentValue) => formatValue(currentValue)}
-						label={formatValue}
-						min={min}
-						max={max}
-						step={step}
-						marks={marks}
-						restrictToMarks={restrictToMarks}
-						value={value}
-						onChange={setValue}
-					/>
-					<div className={classes.rangeBounds} aria-hidden="true">
-						<span>{formatValue(min)}</span>
-						<span>{formatValue(max)}</span>
-					</div>
-				</div>
-			)}
-		</div>
-	);
-};
-
-const InspectorSearch = ({
-	label,
-	placeholder,
-	value,
-	onChange,
-}: {
-	label: string;
-	placeholder: string;
-	value: string;
-	onChange: (value: string) => void;
-}) => (
-	<label className={classes.inspectorSearch}>
-		<IconSearch aria-hidden size={16} stroke={1.75} />
-		<VisuallyHidden>{label}</VisuallyHidden>
-		<input
-			type="search"
-			autoComplete="off"
-			placeholder={placeholder}
-			value={value}
-			onChange={(event) => onChange(event.currentTarget.value)}
-		/>
-	</label>
-);
 
 const PreviewTypographyControls = observer(
 	({ idPrefix }: { idPrefix: string }) => {
@@ -211,7 +64,7 @@ const PreviewTypographyControls = observer(
 						Reset typography
 					</button>
 				</div>
-				<RangeControl
+				<RangeField
 					id={`${idPrefix}-size`}
 					label="Font size"
 					description="Sets the scale of this preview."
@@ -219,12 +72,11 @@ const PreviewTypographyControls = observer(
 					min={8}
 					max={300}
 					step={1}
-					formatValue={formatPixels}
 					unit="px"
 					onChange={(size) => updateCurrentTypography(model, { size })}
 				/>
 				{mode !== 'compare' && (
-					<RangeControl
+					<RangeField
 						id={`${idPrefix}-weight`}
 						label="Weight"
 						description={
@@ -286,7 +138,7 @@ const PreviewTypographyControls = observer(
 				)}
 				{model.familyKind !== 'symbols' && (
 					<>
-						<RangeControl
+						<RangeField
 							id={`${idPrefix}-tracking`}
 							label="Letter spacing"
 							description="Changes the space between characters."
@@ -294,13 +146,12 @@ const PreviewTypographyControls = observer(
 							min={-10}
 							max={40}
 							step={0.5}
-							formatValue={formatPixels}
 							unit="px"
 							onChange={(tracking) =>
 								updateCurrentTypography(model, { tracking })
 							}
 						/>
-						<RangeControl
+						<RangeField
 							id={`${idPrefix}-line-height`}
 							label="Line height"
 							description="Changes the vertical space between lines."
@@ -310,7 +161,6 @@ const PreviewTypographyControls = observer(
 							min={Number((typography.size * 0.75).toFixed(1))}
 							max={Number((typography.size * 2).toFixed(1))}
 							step={0.5}
-							formatValue={formatPixels}
 							unit="px"
 							onChange={(value) =>
 								updateCurrentTypography(model, {
@@ -367,7 +217,8 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 				</button>
 			</div>
 			{adjustableAxes.length > 6 && (
-				<InspectorSearch
+				<SearchField
+					compact
 					label="Search variable axes"
 					placeholder="Search axes by name or tag"
 					value={axisQuery}
@@ -376,7 +227,7 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 			)}
 			<div className={classes.controlList}>
 				{filteredAxes.map((axis) => (
-					<RangeControl
+					<RangeField
 						key={axis.tag}
 						id={`${idPrefix}-axis-${axis.tag}`}
 						label={axis.name}
@@ -439,38 +290,6 @@ const PreviewFeatureControls = observer(() => {
 		}
 		model.state$.featureValues.set(next);
 	};
-	const renderFeatureList = (tags: readonly string[]) => (
-		<ul className={classes.featureList}>
-			{tags.map((tag) => (
-				<li key={tag}>
-					<Switch
-						className={classes.featureControl}
-						classNames={{
-							body: classes.featureSwitchBody,
-							track: classes.featureSwitchTrack,
-							labelWrapper: classes.featureText,
-							label: classes.featureLabel,
-							description: classes.featureDescription,
-						}}
-						label={
-							<>
-								<strong>{getOpenTypeFeatureName(tag)}</strong>
-								<code>{tag}</code>
-							</>
-						}
-						description={getOpenTypeFeatureDescription(tag)}
-						labelPosition="left"
-						checked={Boolean(featureValues[tag])}
-						color="purple.0"
-						size="sm"
-						withThumbIndicator={false}
-						onChange={() => toggleFeature(tag)}
-					/>
-				</li>
-			))}
-		</ul>
-	);
-
 	return (
 		<section className={classes.inspectorSection}>
 			<div className={classes.sectionHeading}>
@@ -494,14 +313,21 @@ const PreviewFeatureControls = observer(() => {
 			) : (
 				<>
 					{featureTags.length > 8 && (
-						<InspectorSearch
+						<SearchField
+							compact
 							label="Search OpenType features"
 							placeholder={`Search ${featureTags.length} features`}
 							value={featureQuery}
 							onChange={model.state$.featureQuery.set}
 						/>
 					)}
-					{filteredFeatures.length > 0 && renderFeatureList(filteredFeatures)}
+					{filteredFeatures.length > 0 && (
+						<FeatureList
+							tags={filteredFeatures}
+							isEnabled={(tag) => Boolean(featureValues[tag])}
+							onChange={toggleFeature}
+						/>
+					)}
 				</>
 			)}
 			{query && filteredFeatures.length === 0 && (

@@ -12,14 +12,14 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import {
 	type CSSProperties,
 	type KeyboardEvent,
-	useDeferredValue,
 	useMemo,
 	useRef,
 	useState,
 } from 'react';
 
 import { DropdownSimple } from '@/components/Dropdown';
-import { IconCopy, IconSearch } from '@/components/icons';
+import { IconCopy } from '@/components/icons';
+import { SearchField } from '@/design-system/controls/SearchField';
 import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
@@ -28,26 +28,25 @@ import {
 } from '@/utils/font-preview';
 import {
 	type CharacterCoverage,
-	createRegistryCodepointMatcher,
 	formatCodepoint,
-	getRegistryCharacterGroups,
 	getRegistrySourcePreviewStyle,
-	getUnicodeCharacter,
 	type RegistryFamily,
 	type RegistrySource,
 	usesNameLigatures,
 } from '@/utils/registry';
-import { normalizeSearchValue } from '@/utils/search';
-import {
-	createSymbolSearch,
-	getSymbolSearchKey,
-	searchSymbolCatalog,
-	symbolSearchSeparator,
-} from '@/utils/symbol-search';
 import classes from './CharacterExplorer.module.css';
 import { FontSkeleton } from './FontSkeleton';
 import { GlyphSpecimen } from './GlyphSpecimen';
 import { SubsetAction } from './SubsetAction';
+import {
+	getCodePoints,
+	getSymbolCodepoint,
+	getSymbolDisplayValue,
+	getSymbolName,
+	isCombiningMark,
+	isSymbolKey,
+	useCharacterCatalog,
+} from './useCharacterCatalog';
 
 interface CharacterExplorerProps {
 	metadata: Pick<FontPageMetadata, 'id' | 'family'>;
@@ -59,6 +58,9 @@ interface CharacterExplorerProps {
 	capabilitySource?: RegistrySource;
 }
 
+const getCharacterName = (character: string) =>
+	isCombiningMark(character) ? 'Combining mark' : 'Character';
+
 const glyphCellSize = 58;
 const glyphGridInlineInset = 12;
 const glyphGridScrollbarReserve = 12;
@@ -66,117 +68,6 @@ const glyphGridReservedInlineSpace =
 	glyphGridInlineInset * 2 + glyphGridScrollbarReserve;
 const initialGlyphRowCount = 8;
 const maxSearchLength = 256;
-
-const registryCharacterGroupLabels = [
-	{ label: 'All', value: 'all' },
-	{ label: 'Letters', value: 'letters' },
-	{ label: 'Marks', value: 'marks' },
-	{ label: 'Numbers', value: 'numbers' },
-	{ label: 'Punctuation', value: 'punctuation' },
-	{ label: 'Symbols', value: 'symbols' },
-] as const;
-
-const symbolCategoryLabels: Record<string, string> = {
-	action: 'Actions',
-	alert: 'Alerts',
-	av: 'Audio & video',
-	communication: 'Communication',
-	content: 'Content',
-	device: 'Devices',
-	editor: 'Editing',
-	file: 'Files',
-	hardware: 'Hardware',
-	home: 'Home',
-	image: 'Images',
-	maps: 'Maps',
-	navigation: 'Navigation',
-	notification: 'Notifications',
-	places: 'Places',
-	search: 'Search',
-	social: 'Social',
-	symbols: 'Symbols',
-	toggle: 'Toggles',
-};
-
-const getSymbolCategoryValue = (category: string) => `category:${category}`;
-const getSymbolCategoryLabel = (category: string) =>
-	symbolCategoryLabels[category] ?? formatFontLabel(category);
-
-const characterGroupNouns: Record<string, [singular: string, plural: string]> =
-	{
-		all: ['character', 'characters'],
-		letters: ['letter', 'letters'],
-		marks: ['mark', 'marks'],
-		numbers: ['number', 'numbers'],
-		punctuation: ['punctuation mark', 'punctuation marks'],
-		symbols: ['symbol', 'symbols'],
-	};
-
-const getResultNoun = (
-	group: string,
-	count: number,
-	isSymbolCatalog: boolean,
-	isSearching: boolean,
-) => {
-	if (isSearching) {
-		const noun = isSymbolCatalog ? 'symbol' : 'character';
-		return `matching ${count === 1 ? noun : `${noun}s`}`;
-	}
-
-	const nouns = isSymbolCatalog
-		? (['symbol', 'symbols'] as const)
-		: (characterGroupNouns[group] ?? characterGroupNouns.all);
-	const noun = nouns?.[count === 1 ? 0 : 1] ?? 'characters';
-	return noun;
-};
-
-const getCodePoints = (characters: string) =>
-	Array.from(characters, (character) =>
-		formatCodepoint(character.codePointAt(0) ?? 0),
-	).join(' ');
-
-const isCombiningMark = (character: string) => /^\p{M}+$/u.test(character);
-
-const getCharacterName = (character: string) =>
-	isCombiningMark(character) ? 'Combining mark' : 'Character';
-
-const getDisplayCharacter = (character?: string) =>
-	character && isCombiningMark(character) ? `◌${character}` : character;
-
-const getSymbolName = (value: string) =>
-	value.split(symbolSearchSeparator, 1)[0] ?? value;
-const getSymbolCodepoint = (value: string) => {
-	const separatorIndex = value.lastIndexOf(symbolSearchSeparator);
-	if (separatorIndex === -1) {
-		return undefined;
-	}
-	const codepoint = Number(
-		value.slice(separatorIndex + symbolSearchSeparator.length),
-	);
-	return getUnicodeCharacter(codepoint) ? codepoint : undefined;
-};
-const isSymbolKey = (value: string) => value.includes(symbolSearchSeparator);
-const getSymbolDisplayValue = (value: string, useNameLigature: boolean) => {
-	if (!isSymbolKey(value)) {
-		return getDisplayCharacter(value) ?? value;
-	}
-	if (useNameLigature) {
-		return getSymbolName(value);
-	}
-	const codepoint = getSymbolCodepoint(value);
-	return codepoint === undefined
-		? getSymbolName(value)
-		: (getUnicodeCharacter(codepoint) ?? getSymbolName(value));
-};
-
-const emptyCharacterGroups = {
-	all: [],
-	letters: [],
-	marks: [],
-	numbers: [],
-	punctuation: [],
-	symbols: [],
-} as const;
 
 export const CharacterExplorer = ({
 	metadata,
@@ -215,62 +106,19 @@ export const CharacterExplorer = ({
 			picked.add(character);
 		}
 	}
-	const supportsCodepoint = useMemo(
-		() => createRegistryCodepointMatcher(capabilities),
-		[capabilities],
-	);
 	const mounted = useMounted();
-	const catalog = useMemo(() => {
-		const mappedSymbols = symbols?.filter((symbol) =>
-			supportsCodepoint(symbol.codepoint),
-		);
-		if (!mappedSymbols?.length) {
-			return;
-		}
-
-		const all: string[] = [];
-		const groups: Record<string, string[]> = { all };
-		const labels: { label: string; value: string }[] = [];
-		for (const symbol of mappedSymbols) {
-			const key = getSymbolSearchKey(symbol);
-			all.push(key);
-			for (const category of new Set(symbol.categories)) {
-				const value = getSymbolCategoryValue(category);
-				if (!groups[value]) {
-					groups[value] = [];
-					labels.push({ label: getSymbolCategoryLabel(category), value });
-				}
-				groups[value].push(key);
-			}
-		}
-		labels.sort((a, b) => a.label.localeCompare(b.label));
-		labels.unshift({ label: 'All categories', value: 'all' });
-		return { groups, labels, search: createSymbolSearch(mappedSymbols) };
-	}, [symbols, supportsCodepoint]);
-
-	const hasCatalogEntries = Boolean(catalog);
-	const symbolSearch = catalog?.search;
-	// Unicode categories can differ across runtimes. Resolve after hydration.
-	const characterGroups = useMemo(
-		() =>
-			mounted && !catalog
-				? getRegistryCharacterGroups(capabilities)
-				: undefined,
-		[mounted, catalog, capabilities],
-	);
-	const explorerGroups: Record<string, readonly string[]> =
-		catalog?.groups ?? characterGroups ?? emptyCharacterGroups;
-	const groupLabels =
-		catalog?.labels ??
-		registryCharacterGroupLabels.filter(
-			(item) => (explorerGroups[item.value]?.length ?? 0) > 0,
-		);
-	const defaultGroup = 'all';
-	const [group, setGroup] = useState(defaultGroup);
-	const activeGroup = groupLabels.some((item) => item.value === group)
-		? group
-		: defaultGroup;
-	const [query, setQuery] = useState('');
+	const {
+		matchingCharacters,
+		resultSummary,
+		hasCatalogEntries,
+		loading,
+		explorerGroups,
+		groupLabels,
+		activeGroup,
+		setGroup,
+		query,
+		setQuery,
+	} = useCharacterCatalog(capabilities, symbols, mounted);
 	const catalogRef = useRef<HTMLDivElement>(null);
 	const { ref: catalogSizeRef, width: catalogWidth } =
 		useElementSize<HTMLDivElement>();
@@ -282,31 +130,6 @@ export const CharacterExplorer = ({
 		: undefined;
 	const previewFamily = localFace ?? registrySourcePreviewFamily;
 	const fontFamily = `"${previewFamily}", "Fallback Outline"`;
-	const deferredQuery = useDeferredValue(query);
-	const matchingCharacters = useMemo(() => {
-		const normalized = normalizeSearchValue(deferredQuery);
-		const activeCharacters = explorerGroups[activeGroup] ?? [];
-		if (!normalized) {
-			return activeCharacters;
-		}
-		if (symbolSearch) {
-			const matches = searchSymbolCatalog(symbolSearch, deferredQuery);
-			if (activeGroup === 'all') {
-				return matches;
-			}
-			// Filter the ranked results, not the category, to preserve search order.
-			const categoryKeys = new Set(activeCharacters);
-			return matches.filter((entry) => categoryKeys.has(entry));
-		}
-
-		return activeCharacters.filter(
-			(character) =>
-				normalizeSearchValue(
-					getDisplayCharacter(character) ?? character,
-				).includes(normalized) ||
-				getCodePoints(character).toLowerCase().includes(normalized),
-		);
-	}, [deferredQuery, explorerGroups, activeGroup, symbolSearch]);
 	const columnCount = Math.max(
 		1,
 		Math.floor(
@@ -357,18 +180,6 @@ export const CharacterExplorer = ({
 		(activeRow + 1) * glyphCellSize <= bottom
 			? activeCharacter
 			: characterRows[Math.ceil(top / glyphCellSize)]?.[0];
-	const resultNoun = getResultNoun(
-		activeGroup,
-		matchingCharacters.length,
-		hasCatalogEntries,
-		Boolean(deferredQuery),
-	);
-	const resultSummary =
-		matchingCharacters.length === 0
-			? deferredQuery
-				? `No matching ${hasCatalogEntries ? 'symbols' : 'characters'}`
-				: `No mapped ${hasCatalogEntries ? 'symbols' : 'characters'}`
-			: `${matchingCharacters.length.toLocaleString('en')} ${resultNoun}`;
 	const [announcedResultSummary] = useDebouncedValue(resultSummary, 250);
 	const activeIsCatalogEntry = activeCharacter
 		? isSymbolKey(activeCharacter)
@@ -583,27 +394,18 @@ export const CharacterExplorer = ({
 			)}
 
 			<div className={classes.filters}>
-				<label
+				<SearchField
+					id={`character-search-${metadata.id}`}
 					className={classes.search}
-					htmlFor={`character-search-${metadata.id}`}
-				>
-					<IconSearch aria-hidden height={18} />
-					<VisuallyHidden>
-						{hasCatalogEntries ? 'Search symbols' : 'Search characters'}
-					</VisuallyHidden>
-					<input
-						id={`character-search-${metadata.id}`}
-						type="search"
-						autoCapitalize="none"
-						autoComplete="off"
-						autoCorrect="off"
-						maxLength={maxSearchLength}
-						placeholder={searchPlaceholder}
-						spellCheck={false}
-						value={query}
-						onChange={(event) => updateQuery(event.currentTarget.value)}
-					/>
-				</label>
+					label={hasCatalogEntries ? 'Search symbols' : 'Search characters'}
+					autoCapitalize="none"
+					autoCorrect="off"
+					maxLength={maxSearchLength}
+					spellCheck={false}
+					placeholder={searchPlaceholder}
+					value={query}
+					onChange={updateQuery}
+				/>
 				{hasCatalogEntries && groupLabels.length > 1 ? (
 					<DropdownSimple
 						label={
@@ -769,7 +571,7 @@ export const CharacterExplorer = ({
 							{matchingCharacters.length === 0 && (
 								<div className={classes.empty}>
 									<p>
-										{!characterGroups && !catalog
+										{loading
 											? 'Exact source coverage is not published for this font.'
 											: query
 												? `No ${hasCatalogEntries ? 'symbols' : 'characters'} match “${query}”.`

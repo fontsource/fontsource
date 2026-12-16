@@ -10,11 +10,7 @@ import { useClipboard } from '@mantine/hooks';
 import { Link } from 'react-router';
 
 import { IconCopy } from '@/components/icons';
-import {
-	fontWeightNames,
-	formatFontLabel,
-	getAxisLabel,
-} from '@/utils/font-labels';
+import { fontWeightNames, formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
 	getDefaultRegistryPreviewSource,
@@ -27,8 +23,6 @@ import {
 import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
 	createRegistryCodepointMatcher,
-	getOpenTypeFeatureDescription,
-	getOpenTypeFeatureName,
 	getRegistryContent,
 	getRegistryFamilyKind,
 	getRegistrySourcePreviewStyle,
@@ -38,11 +32,13 @@ import {
 	usesNameLigatures,
 } from '@/utils/registry';
 import classes from './FamilyAbout.module.css';
+import {
+	SearchableAxisList,
+	SearchableFeatureList,
+} from './FamilyMetadataLists';
 import { FontSkeleton } from './FontSkeleton';
 import { RegistryMarkdown } from './RegistryMarkdown';
 import { SearchableLanguageList } from './SearchableLanguageList';
-import { SearchableMetadataList } from './SearchableMetadataList';
-import listClasses from './SearchableMetadataList.module.css';
 
 interface FamilyAboutProps {
 	metadata: FontPageMetadata;
@@ -88,18 +84,6 @@ const getSourceSnapshotUrl = (
 ) => {
 	const encodedPath = path.split('/').map(encodeURIComponent).join('/');
 	return `${repository.replace(/\/$/, '')}/blob/${encodeURIComponent(revision)}/${encodedPath}`;
-};
-
-const summarizeDescription = (value?: string) => {
-	const description = value?.trim();
-	if (!description) {
-		return;
-	}
-	const firstParagraph =
-		description.split(/\n\s*\n/u).find(Boolean) ?? description;
-	return (
-		firstParagraph.match(/^.*?[.!?](?:\s|$)/su)?.[0].trim() ?? firstParagraph
-	);
 };
 
 const getWeightLabel = (weight: number) =>
@@ -172,95 +156,6 @@ const SourceFileItem = ({
 				</button>
 			</Tooltip>
 		</li>
-	);
-};
-
-const SearchableFeatureList = ({
-	familyId,
-	featureTags,
-}: {
-	familyId: string;
-	featureTags: string[];
-}) => {
-	const features = featureTags.map((tag) => ({
-		tag,
-		name: getOpenTypeFeatureName(tag),
-		description: getOpenTypeFeatureDescription(tag),
-	}));
-
-	return (
-		<SearchableMetadataList
-			emptyLabel="No OpenType features match"
-			getKey={(feature) => feature.tag}
-			getSearchText={({ name, tag, description }) =>
-				`${name} ${tag} ${description ?? ''}`
-			}
-			itemName={{ singular: 'feature', plural: 'features' }}
-			items={features}
-			listClassName={listClasses.featureList}
-			listId={`feature-list-${familyId}`}
-			renderItem={({ name, tag, description }) => (
-				<>
-					<strong>{name}</strong>
-					{description && (
-						<span className={listClasses.itemDescription}>{description}</span>
-					)}
-					<code className={listClasses.itemTag}>{tag}</code>
-				</>
-			)}
-			searchId={`feature-search-${familyId}`}
-			searchLabel="Search OpenType features"
-			searchThreshold={8}
-		/>
-	);
-};
-
-const SearchableAxisList = ({
-	familyId,
-	axes,
-	axisRegistry,
-}: {
-	familyId: string;
-	axes: [string, GetVariableFontResponse['axes'][string]][];
-	axisRegistry: ListRegistryAxesResponse;
-}) => {
-	const axisItems = axes.map(([tag, range]) => {
-		const definition = axisRegistry[tag];
-		return {
-			tag,
-			range,
-			name: definition?.name ?? getAxisLabel(tag),
-			description: summarizeDescription(definition?.description),
-		};
-	});
-
-	return (
-		<SearchableMetadataList
-			emptyLabel="No variable axes match"
-			getKey={(axis) => axis.tag}
-			getSearchText={({ tag, name, description }) =>
-				`${name} ${tag} ${description ?? ''}`
-			}
-			itemName={{ singular: 'axis', plural: 'axes' }}
-			items={axisItems}
-			listClassName={listClasses.axisList}
-			listId={`axis-list-${familyId}`}
-			renderItem={({ tag, range, name, description }) => (
-				<>
-					<strong>{name}</strong>
-					{description && (
-						<span className={listClasses.itemDescription}>{description}</span>
-					)}
-					<span className={listClasses.itemMeta}>
-						<code>{tag}</code> · {range.min}–{range.max} · default{' '}
-						{range.default}
-					</span>
-				</>
-			)}
-			searchId={`axis-search-${familyId}`}
-			searchLabel="Search variable font axes"
-			searchThreshold={6}
-		/>
 	);
 };
 
