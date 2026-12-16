@@ -9,7 +9,7 @@ import fastq from 'fastq';
 
 import { fetchFamilyCatalog } from './artifact-catalog.ts';
 import { ArtifactConflict, createUploader } from './artifacts/storage.ts';
-import { compileFamily } from './build/family.ts';
+import { compileFamily, planFamily } from './build/family.ts';
 import {
 	type BuildInputs,
 	loadBuildSnapshot,
@@ -114,9 +114,8 @@ async function buildLocalOutput(
 	const [family] = inputs.families;
 	const compiled = await compileFamily(
 		context,
-		family,
-		inputs,
-		kind === 'variable',
+		planFamily(family, inputs.subsets, kind),
+		inputs.sources,
 	);
 	const { assets, manifest } = preparedOutput(family, kind, artifact, compiled);
 	for (const { filename, content } of assets) {

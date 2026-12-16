@@ -1,9 +1,9 @@
 import {
+	type CharacterSetSettings,
 	exportFonts,
 	type FamilySettings,
 	formatUnicodeRanges,
 	type SubsetAxisSetting,
-	sortFontsIntoFamilies,
 } from '@glypht/bundler-utils';
 import type { FontRef, StyleValues } from '@glypht/core';
 
@@ -108,6 +108,160 @@ const extractFontStyle = (
 	return { weight, style: 'normal' };
 };
 
+function planCharacters(config: FontBuildConfig) {
+	const keepAllCharacters = config.characters === 'all';
+	const characterSets =
+		config.characters === 'all' ? [] : [...config.characters];
+	if (!keepAllCharacters && !characterSets.length) {
+		throw new Error('At least one character subset is required');
+	}
+	// Plan from requested slices, not emitted files. Even if every slice is
+	// empty, the standalone import must stay out of the aggregate stylesheet.
+	let slicedSubsets: ReadonlySet<string> | undefined;
+	if (config.includeRemainingCharacters && !keepAllCharacters) {
+		slicedSubsets = getSlicedSubsets(characterSets);
+		if (characterSets.some((face) => face.subset === 'extra')) {
+			throw new Error(
+				'The extra subset is reserved when including remaining characters',
+			);
+		}
+		// Glypht intersects the gaps with each source's character map. We skip
+		// empty faces below, so a fully covered source emits no extra file.
+		const covered = bundledRanges(characterSets, slicedSubsets);
+		const codepoints = uncoveredRanges(covered);
+		if (codepoints.length) {
+			characterSets.push({ subset: 'extra', codepoints });
+		}
+	}
+	const includeCharacters = characterSets.map(({ codepoints }) => ({
+		includeUnicodeRanges: codepoints,
+	}));
+	return { characterSets, slicedSubsets, includeCharacters, keepAllCharacters };
+}
+
+function inspectSource(fonts: FontRef[]) {
+	const [font] = fonts;
+	if (!font || fonts.length !== 1) {
+		throw new Error('Expected one face per build source');
+	}
+	return {
+		font,
+		sourceAxes: inspectFontAxes(font),
+	};
+}
+
+function targetSettings(
+	{ font, sourceAxes }: ReturnType<typeof inspectSource>,
+	target: FontBuildConfig['targets'][number],
+	includeCharacters: CharacterSetSettings[] | 'all',
+	features: Record<string, boolean> = {},
+): FamilySettings {
+	const sourceWeight = font.styleValues.weight;
+
+	const fixedOutline = sourceAxes.length === 0;
+	if (target.type === 'static') {
+		const [min, max] = fixedOutline
+			? [1, 1000] // CSS weight descriptor, not an axis coordinate.
+			: sourceWeight.type === 'variable'
+				? [sourceWeight.value.min, sourceWeight.value.max]
+				: [sourceWeight.value, sourceWeight.value];
+		if (!(target.weight >= min && target.weight <= max)) {
+			throw new Error(
+				`Source does not support requested weight ${target.weight}`,
+			);
+		}
+	}
+
+	const axisConfig =
+		target.type === 'variable'
+			? pickAxisConfig(target.axes, target.axisKey)
+			: undefined;
+	for (const [tag, range] of Object.entries(axisConfig ?? {})) {
+		if (!range) {
+			continue;
+		}
+		const sourceAxis = sourceAxes.find((axis) => axis.tag === tag);
+		const min = Number(range.min);
+		const max = Number(range.max);
+		if (
+			!sourceAxis ||
+			!Number.isFinite(min) ||
+			!Number.isFinite(max) ||
+			min > max ||
+			min < sourceAxis.min ||
+			max > sourceAxis.max
+		) {
+			throw new Error(
+				`Source does not support requested ${tag} range ${min} ${max}`,
+			);
+		}
+	}
+
+	const styleValues: Partial<Record<keyof StyleValues, SubsetAxisSetting>> =
+		Object.fromEntries<SubsetAxisSetting>(
+			Object.entries(font.styleValues).map(([key, value]) => [
+				key,
+				{ type: 'single', value: extractStyleValue(value) },
+			]),
+		);
+	const axes: Record<string, SubsetAxisSetting> = {};
+	// Glypht preserves unspecified axes. Pin defaults before retaining the requested bundle.
+	for (const axis of font.axes) {
+		axes[axis.tag] = { type: 'single', value: axis.defaultValue };
+	}
+	if (target.type === 'static' && sourceWeight.type === 'variable') {
+		styleValues.weight = { type: 'single', value: target.weight };
+	}
+	const { italic, slant } = font.styleValues;
+	if (italic.type === 'variable') {
+		styleValues.italic = {
+			type: 'single',
+			value: target.style === 'italic' ? italic.value.max : 0,
+		};
+	} else if (slant.type === 'variable') {
+		const { min, max, defaultValue } = slant.value;
+		const upright = min <= 0 && max >= 0 ? 0 : defaultValue;
+		const tilted =
+			Math.abs(min - upright) > Math.abs(max - upright) ? min : max;
+		styleValues.slant = {
+			type: 'single',
+			value: target.style === 'normal' ? upright : tilted,
+		};
+	} else if (
+		!fixedOutline &&
+		formatStyle(extractFontStyle(font.styleValues).style) !==
+			formatStyle(target.style)
+	) {
+		throw new Error(`Source does not support requested style ${target.style}`);
+	}
+	for (const [tag, axis] of Object.entries(axisConfig ?? {})) {
+		if (!axis) {
+			continue;
+		}
+		const setting: SubsetAxisSetting = {
+			type: 'variable',
+			value: { min: Number(axis.min), max: Number(axis.max) },
+		};
+		const key = VARIABLE_STYLE_AXIS_MAP[tag];
+		if (key) {
+			styleValues[key] = setting;
+		} else {
+			axes[tag] = setting;
+		}
+	}
+	return {
+		// Each target binds exactly one face; no family grouping or shared style inference.
+		fonts: [{ font }],
+		enableSubsetting: true,
+		styleValues,
+		axes,
+		// Glypht/HarfBuzz defaults retain shaping features and drop discretionary
+		// alternates. An empty override is intentional, not "keep all features".
+		features,
+		includeCharacters,
+	};
+}
+
 interface BuildOptions {
 	css?: Pick<CSSOptions, 'display' | 'resolver'>;
 	onProgress?: (progress: number) => unknown;
@@ -139,10 +293,11 @@ export async function compileFont(
 ): Promise<Omit<FontBuildResult, 'css'>> {
 	const { glyphtContext, compressionContext } = ctx;
 
-	const sources = [...new Set(config.targets.map((target) => target.source))];
-	const loaded = new Map<Uint8Array, FontRef[]>();
+	const loaded = new Map<Uint8Array, ReturnType<typeof inspectSource>>();
+	const refs: FontRef[] = [];
 	const familyId = config.id ?? normalizeKebabCase(config.family);
-	const keepAllCharacters = config.characters === 'all';
+	const { characterSets, slicedSubsets, includeCharacters, keepAllCharacters } =
+		planCharacters(config);
 	const requestedFormats = new Set(config.formats ?? ['woff2']);
 	const exportFormats = {
 		woff: requestedFormats.has('woff'),
@@ -158,32 +313,6 @@ export async function compileFont(
 		assetFormats.push('woff');
 	}
 
-	const characterSets =
-		config.characters === 'all' ? [] : [...config.characters];
-	if (!keepAllCharacters && !characterSets.length) {
-		throw new Error('At least one character subset is required');
-	}
-	// Plan from requested slices, not emitted files. Even if every slice is
-	// empty, the standalone import must stay out of the aggregate stylesheet.
-	let slicedSubsets: ReadonlySet<string> | undefined;
-	if (config.includeRemainingCharacters && !keepAllCharacters) {
-		slicedSubsets = getSlicedSubsets(characterSets);
-		if (characterSets.some((face) => face.subset === 'extra')) {
-			throw new Error(
-				'The extra subset is reserved when including remaining characters',
-			);
-		}
-		// Glypht intersects the gaps with each source's character map. We skip
-		// empty faces below, so a fully covered source emits no extra file.
-		const covered = bundledRanges(characterSets, slicedSubsets);
-		const codepoints = uncoveredRanges(covered);
-		if (codepoints.length) {
-			characterSets.push({ subset: 'extra', codepoints });
-		}
-	}
-	const includeCharacters = characterSets.map(({ codepoints }) => ({
-		includeUnicodeRanges: codepoints,
-	}));
 	const variableConfig: VariableAxisConfig = {};
 	for (const target of config.targets) {
 		if (target.type === 'variable') {
@@ -210,131 +339,28 @@ export async function compileFont(
 	const faceMap = new Map<string, FontFace>();
 
 	try {
-		for (const source of sources) {
-			loaded.set(
-				source,
-				await glyphtContext.loadFonts([await normalizeFontBuffer(ctx, source)]),
-			);
-		}
 		for (const [targetIndex, target] of config.targets.entries()) {
-			const fontRefs = loaded.get(target.source);
-			const font = fontRefs?.[0];
-			if (!font || fontRefs?.length !== 1) {
-				throw new Error('Expected one face per build source');
+			let source = loaded.get(target.source);
+			if (!source) {
+				const fonts = await glyphtContext.loadFonts([
+					await normalizeFontBuffer(ctx, target.source),
+				]);
+				refs.push(...fonts);
+				source = inspectSource(fonts);
+				loaded.set(target.source, source);
 			}
-			const sourceWeight = font.styleValues.weight;
-			const sourceAxes = inspectFontAxes(font);
-			const fixedOutline = sourceAxes.length === 0;
-			if (target.type === 'static') {
-				const [min, max] = fixedOutline
-					? [1, 1000] // CSS weight descriptor, not an axis coordinate.
-					: sourceWeight.type === 'variable'
-						? [sourceWeight.value.min, sourceWeight.value.max]
-						: [sourceWeight.value, sourceWeight.value];
-				if (!(target.weight >= min && target.weight <= max)) {
-					throw new Error(
-						`Source does not support requested weight ${target.weight}`,
-					);
-				}
-			}
+			const fixedOutline = source.sourceAxes.length === 0;
 			const isVariableFont = target.type === 'variable';
 			const axisKey = target.type === 'variable' ? target.axisKey : undefined;
-			const axisConfig =
-				target.type === 'variable'
-					? pickAxisConfig(target.axes, target.axisKey)
-					: undefined;
-			for (const [tag, range] of Object.entries(axisConfig ?? {})) {
-				if (!range) {
-					continue;
-				}
-				const sourceAxis = sourceAxes.find((axis) => axis.tag === tag);
-				const min = Number(range.min);
-				const max = Number(range.max);
-				if (
-					!sourceAxis ||
-					!Number.isFinite(min) ||
-					!Number.isFinite(max) ||
-					min > max ||
-					min < sourceAxis.min ||
-					max > sourceAxis.max
-				) {
-					throw new Error(
-						`Source does not support requested ${tag} range ${min} ${max}`,
-					);
-				}
-			}
-			const familySettings: FamilySettings[] = sortFontsIntoFamilies(
-				fontRefs,
-			).map((family) => {
-				const styleValues: Partial<
-					Record<keyof StyleValues, SubsetAxisSetting>
-				> = Object.fromEntries<SubsetAxisSetting>(
-					Object.entries(font.styleValues).map(([key, value]) => [
-						key,
-						{ type: 'single', value: extractStyleValue(value) },
-					]),
-				);
-				const axes: Record<string, SubsetAxisSetting> = {};
-				// Glypht preserves unspecified axes. Pin defaults before retaining the requested bundle.
-				for (const axis of family.axes) {
-					axes[axis.tag] = { type: 'single', value: axis.defaultValue };
-				}
-				if (target.type === 'static' && sourceWeight.type === 'variable') {
-					styleValues.weight = { type: 'single', value: target.weight };
-				}
-				const { italic, slant } = font.styleValues;
-				if (italic.type === 'variable') {
-					styleValues.italic = {
-						type: 'single',
-						value: target.style === 'italic' ? italic.value.max : 0,
-					};
-				} else if (slant.type === 'variable') {
-					const { min, max, defaultValue } = slant.value;
-					const upright = min <= 0 && max >= 0 ? 0 : defaultValue;
-					const tilted =
-						Math.abs(min - upright) > Math.abs(max - upright) ? min : max;
-					styleValues.slant = {
-						type: 'single',
-						value: target.style === 'normal' ? upright : tilted,
-					};
-				} else if (
-					!fixedOutline &&
-					formatStyle(extractFontStyle(font.styleValues).style) !==
-						formatStyle(target.style)
-				) {
-					throw new Error(
-						`Source does not support requested style ${target.style}`,
-					);
-				}
-				for (const [tag, axis] of Object.entries(axisConfig ?? {})) {
-					if (!axis) {
-						continue;
-					}
-					const setting: SubsetAxisSetting = {
-						type: 'variable',
-						value: { min: Number(axis.min), max: Number(axis.max) },
-					};
-					const key = VARIABLE_STYLE_AXIS_MAP[tag];
-					if (key) {
-						styleValues[key] = setting;
-					} else {
-						axes[tag] = setting;
-					}
-				}
-				return {
-					fonts: family.fonts,
-					enableSubsetting: true,
-					styleValues,
-					axes,
-					// Glypht/HarfBuzz defaults retain shaping features and drop discretionary
-					// alternates. An empty override is intentional, not "keep all features".
-					features: config.featureSettings ?? {},
-					includeCharacters: keepAllCharacters ? 'all' : includeCharacters,
-				};
-			});
+			const familySettings = targetSettings(
+				source,
+				target,
+				keepAllCharacters ? 'all' : includeCharacters,
+				config.featureSettings,
+			);
 			const exportedFonts = await exportFonts(
 				compressionContext,
-				familySettings,
+				[familySettings],
 				{
 					formats: exportFormats,
 					woff2Compression: 11, // Max
@@ -462,9 +488,7 @@ export async function compileFont(
 			}
 		}
 	} finally {
-		await Promise.all(
-			[...loaded.values()].flat().map((font) => font.destroy()),
-		);
+		await Promise.all(refs.map((font) => font.destroy()));
 	}
 
 	// Convert the face map into an array for CSS generation.
