@@ -9,7 +9,7 @@ import { formatFontLabel } from '@/utils/font-labels';
 import classes from './CurrentProjectPage.module.css';
 import { useCurrentProjectStore } from './CurrentProjectProvider';
 import { createFontSetArchive, FontSetArchiveError } from './downloadFontSet';
-import { FontSetFamilyRow } from './FontSetFamilyRow';
+import { FontSetFamilyRow, RemoveFamily } from './FontSetFamilyRow';
 import { FontSetOutput, type ZipDownloadState } from './FontSetOutput';
 import type { ResolvedFontSetFamily } from './model';
 
@@ -155,9 +155,6 @@ const CurrentProjectPage = () => {
 				</h1>
 				{savedItems.length > 0 && (
 					<Group gap="xs" className={classes.utilities}>
-						<Button component={Link} to="/" variant="subtle">
-							Browse fonts
-						</Button>
 						<AddFontSetToCollectionMenu
 							fonts={outputsReady ? collectionFonts : []}
 						/>
@@ -258,15 +255,11 @@ const CurrentProjectPage = () => {
 												: 'Font details unavailable.'}
 										</p>
 									</div>
-									<Button
-										variant="subtle"
-										color="gray"
-										disabled={zipBusy}
-										aria-label={`Remove ${family} from font set`}
-										onClick={() => removeItem({ familyId, family })}
-									>
-										Remove
-									</Button>
+									<RemoveFamily
+										family={family}
+										busy={zipBusy}
+										onRemove={() => removeItem({ familyId, family })}
+									/>
 								</article>
 							);
 						})}

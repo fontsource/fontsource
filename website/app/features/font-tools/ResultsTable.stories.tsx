@@ -26,7 +26,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Package: Story = {};
 export const Single: Story = {
-	args: { artifacts: [artifacts[0]], directDownload: true },
+	args: {
+		artifacts: [artifacts[0]],
+		title: 'Conversion complete',
+		description: artifacts[0].filename,
+	},
 };
 export const CreatingArchive: Story = { args: { isCreatingZip: true } };
 export const Verification: Story = {
@@ -46,4 +50,8 @@ export const Verification: Story = {
 			}
 		/>
 	),
+};
+export const SingleWebfont: Story = {
+	...Verification,
+	args: { artifacts: [artifacts[0]] },
 };

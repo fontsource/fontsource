@@ -63,11 +63,14 @@ function DownloadResults({
 	const size = artifacts
 		.filter((item) => item.format === 'woff2')
 		.reduce((total, item) => total + item.data.byteLength, 0);
-	const licensed = artifacts.some((item) => item.format === 'license');
+	const onlyFile =
+		converted && artifacts.length === 1 ? artifacts[0] : undefined;
 	const title = converted ? 'Conversion complete' : savings(input, size);
-	const description = converted
-		? `${artifacts.length} ${artifacts.length === 1 ? 'file' : 'files'} ready`
-		: `${formatFileSize(input)} → ${formatFileSize(size)} (WOFF2)`;
+	const description = onlyFile
+		? `${onlyFile.filename} · ${formatFileSize(onlyFile.data.byteLength)}`
+		: converted
+			? `${artifacts.length} files ready`
+			: `${formatFileSize(input)} → ${formatFileSize(size)} (WOFF2)`;
 	return (
 		<section
 			ref={resultsRef}
@@ -79,7 +82,6 @@ function DownloadResults({
 				artifacts={artifacts}
 				title={title}
 				description={description}
-				directDownload={converted && !licensed}
 				onDownload={workbench.downloadArtifact}
 				onDownloadAll={workbench.downloadAll}
 				isCreatingZip={workbench.isCreatingZip}

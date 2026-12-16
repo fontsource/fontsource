@@ -1,7 +1,7 @@
 import type { FontInspectionAxis } from '@fontsource-utils/core';
 import { Textarea } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconPencil } from '@tabler/icons-react';
+import { IconPencil, IconRestore } from '@tabler/icons-react';
 import { type CSSProperties, useMemo, useRef } from 'react';
 
 import { RangeField } from '@/design-system/controls/RangeField';
@@ -155,6 +155,7 @@ export function Editor({
 	error?: string;
 }) {
 	const ref = useRef<HTMLTextAreaElement>(null);
+	const editRef = useRef<HTMLButtonElement>(null);
 	// Native sizing measures the actual variable font, including custom axes.
 	const nativeSizing = CSS.supports('field-sizing', 'content');
 	return (
@@ -183,18 +184,33 @@ export function Editor({
 				dir="auto"
 				onChange={(e) => spec.setText(e.currentTarget.value)}
 			/>
-			<button
-				type="button"
-				className={classes.editHint}
-				disabled={disabled}
-				onClick={() => {
-					ref.current?.focus();
-					ref.current?.select();
-				}}
-			>
-				<IconPencil size={15} />
-				Edit text
-			</button>
+			<div className={classes.editorActions}>
+				<button
+					ref={editRef}
+					type="button"
+					disabled={disabled}
+					onClick={() => {
+						ref.current?.focus();
+						ref.current?.select();
+					}}
+				>
+					<IconPencil size={15} aria-hidden />
+					Edit text
+				</button>
+				{spec.canReset && (
+					<button
+						type="button"
+						aria-label="Reset preview settings"
+						onClick={() => {
+							spec.reset();
+							editRef.current?.focus({ preventScroll: true });
+						}}
+					>
+						<IconRestore size={16} aria-hidden />
+						Reset
+					</button>
+				)}
+			</div>
 			<Missing font={spec.font} text={spec.text} />
 		</div>
 	);

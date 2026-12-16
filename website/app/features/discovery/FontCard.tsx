@@ -1,7 +1,7 @@
 import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
 import { Button, Group, Text } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
-import type { Ref } from 'react';
+import { type Ref, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { Skeleton } from '@/components/Skeleton';
@@ -19,6 +19,7 @@ import {
 	getRecommendedPreviewText,
 } from '@/utils/language/language';
 import { rememberSearch } from '@/utils/preview-handoff';
+import { resetPreviewStylesheet } from '@/utils/preview-stylesheet';
 import type { RegistryFamily } from '@/utils/registry';
 import classes from './FontCard.module.css';
 
@@ -81,7 +82,9 @@ const FontCard = ({
 	const previewText =
 		preview ?? getRecommendedPreviewText(font, 'short', languages);
 	const fallbackFamily = `Fontsource Card Preview ${font.id}`;
+	const [attempt, setAttempt] = useState(0);
 	const previewStatus = useFontPreview({
+		attempt,
 		family: getFontPreviewFamily(font),
 		text: previewText,
 		stylesheetHref,
@@ -101,6 +104,10 @@ const FontCard = ({
 
 	return (
 		<FontCardView
+			onRetry={() => {
+				resetPreviewStylesheet(stylesheetHref);
+				setAttempt((current) => current + 1);
+			}}
 			{...{
 				font,
 				layout,
@@ -120,6 +127,7 @@ const FontCard = ({
 };
 
 export function FontCardView({
+	onRetry,
 	font,
 	layout = 'grid',
 	size,
@@ -143,6 +151,7 @@ export function FontCardView({
 	font: Pick<FontSummary, 'family' | 'id' | 'variable'>;
 	previewText: string;
 	previewStatus: ReturnType<typeof useFontPreview>;
+	onRetry?: () => void;
 	fontFamily: string;
 	sampleLanguage?: ListRegistryLanguagesResponse[number];
 	ref?: Ref<HTMLDivElement>;
@@ -201,16 +210,17 @@ export function FontCardView({
 					)}
 				</Group>
 			</Link>
-			{previewFailed && (
+			{previewFailed && onRetry && (
 				<Button
 					pos="absolute"
-					top={64}
+					top={56}
 					left={24}
 					size="xs"
 					variant="default"
-					onClick={() => window.location.reload()}
+					aria-label={`Retry preview for ${font.family}`}
+					onClick={onRetry}
 				>
-					Reload page
+					Retry preview
 				</Button>
 			)}
 		</div>

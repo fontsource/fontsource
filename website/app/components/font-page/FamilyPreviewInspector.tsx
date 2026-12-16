@@ -1,6 +1,6 @@
 import { observer, useValue } from '@legendapp/state/react';
 import { Drawer, SegmentedControl } from '@mantine/core';
-import { IconItalic } from '@tabler/icons-react';
+import { IconItalic, IconRestore } from '@tabler/icons-react';
 
 import { RangeField } from '@/design-system/controls/RangeField';
 import { SearchField } from '@/design-system/controls/SearchField';
@@ -49,18 +49,7 @@ export const PreviewTypographyControls = observer(
 		);
 
 		return (
-			<section className={classes.inspectorSection}>
-				<div className={classes.sectionHeading}>
-					<h3>Typography</h3>
-					<button
-						type="button"
-						aria-label="Reset typography settings"
-						disabled={!changed}
-						onClick={() => resetCurrentTypography(model)}
-					>
-						Reset typography
-					</button>
-				</div>
+			<section className={classes.inspectorSection} aria-label="Typography">
 				<RangeField
 					id={`${idPrefix}-size`}
 					label="Font size"
@@ -164,6 +153,17 @@ export const PreviewTypographyControls = observer(
 						/>
 					</>
 				)}
+				<div className={classes.sectionHeading} data-typography>
+					<button
+						type="button"
+						aria-label="Reset typography settings"
+						title="Reset typography settings"
+						disabled={!changed}
+						onClick={() => resetCurrentTypography(model)}
+					>
+						<IconRestore size={18} aria-hidden /> Reset typography
+					</button>
+				</div>
 			</section>
 		);
 	},
@@ -202,10 +202,11 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 				<button
 					type="button"
 					aria-label="Reset variable axes"
+					title="Reset variable axes"
 					disabled={!changed}
 					onClick={() => resetAxes(model)}
 				>
-					Reset axes
+					<IconRestore size={18} aria-hidden />
 				</button>
 			</div>
 			{adjustableAxes.length > 6 && (
@@ -293,10 +294,11 @@ const PreviewFeatureControls = observer(() => {
 					<button
 						type="button"
 						aria-label="Reset OpenType features"
+						title="Reset OpenType features"
 						disabled={!changed}
 						onClick={() => resetFeatures(model)}
 					>
-						Reset features
+						<IconRestore size={18} aria-hidden />
 					</button>
 				)}
 			</div>

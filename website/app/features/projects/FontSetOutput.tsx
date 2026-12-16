@@ -62,7 +62,7 @@ export function FontSetOutput({
 					value && setNavigationChoice('view', value, 'files')
 				}
 			>
-				<Tabs.List aria-label="Font set output">
+				<Tabs.List className={classes.outputTabs} aria-label="Font set output">
 					<Tabs.Tab value="files">Download files</Tabs.Tab>
 					<Tabs.Tab value="website">Developer setup</Tabs.Tab>
 				</Tabs.List>
