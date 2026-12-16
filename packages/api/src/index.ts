@@ -44,9 +44,18 @@ function configure(instance: Client) {
 		}
 		return response;
 	});
-	instance.interceptors.error.use((error, response) =>
-		response && !response.ok ? new ApiError(response, error) : error,
-	);
+	instance.interceptors.error.use((error, response, _request, options) => {
+		// Only wrap decoded HTTP failures, not aborted reads or typed error results.
+		if (
+			!response ||
+			response.ok ||
+			error instanceof Error ||
+			options.throwOnError === false
+		) {
+			return error;
+		}
+		return new ApiError(response, error);
+	});
 	return instance;
 }
 
