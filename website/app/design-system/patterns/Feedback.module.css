@@ -21,7 +21,7 @@
 	}
 
 	button {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 		color: var(--fs-action);
 	}
 }

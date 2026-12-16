@@ -24,6 +24,30 @@ export const StartHere: StoryObj<typeof meta> = {
 				</Anchor>
 				<Anchor
 					target="_top"
+					href="./?path=/story/comparisons-selectors--modes"
+				>
+					Mode and delivery controls
+				</Anchor>
+				<Anchor
+					target="_top"
+					href="./?path=/story/comparisons-patterns--typography"
+				>
+					Variable axes and OpenType features
+				</Anchor>
+				<Anchor
+					target="_top"
+					href="./?path=/story/comparisons-patterns--actions"
+				>
+					Copy and icon actions
+				</Anchor>
+				<Anchor
+					target="_top"
+					href="./?path=/story/comparisons-patterns--feedback-states"
+				>
+					Empty results and recovery
+				</Anchor>
+				<Anchor
+					target="_top"
 					href="./?path=/story/comparisons-selectors--export-settings"
 				>
 					Webfont and conversion settings

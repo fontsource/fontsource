@@ -2,7 +2,7 @@
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	padding-block: 10px;
 	scroll-margin-block: 24px;
 	font-size: 0.9375rem;
@@ -21,7 +21,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--fs-action);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 	}
 
