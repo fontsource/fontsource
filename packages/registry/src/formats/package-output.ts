@@ -64,6 +64,22 @@ export const PackageOutputSchema = z
 
 export type PackageOutputManifest = z.infer<typeof PackageOutputSchema>;
 
+export function packageOutput(
+	{
+		family,
+		sourceModified,
+	}: Pick<PackageOutputManifest, 'family' | 'sourceModified'>,
+	{ faces, entrypoints }: Pick<PackageOutputManifest, 'faces' | 'entrypoints'>,
+) {
+	return PackageOutputSchema.parse({
+		schemaVersion: 1,
+		family,
+		sourceModified,
+		faces,
+		entrypoints,
+	});
+}
+
 export const matchesPackageScope = (
 	manifest: PackageOutputManifest,
 	id: string,

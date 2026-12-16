@@ -21,7 +21,8 @@ import { UPSTREAM_URLS } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { toHttpDate } from '../../utils/cache.ts';
 import { badRequest, notFound } from '../../utils/errors.ts';
-import { getAssetCachePolicy, resolveFontRequest } from './handler.ts';
+import { parseFontTag } from '../font-tag.ts';
+import { getAssetCachePolicy, resolveFontRequest } from './resolve.ts';
 
 const getPublicFilename = (id: string, filename: string): string => {
 	const prefix = `${id}-`;
@@ -134,7 +135,10 @@ export const getCssFile = async (
 	if (!filename.endsWith('.css')) {
 		throw badRequest('Bad Request. Invalid file extension.');
 	}
-	const { tag, metadata, axes, manifest } = await resolveFontRequest(c, rawTag);
+	const { tag, metadata, axes, manifest } = await resolveFontRequest(
+		c,
+		parseFontTag(rawTag),
+	);
 
 	const resolvedTag = tag.isVariable
 		? `${tag.id}:vf@${tag.version}`
