@@ -1,19 +1,7 @@
 name: Catalog Update
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'registry/data/**'
-      - 'packages/registry/src/**'
-      - 'packages/registry/scripts/**'
-      - 'packages/registry/package.json'
-      - 'packages/core/src/**'
-      - 'packages/core/package.json'
-      - 'packages/core/tsdown.config.ts'
-      - 'mise.toml'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
+  workflow_call:
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -43,15 +31,15 @@ concurrency:
   queue: max
 
 env:
+  CATALOG_INPUTS: >-
+    packages/core/src packages/core/package.json packages/core/tsdown.config.ts
+    mise.toml pnpm-lock.yaml pnpm-workspace.yaml registry/data
+    packages/registry/src packages/registry/scripts packages/registry/package.json
   UPDATE: ${{ inputs.update || (github.event_name == 'schedule' && 'sync' || 'registry') }}
 
 jobs:
   sync:
-    # The generating run already owns the snapshot it just pushed.
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      !(github.event_name == 'push' && github.actor == 'fontsource-release[bot]' &&
-        github.event.head_commit.message == 'chore(registry): update metadata snapshot')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -153,9 +141,8 @@ jobs:
             revision=$code
           elif [[ "$UPDATE" == registry || "$UPDATE" == font-files ]]; then
             git fetch --depth=1 origin "$base"
-            if ! git diff --quiet "$base" HEAD -- \
-              packages/core/{src,package.json,tsdown.config.ts} mise.toml pnpm-{lock,workspace}.yaml \
-              registry/data packages/registry/src packages/registry/scripts packages/registry/package.json; then
+            read -ra paths <<< "$CATALOG_INPUTS"
+            if ! git diff --quiet "$base" HEAD -- "${paths[@]}"; then
               revision=$code
             fi
           fi
@@ -281,6 +268,15 @@ jobs:
         run: |
           if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
             test "$(git ls-remote https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)" = "$FILES"
+            # The live base can stay unchanged when main reverts a failed build.
+            if [[ "$UPDATE" != search ]]; then
+              git fetch --depth=1 origin refs/heads/main
+              read -ra paths <<< "$CATALOG_INPUTS"
+              git diff --quiet HEAD FETCH_HEAD -- "${paths[@]}" || {
+                echo '::error::Catalog inputs changed. Start a new update from main.'
+                exit 1
+              }
+            fi
           fi
           if [[ "$UPDATE" == search && "$(git rev-parse HEAD)" != "$REVISION" ]]; then
             git fetch --depth=1 origin "$REVISION"
