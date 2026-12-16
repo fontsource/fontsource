@@ -1,36 +1,8 @@
-import {
-	downloadPackages,
-	registryUrl,
-} from '@fontsource-utils/packager/download';
-import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
-import { IdSchema } from '@fontsource-utils/registry/views';
 import { Command, CommanderError } from 'commander';
-import { z } from 'zod';
 
 import { version } from '../package.json';
+import { type BuildOptions, build } from './commands/build.ts';
 import { checkOptionValues } from './options.ts';
-
-interface BuildOptions {
-	all?: boolean;
-	out?: string;
-	withoutFonts?: boolean;
-}
-
-async function build(requested: string[], options: BuildOptions) {
-	if (!!requested.length === !!options.all) {
-		throw new Error('Specify family IDs or --all');
-	}
-	const ids = options.all
-		? (await loadArtifactCatalog(registryUrl)).eligible
-		: z.array(IdSchema).parse([...new Set(requested)]);
-	if (!ids.length) {
-		throw new Error('Empty selection');
-	}
-	const textOnly = options.withoutFonts ?? false;
-	const out = options.out ?? (textOnly ? 'review' : 'dist');
-	await downloadPackages(ids, { out, textOnly });
-	return { families: ids.length, directory: out };
-}
 
 export async function cli(...args: string[]) {
 	let result: unknown;
@@ -46,11 +18,17 @@ export async function cli(...args: string[]) {
 		.configureOutput({ writeOut: write, writeErr: write });
 
 	program
-		.command('build [ids...]')
-		.description('Download verified CSS and WOFF2 into a new directory')
+		.command('build [inputs...]')
+		.description(
+			'Build packages from registry IDs, a local source directory or a pinned tree',
+		)
 		.option('--all', 'select the eligible catalog instead of family IDs')
-		.option('--out <directory>', 'output directory (default: dist or review)')
-		.option('--without-fonts', 'generate review files from manifests only')
+		.option(
+			'--from <directory>',
+			'rebuild from a package tree and its inventories',
+		)
+		.option('--offline', 'with --from, use only local and cached fonts')
+		.option('--out <directory>', 'new output directory', 'dist')
 		.action(async (ids: string[], options: BuildOptions) => {
 			result = await build(ids, options);
 		});
@@ -58,16 +36,22 @@ export async function cli(...args: string[]) {
 	program
 		.command('inspect <font-file>')
 		.description('Inspect a local font')
-		.action(async (file: string) => {
-			const { inspect } = await import('./sources');
-			result = await inspect(file);
+		.option('--json', 'print full inspection data (default when piped)')
+		.action(async (file: string, { json }: { json?: boolean }) => {
+			const { inspect, formatInspection } = await import(
+				'./commands/inspect.ts'
+			);
+			const font = await inspect(file);
+			result = process.stdout.isTTY && !json ? formatInspection(font) : font;
 		});
 
 	program
-		.command('verify <source-directory>')
-		.description('Check a local sources/<id> submission')
-		.action(async (directory: string) => {
-			const { verify } = await import('./sources');
+		.command('verify [directory]')
+		.description(
+			'Check a source submission or complete package tree (default: current directory)',
+		)
+		.action(async (directory = '.') => {
+			const { verify } = await import('./commands/verify.ts');
 			result = await verify(directory);
 		});
 

@@ -108,9 +108,6 @@ const writeFamily = async (
 			directory,
 		},
 		sourceModified: lastChanged.date,
-		classifications: Array.from(
-			new Set(sourceMetadata.classifications),
-		).toSorted(compareStrings),
 		tags: Array.from(new Set(sourceMetadata.tags)).toSorted(compareStrings),
 		languages: [...languages].toSorted(compareStrings),
 		sources,

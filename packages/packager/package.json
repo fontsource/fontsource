@@ -9,6 +9,7 @@
 		"./download": "./src/download.ts",
 		"./identity": "./src/identity.ts",
 		"./replay": "./src/replay.ts",
+		"./submission": "./src/submission.ts",
 		"./storage": "./src/storage.ts"
 	},
 	"scripts": {

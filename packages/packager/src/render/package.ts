@@ -7,6 +7,7 @@ import type { FontBuildResult } from '@fontsource-utils/core';
 import { renderCSSAssets } from '@fontsource-utils/core/css';
 import {
 	describePackage,
+	type PackageFamily,
 	type PackageMetadata,
 } from '@fontsource-utils/registry/package-metadata';
 import {
@@ -15,7 +16,6 @@ import {
 	PackageOutputSchema,
 } from '@fontsource-utils/registry/package-output';
 import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
-import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
 
 import { packageSass } from './sass.ts';
 
@@ -202,7 +202,7 @@ export async function writeAssets(
 
 export async function writePackage(
 	directory: string,
-	family: RegistryFamilyDetail,
+	family: PackageFamily,
 	result: FontBuildResult,
 	variable: boolean,
 	prepared?: Pick<PreparedArtifact, 'artifact' | 'files'> & {
