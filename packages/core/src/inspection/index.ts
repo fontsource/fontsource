@@ -60,7 +60,7 @@ export const summarizeFont = (font: FontInspection) => ({
 	outline: outlineKind(font.tables),
 	colorTables: font.tables
 		.filter((table) => COLOR_TABLES.has(table))
-		.toSorted(),
+		.sort(),
 });
 export const fontSupportsStyle = (
 	font: Pick<FontInspection, 'style' | 'axes'>,
