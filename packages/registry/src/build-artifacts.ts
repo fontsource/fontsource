@@ -7,6 +7,7 @@ import { createFontContext, type FontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
 
 import { fetchFamilyCatalog } from './artifact-catalog.ts';
+import { ArtifactConflict, createUploader } from './artifacts/storage.ts';
 import {
 	type BuildInputs,
 	loadBuildSnapshot,
@@ -169,18 +170,30 @@ async function prepareFamily(
 			throw new FamilyArtifactError(`${id}: artifact identity mismatch`);
 		}
 
-		for (const file of manifest.files) {
-			const bytes = await readFile(join(directory, file.path));
-			if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
-				throw new FamilyArtifactError(
-					`${id}: artifact integrity mismatch for ${file.path}`,
-				);
-			}
-			await upload?.(
-				`${prefix}/${file.path}`,
-				bytes,
-				file.path.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2',
+		// Bound both file buffers and R2 requests. Drain the batch before an
+		// error can return control to the next family or a retry.
+		for (let i = 0; i < manifest.files.length; i += 8) {
+			const results = await Promise.allSettled(
+				manifest.files.slice(i, i + 8).map(async (file) => {
+					const bytes = await readFile(join(directory, file.path));
+					if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
+						throw new FamilyArtifactError(
+							`${id}: artifact integrity mismatch for ${file.path}`,
+						);
+					}
+					await upload?.(
+						`${prefix}/${file.path}`,
+						bytes,
+						file.path.endsWith('.css')
+							? 'text/css; charset=utf-8'
+							: 'font/woff2',
+					);
+				}),
 			);
+			const failure = results.find((result) => result.status === 'rejected');
+			if (failure) {
+				throw failure.reason;
+			}
 		}
 
 		// Publish the manifest only after verifying all its files.
@@ -262,7 +275,13 @@ export async function buildArtifacts(
 					await writeFile(path, artifactJson(artifact));
 				}
 			} catch (error) {
-				if (!(error instanceof FamilyArtifactError) || ids.length === 1) {
+				if (
+					ids.length === 1 ||
+					!(
+						error instanceof FamilyArtifactError ||
+						error instanceof ArtifactConflict
+					)
+				) {
 					throw error;
 				}
 				consola.error(error);
@@ -283,88 +302,4 @@ export async function buildArtifacts(
 	}
 
 	return completed;
-}
-
-async function createUploader() {
-	const { S3Client, HeadObjectCommand, PutObjectCommand, S3ServiceException } =
-		await import('@aws-sdk/client-s3');
-	const required = (name: string) => {
-		const value = process.env[name];
-		if (!value) {
-			throw new Error(`Missing environment variable ${name}`);
-		}
-		return value;
-	};
-	const client = new S3Client({
-		endpoint: required('R2_S3_ENDPOINT'),
-		region: 'auto',
-		credentials: {
-			accessKeyId: required('R2_ACCESS_KEY_ID'),
-			secretAccessKey: required('R2_SECRET_ACCESS_KEY'),
-		},
-		requestChecksumCalculation: 'WHEN_REQUIRED',
-	});
-	const head = async (key: string) => {
-		try {
-			return await client.send(
-				new HeadObjectCommand({ Bucket: 'fontsource-artifacts', Key: key }),
-			);
-		} catch (error) {
-			if (
-				!(
-					error instanceof S3ServiceException &&
-					error.$metadata.httpStatusCode === 404
-				)
-			) {
-				throw error;
-			}
-			return undefined;
-		}
-	};
-	const upload = async (key: string, body: Uint8Array, contentType: string) => {
-		const target = { Bucket: 'fontsource-artifacts', Key: key };
-		const checksum = sha256(body);
-		const existing = await head(key);
-		if (existing) {
-			if (
-				existing.ContentLength !== body.byteLength ||
-				existing.Metadata?.sha256 !== checksum
-			) {
-				throw new FamilyArtifactError(
-					`Existing artifact does not match ${key}`,
-				);
-			}
-			return;
-		}
-		await client.send(
-			new PutObjectCommand({
-				...target,
-				Body: body,
-				ContentType: contentType,
-				Metadata: { sha256: checksum },
-				CacheControl: 'public, max-age=31536000, immutable',
-			}),
-		);
-	};
-	return {
-		upload,
-		async complete(family: BuildInputs['families'][number], artifact: string) {
-			// A manifest is written last, only after every immutable object is verified.
-			for (const kind of ['static', 'variable'] as const) {
-				if (!family.distribution[kind]) {
-					continue;
-				}
-				const manifest = await head(
-					`${preparedArtifactPrefix(family.id, kind, artifact)}/manifest.json`,
-				);
-				if (
-					!manifest?.ContentLength ||
-					!/^[0-9a-f]{64}$/.test(manifest.Metadata?.sha256 ?? '')
-				) {
-					return false;
-				}
-			}
-			return true;
-		},
-	};
 }
