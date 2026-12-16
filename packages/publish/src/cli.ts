@@ -1,8 +1,11 @@
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { stage } from '@fontsource-utils/packager/storage';
+
 import { publishApproved } from './publish.ts';
-import { prepareRelease, reviewRelease } from './release.ts';
+import { prepareRelease } from './release.ts';
+import { verifyRelease } from './tarball.ts';
 
 const usage = `pnpm fonts:publish --dry-run --font-files DIR [--out release] [--channel rc|stable] [--fonts id,id] [--expect-revision SHA | --packages DIR --offline] [--cache DIR]
 pnpm fonts:publish --dry-run --from DIR [--offline] [--out TEXT_DIR]
@@ -83,7 +86,9 @@ export async function publish(args: string[]) {
 		if (allowStable || channel || approveRelease || approveSelection) {
 			throw new Error(usage);
 		}
-		const release = await reviewRelease(root, out);
+		const release = out
+			? await stage(out, (text) => verifyRelease(root, undefined, text))
+			: await verifyRelease(root);
 		console.log(
 			`Verified ${release.changed.length} packages offline. Release SHA-256: ${release.releaseDigest}`,
 		);

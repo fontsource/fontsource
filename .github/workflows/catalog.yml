@@ -6,7 +6,7 @@ on:
     paths:
       - 'registry/data/**'
       - 'packages/registry/src/**'
-      - 'packages/cli/src/scripts/**'
+      - 'packages/registry/scripts/**'
       - 'packages/registry/package.json'
       - 'packages/core/src/**'
       - 'packages/core/package.json'
@@ -89,13 +89,13 @@ jobs:
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         if: *sync-sources
       - run: |
-          pnpm --filter '@fontsource-utils/cli...' install --frozen-lockfile
+          pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
           pnpm --filter '@fontsource-utils/core' build
         if: *sync-sources
 
       - name: Update changed families
         if: env.UPDATE == 'font-files'
-        run: pnpm fonts:registry sync "$RUNNER_TEMP/font-files" --sparse
+        run: pnpm --dir packages/registry run check-font-files --write "$RUNNER_TEMP/font-files" --sparse
 
       - name: Sync all providers
         if: env.UPDATE == 'sync'
@@ -117,7 +117,7 @@ jobs:
             inputs+=("$repo" "$(git -C "$repo" rev-parse HEAD)")
           done
           REGISTRY_SYNC_SUMMARY="$GITHUB_STEP_SUMMARY" \
-            pnpm fonts:registry generate "${inputs[@]}"
+            pnpm --dir packages/registry run generate "${inputs[@]}"
 
       - name: Commit registry snapshot
         if: *sync-sources
@@ -159,7 +159,7 @@ jobs:
             git fetch --depth=1 origin "$base"
             if ! git diff --quiet "$base" HEAD -- \
               packages/core/{src,package.json,tsdown.config.ts} mise.toml pnpm-{lock,workspace}.yaml \
-              registry/data packages/registry/src packages/registry/package.json; then
+              registry/data packages/registry/src packages/registry/scripts packages/registry/package.json; then
               revision=$code
             fi
           fi
@@ -198,7 +198,7 @@ jobs:
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - &install
         run: |
-          pnpm --filter '@fontsource-utils/cli...' --filter api install --frozen-lockfile
+          pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
           pnpm --filter '@fontsource-utils/core' build
 
       - name: Stage snapshot and select affected families
@@ -209,7 +209,7 @@ jobs:
           REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
           REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
           BASE: ${{ needs.sync.outputs.base }}
-        run: pnpm fonts:registry archive --stage --base "$BASE" ${{ needs.sync.outputs.full && '--full' || '' }}
+        run: pnpm --dir packages/registry run archive --stage --base "$BASE" ${{ needs.sync.outputs.full && '--full' || '' }}
 
       - name: Plan maintenance builds
         id: manual
@@ -219,7 +219,7 @@ jobs:
           FONT_IDS: ${{ inputs.fonts }}
         run: |
           read -ra fonts <<< "$FONT_IDS"
-          matrix=$(pnpm --silent fonts:artifacts plan "$REVISION" -- "${fonts[@]}")
+          matrix=$(pnpm --silent --dir packages/registry run plan-artifacts "$REVISION" "${fonts[@]}")
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   build:
@@ -274,7 +274,7 @@ jobs:
             args+=(--stage "$RUNNER_TEMP/shard-${{ matrix.shard }}.json")
           fi
 
-          pnpm fonts:artifacts build "${args[@]}" -- "${fonts[@]}"
+          pnpm --dir packages/registry run build-artifacts "${args[@]}" -- "${fonts[@]}"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: env.UPDATE != 'artifacts'
@@ -322,7 +322,7 @@ jobs:
       - *install
 
       - name: Verify packages and prepare search records
-        run: pnpm --silent fonts:search build font-files/metadata > "$RUNNER_TEMP/records.json"
+        run: pnpm --silent --dir packages/registry run search "$GITHUB_WORKSPACE/font-files/metadata" > "$RUNNER_TEMP/records.json"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.build.result == 'success'
@@ -336,7 +336,7 @@ jobs:
         if: needs.archive.result == 'success'
         env: *archive-env
         run: |
-          pnpm fonts:registry archive \
+          pnpm --dir packages/registry run archive \
             --promote "$RUNNER_TEMP/pointers" --base "$BASE" ${{ needs.sync.outputs.full && '--full' || '' }}
 
       - name: Check the live revision before refreshing readers
@@ -359,7 +359,7 @@ jobs:
       - name: Replace search records
         env:
           ALGOLIA_ADMIN_KEY: ${{ secrets.ALGOLIA_ADMIN_KEY }}
-        run: pnpm fonts:search publish "$RUNNER_TEMP/records.json"
+        run: pnpm --dir packages/registry run search --publish "$RUNNER_TEMP/records.json"
 
       - name: Invalidate cached search results
         working-directory: api

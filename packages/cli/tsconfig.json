@@ -2,7 +2,7 @@
 	"include": ["src"],
 	"compilerOptions": {
 		"target": "esnext",
-		"lib": ["es2025", "dom"],
+		"lib": ["es2023", "dom"],
 		"moduleDetection": "force",
 		"module": "preserve",
 		"moduleResolution": "bundler",

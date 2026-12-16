@@ -51,7 +51,7 @@ const Package = z.object({
 const kinds = ['static', 'variable'] as const;
 
 type ReplayOptions =
-	| { from: string; textOnly: true }
+	| { from: string; textOnly: boolean }
 	| { from: string; out: string; cache?: string; offline?: boolean };
 
 export async function localIds(root: string) {
@@ -217,14 +217,27 @@ export async function replayPackage(
 				throw new Error(`${pkg.name}: stale ${filename}`);
 			}
 		}
-		const expected = assets.map(({ filename }) => filename).sort();
-		if (!isDeepStrictEqual(expected, await filesAt(source, true))) {
+		const expected = assets.map(({ filename }) => filename);
+		if (!options.textOnly) {
+			const fonts = Object.entries(inventory.files);
+			await forEachConcurrent(fonts, async ([filename, ref]) => {
+				await readLocalObject(join(source, filename), ref);
+			});
+			expected.push(...Object.keys(inventory.files));
+		}
+		if (
+			!isDeepStrictEqual(
+				expected.sort(),
+				await filesAt(source, options.textOnly),
+			)
+		) {
 			throw new Error(`Wrong package file set: ${source}`);
 		}
 	}
 	return {
 		metadata,
 		sourceModified: manifest.sourceModified,
+		inventory,
 		hash,
 		artifact: inventory.artifact,
 	};

@@ -64,8 +64,8 @@ jobs:
       - name: Setup
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
-      - name: Install maintainer dependencies
-        run: pnpm --filter '@fontsource-utils/cli...' install --frozen-lockfile
+      - name: Install publisher dependencies and shared API schemas
+        run: pnpm --filter '@fontsource-utils/publish...' --filter api install --frozen-lockfile
 
       - name: Build the font processor
         run: pnpm --filter '@fontsource-utils/core' build
@@ -75,9 +75,9 @@ jobs:
           FONT_IDS: ${{ inputs.fonts }}
           REVISION: ${{ inputs.revision }}
         run: |
-          args=(--channel ${{ inputs.rc && 'rc' || 'stable' }})
+          args=(--dry-run --channel ${{ inputs.rc && 'rc' || 'stable' }})
           if [[ -n "$REVISION" ]]; then args+=(--expect-revision "$REVISION"); fi
-          pnpm fonts:packages prepare "${args[@]}" --font-files "$GITHUB_WORKSPACE/.font-files" \
+          pnpm fonts:publish "${args[@]}" --font-files "$GITHUB_WORKSPACE/.font-files" \
             --out "$RUNNER_TEMP/font-release" --fonts "$FONT_IDS"
 
       - name: Upload verified packages

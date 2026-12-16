@@ -34,4 +34,4 @@ jobs:
       - name: Check
         run: |
           pnpm --filter '@fontsource-utils/core' build
-          pnpm fonts:registry check "$GITHUB_WORKSPACE/font-files"
+          pnpm --dir packages/registry run check-font-files "$GITHUB_WORKSPACE/font-files"
