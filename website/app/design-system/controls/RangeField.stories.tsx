@@ -1,0 +1,96 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
+
+import { RangeField } from './RangeField';
+
+const meta = {
+	parameters: {
+		docs: {
+			description: {
+				component:
+					'Use editor for family typography, compact for specimen and export controls, and inline for the browse toolbar. The feature supplies units, limits and valid steps. Use fixed for a single valid value and disabled for a temporarily unavailable control.',
+			},
+		},
+	},
+	component: RangeField,
+	tags: ['autodocs'],
+	decorators: [
+		(Story) => (
+			<div style={{ maxWidth: 380 }}>
+				<Story />
+			</div>
+		),
+	],
+	args: {
+		label: 'Font size',
+		unit: 'px',
+		min: 8,
+		max: 300,
+		step: 1,
+		value: 72,
+		variant: 'editor',
+		disabled: false,
+		fixed: false,
+		onChange: () => {},
+	},
+	argTypes: {
+		variant: { control: 'radio', options: ['editor', 'inline', 'compact'] },
+	},
+	render: function Field(args) {
+		const [, update] = useArgs();
+		return (
+			<RangeField
+				{...args}
+				onChange={(value) => {
+					update({ value });
+				}}
+			/>
+		);
+	},
+} satisfies Meta<typeof RangeField>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Editor: Story = {};
+export const Compact: Story = { args: { variant: 'compact' } };
+export const Inline: Story = {
+	args: {
+		variant: 'inline',
+		label: 'Preview font size',
+		value: 32,
+		min: 0,
+		max: 100,
+	},
+};
+export const Fractional: Story = {
+	args: {
+		label: 'Letter spacing',
+		value: 1.5,
+		min: -10,
+		max: 40,
+		step: 0.5,
+		description: 'Changes the space between characters.',
+	},
+};
+export const Discrete: Story = {
+	args: {
+		label: 'Weight',
+		tag: 'wght',
+		value: 400,
+		min: 300,
+		max: 700,
+		unit: '',
+		restrictToMarks: true,
+		marks: [{ value: 300 }, { value: 400 }, { value: 700 }],
+	},
+};
+export const Disabled: Story = { args: { variant: 'compact', disabled: true } };
+export const Fixed: Story = {
+	args: {
+		fixed: true,
+		label: 'Weight',
+		value: 400,
+		min: 400,
+		max: 400,
+		unit: '',
+	},
+};

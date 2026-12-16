@@ -1,0 +1,126 @@
+.fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.fieldset legend {
+	margin-bottom: 4px;
+	color: inherit;
+	font-size: 1rem;
+	font-weight: 650;
+	line-height: 1.25;
+}
+
+.choices {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	margin-top: 4px;
+	gap: 0;
+
+	:global(.mantine-Radio-body),
+	:global(.mantine-Checkbox-body) {
+		align-items: center;
+	}
+	:global(.mantine-Radio-labelWrapper),
+	:global(.mantine-Checkbox-labelWrapper) {
+		flex: 1;
+	}
+	label {
+		display: flex;
+		align-items: center;
+		min-height: 40px;
+		font-size: 0.9375rem;
+		cursor: pointer;
+	}
+	:global(.mantine-Checkbox-labelWrapper) {
+		position: relative;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 12px;
+		label {
+			flex: 1;
+
+			/* Clicking the format description selects that format too. */
+			&::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+			}
+		}
+	}
+	:global(.mantine-Checkbox-description) {
+		margin-inline-start: auto;
+		text-align: end;
+		padding: 0;
+		font-size: 0.875rem;
+	}
+}
+
+.chips legend {
+	margin-bottom: 10px;
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.chips > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+}
+
+.selectionHelp {
+	max-width: 62ch;
+	color: var(--fs-muted);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.selectionHelp {
+	margin: -3px 0 10px;
+}
+
+.chips label {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 44px;
+	padding: 8px 11px;
+	border: 1px solid var(--fs-line);
+	border-radius: 4px;
+	font-size: 14px;
+	line-height: 1.3;
+	cursor: pointer;
+}
+
+.chips label:has(input:checked) {
+	border-color: var(--mantine-color-purple-0);
+	background: light-dark(#f5f7f9, #121b31);
+}
+
+.chips input {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: var(--mantine-color-purple-0);
+}
+
+.chips input:disabled {
+	cursor: not-allowed;
+}
+
+.chips label:has(input:disabled) {
+	cursor: default;
+}
+
+.chips input:focus-visible {
+	outline: 2px solid var(--fs-accent);
+	outline-offset: 2px;
+}
+@media (pointer: coarse) {
+	.choices label {
+		min-height: 44px;
+	}
+}

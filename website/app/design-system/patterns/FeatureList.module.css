@@ -1,0 +1,79 @@
+.featureLabel code {
+	color: var(--fs-muted);
+	font-family: var(--mantine-font-family-monospace);
+	font-size: var(--fs-type-micro);
+}
+.featureList {
+	min-width: 0;
+	display: grid;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.featureList li + li {
+	border-top: 1px solid var(--fs-line);
+}
+
+.featureControl {
+	margin-inline: -8px;
+	padding: 14px 8px;
+	border-radius: var(--mantine-radius-sm);
+	transition: background-color 120ms ease;
+}
+
+.featureControl:hover,
+.featureControl:focus-within {
+	background: var(--fs-selection);
+}
+
+.featureSwitchBody {
+	width: 100%;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: start;
+	gap: 16px;
+	cursor: pointer;
+}
+
+.featureSwitchTrack {
+	margin-block-start: 2px;
+}
+
+.featureText {
+	min-width: 0;
+}
+
+.featureLabel {
+	min-width: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: baseline;
+	column-gap: 8px;
+}
+
+.featureLabel strong {
+	font-size: var(--fs-type-control);
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+
+.featureDescription {
+	margin-top: 3px;
+	color: var(--fs-muted);
+	font-size: var(--fs-type-micro);
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+	.featureControl {
+		min-height: 48px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.featureControl {
+		transition: none;
+	}
+}

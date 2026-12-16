@@ -1,0 +1,226 @@
+.rangeControl {
+	min-width: 0;
+	display: grid;
+	gap: 8px;
+}
+
+.rangeHeading {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 4px 16px;
+}
+
+.rangeHeading > .controlDescription {
+	grid-column: 1 / -1;
+	max-width: none;
+	margin: 0;
+}
+
+.rangeLabel {
+	min-width: 0;
+	display: flex;
+	align-items: baseline;
+	gap: 7px;
+}
+
+.rangeHeading label,
+.rangeLabel > span {
+	color: var(--fs-ink-soft);
+	font-size: var(--fs-type-control);
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+
+.rangeHeading code {
+	color: var(--fs-muted);
+	font-family: var(--mantine-font-family-monospace);
+	font-size: var(--fs-type-micro);
+}
+
+.numberControl {
+	width: 82px;
+	flex: 0 0 auto;
+}
+
+.fixedValue {
+	min-width: 82px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	padding: 7px 9px;
+	color: var(--fs-muted);
+	font-family: var(--mantine-font-family-monospace);
+	font-size: var(--fs-type-label);
+	font-variant-numeric: tabular-nums;
+}
+
+.numberInput {
+	min-width: 0;
+	width: 100%;
+	min-height: 32px;
+	padding-inline: 9px;
+	border: 1px solid var(--fs-strong-line);
+	border-radius: var(--mantine-radius-sm);
+	color: var(--fs-ink);
+	background: var(--fs-surface);
+	font-family: var(--mantine-font-family-monospace);
+	font-size: var(--fs-type-label);
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	transition:
+		border-color 120ms ease,
+		outline-color 120ms ease,
+		background-color 120ms ease;
+}
+
+.numberInput:focus-visible {
+	border-color: var(--fs-accent);
+	background: var(--fs-surface);
+	outline: 2px solid color-mix(in srgb, var(--fs-accent) 24%, transparent);
+	outline-offset: 1px;
+}
+
+.controlDescription {
+	max-width: 36ch;
+	margin-top: 3px;
+	color: var(--fs-muted);
+	font-size: var(--fs-type-micro);
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.sliderGroup {
+	min-width: 0;
+	display: grid;
+	gap: 1px;
+}
+
+.slider {
+	margin-inline: 4px;
+	padding-block: 8px;
+}
+
+.slider :global(.mantine-Slider-track) {
+	border-radius: 999px;
+	background: var(--fs-track);
+}
+
+.slider :global(.mantine-Slider-thumb) {
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	transition: none;
+}
+
+.slider :global(.mantine-Slider-thumb)::after {
+	content: "";
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--fs-accent);
+	border-radius: 999px;
+	background: var(--fs-surface);
+	transition:
+		background-color 120ms ease,
+		box-shadow 120ms ease;
+}
+
+.slider:hover :global(.mantine-Slider-thumb),
+.slider :global(.mantine-Slider-thumb:focus-visible) {
+	box-shadow: none;
+}
+
+.slider:hover :global(.mantine-Slider-thumb)::after,
+.slider :global(.mantine-Slider-thumb:focus-visible)::after {
+	background: var(--fs-selection);
+	box-shadow: 0 2px 7px color-mix(in srgb, var(--fs-ink) 18%, transparent);
+}
+
+.slider :global(.mantine-Slider-mark) {
+	display: none;
+}
+
+.sliderBar {
+	background: var(--fs-accent);
+}
+
+.rangeBounds {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-block-start: 8px;
+	margin-inline: 3px;
+	color: var(--fs-muted);
+	font-family: var(--mantine-font-family-monospace);
+	font-size: var(--fs-type-micro);
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+@media (pointer: coarse) {
+	.numberControl {
+		width: 96px;
+	}
+
+	.numberInput {
+		min-height: 48px;
+		font-size: 1rem;
+	}
+
+	.slider {
+		--slider-thumb-size: 44px !important;
+
+		padding-block: 16px;
+	}
+
+	.rangeBounds {
+		margin-block-start: 12px;
+	}
+}
+
+.rangeControl[data-disabled] {
+	opacity: 0.65;
+}
+.rangeControl[data-variant="compact"] {
+	flex: 1;
+	gap: 4px;
+	.rangeHeading {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 4px;
+	}
+	.rangeLabel > span {
+		font-size: 0.9375rem;
+		font-weight: 550;
+	}
+	.fixedValue {
+		min-width: 0;
+		padding: 0;
+		font: inherit;
+		white-space: nowrap;
+	}
+}
+.rangeControl[data-variant="inline"] {
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	.rangeLabel {
+		display: none;
+	}
+	.rangeHeading {
+		display: block;
+	}
+	.fixedValue {
+		min-width: 52px;
+		padding: 0;
+		font: inherit;
+		justify-content: start;
+		color: inherit;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.numberInput,
+	.slider :global(.mantine-Slider-thumb)::after {
+		transition: none;
+	}
+}
