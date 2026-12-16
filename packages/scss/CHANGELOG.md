@@ -5,6 +5,8 @@
 
 ### ⚠ BREAKING CHANGES
 
+Support upcoming Fontsource v6 format. No changes apply to v5 consumers.
+
 * **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762))
 
 ### Features
