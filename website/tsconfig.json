@@ -1,5 +1,7 @@
 {
 	"include": [
+		".storybook/**/*.ts",
+		".storybook/**/*.tsx",
 		".react-router/types/**/*",
 		"../packages/core/src/**/*.ts",
 		"**/*.ts",
