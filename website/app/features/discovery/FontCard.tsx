@@ -1,6 +1,7 @@
 import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
 import { Button, Group, Text } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
+import type { Ref } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { Skeleton } from '@/components/Skeleton';
@@ -72,7 +73,6 @@ const FontCard = ({
 	size,
 	eagerStylesheet = false,
 }: FontCardProps) => {
-	const location = useLocation();
 	// Some families publish only a variable package; use its matching CSS and family.
 	const stylesheetHref = websitePreviewHref(font.id, font.variable);
 	const { ref, entry } = useIntersection<HTMLDivElement>({
@@ -90,7 +90,6 @@ const FontCard = ({
 		loadFallback: (signal) =>
 			loadRegistryCardFont(font.id, fallbackFamily, signal),
 	});
-	const previewFailed = previewStatus === 'unavailable';
 
 	const sampleLanguage =
 		languages?.find((language) => language.id === previewLanguageId) ??
@@ -101,8 +100,59 @@ const FontCard = ({
 			: getFontFamilyStack(font, font.variable, font);
 
 	return (
+		<FontCardView
+			{...{
+				font,
+				layout,
+				previewHeight,
+				size,
+				selectedPreviewText,
+				previewLanguageId,
+				previewText,
+				previewStatus,
+				fontFamily,
+				sampleLanguage,
+				ref,
+			}}
+			stylesheetHref={eagerStylesheet ? stylesheetHref : undefined}
+		/>
+	);
+};
+
+export function FontCardView({
+	font,
+	layout = 'grid',
+	size,
+	previewHeight,
+	selectedPreviewText,
+	previewLanguageId,
+	previewText,
+	previewStatus,
+	fontFamily,
+	sampleLanguage,
+	ref,
+	stylesheetHref,
+}: Pick<
+	FontCardProps,
+	| 'size'
+	| 'layout'
+	| 'previewHeight'
+	| 'selectedPreviewText'
+	| 'previewLanguageId'
+> & {
+	font: Pick<FontSummary, 'family' | 'id' | 'variable'>;
+	previewText: string;
+	previewStatus: ReturnType<typeof useFontPreview>;
+	fontFamily: string;
+	sampleLanguage?: ListRegistryLanguagesResponse[number];
+	ref?: Ref<HTMLDivElement>;
+	stylesheetHref?: string;
+}) {
+	const location = useLocation();
+	const previewFailed = previewStatus === 'unavailable';
+	return (
 		<div className={classes.wrapper} data-layout={layout} ref={ref}>
-			{eagerStylesheet && (
+			{stylesheetHref && (
 				<link rel="preload" as="style" href={stylesheetHref} />
 			)}
 			<Link
@@ -165,6 +215,6 @@ const FontCard = ({
 			)}
 		</div>
 	);
-};
+}
 
 export { FontCard };

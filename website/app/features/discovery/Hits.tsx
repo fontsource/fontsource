@@ -90,9 +90,10 @@ interface LoadingPlaceholderProps {
 	previewHeight: number;
 }
 
-const getGridPreviewHeight = (size: number) => Math.ceil(size * 1.55 * 3);
+export const getGridPreviewHeight = (size: number) =>
+	Math.ceil(size * 1.55 * 3);
 
-const getRowClassName = (display: Display) =>
+export const getRowClassName = (display: Display) =>
 	display === 'list'
 		? `${classes['result-row']} ${classes['list-mode']}`
 		: classes['result-row'];
@@ -207,7 +208,10 @@ const HitPlaceholder = ({
 	</Box>
 );
 
-const LoadingRow = ({ display, previewHeight }: LoadingPlaceholderProps) => (
+export const LoadingRow = ({
+	display,
+	previewHeight,
+}: LoadingPlaceholderProps) => (
 	<div className={getRowClassName(display)} aria-hidden="true">
 		{loadingPlaceholderKeys.map((key) => (
 			<HitPlaceholder
@@ -219,6 +223,36 @@ const LoadingRow = ({ display, previewHeight }: LoadingPlaceholderProps) => (
 	</div>
 );
 
+export const SearchFailure = ({ refresh }: { refresh: () => void }) => (
+	<Box px={4} py={24} role="alert">
+		<Stack align="flex-start" gap="xs">
+			<Text fw={600}>Font results could not load.</Text>
+			<Text c="dimmed">
+				We could not reach the font search service. Check your connection, then
+				try again.
+			</Text>
+			<Button onClick={() => refresh()} size="sm">
+				Try again
+			</Button>
+		</Stack>
+	</Box>
+);
+
+export const EmptyResults = ({
+	collectionMessage,
+	hasQuery,
+	hasActiveFilters,
+}: {
+	collectionMessage?: string;
+	hasQuery: boolean;
+	hasActiveFilters: boolean;
+}) => (
+	<Box>
+		<Text aria-atomic="true" role="status">
+			{getNoResultsMessage(collectionMessage, hasQuery, hasActiveFilters)}
+		</Text>
+	</Box>
+);
 const InfiniteHits = observer((props: InfiniteHitsProps) => {
 	const { state$, languages } = props;
 	const collectionsStore = useCollectionsStore();
@@ -396,20 +430,7 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 		return unsubscribe;
 	}, [state$.preview, state$.language]);
 
-	const searchError = status === 'error' && (
-		<Box px={4} py={24} role="alert">
-			<Stack align="flex-start" gap="xs">
-				<Text fw={600}>Font results could not load.</Text>
-				<Text c="dimmed">
-					We could not reach the font search service. Check your connection,
-					then try again.
-				</Text>
-				<Button onClick={() => refresh()} size="sm">
-					Try again
-				</Button>
-			</Stack>
-		</Box>
-	);
+	const searchError = status === 'error' && <SearchFailure refresh={refresh} />;
 	if (searchError && items.length === 0) {
 		return searchError;
 	}
@@ -418,11 +439,7 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 	// when no hits have been returned yet.
 	if (status !== 'error' && !results.__isArtificial && results.nbHits === 0) {
 		return (
-			<Box>
-				<Text aria-atomic="true" role="status">
-					{getNoResultsMessage(collectionMessage, hasQuery, hasActiveFilters)}
-				</Text>
-			</Box>
+			<EmptyResults {...{ collectionMessage, hasQuery, hasActiveFilters }} />
 		);
 	}
 

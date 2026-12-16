@@ -1,7 +1,8 @@
-/* SideSlider */
-
 .wrapper {
 	padding: 0 30px;
+	& > div {
+		width: 100%;
+	}
 	min-height: 54px;
 
 	border-radius: 0 4px 0 0;
@@ -12,17 +13,4 @@
 	&:focus-within {
 		border-color: var(--mantine-color-purple);
 	}
-}
-
-.value {
-	flex: 0 0 auto;
-	min-width: 52px;
-}
-
-.slider {
-	padding-inline: 0;
-}
-
-.bar {
-	background-color: var(--mantine-color-purple-0);
 }
