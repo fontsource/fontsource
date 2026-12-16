@@ -1,5 +1,16 @@
 # @fontsource-utils/scss
 
+## [0.3.0](https://github.com/fontsource/fontsource/compare/scss-v0.2.4...scss-v0.3.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762))
+
+### Features
+
+* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762)) ([56cabab](https://github.com/fontsource/fontsource/commit/56cabab30ab666ad52aa0a80c9ecaabf155e5f09))
+
 ## [0.2.4](https://github.com/fontsource/fontsource/compare/scss-v0.2.3...scss-v0.2.4) (2026-07-19)
 
 
