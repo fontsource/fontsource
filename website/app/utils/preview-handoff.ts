@@ -1,4 +1,12 @@
-import type { FamilyPreview } from './model';
+export interface FamilyPreview {
+	text: string;
+	size: number;
+	tracking: number;
+	alignment: 'start' | 'center' | 'end';
+	lineHeight: number;
+	axes: Record<string, number>;
+	features: Record<string, boolean>;
+}
 
 // The last chosen specimen stays in this tab, never in a URL or history entry.
 let search: { key: string; familyId: string; text?: string } | undefined;

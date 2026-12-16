@@ -16,13 +16,13 @@ import {
 } from 'react';
 import { useLocation } from 'react-router';
 
-import { readSearch } from '@/components/tools/preview';
 import {
 	getFontPreviewFamily,
 	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
 } from '@/utils/font-preview';
 import { getSupportedRegistryPreviewText } from '@/utils/language/language';
+import { readSearch } from '@/utils/preview-handoff';
 import {
 	clamp,
 	createPreviewEditorSetup,

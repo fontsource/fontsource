@@ -1,13 +1,11 @@
-import { Button, CopyButton, TextInput } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
+import { Button, CopyButton } from '@mantine/core';
 import { useMemo, useState } from 'react';
 
-import { formatFileSize } from '@/components/tools/utils';
-import type { Workbench } from '@/hooks/useFontWorkbench';
+import { SearchField } from '@/design-system/controls/SearchField';
+import { FeatureList } from '@/design-system/patterns/FeatureList';
 import { getAxisLabel } from '@/utils/font-labels';
 import {
 	enabledByDefaultFeatureTags,
-	getOpenTypeFeatureDescription,
 	getOpenTypeFeatureName,
 	getOpenTypeTags,
 	getPreviewFeatureTags,
@@ -16,6 +14,8 @@ import type { LoadedFont } from './fonts';
 import { LazyPanel } from './LazyPanel';
 import { Axis, Editor, Size, type Specimen, useSpecimen } from './Specimen';
 import classes from './Specimen.module.css';
+import type { Workbench } from './useFontWorkbench';
+import { formatFileSize } from './utils';
 
 function Features({ spec, features }: { spec: Specimen; features: string[] }) {
 	const [search, setSearch] = useState('');
@@ -26,35 +26,23 @@ function Features({ spec, features }: { spec: Specimen; features: string[] }) {
 	);
 	return (
 		<>
-			<TextInput
-				leftSection={<IconSearch size={16} />}
-				aria-label="Search OpenType features"
+			<SearchField
+				compact
+				label="Search OpenType features"
 				placeholder="Search by name or tag"
 				value={search}
-				onChange={(e) => setSearch(e.currentTarget.value)}
+				onChange={setSearch}
 			/>
 			<div className={classes.features}>
-				{filtered.map((tag) => (
-					<label key={tag}>
-						<input
-							type="checkbox"
-							checked={
-								spec.features[tag] ?? enabledByDefaultFeatureTags.has(tag)
-							}
-							onChange={(e) =>
-								spec.setFeatures({
-									...spec.features,
-									[tag]: e.currentTarget.checked,
-								})
-							}
-						/>
-						<span>
-							{getOpenTypeFeatureName(tag)}
-							<small>{getOpenTypeFeatureDescription(tag)}</small>
-						</span>
-						<code>{tag}</code>
-					</label>
-				))}
+				<FeatureList
+					tags={filtered}
+					isEnabled={(tag) =>
+						spec.features[tag] ?? enabledByDefaultFeatureTags.has(tag)
+					}
+					onChange={(tag, checked) =>
+						spec.setFeatures({ ...spec.features, [tag]: checked })
+					}
+				/>
 				{!filtered.length && <p>No matching features in this file.</p>}
 			</div>
 		</>
@@ -106,7 +94,17 @@ export function Inspect({
 	font: LoadedFont;
 	onSubset: (text: string) => void;
 	disabled: boolean;
-	workbench: Workbench;
+	workbench: Pick<
+		Workbench,
+		| 'preview'
+		| 'previewText'
+		| 'setPreview'
+		| 'editPreview'
+		| 'output'
+		| 'hasResults'
+		| 'characterError'
+		| 'single'
+	>;
 }) {
 	const spec = useSpecimen(font, workbench);
 	const [showDetails, setShowDetails] = useState(false);

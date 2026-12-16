@@ -6,8 +6,8 @@ import {
 	useMatch,
 } from 'react-router';
 
-import { loadCatalogFont } from '@/components/tools/catalog.server';
-import { FontWorkbench } from '@/components/tools/FontWorkbench';
+import { loadCatalogFont } from '@/features/font-tools/catalog.server';
+import { FontWorkbench } from '@/features/font-tools/FontWorkbench';
 import classes from '@/styles/global.module.css';
 
 export const loader = ({ request, url }: LoaderFunctionArgs) =>

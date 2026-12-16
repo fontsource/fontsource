@@ -1,18 +1,9 @@
 import type { FontFileFormat, FontInspection } from '@fontsource-utils/core';
 
+import type { FamilyPreview } from '@/utils/preview-handoff';
 import type { RegistrySource } from '@/utils/registry';
 
 export const MAX_PROJECT_BYTES = 250 * 1024 ** 2;
-
-export interface FamilyPreview {
-	text: string;
-	size: number;
-	tracking: number;
-	alignment: 'start' | 'center' | 'end';
-	lineHeight: number;
-	axes: Record<string, number>;
-	features: Record<string, boolean>;
-}
 
 export interface CatalogFont {
 	id: string;

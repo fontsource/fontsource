@@ -1,5 +1,4 @@
-import sampleUrl from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
-import { Alert, SegmentedControl, Select } from '@mantine/core';
+import { Alert } from '@mantine/core';
 import {
 	useElementSize,
 	useMergedRef,
@@ -12,22 +11,17 @@ import {
 	useCallback,
 	useId,
 	useLayoutEffect,
-	useMemo,
 	useRef,
-	useState,
 } from 'react';
 import { Link } from 'react-router';
 
-import { CarbonAd } from '@/components/CarbonAd';
-import { useCatalogFont } from '@/hooks/useCatalogFont';
-import { useFontWorkbench } from '@/hooks/useFontWorkbench';
-import { buildDuplicateFilenameLabels, FileList } from './FileList';
+import { FileList } from './FileList';
 import { FileUpload } from './FileUpload';
 import classes from './FontWorkbench.module.css';
-import { useFace } from './fonts';
 import { LazyPanel } from './LazyPanel';
-import type { CatalogRequest, FontToolPreset } from './model';
-import { formatFileSize } from './utils';
+import type { useCatalogFont } from './useCatalogFont';
+import type { Workbench } from './useFontWorkbench';
+import { ExportMode, SourceSelector } from './WorkbenchSelectors';
 
 // Either column can grow past the viewport. Keep room for the 24px inset
 // at both ends, and keep the active control in view if its column unpins.
@@ -46,16 +40,25 @@ function useStickyColumn<T extends HTMLElement>(viewportHeight: number) {
 	return { ref, sticky, focus: () => element.current?.focus() };
 }
 
-interface Props {
-	initialPreset?: FontToolPreset;
-	initial: CatalogRequest;
+export function WorkbenchView({
+	workbench,
+	face,
+	catalog,
+	example,
+	sampleStatus,
+	sponsor,
+	children,
+}: {
+	workbench: Workbench;
+	face: string | null | undefined;
+	catalog?: ReturnType<typeof useCatalogFont>;
+	example?: () => void;
+	sampleStatus?: 'loading' | 'failed';
+	sponsor?: ReactNode;
 	children: ReactNode;
-}
-
-export function FontWorkbench({ initialPreset, initial, children }: Props) {
-	const workbench = useFontWorkbench(initialPreset);
+}) {
+	const { opening, problem, retry } = catalog ?? {};
 	const {
-		hasResults,
 		readySources,
 		current,
 		sources,
@@ -63,8 +66,6 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 		setPreview,
 		isProcessing,
 		isInspecting,
-		preset: mode,
-		changeMode,
 	} = workbench;
 
 	// A forwarded ref replaces react-dropzone's own keyboard target.
@@ -77,23 +78,6 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 	const { height } = useViewportSize();
 	const sourceColumn = useStickyColumn<HTMLDivElement>(height);
 	const exportColumn = useStickyColumn<HTMLElement>(height);
-	const { opening, problem, retry, clearCatalog } = useCatalogFont(
-		initial,
-		workbench,
-	);
-	const duplicates = useMemo(
-		() => buildDuplicateFilenameLabels(readySources),
-		[readySources],
-	);
-	const face = useFace(current?.file);
-	const [sampleStatus, setSampleStatus] = useState<'loading' | 'failed'>();
-	const sampleRequest = useRef<AbortController | null>(null);
-	// History navigation can open a catalog font while the example is in flight.
-	useLayoutEffect(() => {
-		if (!opening) {
-			return () => sampleRequest.current?.abort();
-		}
-	}, [opening]);
 	const mounted = useMounted();
 	const disabled =
 		!mounted ||
@@ -111,37 +95,12 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 		}
 	}, [disabled, focusPicker]);
 
-	async function example() {
-		clearCatalog();
-		const request = new AbortController();
-		sampleRequest.current = request;
-		setSampleStatus('loading');
-		try {
-			const [response, { default: license }] = await Promise.all([
-				fetch(sampleUrl, { signal: request.signal }),
-				import('@fontsource-variable/ibm-plex-sans/LICENSE?raw'),
-			]);
-			if (!response.ok) {
-				throw new Error('Example unavailable');
-			}
-			const bytes = await response.blob();
-			if (!request.signal.aborted) {
-				await workbench.addFiles(
-					[new File([bytes], 'ibm-plex-sans-latin.woff2')],
-					{ family: 'IBM Plex Sans', license },
-				);
-			}
-			setSampleStatus(undefined);
-		} catch {
-			setSampleStatus(request.signal.aborted ? undefined : 'failed');
-		}
-	}
 	function subset(text: string) {
 		workbench.selectCharacters(text);
 		requestAnimationFrame(exportColumn.focus);
 	}
 	function remove() {
-		clearCatalog();
+		catalog?.clearCatalog();
 		workbench.clearAll();
 		requestAnimationFrame(focusPicker);
 	}
@@ -165,7 +124,7 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 								className={classes.link}
 								onClick={() => {
 									focusAfterCancel.current = true;
-									clearCatalog();
+									catalog?.clearCatalog();
 								}}
 								disabled={!mounted}
 							>
@@ -173,39 +132,12 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 							</button>
 						</div>
 					) : current ? (
-						readySources.length > 1 ? (
-							<div className={classes.batch}>
-								<h1>{readySources.length} fonts</h1>
-								<Select
-									aria-label="File to preview"
-									allowDeselect={false}
-									value={String(current.id)}
-									data={readySources.map((source) => ({
-										value: String(source.id),
-										label: source.file.name + (duplicates.get(source.id) ?? ''),
-									}))}
-									onChange={(id) => {
-										if (id !== null) {
-											setPreview({
-												id: Number(id),
-												size: preview.size,
-												text: preview.text,
-											});
-										}
-									}}
-								/>
-							</div>
-						) : (
-							<div className={classes.identity}>
-								<h1>
-									{current.registry?.family ?? current.inspection.familyName}
-								</h1>
-								<p>
-									{current.file.name}{' '}
-									<span>· {formatFileSize(current.file.size)}</span>
-								</p>
-							</div>
-						)
+						<SourceSelector
+							readySources={readySources}
+							current={current}
+							preview={preview}
+							setPreview={setPreview}
+						/>
 					) : (
 						<header className={classes.heading}>{children}</header>
 					)}
@@ -213,7 +145,7 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 						id={pickerId}
 						onDrop={(files) => {
 							if (!sources.length) {
-								clearCatalog();
+								catalog?.clearCatalog();
 							}
 							void workbench.addFiles(files);
 						}}
@@ -240,18 +172,20 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 							<IconLock size={16} aria-hidden />
 							Your files stay on this device.
 						</span>
-						<button
-							type="button"
-							disabled={disabled}
-							onClick={example}
-							className={classes.link}
-						>
-							{sampleStatus === 'failed'
-								? 'Couldn’t load the example. Try again'
-								: sampleStatus === 'loading'
-									? 'Opening…'
-									: 'Try an example'}
-						</button>
+						{example && (
+							<button
+								type="button"
+								disabled={disabled}
+								onClick={example}
+								className={classes.link}
+							>
+								{sampleStatus === 'failed'
+									? 'Couldn’t load the example. Try again'
+									: sampleStatus === 'loading'
+										? 'Opening…'
+										: 'Try an example'}
+							</button>
+						)}{' '}
 						<Link className={classes.link} to="/">
 							Browse fonts
 						</Link>
@@ -263,7 +197,7 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 						onRemove={(id) => {
 							workbench.removeSource(id);
 							if (sources.find((s) => s.id === id)?.registry) {
-								clearCatalog();
+								catalog?.clearCatalog();
 							}
 						}}
 						onClear={remove}
@@ -305,11 +239,7 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 					) : (
 						<p role="status">Loading preview…</p>
 					))}
-				<CarbonAd
-					key={`${sources.length}:${preview.id}:${mode}:${hasResults}`}
-					layout="horizontal"
-					slotClassName={classes.sponsor}
-				/>
+				{sponsor}
 			</div>
 			{current && (
 				<section
@@ -319,39 +249,56 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 					tabIndex={-1}
 					className={classes.export}
 				>
-					{!hasResults && (
-						<SegmentedControl<FontToolPreset>
-							fullWidth
-							value={mode}
-							aria-label="Export type"
-							disabled={disabled}
-							data={[
-								{ value: 'optimizer', label: 'Webfont' },
-								{ value: 'converter', label: 'Convert' },
-							]}
-							onChange={changeMode}
+					<WorkbenchExport
+						workbench={workbench}
+						disabled={disabled}
+						focus={exportColumn.focus}
+					>
+						<LazyPanel
+							name="export settings"
+							load={async () => (await import('./ExportPanel')).ExportPanel}
+							panelProps={{ workbench }}
 						/>
-					)}
-					<LazyPanel
-						name="export settings"
-						load={async () => (await import('./ExportPanel')).ExportPanel}
-						panelProps={{ workbench }}
-					/>
-					{hasResults && (
-						<button
-							type="button"
-							className={classes.link}
-							disabled={workbench.isCreatingZip}
-							onClick={() => {
-								changeMode(mode);
-								requestAnimationFrame(exportColumn.focus);
-							}}
-						>
-							Edit export settings
-						</button>
-					)}
+					</WorkbenchExport>
 				</section>
 			)}
 		</section>
+	);
+}
+
+export function WorkbenchExport({
+	workbench,
+	disabled,
+	focus,
+	children,
+}: {
+	workbench: Workbench;
+	disabled: boolean;
+	focus?: () => void;
+	children: ReactNode;
+}) {
+	const { hasResults, preset: mode, changeMode } = workbench;
+	return (
+		<>
+			{!hasResults && (
+				<ExportMode mode={mode} changeMode={changeMode} disabled={disabled} />
+			)}
+			{children}
+			{hasResults && (
+				<button
+					type="button"
+					className={classes.link}
+					disabled={workbench.isCreatingZip}
+					onClick={() => {
+						changeMode(mode);
+						if (focus) {
+							requestAnimationFrame(focus);
+						}
+					}}
+				>
+					Edit export settings
+				</button>
+			)}
+		</>
 	);
 }

@@ -1,99 +1,57 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { triggerBlobDownload } from '@/utils/download';
 import {
 	characterSelectionError,
 	defaultOutput,
 	type FontArtifact,
-	type FontOutputSettings,
 	type FontSourceEntry,
 	type FontToolPreset,
-	groupFamilies,
-	type InspectedSource,
 	MAX_PROJECT_BYTES,
-	resolvePreview,
 	selectedFormats,
-	type ToolPreview,
-} from '@/components/tools/model';
-import { triggerBlobDownload } from '@/utils/download';
-
-const isInspected = (source: FontSourceEntry): source is InspectedSource =>
-	source.inspection !== null;
-const defaultOutputs = () => ({
-	optimizer: defaultOutput('optimizer'),
-	converter: defaultOutput('converter'),
-});
+} from './model';
+import { useWorkbenchSession } from './useWorkbenchSession';
 
 export function useFontWorkbench(initialPreset?: FontToolPreset) {
 	const nextSourceId = useRef(0);
 	const stopRequested = useRef(false);
-	const [inputs, setInputs] = useState<FontSourceEntry[]>([]);
-	const [preview, setPreview] = useState<ToolPreview>({});
-	const [outputs, setOutputs] = useState(defaultOutputs);
-	const [preset, setPreset] = useState<FontToolPreset>(
-		initialPreset ?? 'optimizer',
-	);
-	const [isProcessing, setIsProcessing] = useState(false);
-	const [result, setResult] = useState<{
-		artifacts: FontArtifact[];
-		errors: Record<string, string>;
-	}>();
-	const [characterError, setCharacterError] = useState<string>();
-	const [projectError, setProjectError] = useState<string>();
-	const [projectNotice, setProjectNotice] = useState<string>();
+
+	const {
+		state,
+		setInputs,
+		setIsProcessing,
+		setOutputs,
+		setResult,
+		setCharacterError,
+		setProjectError,
+		setProjectNotice,
+		resetResults,
+	} = useWorkbenchSession(initialPreset);
+	const {
+		sources,
+		readySources,
+		isProcessing,
+		setPreview,
+		previewText,
+		single,
+		preset,
+		families,
+		artifacts,
+		output,
+		isInspecting,
+		changeMode,
+	} = state;
+	const packageOutput = preset === 'optimizer';
+
 	const [isCreatingZip, setIsCreatingZip] = useState(false);
 	const [isStopping, setIsStopping] = useState(false);
 	const [progress, setProgress] = useState({ value: 0, text: '' });
-	const packageOutput = preset === 'optimizer';
-	const artifacts = result?.artifacts ?? [];
-	// A conversion failure belongs to that export, not to the source inspection.
-	const sources = useMemo(() => {
-		if (!result || packageOutput) {
-			return inputs;
-		}
-		return inputs.map((source) =>
-			result.errors[source.id]
-				? { ...source, error: result.errors[source.id] }
-				: source,
-		);
-	}, [inputs, result, packageOutput]);
 	useEffect(() => {
 		stopRequested.current = false;
 		return () => {
 			stopRequested.current = true;
 		};
 	}, []);
-
-	const readySources = useMemo(() => sources.filter(isInspected), [sources]);
-	const { current, previewText, output } = resolvePreview(
-		readySources,
-		preview,
-		outputs[preset],
-	);
-	const single = readySources.length === 1 ? readySources[0] : undefined;
-	const weightAxis = single?.inspection.axes.find(
-		(axis) => axis.tag === 'wght',
-	);
-	const fixedWeight = weightAxis ? output.fixedWeight : undefined;
-	const families = useMemo(() => groupFamilies(readySources), [readySources]);
-	const isInspecting = sources.some(
-		(source) => !source.inspection && !source.error,
-	);
-	const resetResults = () => {
-		setCharacterError(undefined);
-		setResult(undefined);
-		setProjectError(undefined);
-		setProjectNotice(undefined);
-	};
-
-	const updateOutput = (next: FontOutputSettings) => {
-		setOutputs((current) => ({ ...current, [preset]: next }));
-		resetResults();
-	};
-
-	function changeMode(mode: FontToolPreset) {
-		resetResults();
-		setPreset(mode);
-	}
 
 	// Explicit entry links select a mode without discarding an active job or
 	// its downloads. The generic Tools link keeps the current session as-is.
@@ -106,29 +64,6 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 	useEffect(() => {
 		followEntry(initialPreset);
 	}, [initialPreset]);
-
-	function editPreview(text: string) {
-		setPreview((prev) => ({ ...prev, text }));
-		if (output.characters.linked) {
-			resetResults();
-		}
-	}
-	function selectCharacters(text: string) {
-		setPreview((prev) => ({ ...prev, text }));
-		setOutputs((prev) => ({
-			...prev,
-			optimizer: {
-				...prev.optimizer,
-				characters: {
-					mode: 'text',
-					text,
-					subsets: [],
-					linked: Boolean(single),
-				},
-			},
-		}));
-		changeMode('optimizer');
-	}
 
 	const addFiles = async (
 		files: File[],
@@ -160,7 +95,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		resetResults();
 		setInputs((current) => [...current, ...entries]);
 		try {
-			const { inspectFiles } = await import('@/components/tools/processing');
+			const { inspectFiles } = await import('./processing');
 			await inspectFiles(
 				entries,
 				(source) => {
@@ -222,47 +157,6 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		}
 	};
 
-	function clearAll() {
-		resetResults();
-		setInputs([]);
-		setPreset(initialPreset ?? 'optimizer');
-		setPreview({});
-		setOutputs(defaultOutputs());
-	}
-
-	function removeSource(id: number) {
-		if (sources.length === 1) {
-			clearAll();
-			return;
-		}
-		const source = sources.find((item) => item.id === id);
-		resetResults();
-		setInputs((current) => current.filter((entry) => entry.id !== id));
-		if (source?.inspection) {
-			if (id === current?.id) {
-				setPreview({});
-			}
-			if (id === readySources[0]?.id) {
-				setOutputs((prev) => ({
-					...prev,
-					optimizer: single
-						? defaultOutput('optimizer')
-						: {
-								...prev.optimizer,
-								fixedWeight: undefined,
-								features: undefined,
-							},
-				}));
-			}
-		}
-	}
-	const rejectFiles = () => {
-		setProjectNotice(undefined);
-		setProjectError(
-			'Some files were not added. Choose TTF, OTF, WOFF, or WOFF2 files, and keep the batch under 250 MB.',
-		);
-	};
-
 	const processFiles = async () => {
 		if (isProcessing || isInspecting || !readySources.length) {
 			return;
@@ -288,7 +182,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		});
 
 		try {
-			const jobs = await import('@/components/tools/processing');
+			const jobs = await import('./processing');
 			const job = {
 				onProgress: setProgress,
 				shouldStop: () => stopRequested.current,
@@ -355,9 +249,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		setIsCreatingZip(true);
 		setProjectError(undefined);
 		try {
-			const { createToolArchive } = await import(
-				'@/components/tools/processing'
-			);
+			const { createToolArchive } = await import('./processing');
 			triggerBlobDownload(
 				preset === 'converter'
 					? 'fontsource-converted.zip'
@@ -373,37 +265,12 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		}
 	};
 	return {
-		sources,
-		readySources,
-		current,
-		previewText,
-		single,
-		fixedWeight,
-		weightAxis,
-		preview,
-		setPreview,
-		editPreview,
-		selectCharacters,
-		changeMode,
-		preset,
-		families,
-		artifacts,
-		hasResults: artifacts.length > 0 && !isProcessing,
-		output,
-		updateOutput,
-		familyErrors: packageOutput ? (result?.errors ?? {}) : {},
-		projectError,
-		characterError,
-		projectNotice,
-		isInspecting,
-		isProcessing,
+		...state,
+
 		isStopping,
 		isCreatingZip,
 		progress,
 		addFiles,
-		rejectFiles,
-		removeSource,
-		clearAll,
 		processFiles,
 		stopProcessing,
 		downloadArtifact,

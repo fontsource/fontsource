@@ -4,7 +4,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { IconPencil } from '@tabler/icons-react';
 import { type CSSProperties, useMemo, useRef } from 'react';
 
-import type { Workbench } from '@/hooks/useFontWorkbench';
+import { RangeField } from '@/design-system/controls/RangeField';
 import { getAxisLabel } from '@/utils/font-labels';
 import {
 	createRegistryCodepointMatcher,
@@ -13,10 +13,16 @@ import {
 } from '@/utils/registry';
 import type { LoadedFont } from './fonts';
 import classes from './Specimen.module.css';
+import type { Workbench } from './useFontWorkbench';
 
 export function useSpecimen(
 	font: LoadedFont,
-	{ preview, previewText: text, setPreview, editPreview: setText }: Workbench,
+	{
+		preview,
+		previewText: text,
+		setPreview,
+		editPreview: setText,
+	}: Pick<Workbench, 'preview' | 'previewText' | 'setPreview' | 'editPreview'>,
 ) {
 	const small = useMediaQuery('(max-width: 48em)');
 	const original = font.registry?.preview;
@@ -70,47 +76,6 @@ export function useSpecimen(
 }
 export type Specimen = ReturnType<typeof useSpecimen>;
 
-export function Range({
-	label,
-	min,
-	max,
-	value,
-	onChange,
-	unit = '',
-	step = 1,
-	disabled,
-}: {
-	label: string;
-	min: number;
-	max: number;
-	value: number;
-	onChange: (value: number) => void;
-	unit?: string;
-	step?: number;
-	disabled?: boolean;
-}) {
-	return (
-		<label className={classes.range}>
-			<span>
-				{label}
-				<span className={classes.value}>
-					{value}
-					{unit}
-				</span>
-			</span>
-			<input
-				type="range"
-				disabled={disabled}
-				aria-label={label}
-				min={min}
-				max={max}
-				value={value}
-				step={step}
-				onChange={(e) => onChange(e.currentTarget.valueAsNumber)}
-			/>
-		</label>
-	);
-}
 export function Axis({
 	spec,
 	axis,
@@ -123,7 +88,8 @@ export function Axis({
 		(axis.max - axis.min <= 1 ||
 			![axis.min, axis.max, axis.default].every(Number.isInteger));
 	return (
-		<Range
+		<RangeField
+			variant="compact"
 			label={getAxisLabel(axis.tag)}
 			min={axis.min}
 			max={axis.max}
@@ -135,9 +101,10 @@ export function Axis({
 }
 export function Size({ spec }: { spec: Specimen }) {
 	return (
-		<Range
+		<RangeField
+			variant="compact"
 			label="Size"
-			unit=" px"
+			unit="px"
 			min={8}
 			max={300}
 			value={spec.size}
