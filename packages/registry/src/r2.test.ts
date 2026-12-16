@@ -35,11 +35,21 @@ import {
 	putSourcePreview,
 	readCurrentSnapshot,
 	readPreparedCatalog,
+	snapshotLayout,
 } from './r2.ts';
 
 describe('R2 source archive', () => {
 	beforeEach(() => {
 		s3.send.mockReset();
+	});
+
+	it('preserves the view layout of a completed snapshot on retry', async () => {
+		const revision = 'a'.repeat(40);
+		s3.send
+			.mockResolvedValueOnce({ Metadata: { views: 'indexed' } })
+			.mockResolvedValueOnce({});
+		expect(await snapshotLayout(revision)).toBe(true);
+		expect(await snapshotLayout(revision)).toBe(false);
 	});
 
 	it('backfills a full-source preview, retries failed uploads, and reuses stored bytes', async () => {

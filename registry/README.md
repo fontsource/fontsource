@@ -49,6 +49,16 @@ all eligible families. UnifontEX is held by default; name it explicitly for a
 maintenance retest. A completed manifest permits reuse without downloading
 fonts; this is not a byte audit of every stored asset.
 
+For incremental API views, deploy an API that understands indexed snapshots
+**before** setting the GitHub Actions variable `REGISTRY_INDEXED_VIEWS=true`.
+The first new snapshot seeds immutable `views/sha256/<digest>` objects. Later
+snapshots reuse matching objects from the completed baseline. Five root views
+remain direct; nested paths resolve through 32 small per-revision indexes.
+Full reconciliation still checks every object. Indexes and referenced objects
+must be retained for pinned reads. The manifest and live pointer both carry
+`views=indexed` object metadata. Disabling the variable affects new revisions
+only; keep the compatible reader deployed for existing indexed snapshots.
+
 Only upload runs can hand off completed shard identities, including reused builds.
 `archive --promote <shard-directory> --base <live-revision>` (with the same
 `--full` setting) verifies those receipts against the immutable index. No shards

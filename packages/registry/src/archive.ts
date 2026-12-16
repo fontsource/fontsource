@@ -20,7 +20,11 @@ import {
 } from './families/schema.ts';
 import { validateRegistry } from './families/validator.ts';
 import { licenseAttribution } from './formats/package-metadata.ts';
-import type { PreparedCatalogSchema } from './formats/registry.ts';
+import {
+	type PreparedCatalogSchema,
+	VIEW_BUCKETS,
+	viewIndexKey,
+} from './formats/registry.ts';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
@@ -42,6 +46,7 @@ import {
 	readCurrentSnapshot,
 	readManifest,
 	readPreparedCatalog,
+	snapshotLayout,
 } from './r2.ts';
 import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
 
@@ -500,7 +505,7 @@ export async function promoteArchive(
 	directory: string,
 	{ etag, previous }: { etag: string; previous?: Pointers },
 ) {
-	await readManifest(registryRevision);
+	const manifest = await readManifest(registryRevision);
 	const { pointers, hash } = await readPreparedCatalog(registryRevision);
 	for (const { shard, fonts } of changedArtifacts(pointers, previous).include) {
 		const result = await readJson(join(directory, `shard-${shard}.json`));
@@ -513,13 +518,56 @@ export async function promoteArchive(
 		Buffer.from(canonicalJson({ schemaVersion: 1, registryRevision })),
 		hash,
 		etag,
+		manifest.indexedViews,
 	);
+}
+
+function viewObjects(
+	revision: string,
+	views: ArchiveFile[],
+	indexed: boolean,
+	previous?: Manifest,
+) {
+	const objects: ReturnType<typeof fileObject>[] = [];
+	const known = new Set(
+		previous?.indexedViews ? previous.views.map((file) => file.sha256) : [],
+	);
+	const indexes = new Map<string, Record<string, string>>();
+	if (indexed) {
+		// Write empty buckets too: a missing bucket means an incomplete snapshot.
+		for (let i = 0; i < VIEW_BUCKETS; i++) {
+			indexes.set(viewIndexKey(revision, i), {});
+		}
+	}
+	for (const file of views) {
+		if (!indexed || !file.path.includes('/')) {
+			objects.push(fileObject(`snapshots/${revision}/api/${file.path}`, file));
+			continue;
+		}
+		const entries = indexes.get(viewIndexKey(revision, file.path));
+		if (!entries) {
+			throw new Error('Missing view bucket');
+		}
+		entries[file.path] = file.sha256;
+		if (!known.has(file.sha256)) {
+			objects.push(fileObject(`views/sha256/${file.sha256}`, file));
+			known.add(file.sha256);
+		}
+	}
+	for (const [key, entries] of indexes) {
+		objects.push(fileObject(key, createJsonFile(key, entries)));
+	}
+	return objects;
 }
 
 export const publishArchive = async (
 	root: string,
 	registryRevision: string,
-	{ previous, pointers }: { previous?: Manifest; pointers?: Pointers } = {},
+	{
+		previous,
+		pointers,
+		indexed = false,
+	}: { previous?: Manifest; pointers?: Pointers; indexed?: boolean } = {},
 ) => {
 	logger.start(`Planning snapshot ${registryRevision}`);
 	const plan = await createArchivePlan(root, registryRevision, previous);
@@ -540,9 +588,7 @@ export const publishArchive = async (
 		...registryObjects
 			.filter((file) => !knownRegistry.has(file.sha256))
 			.map((file) => fileObject(`registry/sha256/${file.sha256}`, file)),
-		...plan.views.map((file) =>
-			fileObject(`snapshots/${registryRevision}/api/${file.path}`, file),
-		),
+		...viewObjects(registryRevision, plan.views, indexed, previous),
 		...plan.sources
 			.filter((source) => knownSources.get(source.sha256) !== source.size)
 			.map((source) => ({
@@ -587,20 +633,25 @@ export const publishArchive = async (
 	await putObject(fileObject(index.path, index));
 	const manifest = createJsonFile(
 		`snapshots/${registryRevision}/manifest.json`,
-		plan.manifest,
+		indexed ? { ...plan.manifest, indexedViews: true } : plan.manifest,
 	);
-	await putObject(fileObject(manifest.path, manifest));
+	await putObject({
+		...fileObject(manifest.path, manifest),
+		indexedViews: indexed,
+	});
 	logger.success(`Archived snapshot ${registryRevision}`);
 	return changedArtifacts(plan.pointers, pointers);
 };
 
 export async function archiveRegistry({
 	base,
+	indexed,
 	full,
 	stage,
 	promote,
 }: {
 	base: string;
+	indexed?: boolean;
 	full?: boolean;
 	stage?: boolean;
 	promote?: string;
@@ -639,7 +690,9 @@ export async function archiveRegistry({
 		});
 	} else {
 		const previous = full ? undefined : await readManifest(base);
+		const layout = await snapshotLayout(revision);
 		return publishArchive(registryData, revision, {
+			indexed: layout ?? indexed,
 			previous,
 			pointers: prior?.pointers,
 		});
