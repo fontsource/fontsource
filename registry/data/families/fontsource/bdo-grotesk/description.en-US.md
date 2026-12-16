@@ -1,0 +1,1 @@
+Deni Anggara’s BDO Grotesk is a neo-grotesque with seven named weights from Light to Black. A double-storey a sits beside a single-storey g, and case-sensitive punctuation shifts to align with capital letters.
