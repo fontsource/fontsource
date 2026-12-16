@@ -1,4 +1,8 @@
-export { createFontContext, type FontContext } from './context';
+export {
+	createFontContext,
+	type FontContext,
+	withFontContext,
+} from './context';
 export {
 	type ConversionResult,
 	convertFont,

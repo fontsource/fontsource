@@ -15,6 +15,15 @@ pnpm add @fontsource-utils/core
 - **CSS generation**: Automatically generate CSS files with proper `@font-face` declarations
 - **Slicing support**: Handle large fonts by splitting them into smaller chunks
 
+## Inspection
+
+Use `withFontContext(async (context) => ...)` for a scoped job, or manage a
+reusable context explicitly with `createFontContext()` and `destroy()`.
+
+- `@fontsource-utils/core/inspection`: inspect font bytes, summarize tables and coverage, and check weight and style support.
+- `@fontsource-utils/core/unicode`: query codepoint ranges and identify variation selectors.
+- `@fontsource-utils/core/variable`: select variable axis bundles.
+
 ## Building from sources
 
 `buildFont(context, config)` accepts explicit source-bound targets and structured

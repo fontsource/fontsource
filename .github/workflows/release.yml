@@ -120,7 +120,7 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           npm install --prefix cli-check --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
-          cli-check/node_modules/.bin/fontsource --help
+          cli-check/node_modules/.bin/fontsource inspect "$GITHUB_WORKSPACE/packages/core/tests/fixtures/fonts/abel-latin-400-normal.ttf"
 
       - name: Publish
         working-directory: ${{ matrix.path }}

@@ -24,6 +24,7 @@ import {
 import { isDefaultArtifact } from './artifact-catalog.ts';
 import { requiredDefinitions } from './build/inputs.ts';
 import { artifactIdentity, processorIdentity } from './build-artifacts.ts';
+import type { resolveDistributionSources } from './distribution.ts';
 import { assertGitPathClean, getGitRevision } from './git.ts';
 import { artifactMatrix } from './plan-web-artifacts.ts';
 import {
@@ -41,10 +42,7 @@ import {
 	type FamilySource,
 } from './schema.ts';
 import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
-import {
-	type resolveDistributionSources,
-	validateRegistry,
-} from './validator.ts';
+import { validateRegistry } from './validator.ts';
 
 // Keep concurrent retries within the S3 client's shared retry budget.
 const CONCURRENCY = 8;

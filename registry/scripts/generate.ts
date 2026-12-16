@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { consola } from 'consola';
 
+import { selectPreviewSubset } from './distribution.ts';
 import { generateFontFiles } from './font-files.ts';
 import { openGitSnapshot } from './git.ts';
 import { generateGoogle } from './google.ts';
@@ -27,11 +28,7 @@ import {
 	readJsonIfExists,
 	writeJson,
 } from './shared.ts';
-import {
-	listFamilyKeys,
-	selectPreviewSubset,
-	validateRegistry,
-} from './validator.ts';
+import { listFamilyKeys, validateRegistry } from './validator.ts';
 
 const logger = consola.withTag('registry');
 

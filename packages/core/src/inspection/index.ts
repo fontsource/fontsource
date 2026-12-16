@@ -1,6 +1,11 @@
-import type { FontInspection } from '@fontsource-utils/core';
+import type { FontInspection } from '../inspection';
+import { codepointHex } from '../unicode';
 
-import type { FamilySource } from './schema.ts';
+export {
+	type FontInspection,
+	type FontInspectionAxis,
+	inspectFont,
+} from '../inspection';
 
 const COLOR_TABLES = new Set([
 	'CBDT',
@@ -14,22 +19,9 @@ const COLOR_TABLES = new Set([
 ]);
 const BITMAP_TABLES = new Set(['CBDT', 'EBDT', 'sbix']);
 
-export const supportsCodepoint = (
-	ranges: FontInspection['unicodeRanges'],
-	codepoint: number,
-): boolean =>
-	ranges.some((range) =>
-		typeof range === 'number'
-			? range === codepoint
-			: range[0] <= codepoint && codepoint <= range[1],
-	);
-
-export const codepointHex = (value: number): string =>
-	value.toString(16).toUpperCase().padStart(4, '0');
-
 const outlineKind = (
 	tables: readonly string[],
-): FamilySource['inspection']['outline'] => {
+): 'glyf' | 'cff2' | 'cff' | 'bitmap' => {
 	if (tables.includes('glyf')) {
 		return 'glyf';
 	}
@@ -45,9 +37,7 @@ const outlineKind = (
 	throw new Error(`Unsupported font outline: ${tables.join(', ')}`);
 };
 
-export const normalizeInspection = (
-	font: FontInspection,
-): FamilySource['inspection'] => ({
+export const summarizeFont = (font: FontInspection) => ({
 	fontVersion: font.fontVersion,
 	glyphs: font.glyphs,
 	weight: font.weight,
@@ -72,3 +62,26 @@ export const normalizeInspection = (
 		.filter((table) => COLOR_TABLES.has(table))
 		.toSorted(),
 });
+export const fontSupportsStyle = (
+	font: Pick<FontInspection, 'style' | 'axes'>,
+	style: 'normal' | 'italic',
+): boolean => {
+	const italicAxis = font.axes.find(
+		(axis) => axis.tag.toLowerCase() === 'ital',
+	);
+	if (style === 'italic') {
+		return font.style === 'italic' || (italicAxis?.max ?? 0) >= 1;
+	}
+	return (
+		font.style === 'normal' ||
+		Boolean(italicAxis && italicAxis.min <= 0 && italicAxis.max >= 0)
+	);
+};
+
+export const fontSupportsWeight = (
+	font: Pick<FontInspection, 'weight'>,
+	weight: number,
+): boolean =>
+	typeof font.weight === 'number'
+		? font.weight === weight
+		: font.weight.min <= weight && font.weight.max >= weight;

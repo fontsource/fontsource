@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { resolveDistributionSources } from './distribution.ts';
 import type { Family, FamilyDistribution } from './schema.ts';
-import { resolveDistributionSources } from './validator.ts';
 
 const sourceCapabilities = {
 	glyphs: 1,

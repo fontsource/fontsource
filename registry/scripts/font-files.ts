@@ -1,7 +1,7 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { createFontContext } from '@fontsource-utils/core';
+import { type FontContext, withFontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
 
 import type { GitSnapshot } from './git.ts';
@@ -65,7 +65,7 @@ const writeFamily = async (
 	snapshot: GitSnapshot,
 	source: FontFilesFamily,
 	root: string,
-	ctx: ReturnType<typeof createFontContext>,
+	ctx: FontContext,
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 	onHold?: (message: string) => void,
 ): Promise<void> => {
@@ -156,9 +156,8 @@ export const generateFontFiles = async (
 	const familyIds = new Set(
 		previousFamilyIds.filter((id) => !googleIds.has(id)),
 	);
-	const ctx = createFontContext();
 	const matchLanguages = createLanguageMatcher(languages);
-	try {
+	await withFontContext(async (ctx) => {
 		for (const [index, family] of families.entries()) {
 			await writeFamily(snapshot, family, root, ctx, matchLanguages, onHold);
 			familyIds.add(family.metadata.id);
@@ -169,9 +168,7 @@ export const generateFontFiles = async (
 				);
 			}
 		}
-	} finally {
-		ctx.destroy();
-	}
+	});
 
 	const currentIds = new Set(families.map((family) => family.metadata.id));
 	for (const id of previousFamilyIds) {

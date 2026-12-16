@@ -1,28 +1,25 @@
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import { basename, join, relative, resolve } from 'node:path';
 
-import { createFontContext, inspectFont } from '@fontsource-utils/core';
+import { withFontContext } from '@fontsource-utils/core';
+import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
 import { assertPackageLicense } from '@fontsource-utils/packager';
 import {
 	inspectSources,
-	normalizeInspection,
 	parseSubmission,
 	submissionVariants,
 } from '@fontsource-utils/registry/submissions';
 
 export async function inspect(path: string) {
-	const ctx = createFontContext();
-	try {
+	return withFontContext(async (ctx) => {
 		const font = await inspectFont(ctx, new Uint8Array(await readFile(path)));
 		return {
 			family: font.familyName,
 			subfamily: font.subfamilyName,
 			variable: font.axes.length > 0,
-			...normalizeInspection(font),
+			...summarizeFont(font),
 		};
-	} finally {
-		ctx.destroy();
-	}
+	});
 }
 
 export async function verify(directory: string) {
@@ -65,8 +62,7 @@ export async function verify(directory: string) {
 		}
 		paths.push(path);
 	}
-	const ctx = createFontContext();
-	try {
+	return withFontContext(async (ctx) => {
 		const inspected = await inspectSources(ctx, metadata, paths, (path) =>
 			readFile(join(root, path)),
 		);
@@ -80,7 +76,5 @@ export async function verify(directory: string) {
 				variants.variable?.map(({ axisKey, style }) => `${axisKey} ${style}`) ??
 				[],
 		};
-	} finally {
-		ctx.destroy();
-	}
+	});
 }
