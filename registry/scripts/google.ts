@@ -1,13 +1,13 @@
 import { appendFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { createFontContext, inspectFont } from '@fontsource-utils/core';
+import { type FontContext, withFontContext } from '@fontsource-utils/core';
+import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
 import { consola } from 'consola';
 import { parse } from 'csv-parse/sync';
 import TurndownService from 'turndown';
 
 import type { GitSnapshot } from './git.ts';
-import { normalizeInspection } from './inspection.ts';
 import { createLanguageMatcher, type FontCoverage } from './languages.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';
 import { syncDistribution } from './provider-distribution.ts';
@@ -641,7 +641,7 @@ const inspectFamilySources = async (
 	snapshot: GitSnapshot,
 	id: string,
 	source: GoogleFamilyDirectory,
-	ctx: ReturnType<typeof createFontContext>,
+	ctx: FontContext,
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 ): Promise<{
 	sources: Family['sources'];
@@ -684,7 +684,7 @@ const inspectFamilySources = async (
 			variant: declared
 				? { weight: declared.weight, style: declared.style }
 				: undefined,
-			inspection: normalizeInspection(inspected),
+			inspection: summarizeFont(inspected),
 		});
 		coverage.push(inspected.unicodeRanges);
 	}
@@ -708,7 +708,7 @@ const writeFamily = async (
 	id: string,
 	source: GoogleFamilyDirectory,
 	root: string,
-	ctx: ReturnType<typeof createFontContext>,
+	ctx: FontContext,
 	tags: readonly string[],
 	languageCatalog: LanguageCatalog,
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
@@ -870,13 +870,12 @@ export const generateGoogle = async (
 	const warnings: SyncWarnings = { variants: [], subsets: [] };
 	const familyIds = new Set(previousFamilyIds);
 	const heldMigrations: string[] = [];
-	const ctx = createFontContext();
 	const matchLanguages = createLanguageMatcher(languageCatalog);
 	const sortedFamilies = Array.from(families).toSorted(([left], [right]) =>
 		compareStrings(left, right),
 	);
 
-	try {
+	await withFontContext(async (ctx) => {
 		for (const [index, [id, family]] of sortedFamilies.entries()) {
 			const isNew = !familyIds.has(id);
 			const accepted = await writeFamily(
@@ -904,9 +903,7 @@ export const generateGoogle = async (
 				);
 			}
 		}
-	} finally {
-		ctx.destroy();
-	}
+	});
 
 	for (const [title, messages] of [
 		['Google distribution reconciliation', warnings.variants],

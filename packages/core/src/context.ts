@@ -29,3 +29,15 @@ export const createFontContext = (): FontContext => {
 		},
 	};
 };
+
+/** Share one context for a job and release it after all font work settles. */
+export async function withFontContext<T>(
+	run: (context: FontContext) => Promise<T>,
+): Promise<T> {
+	const context = createFontContext();
+	try {
+		return await run(context);
+	} finally {
+		context.destroy();
+	}
+}

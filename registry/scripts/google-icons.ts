@@ -1,10 +1,11 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 
-import { createFontContext, inspectFont } from '@fontsource-utils/core';
+import { type FontContext, withFontContext } from '@fontsource-utils/core';
+import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
+import { supportsCodepoint } from '@fontsource-utils/core/unicode';
 
 import type { GitSnapshot } from './git.ts';
-import { normalizeInspection, supportsCodepoint } from './inspection.ts';
 import { syncDistribution } from './provider-distribution.ts';
 import { type FamilyIcons, familyIconsSchema, familySchema } from './schema.ts';
 import {
@@ -164,7 +165,7 @@ const description = ({ family, set }: FamilyDefinition): string =>
 const writeFamily = async (
 	snapshot: GitSnapshot,
 	root: string,
-	ctx: ReturnType<typeof createFontContext>,
+	ctx: FontContext,
 	definition: FamilyDefinition,
 ): Promise<void> => {
 	const contents = snapshot.read(definition.fontPath);
@@ -196,7 +197,7 @@ const writeFamily = async (
 				sha256: sha256(contents),
 				size: contents.byteLength,
 				variant: { weight: 400, style: 'normal' },
-				inspection: normalizeInspection(inspected),
+				inspection: summarizeFont(inspected),
 			},
 		],
 	});
@@ -265,15 +266,12 @@ export const generateGoogleIcons = async (
 ): Promise<string[]> => {
 	const families = currentFamilies(snapshot);
 	const familyIds = new Set(previousFamilyIds);
-	const ctx = createFontContext();
-	try {
+	await withFontContext(async (ctx) => {
 		for (const family of families) {
 			await writeFamily(snapshot, root, ctx, family);
 			familyIds.add(family.id);
 		}
-	} finally {
-		ctx.destroy();
-	}
+	});
 
 	const currentIds = new Set(families.map((family) => family.id));
 	for (const id of previousFamilyIds) {

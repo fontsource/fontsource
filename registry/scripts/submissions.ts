@@ -1,10 +1,12 @@
 import {
-	type createFontContext,
+	type FontContext,
 	type FontInspection,
 	inspectFont,
 } from '@fontsource-utils/core';
+import { summarizeFont } from '@fontsource-utils/core/inspection';
 
-import { normalizeInspection } from './inspection.ts';
+import { assertSampleCoverage, sampleCodepoints } from './coverage.ts';
+import { resolveDistributionSources } from './distribution.ts';
 import { sourceVariants } from './provider-distribution.ts';
 import {
 	type Family,
@@ -14,13 +16,6 @@ import {
 	sourceFamilySchema,
 } from './schema.ts';
 import { compareStrings, sha256 } from './shared.ts';
-import {
-	assertSampleCoverage,
-	resolveDistributionSources,
-	sampleCodepoints,
-} from './validator.ts';
-
-export { normalizeInspection } from './inspection.ts';
 
 export function parseSubmission(id: string, data: unknown) {
 	const metadata = sourceFamilySchema.parse(data);
@@ -32,7 +27,7 @@ export function parseSubmission(id: string, data: unknown) {
 
 // The registry reads a Git snapshot; contributors read their working tree.
 export async function inspectSources(
-	ctx: ReturnType<typeof createFontContext>,
+	ctx: FontContext,
 	metadata: SourceFamily,
 	paths: readonly string[],
 	read: (path: string) => Uint8Array | Promise<Uint8Array>,
@@ -73,7 +68,7 @@ export async function inspectSources(
 			sha256: sha256(contents),
 			size: contents.byteLength,
 			variant: file.variant,
-			inspection: normalizeInspection(inspected),
+			inspection: summarizeFont(inspected),
 		});
 		coverage.push(inspected.unicodeRanges);
 	}

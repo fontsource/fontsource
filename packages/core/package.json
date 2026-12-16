@@ -23,6 +23,9 @@
 	"exports": {
 		".": "./dist/index.js",
 		"./css": "./dist/css/index.js",
+		"./inspection": "./dist/inspection/index.js",
+		"./unicode": "./dist/unicode.js",
+		"./variable": "./dist/variable.js",
 		"./package.json": "./package.json"
 	},
 	"dependencies": {

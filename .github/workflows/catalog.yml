@@ -12,7 +12,8 @@ on:
       - 'registry/scripts/published.ts'
       - 'registry/scripts/content.ts'
       - 'registry/scripts/r2.ts'
-      - 'registry/scripts/inspection.ts'
+      - 'registry/scripts/distribution.ts'
+      - 'registry/scripts/coverage.ts'
       - 'registry/scripts/validator.ts'
       - 'registry/scripts/schema.ts'
       - 'registry/scripts/shared.ts'
@@ -175,7 +176,7 @@ jobs:
             if ! git diff --quiet "$base" HEAD -- \
               packages/core/{src,package.json,tsdown.config.ts} mise.toml pnpm-{lock,workspace}.yaml \
               api/shared/{prepared-artifacts,package-output,registry}.ts registry/data registry/views.ts \
-              registry/scripts/build registry/scripts/{archive,artifact-catalog,build-artifacts,content,inspection,plan-web-artifacts,r2,schema,shared,validator}.ts; then
+              registry/scripts/build registry/scripts/{archive,artifact-catalog,build-artifacts,content,distribution,coverage,plan-web-artifacts,r2,schema,shared,validator}.ts; then
               revision=$code
             fi
           fi

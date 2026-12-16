@@ -1,17 +1,17 @@
 import { join } from 'node:path';
 
 import {
+	DistributionSourceError,
+	publishedAxisKeys,
+	resolveDistributionSources,
+} from './distribution.ts';
+import {
 	type Family,
 	type FamilyDistribution,
 	type FamilySource,
 	familyDistributionSchema,
 } from './schema.ts';
 import { compareStrings, pathExists, readJson } from './shared.ts';
-import {
-	DistributionSourceError,
-	publishedAxisKeys,
-	resolveDistributionSources,
-} from './validator.ts';
 
 const STATIC_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
 
