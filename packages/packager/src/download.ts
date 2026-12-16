@@ -7,7 +7,7 @@ import {
 	PreparedArtifactSchema,
 } from '../../../api/shared/prepared-artifacts.ts';
 import { renderStyles, writeAssets, writePackage } from './render/package.ts';
-import { forEachInBatches, readObject, stage } from './storage.ts';
+import { forEachConcurrent, readObject, stage } from './storage.ts';
 
 export const registryUrl = 'https://api.fontsource.org';
 
@@ -72,7 +72,7 @@ export function writePreparedText(out: string, artifact: PreparedArtifact) {
 async function downloadPackage(out: string, artifact: PreparedArtifact) {
 	const directory = join(out, artifact.kind, artifact.id);
 	const css: FontBuildResult['css'] = [];
-	await forEachInBatches(artifact.files, async (file) => {
+	await forEachConcurrent(artifact.files, async (file) => {
 		const bytes = await readObject(file, new URL(file.url, registryUrl));
 		if (file.path.endsWith('.woff2')) {
 			// Don't hold a full family of verified fonts in memory.
@@ -109,7 +109,7 @@ export function downloadPackages(
 		};
 		// Batch reviews by family, but binary downloads by file to bound memory.
 		if (textOnly) {
-			return forEachInBatches(ids, build);
+			return forEachConcurrent(ids, build);
 		}
 		for (const id of ids) {
 			await build(id);

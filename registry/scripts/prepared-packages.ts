@@ -11,7 +11,7 @@ import {
 	packagerIdentity,
 	preparedPackageHash,
 } from '@fontsource-utils/packager/identity';
-import { forEachInBatches } from '@fontsource-utils/packager/storage';
+import { forEachConcurrent } from '@fontsource-utils/packager/storage';
 
 import { loadBuildSnapshot, type SubsetCache } from './build/inputs.ts';
 import { PROFILE } from './build/prepared-output.ts';
@@ -30,7 +30,7 @@ export async function prepareRegistryPackages(
 	const packager = await packagerIdentity();
 	const definitions: SubsetCache = new Map();
 	const scopes = new Map<string, { artifact: string; hash: string }>();
-	await forEachInBatches(ids, async (id) => {
+	await forEachConcurrent(ids, async (id) => {
 		const snapshot = await loadBuildSnapshot(
 			id,
 			join(out, 'snapshots', id),

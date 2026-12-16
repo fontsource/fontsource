@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { digest, json, packageName } from '@fontsource-utils/packager';
 import { localIds, replayPackage } from '@fontsource-utils/packager/replay';
 import {
-	forEachInBatches,
+	forEachConcurrent,
 	readJson,
 	stage,
 } from '@fontsource-utils/packager/storage';
@@ -189,7 +189,7 @@ export async function prepareRelease(
 				const batch = ids.slice(i, i + batchSize);
 				const pending: PendingPackage[] = [];
 				// Each family fetches up to six objects concurrently.
-				await forEachInBatches(batch, (id) => prepareFamily(id, pending), 3);
+				await forEachConcurrent(batch, (id) => prepareFamily(id, pending), 3);
 				for (const kind of ['static', 'variable'] as const) {
 					const entries = pending.filter((entry) => entry.kind === kind);
 					if (entries.length) {
