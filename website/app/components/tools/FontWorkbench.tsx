@@ -305,7 +305,11 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 					) : (
 						<p role="status">Loading preview…</p>
 					))}
-				<CarbonAd layout="horizontal" slotClassName={classes.sponsor} />
+				<CarbonAd
+					key={`${sources.length}:${preview.id}:${mode}:${hasResults}`}
+					layout="horizontal"
+					slotClassName={classes.sponsor}
+				/>
 			</div>
 			{current && (
 				<section
