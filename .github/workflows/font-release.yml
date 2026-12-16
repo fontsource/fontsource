@@ -85,3 +85,15 @@ jobs:
           name: font-release-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/font-release/
           if-no-files-found: error
+
+      - name: Create a local font-files review commit
+        id: review
+        run: bash .github/scripts/review-packages.sh
+
+      - name: Keep the review commit without pushing it
+        if: steps.review.outputs.ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-review-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/package-review.bundle
+          if-no-files-found: error

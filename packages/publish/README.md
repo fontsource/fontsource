@@ -27,6 +27,17 @@ pinned artifact is missing after a processor change, finish the matching artifac
 build rather than using an older preview. Review the `font-release-attempt-N`
 artifact for the successful run attempt.
 
+For a dry run with changes, download `package-review.bundle` and run these commands
+in a font-files clone. The commit shows package replacements and inventories from
+the verified tarballs, not a second build. It is for review only: do not merge it.
+The published index and font list stay unchanged until confirmation.
+
+```sh
+git fetch origin main
+git fetch ./package-review.bundle package-review
+git diff FETCH_HEAD^ FETCH_HEAD -- fonts/google/abel/package.json
+```
+
 Review `release/manifest.json` for exclusions, unchanged packages, versions
 and destinations. The exact npm
 archives are in `release/tarballs/{static,variable}`. Use a new `--out` for each run.
