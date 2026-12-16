@@ -58,9 +58,7 @@ export const summarizeFont = (font: FontInspection) => ({
 		.join(', '),
 	features: font.features,
 	outline: outlineKind(font.tables),
-	colorTables: font.tables
-		.filter((table) => COLOR_TABLES.has(table))
-		.sort(),
+	colorTables: font.tables.filter((table) => COLOR_TABLES.has(table)).sort(),
 });
 export const fontSupportsStyle = (
 	font: Pick<FontInspection, 'style' | 'axes'>,
