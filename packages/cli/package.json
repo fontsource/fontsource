@@ -30,6 +30,7 @@
 		"@fontsource-utils/registry": "workspace:*",
 		"@types/node": "catalog:node22",
 		"@vitest/coverage-v8": "catalog:",
+		"commander": "^14.0.3",
 		"sass": "^1.109.0",
 		"tsdown": "catalog:",
 		"tsx": "catalog:",

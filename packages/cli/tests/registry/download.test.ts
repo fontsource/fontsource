@@ -224,12 +224,12 @@ it('rejects invalid selections and removed options before any request', async ()
 	await expect(
 		cli('build', '--without-fonts', '../new-math'),
 	).rejects.toThrow();
-	await expect(cli('render', 'new-math')).rejects.toThrow('Unknown command');
+	await expect(cli('render', 'new-math')).rejects.toThrow(/unknown command/i);
 	await expect(cli('verify', 'sources/example', '--all')).rejects.toThrow(
 		'Usage',
 	);
 	await expect(cli('inspect', 'a.ttf', 'b.ttf')).rejects.toThrow('Usage');
-	await expect(cli('fetch', 'new-math')).rejects.toThrow('Unknown command');
+	await expect(cli('fetch', 'new-math')).rejects.toThrow(/unknown command/i);
 	await expect(cli('build', 'new-math', '--offline')).rejects.toThrow(
 		'--offline',
 	);
