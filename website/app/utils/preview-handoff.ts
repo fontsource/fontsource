@@ -1,4 +1,4 @@
-import type { FamilyPreview } from './model';
+import type { FamilyPreview } from '@/features/font-tools/model';
 
 // The last chosen specimen stays in this tab, never in a URL or history entry.
 let search: { key: string; familyId: string; text?: string } | undefined;

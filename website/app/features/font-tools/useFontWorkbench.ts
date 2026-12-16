@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
+import { triggerBlobDownload } from '@/utils/download';
 import {
 	characterSelectionError,
 	defaultOutput,
@@ -13,8 +14,7 @@ import {
 	resolvePreview,
 	selectedFormats,
 	type ToolPreview,
-} from '@/components/tools/model';
-import { triggerBlobDownload } from '@/utils/download';
+} from './model';
 
 const isInspected = (source: FontSourceEntry): source is InspectedSource =>
 	source.inspection !== null;
@@ -160,7 +160,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		resetResults();
 		setInputs((current) => [...current, ...entries]);
 		try {
-			const { inspectFiles } = await import('@/components/tools/processing');
+			const { inspectFiles } = await import('./processing');
 			await inspectFiles(
 				entries,
 				(source) => {
@@ -288,7 +288,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		});
 
 		try {
-			const jobs = await import('@/components/tools/processing');
+			const jobs = await import('./processing');
 			const job = {
 				onProgress: setProgress,
 				shouldStop: () => stopRequested.current,
@@ -355,9 +355,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		setIsCreatingZip(true);
 		setProjectError(undefined);
 		try {
-			const { createToolArchive } = await import(
-				'@/components/tools/processing'
-			);
+			const { createToolArchive } = await import('./processing');
 			triggerBlobDownload(
 				preset === 'converter'
 					? 'fontsource-converted.zip'

@@ -1,7 +1,7 @@
 import { useLocation, useNavigate, useNavigation } from 'react-router';
 
+import { readPreview, rememberPreview } from '@/utils/preview-handoff';
 import type { RegistryFamily, RegistrySource } from '@/utils/registry';
-import { readPreview, rememberPreview } from './preview';
 
 export function SubsetAction({
 	registry,

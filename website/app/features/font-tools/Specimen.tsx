@@ -4,7 +4,6 @@ import { useMediaQuery } from '@mantine/hooks';
 import { IconPencil } from '@tabler/icons-react';
 import { type CSSProperties, useMemo, useRef } from 'react';
 
-import type { Workbench } from '@/hooks/useFontWorkbench';
 import { getAxisLabel } from '@/utils/font-labels';
 import {
 	createRegistryCodepointMatcher,
@@ -13,6 +12,7 @@ import {
 } from '@/utils/registry';
 import type { LoadedFont } from './fonts';
 import classes from './Specimen.module.css';
+import type { Workbench } from './useFontWorkbench';
 
 export function useSpecimen(
 	font: LoadedFont,

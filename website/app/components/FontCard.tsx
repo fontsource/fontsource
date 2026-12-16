@@ -3,7 +3,6 @@ import { Button, Group, Text } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
 import { Link, useLocation } from 'react-router';
 
-import { rememberSearch } from '@/components/tools/preview';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import { websitePreviewHref } from '@/utils/cdn';
 import {
@@ -17,6 +16,7 @@ import {
 	getRecommendedPreviewLanguage,
 	getRecommendedPreviewText,
 } from '@/utils/language/language';
+import { rememberSearch } from '@/utils/preview-handoff';
 import type { RegistryFamily } from '@/utils/registry';
 import classes from './FontCard.module.css';
 import { Skeleton } from './Skeleton';

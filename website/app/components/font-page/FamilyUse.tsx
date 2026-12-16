@@ -8,7 +8,6 @@ import { CarbonAd } from '@/components/CarbonAd';
 import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
 import { IconDownload, IconExternal } from '@/components/icons';
-import { SubsetAction } from '@/components/tools/SubsetAction';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
 import { publishedDownloadQuery } from '@/utils/download';
 import {
@@ -27,6 +26,7 @@ import {
 	sharedVariableWeights,
 	staticWeights,
 } from './family-use-css';
+import { SubsetAction } from './SubsetAction';
 
 interface FamilyUseProps {
 	packages: { static?: FontPackage; variable?: FontPackage };

@@ -9,12 +9,12 @@ import {
 import { IconPlayerStop } from '@tabler/icons-react';
 import { useEffect, useRef } from 'react';
 
-import type { Workbench } from '@/hooks/useFontWorkbench';
 import classes from './FontWorkbench.module.css';
 import { FormatSelector } from './FormatSelector';
 import { selectedFormats } from './model';
 import { Proof } from './Proof';
 import { ResultsTable } from './ResultsTable';
+import type { Workbench } from './useFontWorkbench';
 import { formatFileSize } from './utils';
 import { WebfontOptions } from './WebfontOptions';
 

@@ -9,12 +9,12 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 
-import type { Workbench } from '@/hooks/useFontWorkbench';
 import { getOpenTypeFeatureName, getOpenTypeTags } from '@/utils/registry';
 import CharacterSelector from './CharacterSelector';
 import classes from './FontWorkbench.module.css';
 import { type FontOutputSettings, originalStyleCSS } from './model';
 import { Range } from './Specimen';
+import type { Workbench } from './useFontWorkbench';
 import { webfontUrl } from './utils';
 
 const fontDisplayOptions = [

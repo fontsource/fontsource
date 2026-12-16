@@ -20,7 +20,6 @@ import {
 
 import { DropdownSimple } from '@/components/Dropdown';
 import { IconCopy, IconSearch } from '@/components/icons';
-import { SubsetAction } from '@/components/tools/SubsetAction';
 import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
@@ -48,6 +47,7 @@ import {
 import classes from './CharacterExplorer.module.css';
 import { FontSkeleton } from './FontSkeleton';
 import { GlyphSpecimen } from './GlyphSpecimen';
+import { SubsetAction } from './SubsetAction';
 
 interface CharacterExplorerProps {
 	metadata: Pick<FontPageMetadata, 'id' | 'family'>;

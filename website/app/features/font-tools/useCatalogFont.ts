@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
-import type { CatalogFont, CatalogRequest } from '@/components/tools/model';
-import { readPreview } from '@/components/tools/preview';
 import { readDesktopFont } from '@/utils/original-font';
+import { readPreview } from '@/utils/preview-handoff';
+import type { CatalogFont, CatalogRequest } from './model';
 import type { Workbench } from './useFontWorkbench';
 
 // Never replace files in an open session. Key each attempt to its navigation

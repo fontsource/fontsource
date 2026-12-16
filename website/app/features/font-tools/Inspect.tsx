@@ -2,8 +2,6 @@ import { Button, CopyButton, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 
-import { formatFileSize } from '@/components/tools/utils';
-import type { Workbench } from '@/hooks/useFontWorkbench';
 import { getAxisLabel } from '@/utils/font-labels';
 import {
 	enabledByDefaultFeatureTags,
@@ -16,6 +14,8 @@ import type { LoadedFont } from './fonts';
 import { LazyPanel } from './LazyPanel';
 import { Axis, Editor, Size, type Specimen, useSpecimen } from './Specimen';
 import classes from './Specimen.module.css';
+import type { Workbench } from './useFontWorkbench';
+import { formatFileSize } from './utils';
 
 function Features({ spec, features }: { spec: Specimen; features: string[] }) {
 	const [search, setSearch] = useState('');

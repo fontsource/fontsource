@@ -19,14 +19,14 @@ import {
 import { Link } from 'react-router';
 
 import { CarbonAd } from '@/components/CarbonAd';
-import { useCatalogFont } from '@/hooks/useCatalogFont';
-import { useFontWorkbench } from '@/hooks/useFontWorkbench';
 import { buildDuplicateFilenameLabels, FileList } from './FileList';
 import { FileUpload } from './FileUpload';
 import classes from './FontWorkbench.module.css';
 import { useFace } from './fonts';
 import { LazyPanel } from './LazyPanel';
 import type { CatalogRequest, FontToolPreset } from './model';
+import { useCatalogFont } from './useCatalogFont';
+import { useFontWorkbench } from './useFontWorkbench';
 import { formatFileSize } from './utils';
 
 // Either column can grow past the viewport. Keep room for the 24px inset

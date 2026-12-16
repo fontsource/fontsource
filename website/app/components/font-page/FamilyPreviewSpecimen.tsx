@@ -16,7 +16,6 @@ import { type CSSProperties, useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
 import { DropdownSimple } from '@/components/Dropdown';
-import { rememberPreview } from '@/components/tools/preview';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
 	getFontFamilyStack,
@@ -25,6 +24,7 @@ import {
 	getRegistrySourcePreviewFamily,
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
+import { rememberPreview } from '@/utils/preview-handoff';
 import type { PreviewMode } from '@/utils/preview-text';
 import { usesNameLigatures } from '@/utils/registry';
 import classes from './FamilyPreview.module.css';
