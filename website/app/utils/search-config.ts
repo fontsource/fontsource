@@ -4,11 +4,11 @@ import type { BrowserHistoryArgs } from 'instantsearch.js/es/lib/routers/history
 import type { RouterProps } from 'instantsearch.js/es/middlewares';
 import type { InstantSearchServerState } from 'react-instantsearch';
 
-import type { SearchFacets } from '@/components/search/Dropdowns';
+import type { SearchFacets } from '@/features/discovery/Dropdowns';
 import {
 	createSearchState,
 	type SearchState,
-} from '@/components/search/observables';
+} from '@/features/discovery/observables';
 import { DEFAULT_SEARCH_INDEX } from '@/utils/algolia-client';
 import type { DiscoveryPage } from '@/utils/discovery';
 import { getPreviewText } from '@/utils/language/language';

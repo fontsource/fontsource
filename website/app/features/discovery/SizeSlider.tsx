@@ -1,6 +1,7 @@
 import { observer, useValue } from '@legendapp/state/react';
-import { Box, Group, Slider as MantineSlider, Text } from '@mantine/core';
+import { Group } from '@mantine/core';
 
+import { RangeField } from '@/design-system/controls/RangeField';
 import type { SearchState } from './observables';
 import classes from './SizeSlider.module.css';
 
@@ -13,20 +14,15 @@ const SizeSlider = observer(({ state$ }: SizeSliderProps) => {
 
 	return (
 		<Group className={classes.wrapper} gap={12} visibleFrom="md" wrap="nowrap">
-			<Box className={classes.value}>
-				<Text>{size} px</Text>
-			</Box>
-			<Box flex={1} miw={0}>
-				<MantineSlider
-					classNames={{ root: classes.slider, bar: classes.bar }}
-					color="purple.0"
-					size="sm"
-					thumbLabel="Preview font size"
-					label={null}
-					value={size}
-					onChange={state$.size.set}
-				/>
-			</Box>
+			<RangeField
+				variant="inline"
+				label="Preview font size"
+				min={0}
+				max={100}
+				value={size}
+				unit="px"
+				onChange={state$.size.set}
+			/>
 		</Group>
 	);
 });

@@ -18,12 +18,46 @@ Use `pnpm typecheck`, `pnpm test`, and `pnpm build` for local validation.
 From `website/`, run `pnpm storybook` and open http://127.0.0.1:6016.
 `pnpm build-storybook` builds a standalone catalog in `dist/storybook/`.
 
+- Start in **Comparisons** to see the same controls side by side. Use the
+  toolbar to check both themes and the breakpoints in `app/styles/_media.css`.
+- Use **Controls** and **Patterns** to refine the implementation. Prefer
+  Mantine defaults and the semantic variables in `app/styles/global.css`.
+  Promote a pattern into `app/design-system` when independent features share
+  its behavior. The design system must not import a feature or route.
+- Keep feature-specific choices, validation, state and effects in the feature.
+  For example, a range field formats its value; the inspector decides which
+  weights exist and the export panel decides which weight to save.
 - Colocate `*.stories.tsx` with the component. Set up a sidebar prefix in
   `.storybook/main.ts` for new component directories. Keep cross-feature
   compositions and local fixtures in `stories/`. Include meaningful boundary
   states and reuse the actual component in comparisons rather than copying it.
   Keep one story per useful starting state. Use Controls for small variations
   and play functions only to reveal otherwise hidden UI, not to exercise clicks.
+- **Pages** are UI compositions, not route tests. They use local fonts and
+  examples, memory routing and isolated stores. File processing and downloads
+  are inert. Clipboard actions still copy text. Check real routing and file
+  handling in the website.
+
+### Where to make changes
+
+| Area | Production owner | Local preview |
+| --- | --- | --- |
+| Sliders, options, search and OpenType switches | `app/design-system/` | [Sliders](http://127.0.0.1:6016/?path=/story/comparisons-sliders--all-sliders) and [selectors](http://127.0.0.1:6016/?path=/story/comparisons-selectors--export-settings) |
+| Workbench | `app/features/font-tools/` | [Batch](http://127.0.0.1:6016/?path=/story/pages-fontworkbench--batch) and [completed export](http://127.0.0.1:6016/?path=/story/pages-fontworkbench--complete) |
+| Catalog, results and cards | `app/features/discovery/` | [Browse](http://127.0.0.1:6016/?path=/story/pages-browse--grid) |
+| Family preview, glyphs and installation | `app/components/font-page/` | [Inspector](http://127.0.0.1:6016/?path=/story/pages-fontfamily--preview) and [custom CSS](http://127.0.0.1:6016/?path=/story/features-font-family-installation--custom-css) |
+| Selected fonts and delivery | `app/features/projects/` | [Developer setup](http://127.0.0.1:6016/?path=/story/pages-selectedfonts--setup) |
+
+Keep route metadata and request handling in the routes. When several routes
+render the same page, import it from the feature, not from another route.
+For example, the homepage and taxonomy routes share `CatalogSearchPage`.
+
+For Font Tools, change selection, linked text and result invalidation in
+`useWorkbenchSession`. The app and local previews both render `WorkbenchView`.
+Keep file processing and downloads in `useFontWorkbench`, not in the session
+or the story. Fixtures supply starting data and stand in for external operations.
+To check the boundary, remove one file in Batch or edit linked text in Complete:
+the page should return to single-file controls or editable settings respectively.
 
 Shared browser styles, fonts and aliases live in `app/styles/base.ts` and
 `vite.shared.ts`. Keep Cloudflare and React Router build plugins in the app

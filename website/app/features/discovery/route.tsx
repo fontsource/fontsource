@@ -1,7 +1,7 @@
 import type { MetaFunction } from 'react-router';
 
-import { CatalogSearchPage, links } from '@/routes/_index';
 import { getCanonicalUrl, ogMeta } from '@/utils/meta';
+import { CatalogSearchPage, links } from './CatalogSearchPage';
 import type { loader } from './loader.server';
 
 export { links };

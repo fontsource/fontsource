@@ -43,6 +43,30 @@ const Sort = observer(({ count, state$ }: SortProps) => {
 		items: sortItems,
 	});
 
+	return (
+		<ResultControls
+			count={count}
+			display={display}
+			setDisplay={state$.display.set}
+			currentRefinement={currentRefinement}
+			refine={refine}
+		/>
+	);
+});
+export function ResultControls({
+	count,
+	display,
+	setDisplay,
+	currentRefinement,
+	refine,
+}: {
+	count: number;
+	display: 'grid' | 'list';
+	setDisplay: (value: 'grid' | 'list') => void;
+	currentRefinement: string;
+	refine: (value: string) => void;
+}) {
+	const sortItems = getSortItems();
 	const sortMenuItems = sortItems.map((item) => {
 		return {
 			label: item.label,
@@ -69,11 +93,11 @@ const Sort = observer(({ count, state$ }: SortProps) => {
 						Display
 					</Text>
 					<Tooltip label="Change view" openDelay={600} closeDelay={100}>
-						<SegmentedControl
+						<SegmentedControl<'grid' | 'list'>
 							aria-label="Display mode"
 							className={classes.control}
 							value={display}
-							onChange={state$.display.set as (value: string) => void}
+							onChange={setDisplay}
 							data={[
 								{
 									label: (
@@ -108,6 +132,6 @@ const Sort = observer(({ count, state$ }: SortProps) => {
 			</Group>
 		</Group>
 	);
-});
+}
 
 export { getSortItems, Sort };

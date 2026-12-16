@@ -33,7 +33,7 @@ const exclusiveFeatureGroups = [
 	['subs', 'sups'],
 ] as const;
 
-const PreviewTypographyControls = observer(
+export const PreviewTypographyControls = observer(
 	({ idPrefix }: { idPrefix: string }) => {
 		const model = usePreviewEditor();
 		const mode = useValue(model.state$.mode);

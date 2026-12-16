@@ -15,10 +15,10 @@ import {
 } from 'react-instantsearch';
 import { data, type LoaderFunctionArgs, StaticRouter } from 'react-router';
 
-import type { SearchFacets } from '@/components/search/Dropdowns';
-import { Filters } from '@/components/search/Filters';
-import { InfiniteHits } from '@/components/search/Hits';
 import { CollectionsProvider } from '@/features/collections/CollectionsProvider';
+import type { SearchFacets } from '@/features/discovery/Dropdowns';
+import { Filters } from '@/features/discovery/Filters';
+import { InfiniteHits } from '@/features/discovery/Hits';
 import { theme } from '@/styles/theme';
 import { buildAlgoliaCacheKey } from '@/utils/algolia';
 import {
