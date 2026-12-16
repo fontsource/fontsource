@@ -8,6 +8,10 @@ import type { InspectedSource } from './model';
 import classes from './Specimen.module.css';
 import { textCodepoints } from './utils';
 
+function characterCount(count: number) {
+	return count === 1 ? '1 character' : `${count} characters`;
+}
+
 export function Proof({
 	source,
 	result,
@@ -30,20 +34,19 @@ export function Proof({
 		: [];
 	return (
 		<div className={classes.check}>
-			{points.length > 0 && (
+			{missing.length > 0 && (
 				<p role="status">
-					{missing.length === 0
-						? points.length === 1
-							? '1 character included.'
-							: `All ${points.length} characters included.`
-						: `${points.length - missing.length} of ${points.length} characters included.`}
 					{missing.length > lost.length &&
-						` ${missing.length - lost.length} missing from the original.`}
-					{lost.length > 0 && ` ${lost.length} lost on export.`}
+						`The original font doesn’t support ${characterCount(missing.length - lost.length)} in your text. `}
+					{lost.length > 0 &&
+						`Exporting removed ${characterCount(lost.length)} from your text.`}
 				</p>
 			)}
 			<details>
-				<summary>Before and after</summary>
+				<summary>Compare with original</summary>
+				{points.length > 0 && missing.length === 0 && (
+					<p>{characterCount(points.length)} included</p>
+				)}
 				<p>
 					Glyphs: {before.glyphs} → {result.glyphs}
 					{before.axes.length > 0 &&
