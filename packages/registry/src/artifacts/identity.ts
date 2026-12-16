@@ -57,6 +57,7 @@ export async function processorIdentities() {
 		// reachable from the prepared manifest (e.g. taxonomy validation).
 		...[
 			'build/prepared-output.ts',
+			'build/v5-imports.ts',
 			'formats/prepared-artifacts.ts',
 			'formats/package-output.ts',
 			'content.ts',
