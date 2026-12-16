@@ -2,7 +2,6 @@ import { lstat, readdir, readFile } from 'node:fs/promises';
 import { basename, join, relative, resolve } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
-import { renderCSSAssets } from '@fontsource-utils/core/css';
 import { compileFamily } from '@fontsource-utils/registry/family';
 import {
 	inspectSources,
@@ -133,14 +132,7 @@ export function buildSubmission(directory: string, out: string) {
 				await writePackage(
 					join(temporary, kind, metadata.id),
 					family,
-					{
-						...result,
-						css: renderCSSAssets(
-							family.family,
-							result.faces,
-							result.entrypoints,
-						),
-					},
+					result,
 					variable,
 				);
 			}
