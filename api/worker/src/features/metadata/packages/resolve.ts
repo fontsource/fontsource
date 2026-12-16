@@ -8,7 +8,7 @@ import type {
 	FontPackageRequestSchema,
 	FontPackageResponseSchema,
 } from '../../../schemas/metadata.ts';
-import { readRegistryView } from '../../registry/handler.ts';
+import { readRegistryView } from '../../registry/views.ts';
 import { getFontIndex, getPublishedPackages } from '../store.ts';
 import { readPackageMetadata } from './output.ts';
 
@@ -19,11 +19,15 @@ export const resolveFontPackages = async (
 		ids: requestedIds,
 		includeRegistry,
 	}: z.infer<typeof FontPackageRequestSchema>,
-): Promise<Response> => {
+): Promise<z.infer<typeof FontPackageResponseSchema>> => {
 	const [published, families] = await Promise.all([
 		getPublishedPackages(c),
 		includeRegistry
-			? readRegistryView(c, 'families.json', RegistryFamiliesSchema)
+			? readRegistryView(
+					c.env.REGISTRY,
+					'families.json',
+					RegistryFamiliesSchema,
+				)
 			: [],
 	]);
 	const summaries = new Map(families.map((family) => [family.id, family]));
@@ -63,5 +67,5 @@ export const resolveFontPackages = async (
 	const items: z.infer<typeof FontPackageResponseSchema>['items'] =
 		results.filter((item) => item !== undefined);
 	const failedIds = ids.filter((_, index) => !results[index]);
-	return c.json({ items, failedIds });
+	return { items, failedIds };
 };

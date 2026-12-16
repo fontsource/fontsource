@@ -10,7 +10,7 @@ import {
 	listFonts,
 	listFontValues,
 } from '../features/metadata/catalog/handler.ts';
-import { resolveFontPackages } from '../features/metadata/packages/handler.ts';
+import { resolveFontPackages } from '../features/metadata/packages/resolve.ts';
 import {
 	getFontStats,
 	getStatsBadge,
@@ -148,7 +148,7 @@ export class ResolveFontPackagesRoute extends OpenAPIRoute {
 
 	async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
-		return resolveFontPackages(c, data.body);
+		return c.json(await resolveFontPackages(c, data.body));
 	}
 }
 
