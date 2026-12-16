@@ -1,10 +1,10 @@
-import type { Context } from 'hono';
-import { HTTPException } from 'hono/http-exception';
-
 import {
 	matchesOutput,
 	PackageMetadataSchema,
-} from '../../../../../shared/package-metadata.ts';
+} from '@fontsource-utils/registry/package-metadata';
+import type { Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+
 import {
 	fetchCachedJson,
 	fetchPackageOutput,

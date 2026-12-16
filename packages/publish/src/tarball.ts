@@ -14,16 +14,15 @@ import {
 } from '@fontsource-utils/packager';
 import { packageContentHash } from '@fontsource-utils/packager/content';
 import { compareStrings } from '@fontsource-utils/registry/content';
-import { PROFILE } from '@fontsource-utils/registry/prepared';
-import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
-import { unpackTar } from 'modern-tar';
-import { z } from 'zod';
-
 import {
 	matchesOutput,
 	PackageMetadataSchema,
-} from '../../../api/shared/package-metadata.ts';
-import { PackageOutputSchema } from '../../../api/shared/package-output.ts';
+} from '@fontsource-utils/registry/package-metadata';
+import { PackageOutputSchema } from '@fontsource-utils/registry/package-output';
+import { PROFILE } from '@fontsource-utils/registry/prepared-output';
+import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
+import { unpackTar } from 'modern-tar';
+import { z } from 'zod';
 
 const scope = {
 	id: IdSchema,

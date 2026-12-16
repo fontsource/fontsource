@@ -5,33 +5,14 @@ on:
     branches: [main]
     paths:
       - 'registry/data/**'
-      - 'registry/scripts/archive.ts'
-      - 'registry/scripts/artifact-catalog.ts'
-      - 'registry/scripts/build-artifacts.ts'
-      - 'registry/scripts/plan-web-artifacts.ts'
-      - 'registry/scripts/published.ts'
-      - 'registry/scripts/content.ts'
-      - 'registry/scripts/r2.ts'
-      - 'registry/scripts/distribution.ts'
-      - 'registry/scripts/coverage.ts'
-      - 'registry/scripts/validator.ts'
-      - 'registry/scripts/schema.ts'
-      - 'registry/scripts/shared.ts'
-      - 'registry/scripts/search.ts'
-      - 'registry/scripts/build/**'
-      - 'registry/views.ts'
+      - 'packages/registry/src/**'
+      - 'packages/registry/package.json'
       - 'packages/core/src/**'
       - 'packages/core/package.json'
       - 'packages/core/tsdown.config.ts'
       - 'mise.toml'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
-      - 'api/shared/registry.ts'
-      - 'api/shared/catalog.ts'
-      - 'api/shared/package-metadata.ts'
-      - 'api/shared/published-packages.ts'
-      - 'api/shared/prepared-artifacts.ts'
-      - 'api/shared/package-output.ts'
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -111,7 +92,7 @@ jobs:
 
       - name: Update changed families
         if: env.UPDATE == 'font-files'
-        run: pnpm --dir registry run sync:font-files "$RUNNER_TEMP/font-files" --sparse
+        run: pnpm --dir packages/registry run sync:font-files "$RUNNER_TEMP/font-files" --sparse
 
       - name: Sync all providers
         if: env.UPDATE == 'sync'
@@ -175,8 +156,7 @@ jobs:
             git fetch --depth=1 origin "$base"
             if ! git diff --quiet "$base" HEAD -- \
               packages/core/{src,package.json,tsdown.config.ts} mise.toml pnpm-{lock,workspace}.yaml \
-              api/shared/{prepared-artifacts,package-output,registry}.ts registry/data registry/views.ts \
-              registry/scripts/build registry/scripts/{archive,artifact-catalog,build-artifacts,content,distribution,coverage,plan-web-artifacts,r2,schema,shared,validator}.ts; then
+              registry/data packages/registry/src packages/registry/package.json; then
               revision=$code
             fi
           fi
@@ -234,7 +214,7 @@ jobs:
           FONT_IDS: ${{ inputs.fonts }}
         run: |
           read -ra fonts <<< "$FONT_IDS"
-          matrix=$(node registry/scripts/plan-web-artifacts.ts "$REVISION" "${fonts[@]}")
+          matrix=$(node packages/registry/src/plan-web-artifacts.ts "$REVISION" "${fonts[@]}")
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   build:
@@ -338,7 +318,7 @@ jobs:
       - run: pnpm --filter '@fontsource-utils/core' build
 
       - name: Verify packages and prepare search records
-        run: node registry/scripts/search.ts font-files/metadata > "$RUNNER_TEMP/records.json"
+        run: node packages/registry/src/search.ts font-files/metadata > "$RUNNER_TEMP/records.json"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.build.result == 'success'
@@ -352,7 +332,7 @@ jobs:
         if: needs.archive.result == 'success'
         env: *archive-env
         run: |
-          node registry/scripts/archive.ts \
+          node packages/registry/src/archive.ts \
             --promote "$RUNNER_TEMP/pointers" --base "$BASE" ${{ needs.sync.outputs.full && '--full' || '' }}
 
       - name: Check the live revision before refreshing readers
@@ -375,7 +355,7 @@ jobs:
       - name: Replace search records
         env:
           ALGOLIA_ADMIN_KEY: ${{ secrets.ALGOLIA_ADMIN_KEY }}
-        run: node registry/scripts/search.ts --publish "$RUNNER_TEMP/records.json"
+        run: node packages/registry/src/search.ts --publish "$RUNNER_TEMP/records.json"
 
       - name: Invalidate cached search results
         working-directory: api

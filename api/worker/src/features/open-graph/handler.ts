@@ -1,14 +1,14 @@
-import type { Context } from 'hono';
-import wasmModule, { init as initWasm, Renderer } from 'takumi-js/wasm';
-
+import { packageCategory } from '@fontsource-utils/registry/package-metadata';
+import type { PublishedPackages } from '@fontsource-utils/registry/published-packages';
 import {
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
-} from '../../../../../registry/views.ts';
+} from '@fontsource-utils/registry/views';
+import type { Context } from 'hono';
+import wasmModule, { init as initWasm, Renderer } from 'takumi-js/wasm';
+
 import logoSvg from '../../../../../website/public/logo.svg?raw';
 import { logger } from '../../../../shared/logger.ts';
-import { packageCategory } from '../../../../shared/package-metadata.ts';
-import type { PublishedPackages } from '../../../../shared/published-packages.ts';
 import { toResponseBody } from '../../../../shared/response.ts';
 import {
 	fetchPackageAssetBytes,

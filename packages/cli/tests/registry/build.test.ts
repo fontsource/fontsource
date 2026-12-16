@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 
 import { packageMetadata } from '../../../../api/tests/fixtures/publication';
-import { mockPreparedRegistry } from '../../../../registry/scripts/fixtures/prepared';
 import { loadStaticFontFixture } from '../../../core/tests/font-fixture';
+import { mockPreparedRegistry } from '../../../registry/src/fixtures/prepared';
 import { cli } from '../../src/commands';
 
 it('builds a complete package from prepared artifacts', async ({

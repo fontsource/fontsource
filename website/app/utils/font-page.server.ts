@@ -13,6 +13,10 @@ import {
 	listPublishedPackages,
 	listRegistryLanguages,
 } from '@fontsource-utils/api';
+import {
+	describePackage,
+	type PackageMetadata,
+} from '@fontsource-utils/registry/package-metadata';
 import { redirect } from 'react-router';
 
 import { apiOptions } from '@/utils/api.server';
@@ -22,10 +26,6 @@ import {
 	loadOptionalRegistryData,
 	loadRequiredRegistryData,
 } from '@/utils/registry-request.server';
-import {
-	describePackage,
-	type PackageMetadata,
-} from '../../../api/shared/package-metadata';
 import { loadPreparedPreview } from './prepared-preview.server';
 
 const presentOutput = (

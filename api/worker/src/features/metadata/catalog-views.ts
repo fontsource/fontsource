@@ -1,8 +1,9 @@
 import type {
 	FontCatalog,
 	SourceFontMetadata,
-} from '../../../../shared/catalog.ts';
-import { getMetadataSubsetKeys } from '../../../../shared/catalog.ts';
+} from '@fontsource-utils/registry/legacy-catalog';
+import { getMetadataSubsetKeys } from '@fontsource-utils/registry/legacy-catalog';
+
 import { UPSTREAM_URLS } from '../../constants.ts';
 import type {
 	FontDetail,

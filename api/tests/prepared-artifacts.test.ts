@@ -1,6 +1,6 @@
+import { PreparedArtifactSchema } from '@fontsource-utils/registry/prepared-artifacts';
 import { beforeEach, expect, it } from 'vitest';
 
-import { PreparedArtifactSchema } from '../shared/prepared-artifacts.ts';
 import { packageManifest, packageMetadata } from './fixtures/publication.ts';
 import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
 

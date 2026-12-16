@@ -1,7 +1,12 @@
 import type { FontConfig } from '@fontsource-utils/core';
-
-import type { SourceFontMetadata, VariableAxes } from './catalog.ts';
-import { getMetadataSubsetKeys, legacyRanges } from './catalog.ts';
+import type {
+	SourceFontMetadata,
+	VariableAxes,
+} from '@fontsource-utils/registry/legacy-catalog';
+import {
+	getMetadataSubsetKeys,
+	legacyRanges,
+} from '@fontsource-utils/registry/legacy-catalog';
 
 // A font's native wght axis can extend beyond CSS font-weight (e.g. Lineal).
 const legacyCssAxes = (axes: VariableAxes): VariableAxes => {

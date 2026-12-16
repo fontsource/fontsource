@@ -1,3 +1,8 @@
+import type { FontCatalog } from '@fontsource-utils/registry/legacy-catalog';
+import {
+	type PublishedPackages,
+	PublishedPackagesSchema,
+} from '@fontsource-utils/registry/published-packages';
 import { HTTPException } from 'hono/http-exception';
 
 import {
@@ -5,11 +10,6 @@ import {
 	type AxisRegistryItem,
 	buildAxisRegistry,
 } from '../../../../shared/axis-registry.ts';
-import type { FontCatalog } from '../../../../shared/catalog.ts';
-import {
-	type PublishedPackages,
-	PublishedPackagesSchema,
-} from '../../../../shared/published-packages.ts';
 import { fetchCachedJson } from '../../../../shared/upstream.ts';
 import { KV_CACHE_TTLS, KV_KEYS, UPSTREAM_URLS } from '../../constants.ts';
 

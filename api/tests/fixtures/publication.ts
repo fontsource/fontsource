@@ -1,5 +1,5 @@
-import type { RegistryFamilyDetail } from '../../../registry/views.ts';
-import type { PackageOutputManifest } from '../../shared/package-output.ts';
+import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
 
 export const publishedPackages = {
 	abel: { static: '5.0.0' },

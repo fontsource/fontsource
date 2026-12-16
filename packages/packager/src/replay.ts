@@ -2,18 +2,18 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
-import { z } from 'zod';
-
 import {
 	matchesOutput,
 	PackageMetadataSchema,
-} from '../../../api/shared/package-metadata.ts';
+} from '@fontsource-utils/registry/package-metadata';
 import {
 	type PackageOutputManifest,
 	PackageOutputSchema,
-} from '../../../api/shared/package-output.ts';
-import { preparedArtifactUrl } from '../../../api/shared/prepared-artifacts.ts';
-import { IdSchema, Sha256Schema } from '../../../registry/views.ts';
+} from '@fontsource-utils/registry/package-output';
+import { preparedArtifactUrl } from '@fontsource-utils/registry/prepared-artifacts';
+import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
+import { z } from 'zod';
+
 import { registryUrl } from './download.ts';
 import { packageContentHash } from './render/content.ts';
 import {

@@ -1,10 +1,10 @@
+import type { SourceFontMetadata } from '@fontsource-utils/registry/legacy-catalog';
+import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
 import { zipSync } from 'fflate';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getBuildKey } from '../shared/build.ts';
-import type { SourceFontMetadata } from '../shared/catalog.ts';
-import type { PackageOutputManifest } from '../shared/package-output.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
 import {

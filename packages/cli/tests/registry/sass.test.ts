@@ -14,8 +14,8 @@ import { compileString, NodePackageImporter } from 'sass';
 import { build } from 'vite';
 import { expect, it, vi } from 'vitest';
 
-import { mockPreparedRegistry } from '../../../../registry/scripts/fixtures/prepared';
-import { recursiveFixture } from '../../../../registry/scripts/fixtures/recursive';
+import { mockPreparedRegistry } from '../../../registry/src/fixtures/prepared';
+import { recursiveFixture } from '../../../registry/src/fixtures/recursive';
 import { cli } from '../../src/commands';
 
 it('compiles the generated static and variable Sass entrypoints from a real offline build', async ({

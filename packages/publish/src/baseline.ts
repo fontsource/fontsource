@@ -4,13 +4,12 @@ import { join, relative, resolve } from 'node:path';
 import { digest, json, packageName } from '@fontsource-utils/packager';
 import { exists, readJson } from '@fontsource-utils/packager/storage';
 import { compareStrings } from '@fontsource-utils/registry/content';
-import { Sha256Schema } from '@fontsource-utils/registry/views';
-import { z } from 'zod';
-
 import {
 	type PublishedPackages,
 	PublishedPackagesSchema,
-} from '../../../api/shared/published-packages.ts';
+} from '@fontsource-utils/registry/published-packages';
+import { Sha256Schema } from '@fontsource-utils/registry/views';
+import { z } from 'zod';
 
 type Kind = keyof PublishedPackages[string];
 

@@ -1,7 +1,7 @@
-import { contentJson, OpenAPIRoute } from 'chanfana';
-import type { Context } from 'hono';
-import { z } from 'zod';
-
+import {
+	RegistryIdParamSchema,
+	RegistrySourceParamSchema,
+} from '@fontsource-utils/registry/snapshot';
 import {
 	RegistryAxesSchema,
 	RegistryFamiliesSchema,
@@ -12,11 +12,11 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '../../../../registry/views.ts';
-import {
-	RegistryIdParamSchema,
-	RegistrySourceParamSchema,
-} from '../../../shared/registry.ts';
+} from '@fontsource-utils/registry/views';
+import { contentJson, OpenAPIRoute } from 'chanfana';
+import type { Context } from 'hono';
+import { z } from 'zod';
+
 import { CACHE_POLICIES } from '../constants.ts';
 import type { AppEnv } from '../env.ts';
 import {

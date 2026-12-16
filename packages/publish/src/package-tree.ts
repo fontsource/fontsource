@@ -11,10 +11,10 @@ import {
 } from '@fontsource-utils/packager/storage';
 import { compareStrings } from '@fontsource-utils/registry/content';
 import { readPublishedOutput } from '@fontsource-utils/registry/published';
+import { PublishedPackagesSchema } from '@fontsource-utils/registry/published-packages';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
 
-import { PublishedPackagesSchema } from '../../../api/shared/published-packages.ts';
 import { loadBaseline } from './baseline.ts';
 import { type Approval, type Candidate, verifyRelease } from './tarball.ts';
 

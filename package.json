@@ -13,15 +13,15 @@
 		"ci": "pnpm check && pnpm knip && pnpm build && pnpm typecheck:all && pnpm test:all && pnpm pack:check",
 		"fix": "biome check --write .",
 		"knip": "pnpm --dir website typecheck && knip --cache",
-		"pack:check": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --filter '!@fontsource-utils/packager' --filter '!@fontsource-utils/publish' pack --dry-run",
+		"pack:check": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --filter '!@fontsource-utils/packager' --filter '!@fontsource-utils/publish' --filter '!@fontsource-utils/registry' pack --dry-run",
 		"test": "pnpm build:packages && pnpm test:all",
 		"test:all": "pnpm --workspace-concurrency=1 --recursive --if-present run test",
 		"test:coverage": "pnpm --workspace-concurrency=1 --recursive --if-present run test:coverage",
-		"test:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --if-present run test",
+		"test:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --filter '!@fontsource-utils/registry' --if-present run test",
 		"test:watch": "pnpm --recursive --parallel --if-present run test:watch",
 		"typecheck": "pnpm build:packages && pnpm typecheck:all",
 		"typecheck:all": "pnpm --workspace-concurrency=1 --recursive --if-present run typecheck",
-		"typecheck:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --if-present run typecheck"
+		"typecheck:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --filter '!@fontsource-utils/registry' --if-present run typecheck"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",

@@ -1,7 +1,7 @@
+import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
 import type { Node } from 'takumi-js';
 import type { Renderer } from 'takumi-js/wasm';
 
-import type { RegistryFamilyDetail } from '../../../../../registry/views.ts';
 import {
 	getOpenGraphIconLigatures,
 	getOpenGraphSpecimenMaxFontSize,

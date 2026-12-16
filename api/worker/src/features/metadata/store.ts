@@ -1,11 +1,11 @@
-import type { Context } from 'hono';
-
-import type { AxisRegistry } from '../../../../shared/axis-registry.ts';
 import type {
 	FontCatalog,
 	SourceFontMetadata,
-} from '../../../../shared/catalog.ts';
-import type { PublishedPackages } from '../../../../shared/published-packages.ts';
+} from '@fontsource-utils/registry/legacy-catalog';
+import type { PublishedPackages } from '@fontsource-utils/registry/published-packages';
+import type { Context } from 'hono';
+
+import type { AxisRegistry } from '../../../../shared/axis-registry.ts';
 import { fetchPackageVersions } from '../../../../shared/upstream.ts';
 import {
 	DERIVED_METADATA_CACHE_TTL_MS,
