@@ -1,6 +1,7 @@
 import { Command } from 'commander';
 
 import { artifactCommands } from './maintain/artifacts.ts';
+import { packageCommands } from './maintain/packages.ts';
 import { registryCommands } from './maintain/registry.ts';
 import { searchCommands } from './maintain/search.ts';
 import { checkOptionValues } from './options.ts';
@@ -13,6 +14,7 @@ const program = new Command('pnpm maintain')
 registryCommands(program.command('registry'));
 artifactCommands(program.command('artifacts'));
 searchCommands(program.command('search'));
+packageCommands(program.command('packages'));
 
 try {
 	await program.parseAsync();

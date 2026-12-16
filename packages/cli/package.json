@@ -27,6 +27,7 @@
 	},
 	"devDependencies": {
 		"@fontsource-utils/packager": "workspace:*",
+		"@fontsource-utils/publish": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
 		"@types/node": "catalog:node22",
 		"@vitest/coverage-v8": "catalog:",

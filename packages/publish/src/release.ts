@@ -229,3 +229,11 @@ export async function prepareRelease(
 	console.log(`Release SHA-256: ${releaseDigest}`);
 	return changed;
 }
+
+// Always verify the sealed files, never rebuild the requested selection.
+export async function reviewRelease(directory: string, out?: string) {
+	const root = resolve(directory);
+	return out
+		? stage(out, (text) => verifyRelease(root, undefined, text))
+		: verifyRelease(root);
+}

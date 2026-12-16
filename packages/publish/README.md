@@ -9,7 +9,7 @@ Run from the Fontsource root after `pnpm install --frozen-lockfile` and
 `pnpm build:packages`.
 
 ```sh
-pnpm fonts:publish --dry-run --font-files ../font-files --fonts recursive,abel
+pnpm maintain packages prepare --font-files ../font-files --fonts recursive,abel
 ```
 
 The default is a real prerelease (`6.0.0-rc.N`); omit `--fonts` for all eligible
@@ -44,9 +44,9 @@ archives are in `release/tarballs/{static,variable}`. Use a new `--out` for each
 
 ```sh
 # Verify the archives offline. Optionally recover package text and inventories.
-pnpm fonts:publish --dry-run --from release --offline --out reviewed
+pnpm maintain packages verify release --out reviewed
 # Or try a local CLI build without contacting npm or the registry.
-pnpm fonts:publish --dry-run --font-files ../font-files --packages dist --offline --out local
+pnpm maintain packages prepare --font-files ../font-files --packages dist --offline --out local
 ```
 
 Local inputs cannot authorize publication. Local dry runs accept a missing

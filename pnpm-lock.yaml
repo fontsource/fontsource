@@ -355,6 +355,9 @@ importers:
       '@fontsource-utils/packager':
         specifier: workspace:*
         version: link:../packager
+      '@fontsource-utils/publish':
+        specifier: workspace:*
+        version: link:../publish
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
