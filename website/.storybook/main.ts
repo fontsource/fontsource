@@ -8,7 +8,7 @@ export default {
 	typescript: { reactDocgen: 'react-docgen' },
 	stories: [
 		'../stories/**/*.stories.tsx',
-
+		{ directory: '../app/design-system', files: '**/*.stories.tsx' },
 		{
 			directory: '../app/components/font-page',
 			files: '**/*.stories.tsx',
