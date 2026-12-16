@@ -164,6 +164,37 @@
 			}
 		},
 		{
+			"includes": [
+				"api/worker/src/features/**/*.ts",
+				"api/worker/src/container/**/*.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**/handler.ts"],
+										"message": "Import a feature operation, not its HTTP handler."
+									},
+									{
+										"group": [
+											"**/api/shared/**",
+											"**/packages/*/src/**",
+											"**/registry/src/**"
+										],
+										"message": "Use a workspace export instead of importing another workspace's source files."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
 			"includes": ["packages/core/src/**/*.ts"],
 			"linter": { "rules": { "nursery": { "noUnsafeTypeAssertion": "error" } } }
 		},

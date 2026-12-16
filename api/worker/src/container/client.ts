@@ -13,7 +13,7 @@ import {
 	getBuildKey,
 } from '../../../shared/build.ts';
 import type { AppEnv } from '../env.ts';
-import type { ResolvedFontRequest } from '../features/cdn/handler.ts';
+import type { ResolvedFontRequest } from '../features/cdn/resolve.ts';
 
 const buildVersion = async (
 	c: Context<AppEnv>,

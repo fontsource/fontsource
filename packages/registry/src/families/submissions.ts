@@ -1,12 +1,6 @@
-import {
-	type FontContext,
-	type FontInspection,
-	inspectFont,
-} from '@fontsource-utils/core';
-import { summarizeFont } from '@fontsource-utils/core/inspection';
+import type { FontContext, FontInspection } from '@fontsource-utils/core';
 
-import { sourceVariants } from '../providers/provider-distribution.ts';
-import { compareStrings, sha256 } from '../shared.ts';
+import { compareStrings } from '../content.ts';
 import { assertSampleCoverage, sampleCodepoints } from './coverage.ts';
 import { resolveDistributionSources } from './distribution.ts';
 import {
@@ -16,6 +10,8 @@ import {
 	type SourceFamily,
 	sourceFamilySchema,
 } from './schema.ts';
+import { inspectSource } from './source.ts';
+import { sourceVariants } from './variants.ts';
 
 export { normalizeText } from '../shared.ts';
 
@@ -59,23 +55,14 @@ export async function inspectSources(
 	for (const file of metadata.sourceFiles.toSorted((a, b) =>
 		compareStrings(a.path, b.path),
 	)) {
-		const contents = await read(file.path);
-		const inspected = await inspectFont(ctx, new Uint8Array(contents)).catch(
-			(error: unknown) => {
-				throw new Error(
-					`${directory}/${file.path}: ${error instanceof Error ? error.message : error}`,
-					{ cause: error },
-				);
-			},
+		const result = await inspectSource(
+			ctx,
+			`${directory}/${file.path}`,
+			await read(file.path),
+			file.variant,
 		);
-		sources.push({
-			path: `${directory}/${file.path}`,
-			sha256: sha256(contents),
-			size: contents.byteLength,
-			variant: file.variant,
-			inspection: summarizeFont(inspected),
-		});
-		coverage.push(inspected.unicodeRanges);
+		sources.push(result.source);
+		coverage.push(result.coverage);
 	}
 	return { sources, coverage };
 }
