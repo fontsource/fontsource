@@ -2,15 +2,13 @@ import type { FontInspectionAxis } from '@fontsource-utils/core';
 import { Textarea } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconPencil, IconRestore } from '@tabler/icons-react';
-import { type CSSProperties, useMemo, useRef } from 'react';
+import { type CSSProperties, useRef } from 'react';
 
 import { AxisField } from '@/design-system/controls/AxisField';
 import { RangeField } from '@/design-system/controls/RangeField';
-import {
-	createRegistryCodepointMatcher,
-	findUnmappedCharacters,
-	formatCodepoint,
-} from '@/utils/registry';
+import { useMissingCharacters } from '@/hooks/useMissingCharacters';
+import { specimenSettings } from '@/utils/font-preview';
+import { formatCodepoint, visibleCharacter } from '@/utils/registry';
 import type { LoadedFont } from './fonts';
 import classes from './Specimen.module.css';
 import type { Workbench } from './useFontWorkbench';
@@ -37,18 +35,15 @@ export function useSpecimen(
 			overrides?.[axis.tag] ?? original?.axes[axis.tag] ?? axis.default,
 		]),
 	);
-	const variation =
-		Object.entries(axes)
-			.map(([key, n]) => `"${key}" ${n}`)
-			.join(', ') || 'normal';
-	const feature =
-		Object.entries({ ...original?.features, ...features })
-			.map(([key, on]) => `"${key}" ${Number(on)}`)
-			.join(', ') || 'normal';
+	const activeFeatures = { ...original?.features, ...features };
+	const { fontVariationSettings, fontFeatureSettings } = specimenSettings(
+		axes,
+		activeFeatures,
+	);
 	const style: CSSProperties = {
 		fontFamily: font.face ?? 'inherit',
-		fontVariationSettings: variation,
-		fontFeatureSettings: feature,
+		fontVariationSettings: fontVariationSettings || 'normal',
+		fontFeatureSettings: fontFeatureSettings || 'normal',
 		fontSynthesis: 'none',
 		letterSpacing: original?.tracking,
 		lineHeight: original?.lineHeight,
@@ -67,7 +62,7 @@ export function useSpecimen(
 		weight,
 		axes,
 		changeAxis,
-		features: { ...original?.features, ...features },
+		features: activeFeatures,
 		setFeatures,
 		style,
 		canReset: size !== undefined || !!overrides || !!preview.features,
@@ -112,14 +107,7 @@ function Missing({
 	text: string;
 	font: Pick<LoadedFont, 'inspection'>;
 }) {
-	const supports = useMemo(
-		() => createRegistryCodepointMatcher(font.inspection),
-		[font.inspection],
-	);
-	const missing = useMemo(
-		() => findUnmappedCharacters(text, font.inspection, supports),
-		[text, font.inspection, supports],
-	);
+	const missing = useMissingCharacters(text, font.inspection);
 	if (!missing.length) {
 		return null;
 	}
@@ -129,7 +117,10 @@ function Missing({
 			{missing.length === 1 ? 'character is' : 'characters are'} missing:{' '}
 			{missing
 				.slice(0, 8)
-				.map((c) => `${c} (${formatCodepoint(c.codePointAt(0) ?? 0)})`)
+				.map(
+					(c) =>
+						`${visibleCharacter(c)} (${formatCodepoint(c.codePointAt(0) ?? 0)})`,
+				)
 				.join(', ')}
 			{missing.length > 8 ? '…' : ''}. Your browser may use another font.
 		</p>
