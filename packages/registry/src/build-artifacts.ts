@@ -50,7 +50,7 @@ const readManifest = async (path: string) => {
 class FamilyArtifactError extends Error {}
 
 async function prepareFamily(
-	context: FontContext,
+	getContext: () => FontContext,
 	snapshot: Awaited<ReturnType<typeof loadBuildSnapshot>>,
 	compiler: string,
 	artifact: string,
@@ -84,11 +84,9 @@ async function prepareFamily(
 				const compiled =
 					reuse?.prior ??
 					(await compileFamily(
-						context,
+						getContext(),
 						plan,
-						(
-							await snapshot.loadSources(plan.targets)
-						).sources,
+						await snapshot.loadSources(plan.targets),
 					));
 				const output = preparedOutput(family, kind, artifact, compiled);
 				manifest = output.manifest;
@@ -185,7 +183,11 @@ export async function buildArtifacts(
 	const storage = options.upload
 		? await createUploader(options.base)
 		: undefined;
-	const context = createFontContext();
+	let context: FontContext | undefined;
+	const getContext = () => {
+		context ??= createFontContext();
+		return context;
+	};
 	const completed: PreparedArtifact[] = [];
 	const pointers: Record<string, string> = {};
 	const failed: string[] = [];
@@ -213,7 +215,7 @@ export async function buildArtifacts(
 				}
 
 				const manifests = await prepareFamily(
-					context,
+					getContext,
 					snapshot,
 					compiler,
 					artifact,
@@ -245,7 +247,7 @@ export async function buildArtifacts(
 			}
 		}
 	} finally {
-		context.destroy();
+		context?.destroy();
 	}
 
 	if (failed.length) {

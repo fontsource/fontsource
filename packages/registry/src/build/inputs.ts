@@ -139,9 +139,9 @@ export async function loadBuildSnapshot(
 	const sources = new Map<string, Uint8Array>();
 	const loadSources = async (
 		targets?: readonly { source: string }[],
-	): Promise<BuildInputs> => {
+	): Promise<BuildInputs['sources']> => {
 		if (sources.size === required.size) {
-			return { ...snapshot, sources };
+			return sources;
 		}
 		if (!frozen) {
 			await mkdir(join(directory, 'sources'), { recursive: true });
@@ -182,7 +182,7 @@ export async function loadBuildSnapshot(
 				{ flag: 'wx' },
 			);
 		}
-		return { ...snapshot, sources };
+		return sources;
 	};
 	return { ...snapshot, remote: !frozen, loadSources };
 }
