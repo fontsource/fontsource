@@ -85,12 +85,17 @@ export function tarball(
 const integrity = (bytes: Buffer) =>
 	`sha512-${hash('sha512', bytes, 'base64')}`;
 
+export type PendingPackage = Omit<Candidate, 'integrity'> & {
+	occupied?: string;
+};
+
 export async function pack(
 	root: string,
-	source: string,
-	entry: Omit<Candidate, 'integrity'>,
+	built: string,
+	kind: Candidate['kind'],
+	entries: PendingPackage[],
 ) {
-	const target = join(root, 'tarballs', entry.kind);
+	const target = join(root, 'tarballs', kind);
 	await mkdir(target, { recursive: true });
 	execFileSync(
 		'npm',
@@ -101,10 +106,21 @@ export async function pack(
 			'--silent',
 			'--pack-destination',
 			target,
+			...entries.map(({ id }) => `./${id}`),
 		],
-		{ cwd: source },
+		{ cwd: join(built, kind) },
 	);
-	return integrity(await readFile(tarball(root, entry)));
+	const packed: Release['scopes'] = [];
+	for (const { name, occupied, ...entry } of entries) {
+		const actual = integrity(await readFile(tarball(root, { ...entry, name })));
+		if (occupied && occupied !== actual) {
+			throw new Error(
+				`${name}@${entry.version}: different archive integrity; recover the original release`,
+			);
+		}
+		packed.push({ ...entry, integrity: actual });
+	}
+	return packed;
 }
 
 export async function readTarball(root: string, entry: Candidate) {

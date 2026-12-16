@@ -47,19 +47,31 @@ export async function stage<T>(
 }
 
 // Limit open files and in-flight font buffers. Drain every write before stage() cleans up.
-export async function forEachInBatches<T>(
+export async function forEachConcurrent<T>(
 	items: readonly T[],
 	processItem: (item: T) => Promise<void>,
+	concurrency = 6,
 ) {
-	const batchSize = 6;
-	for (let i = 0; i < items.length; i += batchSize) {
-		const results = await Promise.allSettled(
-			items.slice(i, i + batchSize).map(processItem),
-		);
-		const failure = results.find((result) => result.status === 'rejected');
-		if (failure) {
-			throw failure.reason;
+	const remaining = items.entries();
+	const failures: { index: number; reason: unknown }[] = [];
+	async function worker() {
+		for (const [index, item] of remaining) {
+			if (failures.length) {
+				return;
+			}
+			try {
+				await processItem(item);
+			} catch (reason) {
+				failures.push({ index, reason });
+				return;
+			}
 		}
+	}
+	await Promise.all(items.slice(0, concurrency).map(worker));
+	// Report the first failed input, not the fastest rejection.
+	const [first] = failures.sort((a, b) => a.index - b.index);
+	if (first) {
+		throw first.reason;
 	}
 }
 
