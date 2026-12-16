@@ -11,7 +11,7 @@ if [[ ! -s "$RUNNER_TEMP/packages.tsv" ]]; then
 fi
 
 # Read the actual sealed archives, not a second build or the current registry.
-pnpm maintain packages verify "$release" --out "$text"
+pnpm fonts:packages verify "$release" --out "$text"
 cd .font-files
 base=$(git rev-parse HEAD)
 cut -f3 "$RUNNER_TEMP/packages.tsv" > "$RUNNER_TEMP/destinations"

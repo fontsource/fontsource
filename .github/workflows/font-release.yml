@@ -77,7 +77,7 @@ jobs:
         run: |
           args=(--channel ${{ inputs.rc && 'rc' || 'stable' }})
           if [[ -n "$REVISION" ]]; then args+=(--expect-revision "$REVISION"); fi
-          pnpm maintain packages prepare "${args[@]}" --font-files "$GITHUB_WORKSPACE/.font-files" \
+          pnpm fonts:packages prepare "${args[@]}" --font-files "$GITHUB_WORKSPACE/.font-files" \
             --out "$RUNNER_TEMP/font-release" --fonts "$FONT_IDS"
 
       - name: Upload verified packages

@@ -1,6 +1,6 @@
-import type { Command } from 'commander';
+import { run } from './run.ts';
 
-export function searchCommands(search: Command) {
+await run('search', (search) => {
 	search.description('Prepare and publish search records');
 
 	search
@@ -27,4 +27,4 @@ export function searchCommands(search: Command) {
 			const count = await publishSearch(records, key);
 			console.log(`Indexed ${count} families`);
 		});
-}
+});

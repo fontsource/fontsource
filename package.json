@@ -6,7 +6,10 @@
 	"license": "MIT",
 	"private": true,
 	"scripts": {
-		"maintain": "node packages/cli/src/maintain.ts",
+		"fonts:registry": "node packages/cli/src/scripts/registry.ts",
+		"fonts:artifacts": "node packages/cli/src/scripts/artifacts.ts",
+		"fonts:search": "node packages/cli/src/scripts/search.ts",
+		"fonts:packages": "node packages/cli/src/scripts/packages.ts",
 		"fonts:publish": "node packages/publish/src/cli.ts",
 		"build": "pnpm --workspace-concurrency=1 --recursive --if-present run build",
 		"build:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --if-present run build",

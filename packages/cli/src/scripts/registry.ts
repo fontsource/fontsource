@@ -1,8 +1,8 @@
 import { appendFile } from 'node:fs/promises';
 
-import type { Command } from 'commander';
+import { run } from './run.ts';
 
-export function registryCommands(registry: Command) {
+await run('registry', (registry) => {
 	registry.description('Generate, validate and archive registry data');
 
 	registry
@@ -105,4 +105,4 @@ export function registryCommands(registry: Command) {
 				}
 			},
 		);
-}
+});

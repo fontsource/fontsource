@@ -1,12 +1,14 @@
 import type { ReleaseOptions } from '@fontsource-utils/publish/review';
-import { type Command, Option } from 'commander';
+import { Option } from 'commander';
 
 type PrepareOptions = Omit<ReleaseOptions, 'expectedRevision'> & {
 	fonts?: string;
 	expectRevision?: string;
 };
 
-export function packageCommands(packages: Command) {
+import { run } from './run.ts';
+
+await run('packages', (packages) => {
 	packages.description('Prepare and verify package reviews without publishing');
 
 	packages
@@ -57,4 +59,4 @@ export function packageCommands(packages: Command) {
 				`Verified ${release.changed.length} packages offline. Release SHA-256: ${release.releaseDigest}`,
 			);
 		});
-}
+});

@@ -195,4 +195,4 @@ jobs:
         run: pnpm --filter '@fontsource-utils/registry' test
 
       - name: Validate registry data
-        run: pnpm maintain registry validate
+        run: pnpm fonts:registry validate
