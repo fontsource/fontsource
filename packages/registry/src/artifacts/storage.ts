@@ -40,9 +40,13 @@ export async function createUploader() {
 			return undefined;
 		}
 	};
-	const upload = async (key: string, body: Uint8Array, contentType: string) => {
+	const upload = async (
+		key: string,
+		body: Uint8Array,
+		contentType: string,
+		checksum = sha256(body),
+	) => {
 		const target = { Bucket: 'fontsource-artifacts', Key: key };
-		const checksum = sha256(body);
 		const existing = await head(key);
 		if (existing) {
 			if (

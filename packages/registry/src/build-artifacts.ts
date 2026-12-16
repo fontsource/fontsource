@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
+import fastq from 'fastq';
 
 import { fetchFamilyCatalog } from './artifact-catalog.ts';
 import { ArtifactConflict, createUploader } from './artifacts/storage.ts';
@@ -173,30 +174,30 @@ async function prepareFamily(
 			throw new FamilyArtifactError(`${id}: artifact identity mismatch`);
 		}
 
-		// Bound both file buffers and R2 requests. Drain the batch before an
-		// error can return control to the next family or a retry.
-		for (let i = 0; i < manifest.files.length; i += 8) {
-			const results = await Promise.allSettled(
-				manifest.files.slice(i, i + 8).map(async (file) => {
-					const bytes = await readFile(join(directory, file.path));
-					if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
-						throw new FamilyArtifactError(
-							`${id}: artifact integrity mismatch for ${file.path}`,
-						);
-					}
-					await upload?.(
-						`${prefix}/${file.path}`,
-						bytes,
-						file.path.endsWith('.css')
-							? 'text/css; charset=utf-8'
-							: 'font/woff2',
+		const files = fastq.promise(
+			async (file: PreparedArtifact['files'][number]) => {
+				const bytes = await readFile(join(directory, file.path));
+				if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
+					throw new FamilyArtifactError(
+						`${id}: artifact integrity mismatch for ${file.path}`,
 					);
-				}),
-			);
-			const failure = results.find((result) => result.status === 'rejected');
-			if (failure) {
-				throw failure.reason;
-			}
+				}
+				await upload?.(
+					`${prefix}/${file.path}`,
+					bytes,
+					file.path.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2',
+					file.sha256,
+				);
+			},
+			8,
+		);
+		try {
+			await Promise.all(manifest.files.map((file) => files.push(file)));
+		} catch (error) {
+			// Drop pending work and wait for in-flight writes before a retry.
+			files.abort();
+			await files.drained();
+			throw error;
 		}
 
 		// Publish the manifest only after verifying all its files.

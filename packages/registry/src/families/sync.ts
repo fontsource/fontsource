@@ -75,7 +75,7 @@ export async function deprecateMissing(
 	root: string,
 	provider: FamilyProvider,
 	previous: readonly string[],
-	current: ReadonlySet<string>,
+	current: Pick<ReadonlySet<string>, 'has'>,
 ) {
 	for (const id of previous) {
 		if (current.has(id)) {
