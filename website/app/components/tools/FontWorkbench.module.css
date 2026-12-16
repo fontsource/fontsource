@@ -457,13 +457,10 @@
 	}
 }
 
-.results .download {
+.download {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 20px;
-	.filenameCell {
-		min-width: 0;
-	}
+	gap: 16px;
 	h2 {
 		font-size: 1.5rem;
 		line-height: 1.25;

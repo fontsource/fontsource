@@ -1,11 +1,4 @@
-import {
-	Button,
-	Group,
-	Stack,
-	Text,
-	Title,
-	VisuallyHidden,
-} from '@mantine/core';
+import { Button, Stack, Text, Title, VisuallyHidden } from '@mantine/core';
 import { IconDownload } from '@tabler/icons-react';
 import { type ReactNode, useState } from 'react';
 
@@ -20,7 +13,6 @@ interface ResultsTableProps {
 	onDownload: (artifact: FontArtifact) => void;
 	onDownloadAll: () => void;
 	isCreatingZip?: boolean;
-	summary?: string;
 	directDownload?: boolean;
 	verification?: ReactNode;
 }
@@ -32,7 +24,6 @@ export const ResultsTable = ({
 	onDownload,
 	onDownloadAll,
 	isCreatingZip = false,
-	summary,
 	directDownload,
 	verification,
 }: ResultsTableProps) => {
@@ -62,7 +53,7 @@ export const ResultsTable = ({
 							</Text>
 							<Text size="sm" mt={4} className={classes.supportingText}>
 								{artifact.format === 'license'
-									? 'TXT'
+									? 'License'
 									: artifact.format.toUpperCase()}{' '}
 								· {formatFileSize(artifact.data.byteLength)}
 							</Text>
@@ -96,11 +87,7 @@ export const ResultsTable = ({
 	);
 	return (
 		<Stack gap="md">
-			<Group
-				justify="space-between"
-				align="flex-start"
-				className={classes.download}
-			>
+			<div className={classes.download}>
 				<div className={classes.filenameCell}>
 					<Title order={2} size="h3">
 						{title}
@@ -110,11 +97,6 @@ export const ResultsTable = ({
 							? `${direct.filename} · ${formatFileSize(direct.data.byteLength)}`
 							: description}
 					</Text>
-					{summary && (
-						<Text size="sm" mt={4} className={classes.supportingText}>
-							{summary}
-						</Text>
-					)}
 				</div>
 				<Button
 					leftSection={<IconDownload size={17} aria-hidden="true" />}
@@ -123,7 +105,7 @@ export const ResultsTable = ({
 				>
 					{direct ? `Download ${direct.format.toUpperCase()}` : 'Download ZIP'}
 				</Button>
-			</Group>
+			</div>
 
 			{!direct && (
 				<div>

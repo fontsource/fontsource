@@ -26,7 +26,7 @@ function savings(input: number, output: number) {
 	if (percent > 1) {
 		return `${Math.round(percent)}% smaller`;
 	}
-	return percent >= -1 ? 'No meaningful size change' : 'WOFF2 output is larger';
+	return percent >= -1 ? 'About the same size' : 'Larger as WOFF2';
 }
 
 function DownloadResults({ workbench }: { workbench: Workbench }) {
@@ -50,15 +50,10 @@ function DownloadResults({ workbench }: { workbench: Workbench }) {
 		.filter((item) => item.format === 'woff2')
 		.reduce((total, item) => total + item.data.byteLength, 0);
 	const licensed = artifacts.some((item) => item.format === 'license');
-	const fontCount = artifacts.filter(
-		(item) => item.format !== 'license' && item.format !== 'css',
-	).length;
-	const checks =
-		fontCount === 1 ? 'Font verified.' : `${fontCount} fonts verified.`;
 	const title = converted ? 'Conversion complete' : savings(input, size);
 	const description = converted
 		? `${artifacts.length} ${artifacts.length === 1 ? 'file' : 'files'} ready`
-		: `${formatFileSize(input)} to ${formatFileSize(size)} (WOFF2)`;
+		: `${formatFileSize(input)} → ${formatFileSize(size)} (WOFF2)`;
 	return (
 		<section
 			ref={resultsRef}
@@ -71,7 +66,6 @@ function DownloadResults({ workbench }: { workbench: Workbench }) {
 				title={title}
 				description={description}
 				directDownload={converted && !licensed}
-				summary={`${checks}${licensed ? ' The ZIP includes the font license.' : ''}`}
 				onDownload={workbench.downloadArtifact}
 				onDownloadAll={workbench.downloadAll}
 				isCreatingZip={workbench.isCreatingZip}
