@@ -10,7 +10,7 @@ html {
 	--fs-ink-soft: light-dark(#1f2c43, #e6eaf2);
 	--fs-muted: light-dark(#52617a, #9ca8bd);
 	--fs-selection: light-dark(#efeeff, #1a2240);
-	--fs-track: light-dark(#d8dde6, #34405a);
+	--fs-track: light-dark(#858fa3, #687793);
 	--fs-line: light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
 	--fs-strong-line: light-dark(#d7dce5, #34405a);
 	--fs-type-micro: 0.72rem;

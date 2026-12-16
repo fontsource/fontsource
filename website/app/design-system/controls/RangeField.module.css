@@ -1,14 +1,14 @@
 .rangeControl {
 	min-width: 0;
 	display: grid;
-	gap: 8px;
+	gap: 4px;
 }
 
 .rangeHeading {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 4px 16px;
+	gap: 2px 12px;
 }
 
 .rangeHeading > .controlDescription {
@@ -27,7 +27,7 @@
 .rangeHeading label,
 .rangeLabel > span {
 	color: var(--fs-ink-soft);
-	font-size: var(--fs-type-control);
+	font-size: 0.875rem;
 	font-weight: 650;
 	overflow-wrap: anywhere;
 }
@@ -35,11 +35,11 @@
 .rangeHeading code {
 	color: var(--fs-muted);
 	font-family: var(--mantine-font-family-monospace);
-	font-size: var(--fs-type-micro);
+	font-size: 0.75rem;
 }
 
 .numberControl {
-	width: 82px;
+	width: 92px;
 	flex: 0 0 auto;
 }
 
@@ -51,7 +51,7 @@
 	padding: 7px 9px;
 	color: var(--fs-muted);
 	font-family: var(--mantine-font-family-monospace);
-	font-size: var(--fs-type-label);
+	font-size: 0.8125rem;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -65,7 +65,7 @@
 	color: var(--fs-ink);
 	background: var(--fs-surface);
 	font-family: var(--mantine-font-family-monospace);
-	font-size: var(--fs-type-label);
+	font-size: 0.8125rem;
 	font-variant-numeric: tabular-nums;
 	text-align: end;
 	transition:
@@ -77,7 +77,7 @@
 .numberInput:focus-visible {
 	border-color: var(--fs-accent);
 	background: var(--fs-surface);
-	outline: 2px solid color-mix(in srgb, var(--fs-accent) 24%, transparent);
+	outline: 2px solid var(--fs-action);
 	outline-offset: 1px;
 }
 
@@ -85,7 +85,7 @@
 	max-width: 36ch;
 	margin-top: 3px;
 	color: var(--fs-muted);
-	font-size: var(--fs-type-micro);
+	font-size: 0.75rem;
 	line-height: 1.45;
 	overflow-wrap: anywhere;
 }
@@ -97,43 +97,58 @@
 }
 
 .slider {
-	margin-inline: 4px;
-	padding-block: 8px;
+	--range-fill: light-dark(var(--fs-accent), var(--fs-action));
+	margin-inline: 5px;
+	height: var(--slider-thumb-size);
+}
+
+.slider :global(.mantine-Slider-trackContainer) {
+	height: 100%;
+	cursor: pointer;
 }
 
 .slider :global(.mantine-Slider-track) {
-	border-radius: 999px;
-	background: var(--fs-track);
+	--slider-track-bg: var(--fs-track);
 }
 
 .slider :global(.mantine-Slider-thumb) {
 	border: 0;
 	background: transparent;
 	box-shadow: none;
-	transition: none;
+	cursor: grab;
 }
 
 .slider :global(.mantine-Slider-thumb)::after {
 	content: "";
-	width: 20px;
-	height: 20px;
-	border: 2px solid var(--fs-accent);
-	border-radius: 999px;
+	width: 18px;
+	height: 18px;
+	border: 2px solid var(--range-fill);
+	border-radius: 50%;
 	background: var(--fs-surface);
-	transition:
-		background-color 120ms ease,
-		box-shadow 120ms ease;
+	transition: background-color 120ms ease;
 }
 
-.slider:hover :global(.mantine-Slider-thumb),
-.slider :global(.mantine-Slider-thumb:focus-visible) {
-	box-shadow: none;
-}
-
-.slider:hover :global(.mantine-Slider-thumb)::after,
-.slider :global(.mantine-Slider-thumb:focus-visible)::after {
+.slider:hover :global(.mantine-Slider-thumb)::after {
 	background: var(--fs-selection);
-	box-shadow: 0 2px 7px color-mix(in srgb, var(--fs-ink) 18%, transparent);
+}
+
+.slider :global(.mantine-Slider-thumb:focus-visible) {
+	outline: none;
+
+	/* Keep the ring tied to the visible thumb, not its larger touch target. */
+	&::after {
+		background: var(--range-fill);
+		box-shadow: 0 0 0 2px var(--fs-surface);
+		outline: 2px solid var(--fs-action);
+		outline-offset: 2px;
+	}
+}
+
+.slider :global(.mantine-Slider-thumb[data-dragging]) {
+	cursor: grabbing;
+	&::after {
+		background: var(--range-fill);
+	}
 }
 
 .slider :global(.mantine-Slider-mark) {
@@ -141,25 +156,24 @@
 }
 
 .sliderBar {
-	background: var(--fs-accent);
+	background: var(--range-fill);
 }
 
 .rangeBounds {
 	display: flex;
 	justify-content: space-between;
 	gap: 12px;
-	margin-block-start: 8px;
-	margin-inline: 3px;
+	margin-block-start: 1px;
 	color: var(--fs-muted);
 	font-family: var(--mantine-font-family-monospace);
-	font-size: var(--fs-type-micro);
+	font-size: 0.75rem;
 	font-variant-numeric: tabular-nums;
 	line-height: 1;
 }
 
 @media (pointer: coarse) {
 	.numberControl {
-		width: 96px;
+		width: 110px;
 	}
 
 	.numberInput {
@@ -169,21 +183,25 @@
 
 	.slider {
 		--slider-thumb-size: 44px !important;
-
-		padding-block: 16px;
-	}
-
-	.rangeBounds {
-		margin-block-start: 12px;
 	}
 }
 
 .rangeControl[data-disabled] {
 	opacity: 0.65;
+	.slider :global(.mantine-Slider-trackContainer) {
+		cursor: not-allowed;
+	}
 }
+
+.rangeControl:not([data-variant="editor"]) .fixedValue {
+	padding: 0;
+	color: var(--fs-ink-soft);
+	font-size: 0.875rem;
+}
+
 .rangeControl[data-variant="compact"] {
 	flex: 1;
-	gap: 4px;
+
 	.rangeHeading {
 		display: flex;
 		flex-wrap: wrap;
@@ -191,35 +209,35 @@
 		gap: 4px;
 	}
 	.rangeLabel > span {
-		font-size: 0.9375rem;
-		font-weight: 550;
+		font-weight: 600;
 	}
+
 	.fixedValue {
 		min-width: 0;
-		padding: 0;
-		font: inherit;
 		white-space: nowrap;
 	}
 }
+
 .rangeControl[data-variant="inline"] {
 	grid-template-columns: auto minmax(0, 1fr);
 	align-items: center;
 	.rangeLabel {
 		display: none;
 	}
+
 	.rangeHeading {
 		display: block;
 	}
+
 	.fixedValue {
-		min-width: 52px;
-		padding: 0;
-		font: inherit;
+		min-width: 6ch;
 		justify-content: start;
-		color: inherit;
 	}
 }
+
 @media (prefers-reduced-motion: reduce) {
 	.numberInput,
+	.slider :global(.mantine-Slider-thumb),
 	.slider :global(.mantine-Slider-thumb)::after {
 		transition: none;
 	}
