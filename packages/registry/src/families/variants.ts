@@ -1,17 +1,6 @@
-import { join } from 'node:path';
-
-import {
-	DistributionSourceError,
-	publishedAxisKeys,
-	resolveDistributionSources,
-} from '../families/distribution.ts';
-import {
-	type Family,
-	type FamilyDistribution,
-	type FamilySource,
-	familyDistributionSchema,
-} from '../families/schema.ts';
-import { compareStrings, pathExists, readJson } from '../shared.ts';
+import { compareStrings } from '../content.ts';
+import { publishedAxisKeys } from './distribution.ts';
+import type { Family, FamilyDistribution, FamilySource } from './schema.ts';
 
 const STATIC_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
 
@@ -83,50 +72,3 @@ export const sourceVariants = (sources: Family['sources']) => {
 		...(variableEntries.length ? { variable: variableEntries } : {}),
 	};
 };
-
-type Characters = FamilyDistribution['characters'];
-
-// The provider owns the current variants. Keep character policy separate: a
-// custom family can have a curated repertoire, Google declares its own.
-export async function syncDistribution(
-	directory: string,
-	id: string,
-	family: Family,
-	{
-		selectCharacters,
-		onHold,
-	}: {
-		selectCharacters?: (previous: Characters) => Characters;
-		onHold?: (message: string) => void;
-	} = {},
-): Promise<FamilyDistribution | undefined> {
-	const path = join(directory, 'distribution.json');
-	const existing = await pathExists(join(directory, 'family.json'));
-	// Only new families may default to full coverage. A missing distribution
-	// on an existing family could hide a curated character selection.
-	let previous: Characters = 'all';
-	if (existing || (await pathExists(path))) {
-		previous = familyDistributionSchema.parse(await readJson(path)).characters;
-	}
-	const distribution = familyDistributionSchema.parse({
-		...sourceVariants(family.sources),
-		characters: selectCharacters ? selectCharacters(previous) : previous,
-	});
-	try {
-		resolveDistributionSources(distribution, family, id);
-		return distribution;
-	} catch (error) {
-		// Never guess between competing sources or write a partial family.
-		if (!existing || !(error instanceof DistributionSourceError)) {
-			throw error;
-		}
-		const message = `Retaining previous ${id}: ${error.message}`;
-		if (onHold) {
-			onHold(message);
-		} else {
-			const { consola } = await import('consola');
-			consola.warn(message);
-		}
-		return undefined;
-	}
-}

@@ -2,7 +2,7 @@ import { lstat, readdir, readFile } from 'node:fs/promises';
 import { basename, join, relative, resolve } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
-import { buildFamily } from '@fontsource-utils/registry/family';
+import { compileFamily } from '@fontsource-utils/registry/family';
 import {
 	inspectSources,
 	normalizeText,
@@ -123,7 +123,7 @@ export function buildSubmission(directory: string, out: string) {
 					continue;
 				}
 				const variable = kind === 'variable';
-				const result = await buildFamily(
+				const result = await compileFamily(
 					ctx,
 					family,
 					{ sources: bytes, subsets: {} },
