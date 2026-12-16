@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
@@ -10,15 +10,14 @@ import {
 	type SourceFamily,
 } from '../families/schema.ts';
 import { inspectSources, parseSubmission } from '../families/submissions.ts';
+import {
+	deprecateMissing,
+	syncDistribution,
+	writeFamilyRecord,
+} from '../families/sync.ts';
 import type { GitSnapshot } from '../git.ts';
 import { createLanguageMatcher } from '../languages.ts';
-import {
-	compareStrings,
-	normalizeText,
-	readJson,
-	writeJson,
-} from '../shared.ts';
-import { syncDistribution } from './provider-distribution.ts';
+import { compareStrings, normalizeText } from '../shared.ts';
 
 const FONT_FILES_REPOSITORY = 'fontsource/font-files';
 const logger = consola.withTag('registry');
@@ -117,9 +116,7 @@ const writeFamily = async (
 	if (!distribution) {
 		return;
 	}
-	await mkdir(output, { recursive: true });
-	await writeJson(join(output, 'distribution.json'), distribution);
-	await writeJson(join(output, 'family.json'), family);
+	await writeFamilyRecord(output, family, distribution);
 
 	await writeFile(
 		join(output, 'license.txt'),
@@ -150,14 +147,13 @@ export const generateFontFiles = async (
 	const families = readFamilies(snapshot).filter(
 		(family) => !googleIds.has(family.metadata.id),
 	);
-	const familyIds = new Set(
-		previousFamilyIds.filter((id) => !googleIds.has(id)),
-	);
+	const previous = previousFamilyIds.filter((id) => !googleIds.has(id));
+	const currentIds = new Set<string>();
 	const matchLanguages = createLanguageMatcher(languages);
 	await withFontContext(async (ctx) => {
 		for (const [index, family] of families.entries()) {
 			await writeFamily(snapshot, family, root, ctx, matchLanguages, onHold);
-			familyIds.add(family.metadata.id);
+			currentIds.add(family.metadata.id);
 			const processed = index + 1;
 			if (processed % 25 === 0 && processed < families.length) {
 				logger.info(
@@ -167,18 +163,6 @@ export const generateFontFiles = async (
 		}
 	});
 
-	const currentIds = new Set(families.map((family) => family.metadata.id));
-	for (const id of previousFamilyIds) {
-		if (googleIds.has(id)) {
-			continue;
-		}
-		if (currentIds.has(id)) {
-			continue;
-		}
-		const familyPath = join(root, 'families', 'fontsource', id, 'family.json');
-		const family = familySchema.parse(await readJson(familyPath));
-		await writeJson(familyPath, { ...family, status: 'deprecated' });
-	}
-
-	return [...familyIds].toSorted(compareStrings);
+	await deprecateMissing(root, 'fontsource', previous, currentIds);
+	return [...new Set(previous).union(currentIds)].sort(compareStrings);
 };
