@@ -380,12 +380,7 @@ export const generateGoogle = async (
 		}
 	}
 
-	await deprecateMissing(
-		root,
-		'google',
-		previousFamilyIds,
-		new Set(families.keys()),
-	);
+	await deprecateMissing(root, 'google', previousFamilyIds, families);
 	await writeJson(join(root, 'axes.json'), readGoogleAxes(snapshot));
 	return {
 		ids: Array.from(familyIds).toSorted(compareStrings),

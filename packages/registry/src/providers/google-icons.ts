@@ -259,15 +259,15 @@ export const generateGoogleIcons = async (
 	previousFamilyIds: readonly string[],
 ): Promise<string[]> => {
 	const families = currentFamilies(snapshot);
-	const familyIds = new Set(previousFamilyIds);
+
+	const currentIds = new Set<string>();
 	await withFontContext(async (ctx) => {
 		for (const family of families) {
 			await writeFamily(snapshot, root, ctx, family);
-			familyIds.add(family.id);
+			currentIds.add(family.id);
 		}
 	});
 
-	const currentIds = new Set(families.map((family) => family.id));
 	await deprecateMissing(root, 'google-icons', previousFamilyIds, currentIds);
-	return [...familyIds].toSorted(compareStrings);
+	return [...new Set(previousFamilyIds).union(currentIds)].sort(compareStrings);
 };
