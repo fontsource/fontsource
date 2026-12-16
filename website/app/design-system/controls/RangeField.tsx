@@ -109,11 +109,11 @@ export const RangeField = ({
 						disabled={disabled}
 						classNames={{ root: classes.slider, bar: classes.sliderBar }}
 						color="purple.0"
-						size="sm"
-						thumbSize={20}
+						size="xs"
+						thumbSize={28}
 						thumbLabel={description ? `${label}. ${description}` : label}
 						thumbValueText={(currentValue) => formatValue(currentValue)}
-						label={variant === 'editor' ? formatValue : null}
+						label={null}
 						min={min}
 						max={max}
 						step={step}
