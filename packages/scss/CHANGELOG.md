@@ -2,14 +2,25 @@
 
 ## [0.3.0](https://github.com/fontsource/fontsource/compare/scss-v0.2.4...scss-v0.3.0) (2026-12-16)
 
+### Use v5 and v6 fonts in the same project
 
-### ⚠ BREAKING CHANGES
+**If you use v5 fonts, no changes are required.** Keep using `faces` and
+`generator` with v5 metadata. You can migrate one font at a time.
 
-* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762))
+For v6 fonts, the new `entrypoint` mixin emits the faces from a stylesheet
+listed in the font’s `manifest.json`. It defaults to `index.css`. For example,
+to use the weight axis from Recursive v6:
 
-### Features
+```scss
+@use "pkg:@fontsource-utils/scss" as fs;
+@use "pkg:@fontsource-variable/recursive/scss" as recursive;
 
-* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762)) ([56cabab](https://github.com/fontsource/fontsource/commit/56cabab30ab666ad52aa0a80c9ecaabf155e5f09))
+@include fs.entrypoint(recursive.$metadata, "wght.css");
+```
+
+The `pkg:` imports use Sass’s Node package importer. If your bundler doesn’t
+resolve font URLs from npm packages, copy the font’s `files/` directory to
+your site and pass its public URL as `$directory`.
 
 ## [0.2.4](https://github.com/fontsource/fontsource/compare/scss-v0.2.3...scss-v0.2.4) (2026-07-19)
 
