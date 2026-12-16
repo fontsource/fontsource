@@ -16,32 +16,28 @@ import type { ParsedFontTag } from '../font-tag.ts';
 import type { ResolvedFontRequest } from './resolve.ts';
 
 const ensurePublishedPinnedAsset = async (
-	resolved: ResolvedFontRequest,
+	tag: ParsedFontTag,
 	file: string,
 	sourceFilename: string,
 ): Promise<void> => {
 	try {
 		const publishedFiles = await fetchPackageFileList(
-			resolved.tag.id,
-			resolved.tag.version,
-			resolved.tag.isVariable,
+			tag.id,
+			tag.version,
+			tag.isVariable,
 		);
 
 		if (!publishedFiles.has(sourceFilename)) {
 			throw notFound(
-				`Requested file ${file} not found for ${resolved.tag.id}@${resolved.tag.version}`,
+				`Requested file ${file} not found for ${tag.id}@${tag.version}`,
 			);
 		}
 	} catch (error) {
 		if (
 			error instanceof UpstreamNotFoundError &&
-			!(await isPackageVersionPublished(
-				resolved.tag.id,
-				resolved.tag.version,
-				resolved.tag.isVariable,
-			))
+			!(await isPackageVersionPublished(tag.id, tag.version, tag.isVariable))
 		) {
-			throw notFound(`Unable to resolve version "${resolved.tag.version}"`);
+			throw notFound(`Unable to resolve version "${tag.version}"`);
 		}
 
 		if (error instanceof HTTPException && error.status === 404) {
@@ -49,7 +45,7 @@ const ensurePublishedPinnedAsset = async (
 		}
 
 		console.warn(
-			`[cdn] published-file preflight skipped for ${resolved.tag.id}${resolved.tag.isVariable ? ':vf' : ''}@${resolved.tag.version}/${file}`,
+			`[cdn] published-file preflight skipped for ${tag.id}${tag.isVariable ? ':vf' : ''}@${tag.version}/${file}`,
 			error,
 		);
 	}
@@ -60,24 +56,15 @@ const findManifestSource = (
 	tag: ParsedFontTag,
 	file: string,
 ): string | undefined => {
-	const sources = manifest.faces.flatMap((face) => face.sources);
-	const filename = `${tag.id}-${file}`;
-	if (sources.some((source) => source.filename === filename)) {
-		return file;
-	}
-	// Desktop downloads are decoded from the actual static WOFF2; the builder selects TTF or OTF.
-	if (!tag.isVariable && (file.endsWith('.ttf') || file.endsWith('.otf'))) {
-		const woff2 = `${file.slice(0, -4)}.woff2`;
-		if (
-			sources.some(
-				(source) =>
-					source.format === 'woff2' && source.filename === `${tag.id}-${woff2}`,
-			)
-		) {
-			return woff2;
-		}
-	}
-	return undefined;
+	// Validated package manifests contain only WOFF2 sources. Desktop
+	// downloads are decoded from the matching static source.
+	const source = tag.isVariable ? file : file.replace(/\.(ttf|otf)$/, '.woff2');
+	const filename = `${tag.id}-${source}`;
+	return manifest.faces.some((face) =>
+		face.sources.some((item) => item.filename === filename),
+	)
+		? source
+		: undefined;
 };
 
 export async function requireAsset(
@@ -105,6 +92,6 @@ export async function requireAsset(
 			throw notFound('Not Found. File does not exist.');
 		}
 	} else if (pinnedVersion && !resolved.manifest) {
-		await ensurePublishedPinnedAsset(resolved, file, sourceFilename);
+		await ensurePublishedPinnedAsset(tag, file, sourceFilename);
 	}
 }
