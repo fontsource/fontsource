@@ -49,6 +49,11 @@ all eligible families. UnifontEX is held by default; name it explicitly for a
 maintenance retest. A completed manifest permits reuse without downloading
 fonts; this is not a byte audit of every stored asset.
 
+Deploy the indexed API reader before merging the archive writer. The first
+new snapshot seeds immutable `views/sha256/<digest>` objects. Later snapshots
+reuse unchanged nested views through 32 per-revision indexes. The five root
+catalogs remain direct. Retain referenced objects and indexes for pinned reads.
+
 Only upload runs can hand off completed shard identities, including reused builds.
 `archive --promote <shard-directory> --base <live-revision>` (with the same
 `--full` setting) verifies those receipts against the immutable index. No shards

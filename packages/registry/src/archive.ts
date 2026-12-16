@@ -20,7 +20,11 @@ import {
 } from './families/schema.ts';
 import { validateRegistry } from './families/validator.ts';
 import { licenseAttribution } from './formats/package-metadata.ts';
-import type { PreparedCatalogSchema } from './formats/registry.ts';
+import {
+	type PreparedCatalogSchema,
+	VIEW_BUCKETS,
+	viewIndexKey,
+} from './formats/registry.ts';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
@@ -462,6 +466,7 @@ const createArchivePlan = async (
 			schemaVersion: 1,
 			registryRevision,
 			registry: registry.map(manifestEntry),
+			indexedViews: true,
 			views: views.map(manifestEntry),
 			sources: sources.map((source) => ({
 				size: source.size,
@@ -516,6 +521,45 @@ export async function promoteArchive(
 	);
 }
 
+function viewObjects(
+	revision: string,
+	views: ArchiveFile[],
+	previous?: Manifest,
+) {
+	const objects: ReturnType<typeof fileObject>[] = [];
+	const known = new Set(
+		previous?.indexedViews
+			? previous.views
+					.filter((file) => file.path.includes('/'))
+					.map((file) => file.sha256)
+			: [],
+	);
+	const indexes = new Map<string, Record<string, string>>();
+	// Write empty buckets too: a missing bucket means an incomplete snapshot.
+	for (let i = 0; i < VIEW_BUCKETS; i++) {
+		indexes.set(viewIndexKey(revision, i), {});
+	}
+	for (const file of views) {
+		if (!file.path.includes('/')) {
+			objects.push(fileObject(`snapshots/${revision}/api/${file.path}`, file));
+			continue;
+		}
+		const entries = indexes.get(viewIndexKey(revision, file.path));
+		if (!entries) {
+			throw new Error('Missing view bucket');
+		}
+		entries[file.path] = file.sha256;
+		if (!known.has(file.sha256)) {
+			objects.push(fileObject(`views/sha256/${file.sha256}`, file));
+			known.add(file.sha256);
+		}
+	}
+	for (const [key, entries] of indexes) {
+		objects.push(fileObject(key, createJsonFile(key, entries)));
+	}
+	return objects;
+}
+
 export const publishArchive = async (
 	root: string,
 	registryRevision: string,
@@ -540,9 +584,7 @@ export const publishArchive = async (
 		...registryObjects
 			.filter((file) => !knownRegistry.has(file.sha256))
 			.map((file) => fileObject(`registry/sha256/${file.sha256}`, file)),
-		...plan.views.map((file) =>
-			fileObject(`snapshots/${registryRevision}/api/${file.path}`, file),
-		),
+		...viewObjects(registryRevision, plan.views, previous),
 		...plan.sources
 			.filter((source) => knownSources.get(source.sha256) !== source.size)
 			.map((source) => ({
@@ -589,7 +631,10 @@ export const publishArchive = async (
 		`snapshots/${registryRevision}/manifest.json`,
 		plan.manifest,
 	);
-	await putObject(fileObject(manifest.path, manifest));
+	await putObject({
+		...fileObject(manifest.path, manifest),
+		metadata: { views: 'indexed' },
+	});
 	logger.success(`Archived snapshot ${registryRevision}`);
 	return changedArtifacts(plan.pointers, pointers);
 };

@@ -232,7 +232,7 @@ describe('R2 source archive', () => {
 			Key: 'current.json',
 			IfMatch: etag,
 			Body: replacement,
-			Metadata: { artifacts: hash },
+			Metadata: { artifacts: hash, views: 'indexed' },
 			ContentType: 'application/json',
 		});
 		s3.send.mockResolvedValueOnce({

@@ -144,6 +144,7 @@ export const archiveManifestSchema = z.strictObject({
 	schemaVersion: z.literal(1),
 	registryRevision: revisionSchema,
 	registry: z.array(archivedFileSchema),
+	indexedViews: z.literal(true).optional(),
 	views: z.array(archivedFileSchema),
 	sources: z.array(
 		z.strictObject({

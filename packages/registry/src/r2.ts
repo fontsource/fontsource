@@ -127,6 +127,7 @@ interface ImmutableObject {
 	size: number;
 	sha256: string;
 	contentType?: string;
+	metadata?: Record<string, string>;
 	read?: () => Promise<Uint8Array>;
 }
 
@@ -154,7 +155,10 @@ export const putObject = async (object: ImmutableObject): Promise<void> => {
 				IfNoneMatch: snapshot ? '*' : undefined,
 				Body: body,
 				ContentType: object.contentType,
-				Metadata: { sha256: object.sha256 },
+				Metadata: {
+					sha256: object.sha256,
+					...object.metadata,
+				},
 			}),
 		);
 	} catch (error) {
@@ -227,7 +231,7 @@ export const putCurrentObject = async (
 				Key: 'current.json',
 				IfMatch: etag,
 				Body: body,
-				Metadata: { artifacts },
+				Metadata: { artifacts, views: 'indexed' },
 				ContentType: 'application/json',
 			}),
 		);
