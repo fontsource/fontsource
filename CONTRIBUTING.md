@@ -83,16 +83,11 @@ More details can be found in the [README.md](https://github.com/fontsource/fonts
 
 ## Package Releases
 
-Release Please maintains one release pull request for the public packages under `packages/`. Merging that pull request creates package-scoped tags and publishes only the versions selected by Release Please. Package versions remain independent.
+Merging a version bump does not publish to npm. Create a GitHub release for the reviewed commit with a package tag such as `core-v0.8.0`. Check that the tag matches the package version.
 
-Use `fix` for patch releases, `feat` for minor releases, and `!` for breaking changes in pull request titles. Changes under `api` and `website` are private and are not published to npm.
+Run **CI** on `main` with that tag in `release_tag`. Leave the input blank to run checks only. Once CI passes, the release workflow builds, tests and publishes the tagged package through the `npm` environment. Configure npm trusted publishing for `.github/workflows/ci.yml` on each public package.
 
-Maintainer setup for the release workflow:
-
--   Install a GitHub App on `fontsource` and `font-files` with repository contents, issue, and pull-request permissions. Store its credentials as `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY` repository secrets.
--   Protect the `npm` GitHub environment and configure npm trusted publishing for `.github/workflows/ci.yml` on each public package.
--   Publish `@fontsource-utils/core@0.1.0` once with a maintainer token before enabling its trusted publisher; npm requires a package to exist before trusted publishing can be configured.
--   Require the `Quality`, `Packages`, `API`, and `Website` checks on `main`, and squash merge with a Conventional Commit title so Release Please can classify the release.
+Publish Core before a CLI that depends on it. The CLI uses the `next` npm tag; other tooling uses `latest`. Font packages are published separately from the font-files repository.
 
 ## Submit Documentation
 
