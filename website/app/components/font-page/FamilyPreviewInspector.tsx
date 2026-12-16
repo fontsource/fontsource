@@ -51,10 +51,7 @@ export const PreviewTypographyControls = observer(
 		return (
 			<section className={classes.inspectorSection}>
 				<div className={classes.sectionHeading}>
-					<div>
-						<h3>Typography</h3>
-						<span>Size, weight, spacing, and style</span>
-					</div>
+					<h3>Typography</h3>
 					<button
 						type="button"
 						aria-label="Reset typography settings"
@@ -67,7 +64,6 @@ export const PreviewTypographyControls = observer(
 				<RangeField
 					id={`${idPrefix}-size`}
 					label="Font size"
-					description="Sets the scale of this preview."
 					value={typography.size}
 					min={8}
 					max={300}
@@ -82,9 +78,7 @@ export const PreviewTypographyControls = observer(
 						description={
 							weightMin === weightMax
 								? 'This family provides one fixed weight.'
-								: weightAxis
-									? 'Fine-tunes the strokes from light to bold.'
-									: 'Chooses an available weight from light to bold.'
+								: undefined
 						}
 						value={typography.weight}
 						min={weightMin}
@@ -201,10 +195,8 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 				<div>
 					<h3>Variable axes</h3>
 					<span>
-						{adjustableAxes.length}{' '}
-						{adjustableAxes.length === 1
-							? 'adjustable axis for this font'
-							: 'adjustable axes for this font'}
+						Each axis adjusts part of the font’s design across a continuous
+						range.
 					</span>
 				</div>
 				<button

@@ -207,7 +207,8 @@ export function QuickSearch({
 							)}
 							{status === 'error' && (
 								<div className={classes.message}>
-									Suggestions unavailable. Try the full search.
+									Couldn’t load suggestions. Use the search button or press
+									Enter.
 								</div>
 							)}
 							{status === 'ready' && matches.length === 0 && (

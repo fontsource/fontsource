@@ -29,6 +29,7 @@ const CurrentProjectPage = () => {
 	const store = useCurrentProjectStore();
 	const itemFetcher = useFetcher<FontSetItemsResponse>();
 	const ready = useValue(store.ready$);
+	const storageUnavailable = useValue(store.storageUnavailable$);
 	const savedItems = useValue(store.getItems);
 	const savedFamilyIds = savedItems.map((item) => item.familyId);
 	const savedFamilySignature = savedFamilyIds.join(',');
@@ -89,8 +90,8 @@ const CurrentProjectPage = () => {
 			}
 			setZipError(
 				error instanceof FontSetArchiveError && error.code === 'too-large'
-					? 'This font set is too large to prepare safely in your browser. Download the families separately.'
-					: 'The font set could not be downloaded. Check your connection and try again.',
+					? 'This font set is too large to download all at once. Download each family separately.'
+					: 'Couldn’t download your font set. Check your connection and try again.',
 			);
 			setZipDownloadState('error');
 		} finally {
@@ -148,13 +149,10 @@ const CurrentProjectPage = () => {
 	return (
 		<div className={classes.page}>
 			<header className={classes.intro}>
-				<div>
-					<h1>
-						Font set
-						{ready && savedItems.length > 0 && <span>{savedItems.length}</span>}
-					</h1>
-					<p>Download your fonts together, or use them on a website.</p>
-				</div>
+				<h1>
+					Font set
+					{ready && savedItems.length > 0 && <span>{savedItems.length}</span>}
+				</h1>
 				{savedItems.length > 0 && (
 					<Group gap="xs" className={classes.utilities}>
 						<Button component={Link} to="/" variant="subtle">
@@ -169,7 +167,7 @@ const CurrentProjectPage = () => {
 							disabled={zipBusy}
 							onClick={() => setClearConfirmationOpen(true)}
 						>
-							Remove all
+							Clear font set
 						</Button>
 					</Group>
 				)}
@@ -195,9 +193,10 @@ const CurrentProjectPage = () => {
 				<p role="status">Loading your font set…</p>
 			) : savedItems.length === 0 ? (
 				<section className={classes.empty}>
-					<h2>Your font set is empty.</h2>
+					<h2>Your font set is empty</h2>
 					<p>
-						Add fonts while you browse. Your selection stays in this browser.
+						Add fonts as you browse.
+						{!storageUnavailable && ' Your selection is saved in this browser.'}
 					</p>
 					<Button component={Link} to="/">
 						Browse fonts
@@ -222,7 +221,7 @@ const CurrentProjectPage = () => {
 							<div className={classes.notice} role="alert">
 								<span>
 									{loadedResponse?.error ??
-										'Some fonts could not be loaded. Retry or remove them to use the complete set.'}
+										'Some fonts couldn’t load. Try again or remove them to continue.'}
 								</span>
 								<Button
 									variant="subtle"
@@ -280,21 +279,25 @@ const CurrentProjectPage = () => {
 				onClose={() => setClearConfirmationOpen(false)}
 				opened={clearConfirmationOpen}
 				size="sm"
-				title="Clear this font set?"
+				title="Clear your font set?"
 			>
 				<Text c="dimmed" fz="sm">
-					This removes {savedItems.length}{' '}
-					{savedItems.length === 1 ? 'font' : 'fonts'} from this browser.
+					Remove{' '}
+					{savedItems.length === 1
+						? '1 family'
+						: `all ${savedItems.length} families`}{' '}
+					from your set? Your collections and downloaded files won’t be
+					affected.
 				</Text>
 				<Group justify="flex-end" mt="xl">
 					<Button
 						variant="subtle"
 						onClick={() => setClearConfirmationOpen(false)}
 					>
-						Keep fonts
+						Cancel
 					</Button>
 					<Button color="red" disabled={zipBusy} onClick={clearProject}>
-						Remove all
+						Clear font set
 					</Button>
 				</Group>
 			</Modal>

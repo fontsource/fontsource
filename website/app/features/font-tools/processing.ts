@@ -220,7 +220,7 @@ function coverageNotice(
 	const sample = exact
 		? ` (${examples.join(', ')}${count > 8 ? ', …' : ''})`
 		: '';
-	return `${file.name}: ${count} requested ${count === 1 ? 'character is' : 'characters are'} missing from the source${sample}. Other fonts may be used for these characters.`;
+	return `${file.name} doesn’t support ${count} ${count === 1 ? 'character' : 'characters'} in your selection${sample}. A fallback font may be used instead.`;
 }
 
 export async function runPackageBuild(
@@ -288,7 +288,7 @@ export async function runPackageBuild(
 							);
 							if (!visiblePoints.some(supports)) {
 								errors[family.id] =
-									`${source.file.name} has none of the selected characters beyond spacing or controls. Choose another set or text.`;
+									`${source.file.name} doesn’t support any visible characters in your selection. Choose another character set or enter different text.`;
 								return [];
 							}
 							const notice = coverageNotice(

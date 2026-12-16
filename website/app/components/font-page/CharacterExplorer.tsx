@@ -288,6 +288,7 @@ export const CharacterExplorer = ({
 		hasNamedLigatures && activeSymbolName
 			? activeSymbolName
 			: (activeCharacter ?? '');
+	const showInspector = !collecting && matchingCharacters.length > 0;
 	const renderInspector = (variantClass: string) => (
 		<aside
 			className={`${classes.inspector} ${variantClass}`}
@@ -365,8 +366,8 @@ export const CharacterExplorer = ({
 					<h3>{catalogExpected ? 'Select a symbol' : 'Select a character'}</h3>
 					<p>
 						{catalogExpected
-							? 'Choose any symbol to inspect its mapping and copy it.'
-							: 'Choose any glyph to inspect its Unicode value and copy it.'}
+							? 'See the symbol’s Unicode value and copy it.'
+							: 'See the character’s Unicode value and copy it.'}
 					</p>
 				</div>
 			)}
@@ -443,19 +444,21 @@ export const CharacterExplorer = ({
 				<span aria-live="polite" aria-atomic="true">
 					{announcedResultSummary}
 				</span>
-				{!catalogExpected && (onSubset || (registry && capabilitySource)) && (
-					<button
-						type="button"
-						aria-pressed={collecting}
-						onClick={() => setCollecting(!collecting)}
-					>
-						{collecting
-							? 'Inspect individually'
-							: picked.size
-								? `Resume selection (${picked.size})`
-								: 'Select characters'}
-					</button>
-				)}
+				{(collecting || matchingCharacters.length > 0 || picked.size > 0) &&
+					!catalogExpected &&
+					(onSubset || (registry && capabilitySource)) && (
+						<button
+							type="button"
+							aria-pressed={collecting}
+							onClick={() => setCollecting(!collecting)}
+						>
+							{collecting
+								? 'Inspect individually'
+								: picked.size
+									? `Resume selection (${picked.size})`
+									: 'Select characters'}
+						</button>
+					)}
 			</div>
 
 			<FontSkeleton
@@ -496,12 +499,12 @@ export const CharacterExplorer = ({
 						)}
 					</div>
 				) : (
-					renderInspector(classes.mobileInspector)
+					showInspector && renderInspector(classes.mobileInspector)
 				)}
 
 				<div
 					className={classes.explorer}
-					data-selecting={collecting || undefined}
+					data-grid-only={!showInspector || undefined}
 				>
 					<div className={classes.catalog} ref={mergedCatalogRef}>
 						<fieldset
@@ -572,10 +575,10 @@ export const CharacterExplorer = ({
 								<div className={classes.empty}>
 									<p>
 										{loading
-											? 'Exact source coverage is not published for this font.'
+											? 'Character coverage isn’t available for this font file.'
 											: query
 												? `No ${hasCatalogEntries ? 'symbols' : 'characters'} match “${query}”.`
-												: 'No mapped characters are available for this source.'}
+												: 'No Unicode mappings are available for this font file.'}
 									</p>
 									{query && (
 										<button type="button" onClick={() => updateQuery('')}>
@@ -587,7 +590,7 @@ export const CharacterExplorer = ({
 						</fieldset>
 					</div>
 
-					{!collecting && renderInspector(classes.desktopInspector)}
+					{showInspector && renderInspector(classes.desktopInspector)}
 				</div>
 			</FontSkeleton>
 		</section>

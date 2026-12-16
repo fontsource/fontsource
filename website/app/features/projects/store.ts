@@ -53,6 +53,7 @@ const createCurrentProjectStore = (
 	return {
 		state$,
 		ready$,
+		storageUnavailable$: observable(false),
 		getItems,
 		addFamilies,
 		removeItem,

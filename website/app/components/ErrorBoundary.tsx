@@ -1,49 +1,47 @@
 import { Button, Center, Flex, Stack, Text, Title } from '@mantine/core';
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
+import {
+	isRouteErrorResponse,
+	Link,
+	useParams,
+	useRouteError,
+} from 'react-router';
 
 import styles from './ErrorBoundary.module.css';
 import { IconGithub } from './icons/Github';
 
 export function ErrorBoundary() {
 	const error = useRouteError();
+	const { id } = useParams();
+	const invalidVersion =
+		isRouteErrorResponse(error) &&
+		error.status === 400 &&
+		error.data === 'Invalid package version';
 	const isNotFound = isRouteErrorResponse(error) && error.status === 404;
 
 	let status = 500;
 	let title = 'Something went wrong';
-	let description = 'An unexpected error occurred. Please try again.';
+	let description = 'Try reloading the page.';
 
 	if (isRouteErrorResponse(error)) {
 		status = error.status;
-		const responseMessage =
-			typeof error.data === 'string'
-				? error.data
-				: error.data &&
-						typeof error.data === 'object' &&
-						'error' in error.data &&
-						typeof error.data.error === 'string'
-					? error.data.error
-					: undefined;
-
 		if (isNotFound) {
 			title = 'Page not found';
+			description = 'Check the address or browse the font library.';
+		} else if (invalidVersion) {
+			title = 'Invalid font version';
 			description =
-				responseMessage ?? "The page you're looking for doesn't exist.";
+				'Choose a download from the font’s page to get the current version.';
 		} else if (status === 502) {
-			title = 'Bad gateway';
+			title = 'Couldn’t load this page';
 			description =
-				responseMessage ??
-				'The upstream service could not complete the request. Please try again.';
+				'A service Fontsource relies on isn’t responding. Try again in a moment.';
 		} else if (status === 503) {
 			title = 'Temporarily unavailable';
-			description =
-				responseMessage ??
-				'This page is unavailable right now. Please try again.';
-		} else {
-			title = 'Server error';
-			description = responseMessage ?? error.statusText ?? description;
+			description = 'Try again in a moment.';
+		} else if (status >= 400 && status < 500) {
+			title = 'Couldn’t open this page';
+			description = 'Check the address and try again.';
 		}
-	} else if (error instanceof Error) {
-		description = error.message;
 	}
 
 	const retry = () => {
@@ -62,25 +60,29 @@ export function ErrorBoundary() {
 				</Flex>
 
 				<Stack className={styles.actions} gap={12}>
-					<Button
-						type="button"
-						onClick={retry}
-						size="md"
-						fullWidth
-						className={styles.primaryButton}
-					>
-						Reload page
-					</Button>
-					{isNotFound && (
+					{isNotFound || invalidVersion ? (
 						<Button
 							component={Link}
-							to="/"
-							variant="outline"
+							to={
+								invalidVersion && id
+									? `/fonts/${encodeURIComponent(id)}/use`
+									: '/'
+							}
 							size="md"
 							fullWidth
-							className={styles.outlineButton}
+							className={styles.primaryButton}
 						>
-							Go home
+							{invalidVersion && id ? 'View font downloads' : 'Browse fonts'}
+						</Button>
+					) : (
+						<Button
+							type="button"
+							onClick={retry}
+							size="md"
+							fullWidth
+							className={styles.primaryButton}
+						>
+							Reload page
 						</Button>
 					)}
 					<Button
