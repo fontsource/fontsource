@@ -1,8 +1,8 @@
-import { createClient } from '@hey-api/openapi-ts';
+import { defineConfig } from '@hey-api/openapi-ts';
 
 import { openapi } from '../worker/src/app.ts';
 
-await createClient({
+export default defineConfig({
 	input: openapi.schema,
 	output: {
 		path: '../website/app/generated/api',
