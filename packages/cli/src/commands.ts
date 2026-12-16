@@ -71,6 +71,52 @@ export async function cli(...args: string[]) {
 			result = await verify(directory);
 		});
 
+	const packages = program
+		.command('packages')
+		.description('Work with a local Fontsource package tree');
+	packages
+		.command('verify <directory>')
+		.description(
+			'Check package files and inventories without fetching or repairing them',
+		)
+		.action(async (from: string) => {
+			const { verifyPackages } = await import(
+				'@fontsource-utils/packager/packages'
+			);
+			result = { packages: await verifyPackages(from) };
+		});
+	packages
+		.command('reproduce <directory>')
+		.description('Recreate packages from their manifests and pinned files')
+		.option('--out <directory>', 'new package tree', 'reproduced')
+		.option('--offline', 'only use local and cached font files')
+		.action(
+			async (
+				from: string,
+				{ out, offline }: { out: string; offline?: boolean },
+			) => {
+				const { reproducePackages } = await import(
+					'@fontsource-utils/packager/packages'
+				);
+				result = {
+					packages: await reproducePackages(from, out, offline),
+					directory: out,
+				};
+			},
+		);
+	packages
+		.command('pack <directory>')
+		.description(
+			'Verify complete packages and create local npm tarballs offline',
+		)
+		.option('--out <directory>', 'new archive directory', 'tarballs')
+		.action(async (from: string, { out }: { out: string }) => {
+			const { packPackages } = await import(
+				'@fontsource-utils/packager/packages'
+			);
+			result = { packages: await packPackages(from, out), directory: out };
+		});
+
 	try {
 		await program.parseAsync(args.length ? args : ['--help'], { from: 'user' });
 		return result;

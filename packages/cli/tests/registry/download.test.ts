@@ -148,6 +148,24 @@ it('renders the eligible catalog from manifests only and builds the exact prepar
 	expect(await readFile(join(pkg, 'index.css'), 'utf8')).toBe(css);
 
 	requests.length = 0;
+	const reproduced = join(root, 'reproduced');
+	await cli('packages', 'reproduce', out, '--offline', '--out', reproduced);
+	expect(
+		await readFile(join(reproduced, 'static/new-math/index.css'), 'utf8'),
+	).toBe(css);
+	const archives = join(root, 'archives');
+	await cli('packages', 'pack', reproduced, '--out', archives);
+	expect(await readdir(join(archives, 'static'))).toEqual([
+		'fontsource-new-math-6.0.0.tgz',
+	]);
+	await writeFile(
+		join(reproduced, 'static/new-math', font),
+		Buffer.alloc(bytes.length),
+	);
+	await expect(cli('packages', 'verify', reproduced)).rejects.toThrow(
+		'integrity mismatch',
+	);
+	expect(requests).toEqual([]);
 	const warm = join(root, 'warm');
 	await cli('build', 'new-math', '--out', warm);
 	expect(await readFile(join(warm, 'static/new-math', font))).toEqual(bytes);

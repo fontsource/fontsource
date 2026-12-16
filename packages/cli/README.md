@@ -28,6 +28,29 @@ staging tree.
 The npm package directories are `static/<id>` and `variable/<id>`. Their
 checksums live alongside them in `inventory/<kind>/<id>.json`.
 
+## Reproduce packages locally
+
+Start with a tree created by `fontsource build`, including its sibling
+`inventory/` directory. No Fontsource checkout or npm credentials are needed.
+
+```sh
+fontsource packages verify dist
+fontsource packages reproduce dist --offline --out reproduced
+fontsource packages pack reproduced --out tarballs
+```
+
+- `verify` checks generated text, CSS and font bytes against the local package
+  data and inventories. It never repairs files. This checks consistency, not
+  the provenance of the inputs.
+- `reproduce` writes a new tree (default `reproduced`). It preserves pinned CSS,
+  regenerates other package text and checks local fonts. Missing fonts can
+  come from the verified cache or the pinned artifact, never a newer build.
+  Use `--offline` to forbid downloads. Text-only builds use the installed CSS
+  renderer and must be materialized before verification or packing.
+- `pack` verifies a complete tree, then runs npm offline with lifecycle scripts
+  disabled. Archives go under `static/` and `variable/` in a new directory
+  (default `tarballs`). These are local builds, not official release archives.
+
 ## Local source submissions
 
 `inspect` reads one font and reports its names, version, weight, style, axes,
