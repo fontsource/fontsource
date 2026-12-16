@@ -8,6 +8,7 @@ import { CarbonAd } from '@/components/CarbonAd';
 import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
 import { IconDownload, IconExternal } from '@/components/icons';
+import { RequiredOptionGroup } from '@/design-system/controls/OptionGroup';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
 import { publishedDownloadQuery } from '@/utils/download';
 import {
@@ -19,13 +20,11 @@ import type { FontPackage } from '@/utils/font-package';
 import type { RegistryFamily } from '@/utils/registry';
 import classes from './FamilyUse.module.css';
 import {
-	buildFamilyUsageCSS,
 	buildFamilyUseCSS,
 	type FontDisplay,
 	fontDisplays,
-	sharedVariableWeights,
-	staticWeights,
 } from './family-use-css';
+import { resolveInstallation } from './installation';
 import { SubsetAction } from './SubsetAction';
 
 interface FamilyUseProps {
@@ -44,55 +43,6 @@ const navigationDefaults: Record<NavigationParameter, string> = {
 	setup: 'simple',
 };
 
-interface RequiredOptionGroupProps<T extends number | string> {
-	description: string;
-	id: string;
-	legend: string;
-	onChange: (value: T) => void;
-	options: readonly T[];
-	selected: readonly T[];
-	single?: boolean;
-	toLabel: (value: T) => string;
-}
-
-const RequiredOptionGroup = <T extends number | string>({
-	description,
-	id,
-	legend,
-	onChange,
-	options,
-	selected,
-	single,
-	toLabel,
-}: RequiredOptionGroupProps<T>) => (
-	<fieldset className={classes.optionGroup} aria-describedby={`${id}-help`}>
-		<legend>{legend}</legend>
-		<p className={classes.selectionHelp} id={`${id}-help`}>
-			{description}
-		</p>
-		<div>
-			{options.map((option) => {
-				const checked = selected.includes(option);
-				const inputId = `${id}-${option}`;
-
-				return (
-					<label htmlFor={inputId} key={option}>
-						<input
-							id={inputId}
-							type={single ? 'radio' : 'checkbox'}
-							name={single ? id : undefined}
-							checked={checked}
-							disabled={!single && checked && selected.length === 1}
-							onChange={() => onChange(option)}
-						/>
-						<span>{toLabel(option)}</span>
-					</label>
-				);
-			})}
-		</div>
-	</fieldset>
-);
-
 const toggleRequiredValue = <T,>(selected: T[], value: T, available: T[]) => {
 	const next = selected.includes(value)
 		? selected.length === 1
@@ -102,15 +52,25 @@ const toggleRequiredValue = <T,>(selected: T[], value: T, available: T[]) => {
 	return available.filter((item) => next.includes(item));
 };
 
-const sameValues = <T,>(left: T[], right: T[]) =>
-	left.length === right.length && left.every((value) => right.includes(value));
-
 const getWeightLabel = (weight: number) =>
 	fontWeightNames[weight]
 		? `${weight} ${fontWeightNames[weight]}`
 		: String(weight);
 
-export const FamilyUse = ({ packages, registry }: FamilyUseProps) => {
+export const FamilyUse = (props: FamilyUseProps) => (
+	<Installation
+		{...props}
+		sponsor={
+			<CarbonAd layout="horizontal" slotClassName={classes.headingSponsor} />
+		}
+	/>
+);
+
+export const Installation = ({
+	packages,
+	registry,
+	sponsor,
+}: FamilyUseProps & { sponsor?: React.ReactNode }) => {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const location = useLocation();
 	const [format, setFormat] = useState<FamilyFormat>(
@@ -123,22 +83,6 @@ export const FamilyUse = ({ packages, registry }: FamilyUseProps) => {
 	const { manifest } = selectedPackage;
 	const customSetup =
 		Boolean(manifest) && searchParams.get('setup') === 'custom';
-	const faces = manifest?.faces ?? [];
-	const rootFace = manifest && faces[manifest.entrypoints['index.css'][0]];
-	const recommendedStyle =
-		rootFace?.style ??
-		(metadata.styles.includes('normal') ? 'normal' : metadata.styles[0]);
-	const recommendedWeight =
-		typeof rootFace?.weight === 'number'
-			? rootFace.weight
-			: metadata.weights.includes(400)
-				? 400
-				: (metadata.weights[0] ?? 400);
-	const availableAxes = [
-		...new Set(faces.flatMap(({ axisKey }) => (axisKey ? [axisKey] : []))),
-	];
-	const defaultAxis = rootFace?.axisKey ?? availableAxes[0];
-
 	const path: AcquisitionPath =
 		!registry || searchParams.get('tab') === 'web' ? 'web' : 'download';
 	const method: Method =
@@ -164,54 +108,28 @@ export const FamilyUse = ({ packages, registry }: FamilyUseProps) => {
 	const [selectedWeights, setSelectedWeights] = useState<number[]>([]);
 	const [axisOverride, setAxis] = useState<string>();
 	const [fontDisplay, setFontDisplay] = useState<FontDisplay>('swap');
-	const selectedAxis = customSetup
-		? (axisOverride ?? defaultAxis)
-		: defaultAxis;
-	const availableStyles = metadata.styles
-		.filter((style) =>
-			faces.some(
-				(face) => face.axisKey === selectedAxis && face.style === style,
-			),
-		)
-		.sort((a, b) => Number(b === 'normal') - Number(a === 'normal'));
-	const singleStyle =
-		availableStyles.length > 1 &&
-		(isVariable
-			? !sharedVariableWeights(faces, selectedAxis, availableStyles)
-			: !staticWeights(faces, availableStyles).length);
-	const chosenStyles = availableStyles.filter((style) =>
-		selectedStyles.includes(style),
-	);
-	const defaultStyle = availableStyles.includes(recommendedStyle)
-		? recommendedStyle
-		: availableStyles[0];
-	const styles =
-		customSetup && chosenStyles.length
-			? singleStyle
-				? chosenStyles.slice(0, 1)
-				: chosenStyles
-			: [defaultStyle ?? recommendedStyle];
-	const availableWeights = isVariable
-		? metadata.weights
-		: staticWeights(faces, styles);
-	const chosenWeights = availableWeights.filter((weight) =>
-		selectedWeights.includes(weight),
-	);
-	const weights =
-		customSetup && chosenWeights.length
-			? chosenWeights
-			: availableWeights.includes(recommendedWeight)
-				? [recommendedWeight]
-				: availableWeights.slice(0, 1);
-
-	const primaryStyle = styles[0] ?? recommendedStyle;
-	const primaryWeight = weights[0] ?? recommendedWeight;
-	const isDefaultSetup =
-		sameValues(styles, [recommendedStyle]) &&
-		fontDisplay === 'swap' &&
-		(isVariable
-			? selectedAxis === defaultAxis
-			: sameValues(weights, [recommendedWeight]));
+	const {
+		availableAxes,
+		availableStyles,
+		availableWeights,
+		styles,
+		weights,
+		singleStyle,
+		selectedAxis,
+		isDefaultSetup,
+		primaryStyle,
+		primaryWeight,
+		minWeight,
+		variableWeightRange,
+		usageCSS,
+	} = resolveInstallation(selectedPackage, {
+		isVariable,
+		customSetup,
+		selectedStyles,
+		selectedWeights,
+		axisOverride,
+		fontDisplay,
+	});
 	const packageName = isVariable
 		? `@fontsource-variable/${metadata.id}`
 		: `@fontsource/${metadata.id}`;
@@ -243,24 +161,6 @@ export const FamilyUse = ({ packages, registry }: FamilyUseProps) => {
 					packageVersion,
 					'index.css',
 				)}');`;
-	const bounds = isVariable
-		? sharedVariableWeights(faces, selectedAxis, styles)
-		: undefined;
-	const minWeight = bounds?.min ?? primaryWeight;
-	const maxWeight = bounds?.max ?? primaryWeight;
-
-	const variableWeightRange =
-		minWeight < maxWeight ? `${minWeight}–${maxWeight}` : undefined;
-	const usageCSS = !manifest
-		? buildFamilyUsageCSS(metadata, isVariable)
-		: buildFamilyUsageCSS(
-				metadata,
-				isVariable,
-				isVariable
-					? Math.min(maxWeight, Math.max(minWeight, primaryWeight))
-					: primaryWeight,
-				primaryStyle,
-			);
 	const usageDescription = !manifest
 		? 'Apply the family from the imported stylesheet.'
 		: isVariable
@@ -353,7 +253,7 @@ export const FamilyUse = ({ packages, registry }: FamilyUseProps) => {
 							: 'The original files are unavailable. You can still use the published web font.'}
 					</p>
 				</div>
-				<CarbonAd layout="horizontal" slotClassName={classes.headingSponsor} />
+				{sponsor}
 			</div>
 			<Tabs
 				className={classes.acquisition}
@@ -588,30 +488,16 @@ export const FamilyUse = ({ packages, registry }: FamilyUseProps) => {
 									/>
 								)}
 
-								<fieldset className={classes.optionGroup}>
-									<legend>Font display</legend>
-									<p className={classes.selectionHelp}>
-										Swap shows fallback text immediately. Change this only when
-										your loading strategy needs different behavior.
-									</p>
-									<div>
-										{fontDisplays.map((display) => (
-											<label
-												htmlFor={`${metadata.id}-display-${display}`}
-												key={display}
-											>
-												<input
-													id={`${metadata.id}-display-${display}`}
-													type="radio"
-													name={`${metadata.id}-font-display`}
-													checked={fontDisplay === display}
-													onChange={() => setFontDisplay(display)}
-												/>
-												<span>{formatFontLabel(display)}</span>
-											</label>
-										))}
-									</div>
-								</fieldset>
+								<RequiredOptionGroup
+									single
+									id={`${metadata.id}-font-display`}
+									legend="Font display"
+									description="Swap shows fallback text immediately. Change this only when your loading strategy needs different behavior."
+									options={fontDisplays}
+									selected={[fontDisplay]}
+									toLabel={formatFontLabel}
+									onChange={setFontDisplay}
+								/>
 							</div>
 						)}
 
