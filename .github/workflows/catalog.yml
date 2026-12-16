@@ -6,6 +6,7 @@ on:
     paths:
       - 'registry/data/**'
       - 'packages/registry/src/**'
+      - 'packages/registry/scripts/**'
       - 'packages/registry/package.json'
       - 'packages/core/src/**'
       - 'packages/core/package.json'
@@ -87,12 +88,14 @@ jobs:
 
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         if: *sync-sources
-      - run: pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
+      - run: |
+          pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
+          pnpm --filter '@fontsource-utils/core' build
         if: *sync-sources
 
       - name: Update changed families
         if: env.UPDATE == 'font-files'
-        run: pnpm --dir packages/registry run sync:font-files "$RUNNER_TEMP/font-files" --sparse
+        run: pnpm --dir packages/registry run check-font-files --write "$RUNNER_TEMP/font-files" --sparse
 
       - name: Sync all providers
         if: env.UPDATE == 'sync'
@@ -114,7 +117,7 @@ jobs:
             inputs+=("$repo" "$(git -C "$repo" rev-parse HEAD)")
           done
           REGISTRY_SYNC_SUMMARY="$GITHUB_STEP_SUMMARY" \
-            pnpm --filter '@fontsource-utils/registry' generate "${inputs[@]}"
+            pnpm --dir packages/registry run generate "${inputs[@]}"
 
       - name: Commit registry snapshot
         if: *sync-sources
@@ -156,7 +159,7 @@ jobs:
             git fetch --depth=1 origin "$base"
             if ! git diff --quiet "$base" HEAD -- \
               packages/core/{src,package.json,tsdown.config.ts} mise.toml pnpm-{lock,workspace}.yaml \
-              registry/data packages/registry/src packages/registry/package.json; then
+              registry/data packages/registry/src packages/registry/scripts packages/registry/package.json; then
               revision=$code
             fi
           fi
@@ -194,7 +197,9 @@ jobs:
       - &setup
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - &install
-        run: pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
+        run: |
+          pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
+          pnpm --filter '@fontsource-utils/core' build
 
       - name: Stage snapshot and select affected families
         id: stage
@@ -204,7 +209,7 @@ jobs:
           REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
           REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
           BASE: ${{ needs.sync.outputs.base }}
-        run: pnpm --filter '@fontsource-utils/registry' run archive --stage --base "$BASE" ${{ needs.sync.outputs.full && '--full' || '' }}
+        run: pnpm --dir packages/registry run archive --stage --base "$BASE" ${{ needs.sync.outputs.full && '--full' || '' }}
 
       - name: Plan maintenance builds
         id: manual
@@ -214,7 +219,7 @@ jobs:
           FONT_IDS: ${{ inputs.fonts }}
         run: |
           read -ra fonts <<< "$FONT_IDS"
-          matrix=$(node packages/registry/src/plan-web-artifacts.ts "$REVISION" "${fonts[@]}")
+          matrix=$(pnpm --silent --dir packages/registry run plan-artifacts "$REVISION" "${fonts[@]}")
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   build:
@@ -269,7 +274,7 @@ jobs:
             args+=(--stage "$RUNNER_TEMP/shard-${{ matrix.shard }}.json")
           fi
 
-          pnpm --filter '@fontsource-utils/registry' artifacts "${args[@]}" -- "${fonts[@]}"
+          pnpm --dir packages/registry run build-artifacts "${args[@]}" -- "${fonts[@]}"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: env.UPDATE != 'artifacts'
@@ -314,11 +319,13 @@ jobs:
           persist-credentials: false
 
       - *setup
-      - *install
-      - run: pnpm --filter '@fontsource-utils/core' build
+      - name: Install registry tooling and Wrangler
+        run: |
+          pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
+          pnpm --filter '@fontsource-utils/core' build
 
       - name: Verify packages and prepare search records
-        run: node packages/registry/src/search.ts font-files/metadata > "$RUNNER_TEMP/records.json"
+        run: pnpm --silent --dir packages/registry run search "$GITHUB_WORKSPACE/font-files/metadata" > "$RUNNER_TEMP/records.json"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.build.result == 'success'
@@ -332,7 +339,7 @@ jobs:
         if: needs.archive.result == 'success'
         env: *archive-env
         run: |
-          node packages/registry/src/archive.ts \
+          pnpm --dir packages/registry run archive \
             --promote "$RUNNER_TEMP/pointers" --base "$BASE" ${{ needs.sync.outputs.full && '--full' || '' }}
 
       - name: Check the live revision before refreshing readers
@@ -355,7 +362,7 @@ jobs:
       - name: Replace search records
         env:
           ALGOLIA_ADMIN_KEY: ${{ secrets.ALGOLIA_ADMIN_KEY }}
-        run: node packages/registry/src/search.ts --publish "$RUNNER_TEMP/records.json"
+        run: pnpm --dir packages/registry run search --publish "$RUNNER_TEMP/records.json"
 
       - name: Invalidate cached search results
         working-directory: api

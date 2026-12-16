@@ -12,8 +12,7 @@ export function artifactMatrix(ids: string[]) {
 	return { include };
 }
 
-if (import.meta.main) {
-	const [revision, ...requested] = process.argv.slice(2);
+export async function planArtifacts(revision: string, requested: string[]) {
 	const { catalog, eligible } = await loadArtifactCatalog(
 		'https://api.fontsource.org',
 		revision,
@@ -24,5 +23,5 @@ if (import.meta.main) {
 		}
 	}
 	const ids = requested.length ? [...new Set(requested)] : eligible;
-	console.log(JSON.stringify(artifactMatrix(ids)));
+	return artifactMatrix(ids);
 }

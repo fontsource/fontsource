@@ -106,13 +106,7 @@ export async function readEmojiDefinitions(directory: string) {
 	return result;
 }
 
-if (import.meta.main) {
-	const [repo, root] = process.argv.slice(2);
-	if (!root) {
-		throw new Error(
-			'Expected checked-out Google Fonts repository and registry data directory',
-		);
-	}
+export async function refreshGoogleEmoji(repo: string, root: string) {
 	for await (const path of glob('{ofl,apache,ufl}/*/METADATA.pb', {
 		cwd: repo,
 	})) {

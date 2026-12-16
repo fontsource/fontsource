@@ -2,7 +2,6 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { glob, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { parseArgs } from 'node:util';
 
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
@@ -368,31 +367,4 @@ async function createUploader() {
 			return true;
 		},
 	};
-}
-
-if (import.meta.main) {
-	const { values, positionals } = parseArgs({
-		allowPositionals: true,
-		options: {
-			inputs: { type: 'string' },
-			out: { type: 'string' },
-			'registry-url': { type: 'string' },
-			revision: { type: 'string' },
-			upload: { type: 'boolean', default: false },
-			'skip-current': { type: 'boolean', default: false },
-			stage: { type: 'string' },
-		},
-	});
-	if (!values.inputs || !values.out) {
-		throw new Error('Specify --inputs and --out directories');
-	}
-	await buildArtifacts(positionals, {
-		inputs: values.inputs,
-		out: values.out,
-		registryUrl: values['registry-url'],
-		revision: values.revision,
-		upload: values.upload,
-		skipCurrent: values['skip-current'],
-		stage: values.stage,
-	});
 }
