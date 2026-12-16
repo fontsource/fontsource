@@ -328,6 +328,15 @@ importers:
         specifier: 'catalog:'
         version: 4.173.1(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.10(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
 
+  packages/api:
+    devDependencies:
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.10(tsx@4.23.15)(typescript@7.0.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   packages/cli:
     dependencies:
       '@fontsource-utils/core':

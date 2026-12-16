@@ -252,8 +252,8 @@ export class GetRegistrySourceRoute extends OpenAPIRoute {
 			'200': {
 				description: 'Original TTF or OTF source font',
 				content: {
-					'font/ttf': { schema: z.string() },
-					'font/otf': { schema: z.string() },
+					'font/ttf': { schema: z.string().meta({ format: 'binary' }) },
+					'font/otf': { schema: z.string().meta({ format: 'binary' }) },
 				},
 			},
 			'304': {
@@ -293,7 +293,9 @@ export class GetRegistrySourcePreviewRoute extends OpenAPIRoute {
 			'200': {
 				description:
 					'WOFF2 source font preserving all glyphs, features, and axes',
-				content: { 'font/woff2': { schema: z.string() } },
+				content: {
+					'font/woff2': { schema: z.string().meta({ format: 'binary' }) },
+				},
 			},
 			'304': {
 				description: 'Not modified (conditional request)',

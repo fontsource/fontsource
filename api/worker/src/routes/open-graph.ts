@@ -22,7 +22,7 @@ export class GetFontOpenGraphRoute extends OpenAPIRoute {
 				description: 'Rendered Open Graph image',
 				content: {
 					'image/png': {
-						schema: z.string(),
+						schema: z.string().meta({ format: 'binary' }),
 					},
 				},
 			},

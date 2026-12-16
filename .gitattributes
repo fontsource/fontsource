@@ -1,2 +1,4 @@
 website/app/generated/api/** linguist-generated
+packages/api/src/generated/** linguist-generated
+packages/api/openapi.json linguist-generated
 registry/data/** linguist-generated whitespace=-trailing-space

@@ -10,6 +10,7 @@
 		"container:start": "node container/dist/server.mjs",
 		"deploy": "pnpm run build && wrangler deploy",
 		"dev": "pnpm --filter '@fontsource-utils/core' run build && vite dev",
+		"generate:client": "pnpm --filter '@fontsource-utils/core' run build && tsx scripts/generate-client.ts",
 		"generate:website-client": "pnpm --filter '@fontsource-utils/core' run build && tsx scripts/generate-website-client.ts",
 		"preview": "pnpm run build && vite preview",
 		"test": "pnpm --filter '@fontsource-utils/core' run build && vitest run && vitest run --config vitest.container.config.ts",

@@ -13,6 +13,8 @@
 			"!**/.react-router",
 			"!registry/data",
 			"!website/app/generated/api",
+			"!packages/api/src/generated",
+			"!packages/api/openapi.json",
 			"!website/app/bones/*.bones.json",
 			"!website/app/bones/registry.js",
 			"!website/app/bones/registry.ts",

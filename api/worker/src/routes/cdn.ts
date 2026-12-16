@@ -27,16 +27,16 @@ export class GetBinaryAssetRoute extends OpenAPIRoute {
 				description: 'Binary font asset',
 				content: {
 					'font/woff2': {
-						schema: z.string(),
+						schema: z.string().meta({ format: 'binary' }),
 					},
 					'font/woff': {
-						schema: z.string(),
+						schema: z.string().meta({ format: 'binary' }),
 					},
 					'font/ttf': {
-						schema: z.string(),
+						schema: z.string().meta({ format: 'binary' }),
 					},
 					'font/otf': {
-						schema: z.string(),
+						schema: z.string().meta({ format: 'binary' }),
 					},
 				},
 			},

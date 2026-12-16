@@ -6,6 +6,10 @@
 			// The Docker build resolves this server and isolated tests at runtime.
 			"entry": ["container/server.ts", "container/**/*.test.ts"]
 		},
+		"packages/api": {
+			"entry": ["tests/*.test.ts"],
+			"ignoreIssues": { "src/generated/**": ["exports", "types"] }
+		},
 		"packages/core": {
 			"entry": ["src/index.{ts,tsx}", "tests/**/*.test.ts"]
 		},

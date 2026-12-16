@@ -792,7 +792,7 @@ export type GetFontOpenGraphImageResponses = {
     /**
      * Rendered Open Graph image
      */
-    200: string;
+    200: Blob | File;
 };
 
 export type GetFontOpenGraphImageResponse = GetFontOpenGraphImageResponses[keyof GetFontOpenGraphImageResponses];
@@ -838,7 +838,7 @@ export type GetRegistryTaxonomyData = {
     path?: never;
     query?: {
         /**
-         * Completed registry snapshot revision. Omit to use the current snapshot.
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
          */
         revision?: string;
     };
@@ -937,7 +937,7 @@ export type ListRegistryFamiliesData = {
     path?: never;
     query?: {
         /**
-         * Completed registry snapshot revision. Omit to use the current snapshot.
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
          */
         revision?: string;
     };
@@ -1046,7 +1046,7 @@ export type GetRegistryFamilyData = {
     };
     query?: {
         /**
-         * Completed registry snapshot revision. Omit to use the current snapshot.
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
          */
         revision?: string;
     };
@@ -1718,9 +1718,9 @@ export type GetPreparedArtifactFileError = GetPreparedArtifactFileErrors[keyof G
 
 export type GetPreparedArtifactFileResponses = {
     /**
-     * Web font or stylesheet
+     * Stylesheet
      */
-    200: string;
+    200: Blob | File;
 };
 
 export type GetPreparedArtifactFileResponse = GetPreparedArtifactFileResponses[keyof GetPreparedArtifactFileResponses];
@@ -1786,9 +1786,9 @@ export type GetPreparedArtifactFontError = GetPreparedArtifactFontErrors[keyof G
 
 export type GetPreparedArtifactFontResponses = {
     /**
-     * Web font or stylesheet
+     * WOFF2 font
      */
-    200: string;
+    200: Blob | File;
 };
 
 export type GetPreparedArtifactFontResponse = GetPreparedArtifactFontResponses[keyof GetPreparedArtifactFontResponses];
@@ -1803,7 +1803,7 @@ export type GetRegistryFamilySymbolsData = {
     };
     query?: {
         /**
-         * Completed registry snapshot revision. Omit to use the current snapshot.
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
          */
         revision?: string;
     };
@@ -1872,7 +1872,7 @@ export type ListRegistryLanguagesData = {
     path?: never;
     query?: {
         /**
-         * Completed registry snapshot revision. Omit to use the current snapshot.
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
          */
         revision?: string;
     };
@@ -1961,7 +1961,7 @@ export type ListRegistrySubsetsData = {
     path?: never;
     query?: {
         /**
-         * Completed registry snapshot revision. Omit to use the current snapshot.
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
          */
         revision?: string;
     };
@@ -2031,7 +2031,7 @@ export type GetRegistrySubsetData = {
     };
     query?: {
         /**
-         * Completed registry snapshot revision. Omit to use the current snapshot.
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
          */
         revision?: string;
     };
@@ -2109,7 +2109,7 @@ export type ListRegistryAxesData = {
     path?: never;
     query?: {
         /**
-         * Completed registry snapshot revision. Omit to use the current snapshot.
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
          */
         revision?: string;
     };
@@ -2225,7 +2225,7 @@ export type GetRegistrySourceResponses = {
     /**
      * Original TTF or OTF source font
      */
-    200: string;
+    200: Blob | File;
 };
 
 export type GetRegistrySourceResponse = GetRegistrySourceResponses[keyof GetRegistrySourceResponses];
@@ -2281,7 +2281,7 @@ export type GetRegistrySourcePreviewResponses = {
     /**
      * WOFF2 source font preserving all glyphs, features, and axes
      */
-    200: string;
+    200: Blob | File;
 };
 
 export type GetRegistrySourcePreviewResponse = GetRegistrySourcePreviewResponses[keyof GetRegistrySourcePreviewResponses];
@@ -2296,7 +2296,7 @@ export type GetRegistrySourceCapabilitiesData = {
     };
     query?: {
         /**
-         * Completed registry snapshot revision. Omit to use the current snapshot.
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
          */
         revision?: string;
     };
@@ -2430,7 +2430,7 @@ export type GetBinaryAssetResponses = {
     /**
      * Binary font asset
      */
-    200: string;
+    200: Blob | File;
 };
 
 export type GetBinaryAssetResponse = GetBinaryAssetResponses[keyof GetBinaryAssetResponses];
