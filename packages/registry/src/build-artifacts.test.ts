@@ -15,7 +15,7 @@ import { expect, it, vi } from 'vitest';
 
 import { packageMetadata } from '../../../api/tests/fixtures/publication.ts';
 import { loadStaticFontFixture } from '../../core/tests/font-fixture.ts';
-import { compilationIdentity } from './artifacts/identity.ts';
+import * as identity from './artifacts/identity.ts';
 import { planFamily } from './build/family.ts';
 import { buildArtifacts } from './build-artifacts.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
@@ -88,6 +88,9 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		const shard = join(directory, 'shard-1.json');
 		const stage = { revision: snapshot.revision, stage: shard };
 		const repair = { revision: snapshot.revision, repair: true as const };
+		// All retries use the same tooling. Run pnpm and fingerprint the bundles once.
+		const tooling = await identity.processorIdentities();
+		vi.spyOn(identity, 'processorIdentities').mockResolvedValue(tooling);
 		const [first] = await buildArtifacts(['abel'], { inputs, out });
 		expect(first.files.some((file) => file.path.endsWith('.woff2'))).toBe(true);
 		expect(first.manifest.faces).toMatchObject([
@@ -301,7 +304,7 @@ it('invalidates only the affected compilation unless coverage or the engine chan
 	const subsets = { latin: RegistrySubsetSchema.parse(snapshot.subsets.latin) };
 	const keys = (compiler = 'a') =>
 		(['static', 'variable'] as const).map((kind) =>
-			compilationIdentity(compiler, planFamily(family, subsets, kind)),
+			identity.compilationIdentity(compiler, planFamily(family, subsets, kind)),
 		);
 	const original = keys();
 	const source = family.sources[0];
