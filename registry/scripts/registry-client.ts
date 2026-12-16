@@ -38,7 +38,7 @@ const registry = ky.create({
 });
 
 export async function fetchRegistryInput(
-	url: URL,
+	url: URL | Request,
 	options: Pick<RequestInit, 'signal' | 'redirect'> = {},
 ) {
 	try {

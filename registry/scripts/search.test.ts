@@ -155,7 +155,7 @@ it('projects published package outputs with frozen defaults and current registry
 	const fetchMock = vi
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async (input) => {
-			const variable = String(input).includes('/variable/');
+			const variable = new Request(input).url.includes('/variable/');
 			const subset = variable ? 'greek' : 'full';
 			const style = variable ? 'oblique -10deg' : 'normal';
 			const weight = variable ? '300 700' : 400;

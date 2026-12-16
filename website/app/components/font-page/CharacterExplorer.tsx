@@ -1,3 +1,4 @@
+import type { GetRegistryFamilySymbolsResponse } from '@fontsource-utils/api';
 import { VisuallyHidden } from '@mantine/core';
 import {
 	useClipboard,
@@ -20,7 +21,6 @@ import {
 import { DropdownSimple } from '@/components/Dropdown';
 import { IconCopy, IconSearch } from '@/components/icons';
 import { SubsetAction } from '@/components/tools/SubsetAction';
-import type { GetRegistryFamilySymbolsResponse } from '@/generated/api';
 import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {

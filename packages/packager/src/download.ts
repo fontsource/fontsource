@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 
+import { ApiError, getPreparedArtifact } from '@fontsource-utils/api';
 import type { FontBuildResult } from '@fontsource-utils/core';
 
 import {
@@ -16,21 +17,24 @@ export async function resolveFamily(id: string, pinned?: string) {
 	const artifacts: PreparedArtifact[] = [];
 	const kinds = ['static', 'variable'] as const;
 	for (const kind of kinds) {
-		const url = new URL(
-			`/v1/registry/families/${id}/artifacts/${kind}`,
-			registryUrl,
-		);
-		if (pinned) {
-			url.searchParams.set('artifact', pinned);
-		}
-		const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
-		if (response.status === 404) {
+		const data = await getPreparedArtifact(
+			{ id, kind, artifact: pinned },
+			{ signal: AbortSignal.timeout(30_000) },
+		).catch((error: unknown) => {
+			if (error instanceof ApiError) {
+				if (error.status === 404) {
+					return undefined;
+				}
+				throw new Error(`${id}: artifact request failed (${error.status})`, {
+					cause: error,
+				});
+			}
+			throw error;
+		});
+		if (data === undefined) {
 			continue;
 		}
-		if (!response.ok) {
-			throw new Error(`${id}: artifact request failed (${response.status})`);
-		}
-		const artifact = PreparedArtifactSchema.parse(await response.json());
+		const artifact = PreparedArtifactSchema.parse(data);
 		pinned ??= artifact.artifact;
 		if (
 			artifact.id !== id ||

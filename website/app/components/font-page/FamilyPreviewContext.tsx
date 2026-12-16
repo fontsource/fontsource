@@ -1,3 +1,4 @@
+import type { GetRegistrySourceCapabilitiesResponse } from '@fontsource-utils/api';
 import { batch } from '@legendapp/state';
 import {
 	observer,
@@ -16,7 +17,6 @@ import {
 import { useLocation } from 'react-router';
 
 import { readSearch } from '@/components/tools/preview';
-import type { GetRegistrySourceCapabilitiesResponse } from '@/generated/api';
 import {
 	getFontPreviewFamily,
 	getRegistrySourcePreviewCSS,

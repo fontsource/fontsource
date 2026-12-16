@@ -1,4 +1,5 @@
-import type { ResolveFontPackagesResponse } from '@/generated/api';
+import type { ResolveFontPackagesResponse } from '@fontsource-utils/api';
+
 import type { ResolvedFontSetFamily } from './model';
 
 const resolveFontSetFamily = (

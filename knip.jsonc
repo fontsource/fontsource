@@ -4,11 +4,7 @@
 	"workspaces": {
 		"api": {
 			// The Docker build resolves this server and isolated tests at runtime.
-			"entry": [
-				"container/server.ts",
-				"container/**/*.test.ts",
-				"scripts/generate-website-client.ts"
-			]
+			"entry": ["container/server.ts", "container/**/*.test.ts"]
 		},
 		"packages/api": {
 			"entry": ["tests/*.test.ts"],
@@ -35,10 +31,7 @@
 				"app/routes/**/*.{ts,tsx}"
 			],
 			"vite": { "config": [] },
-			"react-router": { "config": ["react-router.config.ts"] },
-			"ignoreIssues": {
-				"app/generated/api/**": ["exports", "types"]
-			}
+			"react-router": { "config": ["react-router.config.ts"] }
 		}
 	}
 }

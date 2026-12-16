@@ -1,9 +1,13 @@
+import { getRegistryFamily } from '@fontsource-utils/api';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { getRegistryFamily } from '@/generated/api';
 import { loadCatalogFont } from './catalog.server';
 
-vi.mock('@/generated/api', () => ({ getRegistryFamily: vi.fn() }));
+vi.mock('cloudflare:workers', () => ({ env: {} }));
+vi.mock(import('@fontsource-utils/api'), async (original) => ({
+	...(await original()),
+	getRegistryFamily: vi.fn(),
+}));
 const catalog = vi.mocked(getRegistryFamily, { partial: true, deep: true });
 const load = (query: string) =>
 	loadCatalogFont(new URL(`https://fontsource.test/tools/optimizer${query}`));

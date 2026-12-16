@@ -1,3 +1,4 @@
+import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
 import { observer, useValue } from '@legendapp/state/react';
 import { Box, Button, Group, Stack, Text, VisuallyHidden } from '@mantine/core';
 import {
@@ -21,7 +22,6 @@ import { useInfiniteHits, useInstantSearch } from 'react-instantsearch';
 import { FontCard } from '@/components/FontCard';
 import { Skeleton } from '@/components/Skeleton';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
-import type { ListRegistryLanguagesResponse } from '@/generated/api';
 import type { FontPreview } from '@/utils/font-summary';
 import {
 	getPreviewText,

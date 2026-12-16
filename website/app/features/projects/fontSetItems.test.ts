@@ -1,10 +1,12 @@
+import { resolveFontPackages } from '@fontsource-utils/api';
 import type { ActionFunctionArgs } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resolveFontPackages } from '@/generated/api';
 import { action } from '@/routes/resources.font-set-items';
 
-vi.mock('@/generated/api', () => ({
+vi.mock('cloudflare:workers', () => ({ env: {} }));
+vi.mock(import('@fontsource-utils/api'), async (original) => ({
+	...(await original()),
 	resolveFontPackages: vi.fn(),
 }));
 

@@ -1,9 +1,9 @@
+import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
 import { Button, Group, Text } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
 import { Link, useLocation } from 'react-router';
 
 import { rememberSearch } from '@/components/tools/preview';
-import type { ListRegistryLanguagesResponse } from '@/generated/api';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import { websitePreviewHref } from '@/utils/cdn';
 import {

@@ -1,4 +1,5 @@
-import type { ListRegistryLanguagesResponse } from '@/generated/api';
+import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
+
 import { normalizeSearchValue } from '@/utils/search';
 import { SearchableMetadataList } from './SearchableMetadataList';
 import classes from './SearchableMetadataList.module.css';

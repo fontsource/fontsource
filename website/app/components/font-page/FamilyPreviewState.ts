@@ -1,11 +1,11 @@
-import type { ObservableObject } from '@legendapp/state';
-
 import type {
 	GetRegistrySourceCapabilitiesResponse,
 	GetVariableFontResponse,
 	ListRegistryAxesResponse,
 	ListRegistryLanguagesResponse,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+import type { ObservableObject } from '@legendapp/state';
+
 import { getAxisLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import { selectRegistryPreviewSource } from '@/utils/font-preview';

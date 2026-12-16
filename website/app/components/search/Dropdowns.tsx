@@ -1,3 +1,7 @@
+import type {
+	GetRegistryTaxonomyResponse,
+	ListRegistryLanguagesResponse,
+} from '@fontsource-utils/api';
 import { useMemo, useState } from 'react';
 import {
 	useInstantSearch,
@@ -6,10 +10,6 @@ import {
 } from 'react-instantsearch';
 
 import { DropdownCheckbox } from '@/components/Dropdown';
-import type {
-	GetRegistryTaxonomyResponse,
-	ListRegistryLanguagesResponse,
-} from '@/generated/api';
 import { subsetToLanguage } from '@/utils/language/subsets';
 
 export interface SearchFacets {

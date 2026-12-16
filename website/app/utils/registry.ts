@@ -1,11 +1,10 @@
-import type { FontInspection } from '@fontsource-utils/core';
-import { featureMetadata } from '@glypht/bundler-utils/feature-metadata.js';
-
 import type {
 	GetRegistryFamilyResponse,
 	GetRegistrySourceCapabilitiesResponse,
 	ListRegistryLanguagesResponse,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+import type { FontInspection } from '@fontsource-utils/core';
+import { featureMetadata } from '@glypht/bundler-utils/feature-metadata.js';
 
 type RegistryFamily = GetRegistryFamilyResponse;
 type RegistrySource = RegistryFamily['sources'][number];

@@ -1,10 +1,9 @@
-import type { FontFace, FontStyle } from '@fontsource-utils/core/css';
-
 import type {
 	GetFontResponse,
 	GetPackageOutputResponse,
 	GetVariableFontResponse,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+import type { FontFace, FontStyle } from '@fontsource-utils/core/css';
 
 // Shared presentation fields keep page components independent of package generation.
 export type FontPageMetadata = Pick<

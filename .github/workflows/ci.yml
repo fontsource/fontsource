@@ -117,11 +117,6 @@ jobs:
           pnpm --filter api generate:client
           test -z "$(git status --porcelain -- packages/api/src/generated packages/api/openapi.json)"
 
-      - name: Check generated website API client
-        run: |
-          pnpm --filter api generate:website-client
-          git diff --exit-code -- website/app/generated/api
-
       - name: Typecheck API
         run: pnpm --filter api typecheck
 

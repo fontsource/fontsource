@@ -1,3 +1,5 @@
+import { getPackageOutput } from '@fontsource-utils/api';
+
 import {
 	matchesOutput,
 	PackageMetadataSchema,
@@ -13,19 +15,14 @@ export async function readPublishedOutput(
 	kind: keyof PublishedPackages[string],
 	version: string,
 ) {
-	const response = await fetch(
-		`https://api.fontsource.org/v1/packages/${id}/${kind}/${version}`,
+	const data = await getPackageOutput(
+		{ id, kind, version },
 		{ signal: AbortSignal.timeout(30_000) },
 	);
-	if (!response.ok) {
-		throw new Error(
-			`Package output ${id}/${kind}@${version}: ${response.status}`,
-		);
-	}
 	// Release confirmation and search require a sealed summary, not a registry view.
 	const output = PublishedPackageOutputSchema.extend({
 		metadata: PackageMetadataSchema,
-	}).parse(await response.json());
+	}).parse(data);
 	if (
 		output.id !== id ||
 		output.kind !== kind ||

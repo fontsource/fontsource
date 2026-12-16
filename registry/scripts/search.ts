@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 
+import { listStats } from '@fontsource-utils/api';
 import { algoliasearch } from 'algoliasearch';
 import fastq from 'fastq';
 import { z } from 'zod';
@@ -317,23 +318,26 @@ async function searchRecords(metadata: string) {
 		);
 	}
 
-	const response = await fetch('https://api.fontsource.org/v1/stats', {
+	const data = await listStats({
+		parseAs: 'json',
 		signal: AbortSignal.timeout(30_000),
 	});
-	if (!response.ok) {
-		throw new Error(`Failed to fetch stats: ${response.status}`);
+
+	const stats = z
+		.record(
+			z.string(),
+			z.object({
+				total: z.object({ npmDownloadMonthly: z.number().int().nonnegative() }),
+			}),
+		)
+		.parse(data);
+	if (!Object.keys(stats).length) {
+		throw new Error('Empty download statistics');
 	}
-	const stats = (await response.json()) as Record<
-		string,
-		{ total: { npmDownloadMonthly: number } }
-	>;
 
 	const queue = fastq.promise(async (index: number) => {
 		const id = ids[index];
 		const downloads = stats[id]?.total.npmDownloadMonthly ?? 0;
-		if (!Number.isSafeInteger(downloads) || downloads < 0) {
-			throw new Error(`Invalid monthly downloads for ${id}`);
-		}
 
 		return projectPublishedRecord(
 			id,

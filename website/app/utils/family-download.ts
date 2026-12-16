@@ -1,7 +1,7 @@
+import type { ListPublishedPackagesResponse } from '@fontsource-utils/api';
 import { strToU8 } from 'fflate';
 import { unpackTar } from 'modern-tar';
 
-import type { ListPublishedPackagesResponse } from '@/generated/api';
 import { readDesktopFont } from './original-font';
 import type { RegistryFamily } from './registry';
 import { createZip } from './zip';

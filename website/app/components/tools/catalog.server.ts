@@ -1,6 +1,7 @@
+import { getRegistryFamily } from '@fontsource-utils/api';
 import { data } from 'react-router';
 
-import { getRegistryFamily } from '@/generated/api';
+import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import { loadRequiredRegistryData } from '@/utils/registry-request.server';
 import { type CatalogFont, MAX_PROJECT_BYTES } from './model';
@@ -36,7 +37,7 @@ export async function loadCatalogFont(
 		);
 	}
 	const registry = await loadRequiredRegistryData(
-		getRegistryFamily({ id }, { signal }),
+		getRegistryFamily({ id }, apiOptions(signal)),
 		signal,
 		'Font family',
 	).catch((error: unknown) => {

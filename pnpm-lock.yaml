@@ -404,6 +404,9 @@ importers:
 
   packages/packager:
     dependencies:
+      '@fontsource-utils/api':
+        specifier: workspace:*
+        version: link:../api
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core
@@ -475,6 +478,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1189.0
         version: 3.1189.0
+      '@fontsource-utils/api':
+        specifier: workspace:*
+        version: link:../packages/api
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../packages/core
@@ -524,6 +530,9 @@ importers:
       '@algolia/requester-fetch':
         specifier: ^5.66.0
         version: 5.66.0
+      '@fontsource-utils/api':
+        specifier: workspace:*
+        version: link:../packages/api
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../packages/core

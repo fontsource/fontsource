@@ -1,10 +1,11 @@
+import { listRegistryAxes } from '@fontsource-utils/api';
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { data, useLoaderData } from 'react-router';
 import invariant from 'tiny-invariant';
 
 import { FamilyPageShell } from '@/components/font-page/FamilyPageShell';
 import { FamilyPreview } from '@/components/font-page/FamilyPreview';
-import { listRegistryAxes } from '@/generated/api';
+import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import {
 	loadFontPageBase,
@@ -21,7 +22,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	const { id } = params;
 	invariant(id, 'Missing font ID!');
 	const basePromise = loadFontPageBase(id, request.signal);
-	const options = { signal: request.signal };
+	const options = apiOptions(request.signal);
 	const [base, languages, axesResult, capabilitiesResult, symbols] =
 		await Promise.all([
 			basePromise,

@@ -3,16 +3,18 @@ import {
 	type ListRegistryFamiliesResponse,
 	listPublishedPackages,
 	listRegistryFamilies,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+
 import { DEFAULT_SEARCH_INDEX, searchClient } from '@/utils/algolia-client';
+import { apiOptions } from '@/utils/api.server';
 import { getDiscoveryPages } from '@/utils/discovery';
 
 export const loadDiscoveryData = async (signal?: AbortSignal) => {
 	// Reuse search facets for shipped subset routes; registry describes source coverage.
 	const [published, families, taxonomy, search] = await Promise.all([
-		listPublishedPackages({ signal }),
-		listRegistryFamilies(undefined, { signal }),
-		getRegistryTaxonomy(undefined, { signal }),
+		listPublishedPackages(apiOptions(signal)),
+		listRegistryFamilies(undefined, apiOptions(signal)),
+		getRegistryTaxonomy(undefined, apiOptions(signal)),
 		searchClient.searchForHits({
 			requests: [
 				{

@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
-
 import type {
 	GetRegistryFamilyResponse,
 	GetRegistrySourceCapabilitiesResponse,
 	ListRegistryLanguagesResponse,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+import { describe, expect, it } from 'vitest';
+
 import { getSupportedRegistryPreviewText } from './language/language';
 import {
 	findUnmappedCharacters,

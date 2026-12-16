@@ -15,6 +15,7 @@
 		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
 	},
 	"dependencies": {
+		"@fontsource-utils/api": "workspace:*",
 		"@fontsource-utils/core": "workspace:*",
 		"zod": "4.6.7"
 	},

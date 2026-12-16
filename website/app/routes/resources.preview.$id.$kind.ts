@@ -1,6 +1,7 @@
+import { listPublishedPackages } from '@fontsource-utils/api';
 import type { LoaderFunctionArgs } from 'react-router';
 
-import { listPublishedPackages } from '@/generated/api';
+import { apiOptions } from '@/utils/api.server';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
 import { loadPreparedPreview } from '@/utils/prepared-preview.server';
 
@@ -14,7 +15,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 	) {
 		throw new Response('Unknown preview', { status: 404 });
 	}
-	const options = { signal: request.signal };
+	const options = apiOptions(request.signal);
 	const { prepared, degraded } = await loadPreparedPreview(
 		id,
 		kind,
