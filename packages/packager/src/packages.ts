@@ -15,6 +15,9 @@ export async function packDirectories(target: string, directories: string[]) {
 		[
 			'pack',
 			'--offline',
+			'--dry-run=false',
+			'--pack-destination',
+			resolve(target),
 			'--ignore-scripts',
 			'--silent',
 			...directories.map((path) => resolve(path)),
