@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { getRegistryFamily, getRegistrySubset } from '@fontsource-utils/api';
 import { z } from 'zod';
 import {
 	IdSchema,
@@ -67,24 +68,27 @@ export async function loadBuildSnapshot(
 		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
 	}
 
-	const request = async (path: string, metadata: boolean) => {
-		const url = new URL(path, registryUrl);
-		if (url.origin !== new URL(registryUrl).origin)
-			throw new Error('Unexpected registry origin');
-		if (metadata && revision) url.searchParams.set('revision', revision);
+	const origin = new URL(registryUrl).origin;
+	const request = async (url: URL | Request, metadata: boolean) => {
+		const target = url instanceof URL ? url : new URL(url.url);
+		if (target.origin !== origin) throw new Error('Unexpected registry origin');
 		const response = await fetchRegistryInput(url, {
 			redirect: 'error',
 			signal: AbortSignal.timeout(60_000),
 		});
 		if (!response.ok)
-			throw new Error(`${url}: ${response.status} ${response.statusText}`);
+			throw new Error(`${target}: ${response.status} ${response.statusText}`);
 		if (metadata) revision = registryRevision(response, revision);
 		return response;
 	};
+	const options = {
+		baseUrl: origin,
+		fetch: (input: RequestInfo | URL) => request(new Request(input), true),
+	};
 
 	const readSubset = async (definition: string) => {
-		const response = await request(`/v1/registry/subsets/${definition}`, true);
-		const subset = RegistrySubsetSchema.parse(await response.json());
+		const data = await getRegistrySubset({ id: definition, revision }, options);
+		const subset = RegistrySubsetSchema.parse(data);
 		if (subset.id !== definition)
 			throw new Error(`Registry returned ${subset.id} for ${definition}`);
 		return subset;
@@ -101,8 +105,8 @@ export async function loadBuildSnapshot(
 		family = match;
 		subsets = snapshot.subsets;
 	} else {
-		const response = await request(`/v1/registry/families/${id}`, true);
-		family = RegistryFamilyDetailSchema.parse(await response.json());
+		const data = await getRegistryFamily({ id, revision }, options);
+		family = RegistryFamilyDetailSchema.parse(data);
 		if (family.id !== id)
 			throw new Error(`Registry returned ${family.id} for ${id}`);
 		// Share reads within one run, but hash only this family's definitions in declaration order.
@@ -125,7 +129,9 @@ export async function loadBuildSnapshot(
 			const path = join(directory, 'sources', source.sha256);
 			const bytes = frozen
 				? await readFile(path)
-				: new Uint8Array(await (await request(source.downloadUrl, false)).arrayBuffer());
+				: new Uint8Array(
+						await (await request(new URL(source.downloadUrl, registryUrl), false)).arrayBuffer(),
+					);
 			if (bytes.byteLength !== source.size || sha256(bytes) !== source.sha256) {
 				throw new Error(`${id}: source integrity mismatch for ${source.sha256}`);
 			}

@@ -187,8 +187,8 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	// Simulate an accepted static upload that is not yet the verified latest tarball.
 	let apiReady = false;
 	let staticReady = false;
-	vi.stubGlobal('fetch', async (input: string | URL) => {
-		const { pathname } = new URL(input);
+	vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+		const { pathname } = new URL(new Request(input).url);
 		for (const { id, kind, name, version, integrity } of entries) {
 			if (pathname === `/${name}/latest`) {
 				return Response.json({

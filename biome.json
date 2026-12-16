@@ -12,7 +12,6 @@
 			"!**/worker-configuration.d.ts",
 			"!**/.react-router",
 			"!registry/data",
-			"!website/app/generated/api",
 			"!packages/api/src/generated",
 			"!packages/api/openapi.json",
 			"!website/app/bones/*.bones.json",

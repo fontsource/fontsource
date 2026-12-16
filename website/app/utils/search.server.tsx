@@ -1,3 +1,8 @@
+import {
+	type GetRegistryTaxonomyResponse,
+	getRegistryTaxonomy,
+	listRegistryLanguages,
+} from '@fontsource-utils/api';
 import { observable } from '@legendapp/state';
 import { MantineProvider } from '@mantine/core';
 import { renderToString } from 'react-dom/server';
@@ -14,17 +19,13 @@ import type { SearchFacets } from '@/components/search/Dropdowns';
 import { Filters } from '@/components/search/Filters';
 import { InfiniteHits } from '@/components/search/Hits';
 import { CollectionsProvider } from '@/features/collections/CollectionsProvider';
-import {
-	type GetRegistryTaxonomyResponse,
-	getRegistryTaxonomy,
-	listRegistryLanguages,
-} from '@/generated/api';
 import { theme } from '@/styles/theme';
 import { buildAlgoliaCacheKey } from '@/utils/algolia';
 import {
 	DEFAULT_SEARCH_INDEX,
 	instantSearchClient,
 } from '@/utils/algolia-client';
+import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders, PUBLIC_ORIGIN } from '@/utils/cache';
 import { cloudflareContext } from '@/utils/cloudflare-context';
 import type { DiscoveryPage } from '@/utils/discovery';
@@ -73,7 +74,7 @@ export const loadSearch = async (
 	discovery?: DiscoveryPage,
 	discoveryTaxonomy?: GetRegistryTaxonomyResponse,
 ) => {
-	const options = { signal: request.signal };
+	const options = apiOptions(request.signal);
 	const { env, ctx } = context.get(cloudflareContext);
 	const requestUrl = new URL(request.url);
 	const hasCollectionFilter = requestUrl.searchParams.has('collection');

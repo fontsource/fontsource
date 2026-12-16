@@ -1,15 +1,15 @@
-import { Tooltip, VisuallyHidden } from '@mantine/core';
-import { useClipboard } from '@mantine/hooks';
-import { Link } from 'react-router';
-
-import { IconCopy } from '@/components/icons';
 import type {
 	GetRegistrySourceCapabilitiesResponse,
 	GetRegistryTaxonomyResponse,
 	GetVariableFontResponse,
 	ListRegistryAxesResponse,
 	ListRegistryLanguagesResponse,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+import { Tooltip, VisuallyHidden } from '@mantine/core';
+import { useClipboard } from '@mantine/hooks';
+import { Link } from 'react-router';
+
+import { IconCopy } from '@/components/icons';
 import {
 	fontWeightNames,
 	formatFontLabel,

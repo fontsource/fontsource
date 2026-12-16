@@ -1,8 +1,9 @@
+import { resolveFontPackages } from '@fontsource-utils/api';
 import type { ActionFunctionArgs } from 'react-router';
 
 import { MAX_FONT_SET_SIZE } from '@/features/projects/model';
 import { resolveFontSetFamily } from '@/features/projects/resolveFontSetFamily';
-import { resolveFontPackages } from '@/generated/api';
+import { apiOptions } from '@/utils/api.server';
 
 const familyIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_FAMILY_ID_LENGTH = 96;
@@ -42,7 +43,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 	try {
 		const packages = await resolveFontPackages(
 			{ ids: validIds, includeRegistry: true },
-			{ signal: request.signal },
+			apiOptions(request.signal),
 		);
 		const items = packages.items
 			.map(resolveFontSetFamily)

@@ -25,6 +25,7 @@
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "^3.1189.0",
+		"@fontsource-utils/api": "workspace:*",
 		"@fontsource-utils/core": "workspace:*",
 		"@fontsource-utils/packager": "workspace:*",
 		"algoliasearch": "^5.66.0",

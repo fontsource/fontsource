@@ -31,10 +31,7 @@
 				"app/routes/**/*.{ts,tsx}"
 			],
 			"vite": { "config": [] },
-			"react-router": { "config": ["react-router.config.ts"] },
-			"ignoreIssues": {
-				"app/generated/api/**": ["exports", "types"]
-			}
+			"react-router": { "config": ["react-router.config.ts"] }
 		}
 	}
 }

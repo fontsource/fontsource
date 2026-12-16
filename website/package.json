@@ -19,6 +19,7 @@
 	},
 	"dependencies": {
 		"@algolia/requester-fetch": "^5.66.0",
+		"@fontsource-utils/api": "workspace:*",
 		"@fontsource-utils/core": "workspace:*",
 		"@fontsource-variable/ibm-plex-sans": "^5.3.1",
 		"@fontsource-variable/source-code-pro": "^5.3.2",

@@ -195,8 +195,8 @@ it('drains concurrent family renders before discarding a failed batch', async ({
 	onTestFinished(() => rm(root, { recursive: true, force: true }));
 	const requests = registry();
 	const respond = globalThis.fetch;
-	vi.stubGlobal('fetch', async (url: URL) => {
-		if (url.pathname.includes('/broken/')) {
+	vi.stubGlobal('fetch', async (url: RequestInfo | URL) => {
+		if (new URL(new Request(url).url).pathname.includes('/broken/')) {
 			return new Response(null, { status: 503 });
 		}
 		return respond(url);

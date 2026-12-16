@@ -1,3 +1,7 @@
+import {
+	getRegistryRevision,
+	listRegistryFamilies,
+} from '@fontsource-utils/api';
 import { z } from 'zod';
 
 import { IdSchema } from '../views.ts';
@@ -8,18 +12,25 @@ import { revisionSchema } from './schema.ts';
 export const isDefaultArtifact = (id: string) => id !== 'unifontex';
 
 export async function fetchFamilyCatalog(origin: string, revision?: string) {
-	const url = new URL('/v1/registry/families', origin);
-	if (revision) {
-		url.searchParams.set('revision', revision);
+	let resolved: string | undefined;
+	const families: unknown = await listRegistryFamilies(
+		{ revision },
+		{
+			baseUrl: new URL(origin).origin,
+			signal: AbortSignal.timeout(30_000),
+			fetch: async (input) => {
+				const response = await fetchRegistryInput(new Request(input));
+				if (!response.ok) {
+					throw new Error(`Registry families: ${response.status}`);
+				}
+				resolved = registryRevision(response, revision);
+				return response;
+			},
+		},
+	);
+	if (!resolved) {
+		throw new Error('Missing registry revision');
 	}
-	const response = await fetchRegistryInput(url, {
-		signal: AbortSignal.timeout(30_000),
-	});
-	if (!response.ok) {
-		throw new Error(`Registry families: ${response.status}`);
-	}
-	const resolved = registryRevision(response, revision);
-	const families: unknown = await response.json();
 	if (!Array.isArray(families) || !families.length) {
 		throw new Error('Empty registry catalog');
 	}
@@ -41,16 +52,17 @@ export async function fetchFamilyCatalog(origin: string, revision?: string) {
 export async function loadArtifactCatalog(origin: string, pinned?: string) {
 	let snapshot: unknown = { revision: pinned };
 	if (pinned === undefined) {
-		const pointer = await fetchRegistryInput(
-			new URL('/v1/registry/revision', origin),
-			{
-				signal: AbortSignal.timeout(30_000),
+		snapshot = await getRegistryRevision({
+			baseUrl: new URL(origin).origin,
+			signal: AbortSignal.timeout(30_000),
+			fetch: async (input) => {
+				const response = await fetchRegistryInput(new Request(input));
+				if (!response.ok) {
+					throw new Error(`Registry pointer: ${response.status}`);
+				}
+				return response;
 			},
-		);
-		if (!pointer.ok) {
-			throw new Error(`Registry pointer: ${pointer.status}`);
-		}
-		snapshot = await pointer.json();
+		});
 	}
 	const parsed = z.object({ revision: revisionSchema }).safeParse(snapshot);
 	if (!parsed.success) {

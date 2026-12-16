@@ -2,7 +2,8 @@ import type {
 	GetRegistryFamilyResponse,
 	GetRegistrySourceCapabilitiesResponse,
 	ListRegistryLanguagesResponse,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+
 import { previewText } from '../preview-text';
 import {
 	createRegistryCodepointMatcher,

@@ -1,6 +1,3 @@
-import { RouterContextProvider } from 'react-router';
-import { beforeEach, expect, it, vi } from 'vitest';
-
 import {
 	getFont,
 	getPackageOutput,
@@ -8,14 +5,18 @@ import {
 	getRegistryFamily,
 	getVariableFont,
 	listPublishedPackages,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+import { RouterContextProvider } from 'react-router';
+import { beforeEach, expect, it, vi } from 'vitest';
+
 import { loader as useLoader } from '../routes/fonts.$id.use';
 import { loader } from '../routes/resources.preview.$id.$kind';
 import { websitePreviewHref } from './cdn';
 import { getPackageManagerCommands } from './docs/packageManagers';
 import { loadFontPageBase, loadFontUsePage } from './font-page.server';
 
-vi.mock('@/generated/api', () => ({
+vi.mock('cloudflare:workers', () => ({ env: {} }));
+vi.mock('@fontsource-utils/api', () => ({
 	getFont: vi.fn(),
 	getPackageOutput: vi.fn(),
 	getPreparedArtifact: vi.fn(),

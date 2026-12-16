@@ -1,9 +1,9 @@
+import type { GetFontResponse } from '@fontsource-utils/api';
 import {
 	type CSSFontFace,
 	renderFontFaceRule,
 } from '@fontsource-utils/core/css';
 
-import type { GetFontResponse } from '../generated/api';
 import type { FontPageMetadata } from './font-package';
 import type { RegistryFamily, RegistrySource } from './registry';
 

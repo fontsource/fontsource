@@ -1,7 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { data } from 'react-router';
 
-import type { CreateClientConfig } from '@/generated/api/client.gen';
 import { cacheHeaders } from '@/utils/cache';
 
 const throwApiResponseError = async (
@@ -31,10 +30,9 @@ const throwApiResponseError = async (
 	);
 };
 
-export const createClientConfig: CreateClientConfig = (config) => ({
-	...config,
-	baseUrl: 'https://api.fontsource.org',
-	fetch: async (input, init) => {
+export const apiOptions = (signal?: AbortSignal) => ({
+	signal,
+	fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
 		const request = new Request(input, init);
 		const response = import.meta.env.DEV
 			? await fetch(request)

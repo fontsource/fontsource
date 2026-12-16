@@ -1,5 +1,3 @@
-import { redirect } from 'react-router';
-
 import {
 	type GetFontResponse,
 	type GetPackageOutputResponse,
@@ -14,7 +12,10 @@ import {
 	type ListPublishedPackagesResponse,
 	listPublishedPackages,
 	listRegistryLanguages,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+import { redirect } from 'react-router';
+
+import { apiOptions } from '@/utils/api.server';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
 import type { FontManifest, FontPackage } from '@/utils/font-package';
 import {
@@ -96,7 +97,7 @@ const presentOutput = (
 };
 
 const loadVersions = async (id: string, signal: AbortSignal) => {
-	const versions = (await listPublishedPackages({ signal }))[id];
+	const versions = (await listPublishedPackages(apiOptions(signal)))[id];
 	if (!versions) {
 		throw new Response('Font not found', { status: 404 });
 	}
@@ -108,7 +109,7 @@ const loadFontUsePage = async (
 	signal: AbortSignal,
 	versions?: ListPublishedPackagesResponse[string],
 ) => {
-	const options = { signal };
+	const options = apiOptions(signal);
 	versions ??= await loadVersions(id, signal);
 	// A verified legacy package can outlive its source registry entry.
 	const loadRegistry = Object.values(versions).some(
@@ -217,7 +218,7 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 
 const loadFontPageStats = async (id: string, signal: AbortSignal) => {
 	try {
-		return await getFontStats({ id }, { signal });
+		return await getFontStats({ id }, apiOptions(signal));
 	} catch (error) {
 		if (signal.aborted) {
 			throw error;
@@ -247,7 +248,7 @@ const loadFontPageCapabilities = async (
 	const capabilities = await loadRequiredRegistryData(
 		getRegistrySourceCapabilities(
 			{ sha256: capabilitySource.sha256 },
-			{ signal },
+			apiOptions(signal),
 		),
 		signal,
 		'Font character data',
@@ -260,7 +261,7 @@ const loadFontPageCapabilities = async (
 
 const loadFontPageLanguages = (signal: AbortSignal) =>
 	loadRequiredRegistryData(
-		listRegistryLanguages(undefined, { signal }),
+		listRegistryLanguages(undefined, apiOptions(signal)),
 		signal,
 		'Language data',
 	);
@@ -275,7 +276,7 @@ const loadFontPageSymbols = async (
 	}
 
 	return loadOptionalRegistryData(
-		getRegistryFamilySymbols({ id: base.metadata.id }, { signal }),
+		getRegistryFamilySymbols({ id: base.metadata.id }, apiOptions(signal)),
 		signal,
 		'Font symbol catalog',
 	);
