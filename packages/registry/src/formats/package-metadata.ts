@@ -35,8 +35,20 @@ function summarizeFaces({ faces }: Pick<PackageOutputManifest, 'faces'>) {
 	};
 }
 
+export type PackageFamily = Pick<
+	RegistryFamilyDetail,
+	| 'id'
+	| 'family'
+	| 'provider'
+	| 'sourceModified'
+	| 'classifications'
+	| 'symbols'
+	| 'distribution'
+	| 'license'
+>;
+
 export const packageCategory = (
-	family: RegistryFamilyDetail,
+	family: PackageFamily,
 ): PackageMetadata['category'] =>
 	family.classifications
 		.map((value) => (value === 'slab-serif' ? 'serif' : value))
@@ -51,7 +63,7 @@ export function licenseAttribution(value?: string) {
 }
 
 export function describePackage(
-	family: RegistryFamilyDetail,
+	family: PackageFamily,
 	manifest: PackageOutputManifest,
 ): PackageMetadata {
 	const { characters } = family.distribution;

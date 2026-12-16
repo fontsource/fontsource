@@ -5,6 +5,7 @@ import {
 	type FontBuildTarget,
 	type FontContext,
 } from '@fontsource-utils/core';
+import type { FontInspectionAxis } from '@fontsource-utils/core/inspection';
 import type { RegistryFamilyDetail } from '../formats/views.ts';
 import type { BuildInputs } from './inputs.ts';
 
@@ -13,8 +14,13 @@ const numericRanges = (ranges: [string, string][]): [number, number][] =>
 
 export async function buildFamily(
 	context: FontContext,
-	family: RegistryFamilyDetail,
-	inputs: BuildInputs,
+	family: Pick<RegistryFamilyDetail, 'id' | 'family' | 'provider' | 'distribution'> & {
+		sources: Array<{ sha256: string } & (
+			| { type: 'static' }
+			| { type: 'variable'; axes: FontInspectionAxis[] }
+		)>;
+	},
+	inputs: Pick<BuildInputs, 'subsets' | 'sources'>,
 	variable: boolean,
 	overrides: Partial<Pick<FontBuildConfig, 'characters' | 'featureSettings'>> = {},
 ) {

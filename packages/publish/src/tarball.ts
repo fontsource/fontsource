@@ -1,5 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import { hash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
@@ -12,7 +13,6 @@ import {
 	writeAssets,
 } from '@fontsource-utils/packager';
 import { packageContentHash } from '@fontsource-utils/packager/content';
-import { packDirectories } from '@fontsource-utils/packager/packages';
 import { compareStrings } from '@fontsource-utils/registry/content';
 import {
 	matchesOutput,
@@ -95,9 +95,19 @@ export async function pack(
 	entries: PendingPackage[],
 ) {
 	const target = join(root, 'tarballs', kind);
-	await packDirectories(
-		target,
-		entries.map(({ id }) => join(built, kind, id)),
+	await mkdir(target, { recursive: true });
+	execFileSync(
+		'npm',
+		[
+			'pack',
+			'--offline',
+			'--ignore-scripts',
+			'--silent',
+			'--pack-destination',
+			target,
+			...entries.map(({ id }) => `./${id}`),
+		],
+		{ cwd: join(built, kind) },
 	);
 	const packed: Release['scopes'] = [];
 	for (const { name, occupied, ...entry } of entries) {
