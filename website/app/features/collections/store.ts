@@ -197,6 +197,7 @@ const createCollectionsStore = (
 	return {
 		state$,
 		ready$,
+		storageUnavailable$: observable(false),
 		getCollections,
 		getFavoritesCollectionId,
 		hasFont,

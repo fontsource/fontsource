@@ -67,32 +67,25 @@ export function FontSetOutput({
 					<Tabs.Tab value="website">Developer setup</Tabs.Tab>
 				</Tabs.List>
 				<Tabs.Panel value="files" className={classes.download}>
-					<div>
-						<h2>All your fonts, one ZIP</h2>
-						<p>
-							Complete desktop and web files, stylesheets, and licenses.
-							Organized by family.
-						</p>
-					</div>
+					<p>
+						Desktop fonts, web fonts, CSS, and licenses, organized by family.
+					</p>
 					<Button
 						className={classes.downloadButton}
 						leftSection={<IconDownload aria-hidden size={18} />}
 						disabled={!outputsReady || zipBusy}
 						onClick={downloadZip}
 					>
-						{zipBusy ? 'Preparing ZIP…' : 'Download all (.zip)'}
+						{zipBusy ? 'Preparing ZIP…' : 'Download ZIP'}
 					</Button>
 				</Tabs.Panel>
 				<Tabs.Panel value="website" className={classes.website}>
 					<div className={classes.deliveryHeading}>
-						<div>
-							<h2>Use your fonts</h2>
-							<p>
-								{method === 'package'
-									? 'Install the packages to serve the fonts with your app.'
-									: 'Load the stylesheets from jsDelivr in your HTML.'}
-							</p>
-						</div>
+						<p>
+							{method === 'package'
+								? 'Install the packages to serve the fonts with your app.'
+								: 'Load the stylesheets from jsDelivr in your HTML.'}
+						</p>
 						<SegmentedControl
 							aria-label="Font delivery"
 							value={method}

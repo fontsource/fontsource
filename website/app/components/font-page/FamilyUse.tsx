@@ -37,6 +37,17 @@ type AcquisitionPath = 'download' | 'web';
 type FamilyFormat = 'variable' | 'static';
 type NavigationParameter = 'tab' | 'method' | 'setup';
 
+const displayDescriptions: Record<FontDisplay, string> = {
+	auto: 'Let the browser decide how to display text while the font loads.',
+	block:
+		'Hide text briefly while the font loads. If it takes longer, show a fallback font until it’s ready.',
+	swap: 'Show a fallback font while the web font loads, then switch to the web font.',
+	fallback:
+		'Switch to the web font only if it loads within a short time. Otherwise, keep the fallback font.',
+	optional:
+		'Use the web font only if it’s ready almost immediately. The browser may skip the download.',
+};
+
 const navigationDefaults: Record<NavigationParameter, string> = {
 	tab: 'download',
 	method: 'package',
@@ -208,38 +219,28 @@ export const Installation = ({
 			target="_blank"
 			rel="noreferrer"
 		>
-			unicode ranges
+			<code>unicode-range</code>
 		</a>
 	);
-	const standardImportDescription = !manifest ? (
-		method === 'package' ? (
-			packageImportLead
-		) : (
-			'Add this to your CSS.'
-		)
-	) : isVariable ? (
+	const standardImportDescription = (
 		<>
-			{method === 'package' ? packageImportLead : 'Add this to your CSS.'}{' '}
-			{variableWeightRange
-				? `The stylesheet covers weights ${variableWeightRange}.`
-				: `The stylesheet uses weight ${minWeight}.`}{' '}
-			The browser uses {unicodeRangeLink} to fetch the characters it needs.
-		</>
-	) : method === 'package' ? (
-		<>
-			{packageImportLead} The package provides the default face and handles{' '}
-			{unicodeRangeLink} automatically.
-		</>
-	) : (
-		<>
-			Add this to your CSS. The aggregate stylesheet includes all{' '}
-			{unicodeRangeLink} required by the font.
+			{method === 'package' ? packageImportLead : 'Add this to your CSS.'}
+			{manifest && (
+				<>
+					{isVariable &&
+						(variableWeightRange
+							? ` The stylesheet covers weights ${variableWeightRange}.`
+							: ` The stylesheet uses weight ${minWeight}.`)}{' '}
+					The browser uses {unicodeRangeLink} to download the font files needed
+					for the text on the page.
+				</>
+			)}
 		</>
 	);
 	const fontFaceExplanation =
 		method === 'package'
-			? 'Paste this into a stylesheet after installing the package. Your bundler resolves the local font files.'
-			: 'Paste this version-pinned CSS into your project. Font files load from jsDelivr.';
+			? 'Add these rules to your stylesheet. Your bundler resolves the local font files.'
+			: 'Add these rules to your stylesheet.';
 	return (
 		<section className={classes.page} aria-labelledby="use-heading">
 			<div className={classes.heading}>
@@ -247,11 +248,12 @@ export const Installation = ({
 					<h2 id="use-heading">
 						{registry ? 'Download' : 'Install'} {metadata.family}
 					</h2>
-					<p>
-						{registry
-							? 'Download the font family for design apps, or add it to your website.'
-							: 'The original files are unavailable. You can still use the published web font.'}
-					</p>
+					{!registry && (
+						<p>
+							The original files are unavailable. You can still use the
+							published web font.
+						</p>
+					)}
 				</div>
 				{sponsor}
 			</div>
@@ -293,14 +295,11 @@ export const Installation = ({
 					<Tabs.Panel className={classes.taskPanel} value="download">
 						<div className={classes.downloadPanel}>
 							<div className={classes.downloadDetails}>
-								<h3>Complete family (.zip)</h3>
-								<p className={classes.downloadOutcome}>
-									Ready for design apps, desktop use, and self-hosting.
-								</p>
-								<p className={classes.downloadContents}>
-									Includes original fonts and their license in{' '}
-									<code>desktop/</code>, plus optimized fonts and CSS in{' '}
-									<code>web/</code>.
+								<h3>Complete family</h3>
+								<p>
+									The <code>desktop/</code> folder contains the original fonts
+									and license. The <code>web/</code> folder contains optimized
+									web fonts and CSS.
 								</p>
 							</div>
 							<div className={classes.downloadAction}>
@@ -316,7 +315,7 @@ export const Installation = ({
 											height={18}
 											stroke="currentColor"
 										/>
-										Download complete family (.zip)
+										Download ZIP
 										<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
 									</a>
 								) : (
@@ -400,23 +399,18 @@ export const Installation = ({
 							<p className={classes.deliveryNote}>
 								{method === 'package'
 									? customSetup
-										? 'Install the package, then generate explicit font-face CSS for the files you choose.'
-										: 'Install the package and import its standard stylesheet. Your app serves the font files.'
+										? 'Install the package, then generate @font-face rules for the styles you need.'
+										: 'Install the package and import its stylesheet to self-host the fonts.'
 									: customSetup
-										? 'Generate version-pinned font-face CSS for the files you choose. Fonts load from jsDelivr.'
-										: 'Load the standard stylesheet from jsDelivr. No package manager or build step is needed.'}
+										? 'Generate @font-face rules with version-pinned URLs from jsDelivr.'
+										: 'Load the standard stylesheet from jsDelivr. No package manager or build step required.'}
 							</p>
 						</div>
 
 						{customSetup && (
 							<div className={classes.configuration}>
 								<div className={classes.configurationHeading}>
-									<div>
-										<strong>Custom font setup</strong>
-										<span>
-											Choose the files and loading behavior your project needs.
-										</span>
-									</div>
+									<strong>Custom font setup</strong>
 									{!isDefaultSetup && (
 										<button
 											type="button"
@@ -434,8 +428,8 @@ export const Installation = ({
 									<RequiredOptionGroup
 										description={
 											singleStyle
-												? 'Choose one style. These styles have different weights.'
-												: 'Choose one or more. At least one is required.'
+												? 'The available weights vary by style. Choose one style.'
+												: 'Select one or more styles.'
 										}
 										single={singleStyle}
 										id={`${metadata.id}-style`}
@@ -455,9 +449,9 @@ export const Installation = ({
 
 								{!isVariable && availableWeights.length > 1 && (
 									<RequiredOptionGroup
-										description="Choose one or more weights. At least one is required."
 										id={`${metadata.id}-weight`}
 										legend="Weights"
+										description="Select one or more weights."
 										onChange={(weight) =>
 											setSelectedWeights(
 												toggleRequiredValue(weights, weight, availableWeights),
@@ -471,7 +465,7 @@ export const Installation = ({
 
 								{isVariable && availableAxes.length > 1 && (
 									<RequiredOptionGroup
-										description="Choose one axis bundle."
+										description="Each option includes a different set of variable axes."
 										single
 										id={`${metadata.id}-active-axis`}
 										legend="Variable axes"
@@ -492,7 +486,7 @@ export const Installation = ({
 									single
 									id={`${metadata.id}-font-display`}
 									legend="Font display"
-									description="Swap shows fallback text immediately. Change this only when your loading strategy needs different behavior."
+									description={displayDescriptions[fontDisplay]}
 									options={fontDisplays}
 									selected={[fontDisplay]}
 									toLabel={formatFontLabel}

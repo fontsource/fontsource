@@ -61,10 +61,7 @@ export async function loadCatalogFont(
 		(item) => item.sha256 === (sha ?? registry.previewSource),
 	);
 	if (!source || registry.symbols) {
-		return problem(
-			'This font source is unavailable. Choose another style from the catalog.',
-			404,
-		);
+		return problem('This font file is unavailable. Choose another style.', 404);
 	}
 	if (source.size > MAX_PROJECT_BYTES) {
 		return problem('This font exceeds the 250 MB limit.', 413);

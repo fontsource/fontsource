@@ -40,6 +40,9 @@ const CharacterSelector = ({
 	return (
 		<div>
 			<OptionGroup title="Characters to keep">
+				<p className={classes.supportingText}>
+					Subsetting can reduce file size by removing characters you don’t need.
+				</p>
 				<Radio.Group
 					aria-label="Characters to keep"
 					value={value.mode}
@@ -52,11 +55,7 @@ const CharacterSelector = ({
 					}
 				>
 					<Radio value="all" label="All characters" disabled={disabled} />
-					<Radio
-						value="subsets"
-						label="Choose character sets"
-						disabled={disabled}
-					/>
+					<Radio value="subsets" label="Character sets" disabled={disabled} />
 					<Radio
 						value="text"
 						label={usingPreview ? 'Preview text only' : 'Enter text'}
@@ -91,7 +90,7 @@ const CharacterSelector = ({
 					role={error ? 'alert' : 'status'}
 					id="preview-selection-hint"
 				>
-					{error ?? 'Only use this for text that won’t change.'}
+					{error ?? 'Best for fixed text, such as a logo or headline.'}
 				</Text>
 			)}
 			{value.mode === 'text' && !usingPreview && (
@@ -102,7 +101,7 @@ const CharacterSelector = ({
 					maw={700}
 					label="Text to keep"
 					classNames={{ description: classes.supportingText }}
-					description="Other characters will use a fallback font."
+					description="Other characters may appear in a fallback font."
 					minRows={3}
 					autosize
 					value={value.text}
