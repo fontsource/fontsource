@@ -1,4 +1,11 @@
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import {
+	copyFile,
+	mkdir,
+	mkdtemp,
+	readFile,
+	rm,
+	writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -17,7 +24,7 @@ it('inspects an original before submission metadata exists', async ({
 	onTestFinished(() => rm(root, { recursive: true, force: true }));
 	const path = join(root, 'recursive.ttf');
 	await writeFile(path, loadVariableFontFixture());
-	const inspection = await cli('inspect', path);
+	const inspection = await cli('inspect', path, '--json');
 	expect(inspection).toMatchSnapshot({
 		unicodeRange: expect.stringContaining('U+'),
 	});
@@ -36,7 +43,7 @@ it('verifies local originals, license and unambiguous variants without a registr
 	const metadata = {
 		id: 'abel',
 		family: 'Abel',
-		classifications: ['sans-serif'],
+		classifications: ['sans-serif', 'display'],
 		license: { id: 'OFL-1.1', url: 'https://openfontlicense.org' },
 		sourceFiles: [{ path: original }],
 	};
@@ -59,6 +66,21 @@ it('verifies local originals, license and unambiguous variants without a registr
 		static: ['400 normal'],
 		variable: [],
 	});
+	const canonicalLicense = await readFile(license, 'utf8');
+	await writeFile(license, canonicalLicense.trimEnd().replaceAll('\n', '\r\n'));
+	const out = join(root, 'dist');
+	await cli('build', dir, '--out', out);
+	expect(await readFile(join(out, 'static/abel/LICENSE'), 'utf8')).toBe(
+		canonicalLicense,
+	);
+	expect(
+		JSON.parse(await readFile(join(out, 'static/abel/metadata.json'), 'utf8'))
+			.category,
+	).toBe('display');
+	await expect(cli('verify', out)).resolves.toEqual({ families: 1 });
+	expect(await readFile(join(out, 'static/abel/index.css'), 'utf8')).toContain(
+		'woff2',
+	);
 	await writeFile(
 		join(dir, 'metadata.json'),
 		JSON.stringify({ ...metadata, sampleText: { short: '字' } }),

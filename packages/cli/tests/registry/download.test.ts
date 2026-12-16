@@ -105,29 +105,19 @@ function registry(failure?: 'corrupt' | 'incomplete' | 'mixed') {
 	return requests;
 }
 
-it('renders the eligible catalog from manifests only and builds the exact prepared bytes', async ({
+it('builds the eligible catalog and rebuilds pinned packages offline', async ({
 	onTestFinished,
 }) => {
 	const root = await mkdtemp(join(tmpdir(), 'fontsource-download-'));
 	onTestFinished(() => rm(root, { recursive: true, force: true }));
 	vi.stubEnv('XDG_CACHE_HOME', root);
-	const text = join(root, 'text');
 	const out = join(root, 'packages');
 	const requests = registry();
-	await cli('build', '--without-fonts', '--all', '--out', text);
-	expect(requests).toEqual([
+	await cli('build', '--all', '--out', out);
+	expect(requests.slice(0, 2)).toEqual([
 		'/v1/registry/revision',
 		`/v1/registry/families?revision=${revision}`,
-		`${base}/static`,
-		`${base}/variable?artifact=${artifact}`,
 	]);
-	const proposal = join(text, 'static/new-math');
-	expect(await readdir(proposal)).not.toContain('files');
-	const rendered = await readFile(join(proposal, 'index.css'), 'utf8');
-	expect(rendered).toContain(`url(./${font})`);
-	expect(rendered).not.toContain('/* pinned */');
-
-	await cli('build', 'new-math', '--out', out);
 	const pkg = join(out, 'static/new-math');
 	expect(await readFile(join(pkg, font))).toEqual(bytes);
 	expect(await readFile(join(pkg, 'index.css'), 'utf8')).toBe(css);
@@ -142,29 +132,23 @@ it('renders the eligible catalog from manifests only and builds the exact prepar
 		artifact,
 		css: { 'index.css': createHash('sha256').update(css).digest('hex') },
 	});
-	await expect(
-		cli('build', '--without-fonts', 'new-math', '--out', out),
-	).rejects.toThrow('already exists');
+	await expect(cli('build', 'new-math', '--out', out)).rejects.toThrow(
+		'already exists',
+	);
 	expect(await readFile(join(pkg, 'index.css'), 'utf8')).toBe(css);
 
 	requests.length = 0;
 	const reproduced = join(root, 'reproduced');
-	await cli('packages', 'reproduce', out, '--offline', '--out', reproduced);
+	await cli('build', '--from', out, '--offline', '--out', reproduced);
 	expect(
 		await readFile(join(reproduced, 'static/new-math/index.css'), 'utf8'),
 	).toBe(css);
-	const archives = join(root, 'archives');
-	await cli('packages', 'pack', reproduced, '--out', archives);
-	expect(await readdir(join(archives, 'static'))).toEqual([
-		'fontsource-new-math-6.0.0.tgz',
-	]);
+	await expect(cli('verify', reproduced)).resolves.toEqual({ families: 1 });
 	await writeFile(
 		join(reproduced, 'static/new-math', font),
 		Buffer.alloc(bytes.length),
 	);
-	await expect(cli('packages', 'verify', reproduced)).rejects.toThrow(
-		'integrity mismatch',
-	);
+	await expect(cli('verify', reproduced)).rejects.toThrow('integrity mismatch');
 	expect(requests).toEqual([]);
 	const warm = join(root, 'warm');
 	await cli('build', 'new-math', '--out', warm);
@@ -206,42 +190,16 @@ it.each([
 	},
 );
 
-it('drains concurrent family renders before discarding a failed batch', async ({
-	onTestFinished,
-}) => {
-	const root = await mkdtemp(join(tmpdir(), 'fontsource-batch-'));
-	onTestFinished(() => rm(root, { recursive: true, force: true }));
-	const requests = registry();
-	const respond = globalThis.fetch;
-	vi.stubGlobal('fetch', async (url: RequestInfo | URL) => {
-		if (new URL(new Request(url).url).pathname.includes('/broken/')) {
-			return new Response(null, { status: 503 });
-		}
-		return respond(url);
-	});
-	await expect(
-		cli(
-			'build',
-			'--without-fonts',
-			'broken',
-			'new-math',
-			'--out',
-			join(root, 'out'),
-		),
-	).rejects.toThrow('broken: artifact request failed (503)');
-	expect(requests).toContain(`${base}/variable?artifact=${artifact}`);
-	expect(await readdir(root)).toEqual([]);
-});
-
 it('rejects invalid selections and removed options before any request', async () => {
 	vi.stubGlobal('fetch', vi.fn());
 	await expect(cli('build')).rejects.toThrow('IDs or --all');
 	await expect(cli('build', '--all', 'new-math')).rejects.toThrow(
 		'IDs or --all',
 	);
-	await expect(
-		cli('build', '--without-fonts', '../new-math'),
-	).rejects.toThrow();
+	await expect(cli('build', '--without-fonts', 'new-math')).rejects.toThrow();
+	await expect(cli('build', '--from', 'dist', 'new-math')).rejects.toThrow(
+		'Specify',
+	);
 	await expect(cli('render', 'new-math')).rejects.toThrow(/unknown command/i);
 	await expect(cli('verify', 'sources/example', '--all')).rejects.toThrow(
 		'Usage',

@@ -17,11 +17,16 @@ import {
 	sourceFamilySchema,
 } from './schema.ts';
 
+export { normalizeText } from '../shared.ts';
+
 export function parseSubmission(id: string, data: unknown) {
 	const metadata = sourceFamilySchema.parse(data);
 	if (metadata.id !== id) {
 		throw new Error(`sources/${id} metadata ID must be ${id}`);
 	}
+	metadata.classifications = Array.from(
+		new Set(metadata.classifications),
+	).toSorted(compareStrings);
 	return metadata;
 }
 

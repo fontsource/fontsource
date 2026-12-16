@@ -16,6 +16,7 @@
 		"./published-packages": "./src/formats/published-packages.ts",
 		"./package-output": "./src/formats/package-output.ts",
 		"./artifacts": "./src/build-artifacts.ts",
+		"./family": "./src/build/family.ts",
 		"./inputs": "./src/build/inputs.ts",
 		"./prepared-output": "./src/build/prepared-output.ts"
 	},
