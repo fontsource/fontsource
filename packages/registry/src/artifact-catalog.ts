@@ -8,28 +8,35 @@ import { revisionSchema } from './families/schema.ts';
 import { IdSchema } from './formats/views.ts';
 import { fetchRegistryInput, registryRevision } from './registry-client.ts';
 
-// UnifontEX's BASE table fails subsetting. Explicit maintenance retests remain possible.
+// UnifontEX's BASE table fails subsetting. It has no live artifact to repair.
 export const isDefaultArtifact = (id: string) => id !== 'unifontex';
 
-export async function fetchFamilyCatalog(origin: string, revision?: string) {
-	let resolved: string | undefined;
+export async function loadArtifactCatalog(origin: string) {
+	const baseUrl = new URL(origin).origin;
+	const snapshot: unknown = await getRegistryRevision({
+		baseUrl,
+		signal: AbortSignal.timeout(30_000),
+		fetch: (input) => fetchRegistryInput(new Request(input)),
+	});
+	const parsed = z.object({ revision: revisionSchema }).safeParse(snapshot);
+	if (!parsed.success) {
+		throw new Error('Invalid registry revision');
+	}
+	const { revision } = parsed.data;
 	const families: unknown = await listRegistryFamilies(
 		{ revision },
 		{
-			baseUrl: new URL(origin).origin,
+			baseUrl,
 			signal: AbortSignal.timeout(30_000),
 			fetch: async (input) => {
 				const response = await fetchRegistryInput(new Request(input));
 				if (response.ok) {
-					resolved = registryRevision(response, revision);
+					registryRevision(response, revision);
 				}
 				return response;
 			},
 		},
 	);
-	if (!resolved) {
-		throw new Error('Missing registry revision');
-	}
 	if (!Array.isArray(families) || !families.length) {
 		throw new Error('Empty registry catalog');
 	}
@@ -42,24 +49,8 @@ export async function fetchFamilyCatalog(origin: string, revision?: string) {
 		catalog.add(id);
 	}
 	return {
-		revision: resolved,
+		revision,
 		catalog,
 		eligible: [...catalog].filter(isDefaultArtifact),
 	};
-}
-
-export async function loadArtifactCatalog(origin: string, pinned?: string) {
-	let snapshot: unknown = { revision: pinned };
-	if (pinned === undefined) {
-		snapshot = await getRegistryRevision({
-			baseUrl: new URL(origin).origin,
-			signal: AbortSignal.timeout(30_000),
-			fetch: (input) => fetchRegistryInput(new Request(input)),
-		});
-	}
-	const parsed = z.object({ revision: revisionSchema }).safeParse(snapshot);
-	if (!parsed.success) {
-		throw new Error('Invalid registry revision');
-	}
-	return fetchFamilyCatalog(origin, parsed.data.revision);
 }

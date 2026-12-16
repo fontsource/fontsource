@@ -1,19 +1,7 @@
 name: Catalog Update
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'registry/data/**'
-      - 'packages/registry/src/**'
-      - 'packages/registry/scripts/**'
-      - 'packages/registry/package.json'
-      - 'packages/core/src/**'
-      - 'packages/core/package.json'
-      - 'packages/core/tsdown.config.ts'
-      - 'mise.toml'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
+  workflow_call:
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -21,15 +9,11 @@ on:
       update:
         description: Catalog operation
         type: choice
-        options: [artifacts, font-files, registry, sync, search]
-        default: artifacts
+        options: [repair, font-files, registry, sync, search]
+        default: repair
       fonts:
-        description: Artifact maintenance only — space-separated family IDs (empty builds the catalog)
+        description: Repair only — required space-separated live family IDs
         type: string
-      upload:
-        description: Upload maintenance builds to R2
-        type: boolean
-        default: false
       packages:
         description: Pack for review after sync, font-files or registry (never publishes)
         type: choice
@@ -47,15 +31,15 @@ concurrency:
   queue: max
 
 env:
+  CATALOG_INPUTS: >-
+    packages/core/src packages/core/package.json packages/core/tsdown.config.ts
+    mise.toml pnpm-lock.yaml pnpm-workspace.yaml registry/data
+    packages/registry/src packages/registry/scripts packages/registry/package.json
   UPDATE: ${{ inputs.update || (github.event_name == 'schedule' && 'sync' || 'registry') }}
 
 jobs:
   sync:
-    # The generating run already owns the snapshot it just pushed.
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      !(github.event_name == 'push' && github.actor == 'fontsource-release[bot]' &&
-        github.event.head_commit.message == 'chore(registry): update metadata snapshot')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -151,15 +135,14 @@ jobs:
           base=$(curl -fsS --retry 3 https://api.fontsource.org/v1/registry/revision | jq -er .revision)
           revision=$base
 
-          # Maintenance and search keep the live snapshot. Full sync always stages main.
+          # Repair and search keep the live snapshot. Full sync always stages main.
           if [[ "$UPDATE" == sync ]]; then
             echo 'full=true' >> "$GITHUB_OUTPUT"
             revision=$code
           elif [[ "$UPDATE" == registry || "$UPDATE" == font-files ]]; then
             git fetch --depth=1 origin "$base"
-            if ! git diff --quiet "$base" HEAD -- \
-              packages/core/{src,package.json,tsdown.config.ts} mise.toml pnpm-{lock,workspace}.yaml \
-              registry/data packages/registry/src packages/registry/scripts packages/registry/package.json; then
+            read -ra paths <<< "$CATALOG_INPUTS"
+            if ! git diff --quiet "$base" HEAD -- "${paths[@]}"; then
               revision=$code
             fi
           fi
@@ -170,7 +153,7 @@ jobs:
             echo "revision=$revision"
           } >> "$GITHUB_OUTPUT"
 
-          if [[ "$UPDATE" == artifacts ]]; then exit 0; fi
+          if [[ "$UPDATE" == repair ]]; then exit 0; fi
 
           if [[ -d "$RUNNER_TEMP/font-files" ]]; then
             files=$(git -C "$RUNNER_TEMP/font-files" rev-parse HEAD)
@@ -185,9 +168,11 @@ jobs:
     runs-on: ubuntu-latest
     if: >-
       needs.sync.outputs.revision != needs.sync.outputs.base ||
-      needs.sync.outputs.full || inputs.update == 'artifacts'
+      needs.sync.outputs.full || inputs.update == 'repair'
     outputs:
-      matrix: ${{ steps.stage.outputs.matrix || steps.manual.outputs.matrix }}
+      matrix: ${{ steps.stage.outputs.matrix }}
+    env:
+      FONT_IDS: ${{ inputs.fonts }}
 
     steps:
       - &checkout-code
@@ -203,7 +188,7 @@ jobs:
 
       - name: Stage snapshot and select affected families
         id: stage
-        if: env.UPDATE != 'artifacts'
+        if: env.UPDATE != 'repair'
         env: &archive-env
           REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
           REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
@@ -211,16 +196,12 @@ jobs:
           BASE: ${{ needs.sync.outputs.base }}
         run: pnpm --dir packages/registry run archive --stage --base "$BASE" ${{ needs.sync.outputs.full && '--full' || '' }}
 
-      - name: Plan maintenance builds
-        id: manual
-        if: env.UPDATE == 'artifacts'
-        env:
-          REVISION: ${{ needs.sync.outputs.revision }}
-          FONT_IDS: ${{ inputs.fonts }}
+      - name: Restore missing files for selected live families
+        if: env.UPDATE == 'repair'
+        env: *archive-env
         run: |
           read -ra fonts <<< "$FONT_IDS"
-          matrix=$(pnpm --silent --dir packages/registry run plan-artifacts "$REVISION" "${fonts[@]}")
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          pnpm --dir packages/registry run build-artifacts --repair --revision "$BASE" -- "${fonts[@]}"
 
   build:
     name: Build shard ${{ matrix.shard }}
@@ -231,7 +212,9 @@ jobs:
       matrix: ${{ fromJSON(needs.archive.outputs.matrix) }}
     runs-on: ubuntu-latest
     env:
-      UPLOAD: ${{ inputs.update != 'artifacts' || inputs.upload }}
+      FONT_IDS: ${{ join(matrix.fonts, ' ') }}
+      REVISION: ${{ needs.sync.outputs.revision }}
+      FULL: ${{ needs.sync.outputs.full }}
 
     steps:
       - name: Check the planned revision before retrying
@@ -254,30 +237,14 @@ jobs:
       - *install
 
       - name: Build web assets
-        env:
-          FONT_IDS: ${{ join(matrix.fonts, ' ') }}
-          REVISION: ${{ needs.sync.outputs.revision }}
-          R2_S3_ENDPOINT: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ENDPOINT || '' }}
-          R2_ACCESS_KEY_ID: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_ACCESS_KEY_ID || '' }}
-          R2_SECRET_ACCESS_KEY: ${{ env.UPLOAD == 'true' && secrets.REGISTRY_R2_SECRET_ACCESS_KEY || '' }}
+        env: *archive-env
         run: |
           read -ra fonts <<< "$FONT_IDS"
-          args=(
-            --revision "$REVISION"
-            --inputs "$RUNNER_TEMP/font-inputs"
-            --out "$RUNNER_TEMP/font-artifacts"
-          )
-          if [[ "$UPLOAD" == true ]]; then
-            args+=(--upload --skip-current)
-          fi
-          if [[ "$UPDATE" != artifacts ]]; then
-            args+=(--stage "$RUNNER_TEMP/shard-${{ matrix.shard }}.json")
-          fi
-
+          args=(--revision "$REVISION" --stage "$RUNNER_TEMP/shard-${{ matrix.shard }}.json")
+          if [[ "$FULL" != true ]]; then args+=(--base "$BASE"); fi
           pnpm --dir packages/registry run build-artifacts "${args[@]}" -- "${fonts[@]}"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: env.UPDATE != 'artifacts'
         with:
           name: pointers-${{ matrix.shard }}
           path: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
@@ -288,7 +255,7 @@ jobs:
     needs: [sync, archive, build]
     if: >-
       !cancelled() && !failure() && needs.sync.result == 'success' &&
-      inputs.update != 'artifacts'
+      inputs.update != 'repair'
     runs-on: ubuntu-latest
 
     steps:
@@ -301,6 +268,15 @@ jobs:
         run: |
           if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
             test "$(git ls-remote https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)" = "$FILES"
+            # The live base can stay unchanged when main reverts a failed build.
+            if [[ "$UPDATE" != search ]]; then
+              git fetch --depth=1 origin refs/heads/main
+              read -ra paths <<< "$CATALOG_INPUTS"
+              git diff --quiet HEAD FETCH_HEAD -- "${paths[@]}" || {
+                echo '::error::Catalog inputs changed. Start a new update from main.'
+                exit 1
+              }
+            fi
           fi
           if [[ "$UPDATE" == search && "$(git rev-parse HEAD)" != "$REVISION" ]]; then
             git fetch --depth=1 origin "$REVISION"

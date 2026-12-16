@@ -481,6 +481,9 @@ importers:
       csv-parse:
         specifier: ^7.0.3
         version: 7.0.3
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
       fastq:
         specifier: ^1.20.3
         version: 1.20.3
