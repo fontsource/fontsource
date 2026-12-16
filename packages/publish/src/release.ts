@@ -3,11 +3,16 @@ import { join, resolve } from 'node:path';
 
 import { digest, json, packageName } from '@fontsource-utils/packager';
 import { localIds, replayPackage } from '@fontsource-utils/packager/replay';
-import { readJson, stage } from '@fontsource-utils/packager/storage';
+import {
+	forEachInBatches,
+	readJson,
+	stage,
+} from '@fontsource-utils/packager/storage';
 import {
 	isDefaultArtifact,
 	loadArtifactCatalog,
 } from '@fontsource-utils/registry/catalog';
+import { compareStrings } from '@fontsource-utils/registry/content';
 import { prepareRegistryPackages } from '@fontsource-utils/registry/prepared';
 import { IdSchema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
@@ -15,6 +20,7 @@ import { z } from 'zod';
 import { loadBaseline } from './baseline.ts';
 import { npmPackage } from './publish.ts';
 import {
+	type PendingPackage,
 	pack,
 	type Release,
 	selectionDigest,
@@ -104,8 +110,8 @@ export async function prepareRelease(
 				? await prepareRegistryPackages(ids, catalog.revision, from)
 				: undefined;
 			const built = join(work, 'packages');
-			for (const id of ids) {
-				const before = scopes.length;
+			async function prepareFamily(id: string, pending: PendingPackage[]) {
+				let found = false;
 				for (const kind of ['static', 'variable'] as const) {
 					const name = packageName(id, kind === 'variable');
 					const expected = frozen?.scopes.get(name);
@@ -125,6 +131,7 @@ export async function prepareRelease(
 					if (!review) {
 						continue;
 					}
+					found = true;
 					const { hash, artifact } = review;
 					const scope = { id, kind, artifact, hash };
 					if (base.exclude.has(name)) {
@@ -170,19 +177,31 @@ export async function prepareRelease(
 						descriptor,
 						json({ ...pkg, version, publishHash: hash }),
 					);
-					const integrity = await pack(root, source, { ...entry, name });
-					if (occupied && occupied !== integrity) {
-						throw new Error(
-							`${name}@${version}: different archive integrity; recover the original release`,
-						);
-					}
-					scopes.push({ ...entry, integrity });
-					await rm(source, { recursive: true });
+					pending.push({ ...entry, name, occupied });
 				}
-				if (before === scopes.length) {
+				if (!found) {
 					throw new Error(`Missing package ${id}`);
 				}
 			}
+			// Amortize npm startup without staging the entire catalog's fonts at once.
+			const batchSize = 24;
+			for (let i = 0; i < ids.length; i += batchSize) {
+				const batch = ids.slice(i, i + batchSize);
+				const pending: PendingPackage[] = [];
+				// Each family fetches up to six objects concurrently.
+				await forEachInBatches(batch, (id) => prepareFamily(id, pending), 3);
+				for (const kind of ['static', 'variable'] as const) {
+					const entries = pending.filter((entry) => entry.kind === kind);
+					if (entries.length) {
+						scopes.push(...(await pack(root, built, kind, entries)));
+					}
+				}
+				await rm(built, { recursive: true, force: true });
+				console.log(`Prepared ${i + batch.length}/${ids.length} families`);
+			}
+			scopes.sort(
+				(a, b) => compareStrings(a.id, b.id) || compareStrings(a.kind, b.kind),
+			);
 			await rm(work, { recursive: true, force: true });
 			const release: Release = {
 				schemaVersion: 1,
