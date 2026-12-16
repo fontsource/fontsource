@@ -21,6 +21,7 @@ import {
 	assertPackageLicense,
 	assertStyleReferences,
 	digest,
+	json,
 	packageName,
 	packageText,
 	renderStyles,
@@ -32,6 +33,7 @@ import {
 	readJson,
 	readLocalObject,
 	readObject,
+	stage,
 } from './storage.ts';
 
 const Inventory = z.strictObject({
@@ -51,7 +53,7 @@ const Package = z.object({
 const kinds = ['static', 'variable'] as const;
 
 type ReplayOptions =
-	| { from: string; textOnly: true }
+	| { from: string; textOnly: boolean }
 	| { from: string; out: string; cache?: string; offline?: boolean };
 
 export async function localIds(root: string) {
@@ -217,15 +219,60 @@ export async function replayPackage(
 				throw new Error(`${pkg.name}: stale ${filename}`);
 			}
 		}
-		const expected = assets.map(({ filename }) => filename).sort();
-		if (!isDeepStrictEqual(expected, await filesAt(source, true))) {
+		const expected = assets.map(({ filename }) => filename);
+		if (!options.textOnly) {
+			const fonts = Object.entries(inventory.files);
+			await forEachConcurrent(fonts, async ([filename, ref]) => {
+				await readLocalObject(join(source, filename), ref);
+			});
+			expected.push(...Object.keys(inventory.files));
+		}
+		if (
+			!isDeepStrictEqual(
+				expected.sort(),
+				await filesAt(source, options.textOnly),
+			)
+		) {
 			throw new Error(`Wrong package file set: ${source}`);
 		}
 	}
 	return {
 		metadata,
 		sourceModified: manifest.sourceModified,
+		inventory,
 		hash,
 		artifact: inventory.artifact,
 	};
+}
+
+async function replayTree(
+	from: string,
+	output?: { out: string; offline: boolean },
+) {
+	const ids = await localIds(from);
+	for (const id of ids) {
+		for (const kind of kinds) {
+			const result = await replayPackage(
+				id,
+				kind,
+				output ? { from, ...output } : { from, textOnly: false },
+			);
+			if (output && result) {
+				await writeAssets(join(output.out, 'inventory', kind), [
+					{ filename: `${id}.json`, content: json(result.inventory) },
+				]);
+			}
+		}
+	}
+	return { families: ids.length };
+}
+
+export function verifyPackages(from: string) {
+	return replayTree(from);
+}
+
+export function rebuildPackages(from: string, out: string, offline = false) {
+	return stage(out, (temporary) =>
+		replayTree(from, { out: temporary, offline }),
+	);
 }
