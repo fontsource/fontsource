@@ -1,0 +1,90 @@
+import { join } from 'node:path';
+
+import { pathExists, readJson, writeJson } from '../shared.ts';
+import {
+	DistributionSourceError,
+	resolveDistributionSources,
+} from './distribution.ts';
+import {
+	type Family,
+	type FamilyDistribution,
+	type FamilyProvider,
+	familyDistributionSchema,
+	familySchema,
+} from './schema.ts';
+import { sourceVariants } from './variants.ts';
+
+type Characters = FamilyDistribution['characters'];
+
+// The provider owns the current variants. Keep character policy separate: a
+// custom family can have a curated repertoire, Google declares its own.
+export async function syncDistribution(
+	directory: string,
+	id: string,
+	family: Family,
+	{
+		selectCharacters,
+		onHold,
+	}: {
+		selectCharacters?: (previous: Characters) => Characters;
+		onHold?: (message: string) => void;
+	} = {},
+): Promise<FamilyDistribution | undefined> {
+	const path = join(directory, 'distribution.json');
+	const existing = await pathExists(join(directory, 'family.json'));
+	// Only new families may default to full coverage. A missing distribution
+	// on an existing family could hide a curated character selection.
+	let previous: Characters = 'all';
+	if (existing || (await pathExists(path))) {
+		previous = familyDistributionSchema.parse(await readJson(path)).characters;
+	}
+	const distribution = familyDistributionSchema.parse({
+		...sourceVariants(family.sources),
+		characters: selectCharacters ? selectCharacters(previous) : previous,
+	});
+	try {
+		resolveDistributionSources(distribution, family, id);
+		return distribution;
+	} catch (error) {
+		// Never guess between competing sources or write a partial family.
+		if (!existing || !(error instanceof DistributionSourceError)) {
+			throw error;
+		}
+		const message = `Retaining previous ${id}: ${error.message}`;
+		if (onHold) {
+			onHold(message);
+		} else {
+			const { consola } = await import('consola');
+			consola.warn(message);
+		}
+		return undefined;
+	}
+}
+
+export async function writeFamilyRecord(
+	output: string,
+	family: Family,
+	distribution: FamilyDistribution,
+) {
+	await writeJson(join(output, 'distribution.json'), distribution);
+	await writeJson(join(output, 'family.json'), family);
+}
+
+// Keep historical records addressable when a provider withdraws a family.
+export async function deprecateMissing(
+	root: string,
+	provider: FamilyProvider,
+	previous: readonly string[],
+	current: ReadonlySet<string>,
+) {
+	for (const id of previous) {
+		if (current.has(id)) {
+			continue;
+		}
+		const path = join(root, 'families', provider, id, 'family.json');
+		const family = familySchema.parse(await readJson(path));
+		if (family.status !== 'deprecated') {
+			await writeJson(path, { ...family, status: 'deprecated' });
+		}
+	}
+}
