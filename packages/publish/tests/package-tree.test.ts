@@ -15,6 +15,7 @@ import { expect, it, onTestFinished, vi } from 'vitest';
 import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
 import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
 import { readJson, writeJson } from '../../registry/src/shared.ts';
+import { loadBaseline } from '../src/baseline.ts';
 import { packageTree } from '../src/package-tree.ts';
 import { prepareRelease } from '../src/release.ts';
 import { verifyRelease } from '../src/tarball.ts';
@@ -262,4 +263,49 @@ it('round-trips a review and stages only independently confirmed scopes from the
 			name.startsWith('.fontsource-build-'),
 		),
 	).toEqual([]);
+});
+
+it('migrates each flat scope once and rejects duplicate or relocated packages', async () => {
+	const repo = await mkdtemp(join(tmpdir(), 'layout-'));
+	onTestFinished(() => rm(repo, { recursive: true, force: true }));
+	await writeJson(join(repo, 'font-publish.json'), {
+		providerLayout: true,
+		packages: ['fonts/google', 'fonts/variable', 'fonts/other'],
+	});
+	const descriptor = { name: '@fontsource/recursive', version: '5.2.0' };
+	const flat = join(repo, 'fonts/google/recursive');
+	await writeJson(join(flat, 'package.json'), descriptor);
+	await writeJson(join(repo, 'fonts/google/variable/recursive/package.json'), {
+		name: '@fontsource-variable/recursive',
+		version: '6.0.0',
+	});
+	const read = () => loadBaseline(repo, { index: 'ignore' });
+	const base = await read();
+	expect(base.destination('recursive', 'static', 'google')).toBe(
+		'fonts/google/static/recursive',
+	);
+	expect(base.destination('recursive', 'variable', 'google')).toBe(
+		'fonts/google/variable/recursive',
+	);
+	expect(base.destination('dindot', 'static', 'fontsource')).toBe(
+		'fonts/fontsource/static/dindot',
+	);
+	expect(base.destination('icons', 'variable', 'google-icons')).toBe(
+		'fonts/google-icons/variable/icons',
+	);
+	expect(() => base.destination('recursive', 'variable', 'fontsource')).toThrow(
+		'Provider changed',
+	);
+	expect(() => base.destination('unknown', 'static', '..')).toThrow(
+		'Unsupported provider',
+	);
+	const nested = join(repo, 'fonts/google/static/recursive/package.json');
+	await writeJson(nested, descriptor);
+	await expect(read()).rejects.toThrow('Duplicate package');
+	await rm(flat, { recursive: true });
+	await writeJson(nested, {
+		...descriptor,
+		name: '@fontsource-variable/recursive',
+	});
+	await expect(read()).rejects.toThrow('Unexpected package directory');
 });

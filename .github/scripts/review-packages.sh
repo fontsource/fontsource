@@ -15,9 +15,13 @@ pnpm fonts:publish --dry-run --from "$release" --offline --out "$text"
 cd .font-files
 base=$(git rev-parse HEAD)
 cut -f3 "$RUNNER_TEMP/packages.tsv" > "$RUNNER_TEMP/destinations"
-git rm -qr --sparse --ignore-unmatch --pathspec-from-file="$RUNNER_TEMP/destinations"
+node ../packages/publish/src/replaced-paths.ts "$release/manifest.json" > "$RUNNER_TEMP/replaced"
+if [[ -s "$RUNNER_TEMP/replaced" ]]; then
+  git rm -qr --sparse --pathspec-from-file="$RUNNER_TEMP/replaced"
+fi
 while IFS=$'\t' read -r kind id destination; do
   mkdir -p "${destination%/*}" "metadata/artifacts/$kind"
+  test ! -e "$destination"
   mv "$text/$kind/$id" "$destination"
   mv "$text/inventory/$kind/$id.json" "metadata/artifacts/$kind/$id.json"
   echo "metadata/artifacts/$kind/$id.json"
