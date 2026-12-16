@@ -27,6 +27,10 @@ Coverage, features, variants and subsets can shrink as well as grow. Ambiguous s
 ## Catalog updates
 
 [Catalog Update](../.github/workflows/catalog.yml) serializes changes on `main`.
+[Catalog Push](../.github/workflows/catalog-push.yml) keeps one pending push
+while a refresh runs. Each admitted push reads the latest `main`, including
+changes from replaced pushes. Scheduled and explicit operations, including
+font-files submissions and package reviews, keep their own queue entries.
 It replaces the separate sync, archive and web artifact workflows. Deploy the
 [compatible API reader](../api/README.md#prepared-previews) first. Retire old
 pointer writers and enable this workflow before enabling font-files notifications.
