@@ -1,8 +1,7 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
-import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
 import { supportsCodepoint } from '@fontsource-utils/core/unicode';
 
 import {
@@ -10,15 +9,14 @@ import {
 	familyIconsSchema,
 	familySchema,
 } from '../families/schema.ts';
-import type { GitSnapshot } from '../git.ts';
+import { inspectSource } from '../families/source.ts';
 import {
-	compareStrings,
-	normalizeText,
-	readJson,
-	sha256,
-	writeJson,
-} from '../shared.ts';
-import { syncDistribution } from './provider-distribution.ts';
+	deprecateMissing,
+	syncDistribution,
+	writeFamilyRecord,
+} from '../families/sync.ts';
+import type { GitSnapshot } from '../git.ts';
+import { compareStrings, normalizeText, sha256, writeJson } from '../shared.ts';
 
 const REPOSITORY = 'google/material-design-icons';
 const PROJECT_URL = `https://github.com/${REPOSITORY}`;
@@ -172,8 +170,12 @@ const writeFamily = async (
 	ctx: FontContext,
 	definition: FamilyDefinition,
 ): Promise<void> => {
-	const contents = snapshot.read(definition.fontPath);
-	const inspected = await inspectFont(ctx, new Uint8Array(contents));
+	const { source, coverage } = await inspectSource(
+		ctx,
+		definition.fontPath,
+		snapshot.read(definition.fontPath),
+		{ weight: 400, style: 'normal' },
+	);
 	const { manifest: icons, modified: iconsModified } = readIcons(
 		snapshot,
 		codepointsPath(definition.fontPath),
@@ -195,15 +197,7 @@ const writeFamily = async (
 		sourceModified: changed.date > iconsModified ? changed.date : iconsModified,
 		license: LICENSE,
 		project: { repository: PROJECT_URL },
-		sources: [
-			{
-				path: definition.fontPath,
-				sha256: sha256(contents),
-				size: contents.byteLength,
-				variant: { weight: 400, style: 'normal' },
-				inspection: summarizeFont(inspected),
-			},
-		],
+		sources: [source],
 	});
 	const output = join(root, 'families', 'google-icons', definition.id);
 	const license = normalizeText(snapshot.read('LICENSE').toString('utf8'));
@@ -214,18 +208,14 @@ const writeFamily = async (
 	const missingCodepoints = new Set(
 		icons.icons
 			.map((icon) => icon.codepoint)
-			.filter(
-				(codepoint) => !supportsCodepoint(inspected.unicodeRanges, codepoint),
-			),
+			.filter((codepoint) => !supportsCodepoint(coverage, codepoint)),
 	);
 	if (missingCodepoints.size > 0) {
 		throw new Error(
 			`${definition.id} codepoint manifest references ${missingCodepoints.size} missing glyphs`,
 		);
 	}
-	await mkdir(output, { recursive: true });
-	await writeJson(join(output, 'distribution.json'), distribution);
-	await writeJson(join(output, 'family.json'), family);
+	await writeFamilyRecord(output, family, distribution);
 	await writeJson(join(output, 'icons.json'), icons);
 	await writeFile(
 		join(output, 'description.en-US.md'),
@@ -269,23 +259,15 @@ export const generateGoogleIcons = async (
 	previousFamilyIds: readonly string[],
 ): Promise<string[]> => {
 	const families = currentFamilies(snapshot);
-	const familyIds = new Set(previousFamilyIds);
+
+	const currentIds = new Set<string>();
 	await withFontContext(async (ctx) => {
 		for (const family of families) {
 			await writeFamily(snapshot, root, ctx, family);
-			familyIds.add(family.id);
+			currentIds.add(family.id);
 		}
 	});
 
-	const currentIds = new Set(families.map((family) => family.id));
-	for (const id of previousFamilyIds) {
-		if (currentIds.has(id)) {
-			continue;
-		}
-		const path = join(root, 'families', 'google-icons', id, 'family.json');
-		const family = familySchema.parse(await readJson(path));
-		await writeJson(path, { ...family, status: 'deprecated' });
-	}
-
-	return [...familyIds].toSorted(compareStrings);
+	await deprecateMissing(root, 'google-icons', previousFamilyIds, currentIds);
+	return [...new Set(previousFamilyIds).union(currentIds)].sort(compareStrings);
 };

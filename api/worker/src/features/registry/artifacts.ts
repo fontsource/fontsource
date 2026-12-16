@@ -11,7 +11,7 @@ import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { respondWithObject } from '../../utils/cache.ts';
 import { badGateway, notFound } from '../../utils/errors.ts';
-import { getCurrentSnapshot } from './handler.ts';
+import { getCurrentSnapshot } from './snapshot.ts';
 
 const readManifest = async (
 	c: Context<AppEnv>,
@@ -43,7 +43,7 @@ const readManifest = async (
 let prepared: { hash: string; pointers: Record<string, string> } | undefined;
 
 async function currentArtifact(c: Context<AppEnv>, id: string) {
-	const { revision, artifacts } = await getCurrentSnapshot(c);
+	const { revision, artifacts } = await getCurrentSnapshot(c.env.REGISTRY);
 	if (artifacts === undefined) {
 		// Pre-migration snapshots used one mutable pointer per family.
 		const pointer = await c.env.FONTS.get(`prepared/${id}/current.json`);

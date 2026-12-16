@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import classes from './OptionGroup.module.css';
 
-export function OptionGroup({
+function OptionGroup({
 	title,
 	children,
 	describedBy,
