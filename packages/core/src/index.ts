@@ -15,7 +15,7 @@ export {
 	type FontInspectionAxis,
 	inspectFont,
 } from './inspection';
-export { buildFont } from './processor';
+export { buildFont, compileFont } from './processor';
 export type {
 	CSSAsset,
 	FontAsset,

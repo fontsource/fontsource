@@ -13,7 +13,7 @@ import {
 import {
 	matchesPackageScope,
 	type PackageOutputManifest,
-	PackageOutputSchema,
+	packageOutput,
 } from '@fontsource-utils/registry/package-output';
 import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
 
@@ -209,13 +209,7 @@ export async function writePackage(
 		copyCss?: boolean;
 	},
 ) {
-	const manifest = PackageOutputSchema.parse({
-		schemaVersion: 1,
-		family: family.family,
-		sourceModified: family.sourceModified,
-		faces: result.faces,
-		entrypoints: result.entrypoints,
-	});
+	const manifest = packageOutput(family, result);
 	const metadata = describePackage(family, manifest);
 	assertPackageLicense(metadata, family.license.id, family.license.text);
 	if (
