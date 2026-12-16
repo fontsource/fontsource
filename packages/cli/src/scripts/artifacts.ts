@@ -1,7 +1,8 @@
 import type { ArtifactBuildOptions } from '@fontsource-utils/registry/artifacts';
-import type { Command } from 'commander';
 
-export function artifactCommands(artifacts: Command) {
+import { run } from './run.ts';
+
+await run('artifacts', (artifacts) => {
 	artifacts.description('Plan, build and compare web fonts');
 
 	artifacts
@@ -59,4 +60,4 @@ export function artifactCommands(artifacts: Command) {
 				}
 			},
 		);
-}
+});

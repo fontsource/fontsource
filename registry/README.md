@@ -12,13 +12,13 @@ Run from the repository root:
 
 ```sh
 pnpm --filter '@fontsource-utils/core' build
-pnpm maintain registry generate \
+pnpm fonts:registry generate \
   <google-fonts-repo> <commit> <google-icons-repo> <commit> \
   <nam-files-repo> <commit> <font-files-repo> <commit>
-pnpm maintain registry validate
+pnpm fonts:registry validate
 ```
 
-NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `pnpm maintain registry refresh-emoji <google-fonts-checkout> registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import uses the union of that family’s numbered ranges. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
+NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `pnpm fonts:registry refresh-emoji <google-fonts-checkout> registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import uses the union of that family’s numbered ranges. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
 
 Sync generates `data/families/<provider>/<id>/distribution.json` from current source files, including weights, styles and axis bundles. Google’s current subset declarations and available definitions determine its named imports and slicing. A still-available default subset keeps its priority. Custom families may specify a character selection; otherwise they use the full font.
 
@@ -69,7 +69,7 @@ originals. The workflow verifies the package outputs and prepares search records
 before promoting the snapshot. It checks the live revision before refreshing API
 metadata, replacing Algolia records and invalidating cached searches. These are separate
 writes: rerun `search` after a partial refresh or rollback. For a read-only
-comparison, `pnpm --silent maintain search build ../font-files/metadata > records.json`
+comparison, `pnpm --silent fonts:search build ../font-files/metadata > records.json`
 reads public stats and any exact v6 outputs but does not publish.
 
 ## Web package behavior
@@ -87,7 +87,7 @@ Akshar’s `ctrs.css` and `full.css` retain both `CTRS` and `wght`; the root and
 Build a family from the registry without uploading it:
 
 ```sh
-pnpm maintain artifacts build abel --inputs /tmp/font-inputs --out /tmp/font-artifacts
+pnpm fonts:artifacts build abel --inputs /tmp/font-inputs --out /tmp/font-artifacts
 ```
 
 Use `--revision` with a fresh input directory to select another snapshot.
@@ -115,9 +115,9 @@ font-files for npm provenance. Only confirmed versions feed the next search refr
 Before promoting a package, compare an unpacked named static or variable face with the equivalent Google CSS2 response:
 
 ```sh
-pnpm --silent maintain artifacts compare /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
+pnpm --silent fonts:artifacts compare /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
 ```
 
 The optional baseline is the corresponding unpacked promoted package. Removed root CSS imports, missing Google layout tags or tables, and different axes fail the comparison. The report records both file hashes, byte sizes and cmaps for review; raw cmap differences alone do not establish family-wide glyph loss. The Google response is live: retain the report with the release candidate. Sliced bundles, shaping, browser requests and original-source fidelity require separate checks.
 
-Run `pnpm maintain --help` for repository commands. Use `pnpm maintain registry check <font-files-repo>` to validate submissions in a disposable copy. Only `registry sync` writes changed submissions to the checkout. The [registry library](../packages/registry) owns the data formats and operations; the public `fontsource` executable does not include these maintenance commands.
+Run `pnpm fonts:registry --help`, `pnpm fonts:artifacts --help` or `pnpm fonts:search --help` for available commands. Use `pnpm fonts:registry check <font-files-repo>` to validate submissions in a disposable copy. Only `registry sync` writes changed submissions to the checkout. The [registry library](../packages/registry) owns the data formats and operations; the public `fontsource` executable does not include these maintenance commands.
