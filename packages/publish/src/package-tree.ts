@@ -5,7 +5,7 @@ import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { json, packageName } from '@fontsource-utils/packager';
 import { localIds, replayPackage } from '@fontsource-utils/packager/replay';
 import {
-	forEachInBatches,
+	forEachConcurrent,
 	readJson,
 	stage,
 } from '@fontsource-utils/packager/storage';
@@ -242,7 +242,7 @@ async function confirmTree(
 	const { published } = base;
 	const updates = new Map<string, FamilyDates>();
 	let verified = 0;
-	await forEachInBatches(entries, async (entry) => {
+	await forEachConcurrent(entries, async (entry) => {
 		const { id, kind, name, version, destination } = entry;
 		const output = await checkPublication(entry, sealed).catch((error) => {
 			console.warn(`Retained previous publication: ${name}: ${error}`);

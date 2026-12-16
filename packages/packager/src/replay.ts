@@ -28,7 +28,7 @@ import {
 } from './render/package.ts';
 import {
 	exists,
-	forEachInBatches,
+	forEachConcurrent,
 	readJson,
 	readLocalObject,
 	readObject,
@@ -187,7 +187,7 @@ export async function replayPackage(
 	if ('out' in options) {
 		const directory = join(options.out, kind, id);
 		await writeAssets(directory, assets);
-		await forEachInBatches(
+		await forEachConcurrent(
 			Object.entries(inventory.files),
 			async ([filename, ref]) => {
 				const path = join(source, filename);
