@@ -1,5 +1,25 @@
 # @fontsource-utils/cli
 
+## [0.10.0](https://github.com/fontsource/fontsource/compare/cli-v0.9.2...cli-v0.10.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **publish:** seal, verify and publish approved package archives ([#1765](https://github.com/fontsource/fontsource/issues/1765))
+* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762))
+
+### Features
+
+* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762)) ([56cabab](https://github.com/fontsource/fontsource/commit/56cabab30ab666ad52aa0a80c9ecaabf155e5f09))
+* **publish:** seal, verify and publish approved package archives ([#1765](https://github.com/fontsource/fontsource/issues/1765)) ([f20d35d](https://github.com/fontsource/fontsource/commit/f20d35d5484d6b5a81337f12fb318b05feeedb66))
+
+
+### Bug Fixes
+
+* **registry:** cover characters missing from google web subsets ([#1682](https://github.com/fontsource/fontsource/issues/1682)) ([d134373](https://github.com/fontsource/fontsource/commit/d134373730779bec4fb3c09eb92512170787f42f))
+* **registry:** prefer the default subset in unsliced web bundles ([#1650](https://github.com/fontsource/fontsource/issues/1650)) ([31cbe72](https://github.com/fontsource/fontsource/commit/31cbe7209e7ada43124ab2783cfa506870236ea6))
+* **registry:** retry temporary server errors during builds and release planning ([#1769](https://github.com/fontsource/fontsource/issues/1769)) ([62e8f70](https://github.com/fontsource/fontsource/commit/62e8f7013428bf05663597f73aced0bd6e32cc19))
+
 ## [0.9.2](https://github.com/fontsource/fontsource/compare/cli-v0.9.1...cli-v0.9.2) (2026-12-06)
 
 
