@@ -1,22 +1,16 @@
 import { writeFile } from 'node:fs/promises';
 
-import { createClient } from '@hey-api/openapi-ts';
+import { defineConfig } from '@hey-api/openapi-ts';
 
-import { openapi } from '../worker/src/app.ts';
+import { openapi } from './worker/src/app.ts';
 
-const schema = openapi.schema;
-await writeFile(
-	'../packages/api/openapi.json',
-	`${JSON.stringify(schema, null, 2)}\n`,
-);
+const schema = JSON.stringify(openapi.schema, null, 2);
+await writeFile('../packages/api/openapi.json', `${schema}\n`);
 
-await createClient({
+export default defineConfig({
 	// Hey API treats CSS as a Blob, but its Fetch runtime decodes text/* as strings.
 	input: JSON.parse(
-		JSON.stringify(schema).replaceAll(
-			/"text\/css(?:; charset=utf-8)?":/g,
-			'"text/plain":',
-		),
+		schema.replaceAll(/"text\/css(?:; charset=utf-8)?":/g, '"text/plain":'),
 	),
 	output: {
 		path: '../packages/api/src/generated',
