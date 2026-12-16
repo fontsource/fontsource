@@ -1,74 +1,86 @@
-import { parseArgs } from 'node:util';
-
 import {
 	downloadPackages,
 	registryUrl,
 } from '@fontsource-utils/packager/download';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
 import { IdSchema } from '@fontsource-utils/registry/views';
+import { Command, CommanderError } from 'commander';
 import { z } from 'zod';
 
 import { version } from '../package.json';
+import { checkOptionValues } from './options.ts';
 
-const usage = `Usage:
-  fontsource build (<id>... | --all) [--out <directory>] [--without-fonts]
-  fontsource inspect <font-file>
-  fontsource verify <source-directory>
+interface BuildOptions {
+	all?: boolean;
+	out?: string;
+	withoutFonts?: boolean;
+}
 
-Build downloads verified CSS and WOFF2 into a new directory (default: dist).
---all selects the eligible catalog. --without-fonts generates review files
-from manifests with the installed renderer (default: review).
-Inspect reads one local font. Verify checks a local sources/<id> submission.`;
-
-export async function cli(...args: string[]) {
-	const { values, positionals } = parseArgs({
-		args,
-		allowPositionals: true,
-		options: {
-			help: { type: 'boolean', short: 'h' },
-			version: { type: 'boolean', short: 'v' },
-			all: { type: 'boolean' },
-			out: { type: 'string' },
-			'without-fonts': { type: 'boolean' },
-		},
-	});
-	if (!args.length || values.help) {
-		return usage;
-	}
-	if (values.version) {
-		return version;
-	}
-	const [command, ...requested] = positionals;
-	if (!command) {
-		throw new Error(usage);
-	}
-	if (command === 'inspect' || command === 'verify') {
-		if (
-			requested.length !== 1 ||
-			!requested[0] ||
-			values.all ||
-			values.out !== undefined ||
-			values['without-fonts']
-		) {
-			throw new Error(usage);
-		}
-		const sources = await import('./sources');
-		return sources[command](requested[0]);
-	}
-	if (command !== 'build') {
-		throw new Error(`Unknown command: ${command}. See fontsource --help`);
-	}
-	if (!!requested.length === !!values.all) {
+async function build(requested: string[], options: BuildOptions) {
+	if (!!requested.length === !!options.all) {
 		throw new Error('Specify family IDs or --all');
 	}
-	const ids = values.all
+	const ids = options.all
 		? (await loadArtifactCatalog(registryUrl)).eligible
 		: z.array(IdSchema).parse([...new Set(requested)]);
 	if (!ids.length) {
 		throw new Error('Empty selection');
 	}
-	const textOnly = values['without-fonts'] ?? false;
-	const out = values.out ?? (textOnly ? 'review' : 'dist');
+	const textOnly = options.withoutFonts ?? false;
+	const out = options.out ?? (textOnly ? 'review' : 'dist');
 	await downloadPackages(ids, { out, textOnly });
 	return { families: ids.length, directory: out };
+}
+
+export async function cli(...args: string[]) {
+	let result: unknown;
+	let output = '';
+	const write = (text: string) => {
+		output += text;
+	};
+	const program = new Command('fontsource')
+		.version(version, '-v, --version')
+		.exitOverride()
+		.hook('preAction', checkOptionValues)
+		.showHelpAfterError()
+		.configureOutput({ writeOut: write, writeErr: write });
+
+	program
+		.command('build [ids...]')
+		.description('Download verified CSS and WOFF2 into a new directory')
+		.option('--all', 'select the eligible catalog instead of family IDs')
+		.option('--out <directory>', 'output directory (default: dist or review)')
+		.option('--without-fonts', 'generate review files from manifests only')
+		.action(async (ids: string[], options: BuildOptions) => {
+			result = await build(ids, options);
+		});
+
+	program
+		.command('inspect <font-file>')
+		.description('Inspect a local font')
+		.action(async (file: string) => {
+			const { inspect } = await import('./sources');
+			result = await inspect(file);
+		});
+
+	program
+		.command('verify <source-directory>')
+		.description('Check a local sources/<id> submission')
+		.action(async (directory: string) => {
+			const { verify } = await import('./sources');
+			result = await verify(directory);
+		});
+
+	try {
+		await program.parseAsync(args.length ? args : ['--help'], { from: 'user' });
+		return result;
+	} catch (error) {
+		if (!(error instanceof CommanderError)) {
+			throw error;
+		}
+		if (error.exitCode === 0) {
+			return output.trimEnd();
+		}
+		throw new Error(output.trimEnd(), { cause: error });
+	}
 }
