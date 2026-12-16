@@ -1,0 +1,35 @@
+.summary {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding-block: 10px;
+	scroll-margin-block: 24px;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--fs-action);
+	list-style: none;
+	cursor: pointer;
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+
+	&:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--fs-action);
+		outline-offset: 2px;
+	}
+
+	svg {
+		flex-shrink: 0;
+	}
+}
+
+details[open] > .summary svg {
+	transform: rotate(90deg);
+}

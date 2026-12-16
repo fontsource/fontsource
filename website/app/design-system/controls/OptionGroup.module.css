@@ -1,3 +1,14 @@
+.dependentFields,
+.fields {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--mantine-spacing-md);
+}
+
+.dependentFields {
+	margin-inline-start: calc(var(--mantine-spacing-sm) + 20px);
+}
+
 .fieldset {
 	min-width: 0;
 	margin: 0;

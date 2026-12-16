@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { CopyAction } from '@/design-system/controls/CopyAction';
+import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
 import { SearchField } from '@/design-system/controls/SearchField';
 import { FeatureList } from '@/design-system/patterns/FeatureList';
 import { getAxisLabel } from '@/utils/font-labels';
@@ -80,7 +81,7 @@ function Metadata({ font, batch }: { font: LoadedFont; batch: boolean }) {
 				))}
 			</dl>
 			<details>
-				<summary>Font tables ({i.tables.length})</summary>
+				<DisclosureSummary>Font tables ({i.tables.length})</DisclosureSummary>
 				<code>{i.tables.join(' · ')}</code>
 			</details>
 		</>
@@ -150,7 +151,7 @@ export function Inspect({
 						}
 					}}
 				>
-					<summary>Font details</summary>
+					<DisclosureSummary>Font details</DisclosureSummary>
 					{showDetails && (
 						<div className={classes.split}>
 							<div>
@@ -161,7 +162,7 @@ export function Inspect({
 									<Axis key={axis.tag} spec={spec} axis={axis} />
 								))}
 								<details>
-									<summary>Preview CSS</summary>
+									<DisclosureSummary>Preview CSS</DisclosureSummary>
 									<pre>{css}</pre>
 									<CopyAction value={css} label="Copy CSS" />
 								</details>
@@ -174,13 +175,13 @@ export function Inspect({
 					<details
 						onToggle={(event) => setShowFeatures(event.currentTarget.open)}
 					>
-						<summary>Preview OpenType features</summary>
+						<DisclosureSummary>Preview OpenType features</DisclosureSummary>
 						{showFeatures && <Features spec={spec} features={features} />}
 					</details>
 				)}
 				{font.face && (
 					<details onToggle={(event) => setGlyphs(event.currentTarget.open)}>
-						<summary>Glyphs and characters</summary>
+						<DisclosureSummary>Glyphs and characters</DisclosureSummary>
 						{glyphs && (
 							<fieldset disabled={disabled}>
 								<LazyPanel
