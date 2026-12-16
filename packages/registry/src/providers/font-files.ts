@@ -147,14 +147,13 @@ export const generateFontFiles = async (
 	const families = readFamilies(snapshot).filter(
 		(family) => !googleIds.has(family.metadata.id),
 	);
-	const familyIds = new Set(
-		previousFamilyIds.filter((id) => !googleIds.has(id)),
-	);
+	const previous = previousFamilyIds.filter((id) => !googleIds.has(id));
+	const currentIds = new Set<string>();
 	const matchLanguages = createLanguageMatcher(languages);
 	await withFontContext(async (ctx) => {
 		for (const [index, family] of families.entries()) {
 			await writeFamily(snapshot, family, root, ctx, matchLanguages, onHold);
-			familyIds.add(family.metadata.id);
+			currentIds.add(family.metadata.id);
 			const processed = index + 1;
 			if (processed % 25 === 0 && processed < families.length) {
 				logger.info(
@@ -164,12 +163,6 @@ export const generateFontFiles = async (
 		}
 	});
 
-	const currentIds = new Set(families.map((family) => family.metadata.id));
-	await deprecateMissing(
-		root,
-		'fontsource',
-		previousFamilyIds.filter((id) => !googleIds.has(id)),
-		currentIds,
-	);
-	return [...familyIds].toSorted(compareStrings);
+	await deprecateMissing(root, 'fontsource', previous, currentIds);
+	return [...new Set(previous).union(currentIds)].sort(compareStrings);
 };
