@@ -21,6 +21,7 @@ import {
 	assertPackageLicense,
 	assertStyleReferences,
 	digest,
+	json,
 	packageName,
 	packageText,
 	renderStyles,
@@ -32,6 +33,7 @@ import {
 	readJson,
 	readLocalObject,
 	readObject,
+	stage,
 } from './storage.ts';
 
 const Inventory = z.strictObject({
@@ -241,4 +243,36 @@ export async function replayPackage(
 		hash,
 		artifact: inventory.artifact,
 	};
+}
+
+async function replayTree(
+	from: string,
+	output?: { out: string; offline: boolean },
+) {
+	const ids = await localIds(from);
+	for (const id of ids) {
+		for (const kind of kinds) {
+			const result = await replayPackage(
+				id,
+				kind,
+				output ? { from, ...output } : { from, textOnly: false },
+			);
+			if (output && result) {
+				await writeAssets(join(output.out, 'inventory', kind), [
+					{ filename: `${id}.json`, content: json(result.inventory) },
+				]);
+			}
+		}
+	}
+	return { families: ids.length };
+}
+
+export function verifyPackages(from: string) {
+	return replayTree(from);
+}
+
+export function rebuildPackages(from: string, out: string, offline = false) {
+	return stage(out, (temporary) =>
+		replayTree(from, { out: temporary, offline }),
+	);
 }

@@ -100,23 +100,13 @@ async function downloadPackage(out: string, artifact: PreparedArtifact) {
 	);
 }
 
-export function downloadPackages(
-	ids: string[],
-	{ out, textOnly }: { out: string; textOnly: boolean },
-) {
+export function downloadPackages(ids: string[], out: string) {
 	return stage(out, async (temporary) => {
-		const write = textOnly ? writePreparedText : downloadPackage;
-		const build = async (id: string) => {
-			for (const artifact of await resolveFamily(id)) {
-				await write(temporary, artifact);
-			}
-		};
-		// Batch reviews by family, but binary downloads by file to bound memory.
-		if (textOnly) {
-			return forEachConcurrent(ids, build);
-		}
+		// Downloads are concurrent within each package to bound memory.
 		for (const id of ids) {
-			await build(id);
+			for (const artifact of await resolveFamily(id)) {
+				await downloadPackage(temporary, artifact);
+			}
 		}
 	});
 }
