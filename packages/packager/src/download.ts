@@ -7,7 +7,7 @@ import {
 	PreparedArtifactSchema,
 } from '@fontsource-utils/registry/prepared-artifacts';
 
-import { renderStyles, writeAssets, writePackage } from './render/package.ts';
+import { writeAssets, writePackage } from './render/package.ts';
 import { forEachConcurrent, readObject, stage } from './storage.ts';
 
 export const registryUrl = 'https://api.fontsource.org';
@@ -67,7 +67,7 @@ export function writePreparedText(out: string, artifact: PreparedArtifact) {
 	return writePackage(
 		join(out, artifact.kind, artifact.id),
 		artifact.metadata,
-		{ ...artifact.manifest, fonts: [], css: renderStyles(artifact.manifest) },
+		{ ...artifact.manifest, fonts: [] },
 		artifact.kind === 'variable',
 		artifact,
 	);

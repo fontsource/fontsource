@@ -9,6 +9,7 @@ import fastq from 'fastq';
 
 import { fetchFamilyCatalog } from './artifact-catalog.ts';
 import { ArtifactConflict, createUploader } from './artifacts/storage.ts';
+import { compileFamily } from './build/family.ts';
 import {
 	type BuildInputs,
 	loadBuildSnapshot,
@@ -16,8 +17,8 @@ import {
 } from './build/inputs.ts';
 import {
 	artifactJson,
-	buildPreparedOutput,
 	PROFILE,
+	preparedOutput,
 } from './build/prepared-output.ts';
 import { sha256 } from './content.ts';
 import { repositoryRoot } from './data.ts';
@@ -110,12 +111,14 @@ async function buildLocalOutput(
 	directory: string,
 ) {
 	consola.info(`[artifacts] Building ${inputs.families[0].id} ${kind}`);
-	const { assets, manifest } = await buildPreparedOutput(
+	const [family] = inputs.families;
+	const compiled = await compileFamily(
 		context,
+		family,
 		inputs,
-		kind,
-		artifact,
+		kind === 'variable',
 	);
+	const { assets, manifest } = preparedOutput(family, kind, artifact, compiled);
 	for (const { filename, content } of assets) {
 		const path = join(directory, filename);
 		await mkdir(dirname(path), { recursive: true });

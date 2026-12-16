@@ -28,7 +28,9 @@ reusable context explicitly with `createFontContext()` and `destroy()`.
 
 `buildFont(context, config)` accepts explicit source-bound targets and structured
 character selections. Callers own source acquisition and distribution policy;
-Core owns font transformation and matching CSS.
+Core owns font transformation and matching CSS. Use `compileFont(context, config)`
+when you need only binaries, faces and ordered entrypoints. Pass the latter
+two to `renderCSSAssets` from `@fontsource-utils/core/css` to style them later.
 
 ```ts
 import { readFile } from 'node:fs/promises';
