@@ -19,7 +19,6 @@ import {
 } from 'react';
 import { useInfiniteHits, useInstantSearch } from 'react-instantsearch';
 
-import { FontCard } from '@/components/FontCard';
 import { Skeleton } from '@/components/Skeleton';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
 import type { FontPreview } from '@/utils/font-summary';
@@ -28,6 +27,7 @@ import {
 	getRecommendedPreviewText,
 } from '@/utils/language/language';
 import { previewText } from '@/utils/preview-text';
+import { FontCard } from './FontCard';
 import classes from './Hits.module.css';
 import type { SearchState } from './observables';
 import { Sort } from './Sort';

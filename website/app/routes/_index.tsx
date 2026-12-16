@@ -18,10 +18,10 @@ import {
 } from 'react-router';
 
 import { ContentHeader } from '@/components/layout/ContentHeader';
-import { Filters } from '@/components/search/Filters';
-import { InfiniteHits } from '@/components/search/Hits';
-import { ScrollToTop } from '@/components/search/ScrollToTop';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
+import { Filters } from '@/features/discovery/Filters';
+import { InfiniteHits } from '@/features/discovery/Hits';
+import { ScrollToTop } from '@/features/discovery/ScrollToTop';
 import classes from '@/styles/global.module.css';
 import { HOME_DISCOVERY_LINKS } from '@/utils/agent-discovery';
 import {

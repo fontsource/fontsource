@@ -3,6 +3,7 @@ import { Button, Group, Text } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
 import { Link, useLocation } from 'react-router';
 
+import { Skeleton } from '@/components/Skeleton';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import { websitePreviewHref } from '@/utils/cdn';
 import {
@@ -19,7 +20,6 @@ import {
 import { rememberSearch } from '@/utils/preview-handoff';
 import type { RegistryFamily } from '@/utils/registry';
 import classes from './FontCard.module.css';
-import { Skeleton } from './Skeleton';
 
 interface FontCardProps {
 	font: FontSummary;

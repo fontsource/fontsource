@@ -1,7 +1,7 @@
 import { ActionIcon, Portal, Transition } from '@mantine/core';
 import { useEffect, useState } from 'react';
 
-import { IconUp } from '../icons/Up';
+import { IconUp } from '@/components/icons/Up';
 import classes from './ScrollToTop.module.css';
 
 interface ScrollToTopProps {
