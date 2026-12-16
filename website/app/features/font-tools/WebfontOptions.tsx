@@ -15,20 +15,13 @@ import {
 	OptionGroup,
 } from '@/design-system/controls/OptionGroup';
 import { RangeField } from '@/design-system/controls/RangeField';
+import { fontDisplayOptions } from '@/utils/font-display';
 import { getOpenTypeFeatureName, getOpenTypeTags } from '@/utils/registry';
 import CharacterSelector from './CharacterSelector';
 import classes from './FontWorkbench.module.css';
 import { type FontOutputSettings, originalStyleCSS } from './model';
 import type { Workbench } from './useFontWorkbench';
 import { webfontUrl } from './utils';
-
-const fontDisplayOptions = [
-	{ value: 'swap', label: 'swap — show fallback first' },
-	{ value: 'fallback', label: 'fallback — wait briefly' },
-	{ value: 'optional', label: 'optional — only if ready' },
-	{ value: 'block', label: 'block — hide text briefly' },
-	{ value: 'auto', label: 'auto — browser default' },
-];
 
 export function WebfontOptions({
 	workbench,
@@ -187,7 +180,7 @@ export function WebfontOptions({
 									<Select
 										label="font-display"
 										allowDeselect={false}
-										data={fontDisplayOptions}
+										data={[...fontDisplayOptions]}
 										value={output.display}
 										classNames={{ description: classes.supportingText }}
 										disabled={disabled}

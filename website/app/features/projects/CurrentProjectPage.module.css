@@ -195,13 +195,6 @@
 	.utilities {
 		flex-shrink: 1;
 	}
-	.outputTabs button {
-		flex: 1;
-		min-height: 44px;
-		padding-inline: 4px;
-		white-space: normal;
-	}
-
 	.download,
 	.deliveryHeading {
 		flex-direction: column;
