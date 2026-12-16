@@ -9,6 +9,7 @@ import {
 	preparedArtifactUrl,
 } from '../formats/prepared-artifacts.ts';
 import type { BuildInputs } from './inputs.ts';
+import { withLegacyImports } from './v5-imports.ts';
 
 export const PROFILE = 'web-1';
 export const artifactJson = (value: PreparedArtifact) =>
@@ -22,7 +23,11 @@ export function preparedOutput(
 ) {
 	const { id } = family;
 	const reused = 'manifest' in result;
-	const output = reused ? result.manifest : result;
+	const { faces, entrypoints } = reused ? result.manifest : result;
+	const output = {
+		faces,
+		entrypoints: withLegacyImports(id, kind, entrypoints),
+	};
 	const css = renderCSSAssets(family.family, output.faces, output.entrypoints);
 	const assets = reused ? css : [...result.fonts, ...css];
 	const url = preparedArtifactUrl(id, kind, artifact);
