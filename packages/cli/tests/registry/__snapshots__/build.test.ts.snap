@@ -294,15 +294,53 @@ exports[`builds a complete package from prepared artifacts 1`] = `
       400,
     ],
   },
-  "readme": "# Abel
+  "readme": "# Fontsource Abel
 
-Self-host the Abel font.
+[![npm version](https://img.shields.io/npm/v/@fontsource/abel)](https://www.npmjs.com/package/@fontsource/abel) [![Monthly downloads](https://img.shields.io/npm/dm/@fontsource/abel)](https://www.npmjs.com/package/@fontsource/abel)
+
+Self-host [Abel](https://fontsource.org/fonts/abel) with the CSS and WOFF2 files in this package.
+
+## Quick Installation
+
+\`\`\`sh
+npm install @fontsource/abel
+\`\`\`
+
+Import the font in your app’s entry file:
 
 \`\`\`js
 import '@fontsource/abel';
 \`\`\`
 
+To choose a specific weight or style instead, import the stylesheet you need:
+
+\`\`\`js
+import '@fontsource/abel/400.css';
+\`\`\`
+
+Then use the font in your CSS:
+
+\`\`\`css
+body {
+  font-family: "Abel";
+}
+\`\`\`
+
+## Supported variants
+
+- Weights: 400
+- Styles: normal
+- Subsets: extra, latin, symbols
+
+See [manifest.json](./manifest.json) for available combinations and the [Fontsource documentation](https://fontsource.org/docs/getting-started/introduction) for more ways to use this font.
+
+## Licensing
+
 [License](./LICENSE): OFL-1.1
+
+## Other Notes
+
+Found a problem? [Open an issue](https://github.com/fontsource/fontsource/issues) on GitHub.
 ",
   "types": "export {};
 ",

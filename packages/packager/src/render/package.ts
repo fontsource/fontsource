@@ -123,16 +123,74 @@ export function packageText({
 	publishHash = '',
 }: PackageRecipe) {
 	const name = packageName(metadata.id, metadata.variable);
-	const readme = [
-		`# ${metadata.family}`,
-		`Self-host the ${metadata.family} font.`,
-		`\`\`\`js\nimport '${name}';\n\`\`\``,
-		`[License](./LICENSE): ${license}`,
+	const { family, variable, weights, styles: fontStyles, subsets } = metadata;
+	const cssFamily =
+		variable && !family.endsWith(' Variable') ? `${family} Variable` : family;
+	const axes = [
+		...new Set(
+			manifest.faces.flatMap(
+				(face) => face.axes?.map((axis) => axis.tag) ?? [],
+			),
+		),
 	];
+	const entries = Object.keys(manifest.entrypoints)
+		.sort()
+		.filter((file) =>
+			variable ? file !== 'index.css' : /^\d+(-italic)?\.css$/.test(file),
+		);
+	const imports = ['.css', '-italic.css']
+		.map((suffix) => {
+			const preferred = `${variable ? 'wght' : '400'}${suffix}`;
+			return entries.includes(preferred)
+				? preferred
+				: entries.find(
+						(file) =>
+							file.endsWith('-italic.css') === (suffix === '-italic.css'),
+					);
+		})
+		.filter(Boolean);
+	const npm = `https://www.npmjs.com/package/${name}`;
+	const readme = [
+		`# Fontsource ${family}`,
+		`[![npm version](https://img.shields.io/npm/v/${name})](${npm}) [![Monthly downloads](https://img.shields.io/npm/dm/${name})](${npm})`,
+		`Self-host [${family}](https://fontsource.org/fonts/${metadata.id}) with the CSS and WOFF2 files in this package.`,
+		'## Quick Installation',
+		`\`\`\`sh\nnpm install ${name}\n\`\`\``,
+		'Import the font in your app’s entry file:',
+		`\`\`\`js\nimport '${name}';\n\`\`\``,
+	];
+	if (imports.length) {
+		readme.push(
+			`To choose a specific ${variable ? 'axis bundle' : 'weight'} or style instead, import the stylesheet you need:`,
+			[
+				'```js',
+				...imports.map((file) => `import '${name}/${file}';`),
+				'```',
+			].join('\n'),
+		);
+	}
+	readme.push(
+		'Then use the font in your CSS:',
+		`\`\`\`css\nbody {\n  font-family: ${JSON.stringify(cssFamily)};\n}\n\`\`\``,
+		'## Supported variants',
+		[
+			`- Weights: ${weights.join(', ')}`,
+			`- Styles: ${fontStyles.join(', ')}`,
+			`- Subsets: ${subsets.join(', ')}`,
+			...(axes.length ? [`- Axes: ${axes.join(', ')}`] : []),
+		].join('\n'),
+		'See [manifest.json](./manifest.json) for available combinations and the [Fontsource documentation](https://fontsource.org/docs/getting-started/introduction) for more ways to use this font.',
+		'## Licensing',
+		`[License](./LICENSE): ${license}`,
+	);
 	if (metadata.attribution) {
 		// Keep upstream notices literal, not executable Markdown.
 		readme.push(metadata.attribution.replace(/^/gm, '    '));
 	}
+	readme.push(
+		'## Other Notes',
+		'Found a problem? [Open an issue](https://github.com/fontsource/fontsource/issues) on GitHub.',
+	);
 	// Share one empty declaration, but never claim a missing stylesheet exists.
 	const styles: Record<string, { types: string; default: string }> = {};
 	for (const filename of Object.keys(manifest.entrypoints).sort()) {
