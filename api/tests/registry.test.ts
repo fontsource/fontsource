@@ -1,3 +1,4 @@
+import { viewIndexKey } from '@fontsource-utils/registry/snapshot';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
@@ -274,6 +275,43 @@ describe('registry routes', () => {
 		);
 		expect(await current.response.json()).toEqual([]);
 		await current.settle();
+	});
+
+	it('serves indexed views from the selected revision without falling back to stale paths', async () => {
+		const { path, route, body } = VIEWS[1];
+		const digest = 'a'.repeat(64);
+		const key = viewIndexKey(REVISION, path);
+		for (const marker of [
+			'current.json',
+			`snapshots/${REVISION}/manifest.json`,
+		]) {
+			await testEnv.REGISTRY.put(
+				marker,
+				JSON.stringify({ schemaVersion: 1, registryRevision: REVISION }),
+				{ customMetadata: { views: 'indexed' } },
+			);
+		}
+		await putJson(key, { [path]: digest });
+		await putJson(`views/sha256/${digest}`, body);
+		await testEnv.REGISTRY.delete(`snapshots/${REVISION}/api/${path}`);
+		for (const query of ['', `?revision=${REVISION}`]) {
+			const response = await dispatch(
+				`https://fontsource.test${route}${query}`,
+			);
+			expect(response.response.headers.get('X-Registry-Revision')).toBe(
+				REVISION,
+			);
+			expect(await response.response.json()).toEqual(body);
+			await response.settle();
+		}
+		const absent = 'families/absent.json';
+		await putJson(viewIndexKey(REVISION, absent), {});
+		await putJson(`snapshots/${REVISION}/api/${absent}`, body);
+		const missing = await dispatch(
+			'https://fontsource.test/v1/registry/families/absent',
+		);
+		expect(missing.response.status).toBe(404);
+		await missing.settle();
 	});
 
 	it('does not substitute a revision when the pointer is missing', async () => {

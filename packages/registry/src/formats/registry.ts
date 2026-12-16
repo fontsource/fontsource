@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { sha256 } from '../content.ts';
 import { IdSchema, Sha256Schema } from './views.ts';
 
 export const CurrentSnapshotSchema = z.strictObject({
@@ -21,3 +22,11 @@ export const RegistrySourceParamSchema = z.object({
 export const RegistryIdParamSchema = z.object({
 	id: IdSchema.describe('Registry family or subset identifier'),
 });
+
+// Keep the five root catalogs directly readable. Split the thousands of nested
+// paths so a family lookup never needs the whole archive manifest.
+export const VIEW_BUCKETS = 32;
+export function viewIndexKey(revision: string, path: string) {
+	const bucket = Number.parseInt(sha256(path).slice(0, 2), 16) % VIEW_BUCKETS;
+	return `snapshots/${revision}/view-index/${bucket}.json`;
+}
