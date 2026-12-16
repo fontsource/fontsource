@@ -108,17 +108,35 @@ const extractFontStyle = (
 	return { weight, style: 'normal' };
 };
 
-/**
- * Build packaged font assets and matching CSS from raw font buffers.
- */
-export const buildFont = async (
+interface BuildOptions {
+	css?: Pick<CSSOptions, 'display' | 'resolver'>;
+	onProgress?: (progress: number) => unknown;
+}
+
+/** Build packaged font assets and matching CSS from raw font buffers. */
+export async function buildFont(
 	ctx: FontContext,
 	config: FontBuildConfig,
-	options: {
-		css?: Pick<CSSOptions, 'display' | 'resolver'>;
-		onProgress?: (progress: number) => unknown;
-	} = {},
-): Promise<FontBuildResult> => {
+	options: BuildOptions = {},
+): Promise<FontBuildResult> {
+	const result = await compileFont(ctx, config, options);
+	return {
+		css: renderCSSAssets(
+			config.family,
+			result.faces,
+			result.entrypoints,
+			options.css,
+		),
+		...result,
+	};
+}
+
+/** Compile binary assets and their face map independently of CSS serialization. */
+export async function compileFont(
+	ctx: FontContext,
+	config: FontBuildConfig,
+	options: Pick<BuildOptions, 'onProgress'> = {},
+): Promise<Omit<FontBuildResult, 'css'>> {
 	const { glyphtContext, compressionContext } = ctx;
 
 	const sources = [...new Set(config.targets.map((target) => target.source))];
@@ -457,9 +475,8 @@ export const buildFont = async (
 		: undefined;
 	const entrypoints = planCSSEntrypoints(faces, variable, slicedSubsets);
 	return {
-		css: renderCSSAssets(config.family, faces, entrypoints, options.css),
 		fonts: [...fontAssets.values()],
 		faces,
 		entrypoints,
 	};
-};
+}

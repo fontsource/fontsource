@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import type { SubsetDefinition } from '../families/schema.ts';
 import { pathExists, sha256 } from '../shared.ts';
-import { parseGoogleFamily } from './google.ts';
+import { parseGoogleFamily } from './google/metadata.ts';
 import { codepointsToRanges } from './nam.ts';
 
 const cssUrl = (family: string) =>

@@ -13,7 +13,7 @@ import {
 import {
 	matchesPackageScope,
 	type PackageOutputManifest,
-	PackageOutputSchema,
+	packageOutput,
 } from '@fontsource-utils/registry/package-output';
 import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
 
@@ -203,29 +203,24 @@ export async function writeAssets(
 export async function writePackage(
 	directory: string,
 	family: PackageFamily,
-	result: FontBuildResult,
+	result: Omit<FontBuildResult, 'css'> & { css?: FontBuildResult['css'] },
 	variable: boolean,
 	prepared?: Pick<PreparedArtifact, 'artifact' | 'files'> & {
 		copyCss?: boolean;
 	},
 ) {
-	const manifest = PackageOutputSchema.parse({
-		schemaVersion: 1,
-		family: family.family,
-		sourceModified: family.sourceModified,
-		faces: result.faces,
-		entrypoints: result.entrypoints,
-	});
+	const manifest = packageOutput(family, result);
+	const styles = result.css ?? renderStyles(manifest);
 	const metadata = describePackage(family, manifest);
 	assertPackageLicense(metadata, family.license.id, family.license.text);
 	if (
 		!matchesPackageScope(manifest, family.id, variable) ||
-		new Set(result.css.map(({ filename }) => filename)).size !==
+		new Set(styles.map(({ filename }) => filename)).size !==
 			Object.keys(manifest.entrypoints).length
 	) {
 		throw new Error(`${family.id}: invalid package output`);
 	}
-	for (const { filename, content } of result.css) {
+	for (const { filename, content } of styles) {
 		assertStyleReferences(family.id, manifest, filename, content);
 	}
 	const binaries =
@@ -243,7 +238,7 @@ export async function writePackage(
 	assertFontInventory(family.id, manifest, files);
 	await writeAssets(directory, [
 		...result.fonts,
-		...result.css,
+		...styles,
 		{ filename: 'LICENSE', content: family.license.text },
 		...packageText({ metadata, manifest, license: family.license.id }),
 	]);

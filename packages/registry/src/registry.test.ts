@@ -25,7 +25,7 @@ import { validateRegistry } from './families/validator.ts';
 import { generateRegistry } from './generate.ts';
 import { assertGitPathClean, openGitSnapshot } from './git.ts';
 import { generateFontFiles } from './providers/font-files.ts';
-import { generateGoogle } from './providers/google.ts';
+import { generateGoogle } from './providers/google/sync.ts';
 import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
 
 const ABEL_DISTRIBUTION = {

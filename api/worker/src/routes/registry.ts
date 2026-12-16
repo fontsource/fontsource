@@ -20,11 +20,11 @@ import { z } from 'zod';
 import { CACHE_POLICIES } from '../constants.ts';
 import type { AppEnv } from '../env.ts';
 import {
-	getCurrentRevision,
 	getRegistrySource,
 	getRegistrySourcePreview,
 	getRegistryView,
 } from '../features/registry/handler.ts';
+import { getCurrentSnapshot } from '../features/registry/snapshot.ts';
 import { ErrorResponseSchema } from '../schemas/common.ts';
 import { RegistryQuerySchema } from '../schemas/registry.ts';
 
@@ -78,7 +78,7 @@ export class GetRegistryRevisionRoute extends OpenAPIRoute {
 
 	async handle(c: AppContext) {
 		return c.json(
-			{ revision: await getCurrentRevision(c) },
+			{ revision: (await getCurrentSnapshot(c.env.REGISTRY)).revision },
 			200,
 			CACHE_POLICIES.noStore,
 		);
