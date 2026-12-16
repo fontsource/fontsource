@@ -24,7 +24,7 @@ import {
 	RegistrySubsetSchema,
 } from './formats/views.ts';
 import { fetchRegistryInput } from './registry-client.ts';
-import { readJson, writeJson } from './shared.ts';
+import { writeJson } from './shared.ts';
 
 it.each([
 	{ statuses: [500, 200], expected: 200 },
@@ -80,15 +80,14 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		families: [family],
 		subsets: { latin: { id: 'latin', ranges: [['41', '42']] } },
 	};
-	const upload = { inputs, out, upload: true };
+
 	try {
 		await mkdir(join(inputs, 'abel/sources'), { recursive: true });
 		await writeFile(sourcePath, source);
 		await writeJson(join(inputs, 'abel/snapshot.json'), snapshot);
 		const shard = join(directory, 'shard-1.json');
-		await expect(
-			buildArtifacts(['abel'], { inputs, out, stage: shard }),
-		).rejects.toThrow('--stage requires --upload');
+		const stage = { revision: snapshot.revision, stage: shard };
+		const repair = { revision: snapshot.revision, repair: true as const };
 		const [first] = await buildArtifacts(['abel'], { inputs, out });
 		expect(first.files.some((file) => file.path.endsWith('.woff2'))).toBe(true);
 		expect(first.manifest.faces).toMatchObject([
@@ -102,16 +101,41 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 				file.sha256,
 			);
 		}
+		await writeFile(join(prefix, first.files[0].path), 'stale');
 		expect(await buildArtifacts(['abel'], { inputs, out })).toEqual([first]);
-		expect(
-			await buildArtifacts(['abel'], {
-				inputs,
-				out: join(directory, 'rebuild'),
-			}),
-		).toEqual([first]);
-		vi.stubEnv('R2_S3_ENDPOINT', 'https://r2.test');
-		vi.stubEnv('R2_ACCESS_KEY_ID', 'test');
-		vi.stubEnv('R2_SECRET_ACCESS_KEY', 'test');
+		expect(await readFile(join(prefix, first.files[0].path), 'utf8')).not.toBe(
+			'stale',
+		);
+		await writeFile(sourcePath, 'changed');
+		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
+			'source integrity mismatch',
+		);
+		vi.stubEnv('REGISTRY_R2_ENDPOINT', 'https://r2.test');
+		vi.stubEnv('REGISTRY_R2_ACCESS_KEY_ID', 'test');
+		vi.stubEnv('REGISTRY_R2_SECRET_ACCESS_KEY', 'test');
+		let revision = snapshot.revision;
+		vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+			const url = new URL(input instanceof Request ? input.url : String(input));
+			const headers = { 'X-Registry-Revision': revision };
+			if (url.pathname.endsWith('/subsets/latin')) {
+				return Response.json(snapshot.subsets.latin, { headers });
+			}
+			if (url.pathname.includes('/families/')) {
+				const id = url.pathname.split('/').at(-1);
+				return Response.json(
+					{
+						...family,
+						id,
+						family: revision === snapshot.revision ? family.family : 'New Abel',
+					},
+					{ headers },
+				);
+			}
+			if (revision !== snapshot.revision) {
+				throw new Error('Unexpected source download');
+			}
+			return new Response(new Uint8Array(source));
+		});
 		const uploaded: string[] = [];
 		const bodies = new Map<string, Uint8Array>();
 		const objects = new Map<
@@ -163,6 +187,7 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 					throw new Error('Unexpected storage operation');
 				}
 				const key = command.input.Key ?? '';
+				expect(command.input.IfNoneMatch).toBe('*');
 				if (interrupted && key.endsWith('.woff2')) {
 					throw new Error('Upload interrupted');
 				}
@@ -178,12 +203,12 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 				return {};
 			},
 		);
-		await expect(
-			buildArtifacts(['abel'], { ...upload, skipCurrent: true }),
-		).rejects.toThrow('Upload interrupted');
+		await expect(buildArtifacts(['abel'], stage)).rejects.toThrow(
+			'Unable to upload prepared/abel/',
+		);
 		expect(uploaded.some((key) => key.endsWith('.json'))).toBe(false);
 		interrupted = false;
-		await buildArtifacts(['abel'], { ...upload, stage: shard });
+		await buildArtifacts(['abel'], stage);
 		expect(uploaded).not.toContain('prepared/abel/current.json');
 		const marker = `prepared/abel/static/${first.artifact}/manifest.json`;
 		expect(uploaded.at(-1)).toBe(marker);
@@ -191,60 +216,15 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		expect(JSON.parse(staged)).toEqual({ abel: first.artifact });
 		await rm(shard);
 		uploaded.length = 0;
-		// A published family needs neither source bytes nor a local output directory.
-		await rm(sourcePath);
-		const fresh = join(directory, 'fresh');
-		expect(
-			await buildArtifacts(['abel'], {
-				...upload,
-				out: fresh,
-				stage: shard,
-				skipCurrent: true,
-			}),
-		).toEqual([]);
+		expect(await buildArtifacts(['abel'], stage)).toEqual([]);
 		expect(uploaded).toEqual([]);
-		await expect(
-			readFile(join(fresh, 'prepared/abel/current.json')),
-		).rejects.toMatchObject({ code: 'ENOENT' });
-		await writeFile(sourcePath, 'changed');
-		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
-			'source integrity mismatch',
-		);
-		await writeFile(sourcePath, source);
 		expect(await readFile(shard, 'utf8')).toBe(staged);
-		objects.delete(marker);
-		await buildArtifacts(['abel'], { ...upload, skipCurrent: true });
-		expect(uploaded).toEqual([marker]);
-		// A display name change must re-render CSS without downloading originals.
-		vi.stubEnv('REGISTRY_R2_ENDPOINT', 'https://r2.test');
-		vi.stubEnv('REGISTRY_R2_ACCESS_KEY_ID', 'test');
-		vi.stubEnv('REGISTRY_R2_SECRET_ACCESS_KEY', 'test');
-		const next = 'b'.repeat(40);
-		const renamed = { ...family, family: 'New Abel' };
-		const request = vi
-			.spyOn(globalThis, 'fetch')
-			.mockImplementation(async (input) => {
-				const url = String(input instanceof Request ? input.url : input);
-				const data = url.includes('/families/abel')
-					? renamed
-					: url.includes('/subsets/latin')
-						? snapshot.subsets.latin
-						: undefined;
-				if (!data) {
-					throw new Error(`Unexpected source download ${url}`);
-				}
-				return Response.json(data, {
-					headers: { 'X-Registry-Revision': next },
-				});
-			});
-		const incremental = {
-			...upload,
-			base: snapshot.revision,
-			revision: next,
-			inputs: join(directory, 'next'),
-			out: join(directory, 'updated'),
-			stage: join(directory, 'new-shard'),
-		};
+		await expect(buildArtifacts([], repair)).rejects.toThrow(
+			'at least one family',
+		);
+		await expect(buildArtifacts(['absent'], repair)).rejects.toThrow(
+			'live family IDs',
+		);
 		const font = first.files.find((file) => file.path.endsWith('.woff2'));
 		if (!font) {
 			throw new Error('Missing fixture font');
@@ -254,6 +234,24 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		if (!original) {
 			throw new Error('Missing uploaded font');
 		}
+		family.family = 'Changed';
+		await expect(buildArtifacts(['abel'], repair)).rejects.toThrow(
+			'cannot repair a different live artifact',
+		);
+		expect(uploaded).toEqual([]);
+		family.family = 'Abel';
+		objects.delete(key);
+		bodies.delete(key);
+		await buildArtifacts(['abel'], repair);
+		expect(uploaded).toEqual([key]);
+		expect(bodies.get(key)).toEqual(original);
+		expect(objects.has(marker)).toBe(true);
+		revision = 'b'.repeat(40);
+		const incremental = {
+			base: snapshot.revision,
+			revision,
+			stage: join(directory, 'new-shard'),
+		};
 		bodies.set(key, Buffer.from('corrupt'));
 		await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
 			'artifact integrity mismatch',
@@ -270,34 +268,25 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		expect(
 			updated.files.find((file) => file.path === 'index.css')?.sha256,
 		).not.toBe(first.files.find((file) => file.path === 'index.css')?.sha256);
-		request.mockRestore();
+		revision = snapshot.revision;
 		const [file] = first.files;
 		objects.set(`prepared/abel/static/${first.artifact}/${file.path}`, {
 			ContentLength: file.size,
 			Metadata: { sha256: '0'.repeat(64) },
 		});
-		await expect(buildArtifacts(['abel'], upload)).rejects.toThrow(
-			'Existing artifact does not match',
+		await expect(buildArtifacts(['abel'], repair)).rejects.toThrow(
+			'Existing R2 object does not match',
 		);
 		// A conflicting immutable object holds back only its own family.
-		await mkdir(join(inputs, 'sibling/sources'), { recursive: true });
-		await writeFile(join(inputs, 'sibling/sources', sha256), source);
-		await writeJson(join(inputs, 'sibling/snapshot.json'), {
-			...snapshot,
-			families: [{ ...family, id: 'sibling' }],
-		});
+		objects.delete(marker);
 		uploaded.length = 0;
-		await expect(buildArtifacts(['abel', 'sibling'], upload)).rejects.toThrow(
+		await expect(buildArtifacts(['abel', 'sibling'], stage)).rejects.toThrow(
 			'Failed artifact families: abel',
 		);
 		expect(uploaded).not.toContain('prepared/abel/current.json');
 		expect(uploaded).not.toContain('prepared/sibling/current.json');
 		expect(uploaded.at(-1)).toMatch(
 			/^prepared\/sibling\/static\/\w+\/manifest.json$/,
-		);
-		await writeFile(join(prefix, first.files[0].path), 'corrupt');
-		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
-			'artifact integrity mismatch',
 		);
 	} finally {
 		vi.restoreAllMocks();
@@ -331,7 +320,7 @@ it('invalidates only the affected compilation unless coverage or the engine chan
 	}
 });
 
-it('pins both package kinds to one identity and retains discovery if the second kind fails', async () => {
+it('pins both package kinds to one identity and rejects an invalid second kind', async () => {
 	const directory = await mkdtemp(
 		join(tmpdir(), 'fontsource-family-artifacts-'),
 	);
@@ -368,8 +357,6 @@ it('pins both package kinds to one identity and retains discovery if the second 
 		await expect(
 			buildArtifacts(['recursive'], { inputs, out }),
 		).rejects.toThrow();
-		const pointer = join(out, 'prepared/recursive/current.json');
-		expect(await readJson(pointer)).toBe(first[0].artifact);
 		family.sources[0].axes[0].max = 1000;
 		const { static: _removed, ...variableOnly } = family.distribution;
 		await writeJson(snapshotPath, {
@@ -378,7 +365,6 @@ it('pins both package kinds to one identity and retains discovery if the second 
 		});
 		const [latest] = await buildArtifacts(['recursive'], { inputs, out });
 		expect(latest.kind).toBe('variable');
-		expect(await readJson(pointer)).toBe(latest.artifact);
 		expect(latest.artifact).not.toBe(first[0].artifact);
 	} finally {
 		await rm(directory, { recursive: true, force: true });

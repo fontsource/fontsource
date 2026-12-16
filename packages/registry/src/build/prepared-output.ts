@@ -11,7 +11,7 @@ import {
 import type { BuildInputs } from './inputs.ts';
 
 export const PROFILE = 'web-1';
-export const artifactJson = (value: PreparedArtifact | string) =>
+export const artifactJson = (value: PreparedArtifact) =>
 	`${JSON.stringify(value, null, 2)}\n`;
 
 export function preparedOutput(

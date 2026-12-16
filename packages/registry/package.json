@@ -26,7 +26,6 @@
 		"check-font-files": "node scripts/check-font-files.ts",
 		"compare-google-web": "node scripts/compare-google-web.ts",
 		"generate": "node scripts/generate.ts",
-		"plan-artifacts": "node scripts/plan-artifacts.ts",
 		"refresh-emoji": "node scripts/refresh-emoji.ts",
 		"search": "node scripts/search.ts",
 		"validate": "node scripts/validate.ts",

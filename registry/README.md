@@ -36,7 +36,7 @@ pointer writers and enable this workflow before enabling font-files notification
 | `sync` | Weekly refresh of all providers and full storage reconciliation. |
 | `font-files` | Compare the recorded and current source trees, including deletions and both sides of moves. Validate before advancing the source revision. |
 | `registry` | Check the current main branch against the live registry. Relevant pushes request this operation. |
-| `artifacts` | Maintenance on the live snapshot. Upload is opt-in and only fills immutable storage; it never switches discovery or refreshes search. |
+| `repair` | Restore missing files for explicit, space-separated live family IDs in `fonts`. Never move pointers, refresh readers or prepare packages. |
 | `search` | Refresh API metadata and search from the live snapshot and a pinned font-files checkout, without rebuilding fonts. |
 
 The workflow pins the tooling commit, live base, target revision and font-files
@@ -45,8 +45,7 @@ immutable sources, views, previews and a complete family → artifact index befo
 the snapshot manifest. The manifest makes pinned reads possible, not live.
 Only changed identities need builds. An identity covers the processor, family
 and its referenced subset definitions. The first migration and `--full` check
-all eligible families. UnifontEX is held by default; name it explicitly for a
-maintenance retest. A completed manifest permits reuse without downloading
+all eligible families. UnifontEX has no live artifact to repair. A completed manifest permits reuse without downloading
 fonts; this is not a byte audit of every stored asset.
 
 Incremental shards compare each static and variable build plan with the
@@ -61,7 +60,7 @@ new snapshot seeds immutable `views/sha256/<digest>` objects. Later snapshots
 reuse unchanged nested views through 32 per-revision indexes. The five root
 catalogs remain direct. Retain referenced objects and indexes for pinned reads.
 
-Only upload runs can hand off completed shard identities, including reused builds.
+Only staged builds can hand off completed shard identities, including reused builds.
 `archive --promote <shard-directory> --base <live-revision>` (with the same
 `--full` setting) verifies those receipts against the immutable index. No shards
 are needed for an unchanged index. One conditional write selects both the
@@ -103,6 +102,14 @@ pnpm --dir packages/registry run build-artifacts abel --inputs /tmp/font-inputs 
 ```
 
 Use `--revision` with a fresh input directory to select another snapshot.
+Local builds verify frozen inputs and regenerate outputs, ignoring previous
+output files. They do not write discovery pointers.
+
+Catalog shards upload directly using the registry's `REGISTRY_R2_*` credentials.
+Repair checks the live artifact identity and rebuilds from the pinned originals
+even if the manifest exists. If the live identity no longer matches and an old file is missing, run
+`sync` to build the new artifact without reusing the incomplete one.
+Conflicting stored bytes are never overwritten.
 
 ## Publish font packages
 

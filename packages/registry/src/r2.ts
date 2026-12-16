@@ -17,6 +17,8 @@ import { REGISTRY_PREVIEW_VERSION } from './formats/views.ts';
 import { sha256 } from './shared.ts';
 
 const BUCKET = 'fontsource-registry';
+export const ARTIFACTS = 'fontsource-artifacts';
+export class ImmutableConflict extends Error {}
 
 const requireEnv = (name: string): string => {
 	const value = process.env[name];
@@ -58,12 +60,13 @@ export const readManifest = async (revision: string) => {
 	return manifest;
 };
 
-const headObject = async (
+export const headObject = async (
 	key: string,
+	bucket = BUCKET,
 ): Promise<HeadObjectCommandOutput | undefined> => {
 	try {
 		return await client.send(
-			new HeadObjectCommand({ Bucket: BUCKET, Key: key }),
+			new HeadObjectCommand({ Bucket: bucket, Key: key }),
 		);
 	} catch (error) {
 		if (
@@ -123,20 +126,20 @@ export async function readBaseline(
 	return prior.pointers;
 }
 
-const objectMatches = async ({
-	key,
-	size,
-	sha256,
-	contentType,
-}: ImmutableObject) => {
-	const object = await headObject(key);
+const objectMatches = async (
+	{ key, size, sha256, contentType }: ImmutableObject,
+	bucket = BUCKET,
+) => {
+	const object = await headObject(key, bucket);
 	if (!object) {
 		return false;
 	}
 	if (object.ContentLength !== size || object.Metadata?.sha256 !== sha256) {
-		throw new Error(`Existing R2 object does not match ${key}`);
+		throw new ImmutableConflict(`Existing R2 object does not match ${key}`);
 	}
-	return !contentType || object.ContentType === contentType;
+	return (
+		bucket === ARTIFACTS || !contentType || object.ContentType === contentType
+	);
 };
 
 interface ImmutableObject {
@@ -164,12 +167,46 @@ export const putObject = async (object: ImmutableObject): Promise<void> => {
 		throw new Error(`Object body does not match ${object.key}`);
 	}
 
+	await writeImmutable(BUCKET, object, body, snapshot);
+};
+
+// Prepared bytes have already been hashed for the manifest. Repair may fill
+// holes but must not overwrite a concurrently restored asset.
+export async function putArtifact(
+	key: string,
+	body: Uint8Array,
+	contentType: string,
+	checksum: string,
+	compilation?: string,
+) {
+	const object = {
+		key,
+		size: body.byteLength,
+		sha256: checksum,
+		contentType,
+		metadata: compilation ? { compilation } : undefined,
+	};
+	if (!(await objectMatches(object, ARTIFACTS))) {
+		await writeImmutable(ARTIFACTS, object, body, true);
+	}
+}
+
+async function writeImmutable(
+	bucket: string,
+	object: ImmutableObject,
+	body: Uint8Array,
+	createOnly: boolean,
+) {
 	try {
 		await client.send(
 			new PutObjectCommand({
-				Bucket: BUCKET,
+				Bucket: bucket,
 				Key: object.key,
-				IfNoneMatch: snapshot ? '*' : undefined,
+				CacheControl:
+					bucket === ARTIFACTS
+						? 'public, max-age=31536000, immutable'
+						: undefined,
+				IfNoneMatch: createOnly ? '*' : undefined,
 				Body: body,
 				ContentType: object.contentType,
 				Metadata: {
@@ -180,16 +217,16 @@ export const putObject = async (object: ImmutableObject): Promise<void> => {
 		);
 	} catch (error) {
 		if (
-			snapshot &&
+			createOnly &&
 			error instanceof S3ServiceException &&
 			error.$metadata.httpStatusCode === 412 &&
-			(await objectMatches(object))
+			(await objectMatches(object, bucket))
 		) {
 			return;
 		}
 		throw new Error(`Unable to upload ${object.key}`, { cause: error });
 	}
-};
+}
 
 export const putSourcePreview = async (
 	ctx: FontContext,

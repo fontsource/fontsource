@@ -48,7 +48,7 @@ export function requiredDefinitions(family: RegistryFamilyDetail) {
 /** Freeze metadata at one revision and verify the exact source bytes on every build. */
 export async function loadBuildSnapshot(
 	id: string,
-	directory: string,
+	directory: string | undefined,
 	registryUrl: string,
 	{ revision, definitions }: { revision?: string; definitions: SubsetCache },
 ) {
@@ -57,7 +57,9 @@ export async function loadBuildSnapshot(
 	let subsets: Record<string, Subset> = {};
 	let frozen: string | undefined;
 	try {
-		frozen = await readFile(join(directory, 'snapshot.json'), 'utf8');
+		if (directory) {
+			frozen = await readFile(join(directory, 'snapshot.json'), 'utf8');
+		}
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
 			throw error;
@@ -130,25 +132,24 @@ export async function loadBuildSnapshot(
 
 	const snapshot = { revision, families: [family], subsets };
 	// Metadata includes the source digests; defer downloading fonts until a build is needed.
-	const required = new Set(
-		[
-			...(family.distribution.static ?? []),
-			...(family.distribution.variable ?? []),
-		].map((target) => target.source),
-	);
+	// Local reproduction freezes all originals together. Shards only need
+	// the targets for cache misses and retain shared sources in memory.
 	const sources = new Map<string, Uint8Array>();
-	const loadSources = async (
-		targets?: readonly { source: string }[],
-	): Promise<BuildInputs['sources']> => {
-		if (sources.size === required.size) {
+	const loadSources = async (targets: readonly { source: string }[]) => {
+		if (directory && sources.size) {
 			return sources;
 		}
-		if (!frozen) {
+		const save = directory && !frozen;
+		if (save) {
 			await mkdir(join(directory, 'sources'), { recursive: true });
 		}
-		const selected =
-			targets && !frozen ? targets.map((target) => target.source) : required;
-		for (const hash of selected) {
+		const selected = directory
+			? [
+					...(family.distribution.static ?? []),
+					...(family.distribution.variable ?? []),
+				]
+			: targets;
+		for (const { source: hash } of selected) {
 			if (sources.has(hash)) {
 				continue;
 			}
@@ -156,25 +157,24 @@ export async function loadBuildSnapshot(
 			if (!source) {
 				throw new Error(`${id}: missing source ${hash}`);
 			}
-			const path = join(directory, 'sources', source.sha256);
-			const bytes = frozen
-				? await readFile(path)
-				: new Uint8Array(
-						await (
+			const path = directory && join(directory, 'sources', source.sha256);
+			const bytes =
+				frozen && path
+					? await readFile(path)
+					: await (
 							await request(new URL(source.downloadUrl, registryUrl), false)
-						).arrayBuffer(),
-					);
+						).bytes();
 			if (bytes.byteLength !== source.size || sha256(bytes) !== source.sha256) {
 				throw new Error(
 					`${id}: source integrity mismatch for ${source.sha256}`,
 				);
 			}
-			if (!frozen) {
+			if (path && !frozen) {
 				await writeFile(path, bytes);
 			}
 			sources.set(source.sha256, bytes);
 		}
-		if (!frozen && sources.size === required.size) {
+		if (save) {
 			// A complete snapshot is committed last; interrupted downloads are never replayed.
 			await writeFile(
 				join(directory, 'snapshot.json'),
@@ -184,5 +184,5 @@ export async function loadBuildSnapshot(
 		}
 		return sources;
 	};
-	return { ...snapshot, remote: !frozen, loadSources };
+	return { ...snapshot, loadSources };
 }
