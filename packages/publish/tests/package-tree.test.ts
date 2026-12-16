@@ -12,9 +12,9 @@ import { join } from 'node:path';
 
 import { expect, it, onTestFinished, vi } from 'vitest';
 
-import { mockPreparedRegistry } from '../../../registry/scripts/fixtures/prepared.ts';
-import { recursiveFixture } from '../../../registry/scripts/fixtures/recursive.ts';
-import { readJson, writeJson } from '../../../registry/scripts/shared.ts';
+import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
+import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
+import { readJson, writeJson } from '../../registry/src/shared.ts';
 import { packageTree } from '../src/package-tree.ts';
 import { prepareRelease } from '../src/release.ts';
 import { verifyRelease } from '../src/tarball.ts';

@@ -1,15 +1,15 @@
-import type { Context } from 'hono';
-import { HTTPException } from 'hono/http-exception';
-
 import type {
 	SourceFontMetadata,
 	VariableAxes,
-} from '../../../../shared/catalog.ts';
+} from '@fontsource-utils/registry/legacy-catalog';
+import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+import type { Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+
 import {
 	findFontPackageEntry,
 	resolveFontPackageManifest,
 } from '../../../../shared/font-package-manifest.ts';
-import type { PackageOutputManifest } from '../../../../shared/package-output.ts';
 import { getBinaryKey, getDownloadKey } from '../../../../shared/storage.ts';
 import {
 	fetchPackageFileList,

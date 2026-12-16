@@ -17,13 +17,9 @@ import {
 	packageManifest as fixtureManifest,
 	packageMetadata,
 } from '../../../api/tests/fixtures/publication.ts';
-import { mockPreparedRegistry } from '../../../registry/scripts/fixtures/prepared.ts';
-import { recursiveFixture } from '../../../registry/scripts/fixtures/recursive.ts';
-import {
-	readJson,
-	sha256,
-	writeJson,
-} from '../../../registry/scripts/shared.ts';
+import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
+import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
+import { readJson, sha256, writeJson } from '../../registry/src/shared.ts';
 import { publish } from '../src/cli.ts';
 import { prepareRelease, type ReleaseOptions } from '../src/release.ts';
 import { tarball, verifyRelease } from '../src/tarball.ts';

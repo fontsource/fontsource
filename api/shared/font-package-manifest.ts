@@ -1,6 +1,9 @@
 import { resolveFontFaces } from '@fontsource-utils/core/css';
+import type {
+	SourceFontMetadata,
+	VariableAxes,
+} from '@fontsource-utils/registry/legacy-catalog';
 
-import type { SourceFontMetadata, VariableAxes } from './catalog.ts';
 import { buildFontConfig } from './font-config.ts';
 
 interface FontEntry {

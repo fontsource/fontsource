@@ -2,11 +2,11 @@ import { join } from 'node:path';
 
 import { ApiError, getPreparedArtifact } from '@fontsource-utils/api';
 import type { FontBuildResult } from '@fontsource-utils/core';
-
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
-} from '../../../api/shared/prepared-artifacts.ts';
+} from '@fontsource-utils/registry/prepared-artifacts';
+
 import { renderStyles, writeAssets, writePackage } from './render/package.ts';
 import { forEachConcurrent, readObject, stage } from './storage.ts';
 

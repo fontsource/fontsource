@@ -1,5 +1,3 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
@@ -11,7 +9,9 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '../../registry/views.ts';
+} from '@fontsource-utils/registry/views';
+import { beforeEach, describe, expect, it } from 'vitest';
+
 import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
 
 const REVISION = '1'.repeat(40);

@@ -1,5 +1,6 @@
+import type { PublishedPackages } from '@fontsource-utils/registry/published-packages';
+
 import { logger } from '../../../../../shared/logger.ts';
-import type { PublishedPackages } from '../../../../../shared/published-packages.ts';
 import { KV_KEYS } from '../../../constants.ts';
 import { fetchPublishedPackages } from '../refresh.ts';
 import {

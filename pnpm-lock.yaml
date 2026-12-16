@@ -291,6 +291,9 @@ importers:
       '@cloudflare/vitest-plugin':
         specifier: ^1.11.3
         version: 1.11.3(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.10(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
+      '@fontsource-utils/registry':
+        specifier: workspace:*
+        version: link:../packages/registry
       '@hey-api/openapi-ts':
         specifier: 0.99.0
         version: 0.99.0(magicast@0.5.5)(typescript@6.0.3)
@@ -354,7 +357,7 @@ importers:
         version: link:../packager
       '@fontsource-utils/registry':
         specifier: workspace:*
-        version: link:../../registry
+        version: link:../registry
       '@types/node':
         specifier: catalog:node22
         version: 22.20.8
@@ -366,7 +369,7 @@ importers:
         version: 1.109.0
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.10(tsx@4.23.15)(typescript@7.0.2)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(tsx@4.23.15)(typescript@7.0.2)
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -394,7 +397,7 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(msw@3.0.10(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.10(tsx@4.23.15)(typescript@7.0.2)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(tsx@4.23.15)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -410,6 +413,9 @@ importers:
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core
+      '@fontsource-utils/registry':
+        specifier: workspace:*
+        version: link:../registry
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -428,7 +434,7 @@ importers:
         version: link:../packager
       '@fontsource-utils/registry':
         specifier: workspace:*
-        version: link:../../registry
+        version: link:../registry
       modern-tar:
         specifier: 0.8.7
         version: 0.8.7
@@ -449,47 +455,23 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.10(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
-  packages/scss:
-    devDependencies:
-      '@fontsource-variable/recursive':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/carlito':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/noto-sans-jp':
-        specifier: 5.3.2
-        version: 5.3.2
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(msw@3.0.10(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
-      sass:
-        specifier: ^1.109.0
-        version: 1.109.0
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.10(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-
-  registry:
+  packages/registry:
     dependencies:
       '@aws-sdk/client-s3':
         specifier: ^3.1189.0
         version: 3.1189.0
       '@fontsource-utils/api':
         specifier: workspace:*
-        version: link:../packages/api
+        version: link:../api
       '@fontsource-utils/core':
         specifier: workspace:*
-        version: link:../packages/core
-      '@fontsource-utils/packager':
-        specifier: workspace:*
-        version: link:../packages/packager
+        version: link:../core
       algoliasearch:
         specifier: ^5.66.0
         version: 5.66.0
+      compare-versions:
+        specifier: ^6.1.1
+        version: 6.1.1
       consola:
         specifier: ^3.1.0
         version: 3.4.2
@@ -518,6 +500,30 @@ importers:
       '@types/turndown':
         specifier: 5.0.6
         version: 5.0.6
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.10(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/scss:
+    devDependencies:
+      '@fontsource-variable/recursive':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/carlito':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/noto-sans-jp':
+        specifier: 5.3.2
+        version: 5.3.2
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(msw@3.0.10(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
+      sass:
+        specifier: ^1.109.0
+        version: 1.109.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -654,6 +660,9 @@ importers:
       '@cloudflare/vite-plugin':
         specifier: 'catalog:'
         version: 1.72.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(workerd@1.20261208.1)(wrangler@4.173.1(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.10(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2))
+      '@fontsource-utils/registry':
+        specifier: workspace:*
+        version: link:../packages/registry
       '@posthog/cli':
         specifier: 0.20.2
         version: 0.20.2
@@ -9397,32 +9406,6 @@ snapshots:
       verkit: 0.5.0
     optionalDependencies:
       '@arethetypeswrong/core': 0.18.5
-      tsx: 4.23.15
-      typescript: 7.0.2
-    transitivePeerDependencies:
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - tsrs
-      - vue-tsc
-
-  tsdown@0.23.10(tsx@4.23.15)(typescript@7.0.2):
-    dependencies:
-      cac: 7.1.1
-      defu: 6.1.7
-      empathic: 2.1.0
-      hookable: 6.1.2
-      import-without-cache: 0.4.1
-      obug: 3.0.0
-      picomatch: 4.0.7
-      rolldown: 1.5.0
-      rolldown-plugin-dts: 0.31.0(rolldown@1.5.0)(typescript@7.0.2)
-      tinyexec: 1.5.1
-      tinyglobby: 0.2.17
-      tinyps: 0.5.2
-      unconfig-core: 7.5.0
-      verkit: 0.5.0
-    optionalDependencies:
       tsx: 4.23.15
       typescript: 7.0.2
     transitivePeerDependencies:

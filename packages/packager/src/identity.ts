@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
 
-import { describePackage } from '../../../api/shared/package-metadata.ts';
-import type { PreparedArtifact } from '../../../api/shared/prepared-artifacts.ts';
-import type { RegistryFamilyDetail } from '../../../registry/views.ts';
+import { describePackage } from '@fontsource-utils/registry/package-metadata';
+import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
+import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
+
 import { packageContentHash } from './render/content.ts';
 import { digest, packageText } from './render/package.ts';
 
@@ -12,7 +13,7 @@ export async function packagerIdentity() {
 		'./render/package.ts',
 		'./render/sass.ts',
 		'./render/content.ts',
-		'../../../api/shared/package-metadata.ts',
+		import.meta.resolve('@fontsource-utils/registry/package-metadata'),
 	];
 	const sources = await Promise.all(
 		files.map((file) => readFile(new URL(file, import.meta.url))),

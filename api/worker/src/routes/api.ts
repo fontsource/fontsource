@@ -1,8 +1,8 @@
+import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
-import { RegistryIdParamSchema } from '../../../shared/registry.ts';
 import type { AppEnv } from '../env.ts';
 import { listAxisRegistry } from '../features/metadata/axis-registry/handler.ts';
 import {

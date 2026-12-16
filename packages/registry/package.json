@@ -1,0 +1,54 @@
+{
+	"name": "@fontsource-utils/registry",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./catalog": "./src/artifact-catalog.ts",
+		"./content": "./src/content.ts",
+		"./published": "./src/published.ts",
+		"./submissions": "./src/families/submissions.ts",
+		"./views": "./src/formats/views.ts",
+		"./legacy-catalog": "./src/formats/catalog.ts",
+		"./snapshot": "./src/formats/registry.ts",
+		"./prepared-artifacts": "./src/formats/prepared-artifacts.ts",
+		"./package-metadata": "./src/formats/package-metadata.ts",
+		"./published-packages": "./src/formats/published-packages.ts",
+		"./package-output": "./src/formats/package-output.ts",
+		"./artifacts": "./src/build-artifacts.ts",
+		"./inputs": "./src/build/inputs.ts",
+		"./prepared-output": "./src/build/prepared-output.ts"
+	},
+	"scripts": {
+		"compare-google-web": "node src/compare-google-web.ts",
+		"search": "node src/search.ts",
+		"artifacts": "pnpm --filter '@fontsource-utils/core' build && node src/build-artifacts.ts",
+		"archive": "pnpm --filter '@fontsource-utils/core' build && node src/archive.ts",
+		"generate": "pnpm --filter '@fontsource-utils/core' build && node src/generate.ts",
+		"test": "pnpm --filter '@fontsource-utils/core' build && vitest run",
+		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit",
+		"validate": "pnpm --filter '@fontsource-utils/core' build && node src/validate.ts",
+		"sync:font-files": "pnpm run check:font-files --write",
+		"check:font-files": "pnpm --filter '@fontsource-utils/core' build && node src/check-font-files.ts"
+	},
+	"dependencies": {
+		"@aws-sdk/client-s3": "^3.1189.0",
+		"@fontsource-utils/api": "workspace:*",
+		"@fontsource-utils/core": "workspace:*",
+		"algoliasearch": "^5.66.0",
+		"compare-versions": "^6.1.1",
+		"consola": "^3.1.0",
+		"csv-parse": "^7.0.3",
+		"fastq": "^1.20.3",
+		"ky": "2.3.0",
+		"protobufjs": "8.8.1",
+		"turndown": "7.2.5",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"@types/turndown": "5.0.6",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

@@ -1,6 +1,8 @@
+import {
+	matchesPackageScope,
+	PackageOutputSchema,
+} from '@fontsource-utils/registry/package-output';
 import { HTTPException } from 'hono/http-exception';
-
-import { matchesPackageScope, PackageOutputSchema } from './package-output.ts';
 
 interface JsDelivrPackageResponse {
 	versions?: Array<{ version: string }>;

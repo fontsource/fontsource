@@ -17,11 +17,11 @@ pnpm --filter '@fontsource-utils/registry' generate \
 pnpm --filter '@fontsource-utils/registry' validate
 ```
 
-NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `node registry/scripts/google-emoji.ts <google-fonts-checkout> registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import uses the union of that family’s numbered ranges. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
+NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `node packages/registry/src/providers/google-emoji.ts <google-fonts-checkout> registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import uses the union of that family’s numbered ranges. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
 
 Sync generates `data/families/<provider>/<id>/distribution.json` from current source files, including weights, styles and axis bundles. Google’s current subset declarations and available definitions determine its named imports and slicing. A still-available default subset keeps its priority. Custom families may specify a character selection; otherwise they use the full font.
 
-Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](./scripts/schema.ts) and [validator](./scripts/validator.ts).
+Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](../packages/registry/src/families/schema.ts) and [validator](../packages/registry/src/families/validator.ts).
 
 ## Catalog updates
 
@@ -68,7 +68,7 @@ originals. The workflow verifies the package outputs and prepares search records
 before promoting the snapshot. It checks the live revision before refreshing API
 metadata, replacing Algolia records and invalidating cached searches. These are separate
 writes: rerun `search` after a partial refresh or rollback. For a read-only
-comparison, `node registry/scripts/search.ts ../font-files/metadata > records.json`
+comparison, `node packages/registry/src/search.ts ../font-files/metadata > records.json`
 reads public stats and any exact v6 outputs but does not publish.
 
 ## Web package behavior
@@ -114,7 +114,7 @@ font-files for npm provenance. Only confirmed versions feed the next search refr
 Before promoting a package, compare an unpacked named static or variable face with the equivalent Google CSS2 response:
 
 ```sh
-pnpm --dir registry compare-google-web /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
+pnpm --dir packages/registry compare-google-web /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
 ```
 
 The optional baseline is the corresponding unpacked promoted package. Removed root CSS imports, missing Google layout tags or tables, and different axes fail the comparison. The report records both file hashes, byte sizes and cmaps for review; raw cmap differences alone do not establish family-wide glyph loss. The Google response is live: retain the report with the release candidate. Sliced bundles, shaping, browser requests and original-source fidelity require separate checks.

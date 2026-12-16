@@ -1,9 +1,9 @@
+import { PackageVersionSchema } from '@fontsource-utils/registry/published-packages';
+import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
-import { PackageVersionSchema } from '../../../shared/published-packages.ts';
-import { RegistryIdParamSchema } from '../../../shared/registry.ts';
 import { requirePackageFileList } from '../../../shared/upstream.ts';
 import { UPSTREAM_URLS } from '../constants.ts';
 import type { AppEnv } from '../env.ts';

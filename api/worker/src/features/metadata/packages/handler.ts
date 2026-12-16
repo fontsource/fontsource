@@ -1,8 +1,8 @@
+import { RegistryFamiliesSchema } from '@fontsource-utils/registry/views';
 import type { Context } from 'hono';
 import limitConcur from 'limit-concur';
 import type { z } from 'zod';
 
-import { RegistryFamiliesSchema } from '../../../../../../registry/views.ts';
 import type { AppEnv } from '../../../env.ts';
 import type {
 	FontPackageRequestSchema,

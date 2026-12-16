@@ -1,6 +1,9 @@
+import type {
+	SourceFontMetadata,
+	VariableAxes,
+} from '@fontsource-utils/registry/legacy-catalog';
 import { expect, it } from 'vitest';
 
-import type { SourceFontMetadata, VariableAxes } from '../shared/catalog.ts';
 import { resolveFontPackageManifest } from '../shared/font-package-manifest.ts';
 import {
 	staticMetadata,

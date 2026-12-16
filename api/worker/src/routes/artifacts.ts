@@ -1,13 +1,13 @@
-import { contentJson, OpenAPIRoute } from 'chanfana';
-import type { Context } from 'hono';
-import { z } from 'zod';
-
 import {
 	PreparedArtifactIdSchema,
 	PreparedArtifactParamsSchema,
 	PreparedArtifactPathSchema,
 	PreparedArtifactSchema,
-} from '../../../shared/prepared-artifacts.ts';
+} from '@fontsource-utils/registry/prepared-artifacts';
+import { contentJson, OpenAPIRoute } from 'chanfana';
+import type { Context } from 'hono';
+import { z } from 'zod';
+
 import type { AppEnv } from '../env.ts';
 import {
 	getPreparedArtifact,

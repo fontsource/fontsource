@@ -1,10 +1,6 @@
 {
 	"include": [
 		".react-router/types/**/*",
-		"../api/shared/catalog.ts",
-		"../api/shared/package-metadata.ts",
-		"../api/shared/package-output.ts",
-		"../registry/views.ts",
 		"../packages/core/src/**/*.ts",
 		"**/*.ts",
 		"**/*.tsx",

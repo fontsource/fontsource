@@ -1,7 +1,7 @@
+import { CurrentSnapshotSchema } from '@fontsource-utils/registry/snapshot';
 import type { Context } from 'hono';
 import type { z } from 'zod';
 
-import { CurrentSnapshotSchema } from '../../../../shared/registry.ts';
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { RegistryQuerySchema } from '../../schemas/registry.ts';

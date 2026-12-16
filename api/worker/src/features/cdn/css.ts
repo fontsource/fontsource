@@ -6,12 +6,12 @@ import {
 	resolveFontFaces,
 	type UrlResolver,
 } from '@fontsource-utils/core/css';
-import type { Context } from 'hono';
-
 import type {
 	SourceFontMetadata,
 	VariableAxes,
-} from '../../../../shared/catalog.ts';
+} from '@fontsource-utils/registry/legacy-catalog';
+import type { Context } from 'hono';
+
 import {
 	buildFontConfig,
 	legacyVariableSubsets,

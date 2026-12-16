@@ -9,7 +9,8 @@ COPY api/package.json ./api/package.json
 COPY packages/cli/package.json ./packages/cli/package.json
 COPY packages/core/package.json ./packages/core/package.json
 COPY packages/packager/package.json ./packages/packager/package.json
-COPY registry/package.json ./registry/package.json
+COPY packages/registry/package.json ./packages/registry/package.json
+COPY packages/api/package.json ./packages/api/package.json
 COPY packages/publish/package.json ./packages/publish/package.json
 COPY packages/scss/package.json ./packages/scss/package.json
 COPY website/package.json ./website/package.json
@@ -21,6 +22,7 @@ RUN pnpm install --frozen-lockfile
 COPY tsconfig.json ./
 COPY api ./api
 COPY packages/core ./packages/core
+COPY packages/registry/src/formats ./packages/registry/src/formats
 
 RUN pnpm --filter '@fontsource-utils/core' build
 RUN pnpm --filter 'api' container:build

@@ -1,12 +1,12 @@
-import type { Context } from 'hono';
-
-import { sha256 } from '../../../../../registry/scripts/content.ts';
+import { sha256 } from '@fontsource-utils/registry/content';
 import {
 	PreparedArtifactIdSchema,
 	PreparedArtifactSchema,
 	preparedArtifactPrefix,
-} from '../../../../shared/prepared-artifacts.ts';
-import { PreparedCatalogSchema } from '../../../../shared/registry.ts';
+} from '@fontsource-utils/registry/prepared-artifacts';
+import { PreparedCatalogSchema } from '@fontsource-utils/registry/snapshot';
+import type { Context } from 'hono';
+
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { respondWithObject } from '../../utils/cache.ts';

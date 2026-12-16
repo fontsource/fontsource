@@ -5,11 +5,10 @@ package layout. The CLI bundles it at build time. Other workspace tools use its
 TypeScript exports directly. Pin the Fontsource commit, not the placeholder
 workspace version, when reproducing a build.
 
-Use the root `pnpm install --frozen-lockfile`. For a focused checkout, include
-both schema owners (`registry/views.ts` and `api/shared/`) in the install:
+Use the root `pnpm install --frozen-lockfile`. For a focused checkout:
 
 ```sh
-pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
+pnpm --filter '@fontsource-utils/packager...' install --frozen-lockfile
 pnpm --dir packages/packager typecheck
 ```
 

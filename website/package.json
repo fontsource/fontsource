@@ -60,6 +60,7 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
+		"@fontsource-utils/registry": "workspace:*",
 		"@babel/core": "^8.1.5",
 		"@cloudflare/vite-plugin": "catalog:",
 		"@posthog/cli": "0.20.2",

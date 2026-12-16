@@ -13,11 +13,11 @@ import {
 	loadArtifactCatalog,
 } from '@fontsource-utils/registry/catalog';
 import { compareStrings } from '@fontsource-utils/registry/content';
-import { prepareRegistryPackages } from '@fontsource-utils/registry/prepared';
 import { IdSchema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
 
 import { loadBaseline } from './baseline.ts';
+import { prepareRegistryPackages } from './prepared-packages.ts';
 import { npmPackage } from './publish.ts';
 import {
 	type PendingPackage,

@@ -5,18 +5,18 @@ import { isDeepStrictEqual } from 'node:util';
 
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { renderCSSAssets } from '@fontsource-utils/core/css';
-
 import {
 	describePackage,
 	type PackageMetadata,
-} from '../../../../api/shared/package-metadata.ts';
+} from '@fontsource-utils/registry/package-metadata';
 import {
 	matchesPackageScope,
 	type PackageOutputManifest,
 	PackageOutputSchema,
-} from '../../../../api/shared/package-output.ts';
-import type { PreparedArtifact } from '../../../../api/shared/prepared-artifacts.ts';
-import type { RegistryFamilyDetail } from '../../../../registry/views.ts';
+} from '@fontsource-utils/registry/package-output';
+import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
+import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
+
 import { packageSass } from './sass.ts';
 
 export const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
