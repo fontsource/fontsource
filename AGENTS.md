@@ -68,6 +68,7 @@ Publish, deploy, release, upload, and version operations exist for CI and mainta
 - Follow the existing React Router, Vite, MDX, Mantine, CSS module, and Cloudflare Worker conventions in `website`.
 - Keep routes, docs layout, `website/docs/**/meta.json`, metadata, cache headers, and loader behavior stable unless the task changes them.
 - For docs-only changes under `website/docs`, avoid duplicating setup text that already lives in README files.
+- Before adding or changing website UI, check [Storybook](website/README.md#component-workbench) for existing components and patterns. Start at **Welcome** and use the relevant comparisons and page examples to review changes in both themes at narrow and wide widths.
 - For UI changes, inspect rendered behavior or at least run `cd website && pnpm build` or `pnpm typecheck` when practical.
 - Keep accessibility, responsive states, loading states, empty/error states, and existing design language in mind.
 

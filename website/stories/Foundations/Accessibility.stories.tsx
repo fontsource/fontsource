@@ -15,8 +15,9 @@ import { AxisField } from '@/design-system/controls/AxisField';
 import { IconAction } from '@/design-system/controls/IconAction';
 import { SearchField } from '@/design-system/controls/SearchField';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
+import { guide } from './guide';
 
-const meta = { parameters: { layout: 'padded' } } satisfies Meta;
+const meta = { ...guide } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
