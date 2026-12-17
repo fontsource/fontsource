@@ -1,3 +1,4 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
 import {
 	buildFont,
 	convertFont,
@@ -11,10 +12,7 @@ import {
 import { generateCSS, type UrlResolver } from '@fontsource-utils/core/css';
 
 import { processWithConcurrency } from '@/utils/processWithConcurrency';
-import {
-	createRegistryCodepointMatcher,
-	formatCodepoint,
-} from '@/utils/registry';
+import { formatCodepoint } from '@/utils/registry';
 import { createZip } from '@/utils/zip';
 import { resolveConversionArtifacts } from './artifacts';
 import {
@@ -196,26 +194,27 @@ async function buildTarget(
 	};
 }
 
-function coverageNotice(
-	file: File,
-	points: number[],
-	supports: (point: number) => boolean,
-	exact: boolean,
-) {
-	// A large character set only needs a count, never an array of missing glyphs.
-	let count = 0;
-	const examples: string[] = [];
+function* visibleCharacters(points: UnicodeSet) {
 	for (const point of points) {
-		if (supports(point)) {
-			continue;
-		}
-		count++;
-		if (exact && count <= 8) {
-			examples.push(formatCodepoint(point));
+		if (!/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point))) {
+			yield point;
 		}
 	}
+}
+
+function coverageNotice(file: File, missing: UnicodeSet, exact: boolean) {
+	const count = missing.size;
 	if (!count) {
 		return;
+	}
+	const examples: string[] = [];
+	if (exact) {
+		for (const point of missing) {
+			examples.push(formatCodepoint(point));
+			if (examples.length === 8) {
+				break;
+			}
+		}
 	}
 	const sample = exact
 		? ` (${examples.join(', ')}${count > 8 ? ', …' : ''})`
@@ -241,14 +240,14 @@ export async function runPackageBuild(
 	const formats = (['woff2', 'woff'] as const).filter(
 		(format) => output.formats[format],
 	);
-	const { characters, codepoints } = await resolveCharacters(output.characters);
+	const codepoints = await resolveCharacters(output.characters);
 	// Spacing and control characters still go into a valid subset, but a
 	// space shared with an unsupported script isn't a usable export.
-	const visiblePoints = codepoints.filter(
-		(point) => !/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point)),
-	);
+	const visible =
+		codepoints === 'all'
+			? undefined
+			: new UnicodeSet(visibleCharacters(codepoints));
 	const exact = output.characters.mode === 'text';
-	const pointsToCheck = exact ? codepoints : visiblePoints;
 	const resolver: UrlResolver = ({ source }) =>
 		webfontUrl(output.path, source.filename);
 	const cssOptions = { display: output.display, resolver };
@@ -280,21 +279,18 @@ export async function runPackageBuild(
 				const familyArtifacts: FontArtifact[] = [];
 
 				try {
-					if (characters !== 'all') {
+					if (visible && codepoints !== 'all') {
 						const familyNotices: string[] = [];
 						for (const source of family.sources) {
-							const supports = createRegistryCodepointMatcher(
-								source.inspection,
-							);
-							if (!visiblePoints.some(supports)) {
+							const covered = new UnicodeSet(source.inspection.unicodeRanges);
+							if (visible.isDisjointFrom(covered)) {
 								errors[family.id] =
 									`${source.file.name} doesn’t support any visible characters in your selection. Choose another character set or enter different text.`;
 								return [];
 							}
 							const notice = coverageNotice(
 								source.file,
-								pointsToCheck,
-								supports,
+								(exact ? codepoints : visible).difference(covered),
 								exact,
 							);
 							if (notice) {
@@ -311,7 +307,8 @@ export async function runPackageBuild(
 					const config: FontBuildConfig = {
 						id: family.id,
 						family: family.name,
-						characters,
+						characters:
+							codepoints === 'all' ? 'all' : [{ subset: 'custom', codepoints }],
 						formats,
 						featureSettings,
 						targets,

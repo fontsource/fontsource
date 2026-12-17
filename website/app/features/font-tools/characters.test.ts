@@ -185,6 +185,21 @@ describe('font exports', () => {
 		expect(css).not.toContain('.specimen');
 	});
 
+	it('reports distinct missing characters in code point order', async () => {
+		const source = await readSource(ctx, 'abel-latin-400-normal.woff2');
+		const { notices } = await runPackageBuild(
+			groupFamilies([source]),
+			{
+				...defaultOutput('optimizer'),
+				characters: { mode: 'text', subsets: [], text: 'A😀字😀' },
+			},
+			job,
+		);
+		expect(notices[0]).toContain(
+			'2 characters in your selection (U+5B57, U+1F600)',
+		);
+	});
+
 	it('does not offer an empty export when only spaces are supported', async () => {
 		const source = await readSource(ctx, 'abel-latin-400-normal.woff2');
 		const { errors, artifacts } = await runPackageBuild(
@@ -250,27 +265,26 @@ describe('font exports', () => {
 });
 
 describe('optimizer character selection', () => {
-	it('combines character sets without repeating shared characters', async () => {
-		const { codepoints } = await resolveCharacters({
+	it('combines selected character sets', async () => {
+		const codepoints = await resolveCharacters({
 			mode: 'subsets',
 			subsets: ['latin', 'greek'],
 			text: '',
 		});
-		expect(codepoints).toContain(0x41);
-		expect(codepoints).toContain(0x391);
-		expect(new Set(codepoints).size).toBe(codepoints.length);
+		if (codepoints === 'all') {
+			throw new Error('Expected a subset');
+		}
+		expect(codepoints.has(0x41)).toBe(true);
+		expect(codepoints.has(0x391)).toBe(true);
 	});
 
 	it('retains supplementary and combining characters and rejects empty selections', async () => {
-		expect(
-			(
-				await resolveCharacters({
-					mode: 'text',
-					subsets: [],
-					text: 'A😀e\u0301A\r\n\t',
-				})
-			).codepoints,
-		).toEqual([65, 101, 769, 0x1f600]);
+		const points = await resolveCharacters({
+			mode: 'text',
+			subsets: [],
+			text: 'A😀e\u0301A\r\n\t',
+		});
+		expect([...points]).toEqual([65, 101, 769, 0x1f600]);
 		await expect(
 			resolveCharacters({ mode: 'text', subsets: [], text: ' \n' }),
 		).rejects.toThrow('Enter the text');
@@ -278,8 +292,7 @@ describe('optimizer character selection', () => {
 			resolveCharacters({ mode: 'subsets', subsets: [], text: '' }),
 		).rejects.toThrow('Choose at least one');
 		expect(
-			(await resolveCharacters({ mode: 'all', subsets: [], text: '' }))
-				.characters,
+			await resolveCharacters({ mode: 'all', subsets: [], text: '' }),
 		).toBe('all');
 	});
 });

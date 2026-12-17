@@ -1,6 +1,5 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
-import type { FontBuildCharacters } from '@fontsource-utils/core';
 
 import { subsetToLanguage } from '@/utils/language/subsets';
 import { type CharacterSelection, characterSelectionError } from './model';
@@ -37,26 +36,20 @@ export const characterSetOptions = [
 	},
 ];
 
-export const resolveCharacters = async (
+export async function resolveCharacters(
 	selection: CharacterSelection,
-): Promise<{ characters: FontBuildCharacters; codepoints: number[] }> => {
+): Promise<UnicodeSet | 'all'> {
 	if (selection.mode === 'all') {
-		return { characters: 'all', codepoints: [] };
+		return 'all';
 	}
 	const problem = characterSelectionError(selection);
 	if (problem) {
 		throw new Error(problem);
 	}
-	const codepoints =
-		selection.mode === 'text'
-			? new UnicodeSet(textCodepoints(selection.text))
-			: await subsetCodepoints(selection.subsets);
-
-	return {
-		codepoints: [...codepoints],
-		characters: [{ subset: 'custom', codepoints }],
-	};
-};
+	return selection.mode === 'text'
+		? textCodepoints(selection.text)
+		: subsetCodepoints(selection.subsets);
+}
 
 async function subsetCodepoints(subsets: string[]) {
 	const sets = await Promise.all(

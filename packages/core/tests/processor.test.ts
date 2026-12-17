@@ -138,11 +138,14 @@ describe('buildFont integration with real fixtures', () => {
 		const result = await build({
 			family: 'Abel',
 			characters: [
-				{ subset: 'latin', codepoints: [34, [32, 33], 32, 0x10ffff] },
-				{ subset: 'missing', codepoints: [0x10ffff] },
-				{ subset: 'japanese', codepoints: [65, 66] },
-				{ subset: 'japanese', sliceIndex: 1, codepoints: [65] },
-				{ subset: 'japanese', sliceIndex: 2, codepoints: [66] },
+				{
+					subset: 'latin',
+					codepoints: new UnicodeSet([34, [32, 33], 32, 0x10ffff]),
+				},
+				{ subset: 'missing', codepoints: new UnicodeSet(0x10ffff) },
+				{ subset: 'japanese', codepoints: new UnicodeSet('AB') },
+				{ subset: 'japanese', sliceIndex: 1, codepoints: new UnicodeSet('A') },
+				{ subset: 'japanese', sliceIndex: 2, codepoints: new UnicodeSet('B') },
 			],
 			targets: [{ type: 'static', source, weight: 400, style: 'normal' }],
 		});
@@ -153,10 +156,17 @@ describe('buildFont integration with real fixtures', () => {
 			family: 'Example',
 			includeRemainingCharacters: true,
 			characters: [
-				{ subset: 'latin', codepoints: [[67, 0x2212], [32, 65], 33] },
+				{
+					subset: 'latin',
+					codepoints: new UnicodeSet([[67, 0x2212], [32, 65], 33]),
+				},
 				// The standalone import includes B, but the web slice does not.
 				{ subset: 'symbols', codepoints: new UnicodeSet('AB') },
-				{ subset: 'symbols', sliceIndex: 1, codepoints: [0x10ffff] },
+				{
+					subset: 'symbols',
+					sliceIndex: 1,
+					codepoints: new UnicodeSet(0x10ffff),
+				},
 			],
 			targets: [
 				{
@@ -200,7 +210,7 @@ describe('buildFont integration with real fixtures', () => {
 		};
 		const result = await build({
 			family: 'Recursive',
-			characters: [{ subset: 'latin', codepoints: [32, 33, 34] }],
+			characters: [{ subset: 'latin', codepoints: UnicodeSet.range(32, 34) }],
 			targets: [
 				{ type: 'variable', source, style: 'italic', axisKey: 'wght', axes },
 				{ type: 'variable', source, style: 'normal', axisKey: 'full', axes },
@@ -256,7 +266,7 @@ describe('buildFont integration with real fixtures', () => {
 	it('rejects unavailable ranges and reports narrowed defaults correctly', async () => {
 		const config: FontBuildConfig = {
 			family: 'Recursive',
-			characters: [{ subset: 'latin', codepoints: [65] }],
+			characters: [{ subset: 'latin', codepoints: new UnicodeSet('A') }],
 			targets: [
 				{
 					type: 'variable',
@@ -289,7 +299,7 @@ describe('buildFont integration with real fixtures', () => {
 	it('builds WOFF2 directly from CFF outlines', async () => {
 		const result = await build({
 			family: 'Synthetic CFF',
-			characters: [{ subset: 'latin', codepoints: [65] }],
+			characters: [{ subset: 'latin', codepoints: new UnicodeSet('A') }],
 			targets: [
 				{
 					type: 'static',
