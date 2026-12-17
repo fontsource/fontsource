@@ -1,0 +1,1 @@
+Letterwell Infant follows the print handwriting that children practise when they first learn to write. Rounded slab serifs help tell capital I, lowercase l and the number 1 apart, and both a and g have a single storey.

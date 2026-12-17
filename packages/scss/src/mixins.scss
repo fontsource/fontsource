@@ -17,6 +17,38 @@ $axes: null !default;
 
 $-standard-axes: (wght, wdth, slnt, opsz);
 
+// V6 selects a real CSS entrypoint, not a guessed product of axes and subsets.
+@mixin entrypoint($metadata: $metadata, $name: 'index.css', $directory: $directory, $family: $family, $display: swap) {
+  $indices: map.get($metadata, entrypoints, $name);
+  @if not $indices { @error 'Unknown Fontsource entrypoint: #{$name}'; }
+  $variable: map.get($metadata, variable);
+  $scope: '@fontsource';
+  $suffix: '';
+  $format: 'woff2';
+  @if $variable {
+    $scope: '@fontsource-variable';
+    @if string.slice(map.get($metadata, family), -9) != ' Variable' {
+      $suffix: ' Variable';
+    }
+    $format: 'woff2-variations';
+  }
+  $directory: $directory or '#{$scope}/#{map.get($metadata, id)}/files';
+  $family: $family or map.get($metadata, family) + $suffix;
+  @each $index in $indices {
+    $face: list.nth(map.get($metadata, faces), $index + 1);
+    $source: list.nth(map.get($face, sources), 1);
+    @font-face {
+      font-family: string.quote($family);
+      font-style: #{map.get($face, style)};
+      font-weight: #{map.get($face, weight)};
+      font-display: $display;
+      @if map.get($face, stretch) { font-stretch: #{map.get($face, stretch)}; }
+      @if map.get($face, unicodeRange) != '' { unicode-range: #{map.get($face, unicodeRange)}; }
+      src: url('#{$directory}/#{map.get($source, filename)}') format($format);
+    }
+  }
+}
+
 @function -normalize-axis($axis) {
 	@return string.to-lower-case($axis);
 }
@@ -77,6 +109,10 @@ $-standard-axes: (wght, wdth, slnt, opsz);
 ) {
 	@if $metadata == null or meta.type-of($metadata) != map {
 		@error '$metadata is a required variable and must be a map for the Fontsource mixin.';
+	}
+
+	@if map.has-key($metadata, entrypoints) {
+		@error 'Fontsource v6 requires the entrypoint mixin. Use @include fs.entrypoint($metadata, "index.css");';
 	}
 
 	$isVariable: map.get($metadata, axes) != null;

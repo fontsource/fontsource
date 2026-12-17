@@ -1,30 +1,101 @@
-# Fontsource Utils Publish
+# Publish font packages
 
-This CLI is used to publish the Fontsource packages to NPM. It is not intended for use by end users.
+`@fontsource-utils/publish` is a private workspace. Pin the reviewed Fontsource
+commit for the publisher, [packager](../packager/README.md) and [registry](../../registry/README.md)
+together. The workspace version is not an npm release. The v5 binary and `/hash`
+export remain available in the published `0.6.1` pinned by font-files.
 
-Commonly used publishers cannot publish the sheer quantity of packages that Fontsource has, thus a custom solution is required. This package does not take feature requests unless it directly relates to Fontsource.
+Run from the Fontsource root after `pnpm install --frozen-lockfile` and
+`pnpm build:packages`.
 
-## Getting Started
-
-```bash
-# Install dependencies
-npm install @fontsource-utils/publish
-
-# Run the CLI and generate initial config
-npx @fontsource-utils/publish init
+```sh
+pnpm fonts:publish --dry-run --font-files ../font-files --fonts recursive,abel
 ```
 
-# How It Works
+The default is a real prerelease (`6.0.0-rc.N`); omit `--fonts` for all eligible
+families. The [manual workflow](../../.github/workflows/font-release.yml) only runs
+this dry run. It checks the stable font-files index and stamped descriptors,
+pins registry inputs, and packs changed scopes only. If the index contains a
+placeholder such as `0.0.0-stage`, rerun `bun run published --pending` in a clean
+v5 font-files checkout and review the verified versions before updating the index.
+Text-only proposal review does not require an index.
 
-1. Hash npm's publishable file list, including font binaries, paths, and package metadata. Only `version` and `publishHash` are excluded from change detection.
-2. Set the selected version and hash, then pack once without lifecycle scripts. These are already-generated font packages.
-3. Publish the tarball. A successful npm exit records the new baseline without a registry lookup. If npm fails, accept an already-published version only when its integrity matches the tarball.
-4. Commit successful package directories. Failed packages retain their previous version and hash, and the command exits unsuccessfully.
+[Catalog Update](../../registry/README.md#publish-font-packages) can also call this
+dry run after refreshing discovery. It passes `--expect-revision <sha>` to reject
+a different live snapshot before packing. This is a check, not an override. If a
+pinned artifact is missing after a processor change, finish the matching artifact
+build rather than using an older preview. Review the `font-release-attempt-N`
+artifact for the successful run attempt.
 
-To skip a package even during forced releases, set `"exclude": ["@fontsource/chiron-sung-hk"]` in `font-publish.json`. Entries match exact npm package names, not directories or family IDs; the variable package is unaffected.
+For a dry run with changes, download `package-review.bundle` and run these commands
+in a font-files clone. The commit shows package replacements and inventories from
+the verified tarballs, not a second build. It is for review only: do not merge it.
+The published index and font list stay unchanged until confirmation.
 
-For main-repository release orchestration, use `publish <version> --yes --no-git --report <path>`. The JSON report contains `published` package records and `failed` records, including partial failures. Keep it outside package directories. The workflow owns committing the verified directories; no GitHub token is required with `--no-git`.
+```sh
+git fetch origin main
+git fetch ./package-review.bundle package-review
+git diff FETCH_HEAD^ FETCH_HEAD -- fonts/google/abel/package.json
+```
 
-The 0.5.x publisher uses SHA-256 rather than the 16-character hashes stored by 0.4.x. When upgrading an existing repository, the first normal patch release selects every eligible package with a legacy hash. If a catalog-wide release is intentional, no conversion or `--force` is needed: each verified publish records its new baseline. Run `changed` first to see the selection. Do not stamp local hashes onto unpublished changes just to suppress that first release.
+Review `release/manifest.json` for exclusions, unchanged packages, versions
+and destinations. The exact npm
+archives are in `release/tarballs/{static,variable}`. Use a new `--out` for each run.
 
-`from-package` retries an explicitly selected version; it never overwrites a different npm payload.
+```sh
+# Verify the archives offline. Optionally recover package text and inventories.
+pnpm fonts:publish --dry-run --from release --offline --out reviewed
+# Or try a local CLI build without contacting npm or the registry.
+pnpm fonts:publish --dry-run --font-files ../font-files --packages dist --offline --out local
+```
+
+Local inputs cannot authorize publication. Local dry runs accept a missing
+publication index but validate it if present.
+
+## Publish approved archives
+
+Obtain the selection SHA-256 independently from the trusted registry dry run. Approve
+the manifest SHA-256 after reviewing the archives. The first binds the inputs,
+content and versions; the second also binds every archive's SHA-512. Neither
+hash alone establishes provenance. Never take approvals from an untrusted upload.
+
+```sh
+pnpm fonts:publish --from release --channel rc \
+  --approve-selection "$selection_sha256" --approve-release "$release_sha256"
+```
+
+Run authorized publication in **fontsource/font-files** CI with a reviewed
+Fontsource tooling checkout. The CI repository must match the npm package
+repository for provenance. This requires OIDC and npm access to both scopes.
+RCs use `rc`.
+For stable versions, run a new dry run with `--channel stable`, obtain fresh
+approvals and use `--channel stable --allow-stable` to publish under `staged`.
+Moving `latest` is separate. Nothing here commits, pushes or updates an index.
+
+For interrupted or partial uploads, repeat the same approved invocation with the
+same directory. It checks npm before sending anything for each version and again
+after an upload, even on error. Matching bytes are skipped, different bytes are
+never replaced, and one failed scope does not block its sibling. Only a completed
+attempt writes `publication.json`, including verified names and any failures.
+
+## Review and adopt packages
+
+To review the generated text in font-files layout, run these commands from the
+same tooling checkout. These operations are offline and use new directories:
+
+```sh
+node packages/publish/src/package-tree.ts --font-files ../font-files --from dist --out review
+node packages/publish/src/package-tree.ts --font-files ../font-files --export --from review --out exported
+```
+
+Export verifies package text and inventories without fetching fonts. Omit
+`--from` on export to select confirmed v6 scopes in a mixed checkout.
+Only `package-tree.ts --release` stages replacements from a verified stable
+publication, never from the proposed text. It checks the approved baseline,
+sealed bytes, npm `latest` and exact API output. Follow the [font-files cutover
+and rollback instructions](https://github.com/fontsource/font-files/blob/main/V6.md)
+to adopt confirmed directories, inventories and both JSON indexes together.
+
+If confirmation is partial, retry the same release against the same frozen
+checkout into a fresh directory before adopting anything. Adopting a subset
+ends that approval: deferred scopes need fresh review against the changed baseline.

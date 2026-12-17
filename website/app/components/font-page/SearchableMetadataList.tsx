@@ -1,7 +1,7 @@
-import { VisuallyHidden } from '@mantine/core';
 import { type Key, type ReactNode, useMemo, useState } from 'react';
 
-import { IconSearch } from '@/components/icons';
+import { SearchField } from '@/design-system/controls/SearchField';
+import { Feedback } from '@/design-system/patterns/Feedback';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './SearchableMetadataList.module.css';
 
@@ -46,19 +46,15 @@ const SearchableMetadataList = <T,>({
 	return (
 		<div className={classes.root}>
 			{items.length > searchThreshold && (
-				<label htmlFor={searchId} className={classes.search}>
-					<IconSearch aria-hidden height={16} />
-					<VisuallyHidden>{searchLabel}</VisuallyHidden>
-					<input
-						id={searchId}
-						type="search"
-						autoComplete="off"
-						placeholder={`Search ${items.length.toLocaleString('en')} ${itemName.plural}`}
-						value={query}
-						aria-controls={listId}
-						onChange={(event) => setQuery(event.currentTarget.value)}
-					/>
-				</label>
+				<SearchField
+					id={searchId}
+					label={searchLabel}
+					className={classes.search}
+					placeholder={`Search ${items.length.toLocaleString('en')} ${itemName.plural}`}
+					value={query}
+					aria-controls={listId}
+					onChange={setQuery}
+				/>
 			)}
 
 			{query && filteredItems.length > 0 && (
@@ -75,9 +71,9 @@ const SearchableMetadataList = <T,>({
 					))}
 				</ul>
 			) : (
-				<p id={listId} className={classes.empty} role="status">
+				<Feedback id={listId}>
 					{emptyLabel} “{query}”.
-				</p>
+				</Feedback>
 			)}
 		</div>
 	);

@@ -1,42 +1,18 @@
 {
-	/* Visit https://aka.ms/tsconfig.json to read more about this file */
-	"include": [
-		"src/**/*.ts",
-		"src/**/*.json",
-		"tests/**/*.ts",
-		"tests/**/*.json",
-		"vitest.config.ts"
-	],
 	"compilerOptions": {
-		/* Projects */
-		//"incremental": true,
-		"composite": true,
-
-		/* Language and Environment */
 		"target": "esnext",
-		"useDefineForClassFields": true,
-
-		/* Modules */
+		"lib": ["es2025", "dom"],
 		"module": "preserve",
 		"moduleResolution": "bundler",
-		"resolveJsonModule": true,
-
-		/* Interop Constraints */
-		"allowSyntheticDefaultImports": true,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
-
-		/* Type Checking */
 		"strict": true,
-		"types": ["vitest/importMeta", "node"],
-		"isolatedModules": true,
+		"noEmit": true,
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,
-		"noImplicitReturns": true,
-		"noFallthroughCasesInSwitch": true,
-
-		/* Completeness */
-		"skipLibCheck": true // Skip type checking all .d.ts files.
+		"allowImportingTsExtensions": true,
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true,
+		"skipLibCheck": true,
+		"types": ["node"]
 	},
-	"$schema": "https://json.schemastore.org/tsconfig"
+	"include": ["src", "tests"]
 }

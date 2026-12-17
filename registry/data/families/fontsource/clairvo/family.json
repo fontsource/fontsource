@@ -1,0 +1,57 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "John Hudson",
+	"family": "Clairvo",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright 2021 The Clairvo Project Authors (https://github.com/TiroTypeworks/Clairvo); Copyright 2020 The Castoro Project Authors (https://github.com/TiroTypeworks/Castoro)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/TiroTypeworks/Clairvo/e867009ad56f428430785f93038b46836821b705/OFL.txt"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/TiroTypeworks/Clairvo",
+		"revision": "e867009ad56f428430785f93038b46836821b705"
+	},
+	"provenance": {
+		"directory": "sources/clairvo",
+		"repository": "fontsource/font-files",
+		"revision": "1d2b91835e60cb4731165fe70b29f9a9301826ca",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-15",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 12,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.01",
+				"glyphs": 18,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+25CC",
+				"weight": 400
+			},
+			"path": "sources/clairvo/files/Clairvo-Regular.ttf",
+			"sha256": "bb231c1579abaa1667ba368e55a4daddd243a815a6b261821d335fe89f30bfed",
+			"size": 5132,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

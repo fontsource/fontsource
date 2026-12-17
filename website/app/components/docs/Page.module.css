@@ -46,11 +46,6 @@
 	}
 }
 
-.article :global(.shiki) {
-	max-width: 100%;
-	overflow-x: auto;
-}
-
 .article :global(.docs-guide-directory) {
 	display: grid;
 	gap: 40px;

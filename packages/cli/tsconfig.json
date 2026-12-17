@@ -1,8 +1,8 @@
 {
-	"include": ["src", "version.ts"],
+	"include": ["src"],
 	"compilerOptions": {
 		"target": "esnext",
-		"lib": ["es2023"],
+		"lib": ["es2023", "dom"],
 		"moduleDetection": "force",
 		"module": "preserve",
 		"moduleResolution": "bundler",

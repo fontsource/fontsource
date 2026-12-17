@@ -1,0 +1,1 @@
+Giphurs is a sans serif for everyday text. Its designer paid particular attention to distinguishing the capital I from lowercase l, and drew upright and italic forms across a weight range from 100 to 1000.

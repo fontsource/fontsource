@@ -1,0 +1,179 @@
+.dependentFields,
+.fields {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--mantine-spacing-md);
+}
+
+.dependentFields {
+	margin-inline-start: calc(var(--mantine-spacing-sm) + 20px);
+}
+
+.fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.fieldset legend {
+	padding: 0;
+	margin-bottom: 8px;
+	color: inherit;
+	font-size: 1rem;
+	font-weight: 650;
+	line-height: 1.25;
+}
+
+.choices {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	margin-top: 4px;
+	gap: 2px;
+
+	:global(.mantine-Radio-body),
+	:global(.mantine-Checkbox-body) {
+		position: relative;
+		padding-inline: 10px;
+		border-radius: var(--mantine-radius-sm);
+		align-items: center;
+
+		&:has(input:checked) {
+			background: var(--fs-selection);
+			label {
+				font-weight: 600;
+			}
+		}
+
+		&:has(input:focus-visible) {
+			outline: var(--fs-focus-ring);
+			outline-offset: -2px;
+		}
+
+		&:has(input:disabled) label {
+			cursor: not-allowed;
+		}
+	}
+
+	@media (hover: hover) {
+		:global(.mantine-Radio-body),
+		:global(.mantine-Checkbox-body) {
+			&:has(input:enabled:not(:checked)):hover {
+				background: color-mix(in srgb, var(--fs-muted) 8%, transparent);
+			}
+		}
+	}
+
+	:global(.mantine-Radio-root) + :global(.mantine-Radio-root) {
+		margin-top: 2px;
+	}
+
+	:global(.mantine-Radio-labelWrapper),
+	:global(.mantine-Checkbox-labelWrapper) {
+		min-width: 0;
+		flex: 1;
+	}
+	label {
+		display: flex;
+		align-items: center;
+		min-height: 40px;
+		line-height: 1.4;
+		font-size: 0.9375rem;
+		cursor: pointer;
+
+		/* Extend the label across the row, including the format description. */
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+		}
+	}
+
+	:global(.mantine-Radio-inner),
+	:global(.mantine-Checkbox-inner) {
+		z-index: 1;
+		input:enabled {
+			cursor: pointer;
+		}
+	}
+	:global(.mantine-Checkbox-labelWrapper) {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 12px;
+		label {
+			flex: 1 0 auto;
+		}
+	}
+	:global(.mantine-Checkbox-description) {
+		min-width: 0;
+		margin-inline-start: auto;
+		text-align: end;
+		padding: 0;
+		font-size: 0.875rem;
+	}
+}
+
+.chips legend {
+	margin-bottom: 10px;
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.chips > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+}
+
+.selectionHelp {
+	max-width: 62ch;
+	color: var(--fs-muted);
+	font-size: 14px;
+	line-height: 1.5;
+	margin: -3px 0 10px;
+}
+
+.chips label {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: var(--fs-target-size);
+	padding: 8px 11px;
+	border: 1px solid var(--fs-line);
+	border-radius: 4px;
+	font-size: 14px;
+	line-height: 1.3;
+	cursor: pointer;
+}
+
+.chips label:has(input:checked) {
+	border-color: var(--fs-accent);
+	background: var(--fs-selection);
+}
+
+.chips input {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: var(--mantine-color-purple-0);
+}
+
+.chips input:disabled {
+	cursor: not-allowed;
+}
+
+.chips label:has(input:disabled) {
+	cursor: default;
+}
+
+.chips input:focus-visible {
+	outline: 2px solid var(--fs-accent);
+	outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+	.choices label {
+		min-height: var(--fs-target-size);
+	}
+}

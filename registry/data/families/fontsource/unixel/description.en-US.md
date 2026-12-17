@@ -1,0 +1,1 @@
+Mohammad Darvishi drew unixel for Persian text on a pixel grid. The strokes take their direction from Arabic calligraphy, giving joined letters a flowing outline despite the square steps. The design works best for unvocalized text, as stacked vowel marks can overlap.

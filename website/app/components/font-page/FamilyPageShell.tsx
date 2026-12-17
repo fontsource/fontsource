@@ -9,6 +9,7 @@ import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
 	getDefaultRegistryPreviewSource,
+	getFamilyWeightLabel,
 	getFontFamilyStack,
 	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
@@ -26,9 +27,21 @@ interface FontPageLocationState {
 	fontResults?: string;
 }
 
+function familyNavigation(
+	{ state, key }: ReturnType<typeof useLocation>,
+	fromPreview: boolean,
+) {
+	return {
+		fontResults: state?.fontResults,
+		previewLanguageId: state?.previewLanguageId,
+		searchKey: state?.searchKey,
+		previewKey: fromPreview ? key : state?.previewKey,
+	};
+}
+
 interface FamilyPageShellProps {
 	metadata: FontPageMetadata;
-	registry: RegistryFamily;
+	registry?: RegistryFamily;
 	tabsValue: FamilyTab;
 	children: React.ReactNode;
 }
@@ -45,12 +58,11 @@ export const FamilyIdentity = ({
 	registry,
 }: {
 	metadata: FontPageMetadata;
-	registry: RegistryFamily;
+	registry?: RegistryFamily;
 }) => {
-	const source = getDefaultRegistryPreviewSource(registry);
+	const source = registry && getDefaultRegistryPreviewSource(registry);
 	const category = formatFontLabel(metadata.category);
-	const weightLabel = `${metadata.weights.length} ${metadata.weights.length === 1 ? 'weight' : 'weights'}`;
-	const classification = registry.classifications[0]
+	const classification = registry?.classifications[0]
 		? formatFontLabel(registry.classifications[0])
 		: category;
 
@@ -65,12 +77,12 @@ export const FamilyIdentity = ({
 	const fontFamily =
 		previewFamily &&
 		getFontFamilyStack({ ...metadata, family: previewFamily }, false, {
-			previewContext: registry.previewContext ?? {
+			previewContext: registry?.previewContext ?? {
 				fallbackFamilies: ['system-ui'],
 			},
 		});
 
-	const titleText = registry.displayName ?? metadata.family;
+	const titleText = registry?.displayName ?? metadata.family;
 	const { fontStyle, fontWeight } = getRegistrySourcePreviewStyle(source);
 
 	const title = (
@@ -107,7 +119,7 @@ export const FamilyIdentity = ({
 			<div className={classes.compactMetadata}>
 				<span>{classification}</span>
 				<span>{metadata.variable ? 'Variable' : 'Static'}</span>
-				<span>{weightLabel}</span>
+				<span>{getFamilyWeightLabel(metadata, source?.weight)}</span>
 			</div>
 		</div>
 	);
@@ -119,7 +131,7 @@ export const FamilyActions = ({
 	showGetFont = true,
 }: {
 	metadata: FontPageMetadata;
-	registry: RegistryFamily;
+	registry?: RegistryFamily;
 	showGetFont?: boolean;
 }) => {
 	const location = useLocation();
@@ -134,18 +146,23 @@ export const FamilyActions = ({
 	return (
 		<Group className={classes.actions} gap="sm" wrap="wrap">
 			<div className={classes.utilityActions}>
-				<FavoriteButton font={fontSummary} withLabel={false} />
+				<FavoriteButton font={fontSummary} />
 				<AddToCollectionMenu font={fontSummary} />
 			</div>
-			<ProjectAddButton
-				displayName={registry.displayName ?? metadata.family}
-				familyId={metadata.id}
-			/>
+			{registry && (
+				<ProjectAddButton
+					displayName={registry.displayName ?? metadata.family}
+					familyId={metadata.id}
+				/>
+			)}
 			{showGetFont && (
 				<Link
 					className={classes.getFont}
 					to={`/fonts/${metadata.id}/use`}
-					state={location.state}
+					state={familyNavigation(
+						location,
+						location.pathname === `/fonts/${metadata.id}`,
+					)}
 				>
 					<IconDownload aria-hidden height={18} stroke="currentColor" />
 					Get font
@@ -179,7 +196,7 @@ export const FamilyTabs = ({
 					<NavLink
 						key={tab.value}
 						to={`/fonts/${metadata.id}${tab.suffix}`}
-						state={location.state}
+						state={familyNavigation(location, contained)}
 						className={classes.tab}
 						end={tab.value === 'preview'}
 						prefetch="intent"
@@ -229,9 +246,11 @@ export const FamilyPageShell = ({
 				</section>
 			)}
 
-			{!isPreview && <FamilyTabs metadata={metadata} registry={registry} />}
+			{!isPreview && registry && (
+				<FamilyTabs metadata={metadata} registry={registry} />
+			)}
 
-			{registry.status === 'deprecated' && (
+			{registry?.status === 'deprecated' && (
 				<div className={classes.statusNotice} role="status">
 					<strong>This family is no longer actively maintained.</strong>
 					<span>

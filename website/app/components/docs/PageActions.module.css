@@ -1,5 +1,5 @@
 .actions {
-	margin: -4px 0 30px;
+	margin: -8px 0 18px;
 	color: light-dark(#59657c, #a9b3ca);
 	font-size: 14px;
 	line-height: 1;
@@ -9,9 +9,9 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 7px;
+	min-height: 40px;
 	padding: 4px 12px;
 	border: 0;
-	border-left: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
 	background: transparent;
 	color: inherit;
 	font: inherit;
@@ -20,7 +20,6 @@
 
 	&:first-child {
 		padding-left: 0;
-		border-left: 0;
 	}
 
 	&:hover,

@@ -1,0 +1,367 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "LY Corporation",
+	"family": "LINE Seed Sans",
+	"languages": [
+		"aii_Latn",
+		"ain_Latn",
+		"amc_Latn",
+		"ami_Latn",
+		"amr_Latn",
+		"arp_Latn",
+		"art_Latn",
+		"asa_Latn",
+		"awo_Latn",
+		"bbc_Latn",
+		"bbp_Latn",
+		"bcq_Latn",
+		"bej_Latn",
+		"bem_Latn",
+		"bew_Latn",
+		"bez_Latn",
+		"bi_Latn",
+		"bik_Latn",
+		"bjn_Latn",
+		"bng_Latn",
+		"brx_Latn",
+		"bsj_Latn",
+		"bto_Latn",
+		"bus_Latn",
+		"cbu_Latn",
+		"ceb_Latn",
+		"cfa_Latn",
+		"cgg_Latn",
+		"cjk_Latn",
+		"cnh_Latn",
+		"cni_Latn",
+		"cof_Latn",
+		"cot_Latn",
+		"crs_Latn",
+		"ctd_Latn",
+		"cwe_Latn",
+		"cyo_Latn",
+		"dav_Latn",
+		"dri_Latn",
+		"dtp_Latn",
+		"dug_Latn",
+		"duu_Latn",
+		"dwr_Latn",
+		"en_Latn",
+		"fbl_Latn",
+		"fj_Latn",
+		"flr_Latn",
+		"gah_Latn",
+		"gil_Latn",
+		"giw_Latn",
+		"gmh_Latn",
+		"gmv_Latn",
+		"gof_Latn",
+		"guz_Latn",
+		"gwd_Latn",
+		"gyi_Latn",
+		"hdy_Latn",
+		"hea_Latn",
+		"hil_Latn",
+		"hlt_Latn",
+		"hmn_Latn",
+		"hms_Latn",
+		"hni_Latn",
+		"hnj_Latn",
+		"hus_Latn",
+		"ia_Latn",
+		"id_Latn",
+		"io_Latn",
+		"jam_Latn",
+		"jbo_Latn",
+		"jmc_Latn",
+		"kad_Latn",
+		"kck_Latn",
+		"kdc_Latn",
+		"kde_Latn",
+		"kek_Latn",
+		"kg_Latn",
+		"kj_Latn",
+		"kln_Latn",
+		"koo_Latn",
+		"kqn_Latn",
+		"ksb_Latn",
+		"ktu_Latn",
+		"kw_Latn",
+		"la_Latn",
+		"lad_Latn",
+		"lfn_Latn",
+		"lln_Latn",
+		"lot_Latn",
+		"lua_Latn",
+		"lue_Latn",
+		"luo_Latn",
+		"luy_Latn",
+		"mfe_Latn",
+		"mgh_Latn",
+		"min_Latn",
+		"mrw_Latn",
+		"mui_Latn",
+		"mxc_Latn",
+		"mxi_Latn",
+		"myx_Latn",
+		"mzi_Latn",
+		"nat_Latn",
+		"nba_Latn",
+		"nd_Latn",
+		"ndc_Latn",
+		"ndj_Latn",
+		"ng_Latn",
+		"ngl_Latn",
+		"ngp_Latn",
+		"nnq_Latn",
+		"nov_Latn",
+		"nr_Latn",
+		"nrb_Latn",
+		"nui_Latn",
+		"nup_Latn",
+		"nyn_Latn",
+		"nyo_Latn",
+		"oki_Latn",
+		"om_Latn",
+		"owl_Latn",
+		"pam_Latn",
+		"pck_Latn",
+		"piu_Latn",
+		"pko_Latn",
+		"pon_Latn",
+		"poy_Latn",
+		"ppl_Latn",
+		"pro_Latn",
+		"quc_Latn",
+		"quh_Latn",
+		"quy_Latn",
+		"quz_Latn",
+		"qvc_Latn",
+		"qvn_Latn",
+		"qxn_Latn",
+		"qxu_Latn",
+		"ray_Latn",
+		"rel_Latn",
+		"rn_Latn",
+		"rof_Latn",
+		"ruf_Latn",
+		"rw_Latn",
+		"rwk_Latn",
+		"saq_Latn",
+		"sas_Latn",
+		"sbp_Latn",
+		"sco_Latn",
+		"sga_Latn",
+		"shp_Latn",
+		"shu_Latn",
+		"sid_Latn",
+		"sn_Latn",
+		"so_Latn",
+		"ss_Latn",
+		"sw_Latn",
+		"swc_Latn",
+		"sxb_Latn",
+		"tiw_Latn",
+		"tjs_Latn",
+		"tke_Latn",
+		"tlh_Latn",
+		"tlj_Latn",
+		"toi_Latn",
+		"top_Latn",
+		"tpi_Latn",
+		"ts_Latn",
+		"tsb_Latn",
+		"ttj_Latn",
+		"tul_Latn",
+		"tzh_Latn",
+		"tzo_Latn",
+		"vid_Latn",
+		"vun_Latn",
+		"wal_Latn",
+		"wbp_Latn",
+		"xh_Latn",
+		"xog_Latn",
+		"yko_Latn",
+		"za_Latn",
+		"zam_Latn",
+		"zay_Latn",
+		"zdj_Latn",
+		"ziw_Latn",
+		"zlm_Latn",
+		"zne_Latn",
+		"zu_Latn"
+	],
+	"license": {
+		"attribution": "LY Corporation",
+		"id": "OFL-1.1",
+		"url": "https://seed.line.me/"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://seed.line.me/src/images/fonts/LINE_Seed_Sans_EN.zip",
+		"revision": "sha256:ef6483b1a0aa60c9c1f222f18a3c0e43d3c01413a3c945a5273b908f07df33e0"
+	},
+	"provenance": {
+		"directory": "sources/line-seed-sans",
+		"repository": "fontsource/font-files",
+		"revision": "e99dc5679315a301bf2ef8f5373b391740de3ec4",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-12",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 163,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"calt",
+						"frac",
+						"liga"
+					]
+				},
+				"fontVersion": "Version 1.003",
+				"glyphs": 176,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A5, U+00A7, U+00A9, U+00AC-00AE, U+00B0, U+00B6-00B7, U+00BC-00BE, U+00D7, U+00F7, U+2000-200B, U+2010-2011, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2030, U+2044, U+20AC, U+2122, U+2212, U+263B, U+2709, U+E001-E003, U+FB00-FB04, U+FEFF, U+1F3B5, U+1F464, U+1F4AC, U+1F4DE, U+1F4F7, U+1F508, U+1F50D, U+1F553, U+1F6CD",
+				"weight": 700
+			},
+			"path": "sources/line-seed-sans/files/LINESeedSans_Bd.ttf",
+			"sha256": "4f04ffa5a048a9d257e89efb0544a50bc18107bf52536daaeb8ba0abe73777d9",
+			"size": 59388,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 163,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"calt",
+						"frac",
+						"liga"
+					]
+				},
+				"fontVersion": "Version 1.003",
+				"glyphs": 176,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A5, U+00A7, U+00A9, U+00AC-00AE, U+00B0, U+00B6-00B7, U+00BC-00BE, U+00D7, U+00F7, U+2000-200B, U+2010-2011, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2030, U+2044, U+20AC, U+2122, U+2212, U+263B, U+2709, U+E001-E003, U+FB00-FB04, U+FEFF, U+1F3B5, U+1F464, U+1F4AC, U+1F4DE, U+1F4F7, U+1F508, U+1F50D, U+1F553, U+1F6CD",
+				"weight": 900
+			},
+			"path": "sources/line-seed-sans/files/LINESeedSans_He.ttf",
+			"sha256": "b6ce171f758fcd7162c99b5caf42ec671bbf6f75d22e305087d3fd52be5e4e92",
+			"size": 59352,
+			"variant": {
+				"style": "normal",
+				"weight": 900
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 163,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"calt",
+						"frac",
+						"liga"
+					]
+				},
+				"fontVersion": "Version 1.003",
+				"glyphs": 176,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A5, U+00A7, U+00A9, U+00AC-00AE, U+00B0, U+00B6-00B7, U+00BC-00BE, U+00D7, U+00F7, U+2000-200B, U+2010-2011, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2030, U+2044, U+20AC, U+2122, U+2212, U+263B, U+2709, U+E001-E003, U+FB00-FB04, U+FEFF, U+1F3B5, U+1F464, U+1F4AC, U+1F4DE, U+1F4F7, U+1F508, U+1F50D, U+1F553, U+1F6CD",
+				"weight": 400
+			},
+			"path": "sources/line-seed-sans/files/LINESeedSans_Rg.ttf",
+			"sha256": "b782a30ad91fff75e7118a061640b76111386399fb51adf91a8e9d3a7e760543",
+			"size": 59512,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 163,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"calt",
+						"frac",
+						"liga"
+					]
+				},
+				"fontVersion": "Version 1.003",
+				"glyphs": 176,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A5, U+00A7, U+00A9, U+00AC-00AE, U+00B0, U+00B6-00B7, U+00BC-00BE, U+00D7, U+00F7, U+2000-200B, U+2010-2011, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2030, U+2044, U+20AC, U+2122, U+2212, U+263B, U+2709, U+E001-E003, U+FB00-FB04, U+FEFF, U+1F3B5, U+1F464, U+1F4AC, U+1F4DE, U+1F4F7, U+1F508, U+1F50D, U+1F553, U+1F6CD",
+				"weight": 250
+			},
+			"path": "sources/line-seed-sans/files/LINESeedSans_Th.ttf",
+			"sha256": "636ad10222d7e0e900b25c3608ef2471b28f05f6336c1ac21d57ee6f9106385e",
+			"size": 59816,
+			"variant": {
+				"style": "normal",
+				"weight": 250
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 163,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"calt",
+						"frac",
+						"liga"
+					]
+				},
+				"fontVersion": "Version 1.003",
+				"glyphs": 176,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A5, U+00A7, U+00A9, U+00AC-00AE, U+00B0, U+00B6-00B7, U+00BC-00BE, U+00D7, U+00F7, U+2000-200B, U+2010-2011, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2030, U+2044, U+20AC, U+2122, U+2212, U+263B, U+2709, U+E001-E003, U+FB00-FB04, U+FEFF, U+1F3B5, U+1F464, U+1F4AC, U+1F4DE, U+1F4F7, U+1F508, U+1F50D, U+1F553, U+1F6CD",
+				"weight": 800
+			},
+			"path": "sources/line-seed-sans/files/LINESeedSans_XBd.ttf",
+			"sha256": "391aefbcd46848a16ec8b6ad7aba360ce34f868ff2d47c0ace1172cce31720d3",
+			"size": 59632,
+			"variant": {
+				"style": "normal",
+				"weight": 800
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

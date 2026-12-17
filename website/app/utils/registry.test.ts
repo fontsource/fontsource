@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
-
 import type {
 	GetRegistryFamilyResponse,
 	GetRegistrySourceCapabilitiesResponse,
 	ListRegistryLanguagesResponse,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+import { describe, expect, it } from 'vitest';
+
 import { getSupportedRegistryPreviewText } from './language/language';
 import {
 	findUnmappedCharacters,
@@ -101,6 +101,12 @@ describe('registry character capabilities', () => {
 		});
 		expect(groups?.all).toEqual(['\uE000', '\u{F0000}', '\u{100000}']);
 		expect(groups?.symbols).toEqual(groups?.all);
+	});
+
+	it('counts overlapping inspected ranges once without dropping their endpoints', () => {
+		const coverage = { unicodeRanges: [66, [65, 70] as const, 68] };
+		expect(getRegistryCharacterGroups(coverage)?.all.join('')).toBe('ABCDEF');
+		expect(findUnmappedCharacters('EFG', coverage)).toEqual(['G']);
 	});
 
 	it('reports unique visible characters without a cmap entry', () => {

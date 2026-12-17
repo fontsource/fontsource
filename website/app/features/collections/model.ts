@@ -16,6 +16,47 @@ const normalizeCollectionName = (name: string) =>
 const getCollectionNameLength = (name: string) =>
 	Array.from(collectionNameSegmenter.segment(name)).length;
 
+export function collectionNameError(
+	collections: readonly { id: string; name: string }[],
+	name: string,
+	ignoredId?: string,
+) {
+	const normalized = normalizeCollectionName(name);
+	if (
+		normalized === 'favorites' ||
+		collections.some(
+			(item) =>
+				item.id !== ignoredId &&
+				normalizeCollectionName(item.name) === normalized,
+		)
+	) {
+		return 'A collection with this name already exists.';
+	}
+	if (
+		getCollectionNameLength(formatCollectionName(name)) >
+		MAX_COLLECTION_NAME_LENGTH
+	) {
+		return `Collection names must be ${MAX_COLLECTION_NAME_LENGTH} characters or fewer.`;
+	}
+}
+
+export function filterCollections<T extends { name: string }>(
+	collections: T[],
+	query: string,
+) {
+	const normalizedQuery = normalizeCollectionName(query);
+	const visibleCollections = normalizedQuery
+		? collections.filter((item) =>
+				normalizeCollectionName(item.name).includes(normalizedQuery),
+			)
+		: collections;
+	return {
+		normalizedQuery,
+		visibleCollections,
+		showSearch: collections.length >= 9 || query.length > 0,
+	};
+}
+
 const collectionFontLabelSchema = z.object({
 	id: z.string().min(1),
 	family: z.string().min(1),
@@ -102,7 +143,4 @@ export {
 	createEmptyCollectionsSnapshot,
 	FAVORITES_COLLECTION_ID,
 	formatCollectionName,
-	getCollectionNameLength,
-	MAX_COLLECTION_NAME_LENGTH,
-	normalizeCollectionName,
 };

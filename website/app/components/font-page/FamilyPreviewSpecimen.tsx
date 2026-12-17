@@ -1,6 +1,6 @@
 import { batch } from '@legendapp/state';
 import { observer, useValue } from '@legendapp/state/react';
-import { SegmentedControl, Textarea, VisuallyHidden } from '@mantine/core';
+import { Textarea, VisuallyHidden } from '@mantine/core';
 import {
 	IconAdjustmentsHorizontal,
 	IconAlignCenter,
@@ -8,17 +8,21 @@ import {
 	IconAlignRight,
 } from '@tabler/icons-react';
 import { type CSSProperties, useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 
 import { DropdownSimple } from '@/components/Dropdown';
+import { CopyAction } from '@/design-system/controls/CopyAction';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
 	getRegistrySourcePreviewFamily,
+	specimenSettings,
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
+import { rememberPreview } from '@/utils/preview-handoff';
 import type { PreviewMode } from '@/utils/preview-text';
 import { usesNameLigatures } from '@/utils/registry';
 import classes from './FamilyPreview.module.css';
@@ -34,6 +38,7 @@ import {
 	updateCurrentTypography,
 } from './FamilyPreviewState';
 import { FontSkeleton } from './FontSkeleton';
+import { buildFamilyUsageCSS } from './family-use-css';
 
 const PreviewToolbar = observer(() => {
 	const model = usePreviewEditor();
@@ -122,7 +127,8 @@ const PreviewToolbar = observer(() => {
 	return (
 		<div className={classes.specimenToolbar}>
 			{model.familyKind !== 'symbols' && (
-				<SegmentedControl
+				<SegmentedField
+					density="compact"
 					className={classes.modeChooser}
 					aria-label="Preview view"
 					value={mode}
@@ -222,13 +228,21 @@ const PreviewCanvas = observer(() => {
 		sampleLanguage?.direction ?? model.registry.primaryDirection ?? 'ltr';
 	const previewLanguage = getPreviewLanguageTag(sampleLanguage);
 	const hasNamedLigatures = usesNameLigatures(model.registry);
-	const featureSettings = [
-		...featureTags.map((tag) => `"${tag}" ${featureValues[tag] ? 1 : 0}`),
-		...(hasNamedLigatures && !featureTags.includes('liga') ? ['"liga" 1'] : []),
-	].join(', ');
-	const variationSettings = Object.entries(axisValues)
-		.map(([axis, value]) => `"${axis}" ${value}`)
-		.join(', ');
+	const features = Object.fromEntries(
+		featureTags.map((tag) => [tag, Boolean(featureValues[tag])]),
+	);
+	if (hasNamedLigatures && !featureTags.includes('liga')) {
+		features.liga = true;
+	}
+	const variationAxes =
+		activeSource?.type === 'variable' &&
+		activeSource.axes.some((axis) => axis.tag === 'ital')
+			? { ...axisValues, ital: Number(typography.italic) }
+			: axisValues;
+	const {
+		fontVariationSettings: variationSettings,
+		fontFeatureSettings: featureSettings,
+	} = specimenSettings(variationAxes, features);
 	const previewStyle = {
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
@@ -250,9 +264,66 @@ const PreviewCanvas = observer(() => {
 				: 'Paragraph text';
 	const textInputId = `font-preview-${mode}-text`;
 	const setActiveText = (text: string) => model.state$.customText.set(text);
+	const styleCSS = buildFamilyUsageCSS(
+		model.metadata,
+		activeSource ? activeSource.type === 'variable' : Boolean(model.variable),
+		typography.weight,
+		typography.italic ? 'italic' : 'normal',
+		[
+			`font-size: ${typography.size}px`,
+			`line-height: ${typography.lineHeight}`,
+			`letter-spacing: ${typography.tracking}px`,
+			`direction: ${previewDirection}`,
+			`text-align: ${typography.alignment}`,
+			...(variationSettings
+				? [`font-variation-settings: ${variationSettings}`]
+				: []),
+			...(featureSettings ? [`font-feature-settings: ${featureSettings}`] : []),
+		],
+	);
+	const { key } = useLocation();
+	useEffect(() => {
+		if (!activeSource || mode === 'compare' || model.familyKind === 'symbols') {
+			return;
+		}
+		rememberPreview({
+			key,
+			familyId: model.metadata.id,
+			sourceHash: activeSource.sha256,
+			styleCSS,
+			preview: {
+				text: activeText,
+				size: typography.size,
+				tracking: typography.tracking,
+				alignment: typography.alignment,
+				lineHeight: typography.lineHeight,
+				axes: { ...variationAxes, wght: typography.weight },
+				features: Object.fromEntries(
+					featureTags.map((tag) => [tag, !!featureValues[tag]]),
+				),
+			},
+		});
+	}, [
+		activeSource,
+		mode,
+		model.familyKind,
+		model.metadata.id,
+		key,
+		activeText,
+		typography,
+		variationAxes,
+		featureTags,
+		featureValues,
+		styleCSS,
+	]);
 	const editorHeader = (
 		<div className={classes.editorHeader}>
 			<label htmlFor={textInputId}>{editorLabel}</label>
+			{mode !== 'compare' && model.familyKind !== 'symbols' && (
+				<div className={classes.previewActions}>
+					<CopyAction inline value={styleCSS} label="Copy style CSS" />
+				</div>
+			)}
 		</div>
 	);
 

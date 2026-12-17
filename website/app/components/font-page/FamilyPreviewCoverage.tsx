@@ -4,11 +4,8 @@ import { IconAlertTriangle } from '@tabler/icons-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 
-import {
-	createRegistryCodepointMatcher,
-	findUnmappedCharacters,
-	usesNameLigatures,
-} from '@/utils/registry';
+import { useMissingCharacters } from '@/hooks/useMissingCharacters';
+import { usesNameLigatures, visibleCharacter } from '@/utils/registry';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import {
@@ -27,12 +24,7 @@ const truncateName = (value: string) => {
 };
 
 const formatUnsupportedCharacters = (characters: string[]) =>
-	characters
-		.slice(0, visibleItemLimit)
-		.map((character) =>
-			/^\p{M}+$/u.test(character) ? `◌${character}` : character,
-		)
-		.join(' ');
+	characters.slice(0, visibleItemLimit).map(visibleCharacter).join(' ');
 
 const PreviewCoverage = observer(() => {
 	const model = usePreviewEditor();
@@ -44,21 +36,10 @@ const PreviewCoverage = observer(() => {
 		[model.symbolNames],
 	);
 	const checksSymbolNames = usesNameLigatures(model.registry);
-	const supportsCodepoint = useMemo(
-		() =>
-			capabilities && !checksSymbolNames
-				? createRegistryCodepointMatcher(capabilities)
-				: undefined,
-		[capabilities, checksSymbolNames],
+	const unmapped = useMissingCharacters(
+		text,
+		checksSymbolNames ? undefined : capabilities,
 	);
-	const unmapped = useMemo(
-		() =>
-			supportsCodepoint
-				? findUnmappedCharacters(text, capabilities, supportsCodepoint)
-				: [],
-		[capabilities, supportsCodepoint, text],
-	);
-
 	if (!text.trim()) {
 		return null;
 	}
@@ -76,18 +57,24 @@ const PreviewCoverage = observer(() => {
 			return null;
 		}
 
-		title = 'Some symbol names aren’t available';
-		message = `${unknownNames.length.toLocaleString('en')} ${unknownNames.length === 1 ? 'name' : 'names'} in this preview: ${unknownNames
+		title =
+			unknownNames.length === 1
+				? '1 symbol name isn’t recognized'
+				: `${unknownNames.length.toLocaleString('en')} symbol names aren’t recognized`;
+		message = `${unknownNames
 			.slice(0, visibleItemLimit)
 			.map(truncateName)
-			.join(', ')}${unknownNames.length > visibleItemLimit ? ', …' : ''}.`;
+			.join(', ')}${unknownNames.length > visibleItemLimit ? ', …' : ''}`;
 	} else {
 		if (unmapped.length === 0) {
 			return null;
 		}
 
-		title = 'Some characters aren’t available';
-		message = `${unmapped.length.toLocaleString('en')} ${unmapped.length === 1 ? 'character' : 'characters'} in this preview: ${formatUnsupportedCharacters(unmapped)}${unmapped.length > visibleItemLimit ? ' …' : ''}.`;
+		title =
+			unmapped.length === 1
+				? '1 character isn’t supported by this font'
+				: `${unmapped.length.toLocaleString('en')} characters aren’t supported by this font`;
+		message = `${formatUnsupportedCharacters(unmapped)}${unmapped.length > visibleItemLimit ? ' …' : ''}`;
 	}
 
 	return (

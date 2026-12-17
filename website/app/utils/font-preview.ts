@@ -1,9 +1,10 @@
+import type { GetFontResponse } from '@fontsource-utils/api';
 import {
 	type CSSFontFace,
 	renderFontFaceRule,
 } from '@fontsource-utils/core/css';
 
-import type { GetFontResponse } from '../generated/api';
+import type { FontPageMetadata } from './font-package';
 import type { RegistryFamily, RegistrySource } from './registry';
 
 type FontPreviewIdentity = Pick<GetFontResponse, 'family' | 'id' | 'variable'>;
@@ -28,6 +29,23 @@ export const getFontPreviewFamily = (
 
 export const getDefaultRegistryPreviewSource = (registry: RegistryFamily) =>
 	registry.sources.find(({ sha256 }) => sha256 === registry.previewSource);
+
+export const getFamilyWeightLabel = (
+	{
+		variable,
+		weights,
+		weightRange,
+	}: Pick<FontPageMetadata, 'variable' | 'weights' | 'weightRange'>,
+	weight?: RegistrySource['weight'],
+) => {
+	if (variable && weightRange) {
+		return `Weights ${weightRange}`;
+	}
+	if (variable && typeof weight === 'object') {
+		return `Weights ${weight.min}–${weight.max}`;
+	}
+	return `${weights.length} ${weights.length === 1 ? 'weight' : 'weights'}`;
+};
 
 export const getRegistrySourcePreviewCSS = (
 	source: RegistrySource,
@@ -130,3 +148,17 @@ export const getFontFamilyStack = (
 	);
 	return [`"${family}"`, ...quotedFallbacks].join(', ');
 };
+
+export function specimenSettings(
+	axes: Record<string, number>,
+	features: Record<string, boolean>,
+) {
+	return {
+		fontVariationSettings: Object.entries(axes)
+			.map(([tag, value]) => `"${tag}" ${value}`)
+			.join(', '),
+		fontFeatureSettings: Object.entries(features)
+			.map(([tag, enabled]) => `"${tag}" ${Number(enabled)}`)
+			.join(', '),
+	};
+}

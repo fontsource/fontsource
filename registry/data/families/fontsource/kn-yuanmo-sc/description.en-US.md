@@ -1,0 +1,1 @@
+Kingnam Type Foundry drew KN Yuanmo SC for the bold lettering seen on storefronts and transit posters. Heavy strokes fill broad, slightly flattened rectangles, giving a line of Chinese characters a dense silhouette.

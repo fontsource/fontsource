@@ -1,13 +1,5 @@
 {
-	"characters": {
-		"defaultSubset": "latin",
-		"subsets": [
-			{
-				"definition": "latin",
-				"id": "latin"
-			}
-		]
-	},
+	"characters": "all",
 	"static": [
 		{
 			"style": "italic",

@@ -1,0 +1,1 @@
+Sayantan Roy used the same drawing pen for Nini Sans and the Ninicons symbol set. Each of the five weights corresponds to an icon stroke, so a label and the symbol beside it can carry the same visual weight.

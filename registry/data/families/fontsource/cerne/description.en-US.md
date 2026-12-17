@@ -1,0 +1,1 @@
+Cerne takes its pointed minuscule from the Book of Cerne, a ninth-century prayer book. Peter Baker chose more familiar forms for the default alphabet and included historical alternatives for readers of insular script.

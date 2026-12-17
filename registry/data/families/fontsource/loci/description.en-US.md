@@ -1,0 +1,1 @@
+Yibin Yang adapted Tektur for the wordmark and headings of the Loci desktop app. Straight strokes meet at sharp corners or turn through 45-degree bevels. The alphabet is limited to capitals, figures and a small set of punctuation.

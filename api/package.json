@@ -11,7 +11,7 @@
 		"deploy": "cf deploy --prebuilt",
 		"deploy:preview": "cf workers versions create --prebuilt",
 		"dev": "pnpm --filter '@fontsource-utils/core' run build && vite dev",
-		"generate:website-client": "pnpm --filter '@fontsource-utils/core' run build && tsx scripts/generate-website-client.ts",
+		"generate:client": "pnpm --filter '@fontsource-utils/core' run build && openapi-ts",
 		"preview": "pnpm run build && vite preview",
 		"test": "pnpm --filter '@fontsource-utils/core' run build && vitest run && vitest run --config vitest.container.config.ts",
 		"test:coverage": "pnpm --filter '@fontsource-utils/core' run build && vitest run --coverage && vitest run --coverage --config vitest.container.config.ts",
@@ -36,6 +36,7 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
+		"@fontsource-utils/registry": "workspace:*",
 		"@cloudflare/vite-plugin": "catalog:",
 		"@cloudflare/vitest-plugin": "^1.11.3",
 		"@hey-api/openapi-ts": "0.99.0",

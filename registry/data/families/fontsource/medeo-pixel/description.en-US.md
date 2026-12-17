@@ -1,0 +1,1 @@
+Medeo Pixel draws the same letters with squares, circles, grids, triangles or lines. A shape axis moves between the five treatments, while tabular digits can hold a counter steady as its numbers change.

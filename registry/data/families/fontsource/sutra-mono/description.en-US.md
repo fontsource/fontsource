@@ -1,0 +1,1 @@
+Naren Laxmidas Naik traced each character of Sutra Mono with a single elliptical pen. The rounded stroke endings extend from the alphabet to mathematical operators and arrows used in functional programming.

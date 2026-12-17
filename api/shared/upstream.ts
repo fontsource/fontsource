@@ -1,6 +1,8 @@
+import {
+	matchesPackageScope,
+	PackageOutputSchema,
+} from '@fontsource-utils/registry/package-output';
 import { HTTPException } from 'hono/http-exception';
-
-import { PackageOutputSchema } from './package-output.ts';
 
 interface JsDelivrPackageResponse {
 	versions?: Array<{ version: string }>;
@@ -137,6 +139,69 @@ export const fetchPackageFileList = async (
 	);
 };
 
+// jsDelivr can cache an error for the flat listing independently of the package tree.
+const fetchPackageTreeFiles = async (
+	id: string,
+	version: string,
+	variable: boolean,
+) => {
+	const name = packageName(id, variable);
+	const tree = await fetchCachedJson<{
+		name: string;
+		version: string;
+		files: {
+			name: string;
+			type: string;
+			files?: { name: string; type: string }[];
+		}[];
+	}>(`${UPSTREAM_URLS.jsdelivrPackage}/${name}@${version}`, 86400);
+	const files = new Set<string>();
+	if (tree.name === name && tree.version === version) {
+		const directory = tree.files.find(
+			(entry) => entry.type === 'directory' && entry.name === 'files',
+		);
+		for (const file of directory?.files ?? []) {
+			if (file.type === 'file' && file.name.startsWith(`${id}-`)) {
+				files.add(file.name.slice(id.length + 1));
+			}
+		}
+	}
+	return files;
+};
+
+/** Never advertise legacy URLs from an unavailable or malformed file inventory. */
+export const requirePackageFileList = async (
+	id: string,
+	version: string,
+	variable = false,
+) => {
+	try {
+		const files = await fetchPackageFileList(id, version, variable).catch(() =>
+			fetchPackageTreeFiles(id, version, variable),
+		);
+		const asset = variable
+			? /^[\w-]+-[a-zA-Z][a-zA-Z0-9]*-(normal|italic)\.woff2$/
+			: /^[\w-]+-[1-9]\d*-(normal|italic)\.woff2$/;
+		for (const file of files) {
+			if (asset.test(file)) {
+				return files;
+			}
+		}
+	} catch (error) {
+		if (
+			error instanceof UpstreamNotFoundError &&
+			!(await isPackageVersionPublished(id, version, variable))
+		) {
+			throw new HTTPException(404, {
+				message: `Unable to resolve version "${version}"`,
+			});
+		}
+	}
+	throw new HTTPException(502, {
+		message: 'Bad Gateway. Unable to read published package files.',
+	});
+};
+
 export const isPackageVersionPublished = async (
 	id: string,
 	version: string,
@@ -200,7 +265,7 @@ export const fetchPackageOutput = async (
 		const parsed = PackageOutputSchema.safeParse(
 			await fetchCachedJson<unknown>(url, 86400),
 		);
-		if (!parsed.success) {
+		if (!parsed.success || !matchesPackageScope(parsed.data, id, isVariable)) {
 			throw new HTTPException(502, {
 				message: 'Bad Gateway. Invalid package output manifest.',
 			});

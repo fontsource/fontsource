@@ -1,0 +1,1 @@
+Sora Sagano’s Route 159 pairs a compact sans serif with a set of sloping italics. The progression starts with a fine UltraLight and runs through SemiBold and Bold, the heavier shapes familiar from the NixOS wordmark.

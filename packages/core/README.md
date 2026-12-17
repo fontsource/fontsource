@@ -15,11 +15,22 @@ pnpm add @fontsource-utils/core
 - **CSS generation**: Automatically generate CSS files with proper `@font-face` declarations
 - **Slicing support**: Handle large fonts by splitting them into smaller chunks
 
+## Inspection
+
+Use `withFontContext(async (context) => ...)` for a scoped job, or manage a
+reusable context explicitly with `createFontContext()` and `destroy()`.
+
+- `@fontsource-utils/core/inspection`: inspect font bytes, summarize tables and coverage, and check weight and style support.
+- `@fontsource-utils/core/unicode`: query codepoint ranges and identify variation selectors.
+- `@fontsource-utils/core/variable`: select variable axis bundles.
+
 ## Building from sources
 
 `buildFont(context, config)` accepts explicit source-bound targets and structured
 character selections. Callers own source acquisition and distribution policy;
-Core owns font transformation and matching CSS.
+Core owns font transformation and matching CSS. Use `compileFont(context, config)`
+when you need only binaries, faces and ordered entrypoints. Pass the latter
+two to `renderCSSAssets` from `@fontsource-utils/core/css` to style them later.
 
 ```ts
 import { readFile } from 'node:fs/promises';

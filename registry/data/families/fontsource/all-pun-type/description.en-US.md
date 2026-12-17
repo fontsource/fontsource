@@ -1,0 +1,1 @@
+AllPunType turns familiar Chinese phrases into puns. The justfont team built substitutions into a version of GenRyuMin so that certain character sequences display as sound-alikes while the underlying text stays the same.

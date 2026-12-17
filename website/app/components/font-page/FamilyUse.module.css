@@ -23,7 +23,7 @@
 
 .heading p,
 .downloadDetails p {
-	color: light-dark(#52617a, #9ca8bd);
+	color: var(--fs-muted);
 }
 
 .heading p {
@@ -35,86 +35,6 @@
 
 .acquisition {
 	width: 100%;
-}
-
-.taskTabs {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	border: light-dark(
-		1px solid var(--mantine-color-border-0),
-		1px solid var(--mantine-color-border-1)
-	);
-	border-radius: 6px;
-	overflow: hidden;
-	background: light-dark(
-		var(--mantine-color-background-0),
-		var(--mantine-color-background-4)
-	);
-}
-
-.taskTabs::before {
-	display: none;
-}
-
-.taskTabs button {
-	justify-content: flex-start;
-	min-height: 68px;
-	padding: 12px 20px;
-	border: 0;
-	border-radius: 0;
-	color: light-dark(#52617a, #9ca8bd);
-	text-align: left;
-	transition:
-		background-color 120ms ease,
-		color 120ms ease,
-		box-shadow 120ms ease;
-}
-
-.taskTabs button + button {
-	border-left: light-dark(
-		1px solid var(--mantine-color-border-0),
-		1px solid var(--mantine-color-border-1)
-	);
-}
-
-.taskTabs button:hover {
-	background: light-dark(#f5f7f9, #121b31);
-	color: light-dark(#4338ca, #c2bfff);
-}
-
-.taskTabs button[data-active] {
-	background: light-dark(#f5f7f9, #0f1626);
-	color: light-dark(#4338ca, #c2bfff);
-	box-shadow: inset 0 -2px 0 var(--mantine-color-purple-0);
-}
-
-.taskTabs button > span {
-	width: 100%;
-	min-width: 0;
-}
-
-.taskTabLabel {
-	display: grid;
-	gap: 3px;
-	width: 100%;
-	min-width: 0;
-	line-height: 1.3;
-	white-space: normal;
-}
-
-.taskTabLabel strong {
-	font-size: 0.9375rem;
-	font-weight: 650;
-}
-
-.taskTabLabel small {
-	font-size: 0.8125rem;
-	font-weight: 500;
-	opacity: 0.82;
-}
-
-.taskTabCompact {
-	display: none;
 }
 
 .taskPanel {
@@ -139,6 +59,41 @@
 	padding: 36px 40px;
 }
 
+.customDownload {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+	align-items: center;
+	gap: 48px;
+	padding: 24px 40px;
+	border-top: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
+
+	button {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 16px;
+		border: 1px solid light-dark(var(--mantine-color-border-0),var(--mantine-color-border-1));
+		border-radius: 4px;
+		background: transparent;
+		color: light-dark(#473ef6,#c2bfff);
+		font: inherit;
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	button:hover {border-color: currentColor;}
+	button:disabled {cursor: wait;}
+	@media (max-width:64em) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+		button {max-width: 520px;}
+	}
+	@media (--lt-sm) {padding: 20px;}
+}
+
 .webPanel {
 	max-width: 960px;
 	margin: 0 auto;
@@ -147,7 +102,7 @@
 
 .deliveryHeader {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
 	align-items: start;
 	column-gap: 32px;
 	row-gap: 20px;
@@ -164,7 +119,7 @@
 
 .controlLabel {
 	padding: 0;
-	color: light-dark(#52617a, #9ca8bd);
+	color: var(--fs-muted);
 	font-size: 0.75rem;
 	font-weight: 650;
 	letter-spacing: 0.04em;
@@ -190,17 +145,6 @@
 	margin: 9px 0 0;
 	font-size: 0.875rem;
 	line-height: 1.55;
-}
-
-.downloadDetails .downloadOutcome {
-	color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
-	font-weight: 600;
-}
-
-.downloadDetails .downloadContents {
-	max-width: 58ch;
-	margin-top: 7px;
-	font-size: 0.8125rem;
 }
 
 .downloadAction {
@@ -251,34 +195,10 @@
 	background: light-dark(#121b31, #e6ebf0);
 }
 
-.formatSwitch,
-.optionGroup {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-.methodSwitch,
-.setupSwitch,
-.formatControl {
-	--sc-padding: 0;
-	--sc-transition-duration: 120ms;
-
-	width: 100%;
-	padding: 0;
-	border: light-dark(
-		1px solid var(--mantine-color-border-0),
-		1px solid var(--mantine-color-border-1)
-	);
-	border-radius: 4px;
-	background: transparent;
-	overflow: hidden;
-}
-
 .resetButton {
 	border: 0;
 	background: transparent;
-	color: light-dark(#52617a, #9ca8bd);
+	color: var(--fs-muted);
 	font: inherit;
 	cursor: pointer;
 	transition:
@@ -287,67 +207,10 @@
 		box-shadow 120ms ease;
 }
 
-.methodSwitch :global(.mantine-SegmentedControl-label),
-.setupSwitch :global(.mantine-SegmentedControl-label),
-.formatControl :global(.mantine-SegmentedControl-label) {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 44px;
-	padding: 0 18px;
-	color: light-dark(#52617a, #9ca8bd);
-	font-size: 14px;
-	font-weight: 600;
-	transition:
-		background-color 120ms ease,
-		color 120ms ease;
-}
-
-.methodSwitch :global(.mantine-SegmentedControl-control)::before,
-.setupSwitch :global(.mantine-SegmentedControl-control)::before,
-.formatControl :global(.mantine-SegmentedControl-control)::before {
-	border-color: light-dark(
-		var(--mantine-color-border-0),
-		var(--mantine-color-border-1)
-	);
-}
-
-.methodSwitch
-	:global(.mantine-SegmentedControl-label:not([data-active]):hover),
-.formatControl
-	:global(.mantine-SegmentedControl-label:not([data-active]):hover) {
-	background: light-dark(#f5f7f9, #121b31);
-	color: var(--mantine-color-purple-0);
-}
-
-.methodSwitch :global(.mantine-SegmentedControl-label[data-active]),
-.setupSwitch :global(.mantine-SegmentedControl-label[data-active]),
-.formatControl :global(.mantine-SegmentedControl-label[data-active]) {
-	color: light-dark(#4338ca, #c2bfff);
-}
-
-.methodSwitch :global(.mantine-SegmentedControl-indicator),
-.setupSwitch :global(.mantine-SegmentedControl-indicator),
-.formatControl :global(.mantine-SegmentedControl-indicator) {
-	border: 0;
-	border-radius: 0;
-	background: light-dark(#f5f7f9, #0f1626);
-	box-shadow: inset 0 -2px 0 var(--mantine-color-purple-0);
-}
-
-.setupSwitch
-	:global(.mantine-SegmentedControl-label:not([data-active]):hover) {
-	color: light-dark(#4338ca, #c2bfff);
-}
-
-.setupSwitch :global(.mantine-SegmentedControl-indicator) {
-	background: light-dark(#f8f9fb, #0f1626);
-}
-
 .deliveryNote {
 	max-width: 78ch;
 	margin: 0;
-	color: light-dark(#52617a, #9ca8bd);
+	color: var(--fs-muted);
 	font-size: 15px;
 	line-height: 1.6;
 	text-wrap: pretty;
@@ -360,37 +223,17 @@
 	gap: 18px;
 }
 
-.configurationHeading > div {
-	display: grid;
-	gap: 4px;
-}
-
 .configurationHeading strong {
 	font-size: 14px;
 	font-weight: 650;
 	line-height: 1.4;
 }
 
-.formatSwitch {
-	display: grid;
-	gap: 10px;
-}
-
-.formatControl {
-	max-width: 320px;
-}
-
-.configurationHeading span {
-	color: light-dark(#52617a, #9ca8bd);
-	font-size: 14px;
-	line-height: 1.45;
-}
-
 .resetButton {
 	flex: 0 0 auto;
 	min-height: 44px;
 	padding: 0 2px;
-	color: light-dark(#52617a, #9ca8bd);
+	color: var(--fs-muted);
 	font-size: 14px;
 	font-weight: 600;
 }
@@ -418,74 +261,19 @@
 }
 
 .configurationHeading,
-.configuration > .formatSwitch,
 .configuration > .formatSummary {
 	grid-column: 1 / -1;
 }
 
-.optionGroup legend,
-.formatSwitch legend {
-	margin-bottom: 10px;
-	font-size: 14px;
-	font-weight: 650;
-}
-
-.optionGroup > div {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 7px;
-}
-
-.selectionHelp,
 .formatSummary {
 	max-width: 62ch;
-	color: light-dark(#52617a, #9ca8bd);
+	color: var(--fs-muted);
 	font-size: 14px;
 	line-height: 1.5;
 }
 
-.selectionHelp {
-	margin: -3px 0 10px;
-}
-
 .formatSummary {
 	margin: -4px 0 0;
-}
-
-.optionGroup label {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	min-height: 44px;
-	padding: 8px 11px;
-	border: light-dark(
-		1px solid var(--mantine-color-border-0),
-		1px solid var(--mantine-color-border-1)
-	);
-	border-radius: 4px;
-	font-size: 14px;
-	line-height: 1.3;
-	cursor: pointer;
-}
-
-.optionGroup label:has(input:checked) {
-	border-color: var(--mantine-color-purple-0);
-	background: light-dark(#f5f7f9, #121b31);
-}
-
-.optionGroup input {
-	width: 16px;
-	height: 16px;
-	margin: 0;
-	accent-color: var(--mantine-color-purple-0);
-}
-
-.optionGroup input:disabled {
-	cursor: not-allowed;
-}
-
-.optionGroup label:has(input:disabled) {
-	cursor: default;
 }
 
 .instructions {
@@ -555,29 +343,10 @@
 }
 
 .primaryButton:focus-visible,
-.taskTabs button:focus-visible,
 .resetButton:focus-visible,
-.optionGroup input:focus-visible,
 .resourceLinks a:focus-visible {
 	outline: 2px solid var(--mantine-color-purple-0);
 	outline-offset: 2px;
-}
-
-.taskTabs button:focus-visible {
-	outline-offset: -3px;
-}
-
-.methodSwitch:has(input:focus-visible),
-.setupSwitch:has(input:focus-visible),
-.formatControl:has(input:focus-visible) {
-	outline: 2px solid var(--mantine-color-purple-0);
-	outline-offset: 2px;
-}
-
-.methodSwitch input:focus-visible + label,
-.setupSwitch input:focus-visible + label,
-.formatControl input:focus-visible + label {
-	outline: 0;
 }
 
 @media (max-width: 64em) {
@@ -615,10 +384,6 @@
 		row-gap: 26px;
 	}
 
-	.formatControl {
-		max-width: none;
-	}
-
 	.resetButton {
 		align-self: flex-start;
 	}
@@ -628,18 +393,20 @@
 		gap: 12px;
 	}
 
-	.controlGroup {
-		display: block;
-		position: relative;
-		min-height: 44px;
-		padding-left: 84px;
-	}
+	@media (min-width: 25em) {
+		.controlGroup {
+			display: block;
+			position: relative;
+			min-height: 44px;
+			padding-left: 84px;
+		}
 
-	.controlLabel {
-		position: absolute;
-		top: 50%;
-		left: 0;
-		transform: translateY(-50%);
+		.controlLabel {
+			position: absolute;
+			top: 50%;
+			left: 0;
+			transform: translateY(-50%);
+		}
 	}
 
 	.instructionStep {
@@ -655,27 +422,9 @@
 }
 
 @media (max-width: 30em) {
-	.taskTabs button {
-		min-height: 68px;
-		padding-inline: 14px;
-	}
-
-	.taskTabDesktop {
-		display: none;
-	}
-
-	.taskTabCompact {
-		display: inline;
-	}
-
 	.downloadPanel,
 	.webPanel {
 		padding: 20px;
-	}
-
-	.methodSwitch :global(.mantine-SegmentedControl-label),
-	.setupSwitch :global(.mantine-SegmentedControl-label) {
-		padding-inline: 8px;
 	}
 
 	.primaryButton {
@@ -686,17 +435,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.primaryButton,
-	.taskTabs button,
 	.resetButton {
-		transition: none;
-	}
-
-	.methodSwitch :global(.mantine-SegmentedControl-indicator),
-	.setupSwitch :global(.mantine-SegmentedControl-indicator),
-	.formatControl :global(.mantine-SegmentedControl-indicator),
-	.methodSwitch :global(.mantine-SegmentedControl-label),
-	.setupSwitch :global(.mantine-SegmentedControl-label),
-	.formatControl :global(.mantine-SegmentedControl-label) {
 		transition: none;
 	}
 }

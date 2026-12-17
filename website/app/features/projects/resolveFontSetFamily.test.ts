@@ -24,7 +24,7 @@ const registry = {
 
 describe('resolveFontSetFamily', () => {
 	it('resolves the standard variable package', () => {
-		const item = resolveFontSetFamily({ registry, artifact });
+		const item = resolveFontSetFamily({ ...artifact, registry });
 
 		expect(item).toMatchObject({
 			familyId: 'example',
@@ -38,13 +38,11 @@ describe('resolveFontSetFamily', () => {
 
 	it('uses the published static package when selected by the API', () => {
 		const item = resolveFontSetFamily({
+			...artifact,
 			registry,
-			artifact: {
-				...artifact,
-				packageName: '@fontsource/example',
-				packageVersion: '5.2.1',
-				fontFamily: 'Example',
-			},
+			packageName: '@fontsource/example',
+			packageVersion: '5.2.1',
+			fontFamily: 'Example',
 		});
 
 		expect(item).toMatchObject({
@@ -58,7 +56,7 @@ describe('resolveFontSetFamily', () => {
 	it('does not resolve a family without license metadata', () => {
 		expect(
 			resolveFontSetFamily({
-				artifact,
+				...artifact,
 				registry: { ...registry, license: undefined },
 			}),
 		).toBeUndefined();
@@ -77,8 +75,8 @@ describe('resolveFontSetFamily', () => {
 			},
 		} satisfies Parameters<typeof resolveFontSetFamily>[0]['registry'];
 		const item = resolveFontSetFamily({
+			...artifact,
 			registry: detailedRegistry,
-			artifact,
 		});
 
 		expect(item).toMatchObject({

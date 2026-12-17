@@ -1,23 +1,20 @@
-import { Tooltip, VisuallyHidden } from '@mantine/core';
-import { useClipboard } from '@mantine/hooks';
-import { Link } from 'react-router';
-
-import { IconCopy } from '@/components/icons';
 import type {
 	GetRegistrySourceCapabilitiesResponse,
 	GetRegistryTaxonomyResponse,
 	GetVariableFontResponse,
 	ListRegistryAxesResponse,
 	ListRegistryLanguagesResponse,
-} from '@/generated/api';
-import {
-	fontWeightNames,
-	formatFontLabel,
-	getAxisLabel,
-} from '@/utils/font-labels';
+} from '@fontsource-utils/api';
+import { Tooltip, VisuallyHidden } from '@mantine/core';
+import { Link } from 'react-router';
+
+import { IconCopy } from '@/components/icons';
+import { useCopyFeedback } from '@/design-system/controls/CopyAction';
+import { fontWeightNames, formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
 	getDefaultRegistryPreviewSource,
+	getFamilyWeightLabel,
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getRegistrySourcePreviewCSS,
@@ -26,8 +23,6 @@ import {
 import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
 	createRegistryCodepointMatcher,
-	getOpenTypeFeatureDescription,
-	getOpenTypeFeatureName,
 	getRegistryContent,
 	getRegistryFamilyKind,
 	getRegistrySourcePreviewStyle,
@@ -37,11 +32,13 @@ import {
 	usesNameLigatures,
 } from '@/utils/registry';
 import classes from './FamilyAbout.module.css';
+import {
+	SearchableAxisList,
+	SearchableFeatureList,
+} from './FamilyMetadataLists';
 import { FontSkeleton } from './FontSkeleton';
 import { RegistryMarkdown } from './RegistryMarkdown';
 import { SearchableLanguageList } from './SearchableLanguageList';
-import { SearchableMetadataList } from './SearchableMetadataList';
-import listClasses from './SearchableMetadataList.module.css';
 
 interface FamilyAboutProps {
 	metadata: FontPageMetadata;
@@ -89,18 +86,6 @@ const getSourceSnapshotUrl = (
 	return `${repository.replace(/\/$/, '')}/blob/${encodeURIComponent(revision)}/${encodedPath}`;
 };
 
-const summarizeDescription = (value?: string) => {
-	const description = value?.trim();
-	if (!description) {
-		return;
-	}
-	const firstParagraph =
-		description.split(/\n\s*\n/u).find(Boolean) ?? description;
-	return (
-		firstParagraph.match(/^.*?[.!?](?:\s|$)/su)?.[0].trim() ?? firstParagraph
-	);
-};
-
 const getWeightLabel = (weight: number) =>
 	fontWeightNames[weight]
 		? `${fontWeightNames[weight]} ${weight}`
@@ -121,12 +106,8 @@ const SourceFileItem = ({
 	source: RegistrySource;
 	snapshotUrl?: string;
 }) => {
-	const clipboard = useClipboard({ timeout: 1500 });
-	const copyLabel = clipboard.copied
-		? 'Copied'
-		: clipboard.error
-			? 'Copy failed'
-			: 'Copy checksum';
+	const clipboard = useCopyFeedback();
+	const copyLabel = clipboard.feedback ?? 'Copy checksum';
 
 	return (
 		<li>
@@ -171,95 +152,6 @@ const SourceFileItem = ({
 				</button>
 			</Tooltip>
 		</li>
-	);
-};
-
-const SearchableFeatureList = ({
-	familyId,
-	featureTags,
-}: {
-	familyId: string;
-	featureTags: string[];
-}) => {
-	const features = featureTags.map((tag) => ({
-		tag,
-		name: getOpenTypeFeatureName(tag),
-		description: getOpenTypeFeatureDescription(tag),
-	}));
-
-	return (
-		<SearchableMetadataList
-			emptyLabel="No OpenType features match"
-			getKey={(feature) => feature.tag}
-			getSearchText={({ name, tag, description }) =>
-				`${name} ${tag} ${description ?? ''}`
-			}
-			itemName={{ singular: 'feature', plural: 'features' }}
-			items={features}
-			listClassName={listClasses.featureList}
-			listId={`feature-list-${familyId}`}
-			renderItem={({ name, tag, description }) => (
-				<>
-					<strong>{name}</strong>
-					{description && (
-						<span className={listClasses.itemDescription}>{description}</span>
-					)}
-					<code className={listClasses.itemTag}>{tag}</code>
-				</>
-			)}
-			searchId={`feature-search-${familyId}`}
-			searchLabel="Search OpenType features"
-			searchThreshold={8}
-		/>
-	);
-};
-
-const SearchableAxisList = ({
-	familyId,
-	axes,
-	axisRegistry,
-}: {
-	familyId: string;
-	axes: [string, GetVariableFontResponse['axes'][string]][];
-	axisRegistry: ListRegistryAxesResponse;
-}) => {
-	const axisItems = axes.map(([tag, range]) => {
-		const definition = axisRegistry[tag];
-		return {
-			tag,
-			range,
-			name: definition?.name ?? getAxisLabel(tag),
-			description: summarizeDescription(definition?.description),
-		};
-	});
-
-	return (
-		<SearchableMetadataList
-			emptyLabel="No variable axes match"
-			getKey={(axis) => axis.tag}
-			getSearchText={({ tag, name, description }) =>
-				`${name} ${tag} ${description ?? ''}`
-			}
-			itemName={{ singular: 'axis', plural: 'axes' }}
-			items={axisItems}
-			listClassName={listClasses.axisList}
-			listId={`axis-list-${familyId}`}
-			renderItem={({ tag, range, name, description }) => (
-				<>
-					<strong>{name}</strong>
-					{description && (
-						<span className={listClasses.itemDescription}>{description}</span>
-					)}
-					<span className={listClasses.itemMeta}>
-						<code>{tag}</code> · {range.min}–{range.max} · default{' '}
-						{range.default}
-					</span>
-				</>
-			)}
-			searchId={`axis-search-${familyId}`}
-			searchLabel="Search variable font axes"
-			searchThreshold={6}
-		/>
 	);
 };
 
@@ -342,11 +234,14 @@ export const FamilyAbout = ({
 		label: taxonomy.tags[id]?.label ?? formatFontLabel(id),
 	}));
 	const languageCount = registry.languages.length;
+	const languageLabel =
+		languageCount === 1
+			? '1 language'
+			: `${languageCount.toLocaleString('en')} languages`;
 	const primaryLanguage = languages.find(
 		(language) => language.id === registry.primaryLanguage,
 	);
 	const axes = Object.entries(variable?.axes ?? {});
-	const hasVariableWeight = axes.some(([axis]) => axis === 'wght');
 	const sources = registry.sources;
 	const sourceFormats = Array.from(
 		new Set(sources.map((source) => source.format.toUpperCase())),
@@ -369,7 +264,7 @@ export const FamilyAbout = ({
 		new Set([...capabilities.features.gsub, ...capabilities.features.gpos]),
 	).sort();
 	let coverageDescription =
-		'Exact language coverage is not listed. Downloadable subsets describe character groups, not guaranteed language support.';
+		'Language coverage isn’t listed. Character subsets don’t guarantee full support for a language.';
 	if (hasCatalog) {
 		coverageDescription = hasNamedLigatures
 			? 'This family includes a catalog of named symbol ligatures and their Unicode mappings.'
@@ -379,9 +274,7 @@ export const FamilyAbout = ({
 	} else if (registry.primaryScript) {
 		coverageDescription = `${scriptLabels[registry.primaryScript]} is the primary writing system.`;
 	} else if (languageCount > 0) {
-		coverageDescription = `${languageCount.toLocaleString('en')} languages are listed for this family.`;
-	} else {
-		coverageDescription = 'Language support is not listed for this family.';
+		coverageDescription = `${languageLabel} ${languageCount === 1 ? 'is' : 'are'} listed for this family.`;
 	}
 	return (
 		<section className={classes.page} aria-labelledby="about-heading">
@@ -443,8 +336,8 @@ export const FamilyAbout = ({
 								? hasNamedLigatures
 									? 'Named symbol catalog'
 									: 'Symbol catalog'
-								: registry.languages.length > 0
-									? `${registry.languages.length.toLocaleString('en')} languages`
+								: languageCount > 0
+									? languageLabel
 									: 'Not listed'}
 						</dd>
 					</div>
@@ -493,7 +386,6 @@ export const FamilyAbout = ({
 				<section className={classes.taxonomy} aria-labelledby="tags-heading">
 					<div>
 						<h2 id="tags-heading">Style and character</h2>
-						<p>Visual characteristics associated with this family.</p>
 					</div>
 					<ul>
 						{tags.map((tag) => (
@@ -521,7 +413,6 @@ export const FamilyAbout = ({
 				<div className={classes.sectionHeading}>
 					<div>
 						<h2 id="coverage-heading">Characters and features</h2>
-						<p>What this family includes and how its files are structured.</p>
 					</div>
 					<Link to={`/fonts/${metadata.id}/glyphs`}>Explore glyphs →</Link>
 				</div>
@@ -552,10 +443,8 @@ export const FamilyAbout = ({
 							{metadata.variable ? 'Styles and axes' : 'Styles and weights'}
 						</h3>
 						<p className={classes.styleSummary}>
-							{hasVariableWeight && metadata.weights.length === 1
-								? 'A continuous range of weights'
-								: `${metadata.weights.length} ${metadata.weights.length === 1 ? 'weight' : 'weights'}`}{' '}
-							· {metadata.styles.map(formatFontLabel).join(', ')}
+							{getFamilyWeightLabel(metadata, source?.weight)} ·{' '}
+							{metadata.styles.map(formatFontLabel).join(', ')}
 						</p>
 						{axes.length > 0 ? (
 							<>
@@ -624,7 +513,6 @@ export const FamilyAbout = ({
 				<div className={classes.sectionHeading}>
 					<div>
 						<h2 id="license-heading">License</h2>
-						<p>Complete terms and attribution for this font.</p>
 					</div>
 					<a href={registry.license.url} target="_blank" rel="noreferrer">
 						View license source →

@@ -1,0 +1,1 @@
+Elstob reworks the seventeenth-century Double Pica commissioned by John Fell for reading on screen. Peter S. Baker gave it optical sizes from fine print to headlines and a grade control that darkens the strokes without reflowing the text.

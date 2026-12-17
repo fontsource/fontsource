@@ -1,0 +1,152 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+
+import { createFontContext, type FontContext } from '@fontsource-utils/core';
+import { consola } from 'consola';
+
+import {
+	artifactIdentity,
+	compilationIdentity,
+	processorIdentities,
+} from './artifacts/identity.ts';
+import { compileFamily, planFamily } from './build/family.ts';
+import { loadBuildSnapshot, type SubsetCache } from './build/inputs.ts';
+import { artifactJson, preparedOutput } from './build/prepared-output.ts';
+import {
+	type PreparedArtifact,
+	preparedArtifactPrefix,
+} from './formats/prepared-artifacts.ts';
+
+export { artifactIdentity, processorIdentity } from './artifacts/identity.ts';
+
+export type ArtifactBuildOptions =
+	| { inputs: string; out: string; revision?: string }
+	| { stage: string; revision: string; base?: string }
+	| { repair: true; revision: string };
+
+class FamilyArtifactError extends Error {}
+
+async function writeLocal(
+	out: string,
+	{ manifest, assets }: ReturnType<typeof preparedOutput>,
+) {
+	const directory = join(
+		out,
+		preparedArtifactPrefix(manifest.id, manifest.kind, manifest.artifact),
+	);
+	for (const { filename, content } of assets) {
+		const path = join(directory, filename);
+		await mkdir(dirname(path), { recursive: true });
+		await writeFile(path, content);
+	}
+	await writeFile(join(directory, 'manifest.json'), artifactJson(manifest));
+}
+
+export async function buildArtifacts(
+	ids: string[],
+	options: ArtifactBuildOptions,
+): Promise<PreparedArtifact[]> {
+	if (!ids.length) {
+		throw new Error('Specify at least one family');
+	}
+	const local = 'out' in options;
+	const stage = 'stage' in options;
+	const repair = 'repair' in options;
+	const storage = local ? undefined : await import('./artifacts/storage.ts');
+	const base = repair ? options.revision : stage ? options.base : undefined;
+	const previous = base ? await storage?.baseline(base) : undefined;
+	if (repair && ids.some((id) => !previous?.[id])) {
+		throw new Error('Repair requires live family IDs');
+	}
+	let revision = options.revision;
+	const { processor, compiler } = await processorIdentities();
+	const definitions: SubsetCache = new Map();
+	const completed: PreparedArtifact[] = [];
+	const pointers: Record<string, string> = {};
+	const failed: string[] = [];
+	let context: FontContext | undefined;
+	const getContext = () => {
+		context ??= createFontContext();
+		return context;
+	};
+	try {
+		for (const id of [...new Set(ids)].sort()) {
+			try {
+				const snapshot = await loadBuildSnapshot(
+					id,
+					local ? resolve(options.inputs, id) : undefined,
+					'https://api.fontsource.org',
+					{ revision, definitions },
+				);
+				revision ??= snapshot.revision;
+				const [family] = snapshot.families;
+				const artifact = artifactIdentity(processor, snapshot);
+				if (repair && previous?.[id] !== artifact) {
+					throw new Error(`${id}: cannot repair a different live artifact`);
+				}
+				for (const kind of ['static', 'variable'] as const) {
+					if (!family.distribution[kind]) {
+						continue;
+					}
+					if (
+						stage &&
+						(await storage?.complete(
+							preparedArtifactPrefix(id, kind, artifact),
+						))
+					) {
+						continue;
+					}
+					const plan = planFamily(family, snapshot.subsets, kind);
+					const compilation = compilationIdentity(compiler, plan);
+					const reused = repair
+						? undefined
+						: await storage?.reuse(previous?.[id], id, kind, compilation);
+					let output: ReturnType<typeof preparedOutput>;
+					try {
+						const result =
+							reused?.prior ??
+							(await compileFamily(
+								getContext(),
+								plan,
+								await snapshot.loadSources(plan.targets),
+							));
+						output = preparedOutput(family, kind, artifact, result);
+					} catch (cause) {
+						throw new FamilyArtifactError(
+							`${id}: ${kind} build failed: ${cause}`,
+							{ cause },
+						);
+					}
+					if (storage) {
+						await storage.upload(output, compilation, reused);
+					} else if (local) {
+						await writeLocal(options.out, output);
+					}
+					completed.push(output.manifest);
+				}
+				pointers[id] = artifact;
+			} catch (error) {
+				if (
+					ids.length === 1 ||
+					!(
+						error instanceof FamilyArtifactError ||
+						(storage && error instanceof storage.ImmutableConflict)
+					)
+				) {
+					throw error;
+				}
+				consola.error(error);
+				failed.push(id);
+			}
+		}
+	} finally {
+		context?.destroy();
+	}
+	if (failed.length) {
+		throw new Error(`Failed artifact families: ${failed.join(', ')}`);
+	}
+	if (stage) {
+		await writeFile(options.stage, JSON.stringify(pointers));
+	}
+	return completed;
+}

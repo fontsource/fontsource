@@ -1,0 +1,1 @@
+Soufflet Vert revives the type used in Paris by the Au Soufflet Vert workshop for the 1476 edition of the Manipulus curatorum. The design shows how Parisian printers combined Gothic and Roman forms within a single alphabet.

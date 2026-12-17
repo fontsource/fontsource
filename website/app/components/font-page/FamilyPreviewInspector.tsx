@@ -1,23 +1,17 @@
 import { observer, useValue } from '@legendapp/state/react';
-import {
-	Drawer,
-	NumberInput,
-	SegmentedControl,
-	Slider,
-	Switch,
-	VisuallyHidden,
-} from '@mantine/core';
-import { IconItalic, IconSearch } from '@tabler/icons-react';
+import { Drawer } from '@mantine/core';
+import { IconItalic, IconRestore } from '@tabler/icons-react';
 
-import {
-	getOpenTypeFeatureDescription,
-	getOpenTypeFeatureName,
-} from '@/utils/registry';
+import { AxisField } from '@/design-system/controls/AxisField';
+import { RangeField } from '@/design-system/controls/RangeField';
+import { SearchField } from '@/design-system/controls/SearchField';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
+import { FeaturePicker } from '@/design-system/patterns/FeaturePicker';
+import { Feedback } from '@/design-system/patterns/Feedback';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import {
-	clamp,
 	enabledByDefaultFeatureTags,
 	getActiveAxes,
 	getActiveFeatureTags,
@@ -32,155 +26,7 @@ import {
 	updateCurrentTypography,
 } from './FamilyPreviewState';
 
-const exclusiveFeatureGroups = [
-	['lnum', 'onum'],
-	['pnum', 'tnum'],
-	['subs', 'sups'],
-] as const;
-
-const formatNumber = (value: number) =>
-	Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
-
-const formatPixels = (value: number) => `${formatNumber(value)} px`;
-
-const RangeControl = ({
-	id,
-	label,
-	tag,
-	description,
-	value,
-	min,
-	max,
-	step,
-	onChange,
-	formatValue = formatNumber,
-	unit,
-	marks,
-	restrictToMarks = false,
-	fixed = false,
-}: {
-	id: string;
-	label: string;
-	tag?: string;
-	description?: string;
-	value: number;
-	min: number;
-	max: number;
-	step: number;
-	onChange: (value: number) => void;
-	formatValue?: (value: number) => string;
-	unit?: string;
-	marks?: Array<{ value: number }>;
-	restrictToMarks?: boolean;
-	fixed?: boolean;
-}) => {
-	const descriptionId = description ? `${id}-description` : undefined;
-	const decimalScale = step < 1 ? String(step).split('.')[1]?.length : 0;
-	const setValue = (nextValue: number) => {
-		if (Number.isFinite(nextValue)) {
-			onChange(clamp(nextValue, min, max));
-		}
-	};
-
-	return (
-		<div className={classes.rangeControl}>
-			<div className={classes.rangeHeading}>
-				<div className={classes.rangeLabel}>
-					<label htmlFor={`${id}-value`}>{label}</label>
-					{tag && <code>{tag}</code>}
-				</div>
-				{fixed ? (
-					<output
-						className={classes.fixedValue}
-						aria-label={`${label}: ${formatValue(value)}`}
-					>
-						{formatValue(value)}
-					</output>
-				) : (
-					<NumberInput
-						id={`${id}-value`}
-						className={classes.numberControl}
-						classNames={{ input: classes.numberInput }}
-						aria-describedby={descriptionId}
-						value={value}
-						min={min}
-						max={max}
-						step={step}
-						decimalScale={decimalScale}
-						suffix={unit ? ` ${unit}` : undefined}
-						hideControls
-						clampBehavior="strict"
-						aria-valuemax={max}
-						aria-valuemin={min}
-						aria-valuenow={value}
-						aria-valuetext={formatValue(value)}
-						role="spinbutton"
-						onChange={(nextValue) => {
-							if (typeof nextValue === 'number') {
-								setValue(nextValue);
-							}
-						}}
-					/>
-				)}
-				{description && (
-					<p id={descriptionId} className={classes.controlDescription}>
-						{description}
-					</p>
-				)}
-			</div>
-			{!fixed && (
-				<div className={classes.sliderGroup}>
-					<Slider
-						classNames={{ root: classes.slider, bar: classes.sliderBar }}
-						color="purple.0"
-						size="sm"
-						thumbSize={20}
-						thumbLabel={description ? `${label}. ${description}` : label}
-						thumbValueText={(currentValue) => formatValue(currentValue)}
-						label={formatValue}
-						min={min}
-						max={max}
-						step={step}
-						marks={marks}
-						restrictToMarks={restrictToMarks}
-						value={value}
-						onChange={setValue}
-					/>
-					<div className={classes.rangeBounds} aria-hidden="true">
-						<span>{formatValue(min)}</span>
-						<span>{formatValue(max)}</span>
-					</div>
-				</div>
-			)}
-		</div>
-	);
-};
-
-const InspectorSearch = ({
-	label,
-	placeholder,
-	value,
-	onChange,
-}: {
-	label: string;
-	placeholder: string;
-	value: string;
-	onChange: (value: string) => void;
-}) => (
-	<label className={classes.inspectorSearch}>
-		<IconSearch aria-hidden size={16} stroke={1.75} />
-		<VisuallyHidden>{label}</VisuallyHidden>
-		<input
-			type="search"
-			autoComplete="off"
-			placeholder={placeholder}
-			value={value}
-			onChange={(event) => onChange(event.currentTarget.value)}
-		/>
-	</label>
-);
-
-const PreviewTypographyControls = observer(
+export const PreviewTypographyControls = observer(
 	({ idPrefix }: { idPrefix: string }) => {
 		const model = usePreviewEditor();
 		const mode = useValue(model.state$.mode);
@@ -196,43 +42,25 @@ const PreviewTypographyControls = observer(
 		);
 
 		return (
-			<section className={classes.inspectorSection}>
-				<div className={classes.sectionHeading}>
-					<div>
-						<h3>Typography</h3>
-						<span>Size, weight, spacing, and style</span>
-					</div>
-					<button
-						type="button"
-						aria-label="Reset typography settings"
-						disabled={!changed}
-						onClick={() => resetCurrentTypography(model)}
-					>
-						Reset typography
-					</button>
-				</div>
-				<RangeControl
+			<section className={classes.inspectorSection} aria-label="Typography">
+				<RangeField
 					id={`${idPrefix}-size`}
 					label="Font size"
-					description="Sets the scale of this preview."
 					value={typography.size}
 					min={8}
 					max={300}
 					step={1}
-					formatValue={formatPixels}
 					unit="px"
 					onChange={(size) => updateCurrentTypography(model, { size })}
 				/>
 				{mode !== 'compare' && (
-					<RangeControl
+					<RangeField
 						id={`${idPrefix}-weight`}
 						label="Weight"
 						description={
 							weightMin === weightMax
 								? 'This family provides one fixed weight.'
-								: weightAxis
-									? 'Fine-tunes the strokes from light to bold.'
-									: 'Chooses an available weight from light to bold.'
+								: undefined
 						}
 						value={typography.weight}
 						min={weightMin}
@@ -261,7 +89,8 @@ const PreviewTypographyControls = observer(
 								Switches between upright and italic forms.
 							</p>
 						</div>
-						<SegmentedControl
+						<SegmentedField
+							density="compact"
 							fullWidth
 							aria-label="Font style"
 							aria-describedby={`${idPrefix}-style-description`}
@@ -286,7 +115,7 @@ const PreviewTypographyControls = observer(
 				)}
 				{model.familyKind !== 'symbols' && (
 					<>
-						<RangeControl
+						<RangeField
 							id={`${idPrefix}-tracking`}
 							label="Letter spacing"
 							description="Changes the space between characters."
@@ -294,13 +123,12 @@ const PreviewTypographyControls = observer(
 							min={-10}
 							max={40}
 							step={0.5}
-							formatValue={formatPixels}
 							unit="px"
 							onChange={(tracking) =>
 								updateCurrentTypography(model, { tracking })
 							}
 						/>
-						<RangeControl
+						<RangeField
 							id={`${idPrefix}-line-height`}
 							label="Line height"
 							description="Changes the vertical space between lines."
@@ -310,7 +138,6 @@ const PreviewTypographyControls = observer(
 							min={Number((typography.size * 0.75).toFixed(1))}
 							max={Number((typography.size * 2).toFixed(1))}
 							step={0.5}
-							formatValue={formatPixels}
 							unit="px"
 							onChange={(value) =>
 								updateCurrentTypography(model, {
@@ -320,6 +147,17 @@ const PreviewTypographyControls = observer(
 						/>
 					</>
 				)}
+				<div className={classes.sectionHeading} data-typography>
+					<button
+						type="button"
+						aria-label="Reset typography settings"
+						title="Reset typography settings"
+						disabled={!changed}
+						onClick={() => resetCurrentTypography(model)}
+					>
+						<IconRestore size={18} aria-hidden /> Reset typography
+					</button>
+				</div>
 			</section>
 		);
 	},
@@ -351,23 +189,23 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 				<div>
 					<h3>Variable axes</h3>
 					<span>
-						{adjustableAxes.length}{' '}
-						{adjustableAxes.length === 1
-							? 'adjustable axis for this font'
-							: 'adjustable axes for this font'}
+						Each axis adjusts part of the font’s design across a continuous
+						range.
 					</span>
 				</div>
 				<button
 					type="button"
 					aria-label="Reset variable axes"
+					title="Reset variable axes"
 					disabled={!changed}
 					onClick={() => resetAxes(model)}
 				>
-					Reset axes
+					<IconRestore size={18} aria-hidden />
 				</button>
 			</div>
 			{adjustableAxes.length > 6 && (
-				<InspectorSearch
+				<SearchField
+					compact
 					label="Search variable axes"
 					placeholder="Search axes by name or tag"
 					value={axisQuery}
@@ -376,16 +214,11 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 			)}
 			<div className={classes.controlList}>
 				{filteredAxes.map((axis) => (
-					<RangeControl
+					<AxisField
 						key={axis.tag}
 						id={`${idPrefix}-axis-${axis.tag}`}
-						label={axis.name}
-						tag={axis.tag}
-						description={axis.description}
-						value={axisValues[axis.tag] ?? axis.default}
-						min={axis.min}
-						max={axis.max}
-						step={axis.step}
+						axis={axis}
+						value={axisValues[axis.tag]}
 						onChange={(value) =>
 							model.state$.axisValues.set({
 								...model.state$.axisValues.peek(),
@@ -395,9 +228,7 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 					/>
 				))}
 				{filteredAxes.length === 0 && (
-					<p className={classes.emptyState} role="status">
-						No variable axes match “{axisQuery}”.
-					</p>
+					<Feedback>No variable axes match “{axisQuery}”.</Feedback>
 				)}
 			</div>
 		</section>
@@ -409,66 +240,10 @@ const PreviewFeatureControls = observer(() => {
 	const featureTags = useValue(() => getActiveFeatureTags(model));
 	const featureValues = useValue(model.state$.featureValues);
 	const featureQuery = useValue(model.state$.featureQuery);
-	const query = normalizeSearchValue(featureQuery);
-	const filteredFeatures = query
-		? featureTags.filter((tag) =>
-				normalizeSearchValue(
-					`${getOpenTypeFeatureName(tag)} ${tag} ${getOpenTypeFeatureDescription(tag)}`,
-				).includes(query),
-			)
-		: featureTags;
+
 	const changed = featureTags.some(
 		(tag) =>
 			Boolean(featureValues[tag]) !== enabledByDefaultFeatureTags.has(tag),
-	);
-	const toggleFeature = (tag: string) => {
-		const values = model.state$.featureValues.peek();
-		const enabled = !values[tag];
-		const next = { ...values, [tag]: enabled };
-		if (enabled) {
-			for (const group of exclusiveFeatureGroups) {
-				if (!(group as readonly string[]).includes(tag)) {
-					continue;
-				}
-				for (const peer of group) {
-					if (peer !== tag) {
-						next[peer] = false;
-					}
-				}
-			}
-		}
-		model.state$.featureValues.set(next);
-	};
-	const renderFeatureList = (tags: readonly string[]) => (
-		<ul className={classes.featureList}>
-			{tags.map((tag) => (
-				<li key={tag}>
-					<Switch
-						className={classes.featureControl}
-						classNames={{
-							body: classes.featureSwitchBody,
-							track: classes.featureSwitchTrack,
-							labelWrapper: classes.featureText,
-							label: classes.featureLabel,
-							description: classes.featureDescription,
-						}}
-						label={
-							<>
-								<strong>{getOpenTypeFeatureName(tag)}</strong>
-								<code>{tag}</code>
-							</>
-						}
-						description={getOpenTypeFeatureDescription(tag)}
-						labelPosition="left"
-						checked={Boolean(featureValues[tag])}
-						color="purple.0"
-						size="sm"
-						withThumbIndicator={false}
-						onChange={() => toggleFeature(tag)}
-					/>
-				</li>
-			))}
-		</ul>
 	);
 
 	return (
@@ -482,32 +257,24 @@ const PreviewFeatureControls = observer(() => {
 					<button
 						type="button"
 						aria-label="Reset OpenType features"
+						title="Reset OpenType features"
 						disabled={!changed}
 						onClick={() => resetFeatures(model)}
 					>
-						Reset features
+						<IconRestore size={18} aria-hidden />
 					</button>
 				)}
 			</div>
 			{featureTags.length === 0 ? (
 				<PreviewCapabilitiesStatus />
 			) : (
-				<>
-					{featureTags.length > 8 && (
-						<InspectorSearch
-							label="Search OpenType features"
-							placeholder={`Search ${featureTags.length} features`}
-							value={featureQuery}
-							onChange={model.state$.featureQuery.set}
-						/>
-					)}
-					{filteredFeatures.length > 0 && renderFeatureList(filteredFeatures)}
-				</>
-			)}
-			{query && filteredFeatures.length === 0 && (
-				<p className={classes.emptyState} role="status">
-					No OpenType features match “{featureQuery}”.
-				</p>
+				<FeaturePicker
+					tags={featureTags}
+					values={featureValues}
+					onChange={model.state$.featureValues.set}
+					search={featureQuery}
+					onSearch={model.state$.featureQuery.set}
+				/>
 			)}
 		</section>
 	);
@@ -522,30 +289,22 @@ const PreviewCapabilitiesStatus = observer(() => {
 	}
 	const cached = capabilitiesBySource[activeSource.sha256] !== undefined;
 	if (!cached) {
-		return (
-			<p className={classes.capabilitiesStatus} role="status">
-				Loading OpenType features for this style…
-			</p>
-		);
+		return <Feedback>Loading OpenType features for this style…</Feedback>;
 	}
 	if (capabilitiesBySource[activeSource.sha256] !== null) {
 		return null;
 	}
 
 	return (
-		<div className={classes.capabilitiesStatus} role="status">
-			<span>OpenType features couldn’t load.</span>
-			<button
-				type="button"
-				onClick={() => {
-					const next = { ...model.state$.capabilitiesBySource.peek() };
-					delete next[activeSource.sha256];
-					model.state$.capabilitiesBySource.set(next);
-				}}
-			>
-				Try again
-			</button>
-		</div>
+		<Feedback
+			retry={() => {
+				const next = { ...model.state$.capabilitiesBySource.peek() };
+				delete next[activeSource.sha256];
+				model.state$.capabilitiesBySource.set(next);
+			}}
+		>
+			OpenType features couldn’t load.
+		</Feedback>
 	);
 });
 
@@ -597,7 +356,8 @@ const PreviewInspector = observer(
 				)}
 				{sections.length > 1 && (
 					<div className={classes.inspectorSectionChooser}>
-						<SegmentedControl
+						<SegmentedField
+							density="compact"
 							fullWidth
 							aria-label="Settings section"
 							value={activeSection}

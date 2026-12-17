@@ -1,0 +1,1 @@
+Sebastien Sanfilippo drew Reglo Bold with Open Source Publishing for the identity of Radio Panik. The station’s lettering takes the simple curves and straight strokes of a geometric sans into a single heavy cut.

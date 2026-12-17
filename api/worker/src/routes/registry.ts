@@ -1,7 +1,7 @@
-import { contentJson, OpenAPIRoute } from 'chanfana';
-import type { Context } from 'hono';
-import { z } from 'zod';
-
+import {
+	RegistryIdParamSchema,
+	RegistrySourceParamSchema,
+} from '@fontsource-utils/registry/snapshot';
 import {
 	RegistryAxesSchema,
 	RegistryFamiliesSchema,
@@ -12,19 +12,19 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '../../../../registry/views.ts';
-import {
-	RegistryIdParamSchema,
-	RegistrySourceParamSchema,
-} from '../../../shared/registry.ts';
+} from '@fontsource-utils/registry/views';
+import { contentJson, OpenAPIRoute } from 'chanfana';
+import type { Context } from 'hono';
+import { z } from 'zod';
+
 import { CACHE_POLICIES } from '../constants.ts';
 import type { AppEnv } from '../env.ts';
 import {
-	getCurrentRevision,
 	getRegistrySource,
 	getRegistrySourcePreview,
 	getRegistryView,
 } from '../features/registry/handler.ts';
+import { getCurrentSnapshot } from '../features/registry/snapshot.ts';
 import { ErrorResponseSchema } from '../schemas/common.ts';
 import { RegistryQuerySchema } from '../schemas/registry.ts';
 
@@ -78,7 +78,7 @@ export class GetRegistryRevisionRoute extends OpenAPIRoute {
 
 	async handle(c: AppContext) {
 		return c.json(
-			{ revision: await getCurrentRevision(c) },
+			{ revision: (await getCurrentSnapshot(c.env.REGISTRY)).revision },
 			200,
 			CACHE_POLICIES.noStore,
 		);
@@ -252,8 +252,8 @@ export class GetRegistrySourceRoute extends OpenAPIRoute {
 			'200': {
 				description: 'Original TTF or OTF source font',
 				content: {
-					'font/ttf': { schema: z.string() },
-					'font/otf': { schema: z.string() },
+					'font/ttf': { schema: z.string().meta({ format: 'binary' }) },
+					'font/otf': { schema: z.string().meta({ format: 'binary' }) },
 				},
 			},
 			'304': {
@@ -293,7 +293,9 @@ export class GetRegistrySourcePreviewRoute extends OpenAPIRoute {
 			'200': {
 				description:
 					'WOFF2 source font preserving all glyphs, features, and axes',
-				content: { 'font/woff2': { schema: z.string() } },
+				content: {
+					'font/woff2': { schema: z.string().meta({ format: 'binary' }) },
+				},
 			},
 			'304': {
 				description: 'Not modified (conditional request)',

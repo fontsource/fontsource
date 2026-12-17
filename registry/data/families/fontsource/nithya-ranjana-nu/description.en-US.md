@@ -1,0 +1,1 @@
+Nithya Ranjana NU renders text encoded in Newa as Ranjana calligraphy. The design draws on the manuscript and inscriptional traditions of the Kathmandu Valley. Ek Type and Callijatra included hundreds of conjuncts in the design, as well as the compact monogram forms known as Kutakshar in the original font.

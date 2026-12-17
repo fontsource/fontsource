@@ -1,6 +1,6 @@
 {
 	"name": "@fontsource-utils/core",
-	"version": "0.7.1",
+	"version": "0.8.0",
 	"description": "A library for processing fonts for the Fontsource ecosystem.",
 	"type": "module",
 	"license": "MIT",
@@ -23,6 +23,9 @@
 	"exports": {
 		".": "./dist/index.js",
 		"./css": "./dist/css/index.js",
+		"./inspection": "./dist/inspection/index.js",
+		"./unicode": "./dist/unicode.js",
+		"./variable": "./dist/variable.js",
 		"./package.json": "./package.json"
 	},
 	"dependencies": {

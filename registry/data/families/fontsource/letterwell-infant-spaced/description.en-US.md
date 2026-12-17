@@ -1,0 +1,1 @@
+Letterwell Infant Spaced gives beginning readers more room between the rounded letters of the Infant alphabet. Its wider word spaces keep the boundaries between words clear as the letters move further apart.

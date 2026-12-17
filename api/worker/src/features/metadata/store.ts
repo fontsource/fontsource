@@ -1,11 +1,11 @@
-import type { Context } from 'hono';
-
-import type { AxisRegistry } from '../../../../shared/axis-registry.ts';
 import type {
 	FontCatalog,
 	SourceFontMetadata,
-} from '../../../../shared/catalog.ts';
-import type { PublishedPackages } from '../../../../shared/published-packages.ts';
+} from '@fontsource-utils/registry/legacy-catalog';
+import type { PublishedPackages } from '@fontsource-utils/registry/published-packages';
+import type { Context } from 'hono';
+
+import type { AxisRegistry } from '../../../../shared/axis-registry.ts';
 import { fetchPackageVersions } from '../../../../shared/upstream.ts';
 import {
 	DERIVED_METADATA_CACHE_TTL_MS,
@@ -25,9 +25,9 @@ import {
 	buildVariableIndex,
 } from './catalog-views.ts';
 import {
+	fetchCatalog,
+	fetchPublishedPackages,
 	refreshAxisRegistry,
-	refreshCatalog,
-	refreshPublishedPackages,
 } from './refresh.ts';
 
 export const buildVersionResponse = (
@@ -68,10 +68,8 @@ const readKvJsonOrRefresh = async <T>(
 	key: string,
 	refresh: (env: AppEnv['Bindings']) => Promise<T>,
 ): Promise<T> => {
-	const cached = await c.env.METADATA.get<T>(key, {
-		type: 'json',
-		cacheTtl: KV_CACHE_TTLS.metadata,
-	});
+	// Catalog Update pushes changes directly to KV. Use its default 60s edge TTL.
+	const cached = await c.env.METADATA.get<T>(key, 'json');
 
 	return cached ?? (await refresh(c.env));
 };
@@ -108,7 +106,7 @@ const getDerivedView = async <T>(
  * refresh.
  */
 const getCatalog = (c: Context<AppEnv>): Promise<FontCatalog> =>
-	readKvJsonOrRefresh(c, KV_KEYS.catalog, refreshCatalog);
+	readKvJsonOrRefresh(c, KV_KEYS.catalog, fetchCatalog);
 
 /**
  * Returns the flattened catalog view used by filter endpoints.
@@ -175,4 +173,4 @@ export const getFontById = async (
 export const getPublishedPackages = (
 	c: Context<AppEnv>,
 ): Promise<PublishedPackages> =>
-	readKvJsonOrRefresh(c, KV_KEYS.publishedPackages, refreshPublishedPackages);
+	readKvJsonOrRefresh(c, KV_KEYS.publishedPackages, fetchPublishedPackages);

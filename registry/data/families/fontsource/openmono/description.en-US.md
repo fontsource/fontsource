@@ -1,0 +1,1 @@
+Anomaly built OpenMono on Iosevka for code editors and terminals. Programming operators join into ligatures by default, but each sequence still occupies the same number of cells as its separate characters.

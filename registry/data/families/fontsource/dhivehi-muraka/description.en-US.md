@@ -1,0 +1,1 @@
+Ashrag Rasheed designed Dhivehi Muraka for writing Dhivehi in the Thaana script. Its consonants are accompanied by vowel signs above and below the line, with additional letters for transcribing Arabic.

@@ -1,0 +1,1 @@
+DotMatrix Mono combines the uneven dots of a printer ribbon with a fixed character width of three fifths of an em. A dotted zero and distinct shapes for one, lowercase l and capital I help separate similar characters in a terminal.

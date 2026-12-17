@@ -1,4 +1,4 @@
-import { createFontContext, decodeDesktopFont } from '@fontsource-utils/core';
+import { decodeDesktopFont, withFontContext } from '@fontsource-utils/core';
 import { zipSync } from 'fflate';
 import limitConcur from 'limit-concur';
 import { unpackTar } from 'modern-tar';
@@ -93,8 +93,7 @@ const buildStaticArtifacts = async (
 		return copied;
 	}
 
-	const ctx = createFontContext();
-	try {
+	return withFontContext(async (ctx) => {
 		const converted = await Promise.all(
 			convertPlan.map(
 				limitConcur(8, async ([sourceFilename, bytes]) => {
@@ -115,23 +114,22 @@ const buildStaticArtifacts = async (
 		);
 
 		return [...copied, ...converted];
-	} finally {
-		ctx.destroy();
-	}
+	});
 };
 
-const buildVariableArtifacts = (
+const buildWebArtifacts = (
 	tag: BuildVersionTag,
 	packageFiles: ReadonlyMap<string, Uint8Array>,
+	assetKey: typeof getVariableAssetKey,
 ): BuiltArtifact[] => {
 	const sources = [...packageFiles].filter(([filename]) =>
 		filename.endsWith('.woff2'),
 	);
-	console.log(`[artifacts] variable build plan: files=${sources.length}`);
+	console.log(`[artifacts] web build plan: files=${sources.length}`);
 
 	return sources.map(([filename, bytes]) =>
 		createArtifact(
-			getVariableAssetKey(tag.id, tag.version, filename),
+			assetKey(tag.id, tag.version, filename),
 			filename,
 			bytes,
 			'woff2',
@@ -172,6 +170,27 @@ const readPackageArchive = async (
 	);
 };
 
+// ZIPs and individual downloads must use the same published assets.
+async function packageAssets(
+	{ tag, mode }: BuildPackageRequest,
+	files: ReadonlyMap<string, Uint8Array>,
+) {
+	const built =
+		mode === 'static'
+			? await buildStaticArtifacts(tag, files)
+			: buildWebArtifacts(
+					tag,
+					files,
+					mode === 'variable' ? getVariableAssetKey : getStaticAssetKey,
+				);
+	if (!built.length) {
+		throw new Error(
+			`No ${mode} artifacts published for ${tag.id}@${tag.version}`,
+		);
+	}
+	return built;
+}
+
 const buildPackageArtifacts = async (
 	request: BuildPackageRequest,
 ): Promise<number> => {
@@ -181,17 +200,7 @@ const buildPackageArtifacts = async (
 		request.mode === 'variable',
 	);
 
-	const built =
-		request.mode === 'variable'
-			? buildVariableArtifacts(request.tag, packageFiles)
-			: await buildStaticArtifacts(request.tag, packageFiles);
-
-	if (built.length === 0) {
-		throw new Error(
-			`No ${request.mode} artifacts published for ${request.tag.id}@${request.tag.version}`,
-		);
-	}
-
+	const built = await packageAssets(request, packageFiles);
 	await Promise.all(uploadArtifacts(built));
 
 	console.log(
@@ -220,28 +229,18 @@ const buildDownloadArtifacts = async (
 	const license = getPackageFile(packageWithLicense, 'LICENSE');
 	const staticArtifacts =
 		request.staticVersion && staticPackage
-			? await buildStaticArtifacts(
-					{ id, version: request.staticVersion },
+			? await packageAssets(
+					{ tag: { id, version: request.staticVersion }, mode: 'static' },
 					staticPackage,
 				)
 			: [];
 	const variableArtifacts =
 		request.variableVersion && variablePackage
-			? buildVariableArtifacts(
-					{ id, version: request.variableVersion },
+			? await packageAssets(
+					{ tag: { id, version: request.variableVersion }, mode: 'variable' },
 					variablePackage,
 				)
 			: [];
-	if (request.staticVersion && staticArtifacts.length === 0) {
-		throw new Error(
-			`No static artifacts published for ${id}@${request.staticVersion}`,
-		);
-	}
-	if (request.variableVersion && variableArtifacts.length === 0) {
-		throw new Error(
-			`No variable artifacts published for ${id}@${request.variableVersion}`,
-		);
-	}
 
 	const artifacts = [...staticArtifacts, ...variableArtifacts];
 	const archive = zipSync(

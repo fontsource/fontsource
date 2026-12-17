@@ -16,10 +16,8 @@ import { useMediaQuery } from '@mantine/hooks';
 import {
 	IconCheck,
 	IconDots,
-	IconEye,
 	IconFolder,
 	IconHeart,
-	IconLock,
 	IconPencil,
 	IconPlus,
 	IconSearch,
@@ -35,10 +33,9 @@ import menuClasses from './CollectionMenu.module.css';
 import { useCollectionsStore } from './CollectionsProvider';
 import type { CollectionFontLabel } from './model';
 import {
+	collectionNameError,
+	filterCollections,
 	formatCollectionName,
-	getCollectionNameLength,
-	MAX_COLLECTION_NAME_LENGTH,
-	normalizeCollectionName,
 } from './model';
 
 interface CreateCollectionModalProps {
@@ -57,19 +54,6 @@ interface ManageCollectionsModalProps {
 	opened: boolean;
 }
 
-const getDuplicateName = (
-	collections: { id: string; name: string }[],
-	name: string,
-	ignoredId?: string,
-) => {
-	const normalizedName = normalizeCollectionName(name);
-	return collections.some(
-		(collection) =>
-			collection.id !== ignoredId &&
-			normalizeCollectionName(collection.name) === normalizedName,
-	);
-};
-
 const CreateCollectionModal = ({
 	fonts = [],
 	onClose,
@@ -85,14 +69,7 @@ const CreateCollectionModal = ({
 	const normalizedName = formatCollectionName(name);
 	const fontCount = fonts.length;
 	const fontLabel = fontCount === 1 ? fonts[0].family : `${fontCount} fonts`;
-	const duplicateName = getDuplicateName(collections, normalizedName);
-	const nameTooLong =
-		getCollectionNameLength(normalizedName) > MAX_COLLECTION_NAME_LENGTH;
-	const nameError = duplicateName
-		? 'A collection with this name already exists.'
-		: nameTooLong
-			? `Collection names must be ${MAX_COLLECTION_NAME_LENGTH} characters or fewer.`
-			: undefined;
+	const nameError = collectionNameError(collections, normalizedName);
 	const close = () => {
 		setName('');
 		onClose();
@@ -191,33 +168,29 @@ const ManageCollectionsModal = ({
 	const fontCache = useValue(store.state$.fontCache);
 	const fontSetReady = useValue(() => projectStore?.ready$.get() ?? false);
 	const fullScreen = useMediaQuery('(max-width: 48em)');
-	const [query, setQuery] = useState('');
+	const [query, setQuery] = useState<string>();
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [editingName, setEditingName] = useState('');
 	const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 	const [announcement, setAnnouncement] = useState('');
 	const searchRef = useRef<HTMLInputElement>(null);
-	const normalizedQuery = normalizeCollectionName(query);
-	const visibleCollections = normalizedQuery
-		? collections.filter((collection) =>
-				normalizeCollectionName(collection.name).includes(normalizedQuery),
-			)
-		: collections;
-	const duplicateEditName = getDuplicateName(
+	const createRef = useRef<HTMLButtonElement>(null);
+	const renameRef = useRef<HTMLInputElement>(null);
+	const {
+		normalizedQuery,
+		visibleCollections,
+		showSearch: searchable,
+	} = filterCollections(collections, query ?? '');
+	const showSearch = searchable || query !== undefined;
+	const editingNameError = collectionNameError(
 		collections,
 		editingName,
 		editingId ?? undefined,
 	);
-	const editingNameTooLong =
-		getCollectionNameLength(formatCollectionName(editingName)) >
-		MAX_COLLECTION_NAME_LENGTH;
-	const editingNameError = duplicateEditName
-		? 'Name already in use.'
-		: editingNameTooLong
-			? `Collection names must be ${MAX_COLLECTION_NAME_LENGTH} characters or fewer.`
-			: undefined;
-	const focusSearch = () => {
-		window.requestAnimationFrame(() => searchRef.current?.focus());
+	const focusControls = () => {
+		window.requestAnimationFrame(() =>
+			(searchRef.current ?? createRef.current)?.focus(),
+		);
 	};
 
 	const saveCollectionName = (collectionId: string) => {
@@ -227,11 +200,11 @@ const ManageCollectionsModal = ({
 				`Renamed ${collection?.name ?? 'collection'} to ${formatCollectionName(editingName)}.`,
 			);
 			setEditingId(null);
-			focusSearch();
+			focusControls();
 		}
 	};
 	const close = () => {
-		setQuery('');
+		setQuery(undefined);
 		setEditingId(null);
 		setPendingDeleteId(null);
 		setAnnouncement('');
@@ -281,14 +254,9 @@ const ManageCollectionsModal = ({
 			<Modal.Content>
 				<Modal.Header>
 					<Modal.Title>
-						<Group gap="xs">
-							<Text c="purple.0" fw={700} fz="xl">
-								Collections
-							</Text>
-							<Text className={classes.count} fz="xs">
-								{collections.length}
-							</Text>
-						</Group>
+						<Text c="purple.0" fw={700} fz="xl">
+							Collections
+						</Text>
 					</Modal.Title>
 					<Modal.CloseButton aria-label="Close collection manager" />
 				</Modal.Header>
@@ -299,18 +267,26 @@ const ManageCollectionsModal = ({
 								{announcement}
 							</Text>
 						)}
-						<Group className={classes.controls} justify="space-between">
-							<TextInput
-								aria-label="Find a collection"
-								attributes={{ input: { dir: 'auto' } }}
-								data-autofocus
-								leftSection={<IconSearch size={16} />}
-								onChange={(event) => setQuery(event.currentTarget.value)}
-								placeholder="Find a collection"
-								ref={searchRef}
-								value={query}
-							/>
+						<Group
+							className={classes.controls}
+							justify={showSearch ? 'space-between' : 'flex-end'}
+						>
+							{showSearch && (
+								<TextInput
+									aria-label="Search collections"
+									attributes={{ input: { dir: 'auto' } }}
+									data-autofocus
+									leftSection={<IconSearch size={16} />}
+									onChange={(event) => setQuery(event.currentTarget.value)}
+									placeholder="Search collections"
+									ref={searchRef}
+									onFocus={() => setQuery(query ?? '')}
+									value={query ?? ''}
+								/>
+							)}
 							<Button
+								ref={createRef}
+								data-autofocus={!showSearch ? true : undefined}
 								className={classes['primary-action']}
 								leftSection={<IconPlus size={18} />}
 								onClick={() => {
@@ -339,13 +315,14 @@ const ManageCollectionsModal = ({
 											.map((fontId) => fontCache[fontId].family);
 										const remainingFonts =
 											collection.fontIds.length - familyNames.length;
-										const familySummary =
-											familyNames.length === 0
-												? 'No fonts yet'
-												: `${familyNames.join(', ')}${remainingFonts > 0 ? ` +${remainingFonts}` : ''}`;
+										const familySummary = `${familyNames.join(', ')}${remainingFonts > 0 ? ` +${remainingFonts}` : ''}`;
 
 										return (
-											<li className={classes.row} key={collection.id}>
+											<li
+												className={classes.row}
+												key={collection.id}
+												data-deleting={isDeleting || undefined}
+											>
 												<div className={classes['collection-icon']}>
 													{collection.kind === 'favorites' ? (
 														<IconHeart
@@ -363,7 +340,8 @@ const ManageCollectionsModal = ({
 															aria-label={`Rename ${collection.name}`}
 															attributes={{ input: { dir: 'auto' } }}
 															classNames={{ error: classes.error }}
-															data-autofocus
+															ref={renameRef}
+															data-mantine-stop-propagation="true"
 															error={editingNameError}
 															errorProps={{ role: 'alert' }}
 															onChange={(event) =>
@@ -378,35 +356,38 @@ const ManageCollectionsModal = ({
 																}
 																if (event.key === 'Escape') {
 																	setEditingId(null);
-																	focusSearch();
+																	focusControls();
 																}
 															}}
 															value={editingName}
 														/>
-													) : (
-														<Group gap={6} wrap="nowrap">
-															<Text
-																className={classes.name}
-																dir="auto"
-																fw={600}
-															>
-																{collection.name}
-															</Text>
-															{collection.kind === 'favorites' && (
-																<IconLock
-																	aria-label="Built-in collection"
-																	size={14}
-																/>
-															)}
-														</Group>
-													)}
-													{!isEditing && (
-														<Text c="dimmed" dir="auto" fz="sm" lineClamp={1}>
-															{familySummary}
+													) : isDeleting ? (
+														<Text className={classes.name} dir="auto" fw={600}>
+															{collection.name}
 														</Text>
+													) : (
+														<button
+															type="button"
+															className={classes.name}
+															dir="auto"
+															aria-label={`View ${collection.name}`}
+															onClick={() => {
+																onViewCollection(collection.id);
+																close();
+															}}
+														>
+															{collection.name}
+														</button>
 													)}
+													{!isEditing &&
+														!isDeleting &&
+														familyNames.length > 0 && (
+															<Text c="dimmed" dir="auto" fz="sm" lineClamp={1}>
+																{familySummary}
+															</Text>
+														)}
 												</div>
-												<Text c="dimmed" fz="sm">
+												<Text className={classes.total} c="dimmed" fz="sm">
 													{collection.fontIds.length}{' '}
 													{collection.fontIds.length === 1 ? 'font' : 'fonts'}
 												</Text>
@@ -415,38 +396,25 @@ const ManageCollectionsModal = ({
 													gap="xs"
 													wrap="nowrap"
 												>
-													<Tooltip label={`View ${collection.name}`}>
-														<ActionIcon
-															aria-label={`View ${collection.name}`}
-															onClick={() => {
-																onViewCollection(collection.id);
-																close();
-															}}
-															variant="transparent"
-														>
-															<IconEye size={18} />
-														</ActionIcon>
-													</Tooltip>
-													<Tooltip
-														label={
-															collection.fontIds.length === 0
-																? `${collection.name} has no fonts`
-																: `Add ${collection.name} to font set`
-														}
-													>
-														<ActionIcon
-															aria-label={`Add ${collection.name} to font set`}
-															disabled={
-																!fontSetReady || collection.fontIds.length === 0
-															}
-															onClick={() =>
-																addCollectionToFontSet(collection.id)
-															}
-															variant="transparent"
-														>
-															<IconStackPush size={18} />
-														</ActionIcon>
-													</Tooltip>
+													{!isEditing &&
+														!isDeleting &&
+														collection.fontIds.length > 0 &&
+														projectStore && (
+															<Tooltip
+																label={`Add ${collection.name} to font set`}
+															>
+																<ActionIcon
+																	aria-label={`Add ${collection.name} to font set`}
+																	disabled={!fontSetReady}
+																	onClick={() =>
+																		addCollectionToFontSet(collection.id)
+																	}
+																	variant="transparent"
+																>
+																	<IconStackPush size={18} />
+																</ActionIcon>
+															</Tooltip>
+														)}
 													{isCustom && isEditing ? (
 														<>
 															<Tooltip label="Save name">
@@ -469,7 +437,7 @@ const ManageCollectionsModal = ({
 																	aria-label={`Cancel renaming ${collection.name}`}
 																	onClick={() => {
 																		setEditingId(null);
-																		focusSearch();
+																		focusControls();
 																	}}
 																	variant="transparent"
 																>
@@ -487,7 +455,7 @@ const ManageCollectionsModal = ({
 																		`Deleted ${collection.name}.`,
 																	);
 																	setPendingDeleteId(null);
-																	focusSearch();
+																	focusControls();
 																}}
 																size="compact-sm"
 																variant="light"
@@ -497,7 +465,7 @@ const ManageCollectionsModal = ({
 															<Button
 																onClick={() => {
 																	setPendingDeleteId(null);
-																	focusSearch();
+																	focusControls();
 																}}
 																size="compact-sm"
 																variant="subtle"
@@ -518,7 +486,7 @@ const ManageCollectionsModal = ({
 																	aria-label={`More actions for ${collection.name}`}
 																	variant="transparent"
 																>
-																	<IconDots size={18} />
+																	<IconDots aria-hidden size={18} />
 																</ActionIcon>
 															</Menu.Target>
 															<Menu.Dropdown>
@@ -527,6 +495,9 @@ const ManageCollectionsModal = ({
 																	onClick={() => {
 																		setEditingId(collection.id);
 																		setEditingName(collection.name);
+																		window.requestAnimationFrame(() =>
+																			renameRef.current?.select(),
+																		);
 																	}}
 																>
 																	Rename

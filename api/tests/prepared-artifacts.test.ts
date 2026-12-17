@@ -1,6 +1,6 @@
+import { PreparedArtifactSchema } from '@fontsource-utils/registry/prepared-artifacts';
 import { beforeEach, expect, it } from 'vitest';
 
-import { PreparedArtifactSchema } from '../shared/prepared-artifacts.ts';
 import { packageManifest, packageMetadata } from './fixtures/publication.ts';
 import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
 
@@ -76,6 +76,43 @@ it('serves completed assets without npm and pins a selection across pointer chan
 	}
 });
 
+it('switches discovery with the registry and never falls back from an incomplete index', async () => {
+	await complete();
+	const revision = '2'.repeat(40);
+	const hash =
+		'1d6d0af6b2ed2124410eb8c6e6126305c14d75b96d5d686ef1685fa5d901c769';
+	const key = `snapshots/${revision}/artifacts.json`;
+	const url = `https://fontsource.test${base}`;
+	const options = { customMetadata: { sha256: hash } };
+	await testEnv.REGISTRY.put(
+		key,
+		JSON.stringify({ 'new-math': sha256 }),
+		options,
+	);
+	expect((await jsonSnapshot(url)).status).toBe(200);
+	const pointer = JSON.stringify({
+		schemaVersion: 1,
+		registryRevision: revision,
+	});
+	await testEnv.REGISTRY.put('current.json', pointer, {
+		customMetadata: { artifacts: hash },
+	});
+	// A valid-looking but altered index must not be cached or use the legacy fallback.
+	expect((await jsonSnapshot(url)).status).toBe(502);
+	await testEnv.REGISTRY.put(
+		key,
+		JSON.stringify({ 'new-math': artifact }),
+		options,
+	);
+	await testEnv.FONTS.delete('prepared/new-math/current.json');
+	expect((await jsonSnapshot(url)).body).toEqual(manifest);
+	await testEnv.REGISTRY.put('current.json', pointer, {
+		customMetadata: { artifacts: 'f'.repeat(64) },
+	});
+	expect((await jsonSnapshot(url)).status).toBe(502);
+	expect((await jsonSnapshot(`${url}?artifact=${artifact}`)).status).toBe(200);
+});
+
 it('does not expose orphaned files or accept corrupt completed outputs', async () => {
 	await testEnv.FONTS.put(`${prefix}/index.css`, bytes);
 	expect(
@@ -92,6 +129,17 @@ it('does not expose orphaned files or accept corrupt completed outputs', async (
 	await testEnv.FONTS.put(
 		`${prefix}/manifest.json`,
 		JSON.stringify({ ...manifest, id: 'wrong' }),
+	);
+	expect((await jsonSnapshot(`https://fontsource.test${base}`)).status).toBe(
+		502,
+	);
+	// Even an internally consistent inventory must belong to this family.
+	await testEnv.FONTS.put(
+		`${prefix}/manifest.json`,
+		JSON.stringify(manifest).replaceAll(
+			'new-math-full-400-normal.woff2',
+			'wrong-full-400-normal.woff2',
+		),
 	);
 	expect((await jsonSnapshot(`https://fontsource.test${base}`)).status).toBe(
 		502,

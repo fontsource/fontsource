@@ -1,0 +1,1 @@
+Sudo UI trades the fixed cells of Jens Kutílek’s terminal face for proportional spacing. Narrow letters take up less room in menus and labels while retaining the shapes familiar from the code beside them.

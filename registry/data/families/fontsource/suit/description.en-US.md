@@ -1,0 +1,1 @@
+SUIT is a Korean text face designed for interface copy. A continuous weight axis lets designers adjust the emphasis of short labels and longer passages without switching families. The designer’s web edition covers 2,933 code points, a smaller set than the desktop font’s 11,437.

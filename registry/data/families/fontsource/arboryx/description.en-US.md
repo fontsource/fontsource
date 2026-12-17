@@ -1,0 +1,1 @@
+Mark Lloyd designed Arboryx as a serif for sustained reading. Where its monospaced companion gives each letter the same space, Arboryx adjusts the gaps between pairs of letters and joins the f to its neighbours in ligatures. Small capitals extend across Latin, Greek and Cyrillic.

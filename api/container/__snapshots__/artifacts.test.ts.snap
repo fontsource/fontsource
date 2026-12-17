@@ -3,6 +3,9 @@
 exports[`container artifact builder > assembles download entries from the correct built artifacts 1`] = `
 [
   "LICENSE",
+  "static/familypack-latin-400-italic.ttf",
+  "static/familypack-latin-400-italic.woff",
+  "static/familypack-latin-400-italic.woff2",
   "static/familypack-latin-400-normal.ttf",
   "static/familypack-latin-400-normal.woff",
   "static/familypack-latin-400-normal.woff2",

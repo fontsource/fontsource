@@ -1,0 +1,1 @@
+Shravanpuri Goswami built Darn Display from dense rows of stitches that turn with the strokes of each letter. Its broad shapes leave room for that embroidery to show in game titles, especially in ExtraBold.

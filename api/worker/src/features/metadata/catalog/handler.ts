@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 
+import { requirePackageFileList } from '../../../../../shared/upstream.ts';
 import type { AppEnv } from '../../../env.ts';
 import {
 	FontFilterQuerySchema,
@@ -7,7 +8,7 @@ import {
 } from '../../../schemas/metadata.ts';
 import { toHttpDate } from '../../../utils/cache.ts';
 import { badRequest, notFound } from '../../../utils/errors.ts';
-import { resolveVersionTag } from '../../font-tag.ts';
+import { sortPublishedVersionsDesc } from '../../font-tag.ts';
 import { buildFontDetail, filterFontIndex } from '../catalog-views.ts';
 import {
 	getFontById,
@@ -70,14 +71,19 @@ export const getFont = async (
 	}
 
 	const lastModified = toHttpDate(font.lastModified);
-	const versions = await getPublishedVersions(id, false);
-	// Variable-only families still expose legacy metadata, without static URLs.
-	const version = versions.length
-		? resolveVersionTag('5', versions)
+	// A v6 static release does not supply URLs for a legacy variable sibling.
+	const version = sortPublishedVersionsDesc(
+		await getPublishedVersions(id, false),
+	).find((value) => /^5\.\d+\.\d+$/.test(value));
+	const published = version
+		? {
+				version,
+				files: await requirePackageFileList(id, version),
+			}
 		: undefined;
 
 	return c.json(
-		buildFontDetail(font, version),
+		buildFontDetail(font, published),
 		200,
 		lastModified ? { 'Last-Modified': lastModified } : {},
 	);

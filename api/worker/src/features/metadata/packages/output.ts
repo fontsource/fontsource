@@ -1,7 +1,10 @@
+import {
+	matchesOutput,
+	PackageMetadataSchema,
+} from '@fontsource-utils/registry/package-metadata';
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
-import { RegistryFamilyDetailSchema } from '../../../../../../registry/views.ts';
 import {
 	fetchCachedJson,
 	fetchPackageOutput,
@@ -10,6 +13,25 @@ import {
 import { CACHE_POLICIES } from '../../../constants.ts';
 import type { AppEnv } from '../../../env.ts';
 import { badGateway, notFound } from '../../../utils/errors.ts';
+
+// Saved sets need only the small package summary, not a CJK-sized face manifest.
+export const readPackageMetadata = async (
+	id: string,
+	version: string,
+	variable: boolean,
+) => {
+	const scope = variable ? '@fontsource-variable' : '@fontsource';
+	const metadata = PackageMetadataSchema.parse(
+		await fetchCachedJson<unknown>(
+			`${UPSTREAM_URLS.jsdelivrNpm}/${scope}/${id}@${version}/metadata.json`,
+			86400,
+		),
+	);
+	if (metadata.id !== id || metadata.variable !== variable) {
+		throw badGateway('Bad Gateway. Package identity mismatch.');
+	}
+	return metadata;
+};
 
 /** Reads an exact package directly; publication verification must not depend on the index it promotes. */
 export const getPackageOutput = async (
@@ -24,19 +46,8 @@ export const getPackageOutput = async (
 	const isVariable = kind === 'variable';
 	const manifest = await fetchPackageOutput(id, version, isVariable);
 	try {
-		const scope = isVariable ? '@fontsource-variable' : '@fontsource';
-		const metadata = RegistryFamilyDetailSchema.parse(
-			await fetchCachedJson<unknown>(
-				`${UPSTREAM_URLS.jsdelivrNpm}/${scope}/${id}@${version}/metadata.json`,
-				86400,
-			),
-		);
-		if (
-			metadata.id !== id ||
-			manifest.family !== metadata.family ||
-			manifest.sourceModified !== metadata.sourceModified ||
-			manifest.faces.some((face) => face.isVariable !== isVariable)
-		) {
+		const metadata = await readPackageMetadata(id, version, isVariable);
+		if (!matchesOutput(metadata, manifest, isVariable)) {
 			throw badGateway(
 				'Bad Gateway. Package output does not match its metadata or scope.',
 			);

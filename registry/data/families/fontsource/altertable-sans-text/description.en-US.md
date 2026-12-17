@@ -1,0 +1,1 @@
+Altertable Sans Text uses slightly heavier strokes and more space between letters than its Display companion. Crossbars on the capital I, a curved exit on the lowercase l and a dot inside the zero help distinguish similar characters in an interface.

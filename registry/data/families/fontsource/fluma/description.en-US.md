@@ -1,0 +1,1 @@
+Baturay Kocatepe drew Fluma with strokes that swell and taper like drops of liquid. The rounded shapes flow into narrow ends, giving short headlines a rippling outline. Its Latin alphabet includes the dotted and dotless forms of I used in Turkish.

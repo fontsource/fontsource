@@ -1,52 +1,52 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { expect, it, vi } from 'vitest';
 
-import { loadBuildInputs } from '../../../../registry/scripts/build/inputs.ts';
-import type { RegistryFamilyDetail } from '../../../../registry/views.ts';
+import { packageMetadata } from '../../../../api/tests/fixtures/publication';
 import { loadStaticFontFixture } from '../../../core/tests/font-fixture';
-import { buildPackages } from '../../src/registry/build';
+import { mockPreparedRegistry } from '../../../registry/src/fixtures/prepared';
+import { cli } from '../../src/commands';
 
-it('freezes one registry revision, builds a package offline, and rejects changed source bytes', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'fontsource-build-'));
-	const source = loadStaticFontFixture();
+it('builds a complete package from prepared artifacts', async ({
+	onTestFinished,
+}) => {
+	const root = await mkdtemp(join(tmpdir(), 'fontsource-build-'));
+	onTestFinished(() => rm(root, { recursive: true, force: true }));
+	vi.stubEnv('XDG_CACHE_HOME', root);
+	const source = Buffer.from(loadStaticFontFixture());
 	const sha256 = createHash('sha256').update(source).digest('hex');
-	const revision = 'a'.repeat(40);
-	const family: RegistryFamilyDetail = {
+	const family = {
+		...packageMetadata,
 		id: 'abel',
 		family: 'Abel',
 		provider: 'google',
-		status: 'active',
-		classifications: ['sans-serif'],
-		tags: [],
-		sourceModified: '2026-01-01',
-		axes: [],
-		languages: [],
 		license: {
 			id: 'OFL-1.1',
 			url: 'https://openfontlicense.org',
-			text: 'Fixture license',
+			// As in historical Libertinus snapshots, not a credit to display.
+			attribution: '???.',
+			text: await readFile(
+				new URL(
+					'../../../../registry/data/families/google/abel/license.txt',
+					import.meta.url,
+				),
+				'utf8',
+			),
 		},
-		provenance: { type: 'registry' },
+		classifications: ['sans-serif'],
 		previewSource: sha256,
 		sources: [
 			{
+				...packageMetadata.sources[0],
 				sha256,
+				size: source.byteLength,
 				filename: 'Abel.ttf',
 				path: 'Abel.ttf',
-				format: 'ttf',
-				size: source.byteLength,
 				downloadUrl: `/v1/registry/sources/${sha256}`,
 				capabilitiesUrl: `/v1/registry/sources/${sha256}/capabilities`,
-				fontVersion: null,
-				glyphCount: 100,
-				codepointCount: 100,
-				style: 'normal',
-				type: 'static',
-				weight: 400,
 			},
 		],
 		distribution: {
@@ -61,76 +61,52 @@ it('freezes one registry revision, builds a package offline, and rejects changed
 			},
 		},
 	};
-	try {
-		vi.stubGlobal('fetch', async (url: URL) => {
-			if (url.pathname === family.sources[0].downloadUrl) {
-				return new Response(Buffer.from(source));
-			}
-			if (url.pathname === '/v1/registry/families/abel') {
-				return Response.json(family, {
-					headers: { 'X-Registry-Revision': revision },
-				});
-			}
-			// The live pointer could have moved: later reads must explicitly select this revision.
-			expect(url.searchParams.get('revision')).toBe(revision);
-			const id = url.pathname.split('/').at(-1);
-			return Response.json(
-				{ id, ranges: id === 'latin' ? [['41', '41']] : [['42', '42']] },
-				{ headers: { 'X-Registry-Revision': revision } },
-			);
-		});
-		const inputsDirectory = join(directory, 'inputs');
-		await loadBuildInputs(['abel'], inputsDirectory, 'https://registry.test');
-		vi.stubGlobal('fetch', () => {
-			throw new Error('Offline build attempted a network request');
-		});
-		const packages = join(directory, 'packages');
-		await buildPackages(['abel'], { inputs: inputsDirectory, out: packages });
-		const output = join(packages, 'static', 'abel');
-		const files = (await readdir(output, { recursive: true })).sort();
-		expect({
-			files,
-			manifest: JSON.parse(
-				await readFile(join(output, 'package.json'), 'utf8'),
-			),
-			output: JSON.parse(await readFile(join(output, 'manifest.json'), 'utf8')),
-			css: await Promise.all(
-				files
-					.filter((filename) => filename.endsWith('.css'))
-					.map(async (filename) => ({
-						filename,
-						content: await readFile(join(output, filename), 'utf8'),
-					})),
-			),
-		}).toMatchSnapshot();
-		const custom = join(directory, 'custom');
-		await buildPackages(['abel'], {
-			inputs: inputsDirectory,
-			out: custom,
-			text: 'A',
-			features: 'kern',
-		});
-		const customManifest = JSON.parse(
-			await readFile(join(custom, 'static/abel/manifest.json'), 'utf8'),
-		);
-		expect(customManifest.faces).toHaveLength(1);
-		expect(customManifest.faces[0]).toMatchObject({
-			subset: 'custom',
-			unicodeRange: 'U+41',
-		});
-		await expect(
-			buildPackages(['abel'], {
-				inputs: inputsDirectory,
-				out: join(directory, 'invalid'),
-				features: 'invalid',
-			}),
-		).rejects.toThrow('Invalid OpenType feature tag');
-		await writeFile(join(inputsDirectory, 'sources', sha256), 'changed');
-		await expect(
-			loadBuildInputs(['abel'], inputsDirectory, 'https://registry.test'),
-		).rejects.toThrow('source integrity mismatch');
-	} finally {
-		vi.unstubAllGlobals();
-		await rm(directory, { recursive: true, force: true });
+	const [prepared] = await mockPreparedRegistry(root, source, {
+		revision: 'a'.repeat(40),
+		families: [family],
+		subsets: {
+			latin: { id: 'latin', ranges: [['41', '41']] },
+			symbols: { id: 'symbols', ranges: [['42', '42']] },
+		},
+	});
+	const out = join(root, 'packages');
+	await cli('build', 'abel', '--out', out);
+	const directory = join(out, 'static/abel');
+	const files = (await readdir(directory, { recursive: true })).sort();
+	const text = (file: string) => readFile(join(directory, file), 'utf8');
+	// Keep the entire file list, but show each distinct stylesheet only once.
+	const css = new Map<string, string[]>();
+	for (const file of files.filter((name) => name.endsWith('.css'))) {
+		const content = await text(file);
+		css.set(content, [...(css.get(content) ?? []), file]);
+	}
+	expect(await text('LICENSE')).toBe(family.license.text);
+	expect({
+		files,
+		descriptor: JSON.parse(await text('package.json')),
+		metadata: JSON.parse(await text('metadata.json')),
+		manifest: JSON.parse(await text('manifest.json')),
+		readme: await text('README.md'),
+		types: await text('index.d.css.ts'),
+		css: [...css].map(([content, filenames]) => ({ filenames, content })),
+	}).toMatchSnapshot();
+
+	const invalid = join(root, 'invalid');
+	for (const [id, text, error] of [
+		['Apache-2.0', family.license.text, 'incomplete Apache license'],
+		[
+			'OFL-1.1',
+			'Google Inc.\n\nThis Font Software is licensed under the SIL Open Font License.',
+			'legacy license attribution',
+		],
+		[
+			'OFL-1.1',
+			'Copyright Example\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-------\nDISCLAIMER',
+			'incomplete OFL license',
+		],
+	] as const) {
+		prepared.metadata.license = { ...family.license, id, text };
+		await expect(cli('build', 'abel', '--out', invalid)).rejects.toThrow(error);
+		await expect(readdir(invalid)).rejects.toMatchObject({ code: 'ENOENT' });
 	}
 });

@@ -2,28 +2,94 @@
 
 Fontsource’s registry records which source fonts, variants, and subsets each family distributes. This repository stores the metadata and licenses in [`data/`](./data/), not the font binaries.
 
-## Sync and validate
+## Reproduce a snapshot
 
-The [weekly sync](../.github/workflows/registry-sync.yml) generates and validates the registry before committing changes to `main`. To reproduce a snapshot locally, use the four repositories and exact commits in [`data/upstreams.json`](./data/upstreams.json). Use full Git history; the generator needs it to determine when each source changed.
+Use the four repositories and exact commits in
+[`data/upstreams.json`](./data/upstreams.json). The generator needs full Git
+history to determine when each source changed.
 
 Run from the repository root:
 
 ```sh
-pnpm --filter '@fontsource-utils/registry' generate \
+pnpm --filter '@fontsource-utils/core' build
+pnpm --dir packages/registry run generate \
   <google-fonts-repo> <commit> <google-icons-repo> <commit> \
   <nam-files-repo> <commit> <font-files-repo> <commit>
-pnpm --filter '@fontsource-utils/registry' validate
+pnpm --dir packages/registry run validate
 ```
 
-NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `node registry/scripts/google-emoji.ts <google-fonts-checkout> registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import uses the union of that family’s numbered ranges. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
+NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `pnpm --dir packages/registry run refresh-emoji <google-fonts-checkout> ../../registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import uses the union of that family’s numbered ranges. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
 
 Sync generates `data/families/<provider>/<id>/distribution.json` from current source files, including weights, styles and axis bundles. Google’s current subset declarations and available definitions determine its named imports and slicing. A still-available default subset keeps its priority. Custom families may specify a character selection; otherwise they use the full font.
 
-Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](./scripts/schema.ts) and [validator](./scripts/validator.ts).
+Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](../packages/registry/src/families/schema.ts) and [validator](../packages/registry/src/families/validator.ts).
 
-## Build and release
+## Catalog updates
 
-For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Explicit `--text` builds and curated custom selections stay limited to the requested characters.
+[Catalog Update](../.github/workflows/catalog.yml) serializes changes on `main`.
+[Catalog Push](../.github/workflows/catalog-push.yml) keeps one pending push
+while a refresh runs. Each admitted push reads the latest `main`, including
+changes from replaced pushes. Scheduled and explicit operations, including
+font-files submissions and package reviews, keep their own queue entries.
+It replaces the separate sync, archive and web artifact workflows. Deploy the
+[compatible API reader](../api/README.md#prepared-previews) first. Retire old
+pointer writers and enable this workflow before enabling font-files notifications.
+
+| Operation | Effect |
+| --- | --- |
+| `sync` | Weekly refresh of all providers and full storage reconciliation. |
+| `font-files` | Compare the recorded and current source trees, including deletions and both sides of moves. Validate before advancing the source revision. |
+| `registry` | Check the current main branch against the live registry. Relevant pushes request this operation. |
+| `repair` | Restore missing files for explicit, space-separated live family IDs in `fonts`. Never move pointers, refresh readers or prepare packages. |
+| `search` | Refresh API metadata and search from the live snapshot and a pinned font-files checkout, without rebuilding fonts. |
+
+The workflow pins the tooling commit, live base, target revision and font-files
+commit. For a new snapshot, `archive --stage --base <live-revision>` writes
+immutable sources, views, previews and a complete family → artifact index before
+the snapshot manifest. The manifest makes pinned reads possible, not live.
+Only changed identities need builds. An identity covers the processor, family
+and its referenced subset definitions. The first migration and `--full` check
+all eligible families. UnifontEX has no live artifact to repair. A completed manifest permits reuse without downloading
+fonts; this is not a byte audit of every stored asset.
+
+Incremental shards compare each static and variable build plan with the
+corresponding live manifest's `compilation` object metadata. This digest binds
+source hashes, ordered selections, targets, features and the compiler. A match
+reuses verified WOFF2 files and the face map, not the old CSS or family metadata.
+A missing key triggers compilation. A checksum mismatch stops promotion. Only
+complete sets of originals are saved as replayable input snapshots.
+
+Deploy the indexed API reader before merging the archive writer. The first
+new snapshot seeds immutable `views/sha256/<digest>` objects. Later snapshots
+reuse unchanged nested views through 32 per-revision indexes. The five root
+catalogs remain direct. Retain referenced objects and indexes for pinned reads.
+
+Only staged builds can hand off completed shard identities, including reused builds.
+`archive --promote <shard-directory> --base <live-revision>` (with the same
+`--full` setting) verifies those receipts against the immutable index. No shards
+are needed for an unchanged index. One conditional write selects both the
+registry revision and index digest in `current.json`. Never run these storage
+commands for a local build. Retry failed shards while the base is still live;
+a repeated promotion recognizes an already completed switch. If another
+revision won, start a new run. Roll back discovery by restoring the previous
+selection **including its object metadata**; retain pinned objects and the old
+family pointers for pre-migration snapshots.
+
+Font-files dispatches `font-files` for source changes and `search` for index
+changes, manual rebuilds or completed v5 releases, including failures. These are wakeups, not
+publication evidence. Search uses `metadata/published.json` per scope, legacy
+catalog fields for v5, verified exact outputs for v6 and the selected registry
+for discovery facets. A legacy-only family can still be installed without
+originals. The workflow verifies the package outputs and prepares search records
+before promoting the snapshot. It checks the live revision before refreshing API
+metadata, replacing Algolia records and invalidating cached searches. These are separate
+writes: rerun `search` after a partial refresh or rollback. For a read-only
+comparison, `pnpm --silent --dir packages/registry run search /path/to/font-files/metadata > records.json`
+reads public stats and any exact v6 outputs but does not publish.
+
+## Web package behavior
+
+For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Curated custom selections stay limited to the requested characters.
 
 Named imports follow current declarations. Single Day, Song Myung, Stylish and Sunflower now serve Latin characters through their aggregate stylesheets rather than separate `latin.css` imports.
 
@@ -31,22 +97,50 @@ Web packages use the pinned subsetter’s shaping defaults and retain lining, ol
 
 Akshar’s `ctrs.css` and `full.css` retain both `CTRS` and `wght`; the root and `wght.css` remain weight-only. For optical-size-only families such as Ballet, Jaro and Hedvig Letters Serif, use `opsz.css` instead of `standard.css`.
 
-The [archive workflow](../.github/workflows/registry-archive.yml) makes validated snapshots available to the API. To build web assets for one family from a snapshot without uploading anything:
+## Build locally
+
+Build a family from the registry without uploading it:
 
 ```sh
-pnpm --filter '@fontsource-utils/registry' artifacts abel --inputs /tmp/font-inputs --out /tmp/font-artifacts
+pnpm --dir packages/registry run build-artifacts abel --inputs /tmp/font-inputs --out /tmp/font-artifacts
 ```
 
-Use `--revision` and a fresh input directory to select a different snapshot. The [web assets workflow](../.github/workflows/web-artifacts.yml) uploads with `--skip-current`: a matching published family pointer skips source downloads and compilation. Omit that flag to verify individual objects during an upload. The [font package plan](../.github/workflows/font-release.yml) compares completed artifacts with the package baseline but does not publish.
+Use `--revision` with a fresh input directory to select another snapshot.
+Local builds verify frozen inputs and regenerate outputs, ignoring previous
+output files. They do not write discovery pointers.
 
-Artifact IDs combine the parsed family and subset records with a processor fingerprint. The fingerprint covers the build profile, Node version, lockfile, compiled core, family builder, and prepared manifest generation and serialization. Registry validation and upload orchestration are not build inputs. Keep output changes in the fingerprinted modules and add new output dependencies to `processorIdentity` in [the builder](./scripts/build-artifacts.ts).
+Catalog shards upload directly using the registry's `REGISTRY_R2_*` credentials.
+Repair checks the live artifact identity and rebuilds from the pinned originals
+even if the manifest exists. If the live identity no longer matches and an old file is missing, run
+`sync` to build the new artifact without reusing the incomplete one.
+Conflicting stored bytes are never overwritten.
+
+## Publish font packages
+
+To prepare packages in the same Catalog Update run, manually choose `sync`,
+`font-files` or `registry` and set `packages` to `rc` or `stable`. Use
+`package_fonts` for a comma-separated selection such as `abel,inter`; leave it
+empty for all eligible families. The catalog update itself is **live**. Only the
+package step is a dry run, and scheduled or push runs never request it.
+
+After a successful refresh, the read-only job uses the same tooling and font-files
+commits and requires the promoted registry revision. It keeps the catalog queue
+until packing finishes. A packing failure does not undo promotion or search.
+Use [Font Package Dry Run](../.github/workflows/font-release.yml) for a separate
+review of the current inputs without changing the catalog.
+
+The [publisher](../packages/publish/README.md) verifies the archives but does not
+publish them during either workflow. Publishing approved archives runs from
+font-files for npm provenance. Only confirmed versions feed the next search refresh.
+
+## Compare package output
 
 Before promoting a package, compare an unpacked named static or variable face with the equivalent Google CSS2 response:
 
 ```sh
-pnpm --dir registry compare-google-web /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
+pnpm --silent --dir packages/registry run compare-google-web /tmp/candidate/variable/roboto-serif --entry full.css --subset latin --baseline /tmp/unpacked-v5 > parity.json
 ```
 
 The optional baseline is the corresponding unpacked promoted package. Removed root CSS imports, missing Google layout tags or tables, and different axes fail the comparison. The report records both file hashes, byte sizes and cmaps for review; raw cmap differences alone do not establish family-wide glyph loss. The Google response is live: retain the report with the release candidate. Sliced bundles, shaping, browser requests and original-source fidelity require separate checks.
 
-See [`package.json`](./package.json) for the other registry commands, including `check:font-files`, `typecheck`, and `test`.
+See [registry scripts](../packages/registry/package.json). Check submissions with `pnpm --dir packages/registry run check-font-files /path/to/font-files`. Only pass `--write` when updating the snapshot. Script paths are relative to the registry workspace.

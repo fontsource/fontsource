@@ -1,0 +1,1 @@
+EasyType Focus opens up the gaps between letters and words. Its spacing falls between the close rhythm of EasyType Sans and the wider setting of Steady, giving readers a third way to set the same passage.

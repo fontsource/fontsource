@@ -1,0 +1,1 @@
+Nova adapts Iosevka for programming. In this edition punctuation stays separate, so operators appear as the individual characters typed into an editor. The weights run from Thin to Heavy, each with a matching italic.

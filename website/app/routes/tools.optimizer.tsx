@@ -1,10 +1,9 @@
-import { Stack, Text, Title } from '@mantine/core';
-import { Link, type MetaFunction } from 'react-router';
+import type { MetaFunction } from 'react-router';
 
-import { FontWorkbench } from '@/components/tools/FontWorkbench';
 import { getCanonicalUrl, ogMeta } from '@/utils/meta';
 
-export const meta: MetaFunction = () => [
+export const meta: MetaFunction = ({ location }) => [
+	...(location.search ? [{ name: 'robots', content: 'noindex, follow' }] : []),
 	...ogMeta({
 		title: 'Webfont Optimizer — Subset Fonts & WOFF2 | Fontsource',
 		description:
@@ -35,22 +34,8 @@ export const meta: MetaFunction = () => [
 export default function OptimizerPage() {
 	return (
 		<>
-			<FontWorkbench preset="optimizer" />
-			<Stack component="section" mt="xl" maw="65ch" gap="sm">
-				<Title order={2} size="h3">
-					Smaller webfonts with font subsetting
-				</Title>
-				<Text>
-					Font subsetting removes characters you do not need. Choose character
-					sets for a website or exact text for a logo or heading, then download
-					WOFF2 files and matching @font-face CSS. Savings depend on your fonts
-					and selection.
-				</Text>
-				<Text>
-					Only need a different file format? Use the{' '}
-					<Link to="/tools/converter">font converter</Link>.
-				</Text>
-			</Stack>
+			<h1>Webfont optimizer</h1>
+			<p>Create a WOFF2 web font with just the characters you need.</p>
 		</>
 	);
 }

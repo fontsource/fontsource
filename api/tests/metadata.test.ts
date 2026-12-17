@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
 import worker from '../worker/src/index.ts';
-import { testAxisRegistry } from './fixtures/metadata.ts';
+import { testAxisRegistry, testCatalog } from './fixtures/metadata.ts';
 import {
 	dispatch,
 	jsonSnapshot,
@@ -47,6 +47,75 @@ describe('metadata routes', () => {
 		vi.restoreAllMocks();
 	});
 
+	it('only advertises published WOFF2 variants, without empty styles or weights', async () => {
+		await testEnv.METADATA.put(
+			KV_KEYS.catalog,
+			JSON.stringify({
+				familypack: {
+					...testCatalog.familypack,
+					weights: [400, 700, 900],
+					styles: ['normal', 'italic'],
+				},
+			}),
+		);
+		const { status, body } = await jsonSnapshot(
+			'https://fontsource.test/v1/fonts/familypack',
+		);
+		expect(status).toBe(200);
+		expect(body).toMatchSnapshot();
+	});
+
+	it('keeps a WOFF2-only face in CSS without promising a WOFF pair in v1', async () => {
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
+				Response.json({
+					files: [
+						{ name: '/files/abel-latin-400-normal.woff2' },
+						{ name: '/files/abel-latin-0400-normal.woff2' },
+						{ name: '/files/abel-latin-0400-normal.woff' },
+					],
+				}),
+		});
+		const detail = await jsonSnapshot('https://fontsource.test/v1/fonts/abel');
+		expect(detail.status).toBe(200);
+		expect(detail.body).toHaveProperty('variants', {});
+		const { response, settle } = await dispatch(
+			'https://fontsource.test/css/abel@5.0.0/index.css',
+		);
+		const css = await response.text();
+		await settle();
+		expect(response.status).toBe(200);
+		expect(css).toContain('latin-400-normal.woff2');
+		expect(css).not.toMatch(/\.woff\b/);
+	});
+
+	it('recovers missing variable axes from the promoted v5 package independently of its static sibling', async () => {
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({
+				lineal: { static: '6.0.0', variable: '5.2.2' },
+			}),
+		);
+		const url = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/lineal@5.2.2/metadata.json`;
+		const path = 'https://fontsource.test/v1/variable/lineal';
+		const axes = { wght: { min: '0', max: '1500', default: '0', step: '1' } };
+		const pkg = { id: 'lineal', family: 'Lineal', variable: axes };
+		mockUpstreamResponses({ [url]: Response.json(pkg) });
+		expect((await jsonSnapshot(path)).body).toEqual({ family: 'Lineal', axes });
+		for (const variable of [false, {}]) {
+			mockUpstreamResponses({ [url]: Response.json({ ...pkg, variable }) });
+			expect((await jsonSnapshot(path)).status).toBe(404);
+		}
+		mockUpstreamResponses({ [url]: new Response(null, { status: 503 }) });
+		expect((await jsonSnapshot(path)).status).toBe(502);
+		mockUpstreamResponses({
+			[url]: Response.json({ id: 'other', family: 'Other', variable: axes }),
+		});
+		expect((await jsonSnapshot(path)).status).toBe(502);
+		mockUpstreamResponses({ [url]: new Response(null, { status: 404 }) });
+		expect((await jsonSnapshot(path)).status).toBe(404);
+	});
+
 	const seedAxisRegistry = async (
 		registry: typeof expandedAxisRegistry = expandedAxisRegistry,
 	) => {
@@ -81,6 +150,85 @@ describe('metadata routes', () => {
 			expect(result).toMatchSnapshot();
 		},
 	);
+
+	it('does not guess URLs when a legacy family only has a v6 static package', async () => {
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel`]: Response.json({
+				versions: [{ version: '6.0.0' }],
+			}),
+		});
+		const { status, body } = await jsonSnapshot(
+			'https://fontsource.test/v1/fonts/abel',
+		);
+		expect(status).toBe(200);
+		expect(body).toHaveProperty('variants', {});
+	});
+
+	it.each([404, 503])(
+		'serves legacy CSS and variants from the exact package tree when the flat list returns %i',
+		async (status) => {
+			const url = `${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0`;
+			mockUpstreamResponses({
+				[`${url}?structure=flat`]: new Response(null, { status }),
+				[url]: Response.json({
+					name: '@fontsource/abel',
+					version: '5.0.0',
+					files: [
+						{
+							type: 'directory',
+							name: 'files',
+							files: ['woff', 'woff2'].map((format) => ({
+								type: 'file',
+								name: `abel-latin-400-normal.${format}`,
+							})),
+						},
+					],
+				}),
+			});
+			const detail = await jsonSnapshot(
+				'https://fontsource.test/v1/fonts/abel',
+			);
+			expect(detail.body).toHaveProperty('variants.400.normal.latin.url.woff2');
+			for (const [filename, expected] of [
+				['index.css', 200],
+				['missing.css', 404],
+			] as const) {
+				const css = await dispatch(
+					`https://fontsource.test/css/abel@5.0.0/${filename}`,
+				);
+				expect(css.response.status).toBe(expected);
+				await css.response.text();
+				await css.settle();
+			}
+		},
+	);
+
+	it('never redirects an absent WOFF2 variant or fabricates a file list during an outage', async () => {
+		const absent = await dispatch(
+			'https://fontsource.test/v1/fonts/abel/latin-700-italic.woff2',
+		);
+		expect(absent.response.status).toBe(404);
+		await absent.response.text();
+		await absent.settle();
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
+				new Response(null, { status: 503 }),
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0`]: new Response(
+				null,
+				{ status: 503 },
+			),
+		});
+		expect(
+			(await jsonSnapshot('https://fontsource.test/v1/fonts/abel')).status,
+		).toBe(502);
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
+				Response.json({ files: [{ name: '/files/abel-bogus.woff2' }] }),
+		});
+		expect(
+			(await jsonSnapshot('https://fontsource.test/v1/fonts/abel')).status,
+		).toBe(502);
+	});
 
 	it('keeps API cache headers on conditional metadata responses', async () => {
 		const first = await dispatch('https://fontsource.test/v1/fonts/abel');
@@ -129,7 +277,35 @@ describe('metadata routes', () => {
 		expect(body).toEqual({ state: 'building', version: '5.0.0' });
 	});
 
-	it('resolves standard packages for multiple font families', async () => {
+	it('resolves saved sets using the exact promoted CSS family, not the current registry name', async () => {
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/metadata.json`]:
+				Response.json({
+					schemaVersion: 1,
+					id: 'new-math',
+					family: 'Original Math',
+					provider: 'other',
+					category: 'serif',
+					variable: false,
+					weights: [400],
+					styles: ['normal'],
+					subsets: ['full'],
+					defaultSubset: 'full',
+				}),
+			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/variable-only@6.0.1/metadata.json`]:
+				Response.json({
+					schemaVersion: 1,
+					id: 'variable-only',
+					family: 'Variable Only',
+					provider: 'other',
+					category: 'serif',
+					variable: true,
+					weights: ['100 900'],
+					styles: ['normal'],
+					subsets: ['full'],
+					defaultSubset: 'full',
+				}),
+		});
 		const { response, settle } = await dispatch(
 			new Request('https://fontsource.test/v1/font-packages', {
 				method: 'POST',
@@ -170,7 +346,7 @@ describe('metadata routes', () => {
 					id: 'new-math',
 					packageName: '@fontsource/new-math',
 					packageVersion: '6.0.0',
-					fontFamily: 'New Math',
+					fontFamily: 'Original Math',
 					versions: { static: '6.0.0' },
 				},
 				{
@@ -366,7 +542,11 @@ describe('metadata routes', () => {
 		expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
 	});
 
-	it('refreshes scheduled metadata caches from upstream', async () => {
+	it('refreshes axes without replacing catalog updates', async () => {
+		await testEnv.METADATA.put(
+			KV_KEYS.catalog,
+			JSON.stringify({ current: true }),
+		);
 		await testEnv.METADATA.put(
 			KV_KEYS.publishedPackages,
 			JSON.stringify({ abel: { static: '5.0.0' } }),
@@ -379,15 +559,15 @@ describe('metadata routes', () => {
 		await worker.scheduled(ctrl, testEnv, ctx);
 		await waitOnExecutionContext(ctx);
 
-		expect({
-			catalog: await testEnv.METADATA.get(KV_KEYS.catalog, { type: 'json' }),
-			publishedPackages: await testEnv.METADATA.get(KV_KEYS.publishedPackages, {
-				type: 'json',
-			}),
-			axisRegistry: await testEnv.METADATA.get(KV_KEYS.axisRegistry, {
-				type: 'json',
-			}),
-		}).toMatchSnapshot();
+		expect(await testEnv.METADATA.get(KV_KEYS.catalog, 'json')).toEqual({
+			current: true,
+		});
+		expect(
+			await testEnv.METADATA.get(KV_KEYS.publishedPackages, 'json'),
+		).toEqual({ abel: { static: '5.0.0' } });
+		expect(
+			await testEnv.METADATA.get(KV_KEYS.axisRegistry, 'json'),
+		).toMatchSnapshot();
 	});
 
 	it('lists all variable fonts', async () => {

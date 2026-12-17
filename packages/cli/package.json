@@ -1,6 +1,6 @@
 {
 	"name": "@fontsource-utils/cli",
-	"version": "0.9.2",
+	"version": "0.10.0",
 	"description": "Fontsource CLI",
 	"bin": {
 		"fontsource": "dist/cli.mjs"
@@ -22,24 +22,20 @@
 	"author": "Ayuhito <hello@ayuhito.com>",
 	"license": "MIT",
 	"dependencies": {
-		"@clack/prompts": "^1.9.0",
-		"cac": "^7.1.1",
-		"consola": "^3.1.0",
-		"fs-extra": "^11.4.1",
-		"json-stringify-pretty-compact": "^4.0.0",
-		"pathe": "^2.0.3",
-		"picocolors": "^1.0.0",
 		"@fontsource-utils/core": "workspace:*",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
-		"@types/fs-extra": "^11.0.1",
+		"@fontsource-utils/packager": "workspace:*",
+		"@fontsource-utils/registry": "workspace:*",
 		"@types/node": "catalog:node22",
 		"@vitest/coverage-v8": "catalog:",
+		"commander": "^14.0.3",
 		"sass": "^1.109.0",
 		"tsdown": "catalog:",
 		"tsx": "catalog:",
 		"typescript": "catalog:",
+		"vite": "catalog:",
 		"vitest": "catalog:"
 	},
 	"files": [

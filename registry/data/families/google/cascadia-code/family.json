@@ -723,10 +723,10 @@
 	"provenance": {
 		"directory": "ofl/cascadiacode",
 		"repository": "google/fonts",
-		"revision": "3dd78844021e948ceb633d1dcee3f7885561b5d9",
+		"revision": "99c71a05dd6b9e1224bd42d3ecef52ad91f72f65",
 		"type": "github"
 	},
-	"sourceModified": "2026-03-03",
+	"sourceModified": "2026-12-14",
 	"sources": [
 		{
 			"inspection": {

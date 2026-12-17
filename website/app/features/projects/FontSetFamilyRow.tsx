@@ -1,27 +1,54 @@
-import { Button } from '@mantine/core';
-import { IconExternalLink, IconTrash } from '@tabler/icons-react';
+import { IconExternalLink, IconX } from '@tabler/icons-react';
 import { Link } from 'react-router';
 
+import { IconAction } from '@/design-system/controls/IconAction';
 import { formatFontLabel } from '@/utils/font-labels';
 import classes from './CurrentProjectPage.module.css';
 import type { ResolvedFontSetFamily } from './model';
 import { getCdnStylesheetUrl } from './output';
 
-const FontSetFamilyRow = ({
-	busy,
-	item,
-	onRemove,
-}: {
+interface RowProps {
 	busy: boolean;
 	item: ResolvedFontSetFamily;
 	onRemove: () => void;
-}) => {
+}
+
+export function RemoveFamily({
+	family,
+	busy,
+	onRemove,
+}: {
+	family: string;
+	busy: boolean;
+	onRemove: () => void;
+}) {
+	const label = `Remove ${family} from font set`;
+	return (
+		<IconAction
+			label={label}
+			icon={<IconX size={18} aria-hidden />}
+			onClick={onRemove}
+			disabled={busy}
+		/>
+	);
+}
+
+const FontSetFamilyRow = (props: RowProps) => (
+	<FontSetRow {...props} stylesheet={getCdnStylesheetUrl(props.item)} />
+);
+
+export const FontSetRow = ({
+	busy,
+	item,
+	onRemove,
+	stylesheet,
+}: RowProps & { stylesheet?: string }) => {
 	const useSpecimenFont =
 		item.classification !== 'symbols' || Boolean(item.previewText);
 	return (
 		<article className={classes.fontRow}>
-			{useSpecimenFont && (
-				<link rel="stylesheet" href={getCdnStylesheetUrl(item)} />
+			{useSpecimenFont && stylesheet && (
+				<link rel="stylesheet" href={stylesheet} />
 			)}
 			<div
 				className={classes.specimen}
@@ -60,18 +87,9 @@ const FontSetFamilyRow = ({
 					>
 						Developer setup
 					</Link>
-					<Button
-						variant="subtle"
-						color="gray"
-						disabled={busy}
-						leftSection={<IconTrash aria-hidden size={16} />}
-						aria-label={`Remove ${item.family} from font set`}
-						onClick={onRemove}
-					>
-						Remove
-					</Button>
 				</div>
 			</div>
+			<RemoveFamily family={item.family} busy={busy} onRemove={onRemove} />
 		</article>
 	);
 };

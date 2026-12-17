@@ -1,9 +1,20 @@
 interface PreviewStylesheet {
 	link: HTMLLinkElement;
+	owned: boolean;
 	loaded: Promise<void>;
 }
 
 const stylesheets = new Map<string, PreviewStylesheet>();
+
+export const resetPreviewStylesheet = (href: string) => {
+	const url = new URL(href, document.baseURI).href;
+	const cached = stylesheets.get(url);
+	// A failed CSS FontFace stays errored even after connectivity returns.
+	if (cached?.owned) {
+		cached.link.remove();
+		stylesheets.delete(url);
+	}
+};
 
 export const loadPreviewStylesheet = (href: string): Promise<void> => {
 	href = new URL(href, document.baseURI).href;
@@ -36,6 +47,12 @@ export const loadPreviewStylesheet = (href: string): Promise<void> => {
 
 		const onError = () => {
 			cleanup();
+			if (!existing) {
+				link.remove();
+				if (stylesheets.get(href)?.link === link) {
+					stylesheets.delete(href);
+				}
+			}
 			reject(new Error(`Stylesheet failed to load: ${href}`));
 		};
 
@@ -49,7 +66,7 @@ export const loadPreviewStylesheet = (href: string): Promise<void> => {
 		}
 	});
 
-	stylesheets.set(href, { link, loaded });
+	stylesheets.set(href, { link, loaded, owned: !existing });
 
 	return loaded;
 };

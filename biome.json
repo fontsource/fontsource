@@ -12,7 +12,8 @@
 			"!**/.cloudflare",
 			"!**/.react-router",
 			"!registry/data",
-			"!website/app/generated/api",
+			"!packages/api/src/generated",
+			"!packages/api/openapi.json",
 			"!website/app/bones/*.bones.json",
 			"!website/app/bones/registry.js",
 			"!website/app/bones/registry.ts",
@@ -132,11 +133,73 @@
 	},
 	"overrides": [
 		{
+			"includes": [
+				"packages/*/src/**/*.ts",
+				"api/worker/src/**/*.ts",
+				"api/shared/**/*.ts",
+				"website/app/**/*.{ts,tsx}",
+				"!**/*.test.*",
+				"!**/fixtures/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/api/shared/**",
+											"**/packages/*/src/**",
+											"**/registry/src/**"
+										],
+										"message": "Use a workspace export instead of importing another workspace's source files."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"api/worker/src/features/**/*.ts",
+				"api/worker/src/container/**/*.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**/handler.ts"],
+										"message": "Import a feature operation, not its HTTP handler."
+									},
+									{
+										"group": [
+											"**/api/shared/**",
+											"**/packages/*/src/**",
+											"**/registry/src/**"
+										],
+										"message": "Use a workspace export instead of importing another workspace's source files."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
 			"includes": ["packages/core/src/**/*.ts"],
 			"linter": { "rules": { "nursery": { "noUnsafeTypeAssertion": "error" } } }
 		},
 		{
-			"includes": ["api/**/*.ts", "registry/scripts/**/*.ts"],
+			"includes": ["api/**/*.ts", "packages/registry/src/**/*.ts"],
 			"linter": {
 				"rules": { "correctness": { "useImportExtensions": "error" } }
 			}
@@ -144,7 +207,7 @@
 		{
 			"includes": [
 				"api/**/*.ts",
-				"registry/scripts/**/*.ts",
+				"packages/registry/src/**/*.ts",
 				"website/**/*.{ts,tsx}"
 			],
 			"linter": {

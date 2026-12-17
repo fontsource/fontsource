@@ -1,0 +1,1 @@
+Ahmi Darrow paired the slab serifs and ink-rounded stroke endings of a typewriter with the tall lowercase letters of a newspaper face. Unlike a typewriter, AhmiPrint lets each letter take its own width but keeps the figures aligned in columns.

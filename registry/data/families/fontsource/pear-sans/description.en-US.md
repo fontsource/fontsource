@@ -1,0 +1,1 @@
+Heebae Lee drew the skeletons of Pear Sans in circles and straight lines. The spare construction draws on the geometry of the Bauhaus and keeps the strokes of complex Hangul syllables distinct as the weight increases.

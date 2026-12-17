@@ -1,0 +1,54 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
+
+import { cards } from '../../../stories/fixtures/Discovery';
+import { FontCardView } from './FontCard';
+
+const meta = {
+	component: FontCardView,
+	args: {
+		font: cards[0],
+		fontFamily: cards[0].fontFamily,
+		previewText: 'Where typography meets code.',
+		size: 36,
+		previewHeight: 168,
+		previewStatus: 'ready',
+		layout: 'grid',
+	},
+	decorators: [
+		(Story, { args }) => (
+			<div style={{ maxWidth: args.layout === 'grid' ? 380 : 960 }}>
+				<Story />
+			</div>
+		),
+	],
+} satisfies Meta<typeof FontCardView>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Grid: Story = {};
+export const List: Story = { args: { layout: 'list' } };
+export const Loading: Story = { args: { previewStatus: 'loading' } };
+export const Unavailable: Story = {
+	args: { previewStatus: 'unavailable', onRetry: fn() },
+};
+export const LongName: Story = {
+	args: {
+		font: {
+			...cards[0],
+			family: 'A very long family name to check wrapping',
+			variable: false,
+		},
+	},
+};
+export const RightToLeft: Story = {
+	args: {
+		sampleLanguage: {
+			id: 'ar_Arab',
+			language: 'ar',
+			script: 'Arab',
+			name: 'Arabic',
+			direction: 'rtl',
+		},
+		previewText: 'الخط العربي',
+	},
+};

@@ -1,0 +1,1 @@
+Madhav Baliga built Hyle Deco from hand-drawn vector forms with a single fine stroke running through each letter. The upright and italic keep the same hairline weight, so the change in angle provides emphasis.

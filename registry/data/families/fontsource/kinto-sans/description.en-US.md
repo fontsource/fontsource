@@ -1,0 +1,1 @@
+Kinto Sans adjusts Japanese lettering for interface labels that mix scripts. The designers reduced the Japanese glyphs by 4.4 percent while keeping the baseline aligned with Latin letters and numbers.

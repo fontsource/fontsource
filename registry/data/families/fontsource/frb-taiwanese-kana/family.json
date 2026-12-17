@@ -1,0 +1,61 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Fredrick R. Brennan",
+	"family": "FRBTaiwaneseKana",
+	"languages": [
+		"ja_Kana"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2020, Fredrick R. Brennan <copypaste@kittens.ph>; Copyright (c) 2020, Fredrick R. Brennan (<copypaste@kittens.ph>)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/ctrlcctrlv/FRBTaiwaneseKana/5c367e9ee5aefd54b5c9c9e996705f0561fe3d15/LICENSE.txt"
+	},
+	"primaryScript": "Kana",
+	"project": {
+		"repository": "https://github.com/ctrlcctrlv/FRBTaiwaneseKana",
+		"revision": "5c367e9ee5aefd54b5c9c9e996705f0561fe3d15"
+	},
+	"provenance": {
+		"directory": "sources/frb-taiwanese-kana",
+		"repository": "fontsource/font-files",
+		"revision": "88869450191a61406822972427f791015978351e",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-16",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 133,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark",
+						"vert"
+					],
+					"gsub": [
+						"ruby",
+						"salt"
+					]
+				},
+				"fontVersion": "Version 001.100",
+				"glyphs": 270,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0305, U+0323, U+25CC, U+3099-309C, U+30A1-30FF, U+31F0-31FF, U+1AFF0-1AFF3, U+1AFF5-1AFFB, U+1AFFD-1AFFE, U+1B166",
+				"weight": 400
+			},
+			"path": "sources/frb-taiwanese-kana/files/FRBTaiwaneseKana.otf",
+			"sha256": "5bb824c8560e4c25c4a58be3a6f82efae51c709acf1ce7504bf8bf88109f930e",
+			"size": 62420,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

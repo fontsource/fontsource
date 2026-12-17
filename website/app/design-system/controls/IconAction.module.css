@@ -1,0 +1,6 @@
+@media (pointer: coarse) {
+	.action {
+		min-width: var(--fs-target-size);
+		min-height: var(--fs-target-size);
+	}
+}

@@ -1,0 +1,1 @@
+Andrzej Marczewski began EasyType as a personal experiment in making long reading sessions less tiring. Sans stays closest to the rhythm of the original Noto Sans, with small changes to the space around individual letters.

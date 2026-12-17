@@ -1,0 +1,1 @@
+Tishte Serif brings the letters of Meadow Mari and Hill Mari to a document face based on Tinos. Its familiar proportions help keep lines and page breaks in place when setting forms, reports and longer texts.

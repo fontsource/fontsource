@@ -1,0 +1,1 @@
+Overused Grotesk takes its deliberately familiar proportions from Swiss neo-grotesques such as Helvetica. A Book cut sits between Light and Roman, offering a finer adjustment for long passages of text.

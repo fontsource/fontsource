@@ -1,7 +1,6 @@
 import {
 	type BlockquoteProps,
 	type BoxProps,
-	type CodeProps,
 	Divider,
 	type DividerProps,
 	List,
@@ -136,8 +135,8 @@ const mdxComponents = {
 	li: (props: ListItemProps) => <List.Item fz={16} {...props} />,
 
 	// Code
-	pre: (props: ComponentProps<'pre'>) => <CodePre {...props} />,
-	code: (props: CodeProps) => <CodeMdx {...props} />,
+	pre: CodePre,
+	code: CodeMdx,
 
 	// Table
 	table: MdxTable,

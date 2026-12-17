@@ -1,0 +1,1 @@
+The lettering of the 1974 Tehran International Film Festival inspired Kuhmard’s heavy strokes and square ends. The designers at Azrast started with Persian, then adjusted the height and stroke weight of letters from Rokkitt so that Latin and Persian could share a line of display type.

@@ -1,3 +1,8 @@
+import {
+	type GetRegistryTaxonomyResponse,
+	getRegistryTaxonomy,
+	listRegistryLanguages,
+} from '@fontsource-utils/api';
 import { observable } from '@legendapp/state';
 import { MantineProvider } from '@mantine/core';
 import { renderToString } from 'react-dom/server';
@@ -10,30 +15,23 @@ import {
 } from 'react-instantsearch';
 import { data, type LoaderFunctionArgs, StaticRouter } from 'react-router';
 
-import type { SearchFacets } from '@/components/search/Dropdowns';
-import { Filters } from '@/components/search/Filters';
-import { InfiniteHits } from '@/components/search/Hits';
 import { CollectionsProvider } from '@/features/collections/CollectionsProvider';
-import {
-	getRegistryTaxonomy,
-	listRegistryFamilies,
-	listRegistryLanguages,
-} from '@/generated/api';
+import type { SearchFacets } from '@/features/discovery/Dropdowns';
+import { Filters } from '@/features/discovery/Filters';
+import { InfiniteHits } from '@/features/discovery/Hits';
 import { theme } from '@/styles/theme';
 import { buildAlgoliaCacheKey } from '@/utils/algolia';
 import {
 	DEFAULT_SEARCH_INDEX,
 	instantSearchClient,
 } from '@/utils/algolia-client';
+import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders, PUBLIC_ORIGIN } from '@/utils/cache';
 import { cloudflareContext } from '@/utils/cloudflare-context';
 import type { DiscoveryPage } from '@/utils/discovery';
-import type { DiscoveryRegistry } from '@/utils/discovery.server';
-import type { FontPreview } from '@/utils/font-summary';
 import {
-	attributesToRetrieve,
+	catalogSearchParameters,
 	createPageSearchState,
-	hitsPerPage,
 	routing,
 	type SearchProps,
 } from '@/utils/search-config';
@@ -44,7 +42,6 @@ const getSearchServerState = (
 	serverUrl: string,
 	facets: SearchFacets,
 	discovery: DiscoveryPage | undefined,
-	previews: Record<string, FontPreview>,
 ) => {
 	const state$ = observable(createPageSearchState(discovery));
 	const requestUrl = new URL(serverUrl);
@@ -60,16 +57,9 @@ const getSearchServerState = (
 						future={{ preserveSharedStateOnUnmount: true }}
 					>
 						<CollectionsProvider>
-							<Configure
-								attributesToRetrieve={attributesToRetrieve}
-								hitsPerPage={hitsPerPage}
-							/>
+							<Configure {...catalogSearchParameters} />
 							<Filters state$={state$} {...facets} />
-							<InfiniteHits
-								state$={state$}
-								previews={previews}
-								languages={facets.languages}
-							/>
+							<InfiniteHits state$={state$} languages={facets.languages} />
 						</CollectionsProvider>
 					</InstantSearch>
 				</InstantSearchSSRProvider>
@@ -82,59 +72,28 @@ const getSearchServerState = (
 export const loadSearch = async (
 	{ request, context }: LoaderFunctionArgs,
 	discovery?: DiscoveryPage,
-	registry?: DiscoveryRegistry,
+	discoveryTaxonomy?: GetRegistryTaxonomyResponse,
 ) => {
-	const options = { signal: request.signal };
-	const [families, languages, taxonomy] = await Promise.all([
-		registry?.families ?? listRegistryFamilies(undefined, options),
+	const options = apiOptions(request.signal);
+	const { env, ctx } = context.get(cloudflareContext);
+	const requestUrl = new URL(request.url);
+	const hasCollectionFilter = requestUrl.searchParams.has('collection');
+	const [languages, taxonomy, revision] = await Promise.all([
 		listRegistryLanguages(undefined, options),
-		registry?.taxonomy ?? getRegistryTaxonomy(undefined, options),
+		discoveryTaxonomy ?? getRegistryTaxonomy(undefined, options),
+		hasCollectionFilter ? null : env.ALGOLIA.get('catalog-revision'),
 	]);
 	const facets = { languages, taxonomy };
-	const requestUrl = new URL(request.url);
 	const serverUrl = `${PUBLIC_ORIGIN}${requestUrl.pathname}${requestUrl.search}`;
-	const hasCollectionFilter = requestUrl.searchParams.has('collection');
-	const previews = Object.fromEntries(
-		families
-			.filter(
-				(family) =>
-					family.sampleText ||
-					family.previewSubset ||
-					family.previewContext ||
-					family.primaryLanguage ||
-					(family.primaryScript && family.primaryScript !== 'Latn'),
-			)
-			.map(
-				({
-					id,
-					sampleText,
-					previewSubset,
-					previewContext,
-					primaryLanguage,
-					primaryScript,
-				}) => [
-					id,
-					{
-						sampleText,
-						previewSubset,
-						previewContext,
-						primaryLanguage,
-						primaryScript,
-					},
-				],
-			),
-	);
 	let serverState: InstantSearchServerState | undefined;
 	// Collection membership exists only in localStorage and is unavailable to SSR.
 	if (!hasCollectionFilter) {
-		const { env, ctx } = context.get(cloudflareContext);
-		const cacheKey = await buildAlgoliaCacheKey(serverUrl);
+		const cacheKey = await buildAlgoliaCacheKey(serverUrl, revision);
 		const cachedState = cacheKey
 			? await env.ALGOLIA.get<InstantSearchServerState>(cacheKey, 'json')
 			: null;
 		serverState =
-			cachedState ??
-			(await getSearchServerState(serverUrl, facets, discovery, previews));
+			cachedState ?? (await getSearchServerState(serverUrl, facets, discovery));
 
 		if (cacheKey && !cachedState) {
 			ctx.waitUntil(
@@ -151,7 +110,6 @@ export const loadSearch = async (
 			hasCollectionFilter,
 			serverState,
 			serverUrl,
-			previews,
 			...facets,
 		},
 		{

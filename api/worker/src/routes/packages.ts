@@ -1,13 +1,13 @@
-import { contentJson, OpenAPIRoute } from 'chanfana';
-import type { Context } from 'hono';
-
 import {
 	PackageKindSchema,
 	PackageVersionSchema,
 	PublishedPackageOutputSchema,
 	PublishedPackagesSchema,
-} from '../../../shared/published-packages.ts';
-import { RegistryIdParamSchema } from '../../../shared/registry.ts';
+} from '@fontsource-utils/registry/published-packages';
+import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
+import { contentJson, OpenAPIRoute } from 'chanfana';
+import type { Context } from 'hono';
+
 import type { AppEnv } from '../env.ts';
 import { getPackageOutput } from '../features/metadata/packages/output.ts';
 import { getPublishedPackages } from '../features/metadata/store.ts';

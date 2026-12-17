@@ -13,7 +13,7 @@ import {
 	getBuildKey,
 } from '../../../shared/build.ts';
 import type { AppEnv } from '../env.ts';
-import type { ResolvedFontRequest } from '../features/cdn/handler.ts';
+import type { ResolvedFontRequest } from '../features/cdn/resolve.ts';
 
 const buildVersion = async (
 	c: Context<AppEnv>,
@@ -74,9 +74,14 @@ export const startDownloadBuild = async (
 export const ensurePackageBuilt = async (
 	c: Context<AppEnv>,
 	resolved: ResolvedFontRequest,
+	file: string,
 ): Promise<BuildVersionResponse> =>
 	buildVersion(c, {
-		mode: resolved.tag.isVariable ? 'variable' : 'static',
+		mode: resolved.tag.isVariable
+			? 'variable'
+			: resolved.manifest && file.endsWith('.woff2')
+				? 'static-web'
+				: 'static',
 		tag: {
 			id: resolved.tag.id,
 			version: resolved.tag.version,

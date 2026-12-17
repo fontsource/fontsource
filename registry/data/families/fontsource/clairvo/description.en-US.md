@@ -1,0 +1,1 @@
+Clairvo turns ordinary digits into Cistercian numerals. OpenType substitutions and positioning arrange units, tens, hundreds and thousands around a common staff, representing numbers from 1 to 9999 as single signs.

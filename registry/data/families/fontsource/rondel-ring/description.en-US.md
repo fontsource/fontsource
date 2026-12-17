@@ -1,0 +1,1 @@
+Rondel Ring makes the circle behind Rondel’s construction visible. An outline encloses each letter, number and symbol, and every ring takes up the same width. The result is a row of evenly spaced medallions.

@@ -1,0 +1,244 @@
+.rangeControl {
+	min-width: 0;
+	display: grid;
+	gap: 4px;
+}
+
+.rangeHeading {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 2px 12px;
+}
+
+.rangeHeading > .controlDescription {
+	grid-column: 1 / -1;
+	max-width: none;
+	margin: 0;
+}
+
+.rangeLabel {
+	min-width: 0;
+	display: flex;
+	align-items: baseline;
+	gap: 7px;
+}
+
+.rangeHeading label,
+.rangeLabel > span {
+	color: var(--fs-ink-soft);
+	font-size: 0.875rem;
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+
+.rangeHeading code {
+	color: var(--fs-muted);
+	font-family: var(--mantine-font-family-monospace);
+	font-size: 0.75rem;
+}
+
+.numberControl {
+	width: 92px;
+	flex: 0 0 auto;
+}
+
+.fixedValue {
+	min-width: 82px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	padding: 7px 9px;
+	color: var(--fs-muted);
+	font-family: var(--mantine-font-family-monospace);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.numberInput {
+	min-width: 0;
+	width: 100%;
+	min-height: 32px;
+	padding-inline: 9px;
+	border: 1px solid var(--fs-strong-line);
+	border-radius: var(--mantine-radius-sm);
+	color: var(--fs-ink);
+	background: var(--fs-surface);
+	font-family: var(--mantine-font-family-monospace);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	transition:
+		border-color var(--fs-control-motion) ease,
+		outline-color var(--fs-control-motion) ease,
+		background-color var(--fs-control-motion) ease;
+}
+
+.numberInput:focus-visible {
+	border-color: var(--fs-accent);
+	background: var(--fs-surface);
+	outline: var(--fs-focus-ring);
+	outline-offset: 1px;
+}
+
+.controlDescription {
+	max-width: 36ch;
+	margin-top: 3px;
+	color: var(--fs-muted);
+	font-size: 0.75rem;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.sliderGroup {
+	min-width: 0;
+	display: grid;
+	gap: 1px;
+}
+
+.slider {
+	--range-fill: light-dark(var(--fs-accent), var(--fs-action));
+	margin-inline: 5px;
+	height: var(--slider-thumb-size);
+}
+
+.slider :global(.mantine-Slider-trackContainer) {
+	height: 100%;
+	cursor: pointer;
+}
+
+.slider :global(.mantine-Slider-track) {
+	--slider-track-bg: var(--fs-track);
+}
+
+.slider :global(.mantine-Slider-thumb) {
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	cursor: grab;
+}
+
+.slider :global(.mantine-Slider-thumb)::after {
+	content: "";
+	width: 18px;
+	height: 18px;
+	border: 2px solid var(--range-fill);
+	border-radius: 50%;
+	background: var(--fs-surface);
+	transition: background-color var(--fs-control-motion) ease;
+}
+
+.slider:hover :global(.mantine-Slider-thumb)::after {
+	background: var(--fs-selection);
+}
+
+.slider :global(.mantine-Slider-thumb:focus-visible) {
+	outline: none;
+
+	/* Keep the ring tied to the visible thumb, not its larger touch target. */
+	&::after {
+		background: var(--range-fill);
+		box-shadow: 0 0 0 2px var(--fs-surface);
+		outline: var(--fs-focus-ring);
+		outline-offset: 2px;
+	}
+}
+
+.slider :global(.mantine-Slider-thumb[data-dragging]) {
+	cursor: grabbing;
+	&::after {
+		background: var(--range-fill);
+	}
+}
+
+.slider :global(.mantine-Slider-mark) {
+	display: none;
+}
+
+.sliderBar {
+	background: var(--range-fill);
+}
+
+.rangeBounds {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-block-start: 1px;
+	color: var(--fs-muted);
+	font-family: var(--mantine-font-family-monospace);
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+@media (pointer: coarse) {
+	.numberControl {
+		width: 110px;
+	}
+
+	.numberInput {
+		min-height: 48px;
+		font-size: 1rem;
+	}
+
+	.slider {
+		--slider-thumb-size: var(--fs-target-size) !important;
+	}
+}
+
+.rangeControl[data-disabled] {
+	opacity: 0.65;
+	.slider :global(.mantine-Slider-trackContainer) {
+		cursor: not-allowed;
+	}
+}
+
+.rangeControl:not([data-variant="editor"]) .fixedValue {
+	padding: 0;
+	color: var(--fs-ink-soft);
+	font-size: 0.875rem;
+}
+
+.rangeControl[data-variant="compact"] {
+	flex: 1;
+
+	.rangeHeading {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 4px;
+	}
+	.rangeLabel > span {
+		font-weight: 600;
+	}
+
+	.fixedValue {
+		min-width: 0;
+		white-space: nowrap;
+	}
+}
+
+.rangeControl[data-variant="inline"] {
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	.rangeLabel {
+		display: none;
+	}
+
+	.rangeHeading {
+		display: block;
+	}
+
+	.fixedValue {
+		min-width: 6ch;
+		justify-content: start;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.numberInput,
+	.slider :global(.mantine-Slider-thumb),
+	.slider :global(.mantine-Slider-thumb)::after {
+		transition: none;
+	}
+}

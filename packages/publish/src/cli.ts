@@ -1,97 +1,109 @@
-#!/usr/bin/env node
+import { resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 
-import { cac } from 'cac';
-import { consola } from 'consola';
-import * as dotenv from 'dotenv';
-import colors from 'picocolors';
+import { stage } from '@fontsource-utils/packager/storage';
 
-import { version as packageJsonVersion } from '../package.json';
-import { bump } from './bump';
-import { changed } from './changed';
-import { init } from './init';
-import { publishPackages } from './publish';
-import type { BumpFlags, ChangedFlags, PublishFlags } from './types';
+import { publishApproved } from './publish.ts';
+import { prepareRelease } from './release.ts';
+import { verifyRelease } from './tarball.ts';
 
-dotenv.config();
+const usage = `pnpm fonts:publish --dry-run --font-files DIR [--out release] [--channel rc|stable] [--fonts id,id] [--expect-revision SHA | --packages DIR --offline] [--cache DIR]
+pnpm fonts:publish --dry-run --from DIR [--offline] [--out TEXT_DIR]
+pnpm fonts:publish --from DIR --channel rc|stable --approve-selection SHA256 --approve-release SHA256 [--allow-stable]`;
 
-const cli = cac('fontsource-publish');
-
-cli
-	.command('init', 'Add config file with default variables in root')
-	.action(async () => {
-		try {
-			await init();
-			consola.success(colors.green('font-publish.json has been created.'));
-		} catch (error) {
-			consola.error(error);
-			process.exit(1);
-		}
+export async function publish(args: string[]) {
+	const { values } = parseArgs({
+		args,
+		options: {
+			help: { type: 'boolean', short: 'h' },
+			'dry-run': { type: 'boolean' },
+			'font-files': { type: 'string' },
+			out: { type: 'string' },
+			fonts: { type: 'string' },
+			'expect-revision': { type: 'string' },
+			channel: { type: 'string' },
+			packages: { type: 'string' },
+			cache: { type: 'string' },
+			offline: { type: 'boolean' },
+			from: { type: 'string' },
+			'allow-stable': { type: 'boolean' },
+			'approve-release': { type: 'string' },
+			'approve-selection': { type: 'string' },
+		},
 	});
-
-cli
-	.command(
-		'changed',
-		'Calculates hashes and lists all packages that have changes made to them',
-	)
-	.option('--force', 'Force publish ALL packages regardless if changed or not')
-	.option('--commit-message', 'Change commit message')
-	.option('--packages', 'Package directory')
-	.action(async (opts: ChangedFlags) => {
-		try {
-			await changed(opts);
-		} catch (error) {
-			consola.error(error);
-			process.exit(1);
+	if (values.help) {
+		console.log(usage);
+		return;
+	}
+	const {
+		'dry-run': dryRun,
+		'font-files': fontFiles,
+		'expect-revision': expectedRevision,
+		from,
+		out,
+		fonts,
+		channel,
+		packages,
+		cache,
+		offline,
+		'approve-release': approveRelease,
+		'approve-selection': approveSelection,
+		'allow-stable': allowStable,
+	} = values;
+	if (channel !== undefined && channel !== 'rc' && channel !== 'stable') {
+		throw new Error('Expected --channel rc or stable');
+	}
+	if (expectedRevision !== undefined && (from || packages)) {
+		throw new Error('--expect-revision requires a registry dry run');
+	}
+	if (!from) {
+		if (
+			!dryRun ||
+			!fontFiles ||
+			allowStable ||
+			approveRelease ||
+			approveSelection
+		) {
+			throw new Error(usage);
 		}
-	});
-
-cli
-	.command('bump <version>', 'Bumps the version of all changed packages.')
-	.option('--force', 'Force bump ALL packages regardless if changed or not')
-	.option(
-		'--yes',
-		'Skips confirmation to write the bump changes to package.json. Useful in CI',
-	)
-	.option('--commit-message', 'Change commit message')
-	.option('--packages', 'Package directory')
-	.action(async (version: string, opts: BumpFlags) => {
-		try {
-			await bump(version, opts);
-			consola.success(
-				colors.green(colors.bold('Successfully bumped packages.')),
-			);
-		} catch (error) {
-			consola.error(error);
-			process.exit(1);
+		const changed = await prepareRelease(fonts ? fonts.split(',') : [], {
+			fontFiles,
+			out: out ?? 'release',
+			channel: channel ?? 'rc',
+			expectedRevision,
+			packages,
+			offline,
+			cache,
+		});
+		console.log(`${changed.length} packages ready in ${out ?? 'release'}`);
+		return;
+	}
+	if (fontFiles || packages || fonts !== undefined || cache) {
+		throw new Error('Do not combine --from with build options');
+	}
+	const root = resolve(from);
+	if (dryRun) {
+		if (allowStable || channel || approveRelease || approveSelection) {
+			throw new Error(usage);
 		}
+		const release = out
+			? await stage(out, (text) => verifyRelease(root, undefined, text))
+			: await verifyRelease(root);
+		console.log(
+			`Verified ${release.changed.length} packages offline. Release SHA-256: ${release.releaseDigest}`,
+		);
+		return;
+	}
+	if (offline || out || !channel || !approveRelease || !approveSelection) {
+		throw new Error(usage);
+	}
+	await publishApproved(root, channel, {
+		approveRelease,
+		approveSelection,
+		allowStable,
 	});
+}
 
-cli
-	.command('publish <version>', 'Publishes all packages to NPM.')
-	// Carry over bump and changed command options
-	.option('--force', 'Force bump ALL packages regardless if changed or not')
-	.option(
-		'--yes',
-		'Skips confirmation to write the bump changes to package.json. Useful in CI',
-	)
-	.option('--commit-message', 'Change commit message')
-	.option('--packages', 'Package directory')
-	.option('--provenance', 'Include NPM provenance attestations')
-	.option('--no-git', 'Leave commits and pushes to the release workflow')
-	.option('--report <path>', 'Write verified publication outcomes as JSON')
-	.action(async (version: string, opts: PublishFlags) => {
-		try {
-			await publishPackages(version, opts);
-			consola.success(
-				colors.green(colors.bold('Successfully published all packages.')),
-			);
-		} catch (error) {
-			consola.error(error);
-			process.exit(1);
-		}
-	});
-
-cli.help();
-cli.version(packageJsonVersion);
-
-cli.parse();
+if (import.meta.main) {
+	await publish(process.argv.slice(2));
+}

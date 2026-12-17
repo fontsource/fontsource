@@ -1,116 +1,91 @@
 # Fontsource CLI
 
-The Fontsource CLI builds self-hostable font packages from the Fontsource Registry and supports custom package submissions.
+Build self-hostable font packages, inspect a font or check a local submission.
+No Fontsource checkout, publishing credentials or storage access required.
 
-## Getting Started
-
-```bash
-npm install @fontsource-utils/cli
+```sh
+fontsource build inter recursive
+fontsource verify dist
+fontsource build --from dist --offline --out rebuilt
 ```
 
-# Commands
+## Build packages
 
-## `fontsource create`
+Pass family IDs to download verified CSS and WOFF2 files from the registry.
+Use `--all` for the eligible catalog (excluding UnifontEX). This pins catalog
+membership, not a single build of every family. Static and variable packages
+for each family come from the same artifact.
 
-Builds a new fontsource package from a template for submission. 
+Every build writes a **new directory** (`dist` by default, or `--out <directory>`).
+The packages are in `static/<id>` and `variable/<id>`, with checksums alongside
+them in `inventory/<kind>/<id>.json`. A failed build discards its staging tree.
+To make a tarball, use npm directly: `npm pack ./dist/static/inter`.
 
-### Usage
+`build --from <directory>` rebuilds an existing tree from its manifests and
+inventories instead of selecting current registry versions. It preserves pinned
+CSS, regenerates package text and checks local fonts. Missing fonts can come
+from the verified cache (`$XDG_CACHE_HOME/fontsource/objects`, default
+`~/.cache/fontsource/objects`) or the pinned artifact. Add `--offline` to forbid
+downloads.
 
-```bash
-npx fontsource create
+`verify [directory]` checks a complete tree against its inventories, including
+CSS and font bytes. It never downloads or repairs files. This checks local
+consistency, not provenance or publication history. Omit the directory to
+check the current working directory.
+
+## Local source submissions
+
+```sh
+fontsource inspect ./Example-Regular.ttf
+fontsource verify ./sources/example
+fontsource build ./sources/example --out preview
+fontsource verify preview
 ```
 
-## `fontsource create-verify`
+Use an explicit path like `./example` for a source directory. A bare name like
+`example` always selects a registry family. Local builds work offline and
+compile the original fonts with full character coverage and the submission’s
+static and variable variants. They use the latest input modification date,
+not an upstream commit date, and do not apply registry overrides.
 
-Verifies that a fontsource package is valid and ready for submission.
+`inspect` shows a short summary in a terminal. Use `--json` or pipe the output
+for the full report, including Unicode coverage and OpenType features.
+Embedded names are not proof of licensing.
 
-### Usage
+`verify` checks an uncommitted `sources/<id>` directory: metadata, `license.txt`,
+all TTF/OTF originals under `files/`, sample text coverage and whether the static and variable
+variants resolve unambiguously. Declared static variants override embedded
+values as in registry ingestion. License checks flag empty documents and
+recognizable OFL or Apache truncation, not legal compliance.
 
-```bash
-npx fontsource create-verify [options]
-```
+Inspection and verification run offline and write nothing. Failures exit
+nonzero. The catalog-wide registry check still runs in CI.
 
-### Options
+## V6 package contract
 
-| Option     | Description                               | Default              |
-| ---------- | ----------------------------------------- | -------------------- |
-| `-i, --id` | Directory to verify package e.g. `./[id]` | Prompts user instead |
-| `--ci`     | Disables fancy prompts                    | `false`              |
-| `--cwd`    | Sets the current working directory        | `process.cwd()`      |
+- `metadata.json` schema 1 summarizes **this scope**: id, family, provider,
+  category, variable flag, weights (including continuous CSS ranges), styles,
+  subsets and default subset. `attribution` preserves the source credit when
+  supplied, omitting placeholders. Registry editorial data, full source records
+  and sibling configurations stay out of npm.
+- `manifest.json` schema 1 describes actual faces, axes, Unicode ranges,
+  filenames, source modification date and ordered entrypoint indexes. Read
+  the faces selected by the desired stylesheet, not a v5 `unicode.json` map.
+- Use `package.json` for version, exports and license ID, and `LICENSE` for
+  license text. No generated changelog, WOFF fallback or local Sass mixins.
+- The matching workspace Sass utility supports
+  `@include mixins.entrypoint($metadata, 'index.css')`. The old v5
+  generator mixins reject the v6 map. Use ordinary CSS/JS imports if you do
+  not need Sass customization. Each actual stylesheet has an explicit export
+  with and without `.css`; all use the same side-effect-only TypeScript declaration.
 
-## `fontsource build`
+## Working from the repository
 
-Downloads completed web assets from the Registry API and assembles packages.
-Requires Node.js 22 or newer. The fonts are not rebuilt during download.
+Run `pnpm --filter '@fontsource-utils/cli...' build` from the workspace root,
+then use `node packages/cli/dist/cli.mjs` in place of `fontsource`. Do not
+replace the legacy CLI pinned by the v5 publication workflow.
 
-```bash
-fontsource build noto-sans-math stix-two-math --out /tmp/fontsource-packages
-```
-
-Files are checksum-verified. Static and variable packages use the same prepared
-source build. `--out` must be a new directory; failures leave no partial packages.
-Use `--registry-url <url>` to select another API origin.
-
-## `fontsource build-local`
-
-Builds from original registry sources using Core. Use this for local character or
-OpenType feature customization instead of trying to restore features removed
-from prepared web fonts.
-
-```bash
-fontsource build-local noto-sans-math stix-two-math \
-  --inputs /tmp/fontsource-inputs --out /tmp/fontsource-packages
-```
-
-`--inputs` stores one frozen registry snapshot and its hash-verified source files.
-`--out` must be a new directory. Repeat with the same inputs and another output
-path to build offline. Use a new input directory to choose another revision or
-additional families. Optional `--revision <commit>` selects the registry revision;
-`--registry-url <url>` selects another API origin (defaults to
-`https://api.fontsource.org`). The API must support pinned registry reads.
-
-`--text <text>` restricts characters. `--features ss01,smcp` retains selected
-OpenType features in addition to the registry web defaults, which retain proportional
-and tabular figures (`pnum`, `tnum`) when present. A leading minus removes
-a feature, for example `--features=ss01,-dlig`. These options affect local output
-only, not official API/CDN assets.
-
-The build writes `static/<id>` and `variable/<id>` packages with WOFF2 fonts,
-CSS entrypoints, the original license, and registry metadata. Root CSS covers all
-declared character sets at the default weight/style. Full-repertoire fonts omit
-`unicode-range`. Partial output is discarded on failure; existing output is never
-overwritten. Building does not publish or upload anything.
-
-For local development, run `pnpm --dir packages/core build`, then
-`pnpm --dir packages/cli cli build-local ...` with the same arguments.
-
-## Release and migration
-
-Install `@fontsource-utils/cli@next` to try the registry-based CLI. The v5
-`font-files` workflow stays on its pinned CLI; it does not use this build command.
-
-This is a breaking CLI release: `build` downloads prepared registry assets and
-requires family IDs and `--out`. Source processing is available through
-`build-local`, which also requires `--inputs`. The Google metadata `fetch` command,
-library exports, browser entrypoint, and CommonJS build are removed. This package
-is now a Node CLI; CSS-only consumers use `@fontsource-utils/core/css`. Custom
-submission commands remain available.
-
-New source-built font packages start at `6.0.0`. They use registry metadata and
-WOFF2. They retain a changelog redirect and the publisher hash. The generated
-`scss/metadata.scss` exposes actual faces and entrypoints as a Sass map.
-The published `@fontsource-utils/scss@0.2.4` mixins expect v5 metadata and
-cannot consume this map. Import the generated CSS for these candidate packages.
-Legacy metadata, `unicode.json`, WOFF, and package-local Sass mixins are not generated.
-
-### Published output manifest
-
-Each generated package includes `manifest.json` with schema version 1, the family
-name and source modification date, actual resolved faces, and CSS entrypoints
-referencing ordered face indexes. The CDN uses this exact-version output for V6
-CSS and font-file selection, including full-font coverage and numbered slices.
-The manifest describes built outputs; `metadata.json` retains registry metadata.
-
-## License
-
-MIT
+For pinned registry artifact builds, use the [registry tooling](../../registry/README.md#build-locally).
+For custom character selections or feature settings, use [Core](../core/README.md#building-from-sources).
+The [private publisher](../publish/README.md) verifies review trees and sealed
+archives offline. A local CLI build cannot authorize publication.

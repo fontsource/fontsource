@@ -1,32 +1,11 @@
 import type { Context } from 'hono';
-import { z } from 'zod';
 
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { RegistryQuerySchema } from '../../schemas/registry.ts';
 import { respondWithObject } from '../../utils/cache.ts';
 import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
-
-const CurrentSnapshotSchema = z.strictObject({
-	schemaVersion: z.literal(1),
-	registryRevision: z.string().regex(/^[0-9a-f]{40}$/),
-});
-
-export const getCurrentRevision = async (
-	c: Context<AppEnv>,
-): Promise<string> => {
-	const object = await c.env.REGISTRY.get('current.json');
-	if (!object) {
-		throw badGateway('Bad Gateway. Registry snapshot is unavailable.');
-	}
-
-	const current = CurrentSnapshotSchema.safeParse(await object.json());
-	if (!current.success) {
-		throw badGateway('Bad Gateway. Registry snapshot pointer is invalid.');
-	}
-
-	return current.data.registryRevision;
-};
+import { loadRegistryView } from './views.ts';
 
 export const getRegistryView = async (
 	c: Context<AppEnv>,
@@ -37,24 +16,11 @@ export const getRegistryView = async (
 	if (!query.success) {
 		throw badRequest('Bad Request. Invalid registry revision.');
 	}
-	const revision = query.data.revision ?? (await getCurrentRevision(c));
-	// The archive writes this marker only after all snapshot objects are uploaded.
-	if (
-		query.data.revision &&
-		!(await c.env.REGISTRY.head(`snapshots/${revision}/manifest.json`))
-	) {
-		throw notFound('Not Found. Registry snapshot does not exist.');
-	}
-	const object = await c.env.REGISTRY.get(`snapshots/${revision}/api/${path}`, {
+	const { object, revision } = await loadRegistryView(c.env.REGISTRY, path, {
+		revision: query.data.revision,
 		onlyIf: c.req.raw.headers,
+		notFoundMessage,
 	});
-	if (!object) {
-		if (notFoundMessage) {
-			throw notFound(notFoundMessage);
-		}
-		throw badGateway('Bad Gateway. Registry snapshot is incomplete.');
-	}
-
 	const response = respondWithObject(
 		object,
 		'application/json; charset=utf-8',
@@ -62,29 +28,6 @@ export const getRegistryView = async (
 	);
 	response.headers.set('X-Registry-Revision', revision);
 	return response;
-};
-
-export const readRegistryView = async <T>(
-	c: Context<AppEnv>,
-	path: string,
-	schema: z.ZodType<T>,
-	notFoundMessage?: string,
-): Promise<T> => {
-	const revision = await getCurrentRevision(c);
-	const object = await c.env.REGISTRY.get(`snapshots/${revision}/api/${path}`);
-	if (!object) {
-		if (notFoundMessage) {
-			throw notFound(notFoundMessage);
-		}
-		throw badGateway('Bad Gateway. Registry snapshot is incomplete.');
-	}
-
-	const parsed = schema.safeParse(await object.json());
-	if (!parsed.success) {
-		throw badGateway('Bad Gateway. Registry snapshot view is invalid.');
-	}
-
-	return parsed.data;
 };
 
 export const getRegistrySource = async (

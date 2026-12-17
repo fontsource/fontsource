@@ -1,13 +1,13 @@
-import { contentJson, OpenAPIRoute } from 'chanfana';
-import type { Context } from 'hono';
-import { z } from 'zod';
-
 import {
 	PreparedArtifactIdSchema,
 	PreparedArtifactParamsSchema,
 	PreparedArtifactPathSchema,
 	PreparedArtifactSchema,
-} from '../../../shared/prepared-artifacts.ts';
+} from '@fontsource-utils/registry/prepared-artifacts';
+import { contentJson, OpenAPIRoute } from 'chanfana';
+import type { Context } from 'hono';
+import { z } from 'zod';
+
 import type { AppEnv } from '../env.ts';
 import {
 	getPreparedArtifact,
@@ -59,7 +59,7 @@ export class GetPreparedArtifactFileRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['CDN'],
 		operationId: 'getPreparedArtifactFile',
-		summary: 'Get a completed web font or stylesheet',
+		summary: 'Get a completed stylesheet',
 		request: {
 			params: PreparedArtifactParamsSchema.extend({
 				artifact: PreparedArtifactIdSchema,
@@ -68,11 +68,11 @@ export class GetPreparedArtifactFileRoute extends OpenAPIRoute {
 		},
 		responses: {
 			'200': {
-				description: 'Web font or stylesheet',
-				content: {
-					'font/woff2': { schema: z.string() },
-					'text/css': { schema: z.string() },
-				},
+				description: 'Stylesheet',
+				content: { 'text/css': { schema: z.string() } } as Record<
+					string,
+					{ schema: z.ZodString }
+				>,
 			},
 			...errors,
 		},
@@ -100,6 +100,16 @@ export class GetPreparedArtifactFontRoute extends GetPreparedArtifactFileRoute {
 		this.schema = {
 			...this.schema,
 			operationId: 'getPreparedArtifactFont',
+			summary: 'Get a completed web font',
+			responses: {
+				...errors,
+				'200': {
+					description: 'WOFF2 font',
+					content: {
+						'font/woff2': { schema: z.string().meta({ format: 'binary' }) },
+					},
+				},
+			},
 			request: {
 				params: this.schema.request.params.extend({
 					file: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.woff2$/),

@@ -1,0 +1,1 @@
+Pavlo Kilko drew Kibernetyk Mono as a tribute to the Ukrainian school of cybernetics. Its geometric strokes and compact grid recall early mainframe screens and the stamped marks of a fax, carried across both Cyrillic and Latin.

@@ -1,0 +1,1 @@
+Each letter in Necto Mono occupies the same width, with little change in the thickness of the stroke. Marco Condello cut the ends of the strokes at an angle, giving the open curves a diagonal finish that stands out against the fixed grid.

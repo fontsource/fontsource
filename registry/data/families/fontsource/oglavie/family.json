@@ -1,0 +1,76 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Vlad Dorosh, Aleksandr Andreev",
+	"family": "Oglavie",
+	"languages": [
+		"abq_Cyrl",
+		"be_Cyrl",
+		"bg_Cyrl",
+		"bs_Cyrl",
+		"cnr_Cyrl",
+		"crh_Cyrl",
+		"krc_Cyrl",
+		"kum_Cyrl",
+		"lfn_Cyrl",
+		"mdf_Cyrl",
+		"mk_Cyrl",
+		"myv_Cyrl",
+		"nog_Cyrl",
+		"ru_Cyrl",
+		"rue_Cyrl",
+		"sr_Cyrl"
+	],
+	"license": {
+		"attribution": "Copyright 2025 The Oglavie Project Authors (https://github.com/slavonic/Oglavie.git)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/slavonic/Oglavie/38ad75bfa05a2bdfac4d665879e2c35f56ed904e/OFL.txt"
+	},
+	"primaryScript": "Cyrl",
+	"project": {
+		"repository": "https://github.com/slavonic/Oglavie",
+		"revision": "38ad75bfa05a2bdfac4d665879e2c35f56ed904e"
+	},
+	"provenance": {
+		"directory": "sources/oglavie",
+		"repository": "fontsource/font-files",
+		"revision": "c5de5dccf456ca7dc4308f588de136991be02179",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-15",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 228,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b)",
+				"glyphs": 229,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-0022, U+0027-002A, U+002C-002F, U+003A-003B, U+005B, U+005D, U+0060, U+00A0, U+00AB-00AD, U+00B6-00B7, U+00BB, U+0300-0301, U+0306, U+0308, U+030F, U+0311, U+033E, U+0400-0489, U+0490-0491, U+1C82, U+2003-200D, U+2013-2014, U+2018-201A, U+201C-201E, U+202F, U+2DE1-2DE5, U+2DE9-2DEA, U+2DEC-2DEF, U+2DF1, U+2E2F, U+A64A-A64D, U+A656-A657, U+A673, U+A67C-A67F, U+E000, U+E002, U+E004-E005, U+F4E1-F4E2, U+F4E9-F4EA, U+F4EC-F4ED, U+F4F1",
+				"weight": 400
+			},
+			"path": "sources/oglavie/files/Oglavie-Regular.ttf",
+			"sha256": "db5a5036739fbd20a18653b975c663b79fc55899cd60d052a69768fcb5263584",
+			"size": 55108,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

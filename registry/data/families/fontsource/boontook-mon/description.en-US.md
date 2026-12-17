@@ -1,0 +1,1 @@
+BoonTook Mon offers a second drawing of the BoonTook alphabet. It changes the outlines of the letters and punctuation while retaining the same Thai and Latin character set and the upright and italic pairing.

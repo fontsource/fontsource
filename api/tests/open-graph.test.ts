@@ -4,6 +4,7 @@ import { logger } from '../shared/logger.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { staticWoff2Bytes, variableWoff2Bytes } from './fixtures/fonts.ts';
 import { staticMetadata, testCatalog } from './fixtures/metadata.ts';
+import { packageManifest } from './fixtures/publication.ts';
 import { dispatch, setupWorkerTest, testEnv } from './helpers.ts';
 import { mockUpstreamResponses, toResponse } from './network.ts';
 
@@ -14,6 +15,12 @@ const SOURCE_SHA256 = '2'.repeat(64);
 const seedRegistryFamilies = async (
 	families: ReadonlyArray<{ id: string; family: string }>,
 ): Promise<void> => {
+	await testEnv.METADATA.put(
+		KV_KEYS.publishedPackages,
+		JSON.stringify(
+			Object.fromEntries(families.map(({ id }) => [id, { static: '5.0.0' }])),
+		),
+	);
 	const existing = await testEnv.REGISTRY.list();
 	await Promise.all(
 		existing.objects.map(({ key }) => testEnv.REGISTRY.delete(key)),
@@ -136,8 +143,50 @@ describe('font Open Graph route', () => {
 		);
 	});
 
+	it('renders a promoted v6 family without a legacy catalog entry or inferred Latin filename', async () => {
+		await seedRegistryFamilies([{ id: 'new-math', family: 'New Math' }]);
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({ 'new-math': { static: '6.0.0' } }),
+		);
+		const base = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0`;
+		mockUpstreamResponses({
+			[`${base}/manifest.json`]: Response.json(packageManifest),
+			[`${base}/files/new-math-full-400-normal.woff2`]:
+				toResponse(staticWoff2Bytes),
+		});
+		const errors = vi
+			.spyOn(logger, 'error')
+			.mockImplementation(() => undefined);
+		const result = await dispatch('https://fontsource.test/og/fonts/new-math');
+		expect(result.response.status).toBe(200);
+		await result.response.arrayBuffer();
+		await result.settle();
+		expect(errors).not.toHaveBeenCalled();
+	});
+
+	it('loads the promoted variable package when there is no static sibling', async () => {
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({ abel: { variable: '5.2.0' } }),
+		);
+		const name = '@fontsource-variable/abel@5.2.0';
+		const file = '/files/abel-latin-wght-normal.woff2';
+		const font = vi.fn(() => toResponse(variableWoff2Bytes));
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.jsdelivrPackage}/${name}?structure=flat`]:
+				Response.json({ files: [{ name: file }] }),
+			[`${UPSTREAM_URLS.jsdelivrNpm}/${name}${file}`]: font,
+		});
+		const result = await dispatch('https://fontsource.test/og/fonts/abel');
+		await result.response.arrayBuffer();
+		await result.settle();
+		expect(result.response.status).toBe(200);
+		expect(font).toHaveBeenCalledOnce();
+	});
+
 	it('uses the stable fallback when the preview font cannot be loaded', async () => {
-		const fontUrl = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/abel@latest/files/abel-latin-400-normal.woff2`;
+		const fontUrl = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/abel@5.0.0/files/abel-latin-400-normal.woff2`;
 		mockUpstreamResponses({
 			[fontUrl]: new Response('missing', { status: 404 }),
 		});
@@ -151,7 +200,7 @@ describe('font Open Graph route', () => {
 		expect(Array.from(bytes.subarray(0, 8))).toEqual(PNG_SIGNATURE);
 	});
 
-	it('renders numeric family names without font fallback', async () => {
+	it('uses an available legacy preview when the preferred 400 file is absent', async () => {
 		const id = 'fusion-pixel-10px-proportional-jp';
 		const metadata = {
 			...staticMetadata,
@@ -167,9 +216,14 @@ describe('font Open Graph route', () => {
 			{ id: staticMetadata.id, family: staticMetadata.family },
 			{ id, family: metadata.family },
 		]);
-		const fontUrl = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/${id}@latest/files/${id}-latin-400-normal.woff2`;
+		const base = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/${id}@5.0.0/files/${id}`;
 		mockUpstreamResponses({
-			[fontUrl]: toResponse(staticWoff2Bytes),
+			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/${id}@5.0.0?structure=flat`]:
+				Response.json({
+					files: [{ name: `/files/${id}-latin-700-normal.woff2` }],
+				}),
+			[`${base}-latin-400-normal.woff2`]: new Response(null, { status: 404 }),
+			[`${base}-latin-700-normal.woff2`]: toResponse(staticWoff2Bytes),
 		});
 		const errorSpy = vi
 			.spyOn(logger, 'error')
@@ -204,9 +258,17 @@ describe('font Open Graph route', () => {
 			{ id: firstId, family: metadata.family },
 			{ id: secondId, family: metadata.family },
 		]);
-		const firstUrl = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/${firstId}@latest/files/${firstId}-latin-400-normal.woff2`;
-		const secondUrl = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/${secondId}@latest/files/${secondId}-latin-400-normal.woff2`;
+		const firstUrl = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/${firstId}@5.0.0/files/${firstId}-latin-400-normal.woff2`;
+		const secondUrl = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/${secondId}@5.0.0/files/${secondId}-latin-400-normal.woff2`;
 		mockUpstreamResponses({
+			...Object.fromEntries(
+				[firstId, secondId].map((id) => [
+					`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/${id}@5.0.0?structure=flat`,
+					Response.json({
+						files: [{ name: `/files/${id}-latin-400-normal.woff2` }],
+					}),
+				]),
+			),
 			[firstUrl]: toResponse(staticWoff2Bytes),
 			[secondUrl]: toResponse(variableWoff2Bytes),
 		});

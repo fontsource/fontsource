@@ -1,11 +1,10 @@
-import { z } from 'zod';
-
-import { RegistryFamiliesSchema } from '../../../../registry/views.ts';
 import {
 	FONT_CATEGORIES,
 	FONT_STYLES,
 	FONT_TYPES,
-} from '../../../shared/catalog.ts';
+} from '@fontsource-utils/registry/legacy-catalog';
+import { RegistryFamiliesSchema } from '@fontsource-utils/registry/views';
+import { z } from 'zod';
 
 const AxisValueSchema = z.object({
 	default: z.string(),

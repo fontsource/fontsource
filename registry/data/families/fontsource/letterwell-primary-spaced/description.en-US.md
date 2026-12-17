@@ -1,0 +1,1 @@
+Letterwell Primary Spaced keeps the short exit strokes of Primary and opens up the space between them. The extra spacing is built into the letters, with word spaces nearly half as wide again as in Primary.

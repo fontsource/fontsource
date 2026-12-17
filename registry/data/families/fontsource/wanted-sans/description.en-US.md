@@ -1,0 +1,1 @@
+Kil Hyung-jin and Kang Hanbin designed Wanted Sans for the Korean jobs platform Wanted. They paired geometric Latin letters with Hangul based on Source Han Sans so a job title and the smaller text beneath it can share a single typeface.

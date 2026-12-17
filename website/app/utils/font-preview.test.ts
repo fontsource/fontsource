@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	getFamilyWeightLabel,
 	getFontFamilyStack,
 	getRegistrySourcePreviewCSS,
 	selectRegistryPreviewSource,
+	specimenSettings,
 } from './font-preview';
 import type { RegistryFamily, RegistrySource } from './registry';
 
@@ -30,6 +32,35 @@ const registry: RegistryFamily = {
 		characters: { type: 'all' },
 	},
 };
+
+describe('getFamilyWeightLabel', () => {
+	it('shows the same range for a variable preview and its published weights', () => {
+		const range = { min: 100, max: 900, default: 400 };
+		for (const weights of [[400], [100, 400, 900]]) {
+			expect(getFamilyWeightLabel({ variable: true, weights }, range)).toBe(
+				'Weights 100–900',
+			);
+		}
+	});
+
+	it('prefers the installed package range over a newer preview source', () => {
+		expect(
+			getFamilyWeightLabel(
+				{ variable: true, weights: [400], weightRange: '300–800' },
+				{ min: 100, max: 900, default: 400 },
+			),
+		).toBe('Weights 300–800');
+	});
+
+	it('counts fixed weights even when another axis is variable', () => {
+		expect(getFamilyWeightLabel({ variable: true, weights: [400] }, 400)).toBe(
+			'1 weight',
+		);
+		expect(
+			getFamilyWeightLabel({ variable: false, weights: [400, 700] }, 400),
+		).toBe('2 weights');
+	});
+});
 
 describe('getFontFamilyStack', () => {
 	it('uses the static family when variable metadata is unavailable', () => {
@@ -253,5 +284,14 @@ describe('selectRegistryPreviewSource', () => {
 				weight: 400,
 			}),
 		).toBe(staticNormal);
+	});
+});
+
+it('preserves fractional axes and explicitly disabled features in preview CSS', () => {
+	expect(
+		specimenSettings({ opsz: 12.5, wght: 450 }, { liga: false, tnum: true }),
+	).toEqual({
+		fontVariationSettings: '"opsz" 12.5, "wght" 450',
+		fontFeatureSettings: '"liga" 0, "tnum" 1',
 	});
 });

@@ -1,0 +1,1 @@
+Serkan Kösemek recreated the impression of a nine-pin printer on continuous paper. Each round dot marks a needle strike, and Bold doubles the strike half a dot to one side, like the emphasis setting on a dot-matrix printer.

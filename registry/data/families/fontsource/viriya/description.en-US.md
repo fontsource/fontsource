@@ -1,0 +1,1 @@
+Viriya packs Sinhala lettering into narrow spaces on signs, posters and headlines. Pushpananda Ekanayake drew the original design before Unicode, and the Path Nirvana Foundation adapted it to support Sinhala conjuncts and touching letters.

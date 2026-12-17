@@ -1,22 +1,6 @@
 import type { Context } from 'hono';
-import { HTTPException } from 'hono/http-exception';
 
-import type {
-	SourceFontMetadata,
-	VariableAxes,
-} from '../../../../shared/catalog.ts';
-import {
-	findFontPackageEntry,
-	resolveFontPackageManifest,
-} from '../../../../shared/font-package-manifest.ts';
-import type { PackageOutputManifest } from '../../../../shared/package-output.ts';
 import { getBinaryKey, getDownloadKey } from '../../../../shared/storage.ts';
-import {
-	fetchPackageFileList,
-	fetchPackageOutput,
-	isPackageVersionPublished,
-	UpstreamNotFoundError,
-} from '../../../../shared/upstream.ts';
 import { CACHE_POLICIES, CONTENT_TYPES } from '../../constants.ts';
 import {
 	ensurePackageBuilt,
@@ -25,79 +9,10 @@ import {
 import type { AppEnv } from '../../env.ts';
 import { respondWithObject } from '../../utils/cache.ts';
 import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
-import {
-	isPinnedVersion,
-	type ParsedFontTag,
-	parseFontTag,
-	resolveVersionTag,
-} from '../font-tag.ts';
-import {
-	getFontById,
-	getPublishedPackages,
-	getPublishedVersions,
-} from '../metadata/store.ts';
-
-interface ResolvedAssetTag extends Omit<ParsedFontTag, 'version'> {
-	/** The version string as originally requested (e.g. "latest", "1", "1.2"). */
-	requestedVersion: string;
-	/** The resolved exact semver string that was looked up in R2 (e.g. "1.2.3"). */
-	version: string;
-}
-
-export type ResolvedFontRequest = { tag: ResolvedAssetTag } & (
-	| { manifest: PackageOutputManifest; metadata?: never; axes?: never }
-	| { manifest?: never; metadata: SourceFontMetadata; axes?: VariableAxes }
-);
-
-export const getAssetCachePolicy = (requestedVersion: string) =>
-	isPinnedVersion(requestedVersion)
-		? CACHE_POLICIES.immutable
-		: CACHE_POLICIES.floating;
-
-/**
- * Resolves a public CDN request to the exact package version that should serve
- * it, loading variable-axis metadata when present.
- *
- * Accepts either a raw tag string (which will be parsed) or a pre-parsed
- * {@link ParsedFontTag} to avoid redundant parsing when the caller already
- * owns one.
- */
-export const resolveFontRequest = async (
-	c: Context<AppEnv>,
-	rawTag: string | ParsedFontTag,
-): Promise<ResolvedFontRequest> => {
-	const parsedTag = typeof rawTag === 'string' ? parseFontTag(rawTag) : rawTag;
-	const versions = isPinnedVersion(parsedTag.version)
-		? undefined
-		: await getPublishedVersions(parsedTag.id, parsedTag.isVariable);
-	// Preserve the legacy unknown-family response when no package versions exist.
-	if (versions?.length === 0 && !(await getFontById(c, parsedTag.id))) {
-		throw notFound('Not Found. Font does not exist.');
-	}
-	const version = versions
-		? resolveVersionTag(parsedTag.version, versions)
-		: parsedTag.version;
-	const tag = { ...parsedTag, requestedVersion: parsedTag.version, version };
-	// Older packages predate manifests and retain their legacy catalog behavior.
-	if (Number(version.split('.')[0]) >= 6) {
-		return {
-			tag,
-			manifest: await fetchPackageOutput(tag.id, version, tag.isVariable),
-		};
-	}
-	const metadata = await getFontById(c, tag.id);
-	if (!metadata) {
-		throw notFound('Not Found. Font does not exist.');
-	}
-	const axes =
-		metadata.variable && typeof metadata.variable === 'object'
-			? metadata.variable
-			: undefined;
-	if (tag.isVariable && !axes) {
-		throw notFound(`Not Found. Variable metadata for ${tag.id} not found.`);
-	}
-	return { tag, metadata, axes };
-};
+import { isPinnedVersion, parseFontTag } from '../font-tag.ts';
+import { getPublishedPackages } from '../metadata/store.ts';
+import { requireAsset } from './assets.ts';
+import { getAssetCachePolicy, resolveFontRequest } from './resolve.ts';
 
 const getStoredBinaryObject = (c: Context<AppEnv>, key: string) => {
 	const headers = c.req.raw.headers;
@@ -120,73 +35,22 @@ const getExtension = (
 		: undefined;
 };
 
-const ensurePublishedPinnedAsset = async (
-	resolved: ResolvedFontRequest,
-	file: string,
-	sourceFilename: string,
-): Promise<void> => {
-	try {
-		const publishedFiles = await fetchPackageFileList(
-			resolved.tag.id,
-			resolved.tag.version,
-			resolved.tag.isVariable,
-		);
-
-		if (!publishedFiles.has(sourceFilename)) {
-			throw notFound(
-				`Requested file ${file} not found for ${resolved.tag.id}@${resolved.tag.version}`,
-			);
-		}
-	} catch (error) {
-		if (
-			error instanceof UpstreamNotFoundError &&
-			!(await isPackageVersionPublished(
-				resolved.tag.id,
-				resolved.tag.version,
-				resolved.tag.isVariable,
-			))
-		) {
-			throw notFound(`Unable to resolve version "${resolved.tag.version}"`);
-		}
-
-		if (error instanceof HTTPException && error.status === 404) {
-			throw error;
-		}
-
-		console.warn(
-			`[cdn] published-file preflight skipped for ${resolved.tag.id}${resolved.tag.isVariable ? ':vf' : ''}@${resolved.tag.version}/${file}`,
-			error,
-		);
-	}
-};
-
 export const getDownloadAsset = async (
 	c: Context<AppEnv>,
 	id: string,
 	selection?: { static?: string; variable?: string },
 ): Promise<Response> => {
 	const pinned = Boolean(selection?.static || selection?.variable);
-	let staticVersion = selection?.static;
-	let variableVersion = selection?.variable;
-	if (!pinned) {
-		const [s, v] = await Promise.all([
-			getPublishedVersions(id, false),
-			getPublishedVersions(id, true),
-		]);
-		staticVersion = s.length ? resolveVersionTag('latest', s) : undefined;
-		variableVersion = v.length ? resolveVersionTag('latest', v) : undefined;
-	}
+	const versions = pinned ? selection : (await getPublishedPackages(c))[id];
+	const staticVersion = versions?.static;
+	const variableVersion = versions?.variable;
 	if (!staticVersion && !variableVersion) {
 		throw notFound(
 			'Unable to resolve download: no published versions available',
 		);
 	}
-	const downloadKey = getDownloadKey(
-		id,
-		staticVersion,
-		variableVersion,
-		pinned,
-	);
+	// Equal sibling versions used to collide with the static-only ZIP.
+	const downloadKey = getDownloadKey(id, staticVersion, variableVersion, true);
 	const readDownload = () => getStoredBinaryObject(c, downloadKey);
 	const respond = (asset: R2Object | R2ObjectBody) =>
 		respondWithObject(
@@ -216,7 +80,7 @@ export const getDownloadAsset = async (
 		}
 	}
 	const build = await startDownloadBuild(c, {
-		...(pinned && { pinned: true }),
+		pinned: true,
 		mode: 'download',
 		staticVersion,
 		variableVersion,
@@ -252,31 +116,6 @@ export const getDownloadAsset = async (
  * Serves public binary assets from R2, building the exact version on demand if
  * the requested file has not been warmed yet.
  */
-const findManifestSource = (
-	manifest: PackageOutputManifest,
-	tag: ParsedFontTag,
-	file: string,
-): string | undefined => {
-	const sources = manifest.faces.flatMap((face) => face.sources);
-	const filename = `${tag.id}-${file}`;
-	if (sources.some((source) => source.filename === filename)) {
-		return file;
-	}
-	// Desktop downloads are decoded from the actual static WOFF2; the builder selects TTF or OTF.
-	if (!tag.isVariable && (file.endsWith('.ttf') || file.endsWith('.otf'))) {
-		const woff2 = `${file.slice(0, -4)}.woff2`;
-		if (
-			sources.some(
-				(source) =>
-					source.format === 'woff2' && source.filename === `${tag.id}-${woff2}`,
-			)
-		) {
-			return woff2;
-		}
-	}
-	return undefined;
-};
-
 export const getBinaryAsset = async (
 	c: Context<AppEnv>,
 	tag: string,
@@ -311,19 +150,7 @@ export const getBinaryAsset = async (
 
 	// Resolve floating versions and validate cache misses before starting a build.
 	const resolved = await resolveFontRequest(c, parsedTag);
-	const sourceFilename = resolved.manifest
-		? findManifestSource(resolved.manifest, resolved.tag, file)
-		: findFontPackageEntry(
-				resolveFontPackageManifest(resolved.metadata, resolved.axes),
-				{ file, isVariable: resolved.tag.isVariable },
-			)?.sourceFilename;
-	if (!sourceFilename) {
-		throw notFound('Not Found. File does not exist.');
-	}
-	if (pinnedVersion && !resolved.manifest) {
-		await ensurePublishedPinnedAsset(resolved, file, sourceFilename);
-	}
-
+	await requireAsset(resolved, file, pinnedVersion);
 	const { version } = resolved.tag;
 	if (!pinnedVersion) {
 		// Pinned requests already checked this key before resolving metadata.
@@ -333,7 +160,7 @@ export const getBinaryAsset = async (
 		}
 	}
 
-	await ensurePackageBuilt(c, resolved);
+	await ensurePackageBuilt(c, resolved, file);
 	const built = await readBinary(version);
 	if (!built) {
 		throw notFound('Not Found. File does not exist.');

@@ -24,26 +24,7 @@ export const HeaderSearch = () => {
 	const [query, setQuery] = useState('');
 	const [matches, setMatches] = useState<FontMatch[]>([]);
 	const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('ready');
-	const navigate = useNavigate();
-	const id = useId();
-	const [selectedIndex, setSelectedIndex] = useState(-1);
-	const openFont = (fontId: string) => {
-		combobox.closeDropdown();
-		setQuery('');
-		setMatches([]);
-		void navigate(`/fonts/${encodeURIComponent(fontId)}`);
-	};
-	const combobox = useVirtualizedCombobox({
-		totalOptionsCount: matches.length,
-		selectedOptionIndex: selectedIndex,
-		setSelectedOptionIndex: setSelectedIndex,
-		getOptionId: (index) => `${id}-${index}`,
-		onSelectedOptionSubmit: (index) => openFont(matches[index].objectID),
-		onDropdownClose: () => setSelectedIndex(-1),
-	});
 	const searchQuery = query.trim();
-	const resultsUrl = `/?${new URLSearchParams({ query: searchQuery })}`;
-
 	useEffect(() => {
 		if (!searchQuery) {
 			return;
@@ -77,6 +58,47 @@ export const HeaderSearch = () => {
 			window.clearTimeout(timeout);
 		};
 	}, [searchQuery]);
+
+	return (
+		<QuickSearch
+			{...{ query, matches, status, setQuery, setMatches, setStatus }}
+		/>
+	);
+};
+export function QuickSearch({
+	query,
+	matches,
+	status,
+	setQuery,
+	setMatches,
+	setStatus,
+}: {
+	query: string;
+	matches: FontMatch[];
+	status: 'ready' | 'loading' | 'error';
+	setQuery: (query: string) => void;
+	setMatches: (matches: FontMatch[]) => void;
+	setStatus: (status: 'ready' | 'loading' | 'error') => void;
+}) {
+	const navigate = useNavigate();
+	const id = useId();
+	const [selectedIndex, setSelectedIndex] = useState(-1);
+	const openFont = (fontId: string) => {
+		combobox.closeDropdown();
+		setQuery('');
+		setMatches([]);
+		void navigate(`/fonts/${encodeURIComponent(fontId)}`);
+	};
+	const combobox = useVirtualizedCombobox({
+		totalOptionsCount: matches.length,
+		selectedOptionIndex: selectedIndex,
+		setSelectedOptionIndex: setSelectedIndex,
+		getOptionId: (index) => `${id}-${index}`,
+		onSelectedOptionSubmit: (index) => openFont(matches[index].objectID),
+		onDropdownClose: () => setSelectedIndex(-1),
+	});
+	const searchQuery = query.trim();
+	const resultsUrl = `/?${new URLSearchParams({ query: searchQuery })}`;
 
 	return (
 		<search
@@ -185,7 +207,8 @@ export const HeaderSearch = () => {
 							)}
 							{status === 'error' && (
 								<div className={classes.message}>
-									Suggestions unavailable. Try the full search.
+									Couldn’t load suggestions. Use the search button or press
+									Enter.
 								</div>
 							)}
 							{status === 'ready' && matches.length === 0 && (
@@ -209,4 +232,4 @@ export const HeaderSearch = () => {
 			</Form>
 		</search>
 	);
-};
+}

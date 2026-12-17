@@ -1,8 +1,8 @@
+import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
-import { RegistryIdParamSchema } from '../../../shared/registry.ts';
 import type { AppEnv } from '../env.ts';
 import { listAxisRegistry } from '../features/metadata/axis-registry/handler.ts';
 import {
@@ -10,7 +10,7 @@ import {
 	listFonts,
 	listFontValues,
 } from '../features/metadata/catalog/handler.ts';
-import { resolveFontPackages } from '../features/metadata/packages/handler.ts';
+import { resolveFontPackages } from '../features/metadata/packages/resolve.ts';
 import {
 	getFontStats,
 	getStatsBadge,
@@ -148,7 +148,7 @@ export class ResolveFontPackagesRoute extends OpenAPIRoute {
 
 	async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
-		return resolveFontPackages(c, data.body);
+		return c.json(await resolveFontPackages(c, data.body));
 	}
 }
 

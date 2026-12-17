@@ -1,0 +1,1 @@
+GL-NovantiquaMinamoto combines antique-style kana with Source Han Sans for manga dialogue. It includes small kana, voiced forms and extra symbols for the sounds and expressions that appear in speech balloons.

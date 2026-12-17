@@ -1,0 +1,1 @@
+Eana Hufwe expanded a handful of letters from a logotype into Oare Sans. The C and S stay open even in this narrow design, and the tail of the capital J drops below the baseline to tuck under the letter before it.

@@ -13,7 +13,7 @@ export const loader = async (args: LoaderFunctionArgs) => {
 				: args.params.category
 					? `/categories/${args.params.category}`
 					: '/variable-fonts';
-	const { pages, registry } = await loadDiscoveryData(args.request.signal);
+	const { pages, taxonomy } = await loadDiscoveryData(args.request.signal);
 	const page = pages.find((item) => item.path === pathname);
 	if (!page) {
 		throw new Response('Not found', {
@@ -22,5 +22,5 @@ export const loader = async (args: LoaderFunctionArgs) => {
 		});
 	}
 
-	return loadSearch(args, page, registry);
+	return loadSearch(args, page, taxonomy);
 };

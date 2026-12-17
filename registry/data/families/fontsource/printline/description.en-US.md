@@ -1,0 +1,1 @@
+Printline takes its condensed proportions from interchangeable letter boards and mid-century signs painted by hand. Its variable weight moves from fine strokes to heavy black lettering without giving up the narrow silhouette.

@@ -1,0 +1,1 @@
+Empo Sans 1 extends M+ to simplified Chinese, including all 6,763 Chinese characters in GB 2312. The two Empo designs share Chinese letterforms but take different approaches to the Latin alphabet and Japanese kana.

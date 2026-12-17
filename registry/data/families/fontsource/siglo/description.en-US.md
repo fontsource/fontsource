@@ -1,0 +1,1 @@
+Albert Zedrick brings the rhythm of calligraphy to the restrained shapes of a neo-grotesque in Siglo. Its continuous weight range runs from Thin to Black and includes accented letters for European languages.

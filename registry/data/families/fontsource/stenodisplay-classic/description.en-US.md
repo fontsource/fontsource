@@ -1,0 +1,1 @@
+Stenodisplay Classic turns shorthand outlines into diagrams of the keys pressed together on a stenotype machine. The Classic layout gives most keys the same width for comparing successive strokes on a flashcard or in a lesson.

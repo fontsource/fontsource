@@ -1,10 +1,9 @@
-import type { FontFace, FontStyle } from '@fontsource-utils/core/css';
-
 import type {
 	GetFontResponse,
 	GetPackageOutputResponse,
 	GetVariableFontResponse,
-} from '@/generated/api';
+} from '@fontsource-utils/api';
+import type { FontFace, FontStyle } from '@fontsource-utils/core/css';
 
 // Shared presentation fields keep page components independent of package generation.
 export type FontPageMetadata = Pick<
@@ -18,23 +17,19 @@ export type FontPageMetadata = Pick<
 	| 'version'
 	| 'source'
 	| 'lastModified'
-> & { styles: FontStyle[] };
+> & { styles: FontStyle[]; weightRange?: string };
 
-// Each published scope is either legacy V5 metadata or exact V6 build output.
-export type FontPackage = {
+export type FontManifest = Omit<
+	GetPackageOutputResponse['manifest'],
+	'faces'
+> & {
+	faces: FontFace[];
+};
+
+export interface FontPackage {
 	version: string;
 	metadata: FontPageMetadata;
 	variable?: GetVariableFontResponse;
-} & (
-	| {
-			manifest: Omit<GetPackageOutputResponse['manifest'], 'faces'> & {
-				faces: FontFace[];
-			};
-			legacy?: never;
-	  }
-	| {
-			manifest?: never;
-			subsetDefinitions?: import('@/generated/api').GetRegistrySubsetResponse[];
-			legacy: Omit<GetFontResponse, 'variants'>;
-	  }
-);
+	manifest?: FontManifest;
+	legacy?: Pick<GetFontResponse, 'subsets' | 'unicodeRange'>;
+}

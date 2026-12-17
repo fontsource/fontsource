@@ -1,0 +1,1 @@
+Jules Durand looked to the Insular script of the Book of Kells and to Gaelic stone carving for Sinistre. Rounded uncial forms sit within Roman proportions, with sharp terminals that recall Fraktur. Varya Goncharova drew the Cyrillic to accompany the Latin.

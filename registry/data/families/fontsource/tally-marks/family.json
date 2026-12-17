@@ -1,0 +1,59 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "Ken Lunde",
+	"family": "Tally Marks",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright © 2016-2018 Adobe Systems Incorporated (http://www.adobe.com/)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/adobe-fonts/tally-marks/a06b3bc7c3df3807e68ffa71ff7d5dfb6a932977/LICENSE.txt"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/adobe-fonts/tally-marks",
+		"revision": "a06b3bc7c3df3807e68ffa71ff7d5dfb6a932977"
+	},
+	"provenance": {
+		"directory": "sources/tally-marks",
+		"repository": "fontsource/font-files",
+		"revision": "ae165078550f8493e224631cf9f51dd697ee82e2",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-16",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 10,
+				"colorTables": [
+					"SVG "
+				],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"ccmp",
+						"ss01",
+						"ss02"
+					]
+				},
+				"fontVersion": "Version 2.000;hotconv 1.0.107;makeotfexe 2.5.65593",
+				"glyphs": 24,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+3000, U+6B63, U+1D372-1D378",
+				"weight": 400
+			},
+			"path": "sources/tally-marks/files/TallyMarks-Regular.otf",
+			"sha256": "2ba6bcf0456b24acd1eb9ea9dad25ba3c7960c47e1ea01b28dda476f21bc65d3",
+			"size": 5660,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

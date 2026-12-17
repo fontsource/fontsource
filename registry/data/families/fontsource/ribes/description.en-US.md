@@ -1,0 +1,1 @@
+Ribes puts the weight where a conventional display face often goes thin. The heavy horizontal strokes of Black show this reversal most clearly. Luigi Gorlero combined lettering influences from the 1950s and funk graphics, letting broad and narrow letters sit side by side.

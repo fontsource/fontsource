@@ -1,4 +1,8 @@
-export { createFontContext, type FontContext } from './context';
+export {
+	createFontContext,
+	type FontContext,
+	withFontContext,
+} from './context';
 export {
 	type ConversionResult,
 	convertFont,
@@ -11,7 +15,7 @@ export {
 	type FontInspectionAxis,
 	inspectFont,
 } from './inspection';
-export { buildFont } from './processor';
+export { buildFont, compileFont } from './processor';
 export type {
 	CSSAsset,
 	FontAsset,

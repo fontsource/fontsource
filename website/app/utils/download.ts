@@ -1,4 +1,4 @@
-import type { ListPublishedPackagesResponse } from '@/generated/api';
+import type { ListPublishedPackagesResponse } from '@fontsource-utils/api';
 
 const triggerBlobDownload = (filename: string, blob: Blob) => {
 	const objectUrl = URL.createObjectURL(blob);

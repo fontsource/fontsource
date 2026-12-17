@@ -37,7 +37,9 @@ Returns an object with:
 
 <br />
 
-Variants is an object that creates records starting with `weight`, `style`, `subset` followed by a URL object containing each supported file format (`woff2`, `woff`, `ttf`).
+`variants` lists real static v5 files by `weight`, `style`, then `subset`. The weight, style and subset lists are filters, not all possible combinations. A family with no static v5 package has an empty `variants` map. Each listed variant has both WOFF2 and WOFF files.
+
+For v6, get the promoted versions from `GET /v1/packages`. Read `GET /v1/packages/{id}/{kind}/{version}` for the exact package summary and manifest. Each `manifest.entrypoints` value is an ordered list of indices into `manifest.faces`. Use the filenames in each face’s `sources` rather than deriving filenames from the summary.
 
 ### Response example:
 
@@ -62,9 +64,9 @@ Variants is an object that creates records starting with `weight`, `style`, `sub
       "normal": {
         "latin": {
           "url": {
-            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@latest/latin-400-normal.woff2",
-            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/abel@latest/latin-400-normal.woff",
-            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/abel@latest/latin-400-normal.ttf"
+            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff2",
+            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff",
+            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.ttf"
           }
         }
       }

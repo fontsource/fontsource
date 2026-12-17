@@ -10,5 +10,4 @@ export { IconList } from './List';
 export { IconMoon } from './Moon';
 export { IconSearch } from './Search';
 export { IconSun } from './Sun';
-export { IconTrash } from './Trash';
 export type { IconProps } from './types';

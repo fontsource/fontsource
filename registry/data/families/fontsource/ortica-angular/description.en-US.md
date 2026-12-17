@@ -1,0 +1,1 @@
+Benedetta Bovani drew Ortica Angular entirely with straight segments, following the example of Vojtěch Preissig’s Preissig Antiqua. In this single Bold cut, even the rounded letters reveal a series of corners at large sizes.

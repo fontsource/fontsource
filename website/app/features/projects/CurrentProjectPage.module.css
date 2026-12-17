@@ -53,9 +53,6 @@
 			font-weight: 400;
 		}
 	}
-	p {
-		margin-top: 8px;
-	}
 }
 
 .utilities {
@@ -88,11 +85,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 24px;
-	> div:first-child {
-		min-width: 0;
-	}
 	p {
-		margin-top: 8px;
 		max-width: 65ch;
 	}
 }
@@ -124,7 +117,7 @@
 
 .fontRow {
 	display: grid;
-	grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
 	align-items: center;
 	gap: 32px;
 	padding-block: 24px;
@@ -141,6 +134,7 @@
 
 .fontDetails {
 	min-width: 0;
+	overflow-wrap: anywhere;
 	h2 a {
 		color: inherit;
 		text-decoration: none;
@@ -208,7 +202,13 @@
 		gap: 20px;
 	}
 	.fontRow {
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr) auto;
 		gap: 16px;
+		.specimen {
+			grid-column: 1 / -1;
+		}
+		> button {
+			align-self: start;
+		}
 	}
 }

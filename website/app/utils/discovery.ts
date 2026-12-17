@@ -1,4 +1,5 @@
-import type { GetRegistryTaxonomyResponse } from '@/generated/api';
+import type { GetRegistryTaxonomyResponse } from '@fontsource-utils/api';
+
 import {
 	categoryDiscoveryContent,
 	languageDiscoveryContent,

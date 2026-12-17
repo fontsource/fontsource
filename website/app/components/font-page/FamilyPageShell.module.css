@@ -244,7 +244,9 @@
 	}
 
 	.getFont {
-		flex: 1;
+		flex: 1 1 6.5rem;
+		padding-inline: 12px;
+		white-space: nowrap;
 	}
 
 	.tabList {

@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pins historical installs across all package managers 1`] = `
+[
+  {
+    "command": "npm install -E @fontsource/andada@4.5.0",
+    "value": "npm",
+  },
+  {
+    "command": "yarn add -E @fontsource/andada@4.5.0",
+    "value": "yarn",
+  },
+  {
+    "command": "pnpm add -E @fontsource/andada@4.5.0",
+    "value": "pnpm",
+  },
+  {
+    "command": "bun add -E @fontsource/andada@4.5.0",
+    "value": "bun",
+  },
+]
+`;
+
+exports[`uses the shipped name and manifest only for the v6 scope of a mixed family 1`] = `
+{
+  "metadata": {
+    "category": "serif",
+    "defSubset": "full",
+    "family": "New Math",
+    "id": "new-math",
+    "lastModified": "2026-01-01",
+    "source": "",
+    "styles": [
+      "normal",
+    ],
+    "variable": true,
+    "version": "6.0.0",
+    "weightRange": undefined,
+    "weights": [
+      500,
+    ],
+  },
+  "stylesheet": "https://cdn.jsdelivr.net/npm/@fontsource-variable/new-math@5.2.1/index.css",
+  "variableFamily": "Legacy Math",
+}
+`;

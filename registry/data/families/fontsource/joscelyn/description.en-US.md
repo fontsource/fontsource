@@ -1,0 +1,1 @@
+Joscelyn recreates the English secretary hand of the scribe who copied John Joscelyn’s Historiola in Cambridge manuscript 488. Contextual alternates and ligatures vary the strokes and joins as the letters meet.

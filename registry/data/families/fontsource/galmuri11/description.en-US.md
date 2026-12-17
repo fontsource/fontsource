@@ -1,0 +1,1 @@
+Galmuri11 draws Hangul and Latin letters on a pixel grid inspired by the Nintendo DS. The stepped outlines sit on whole pixels at its intended size of 12px. A separate bold cut redraws the strokes on the same grid.

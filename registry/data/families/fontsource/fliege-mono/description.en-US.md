@@ -1,0 +1,1 @@
+Pavel Laptev cut ink traps into Fliege Mono’s strokes and drew the lowercase ascenders just above the capitals. The variable design moves from very fine lines to heavy strokes without changing the number of characters in a column.

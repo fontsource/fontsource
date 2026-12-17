@@ -1,0 +1,1 @@
+Rondel Coin reverses the relationship between the letter and its background. Each character is cut out of a solid disc, giving the evenly spaced circles a heavier presence than the outlines of Rondel Ring.

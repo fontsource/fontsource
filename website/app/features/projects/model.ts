@@ -1,6 +1,5 @@
+import type { GetRegistryFamilyResponse } from '@fontsource-utils/api';
 import { z } from 'zod';
-
-import type { GetRegistryFamilyResponse } from '@/generated/api';
 
 const MAX_FONT_SET_SIZE = 100;
 

@@ -1,0 +1,1 @@
+CJK Symbols collects punctuation, enclosed forms and ideographic description characters used in East Asian typography. The Unicode project draws most of these symbols from the Regular cut of Source Han Serif.

@@ -6,10 +6,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: Retry npm publication of an existing component release (optional)
-        type: string
 
 permissions:
   contents: read
@@ -116,10 +112,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check generated website API client
+      - name: Check generated SDK
         run: |
-          pnpm --filter api generate:website-client
-          git diff --exit-code -- website/app/generated/api
+          pnpm --filter api generate:client
+          test -z "$(git status --porcelain -- packages/api/src/generated packages/api/openapi.json)"
 
       - name: Typecheck API
         run: pnpm --filter api typecheck
@@ -199,19 +195,4 @@ jobs:
         run: pnpm --filter '@fontsource-utils/registry' test
 
       - name: Validate registry data
-        run: pnpm --filter '@fontsource-utils/registry' validate
-
-  release:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      github.repository == 'fontsource/fontsource'
-    needs: [lint, packages, api, website, registry]
-
-    permissions:
-      contents: read
-      id-token: write
-
-    uses: ./.github/workflows/release.yml
-    with:
-      release_tag: ${{ inputs.release_tag || '' }}
-    secrets: inherit
+        run: pnpm --dir packages/registry run validate

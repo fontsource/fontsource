@@ -1,36 +1,12 @@
-import type { ActionIconProps, ContainerProps } from '@mantine/core';
-import { ActionIcon, Box, Container, Group, Tooltip } from '@mantine/core';
+import type { ContainerProps } from '@mantine/core';
+import { Box, Container, Group, Tooltip } from '@mantine/core';
 import { Link } from 'react-router';
 
 import { IconDiscord, IconGithub } from '@/components/icons';
 import { LogoText } from '@/components/logo/LogoText';
+import { IconLink } from '@/design-system/controls/IconAction';
 import classes from './Footer.module.css';
 import { ThemeButton } from './ThemeButton';
-
-interface IconProps extends ActionIconProps {
-	label: string;
-	icon: React.ReactNode;
-	href: string;
-}
-
-const Icon = ({ label, icon, href, ...others }: IconProps) => {
-	return (
-		<Tooltip label={label}>
-			<ActionIcon
-				component="a"
-				href={href}
-				target="_blank"
-				rel="noreferrer"
-				variant="transparent"
-				size={40}
-				aria-label={label}
-				{...others}
-			>
-				{icon}
-			</ActionIcon>
-		</Tooltip>
-	);
-};
 
 interface FooterNavLinkProps {
 	label: string;
@@ -69,12 +45,12 @@ export const Footer = ({ ...other }: ContainerProps) => {
 							<FooterNavLink label="Privacy Policy" to="/privacy" />
 							<Group gap={4} wrap="nowrap">
 								<ThemeButton stroke="white" />
-								<Icon
+								<IconLink
 									label="GitHub"
 									href="https://github.com/fontsource/fontsource"
 									icon={<IconGithub stroke="white" />}
 								/>
-								<Icon
+								<IconLink
 									label="Discord"
 									href="/discord"
 									icon={<IconDiscord stroke="white" />}

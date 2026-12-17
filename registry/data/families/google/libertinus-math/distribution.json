@@ -1,41 +1,5 @@
 {
-	"characters": {
-		"defaultSubset": "latin",
-		"subsets": [
-			{
-				"definition": "cyrillic",
-				"id": "cyrillic"
-			},
-			{
-				"definition": "cyrillic-ext",
-				"id": "cyrillic-ext"
-			},
-			{
-				"definition": "greek",
-				"id": "greek"
-			},
-			{
-				"definition": "greek-ext",
-				"id": "greek-ext"
-			},
-			{
-				"definition": "latin",
-				"id": "latin"
-			},
-			{
-				"definition": "latin-ext",
-				"id": "latin-ext"
-			},
-			{
-				"definition": "math",
-				"id": "math"
-			},
-			{
-				"definition": "vietnamese",
-				"id": "vietnamese"
-			}
-		]
-	},
+	"characters": "all",
 	"static": [
 		{
 			"style": "normal",

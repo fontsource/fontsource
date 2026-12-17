@@ -1,4 +1,6 @@
-import { getPreparedArtifact } from '@/generated/api';
+import { getPreparedArtifact } from '@fontsource-utils/api';
+
+import { apiOptions } from '@/utils/api.server';
 import { loadOptionalRegistryData } from './registry-request.server';
 
 export const loadPreparedPreview = async (
@@ -8,7 +10,7 @@ export const loadPreparedPreview = async (
 ) => {
 	try {
 		const output = await loadOptionalRegistryData(
-			getPreparedArtifact({ id, kind }, { signal }),
+			getPreparedArtifact({ id, kind }, apiOptions(signal)),
 			signal,
 			'Font preview',
 		);

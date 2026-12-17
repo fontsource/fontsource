@@ -1,27 +1,25 @@
+import type { GetRegistryFamilySymbolsResponse } from '@fontsource-utils/api';
 import { VisuallyHidden } from '@mantine/core';
 import {
-	useClipboard,
 	useDebouncedValue,
 	useElementSize,
 	useMergedRef,
+	useMounted,
+	useSet,
 } from '@mantine/hooks';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
 	type CSSProperties,
 	type KeyboardEvent,
-	useDeferredValue,
-	useEffect,
 	useMemo,
 	useRef,
 	useState,
 } from 'react';
 
 import { DropdownSimple } from '@/components/Dropdown';
-import { IconCopy, IconSearch } from '@/components/icons';
-import type {
-	GetRegistryFamilySymbolsResponse,
-	GetRegistrySourceCapabilitiesResponse,
-} from '@/generated/api';
+import { IconCopy } from '@/components/icons';
+import { useCopyFeedback } from '@/design-system/controls/CopyAction';
+import { SearchField } from '@/design-system/controls/SearchField';
 import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
@@ -29,32 +27,39 @@ import {
 	registrySourcePreviewFamily,
 } from '@/utils/font-preview';
 import {
-	createRegistryCodepointMatcher,
-	getRegistryCharacterGroups,
+	type CharacterCoverage,
+	formatCodepoint,
 	getRegistrySourcePreviewStyle,
-	getUnicodeCharacter,
 	type RegistryFamily,
 	type RegistrySource,
 	usesNameLigatures,
 } from '@/utils/registry';
-import { normalizeSearchValue } from '@/utils/search';
-import {
-	createSymbolSearch,
-	getSymbolSearchKey,
-	searchSymbolCatalog,
-	symbolSearchSeparator,
-} from '@/utils/symbol-search';
 import classes from './CharacterExplorer.module.css';
 import { FontSkeleton } from './FontSkeleton';
 import { GlyphSpecimen } from './GlyphSpecimen';
+import { SubsetAction } from './SubsetAction';
+import {
+	getCodePoints,
+	getSymbolCodepoint,
+	getSymbolDisplayValue,
+	getSymbolName,
+	isCombiningMark,
+	isSymbolKey,
+	useCharacterCatalog,
+} from './useCharacterCatalog';
 
 interface CharacterExplorerProps {
-	metadata: FontPageMetadata;
-	registry: RegistryFamily;
+	metadata: Pick<FontPageMetadata, 'id' | 'family'>;
+	registry?: RegistryFamily;
+	localFace?: string;
+	onSubset?: (text: string) => void;
 	symbols?: GetRegistryFamilySymbolsResponse;
-	capabilities: GetRegistrySourceCapabilitiesResponse;
-	capabilitySource: RegistrySource;
+	capabilities: CharacterCoverage;
+	capabilitySource?: RegistrySource;
 }
+
+const getCharacterName = (character: string) =>
+	isCombiningMark(character) ? 'Combining mark' : 'Character';
 
 const glyphCellSize = 58;
 const glyphGridInlineInset = 12;
@@ -64,226 +69,67 @@ const glyphGridReservedInlineSpace =
 const initialGlyphRowCount = 8;
 const maxSearchLength = 256;
 
-const registryCharacterGroupLabels = [
-	{ label: 'All', value: 'all' },
-	{ label: 'Letters', value: 'letters' },
-	{ label: 'Marks', value: 'marks' },
-	{ label: 'Numbers', value: 'numbers' },
-	{ label: 'Punctuation', value: 'punctuation' },
-	{ label: 'Symbols', value: 'symbols' },
-] as const;
-
-const symbolCategoryLabels: Record<string, string> = {
-	action: 'Actions',
-	alert: 'Alerts',
-	av: 'Audio & video',
-	communication: 'Communication',
-	content: 'Content',
-	device: 'Devices',
-	editor: 'Editing',
-	file: 'Files',
-	hardware: 'Hardware',
-	home: 'Home',
-	image: 'Images',
-	maps: 'Maps',
-	navigation: 'Navigation',
-	notification: 'Notifications',
-	places: 'Places',
-	search: 'Search',
-	social: 'Social',
-	symbols: 'Symbols',
-	toggle: 'Toggles',
-};
-
-const getSymbolCategoryValue = (category: string) => `category:${category}`;
-const getSymbolCategoryLabel = (category: string) =>
-	symbolCategoryLabels[category] ?? formatFontLabel(category);
-
-const characterGroupNouns: Record<string, [singular: string, plural: string]> =
-	{
-		all: ['character', 'characters'],
-		letters: ['letter', 'letters'],
-		marks: ['mark', 'marks'],
-		numbers: ['number', 'numbers'],
-		punctuation: ['punctuation mark', 'punctuation marks'],
-		symbols: ['symbol', 'symbols'],
-	};
-
-const getResultNoun = (
-	group: string,
-	count: number,
-	isSymbolCatalog: boolean,
-	isSearching: boolean,
-) => {
-	if (isSearching) {
-		const noun = isSymbolCatalog ? 'symbol' : 'character';
-		return `matching ${count === 1 ? noun : `${noun}s`}`;
-	}
-
-	const nouns = isSymbolCatalog
-		? (['symbol', 'symbols'] as const)
-		: (characterGroupNouns[group] ?? characterGroupNouns.all);
-	const noun = nouns?.[count === 1 ? 0 : 1] ?? 'characters';
-	return noun;
-};
-
-const getCodePoints = (characters: string) =>
-	Array.from(characters)
-		.map(
-			(character) =>
-				`U+${(character.codePointAt(0) ?? 0)
-					.toString(16)
-					.toUpperCase()
-					.padStart(4, '0')}`,
-		)
-		.join(' ');
-
-const isCombiningMark = (character: string) => /^\p{M}+$/u.test(character);
-
-const getCharacterName = (character: string) =>
-	isCombiningMark(character) ? 'Combining mark' : 'Character';
-
-const getDisplayCharacter = (character?: string) =>
-	character && isCombiningMark(character) ? `◌${character}` : character;
-
-const getSymbolName = (value: string) =>
-	value.split(symbolSearchSeparator, 1)[0] ?? value;
-const getSymbolCodepoint = (value: string) => {
-	const separatorIndex = value.lastIndexOf(symbolSearchSeparator);
-	if (separatorIndex === -1) {
-		return undefined;
-	}
-	const codepoint = Number(
-		value.slice(separatorIndex + symbolSearchSeparator.length),
-	);
-	return getUnicodeCharacter(codepoint) ? codepoint : undefined;
-};
-const isSymbolKey = (value: string) => value.includes(symbolSearchSeparator);
-const formatCodepoint = (codepoint: number) =>
-	`U+${codepoint.toString(16).toUpperCase().padStart(4, '0')}`;
-const getSymbolDisplayValue = (value: string, useNameLigature: boolean) => {
-	if (!isSymbolKey(value)) {
-		return getDisplayCharacter(value) ?? value;
-	}
-	if (useNameLigature) {
-		return getSymbolName(value);
-	}
-	const codepoint = getSymbolCodepoint(value);
-	return codepoint === undefined
-		? getSymbolName(value)
-		: (getUnicodeCharacter(codepoint) ?? getSymbolName(value));
-};
-
-const emptyCharacterGroups = {
-	all: [],
-	letters: [],
-	marks: [],
-	numbers: [],
-	punctuation: [],
-	symbols: [],
-} as const;
-
 export const CharacterExplorer = ({
 	metadata,
 	registry,
 	symbols,
 	capabilities,
 	capabilitySource,
+	localFace,
+	onSubset,
 }: CharacterExplorerProps) => {
-	const catalogExpected = Boolean(registry.symbols);
-	const hasNamedLigatures = usesNameLigatures(registry);
-	const supportsCodepoint = useMemo(
-		() => createRegistryCodepointMatcher(capabilities),
-		[capabilities],
-	);
-	const [mounted, setMounted] = useState(false);
-	useEffect(() => setMounted(true), []);
-	const catalog = useMemo(() => {
-		const mappedSymbols = symbols?.filter((symbol) =>
-			supportsCodepoint(symbol.codepoint),
-		);
-		if (!mappedSymbols?.length) {
+	const catalogExpected = Boolean(registry?.symbols);
+	const hasNamedLigatures = registry ? usesNameLigatures(registry) : false;
+	const [collecting, setCollecting] = useState(false);
+	const picked = useSet<string>();
+	const chosenText = Array.from(picked).join('');
+	const [selected, setSelected] = useState('');
+	function focusCharacter(character: string, button: HTMLButtonElement) {
+		setSelected(character);
+		// The mobile inspector above the grid can grow when a glyph gains focus.
+		if (button.matches(':focus-visible')) {
+			requestAnimationFrame(() => {
+				if (document.activeElement === button) {
+					button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+				}
+			});
+		}
+	}
+	function choose(character: string) {
+		setSelected(character);
+		if (!collecting) {
 			return;
 		}
-
-		const all: string[] = [];
-		const groups: Record<string, string[]> = { all };
-		const labels: { label: string; value: string }[] = [];
-		for (const symbol of mappedSymbols) {
-			const key = getSymbolSearchKey(symbol);
-			all.push(key);
-			for (const category of new Set(symbol.categories)) {
-				const value = getSymbolCategoryValue(category);
-				if (!groups[value]) {
-					groups[value] = [];
-					labels.push({ label: getSymbolCategoryLabel(category), value });
-				}
-				groups[value].push(key);
-			}
+		if (picked.has(character)) {
+			picked.delete(character);
+		} else {
+			picked.add(character);
 		}
-		labels.sort((a, b) => a.label.localeCompare(b.label));
-		labels.unshift({ label: 'All categories', value: 'all' });
-		return { groups, labels, search: createSymbolSearch(mappedSymbols) };
-	}, [symbols, supportsCodepoint]);
-
-	const hasCatalogEntries = Boolean(catalog);
-	const symbolSearch = catalog?.search;
-	// Unicode categories can differ across runtimes. Resolve after hydration.
-	const characterGroups = useMemo(
-		() =>
-			mounted && !catalog
-				? getRegistryCharacterGroups(capabilities)
-				: undefined,
-		[mounted, catalog, capabilities],
-	);
-	const explorerGroups: Record<string, readonly string[]> =
-		catalog?.groups ?? characterGroups ?? emptyCharacterGroups;
-	const groupLabels =
-		catalog?.labels ??
-		registryCharacterGroupLabels.filter(
-			(item) => (explorerGroups[item.value]?.length ?? 0) > 0,
-		);
-	const defaultGroup = 'all';
-	const [group, setGroup] = useState(defaultGroup);
-	const activeGroup = groupLabels.some((item) => item.value === group)
-		? group
-		: defaultGroup;
-	const [query, setQuery] = useState('');
+	}
+	const mounted = useMounted();
+	const {
+		matchingCharacters,
+		resultSummary,
+		hasCatalogEntries,
+		loading,
+		explorerGroups,
+		groupLabels,
+		activeGroup,
+		setGroup,
+		query,
+		setQuery,
+	} = useCharacterCatalog(capabilities, symbols, mounted);
 	const catalogRef = useRef<HTMLDivElement>(null);
 	const { ref: catalogSizeRef, width: catalogWidth } =
 		useElementSize<HTMLDivElement>();
 	const mergedCatalogRef = useMergedRef(catalogRef, catalogSizeRef);
-	const [selected, setSelected] = useState('');
-	const characterClipboard = useClipboard({ timeout: 1500 });
-	const codeClipboard = useClipboard({ timeout: 1500 });
-	const sourceCSS = getRegistrySourcePreviewCSS(capabilitySource);
-	const previewFamily = registrySourcePreviewFamily;
+	const characterClipboard = useCopyFeedback();
+	const codeClipboard = useCopyFeedback();
+	const sourceCSS = capabilitySource
+		? getRegistrySourcePreviewCSS(capabilitySource)
+		: undefined;
+	const previewFamily = localFace ?? registrySourcePreviewFamily;
 	const fontFamily = `"${previewFamily}", "Fallback Outline"`;
-	const deferredQuery = useDeferredValue(query);
-	const matchingCharacters = useMemo(() => {
-		const normalized = normalizeSearchValue(deferredQuery);
-		const activeCharacters = explorerGroups[activeGroup] ?? [];
-		if (!normalized) {
-			return activeCharacters;
-		}
-		if (symbolSearch) {
-			const matches = searchSymbolCatalog(symbolSearch, deferredQuery);
-			if (activeGroup === 'all') {
-				return matches;
-			}
-			// Filter the ranked results, not the category, to preserve search order.
-			const categoryKeys = new Set(activeCharacters);
-			return matches.filter((entry) => categoryKeys.has(entry));
-		}
-
-		return activeCharacters.filter(
-			(character) =>
-				normalizeSearchValue(
-					getDisplayCharacter(character) ?? character,
-				).includes(normalized) ||
-				getCodePoints(character).toLowerCase().includes(normalized),
-		);
-	}, [deferredQuery, explorerGroups, activeGroup, symbolSearch]);
 	const columnCount = Math.max(
 		1,
 		Math.floor(
@@ -322,22 +168,18 @@ export const CharacterExplorer = ({
 	const virtualGridHeight = mounted
 		? rowVirtualizer.getTotalSize()
 		: renderedRows.length * glyphCellSize;
-	const activeCharacter = matchingCharacters.includes(selected)
-		? selected
-		: undefined;
-	const focusableCharacter = activeCharacter ?? matchingCharacters[0];
-	const resultNoun = getResultNoun(
-		activeGroup,
-		matchingCharacters.length,
-		hasCatalogEntries,
-		Boolean(deferredQuery),
-	);
-	const resultSummary =
-		matchingCharacters.length === 0
-			? deferredQuery
-				? `No matching ${hasCatalogEntries ? 'symbols' : 'characters'}`
-				: `No mapped ${hasCatalogEntries ? 'symbols' : 'characters'}`
-			: `${matchingCharacters.length.toLocaleString('en')} ${resultNoun}`;
+	const activeIndex = matchingCharacters.indexOf(selected);
+	const activeCharacter = matchingCharacters[activeIndex];
+	// Overscan rows are mounted but offscreen. Tabbing to one would move
+	// the list away from the glyphs the user just scrolled to.
+	const top = rowVirtualizer.scrollOffset ?? 0;
+	const bottom = top + (rowVirtualizer.scrollRect?.height ?? glyphCellSize);
+	const activeRow = Math.floor(activeIndex / columnCount);
+	const focusableCharacter =
+		activeRow * glyphCellSize >= top &&
+		(activeRow + 1) * glyphCellSize <= bottom
+			? activeCharacter
+			: characterRows[Math.ceil(top / glyphCellSize)]?.[0];
 	const [announcedResultSummary] = useDebouncedValue(resultSummary, 250);
 	const activeIsCatalogEntry = activeCharacter
 		? isSymbolKey(activeCharacter)
@@ -371,7 +213,7 @@ export const CharacterExplorer = ({
 	const specimenStyle: CSSProperties = {
 		fontFamily,
 		fontFeatureSettings: hasNamedLigatures ? '"liga"' : undefined,
-		direction: registry.primaryDirection ?? 'ltr',
+		direction: registry?.primaryDirection ?? 'ltr',
 		...sourcePreviewStyle,
 	};
 	const heading = catalogExpected ? 'Symbol Explorer' : 'Glyph Explorer';
@@ -383,8 +225,8 @@ export const CharacterExplorer = ({
 			: `Browse the characters in ${metadata.family}, view their Unicode values, and copy individual characters.`;
 	const searchPlaceholder =
 		hasCatalogEntries && hasNamedLigatures
-			? 'Search symbols by name or code point'
-			: 'Search characters or code points';
+			? 'Name or code point'
+			: 'Character or code point';
 	const moveGlyphFocus = (
 		event: KeyboardEvent<HTMLButtonElement>,
 		index: number,
@@ -446,6 +288,7 @@ export const CharacterExplorer = ({
 		hasNamedLigatures && activeSymbolName
 			? activeSymbolName
 			: (activeCharacter ?? '');
+	const showInspector = !collecting && matchingCharacters.length > 0;
 	const renderInspector = (variantClass: string) => (
 		<aside
 			className={`${classes.inspector} ${variantClass}`}
@@ -481,34 +324,29 @@ export const CharacterExplorer = ({
 					<button
 						type="button"
 						className={classes.primaryCopy}
+						aria-live="polite"
 						data-copied={characterClipboard.copied || undefined}
 						onClick={() => characterClipboard.copy(primaryCopyValue)}
 					>
 						<IconCopy aria-hidden stroke="currentColor" />
-						{characterClipboard.copied
-							? 'Copied'
-							: characterClipboard.error
-								? 'Copy failed'
-								: hasNamedLigatures && activeSymbolName
-									? 'Copy ligature'
-									: activeIsCatalogEntry
-										? 'Copy symbol'
-										: activeIsCombiningMark
-											? 'Copy mark'
-											: 'Copy character'}
+						{characterClipboard.feedback ??
+							(hasNamedLigatures && activeSymbolName
+								? 'Copy ligature'
+								: activeIsCatalogEntry
+									? 'Copy symbol'
+									: activeIsCombiningMark
+										? 'Copy mark'
+										: 'Copy character')}
 					</button>
 					{selectedUnicode && (
 						<button
 							type="button"
 							className={classes.secondaryCopy}
+							aria-live="polite"
 							onClick={() => codeClipboard.copy(selectedUnicode)}
 						>
 							<IconCopy aria-hidden />
-							{codeClipboard.copied
-								? 'Copied'
-								: codeClipboard.error
-									? 'Copy failed'
-									: `Copy ${selectedUnicode}`}
+							{codeClipboard.feedback ?? `Copy ${selectedUnicode}`}
 						</button>
 					)}
 					{(characterClipboard.error || codeClipboard.error) && (
@@ -523,8 +361,8 @@ export const CharacterExplorer = ({
 					<h3>{catalogExpected ? 'Select a symbol' : 'Select a character'}</h3>
 					<p>
 						{catalogExpected
-							? 'Choose any symbol to inspect its mapping and copy it.'
-							: 'Choose any glyph to inspect its Unicode value and copy it.'}
+							? 'See the symbol’s Unicode value and copy it.'
+							: 'See the character’s Unicode value and copy it.'}
 					</p>
 				</div>
 			)}
@@ -532,38 +370,38 @@ export const CharacterExplorer = ({
 	);
 
 	return (
-		<section className={classes.page} aria-labelledby="characters-heading">
+		<section
+			className={localFace ? classes.embedded : classes.page}
+			aria-labelledby={localFace ? undefined : 'characters-heading'}
+		>
 			<style>{sourceCSS}</style>
 
-			<div className={classes.headingRow}>
-				<div>
-					<h2 id="characters-heading">{heading}</h2>
-					<p>{description}</p>
+			{!localFace && (
+				<div className={classes.headingRow}>
+					<div>
+						<h2 id="characters-heading">{heading}</h2>
+						<p>
+							{collecting
+								? 'Select the characters you need. Select one again to remove it.'
+								: description}
+						</p>
+					</div>
 				</div>
-			</div>
+			)}
 
 			<div className={classes.filters}>
-				<label
+				<SearchField
+					id={`character-search-${metadata.id}`}
 					className={classes.search}
-					htmlFor={`character-search-${metadata.id}`}
-				>
-					<IconSearch aria-hidden height={18} />
-					<VisuallyHidden>
-						{hasCatalogEntries ? 'Search symbols' : 'Search characters'}
-					</VisuallyHidden>
-					<input
-						id={`character-search-${metadata.id}`}
-						type="search"
-						autoCapitalize="none"
-						autoComplete="off"
-						autoCorrect="off"
-						maxLength={maxSearchLength}
-						placeholder={searchPlaceholder}
-						spellCheck={false}
-						value={query}
-						onChange={(event) => updateQuery(event.currentTarget.value)}
-					/>
-				</label>
+					label={hasCatalogEntries ? 'Search symbols' : 'Search characters'}
+					autoCapitalize="none"
+					autoCorrect="off"
+					maxLength={maxSearchLength}
+					spellCheck={false}
+					placeholder={searchPlaceholder}
+					value={query}
+					onChange={updateQuery}
+				/>
 				{hasCatalogEntries && groupLabels.length > 1 ? (
 					<DropdownSimple
 						label={
@@ -601,6 +439,21 @@ export const CharacterExplorer = ({
 				<span aria-live="polite" aria-atomic="true">
 					{announcedResultSummary}
 				</span>
+				{(collecting || matchingCharacters.length > 0 || picked.size > 0) &&
+					!catalogExpected &&
+					(onSubset || (registry && capabilitySource)) && (
+						<button
+							type="button"
+							aria-pressed={collecting}
+							onClick={() => setCollecting(!collecting)}
+						>
+							{collecting
+								? 'Inspect individually'
+								: picked.size
+									? `Resume selection (${picked.size})`
+									: 'Select characters'}
+						</button>
+					)}
 			</div>
 
 			<FontSkeleton
@@ -613,9 +466,41 @@ export const CharacterExplorer = ({
 				}
 				style={sourcePreviewStyle.fontStyle}
 			>
-				{renderInspector(classes.mobileInspector)}
+				{collecting ? (
+					<div className={classes.selection}>
+						<span role="status">{picked.size} selected</span>
+						<span className={classes.picks} style={specimenStyle}>
+							{chosenText}
+						</span>
+						{picked.size > 0 && (
+							<button type="button" onClick={() => picked.clear()}>
+								Clear
+							</button>
+						)}
+						{registry && capabilitySource ? (
+							<SubsetAction
+								registry={registry}
+								source={capabilitySource}
+								text={chosenText}
+							/>
+						) : (
+							<button
+								type="button"
+								disabled={!picked.size}
+								onClick={() => onSubset?.(chosenText)}
+							>
+								Use selected characters
+							</button>
+						)}
+					</div>
+				) : (
+					showInspector && renderInspector(classes.mobileInspector)
+				)}
 
-				<div className={classes.explorer}>
+				<div
+					className={classes.explorer}
+					data-grid-only={!showInspector || undefined}
+				>
 					<div className={classes.catalog} ref={mergedCatalogRef}>
 						<fieldset
 							className={classes.grid}
@@ -661,10 +546,16 @@ export const CharacterExplorer = ({
 																? `${getSymbolName(character)}${hasNamedLigatures ? `, name ligature ${getSymbolName(character)}` : ''}${symbolLabel}`
 																: `${getCharacterName(character)}, ${getCodePoints(character)}${isCombiningMark(character) ? `, previewed on ${markPreviewBase.trim() || 'a spacing guide'}` : ''}`
 														}
-														aria-pressed={activeCharacter === character}
+														aria-pressed={
+															collecting
+																? picked.has(character)
+																: activeCharacter === character
+														}
 														tabIndex={focusableCharacter === character ? 0 : -1}
-														onClick={() => setSelected(character)}
-														onFocus={() => setSelected(character)}
+														onClick={() => choose(character)}
+														onFocus={(event) =>
+															focusCharacter(character, event.currentTarget)
+														}
 														onKeyDown={(event) => moveGlyphFocus(event, index)}
 													>
 														{displayCharacter}
@@ -678,11 +569,11 @@ export const CharacterExplorer = ({
 							{matchingCharacters.length === 0 && (
 								<div className={classes.empty}>
 									<p>
-										{!characterGroups && !catalog
-											? 'Exact source coverage is not published for this font.'
+										{loading
+											? 'Character coverage isn’t available for this font file.'
 											: query
 												? `No ${hasCatalogEntries ? 'symbols' : 'characters'} match “${query}”.`
-												: 'No mapped characters are available for this source.'}
+												: 'No Unicode mappings are available for this font file.'}
 									</p>
 									{query && (
 										<button type="button" onClick={() => updateQuery('')}>
@@ -694,7 +585,7 @@ export const CharacterExplorer = ({
 						</fieldset>
 					</div>
 
-					{renderInspector(classes.desktopInspector)}
+					{showInspector && renderInspector(classes.desktopInspector)}
 				</div>
 			</FontSkeleton>
 		</section>

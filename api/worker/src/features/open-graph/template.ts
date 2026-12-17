@@ -1,12 +1,12 @@
+import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
 import type { Node } from 'takumi-js';
 import type { Renderer } from 'takumi-js/wasm';
 
-import type { RegistryFamilyDetail } from '../../../../../registry/views.ts';
-import type { SourceFontMetadata } from '../../../../shared/catalog.ts';
 import {
 	getOpenGraphIconLigatures,
 	getOpenGraphSpecimenMaxFontSize,
 	getOpenGraphSpecimenText,
+	type OpenGraphMetadata,
 	shouldUseOpenGraphPreviewTitle,
 } from './font-presentation.ts';
 
@@ -104,7 +104,7 @@ const measureText = async (
 
 export const fitOpenGraphText = async (
 	renderer: Renderer,
-	metadata: SourceFontMetadata,
+	metadata: OpenGraphMetadata,
 	registry: RegistryFamilyDetail,
 	hasPreviewFont: boolean,
 ): Promise<OpenGraphTextLayout> => {
@@ -195,15 +195,14 @@ export const fitOpenGraphText = async (
 	};
 };
 
-const createMetadataChildren = (metadata: SourceFontMetadata): Node[] => {
+const createMetadataChildren = (metadata: OpenGraphMetadata): Node[] => {
 	const children: Node[] = [];
-	const weightCount = metadata.weights.length;
 	const labels = [
 		metadata.family,
 		metadata.category,
 		metadata.variable ? 'variable' : 'static',
-		`${weightCount} weight${weightCount === 1 ? '' : 's'}`,
-		metadata.license.type,
+		metadata.weightLabel,
+		metadata.license,
 	];
 
 	for (const [index, label] of labels.entries()) {
@@ -291,7 +290,7 @@ const createSpecimenNode = (
 };
 
 const createTitleNode = (
-	metadata: SourceFontMetadata,
+	metadata: OpenGraphMetadata,
 	registry: RegistryFamilyDetail,
 	hasPreviewFont: boolean,
 	layout: OpenGraphTextLayout,
@@ -333,7 +332,7 @@ const createTitleNode = (
 };
 
 export const createFontOpenGraphNode = (
-	metadata: SourceFontMetadata,
+	metadata: OpenGraphMetadata,
 	registry: RegistryFamilyDetail,
 	layout: OpenGraphTextLayout,
 	hasPreviewFont: boolean,

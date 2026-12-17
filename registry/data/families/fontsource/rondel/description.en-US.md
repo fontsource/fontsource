@@ -1,0 +1,1 @@
+Rondel fits each letter into an invisible circle. Straight strokes and circular arcs stop at the boundary, leaving curved cuts along the outside of each letter. The letters keep their own widths, so a narrow I takes up less room than a wide M.

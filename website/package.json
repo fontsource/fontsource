@@ -3,6 +3,7 @@
 	"private": true,
 	"sideEffects": [
 		"./app/bones/registry.ts",
+		"./app/styles/base.ts",
 		"**/*.css"
 	],
 	"type": "module",
@@ -11,6 +12,8 @@
 		"deploy": "cf deploy --prebuilt",
 		"deploy:preview": "cf workers versions create --prebuilt",
 		"dev": "react-router dev",
+		"storybook": "storybook dev -p 6016",
+		"build-storybook": "storybook build -o dist/storybook",
 		"start": "vite preview",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
@@ -20,6 +23,7 @@
 	},
 	"dependencies": {
 		"@algolia/requester-fetch": "^5.66.0",
+		"@fontsource-utils/api": "workspace:*",
 		"@fontsource-utils/core": "workspace:*",
 		"@fontsource-variable/ibm-plex-sans": "^5.3.1",
 		"@fontsource-variable/source-code-pro": "^5.3.2",
@@ -60,23 +64,30 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
+		"@fontsource-utils/registry": "workspace:*",
 		"@babel/core": "^8.1.5",
 		"@cloudflare/vite-plugin": "catalog:",
 		"@posthog/cli": "0.20.2",
 		"@react-router/dev": "^8.5.4",
 		"@rolldown/plugin-babel": "^0.3.2",
+		"@storybook/addon-a11y": "11.0.5",
+		"@storybook/addon-docs": "11.0.5",
+		"@storybook/addon-mcp": "11.0.5",
+		"@storybook/react-vite": "11.0.5",
 		"@types/babel__core": "^7.20.5",
 		"@types/mdx": "^2.0.14",
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
+		"@typescript/native": "npm:typescript@7.0.2",
 		"@vitejs/plugin-react": "^6.3.1",
 		"@vitest/coverage-v8": "catalog:",
 		"babel-plugin-react-compiler": "^1.0.0",
 		"cf": "catalog:",
 		"lightningcss": "^1.33.0",
 		"remark-smartypants": "^3.1.0",
+		"storybook": "11.0.5",
 		"terser": "^5.51.4",
-		"typescript": "catalog:",
+		"typescript": "npm:@typescript/typescript6@6.0.2",
 		"vite": "catalog:",
 		"vitest": "catalog:"
 	}

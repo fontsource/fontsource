@@ -11,8 +11,16 @@
 				"container/**/*.test.ts"
 			]
 		},
+		"packages/api": {
+			"entry": ["tests/*.test.ts"],
+			"ignoreIssues": { "src/generated/**": ["exports", "types"] }
+		},
 		"packages/core": {
 			"entry": ["src/index.{ts,tsx}", "tests/**/*.test.ts"]
+		},
+		"packages/publish": {
+			// Run from the font-files checkout by both Git bundle builders.
+			"entry": ["src/replaced-paths.ts"]
 		},
 		"packages/scss": {
 			// Sass resolves these test fixtures from runtime pkg: specifiers.
@@ -34,10 +42,7 @@
 				"app/routes/**/*.{ts,tsx}"
 			],
 			"vite": { "config": [] },
-			"react-router": { "config": ["react-router.config.ts"] },
-			"ignoreIssues": {
-				"app/generated/api/**": ["exports", "types"]
-			}
+			"react-router": { "config": ["react-router.config.ts"] }
 		}
 	}
 }

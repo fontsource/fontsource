@@ -1,0 +1,1 @@
+Xiangcui Kesong reworks Source Han letterforms to evoke carved Song type. Sharp stroke endings and rough edges give the traditional and simplified Chinese characters the texture of woodblock printing.

@@ -1,0 +1,1 @@
+Alberto Casagrande paired the upright serifs of Mazius Display with an unusually steep companion called Extra Italic. Both Regular and Bold have their own sloping cut, letting a title change direction without changing weight.

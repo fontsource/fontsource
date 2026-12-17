@@ -1,0 +1,1 @@
+Child Fun Sans extends the stick-like strokes of Fontworks’ Japanese face Stick to simplified Chinese. The angular outlines give complex characters the look of letters assembled from short straight pieces.

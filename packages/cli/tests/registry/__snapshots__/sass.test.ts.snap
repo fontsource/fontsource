@@ -1,0 +1,54 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`compiles the generated static and variable Sass entrypoints from a real offline build 1`] = `
+{
+  "defaultCss": "@font-face {
+  font-family: 'Recursive Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 1000;
+  src: url(./files/recursive-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+30-39;
+}",
+  "entrypoints": {
+    "index.css": [
+      0,
+    ],
+    "wght.css": [
+      0,
+    ],
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "files",
+    "files/recursive-latin-wght-normal.woff2",
+    "index.css",
+    "index.d.css.ts",
+    "manifest.json",
+    "metadata.json",
+    "package.json",
+    "scss",
+    "scss/metadata.scss",
+    "wght.css",
+  ],
+  "metadata": {
+    "category": "serif",
+    "defaultSubset": "latin",
+    "family": "Recursive",
+    "id": "recursive",
+    "provider": "other",
+    "schemaVersion": 1,
+    "styles": [
+      "normal",
+    ],
+    "subsets": [
+      "latin",
+    ],
+    "variable": true,
+    "weights": [
+      "300 1000",
+    ],
+  },
+}
+`;

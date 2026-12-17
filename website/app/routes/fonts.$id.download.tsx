@@ -1,3 +1,7 @@
+import {
+	getRegistryFamily,
+	listPublishedPackages,
+} from '@fontsource-utils/api';
 import { Button, Center, Flex, Loader, Text, Title } from '@mantine/core';
 import { IconCircleCheck } from '@tabler/icons-react';
 import { validateStrict } from 'compare-versions';
@@ -12,8 +16,8 @@ import invariant from 'tiny-invariant';
 
 import { CarbonAd } from '@/components/CarbonAd';
 import styles from '@/components/ErrorBoundary.module.css';
-import { getRegistryFamily, listPublishedPackages } from '@/generated/api';
 import classes from '@/styles/download.module.css';
+import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import { publishedDownloadQuery } from '@/utils/download';
 import { loadRequiredRegistryData } from '@/utils/registry-request.server';
@@ -35,7 +39,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		variable: url.searchParams.get('variable') ?? undefined,
 	};
 	if (!versions.static && !versions.variable) {
-		const entry = (await listPublishedPackages({ signal: request.signal }))[id];
+		const entry = (await listPublishedPackages(apiOptions(request.signal)))[id];
 		const query = publishedDownloadQuery(entry);
 		if (!query) {
 			throw new Response('Font not found', { status: 404 });
@@ -48,7 +52,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		}
 	}
 	const family = await loadRequiredRegistryData(
-		getRegistryFamily({ id }, { signal: request.signal }),
+		getRegistryFamily({ id }, apiOptions(request.signal)),
 		request.signal,
 		'Font registry record',
 	);
@@ -121,18 +125,18 @@ export default function Download() {
 					)}
 					<Title order={1} className={styles.title}>
 						{failed
-							? 'Could not prepare your download'
+							? 'We couldn’t prepare your download'
 							: isReady
 								? 'Your download is ready'
 								: 'Preparing your download'}
 					</Title>
-					<Text className={styles.description}>
-						{failed
-							? 'Please try preparing the complete family again.'
-							: isReady
-								? 'Your download should start automatically. If it does not, use the button below.'
-								: 'Keep this tab open while we prepare your ZIP. You can keep browsing in the original tab.'}
-					</Text>
+					{!failed && (
+						<Text className={styles.description}>
+							{isReady
+								? 'Your download should start automatically.'
+								: 'Keep this tab open while we create your ZIP.'}
+						</Text>
+					)}
 				</Flex>
 				{failed && (
 					<Button onClick={() => window.location.reload()}>Try again</Button>
@@ -144,7 +148,7 @@ export default function Download() {
 						href={url}
 						download={`${family.id}.zip`}
 					>
-						Download
+						Download ZIP
 					</Button>
 				)}
 				{isReady && (

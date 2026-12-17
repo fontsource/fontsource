@@ -1,0 +1,1 @@
+Collletttivo wanted a new house typeface that could take over the everyday work of Arial. Luigi Gorlero and Nunzio Mazzaferro drew Ronzino for that role, pairing Regular, Medium and Bold with obliques that lean forward while keeping the shapes of the upright letters.

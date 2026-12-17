@@ -1,0 +1,1 @@
+Threadline Woven turns the crossing threads of cloth into broad letter strokes. Shravanpuri Goswami designed the weave for titles, where the spaces between threads are visible. ExtraBold gives the pattern more room to spread.

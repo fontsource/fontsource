@@ -1,0 +1,1 @@
+Peter S. Baker drew Junicode for readers of medieval texts. Its repertoire includes manuscript abbreviations and historical letterforms, with a separate enlargement axis for making selected letters stand out within a line.

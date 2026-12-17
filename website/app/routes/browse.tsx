@@ -15,7 +15,7 @@ import { getRecommendedPreviewText } from '@/utils/language/language';
 import { ogMeta } from '@/utils/meta';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-	const { pages, registry, familiesByTag, published } = await loadDiscoveryData(
+	const { pages, taxonomy, familiesByTag, published } = await loadDiscoveryData(
 		request.signal,
 	);
 	const tagSpecimens: Record<
@@ -66,7 +66,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 				kind,
 				tag: routeState.tags,
 			})),
-			tagGroups: registry.taxonomy.tagGroups,
+			tagGroups: taxonomy.tagGroups,
 			tagSpecimens,
 		},
 		{ headers: cacheHeaders.short },

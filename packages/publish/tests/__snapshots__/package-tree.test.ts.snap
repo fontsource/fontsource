@@ -1,0 +1,48 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`round-trips a review and stages only independently confirmed scopes from the sealed release 1`] = `
+{
+  "archives": [
+    "static",
+    "static/fontsource-recursive-6.0.0.tgz",
+    "variable",
+    "variable/fontsource-variable-recursive-6.0.0.tgz",
+  ],
+  "selection": [
+    {
+      "destination": "fonts/other/recursive",
+      "name": "@fontsource/recursive",
+      "version": "6.0.0",
+    },
+    {
+      "destination": "fonts/variable/recursive",
+      "name": "@fontsource-variable/recursive",
+      "version": "6.0.0",
+    },
+  ],
+}
+`;
+
+exports[`round-trips a review and stages only independently confirmed scopes from the sealed release 2`] = `
+[
+  "FONTLIST.json",
+  "fonts",
+  "fonts/variable",
+  "fonts/variable/recursive",
+  "fonts/variable/recursive/LICENSE",
+  "fonts/variable/recursive/README.md",
+  "fonts/variable/recursive/index.css",
+  "fonts/variable/recursive/index.d.css.ts",
+  "fonts/variable/recursive/manifest.json",
+  "fonts/variable/recursive/metadata.json",
+  "fonts/variable/recursive/package.json",
+  "fonts/variable/recursive/scss",
+  "fonts/variable/recursive/scss/metadata.scss",
+  "fonts/variable/recursive/wght.css",
+  "metadata",
+  "metadata/artifacts",
+  "metadata/artifacts/variable",
+  "metadata/artifacts/variable/recursive.json",
+  "metadata/published.json",
+]
+`;

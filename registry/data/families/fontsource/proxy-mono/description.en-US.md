@@ -1,0 +1,1 @@
+Danny Liang built Proxy Mono around a simple rule: every character occupies one cell. At its widest setting the cell grows by half, giving the letters room to spread out while columns of code stay aligned. Its capitals draw on Space Mono and Martian Mono, while Geist Mono informed the lowercase.

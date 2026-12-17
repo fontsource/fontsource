@@ -1,0 +1,1 @@
+Emine reworks Coji Morishita’s M+ for European languages. Stefan Peev expanded the Latin alphabet and added Cyrillic forms that change with the language of the text, including Bulgarian, Serbian and Macedonian.

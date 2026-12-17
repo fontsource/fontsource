@@ -1,0 +1,1 @@
+Paper Mono adapts Geist Mono for moving between code and design work. The original typeface pairs a fixed grid with optional coding ligatures and wider alternatives for letters like M and W. Its box-drawing characters, arrows and keyboard symbols share the same grid as the alphabet.

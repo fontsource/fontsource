@@ -1,0 +1,1059 @@
+{
+	"classifications": [
+		"monospace"
+	],
+	"designer": "Qwerasd",
+	"family": "Pixel Code",
+	"languages": [
+		"aa_Latn",
+		"abq_Cyrl",
+		"ace_Latn",
+		"acf_Latn",
+		"ach_Latn",
+		"af_Latn",
+		"aii_Latn",
+		"ain_Latn",
+		"ala_Latn",
+		"ale_Latn",
+		"aln_Latn",
+		"amc_Latn",
+		"ame_Latn",
+		"ami_Latn",
+		"amr_Latn",
+		"an_Latn",
+		"ang_Latn",
+		"anw_Latn",
+		"aoz_Latn",
+		"arn_Latn",
+		"arp_Latn",
+		"art_Latn",
+		"asa_Latn",
+		"awo_Latn",
+		"ay_Latn",
+		"ba_Latn",
+		"ban_Latn",
+		"bbc_Latn",
+		"bbp_Latn",
+		"bcq_Latn",
+		"be_Cyrl",
+		"be_Latn",
+		"bej_Latn",
+		"bem_Latn",
+		"bew_Latn",
+		"bez_Latn",
+		"bg_Cyrl",
+		"bi_Latn",
+		"bik_Latn",
+		"bjn_Latn",
+		"bng_Latn",
+		"bnm_Latn",
+		"brh_Latn",
+		"brx_Latn",
+		"bs_Cyrl",
+		"bs_Latn",
+		"bsj_Latn",
+		"bto_Latn",
+		"bus_Latn",
+		"byn_Latn",
+		"ca_Latn",
+		"cab_Latn",
+		"cbi_Latn",
+		"cbk_Latn",
+		"cbr_Latn",
+		"cbu_Latn",
+		"ceb_Latn",
+		"cfa_Latn",
+		"cgg_Latn",
+		"ch_Latn",
+		"chj_Latn",
+		"chk_Latn",
+		"cjk_Latn",
+		"cnh_Latn",
+		"cni_Latn",
+		"cnr_Latn",
+		"co_Latn",
+		"cof_Latn",
+		"con_Latn",
+		"cot_Latn",
+		"cpu_Latn",
+		"crh_Cyrl",
+		"crh_Latn",
+		"cri_Latn",
+		"crs_Latn",
+		"cs_Latn",
+		"csb_Latn",
+		"ctd_Latn",
+		"cwe_Latn",
+		"cyo_Latn",
+		"da_Latn",
+		"dav_Latn",
+		"de_Latn",
+		"del_Latn",
+		"dri_Latn",
+		"dsb_Latn",
+		"dtp_Latn",
+		"dug_Latn",
+		"duu_Latn",
+		"dwr_Latn",
+		"dyo_Latn",
+		"ebu_Latn",
+		"el_Grek",
+		"en_Brai",
+		"en_Latn",
+		"eo_Latn",
+		"es_Latn",
+		"ese_Latn",
+		"et_Latn",
+		"eu_Latn",
+		"ext_Latn",
+		"fbl_Latn",
+		"fi_Latn",
+		"fil_Latn",
+		"fj_Latn",
+		"fkv_Latn",
+		"flr_Latn",
+		"fo_Latn",
+		"fr-gallo_Latn",
+		"fr_Latn",
+		"fro_Latn",
+		"frp_Latn",
+		"frr_Latn",
+		"fur_Latn",
+		"fy_Latn",
+		"ga_Latn",
+		"gah_Latn",
+		"gcf_Latn",
+		"gcr_Latn",
+		"gd_Latn",
+		"gel_Latn",
+		"gil_Latn",
+		"giw_Latn",
+		"gl_Latn",
+		"gmh_Latn",
+		"gmv_Latn",
+		"gof_Latn",
+		"goh_Latn",
+		"gsw_Latn",
+		"guc_Latn",
+		"gux_Latn",
+		"guz_Latn",
+		"gv_Latn",
+		"gwd_Latn",
+		"gyi_Latn",
+		"gyr_Latn",
+		"hag_Latn",
+		"har_Latn",
+		"hdy_Latn",
+		"he_Hebr",
+		"hea_Latn",
+		"hil_Latn",
+		"hlt_Latn",
+		"hmn_Latn",
+		"hms_Latn",
+		"hni_Latn",
+		"hnj_Latn",
+		"hns_Latn",
+		"hop_Latn",
+		"hr_Latn",
+		"hsb_Latn",
+		"ht_Latn",
+		"hu_Latn",
+		"hus_Latn",
+		"ia_Latn",
+		"id_Latn",
+		"ie_Latn",
+		"ilo_Latn",
+		"io_Latn",
+		"iri_Latn",
+		"irk_Latn",
+		"is_Latn",
+		"it_Latn",
+		"izr_Latn",
+		"jam_Latn",
+		"jbo_Latn",
+		"jmc_Latn",
+		"jv_Latn",
+		"kad_Latn",
+		"kam_Latn",
+		"kck_Latn",
+		"kdc_Latn",
+		"kde_Latn",
+		"kea_Latn",
+		"kek_Latn",
+		"kg_Latn",
+		"kha_Latn",
+		"ki_Latn",
+		"kj_Latn",
+		"kk_Latn",
+		"kl_Latn",
+		"kln_Latn",
+		"kmb_Latn",
+		"knf_Latn",
+		"koo_Latn",
+		"kpz_Latn",
+		"kqn_Latn",
+		"krc_Cyrl",
+		"krl_Latn",
+		"ksb_Latn",
+		"ktu_Latn",
+		"ku_Latn",
+		"kum_Cyrl",
+		"kun_Latn",
+		"kw_Latn",
+		"la_Latn",
+		"lad_Hebr",
+		"lad_Latn",
+		"laj_Latn",
+		"lam_Latn",
+		"lb_Latn",
+		"lfn_Cyrl",
+		"lfn_Latn",
+		"lg_Latn",
+		"lij_Latn",
+		"lld_Latn",
+		"lln_Latn",
+		"lmo_Latn",
+		"lot_Latn",
+		"lt_Latn",
+		"ltg_Latn",
+		"lua_Latn",
+		"lue_Latn",
+		"lun_Latn",
+		"luo_Latn",
+		"luy_Latn",
+		"lv_Latn",
+		"lwo_Latn",
+		"mcf_Latn",
+		"mdf_Cyrl",
+		"mer_Latn",
+		"mfe_Latn",
+		"mfv_Latn",
+		"mgh_Latn",
+		"mi_Latn",
+		"min_Latn",
+		"miq_Latn",
+		"mk_Cyrl",
+		"mnk_Latn",
+		"moe_Latn",
+		"moh_Latn",
+		"mrw_Latn",
+		"mt_Latn",
+		"mto_Latn",
+		"mui_Latn",
+		"mus_Latn",
+		"mwl_Latn",
+		"mxc_Latn",
+		"mxi_Latn",
+		"myv_Cyrl",
+		"myx_Latn",
+		"mzi_Latn",
+		"mzk_Latn",
+		"nap_Latn",
+		"nat_Latn",
+		"nb_Latn",
+		"nba_Latn",
+		"nd_Latn",
+		"ndc_Latn",
+		"ndj_Latn",
+		"ng_Latn",
+		"ngl_Latn",
+		"ngp_Latn",
+		"niu_Latn",
+		"njo_Latn",
+		"nn_Latn",
+		"nnq_Latn",
+		"no_Latn",
+		"nog_Cyrl",
+		"not_Latn",
+		"nov_Latn",
+		"nr_Latn",
+		"nrb_Latn",
+		"nrf_Latn",
+		"nso_Latn",
+		"nui_Latn",
+		"nup_Latn",
+		"ny_Latn",
+		"nyn_Latn",
+		"nyo_Latn",
+		"oc_Latn",
+		"ogc_Latn",
+		"oki_Latn",
+		"om_Latn",
+		"oma_Latn",
+		"orh_Latn",
+		"ote_Latn",
+		"otn_Latn",
+		"owl_Latn",
+		"pam_Latn",
+		"pap_Latn",
+		"pau_Latn",
+		"pcd_Latn",
+		"pck_Latn",
+		"pis_Latn",
+		"piu_Latn",
+		"pko_Latn",
+		"pl_Latn",
+		"pms_Latn",
+		"pon_Latn",
+		"pov_Latn",
+		"poy_Latn",
+		"ppl_Latn",
+		"pro_Latn",
+		"prq_Latn",
+		"pt_Latn",
+		"puu_Latn",
+		"quc_Latn",
+		"qud_Latn",
+		"qug_Latn",
+		"quh_Latn",
+		"quy_Latn",
+		"quz_Latn",
+		"qva_Latn",
+		"qvc_Latn",
+		"qvh_Latn",
+		"qvm_Latn",
+		"qvn_Latn",
+		"qwh_Latn",
+		"qxn_Latn",
+		"qxu_Latn",
+		"rar_Latn",
+		"ray_Latn",
+		"rcf_Latn",
+		"rej_Latn",
+		"rel_Latn",
+		"res_Latn",
+		"rgn_Latn",
+		"rhg_Latn",
+		"rm_Latn",
+		"rn_Latn",
+		"rng_Latn",
+		"rof_Latn",
+		"ru_Cyrl",
+		"ruf_Latn",
+		"rw_Latn",
+		"rwk_Latn",
+		"saq_Latn",
+		"sas_Latn",
+		"sbp_Latn",
+		"sc_Latn",
+		"sco_Latn",
+		"sdc_Latn",
+		"se_Latn",
+		"seh_Latn",
+		"sei_Latn",
+		"sey_Latn",
+		"sg_Latn",
+		"sga_Latn",
+		"shk_Latn",
+		"shp_Latn",
+		"shu_Latn",
+		"sid_Latn",
+		"sk_Latn",
+		"sl_Latn",
+		"slr_Latn",
+		"sm_Latn",
+		"sma_Latn",
+		"smj_Latn",
+		"smn_Latn",
+		"sn_Latn",
+		"so_Latn",
+		"sq_Latn",
+		"sr_Cyrl",
+		"sr_Latn",
+		"srn_Latn",
+		"ss_Latn",
+		"ssy_Latn",
+		"st_Latn",
+		"stq_Latn",
+		"su_Latn",
+		"suk_Latn",
+		"sv_Latn",
+		"sw_Latn",
+		"swc_Latn",
+		"sxb_Latn",
+		"szl_Latn",
+		"tdt_Latn",
+		"tet_Latn",
+		"tg_Latn",
+		"tiv_Latn",
+		"tiw_Latn",
+		"tjs_Latn",
+		"tke_Latn",
+		"tkl_Latn",
+		"tlh_Latn",
+		"tlj_Latn",
+		"tn_Latn",
+		"tog_Latn",
+		"toi_Latn",
+		"top_Latn",
+		"toq_Latn",
+		"tpi_Latn",
+		"tr_Latn",
+		"ts_Latn",
+		"tsb_Latn",
+		"tsz_Latn",
+		"tt_Latn",
+		"ttj_Latn",
+		"tul_Latn",
+		"tum_Latn",
+		"tuq_Latn",
+		"tvd_Latn",
+		"ty_Latn",
+		"tzh_Latn",
+		"tzo_Latn",
+		"ug_Latn",
+		"vec_Latn",
+		"vep_Latn",
+		"vid_Latn",
+		"vmw_Latn",
+		"vo_Latn",
+		"vro_Latn",
+		"vun_Latn",
+		"wa_Latn",
+		"wae_Latn",
+		"wal_Latn",
+		"war_Latn",
+		"wbp_Latn",
+		"wdt_Latn",
+		"wmw_Latn",
+		"wo_Latn",
+		"xh_Latn",
+		"xog_Latn",
+		"yao_Latn",
+		"yap_Latn",
+		"yko_Latn",
+		"yua_Latn",
+		"za_Latn",
+		"zag_Latn",
+		"zam_Latn",
+		"zay_Latn",
+		"zdj_Latn",
+		"ziw_Latn",
+		"zlm_Latn",
+		"zne_Latn",
+		"zro_Latn",
+		"ztu_Latn",
+		"zu_Latn"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2022, Qwerasd; Copyright (c) Qwerasd 2024",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/qwerasd205/PixelCode/c76d751bf0fe8a992f97ea2a3447b6ce25926406/LICENSE"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://github.com/qwerasd205/PixelCode",
+		"revision": "c76d751bf0fe8a992f97ea2a3447b6ce25926406"
+	},
+	"provenance": {
+		"directory": "sources/pixel-code",
+		"repository": "fontsource/font-files",
+		"revision": "e9b2b51d62c647a5ffdb746d1f344b27ca86d356",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-15",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 900
+			},
+			"path": "sources/pixel-code/files/PixelCode-Black-Italic.ttf",
+			"sha256": "1e289d16a8e667fc909c0d6384be1ace0c8a8086efe381a8671c8a9a83805133",
+			"size": 193540,
+			"variant": {
+				"style": "italic",
+				"weight": 900
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 900
+			},
+			"path": "sources/pixel-code/files/PixelCode-Black.ttf",
+			"sha256": "16a3ac20a9ed80db5634071d7e5bde8242f3fc54b5b937abcd3d7b9df9a98ae6",
+			"size": 149304,
+			"variant": {
+				"style": "normal",
+				"weight": 900
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 700
+			},
+			"path": "sources/pixel-code/files/PixelCode-Bold-Italic.ttf",
+			"sha256": "14e669f1e1d5791975d65402626e1a9adefa5e5622556457c26d097995cc0da0",
+			"size": 190832,
+			"variant": {
+				"style": "italic",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 700
+			},
+			"path": "sources/pixel-code/files/PixelCode-Bold.ttf",
+			"sha256": "7eafa11675d257a27c626d12639234a016fb7372bb9f220c1533e88a40e964c1",
+			"size": 148988,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 600
+			},
+			"path": "sources/pixel-code/files/PixelCode-DemiBold-Italic.ttf",
+			"sha256": "120e6592a02d9c66391b8ef92f0589154ac3d8355f6ed18566f6949cb6d25df2",
+			"size": 189812,
+			"variant": {
+				"style": "italic",
+				"weight": 600
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 600
+			},
+			"path": "sources/pixel-code/files/PixelCode-DemiBold.ttf",
+			"sha256": "2bdd4a5b54cbb2e1687060d0e5f8895e7f5f18b400bdec0fc346c54348541fc4",
+			"size": 149004,
+			"variant": {
+				"style": "normal",
+				"weight": 600
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 950
+			},
+			"path": "sources/pixel-code/files/PixelCode-ExtraBlack-Italic.ttf",
+			"sha256": "8e6cebba91f311ec8a553a40e11b4d34ca36236a70d060372d5fcaaf39c303d5",
+			"size": 191848,
+			"variant": {
+				"style": "italic",
+				"weight": 950
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 950
+			},
+			"path": "sources/pixel-code/files/PixelCode-ExtraBlack.ttf",
+			"sha256": "71ea738deeda2600a7bafc937042c7d0b20db65a4d9897750fb841e3200f4b5f",
+			"size": 149340,
+			"variant": {
+				"style": "normal",
+				"weight": 950
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 800
+			},
+			"path": "sources/pixel-code/files/PixelCode-ExtraBold-Italic.ttf",
+			"sha256": "fdd165f4b50172e26f308e27f9872b29bd45326facf6d8bf276d31ceb28c5e81",
+			"size": 190520,
+			"variant": {
+				"style": "italic",
+				"weight": 800
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 800
+			},
+			"path": "sources/pixel-code/files/PixelCode-ExtraBold.ttf",
+			"sha256": "8fa2f17616baeaf7ffc18be6f473126d0fd00e8102fd4ecf913785c61a4905cf",
+			"size": 149504,
+			"variant": {
+				"style": "normal",
+				"weight": 800
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 200
+			},
+			"path": "sources/pixel-code/files/PixelCode-ExtraLight-Italic.ttf",
+			"sha256": "5ad37ec52a22b13a9238e1036cc658ad24b19c41229c11c7491dfc51e532ded5",
+			"size": 231496,
+			"variant": {
+				"style": "italic",
+				"weight": 200
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 200
+			},
+			"path": "sources/pixel-code/files/PixelCode-ExtraLight.ttf",
+			"sha256": "23ad54b14c59774efda0326cef8b9cbdefed8db3b212c3ff554e10953e6d6be5",
+			"size": 186088,
+			"variant": {
+				"style": "normal",
+				"weight": 200
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 400
+			},
+			"path": "sources/pixel-code/files/PixelCode-Italic.ttf",
+			"sha256": "da71e7111211d549c5947ec383de444d3cd6231301f1366ba1cbe6cfd8a30ef6",
+			"size": 170288,
+			"variant": {
+				"style": "italic",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 300
+			},
+			"path": "sources/pixel-code/files/PixelCode-Light-Italic.ttf",
+			"sha256": "be404fe991455c67f74a948876d3e3f0e9c17b1eaf99dbc8365209c438da4f98",
+			"size": 228036,
+			"variant": {
+				"style": "italic",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 300
+			},
+			"path": "sources/pixel-code/files/PixelCode-Light.ttf",
+			"sha256": "d653b4001468129a60304dbd1ed580c58283686c3e2f21c2224fbf9bfa191984",
+			"size": 185764,
+			"variant": {
+				"style": "normal",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 500
+			},
+			"path": "sources/pixel-code/files/PixelCode-Medium-Italic.ttf",
+			"sha256": "c2574bb48d622fd70424e79b900c4dee49c6b4802bf3ca7008a075a825e2b05c",
+			"size": 191896,
+			"variant": {
+				"style": "italic",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 500
+			},
+			"path": "sources/pixel-code/files/PixelCode-Medium.ttf",
+			"sha256": "47d1bbca52c365c44e4e59c0685a5d0f2ec6f7b55260edea5a7feead8711a925",
+			"size": 148548,
+			"variant": {
+				"style": "normal",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 100
+			},
+			"path": "sources/pixel-code/files/PixelCode-Thin-Italic.ttf",
+			"sha256": "69e01b4ae07f3e68b25d73f77911b0764269b04733b0581edcd4c02a71398539",
+			"size": 232552,
+			"variant": {
+				"style": "italic",
+				"weight": 100
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 100
+			},
+			"path": "sources/pixel-code/files/PixelCode-Thin.ttf",
+			"sha256": "cc772c921bf67608c4a2a0dd6ab350513ce24ae6f3acefdd2219db772550c948",
+			"size": 186024,
+			"variant": {
+				"style": "normal",
+				"weight": 100
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 1791,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"calt",
+						"liga",
+						"onum",
+						"ss01",
+						"ss20"
+					]
+				},
+				"fontVersion": "Version 2.2",
+				"glyphs": 1928,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A1-00A8, U+00AA-00AC, U+00AF-017E, U+02B0-02B4, U+02B6-02B8, U+02C0-02D1, U+02D4-02DA, U+02DC-02DD, U+02DF, U+02E1-02ED, U+02EF-02FE, U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03E1, U+03F1-045F, U+05D0-05EA, U+05F3-05F4, U+1D2C-1D2E, U+1D30-1D43, U+1D45, U+1D47-1D49, U+1D4D-1D52, U+1D56-1D58, U+1D5B, U+1D5D, U+1D62-1D66, U+2010-2016, U+2018-2027, U+2032-203A, U+203C-2043, U+2045-2049, U+204B-204E, U+2050-2056, U+2058-205E, U+2070-2071, U+2074-208E, U+2090-2093, U+2095-209C, U+2190-2193, U+2195-2199, U+21A9-21AA, U+21B0-21B8, U+21BA-21C3, U+21E0-21E3, U+21E6-21EA, U+2500-2507, U+250A-2587, U+2589-25AF, U+25B2-25EB, U+25ED-25FC, U+25FF, U+2705, U+2709-270C, U+2713-271C, U+2721-2728, U+2733-2734, U+273F-2740, U+2747-2748, U+274C, U+274E-2755, U+2757-275E, U+2761-27BF, U+27F2-27F3, U+27F5-27F6, U+2801-28FF, U+290C-290F, U+2919-291C, U+2921-2926, U+2934-293B, U+293E-293F, U+2962-2970, U+2B00-2B03, U+2B05-2B0B, U+2B0E-2B1E, U+2B25-2B28, U+2B55, U+2B60-2B63, U+2B65-2B69, U+2B6E-2B6F, U+2B8C-2B93, U+2B95, U+2BAC-2BAF, U+2BBA-2BBC, U+2BC0-2BC1, U+2BC5-2BC8, U+2BCA-2BCB, U+2BD1-2BD2, U+2BFE-2BFF, U+2C7C-2C7D, U+A7F2-A7F4, U+A7F9, U+E0A0-E0A1, U+E0A3, U+E0B0-E0BF, U+EE00-EE0B, U+FFFD, U+1FB00-1FB6F, U+1FB8C-1FB92, U+1FB94-1FBCA, U+1FBF0-1FBF9",
+				"weight": 400
+			},
+			"path": "sources/pixel-code/files/PixelCode.ttf",
+			"sha256": "572c6f294bea4c08056fbf7f54da478fee199dadf435cb3beed707c85c5366d2",
+			"size": 148896,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

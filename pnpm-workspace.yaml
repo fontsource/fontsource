@@ -2,7 +2,6 @@ packages:
   - packages/*
   - api
   - website
-  - registry
 
 allowBuilds:
   '@parcel/watcher': true

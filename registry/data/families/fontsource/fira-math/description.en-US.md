@@ -1,0 +1,1 @@
+Xiangdong Zeng extended Fira Sans and FiraGO into a sans serif for mathematical notation. An OpenType MATH table tells equation renderers how to position scripts, stack fractions and grow delimiters around tall expressions.

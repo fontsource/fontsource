@@ -1,0 +1,104 @@
+.taskTabs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	border: light-dark(
+		1px solid var(--mantine-color-border-0),
+		1px solid var(--mantine-color-border-1)
+	);
+	border-radius: 6px;
+	overflow: hidden;
+	background: light-dark(
+		var(--mantine-color-background-0),
+		var(--mantine-color-background-4)
+	);
+}
+
+.taskTabs::before {
+	display: none;
+}
+
+.taskTabs button {
+	justify-content: flex-start;
+	min-height: var(--fs-target-size);
+	padding: 12px 20px;
+	border: 0;
+	border-radius: 0;
+	color: var(--fs-muted);
+	text-align: left;
+	transition:
+		background-color var(--fs-control-motion) ease,
+		color var(--fs-control-motion) ease,
+		box-shadow var(--fs-control-motion) ease;
+}
+
+.taskTabs button + button {
+	border-left: light-dark(
+		1px solid var(--mantine-color-border-0),
+		1px solid var(--mantine-color-border-1)
+	);
+}
+
+.taskTabs button:hover {
+	background: light-dark(#f5f7f9, #121b31);
+	color: light-dark(#4338ca, #c2bfff);
+}
+
+.taskTabs button[data-active] {
+	background: light-dark(#f5f7f9, #0f1626);
+	color: light-dark(#4338ca, #c2bfff);
+	box-shadow: inset 0 -2px 0 var(--mantine-color-purple-0);
+}
+
+.taskTabs button > span {
+	width: 100%;
+	min-width: 0;
+}
+
+.taskTabLabel {
+	display: grid;
+	gap: 3px;
+	width: 100%;
+	min-width: 0;
+	line-height: 1.3;
+	white-space: normal;
+}
+
+.taskTabLabel strong {
+	font-size: 0.9375rem;
+	font-weight: 650;
+}
+
+.taskTabLabel small {
+	font-size: 0.8125rem;
+	font-weight: 500;
+	color: var(--fs-muted);
+}
+
+.taskTabCompact {
+	display: none;
+}
+
+.taskTabs button:focus-visible {
+	outline: var(--fs-focus-ring);
+	outline-offset: -3px;
+}
+
+@media (max-width: 30em) {
+	.taskTabs button {
+		padding-inline: 10px;
+	}
+
+	.taskTabDesktop {
+		display: none;
+	}
+
+	.taskTabCompact {
+		display: inline;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.taskTabs button {
+		transition: none;
+	}
+}

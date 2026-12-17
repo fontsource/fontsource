@@ -1,7 +1,4 @@
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 
 import {
 	type CSSFontFace,
@@ -10,71 +7,425 @@ import {
 	renderFontFaceRule,
 	resolveFontFaces,
 } from '../src/css';
-import type {
-	FontConfig,
-	FontFace,
-	FontFileFormat,
-	FontSource,
-} from '../src/types';
+import type { FontConfig, FontFace, VariableAxisConfig } from '../src/types';
 
-const snapshotDir = resolve(
-	fileURLToPath(import.meta.url),
-	'../__snapshots__/css',
-);
-
-type FaceOverrides = Partial<Omit<FontFace, 'sources'>> & {
-	filename?: string;
-	format?: FontFileFormat;
-	sources?: FontSource[];
+const latin: FontFace = {
+	subset: 'latin',
+	weight: 400,
+	style: 'normal',
+	isVariable: false,
+	unicodeRange: 'U+0000-00FF',
+	sliceIndex: 0,
+	sources: [{ format: 'woff2', filename: 'inter-latin-400-normal.woff2' }],
+};
+const variable: FontFace = {
+	...latin,
+	weight: '100 900',
+	isVariable: true,
+	axisKey: 'wght',
+	sources: [{ format: 'woff2', filename: 'inter-latin-wght-normal.woff2' }],
+};
+const wght = { min: 100, max: 900 };
+const config: FontConfig = {
+	id: 'inter',
+	family: 'Inter',
+	subsets: ['latin'],
+	weights: [400],
+	styles: ['normal', 'italic'],
+	unicodeRange: { latin: 'U+0000-00FF' },
 };
 
-const resolveSources = ({
-	sources,
-	filename = '',
-	format = 'woff2',
-}: Pick<FaceOverrides, 'sources' | 'filename' | 'format'>): FontSource[] =>
-	sources ?? [{ format, filename }];
+// Keep the actual order and contents of all the generated stylesheets in one diff.
+const stylesheets = (
+	family: string,
+	faces: FontFace[],
+	axes?: VariableAxisConfig,
+) =>
+	generateCSSAssets(family, faces, { variable: axes })
+		.map(({ filename, content }) => `/* ${filename} */\n${content}`)
+		.join('\n');
 
-const staticFace = (
-	overrides: FaceOverrides & { subset: string; weight: number },
-): FontFace => {
-	const { sources, filename, format, ...face } = overrides;
-	return {
-		style: 'normal',
-		isVariable: false,
-		unicodeRange: '',
-		sources: resolveSources({ sources, filename, format }),
-		sliceIndex: 0,
-		...face,
+it('publishes all static and variable imports from their configurations', async () => {
+	const regular = {
+		...config,
+		subsets: ['latin', 'latin-ext'],
+		weights: [400, 700],
+		unicodeRange: { latin: 'U+0000-00FF', 'latin-ext': 'U+0100-024F' },
 	};
-};
-
-const variableFace = (
-	overrides: FaceOverrides & { subset: string },
-): FontFace => {
-	const { sources, filename, format, ...face } = overrides;
-	return {
-		weight: '100 900',
-		style: 'normal',
-		isVariable: true,
-		unicodeRange: '',
-		sources: resolveSources({ sources, filename, format }),
-		axisKey: 'wght',
-		stretch: null,
-		sliceIndex: 0,
-		...face,
+	const weighted = { ...config, weights: [], variable: { wght } };
+	const italic = {
+		...config,
+		id: 'example',
+		family: 'Example',
+		variable: { wght, ital: { min: 0, max: 1 } },
 	};
-};
+	await expect(
+		stylesheets('Inter', resolveFontFaces(regular)),
+	).toMatchFileSnapshot('./__snapshots__/css/config-static.css');
+	await expect(
+		stylesheets('Inter', resolveFontFaces(weighted), weighted.variable),
+	).toMatchFileSnapshot('./__snapshots__/css/config-variable.css');
+	await expect(
+		stylesheets('Example', resolveFontFaces(italic), italic.variable),
+	).toMatchFileSnapshot('./__snapshots__/css/grouped-variable-ital-axis.css');
+});
 
-/**
- * Serialises a CSSAsset[] into a single string that is easy to snapshot.
- * Each file is separated by a header line so diffs are readable.
- */
-const serialiseAssets = (
-	assets: { filename: string; content: string }[],
-): string => assets.map((a) => `/* ${a.filename} */\n${a.content}`).join('\n');
+it('keeps custom axis imports lowercase and distinguishes standard from all axes', async () => {
+	const recursive = {
+		...config,
+		id: 'recursive',
+		family: 'Recursive',
+		weights: [300, 700],
+		variable: {
+			MONO: { min: 0, max: 1 },
+			wght: { min: 300, max: 700 },
+			slnt: { min: -15, max: 0 },
+		},
+	};
+	const faces = resolveFontFaces(recursive, ['MONO', 'standard', 'full']);
+	await expect(
+		stylesheets('Recursive', faces, recursive.variable),
+	).toMatchFileSnapshot('./__snapshots__/css/config-variable-axis-keys.css');
+});
 
-describe('renderFontFaceRule', () => {
+it('publishes sparse static imports and selects the closest upright face before italic fallback', async () => {
+	const italic: FontFace = {
+		...latin,
+		style: 'italic',
+		sources: [{ format: 'woff2', filename: 'inter-latin-400-italic.woff2' }],
+	};
+	const bold = {
+		...latin,
+		weight: 700,
+		sources: [{ format: 'woff2', filename: 'inter-latin-700-normal.woff2' }],
+	} satisfies FontFace;
+	const oblique: FontFace = {
+		...latin,
+		style: 'oblique 12deg',
+		unicodeRange: '',
+		sources: [{ format: 'woff2', filename: 'oblique.woff2' }],
+	};
+	await expect(stylesheets('Inter', [latin, italic, bold])).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-static-asymmetric.css',
+	);
+	await expect(stylesheets('Inter', [italic, bold])).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-static-normal-fallback.css',
+	);
+	await expect(stylesheets('Inter', [italic])).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-static-italic-only.css',
+	);
+	await expect(stylesheets('Oblique', [oblique])).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-static-oblique-only.css',
+	);
+});
+
+it('uses numbered slices in aggregate imports and keeps direct static imports', async () => {
+	const japanese = {
+		...latin,
+		subset: 'japanese',
+		unicodeRange: '',
+		sources: [{ format: 'woff2', filename: 'japanese.woff2' }],
+	} satisfies FontFace;
+	const slices: FontFace[] = [
+		{
+			...japanese,
+			sliceIndex: 1,
+			unicodeRange: 'U+3041-3042',
+			sources: [
+				{ format: 'woff2', filename: 'inter-japanese-400-normal-1.woff2' },
+			],
+		},
+		{
+			...japanese,
+			sliceIndex: 2,
+			unicodeRange: 'U+3044-3045',
+			sources: [
+				{ format: 'woff2', filename: 'inter-japanese-400-normal-2.woff2' },
+			],
+		},
+	];
+	const legacy = {
+		format: 'woff',
+		filename: 'inter-latin-400-normal.woff',
+	} as const;
+	const faces: FontFace[] = [
+		{ ...latin, sources: [...latin.sources, legacy] },
+		{
+			...latin,
+			subset: 'latin-ext',
+			unicodeRange: 'U+0100-024F',
+			sources: [
+				{ format: 'woff2', filename: 'inter-latin-ext-400-normal.woff2' },
+			],
+		},
+		japanese,
+		...slices,
+	];
+	await expect(stylesheets('Inter', faces)).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-static-comprehensive.css',
+	);
+	const multiAxis: FontFace[] = [
+		{
+			...variable,
+			sources: [
+				...variable.sources,
+				{ format: 'woff', filename: 'inter-latin-wght-normal.woff' },
+			],
+		},
+		{
+			...variable,
+			subset: 'latin-ext',
+			style: 'oblique 10deg 10deg',
+			weight: '400',
+			axisKey: 'slnt',
+			unicodeRange: 'U+0100-024F',
+			sources: [
+				{ format: 'woff2', filename: 'inter-latin-ext-slnt-italic.woff2' },
+			],
+		},
+		...slices.map(
+			({ sliceIndex, unicodeRange }): FontFace => ({
+				...variable,
+				subset: 'japanese',
+				weight: '300 800',
+				sliceIndex,
+				unicodeRange,
+				sources: [
+					{
+						format: 'woff2',
+						filename: `inter-japanese-wght-normal-${sliceIndex}.woff2`,
+					},
+				],
+			}),
+		),
+	];
+	await expect(stylesheets('Inter', multiAxis, { wght })).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-variable-comprehensive.css',
+	);
+});
+
+it('uses only published variable bundles, independently of casing and emitted slant', async () => {
+	const italic: FontFace = {
+		...variable,
+		style: 'italic',
+		sources: [{ format: 'woff2', filename: 'inter-latin-wght-italic.woff2' }],
+	};
+	const full: FontFace = {
+		...variable,
+		axisKey: 'full',
+		variantStyle: 'normal',
+		style: 'oblique 0deg 15deg',
+		sources: [{ format: 'woff2', filename: 'inter-full.woff2' }],
+	};
+	const custom: FontFace = {
+		...variable,
+		axisKey: 'CASL',
+		sources: [{ format: 'woff2', filename: 'inter-CASL.woff2' }],
+	};
+	const axes = { wght, CASL: { min: 0, max: 1 } };
+	await expect(stylesheets('Inter', [italic], { wght })).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-variable-italic-only.css',
+	);
+	await expect(
+		stylesheets('Inter', [italic, custom, full, variable], axes),
+	).toMatchFileSnapshot('./__snapshots__/css/grouped-variable-bundles.css');
+	// A source may expose more axes than the package actually publishes.
+	await expect(stylesheets('Inter', [full], { wght })).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-variable-full-only.css',
+	);
+	await expect(
+		stylesheets('Inter', [full, custom], { wght }),
+	).toMatchFileSnapshot('./__snapshots__/css/grouped-variable-partial.css');
+});
+
+it('keeps both slices in the italic and root imports of an oblique-only variable font', async () => {
+	const slices = [
+		{ sliceIndex: 7, unicodeRange: 'U+3041-3042' },
+		{ sliceIndex: 12, unicodeRange: 'U+3044-3045' },
+	].map(
+		({ sliceIndex, unicodeRange }): FontFace => ({
+			...variable,
+			subset: 'japanese',
+			sliceIndex,
+			unicodeRange,
+			style: 'oblique 0deg 15deg',
+			sources: [{ format: 'woff2', filename: `japanese-${sliceIndex}.woff2` }],
+		}),
+	);
+	await expect(stylesheets('Fixture', slices, { wght })).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-variable-oblique-slices.css',
+	);
+});
+
+it('renders fixed and ranged widths, preserving the Variable suffix exactly once', async () => {
+	const width: FontFace = {
+		...variable,
+		axisKey: 'wdth',
+		weight: '400',
+		stretch: '75% 125%',
+		sources: [
+			{ format: 'woff2', filename: 'testfont-latin-wdth-normal.woff2' },
+		],
+	};
+	await expect(
+		stylesheets('TestFont Variable', [width], { wdth: { min: 75, max: 125 } }),
+	).toMatchFileSnapshot('./__snapshots__/css/grouped-variable-wdth.css');
+	await expect(
+		generateCSS('TestFont', [{ ...width, stretch: '100%' }]),
+	).toMatchFileSnapshot('./__snapshots__/css/face-variable-fixed-width.css');
+});
+
+it('distinguishes a math subset from an unrestricted face', async () => {
+	const math: FontFace = {
+		...latin,
+		subset: 'math',
+		unicodeRange: 'U+2190-2300',
+		sources: [{ format: 'woff2', filename: 'noto-sans-math-400-normal.woff2' }],
+	};
+	await expect(generateCSS('Noto Sans Math', [math])).toMatchFileSnapshot(
+		'./__snapshots__/css/faces-math.css',
+	);
+	await expect(stylesheets('Noto Sans Math', [math])).toMatchFileSnapshot(
+		'./__snapshots__/css/grouped-math.css',
+	);
+	await expect(
+		generateCSS('Noto Sans Math', [{ ...math, unicodeRange: '' }]),
+	).toMatchFileSnapshot('./__snapshots__/css/faces-math-unrestricted.css');
+});
+
+it('preserves published CJK filenames, ranges, display and URL overrides', async () => {
+	const faces: FontFace[] = [
+		{
+			...variable,
+			subset: 'chinese-simplified',
+			sliceIndex: 4,
+			unicodeRange: 'U+1F1E9-1F1F5',
+			sources: [
+				{ format: 'woff2', filename: 'noto-sans-sc-4-wght-normal.woff2' },
+			],
+		},
+		{
+			...variable,
+			subset: 'chinese-simplified',
+			sliceIndex: 5,
+			unicodeRange: 'U+FEE3,U+FEF3',
+			sources: [
+				{ format: 'woff2', filename: 'noto-sans-sc-5-wght-normal.woff2' },
+			],
+		},
+	];
+	await expect(
+		generateCSS('Noto Sans SC', faces, {
+			display: 'optional',
+			resolver: ({ source }) => `https://example.com/5.3.0/${source.filename}`,
+		}),
+	).toMatchFileSnapshot('./__snapshots__/css/faces-published-cjk.css');
+});
+
+it('preserves standalone WOFF, fixed slant and unrecognized axis faces', async () => {
+	await expect(
+		generateCSS('Inter', [
+			{
+				...latin,
+				sources: [{ format: 'woff', filename: 'inter-latin-400-normal.woff' }],
+			},
+		]),
+	).toMatchFileSnapshot('./__snapshots__/css/face-static-woff.css');
+	await expect(
+		generateCSS('TestFont', [
+			{
+				...variable,
+				weight: '300 600',
+				style: 'oblique 12deg',
+				axisKey: 'standard',
+				sources: [
+					{ format: 'woff2', filename: 'testfont-latin-standard-italic.woff2' },
+				],
+			},
+		]),
+	).toMatchFileSnapshot('./__snapshots__/css/face-variable-fixed-slant.css');
+	await expect(
+		generateCSS('Inter', [
+			{
+				...variable,
+				axisKey: 'none',
+				sources: [{ format: 'woff2', filename: 'no-axis.woff2' }],
+			},
+		]),
+	).toMatchFileSnapshot('./__snapshots__/css/face-variable-no-axis.css');
+});
+
+it('defaults to wght when the declared custom axis was not published', () => {
+	const assets = generateCSSAssets('Inter', [variable], {
+		variable: { CTRS: { min: 0, max: 100 }, wght },
+	});
+	expect(assets.map(({ filename }) => filename)).toEqual([
+		'wght.css',
+		'index.css',
+	]);
+	expect(assets[1].content).toBe(assets[0].content);
+});
+
+it('emits the correct legacy format and decimal slant', async () => {
+	await expect(
+		generateCSS(
+			'Inter',
+			[
+				{
+					...latin,
+					style: 'oblique 12.5deg',
+					sources: [{ format: 'ttf', filename: 'inter-latin-400-normal.ttf' }],
+				},
+			],
+			{ display: 'block' },
+		),
+	).toMatchFileSnapshot('./__snapshots__/css/face-static-ttf.css');
+});
+
+it('renders one combined preview stylesheet for each configuration', async () => {
+	const preview: FontConfig = {
+		...config,
+		styles: ['normal'],
+		formats: ['woff2', 'woff'],
+	};
+	const cjk: FontConfig = {
+		id: 'noto-sans-jp',
+		family: 'Noto Sans JP',
+		subsets: ['japanese'],
+		weights: [400],
+		styles: ['normal'],
+		formats: ['woff2'],
+		subsetSlices: {
+			japanese: [
+				{ id: 1, unicodeRange: 'U+3000-303F' },
+				{ id: 2, unicodeRange: 'U+3040-30FF' },
+			],
+		},
+	};
+	const recursive: FontConfig = {
+		...preview,
+		id: 'recursive',
+		family: 'Recursive',
+		weights: [300, 700],
+		formats: ['woff2'],
+		variable: { wght: { min: 300, max: 700 }, slnt: { min: -15, max: 0 } },
+	};
+	await expect(
+		generateCSS('Inter', resolveFontFaces(preview)),
+	).toMatchFileSnapshot(
+		'./__snapshots__/css/config-combined-multiple-formats.css',
+	);
+	await expect(
+		generateCSS('Noto Sans JP', resolveFontFaces(cjk)),
+	).toMatchFileSnapshot('./__snapshots__/css/config-combined-sliced.css');
+	await expect(
+		generateCSS('Recursive', resolveFontFaces(recursive)),
+	).toMatchFileSnapshot(
+		'./__snapshots__/css/config-combined-variable-axis-keys.css',
+	);
+});
+
+it('escapes family names and orders sources in regular and compact CSS', async () => {
 	const face: CSSFontFace = {
 		family: 'Example "Font"\\Name\n',
 		style: 'oblique -20deg 10deg',
@@ -87,885 +438,17 @@ describe('renderFontFaceRule', () => {
 			{ url: './font.otf', format: 'opentype' },
 		],
 	};
-
-	it('renders escaped family names and ordered sources in regular and compact CSS', async () => {
-		await expect(
-			renderFontFaceRule(face, { display: 'optional' }),
-		).toMatchFileSnapshot(resolve(snapshotDir, 'rule-escaped.css'));
-		await expect(
-			renderFontFaceRule(face, { display: 'optional', minify: true }),
-		).toMatchFileSnapshot(resolve(snapshotDir, 'rule-escaped.min.css'));
-	});
+	await expect(
+		renderFontFaceRule(face, { display: 'optional' }),
+	).toMatchFileSnapshot('./__snapshots__/css/rule-escaped.css');
+	await expect(
+		renderFontFaceRule(face, { display: 'optional', minify: true }),
+	).toMatchFileSnapshot('./__snapshots__/css/rule-escaped.min.css');
 });
 
-describe('generateCSS', () => {
-	it('preserves published CJK filenames and ranges without reconstructing slices', async () => {
-		const faces = [
-			variableFace({
-				subset: 'chinese-simplified',
-				sliceIndex: 4,
-				filename: 'noto-sans-sc-4-wght-normal.woff2',
-				unicodeRange: 'U+1F1E9-1F1F5',
-			}),
-			variableFace({
-				subset: 'chinese-simplified',
-				sliceIndex: 5,
-				filename: 'noto-sans-sc-5-wght-normal.woff2',
-				unicodeRange: 'U+FEE3,U+FEF3',
-			}),
-		] as const;
-		const css = generateCSS('Noto Sans SC', faces, {
-			display: 'optional',
-			resolver: ({ source }) => `https://example.com/5.3.0/${source.filename}`,
-		});
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'faces-published-cjk.css'),
-		);
-	});
-
-	it('preserves math coverage in both combined and package stylesheets', async () => {
-		const faces = [
-			staticFace({
-				subset: 'math',
-				weight: 400,
-				filename: 'noto-sans-math-400-normal.woff2',
-				unicodeRange: 'U+2190-2300',
-			}),
-		] as const;
-		const combined = generateCSS('Noto Sans Math', faces);
-		const assets = generateCSSAssets('Noto Sans Math', faces);
-
-		await expect(combined).toMatchFileSnapshot(
-			resolve(snapshotDir, 'faces-math.css'),
-		);
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-math.css'),
-		);
-		const unrestricted = generateCSS('Noto Sans Math', [
-			{ ...faces[0], unicodeRange: '' },
-		]);
-		await expect(unrestricted).toMatchFileSnapshot(
-			resolve(snapshotDir, 'faces-math-unrestricted.css'),
-		);
-	});
-});
-
-describe('generateCSS single faces', () => {
-	it('static font-face', async () => {
-		const css = generateCSS('Inter', [
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-400-normal.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static.css'),
-		);
-	});
-
-	it('static bold font-face', async () => {
-		const css = generateCSS('Inter', [
-			staticFace({
-				subset: 'latin',
-				weight: 700,
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-700-normal.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static-bold.css'),
-		);
-	});
-
-	it('static italic font-face', async () => {
-		const css = generateCSS('Inter', [
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				style: 'italic',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-400-italic.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static-italic.css'),
-		);
-	});
-
-	it('static oblique with decimal degrees', async () => {
-		const css = generateCSS('Inter', [
-			staticFace({
-				subset: 'latin-ext',
-				weight: 700,
-				style: 'oblique 12.5deg',
-				unicodeRange: 'U+0100-024F',
-				filename: 'inter-latin-ext-700-italic.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static-oblique-decimal.css'),
-		);
-	});
-
-	it('static oblique with integer degrees', async () => {
-		const css = generateCSS('Inter', [
-			staticFace({
-				subset: 'latin-ext',
-				weight: 700,
-				style: 'oblique 10deg',
-				unicodeRange: 'U+0100-024F',
-				filename: 'inter-latin-ext-700-italic.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static-oblique-integer.css'),
-		);
-	});
-
-	it('variable font-face with wght axis', async () => {
-		const css = generateCSS('Inter', [
-			variableFace({
-				subset: 'latin',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-wght-normal.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-variable-wght.css'),
-		);
-	});
-
-	it('variable font-face with width stretch', async () => {
-		const css = generateCSS('TestFont', [
-			variableFace({
-				subset: 'latin',
-				weight: '400',
-				axisKey: 'wdth',
-				stretch: '75% 125%',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'testfont-latin-wdth-normal.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-variable-stretch.css'),
-		);
-	});
-
-	it('variable font-face with fixed width value', async () => {
-		const css = generateCSS('TestFont', [
-			variableFace({
-				subset: 'latin',
-				weight: '400',
-				axisKey: 'wdth',
-				stretch: '100%',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'testfont-latin-wdth-normal.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-variable-fixed-width.css'),
-		);
-	});
-
-	it('variable font-face with slant axis and oblique style', async () => {
-		const css = generateCSS('TestFont', [
-			variableFace({
-				subset: 'latin',
-				weight: '400 700',
-				style: 'oblique 0deg 15deg',
-				axisKey: 'standard',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'testfont-latin-standard-italic.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-variable-slant.css'),
-		);
-	});
-
-	it('sliced subset with slice index', async () => {
-		const css = generateCSS('Inter', [
-			variableFace({
-				subset: 'japanese',
-				weight: '300 800',
-				unicodeRange: 'U+3041-3042',
-				filename: 'inter-japanese-variable-1.woff2',
-				sliceIndex: 1,
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-variable-sliced.css'),
-		);
-	});
-
-	it('resolver overrides url', async () => {
-		const css = generateCSS(
-			'Inter',
-			[
-				staticFace({
-					subset: 'latin',
-					weight: 400,
-					unicodeRange: 'U+0000-00FF',
-					filename: 'inter-latin-400-normal.woff2',
-				}),
-			],
-			{
-				resolver: ({ source }) =>
-					`https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/${source.filename}`,
-			},
-		);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static-resolver.css'),
-		);
-	});
-
-	it('custom display value', async () => {
-		const css = generateCSS(
-			'Inter',
-			[
-				staticFace({
-					subset: 'latin',
-					weight: 400,
-					unicodeRange: 'U+0000-00FF',
-					filename: 'inter-latin-400-normal.woff2',
-				}),
-			],
-			{ display: 'block' },
-		);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static-display-block.css'),
-		);
-	});
-
-	it('omits unicode-range when empty', async () => {
-		const css = generateCSS('Inter', [
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				filename: 'inter-latin-400-normal.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static-no-unicode-range.css'),
-		);
-	});
-
-	it('does not double-append Variable to family name', async () => {
-		const css = generateCSS('Inter Variable', [
-			variableFace({
-				subset: 'latin',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-wght-normal.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-variable-already-named.css'),
-		);
-	});
-
-	it('woff format detection', async () => {
-		const css = generateCSS('Inter', [
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				format: 'woff',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-400-normal.woff',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static-woff.css'),
-		);
-	});
-
-	it('ttf format detection', async () => {
-		const css = generateCSS('Inter', [
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				format: 'ttf',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-400-normal.ttf',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-static-ttf.css'),
-		);
-	});
-
-	it('variable font-face with fixed slant value', async () => {
-		const css = generateCSS('TestFont', [
-			variableFace({
-				subset: 'latin',
-				weight: '300 600',
-				style: 'oblique 12deg',
-				axisKey: 'standard',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'testfont-latin-standard-italic.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-variable-fixed-slant.css'),
-		);
-	});
-
-	it('variable font-face with slant axis only', async () => {
-		const css = generateCSS('TestFont', [
-			variableFace({
-				subset: 'latin',
-				weight: '400',
-				style: 'oblique 10deg 10deg',
-				axisKey: 'slnt',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'testfont-latin-slnt-italic.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-variable-slant-only.css'),
-		);
-	});
-
-	it('variable font-face with no recognized axis', async () => {
-		const css = generateCSS('Inter', [
-			variableFace({
-				subset: 'latin',
-				weight: '100 900',
-				axisKey: 'none',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'no-axis.woff2',
-			}),
-		]);
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'face-variable-no-axis.css'),
-		);
-	});
-
-	it('throws when no backing source is provided', () => {
-		expect(() =>
-			generateCSS('Inter', [
-				{
-					subset: 'latin',
-					weight: 400,
-					style: 'normal',
-					isVariable: false,
-					unicodeRange: '',
-					sources: [],
-					sliceIndex: 0,
-				},
-			]),
-		).toThrow('renderFontFace requires at least one source');
-	});
-});
-
-// ---------------------------------------------------------------------------
-// generateCSSAssets — grouped file output snapshots
-// ---------------------------------------------------------------------------
-
-describe('generateCSSAssets', () => {
-	it('publishes the default for oblique-only faces', async () => {
-		const assets = generateCSSAssets('Oblique', [
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				style: 'oblique 12deg',
-				filename: 'oblique.woff2',
-			}),
-		]);
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-static-oblique-only.css'),
-		);
-	});
-
-	it('ignores the implicit italic axis when selecting the default bundle', async () => {
-		const config: FontConfig = {
-			family: 'Example',
-			weights: [400],
-			styles: ['normal', 'italic'],
-			subsets: ['latin'],
-			unicodeRange: { latin: 'U+0000-00FF' },
-			variable: { wght: { min: 100, max: 900 }, ital: { min: 0, max: 1 } },
-		};
-		const assets = generateCSSAssets(config.family, resolveFontFaces(config), {
-			variable: config.variable,
-		});
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-variable-ital-axis.css'),
-		);
-	});
-
-	it('static: two subsets, two weights, two styles', async () => {
-		const variants: FontFace[] = ['latin', 'latin-ext'].flatMap((subset) => {
-			const ur = subset === 'latin' ? 'U+0000-00FF' : 'U+0100-024F';
-			return [400, 700].flatMap((weight) =>
-				(['normal', 'italic'] as const).map((style) =>
-					staticFace({
-						subset,
-						weight,
-						style,
-						unicodeRange: ur,
-						filename: `inter-${subset}-${weight}-${style}.woff2`,
-					}),
-				),
-			);
-		});
-
-		const assets = generateCSSAssets('Inter', variants);
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-static-full.css'),
-		);
-	});
-
-	it('returns no assets when no faces are provided', () => {
-		expect(generateCSSAssets('Inter', [])).toEqual([]);
-	});
-
-	it('static: asymmetric variants (400+400i+700, no 700i)', async () => {
-		const variants: FontFace[] = [
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-400-normal.woff2',
-			}),
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				style: 'italic',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-400-italic.woff2',
-			}),
-			staticFace({
-				subset: 'latin',
-				weight: 700,
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-700-normal.woff2',
-			}),
-		];
-
-		const assets = generateCSSAssets('Inter', variants);
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-static-asymmetric.css'),
-		);
-	});
-
-	it('static: italic-only font falls back for index.css', async () => {
-		const variants: FontFace[] = [
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				style: 'italic',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-400-italic.woff2',
-			}),
-		];
-
-		const assets = generateCSSAssets('Inter', variants);
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-static-italic-only.css'),
-		);
-	});
-
-	it('static: index.css prefers the closest normal face over italic fallback', async () => {
-		const variants: FontFace[] = [
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				style: 'italic',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-400-italic.woff2',
-			}),
-			staticFace({
-				subset: 'latin',
-				weight: 700,
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-700-normal.woff2',
-			}),
-		];
-
-		const assets = generateCSSAssets('Inter', variants);
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-static-normal-fallback.css'),
-		);
-	});
-
-	it('variable: wght axis, normal + italic', async () => {
-		const variants: FontFace[] = [
-			variableFace({
-				subset: 'latin',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-wght-normal.woff2',
-			}),
-			variableFace({
-				subset: 'latin',
-				style: 'italic',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-wght-italic.woff2',
-			}),
-		];
-
-		const assets = generateCSSAssets('Inter', variants, {
-			variable: { wght: { min: 100, max: 900 } },
-		});
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-variable-wght.css'),
-		);
-	});
-
-	it('variable: italic-only font falls back for index.css', async () => {
-		const variants: FontFace[] = [
-			variableFace({
-				subset: 'latin',
-				style: 'italic',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'inter-latin-wght-italic.woff2',
-			}),
-		];
-
-		const assets = generateCSSAssets('Inter', variants, {
-			variable: { wght: { min: 100, max: 900 } },
-		});
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-variable-italic-only.css'),
-		);
-	});
-
-	it('variable: sliced subsets with multiple indices', async () => {
-		const variants: FontFace[] = [
-			variableFace({
-				subset: 'japanese',
-				weight: '300 800',
-				unicodeRange: 'U+3041-3042',
-				filename: 'inter-japanese-wght-normal-1.woff2',
-				sliceIndex: 1,
-			}),
-			variableFace({
-				subset: 'japanese',
-				weight: '300 800',
-				unicodeRange: 'U+3044-3045',
-				filename: 'inter-japanese-wght-normal-2.woff2',
-				sliceIndex: 2,
-			}),
-		];
-
-		const assets = generateCSSAssets('Inter', variants, {
-			variable: { wght: { min: 300, max: 800 } },
-		});
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-variable-sliced.css'),
-		);
-	});
-
-	it('variable: width axis with stretch', async () => {
-		const variants: FontFace[] = [
-			variableFace({
-				subset: 'latin',
-				weight: '400',
-				axisKey: 'wdth',
-				stretch: '75% 125%',
-				unicodeRange: 'U+0000-00FF',
-				filename: 'testfont-latin-wdth-normal.woff2',
-			}),
-		];
-
-		const assets = generateCSSAssets('TestFont', variants, {
-			variable: { wdth: { min: 75, max: 125 } },
-		});
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-variable-wdth.css'),
-		);
-	});
-
-	it('variable: multiple formats (woff2 + woff)', async () => {
-		const variants: FontFace[] = [
-			variableFace({
-				subset: 'latin',
-				weight: '400 600',
-				unicodeRange: 'U+0000-00FF',
-				sources: [
-					{
-						format: 'woff2',
-						filename: 'inter-latin-wght-normal.woff2',
-					},
-					{
-						format: 'woff',
-						filename: 'inter-latin-wght-normal.woff',
-					},
-				],
-			}),
-		];
-
-		const assets = generateCSSAssets('Inter', variants, {
-			variable: { wght: { min: 400, max: 600 } },
-		});
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-variable-multiple-formats.css'),
-		);
-	});
-
-	it('static: comprehensive (multi-subset, sliced, multi-format)', async () => {
-		const variants: FontFace[] = [
-			// latin with woff2 + woff
-			staticFace({
-				subset: 'latin',
-				weight: 400,
-				unicodeRange: 'U+0000-00FF',
-				sources: [
-					{
-						format: 'woff2',
-						filename: 'inter-latin-400-normal.woff2',
-					},
-					{
-						format: 'woff',
-						filename: 'inter-latin-400-normal.woff',
-					},
-				],
-			}),
-			// latin-ext with woff2 only
-			staticFace({
-				subset: 'latin-ext',
-				weight: 400,
-				unicodeRange: 'U+0100-024F',
-				filename: 'inter-latin-ext-400-normal.woff2',
-			}),
-			// japanese sliced subsets
-			staticFace({
-				subset: 'japanese',
-				weight: 400,
-				unicodeRange: 'U+3041-3042',
-				filename: 'inter-japanese-400-normal-1.woff2',
-				sliceIndex: 1,
-			}),
-			staticFace({
-				subset: 'japanese',
-				weight: 400,
-				unicodeRange: 'U+3044-3045',
-				filename: 'inter-japanese-400-normal-2.woff2',
-				sliceIndex: 2,
-			}),
-		];
-
-		const assets = generateCSSAssets('Inter', variants);
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-static-comprehensive.css'),
-		);
-	});
-
-	it('variable: comprehensive (multi-subset, mixed axes, sliced)', async () => {
-		const variants: FontFace[] = [
-			// latin — wght normal (woff2 + woff)
-			variableFace({
-				subset: 'latin',
-				weight: '100 900',
-				unicodeRange: 'U+0000-00FF',
-				sources: [
-					{
-						format: 'woff2',
-						filename: 'inter-latin-wght-normal.woff2',
-					},
-					{
-						format: 'woff',
-						filename: 'inter-latin-wght-normal.woff',
-					},
-				],
-			}),
-			// latin-ext — slnt italic
-			variableFace({
-				subset: 'latin-ext',
-				weight: '400',
-				style: 'oblique 10deg 10deg',
-				axisKey: 'slnt',
-				unicodeRange: 'U+0100-024F',
-				filename: 'inter-latin-ext-slnt-italic.woff2',
-			}),
-			// japanese — wght normal, sliced
-			variableFace({
-				subset: 'japanese',
-				weight: '300 800',
-				unicodeRange: 'U+3041-3042',
-				filename: 'inter-japanese-wght-normal-1.woff2',
-				sliceIndex: 1,
-			}),
-			variableFace({
-				subset: 'japanese',
-				weight: '300 800',
-				unicodeRange: 'U+3044-3045',
-				filename: 'inter-japanese-wght-normal-2.woff2',
-				sliceIndex: 2,
-			}),
-		];
-
-		const assets = generateCSSAssets('Inter', variants, {
-			variable: { wght: { min: 100, max: 900 } },
-		});
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'grouped-variable-comprehensive.css'),
-		);
-	});
-});
-
-// ---------------------------------------------------------------------------
-// Config planning and CSS rendering
-// ---------------------------------------------------------------------------
-
-describe('config-based CSS generation', () => {
-	it('static config expands correctly', async () => {
-		const config: FontConfig = {
-			id: 'inter',
-			family: 'Inter',
-			subsets: ['latin', 'latin-ext'],
-			weights: [400, 700],
-			styles: ['normal', 'italic'],
-			unicodeRange: {
-				latin: 'U+0000-00FF',
-				'latin-ext': 'U+0100-024F',
-			},
-		};
-		const assets = generateCSSAssets(config.family, resolveFontFaces(config), {
-			variable: config.variable,
-		});
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'config-static.css'),
-		);
-	});
-
-	it('variable config expands correctly', async () => {
-		const config: FontConfig = {
-			id: 'inter',
-			family: 'Inter',
-			subsets: ['latin'],
-			weights: [],
-			styles: ['normal', 'italic'],
-			unicodeRange: { latin: 'U+0000-00FF' },
-			variable: {
-				wght: { min: 100, max: 900 },
-			},
-		};
-		const assets = generateCSSAssets(config.family, resolveFontFaces(config), {
-			variable: config.variable,
-		});
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'config-variable.css'),
-		);
-	});
-
-	it('variable config can emit multiple published axis keys', async () => {
-		const config: FontConfig = {
-			id: 'recursive',
-			family: 'Recursive',
-			subsets: ['latin'],
-			weights: [300, 700],
-			styles: ['normal', 'italic'],
-			unicodeRange: { latin: 'U+0000-00FF' },
-			variable: {
-				MONO: { min: 0, max: 1 },
-				wght: { min: 300, max: 700 },
-				slnt: { min: -15, max: 0 },
-			},
-		};
-		const assets = generateCSSAssets(
-			config.family,
-			resolveFontFaces(config, ['MONO', 'standard', 'full']),
-			{ variable: config.variable },
-		);
-
-		await expect(serialiseAssets(assets)).toMatchFileSnapshot(
-			resolve(snapshotDir, 'config-variable-axis-keys.css'),
-		);
-	});
-});
-
-describe('preview stylesheet rendering', () => {
-	it('renders one deduplicated stylesheet for preview callers', async () => {
-		const config: FontConfig = {
-			id: 'inter',
-			family: 'Inter',
-			subsets: ['latin'],
-			weights: [400],
-			styles: ['normal'],
-			unicodeRange: { latin: 'U+0000-00FF' },
-			formats: ['woff2', 'woff'],
-		};
-		const css = generateCSS(config.family, resolveFontFaces(config));
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'config-combined-multiple-formats.css'),
-		);
-	});
-
-	it('renders registry-defined subset slices with their published filenames', async () => {
-		const config: FontConfig = {
-			id: 'noto-sans-jp',
-			family: 'Noto Sans JP',
-			subsets: ['japanese'],
-			weights: [400],
-			styles: ['normal'],
-			formats: ['woff2'],
-			subsetSlices: {
-				japanese: [
-					{ id: 1, unicodeRange: 'U+3000-303F' },
-					{ id: 2, unicodeRange: 'U+3040-30FF' },
-				],
-			},
-		};
-		const css = generateCSS(config.family, resolveFontFaces(config));
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'config-combined-sliced.css'),
-		);
-	});
-
-	it('uses every published variable axis key in one combined stylesheet by default', async () => {
-		const config: FontConfig = {
-			id: 'recursive',
-			family: 'Recursive',
-			subsets: ['latin'],
-			weights: [300, 700],
-			styles: ['normal'],
-			unicodeRange: { latin: 'U+0000-00FF' },
-			formats: ['woff2'],
-			variable: {
-				wght: { min: 300, max: 700 },
-				slnt: { min: -15, max: 0 },
-			},
-		};
-		const css = generateCSS(config.family, resolveFontFaces(config));
-
-		await expect(css).toMatchFileSnapshot(
-			resolve(snapshotDir, 'config-combined-variable-axis-keys.css'),
-		);
-	});
+it('distinguishes empty input from a face with no font file', () => {
+	expect(generateCSSAssets('Inter', [])).toEqual([]);
+	expect(() => generateCSS('Inter', [{ ...latin, sources: [] }])).toThrow(
+		'renderFontFace requires at least one source',
+	);
 });

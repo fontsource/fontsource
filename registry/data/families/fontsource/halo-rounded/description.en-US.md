@@ -1,0 +1,1 @@
+Catherine Bellot softened the ends of the strokes in Halo Rounded to give short words a friendly outline. The letters move from Light to Bold, letting the rounded shapes carry more weight on packaging and in headlines.

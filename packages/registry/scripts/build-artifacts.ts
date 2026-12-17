@@ -1,0 +1,27 @@
+import { parseArgs } from 'node:util';
+
+import { buildArtifacts } from '../src/build-artifacts.ts';
+
+const { values, positionals } = parseArgs({
+	allowPositionals: true,
+	options: {
+		inputs: { type: 'string' },
+		out: { type: 'string' },
+		revision: { type: 'string' },
+		repair: { type: 'boolean' },
+		stage: { type: 'string' },
+		base: { type: 'string' },
+	},
+});
+const { revision, stage, base, repair, inputs, out } = values;
+if (repair && revision && !stage && !base && !inputs && !out) {
+	await buildArtifacts(positionals, { revision, repair });
+} else if (stage && revision && !repair && !inputs && !out) {
+	await buildArtifacts(positionals, { revision, stage, base });
+} else if (inputs && out && !repair && !stage && !base) {
+	await buildArtifacts(positionals, { revision, inputs, out });
+} else {
+	throw new Error(
+		'Specify --inputs and --out, --revision and --stage [--base], or --revision and --repair',
+	);
+}

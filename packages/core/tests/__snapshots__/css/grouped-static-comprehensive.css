@@ -70,6 +70,22 @@
   src: url(./files/inter-latin-ext-400-normal.woff2) format(woff2);
   unicode-range: U+0100-024F;
 }
+/* japanese.css */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/japanese.woff2) format(woff2);
+}
+/* japanese-400.css */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/japanese.woff2) format(woff2);
+}
 /* index.css */
 @font-face {
   font-family: 'Inter';

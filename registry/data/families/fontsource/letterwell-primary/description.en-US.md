@@ -1,0 +1,1 @@
+Letterwell Primary adds small exit strokes to familiar print letters. The tails on letters such as a, d and n point towards the next letter as children move from separate printed shapes towards joined handwriting.

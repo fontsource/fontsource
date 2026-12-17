@@ -1,0 +1,1 @@
+Arclight traces each letter with a single line made of circular arcs and straight segments. The stroke grows thicker from Light to Bold while the joins and ends stay round, like the bends of a neon tube.

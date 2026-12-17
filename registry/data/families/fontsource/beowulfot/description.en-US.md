@@ -1,0 +1,1 @@
+BeowulfOT follows the first scribe of the Beowulf manuscript, written around the year 1000. The default letters suit modern readers; the hist or ss16 feature switches to shapes closer to the manuscript.

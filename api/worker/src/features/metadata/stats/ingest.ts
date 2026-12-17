@@ -1,7 +1,8 @@
+import type { PublishedPackages } from '@fontsource-utils/registry/published-packages';
+
 import { logger } from '../../../../../shared/logger.ts';
-import type { PublishedPackages } from '../../../../../shared/published-packages.ts';
 import { KV_KEYS } from '../../../constants.ts';
-import { refreshPublishedPackages } from '../refresh.ts';
+import { fetchPublishedPackages } from '../refresh.ts';
 import {
 	fetchJsDelivrDownloads,
 	fetchNpmDownloads,
@@ -141,7 +142,7 @@ export const scheduleStatsRefresh = async (env: Env): Promise<void> => {
 	const packages =
 		(await env.METADATA.get<PublishedPackages>(KV_KEYS.publishedPackages, {
 			type: 'json',
-		})) ?? (await refreshPublishedPackages(env));
+		})) ?? (await fetchPublishedPackages());
 	await seedStatsPackages(env, packages);
 	const packageNames = await getStatsPackageNamesToRefresh(env);
 

@@ -1,8 +1,8 @@
 import type { Context } from 'hono';
 
 import type { AppEnv } from '../../../env.ts';
-import { notFound } from '../../../utils/errors.ts';
-import { getVariableCatalog } from '../store.ts';
+import { getPublishedPackages, getVariableCatalog } from '../store.ts';
+import { readLegacyVariablePackage } from './legacy.ts';
 
 /**
  * Lists the variable metadata index.
@@ -18,12 +18,10 @@ export const getVariableFont = async (
 	c: Context<AppEnv>,
 	id: string,
 ): Promise<Response> => {
-	const variableCatalog = await getVariableCatalog(c);
-	const item = variableCatalog[id];
-
-	if (!item) {
-		throw notFound(`Not Found. Variable metadata for ${id} not found.`);
+	const item = (await getVariableCatalog(c))[id];
+	if (item) {
+		return c.json(item, 200);
 	}
-
-	return c.json(item, 200);
+	const version = (await getPublishedPackages(c))[id]?.variable;
+	return c.json(await readLegacyVariablePackage(id, version), 200);
 };

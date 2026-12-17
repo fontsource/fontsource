@@ -1,0 +1,1 @@
+Lavasciuga recalls the rounded lettering above Italian shops in the 1980s and 1990s. Luca Bessi Aristei brought the letters to a common height, giving a line of type the compact silhouette of a storefront sign.

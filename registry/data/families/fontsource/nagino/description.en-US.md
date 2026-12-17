@@ -1,0 +1,1 @@
+Nagino draws on handwritten Japanese signs and posters from the Meiji through early Shōwa eras. Amazusa Rei introduced circular shapes inspired by bubbles and ship portholes into the rounded forms of Zen Maru Gothic.

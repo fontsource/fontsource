@@ -1,0 +1,1 @@
+Darn Text keeps the broad proportions of Darn Display but simplifies the stitching for smaller lettering. Shravanpuri Goswami drew Regular and Bold for the words that need to stay legible below an embroidered game title.

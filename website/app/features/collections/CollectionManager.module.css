@@ -30,19 +30,6 @@
 	color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
 }
 
-.count {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 24px;
-	height: 24px;
-	padding-inline: 7px;
-	color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
-	font-variant-numeric: tabular-nums;
-	background-color: light-dark(var(--mantine-color-purpleHover-0), var(--mantine-color-purpleHover-2));
-	border-radius: 999px;
-}
-
 .controls {
 	padding-bottom: 12px;
 	border-bottom: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
@@ -90,13 +77,54 @@
 }
 
 .name {
+	display: block;
+	max-width: 100%;
+	font-weight: 600;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
+.row[data-deleting] .name {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+button.name {
+	padding: 0;
+	border: none;
+	background: none;
+	color: inherit;
+	font-size: inherit;
+	font-family: inherit;
+	min-height: 32px;
+	text-align: start;
+	cursor: pointer;
+	&:hover,
+	&:focus-visible {
+		color: var(--mantine-color-anchor);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+}
+
+.total {
+	font-variant-numeric: tabular-nums;
+}
+
 .actions {
 	justify-self: end;
+}
+
+@media (pointer: coarse) {
+	button.name,
+	.actions button {
+		min-height: 44px;
+	}
+
+	.actions button {
+		min-width: 44px;
+	}
 }
 
 @media (max-width: 48em) {
@@ -129,10 +157,21 @@
 
 	.row {
 		grid-template-columns: 24px minmax(0, 1fr) auto;
-		gap: 8px;
+		gap: 0 8px;
 	}
 
-	.row > :nth-child(3) {
+	.row[data-deleting] {
+		.details {
+			grid-column: 2 / -1;
+		}
+
+		.actions {
+			grid-column: 2 / -1;
+			grid-row: 3;
+		}
+	}
+
+	.total {
 		grid-column: 2;
 	}
 

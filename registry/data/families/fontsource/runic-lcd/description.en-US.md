@@ -1,0 +1,1 @@
+Göran Lindqvist draws each rune by lighting up a selection of 55 segments and five dots on a four-by-four grid. Type Latin letters to spell out words in medieval Swedish runes, or use the Unicode Runic characters directly. Every style occupies the same cell, so switching to bold or italic keeps the display aligned.

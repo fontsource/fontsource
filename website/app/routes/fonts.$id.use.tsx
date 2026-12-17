@@ -3,7 +3,7 @@ import type {
 	MetaFunction,
 	ShouldRevalidateFunctionArgs,
 } from 'react-router';
-import { data, useLoaderData } from 'react-router';
+import { data, redirectDocument, useLoaderData } from 'react-router';
 import invariant from 'tiny-invariant';
 
 import { FamilyPageShell } from '@/components/font-page/FamilyPageShell';
@@ -12,10 +12,26 @@ import { cacheHeaders } from '@/utils/cache';
 import { loadFontUsePage } from '@/utils/font-page.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
 
-export const loader = async ({ params, request }: LoaderFunctionArgs) => {
+export const loader = async ({ params, request, url }: LoaderFunctionArgs) => {
 	const { id } = params;
 	invariant(id, 'Missing font ID!');
 	const base = await loadFontUsePage(id, request.signal);
+
+	// Older tabs require registry, axis and slice data to render the install page.
+	// Load the new document instead of letting those clients guess font URLs.
+	if (new URL(request.url).pathname.endsWith('.data')) {
+		const characters = base.registry?.distribution.characters;
+		const sliced = characters?.type === 'subsets' && characters.slicing;
+		if (
+			!base.registry ||
+			(base.packages.variable && !base.variable) ||
+			(sliced && Object.values(base.packages).some((pkg) => pkg?.legacy))
+		) {
+			throw redirectDocument(
+				`/fonts/${encodeURIComponent(id)}/use${url.search}`,
+			);
+		}
+	}
 
 	return data(base, { headers: cacheHeaders.short });
 };
@@ -48,17 +64,11 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function UsePage() {
-	const { metadata, variable, packages, registry } =
-		useLoaderData<typeof loader>();
+	const { metadata, packages, registry } = useLoaderData<typeof loader>();
 
 	return (
 		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="use">
-			<FamilyUse
-				key={metadata.id}
-				variable={variable}
-				packages={packages}
-				registry={registry}
-			/>
+			<FamilyUse key={metadata.id} packages={packages} registry={registry} />
 		</FamilyPageShell>
 	);
 }

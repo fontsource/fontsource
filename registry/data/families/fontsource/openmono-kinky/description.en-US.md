@@ -1,0 +1,1 @@
+OpenMono Kinky swaps in alternate drawings for ten letters and the digit zero, including a loop on the k and a sweeping tail on the y. The advances and programming ligatures match OpenMono, so changing families leaves the code aligned.

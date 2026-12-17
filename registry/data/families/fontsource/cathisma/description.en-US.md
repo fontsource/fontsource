@@ -1,0 +1,1 @@
+Cathisma reproduces the decorative Cyrillic titles found in Russian Orthodox service books from the late nineteenth century onward. Aleksandr Andreev adapted Vlad Dorosh’s Kathisma UCS lettering for Unicode.
