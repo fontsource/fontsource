@@ -98,7 +98,6 @@ export function CatalogSearchPage() {
 				searchClient={instantSearchClient}
 				indexName={DEFAULT_SEARCH_INDEX}
 				routing={routing(serverUrl, state$, discovery, navigateSearch)}
-				future={{ preserveSharedStateOnUnmount: true }}
 			>
 				<Configure {...catalogSearchParameters} />
 				{discovery && (

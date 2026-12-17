@@ -1,7 +1,8 @@
-import type { UiState } from 'instantsearch.js';
-import { history } from 'instantsearch.js/es/lib/routers';
-import type { BrowserHistoryArgs } from 'instantsearch.js/es/lib/routers/history';
-import type { RouterProps } from 'instantsearch.js/es/middlewares';
+import {
+	historyRouter,
+	type RouterProps,
+	type UiState,
+} from 'instantsearch-core';
 import type { InstantSearchServerState } from 'react-instantsearch';
 
 import type { SearchFacets } from '@/features/discovery/Dropdowns';
@@ -91,12 +92,11 @@ const routing = (
 ): RouterProps<UiState, SearchRouteState> => {
 	const indexName = DEFAULT_SEARCH_INDEX;
 	return {
-		router: history({
-			getLocation: () => {
-				return typeof window === 'undefined'
-					? (new URL(serverUrl) as unknown as Location)
-					: window.location;
-			},
+		router: historyRouter<SearchRouteState>({
+			getCurrentURL: () =>
+				new URL(
+					typeof window === 'undefined' ? serverUrl : window.location.href,
+				),
 			createURL: ({ qsModule, routeState }) => {
 				const query = qsModule.stringify(routeState);
 				if (discovery && query === qsModule.stringify(discovery.routeState)) {
@@ -105,18 +105,17 @@ const routing = (
 
 				return query ? `/?${query}` : '/';
 			},
-			parseURL: ({ qsModule, location }) => {
-				const routeState = qsModule.parse(location.search.slice(1), {
-					arrayLimit: 99,
-				}) as SearchRouteState;
+			parseURL: ({ qsModule, currentURL }) => {
+				const routeState = qsModule.parse(
+					currentURL.search.slice(1),
+				) as SearchRouteState;
 
 				return discovery
 					? { ...discovery.routeState, ...routeState }
 					: routeState;
 			},
 			...(navigate ? { push: (url: string) => void navigate(url) } : {}),
-			cleanUrlOnDispose: false,
-		} satisfies Partial<BrowserHistoryArgs<SearchRouteState>>),
+		}),
 		stateMapping: {
 			stateToRoute(uiState) {
 				const index = uiState[indexName];
