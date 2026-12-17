@@ -15,6 +15,10 @@
 			"entry": ["tests/*.test.ts"],
 			"ignoreIssues": { "src/generated/**": ["exports", "types"] }
 		},
+		"packages/cli": {
+			// Bundled registry code imports unicode-set at runtime in the submission chunk.
+			"ignoreDependencies": ["@ayuhito/unicode-set"]
+		},
 		"packages/core": {
 			"entry": ["src/index.{ts,tsx}", "tests/**/*.test.ts"]
 		},
