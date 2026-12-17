@@ -6,7 +6,9 @@ import { cacheHeaders } from '@/utils/cache';
 
 const client = createClient({
 	fetch: (input, init) =>
-		import.meta.env.DEV ? fetch(input, init) : env.API.fetch(input, init),
+		import.meta.env.DEV || !env.API
+			? fetch(input, init)
+			: env.API.fetch(input, init),
 });
 
 client.interceptors.error.use((error) => {
