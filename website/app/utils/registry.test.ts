@@ -7,6 +7,11 @@ import { describe, expect, it } from 'vitest';
 
 import { getSupportedRegistryPreviewText } from './language/language';
 import {
+	aboutLanguages,
+	previewLanguages,
+	withShortSample,
+} from './language/payload.server';
+import {
 	findUnmappedCharacters,
 	getRegistryCharacterGroups,
 	getRegistrySourcePreviewStyle,
@@ -191,19 +196,78 @@ describe('registry preview language', () => {
 		primaryScript: 'Jpan',
 	};
 
-	it('uses the supported script even when the package defaults to Latin', () => {
+	it('keeps search labels but only sends short samples to catalog and about pages', () => {
+		expect(languages.map(withShortSample)).toEqual([
+			languages[0],
+			{ ...languages[1], sampleText: { short: '美しい日本語' } },
+		]);
+		expect(aboutLanguages(languages, japaneseFamily)).toEqual([
+			{
+				id: 'ain_Kana',
+				language: 'ain',
+				script: 'Kana',
+				direction: 'ltr',
+				name: 'Ainu',
+			},
+			{ ...languages[1], sampleText: { short: '美しい日本語' } },
+		]);
+	});
+
+	it('keeps handoff labels and only removes unusable samples for a single source', () => {
+		const handoff = {
+			id: 'ar_Arab',
+			language: 'ar',
+			name: 'Arabic',
+			script: 'Arab',
+			direction: 'rtl',
+		} as const;
+		const supported = {
+			id: 'en_Latn',
+			language: 'en',
+			name: 'English',
+			script: 'Latn',
+			sampleText: { short: 'A', long: 'A日' },
+		};
+		const catalog = [handoff, supported, ...languages];
+		const font = { ...family, languages: [handoff.id] };
+		const single = {
+			...font,
+			sources: [source('variable-standard', 'variable', 400)],
+		};
+		expect(previewLanguages(catalog, single, capabilities)).toEqual([
+			handoff,
+			supported,
+		]);
+		expect(previewLanguages(catalog, font, capabilities)).toEqual(catalog);
 		expect(
 			getSupportedRegistryPreviewText(
-				{ ...japaneseFamily, defSubset: 'latin' },
+				{ ...single, defSubset: 'latin', sampleText: supported.sampleText },
 				'long',
-				languages,
-				{
-					...capabilities,
-					unicodeRange: 'U+65E5, U+672C, U+7F8E, U+8A9E, U+3044, U+3057',
-				},
+				catalog,
+				capabilities,
 			),
-		).toBe('美しい日本語');
+		).toBe('A');
 	});
+
+	it.each([{ languages: japaneseFamily.languages }, { languages: [] }])(
+		'uses the supported script instead of the Latin default when membership is $languages',
+		({ languages: membership }) => {
+			const font = {
+				...japaneseFamily,
+				defSubset: 'latin',
+				languages: membership,
+				sources: [source('variable-standard', 'variable', 400)],
+			};
+			const coverage = {
+				...capabilities,
+				unicodeRange: 'U+65E5, U+672C, U+7F8E, U+8A9E, U+3044, U+3057',
+			};
+			const payload = previewLanguages(languages, font, coverage);
+			expect(
+				getSupportedRegistryPreviewText(font, 'long', payload, coverage),
+			).toBe('美しい日本語');
+		},
+	);
 
 	it('uses mapped symbols instead of an English default for an unmapped script', () => {
 		expect(

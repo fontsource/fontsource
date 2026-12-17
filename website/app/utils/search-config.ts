@@ -77,7 +77,6 @@ const createPageSearchState = (
 	const state = createSearchState();
 	const subset = discovery?.routeState.subsets;
 	if (subset) {
-		state.language = subset;
 		state.preview.presetValue = getPreviewText(subset);
 	}
 

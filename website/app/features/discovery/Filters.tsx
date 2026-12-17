@@ -22,6 +22,7 @@ import {
 import classes from './Filters.module.css';
 import type { SearchState } from './observables';
 import { PreviewSelector } from './PreviewTextInput';
+import { selectedLanguages } from './preview';
 import { SearchBar } from './SearchTextInput';
 import { SizeSlider } from './SizeSlider';
 
@@ -83,7 +84,13 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 			<Configure filters={collectionFilter} />
 			<div className={classes.controls}>
 				<SearchBar query={query} onSearch={search} />
-				<PreviewSelector state$={state$} />
+				<PreviewSelector
+					state$={state$}
+					languages={selectedLanguages(
+						languages,
+						indexUiState.refinementList?.languageIds,
+					)}
+				/>
 				<SizeSlider state$={state$} />
 			</div>
 			<Box className={classes.filters}>

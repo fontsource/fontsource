@@ -94,9 +94,9 @@ const FontCard = ({
 			loadRegistryCardFont(font.id, fallbackFamily, signal),
 	});
 
-	const sampleLanguage =
-		languages?.find((language) => language.id === previewLanguageId) ??
-		getRecommendedPreviewLanguage(font, languages ?? []);
+	const sampleLanguage = selectedPreviewText
+		? languages?.find((language) => language.id === previewLanguageId)
+		: getRecommendedPreviewLanguage(font, languages ?? []);
 	const fontFamily =
 		previewStatus === 'fallback-ready'
 			? getFontFamilyStack({ ...font, family: fallbackFamily }, false, font)
@@ -188,7 +188,7 @@ export function FontCardView({
 							loading={previewStatus === 'loading'}
 						>
 							<Text
-								dir={sampleLanguage?.direction}
+								dir={sampleLanguage?.direction ?? 'auto'}
 								lang={getPreviewLanguageTag(sampleLanguage)}
 								fz={size}
 								mih={layout === 'grid' ? previewHeight : undefined}

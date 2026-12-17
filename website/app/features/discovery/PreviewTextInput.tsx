@@ -1,67 +1,73 @@
+import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
 import { observer, useValue } from '@legendapp/state/react';
-import type { DividerProps } from '@mantine/core';
-import {
-	Button,
-	Group,
-	Divider as MantineDivider,
-	Menu,
-	TextInput,
-} from '@mantine/core';
+import { Button, Group, Menu, TextInput } from '@mantine/core';
 import { type ChangeEvent, Fragment } from 'react';
 
 import { IconCaret } from '@/components/icons';
 import { previewText } from '@/utils/preview-text';
 import type { SearchState } from './observables';
 import classes from './PreviewTextInput.module.css';
+import { catalogPreview, localeSamples } from './preview';
 
 interface PreviewProps {
 	state$: SearchState;
+	languages?: ListRegistryLanguagesResponse;
 }
 
-const PreviewMenuDivider = ({ label, ...others }: DividerProps) => {
-	return (
-		<Menu.Item disabled>
-			<div className={classes.separator}>
-				<MantineDivider
-					classNames={{ label: classes['separator-label'] }}
-					label={label}
-					{...others}
-				/>
-			</div>
-		</Menu.Item>
-	);
-};
-
-interface ItemButtonProps {
-	label: string;
-	value: string;
-	state$: SearchState;
+function PreviewMenuItems({
+	state$,
+	languages,
+	scope,
+}: Required<PreviewProps> & { scope: string }) {
+	const groups: Array<
+		(typeof previewText.search.groups)[number] & { languageId?: string }
+	> = languages.map((language) => {
+		const name = language.preferredName ?? language.name;
+		const options = localeSamples(language);
+		if (language.sampleText?.short) {
+			options.unshift({
+				label: languages.length === 1 ? 'Sample' : name,
+				value: language.sampleText.short,
+			});
+		}
+		return { label: name, options, languageId: language.id };
+	});
+	groups.push(...previewText.search.groups);
+	return groups.map(({ label: title, languageId, options }) => {
+		return (
+			options.length > 0 && (
+				<Fragment key={languageId ?? title}>
+					<Menu.Label c="var(--fs-muted)">{title}</Menu.Label>
+					{options.map(({ label, value }) => (
+						<Menu.Item
+							key={value}
+							onClick={() =>
+								state$.preview.set({
+									presetLabel: label,
+									presetValue: value,
+									forLanguages: scope,
+									languageId,
+									customValue: '',
+								})
+							}
+						>
+							<bdi>{value}</bdi>
+						</Menu.Item>
+					))}
+				</Fragment>
+			)
+		);
+	});
 }
-const ItemButton = ({ label, value, state$ }: ItemButtonProps) => {
-	return (
-		<Menu.Item
-			component="button"
-			onClick={() => {
-				state$.preview.assign({
-					presetLabel: label,
-					presetValue: value,
-					customValue: '',
-				});
-			}}
-		>
-			{value}
-		</Menu.Item>
-	);
-};
 
-const PreviewSelector = observer(({ state$ }: PreviewProps) => {
-	const presetLabel = useValue(state$.preview.presetLabel);
-	const customValue = useValue(state$.preview.customValue);
-	const label = customValue === '' ? presetLabel : 'Custom';
+const PreviewSelector = observer(({ state$, languages = [] }: PreviewProps) => {
+	const preview = useValue(state$.preview);
+	const { label, scope, text } = catalogPreview(preview, languages);
 	const input = {
 		'aria-label': 'Custom preview text',
-		placeholder: 'Enter preview text',
-		value: customValue,
+		placeholder: scope && !text ? 'No sample' : 'Try your text',
+		dir: 'auto',
+		value: preview.customValue,
 		onChange: (event: ChangeEvent<HTMLInputElement>) =>
 			state$.preview.customValue.set(event.currentTarget.value),
 	};
@@ -73,7 +79,7 @@ const PreviewSelector = observer(({ state$ }: PreviewProps) => {
 			justify="space-between"
 			wrap="nowrap"
 		>
-			<Menu shadow="md">
+			<Menu shadow="xs" position="bottom-start">
 				<Menu.Target>
 					<Button
 						aria-label={`Preview text: ${label}`}
@@ -88,15 +94,12 @@ const PreviewSelector = observer(({ state$ }: PreviewProps) => {
 						{label}
 					</Button>
 				</Menu.Target>
-				<Menu.Dropdown>
-					{previewText.search.groups.map((group) => (
-						<Fragment key={group.label}>
-							<PreviewMenuDivider label={group.label} />
-							{group.options.map((option) => (
-								<ItemButton key={option.value} {...option} state$={state$} />
-							))}
-						</Fragment>
-					))}
+				<Menu.Dropdown className={classes.samples}>
+					<PreviewMenuItems
+						languages={languages}
+						state$={state$}
+						scope={scope}
+					/>
 				</Menu.Dropdown>
 			</Menu>
 			<TextInput

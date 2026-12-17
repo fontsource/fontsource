@@ -21,7 +21,7 @@ import {
 	getPreviewFeatureTags,
 	getRegistryFamilyKind,
 	getSupportedPreviewFallback,
-	isRegistryTextSupported,
+	isLanguageSampleSupported,
 	type RegistryFamily,
 	type RegistrySource,
 } from '@/utils/registry';
@@ -168,19 +168,9 @@ const getVerifiedLanguages = (
 		return [];
 	}
 	const supportsCodepoint = createRegistryCodepointMatcher(capabilities);
-	return languages.filter((language) => {
-		const short = language.sampleText?.short.trim();
-		if (!short) {
-			return false;
-		}
-		return (
-			isRegistryTextSupported(short, supportsCodepoint) &&
-			isRegistryTextSupported(
-				language.sampleText?.long ?? '',
-				supportsCodepoint,
-			)
-		);
-	});
+	return languages.filter((language) =>
+		isLanguageSampleSupported(language, supportsCodepoint),
+	);
 };
 
 const getPreviewAxes = (

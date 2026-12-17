@@ -14,11 +14,9 @@ import {
 	loadFontPageStats,
 } from '@/utils/font-page.server';
 import { getFontSummary } from '@/utils/font-summary.server';
+import { aboutLanguages } from '@/utils/language/payload.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
-import {
-	getRegistryContent,
-	selectRegistryFamilyLanguages,
-} from '@/utils/registry';
+import { getRegistryContent } from '@/utils/registry';
 import { loadRequiredRegistryData } from '@/utils/registry-request.server';
 
 const scriptNames = new Intl.DisplayNames('en', { type: 'script' });
@@ -58,10 +56,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		loadFontPageCapabilities(basePromise, request.signal),
 		loadFontPageStats(id, request.signal),
 	]);
-	const familyLanguages = selectRegistryFamilyLanguages(
-		base.registry,
-		languages,
-	);
+	const familyLanguages = aboutLanguages(languages, base.registry);
 	const scripts = new Set(familyLanguages.map(({ script }) => script));
 	if (base.registry.primaryScript) {
 		scripts.add(base.registry.primaryScript);

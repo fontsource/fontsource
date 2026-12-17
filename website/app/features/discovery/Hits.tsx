@@ -22,14 +22,12 @@ import { Skeleton } from '@/components/Skeleton';
 import { Feedback } from '@/design-system/patterns/Feedback';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
 import type { FontPreview } from '@/utils/font-summary';
-import {
-	getPreviewText,
-	getRecommendedPreviewText,
-} from '@/utils/language/language';
+import { getRecommendedPreviewText } from '@/utils/language/language';
 import { previewText } from '@/utils/preview-text';
 import { FontCard } from './FontCard';
 import classes from './Hits.module.css';
 import type { SearchState } from './observables';
+import { catalogPreview, selectedLanguages } from './preview';
 import { Sort } from './Sort';
 
 interface AlgoliaMetadata extends BaseHit {
@@ -42,9 +40,8 @@ interface AlgoliaMetadata extends BaseHit {
 }
 
 interface HitComponentProps {
-	languageSample?: string;
+	preview: ReturnType<typeof catalogPreview>;
 	languages: ListRegistryLanguagesResponse;
-	previewLanguageId?: string;
 	state$: SearchState;
 	hit: AlgoliaMetadata;
 	eagerStylesheet?: boolean;
@@ -134,14 +131,7 @@ function getNoResultsMessage({
 }
 
 const HitComponent = observer(
-	({
-		eagerStylesheet,
-		hit,
-		state$,
-		languageSample,
-		languages,
-		previewLanguageId,
-	}: HitComponentProps) => {
+	({ eagerStylesheet, hit, state$, preview, languages }: HitComponentProps) => {
 		const display = useValue(state$.display);
 		const size = useValue(state$.size);
 
@@ -160,8 +150,7 @@ const HitComponent = observer(
 			variable: hit.variable,
 		};
 
-		const customText = useValue(state$.preview.customValue);
-		const preset = useValue(state$.preview.presetValue);
+		const { preset, languageId: previewLanguageId } = preview;
 		const usesRecommended = Boolean(
 			font.sampleText ||
 				font.previewSubset ||
@@ -173,7 +162,7 @@ const HitComponent = observer(
 			!usesRecommended && preset !== previewText.search.default.value
 				? preset
 				: undefined;
-		const selectedPreviewText = customText || (languageSample ?? chosenPreset);
+		const selectedPreviewText = preview.text ?? chosenPreset;
 		const currentPreview =
 			selectedPreviewText ??
 			(usesRecommended
@@ -290,8 +279,11 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 	const isSearchLoading = status === 'loading' || status === 'stalled';
 	const size = state$.size.get();
 	const gridPreviewHeight = getGridPreviewHeight(size);
-	const previewValue =
-		state$.preview.customValue.get() || state$.preview.presetValue.get();
+	const preview = catalogPreview(
+		state$.preview.get(),
+		selectedLanguages(languages, indexUiState.refinementList?.languageIds),
+	);
+	const previewValue = preview.text ?? preview.preset;
 	const searchKey = JSON.stringify({
 		collectionId,
 		menu: indexUiState.menu ?? {},
@@ -300,11 +292,6 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 		sortBy: indexUiState.sortBy ?? '',
 		toggle: indexUiState.toggle ?? {},
 	});
-	const selectedLanguage = languages.find(
-		(language) => language.id === indexUiState.refinementList?.languageIds?.[0],
-	);
-	const languageSample =
-		selectedLanguage?.sampleText?.short || selectedLanguage?.sampleText?.long;
 	const hasQuery = Boolean(indexUiState.query?.trim());
 	const hasActiveFilters =
 		Object.values(indexUiState.menu ?? {}).some(Boolean) ||
@@ -410,16 +397,6 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 		status,
 	]);
 
-	useEffect(() => {
-		const unsubscribe = state$.language.onChange((e) => {
-			// Keep the preset current while custom text is active so clearing it
-			// immediately restores the selected language preview.
-			state$.preview.presetValue.set(getPreviewText(e.value));
-		});
-
-		return unsubscribe;
-	}, [state$.preview, state$.language]);
-
 	const searchError = status === 'error' && <SearchFailure refresh={refresh} />;
 	if (searchError && items.length === 0) {
 		return searchError;
@@ -465,9 +442,8 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 										<div className={getRowClassName(display)}>
 											{row.map((hit, hitIndex) => (
 												<HitComponent
-													languageSample={languageSample}
+													preview={preview}
 													languages={languages}
-													previewLanguageId={selectedLanguage?.id}
 													key={hit.objectID}
 													state$={state$}
 													hit={hit}
@@ -492,9 +468,8 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 					<div className={classes['initial-results']} data-layout={display}>
 						{items.map((hit, index) => (
 							<HitComponent
-								languageSample={languageSample}
+								preview={preview}
 								languages={languages}
-								previewLanguageId={selectedLanguage?.id}
 								key={hit.objectID}
 								state$={state$}
 								hit={hit}
