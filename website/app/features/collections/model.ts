@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 const FAVORITES_COLLECTION_ID = 'favorites';
 const MAX_COLLECTION_NAME_LENGTH = 64;
@@ -57,75 +57,79 @@ export function filterCollections<T extends { name: string }>(
 	};
 }
 
+const nonEmptyString = z.string().check(z.minLength(1));
+
 const collectionFontLabelSchema = z.object({
-	id: z.string().min(1),
-	family: z.string().min(1),
+	id: nonEmptyString,
+	family: nonEmptyString,
 });
 
-const cachedFontLabelSchema = collectionFontLabelSchema.omit({ id: true });
+const cachedFontLabelSchema = z.omit(collectionFontLabelSchema, { id: true });
 
 const fontCollectionSchema = z.object({
-	id: z.string().min(1),
-	name: z
-		.string()
-		.trim()
-		.min(1)
-		.refine(
+	id: nonEmptyString,
+	name: z.string().check(
+		z.trim(),
+		z.minLength(1),
+		z.refine(
 			(name) => getCollectionNameLength(name) <= MAX_COLLECTION_NAME_LENGTH,
 		),
-	fontIds: z.array(z.string().min(1)),
+	),
+	fontIds: z.array(nonEmptyString),
 });
 
 const collectionsSnapshotSchema = z
 	.object({
-		favoriteFontIds: z.array(z.string().min(1)),
+		favoriteFontIds: z.array(nonEmptyString),
 		collections: z.array(fontCollectionSchema),
 		fontCache: z.record(z.string(), cachedFontLabelSchema),
 	})
-	.superRefine((snapshot, context) => {
-		const unique = (values: readonly string[]) =>
-			new Set(values).size === values.length;
-		if (!unique(snapshot.favoriteFontIds)) {
-			context.addIssue({
-				code: 'custom',
-				message: 'Favorite font IDs must be unique.',
-			});
-		}
-		if (!unique(snapshot.collections.map((collection) => collection.id))) {
-			context.addIssue({
-				code: 'custom',
-				message: 'Collection IDs must be unique.',
-			});
-		}
-		for (const collection of snapshot.collections) {
-			if (!unique(collection.fontIds)) {
+	.check(
+		z.superRefine((snapshot, context) => {
+			const unique = (values: readonly string[]) =>
+				new Set(values).size === values.length;
+			if (!unique(snapshot.favoriteFontIds)) {
 				context.addIssue({
 					code: 'custom',
-					message: `Font IDs in ${collection.name} must be unique.`,
+					message: 'Favorite font IDs must be unique.',
 				});
 			}
-		}
-	})
-	.refine(
-		(snapshot) =>
-			new Set([
-				'favorites',
-				...snapshot.collections.map((collection) =>
-					normalizeCollectionName(collection.name),
-				),
-			]).size ===
-			snapshot.collections.length + 1,
-		{ message: 'Collection names must be unique.' },
-	)
-	.refine(
-		(snapshot) => {
-			const fontIds = [
-				...snapshot.favoriteFontIds,
-				...snapshot.collections.flatMap((collection) => collection.fontIds),
-			];
-			return fontIds.every((fontId) => snapshot.fontCache[fontId]);
-		},
-		{ message: 'Every collection font must have cached metadata.' },
+			if (!unique(snapshot.collections.map((collection) => collection.id))) {
+				context.addIssue({
+					code: 'custom',
+					message: 'Collection IDs must be unique.',
+				});
+			}
+			for (const collection of snapshot.collections) {
+				if (!unique(collection.fontIds)) {
+					context.addIssue({
+						code: 'custom',
+						message: `Font IDs in ${collection.name} must be unique.`,
+					});
+				}
+			}
+		}),
+		z.refine(
+			(snapshot) =>
+				new Set([
+					'favorites',
+					...snapshot.collections.map((collection) =>
+						normalizeCollectionName(collection.name),
+					),
+				]).size ===
+				snapshot.collections.length + 1,
+			{ message: 'Collection names must be unique.' },
+		),
+		z.refine(
+			(snapshot) => {
+				const fontIds = [
+					...snapshot.favoriteFontIds,
+					...snapshot.collections.flatMap((collection) => collection.fontIds),
+				];
+				return fontIds.every((fontId) => snapshot.fontCache[fontId]);
+			},
+			{ message: 'Every collection font must have cached metadata.' },
+		),
 	);
 
 type CollectionsSnapshot = z.infer<typeof collectionsSnapshotSchema>;
