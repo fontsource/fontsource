@@ -1,3 +1,5 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as hex from '@ayuhito/unicode-set/hex';
 import type { FontBuildCharacters } from '@fontsource-utils/core';
 
 import { subsetToLanguage } from '@/utils/language/subsets';
@@ -5,7 +7,7 @@ import { type CharacterSelection, characterSelectionError } from './model';
 import { textCodepoints } from './utils';
 
 // Load only the selected definitions; large CJK sets stay out of the initial bundle.
-const subsetSources = import.meta.glob<string[][]>(
+const subsetSources = import.meta.glob<hex.HexRange[]>(
 	[
 		'../../../../registry/data/subsets/*.json',
 		'!../../../../registry/data/subsets/*-web.json',
@@ -47,11 +49,11 @@ export const resolveCharacters = async (
 	}
 	const codepoints =
 		selection.mode === 'text'
-			? textCodepoints(selection.text)
+			? new UnicodeSet(textCodepoints(selection.text))
 			: await subsetCodepoints(selection.subsets);
-	codepoints.sort((a, b) => a - b);
+
 	return {
-		codepoints,
+		codepoints: [...codepoints],
 		characters: [{ subset: 'custom', codepoints }],
 	};
 };
@@ -63,17 +65,8 @@ async function subsetCodepoints(subsets: string[]) {
 			if (!load) {
 				throw new Error(`Unknown character set: ${subset}`);
 			}
-			return load();
+			return load().then(hex.parseRanges);
 		}),
 	);
-	const points = new Set<number>();
-	for (const ranges of sets) {
-		for (const [from, to] of ranges) {
-			const end = Number.parseInt(to, 16);
-			for (let point = Number.parseInt(from, 16); point <= end; point++) {
-				points.add(point);
-			}
-		}
-	}
-	return [...points];
+	return UnicodeSet.unionAll(sets);
 }
