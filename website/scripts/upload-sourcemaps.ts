@@ -3,12 +3,13 @@ import { execFileSync } from 'node:child_process';
 if (process.env.POSTHOG_API_KEY) {
 	// Process the final build, including Vite's separately emitted worker assets.
 	execFileSync(
-		'posthog-cli',
+		'hog',
 		[
-			'sourcemap',
+			'error-tracking',
 			'process',
-			'--directory',
 			'.cloudflare/output',
+			'--kind',
+			'js',
 			'--release-name',
 			'fontsource-website',
 			'--release-mode',
@@ -19,9 +20,9 @@ if (process.env.POSTHOG_API_KEY) {
 			stdio: 'inherit',
 			env: {
 				...process.env,
-				POSTHOG_CLI_API_KEY: process.env.POSTHOG_API_KEY,
-				POSTHOG_CLI_PROJECT_ID: '280021',
-				POSTHOG_CLI_HOST: 'https://eu.posthog.com',
+				HOG_PERSONAL_API_KEY: process.env.POSTHOG_API_KEY,
+				HOG_PROJECT_ID: '280021',
+				HOG_HOST: 'https://eu.posthog.com',
 			},
 		},
 	);
