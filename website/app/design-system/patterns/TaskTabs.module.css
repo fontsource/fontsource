@@ -19,16 +19,16 @@
 
 .taskTabs button {
 	justify-content: flex-start;
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	padding: 12px 20px;
 	border: 0;
 	border-radius: 0;
 	color: var(--fs-muted);
 	text-align: left;
 	transition:
-		background-color 120ms ease,
-		color 120ms ease,
-		box-shadow 120ms ease;
+		background-color var(--fs-control-motion) ease,
+		color var(--fs-control-motion) ease,
+		box-shadow var(--fs-control-motion) ease;
 }
 
 .taskTabs button + button {
@@ -79,7 +79,7 @@
 }
 
 .taskTabs button:focus-visible {
-	outline: 2px solid var(--fs-action);
+	outline: var(--fs-focus-ring);
 	outline-offset: -3px;
 }
 
