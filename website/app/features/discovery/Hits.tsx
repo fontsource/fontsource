@@ -1,6 +1,6 @@
 import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
 import { observer, useValue } from '@legendapp/state/react';
-import { Box, Button, Group, Stack, Text, VisuallyHidden } from '@mantine/core';
+import { Box, Group, VisuallyHidden } from '@mantine/core';
 import {
 	useWindowVirtualizer,
 	type VirtualItem,
@@ -20,6 +20,7 @@ import {
 import { useInfiniteHits, useInstantSearch } from 'react-instantsearch';
 
 import { Skeleton } from '@/components/Skeleton';
+import { Feedback } from '@/design-system/patterns/Feedback';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
 import type { FontPreview } from '@/utils/font-summary';
 import {
@@ -239,26 +240,14 @@ export const LoadingRow = ({
 );
 
 export const SearchFailure = ({ refresh }: { refresh: () => void }) => (
-	<Box px={4} py={24} role="alert">
-		<Stack align="flex-start" gap="xs">
-			<Text fw={600}>Font results could not load.</Text>
-			<Text c="dimmed">
-				We could not reach the font search service. Check your connection, then
-				try again.
-			</Text>
-			<Button onClick={() => refresh()} size="sm">
-				Try again
-			</Button>
-		</Stack>
-	</Box>
+	<Feedback role="alert" title="Font results could not load." retry={refresh}>
+		We could not reach the font search service. Check your connection, then try
+		again.
+	</Feedback>
 );
 
 export const EmptyResults = (props: EmptyResultsProps) => (
-	<Box>
-		<Text aria-atomic="true" role="status">
-			{getNoResultsMessage(props)}
-		</Text>
-	</Box>
+	<Feedback>{getNoResultsMessage(props)}</Feedback>
 );
 const InfiniteHits = observer((props: InfiniteHitsProps) => {
 	const { state$, languages } = props;

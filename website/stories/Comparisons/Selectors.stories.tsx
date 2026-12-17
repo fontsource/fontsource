@@ -1,7 +1,11 @@
 import { SimpleGrid, Stack, Text } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { expect } from 'storybook/test';
 
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
+import type { FontToolPreset } from '@/features/font-tools/model';
+import { ExportMode } from '@/features/font-tools/WorkbenchSelectors';
 import { Workbench } from '../fixtures/Workbench';
 
 const meta = {} satisfies Meta;
@@ -29,5 +33,30 @@ export const ExportSettings: StoryObj<typeof meta> = {
 		await expect(
 			await canvas.findByRole('slider', { name: 'Export weight' }),
 		).toBeVisible();
+	},
+};
+
+export const Modes: StoryObj<typeof meta> = {
+	render: function Modes() {
+		const [mode, setMode] = useState<FontToolPreset>('optimizer');
+		return (
+			<Stack maw={420}>
+				<Text fw={600}>Delivery</Text>
+				<SegmentedField
+					aria-label="Delivery"
+					data={['Package', 'CDN']}
+					fullWidth
+				/>
+				<Text fw={600}>Preview settings</Text>
+				<SegmentedField
+					aria-label="Preview settings"
+					density="compact"
+					data={['Typography', 'Variable', 'Features']}
+					fullWidth
+				/>
+				<Text fw={600}>Export</Text>
+				<ExportMode mode={mode} changeMode={setMode} disabled={false} />
+			</Stack>
+		);
 	},
 };

@@ -3,6 +3,7 @@ import { Button, Group, Modal, Text } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useFetcher } from 'react-router';
 
+import { Feedback } from '@/design-system/patterns/Feedback';
 import { AddFontSetToCollectionMenu } from '@/features/collections/AddToCollectionMenu';
 import { triggerBlobDownload } from '@/utils/download';
 import { formatFontLabel } from '@/utils/font-labels';
@@ -215,18 +216,13 @@ const CurrentProjectPage = () => {
 						<p role="status">Loading font details…</p>
 					) : (
 						!outputsReady && (
-							<div className={classes.notice} role="alert">
-								<span>
-									{loadedResponse?.error ??
-										'Some fonts couldn’t load. Try again or remove them to continue.'}
-								</span>
-								<Button
-									variant="subtle"
-									onClick={() => setReloadVersion((current) => current + 1)}
-								>
-									Try again
-								</Button>
-							</div>
+							<Feedback
+								role="alert"
+								retry={() => setReloadVersion((current) => current + 1)}
+							>
+								{loadedResponse?.error ??
+									'Some fonts couldn’t load. Try again or remove them to continue.'}
+							</Feedback>
 						)
 					)}
 					<section className={classes.fonts} aria-label="Selected fonts">

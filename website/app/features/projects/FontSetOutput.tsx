@@ -1,9 +1,12 @@
-import { Button, SegmentedControl, Tabs } from '@mantine/core';
+import { Button, Tabs } from '@mantine/core';
 import { IconDownload } from '@tabler/icons-react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 
 import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
+import { TaskTabs } from '@/design-system/patterns/TaskTabs';
+import { useNavigationChoice } from '@/hooks/useNavigationChoice';
 import classes from './CurrentProjectPage.module.css';
 import type { ResolvedFontSetFamily } from './model';
 import { getCdnStylesheetUrl, getFontSetUsageCSS } from './output';
@@ -25,22 +28,12 @@ export function FontSetOutput({
 	zipProgress: number;
 	zipError?: string;
 }) {
-	const [searchParams, setSearchParams] = useSearchParams();
+	const { searchParams, setNavigationChoice } = useNavigationChoice({
+		view: 'files',
+		method: 'package',
+	});
 	const method = searchParams.get('method') === 'cdn' ? 'cdn' : 'package';
 	const view = searchParams.get('view') === 'website' ? 'website' : 'files';
-	const setNavigationChoice = (
-		parameter: 'view' | 'method',
-		value: string,
-		defaultValue: string,
-	) => {
-		const next = new URLSearchParams(searchParams);
-		if (value === defaultValue) {
-			next.delete(parameter);
-		} else {
-			next.set(parameter, value);
-		}
-		setSearchParams(next, { preventScrollReset: true });
-	};
 
 	const zipBusy = zipDownloadState === 'preparing';
 	const packageSpecs = items
@@ -58,14 +51,9 @@ export function FontSetOutput({
 		<>
 			<Tabs
 				value={view}
-				onChange={(value) =>
-					value && setNavigationChoice('view', value, 'files')
-				}
+				onChange={(value) => value && setNavigationChoice('view', value)}
 			>
-				<Tabs.List className={classes.outputTabs} aria-label="Font set output">
-					<Tabs.Tab value="files">Download files</Tabs.Tab>
-					<Tabs.Tab value="website">Developer setup</Tabs.Tab>
-				</Tabs.List>
+				<TaskTabs label="Font set output" files="files" setup="website" />
 				<Tabs.Panel value="files" className={classes.download}>
 					<p>
 						Desktop fonts, web fonts, CSS, and licenses, organized by family.
@@ -86,12 +74,10 @@ export function FontSetOutput({
 								? 'Install the packages to serve the fonts with your app.'
 								: 'Load the stylesheets from jsDelivr in your HTML.'}
 						</p>
-						<SegmentedControl
+						<SegmentedField
 							aria-label="Font delivery"
 							value={method}
-							onChange={(value) =>
-								setNavigationChoice('method', value, 'package')
-							}
+							onChange={(value) => setNavigationChoice('method', value)}
 							data={[
 								{ label: 'Packages', value: 'package' },
 								{ label: 'CDN', value: 'cdn' },

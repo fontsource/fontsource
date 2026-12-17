@@ -120,110 +120,9 @@
 	background: var(--preview-surface);
 }
 
-.modeChooser {
-	--sc-transition-duration: var(--preview-control-duration);
-	--sc-transition-timing-function: var(--preview-control-ease);
-
-	flex: 0 1 auto;
-	padding: 0;
-	border: var(--preview-border-strong);
-	border-radius: var(--mantine-radius-sm);
-	background: var(--preview-surface);
-	overflow: hidden;
-}
-
-.segmentedField :global(.mantine-SegmentedControl-root) {
-	--sc-transition-duration: var(--preview-control-duration);
-	--sc-transition-timing-function: var(--preview-control-ease);
-
-	background: light-dark(#e9edf2, #171f32);
-}
-
-.inspectorSectionChooser :global(.mantine-SegmentedControl-root) {
-	--sc-transition-duration: var(--preview-control-duration);
-	--sc-transition-timing-function: var(--preview-control-ease);
-}
-
-.modeChooser :global(.mantine-SegmentedControl-label),
-.segmentedField :global(.mantine-SegmentedControl-label),
-.inspectorSectionChooser :global(.mantine-SegmentedControl-label) {
-	min-height: 34px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding-inline: 12px;
-	color: var(--preview-text-muted);
-	font-size: var(--preview-type-control);
-	font-weight: 600;
-}
-
-.modeChooser :global(.mantine-SegmentedControl-label) {
-	min-height: 40px;
-	background: transparent;
-}
-
-.modeChooser
-	:global(.mantine-SegmentedControl-control + .mantine-SegmentedControl-control) {
-	border-inline-start: var(--preview-border-strong);
-}
-
-.modeChooser :global(.mantine-SegmentedControl-control)::before,
-.inspectorSectionChooser
-	:global(.mantine-SegmentedControl-control)::before {
-	display: none;
-}
-
-.modeChooser
-	:global(.mantine-SegmentedControl-label:not([data-active]):hover) {
-	color: var(--preview-text-soft);
-	background: var(--preview-chrome-subtle);
-}
-
-.modeChooser :global(.mantine-SegmentedControl-label),
-.inspectorSectionChooser :global(.mantine-SegmentedControl-label) {
-	transition:
-		color var(--preview-control-duration) var(--preview-control-ease),
-		background-color 120ms ease-out;
-}
-
-.modeChooser :global(.mantine-SegmentedControl-label[data-active]),
-.segmentedField :global(.mantine-SegmentedControl-label[data-active]),
-.inspectorSectionChooser
-	:global(.mantine-SegmentedControl-label[data-active]) {
-	color: var(--preview-text);
-}
-
-.modeChooser :global(.mantine-SegmentedControl-label[data-active]) {
-	color: var(--mantine-color-purple-0);
-}
-
-.segmentedField :global(.mantine-SegmentedControl-indicator) {
-	border: 1px solid var(--preview-border-color-strong);
-	border-radius: var(--mantine-radius-sm);
-	background: var(--preview-control-active);
-	box-shadow: none;
-}
-
-.modeChooser :global(.mantine-SegmentedControl-indicator),
-.inspectorSectionChooser :global(.mantine-SegmentedControl-indicator) {
-	border: 0;
-	border-radius: 0;
-	background: var(--preview-selection);
-	box-shadow: var(--preview-active-shadow);
-	transition-timing-function: var(--preview-control-ease);
-}
-
-.modeChooser:has(input:focus-visible),
-.inspectorSectionChooser
-	:global(.mantine-SegmentedControl-root):has(input:focus-visible),
 .alignmentControl:has(button:focus-visible) {
 	outline: 2px solid var(--mantine-color-purple-0);
 	outline-offset: 2px;
-}
-
-.modeChooser input:focus-visible + label,
-.inspectorSectionChooser input:focus-visible + label {
-	outline: 0;
 }
 
 .toolbarActions {
@@ -649,42 +548,10 @@
 	background: var(--preview-surface);
 }
 
-.inspectorSectionChooser :global(.mantine-SegmentedControl-root) {
-	padding: 0;
-	border: var(--preview-border-strong);
-	border-radius: var(--mantine-radius-sm);
-	background: var(--preview-surface);
-	overflow: hidden;
-}
-
-.inspectorSectionChooser
-	:global(.mantine-SegmentedControl-control + .mantine-SegmentedControl-control) {
-	border-inline-start: var(--preview-border-strong);
-}
-
-.inspectorSectionChooser :global(.mantine-SegmentedControl-label) {
-	min-height: 42px;
-	padding-inline: 10px;
-	background: transparent;
-}
-
-.inspectorSectionChooser
-	:global(.mantine-SegmentedControl-label:not([data-active]):hover) {
-	color: var(--preview-text-soft);
-	background: var(--preview-chrome-subtle);
-}
-
-.inspectorSectionChooser
-	:global(.mantine-SegmentedControl-label[data-active]) {
-	color: var(--mantine-color-purple-0);
-}
-
 .inspectorHeading h2,
 .sectionHeading h3,
 .sectionHeading span,
-.controlDescription,
-.emptyState,
-.capabilitiesStatus {
+.controlDescription {
 	margin: 0;
 }
 
@@ -809,48 +676,6 @@
 	min-width: 0;
 	display: grid;
 	gap: 20px;
-}
-
-.emptyState,
-.capabilitiesStatus {
-	color: var(--preview-text-muted);
-	font-size: var(--preview-type-label);
-	line-height: 1.5;
-}
-
-.capabilitiesStatus {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	padding: 14px 20px;
-}
-
-.inspectorSection .capabilitiesStatus {
-	padding: 8px 0;
-}
-
-.capabilitiesStatus button {
-	min-height: 32px;
-	padding: 0;
-	border: 0;
-	color: var(--mantine-color-purple-0);
-	background: transparent;
-	font: inherit;
-	font-weight: 650;
-	white-space: nowrap;
-	cursor: pointer;
-	transition: color 120ms ease;
-}
-
-.capabilitiesStatus button:hover {
-	text-decoration: underline;
-	text-underline-offset: 3px;
-}
-
-.capabilitiesStatus button:focus-visible {
-	outline: 2px solid var(--mantine-color-purple-0);
-	outline-offset: 3px;
 }
 
 .drawerContent {
@@ -999,22 +824,6 @@
 		padding-block: 10px;
 	}
 
-	.modeChooser {
-		width: 100%;
-		overflow: visible;
-	}
-
-	.modeChooser :global(.mantine-SegmentedControl-control) {
-		min-width: 0;
-		flex: 1 1 0;
-	}
-
-	.modeChooser :global(.mantine-SegmentedControl-label) {
-		min-width: 0;
-		padding-inline: 4px;
-		font-size: var(--preview-type-label);
-	}
-
 	.toolbarActions {
 		align-items: stretch;
 		display: grid;
@@ -1089,9 +898,6 @@
 @media (pointer: coarse) {
 	.alignmentControl button,
 	.adjustButton,
-	.modeChooser :global(.mantine-SegmentedControl-label),
-	.segmentedField :global(.mantine-SegmentedControl-label),
-	.inspectorSectionChooser :global(.mantine-SegmentedControl-label),
 	.sectionHeading button {
 		min-height: 48px;
 	}
@@ -1105,27 +911,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.modeChooser :global(.mantine-SegmentedControl-indicator),
-	.segmentedField :global(.mantine-SegmentedControl-indicator),
-	.inspectorSectionChooser :global(.mantine-SegmentedControl-indicator),
 	.alignmentControl::after,
-	.modeChooser :global(.mantine-SegmentedControl-label),
-	.inspectorSectionChooser :global(.mantine-SegmentedControl-label),
 	.languageControl button,
 	.alignmentControl button,
 	.adjustButton,
-	.sectionHeading button,
-	.capabilitiesStatus button {
+	.sectionHeading button {
 		transition: none;
 	}
 }
 
 @media (forced-colors: active) {
-	.alignmentControl button[aria-pressed='true'],
-	.modeChooser :global(.mantine-SegmentedControl-label[data-active]),
-	.segmentedField :global(.mantine-SegmentedControl-label[data-active]),
-	.inspectorSectionChooser
-		:global(.mantine-SegmentedControl-label[data-active]) {
+	.alignmentControl button[aria-pressed='true'] {
 		outline: 2px solid Highlight;
 		outline-offset: -3px;
 	}

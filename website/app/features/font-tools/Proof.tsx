@@ -1,5 +1,6 @@
 import type { FontInspection } from '@fontsource-utils/core';
 
+import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
 import {
 	createRegistryCodepointMatcher,
 	getOpenTypeTags,
@@ -38,7 +39,7 @@ export function Proof({
 				</p>
 			)}
 			<details>
-				<summary>Compare with original</summary>
+				<DisclosureSummary>Compare with original</DisclosureSummary>
 				{points.length > 0 && missing.length === 0 && (
 					<p>
 						{points.length === 1

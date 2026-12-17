@@ -1,7 +1,7 @@
 import type { FontStyle } from '@fontsource-utils/core/css';
-import { SegmentedControl, Tabs, VisuallyHidden } from '@mantine/core';
+import { Tabs, VisuallyHidden } from '@mantine/core';
 import { useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import invariant from 'tiny-invariant';
 
 import { CarbonAd } from '@/components/CarbonAd';
@@ -9,8 +9,16 @@ import { CopyCodeBlock } from '@/components/code/CopyCodeBlock';
 import { PackageManagerCode } from '@/components/code/PackageManagerCode';
 import { IconDownload, IconExternal } from '@/components/icons';
 import { RequiredOptionGroup } from '@/design-system/controls/OptionGroup';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
+import { TaskTabs } from '@/design-system/patterns/TaskTabs';
+import { useNavigationChoice } from '@/hooks/useNavigationChoice';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
 import { publishedDownloadQuery } from '@/utils/download';
+import {
+	displayDescriptions,
+	type FontDisplay,
+	fontDisplays,
+} from '@/utils/font-display';
 import {
 	fontWeightNames,
 	formatFontLabel,
@@ -19,11 +27,7 @@ import {
 import type { FontPackage } from '@/utils/font-package';
 import type { RegistryFamily } from '@/utils/registry';
 import classes from './FamilyUse.module.css';
-import {
-	buildFamilyUseCSS,
-	type FontDisplay,
-	fontDisplays,
-} from './family-use-css';
+import { buildFamilyUseCSS } from './family-use-css';
 import { resolveInstallation } from './installation';
 import { SubsetAction } from './SubsetAction';
 
@@ -36,17 +40,6 @@ type Method = 'package' | 'cdn';
 type AcquisitionPath = 'download' | 'web';
 type FamilyFormat = 'variable' | 'static';
 type NavigationParameter = 'tab' | 'method' | 'setup';
-
-const displayDescriptions: Record<FontDisplay, string> = {
-	auto: 'Let the browser decide how to display text while the font loads.',
-	block:
-		'Hide text briefly while the font loads. If it takes longer, show a fallback font until it’s ready.',
-	swap: 'Show a fallback font while the web font loads, then switch to the web font.',
-	fallback:
-		'Switch to the web font only if it loads within a short time. Otherwise, keep the fallback font.',
-	optional:
-		'Use the web font only if it’s ready almost immediately. The browser may skip the download.',
-};
 
 const navigationDefaults: Record<NavigationParameter, string> = {
 	tab: 'download',
@@ -82,8 +75,11 @@ export const Installation = ({
 	registry,
 	sponsor,
 }: FamilyUseProps & { sponsor?: React.ReactNode }) => {
-	const [searchParams, setSearchParams] = useSearchParams();
 	const location = useLocation();
+	const { searchParams, setNavigationChoice } = useNavigationChoice(
+		navigationDefaults,
+		{ state: location.state, flushSync: true },
+	);
 	const [format, setFormat] = useState<FamilyFormat>(
 		packages.variable ? 'variable' : 'static',
 	);
@@ -99,22 +95,6 @@ export const Installation = ({
 	const method: Method =
 		searchParams.get('method') === 'cdn' ? 'cdn' : 'package';
 
-	const setNavigationChoice = (
-		parameter: NavigationParameter,
-		value: string,
-	) => {
-		const next = new URLSearchParams(searchParams);
-		if (value === navigationDefaults[parameter]) {
-			next.delete(parameter);
-		} else {
-			next.set(parameter, value);
-		}
-		setSearchParams(next, {
-			state: location.state,
-			flushSync: true,
-			preventScrollReset: true,
-		});
-	};
 	const [selectedStyles, setSelectedStyles] = useState<FontStyle[]>([]);
 	const [selectedWeights, setSelectedWeights] = useState<number[]>([]);
 	const [axisOverride, setAxis] = useState<string>();
@@ -246,8 +226,7 @@ export const Installation = ({
 			<div className={classes.deliveryHeader}>
 				<fieldset className={classes.controlGroup}>
 					<legend className={classes.controlLabel}>Delivery</legend>
-					<SegmentedControl<Method>
-						className={classes.methodSwitch}
+					<SegmentedField<Method>
 						fullWidth
 						value={method}
 						data={[
@@ -260,8 +239,7 @@ export const Installation = ({
 				{packages.static && packages.variable && (
 					<fieldset className={classes.controlGroup}>
 						<legend className={classes.controlLabel}>Font type</legend>
-						<SegmentedControl<FamilyFormat>
-							className={classes.formatControl}
+						<SegmentedField<FamilyFormat>
 							fullWidth
 							value={format}
 							data={[
@@ -278,8 +256,7 @@ export const Installation = ({
 				{manifest && (
 					<fieldset className={classes.controlGroup}>
 						<legend className={classes.controlLabel}>CSS output</legend>
-						<SegmentedControl<'simple' | 'custom'>
-							className={classes.setupSwitch}
+						<SegmentedField<'simple' | 'custom'>
 							fullWidth
 							value={customSetup ? 'custom' : 'simple'}
 							data={[
@@ -470,30 +447,12 @@ export const Installation = ({
 						}
 					}}
 				>
-					<Tabs.List className={classes.taskTabs} grow>
-						<Tabs.Tab value="download">
-							<span className={classes.taskTabLabel}>
-								<strong>Download files</strong>
-								<small className={classes.taskTabDesktop}>
-									For design apps, desktop, and self-hosting
-								</small>
-								<small className={classes.taskTabCompact}>
-									Design and desktop
-								</small>
-							</span>
-						</Tabs.Tab>
-						<Tabs.Tab value="web">
-							<span className={classes.taskTabLabel}>
-								<strong>Developer setup</strong>
-								<small className={classes.taskTabDesktop}>
-									For packages, frameworks, and websites
-								</small>
-								<small className={classes.taskTabCompact}>
-									Packages and websites
-								</small>
-							</span>
-						</Tabs.Tab>
-					</Tabs.List>
+					<TaskTabs
+						label="Font output"
+						files="download"
+						setup="web"
+						descriptions
+					/>
 
 					<Tabs.Panel className={classes.taskPanel} value="download">
 						<div className={classes.downloadPanel}>

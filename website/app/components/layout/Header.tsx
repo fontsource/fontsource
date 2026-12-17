@@ -1,7 +1,6 @@
 import { useValue } from '@legendapp/state/react';
-import type { ActionIconProps, ContainerProps } from '@mantine/core';
+import type { ContainerProps } from '@mantine/core';
 import {
-	ActionIcon,
 	Box,
 	Burger,
 	Container,
@@ -20,35 +19,11 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { LeftSidebar } from '@/components/docs/LeftSidebar';
 import { IconDiscord, IconGithub } from '@/components/icons';
 import { LogoText } from '@/components/logo/LogoText';
+import { IconLink } from '@/design-system/controls/IconAction';
 import { useCurrentProjectStore } from '@/features/projects/CurrentProjectProvider';
 import classes from './Header.module.css';
 import { HeaderSearch } from './HeaderSearch';
 import { ThemeButton, ThemeButtonMobile } from './ThemeButton';
-
-interface IconProps extends ActionIconProps {
-	label: string;
-	icon: React.ReactNode;
-	href: string;
-}
-
-const Icon = ({ label, icon, href, ...others }: IconProps) => {
-	return (
-		<Tooltip label={label}>
-			<ActionIcon
-				component="a"
-				href={href}
-				target="_blank"
-				rel="noreferrer"
-				variant="transparent"
-				size={40}
-				aria-label={label}
-				{...others}
-			>
-				{icon}
-			</ActionIcon>
-		</Tooltip>
-	);
-};
 
 interface HeaderNavLinkProps {
 	label: string;
@@ -101,7 +76,11 @@ const SelectedFontsLink = ({
 	);
 };
 
-const MobileExternalIcon = ({ icon, label, href }: IconProps) => {
+const MobileExternalIcon = ({
+	icon,
+	label,
+	href,
+}: React.ComponentProps<typeof IconLink>) => {
 	return (
 		<UnstyledButton
 			component="a"
@@ -196,12 +175,12 @@ export const Header = ({ ...other }: ContainerProps) => {
 									/>
 
 									<ThemeButton />
-									<Icon
+									<IconLink
 										label="GitHub"
 										href="https://github.com/fontsource/fontsource"
 										icon={<IconGithub />}
 									/>
-									<Icon
+									<IconLink
 										label="Discord"
 										href="/discord"
 										icon={<IconDiscord />}

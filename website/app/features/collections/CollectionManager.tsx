@@ -33,10 +33,9 @@ import menuClasses from './CollectionMenu.module.css';
 import { useCollectionsStore } from './CollectionsProvider';
 import type { CollectionFontLabel } from './model';
 import {
+	collectionNameError,
+	filterCollections,
 	formatCollectionName,
-	getCollectionNameLength,
-	MAX_COLLECTION_NAME_LENGTH,
-	normalizeCollectionName,
 } from './model';
 
 interface CreateCollectionModalProps {
@@ -55,19 +54,6 @@ interface ManageCollectionsModalProps {
 	opened: boolean;
 }
 
-const getDuplicateName = (
-	collections: { id: string; name: string }[],
-	name: string,
-	ignoredId?: string,
-) => {
-	const normalizedName = normalizeCollectionName(name);
-	return collections.some(
-		(collection) =>
-			collection.id !== ignoredId &&
-			normalizeCollectionName(collection.name) === normalizedName,
-	);
-};
-
 const CreateCollectionModal = ({
 	fonts = [],
 	onClose,
@@ -83,14 +69,7 @@ const CreateCollectionModal = ({
 	const normalizedName = formatCollectionName(name);
 	const fontCount = fonts.length;
 	const fontLabel = fontCount === 1 ? fonts[0].family : `${fontCount} fonts`;
-	const duplicateName = getDuplicateName(collections, normalizedName);
-	const nameTooLong =
-		getCollectionNameLength(normalizedName) > MAX_COLLECTION_NAME_LENGTH;
-	const nameError = duplicateName
-		? 'A collection with this name already exists.'
-		: nameTooLong
-			? `Collection names must be ${MAX_COLLECTION_NAME_LENGTH} characters or fewer.`
-			: undefined;
+	const nameError = collectionNameError(collections, normalizedName);
 	const close = () => {
 		setName('');
 		onClose();
@@ -197,26 +176,17 @@ const ManageCollectionsModal = ({
 	const searchRef = useRef<HTMLInputElement>(null);
 	const createRef = useRef<HTMLButtonElement>(null);
 	const renameRef = useRef<HTMLInputElement>(null);
-	const showSearch = collections.length >= 9 || query !== undefined;
-	const normalizedQuery = normalizeCollectionName(query ?? '');
-	const visibleCollections = normalizedQuery
-		? collections.filter((collection) =>
-				normalizeCollectionName(collection.name).includes(normalizedQuery),
-			)
-		: collections;
-	const duplicateEditName = getDuplicateName(
+	const {
+		normalizedQuery,
+		visibleCollections,
+		showSearch: searchable,
+	} = filterCollections(collections, query ?? '');
+	const showSearch = searchable || query !== undefined;
+	const editingNameError = collectionNameError(
 		collections,
 		editingName,
 		editingId ?? undefined,
 	);
-	const editingNameTooLong =
-		getCollectionNameLength(formatCollectionName(editingName)) >
-		MAX_COLLECTION_NAME_LENGTH;
-	const editingNameError = duplicateEditName
-		? 'A collection with this name already exists.'
-		: editingNameTooLong
-			? `Collection names must be ${MAX_COLLECTION_NAME_LENGTH} characters or fewer.`
-			: undefined;
 	const focusControls = () => {
 		window.requestAnimationFrame(() =>
 			(searchRef.current ?? createRef.current)?.focus(),

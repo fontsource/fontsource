@@ -69,15 +69,15 @@
 	font-variant-numeric: tabular-nums;
 	text-align: end;
 	transition:
-		border-color 120ms ease,
-		outline-color 120ms ease,
-		background-color 120ms ease;
+		border-color var(--fs-control-motion) ease,
+		outline-color var(--fs-control-motion) ease,
+		background-color var(--fs-control-motion) ease;
 }
 
 .numberInput:focus-visible {
 	border-color: var(--fs-accent);
 	background: var(--fs-surface);
-	outline: 2px solid var(--fs-action);
+	outline: var(--fs-focus-ring);
 	outline-offset: 1px;
 }
 
@@ -125,7 +125,7 @@
 	border: 2px solid var(--range-fill);
 	border-radius: 50%;
 	background: var(--fs-surface);
-	transition: background-color 120ms ease;
+	transition: background-color var(--fs-control-motion) ease;
 }
 
 .slider:hover :global(.mantine-Slider-thumb)::after {
@@ -139,7 +139,7 @@
 	&::after {
 		background: var(--range-fill);
 		box-shadow: 0 0 0 2px var(--fs-surface);
-		outline: 2px solid var(--fs-action);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 	}
 }
@@ -182,7 +182,7 @@
 	}
 
 	.slider {
-		--slider-thumb-size: 44px !important;
+		--slider-thumb-size: var(--fs-target-size) !important;
 	}
 }
 

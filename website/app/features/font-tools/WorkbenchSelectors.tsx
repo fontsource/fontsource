@@ -1,6 +1,7 @@
-import { SegmentedControl, Select } from '@mantine/core';
+import { Select } from '@mantine/core';
 import { useMemo } from 'react';
 
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { buildDuplicateFilenameLabels } from './FileList';
 import classes from './FontWorkbench.module.css';
 import type { FontToolPreset, InspectedSource } from './model';
@@ -17,7 +18,7 @@ export function ExportMode({
 	disabled: boolean;
 }) {
 	return (
-		<SegmentedControl<FontToolPreset>
+		<SegmentedField<FontToolPreset>
 			fullWidth
 			value={mode}
 			aria-label="Export type"

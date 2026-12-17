@@ -6,10 +6,10 @@ import type {
 	ListRegistryLanguagesResponse,
 } from '@fontsource-utils/api';
 import { Tooltip, VisuallyHidden } from '@mantine/core';
-import { useClipboard } from '@mantine/hooks';
 import { Link } from 'react-router';
 
 import { IconCopy } from '@/components/icons';
+import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import { fontWeightNames, formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
@@ -106,12 +106,8 @@ const SourceFileItem = ({
 	source: RegistrySource;
 	snapshotUrl?: string;
 }) => {
-	const clipboard = useClipboard({ timeout: 1500 });
-	const copyLabel = clipboard.copied
-		? 'Copied'
-		: clipboard.error
-			? 'Copy failed'
-			: 'Copy checksum';
+	const clipboard = useCopyFeedback();
+	const copyLabel = clipboard.feedback ?? 'Copy checksum';
 
 	return (
 		<li>
