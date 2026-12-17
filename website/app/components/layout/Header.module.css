@@ -50,13 +50,13 @@
 
 		&:hover {
 			text-decoration: none;
-			color: var(--mantine-color-purple-0);
+			color: var(--fs-action);
 		}
 
 		&:focus-visible {
-			outline: 2px solid var(--mantine-color-purpleHover-2);
+			outline: var(--fs-focus-ring);
 			outline-offset: 4px;
-			color: var(--mantine-color-purple-0);
+			color: var(--fs-action);
 		}
 	}
 }
@@ -64,17 +64,17 @@
 .link[aria-current="page"] {
 	font-weight: 700;
 
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 
 	@media (--gt-sm) {
-		color: var(--mantine-color-purple-0);
+		color: var(--fs-action);
 		border-bottom-color: var(--mantine-color-purple-0);
 	}
 }
 
 .burger {
-	width: 44px;
-	height: 44px;
+	width: var(--fs-target-size);
+	height: var(--fs-target-size);
 }
 
 .selectedFonts {
@@ -87,18 +87,18 @@
 	color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
 	text-decoration: none;
 	transition:
-		background-color 120ms ease,
-		color 120ms ease;
+		background-color var(--fs-control-motion) ease,
+		color var(--fs-control-motion) ease;
 
 	&:hover,
 	&:focus-visible,
 	&[aria-current="page"] {
-		color: var(--mantine-color-purple-0);
+		color: var(--fs-action);
 		background: light-dark(#efeeff, #172138);
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purpleHover-2);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 	}
 }
@@ -114,7 +114,7 @@
 	padding: 0 4px;
 	border: 2px solid light-dark(#fff, #0f1626);
 	border-radius: 999px;
-	background: var(--mantine-color-purple-0);
+	background: var(--fs-action-fill);
 	color: #fff;
 	font-size: 10px;
 	font-weight: 700;
@@ -132,10 +132,10 @@
 .mobile-link {
 	display: flex;
 	align-items: center;
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 
 	&:hover {
-		color: var(--mantine-color-purple-0);
+		color: var(--fs-action);
 	}
 }
 
@@ -143,6 +143,6 @@
 	.link {
 		display: flex;
 		align-items: center;
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 	}
 }

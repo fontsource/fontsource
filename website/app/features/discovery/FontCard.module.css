@@ -20,7 +20,7 @@
 		box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
 		transform: scale(1.005);
 		border: light-dark(1px solid var(--mantine-color-purple-0), 1px solid var(--mantine-color-purple-1));
-		color: light-dark(var(--mantine-color-purple-0), var(--mantine-color-purple-1));
+		color: var(--fs-action);
 	}
 }
 
@@ -44,7 +44,7 @@
 	text-decoration: none;
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purpleHover-2);
+		outline: var(--fs-focus-ring);
 		outline-offset: -3px;
 	}
 }
@@ -58,7 +58,7 @@
 	row-gap: 0;
 
 	> span:last-child:not(:first-child) {
-		color: light-dark(#52617a, #9ca8bd);
+		color: var(--fs-muted);
 		font-weight: 400;
 	}
 	padding-top: 16px;

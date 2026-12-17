@@ -12,7 +12,7 @@
 }
 
 .error {
-	color: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-4));
+	color: var(--fs-danger);
 }
 
 .context {
@@ -21,7 +21,7 @@
 	align-items: center;
 	gap: 12px;
 	padding: 12px 14px;
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	background-color: light-dark(var(--mantine-color-background-1), var(--mantine-color-background-3));
 	border-radius: var(--mantine-radius-sm);
 }
@@ -68,7 +68,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 }
 
 .details,
@@ -119,11 +119,11 @@ button.name {
 @media (pointer: coarse) {
 	button.name,
 	.actions button {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 	}
 
 	.actions button {
-		min-width: 44px;
+		min-width: var(--fs-target-size);
 	}
 }
 

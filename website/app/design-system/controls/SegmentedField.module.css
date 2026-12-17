@@ -31,7 +31,7 @@
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	min-height: 42px;
+	min-height: calc(var(--fs-target-size) - 2px);
 	padding: 6px 12px;
 	color: var(--fs-ink-soft);
 	font-size: 0.875rem;
@@ -54,21 +54,21 @@
 }
 
 .root[data-density='compact'] .label {
-	min-height: 38px;
+	min-height: var(--fs-control-compact);
 	padding-inline: 8px;
 	font-size: var(--fs-type-control);
 }
 
 .root[data-density='icon'] .label {
-	min-width: 38px;
-	min-height: 38px;
+	min-width: var(--fs-control-compact);
+	min-height: var(--fs-control-compact);
 	padding: 6px;
 }
 
 @media (--lt-sm) {
 	.root[data-density='compact'] .label {
 		padding-inline: 3px;
-		font-size: 0.75rem;
+		font-size: var(--fs-type-label);
 	}
 
 	.root[data-density='standard'] .label {

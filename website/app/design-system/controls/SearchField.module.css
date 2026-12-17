@@ -19,9 +19,14 @@
 		font: inherit;
 	}
 
+	input::placeholder {
+		color: var(--fs-muted);
+		opacity: 1;
+	}
+
 	&:focus-within {
 		border-color: var(--fs-accent);
-		outline: 2px solid color-mix(in srgb, var(--fs-accent) 24%, transparent);
+		outline: var(--fs-focus-ring);
 		outline-offset: 1px;
 	}
 }
@@ -30,7 +35,7 @@
 	background: var(--fs-surface);
 	border-color: var(--fs-strong-line);
 	input {
-		height: 38px;
+		height: var(--fs-control-compact);
 		color: var(--fs-ink);
 		font-size: var(--fs-type-control);
 	}

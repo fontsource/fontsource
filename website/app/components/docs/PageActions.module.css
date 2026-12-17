@@ -24,13 +24,13 @@
 
 	&:hover,
 	&:focus-visible {
-		color: var(--mantine-color-purple);
+		color: var(--fs-action);
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple);
+		outline: var(--fs-focus-ring);
 		outline-offset: 3px;
 		border-radius: 3px;
 	}
@@ -41,7 +41,7 @@
 	}
 
 	@media (--lt-sm) {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 		padding: 10px 14px 10px 0;
 		border-left: 0;
 	}

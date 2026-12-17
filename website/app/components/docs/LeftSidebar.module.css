@@ -50,7 +50,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 	}
 
@@ -61,7 +61,7 @@
 	}
 
 	@media (max-width: 47.99em) {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 	}
 }
 
@@ -118,7 +118,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 	}
 
@@ -130,6 +130,6 @@
 	}
 
 	@media (max-width: 47.99em) {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 	}
 }

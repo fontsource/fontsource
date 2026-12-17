@@ -65,7 +65,7 @@
 	display: block;
 	border-top: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
 	padding: 10px;
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	font-size: 12px;
 	text-decoration: none;
 	overflow: hidden;
@@ -75,7 +75,7 @@
 		background: light-dark(#efeeff, #172138);
 	}
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple-0);
+		outline: var(--fs-focus-ring);
 		outline-offset: -2px;
 	}
 }
