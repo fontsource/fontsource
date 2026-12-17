@@ -39,7 +39,10 @@ function Selected({ state = 'idle' }: { state?: ZipDownloadState }) {
 		</div>
 	);
 }
-const meta = {} satisfies Meta;
+const meta = {
+	title: 'Pages/Selected fonts',
+	id: 'pages-selectedfonts',
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Empty: Story = {

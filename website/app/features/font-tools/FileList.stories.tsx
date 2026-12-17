@@ -6,6 +6,9 @@ import { FileList } from './FileList';
 import classes from './FontWorkbench.module.css';
 
 const meta: Meta<typeof FileList> = {
+	title: 'Font tools/File list',
+	id: 'features-font-tools-filelist',
+
 	component: FileList,
 	render: function Files(args) {
 		const [, update] = useArgs();

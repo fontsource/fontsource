@@ -5,6 +5,18 @@ import { expect, fn } from 'storybook/test';
 import { IconAction } from './IconAction';
 
 const meta = {
+	title: 'Actions/Icon action',
+	id: 'controls-iconaction',
+
+	tags: ['autodocs'],
+	parameters: {
+		docs: {
+			description: {
+				component:
+					'Use an icon for a familiar, repeated action. Include the target in its accessible label, such as “Remove Abel”. Use a text button if the action is hard to recognize.',
+			},
+		},
+	},
 	component: IconAction,
 	args: { label: 'Remove Abel', icon: <IconX size={18} />, onClick: fn() },
 } satisfies Meta<typeof IconAction>;

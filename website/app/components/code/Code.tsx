@@ -1,3 +1,5 @@
+import '@mantine/code-highlight/styles.css';
+
 import {
 	CodeHighlightAdapterProvider,
 	CodeHighlight as MantineCodeHighlight,
@@ -47,9 +49,7 @@ export const CodeWrapper = ({ children, language, code }: CodeWrapperProps) => {
 	return (
 		<figure className={classes.root} translate="no">
 			<VisuallyHidden aria-live="polite">{copyStatus}</VisuallyHidden>
-			<Text component="span" className={classes.dots} aria-hidden="true">
-				&#11044;&#11044;
-			</Text>
+			<span className={classes.dots} aria-hidden="true" />
 			{children}
 			<Group gap={0} className={classes.tools} component="figcaption">
 				{language ? (
@@ -88,6 +88,7 @@ export const CodeHighlight = ({ code, language }: CodeHighlightProps) => (
 	<CodeHighlightAdapterProvider adapter={codeHighlightAdapter}>
 		<MantineCodeHighlight
 			className={classes.highlight}
+			attributes={{ pre: { tabIndex: 0 } }}
 			classNames={{
 				pre: classes.code,
 				scrollarea: classes.scrollarea,
@@ -121,7 +122,13 @@ export const CodePre = ({
 			language={language}
 			code={() => preRef.current?.textContent ?? ''}
 		>
-			<pre {...props} ref={preRef} className={cx(classes.code, className)}>
+			<pre
+				{...props}
+				ref={preRef}
+				className={cx(classes.code, className)}
+				// biome-ignore lint/a11y/noNoninteractiveTabindex: Allow keyboard scrolling of wide examples.
+				tabIndex={0}
+			>
 				<code {...codeProps} />
 			</pre>
 		</CodeWrapper>

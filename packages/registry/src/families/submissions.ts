@@ -13,6 +13,7 @@ import {
 import { inspectSource } from './source.ts';
 import { sourceVariants } from './variants.ts';
 
+export { createLanguageMatcher } from '../languages.ts';
 export { normalizeText } from '../shared.ts';
 
 export function parseSubmission(id: string, data: unknown) {

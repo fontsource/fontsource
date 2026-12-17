@@ -1,3 +1,5 @@
+import '@mantine/core/styles/Table.css';
+
 import { Button, Group, Stack, Table, Text, Title } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';

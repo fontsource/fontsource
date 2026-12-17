@@ -87,7 +87,7 @@
 
 .description a:focus-visible {
 	border-radius: 0.125rem;
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 0.1875rem;
 }
 

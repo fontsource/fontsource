@@ -4,7 +4,10 @@ html {
 
 :root {
 	--fs-accent: var(--mantine-color-purple-0);
-	--fs-action: light-dark(#473ef6, #c2bfff);
+	--fs-action-fill: #473ef6;
+	--fs-action: light-dark(var(--fs-action-fill), #c2bfff);
+	--fs-danger-fill: var(--mantine-color-red-9);
+	--fs-danger: light-dark(var(--fs-danger-fill), var(--mantine-color-red-4));
 	--fs-surface: light-dark(#fff, #121b31);
 	--fs-ink: light-dark(#07152f, #f4f6fb);
 	--fs-ink-soft: light-dark(#1f2c43, #e6eaf2);
@@ -17,13 +20,14 @@ html {
 	--fs-type-label: 0.75rem;
 	--fs-type-control: 0.8rem;
 	--fs-target-size: 44px;
+	--fs-control-compact: 38px;
 	--fs-focus-ring: 2px solid var(--fs-action);
 	--fs-control-motion: 120ms;
 
 	--mantine-color-purple: #625bf8;
 	--mantine-color-purple-hover: rgba(98, 91, 248, 0.02);
 	--mantine-color-button-hover: rgba(98, 91, 248, 0.1);
-	--mantine-color-purple-dark: #473ef6;
+	--mantine-color-purple-dark: var(--fs-action-fill);
 
 	line-height: 1.5;
 	-webkit-text-size-adjust: 100%;
@@ -35,6 +39,27 @@ html {
 	font-feature-settings: normal;
 	font-variation-settings: normal;
 	-webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--fs-control-motion: 0ms;
+	}
+}
+
+html:root[data-mantine-color-scheme] {
+	--mantine-color-anchor: var(--fs-action);
+	--mantine-color-purple-filled: var(--fs-action-fill);
+	--mantine-color-purple-filled-hover: color-mix(in srgb, var(--fs-action-fill) 90%, black);
+	--mantine-color-purple-light-color: var(--fs-action);
+	--mantine-color-purple-light: var(--fs-selection);
+	--mantine-color-purple-light-hover: color-mix(in srgb, var(--fs-action) 8%, var(--fs-selection));
+	--mantine-color-error: var(--fs-danger);
+	--mantine-color-red-light-color: var(--fs-danger);
+	--mantine-color-red-filled: var(--fs-danger-fill);
+	--mantine-color-red-filled-hover: color-mix(in srgb, var(--fs-danger-fill) 90%, black);
+	--mantine-color-placeholder: var(--fs-muted);
+	--mantine-color-dimmed: var(--fs-muted);
 }
 
 [data-mantine-color-scheme='light'] {

@@ -4,6 +4,9 @@ import { fn } from 'storybook/test';
 import { FileUpload } from './FileUpload';
 
 const meta = {
+	title: 'Font tools/File upload',
+	id: 'features-font-tools-fileupload',
+
 	component: FileUpload,
 	args: {
 		id: 'choose-file',

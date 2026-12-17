@@ -4,6 +4,17 @@ import { expect, fn } from 'storybook/test';
 import { Feedback } from './Feedback';
 
 const meta = {
+	title: 'Feedback',
+
+	tags: ['autodocs'],
+	parameters: {
+		docs: {
+			description: {
+				component:
+					'Use a status for empty results and an alert for a blocking failure. Offer a retry only when the same operation can be repeated without changing the input.',
+			},
+		},
+	},
 	component: Feedback,
 	args: { children: 'No matching fonts.' },
 } satisfies Meta<typeof Feedback>;

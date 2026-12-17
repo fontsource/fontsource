@@ -13,14 +13,14 @@
 .description {
 	display: block;
 	margin-top: 6px;
-	color: light-dark(#52617a, #9ca8bd);
+	color: var(--fs-muted);
 	font-size: 0.9375rem;
 	line-height: 1.65;
 	text-wrap: pretty;
 }
 
 .description a {
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	font-weight: 500;
 	text-decoration-color: light-dark(
 		rgba(98, 91, 248, 0.36),
@@ -40,7 +40,7 @@
 }
 
 .description a:focus-visible {
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 3px;
 	border-radius: 4px;
 }
@@ -67,13 +67,13 @@
 }
 
 .scroller:focus-visible {
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 2px;
 }
 
 @media (max-width: 48em) {
 	.root[data-compact] > figure pre {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 		padding-top: 2.75rem;
 	}
 }

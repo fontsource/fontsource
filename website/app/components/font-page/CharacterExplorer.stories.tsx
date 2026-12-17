@@ -5,6 +5,9 @@ import { font } from '../../../stories/fixtures/tools';
 import { CharacterExplorer } from './CharacterExplorer';
 
 const meta = {
+	title: 'Character explorer',
+	id: 'features-font-family-characterexplorer',
+
 	component: CharacterExplorer,
 	args: {
 		metadata,

@@ -6,6 +6,9 @@ import { Proof } from './Proof';
 import { ResultsTable } from './ResultsTable';
 
 const meta = {
+	title: 'Font tools/Results table',
+	id: 'features-font-tools-resultstable',
+
 	component: ResultsTable,
 	decorators: [
 		(Story) => (

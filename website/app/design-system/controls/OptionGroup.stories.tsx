@@ -1,11 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { RequiredOptionGroup } from './OptionGroup';
 
-const meta = {
+const meta: Meta<typeof RequiredOptionGroup> = {
+	title: 'Selection/Option group',
+	id: 'controls-optiongroup',
+
+	component: RequiredOptionGroup,
 	tags: ['autodocs'],
+	args: { legend: 'Weights', single: false },
+	render: ({ legend, single }) => (
+		<Weights key={String(single)} legend={legend} single={single} />
+	),
 	parameters: {
+		controls: { include: ['legend', 'single'] },
 		docs: {
 			description: {
 				component:
@@ -13,15 +22,21 @@ const meta = {
 			},
 		},
 	},
-} satisfies Meta;
+};
 export default meta;
 type Story = StoryObj<typeof meta>;
-function Weights({ single = false }: { single?: boolean }) {
+function Weights({
+	legend,
+	single = false,
+}: {
+	legend: string;
+	single?: boolean;
+}) {
 	const [weights, setWeights] = useState([400]);
 	return (
 		<RequiredOptionGroup
-			id="weights"
-			legend="Weights"
+			id={useId()}
+			legend={legend}
 			description={single ? 'Choose one weight.' : 'Keep at least one weight.'}
 			options={[300, 400, 500, 600, 700]}
 			selected={weights}
@@ -39,7 +54,5 @@ function Weights({ single = false }: { single?: boolean }) {
 		/>
 	);
 }
-export const Multiple: Story = {
-	render: () => <Weights />,
-};
-export const Single: Story = { render: () => <Weights single /> };
+export const Multiple: Story = {};
+export const Single: Story = { args: { single: true } };

@@ -3,6 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Workbench } from '../fixtures/Workbench';
 
 const meta = {
+	title: 'Pages/Font workbench',
+	id: 'pages-fontworkbench',
+
 	component: Workbench,
 } satisfies Meta<typeof Workbench>;
 export default meta;

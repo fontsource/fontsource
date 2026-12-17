@@ -25,7 +25,13 @@
 		box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
 		transform: scale(1.005);
 		border: light-dark(1px solid var(--mantine-color-purple-0), 1px solid var(--mantine-color-purple-1));
-		color: light-dark(var(--mantine-color-purple-0), var(--mantine-color-purple-1));
+		color: var(--fs-action);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wrapper:hover {
+		transform: none;
 	}
 }
 

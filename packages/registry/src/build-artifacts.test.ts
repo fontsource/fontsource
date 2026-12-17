@@ -16,7 +16,7 @@ import { expect, it, vi } from 'vitest';
 import { packageMetadata } from '../../../api/tests/fixtures/publication.ts';
 import { loadStaticFontFixture } from '../../core/tests/font-fixture.ts';
 import * as identity from './artifacts/identity.ts';
-import { planFamily } from './build/family.ts';
+import { automaticSubsets, planFamily } from './build/family.ts';
 import { buildArtifacts } from './build-artifacts.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
 import {
@@ -25,6 +25,22 @@ import {
 } from './formats/views.ts';
 import { fetchRegistryInput } from './registry-client.ts';
 import { writeJson } from './shared.ts';
+
+it('selects named definitions for new text families without v5 imports', () => {
+	const family = {
+		...packageMetadata,
+		id: 'new-text',
+		provider: 'fontsource',
+		classifications: ['serif' as const],
+		languages: ['si_Sinh', 'ml_Mlym', 'en_Latn'],
+	};
+	expect(automaticSubsets(family)).toEqual(
+		new Set(['sinhala', 'malayalam', 'latin']),
+	);
+	expect(automaticSubsets({ ...family, provider: 'google-icons' }).size).toBe(
+		0,
+	);
+});
 
 it.each([
 	{ statuses: [500, 200], expected: 200 },
@@ -98,6 +114,32 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		// All retries use the same tooling. Run pnpm and fingerprint the bundles once.
 		const tooling = await identity.processorIdentities();
 		vi.spyOn(identity, 'processorIdentities').mockResolvedValue(tooling);
+		const auto = {
+			...snapshot,
+			families: [
+				{
+					...family,
+					languages: ['en_Latn'],
+					provider: 'fontsource',
+					distribution: { ...family.distribution, characters: { type: 'all' } },
+				},
+			],
+		};
+		const path = join(inputs, 'abel/snapshot.json');
+		await writeJson(path, { ...auto, subsets: {} });
+		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
+			'new --inputs directory',
+		);
+		await writeJson(path, auto);
+		const [split] = await buildArtifacts(['abel'], { inputs, out });
+		expect(split.manifest.faces.map((face) => face.subset)).toEqual([
+			'latin',
+			'extra',
+		]);
+		expect(split.manifest.entrypoints['latin.css']).toEqual([0]);
+		expect(split.manifest.entrypoints['400.css']).toEqual([0, 1]);
+		expect(split.manifest.entrypoints['full.css']).toBeUndefined();
+		await writeJson(path, snapshot);
 		const [first] = await buildArtifacts(['abel'], { inputs, out });
 		expect(first.files.some((file) => file.path.endsWith('.woff2'))).toBe(true);
 		expect(first.manifest.faces).toMatchObject([

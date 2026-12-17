@@ -4,6 +4,9 @@ import { useArgs } from 'storybook/preview-api';
 import { QuickSearch } from '@/components/layout/HeaderSearch';
 
 const meta: Meta<typeof QuickSearch> = {
+	title: 'Patterns/Quick search',
+	id: 'patterns-quicksearch',
+
 	component: QuickSearch,
 	args: {
 		query: 'Plex',

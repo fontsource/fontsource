@@ -7,6 +7,9 @@ import { family } from '../fixtures/family';
 import { Stores } from '../fixtures/Stores';
 
 const meta = {
+	title: 'Pages/Font family',
+	id: 'pages-fontfamily',
+
 	parameters: { layout: 'fullscreen' },
 	decorators: [
 		(Story) => (

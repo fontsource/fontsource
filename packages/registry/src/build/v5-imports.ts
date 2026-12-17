@@ -1,6 +1,5 @@
-// Static subset imports in font-files bc792254d4 whose sources now ship whole.
-// These are historical filenames, not definitions of character coverage.
-const whole: Record<string, string[]> = {
+// v5 import names remain available even for indivisible symbol fonts.
+const historical: Record<string, string[]> = {
 	arabic: ['kuhmard', 'sorena', 'sorena-fanum', 'unixel'],
 	brahmi: ['krama-brahmi'],
 	chinese: ['xiangcui-kesong'],
@@ -635,6 +634,22 @@ const bundled: Record<string, string[]> = {
 	latin: ['single-day', 'song-myung', 'stylish', 'sunflower'],
 };
 
+export function replacementSubset(name: string) {
+	switch (name) {
+		case 'latin-glyph':
+			return 'latin';
+		case 'chinese':
+			return 'chinese-simplified';
+		case 'katakana':
+			return 'japanese';
+		default:
+			return name;
+	}
+}
+
+export const historicalSubsets = (id: string) =>
+	Object.keys(historical).filter((subset) => historical[subset].includes(id));
+
 export function withLegacyImports(
 	id: string,
 	kind: 'static' | 'variable',
@@ -671,18 +686,25 @@ export function withLegacyImports(
 		}
 		return result;
 	}
-	for (const [subset, ids] of Object.entries(whole)) {
-		if (!ids.includes(id)) {
+	for (const subset of [
+		...historicalSubsets(id),
+		...Object.keys(bundled).filter((key) => bundled[key].includes(id)),
+	]) {
+		if (entries[`${subset}.css`]) {
 			continue;
 		}
-		for (const [file, indices] of Object.entries(entries)) {
-			if (/^full(?:-|\.)/.test(file)) {
-				result[file.replace(/^full/, subset)] ??= indices;
+		const replacement = replacementSubset(subset);
+		if (entries[`${replacement}.css`]) {
+			for (const [file, indices] of Object.entries(entries)) {
+				if (
+					file === `${replacement}.css` ||
+					(file.startsWith(`${replacement}-`) &&
+						/^(?:\d+(?:-italic)?|italic)\.css$/.test(
+							file.slice(replacement.length + 1),
+						))
+				)
+					result[subset + file.slice(replacement.length)] ??= indices;
 			}
-		}
-	}
-	for (const [subset, ids] of Object.entries(bundled)) {
-		if (!ids.includes(id) || entries[`${subset}.css`]) {
 			continue;
 		}
 		for (const suffix of ['', '-italic']) {

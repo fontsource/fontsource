@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { enabledByDefaultFeatureTags } from '@/utils/registry';
 import { FeatureList } from './FeatureList';
 
-function Features({ tags }: { tags: string[] }) {
+function Features({ tags }: { tags: readonly string[] }) {
 	const [values, set] = useState<Record<string, boolean>>({});
 	return (
 		<div style={{ maxWidth: 380, paddingInline: 8 }}>
@@ -17,8 +17,12 @@ function Features({ tags }: { tags: string[] }) {
 	);
 }
 const meta = {
+	title: 'Feature list',
+	id: 'patterns-featurelist',
+
 	tags: ['autodocs'],
 	parameters: {
+		controls: { include: ['tags'] },
 		docs: {
 			description: {
 				component:
@@ -26,11 +30,12 @@ const meta = {
 			},
 		},
 	},
-	component: Features,
+	component: FeatureList,
+	render: Features,
 	args: { tags: ['liga', 'kern', 'onum', 'smcp'] },
-} satisfies Meta<typeof Features>;
+} satisfies Meta<typeof FeatureList>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof Features>;
 export const Common: Story = {};
 export const StylisticSets: Story = {
 	args: { tags: ['ss01', 'ss02', 'ss03', 'ss04', 'ss05'] },

@@ -52,22 +52,9 @@ const preview: Preview = {
 		),
 	],
 	parameters: {
-		options: {
-			storySort: {
-				order: [
-					'Foundations',
-					['Introduction', 'Theme'],
-					'Controls',
-					'Patterns',
-					'Features',
-					'Pages',
-					'Comparisons',
-				],
-			},
-		},
 		viewport: {
 			options: Object.fromEntries(
-				[375, 576, 768, 992, 1200, 1408].map((width) => [
+				[320, 375, 576, 768, 992, 1200, 1408].map((width) => [
 					width,
 					{
 						name: `${width} px`,
