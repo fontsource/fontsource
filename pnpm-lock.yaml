@@ -184,6 +184,9 @@ settings:
 
 catalogs:
   default:
+    '@ayuhito/unicode-set':
+      specifier: 0.1.0
+      version: 0.1.0
     '@biomejs/biome':
       specifier: 2.6.11
       version: 2.6.11
@@ -339,6 +342,9 @@ importers:
 
   packages/cli:
     dependencies:
+      '@ayuhito/unicode-set':
+        specifier: 'catalog:'
+        version: 0.1.0
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core
@@ -379,6 +385,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@ayuhito/unicode-set':
+        specifier: 'catalog:'
+        version: 0.1.0
       '@glypht/bundler-utils':
         specifier: 1.0.0
         version: 1.0.0
@@ -454,6 +463,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1191.0
         version: 3.1191.0
+      '@ayuhito/unicode-set':
+        specifier: 'catalog:'
+        version: 0.1.0
       '@fontsource-utils/api':
         specifier: workspace:*
         version: link:../api
@@ -865,6 +877,9 @@ packages:
   '@aws/lambda-invoke-store@0.3.0':
     resolution: {integrity: sha512-sl4Bm6yiMNYrZKkqqDFWN0UfnWhlS8ivKxrYl+6t0gCLrqr8y3B2IqZZbFRkfaVVp7C/baApyh71P+LeE1A2sQ==}
     engines: {node: '>=18.0.0'}
+
+  '@ayuhito/unicode-set@0.1.0':
+    resolution: {integrity: sha512-4Y9hQfamQM4S8xxrSlZZl4xAqUaewR2NmRLtyykgY/Gfug0mVK4Z202k1kicYV2ScpUz18RoyBc0NmVbc4hiKw==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -5504,6 +5519,8 @@ snapshots:
       tslib: 2.8.1
 
   '@aws/lambda-invoke-store@0.3.0': {}
+
+  '@ayuhito/unicode-set@0.1.0': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:
