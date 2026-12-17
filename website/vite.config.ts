@@ -12,7 +12,7 @@ import shared from './vite.shared.ts';
 export default defineConfig({
 	build: {
 		cssMinify: 'lightningcss',
-		minify: 'terser',
+		minify: true,
 		sourcemap: process.env.POSTHOG_API_KEY ? 'hidden' : false,
 	},
 	worker: {
