@@ -10,6 +10,25 @@ These occur when an automatic update is pushed from a source, such as Google, or
 
 These will always contain changes from Fontsource's end.
 
+# 6.x Release
+
+## 6.0.0
+
+Start with the [v5 to v6 migration guide](website/docs/getting-started/migrate-v6.mdx). If you import the package directly, you can usually keep the same import. Upgrade static and variable packages independently.
+
+### What changed
+
+- A weight stylesheet can now load separate files for different scripts, even for families previously shipped as one file. The browser uses the text on the page to decide which files to request. Characters outside the named subsets go in `extra` for automatically split text fonts.
+- Each package lists its stylesheets, faces and files in `manifest.json`. TypeScript can check individual stylesheet imports as well as the package import.
+- The family download separates the original desktop files from the web packages. Use the originals for desktop installation.
+
+### Before upgrading
+
+- V6 webfonts use WOFF2. Check direct file imports, preloads and custom CSS. Don't assume a v5 filename, weight or style still exists.
+- For the complete character range of a weight, import its weight stylesheet rather than a single subset. For example, use `@fontsource/fredoka-one/400.css` for both Latin and the remaining characters.
+- Sass users can mix v5 and v6 packages with `@fontsource-utils/scss` 0.3.0. Use `entrypoint` for v6 and keep `faces` and `generator` for v5.
+- If you read package metadata, use the manifest for file selection. The v6 `metadata.json` describes the installed edition, not the entire family.
+
 # 5.x Release
 
 ## 5.3.x
