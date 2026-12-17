@@ -1,3 +1,4 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
 import { describe, expect, it } from 'vitest';
 
 import { createFontContext } from '../src/context';
@@ -116,7 +117,7 @@ describe('buildFont integration with real fixtures', () => {
 		const source = loadVariableFontFixture();
 		const result = await build({
 			family: 'Recursive',
-			characters: [{ subset: 'latin', codepoints: [32, 33, 34] }],
+			characters: [{ subset: 'latin', codepoints: UnicodeSet.range(32, 34) }],
 			targets: [
 				{ type: 'static', source, weight: 400, style: 'normal' },
 				{ type: 'static', source, weight: 700, style: 'italic' },
@@ -154,7 +155,7 @@ describe('buildFont integration with real fixtures', () => {
 			characters: [
 				{ subset: 'latin', codepoints: [[67, 0x2212], [32, 65], 33] },
 				// The standalone import includes B, but the web slice does not.
-				{ subset: 'symbols', codepoints: [65, 66] },
+				{ subset: 'symbols', codepoints: new UnicodeSet('AB') },
 				{ subset: 'symbols', sliceIndex: 1, codepoints: [0x10ffff] },
 			],
 			targets: [

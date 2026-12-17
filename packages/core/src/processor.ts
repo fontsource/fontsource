@@ -73,7 +73,14 @@ const extractFontStyle = (
 function planCharacters(config: FontBuildConfig) {
 	const keepAllCharacters = config.characters === 'all';
 	const characterSets =
-		config.characters === 'all' ? [] : [...config.characters];
+		config.characters === 'all'
+			? []
+			: config.characters.map(({ codepoints, ...selection }) => ({
+					...selection,
+					codepoints: Array.isArray(codepoints)
+						? codepoints
+						: [...codepoints.ranges()],
+				}));
 	if (!keepAllCharacters && !characterSets.length) {
 		throw new Error('At least one character subset is required');
 	}
