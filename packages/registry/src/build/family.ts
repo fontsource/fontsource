@@ -8,6 +8,7 @@ import type { FontInspectionAxis } from '@fontsource-utils/core/inspection';
 
 import type { RegistryFamilyDetail } from '../formats/views.ts';
 import type { BuildInputs } from './inputs.ts';
+import { historicalSubsets, replacementSubset } from './v5-imports.ts';
 
 const numericRanges = (ranges: [string, string][]): [number, number][] =>
 	ranges.map(([start, end]) => [
@@ -15,10 +16,89 @@ const numericRanges = (ranges: [string, string][]): [number, number][] =>
 		Number.parseInt(end, 16),
 	]);
 
+// Splitting name ligatures, emoji sequences or math layout across faces
+// breaks shaping, even if the union of codepoints is unchanged.
+function indivisibleSubset({
+	id,
+	provider,
+	classifications,
+}: Pick<RegistryFamilyDetail, 'id' | 'provider' | 'classifications'>) {
+	if (provider === 'google-icons') return 'icons';
+	if (
+		['noto-color-emoji', 'noto-emoji', 'noto-color-emoji-compat-test'].includes(
+			id,
+		)
+	)
+		return 'emoji';
+	if (id.endsWith('-math')) return 'math';
+	if (
+		classifications.includes('symbols') ||
+		['adobe-blank', 'linefont', 'wavefont'].includes(id)
+	)
+		return 'symbols';
+	return undefined;
+}
+
+export function automaticSubsets(
+	family: Pick<
+		RegistryFamilyDetail,
+		'id' | 'provider' | 'classifications' | 'languages'
+	>,
+) {
+	if (indivisibleSubset(family)) return new Set<string>();
+	// Use v5 names as candidates, never as proof of coverage. Core intersects
+	// each definition with each source and keeps the remainder as extra.
+	const names = new Set(historicalSubsets(family.id).map(replacementSubset));
+	const scripts = new Set(
+		family.languages.map((language) => language.split('_').at(-1)),
+	);
+	for (const [script, name] of Object.entries({
+		Latn: 'latin',
+		Cyrl: 'cyrillic',
+		Grek: 'greek',
+		Arab: 'arabic',
+		Hebr: 'hebrew',
+		Deva: 'devanagari',
+		Thai: 'thai',
+		Taml: 'tamil',
+		Sinh: 'sinhala',
+		Mlym: 'malayalam',
+		Khmr: 'khmer',
+		Beng: 'bengali',
+		Guru: 'gurmukhi',
+		Knda: 'kannada',
+		Gujr: 'gujarati',
+		Telu: 'telugu',
+		Armn: 'armenian',
+		Geor: 'georgian',
+		Brah: 'brahmi',
+		Thaa: 'thaana',
+		Tfng: 'tifinagh',
+		Newa: 'newa',
+		Copt: 'coptic',
+		Runr: 'runic',
+	})) {
+		if (scripts.has(script)) names.add(name);
+	}
+	if (
+		!names.has('japanese') &&
+		!names.has('korean') &&
+		!names.has('chinese-simplified') &&
+		!names.has('chinese-traditional')
+	) {
+		if (scripts.has('Kore')) names.add('korean');
+		else if (scripts.has('Jpan')) names.add('japanese');
+		else if (scripts.has('Hans')) names.add('chinese-simplified');
+		else if (scripts.has('Hant')) names.add('chinese-traditional');
+	}
+	if (!names.size) names.add('latin');
+	return names;
+}
+
 export function planFamily(
 	family: Pick<
 		RegistryFamilyDetail,
-		'id' | 'family' | 'provider' | 'distribution'
+		'id' | 'family' | 'provider' | 'distribution' | 'classifications'
 	> & {
 		sources: Array<
 			{ sha256: string } & (
@@ -32,8 +112,16 @@ export function planFamily(
 ) {
 	const variable = kind === 'variable';
 	const distribution = family.distribution;
-	let characters: FontBuildCharacters = 'all';
-	if (distribution.characters.type === 'subsets') {
+	let characters: FontBuildCharacters;
+	if (distribution.characters.type === 'all') {
+		const whole = indivisibleSubset(family);
+		characters = whole
+			? [{ subset: whole, codepoints: [[0, 0x10ffff]] }]
+			: Object.values(subsetsById).map(({ id, ranges }) => ({
+					subset: id,
+					codepoints: numericRanges(ranges),
+				}));
+	} else {
 		const selection = distribution.characters;
 		// Later @font-face rules win overlapping ranges. Prefer the declared
 		// default for ordinary bundles, without disturbing numbered slice order.
@@ -105,7 +193,8 @@ export function planFamily(
 		family: family.family,
 		targets,
 		characters,
-		includeRemainingCharacters: family.provider === 'google',
+		includeRemainingCharacters:
+			family.provider === 'google' || distribution.characters.type === 'all',
 		formats: ['woff2'] satisfies WebFontFormat[],
 		// Retain CSS numeral alternates without enabling them in stylesheets.
 		featureSettings: {

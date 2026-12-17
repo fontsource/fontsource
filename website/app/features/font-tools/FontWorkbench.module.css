@@ -1,9 +1,5 @@
 .workspace {
 	--line: var(--fs-line);
-	--mantine-color-error: light-dark(
-		var(--mantine-color-red-9),
-		var(--mantine-color-red-4)
-	);
 	--muted: var(--fs-muted);
 	--action: var(--fs-action);
 	display: grid;
@@ -17,7 +13,7 @@
 	caret-color: var(--action);
 
 	:where(a, button, summary, input, textarea):focus-visible {
-		outline: 2px solid var(--action);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 	}
 
@@ -145,7 +141,7 @@
 .link {
 	display: inline-flex;
 	gap: 6px;
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	padding: 0;
 	border: none;
 	background: none;
@@ -164,8 +160,8 @@
 .remove {
 	display: grid;
 	place-items: center;
-	width: 44px;
-	height: 44px;
+	width: var(--fs-target-size);
+	height: var(--fs-target-size);
 	border: none;
 	border-radius: 4px;
 	background: none;
@@ -189,7 +185,7 @@
 	gap: 16px;
 	scroll-margin-block: 24px;
 	&:focus-visible {
-		outline: 2px solid var(--action);
+		outline: var(--fs-focus-ring);
 		outline-offset: 5px;
 	}
 	> .link {
@@ -255,7 +251,7 @@
 	}
 	.batch input {
 		font-size: 1rem;
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 	}
 	.source[data-loaded] [role='button'] {
 		justify-self: start;
@@ -274,7 +270,7 @@
 
 .fileListTitle:focus-visible,
 .results:focus-visible {
-	outline: 2px solid var(--action);
+	outline: var(--fs-focus-ring);
 	outline-offset: 3px;
 }
 
@@ -285,7 +281,7 @@
 }
 
 .batchStatus {
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	font-weight: 600;
 }
 
@@ -343,11 +339,11 @@
 	min-height: 46px;
 	border-radius: 4px;
 	&:not(:disabled) {
-		background: #473ef6;
+		background: var(--fs-action-fill);
 		color: #fff;
 	}
 	&:hover:not(:disabled) {
-		background: light-dark(#01112c, #473ef6);
+		background: light-dark(#01112c, var(--fs-action-fill));
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
@@ -424,7 +420,7 @@
 
 @media (pointer: coarse) {
 	.advanced :global(.mantine-Input-input) {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 	}
 	.advanced :global(.mantine-Checkbox-label) {
 		padding-block: 4px;

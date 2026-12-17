@@ -1,6 +1,6 @@
 .button {
 	min-width: 0;
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -9,14 +9,14 @@
 	border: light-dark(1px solid #e1e3ec, 1px solid #2c3651);
 	border-radius: 4px;
 	background: transparent;
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	font: inherit;
 	font-size: 14px;
 	font-weight: 600;
 	text-decoration: none;
 	white-space: nowrap;
 	cursor: pointer;
-	transition: background-color 120ms ease;
+	transition: background-color var(--fs-control-motion) ease;
 
 	&:hover:not(:disabled) {
 		border-color: var(--mantine-color-purple-0);
@@ -24,7 +24,7 @@
 	}
 
 	&:focus-visible {
-		outline: 3px solid var(--mantine-color-purpleHover-3);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 	}
 
@@ -62,11 +62,11 @@
 	a {
 		display: inline-flex;
 		align-items: center;
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 		padding: 0 8px;
 		border: 0;
 		background: transparent;
-		color: light-dark(var(--mantine-color-purple-0), #7c76ff);
+		color: var(--fs-action);
 		font: inherit;
 		font-weight: 600;
 		text-decoration: none;
@@ -84,7 +84,7 @@
 	}
 
 	.close {
-		min-width: 44px;
+		min-width: var(--fs-target-size);
 		justify-content: center;
 		color: light-dark(#52617a, #aeb9cc);
 	}

@@ -235,6 +235,16 @@
 	}
 }
 
+@media (forced-colors: active) {
+	.slider :global(.mantine-Slider-track)::before {
+		border: 1px solid CanvasText;
+	}
+
+	.slider :global(.mantine-Slider-bar) {
+		border: 2px solid Highlight;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.numberInput,
 	.slider :global(.mantine-Slider-thumb),

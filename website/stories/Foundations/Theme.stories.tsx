@@ -16,6 +16,9 @@ const tokens = {
 	muted: 'Hints and supporting details',
 	accent: 'Brand highlights',
 	action: 'Links and focus indicators',
+	'action-fill': 'Primary button backgrounds',
+	danger: 'Error messages',
+	'danger-fill': 'Destructive button backgrounds',
 	selection: 'Selected items',
 	track: 'Slider tracks',
 	line: 'Dividers and borders',
@@ -62,6 +65,11 @@ export const Typography: Story = {
 						</Code>
 						<Text fz={size}>The quick brown fox jumps over the lazy dog.</Text>
 					</div>
+				))}
+				{(['control', 'label', 'micro'] as const).map((size) => (
+					<Text key={size} fz={`var(--fs-type-${size})`}>
+						Weight · 400 (Regular) · --fs-type-{size}
+					</Text>
 				))}
 				<Text ff="monospace" style={{ overflowWrap: 'anywhere' }}>
 					font-variation-settings: "wght" 450;

@@ -59,13 +59,13 @@
 }
 
 .navigationLink:hover {
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	transform: translateX(0.1875rem);
 }
 
 .navigationLink:focus-visible {
 	border-radius: 0.125rem;
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 0.1875rem;
 }
 
@@ -105,7 +105,7 @@
 
 .sectionNumber {
 	padding-top: 0.35rem;
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	font-family: var(--mantine-font-family-monospace);
 	font-size: 0.75rem;
 	font-weight: 600;
@@ -154,7 +154,7 @@
 .copy a:focus-visible,
 .contactLink:focus-visible {
 	border-radius: 0.125rem;
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 0.1875rem;
 }
 

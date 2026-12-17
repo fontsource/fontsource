@@ -1,9 +1,4 @@
-import {
-	Stack,
-	Text,
-	useComputedColorScheme,
-	useMantineColorScheme,
-} from '@mantine/core';
+import { Stack, Text, useMantineColorScheme } from '@mantine/core';
 
 import type { IconProps } from './types';
 
@@ -46,10 +41,9 @@ const IconAlgolia = ({ height, ...others }: IconProps) => {
 };
 
 const SearchByAlgolia = (props: IconProps) => {
-	const colorScheme = useComputedColorScheme('light');
 	return (
-		<Stack gap={0} style={{ userSelect: 'none', opacity: '80%' }}>
-			<Text span fw={600} fz={8} c={colorScheme === 'light' ? 'gray' : 'white'}>
+		<Stack gap={0} style={{ userSelect: 'none' }}>
+			<Text span fw={600} fz={10} c="var(--fs-muted)">
 				Search by
 			</Text>
 			<IconAlgolia {...props} />

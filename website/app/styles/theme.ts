@@ -80,6 +80,7 @@ export const theme = createTheme({
 		],
 	},
 	primaryColor: 'purple',
+	respectReducedMotion: true,
 	defaultRadius: 'sm',
 
 	fontFamily: '"IBM Plex Sans Variable", sans-serif',

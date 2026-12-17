@@ -59,7 +59,7 @@ interface CharacterExplorerProps {
 }
 
 const getCharacterName = (character: string) =>
-	isCombiningMark(character) ? 'Combining mark' : 'Character';
+	isCombiningMark(character) ? 'Combining mark' : `Character ${character}`;
 
 const glyphCellSize = 58;
 const glyphGridInlineInset = 12;
