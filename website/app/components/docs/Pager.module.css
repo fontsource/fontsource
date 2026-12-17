@@ -34,7 +34,7 @@
 	&:hover,
 	&:focus-visible {
 		background: var(--mantine-color-purpleHover-0);
-		outline: 2px solid var(--mantine-color-purple);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 		color: var(--docs-accent-on-tint);
 		border-color: var(--mantine-color-purple);

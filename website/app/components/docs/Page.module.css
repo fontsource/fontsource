@@ -151,7 +151,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 	}
 

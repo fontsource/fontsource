@@ -51,7 +51,7 @@
 		box-shadow:
 			0 0 0 3px light-dark(rgba(98, 91, 248, 0.12), rgba(98, 91, 248, 0.2)),
 			0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.04)) inset;
-		color: var(--mantine-color-purple);
+		color: var(--fs-action);
 	}
 }
 
@@ -101,7 +101,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple);
+		outline: var(--fs-focus-ring);
 		outline-offset: -2px;
 	}
 }
@@ -149,7 +149,7 @@
 		}
 
 		&:focus-visible {
-			outline: 2px solid var(--mantine-color-purple);
+			outline: var(--fs-focus-ring);
 			outline-offset: 2px;
 		}
 	}
@@ -159,7 +159,7 @@
 		flex-direction: column;
 
 		button {
-			min-height: 44px;
+			min-height: var(--fs-target-size);
 		}
 	}
 }

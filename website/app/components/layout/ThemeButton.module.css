@@ -6,7 +6,7 @@
 	margin-left: -5px;
 
 	&:hover {
-		color: var(--mantine-color-purple);
+		color: var(--fs-action);
 
 		:global(svg),
 		:global(g),

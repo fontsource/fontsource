@@ -1,10 +1,11 @@
 {
 	"compilerOptions": {
 		"target": "esnext",
-		"lib": ["es2023", "dom"],
+		"lib": ["es2025", "dom"],
 		"module": "preserve",
 		"moduleResolution": "bundler",
 		"strict": true,
+		"resolveJsonModule": true,
 		"noEmit": true,
 		"noUnusedLocals": true,
 		"allowImportingTsExtensions": true,

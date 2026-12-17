@@ -71,12 +71,12 @@
 		display: inline-flex;
 		justify-content: center;
 		align-items: center;
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 		padding: 0 16px;
 		border: 1px solid light-dark(var(--mantine-color-border-0),var(--mantine-color-border-1));
 		border-radius: 4px;
 		background: transparent;
-		color: light-dark(#473ef6,#c2bfff);
+		color: var(--fs-action);
 		font: inherit;
 		font-size: 15px;
 		font-weight: 600;
@@ -101,6 +101,7 @@
 }
 
 .deliveryHeader {
+	container-type: inline-size;
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
 	align-items: start;
@@ -154,10 +155,10 @@
 }
 
 .licenseLink {
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	display: inline-flex;
 	align-items: center;
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	font-size: 0.82rem;
 	font-weight: 650;
 	text-decoration: none;
@@ -168,7 +169,7 @@
 }
 
 .licenseLink:focus-visible {
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 2px;
 }
 
@@ -187,8 +188,8 @@
 	text-align: center;
 	text-decoration: none;
 	transition:
-		background-color 120ms ease,
-		color 120ms ease;
+		background-color var(--fs-control-motion) ease,
+		color var(--fs-control-motion) ease;
 }
 
 .primaryButton:hover {
@@ -202,9 +203,9 @@
 	font: inherit;
 	cursor: pointer;
 	transition:
-		background-color 120ms ease,
-		color 120ms ease,
-		box-shadow 120ms ease;
+		background-color var(--fs-control-motion) ease,
+		color var(--fs-control-motion) ease,
+		box-shadow var(--fs-control-motion) ease;
 }
 
 .deliveryNote {
@@ -231,7 +232,7 @@
 
 .resetButton {
 	flex: 0 0 auto;
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	padding: 0 2px;
 	color: var(--fs-muted);
 	font-size: 14px;
@@ -287,7 +288,7 @@
 
 .instructionStep {
 	display: grid;
-	grid-template-columns: 36px minmax(0, 1fr);
+	grid-template-columns: max(36px, 1.25rem) minmax(0, 1fr);
 	gap: 20px;
 	padding: 28px 0 32px;
 	border-top: light-dark(
@@ -300,14 +301,16 @@
 .instructionStep::before {
 	display: grid;
 	place-items: center;
-	width: 32px;
-	height: 32px;
+	width: max(32px, 1.25rem);
+	aspect-ratio: 1;
+	align-self: start;
+	line-height: 1;
 	border: light-dark(
 		1px solid var(--mantine-color-border-0),
 		1px solid var(--mantine-color-border-1)
 	);
 	border-radius: 4px;
-	color: light-dark(#4338ca, #c2bfff);
+	color: var(--fs-action);
 	font-family: var(--font-monospace);
 	font-size: 0.8125rem;
 	font-weight: 650;
@@ -330,8 +333,8 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	min-height: 44px;
-	color: var(--mantine-color-purple-0);
+	min-height: var(--fs-target-size);
+	color: var(--fs-action);
 	font-size: 14px;
 	font-weight: 600;
 	text-decoration: none;
@@ -345,7 +348,7 @@
 .primaryButton:focus-visible,
 .resetButton:focus-visible,
 .resourceLinks a:focus-visible {
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 2px;
 }
 
@@ -393,12 +396,12 @@
 		gap: 12px;
 	}
 
-	@media (min-width: 25em) {
+	@container (min-width: 17rem) {
 		.controlGroup {
 			display: block;
 			position: relative;
-			min-height: 44px;
-			padding-left: 84px;
+			min-height: var(--fs-target-size);
+			padding-left: 5.25rem;
 		}
 
 		.controlLabel {
@@ -410,14 +413,13 @@
 	}
 
 	.instructionStep {
-		grid-template-columns: 28px minmax(0, 1fr);
+		grid-template-columns: max(28px, 1.25rem) minmax(0, 1fr);
 		gap: 12px;
 		padding: 24px 0 28px;
 	}
 
 	.instructionStep::before {
-		width: 28px;
-		height: 28px;
+		width: max(28px, 1.25rem);
 	}
 }
 

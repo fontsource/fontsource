@@ -1,14 +1,14 @@
 .dropzone {
-	border-color: var(--muted);
+	border-color: var(--fs-muted);
 	background-color: light-dark(#f5f7f9, #121b31);
 	border-radius: var(--mantine-radius-md);
 	transition:
-		border-color 150ms ease,
-		background-color 150ms ease;
+		border-color var(--fs-control-motion) ease,
+		background-color var(--fs-control-motion) ease;
 }
 
 .dropzone:not([data-compact]):hover {
-	border-color: var(--action);
+	border-color: var(--fs-action);
 	background-color: var(--mantine-color-purpleHover-0);
 }
 
@@ -39,7 +39,7 @@
 	pointer-events: none;
 
 	p {
-		color: var(--muted);
+		color: var(--fs-muted);
 		font-size: 0.875rem;
 	}
 }
@@ -55,7 +55,7 @@
 .browse {
 	min-height: 46px;
 	padding: 0 22px;
-	background: #473ef6;
+	background: var(--fs-action-fill);
 	color: white;
 	font-size: 0.9375rem;
 	font-weight: 600;
@@ -77,7 +77,7 @@
 		gap: 6px;
 		font-size: 0.9375rem;
 		font-weight: 600;
-		color: var(--action);
+		color: var(--fs-action);
 	}
 	&:hover {
 		border-color: var(--mantine-color-purple-0);
@@ -117,7 +117,7 @@
 }
 
 .dropzone:focus-visible {
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 3px;
 }
 

@@ -47,7 +47,14 @@ Start with the relevant comparison, then open a real page using the control. Che
 - [Typography](http://127.0.0.1:6016/?path=/story/comparisons-patterns--typography): compare editable and compact axes. Package precision takes priority over the uploaded-file fallback. Preview feature switches are not export inclusion settings.
 - [Feedback](http://127.0.0.1:6016/?path=/story/comparisons-patterns--feedback-states): use status for ordinary updates and alert for blocking errors. Keep retries local to the failed task.
 
-Use `--fs-target-size` for touch targets, `--fs-focus-ring` for keyboard outlines and `--fs-control-motion` for short control transitions. Let Mantine handle keyboard and selection behavior. Use native details with DisclosureSummary when a section expands in place.
+Use `--fs-target-size` for touch targets, `--fs-focus-ring` for keyboard outlines and `--fs-control-motion` for short control transitions. Use `--fs-control-compact` for the inside of compact controls, not as a touch minimum. Let Mantine handle keyboard and selection behavior. Use native details with DisclosureSummary when a section expands in place.
+
+### Accessibility checks
+
+- Open **Foundations → Accessibility**. Switch themes in **Contrast** to check the computed colors. Use `--fs-action` for interactive text, `--fs-action-fill` behind white text, and `--fs-accent` for decoration. Use `--fs-muted` for secondary text and `--fs-danger` for errors. Reserve `--fs-danger-fill` for destructive actions with white labels. Keep the message or state visible without color.
+- In **Keyboard and Focus**, use Tab, Shift+Tab, arrows and Enter. Check the focus ring, selection and numeric value. Repeat on the affected page, including empty, failed and disabled states. Try reduced motion and forced colors.
+- Compare **Touch Targets** with touch emulation enabled and disabled. Aim for 44 CSS px on touch; check smaller targets for spacing. Test at 320 px and 200% zoom without losing actions or text.
+- Review the Accessibility panel on the story and its page. The contrast and keyboard stories include interaction checks; building the catalog alone does not run them. Check accessible names, live announcements and reading order with a screen reader as well.
 
 ### Where to make changes
 
