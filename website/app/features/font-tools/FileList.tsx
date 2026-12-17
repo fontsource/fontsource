@@ -1,15 +1,9 @@
-import {
-	ActionIcon,
-	Button,
-	Group,
-	Stack,
-	Table,
-	Text,
-	Title,
-} from '@mantine/core';
+import { Button, Group, Stack, Table, Text, Title } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
 
+import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
+import { IconAction } from '@/design-system/controls/IconAction';
 import classes from './FontWorkbench.module.css';
 import type { FontSourceEntry } from './model';
 import { formatFileSize } from './utils';
@@ -144,16 +138,13 @@ const SourceTable = ({
 									{formatFileSize(source.file.size)}
 								</Table.Td>
 								<Table.Td ta="right">
-									<ActionIcon
-										variant="subtle"
-										size="lg"
+									<IconAction
 										color="red"
-										aria-label={`Remove ${source.file.name}${duplicateFilenameLabels.get(source.id) ?? ''}`}
+										icon={<IconX size={18} aria-hidden />}
+										label={`Remove ${source.file.name}${duplicateFilenameLabels.get(source.id) ?? ''}`}
 										onClick={() => onRemove(source.id)}
 										disabled={disabled}
-									>
-										<IconX size={16} aria-hidden="true" />
-									</ActionIcon>
+									/>
 								</Table.Td>
 							</Table.Tr>
 						);
@@ -271,12 +262,12 @@ export const FileList = ({
 			className={classes.sourceDetails}
 			onToggle={(event) => setOpen(event.currentTarget.open)}
 		>
-			<summary>
+			<DisclosureSummary>
 				Manage files{' '}
 				<span className={classes.supportingText}>
 					· {formatFileSize(totalSize)}
 				</span>
-			</summary>
+			</DisclosureSummary>
 			{open && list}
 		</details>
 	);

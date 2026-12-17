@@ -6,7 +6,7 @@ import {
 	UnstyledButton,
 	VisuallyHidden,
 } from '@mantine/core';
-import { IconHeart, IconPlus, IconSettings } from '@tabler/icons-react';
+import { IconHeart } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 
 import classes from '@/components/Dropdown.module.css';
@@ -15,8 +15,9 @@ import {
 	CreateCollectionModal,
 	ManageCollectionsModal,
 } from './CollectionManager';
+import { CollectionActions, CollectionSearch } from './CollectionMenu';
 import { useCollectionsStore } from './CollectionsProvider';
-import { normalizeCollectionName } from './model';
+import { filterCollections } from './model';
 
 const ALL_FONTS_VALUE = 'all-fonts';
 
@@ -41,12 +42,10 @@ const CollectionFilter = ({
 	const selectedCollection = collections.find(
 		(collection) => collection.id === value,
 	);
-	const normalizedQuery = normalizeCollectionName(query);
-	const visibleCollections = normalizedQuery
-		? collections.filter((collection) =>
-				normalizeCollectionName(collection.name).includes(normalizedQuery),
-			)
-		: collections;
+	const { normalizedQuery, visibleCollections, showSearch } = filterCollections(
+		collections,
+		query,
+	);
 	const restoreFocus = () => {
 		if (!createOpened && !manageOpened) {
 			targetRef.current?.focus();
@@ -99,20 +98,12 @@ const CollectionFilter = ({
 							All fonts
 						</Menu.RadioItem>
 						<Menu.Divider />
-						{collections.length >= 9 && (
-							<Menu.Search
-								aria-label="Search collections"
-								dir="auto"
-								onChange={(event) => setQuery(event.currentTarget.value)}
-								placeholder="Search collections"
-								value={query}
-							/>
-						)}
-						<VisuallyHidden role="status">
-							{normalizedQuery
-								? `${visibleCollections.length} matching ${visibleCollections.length === 1 ? 'collection' : 'collections'}.`
-								: ''}
-						</VisuallyHidden>
+						<CollectionSearch
+							showSearch={showSearch}
+							query={query}
+							setQuery={setQuery}
+							matches={normalizedQuery ? visibleCollections.length : undefined}
+						/>
 						<ScrollArea.Autosize mah={240} type="scroll">
 							{visibleCollections.length > 0 ? (
 								visibleCollections.map((collection) => (
@@ -152,21 +143,10 @@ const CollectionFilter = ({
 							Compare favorites
 						</Menu.Item>
 					)}
-					<Menu.Divider />
-					<Menu.Item
-						closeMenuOnClick
-						leftSection={<IconPlus size={16} />}
-						onClick={() => setCreateOpened(true)}
-					>
-						New collection…
-					</Menu.Item>
-					<Menu.Item
-						closeMenuOnClick
-						leftSection={<IconSettings size={16} />}
-						onClick={() => setManageOpened(true)}
-					>
-						Manage collections…
-					</Menu.Item>
+					<CollectionActions
+						create={() => setCreateOpened(true)}
+						manage={() => setManageOpened(true)}
+					/>
 				</Menu.Dropdown>
 			</Menu>
 			<CreateCollectionModal

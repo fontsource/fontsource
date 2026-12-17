@@ -11,7 +11,7 @@ import {
 	Tooltip,
 	VisuallyHidden,
 } from '@mantine/core';
-import { useClipboard } from '@mantine/hooks';
+import { IconCheck } from '@tabler/icons-react';
 import cx from 'clsx';
 import {
 	type ComponentProps,
@@ -21,6 +21,7 @@ import {
 } from 'react';
 
 import { IconCopy } from '@/components/icons';
+import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import classes from './Code.module.css';
 import {
 	codeHighlightAdapter,
@@ -35,12 +36,8 @@ interface CodeWrapperProps {
 }
 
 export const CodeWrapper = ({ children, language, code }: CodeWrapperProps) => {
-	const clipboard = useClipboard({ timeout: 1500 });
-	const copyLabel = clipboard.copied
-		? 'Copied'
-		: clipboard.error
-			? 'Copy failed. Try again.'
-			: 'Copy code';
+	const clipboard = useCopyFeedback();
+	const copyLabel = clipboard.feedback ?? 'Copy code';
 	const copyStatus = clipboard.copied
 		? 'Code copied to clipboard.'
 		: clipboard.error
@@ -70,7 +67,11 @@ export const CodeWrapper = ({ children, language, code }: CodeWrapperProps) => {
 							clipboard.copy(typeof code === 'string' ? code : code());
 						}}
 					>
-						<IconCopy aria-hidden="true" stroke="white" />
+						{clipboard.copied ? (
+							<IconCheck aria-hidden color="white" size={18} />
+						) : (
+							<IconCopy aria-hidden="true" stroke="white" />
+						)}
 					</ActionIcon>
 				</Tooltip>
 			</Group>

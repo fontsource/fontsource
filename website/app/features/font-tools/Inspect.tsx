@@ -1,15 +1,10 @@
-import { Button, CopyButton } from '@mantine/core';
 import { useMemo, useState } from 'react';
 
-import { SearchField } from '@/design-system/controls/SearchField';
-import { FeatureList } from '@/design-system/patterns/FeatureList';
+import { CopyAction } from '@/design-system/controls/CopyAction';
+import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
+import { FeaturePicker } from '@/design-system/patterns/FeaturePicker';
 import { getAxisLabel } from '@/utils/font-labels';
-import {
-	enabledByDefaultFeatureTags,
-	getOpenTypeFeatureName,
-	getOpenTypeTags,
-	getPreviewFeatureTags,
-} from '@/utils/registry';
+import { getOpenTypeTags, getPreviewFeatureTags } from '@/utils/registry';
 import type { LoadedFont } from './fonts';
 import { LazyPanel } from './LazyPanel';
 import { Axis, Editor, Size, type Specimen, useSpecimen } from './Specimen';
@@ -19,35 +14,16 @@ import { formatFileSize } from './utils';
 
 function Features({ spec, features }: { spec: Specimen; features: string[] }) {
 	const [search, setSearch] = useState('');
-	const filtered = features.filter((tag) =>
-		`${tag} ${getOpenTypeFeatureName(tag)}`
-			.toLowerCase()
-			.includes(search.toLowerCase()),
-	);
 	return (
-		<>
-			{features.length > 8 && (
-				<SearchField
-					compact
-					label="Search OpenType features"
-					placeholder="Search by name or tag"
-					value={search}
-					onChange={setSearch}
-				/>
-			)}
-			<div className={classes.features}>
-				<FeatureList
-					tags={filtered}
-					isEnabled={(tag) =>
-						spec.features[tag] ?? enabledByDefaultFeatureTags.has(tag)
-					}
-					onChange={(tag, checked) =>
-						spec.setFeatures({ ...spec.features, [tag]: checked })
-					}
-				/>
-				{!filtered.length && <p>No matching features in this file.</p>}
-			</div>
-		</>
+		<div className={classes.features}>
+			<FeaturePicker
+				tags={features}
+				values={spec.features}
+				onChange={spec.setFeatures}
+				search={search}
+				onSearch={setSearch}
+			/>
+		</div>
 	);
 }
 
@@ -80,7 +56,7 @@ function Metadata({ font, batch }: { font: LoadedFont; batch: boolean }) {
 				))}
 			</dl>
 			<details>
-				<summary>Font tables ({i.tables.length})</summary>
+				<DisclosureSummary>Font tables ({i.tables.length})</DisclosureSummary>
 				<code>{i.tables.join(' · ')}</code>
 			</details>
 		</>
@@ -150,7 +126,7 @@ export function Inspect({
 						}
 					}}
 				>
-					<summary>Font details</summary>
+					<DisclosureSummary>Font details</DisclosureSummary>
 					{showDetails && (
 						<div className={classes.split}>
 							<div>
@@ -161,15 +137,9 @@ export function Inspect({
 									<Axis key={axis.tag} spec={spec} axis={axis} />
 								))}
 								<details>
-									<summary>Preview CSS</summary>
+									<DisclosureSummary>Preview CSS</DisclosureSummary>
 									<pre>{css}</pre>
-									<CopyButton value={css}>
-										{({ copied, copy }) => (
-											<Button variant="default" onClick={copy}>
-												{copied ? 'Copied' : 'Copy CSS'}
-											</Button>
-										)}
-									</CopyButton>
+									<CopyAction value={css} label="Copy CSS" />
 								</details>
 								<p>These settings change the preview, not the exported font.</p>
 							</div>
@@ -180,13 +150,13 @@ export function Inspect({
 					<details
 						onToggle={(event) => setShowFeatures(event.currentTarget.open)}
 					>
-						<summary>Preview OpenType features</summary>
+						<DisclosureSummary>Preview OpenType features</DisclosureSummary>
 						{showFeatures && <Features spec={spec} features={features} />}
 					</details>
 				)}
 				{font.face && (
 					<details onToggle={(event) => setGlyphs(event.currentTarget.open)}>
-						<summary>Glyphs and characters</summary>
+						<DisclosureSummary>Glyphs and characters</DisclosureSummary>
 						{glyphs && (
 							<fieldset disabled={disabled}>
 								<LazyPanel

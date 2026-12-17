@@ -1,9 +1,8 @@
 import { generateCSS, type UrlResolver } from '@fontsource-utils/core/css';
 
+import type { FontDisplay } from '@/utils/font-display';
 import type { FontManifest, FontPageMetadata } from '@/utils/font-package';
 import { jsDelivrResolver } from '../../utils/cdn';
-
-type FontDisplay = 'auto' | 'swap' | 'block' | 'fallback' | 'optional';
 
 const fallbackFamilies: Record<FontPageMetadata['category'], string> = {
 	'sans-serif': 'sans-serif',
@@ -25,14 +24,6 @@ interface FamilyUseCSSOptions {
 	display: FontDisplay;
 	delivery: 'package' | 'cdn';
 }
-
-const fontDisplays: FontDisplay[] = [
-	'swap',
-	'fallback',
-	'optional',
-	'block',
-	'auto',
-];
 
 const packageResolver =
 	(packageName: string): UrlResolver =>
@@ -125,9 +116,4 @@ const buildFamilyUsageCSS = (
 	return `${selector} {\n  ${rules.join(';\n  ')};\n}`;
 };
 
-export {
-	buildFamilyUsageCSS,
-	buildFamilyUseCSS,
-	type FontDisplay,
-	fontDisplays,
-};
+export { buildFamilyUsageCSS, buildFamilyUseCSS, type FontDisplay };

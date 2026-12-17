@@ -1,7 +1,6 @@
 import type { GetRegistryFamilySymbolsResponse } from '@fontsource-utils/api';
 import { VisuallyHidden } from '@mantine/core';
 import {
-	useClipboard,
 	useDebouncedValue,
 	useElementSize,
 	useMergedRef,
@@ -19,6 +18,7 @@ import {
 
 import { DropdownSimple } from '@/components/Dropdown';
 import { IconCopy } from '@/components/icons';
+import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import { SearchField } from '@/design-system/controls/SearchField';
 import { formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
@@ -123,8 +123,8 @@ export const CharacterExplorer = ({
 	const { ref: catalogSizeRef, width: catalogWidth } =
 		useElementSize<HTMLDivElement>();
 	const mergedCatalogRef = useMergedRef(catalogRef, catalogSizeRef);
-	const characterClipboard = useClipboard({ timeout: 1500 });
-	const codeClipboard = useClipboard({ timeout: 1500 });
+	const characterClipboard = useCopyFeedback();
+	const codeClipboard = useCopyFeedback();
 	const sourceCSS = capabilitySource
 		? getRegistrySourcePreviewCSS(capabilitySource)
 		: undefined;
@@ -324,34 +324,29 @@ export const CharacterExplorer = ({
 					<button
 						type="button"
 						className={classes.primaryCopy}
+						aria-live="polite"
 						data-copied={characterClipboard.copied || undefined}
 						onClick={() => characterClipboard.copy(primaryCopyValue)}
 					>
 						<IconCopy aria-hidden stroke="currentColor" />
-						{characterClipboard.copied
-							? 'Copied'
-							: characterClipboard.error
-								? 'Copy failed'
-								: hasNamedLigatures && activeSymbolName
-									? 'Copy ligature'
-									: activeIsCatalogEntry
-										? 'Copy symbol'
-										: activeIsCombiningMark
-											? 'Copy mark'
-											: 'Copy character'}
+						{characterClipboard.feedback ??
+							(hasNamedLigatures && activeSymbolName
+								? 'Copy ligature'
+								: activeIsCatalogEntry
+									? 'Copy symbol'
+									: activeIsCombiningMark
+										? 'Copy mark'
+										: 'Copy character')}
 					</button>
 					{selectedUnicode && (
 						<button
 							type="button"
 							className={classes.secondaryCopy}
+							aria-live="polite"
 							onClick={() => codeClipboard.copy(selectedUnicode)}
 						>
 							<IconCopy aria-hidden />
-							{codeClipboard.copied
-								? 'Copied'
-								: codeClipboard.error
-									? 'Copy failed'
-									: `Copy ${selectedUnicode}`}
+							{codeClipboard.feedback ?? `Copy ${selectedUnicode}`}
 						</button>
 					)}
 					{(characterClipboard.error || codeClipboard.error) && (

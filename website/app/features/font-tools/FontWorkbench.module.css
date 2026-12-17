@@ -294,25 +294,6 @@
 	color: var(--mantine-color-error);
 }
 
-.optionGroup {
-	min-width: 0;
-	padding: 0;
-	margin: 0;
-	border: 0;
-	legend {
-		padding: 0;
-		font-size: 1rem;
-		margin-bottom: 12px;
-		font-weight: 650;
-	}
-}
-.dependentSettings {
-	margin-inline-start: calc(var(--mantine-spacing-sm) + 20px);
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--mantine-spacing-md);
-}
-
 .results {
 	scroll-margin-top: var(--mantine-spacing-xl);
 	display: grid;
@@ -337,22 +318,6 @@
 		font-size: 0.875rem;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
-	}
-}
-
-.files summary,
-.export summary {
-	scroll-margin-block: 24px;
-	width: fit-content;
-	min-height: 44px;
-	padding-block: 10px;
-	font-size: 0.9375rem;
-	font-weight: 600;
-	color: var(--action);
-
-	&:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
 	}
 }
 

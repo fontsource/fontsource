@@ -1,7 +1,7 @@
-import { ActionIcon, Tooltip } from '@mantine/core';
 import { IconExternalLink, IconX } from '@tabler/icons-react';
 import { Link } from 'react-router';
 
+import { IconAction } from '@/design-system/controls/IconAction';
 import { formatFontLabel } from '@/utils/font-labels';
 import classes from './CurrentProjectPage.module.css';
 import type { ResolvedFontSetFamily } from './model';
@@ -24,18 +24,12 @@ export function RemoveFamily({
 }) {
 	const label = `Remove ${family} from font set`;
 	return (
-		<Tooltip label={label}>
-			<ActionIcon
-				variant="subtle"
-				size="lg"
-				color="gray"
-				aria-label={label}
-				disabled={busy}
-				onClick={onRemove}
-			>
-				<IconX size={18} aria-hidden />
-			</ActionIcon>
-		</Tooltip>
+		<IconAction
+			label={label}
+			icon={<IconX size={18} aria-hidden />}
+			onClick={onRemove}
+			disabled={busy}
+		/>
 	);
 }
 

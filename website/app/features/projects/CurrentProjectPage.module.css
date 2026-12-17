@@ -177,14 +177,6 @@
 	}
 }
 
-@media (pointer: coarse) {
-	.fontRow > button,
-	.unavailableFontRow > button {
-		min-width: 44px;
-		min-height: 44px;
-	}
-}
-
 @media (--lt-md) {
 	.intro {
 		flex-direction: column;
@@ -203,13 +195,6 @@
 	.utilities {
 		flex-shrink: 1;
 	}
-	.outputTabs button {
-		flex: 1;
-		min-height: 44px;
-		padding-inline: 4px;
-		white-space: normal;
-	}
-
 	.download,
 	.deliveryHeading {
 		flex-direction: column;
