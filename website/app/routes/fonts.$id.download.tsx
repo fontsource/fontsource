@@ -102,6 +102,16 @@ export default function Download() {
 
 	return (
 		<Center className={styles.container}>
+			<link
+				rel="preconnect"
+				href="https://api.fontsource.org"
+				crossOrigin="anonymous"
+			/>
+			<link
+				rel="preconnect"
+				href="https://registry.npmjs.org"
+				crossOrigin="anonymous"
+			/>
 			<Flex
 				align="center"
 				className={`${styles.content} ${classes.content}`}

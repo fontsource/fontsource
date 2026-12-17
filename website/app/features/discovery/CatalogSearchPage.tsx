@@ -40,6 +40,8 @@ let previousSearch:
 	| undefined;
 
 export const links: LinksFunction = () => [
+	// Preview stylesheets redirect to the registry before the browser discovers their fonts.
+	{ rel: 'preconnect', href: 'https://api.fontsource.org' },
 	{
 		rel: 'preconnect',
 		href: `https://${ALGOLIA_APP_ID}-dsn.algolia.net`,

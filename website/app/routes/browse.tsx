@@ -264,6 +264,7 @@ export default function Browse() {
 
 	return (
 		<>
+			<link rel="preconnect" href="https://api.fontsource.org" />
 			{Object.values(specimens).map((specimen) => (
 				<link
 					key={specimen.id}
