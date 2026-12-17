@@ -2,8 +2,9 @@
 
 `@fontsource-utils/publish` is a private workspace. Pin the reviewed Fontsource
 commit for the publisher, [packager](../packager/README.md) and [registry](../../registry/README.md)
-together. The workspace version is not an npm release. The v5 binary and `/hash`
-export remain available in the published `0.6.1` pinned by font-files.
+together. The workspace version is not an npm release. New packages go to
+`fonts/<provider>/<static|variable>/<id>`. Keep `providerLayout: true` in
+`font-publish.json` and list the old roots so unconverted packages remain visible.
 
 Run from the Fontsource root after `pnpm install --frozen-lockfile` and
 `pnpm build:packages`.
@@ -35,7 +36,7 @@ The published index and font list stay unchanged until confirmation.
 ```sh
 git fetch origin main
 git fetch ./package-review.bundle package-review
-git diff FETCH_HEAD^ FETCH_HEAD -- fonts/google/abel/package.json
+git diff FETCH_HEAD^ FETCH_HEAD -- fonts/google/abel/package.json fonts/google/static/abel/package.json
 ```
 
 Review `release/manifest.json` for exclusions, unchanged packages, versions

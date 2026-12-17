@@ -76,7 +76,7 @@ selection **including its object metadata**; retain pinned objects and the old
 family pointers for pre-migration snapshots.
 
 Font-files dispatches `font-files` for source changes and `search` for index
-changes, manual rebuilds or completed v5 releases, including failures. These are wakeups, not
+changes. These are wakeups, not
 publication evidence. Search uses `metadata/published.json` per scope, legacy
 catalog fields for v5, verified exact outputs for v6 and the selected registry
 for discovery facets. A legacy-only family can still be installed without
