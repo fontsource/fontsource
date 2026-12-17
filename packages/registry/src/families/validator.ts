@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as css from '@ayuhito/unicode-set/css';
 import type { z } from 'zod';
 
 import {
@@ -74,25 +75,15 @@ const validateCanonicalJson = async <Schema extends z.ZodType>(
 	return value;
 };
 
-// Check the input order before UnicodeSet merges adjacent and overlapping ranges.
-const validateRanges = (
-	ranges: readonly (readonly string[])[],
-	context: string,
-) => {
-	let previousEnd = -2;
-	return new UnicodeSet(
-		ranges.map(([first, last = first]) => {
-			const start = Number.parseInt(first, 16);
-			const end = Number.parseInt(last, 16);
-			assert(
-				start > previousEnd + 1,
-				`${context} ranges must be sorted, disjoint, and minimal`,
-			);
-			previousEnd = end;
-			return [start, end] as const;
-		}),
+function validateRanges(value: string, context: string) {
+	const coverage = css.parse(value);
+	// Parsing merges overlaps and reorders ranges. Stored coverage must already be canonical.
+	assert(
+		css.format(coverage) === value,
+		`${context} ranges must be sorted, disjoint, and minimal`,
 	);
-};
+	return coverage;
+}
 
 const validateFamily = async (
 	root: string,
@@ -149,10 +140,7 @@ const validateFamily = async (
 			file.axes.map((axis) => axis.tag),
 			`${source.path} axes`,
 		);
-		const coverage = validateRanges(
-			file.unicodeRange.split(', ').map((range) => range.slice(2).split('-')),
-			source.path,
-		);
+		const coverage = validateRanges(file.unicodeRange, source.path);
 		strictEqual(
 			coverage.size,
 			file.codepoints,
@@ -284,7 +272,7 @@ const validateSubset = async (
 		join(root, 'subsets', `${id}.json`),
 		subsetDefinitionSchema,
 	);
-	const expected = validateRanges(definition.ranges, id);
+	const expected = validateRanges(definition.unicodeRange, id);
 	assertScalars(expected, id);
 	if (!definition.slices) {
 		return definition;
@@ -294,7 +282,7 @@ const validateSubset = async (
 		`${id} slices`,
 	);
 	const slices = definition.slices.map((slice) =>
-		validateRanges(slice.ranges, `${id} slice ${slice.id}`),
+		validateRanges(slice.unicodeRange, `${id} slice ${slice.id}`),
 	);
 	const union = UnicodeSet.unionAll(slices);
 	// CSS2 repeats sequence components (e.g. VS16) across emoji faces.

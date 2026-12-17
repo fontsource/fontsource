@@ -5439,21 +5439,9 @@
                       "type": "string",
                       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                     },
-                    "ranges": {
-                      "type": "array",
-                      "items": {
-                        "type": "array",
-                        "prefixItems": [
-                          {
-                            "type": "string",
-                            "pattern": "^[0-9A-F]+$"
-                          },
-                          {
-                            "type": "string",
-                            "pattern": "^[0-9A-F]+$"
-                          }
-                        ]
-                      }
+                    "unicodeRange": {
+                      "type": "string",
+                      "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
                     },
                     "slices": {
                       "type": "array",
@@ -5463,26 +5451,14 @@
                           "id": {
                             "type": "string"
                           },
-                          "ranges": {
-                            "type": "array",
-                            "items": {
-                              "type": "array",
-                              "prefixItems": [
-                                {
-                                  "type": "string",
-                                  "pattern": "^[0-9A-F]+$"
-                                },
-                                {
-                                  "type": "string",
-                                  "pattern": "^[0-9A-F]+$"
-                                }
-                              ]
-                            }
+                          "unicodeRange": {
+                            "type": "string",
+                            "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
                           }
                         },
                         "required": [
                           "id",
-                          "ranges"
+                          "unicodeRange"
                         ],
                         "additionalProperties": false
                       }
@@ -5490,7 +5466,7 @@
                   },
                   "required": [
                     "id",
-                    "ranges"
+                    "unicodeRange"
                   ],
                   "additionalProperties": false
                 }

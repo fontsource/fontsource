@@ -149,7 +149,7 @@ const VIEWS = [
 		route: '/v1/registry/subsets/latin',
 		body: RegistrySubsetSchema.parse({
 			id: 'latin',
-			ranges: [['0000', '00FF']],
+			unicodeRange: 'U+0000-00FF',
 		}),
 	},
 	{
@@ -337,6 +337,36 @@ describe('registry routes', () => {
 			);
 			expect(response.status).toBe(status);
 		}
+	});
+
+	it('converts pinned hex subsets and revalidates the converted response', async () => {
+		const path = `snapshots/${REVISION}/api/subsets/latin.json`;
+		await putJson(path, {
+			id: 'latin',
+			ranges: [['41', '42']],
+			slices: [{ id: '1', ranges: [['41', '41']] }],
+		});
+		const url = `https://fontsource.test/v1/registry/subsets/latin?revision=${REVISION}`;
+		const previous = await testEnv.REGISTRY.head(path);
+		const { response } = await dispatch(
+			new Request(url, {
+				headers: { 'If-None-Match': `"css-abcdef", ${previous?.httpEtag}` },
+			}),
+		);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toEqual({
+			id: 'latin',
+			unicodeRange: 'U+0041-0042',
+			slices: [{ id: '1', unicodeRange: 'U+0041' }],
+		});
+		const cached = await dispatch(
+			new Request(url, {
+				headers: {
+					'If-None-Match': `"css-abcdef", W/${response.headers.get('ETag')}`,
+				},
+			}),
+		);
+		expect(cached.response.status).toBe(304);
 	});
 
 	it('revalidates cached registry views with their ETag', async () => {

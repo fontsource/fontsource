@@ -1,5 +1,5 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
-import * as hex from '@ayuhito/unicode-set/hex';
+import * as css from '@ayuhito/unicode-set/css';
 import type { FontBuildCharacters } from '@fontsource-utils/core';
 
 import { subsetToLanguage } from '@/utils/language/subsets';
@@ -7,12 +7,12 @@ import { type CharacterSelection, characterSelectionError } from './model';
 import { textCodepoints } from './utils';
 
 // Load only the selected definitions; large CJK sets stay out of the initial bundle.
-const subsetSources = import.meta.glob<hex.HexRange[]>(
+const subsetSources = import.meta.glob<string>(
 	[
 		'../../../../registry/data/subsets/*.json',
 		'!../../../../registry/data/subsets/*-web.json',
 	],
-	{ import: 'ranges' },
+	{ import: 'unicodeRange' },
 );
 const subsetLoaders = new Map(
 	Object.entries(subsetSources).map(([path, load]) => [
@@ -65,7 +65,7 @@ async function subsetCodepoints(subsets: string[]) {
 			if (!load) {
 				throw new Error(`Unknown character set: ${subset}`);
 			}
-			return load().then(hex.parseRanges);
+			return load().then(css.parse);
 		}),
 	);
 	return UnicodeSet.unionAll(sets);

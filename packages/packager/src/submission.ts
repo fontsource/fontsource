@@ -122,7 +122,7 @@ import {
 import { stage } from './storage.ts';
 
 // Keep local builds offline, using the same NAM inputs as hosted builds.
-const definitions: Record<string, { ranges: string[][] }> = {
+const definitions: Record<string, { unicodeRange: string }> = {
 	latin,
 	cyrillic,
 	greek,
@@ -266,7 +266,7 @@ export function buildSubmission(directory: string, out: string) {
 			const subsets = Object.fromEntries(
 				[...selected].map((id) => [
 					id,
-					{ id, ranges: definitions[id].ranges as [string, string][] },
+					{ id, unicodeRange: definitions[id].unicodeRange },
 				]),
 			);
 			for (const kind of ['static', 'variable'] as const) {

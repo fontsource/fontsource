@@ -1,3 +1,4 @@
+import { StoredSubsetSchema } from '@fontsource-utils/registry/views';
 import type { Context } from 'hono';
 
 import { CACHE_POLICIES } from '../../constants.ts';
@@ -16,9 +17,25 @@ export const getRegistryView = async (
 	if (!query.success) {
 		throw badRequest('Bad Request. Invalid registry revision.');
 	}
+	const subset = path.startsWith('subsets/');
+	let onlyIf = c.req.raw.headers;
+	if (subset) {
+		// Old hex responses for the same immutable R2 object must never yield a 304.
+		const tags = onlyIf.get('If-None-Match');
+		onlyIf = new Headers();
+		if (tags === '*') {
+			onlyIf.set('If-None-Match', '*');
+		} else if (tags) {
+			for (const match of tags.matchAll(
+				/(?:^|,)\s*(?:W\/)?"css-([\da-fA-F-]+)"\s*(?=,|$)/g,
+			)) {
+				onlyIf.append('If-None-Match', `"${match[1]}"`);
+			}
+		}
+	}
 	const { object, revision } = await loadRegistryView(c.env.REGISTRY, path, {
 		revision: query.data.revision,
-		onlyIf: c.req.raw.headers,
+		onlyIf,
 		notFoundMessage,
 	});
 	const response = respondWithObject(
@@ -27,6 +44,19 @@ export const getRegistryView = async (
 		CACHE_POLICIES.metadata,
 	);
 	response.headers.set('X-Registry-Revision', revision);
+	if (subset) {
+		response.headers.set('ETag', `"css-${object.etag}"`);
+		if ('body' in object && object.customMetadata?.coverage !== 'css') {
+			const data = await response
+				.json()
+				.then((value) => StoredSubsetSchema.parse(value))
+				.catch(() => null);
+			if (!data) {
+				throw badGateway('Bad Gateway. Invalid registry subset.');
+			}
+			return Response.json(data, { headers: response.headers });
+		}
+	}
 	return response;
 };
 

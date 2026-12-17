@@ -1,3 +1,5 @@
+import * as css from '@ayuhito/unicode-set/css';
+import * as hex from '@ayuhito/unicode-set/hex';
 import { z } from 'zod';
 
 export const REGISTRY_PREVIEW_VERSION = 1;
@@ -18,10 +20,6 @@ const ClassificationSchema = z.enum([
 	'handwriting',
 	'monospace',
 	'symbols',
-]);
-const UnicodeRangeSchema = z.tuple([
-	z.string().regex(/^[0-9A-F]+$/),
-	z.string().regex(/^[0-9A-F]+$/),
 ]);
 const UnicodeScalarSchema = z
 	.number()
@@ -288,18 +286,40 @@ const RegistryLanguageSchema = z.strictObject({
 
 export const RegistryLanguagesSchema = z.array(RegistryLanguageSchema);
 
+export const SubsetCoverageSchema = z
+	.string()
+	.regex(
+		/^(?:U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$/,
+	);
 export const RegistrySubsetSchema = z.strictObject({
 	id: IdSchema,
-	ranges: z.array(UnicodeRangeSchema),
+	unicodeRange: SubsetCoverageSchema,
 	slices: z
 		.array(
-			z.strictObject({
-				id: z.string(),
-				ranges: z.array(UnicodeRangeSchema),
-			}),
+			z.strictObject({ id: z.string(), unicodeRange: SubsetCoverageSchema }),
 		)
 		.optional(),
 });
+
+// Archived registry views and frozen CLI inputs predate CSS coverage.
+const endpoint = z.string().regex(/^[0-9A-F]+$/);
+const ranges = z.array(z.tuple([endpoint, endpoint]));
+const legacySubset = z
+	.strictObject({
+		id: IdSchema,
+		ranges,
+		slices: z.array(z.strictObject({ id: z.string(), ranges })).optional(),
+	})
+	.transform(({ id, ranges, slices }) => ({
+		id,
+		unicodeRange: css.format(hex.parseRanges(ranges)),
+		slices: slices?.map(({ id, ranges }) => ({
+			id,
+			unicodeRange: css.format(hex.parseRanges(ranges)),
+		})),
+	}));
+
+export const StoredSubsetSchema = z.union([RegistrySubsetSchema, legacySubset]);
 
 const AxisRegistryEntrySchema = z.strictObject({
 	name: z.string(),
