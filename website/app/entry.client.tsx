@@ -1,4 +1,8 @@
-import posthog from 'posthog-js';
+import {
+	AnalyticsExtensions,
+	ErrorTrackingExtensions,
+} from 'posthog-js/dist/extension-bundles';
+import posthog from 'posthog-js/dist/module.slim';
 import { StrictMode, startTransition } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { isRouteErrorResponse } from 'react-router';
@@ -8,6 +12,10 @@ import { posthogHost, posthogProjectToken } from '@/utils/posthog';
 
 if (import.meta.env.PROD) {
 	posthog.init(posthogProjectToken, {
+		__extensionClasses: {
+			...AnalyticsExtensions,
+			...ErrorTrackingExtensions,
+		},
 		api_host: posthogHost,
 		ui_host: 'https://eu.posthog.com',
 		defaults: '2026-05-30',
