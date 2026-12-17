@@ -2,14 +2,14 @@ import type {
 	GetRegistryTaxonomyResponse,
 	ListRegistryLanguagesResponse,
 } from '@fontsource-utils/api';
-import { useMemo, useState } from 'react';
 import {
 	useInstantSearch,
 	useMenu,
 	useRefinementList,
 } from 'react-instantsearch';
 
-import { DropdownCheckbox } from '@/components/Dropdown';
+import { DropdownList } from '@/components/Dropdown';
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { subsetToLanguage } from '@/utils/language/subsets';
 
 export interface SearchFacets {
@@ -22,23 +22,7 @@ const selectionLabel = (labels: string[], fallback: string) =>
 		? `${labels[0]} + ${labels.length - 1}`
 		: (labels[0] ?? fallback);
 
-const languageCollator = new Intl.Collator('en');
-
 const LanguagesDropdown = ({ languages }: Pick<SearchFacets, 'languages'>) => {
-	const languageOptions = useMemo(
-		() =>
-			languages
-				.map(({ id, name, preferredName, autonym }) => ({
-					value: id,
-					label: preferredName ?? name,
-					searchFields: [name, preferredName, autonym, id].map((value) =>
-						value?.toLocaleLowerCase(),
-					),
-				}))
-				.sort((a, b) => languageCollator.compare(a.label, b.label)),
-		[languages],
-	);
-	const [query, setQuery] = useState('');
 	const { indexUiState } = useInstantSearch();
 	const { refine } = useRefinementList({
 		attribute: 'languageIds',
@@ -51,38 +35,21 @@ const LanguagesDropdown = ({ languages }: Pick<SearchFacets, 'languages'>) => {
 	});
 	const selected = indexUiState.refinementList?.languageIds ?? [];
 	const subsets = indexUiState.refinementList?.subsets ?? [];
-	const normalizedQuery = query.trim().toLocaleLowerCase();
-	const languageItems = languageOptions.map(
-		({ value, label, searchFields }) => ({
-			value,
-			label,
-			isRefined: selected.includes(value),
-			matches: searchFields.some((field) => field?.includes(normalizedQuery)),
-		}),
-	);
 	const legacyItems = subsets.map((subset) => ({
 		value: `subset:${subset}`,
 		label: `${subsetToLanguage(subset)} (subset)`,
 		isRefined: true,
 	}));
-	const selectedItems = languageItems.filter((item) => item.isRefined);
-	const labels = [...legacyItems, ...selectedItems].map((item) => item.label);
 	return (
-		<DropdownCheckbox
-			label={selectionLabel(labels, 'All languages')}
-			w="100%"
-			dropdownWidth="target"
-			ariaLabel="Languages"
-			items={[
-				...legacyItems,
-				...languageItems.filter((item) => item.isRefined || item.matches),
-			]}
+		<LanguagePicker
+			languages={languages}
+			selected={selected}
+			subsets={legacyItems}
 			refine={(value) =>
 				value.startsWith('subset:')
 					? legacy.refine(value.slice(7))
 					: refine(value)
 			}
-			search={setQuery}
 		/>
 	);
 };
@@ -114,7 +81,7 @@ const CategoriesDropdown = ({ taxonomy }: Pick<SearchFacets, 'taxonomy'>) => {
 		});
 	}
 	return (
-		<DropdownCheckbox
+		<DropdownList
 			label={selectionLabel(
 				categories.filter((item) => item.isRefined).map((item) => item.label),
 				'All categories',

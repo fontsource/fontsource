@@ -14,6 +14,7 @@ import {
 	loadFontPageSymbols,
 } from '@/utils/font-page.server';
 import { getFontSummary } from '@/utils/font-summary.server';
+import { previewLanguages } from '@/utils/language/payload.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
 import { getRegistryContent } from '@/utils/registry';
 import { loadRequiredRegistryData } from '@/utils/registry-request.server';
@@ -52,7 +53,11 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 				getRegistryContent(base.registry)?.description,
 				base.registry.designer,
 			),
-			languages,
+			languages: previewLanguages(
+				languages,
+				base.registry,
+				capabilitiesResult.capabilities,
+			),
 			axisRegistry: Object.fromEntries(
 				Object.entries(axesResult).filter(([tag]) => axisTags.has(tag)),
 			),

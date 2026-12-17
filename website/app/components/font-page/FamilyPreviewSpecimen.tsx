@@ -10,7 +10,7 @@ import {
 import { type CSSProperties, useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
-import { DropdownSimple } from '@/components/Dropdown';
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { CopyAction } from '@/design-system/controls/CopyAction';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { fontWeightNames } from '@/utils/font-labels';
@@ -40,6 +40,36 @@ import {
 import { FontSkeleton } from './FontSkeleton';
 import { buildFamilyUsageCSS } from './family-use-css';
 
+function usePreviewLanguage() {
+	const model = usePreviewEditor();
+	const selectedLanguageId = useValue(model.state$.selectedLanguageId);
+	const hasCustomText = useValue(() => model.state$.customText.get() !== null);
+	const selectedLanguage = model.languages.find(
+		(language) => language.id === selectedLanguageId,
+	);
+	// A typed or generic preset can be in a different script from the font.
+	if (hasCustomText && !selectedLanguage) {
+		return {
+			selectedLanguage,
+			previewDirection: 'auto' as const,
+			previewLanguage: undefined,
+		};
+	}
+	const sampleLanguage =
+		selectedLanguage ??
+		getRecommendedPreviewLanguage(
+			{ ...model.metadata, ...model.registry },
+			model.languages,
+		);
+	const previewDirection =
+		sampleLanguage?.direction ?? model.registry.primaryDirection ?? 'ltr';
+	return {
+		selectedLanguage,
+		previewDirection,
+		previewLanguage: getPreviewLanguageTag(sampleLanguage),
+	};
+}
+
 const PreviewToolbar = observer(() => {
 	const model = usePreviewEditor();
 	const [searchParams, setSearchParams] = useSearchParams();
@@ -51,19 +81,10 @@ const PreviewToolbar = observer(() => {
 			? (requestedMode as PreviewMode)
 			: 'headline';
 	const alignment = useValue(model.state$.typographyByMode[mode].alignment);
-	const selectedLanguageId = useValue(model.state$.selectedLanguageId);
 	const verifiedLanguages = useValue(() => getActiveLanguages(model));
-	const selectedLanguage = model.languages.find(
-		(language) => language.id === selectedLanguageId,
-	);
-	const sampleLanguage =
-		selectedLanguage ??
-		getRecommendedPreviewLanguage(
-			{ ...model.metadata, ...model.registry },
-			model.languages,
-		);
-	const previewDirection =
-		sampleLanguage?.direction ?? model.registry.primaryDirection ?? 'ltr';
+	const activeSource = useValue(() => getActiveSource(model));
+	const { selectedLanguage, previewDirection } = usePreviewLanguage();
+	const selectedLanguageId = selectedLanguage?.id;
 	const StartAlignmentIcon =
 		previewDirection === 'rtl' ? IconAlignRight : IconAlignLeft;
 	const EndAlignmentIcon =
@@ -94,23 +115,6 @@ const PreviewToolbar = observer(() => {
 		});
 	};
 	const customText = useValue(model.state$.customText);
-	const languageItems = [
-		{
-			label: 'Recommended',
-			value: '',
-			isRefined: !selectedLanguageId && customText === null,
-		},
-		...(model.familyKind === 'symbols' ? [] : verifiedLanguages).map(
-			(language) => ({
-				label:
-					language.autonym && language.autonym !== language.name
-						? `${language.preferredName ?? language.name} · ${language.autonym}`
-						: (language.preferredName ?? language.name),
-				value: language.id,
-				isRefined: language.id === selectedLanguageId && customText === null,
-			}),
-		),
-	];
 	const selectLanguage = (languageId: string) => {
 		batch(() => {
 			model.state$.selectedLanguageId.set(languageId);
@@ -138,20 +142,22 @@ const PreviewToolbar = observer(() => {
 			)}
 			<div className={classes.toolbarActions}>
 				<div className={classes.languageControl}>
-					<DropdownSimple
-						label={
-							customText !== null
-								? 'Custom text'
-								: (selectedLanguage?.preferredName ??
-									selectedLanguage?.name ??
-									'Recommended')
-						}
-						ariaLabel="Preview sample"
-						items={languageItems}
-						searchable={verifiedLanguages.length > 6}
+					<LanguagePicker
+						preview={{
+							label:
+								customText !== null
+									? 'Custom text'
+									: (selectedLanguage?.preferredName ??
+										selectedLanguage?.name ??
+										'Recommended'),
+							primaryLanguage: model.registry.primaryLanguage,
+							fontFamily: activeSource
+								? getRegistrySourcePreviewFamily(activeSource)
+								: undefined,
+						}}
+						languages={model.familyKind === 'symbols' ? [] : verifiedLanguages}
+						selected={customText === null ? [selectedLanguageId ?? ''] : []}
 						refine={selectLanguage}
-						w="100%"
-						dropdownWidth={280}
 					/>
 				</div>
 				{model.familyKind !== 'symbols' && (
@@ -194,13 +200,10 @@ const PreviewCanvas = observer(() => {
 	const typography = useValue(model.state$.typographyByMode[mode]);
 	const axisValues = useValue(model.state$.axisValues);
 	const featureValues = useValue(model.state$.featureValues);
-	const selectedLanguageId = useValue(model.state$.selectedLanguageId);
+	const { previewLanguage, previewDirection } = usePreviewLanguage();
 	const activeSource = useValue(() => getActiveSource(model));
 	const featureTags = useValue(() => getActiveFeatureTags(model));
 	const availableWeights = getAvailableWeights(model.metadata.weights);
-	const selectedLanguage = model.languages.find(
-		(language) => language.id === selectedLanguageId,
-	);
 	const packagePreviewFamily = getFontPreviewFamily(
 		model.metadata,
 		Boolean(model.variable),
@@ -218,15 +221,6 @@ const PreviewCanvas = observer(() => {
 	const useActiveSourceForCompare =
 		activeSource &&
 		(activeSource.type === 'variable' || availableWeights.length === 1);
-	const sampleLanguage =
-		selectedLanguage ??
-		getRecommendedPreviewLanguage(
-			{ ...model.metadata, ...model.registry },
-			model.languages,
-		);
-	const previewDirection =
-		sampleLanguage?.direction ?? model.registry.primaryDirection ?? 'ltr';
-	const previewLanguage = getPreviewLanguageTag(sampleLanguage);
 	const hasNamedLigatures = usesNameLigatures(model.registry);
 	const features = Object.fromEntries(
 		featureTags.map((tag) => [tag, Boolean(featureValues[tag])]),
@@ -273,7 +267,9 @@ const PreviewCanvas = observer(() => {
 			`font-size: ${typography.size}px`,
 			`line-height: ${typography.lineHeight}`,
 			`letter-spacing: ${typography.tracking}px`,
-			`direction: ${previewDirection}`,
+			...(previewDirection === 'auto'
+				? []
+				: [`direction: ${previewDirection}`]),
 			`text-align: ${typography.alignment}`,
 			...(variationSettings
 				? [`font-variation-settings: ${variationSettings}`]

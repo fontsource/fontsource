@@ -154,6 +154,15 @@ const isRegistryTextSupported = (
 	return true;
 };
 
+const isLanguageSampleSupported = (
+	{ sampleText }: ListRegistryLanguagesResponse[number],
+	supportsCodepoint: (value: number) => boolean,
+) => {
+	const short = sampleText?.short.trim();
+	// Every mode can use the short specimen if the paragraph has missing glyphs.
+	return Boolean(short && isRegistryTextSupported(short, supportsCodepoint));
+};
+
 type RegistryCharacterGroups = Record<
 	'all' | 'letters' | 'marks' | 'numbers' | 'punctuation' | 'symbols',
 	string[]
@@ -439,6 +448,7 @@ export {
 	getRegistrySourcePreviewStyle,
 	getSupportedPreviewFallback,
 	getUnicodeCharacter,
+	isLanguageSampleSupported,
 	isRegistryTextSupported,
 	selectRegistryFamilyLanguages,
 	usesNameLigatures,

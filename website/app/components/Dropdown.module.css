@@ -83,17 +83,138 @@
 	text-overflow: ellipsis;
 }
 
+.names {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	column-gap: 10px;
+	line-height: 1.35;
+}
+
+.name {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.name svg {
+	flex-shrink: 0;
+}
+
+.name span,
+.names bdi,
+.sample {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.names bdi,
+.sample {
+	color: var(--fs-muted);
+}
+
+.item[data-chosen] .name {
+	color: var(--fs-action);
+	font-weight: 500;
+}
+
+.names bdi {
+	font-size: var(--fs-type-control);
+	max-width: 100%;
+}
+
+.option:has(.sample) .name {
+	font-weight: 500;
+}
+
+.sample {
+	display: block;
+	font-size: var(--mantine-font-size-sm);
+	line-height: 1.5;
+}
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	height: 100%;
+	gap: 4px;
+	color: var(--fs-muted);
+	font-size: var(--mantine-font-size-sm);
+}
+
+.empty strong {
+	color: var(--fs-ink);
+	font-weight: 500;
+}
+
+.search {
+	min-height: var(--fs-target-size);
+	font-size: var(--mantine-font-size-sm);
+
+	@media (pointer: coarse) {
+		font-size: 1rem;
+	}
+}
+
+.browse {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	justify-content: space-between;
+	padding-inline: 10px;
+	border-top: 1px solid var(--fs-line);
+	width: 100%;
+	min-height: var(--fs-target-size);
+	color: var(--fs-action);
+	font-size: var(--mantine-font-size-sm);
+	font-weight: 500;
+
+	&[data-back] {
+		justify-content: flex-start;
+	}
+
+	&:hover {
+		background: var(--fs-selection);
+	}
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: -2px;
+	}
+}
+
 .options {
+	max-height: 40dvh;
 	display: flex;
 	flex-direction: column;
 }
 
 .selectedOptions {
 	flex-shrink: 0;
-	max-height: 132px;
+	max-height: min(132px, 20dvh);
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	border-bottom: 1px solid var(--mantine-color-border-0);
+	box-shadow: inset 0 -1px var(--fs-line);
+}
+
+/* Fit whole rows in the two scrolling regions on short screens. */
+@supports (height: round(down, 50dvh, 44px)) {
+	.options[aria-multiselectable="true"] {
+		max-height: round(down, 50dvh, 44px);
+	}
+
+	.selectedOptions {
+		max-height: min(132px, round(down, 25dvh, 44px));
+	}
+
+	.options[aria-multiselectable="false"] {
+		max-height: round(down, 50dvh, 60px);
+	}
 }
 
 .viewport {

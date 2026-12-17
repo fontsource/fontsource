@@ -9,8 +9,9 @@ interface SearchObject {
 		presetLabel: string;
 		presetValue: string;
 		customValue: string;
+		forLanguages: string;
+		languageId?: string;
 	};
-	language: string;
 	display: 'list' | 'grid';
 }
 
@@ -23,9 +24,9 @@ const createSearchState = (): SearchObject => ({
 		presetLabel: previewText.search.default.label,
 		presetValue: previewText.search.default.value,
 		customValue: '',
+		forLanguages: '',
 	},
-	language: 'latin',
 	display: 'grid',
 });
 
-export { createSearchState, type SearchState };
+export { createSearchState, type SearchObject, type SearchState };

@@ -3,7 +3,8 @@ import { Group } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
-import { DropdownCheckbox, DropdownSimple } from '@/components/Dropdown';
+import { DropdownSimple } from '@/components/Dropdown';
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { createSearchState } from './observables';
 import { PreviewSelector } from './PreviewTextInput';
 import { SizeSlider } from './SizeSlider';
@@ -17,47 +18,38 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function Facets() {
-	const [query, search] = useState('');
 	const [selected, setSelected] = useState<string[]>([]);
 	const [category, refine] = useState('All categories');
 
 	const languages = [
-		'English',
-		'Japanese',
-		'Korean',
-		'Arabic',
-		'Chinese (Traditional)',
-		'Italian',
-		'German',
-		'Dutch',
-		'French',
-		'Spanish',
-		'Norwegian',
-		'Thai',
-		'Hindi',
-		'Hebrew',
-	];
+		['en_Latn', 'English'],
+		['es_Latn', 'Spanish', 'Español'],
+		['fr_Latn', 'French', 'Français'],
+		['ja_Jpan', 'Japanese', '日本語'],
+		['ar_Arab', 'Arabic', 'العربية'],
+		['zh_Hans', 'Chinese (Simplified)', '简体中文'],
+		['nl_Latn', 'Dutch', 'Nederlands'],
+		['hi_Deva', 'Hindi', 'हिन्दी'],
+		['th_Thai', 'Thai', 'ไทย'],
+	].map(([id, name, autonym]) => {
+		const [language, script] = id.split('_');
+		return { id, name, autonym, language, script };
+	});
 	return (
 		<Group gap={4}>
-			<DropdownCheckbox
-				label={selected.join(', ') || 'Languages'}
-				items={languages
-					.filter((l) => l.toLowerCase().includes(query.toLowerCase()))
-					.map((label) => ({
-						label,
-						value: label,
-						isRefined: selected.includes(label),
-					}))}
-				searchable
-				search={search}
-				refine={(v) =>
-					setSelected(
-						selected.includes(v)
-							? selected.filter((i) => i !== v)
-							: [...selected, v],
-					)
-				}
-			/>
+			<div style={{ width: 250 }}>
+				<LanguagePicker
+					languages={languages}
+					selected={selected}
+					refine={(v) =>
+						setSelected(
+							selected.includes(v)
+								? selected.filter((i) => i !== v)
+								: [...selected, v],
+						)
+					}
+				/>
+			</div>
 			<DropdownSimple
 				label={category}
 				refine={refine}
