@@ -1,6 +1,6 @@
 import { Command, CommanderError } from 'commander';
 
-import { version } from '../package.json';
+import manifest from '../package.json' with { type: 'json' };
 import { type BuildOptions, build } from './commands/build.ts';
 import { checkOptionValues } from './options.ts';
 
@@ -11,7 +11,7 @@ export async function cli(...args: string[]) {
 		output += text;
 	};
 	const program = new Command('fontsource')
-		.version(version, '-v, --version')
+		.version(manifest.version, '-v, --version')
 		.exitOverride()
 		.hook('preAction', checkOptionValues)
 		.showHelpAfterError()

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cli } from './commands';
+import { cli } from './commands.ts';
 
 try {
 	const result = await cli(...process.argv.slice(2));

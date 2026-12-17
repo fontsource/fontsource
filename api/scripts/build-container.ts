@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
 
-import { dependencies } from '../package.json';
+import manifest from '../package.json' with { type: 'json' };
 
 await build({
 	entryPoints: ['container/server.ts'],
@@ -9,6 +9,6 @@ await build({
 	format: 'esm',
 	target: 'node24',
 	// Bundle workspace-only registry formats, not the maintainer toolchain.
-	external: Object.keys(dependencies),
+	external: Object.keys(manifest.dependencies),
 	outfile: 'container/dist/server.mjs',
 });
