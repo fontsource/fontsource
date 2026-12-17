@@ -33,7 +33,7 @@ concurrency:
 env:
   CATALOG_INPUTS: >-
     packages/core/src packages/core/package.json packages/core/tsdown.config.ts
-    mise.toml pnpm-lock.yaml pnpm-workspace.yaml registry/data
+    .node-version mise.toml pnpm-lock.yaml pnpm-workspace.yaml registry/data
     packages/registry/src packages/registry/scripts packages/registry/package.json
   UPDATE: ${{ inputs.update || (github.event_name == 'schedule' && 'sync' || 'registry') }}
 

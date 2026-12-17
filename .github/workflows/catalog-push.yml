@@ -11,6 +11,7 @@ on:
       - 'packages/core/src/**'
       - 'packages/core/package.json'
       - 'packages/core/tsdown.config.ts'
+      - '.node-version'
       - 'mise.toml'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
