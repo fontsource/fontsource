@@ -71,7 +71,7 @@
 	&:hover,
 	&:focus-visible {
 		background: var(--mantine-color-purpleHover-0);
-		outline: 2px solid var(--mantine-color-purple);
+		outline: var(--fs-focus-ring);
 		outline-offset: 1px;
 	}
 
@@ -91,8 +91,8 @@
 
 	@media (--lt-sm) {
 		width: auto;
-		min-width: 44px;
-		min-height: 44px;
+		min-width: var(--fs-target-size);
+		min-height: var(--fs-target-size);
 		margin-left: 0;
 
 		span,

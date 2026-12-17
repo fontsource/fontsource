@@ -65,7 +65,13 @@ const SearchableMetadataList = <T,>({
 			)}
 
 			{filteredItems.length > 0 ? (
-				<ul id={listId} className={`${classes.list} ${listClassName}`}>
+				<ul
+					// biome-ignore lint/a11y/noNoninteractiveTabindex: The bounded results list scrolls independently.
+					tabIndex={0}
+					aria-label={itemName.plural}
+					id={listId}
+					className={`${classes.list} ${listClassName}`}
+				>
 					{filteredItems.map((item) => (
 						<li key={getKey(item)}>{renderItem(item)}</li>
 					))}

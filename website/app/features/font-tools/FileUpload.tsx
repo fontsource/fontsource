@@ -23,7 +23,6 @@ export function FileUpload({
 		<Dropzone
 			id={id}
 			aria-disabled={disabled || undefined}
-			aria-label={compact ? 'Add files' : 'Choose font files'}
 			onDrop={onDrop}
 			onReject={onReject}
 			maxSize={MAX_PROJECT_BYTES}
@@ -34,7 +33,7 @@ export function FileUpload({
 				'font/woff2': ['.woff2'],
 			}}
 			disabled={disabled}
-			inputProps={{ 'aria-hidden': true }}
+			inputProps={{ style: { display: 'none' } }}
 			className={classes.dropzone}
 			data-compact={compact || undefined}
 			aria-describedby={compact ? undefined : 'tool-file-types'}
@@ -59,7 +58,9 @@ export function FileUpload({
 							<Dropzone.Accept>Drop to open your fonts</Dropzone.Accept>
 							<Dropzone.Reject>Choose a supported font file</Dropzone.Reject>
 						</div>
-						<p id="tool-file-types">TTF, OTF, WOFF or WOFF2 · 250 MB total</p>
+						<p aria-hidden="true" id="tool-file-types">
+							TTF, OTF, WOFF or WOFF2 · 250 MB total
+						</p>
 					</>
 				)}
 			</div>

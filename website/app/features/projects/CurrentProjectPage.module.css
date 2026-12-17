@@ -4,8 +4,6 @@
 		var(--mantine-color-border-1)
 	);
 	--font-set-muted: light-dark(#52617a, #aeb9cc);
-	--mantine-color-anchor: light-dark(#4338ca, #c2bfff);
-	--mantine-color-purple-light-color: var(--mantine-color-anchor);
 	max-width: 1220px;
 	margin-inline: auto;
 	padding: 40px 48px 64px;

@@ -23,9 +23,13 @@ type Story = StoryObj<typeof meta>;
 const tokens = [
 	'surface',
 	'ink',
+	'ink-soft',
 	'muted',
 	'accent',
 	'action',
+	'action-fill',
+	'danger',
+	'danger-fill',
 	'selection',
 	'track',
 	'line',
@@ -62,6 +66,11 @@ export const Typography: Story = {
 						</Code>
 						<Text fz={size}>The quick brown fox jumps over the lazy dog.</Text>
 					</div>
+				))}
+				{(['control', 'label', 'micro'] as const).map((size) => (
+					<Text key={size} fz={`var(--fs-type-${size})`}>
+						Weight · 400 (Regular) · --fs-type-{size}
+					</Text>
 				))}
 				<Text ff="monospace">font-variation-settings: "wght" 450;</Text>
 			</Stack>

@@ -60,7 +60,7 @@
 	}
 
 	a {
-		color: var(--mantine-color-purple-0);
+		color: var(--fs-action);
 	}
 }
 
@@ -201,7 +201,7 @@
 	}
 
 	a {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 		display: inline-flex;
 		align-items: center;
 		padding: 0 10px;
@@ -215,12 +215,12 @@
 		font-size: 13px;
 		text-decoration: none;
 		transition:
-			border-color 120ms ease,
-			color 120ms ease,
-			background-color 120ms ease;
+			border-color var(--fs-control-motion) ease,
+			color var(--fs-control-motion) ease,
+			background-color var(--fs-control-motion) ease;
 
 		&:focus-visible {
-			outline: 2px solid var(--mantine-color-purple-0);
+			outline: var(--fs-focus-ring);
 			outline-offset: 2px;
 		}
 	}
@@ -335,7 +335,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple-0);
+		outline: var(--fs-focus-ring);
 		outline-offset: -3px;
 	}
 }
@@ -406,7 +406,7 @@
 
 	a {
 		flex: 0 0 auto;
-		color: var(--mantine-color-purple-0);
+		color: var(--fs-action);
 		font-size: 14px;
 		font-weight: 600;
 		text-decoration: none;
@@ -417,7 +417,7 @@
 		}
 
 		&:focus-visible {
-			outline: 2px solid var(--mantine-color-purple-0);
+			outline: var(--fs-focus-ring);
 			outline-offset: 4px;
 		}
 	}
@@ -624,13 +624,13 @@
 
 	.sourceChecksum {
 		flex: 0 0 auto;
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 		display: inline-flex;
 		align-items: center;
 		gap: 7px;
 		padding: 0 4px;
 		border: 0;
-		color: var(--mantine-color-purple-0);
+		color: var(--fs-action);
 		background: transparent;
 		font: inherit;
 		font-size: 12px;
@@ -638,7 +638,7 @@
 		cursor: pointer;
 
 		&:focus-visible {
-			outline: 2px solid var(--mantine-color-purple-0);
+			outline: var(--fs-focus-ring);
 			outline-offset: 2px;
 		}
 	}
@@ -765,7 +765,7 @@
 
 @media (pointer: coarse) {
 	:is(.facts a, .sectionHeading a, .sourceFiles a, .related a) {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 		display: inline-flex;
 		align-items: center;
 	}

@@ -44,7 +44,8 @@ const CharacterSelector = ({
 					Subsetting can reduce file size by removing characters you don’t need.
 				</p>
 				<Radio.Group
-					aria-label="Characters to keep"
+					label="Characters to keep"
+					styles={{ label: { display: 'none' } }}
 					value={value.mode}
 					onChange={(mode) =>
 						onChange({

@@ -14,7 +14,7 @@
 	width: 100%;
 }
 .editor:focus-within {
-	outline: 2px solid var(--action);
+	outline: var(--fs-focus-ring);
 	outline-offset: 2px;
 }
 .editor .sample:focus {
@@ -55,7 +55,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	padding: 0;
 	border: none;
 	background: none;
