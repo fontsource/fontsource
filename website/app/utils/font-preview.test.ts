@@ -5,6 +5,7 @@ import {
 	getFontFamilyStack,
 	getRegistrySourcePreviewCSS,
 	selectRegistryPreviewSource,
+	specimenSettings,
 } from './font-preview';
 import type { RegistryFamily, RegistrySource } from './registry';
 
@@ -283,5 +284,14 @@ describe('selectRegistryPreviewSource', () => {
 				weight: 400,
 			}),
 		).toBe(staticNormal);
+	});
+});
+
+it('preserves fractional axes and explicitly disabled features in preview CSS', () => {
+	expect(
+		specimenSettings({ opsz: 12.5, wght: 450 }, { liga: false, tnum: true }),
+	).toEqual({
+		fontVariationSettings: '"opsz" 12.5, "wght" 450',
+		fontFeatureSettings: '"liga" 0, "tnum" 1',
 	});
 });

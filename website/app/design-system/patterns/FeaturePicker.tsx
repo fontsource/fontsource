@@ -1,4 +1,5 @@
 import { SearchField } from '@/design-system/controls/SearchField';
+import { Feedback } from '@/design-system/patterns/Feedback';
 import {
 	enabledByDefaultFeatureTags,
 	getOpenTypeFeatureDescription,
@@ -67,7 +68,7 @@ export function FeaturePicker({
 					onChange={toggle}
 				/>
 			) : (
-				<p role="status">No OpenType features match “{search}”.</p>
+				<Feedback>No OpenType features match “{search}”.</Feedback>
 			)}
 		</>
 	);

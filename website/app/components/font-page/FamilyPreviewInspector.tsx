@@ -7,6 +7,7 @@ import { RangeField } from '@/design-system/controls/RangeField';
 import { SearchField } from '@/design-system/controls/SearchField';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { FeaturePicker } from '@/design-system/patterns/FeaturePicker';
+import { Feedback } from '@/design-system/patterns/Feedback';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
@@ -227,9 +228,7 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 					/>
 				))}
 				{filteredAxes.length === 0 && (
-					<p className={classes.emptyState} role="status">
-						No variable axes match “{axisQuery}”.
-					</p>
+					<Feedback>No variable axes match “{axisQuery}”.</Feedback>
 				)}
 			</div>
 		</section>
@@ -290,30 +289,22 @@ const PreviewCapabilitiesStatus = observer(() => {
 	}
 	const cached = capabilitiesBySource[activeSource.sha256] !== undefined;
 	if (!cached) {
-		return (
-			<p className={classes.capabilitiesStatus} role="status">
-				Loading OpenType features for this style…
-			</p>
-		);
+		return <Feedback>Loading OpenType features for this style…</Feedback>;
 	}
 	if (capabilitiesBySource[activeSource.sha256] !== null) {
 		return null;
 	}
 
 	return (
-		<div className={classes.capabilitiesStatus} role="status">
-			<span>OpenType features couldn’t load.</span>
-			<button
-				type="button"
-				onClick={() => {
-					const next = { ...model.state$.capabilitiesBySource.peek() };
-					delete next[activeSource.sha256];
-					model.state$.capabilitiesBySource.set(next);
-				}}
-			>
-				Try again
-			</button>
-		</div>
+		<Feedback
+			retry={() => {
+				const next = { ...model.state$.capabilitiesBySource.peek() };
+				delete next[activeSource.sha256];
+				model.state$.capabilitiesBySource.set(next);
+			}}
+		>
+			OpenType features couldn’t load.
+		</Feedback>
 	);
 });
 

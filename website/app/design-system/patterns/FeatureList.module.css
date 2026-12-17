@@ -20,7 +20,7 @@
 	margin-inline: -8px;
 	padding: 14px 8px;
 	border-radius: var(--mantine-radius-sm);
-	transition: background-color 120ms ease;
+	transition: background-color var(--fs-control-motion) ease;
 }
 
 .featureControl:hover,
