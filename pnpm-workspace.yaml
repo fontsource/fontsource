@@ -35,6 +35,7 @@ catalogPrune: true
 engineStrict: true
 injectWorkspacePackages: true
 minimumReleaseAgeExclude:
+  - '@ayuhito/unicode-set@0.1.0'
   - '@glypht/bundler-utils@1.0.0'
   - '@glypht/core@1.0.0'
 strictPeerDependencies: true
