@@ -1,5 +1,5 @@
 import type { GetRegistryFamilyResponse } from '@fontsource-utils/api';
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 const MAX_FONT_SET_SIZE = 100;
 
@@ -20,15 +20,15 @@ interface ResolvedFontSetFamily {
 }
 
 const fontSetItemSchema = z.object({
-	familyId: z.string().min(1),
+	familyId: z.string().check(z.minLength(1)),
 });
 
-const currentProjectSnapshotSchema = z
-	.array(fontSetItemSchema)
-	.max(MAX_FONT_SET_SIZE)
-	.transform((items) => [
+const currentProjectSnapshotSchema = z.pipe(
+	z.array(fontSetItemSchema).check(z.maxLength(MAX_FONT_SET_SIZE)),
+	z.transform((items) => [
 		...new Map(items.map((item) => [item.familyId, item])).values(),
-	]);
+	]),
+);
 
 type CurrentProjectSnapshot = z.infer<typeof currentProjectSnapshotSchema>;
 
