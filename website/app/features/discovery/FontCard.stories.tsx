@@ -5,6 +5,9 @@ import { cards } from '../../../stories/fixtures/Discovery';
 import { FontCardView } from './FontCard';
 
 const meta = {
+	title: 'Font discovery/Font card',
+	id: 'features-discovery-fontcard',
+
 	component: FontCardView,
 	args: {
 		font: cards[0],

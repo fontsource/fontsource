@@ -3,6 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { GlyphSpecimen } from './GlyphSpecimen';
 
 const meta = {
+	title: 'Glyph specimen',
+	id: 'features-font-family-glyphspecimen',
+
 	component: GlyphSpecimen,
 	args: {
 		character: 'g',

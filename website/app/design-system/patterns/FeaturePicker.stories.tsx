@@ -29,7 +29,11 @@ function Picker() {
 		/>
 	);
 }
-const meta = { component: Picker } satisfies Meta<typeof Picker>;
+const meta = {
+	title: 'Feature picker',
+	id: 'patterns-featurepicker',
+	component: Picker,
+} satisfies Meta<typeof Picker>;
 export default meta;
 export const Numerals: StoryObj<typeof meta> = {
 	play: async ({ canvas, userEvent }) => {

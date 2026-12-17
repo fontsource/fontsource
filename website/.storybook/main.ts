@@ -6,18 +6,48 @@ export default {
 		options: { builder: { viteConfigPath: 'vite.shared.ts' } },
 	},
 	typescript: { reactDocgen: 'react-docgen' },
+	storySorts: [
+		{
+			method: 'alphabetical',
+			order: [
+				'Foundations',
+				['Introduction', 'Theme'],
+				'Components',
+				[
+					'Actions',
+					'Inputs',
+					['Compare sliders'],
+					'Selection',
+					['Compare selectors'],
+					'Disclosure',
+				],
+				'Patterns',
+				'Features',
+				'Pages',
+			],
+		},
+	],
 	stories: [
 		'../stories/**/*.stories.tsx',
-		{ directory: '../app/design-system', files: '**/*.stories.tsx' },
+		{
+			directory: '../app/design-system/controls',
+			files: '**/*.stories.tsx',
+			titlePrefix: 'Components',
+		},
+		{
+			directory: '../app/design-system/patterns',
+			files: '**/*.stories.tsx',
+			titlePrefix: 'Patterns',
+		},
 		{
 			directory: '../app/components/font-page',
+			titlePrefix: 'Features/Font family',
 			files: '**/*.stories.tsx',
-			titlePrefix: 'Features/Font Family',
 		},
 		{
 			directory: '../app/features',
-			files: '**/*.stories.tsx',
 			titlePrefix: 'Features',
+			files: '**/*.stories.tsx',
 		},
 	],
 	addons: [

@@ -4,6 +4,8 @@ import { expect } from 'storybook/test';
 import { Workbench } from '../../../stories/fixtures/Workbench';
 
 const meta = {
+	title: 'Font tools/Inspect',
+
 	component: Workbench,
 	args: { panel: 'inspect' },
 } satisfies Meta<typeof Workbench>;

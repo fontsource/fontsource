@@ -4,6 +4,9 @@ import { useArgs } from 'storybook/preview-api';
 import { SearchField } from './SearchField';
 
 const meta: Meta<typeof SearchField> = {
+	title: 'Inputs/Search field',
+	id: 'controls-searchfield',
+
 	parameters: {
 		docs: {
 			description: {

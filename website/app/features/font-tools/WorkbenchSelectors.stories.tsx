@@ -11,6 +11,9 @@ import {
 import { ExportMode, SourceSelector } from './WorkbenchSelectors';
 
 const meta = {
+	title: 'Font tools/Workbench selectors',
+	id: 'features-font-tools-workbenchselectors',
+
 	decorators: [
 		(Story) => (
 			<ToolPanel>

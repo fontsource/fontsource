@@ -5,6 +5,9 @@ import { expect, fn } from 'storybook/test';
 import { IconAction } from './IconAction';
 
 const meta = {
+	title: 'Actions/Icon action',
+	id: 'controls-iconaction',
+
 	component: IconAction,
 	args: { label: 'Remove Abel', icon: <IconX size={18} />, onClick: fn() },
 } satisfies Meta<typeof IconAction>;

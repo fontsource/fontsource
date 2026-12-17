@@ -4,6 +4,8 @@ import { expect, fn } from 'storybook/test';
 import { Feedback } from './Feedback';
 
 const meta = {
+	title: 'Feedback',
+
 	component: Feedback,
 	args: { children: 'No matching fonts.' },
 } satisfies Meta<typeof Feedback>;

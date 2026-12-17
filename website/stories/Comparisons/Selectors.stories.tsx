@@ -8,7 +8,10 @@ import type { FontToolPreset } from '@/features/font-tools/model';
 import { ExportMode } from '@/features/font-tools/WorkbenchSelectors';
 import { Workbench } from '../fixtures/Workbench';
 
-const meta = {} satisfies Meta;
+const meta = {
+	title: 'Components/Selection/Compare selectors',
+	id: 'comparisons-selectors',
+} satisfies Meta;
 export default meta;
 export const ExportSettings: StoryObj<typeof meta> = {
 	render: () => (

@@ -7,6 +7,9 @@ import { defaultOutput } from './model';
 
 const formats = defaultOutput('converter').formats;
 const meta: Meta<typeof FormatSelector> = {
+	title: 'Font tools/Format selector',
+	id: 'features-font-tools-formatselector',
+
 	component: FormatSelector,
 	tags: ['autodocs'],
 	decorators: [

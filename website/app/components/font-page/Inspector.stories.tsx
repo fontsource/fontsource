@@ -7,6 +7,8 @@ import { PreviewProvider } from './FamilyPreviewContext';
 import { PreviewInspector } from './FamilyPreviewInspector';
 
 const meta = {
+	title: 'Inspector',
+
 	component: PreviewInspector,
 	decorators: [
 		(Story) => (

@@ -16,7 +16,10 @@ import { FontCardView } from '@/features/discovery/FontCard';
 import { SearchBar } from '@/features/discovery/SearchTextInput';
 import { cards } from '../fixtures/Discovery';
 
-const meta = {} satisfies Meta;
+const meta = {
+	title: 'Patterns/Comparisons',
+	id: 'comparisons-patterns',
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const SearchFields: Story = {

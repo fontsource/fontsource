@@ -5,6 +5,9 @@ import { expect } from 'storybook/test';
 import { TaskTabs } from './TaskTabs';
 
 const meta = {
+	title: 'Task tabs',
+	id: 'patterns-tasktabs',
+
 	component: TaskTabs,
 	args: { files: 'files', setup: 'setup', label: 'Font output' },
 	decorators: [

@@ -4,6 +4,9 @@ import { useArgs } from 'storybook/preview-api';
 import { RangeField } from './RangeField';
 
 const meta = {
+	title: 'Inputs/Range field',
+	id: 'controls-rangefield',
+
 	parameters: {
 		docs: {
 			description: {

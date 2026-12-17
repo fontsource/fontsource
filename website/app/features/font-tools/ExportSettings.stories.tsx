@@ -4,6 +4,9 @@ import { expect } from 'storybook/test';
 import { Workbench } from '../../../stories/fixtures/Workbench';
 
 const meta = {
+	title: 'Font tools/Export settings',
+	id: 'features-font-tools-exportsettings',
+
 	component: Workbench,
 	args: { panel: 'export' },
 } satisfies Meta<typeof Workbench>;

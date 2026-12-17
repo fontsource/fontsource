@@ -9,7 +9,10 @@ import { PreviewSelector } from './PreviewTextInput';
 import { SizeSlider } from './SizeSlider';
 import { getSortItems, ResultControls } from './Sort';
 
-const meta = {} satisfies Meta;
+const meta = {
+	title: 'Font discovery/Filters',
+	id: 'features-discovery-filters',
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
