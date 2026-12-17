@@ -1,3 +1,5 @@
+import '@mantine/code-highlight/styles.css';
+
 import {
 	CodeHighlightAdapterProvider,
 	CodeHighlight as MantineCodeHighlight,

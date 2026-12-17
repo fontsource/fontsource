@@ -1,3 +1,5 @@
+import '@mantine/core/styles/Table.css';
+
 import {
 	type BlockquoteProps,
 	type BoxProps,

@@ -24,8 +24,6 @@ import '@mantine/core/styles/InlineInput.css';
 import '@mantine/core/styles/Flex.css';
 import '@mantine/core/styles/FloatingIndicator.css';
 import '@mantine/core/styles/ActionIcon.css';
-import '@mantine/core/styles/ColorSwatch.css';
-import '@mantine/core/styles/ColorPicker.css';
 
 // Layout
 import '@mantine/core/styles/Center.css';
@@ -36,7 +34,6 @@ import '@mantine/core/styles/Stack.css';
 // Inputs
 import '@mantine/core/styles/Checkbox.css';
 import '@mantine/core/styles/CheckboxIndicator.css';
-import '@mantine/core/styles/ColorInput.css';
 import '@mantine/core/styles/Combobox.css';
 import '@mantine/core/styles/SegmentedControl.css';
 import '@mantine/core/styles/Slider.css';
@@ -64,7 +61,6 @@ import '@mantine/core/styles/Tooltip.css';
 // Typography
 import '@mantine/core/styles/Code.css';
 import '@mantine/core/styles/List.css';
-import '@mantine/core/styles/Table.css';
 
 // Misc
 import '@mantine/core/styles/Badge.css';
@@ -74,7 +70,5 @@ import '@mantine/core/styles/Text.css';
 import '@mantine/core/styles/Title.css';
 
 // Extensions
-import '@mantine/code-highlight/styles.css';
-import '@mantine/dropzone/styles.css';
 import '@mantine/notifications/styles.css';
 import '@/styles/global.css';
