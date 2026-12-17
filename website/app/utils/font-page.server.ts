@@ -117,7 +117,7 @@ const loadFontUsePage = async (
 	)
 		? loadRequiredRegistryData
 		: loadOptionalRegistryData;
-	const registry = await loadRegistry(
+	const registryRequest = loadRegistry(
 		getRegistryFamily({ id }, options),
 		signal,
 		'Font registry record',
@@ -160,9 +160,17 @@ const loadFontUsePage = async (
 		return presentOutput(output, kind, version, variableAvailable);
 	};
 	// Resolve each scope separately: releases need not share a version or generation.
-	const [staticPackage, variablePackage] = await Promise.all([
+	const packages = Promise.all([
 		loadPackage('static', versions.static),
 		loadPackage('variable', versions.variable),
+	]).catch(async (error) => {
+		// Keep the registry's public 404/503 when both requests fail.
+		await registryRequest;
+		throw error;
+	});
+	const [registry, [staticPackage, variablePackage]] = await Promise.all([
+		registryRequest,
+		packages,
 	]);
 	const selected = variablePackage ?? staticPackage;
 	if (!selected) {
