@@ -11,7 +11,7 @@ export default {
 			method: 'alphabetical',
 			order: [
 				'Foundations',
-				['Introduction', 'Theme'],
+				['Introduction', 'Design tokens', 'Accessibility'],
 				'Components',
 				[
 					'Actions',

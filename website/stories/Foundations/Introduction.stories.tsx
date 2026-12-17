@@ -7,13 +7,30 @@ export const StartHere: StoryObj<typeof meta> = {
 	render: () => (
 		<Stack maw={720} gap="lg" miw={0} mx="auto" my="xl">
 			<Text fw={600} c="var(--fs-action)">
-				Fontsource
+				Fontsource design system
 			</Text>
-			<Title order={1}>The Open Font Workbench</Title>
+			<Title order={1}>Start with the type</Title>
 			<Text>
-				Start with the type. Keep the controls quiet, make the next action
-				clear, and keep every task within reach on small screens.
+				Keep the controls quiet, make the next action clear, and keep every task
+				within reach on small screens.
 			</Text>
+			<Stack gap="xs">
+				<Title order={2}>Find the right example</Title>
+				<Text>
+					Start in Components for a single control or Patterns for a group of
+					controls that solve a task. Features show how they work with font
+					data. Pages put them back in context.
+				</Text>
+				<Anchor target="_top" href="./?path=/story/foundations-theme--colors">
+					Explore design tokens
+				</Anchor>
+				<Anchor
+					target="_top"
+					href="./?path=/story/foundations-theme--icons-and-focus"
+				>
+					Check keyboard focus and icon labels
+				</Anchor>
+			</Stack>
 			<Stack gap="xs">
 				<Title order={2}>Compare before changing</Title>
 				<Anchor
@@ -52,6 +69,9 @@ export const StartHere: StoryObj<typeof meta> = {
 				>
 					Webfont and conversion settings
 				</Anchor>
+			</Stack>
+			<Stack gap="xs">
+				<Title order={2}>Try a page</Title>
 				<Anchor
 					target="_top"
 					href="./?path=/story/pages-fontworkbench--variable"
