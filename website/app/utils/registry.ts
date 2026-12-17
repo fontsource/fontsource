@@ -216,6 +216,9 @@ const getRegistrySourcePreviewStyle = (source?: RegistrySource) => {
 	};
 };
 
+export const visibleCharacter = (character: string) =>
+	/^\p{M}+$/u.test(character) ? `◌${character}` : character;
+
 const findUnmappedCharacters = (
 	value: string,
 	capabilities?: CharacterCoverage,

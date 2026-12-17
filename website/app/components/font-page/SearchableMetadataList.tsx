@@ -1,6 +1,7 @@
 import { type Key, type ReactNode, useMemo, useState } from 'react';
 
 import { SearchField } from '@/design-system/controls/SearchField';
+import { Feedback } from '@/design-system/patterns/Feedback';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './SearchableMetadataList.module.css';
 
@@ -70,9 +71,9 @@ const SearchableMetadataList = <T,>({
 					))}
 				</ul>
 			) : (
-				<p id={listId} className={classes.empty} role="status">
+				<Feedback id={listId}>
 					{emptyLabel} “{query}”.
-				</p>
+				</Feedback>
 			)}
 		</div>
 	);

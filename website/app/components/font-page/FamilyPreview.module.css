@@ -551,9 +551,7 @@
 .inspectorHeading h2,
 .sectionHeading h3,
 .sectionHeading span,
-.controlDescription,
-.emptyState,
-.capabilitiesStatus {
+.controlDescription {
 	margin: 0;
 }
 
@@ -678,48 +676,6 @@
 	min-width: 0;
 	display: grid;
 	gap: 20px;
-}
-
-.emptyState,
-.capabilitiesStatus {
-	color: var(--preview-text-muted);
-	font-size: var(--preview-type-label);
-	line-height: 1.5;
-}
-
-.capabilitiesStatus {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	padding: 14px 20px;
-}
-
-.inspectorSection .capabilitiesStatus {
-	padding: 8px 0;
-}
-
-.capabilitiesStatus button {
-	min-height: 32px;
-	padding: 0;
-	border: 0;
-	color: var(--mantine-color-purple-0);
-	background: transparent;
-	font: inherit;
-	font-weight: 650;
-	white-space: nowrap;
-	cursor: pointer;
-	transition: color 120ms ease;
-}
-
-.capabilitiesStatus button:hover {
-	text-decoration: underline;
-	text-underline-offset: 3px;
-}
-
-.capabilitiesStatus button:focus-visible {
-	outline: 2px solid var(--mantine-color-purple-0);
-	outline-offset: 3px;
 }
 
 .drawerContent {
@@ -959,8 +915,7 @@
 	.languageControl button,
 	.alignmentControl button,
 	.adjustButton,
-	.sectionHeading button,
-	.capabilitiesStatus button {
+	.sectionHeading button {
 		transition: none;
 	}
 }

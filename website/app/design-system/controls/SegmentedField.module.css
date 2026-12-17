@@ -1,6 +1,6 @@
 .root {
 	--sc-padding: 0;
-	--sc-transition-duration: 120ms;
+	--sc-transition-duration: var(--fs-control-motion);
 	min-width: 0;
 	padding: 0;
 	border: 1px solid var(--fs-strong-line);
@@ -49,7 +49,7 @@
 }
 
 .root input:focus-visible + .label {
-	outline: 2px solid var(--fs-action);
+	outline: var(--fs-focus-ring);
 	outline-offset: -3px;
 }
 
@@ -78,8 +78,8 @@
 
 @media (pointer: coarse) {
 	.root[data-density] .label {
-		min-height: 44px;
-		min-width: 44px;
+		min-height: var(--fs-target-size);
+		min-width: var(--fs-target-size);
 	}
 }
 
