@@ -17,6 +17,9 @@ function Features({ tags }: { tags: string[] }) {
 	);
 }
 const meta = {
+	title: 'Feature list',
+	id: 'patterns-featurelist',
+
 	tags: ['autodocs'],
 	parameters: {
 		docs: {

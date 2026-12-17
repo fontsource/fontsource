@@ -7,6 +7,9 @@ import { defaultOutput } from './model';
 
 const value = defaultOutput('optimizer').characters;
 const meta: Meta<typeof CharacterSelector> = {
+	title: 'Font tools/Character selector',
+	id: 'features-font-tools-characterselector',
+
 	component: CharacterSelector,
 	tags: ['autodocs'],
 	decorators: [

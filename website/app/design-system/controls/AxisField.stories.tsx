@@ -5,6 +5,9 @@ import { fn } from 'storybook/test';
 import { AxisField } from './AxisField';
 
 const meta: Meta<typeof AxisField> = {
+	title: 'Inputs/Axis field',
+	id: 'controls-axisfield',
+
 	component: AxisField,
 	args: {
 		axis: { tag: 'opsz', min: 8, max: 144, default: 14, step: 0.5 },

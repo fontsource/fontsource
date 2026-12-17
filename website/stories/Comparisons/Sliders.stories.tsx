@@ -11,7 +11,10 @@ import { SizeSlider } from '@/features/discovery/SizeSlider';
 import { family } from '../fixtures/family';
 import { Workbench } from '../fixtures/Workbench';
 
-const meta = {} satisfies Meta;
+const meta = {
+	title: 'Components/Inputs/Compare sliders',
+	id: 'comparisons-sliders',
+} satisfies Meta;
 export default meta;
 export const AllSliders: StoryObj<typeof meta> = {
 	render: function Sliders() {

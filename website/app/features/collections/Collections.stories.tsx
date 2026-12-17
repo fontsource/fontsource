@@ -8,7 +8,10 @@ import { AddToCollectionMenu } from './AddToCollectionMenu';
 import { CollectionFilter } from './CollectionFilter';
 import { FavoriteButton } from './FavoriteButton';
 
-const meta = { parameters: { layout: 'fullscreen' } } satisfies Meta;
+const meta = {
+	title: 'Collections',
+	parameters: { layout: 'fullscreen' },
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 function Actions({ ready = true }: { ready?: boolean }) {

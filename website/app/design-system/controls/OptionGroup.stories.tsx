@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { RequiredOptionGroup } from './OptionGroup';
 
 const meta = {
+	title: 'Selection/Option group',
+	id: 'controls-optiongroup',
+
 	tags: ['autodocs'],
 	parameters: {
 		docs: {

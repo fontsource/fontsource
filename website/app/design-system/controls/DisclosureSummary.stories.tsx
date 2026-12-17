@@ -4,6 +4,9 @@ import { expect } from 'storybook/test';
 import { DisclosureSummary } from './DisclosureSummary';
 
 const meta = {
+	title: 'Disclosure/Disclosure summary',
+	id: 'controls-disclosuresummary',
+
 	component: DisclosureSummary,
 	args: { children: 'Font details' },
 } satisfies Meta<typeof DisclosureSummary>;

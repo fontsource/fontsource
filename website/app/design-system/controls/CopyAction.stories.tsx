@@ -3,6 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CopyAction } from './CopyAction';
 
 const meta = {
+	title: 'Actions/Copy action',
+	id: 'controls-copyaction',
+
 	component: CopyAction,
 	args: { value: 'font-weight: 450;', label: 'Copy CSS' },
 } satisfies Meta<typeof CopyAction>;

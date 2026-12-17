@@ -9,6 +9,8 @@ const pkg = {
 	legacy: { subsets: ['latin'], unicodeRange: { latin: 'U+0000-00FF' } },
 };
 const meta = {
+	title: 'Installation',
+
 	component: Installation,
 	args: { packages: { static: pkg } },
 } satisfies Meta<typeof Installation>;

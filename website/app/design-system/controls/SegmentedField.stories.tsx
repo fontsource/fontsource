@@ -4,6 +4,9 @@ import { expect } from 'storybook/test';
 import { SegmentedField } from './SegmentedField';
 
 const meta = {
+	title: 'Selection/Segmented field',
+	id: 'controls-segmentedfield',
+
 	component: SegmentedField,
 	args: { 'aria-label': 'Delivery', data: ['Package', 'CDN'] },
 } satisfies Meta<typeof SegmentedField>;
