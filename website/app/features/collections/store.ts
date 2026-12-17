@@ -3,12 +3,10 @@ import { batch, observable, syncState } from '@legendapp/state';
 import {
 	type CollectionFontLabel,
 	type CollectionsSnapshot,
+	collectionNameError,
 	createEmptyCollectionsSnapshot,
 	FAVORITES_COLLECTION_ID,
 	formatCollectionName,
-	getCollectionNameLength,
-	MAX_COLLECTION_NAME_LENGTH,
-	normalizeCollectionName,
 } from './model';
 
 const createCollectionsStore = (
@@ -28,19 +26,10 @@ const createCollectionsStore = (
 
 	const getAvailableCollectionName = (name: string, ignoredId?: string) => {
 		const normalizedName = formatCollectionName(name);
-		const normalizedNameKey = normalizeCollectionName(normalizedName);
-		const invalidName =
-			normalizedName.length === 0 ||
-			getCollectionNameLength(normalizedName) > MAX_COLLECTION_NAME_LENGTH ||
-			normalizedNameKey === 'favorites' ||
-			state$.collections
-				.peek()
-				.some(
-					(collection) =>
-						collection.id !== ignoredId &&
-						normalizeCollectionName(collection.name) === normalizedNameKey,
-				);
-		return invalidName ? undefined : normalizedName;
+		return !normalizedName ||
+			collectionNameError(state$.collections.peek(), normalizedName, ignoredId)
+			? undefined
+			: normalizedName;
 	};
 
 	// Font details live in one shared cache because a font may belong to several

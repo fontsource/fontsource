@@ -6,7 +6,7 @@ import {
 	ScrollArea,
 	VisuallyHidden,
 } from '@mantine/core';
-import { IconFolderPlus, IconPlus, IconSettings } from '@tabler/icons-react';
+import { IconFolderPlus } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -15,10 +15,11 @@ import {
 	CreateCollectionModal,
 	ManageCollectionsModal,
 } from './CollectionManager';
+import { CollectionActions, CollectionSearch } from './CollectionMenu';
 import menuClasses from './CollectionMenu.module.css';
 import { useCollectionsStore } from './CollectionsProvider';
 import type { CollectionFontLabel } from './model';
-import { normalizeCollectionName } from './model';
+import { filterCollections } from './model';
 
 const AddToCollectionMenu = ({ font }: { font: FontSummary }) => {
 	const store = useCollectionsStore();
@@ -29,12 +30,10 @@ const AddToCollectionMenu = ({ font }: { font: FontSummary }) => {
 		(collection) => collection.kind === 'custom',
 	);
 	const [query, setQuery] = useState('');
-	const normalizedQuery = normalizeCollectionName(query);
-	const visibleCollections = normalizedQuery
-		? customCollections.filter((collection) =>
-				normalizeCollectionName(collection.name).includes(normalizedQuery),
-			)
-		: customCollections;
+	const { normalizedQuery, visibleCollections, showSearch } = filterCollections(
+		customCollections,
+		query,
+	);
 	const [createOpened, setCreateOpened] = useState(false);
 	const [manageOpened, setManageOpened] = useState(false);
 	const [announcement, setAnnouncement] = useState('');
@@ -72,20 +71,12 @@ const AddToCollectionMenu = ({ font }: { font: FontSummary }) => {
 				</Menu.Target>
 				<Menu.Dropdown>
 					<Menu.Label>Collections</Menu.Label>
-					{customCollections.length >= 9 && (
-						<Menu.Search
-							aria-label="Search collections"
-							dir="auto"
-							onChange={(event) => setQuery(event.currentTarget.value)}
-							placeholder="Search collections"
-							value={query}
-						/>
-					)}
-					<VisuallyHidden role="status">
-						{normalizedQuery
-							? `${visibleCollections.length} matching ${visibleCollections.length === 1 ? 'collection' : 'collections'}.`
-							: ''}
-					</VisuallyHidden>
+					<CollectionSearch
+						showSearch={showSearch}
+						query={query}
+						setQuery={setQuery}
+						matches={normalizedQuery ? visibleCollections.length : undefined}
+					/>
 					<ScrollArea.Autosize mah={240} type="scroll">
 						{visibleCollections.length > 0 ? (
 							visibleCollections.map((collection) => {
@@ -117,21 +108,10 @@ const AddToCollectionMenu = ({ font }: { font: FontSummary }) => {
 							</Menu.Label>
 						)}
 					</ScrollArea.Autosize>
-					<Menu.Divider />
-					<Menu.Item
-						closeMenuOnClick
-						leftSection={<IconPlus size={16} />}
-						onClick={() => setCreateOpened(true)}
-					>
-						New collection…
-					</Menu.Item>
-					<Menu.Item
-						closeMenuOnClick
-						leftSection={<IconSettings size={16} />}
-						onClick={() => setManageOpened(true)}
-					>
-						Manage collections…
-					</Menu.Item>
+					<CollectionActions
+						create={() => setCreateOpened(true)}
+						manage={() => setManageOpened(true)}
+					/>
 				</Menu.Dropdown>
 			</Menu>
 			<CreateCollectionModal

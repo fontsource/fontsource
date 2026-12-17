@@ -38,6 +38,17 @@ From `website/`, run `pnpm storybook` and open http://127.0.0.1:6016.
   are inert. Clipboard actions still copy text. Check real routing and file
   handling in the website.
 
+### Reviewing shared controls
+
+Start with the relevant comparison, then open a real page using the control. Check the narrow and wide layouts in both themes. Tab through controls, check focus after a reset or retry, and use arrow keys on sliders and segmented fields.
+
+- [Modes](http://127.0.0.1:6016/?path=/story/comparisons-selectors--modes): use segmented fields for settings, not navigation. Task tabs switch between Download files and Developer setup.
+- [Actions](http://127.0.0.1:6016/?path=/story/comparisons-patterns--actions): check the accessible name of icon buttons and the success or failure message after copying. Markdown fetching stays with the docs page.
+- [Typography](http://127.0.0.1:6016/?path=/story/comparisons-patterns--typography): compare editable and compact axes. Package precision takes priority over the uploaded-file fallback. Preview feature switches are not export inclusion settings.
+- [Feedback](http://127.0.0.1:6016/?path=/story/comparisons-patterns--feedback-states): use status for ordinary updates and alert for blocking errors. Keep retries local to the failed task.
+
+Use `--fs-target-size` for touch targets, `--fs-focus-ring` for keyboard outlines and `--fs-control-motion` for short control transitions. Let Mantine handle keyboard and selection behavior. Use native details with DisclosureSummary when a section expands in place.
+
 ### Where to make changes
 
 | Area | Production owner | Local preview |

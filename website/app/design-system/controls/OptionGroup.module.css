@@ -1,3 +1,14 @@
+.dependentFields,
+.fields {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--mantine-spacing-md);
+}
+
+.dependentFields {
+	margin-inline-start: calc(var(--mantine-spacing-sm) + 20px);
+}
+
 .fieldset {
 	min-width: 0;
 	margin: 0;
@@ -35,7 +46,7 @@
 		}
 
 		&:has(input:focus-visible) {
-			outline: 2px solid var(--fs-action);
+			outline: var(--fs-focus-ring);
 			outline-offset: -2px;
 		}
 
@@ -127,7 +138,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 7px;
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	padding: 8px 11px;
 	border: 1px solid var(--fs-line);
 	border-radius: 4px;
@@ -163,6 +174,6 @@
 
 @media (pointer: coarse) {
 	.choices label {
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 	}
 }

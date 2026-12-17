@@ -16,6 +16,9 @@ html {
 	--fs-type-micro: 0.72rem;
 	--fs-type-label: 0.75rem;
 	--fs-type-control: 0.8rem;
+	--fs-target-size: 44px;
+	--fs-focus-ring: 2px solid var(--fs-action);
+	--fs-control-motion: 120ms;
 
 	--mantine-color-purple: #625bf8;
 	--mantine-color-purple-hover: rgba(98, 91, 248, 0.02);

@@ -11,11 +11,11 @@ export function OptionGroup({
 	title: string;
 	children: ReactNode;
 	describedBy?: string;
-	layout?: 'chips' | 'stack';
+	layout?: 'chips' | 'stack' | 'fields';
 }) {
 	return (
 		<fieldset
-			className={`${classes.fieldset} ${layout === 'chips' ? classes.chips : classes.choices}`}
+			className={`${classes.fieldset} ${layout === 'stack' ? classes.choices : classes[layout]}`}
 			aria-describedby={describedBy}
 		>
 			<legend>{title}</legend>
@@ -70,3 +70,7 @@ export const RequiredOptionGroup = <T extends number | string>({
 		</div>
 	</OptionGroup>
 );
+
+export function DependentFields({ children }: { children: ReactNode }) {
+	return <div className={classes.dependentFields}>{children}</div>;
+}

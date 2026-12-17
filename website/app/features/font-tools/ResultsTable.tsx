@@ -2,6 +2,7 @@ import { Button, Stack, Text, Title, VisuallyHidden } from '@mantine/core';
 import { IconDownload } from '@tabler/icons-react';
 import { type ReactNode, useState } from 'react';
 
+import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
 import classes from './FontWorkbench.module.css';
 import type { FontArtifact } from './model';
 import { formatFileSize } from './utils';
@@ -115,7 +116,9 @@ export const ResultsTable = ({
 							className={classes.individual}
 							onToggle={(event) => setOpen(event.currentTarget.open)}
 						>
-							<summary>Individual files ({artifacts.length})</summary>
+							<DisclosureSummary>
+								Individual files ({artifacts.length})
+							</DisclosureSummary>
 							{files}
 						</details>
 					)}

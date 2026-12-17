@@ -148,3 +148,17 @@ export const getFontFamilyStack = (
 	);
 	return [`"${family}"`, ...quotedFallbacks].join(', ');
 };
+
+export function specimenSettings(
+	axes: Record<string, number>,
+	features: Record<string, boolean>,
+) {
+	return {
+		fontVariationSettings: Object.entries(axes)
+			.map(([tag, value]) => `"${tag}" ${value}`)
+			.join(', '),
+		fontFeatureSettings: Object.entries(features)
+			.map(([tag, enabled]) => `"${tag}" ${Number(enabled)}`)
+			.join(', '),
+	};
+}

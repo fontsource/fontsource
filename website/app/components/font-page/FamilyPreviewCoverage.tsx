@@ -4,11 +4,8 @@ import { IconAlertTriangle } from '@tabler/icons-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 
-import {
-	createRegistryCodepointMatcher,
-	findUnmappedCharacters,
-	usesNameLigatures,
-} from '@/utils/registry';
+import { useMissingCharacters } from '@/hooks/useMissingCharacters';
+import { usesNameLigatures, visibleCharacter } from '@/utils/registry';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import {
@@ -27,12 +24,7 @@ const truncateName = (value: string) => {
 };
 
 const formatUnsupportedCharacters = (characters: string[]) =>
-	characters
-		.slice(0, visibleItemLimit)
-		.map((character) =>
-			/^\p{M}+$/u.test(character) ? `◌${character}` : character,
-		)
-		.join(' ');
+	characters.slice(0, visibleItemLimit).map(visibleCharacter).join(' ');
 
 const PreviewCoverage = observer(() => {
 	const model = usePreviewEditor();
@@ -44,21 +36,10 @@ const PreviewCoverage = observer(() => {
 		[model.symbolNames],
 	);
 	const checksSymbolNames = usesNameLigatures(model.registry);
-	const supportsCodepoint = useMemo(
-		() =>
-			capabilities && !checksSymbolNames
-				? createRegistryCodepointMatcher(capabilities)
-				: undefined,
-		[capabilities, checksSymbolNames],
+	const unmapped = useMissingCharacters(
+		text,
+		checksSymbolNames ? undefined : capabilities,
 	);
-	const unmapped = useMemo(
-		() =>
-			supportsCodepoint
-				? findUnmappedCharacters(text, capabilities, supportsCodepoint)
-				: [],
-		[capabilities, supportsCodepoint, text],
-	);
-
 	if (!text.trim()) {
 		return null;
 	}

@@ -2,6 +2,7 @@ import { Button, Group, Stack, Table, Text, Title } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
 
+import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
 import { IconAction } from '@/design-system/controls/IconAction';
 import classes from './FontWorkbench.module.css';
 import type { FontSourceEntry } from './model';
@@ -261,12 +262,12 @@ export const FileList = ({
 			className={classes.sourceDetails}
 			onToggle={(event) => setOpen(event.currentTarget.open)}
 		>
-			<summary>
+			<DisclosureSummary>
 				Manage files{' '}
 				<span className={classes.supportingText}>
 					· {formatFileSize(totalSize)}
 				</span>
-			</summary>
+			</DisclosureSummary>
 			{open && list}
 		</details>
 	);
