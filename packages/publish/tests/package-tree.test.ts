@@ -73,11 +73,11 @@ it('round-trips a review and stages only independently confirmed scopes from the
 		untouched: '2024-01-01',
 	});
 	await writeJson(join(repository, 'font-publish.json'), {
+		providerLayout: true,
 		packages: ['fonts/google', 'fonts/other', 'fonts/variable'],
 	});
-	// The existing static directory wins even after an upstream provider change.
-	const existing = 'fonts/other/recursive';
-	await writeJson(join(repository, existing, 'package.json'), {
+	const destination = 'fonts/google/static/recursive';
+	await writeJson(join(repository, 'fonts/other/recursive/package.json'), {
 		name: '@fontsource/recursive',
 		version: '5.2.0',
 	});
@@ -171,12 +171,12 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	await expect(confirmTree()).rejects.toThrow();
 	await packageTree(repository, review, { from: text });
 	await writeJson(join(repository, published), baseline);
-	expect(await readdir(join(review, existing))).not.toContain('files');
+	expect(await readdir(join(review, destination))).not.toContain('files');
 	await packageTree(repository, exported, { export: true, from: review });
 	expect(
 		await readJson(join(exported, 'inventory/static/recursive.json')),
 	).toEqual(await readJson(join(text, 'inventory/static/recursive.json')));
-	await writeFile(join(review, existing, 'index.css'), 'stale');
+	await writeFile(join(review, destination, 'index.css'), 'stale');
 	await expect(
 		packageTree(repository, overlay, { export: true, from: review }),
 	).rejects.toThrow('stale index.css');
@@ -299,6 +299,12 @@ it('migrates each flat scope once and rejects duplicate or relocated packages', 
 	expect(() => base.destination('unknown', 'static', '..')).toThrow(
 		'Unsupported provider',
 	);
+	await writeJson(join(flat, 'package.json'), {
+		...descriptor,
+		version: '6.0.0',
+	});
+	await expect(read()).rejects.toThrow('Unexpected package directory');
+	await writeJson(join(flat, 'package.json'), descriptor);
 	const nested = join(repo, 'fonts/google/static/recursive/package.json');
 	await writeJson(nested, descriptor);
 	await expect(read()).rejects.toThrow('Duplicate package');

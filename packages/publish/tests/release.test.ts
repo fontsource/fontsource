@@ -87,6 +87,7 @@ beforeEach(async () => {
 	out = join(root, 'release');
 	packages = join(root, 'review');
 	await writeJson(join(repository, 'font-publish.json'), {
+		providerLayout: true,
 		packages: ['fonts/google', 'fonts/variable'],
 	});
 	await mkdir(join(repository, 'fonts/variable'), { recursive: true });
@@ -122,7 +123,8 @@ it('requires a stable, complete index and matching stamps for each v6 scope befo
 	await writeFile(index, '{');
 	await expect(run()).rejects.toThrow(SyntaxError);
 	await writeJson(index, { abel: { static: '6.0.0' } });
-	const path = join(repository, 'fonts/google/abel/package.json');
+	await rm(join(repository, 'fonts/google/abel'), { recursive: true });
+	const path = join(repository, 'fonts/google/static/abel/package.json');
 	const pkg = { name: '@fontsource/abel', version: '6.0.0' };
 	for (const descriptor of [
 		pkg,
@@ -160,7 +162,7 @@ it('checks local builds offline without authorizing uploads or mutating the base
 		{
 			name: '@fontsource/abel',
 			version: '6.0.0-rc.0',
-			destination: 'fonts/google/abel',
+			destination: 'fonts/google/static/abel',
 		},
 	]);
 	await expect(
@@ -229,6 +231,7 @@ it('skips only exact exclusions or confirmed hashes and never fetches unchanged 
 	const config = join(repository, 'font-publish.json');
 	const roots = ['fonts/google', 'fonts/variable'];
 	await writeJson(config, {
+		providerLayout: true,
 		packages: roots,
 		exclude: ['@fontsource-variable/abel'],
 	});
@@ -237,7 +240,8 @@ it('skips only exact exclusions or confirmed hashes and never fetches unchanged 
 	await writeJson(join(repository, 'metadata/published.json'), {
 		abel: { static: '6.2.3', variable: '6.0.4' },
 	});
-	await writeJson(join(repository, 'fonts/google/abel/package.json'), {
+	await rm(join(repository, 'fonts/google/abel'), { recursive: true });
+	await writeJson(join(repository, 'fonts/google/static/abel/package.json'), {
 		name: first[0].name,
 		version: '6.2.3',
 		publishHash: first[0].hash,
@@ -246,7 +250,7 @@ it('skips only exact exclusions or confirmed hashes and never fetches unchanged 
 	expect(await local({ out: join(root, 'unchanged'), offline: true })).toEqual(
 		[],
 	);
-	await writeJson(config, { packages: roots });
+	await writeJson(config, { providerLayout: true, packages: roots });
 	expect(
 		await local({ out: join(root, 'mixed'), offline: true }),
 	).toMatchObject([{ name: '@fontsource-variable/abel', version: '6.0.5' }]);

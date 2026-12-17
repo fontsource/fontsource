@@ -49,7 +49,7 @@ export async function loadBaseline(
 ) {
 	const config = z
 		.object({
-			providerLayout: z.literal(true).optional(),
+			providerLayout: z.literal(true),
 			packages: z.array(z.string()).min(1),
 			exclude: z.array(z.string()).default([]),
 		})
@@ -65,13 +65,11 @@ export async function loadBaseline(
 		}
 	}
 	const nested = new Map<string, Kind>();
-	if (config.providerLayout) {
-		for (const provider of ['google', 'google-icons', 'fontsource']) {
-			for (const kind of ['static', 'variable'] as const) {
-				const root = `fonts/${provider}/${kind}`;
-				nested.set(root, kind);
-				roots.add(root);
-			}
+	for (const provider of ['google', 'google-icons', 'fontsource']) {
+		for (const kind of ['static', 'variable'] as const) {
+			const root = `fonts/${provider}/${kind}`;
+			nested.set(root, kind);
+			roots.add(root);
 		}
 	}
 	const path = join(repository, 'metadata/published.json');
@@ -82,7 +80,7 @@ export async function loadBaseline(
 	const packages = new Map<string, LocalPackage>();
 	for (const root of roots) {
 		// Git omits empty directories as individual packages migrate.
-		if (config.providerLayout && !(await exists(join(repository, root)))) {
+		if (!(await exists(join(repository, root)))) {
 			continue;
 		}
 		for (const entry of await readdir(join(repository, root), {
@@ -104,6 +102,7 @@ export async function loadBaseline(
 			const kind = nested.get(root);
 			if (
 				metadata.name.split('/')[1] !== entry.name ||
+				(!kind && Number.parseInt(metadata.version, 10) >= 6) ||
 				(kind && metadata.name !== packageName(entry.name, kind === 'variable'))
 			) {
 				throw new Error(`Unexpected package directory ${directory}`);
@@ -160,37 +159,15 @@ export async function loadBaseline(
 		// Changing upstream provider must not silently move an existing package.
 		destination(id: string, kind: Kind, provider: string) {
 			const existing = packages.get(packageName(id, kind === 'variable'));
-			if (config.providerLayout) {
-				const root = `fonts/${provider}/${kind}`;
-				if (!nested.has(root)) {
-					throw new Error(`Unsupported provider ${provider}`);
-				}
-				// Only migrate flat v5 paths. A subsequent provider change requires review.
-				if (existing) {
-					checkProviderPath(existing.path, id, kind, provider);
-				}
-				return join(root, id);
+			const root = `fonts/${provider}/${kind}`;
+			if (!nested.has(root)) {
+				throw new Error(`Unsupported provider ${provider}`);
 			}
+			// Only migrate flat v5 paths. A subsequent provider change requires review.
 			if (existing) {
-				return existing.path;
-			}
-			const root = packageRoot(provider, kind);
-			if (!roots.has(root)) {
-				throw new Error(`Missing font-files package root ${root}`);
+				checkProviderPath(existing.path, id, kind, provider);
 			}
 			return join(root, id);
 		},
 	};
-}
-
-function packageRoot(provider: string, kind: Kind) {
-	if (kind === 'variable') {
-		return provider === 'google-icons'
-			? 'fonts/variable-icons'
-			: 'fonts/variable';
-	}
-	if (provider === 'google-icons') {
-		return 'fonts/icons';
-	}
-	return provider === 'google' ? 'fonts/google' : 'fonts/other';
 }

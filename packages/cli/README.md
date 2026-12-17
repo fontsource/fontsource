@@ -82,8 +82,8 @@ nonzero. The catalog-wide registry check still runs in CI.
 ## Working from the repository
 
 Run `pnpm --filter '@fontsource-utils/cli...' build` from the workspace root,
-then use `node packages/cli/dist/cli.mjs` in place of `fontsource`. Do not
-replace the legacy CLI pinned by the v5 publication workflow.
+then use `node packages/cli/dist/cli.mjs` in place of `fontsource`. The older CLI pinned
+in font-files is for verifying existing v5 packages, not new submissions.
 
 For pinned registry artifact builds, use the [registry tooling](../../registry/README.md#build-locally).
 For custom character selections or feature settings, use [Core](../core/README.md#building-from-sources).
