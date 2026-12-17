@@ -5,9 +5,8 @@ import {
 	useWindowVirtualizer,
 	type VirtualItem,
 } from '@tanstack/react-virtual';
-import type { BaseHit } from 'instantsearch.js';
-import type { InfiniteHitsCache } from 'instantsearch.js/es/connectors/infinite-hits/connectInfiniteHits';
-import { isEqual } from 'instantsearch.js/es/lib/utils/isEqual';
+import type { BaseHit, InfiniteHitsCache } from 'instantsearch-core';
+import { isEqual } from 'instantsearch-core/internal';
 import {
 	useEffect,
 	useId,

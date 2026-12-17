@@ -54,7 +54,6 @@ const getSearchServerState = (
 						searchClient={instantSearchClient}
 						indexName={DEFAULT_SEARCH_INDEX}
 						routing={routing(serverUrl, state$, discovery)}
-						future={{ preserveSharedStateOnUnmount: true }}
 					>
 						<CollectionsProvider>
 							<Configure {...catalogSearchParameters} />
