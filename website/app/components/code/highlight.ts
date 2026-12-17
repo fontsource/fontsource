@@ -7,9 +7,19 @@ import type { HighlighterCore, LanguageInput } from 'shiki/core';
 import { fontsourceCodeTheme } from './theme';
 
 const languageAliases: Record<string, string> = {
+	bash: 'shellscript',
+	cjs: 'javascript',
+	cts: 'typescript',
 	js: 'javascript',
+	mjs: 'javascript',
+	mts: 'typescript',
+	plain: 'plaintext',
+	sh: 'shellscript',
+	shell: 'shellscript',
+	text: 'plaintext',
 	ts: 'typescript',
 	txt: 'plaintext',
+	zsh: 'shellscript',
 };
 
 const languageLabels: Record<string, string> = {
@@ -27,18 +37,18 @@ export const highlightLanguage = (language: string) => {
 	return languageAliases[normalized] ?? normalized;
 };
 
-const highlighterLanguages = [
-	() => import('shiki/langs/css.mjs'),
-	() => import('shiki/langs/html.mjs'),
-	() => import('shiki/langs/javascript.mjs'),
-	() => import('shiki/langs/json.mjs'),
-	() => import('shiki/langs/jsx.mjs'),
-	() => import('shiki/langs/scss.mjs'),
-	() => import('shiki/langs/shellscript.mjs'),
-	() => import('shiki/langs/svelte.mjs'),
-	() => import('shiki/langs/tsx.mjs'),
-	() => import('shiki/langs/typescript.mjs'),
-] satisfies LanguageInput[];
+const highlighterLanguages: Record<string, LanguageInput> = {
+	css: () => import('shiki/langs/css.mjs'),
+	html: () => import('shiki/langs/html.mjs'),
+	javascript: () => import('shiki/langs/javascript.mjs'),
+	json: () => import('shiki/langs/json.mjs'),
+	jsx: () => import('shiki/langs/jsx.mjs'),
+	scss: () => import('shiki/langs/scss.mjs'),
+	shellscript: () => import('shiki/langs/shellscript.mjs'),
+	svelte: () => import('shiki/langs/svelte.mjs'),
+	tsx: () => import('shiki/langs/tsx.mjs'),
+	typescript: () => import('shiki/langs/typescript.mjs'),
+};
 
 const createCodeHighlighter = async () => {
 	const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] =
@@ -49,7 +59,7 @@ const createCodeHighlighter = async () => {
 
 	return createHighlighterCore({
 		engine: createJavaScriptRegexEngine(),
-		langs: highlighterLanguages,
+		langs: [],
 		themes: [fontsourceCodeTheme],
 	});
 };
@@ -63,10 +73,25 @@ const loadHighlighter = () => {
 
 export const codeHighlightAdapter: CodeHighlightAdapter = {
 	loadContext: loadHighlighter,
+	loadLanguage: (highlighter: HighlighterCore, language) => {
+		if (
+			Object.hasOwn(highlighterLanguages, language) &&
+			!highlighter.getLoadedLanguages().includes(language)
+		) {
+			return highlighter.loadLanguage(highlighterLanguages[language]);
+		}
+		return undefined;
+	},
 	getHighlighter:
 		(highlighter) =>
 		({ code, language }) => {
-			if (!highlighter) {
+			const lang = highlightLanguage(language ?? 'plaintext');
+			if (
+				!highlighter ||
+				(lang !== 'plaintext' &&
+					lang !== 'ansi' &&
+					!highlighter.getLoadedLanguages().includes(lang))
+			) {
 				return { highlightedCode: code, isHighlighted: false };
 			}
 
@@ -74,7 +99,7 @@ export const codeHighlightAdapter: CodeHighlightAdapter = {
 				return {
 					highlightedCode: stripShikiCodeBlocks(
 						highlighter.codeToHtml(code, {
-							lang: highlightLanguage(language ?? 'plaintext'),
+							lang,
 							theme: fontsourceCodeTheme.name,
 						}),
 					),
