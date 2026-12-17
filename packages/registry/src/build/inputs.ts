@@ -13,6 +13,7 @@ import {
 	RegistrySubsetSchema,
 } from '../formats/views.ts';
 import { fetchRegistryInput, registryRevision } from '../registry-client.ts';
+import { automaticSubsets } from './family.ts';
 
 type Subset = ReturnType<typeof RegistrySubsetSchema.parse>;
 export type SubsetCache = Map<string, Promise<Subset>>;
@@ -34,7 +35,7 @@ export interface BuildInputs {
 export function requiredDefinitions(family: RegistryFamilyDetail) {
 	const { characters } = family.distribution;
 	if (characters.type === 'all') {
-		return new Set<string>();
+		return automaticSubsets(family);
 	}
 	const required = new Set(
 		characters.subsets.map((subset) => subset.definition),
@@ -54,7 +55,7 @@ export async function loadBuildSnapshot(
 ) {
 	IdSchema.parse(id);
 	let family: RegistryFamilyDetail;
-	let subsets: Record<string, Subset> = {};
+	const subsets: Record<string, Subset> = {};
 	let frozen: string | undefined;
 	try {
 		if (directory) {
@@ -111,7 +112,15 @@ export async function loadBuildSnapshot(
 			);
 		}
 		family = match;
-		subsets = snapshot.subsets;
+		for (const key of requiredDefinitions(family)) {
+			const subset = snapshot.subsets[key];
+			if (subset?.id !== key) {
+				throw new Error(
+					`${id}: missing or mismatched frozen definition ${key}; use a new --inputs directory`,
+				);
+			}
+			subsets[key] = subset;
+		}
 	} else {
 		const data = await getRegistryFamily({ id, revision }, options);
 		family = RegistryFamilyDetailSchema.parse(data);
