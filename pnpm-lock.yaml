@@ -660,9 +660,6 @@ importers:
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../packages/registry
-      '@posthog/cli':
-        specifier: 0.20.2
-        version: 0.20.2
       '@react-router/dev':
         specifier: ^8.5.4
         version: 8.5.4(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
@@ -705,6 +702,9 @@ importers:
       cf:
         specifier: 'catalog:'
         version: 1.1.0(@types/node@26.6.12)
+      hog:
+        specifier: 1.3.2
+        version: 1.3.2
       lightningcss:
         specifier: ^1.33.0
         version: 1.33.0
@@ -2291,14 +2291,52 @@ packages:
   '@posthog/browser-common@0.16.7':
     resolution: {integrity: sha512-ArzE6rnSfWhB7z9F/Ouix+MrbSpig3GKcmpbHhyFGVqqq04C9vjOg0x96LBdIYX0m+xTQsYEzVNkECDBPrEuGA==}
 
-  '@posthog/cli@0.20.2':
-    resolution: {integrity: sha512-cBWCiuCvR18Y6Y9v81o5NgeNylDXr32qBeQYmEl/DvxDxVelbuquY+YHGdVwWUKzwqBm9jZdzYHIVZwdvDXm1w==}
-    engines: {node: '>=14.14', npm: '>=6'}
-    deprecated: 'posthog-cli is retiring. Move to hog: https://posthog.com/docs/cli/migrating'
-    hasBin: true
-
   '@posthog/core@1.73.4':
     resolution: {integrity: sha512-1m9ePRLT5iVVUElUEGTTUVtIKrBhoPkQuSt0H9vwLziwT4w4BLk6Rb33gKFg2BzFM7yT1tE6sXBSIZsr6yUK9Q==}
+
+  '@posthog/hog-darwin-arm64@1.3.2':
+    resolution: {integrity: sha512-6MW5PFM0Q0jwVER5b2lzdSTIRvJe6OCt6uXO+2BhfluQsMqDuyVa1aR2jWKtzQ2gbwWUFx/zidH+92YGJxjEsg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@posthog/hog-darwin-x64@1.3.2':
+    resolution: {integrity: sha512-FhHAgVf3Bb46NVBRGdUZQQV70ZfmB7JpYeABNpiwpr9zC4QUAlDm0/nTtw2vh/BmFblx/GFDdjn1nVyQ+3DBHw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@posthog/hog-linux-arm64-musl@1.3.2':
+    resolution: {integrity: sha512-K5hwPgLRrt01Q3PYl/SWWWK15fCHd+rHLar56Boo3/zyVIR6yWjZeaFP3/MnEEMJlwwILYn33p3P17+dfg7blw==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@posthog/hog-linux-arm64@1.3.2':
+    resolution: {integrity: sha512-6PbPe6RxCVheFB2oBiyag2fM0ks3sUkuo/LBlRe84jluDBqcquP46TIAjrMZz73UX5dcWnrTWR6azwPgFAM8Pw==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@posthog/hog-linux-x64-musl@1.3.2':
+    resolution: {integrity: sha512-kYNYYnybcamKc0BI7/r8/QoJNwtn4hSy8qztIfQAZKUEdQ1yslqhXv5vQ3k8JHcgu5HmanRMrZ75qJJ33+nifg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@posthog/hog-linux-x64@1.3.2':
+    resolution: {integrity: sha512-2ZLovbf7T4qihgniCalMDRMspG3byTaz3leHllTtBqoa5/9td8CScaBkwOjeI3SJ8sTnIrRMStajwFSIuc91rg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@posthog/hog-windows-arm64@1.3.2':
+    resolution: {integrity: sha512-p95mRsZ8E24SHigFY7Gg7WE4GiT0qUjILeTKXDeXel6e3zP2lN7Zz7m2HDs3pR556wEbTdKwnY21kjipT5xv3Q==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@posthog/hog-windows-x64@1.3.2':
+    resolution: {integrity: sha512-0e0jXFBpvLKXle3jMP1tPfrgbsaOIHSKiRq3fcEwI3tyeS5IJJXmZIt06MylGhdZTVpFRonvYMvwSHAr9x9mJw==}
+    cpu: [x64]
+    os: [win32]
 
   '@posthog/types@1.429.1':
     resolution: {integrity: sha512-+LyEf1t7t2y/8XGijKA4Rbt+1AsHXfVShPmabiBiIxQnHdzGy3wk3dB0ex3LPxsG8/B09cnQeVHjKY7hHFimIg==}
@@ -3772,6 +3810,11 @@ packages:
 
   headers-polyfill@5.0.1:
     resolution: {integrity: sha512-1TJ6Fih/b8h5TIcv+1+Hw0PDQWJTKDKzFZzcKOiW1wJza3XoAQlkCuXLbymPYB8+ZQyw8mHvdw560e8zVFIWyA==}
+
+  hog@1.3.2:
+    resolution: {integrity: sha512-nNiJr86hG/bovOmSLqp1HPwwJnPeH1em2FvZQ69l+V+ZQu9vJvX671D89OgLjYb3zzQppmmAdFV+xSarWRG8gg==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   hono@5.0.3:
     resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
@@ -6632,13 +6675,33 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@posthog/cli@0.20.2':
-    dependencies:
-      detect-libc: 2.1.2
-
   '@posthog/core@1.73.4':
     dependencies:
       '@posthog/types': 1.429.1
+
+  '@posthog/hog-darwin-arm64@1.3.2':
+    optional: true
+
+  '@posthog/hog-darwin-x64@1.3.2':
+    optional: true
+
+  '@posthog/hog-linux-arm64-musl@1.3.2':
+    optional: true
+
+  '@posthog/hog-linux-arm64@1.3.2':
+    optional: true
+
+  '@posthog/hog-linux-x64-musl@1.3.2':
+    optional: true
+
+  '@posthog/hog-linux-x64@1.3.2':
+    optional: true
+
+  '@posthog/hog-windows-arm64@1.3.2':
+    optional: true
+
+  '@posthog/hog-windows-x64@1.3.2':
+    optional: true
 
   '@posthog/types@1.429.1': {}
 
@@ -7932,6 +7995,17 @@ snapshots:
     dependencies:
       '@types/set-cookie-parser': 2.4.10
       set-cookie-parser: 3.1.2
+
+  hog@1.3.2:
+    optionalDependencies:
+      '@posthog/hog-darwin-arm64': 1.3.2
+      '@posthog/hog-darwin-x64': 1.3.2
+      '@posthog/hog-linux-arm64': 1.3.2
+      '@posthog/hog-linux-arm64-musl': 1.3.2
+      '@posthog/hog-linux-x64': 1.3.2
+      '@posthog/hog-linux-x64-musl': 1.3.2
+      '@posthog/hog-windows-arm64': 1.3.2
+      '@posthog/hog-windows-x64': 1.3.2
 
   hono@5.0.3: {}
 
