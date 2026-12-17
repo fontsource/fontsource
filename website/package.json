@@ -14,6 +14,8 @@
 		"dev": "react-router dev",
 		"storybook": "storybook dev -p 6016",
 		"build-storybook": "storybook build -o dist/storybook",
+		"deploy:storybook": "cd .storybook && cf deploy ../dist/storybook",
+		"deploy:storybook:preview": "cd .storybook && cf workers versions create ../dist/storybook",
 		"start": "vite preview",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",

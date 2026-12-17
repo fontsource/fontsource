@@ -34,6 +34,7 @@
 			// Vite config reads a workspace-relative stylesheet, so retain its static import graph.
 			"entry": [
 				"cloudflare.config.ts",
+				".storybook/cloudflare.config.ts",
 				"workers/app.ts",
 				"vite.config.ts",
 				"docs/**/*.mdx",

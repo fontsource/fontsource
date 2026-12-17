@@ -295,7 +295,7 @@ jobs:
           persist-credentials: false
 
       - *setup
-      - name: Install registry tooling and Wrangler
+      - name: Install registry tooling and Cloudflare CLI
         run: |
           pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
           pnpm --filter '@fontsource-utils/core' build
