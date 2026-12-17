@@ -7,6 +7,15 @@ const meta = {
 	title: 'Selection/Segmented field',
 	id: 'controls-segmentedfield',
 
+	tags: ['autodocs'],
+	parameters: {
+		docs: {
+			description: {
+				component:
+					'Choose one setting from a short list. Give the group an accessible name and use arrow keys to change the selection. Use task tabs instead when switching panels.',
+			},
+		},
+	},
 	component: SegmentedField,
 	args: { 'aria-label': 'Delivery', data: ['Package', 'CDN'] },
 } satisfies Meta<typeof SegmentedField>;
