@@ -80,7 +80,6 @@
 		"@types/mdx": "^2.0.14",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
-		"@typescript/native": "npm:typescript@7.0.2",
 		"@vitejs/plugin-react": "^6.3.1",
 		"@vitest/coverage-v8": "catalog:",
 		"babel-plugin-react-compiler": "^1.0.0",
@@ -88,7 +87,7 @@
 		"lightningcss": "^1.33.0",
 		"remark-smartypants": "^3.1.0",
 		"storybook": "11.0.6",
-		"typescript": "npm:@typescript/typescript6@6.0.2",
+		"typescript": "catalog:",
 		"vite": "catalog:",
 		"vitest": "catalog:"
 	}

@@ -80,9 +80,8 @@ the page should return to single-file controls or editable settings respectively
 
 Shared browser styles, fonts and aliases live in `app/styles/base.ts` and
 `vite.shared.ts`. Keep Cloudflare and React Router build plugins in the app
-config. Storybook uses `react-docgen` for component props. The
-`@typescript/native` alias keeps `tsc` on TypeScript 7; update its version with
-the workspace TypeScript pin. See [the design guide](DESIGN.md) for visual decisions.
+config. Storybook uses `react-docgen` for component props. See
+[the design guide](DESIGN.md) for visual decisions.
 
 ## Error tracking
 
