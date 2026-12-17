@@ -5,6 +5,7 @@ on:
     inputs:
       release_tag:
         type: string
+        required: true
 
 permissions:
   contents: read
@@ -14,77 +15,41 @@ env:
   PNPM_VERSION: 12.29.0
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    outputs:
-      packages: ${{ steps.plan.outputs.packages }}
-
-    steps:
-      - name: Create release token
-        if: inputs.release_tag == ''
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: fontsource
-          permission-contents: write
-          permission-issues: write
-          permission-pull-requests: write
-
-      - name: Create or update release pull request
-        id: release
-        if: inputs.release_tag == ''
-        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-
-      - name: Select tagged packages
-        id: plan
-        env:
-          RELEASE: ${{ toJSON(steps.release.outputs) }}
-          RETRY_TAG: ${{ inputs.release_tag }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [[ -n "$RETRY_TAG" ]]; then
-            [[ "$RETRY_TAG" =~ ^(api|cli|core|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            gh release view "$RETRY_TAG" -R "$GITHUB_REPOSITORY" --json isDraft | jq -e '.isDraft == false' >/dev/null
-            packages=$(jq -cn --arg tag "$RETRY_TAG" '[{path:("packages/" + ($tag | split("-v")[0])), tag:$tag}]')
-          else
-            # The CLI's packed workspace dependency must already be installable from npm.
-            packages=$(jq -c '[((.paths_released // "[]") | fromjson[]) as $p | {path:$p, tag: .[$p + "--tag_name"]}] | sort_by(.path == "packages/cli")' <<< "$RELEASE")
-          fi
-          echo "packages=$packages" >> "$GITHUB_OUTPUT"
-
   publish:
-    name: Publish (${{ matrix.path }})
-    if: needs.release.outputs.packages != '[]'
-    needs: release
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'fontsource/fontsource' &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: npm
-
     permissions:
       contents: read
       id-token: write
-
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        include: ${{ fromJSON(needs.release.outputs.packages) }}
+    env:
+      TAG: ${{ inputs.release_tag }}
 
     steps:
+      - name: Check the public tooling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$TAG" =~ ^(api|cli|core|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft,tagName |
+            jq -e --arg tag "$TAG" '.isDraft == false and .tagName == $tag'
+          echo "PACKAGE=packages/${TAG%-v*}" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ matrix.tag }}
+          ref: refs/tags/${{ inputs.release_tag }}
           persist-credentials: false
+
+      - name: Require the tested commit and matching package
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          jq -e --arg name "@fontsource-utils/${TAG%-v*}" --arg version "${TAG#*-v}" \
+            '.name == $name and .version == $version and .private != true' "$PACKAGE/package.json"
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -103,29 +68,35 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build dependencies and package
-        run: pnpm --filter '{${{ matrix.path }}}...' --if-present run build
+        run: pnpm --filter "{${PACKAGE}}..." --if-present run build
 
       - name: Typecheck package
-        run: pnpm --filter './${{ matrix.path }}' --if-present run typecheck
+        run: pnpm --filter "./$PACKAGE" --if-present run typecheck
 
       - name: Test package
-        run: pnpm --filter './${{ matrix.path }}' run test
+        run: pnpm --filter "./$PACKAGE" run test
 
       - name: Pack
-        working-directory: ${{ matrix.path }}
+        working-directory: ${{ env.PACKAGE }}
         run: pnpm pack --out "$RUNNER_TEMP/package.tgz"
 
+      - name: Verify packed identity
+        run: |
+          tar -xOf "$RUNNER_TEMP/package.tgz" package/package.json |
+            jq -e --arg name "@fontsource-utils/${TAG%-v*}" --arg version "${TAG#*-v}" \
+              '.name == $name and .version == $version and .private != true'
+
       - name: Check the installed CLI against the published dependencies
-        if: matrix.path == 'packages/cli'
+        if: env.PACKAGE == 'packages/cli'
         working-directory: ${{ runner.temp }}
         run: |
           npm install --prefix cli-check --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
           cli-check/node_modules/.bin/fontsource inspect "$GITHUB_WORKSPACE/packages/core/tests/fixtures/fonts/abel-latin-400-normal.ttf"
 
       - name: Publish
-        working-directory: ${{ matrix.path }}
+        working-directory: ${{ env.PACKAGE }}
         env:
           # Keep the registry-based CLI opt-in until v5 has retired.
-          NPM_TAG: ${{ matrix.path == 'packages/cli' && 'next' || 'latest' }}
+          NPM_TAG: ${{ env.PACKAGE == 'packages/cli' && 'next' || 'latest' }}
         run: |
           npm publish "$RUNNER_TEMP/package.tgz" --access public --tag "$NPM_TAG"

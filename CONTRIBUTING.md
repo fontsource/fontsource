@@ -41,7 +41,7 @@ You can file issues by filling out an [issue form](https://github.com/fontsource
     ```
 
 4. Create your patch or feature addition, **including appropriate test cases in the tests directory**.
-5. Use a [Conventional Commit](https://www.conventionalcommits.org/) pull request title. Release Please uses the squashed title to prepare package releases.
+5. Use a [Conventional Commit](https://www.conventionalcommits.org/) pull request title.
 6. Ensure all tests and checks pass.
 7. On GitHub, open a pull request against `fontsource/fontsource`'s `main` branch.
 
@@ -83,9 +83,9 @@ More details can be found in the [README.md](https://github.com/fontsource/fonts
 
 ## Package Releases
 
-Merging a version bump does not publish to npm. Create a GitHub release for the reviewed commit with a package tag such as `core-v0.8.0`. Check that the tag matches the package version.
+Merging a version bump does not publish to npm. Create a GitHub release at the reviewed tip of `main` with a package tag such as `core-v0.8.0`. Check that the tag matches the package version.
 
-Run **CI** on `main` with that tag in `release_tag`. Leave the input blank to run checks only. Once CI passes, the release workflow builds, tests and publishes the tagged package through the `npm` environment. Configure npm trusted publishing for `.github/workflows/ci.yml` on each public package.
+Run **CI** on `main` with that tag in `release_tag`. The run rejects a tag that does not point to the commit CI tested or does not match the package name and version. Leave the input blank to run checks only. Once CI passes, the release workflow builds, tests and publishes the tagged package through the `npm` environment. Protect the existing `npm` environment with reviewer approval and restrict it to `main`. Configure npm trusted publishing for `.github/workflows/ci.yml` on each public package.
 
 Publish Core before a CLI that depends on it. The CLI uses the `next` npm tag; other tooling uses `latest`. Font packages are published separately from the font-files repository.
 
