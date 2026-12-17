@@ -2,6 +2,7 @@ import { ok as assert, deepStrictEqual, strictEqual } from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { UnicodeSet } from '@ayuhito/unicode-set';
 import type { z } from 'zod';
 
 import {
@@ -76,43 +77,26 @@ const validateCanonicalJson = async <Schema extends z.ZodType>(
 	return value;
 };
 
-const numericRange = (range: readonly [string, string]): [number, number] => [
-	Number.parseInt(range[0], 16),
-	Number.parseInt(range[1], 16),
-];
-
+// Check the input order before UnicodeSet merges adjacent and overlapping ranges.
 const validateRanges = (
-	ranges: ReadonlyArray<readonly [string, string]>,
+	ranges: readonly (readonly string[])[],
 	context: string,
-): void => {
+) => {
 	let previousEnd = -2;
-	for (const range of ranges) {
-		const [start, end] = numericRange(range);
-		assert(start <= end, `${context} contains a reversed range`);
-		assert(end <= 0x10ffff, `${context} exceeds Unicode`);
-		assert(
-			!(start <= 0xdfff && end >= 0xd800),
-			`${context} contains a surrogate`,
-		);
-		assert(
-			start > previousEnd + 1,
-			`${context} ranges must be sorted, disjoint, and minimal`,
-		);
-		previousEnd = end;
-	}
-};
-
-const expandRanges = (
-	ranges: ReadonlyArray<readonly [string, string]>,
-): Set<number> => {
-	const values = new Set<number>();
-	for (const range of ranges) {
-		const [start, end] = numericRange(range);
-		for (let value = start; value <= end; value += 1) {
-			values.add(value);
-		}
-	}
-	return values;
+	return new UnicodeSet(
+		ranges.map(([first, last = first]) => {
+			const start = Number.parseInt(first, 16);
+			const end = Number.parseInt(last, 16);
+			assert(start <= end, `${context} contains a reversed range`);
+			assert(end <= 0x10ffff, `${context} exceeds Unicode`);
+			assert(
+				start > previousEnd + 1,
+				`${context} ranges must be sorted, disjoint, and minimal`,
+			);
+			previousEnd = end;
+			return [start, end] as const;
+		}),
+	);
 };
 
 const validateFamily = async (
@@ -174,29 +158,12 @@ const validateFamily = async (
 			`${source.path} color tables`,
 		);
 		assertSortedUnique(file.axes, (axis) => axis.tag, `${source.path} axes`);
-		const coverage: [number, number][] = [];
-		let previousCodepoint = -2;
-		let codepoints = 0;
-		for (const range of file.unicodeRange.split(', ')) {
-			const [startValue, endValue = startValue] = range.slice(2).split('-');
-			const start = Number.parseInt(startValue ?? '', 16);
-			const end = Number.parseInt(endValue ?? '', 16);
-			assert(
-				start <= end && end <= 0x10ffff,
-				`${source.path} contains an invalid Unicode range`,
-			);
-			assert(
-				start > previousCodepoint + 1,
-				`${source.path} Unicode ranges must be sorted, disjoint, and minimal`,
-			);
-			codepoints += end - start + 1;
-			previousCodepoint = end;
-			if (sample.size) {
-				coverage.push([start, end]);
-			}
-		}
+		const coverage = validateRanges(
+			file.unicodeRange.split(', ').map((range) => range.slice(2).split('-')),
+			source.path,
+		);
 		strictEqual(
-			codepoints,
+			coverage.size,
 			file.codepoints,
 			`${source.path} codepoint count does not match its Unicode range`,
 		);
@@ -327,6 +294,8 @@ const validateFamily = async (
 	};
 };
 
+const surrogates = UnicodeSet.range(0xd800, 0xdfff);
+
 const validateSubset = async (
 	root: string,
 	id: string,
@@ -335,7 +304,8 @@ const validateSubset = async (
 		join(root, 'subsets', `${id}.json`),
 		subsetDefinitionSchema,
 	);
-	validateRanges(definition.ranges, id);
+	const expected = validateRanges(definition.ranges, id);
+	assert(expected.isDisjointFrom(surrogates), `${id} contains a surrogate`);
 	if (!definition.slices) {
 		return definition;
 	}
@@ -344,21 +314,19 @@ const validateSubset = async (
 		(slice) => String(Number(slice.id)).padStart(8, '0'),
 		`${id} slices`,
 	);
-	const union = new Set<number>();
-	for (const slice of definition.slices) {
-		validateRanges(slice.ranges, `${id} slice ${slice.id}`);
-		for (const codepoint of expandRanges(slice.ranges)) {
-			assert(
-				// CSS2 repeats sequence components (e.g. VS16) across emoji faces.
-				definition.source.upstream === 'googleFontsCss' ||
-					!union.has(codepoint),
-				`${id} slices overlap at U+${codepoint.toString(16)}`,
-			);
-			union.add(codepoint);
-		}
+	const slices = definition.slices.map((slice) =>
+		validateRanges(slice.ranges, `${id} slice ${slice.id}`),
+	);
+	const union = UnicodeSet.unionAll(slices);
+	// CSS2 repeats sequence components (e.g. VS16) across emoji faces.
+	if (definition.source.upstream !== 'googleFontsCss') {
+		strictEqual(
+			union.size,
+			slices.reduce((sum, slice) => sum + slice.size, 0),
+			`${id} slices overlap`,
+		);
 	}
-	const expected = expandRanges(definition.ranges);
-	deepStrictEqual(union, expected, `${id} slice union differs from its ranges`);
+	assert(union.equals(expected), `${id} slice union differs from its ranges`);
 	return definition;
 };
 

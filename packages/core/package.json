@@ -30,7 +30,8 @@
 	},
 	"dependencies": {
 		"@glypht/bundler-utils": "1.0.0",
-		"@glypht/core": "1.0.0"
+		"@glypht/core": "1.0.0",
+		"@ayuhito/unicode-set": "catalog:"
 	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "catalog:",

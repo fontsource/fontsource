@@ -4,13 +4,12 @@ import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
 import { sha256 } from '../content.ts';
 import type { FamilySource } from './schema.ts';
 
-// Keep Unicode coverage for selection without persisting the full ranges.
 export async function inspectSource(
 	ctx: FontContext,
 	path: string,
 	contents: Uint8Array,
 	variant?: FamilySource['variant'],
-) {
+): Promise<FamilySource> {
 	const inspected = await inspectFont(ctx, new Uint8Array(contents)).catch(
 		(error: unknown) => {
 			throw new Error(
@@ -19,12 +18,11 @@ export async function inspectSource(
 			);
 		},
 	);
-	const source: FamilySource = {
+	return {
 		path,
 		sha256: sha256(contents),
 		size: contents.byteLength,
 		variant,
 		inspection: summarizeFont(inspected),
 	};
-	return { source, coverage: inspected.unicodeRanges };
 }

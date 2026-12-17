@@ -1,6 +1,9 @@
 import { readdir, rm } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as hex from '@ayuhito/unicode-set/hex';
+
 import {
 	type SubsetDefinition,
 	subsetDefinitionSchema,
@@ -8,8 +11,6 @@ import {
 import type { GitSnapshot } from '../git.ts';
 import { compareStrings, pathExists, sha256, writeJson } from '../shared.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';
-
-type Range = [string, string];
 
 interface SlicingStrategyProto {
 	subsets: Array<{ codepoints: number[] }>;
@@ -20,41 +21,17 @@ const slicingStrategyProto = loadProtoType(
 	'SlicingStrategy',
 );
 
-const normalizeCodepoints = (values: Iterable<number>): number[] => {
-	const codepoints = Array.from(new Set(values)).toSorted(
-		(left, right) => left - right,
-	);
-	for (const codepoint of codepoints) {
-		if (
-			!Number.isInteger(codepoint) ||
-			codepoint < 0 ||
-			codepoint > 0x10ffff ||
-			(codepoint >= 0xd800 && codepoint <= 0xdfff)
-		) {
-			throw new Error(`Invalid Unicode scalar U+${codepoint.toString(16)}`);
-		}
-	}
-	return codepoints;
-};
+const surrogates = UnicodeSet.range(0xd800, 0xdfff);
 
-export const codepointsToRanges = (values: Iterable<number>): Range[] => {
-	const codepoints = normalizeCodepoints(values);
-	const ranges: [number, number][] = [];
-	for (const codepoint of codepoints) {
-		const previous = ranges.at(-1);
-		if (previous && previous[1] + 1 === codepoint) {
-			previous[1] = codepoint;
-		} else {
-			ranges.push([codepoint, codepoint]);
-		}
+export function scalarSet(points: Iterable<number>) {
+	const coverage = new UnicodeSet(points);
+	if (!coverage.isDisjointFrom(surrogates)) {
+		throw new Error('Invalid Unicode scalar: surrogate');
 	}
-	return ranges.map(([start, end]) => [
-		start.toString(16).toUpperCase(),
-		end.toString(16).toUpperCase(),
-	]);
-};
+	return coverage;
+}
 
-export const parseNam = (source: string): number[] => {
+export const parseNam = (source: string): UnicodeSet => {
 	const codepoints: number[] = [];
 	for (const [index, rawLine] of source
 		.replaceAll('\r\n', '\n')
@@ -70,32 +47,34 @@ export const parseNam = (source: string): number[] => {
 		}
 		codepoints.push(Number.parseInt(match[1], 16));
 	}
-	return normalizeCodepoints(codepoints);
+	return scalarSet(codepoints);
 };
 
-export const parseSlices = (source: string): number[][] => {
+export const parseSlices = (source: string): UnicodeSet[] => {
 	const strategy = parseProto<SlicingStrategyProto>(
 		slicingStrategyProto,
 		source,
 	);
-	const slices = strategy.subsets.map((subset) =>
-		normalizeCodepoints(subset.codepoints),
-	);
 	// Google stores the lowest-priority slice first; delivery order is reversed.
-	return slices.toReversed();
+	return strategy.subsets
+		.reverse()
+		.map(({ codepoints }) => scalarSet(codepoints));
 };
 
 const buildSubsetDefinition = (
 	snapshot: GitSnapshot,
 	path: string,
 	contents: Buffer,
-	ranges: Range[],
-	slices?: SubsetDefinition['slices'],
+	coverage: UnicodeSet,
+	slices?: UnicodeSet[],
 ): SubsetDefinition => {
 	const lastChanged = snapshot.lastChanged(path);
 	return subsetDefinitionSchema.parse({
-		ranges,
-		...(slices ? { slices } : {}),
+		ranges: hex.formatRanges(coverage),
+		slices: slices?.map((slice, index) => ({
+			id: String(index + 1),
+			ranges: hex.formatRanges(slice),
+		})),
 		source: {
 			upstream: 'namFiles',
 			revision: lastChanged.revision,
@@ -126,7 +105,7 @@ export const generateNam = async (
 				snapshot,
 				path,
 				contents,
-				codepointsToRanges(parseNam(contents.toString('utf8'))),
+				parseNam(contents.toString('utf8')),
 			),
 		);
 	}
@@ -139,18 +118,15 @@ export const generateNam = async (
 		const id = `${baseId}-web`;
 		const contents = snapshot.read(path);
 		const slices = parseSlices(contents.toString('utf8'));
-		const union = new Set(slices.flat());
+
 		definitions.set(
 			id,
 			buildSubsetDefinition(
 				snapshot,
 				path,
 				contents,
-				codepointsToRanges(union),
-				slices.map((codepoints, sliceIndex) => ({
-					id: String(sliceIndex + 1),
-					ranges: codepointsToRanges(codepoints),
-				})),
+				UnicodeSet.unionAll(slices),
+				slices,
 			),
 		);
 	}

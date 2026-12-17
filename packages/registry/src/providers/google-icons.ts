@@ -1,8 +1,9 @@
 import { writeFile } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as css from '@ayuhito/unicode-set/css';
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
-import { supportsCodepoint } from '@fontsource-utils/core/unicode';
 
 import {
 	type FamilyIcons,
@@ -170,7 +171,7 @@ const writeFamily = async (
 	ctx: FontContext,
 	definition: FamilyDefinition,
 ): Promise<void> => {
-	const { source, coverage } = await inspectSource(
+	const source = await inspectSource(
 		ctx,
 		definition.fontPath,
 		snapshot.read(definition.fontPath),
@@ -205,11 +206,9 @@ const writeFamily = async (
 	if (!distribution) {
 		return;
 	}
-	const missingCodepoints = new Set(
-		icons.icons
-			.map((icon) => icon.codepoint)
-			.filter((codepoint) => !supportsCodepoint(coverage, codepoint)),
-	);
+	const missingCodepoints = new UnicodeSet(
+		icons.icons.map((icon) => icon.codepoint),
+	).difference(css.parse(source.inspection.unicodeRange));
 	if (missingCodepoints.size > 0) {
 		throw new Error(
 			`${definition.id} codepoint manifest references ${missingCodepoints.size} missing glyphs`,

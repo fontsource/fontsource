@@ -1,44 +1,42 @@
-import type { FontInspection } from '@fontsource-utils/core';
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as css from '@ayuhito/unicode-set/css';
 
+import { compareStrings } from './content.ts';
 import type { LanguageCatalog } from './families/schema.ts';
-import { compareStrings } from './shared.ts';
-
-export type FontCoverage = FontInspection['unicodeRanges'];
 
 export const createLanguageMatcher = (catalog: LanguageCatalog) => {
-	const requirements = Object.entries(catalog).flatMap(([id, language]) =>
-		language.requiredCodepoints
-			? ([[id, language.requiredCodepoints]] as const)
-			: [],
-	);
+	const requirements = new Map<string, UnicodeSet>();
+	for (const id of Object.keys(catalog).sort(compareStrings)) {
+		const required = catalog[id].requiredCodepoints;
+		if (required) {
+			requirements.set(id, new UnicodeSet(required));
+		}
+	}
 	const cache = new Map<string, Set<string>>();
-	// Reuse one byte per Unicode codepoint, even for faces covering nearly all of Unicode.
-	const covered = new Uint8Array(0x110000);
-
-	return (faces: readonly FontCoverage[]): string[] => {
+	return (
+		sources: readonly { inspection: { unicodeRange: string } }[],
+	): string[] => {
 		let familyLanguages: Set<string> | undefined;
-		for (const coverage of faces) {
-			const key = JSON.stringify(coverage);
-			let faceLanguages = cache.get(key);
+		const ranges = new Set(
+			sources.map(({ inspection }) => inspection.unicodeRange),
+		);
+		for (const unicodeRange of ranges) {
+			let faceLanguages = cache.get(unicodeRange);
 			if (!faceLanguages) {
-				covered.fill(0);
-				for (const range of coverage) {
-					const [start, end] =
-						typeof range === 'number' ? [range, range] : range;
-					covered.fill(1, start, end + 1);
+				const covered = css.parse(unicodeRange);
+				faceLanguages = new Set();
+				for (const [id, required] of requirements) {
+					if (covered.isSupersetOf(required)) {
+						faceLanguages.add(id);
+					}
 				}
-				faceLanguages = new Set(
-					requirements
-						.filter(([, required]) => required.every((point) => covered[point]))
-						.map(([id]) => id),
-				);
-				cache.set(key, faceLanguages);
+				cache.set(unicodeRange, faceLanguages);
 			}
 
 			familyLanguages = familyLanguages
 				? familyLanguages.intersection(faceLanguages)
 				: faceLanguages;
 		}
-		return [...(familyLanguages ?? [])].toSorted(compareStrings);
+		return [...(familyLanguages ?? [])];
 	};
 };
