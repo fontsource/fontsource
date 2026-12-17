@@ -81,13 +81,17 @@ export const loadSearch = async (
 	const [languages, taxonomy, revision] = await Promise.all([
 		listRegistryLanguages(undefined, options),
 		discoveryTaxonomy ?? getRegistryTaxonomy(undefined, options),
-		hasCollectionFilter ? null : env.ALGOLIA.get('catalog-revision'),
+		hasCollectionFilter || !env.ALGOLIA
+			? null
+			: env.ALGOLIA.get('catalog-revision'),
 	]);
 	const facets = { languages, taxonomy };
 	const serverUrl = `${PUBLIC_ORIGIN}${requestUrl.pathname}${requestUrl.search}`;
 	let serverState: InstantSearchServerState | undefined;
 	// Collection membership exists only in localStorage and is unavailable to SSR.
-	if (!hasCollectionFilter) {
+	if (!hasCollectionFilter && !env.ALGOLIA) {
+		serverState = await getSearchServerState(serverUrl, facets, discovery);
+	} else if (!hasCollectionFilter && env.ALGOLIA) {
 		const cacheKey = await buildAlgoliaCacheKey(serverUrl, revision);
 		const cachedState = cacheKey
 			? await env.ALGOLIA.get<InstantSearchServerState>(cacheKey, 'json')

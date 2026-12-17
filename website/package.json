@@ -10,7 +10,7 @@
 	"scripts": {
 		"build": "react-router build && node scripts/upload-sourcemaps.ts",
 		"deploy": "cf deploy --prebuilt",
-		"deploy:preview": "cf workers versions create --prebuilt",
+		"deploy:preview": "cf previews deploy",
 		"dev": "react-router dev",
 		"storybook": "storybook dev -p 6016",
 		"build-storybook": "storybook build -o dist/storybook",
