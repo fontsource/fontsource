@@ -20,14 +20,13 @@ catalog:
   esbuild: 0.28.2
   knip: 6.56.0
   tsdown: 0.23.10
-  tsx: 4.23.15
   typescript: 7.0.2
   vite: 8.4.4
   vitest: 5.1.2
 
 catalogs:
-  node22:
-    '@types/node': 22.20.8
+  node24:
+    '@types/node': 24.19.5
   node26:
     '@types/node': 26.6.12
 

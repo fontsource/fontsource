@@ -6,7 +6,7 @@
 	"scripts": {
 		"build": "pnpm --filter '@fontsource-utils/core' run build && vite build",
 		"cf-typegen": "cf workers types",
-		"container:build": "tsx scripts/build-container.ts",
+		"container:build": "node scripts/build-container.ts",
 		"container:start": "node container/dist/server.mjs",
 		"deploy": "cf deploy --prebuilt",
 		"deploy:preview": "cf workers versions create --prebuilt",
@@ -47,7 +47,6 @@
 		"cf": "catalog:",
 		"esbuild": "catalog:",
 		"msw": "3.0.11",
-		"tsx": "catalog:",
 		"typescript": "6.0.3",
 		"vite": "catalog:",
 		"vitest": "catalog:"
