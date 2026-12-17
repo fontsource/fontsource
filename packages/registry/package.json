@@ -34,15 +34,15 @@
 		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "^3.1189.0",
+		"@aws-sdk/client-s3": "^3.1191.0",
 		"@fontsource-utils/api": "workspace:*",
 		"@fontsource-utils/core": "workspace:*",
-		"algoliasearch": "^5.66.0",
+		"algoliasearch": "^5.68.0",
 		"compare-versions": "^6.1.1",
 		"consola": "^3.1.0",
 		"csv-parse": "^7.0.3",
 		"esbuild": "catalog:",
-		"fastq": "^1.20.3",
+		"fastq": "^1.20.5",
 		"ky": "2.3.0",
 		"protobufjs": "8.8.1",
 		"turndown": "7.2.5",
