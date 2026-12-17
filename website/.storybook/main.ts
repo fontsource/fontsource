@@ -5,13 +5,18 @@ export default {
 		name: '@storybook/react-vite',
 		options: { builder: { viteConfigPath: 'vite.shared.ts' } },
 	},
+	features: {
+		sidebarOnboardingChecklist: false,
+		menuOnboardingChecklist: false,
+	},
 	typescript: { reactDocgen: 'react-docgen' },
 	storySorts: [
 		{
 			method: 'alphabetical',
 			order: [
+				'Welcome',
 				'Foundations',
-				['Introduction', 'Design tokens', 'Accessibility'],
+				['Design tokens', 'Icons', 'Accessibility'],
 				'Components',
 				[
 					'Actions',

@@ -18,9 +18,10 @@ Use `pnpm typecheck`, `pnpm test`, and `pnpm build` for local validation.
 From `website/`, run `pnpm storybook` and open http://127.0.0.1:6016.
 `pnpm build-storybook` builds a standalone catalog in `dist/storybook/`.
 
-- Start in **Comparisons** to see the same controls side by side. Use the
-  toolbar to check both themes and the breakpoints in `app/styles/_media.css`.
-- Use **Controls** and **Patterns** to refine the implementation. Prefer
+- Start at **Welcome** for foundations, side-by-side control comparisons and
+  page examples. Use the toolbar to check both themes and the breakpoints in
+  `app/styles/_media.css`.
+- Use **Components** and **Patterns** to refine the implementation. Prefer
   Mantine defaults and the semantic variables in `app/styles/global.css`.
   Promote a pattern into `app/design-system` when independent features share
   its behavior. The design system must not import a feature or route.

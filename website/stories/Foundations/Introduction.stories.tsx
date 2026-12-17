@@ -1,93 +1,111 @@
-import { Anchor, Stack, Text, Title } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 
-const meta = {} satisfies Meta;
+import { AxisField } from '@/design-system/controls/AxisField';
+import styles from './guide.module.css';
+
+const meta = {
+	title: 'Welcome',
+	id: 'foundations-introduction',
+	parameters: { layout: 'fullscreen' },
+} satisfies Meta;
 export default meta;
+
+const sections = [
+	[
+		'Foundations',
+		[
+			['Typography', 'foundations-theme--typography'],
+			['Colors', 'foundations-theme--colors'],
+			['Spacing and geometry', 'foundations-theme--geometry'],
+			['Icons and focus', 'foundations-theme--icons-and-focus'],
+			['Color contrast', 'foundations-accessibility--contrast'],
+			['Keyboard navigation', 'foundations-accessibility--keyboard-and-focus'],
+		],
+	],
+	[
+		'Compare controls',
+		[
+			['Sliders', 'comparisons-sliders--all-sliders'],
+			['Selection and modes', 'comparisons-selectors--modes'],
+			['Axes and OpenType features', 'comparisons-patterns--typography'],
+			['Copy and icon actions', 'comparisons-patterns--actions'],
+			['Empty states and recovery', 'comparisons-patterns--feedback-states'],
+			['Export settings', 'comparisons-selectors--export-settings'],
+		],
+	],
+	[
+		'Explore the website',
+		[
+			['Browse fonts', 'pages-browse--grid'],
+			['Font family inspector', 'pages-fontfamily--preview'],
+			['Character explorer', 'features-font-family-characterexplorer--latin'],
+			[
+				'Variable font installation',
+				'features-font-family-installation--variable',
+			],
+			['Font workbench', 'pages-fontworkbench--variable'],
+			['Selected fonts', 'pages-selectedfonts--empty'],
+		],
+	],
+] as const;
+
+const weightAxis = {
+	tag: 'wght',
+	name: 'Weight',
+	min: 100,
+	max: 700,
+	default: 550,
+};
+
 export const StartHere: StoryObj<typeof meta> = {
-	render: () => (
-		<Stack maw={720} gap="lg" miw={0} mx="auto" my="xl">
-			<Text fw={600} c="var(--fs-action)">
-				Fontsource design system
-			</Text>
-			<Title order={1}>Start with the type</Title>
-			<Text>
-				Keep the controls quiet, make the next action clear, and keep every task
-				within reach on small screens.
-			</Text>
-			<Stack gap="xs">
-				<Title order={2}>Find the right example</Title>
-				<Text>
-					Start in Components for a single control or Patterns for a group of
-					controls that solve a task. Features show how they work with font
-					data. Pages put them back in context.
-				</Text>
-				<Anchor target="_top" href="./?path=/story/foundations-theme--colors">
-					Explore design tokens
-				</Anchor>
-				<Anchor
-					target="_top"
-					href="./?path=/story/foundations-theme--icons-and-focus"
-				>
-					Check keyboard focus and icon labels
-				</Anchor>
-			</Stack>
-			<Stack gap="xs">
-				<Title order={2}>Compare before changing</Title>
-				<Anchor
-					target="_top"
-					href="./?path=/story/comparisons-sliders--all-sliders"
-				>
-					Sliders across browse, preview and export
-				</Anchor>
-				<Anchor
-					target="_top"
-					href="./?path=/story/comparisons-selectors--modes"
-				>
-					Mode and delivery controls
-				</Anchor>
-				<Anchor
-					target="_top"
-					href="./?path=/story/comparisons-patterns--typography"
-				>
-					Variable axes and OpenType features
-				</Anchor>
-				<Anchor
-					target="_top"
-					href="./?path=/story/comparisons-patterns--actions"
-				>
-					Copy and icon actions
-				</Anchor>
-				<Anchor
-					target="_top"
-					href="./?path=/story/comparisons-patterns--feedback-states"
-				>
-					Empty results and recovery
-				</Anchor>
-				<Anchor
-					target="_top"
-					href="./?path=/story/comparisons-selectors--export-settings"
-				>
-					Webfont and conversion settings
-				</Anchor>
-			</Stack>
-			<Stack gap="xs">
-				<Title order={2}>Try a page</Title>
-				<Anchor
-					target="_top"
-					href="./?path=/story/pages-fontworkbench--variable"
-				>
-					Try a variable font in the workbench
-				</Anchor>
-				<Anchor target="_top" href="./?path=/story/pages-fontfamily--preview">
-					Explore the family inspector
-				</Anchor>
-			</Stack>
-			<Text>
-				Use the toolbar to change the color scheme and viewport. Controls change
-				the current example. Page stories assemble production components with
-				local sample data. Search, uploads, processing and downloads do not
-				contact live services.
-			</Text>
-		</Stack>
-	),
+	name: 'Welcome',
+	render: function Welcome(_, { globals }) {
+		const [weight, setWeight] = useState(weightAxis.default);
+		return (
+			<main className={styles.guide}>
+				<header className={styles.welcome}>
+					<div>
+						<h1>Welcome to Fontsource</h1>
+						<p className={styles.lead}>
+							Explore the design system behind the font catalog. Try changing
+							the weight of IBM Plex Sans, the typeface we use for the
+							interface.
+						</p>
+					</div>
+					<div className={styles.specimen}>
+						<div className={styles.glyphs} style={{ fontWeight: weight }}>
+							Ag
+						</div>
+						<AxisField
+							compact
+							axis={weightAxis}
+							value={weight}
+							onChange={setWeight}
+						/>
+					</div>
+				</header>
+				<nav aria-label="Storybook examples" className={styles.directory}>
+					{sections.map(([title, links]) => (
+						<section key={title}>
+							<h2>{title}</h2>
+							{links.map(([label, id]) => (
+								<a
+									key={id}
+									target="_top"
+									href={`./?path=/story/${id}&globals=theme:${globals.theme}`}
+								>
+									{label}
+								</a>
+							))}
+						</section>
+					))}
+				</nav>
+				<p className={styles.note}>
+					Use the toolbar to switch themes and viewport sizes. Page examples use
+					local data for search, uploads, processing and downloads.
+				</p>
+			</main>
+		);
+	},
 };

@@ -8,7 +8,9 @@ import {
 	IconX,
 } from '@tabler/icons-react';
 
-const meta = { id: 'foundations-theme' } satisfies Meta;
+import { guide } from './guide';
+
+const meta = { ...guide, id: 'foundations-theme' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const IconsAndFocus: Story = {

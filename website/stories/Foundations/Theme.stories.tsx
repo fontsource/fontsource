@@ -1,10 +1,13 @@
-import { Code, Group, Stack, Text, useMantineTheme } from '@mantine/core';
+import { useMantineTheme } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { guide } from './guide';
+import styles from './guide.module.css';
+
 const meta = {
+	...guide,
 	title: 'Foundations/Design tokens',
 	id: 'foundations-theme',
-	parameters: { layout: 'padded' },
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -25,104 +28,132 @@ const tokens = {
 	'strong-line': 'Emphasized borders',
 };
 
-export const Colors: Story = {
-	render: () => (
-		<Stack>
-			<Text>
-				Use semantic colors so the same component works in both themes. Switch
-				the toolbar theme to check the pairing.
-			</Text>
-			{Object.entries(tokens).map(([token, usage]) => (
-				<Group key={token}>
-					<div
-						style={{
-							width: 60,
-							height: 32,
-							background: `var(--fs-${token})`,
-							border: '1px solid var(--fs-line)',
-						}}
-					/>
-					<Code>--fs-{token}</Code>
-					<Text>{usage}</Text>
-				</Group>
-			))}
-		</Stack>
-	),
-};
 export const Typography: Story = {
 	render: function Typography() {
-		const theme = useMantineTheme();
+		const { fontSizes } = useMantineTheme();
+		const samples = [
+			['Page title', 'lg', 'Explore fonts', 650],
+			['Section title', 'xl', 'Variable axes', 600],
+			['Body', 'md', 'Choose a weight and style for your project.', 400],
+			['Supporting text', 'sm', 'Includes Latin and Cyrillic subsets.', 400],
+			['Caption', 'xs', 'Updated 12 June', 400],
+		] as const;
 		return (
-			<Stack>
-				<Text>
+			<>
+				<p className={styles.lead}>
 					Use IBM Plex Sans for the interface and Source Code Pro for code.
 					Reserve the selected family for specimens.
-				</Text>
-				{Object.entries(theme.fontSizes).map(([name, size]) => (
-					<div key={name}>
-						<Code>
-							{name} · {size}
-						</Code>
-						<Text fz={size}>The quick brown fox jumps over the lazy dog.</Text>
+				</p>
+				<dl>
+					{samples.map(([role, size, sample, weight]) => (
+						<div key={size} className={styles.row}>
+							<dt>
+								{role} · {size}
+							</dt>
+							<dd style={{ fontSize: fontSizes[size], fontWeight: weight }}>
+								{sample}
+							</dd>
+						</div>
+					))}
+					{Object.entries({
+						control: 'Add to collection',
+						label: 'Weight',
+						micro: '400 (Regular)',
+					}).map(([size, sample]) => (
+						<div className={styles.row} key={size}>
+							<dt>
+								<code>--fs-type-{size}</code>
+							</dt>
+							<dd style={{ fontSize: `var(--fs-type-${size})` }}>{sample}</dd>
+						</div>
+					))}
+					<div className={styles.row}>
+						<dt>Code · Source Code Pro</dt>
+						<dd>
+							<code>font-variation-settings: "wght" 450;</code>
+						</dd>
 					</div>
-				))}
-				{(['control', 'label', 'micro'] as const).map((size) => (
-					<Text key={size} fz={`var(--fs-type-${size})`}>
-						Weight · 400 (Regular) · --fs-type-{size}
-					</Text>
-				))}
-				<Text ff="monospace" style={{ overflowWrap: 'anywhere' }}>
-					font-variation-settings: "wght" 450;
-				</Text>
-			</Stack>
+				</dl>
+			</>
 		);
 	},
 };
+
+export const Colors: Story = {
+	render: () => (
+		<>
+			<p className={styles.lead}>
+				Choose colors by their role. Switch themes in the toolbar to see how
+				each token adapts to its background.
+			</p>
+			<dl>
+				{Object.entries(tokens).map(([token, usage]) => (
+					<div className={styles.row} key={token}>
+						<dt>
+							<span
+								className={styles.swatch}
+								style={{ background: `var(--fs-${token})` }}
+							/>
+							<code>--fs-{token}</code>
+						</dt>
+						<dd>{usage}</dd>
+					</div>
+				))}
+			</dl>
+		</>
+	),
+};
+
 export const Geometry: Story = {
 	name: 'Spacing and geometry',
 	render: function Geometry() {
 		const theme = useMantineTheme();
 		return (
-			<Stack gap="xl">
-				<Text>
+			<>
+				<p className={styles.lead}>
 					Choose a spacing step before adding a custom gap. Use the viewport
 					toolbar to check both sides of a breakpoint, starting at 375 px.
-				</Text>
-				{(['spacing', 'radius', 'shadows', 'breakpoints'] as const).map(
-					(scale) => (
-						<div key={scale}>
-							<Text fw={600} mb="sm">
-								{scale}
-							</Text>
-							<Group gap="lg">
-								{Object.entries(theme[scale]).map(([key, value]) => (
-									<div
-										key={key}
-										style={{
-											padding: 12,
-											background: 'var(--fs-surface)',
-											border: '1px solid var(--fs-line)',
-											borderRadius: scale === 'radius' ? value : 0,
-											boxShadow: scale === 'shadows' ? value : undefined,
-										}}
-									>
-										{scale === 'spacing' && (
-											<div
-												style={{
-													width: value,
-													height: 8,
-													background: 'var(--fs-accent)',
-												}}
-											/>
-										)}
-										{key} {scale !== 'shadows' && value}
-									</div>
-								))}
-							</Group>
-						</div>
-					),
-				)}
-			</Stack>
+				</p>
+				<dl>
+					{(['spacing', 'radius', 'shadows', 'breakpoints'] as const).map(
+						(scale) => (
+							<div className={styles.row} key={scale}>
+								<dt>{scale}</dt>
+								<dd className={styles.scale}>
+									{Object.entries(theme[scale]).map(([key, value]) => (
+										<div className={styles.step} key={key}>
+											{scale === 'spacing' && (
+												<span
+													style={{
+														width: value,
+														height: 8,
+														background: 'var(--fs-accent)',
+													}}
+												/>
+											)}
+											{scale === 'radius' && (
+												<span
+													className={styles.shape}
+													style={{ borderRadius: value }}
+												/>
+											)}
+											{scale === 'shadows' && (
+												<span
+													className={styles.shape}
+													style={{ boxShadow: value }}
+												/>
+											)}
+											<span>
+												{key} {scale !== 'shadows' && value}
+											</span>
+										</div>
+									))}
+								</dd>
+							</div>
+						),
+					)}
+				</dl>
+			</>
 		);
 	},
 };
