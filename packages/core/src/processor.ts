@@ -1,3 +1,4 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
 import {
 	type CharacterSetSettings,
 	exportFonts,
@@ -16,7 +17,6 @@ import type {
 	FontAsset,
 	FontBuildConfig,
 	FontBuildResult,
-	FontCharacterSet,
 	FontFace,
 	FontStyle,
 	VariableAxisConfig,
@@ -45,43 +45,6 @@ const buffersEqual = (left: Uint8Array, right: Uint8Array): boolean => {
 	}
 	return left.every((value, index) => value === right[index]);
 };
-
-type CodepointRange = readonly [number, number];
-const MAX_CODEPOINT = 0x10ffff;
-
-// Both endpoints are inclusive. For example, [1, 3] and [6, 8] leave [4, 5].
-function uncoveredRanges(covered: CodepointRange[]): CodepointRange[] {
-	const gaps: CodepointRange[] = [];
-	let gapStart = 0;
-	covered.sort(([startA], [startB]) => startA - startB);
-	for (const [start, end] of covered) {
-		if (gapStart < start) {
-			gaps.push([gapStart, start - 1]);
-		}
-		// Overlapping or nested ranges must never move the cursor backwards.
-		gapStart = Math.max(gapStart, end + 1);
-	}
-	if (gapStart <= MAX_CODEPOINT) {
-		gaps.push([gapStart, MAX_CODEPOINT]);
-	}
-	return gaps;
-}
-
-function bundledRanges(
-	selections: FontCharacterSet[],
-	slicedSubsets: ReadonlySet<string>,
-): CodepointRange[] {
-	const ranges: CodepointRange[] = [];
-	for (const selection of selections) {
-		if (!isBundled(selection, slicedSubsets)) {
-			continue;
-		}
-		for (const point of selection.codepoints) {
-			ranges.push(typeof point === 'number' ? [point, point] : point);
-		}
-	}
-	return ranges;
-}
 
 /** Convert Glypht style values into Fontsource weight/style metadata. */
 const extractFontStyle = (
@@ -116,9 +79,11 @@ function planCharacters(config: FontBuildConfig) {
 	}
 	// Plan from requested slices, not emitted files. Even if every slice is
 	// empty, the standalone import must stay out of the aggregate stylesheet.
-	let slicedSubsets: ReadonlySet<string> | undefined;
-	if (config.includeRemainingCharacters && !keepAllCharacters) {
-		slicedSubsets = getSlicedSubsets(characterSets);
+	const slicedSubsets =
+		config.includeRemainingCharacters && !keepAllCharacters
+			? getSlicedSubsets(characterSets)
+			: undefined;
+	if (slicedSubsets) {
 		if (characterSets.some((face) => face.subset === 'extra')) {
 			throw new Error(
 				'The extra subset is reserved when including remaining characters',
@@ -126,8 +91,12 @@ function planCharacters(config: FontBuildConfig) {
 		}
 		// Glypht intersects the gaps with each source's character map. We skip
 		// empty faces below, so a fully covered source emits no extra file.
-		const covered = bundledRanges(characterSets, slicedSubsets);
-		const codepoints = uncoveredRanges(covered);
+		const covered = new UnicodeSet(
+			characterSets.flatMap((selection) =>
+				isBundled(selection, slicedSubsets) ? selection.codepoints : [],
+			),
+		);
+		const codepoints = [...covered.complement().ranges()];
 		if (codepoints.length) {
 			characterSets.push({ subset: 'extra', codepoints });
 		}

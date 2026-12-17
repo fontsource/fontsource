@@ -21,7 +21,6 @@ Use `withFontContext(async (context) => ...)` for a scoped job, or manage a
 reusable context explicitly with `createFontContext()` and `destroy()`.
 
 - `@fontsource-utils/core/inspection`: inspect font bytes, summarize tables and coverage, and check weight and style support.
-- `@fontsource-utils/core/unicode`: query codepoint ranges and identify variation selectors.
 - `@fontsource-utils/core/variable`: select variable axis bundles.
 
 ## Building from sources

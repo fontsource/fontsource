@@ -1,40 +1,31 @@
 import { glob, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import type { SubsetDefinition } from '../families/schema.ts';
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as css from '@ayuhito/unicode-set/css';
+import * as hex from '@ayuhito/unicode-set/hex';
+
+import { assertScalars } from '../families/coverage.ts';
+import { type SubsetDefinition, sliceIdSchema } from '../families/schema.ts';
 import { pathExists, sha256 } from '../shared.ts';
 import { parseGoogleFamily } from './google/metadata.ts';
-import { codepointsToRanges } from './nam.ts';
 
 const cssUrl = (family: string) =>
 	`https://fonts.googleapis.com/css2?${new URLSearchParams({ family: `${family}:wght@400`, display: 'swap' })}`;
 
-function parseRanges(ranges: string) {
-	const points: number[] = [];
-	for (const token of ranges.split(',')) {
-		const match = /^U\+([0-9a-f]{1,6})(?:-([0-9a-f]{1,6}))?$/i.exec(
-			token.trim(),
-		);
-		if (!match) {
-			throw new Error(`Invalid Google CSS range: ${token}`);
-		}
-		const start = Number.parseInt(match[1], 16),
-			end = Number.parseInt(match[2] ?? match[1], 16);
-		if (end < start || end > 0x10ffff) {
-			throw new Error(`Invalid Google CSS range: ${token}`);
-		}
-		for (let cp = start; cp <= end; cp++) {
-			points.push(cp);
-		}
+function parseRanges(value: string) {
+	// Google snapshots list explicit code points and intervals, never wildcards.
+	if (!value.trim() || value.includes('?')) {
+		throw new Error(`Invalid Google CSS range: ${value}`);
 	}
-	return points;
+	return assertScalars(css.parse(value.replaceAll(/\s+/gu, ' ')), 'Google CSS');
 }
 
 // Numbered faces in a mixed emoji family are the emoji slices. CJK also uses
 // numbered faces, so never infer their meaning from a filename alone.
-const parseEmojiCSS = (css: string, family: string) => {
-	const groups = new Map<number, number[]>();
-	for (const [, block] of css.matchAll(/@font-face\s*\{([^{}]+)\}/g)) {
+const parseEmojiCSS = (stylesheet: string, family: string) => {
+	const groups = new Map<number, UnicodeSet>();
+	for (const [, block] of stylesheet.matchAll(/@font-face\s*\{([^{}]+)\}/g)) {
 		if (block.match(/font-family:\s*'([^']+)'/)?.[1] !== family) {
 			throw new Error(`Unexpected CSS family for ${family}`);
 		}
@@ -60,19 +51,19 @@ const parseEmojiCSS = (css: string, family: string) => {
 	if (!groups.size) {
 		throw new Error(`No numbered emoji faces for ${family}`);
 	}
-	const points = [...groups.values()].flat();
+
 	const web: SubsetDefinition = {
-		ranges: codepointsToRanges(points),
+		ranges: hex.formatRanges(UnicodeSet.unionAll(groups.values())),
 		slices: [...groups]
 			.sort(([a], [b]) => a - b)
 			.map(([id, points]) => ({
-				id: String(id),
-				ranges: codepointsToRanges(points),
+				id: sliceIdSchema.parse(String(id)),
+				ranges: hex.formatRanges(points),
 			})),
 		source: {
 			upstream: 'googleFontsCss',
 			url: cssUrl(family),
-			sha256: sha256(css),
+			sha256: sha256(stylesheet),
 		},
 	};
 	return {

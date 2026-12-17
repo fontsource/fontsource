@@ -21,6 +21,8 @@ it('reports only languages supported by every source face', () => {
 		}),
 	);
 
-	expect(matchLanguages([[[65, 66], 913], [[65, 66]]])).toEqual(['en_Latn']);
-	expect(matchLanguages([[[65, 66], 913]])).toEqual(['el_Grek', 'en_Latn']);
+	const both = { inspection: { unicodeRange: 'U+0041-0042, U+0391' } };
+	const latin = { inspection: { unicodeRange: 'U+0041-0042' } };
+	expect(matchLanguages([both, latin])).toEqual(['en_Latn']);
+	expect(matchLanguages([both])).toEqual(['el_Grek', 'en_Latn']);
 });

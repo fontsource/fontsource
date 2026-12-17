@@ -77,7 +77,7 @@ const writeFamily = async (
 	const actualPaths = Array.from(files)
 		.filter((path) => path.startsWith(`${directory}/files/`))
 		.map((path) => path.slice(directory.length + 1));
-	const { sources, coverage } = await inspectSources(
+	const sources = await inspectSources(
 		ctx,
 		sourceMetadata,
 		actualPaths,
@@ -85,7 +85,7 @@ const writeFamily = async (
 	);
 	const lastChanged = snapshot.lastChanged(directory);
 	const languages = new Set(
-		sourceMetadata.languages ?? matchLanguages(coverage),
+		sourceMetadata.languages ?? matchLanguages(sources),
 	);
 	if (
 		sourceMetadata.languages === undefined &&

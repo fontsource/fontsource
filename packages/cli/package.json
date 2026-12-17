@@ -23,6 +23,7 @@
 	"license": "MIT",
 	"dependencies": {
 		"@fontsource-utils/core": "workspace:*",
+		"@ayuhito/unicode-set": "catalog:",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {

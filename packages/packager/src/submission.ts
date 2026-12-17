@@ -206,7 +206,7 @@ async function readSubmission(
 		}
 		paths.push(path);
 	}
-	const inspected = await inspectSources(ctx, metadata, paths, async (path) => {
+	const sources = await inspectSources(ctx, metadata, paths, async (path) => {
 		const file = join(root, path);
 		const content = await readFile(file);
 		if (bytes) {
@@ -215,8 +215,8 @@ async function readSubmission(
 		}
 		return content;
 	});
-	const variants = submissionVariants(metadata, inspected);
-	return { metadata, license, modified, variants, ...inspected };
+	const variants = submissionVariants(metadata, sources);
+	return { metadata, license, modified, variants, sources };
 }
 
 export function verifySubmission(directory: string) {
@@ -242,7 +242,7 @@ export function buildSubmission(directory: string, out: string) {
 	return stage(out, (temporary) =>
 		withFontContext(async (ctx) => {
 			const bytes = new Map<string, Uint8Array>();
-			const { metadata, license, modified, variants, sources, coverage } =
+			const { metadata, license, modified, variants, sources } =
 				await readSubmission(ctx, directory, bytes);
 			const family = {
 				id: metadata.id,
@@ -261,7 +261,7 @@ export function buildSubmission(directory: string, out: string) {
 			const selected = automaticSubsets({
 				...family,
 				languages:
-					metadata.languages ?? createLanguageMatcher(languages)(coverage),
+					metadata.languages ?? createLanguageMatcher(languages)(sources),
 			});
 			const subsets = Object.fromEntries(
 				[...selected].map((id) => [

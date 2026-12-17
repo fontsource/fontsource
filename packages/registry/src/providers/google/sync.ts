@@ -18,7 +18,7 @@ import {
 	writeFamilyRecord,
 } from '../../families/sync.ts';
 import type { GitSnapshot } from '../../git.ts';
-import { createLanguageMatcher, type FontCoverage } from '../../languages.ts';
+import { createLanguageMatcher } from '../../languages.ts';
 import {
 	compareStrings,
 	normalizeText,
@@ -135,20 +135,21 @@ const inspectFamilySources = async (
 	}
 
 	const sources: Family['sources'] = [];
-	const coverage: FontCoverage[] = [];
 
 	// Keep inspection sequential: a single source face can already be memory-heavy.
 	for (const path of Array.from(sourcePaths).toSorted(compareStrings)) {
 		const contents = snapshot.read(path);
 		const declared = declaredVariants.get(path);
-		const result = await inspectSource(
-			ctx,
-			path,
-			contents,
-			declared ? { weight: declared.weight, style: declared.style } : undefined,
+		sources.push(
+			await inspectSource(
+				ctx,
+				path,
+				contents,
+				declared
+					? { weight: declared.weight, style: declared.style }
+					: undefined,
+			),
 		);
-		sources.push(result.source);
-		coverage.push(result.coverage);
 	}
 
 	return {
@@ -156,7 +157,7 @@ const inspectFamilySources = async (
 		languages:
 			family.languages.length > 0
 				? [...family.languages].toSorted(compareStrings)
-				: matchLanguages(coverage),
+				: matchLanguages(sources),
 	};
 };
 

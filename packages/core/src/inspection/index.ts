@@ -1,5 +1,7 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as css from '@ayuhito/unicode-set/css';
+
 import type { FontInspection } from '../inspection';
-import { codepointHex } from '../unicode';
 
 export {
 	type FontInspection,
@@ -37,29 +39,22 @@ const outlineKind = (
 	throw new Error(`Unsupported font outline: ${tables.join(', ')}`);
 };
 
-export const summarizeFont = (font: FontInspection) => ({
-	fontVersion: font.fontVersion,
-	glyphs: font.glyphs,
-	weight: font.weight,
-	style: font.style,
-	axes: font.axes,
-	codepoints: font.unicodeRanges.reduce<number>(
-		(count, range) =>
-			count + (typeof range === 'number' ? 1 : range[1] - range[0] + 1),
-		0,
-	),
-	unicodeRange: font.unicodeRanges
-		.map((range) => {
-			const [start, end] = typeof range === 'number' ? [range, range] : range;
-			return start === end
-				? `U+${codepointHex(start)}`
-				: `U+${codepointHex(start)}-${codepointHex(end)}`;
-		})
-		.join(', '),
-	features: font.features,
-	outline: outlineKind(font.tables),
-	colorTables: font.tables.filter((table) => COLOR_TABLES.has(table)).sort(),
-});
+export const summarizeFont = (font: FontInspection) => {
+	const coverage = new UnicodeSet(font.unicodeRanges);
+	return {
+		fontVersion: font.fontVersion,
+		glyphs: font.glyphs,
+		weight: font.weight,
+		style: font.style,
+		axes: font.axes,
+		codepoints: coverage.size,
+		unicodeRange: css.format(coverage),
+		features: font.features,
+		outline: outlineKind(font.tables),
+		colorTables: font.tables.filter((table) => COLOR_TABLES.has(table)).sort(),
+	};
+};
+
 export const fontSupportsStyle = (
 	font: Pick<FontInspection, 'style' | 'axes'>,
 	style: 'normal' | 'italic',

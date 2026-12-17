@@ -1,4 +1,5 @@
-import type { FontContext, FontInspection } from '@fontsource-utils/core';
+import * as css from '@ayuhito/unicode-set/css';
+import type { FontContext } from '@fontsource-utils/core';
 
 import { compareStrings } from '../content.ts';
 import { assertSampleCoverage, sampleCodepoints } from './coverage.ts';
@@ -35,11 +36,6 @@ export async function inspectSources(
 	read: (path: string) => Uint8Array | Promise<Uint8Array>,
 ) {
 	const directory = `sources/${metadata.id}`;
-	for (const path of paths) {
-		if (!/\.(?:otf|ttf)$/i.test(path)) {
-			throw new Error(`${directory}/${path} must be a TTF or OTF source`);
-		}
-	}
 	const remaining = new Set(paths);
 	for (const { path } of metadata.sourceFiles) {
 		if (!remaining.delete(path)) {
@@ -52,30 +48,36 @@ export async function inspectSources(
 		);
 	}
 	const sources: Family['sources'] = [];
-	const coverage: FontInspection['unicodeRanges'][] = [];
 	for (const file of metadata.sourceFiles.toSorted((a, b) =>
 		compareStrings(a.path, b.path),
 	)) {
-		const result = await inspectSource(
-			ctx,
-			`${directory}/${file.path}`,
-			await read(file.path),
-			file.variant,
+		sources.push(
+			await inspectSource(
+				ctx,
+				`${directory}/${file.path}`,
+				await read(file.path),
+				file.variant,
+			),
 		);
-		sources.push(result.source);
-		coverage.push(result.coverage);
 	}
-	return { sources, coverage };
+	return sources;
 }
 
 export function submissionVariants(
 	{ id, sampleText }: SourceFamily,
-	{ sources, coverage }: Awaited<ReturnType<typeof inspectSources>>,
+	sources: Family['sources'],
 ) {
 	familySchema.shape.sources.parse(sources);
 	const sample = sampleCodepoints(sampleText);
-	for (const [index, ranges] of coverage.entries()) {
-		assertSampleCoverage(id, sources[index].path, sample, ranges);
+	if (sample.size) {
+		for (const { path, inspection } of sources) {
+			assertSampleCoverage(
+				id,
+				path,
+				sample,
+				css.parse(inspection.unicodeRange),
+			);
+		}
 	}
 	const distribution = familyDistributionSchema.parse({
 		...sourceVariants(sources),

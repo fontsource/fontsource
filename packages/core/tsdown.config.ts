@@ -6,7 +6,6 @@ export default defineConfig([
 			'./src/index.ts',
 			'./src/css/index.ts',
 			'./src/inspection/index.ts',
-			'./src/unicode.ts',
 			'./src/variable.ts',
 		],
 		platform: 'neutral',

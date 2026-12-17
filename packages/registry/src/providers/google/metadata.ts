@@ -1,5 +1,7 @@
 import { basename } from 'node:path';
 
+import { UnicodeSet } from '@ayuhito/unicode-set';
+
 import {
 	axisRegistrySchema,
 	type Family,
@@ -193,39 +195,26 @@ export const parseGoogleFamily = (source: string): GoogleFamily => {
 
 // Braces group grapheme sequences in Google exemplars. Font cmap support is
 // determined by both their original and NFC-normalized component codepoints.
-const exemplarCodepoints = (value: string): number[] => {
-	const codepoints = new Set<number>();
-	for (const token of value.split(/\s+/u)) {
-		if (!token) {
-			continue;
-		}
-		const characters =
-			token.length > 1 ? token.replace(/^\{+|\}+$/gu, '') : token;
-		for (const form of [characters, characters.normalize('NFC')]) {
-			for (const character of form) {
-				codepoints.add(character.codePointAt(0) as number);
-			}
-		}
-	}
-	return [...codepoints].toSorted((left, right) => left - right);
-};
+const withNFC = (text: string) =>
+	new UnicodeSet(text).union(new UnicodeSet(text.normalize('NFC')));
 
-const sampleTextCodepoints = (
-	value: GoogleRawSampleText | undefined,
-): number[] => {
-	const codepoints = new Set<number>();
-	const text = SAMPLE_TEXT_FIELDS.map((field) => value?.[field] ?? '').join(
-		'\n',
+const exemplarCodepoints = (value: string) =>
+	UnicodeSet.unionAll(
+		value
+			.split(/\s+/u)
+			.map((token) =>
+				withNFC(token.length > 1 ? token.replace(/^\{+|\}+$/gu, '') : token),
+			),
 	);
-	for (const form of [text, text.normalize('NFC')]) {
-		for (const character of form) {
-			if (/[\p{P}\p{Z}\s]/u.test(character)) {
-				continue;
-			}
-			codepoints.add(character.codePointAt(0) as number);
-		}
-	}
-	return [...codepoints].toSorted((left, right) => left - right);
+
+const sampleTextCodepoints = (value: GoogleRawSampleText | undefined) => {
+	const text = SAMPLE_TEXT_FIELDS.map((field) => value?.[field]).join('\n');
+	const forms = [text, text.normalize('NFC')];
+	return UnicodeSet.unionAll(
+		forms.map(
+			(form) => new UnicodeSet(form.replaceAll(/[\p{P}\p{Z}\s]/gu, '')),
+		),
+	);
 };
 
 export const readGoogleLanguages = (snapshot: GitSnapshot): LanguageCatalog => {
@@ -248,14 +237,13 @@ export const readGoogleLanguages = (snapshot: GitSnapshot): LanguageCatalog => {
 		}
 		const sampleText = normalizeSampleText(language.sample_text);
 		const base = language.exemplar_chars?.base;
-		const ignored = new Set(
-			exemplarCodepoints(language.exemplar_chars?.not_required ?? ''),
+		const ignored = exemplarCodepoints(
+			language.exemplar_chars?.not_required ?? '',
 		);
-		const requiredCodepoints = (
-			base
-				? exemplarCodepoints(base)
-				: sampleTextCodepoints(language.sample_text)
-		).filter((codepoint) => !ignored.has(codepoint));
+		const required = base
+			? exemplarCodepoints(base)
+			: sampleTextCodepoints(language.sample_text);
+		const requiredCodepoints = [...required.difference(ignored)];
 		catalog[id] = {
 			language: language.language,
 			script: language.script,
