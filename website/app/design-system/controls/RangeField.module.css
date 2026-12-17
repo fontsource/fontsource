@@ -232,6 +232,7 @@
 	.fixedValue {
 		min-width: 6ch;
 		justify-content: start;
+		font-family: inherit;
 	}
 }
 
