@@ -295,7 +295,7 @@ jobs:
           persist-credentials: false
 
       - *setup
-      - name: Install registry tooling and Wrangler
+      - name: Install registry tooling and Cloudflare CLI
         run: |
           pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
           pnpm --filter '@fontsource-utils/core' build
@@ -330,10 +330,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           metadata="$GITHUB_WORKSPACE/font-files/metadata"
-          pnpm exec wrangler kv key put catalog --binding METADATA --remote \
-            --path "$metadata/fontsource.json"
-          pnpm exec wrangler kv key put published_packages --binding METADATA --remote \
-            --path "$metadata/published.json"
+          namespace=49e9d329349446cf948f84af9828914f # API METADATA
+          pnpm exec cf kv keys put catalog --namespace-id "$namespace" \
+            --file "$metadata/fontsource.json"
+          pnpm exec cf kv keys put published_packages --namespace-id "$namespace" \
+            --file "$metadata/published.json"
 
       - name: Replace search records
         env:
@@ -344,8 +345,9 @@ jobs:
         working-directory: api
         env: *cloudflare
         run: |
-          pnpm exec wrangler kv key put --config ../website/wrangler.toml \
-            catalog-revision "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --binding ALGOLIA --remote
+          namespace=1705b67984ae42a29a2c7cb8102ff730 # Website ALGOLIA
+          pnpm exec cf kv keys put catalog-revision --namespace-id "$namespace" \
+            --body "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 
   review-packages:
     needs: [sync, promote-and-refresh]

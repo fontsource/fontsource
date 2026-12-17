@@ -1,5 +1,14 @@
 import { z } from 'zod';
 
+import type { ArtifactBuilder } from './container/binding.ts';
+
+// A binding by Worker name doesn't infer the Durable Object's RPC methods.
+declare global {
+	interface Env {
+		ARTIFACT_BUILDER: DurableObjectNamespace<ArtifactBuilder>;
+	}
+}
+
 const builderStartupEnvSchema = z.object({
 	R2_S3_ENDPOINT: z.string(),
 	FONTS_BUCKET_NAME: z.string(),

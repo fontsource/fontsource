@@ -9,16 +9,19 @@
 	"type": "module",
 	"scripts": {
 		"build": "react-router build && node scripts/upload-sourcemaps.ts",
-		"deploy": "wrangler deploy",
+		"deploy": "cf deploy --prebuilt",
+		"deploy:preview": "cf workers versions create --prebuilt",
 		"dev": "react-router dev",
 		"storybook": "storybook dev -p 6016",
 		"build-storybook": "storybook build -o dist/storybook",
-		"start": "wrangler dev",
+		"deploy:storybook": "cd .storybook && cf deploy ../dist/storybook",
+		"deploy:storybook:preview": "cd .storybook && cf workers versions create ../dist/storybook",
+		"start": "vite preview",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"test:watch": "vitest",
-		"typecheck": "react-router typegen && tsc",
-		"typegen": "wrangler types"
+		"typecheck": "pnpm typegen && react-router typegen && tsc",
+		"typegen": "cf workers types"
 	},
 	"dependencies": {
 		"@algolia/requester-fetch": "^5.66.0",
@@ -81,13 +84,13 @@
 		"@vitejs/plugin-react": "^6.3.1",
 		"@vitest/coverage-v8": "catalog:",
 		"babel-plugin-react-compiler": "^1.0.0",
+		"cf": "catalog:",
 		"lightningcss": "^1.33.0",
 		"remark-smartypants": "^3.1.0",
 		"storybook": "11.0.5",
 		"terser": "^5.51.4",
 		"typescript": "npm:@typescript/typescript6@6.0.2",
 		"vite": "catalog:",
-		"vitest": "catalog:",
-		"wrangler": "catalog:"
+		"vitest": "catalog:"
 	}
 }

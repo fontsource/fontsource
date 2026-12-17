@@ -9,6 +9,6 @@
 		"./src/**/*.d.ts",
 		"../shared/**/*.ts",
 		"../shared/**/*.d.ts",
-		"../worker-configuration.d.ts"
+		"../.cloudflare/types/index.d.ts"
 	]
 }

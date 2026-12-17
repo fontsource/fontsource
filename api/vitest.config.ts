@@ -9,9 +9,7 @@ export default defineConfig({
 	},
 	plugins: [
 		cloudflareTest(async () => ({
-			wrangler: {
-				configPath: './wrangler.toml',
-			},
+			config: true,
 			miniflare: {
 				bindings: {
 					TEST_MIGRATIONS: await readD1Migrations(

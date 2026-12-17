@@ -4,7 +4,12 @@
 	"workspaces": {
 		"api": {
 			// The Docker build resolves this server and isolated tests at runtime.
-			"entry": ["container/server.ts", "container/**/*.test.ts"]
+			"entry": [
+				"cloudflare.config.ts",
+				"worker/src/index.ts",
+				"container/server.ts",
+				"container/**/*.test.ts"
+			]
 		},
 		"packages/api": {
 			"entry": ["tests/*.test.ts"],
@@ -28,6 +33,9 @@
 		"website": {
 			// Vite config reads a workspace-relative stylesheet, so retain its static import graph.
 			"entry": [
+				"cloudflare.config.ts",
+				".storybook/cloudflare.config.ts",
+				"workers/app.ts",
 				"vite.config.ts",
 				"docs/**/*.mdx",
 				"app/**/*.test.{ts,tsx}",

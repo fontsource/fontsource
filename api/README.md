@@ -16,9 +16,11 @@ This is the current Fontsource API built on Cloudflare Workers. It serves font m
 | Durable Objects (`ARTIFACT_BUILDER`) | Coordinates package builds so the same artifact is not built twice. |
 | Containers | Build packages and upload the finished artifacts to R2. |
 
-The bindings and schedules live in [`wrangler.toml`](./wrangler.toml).
+The bindings and schedules live in [`cloudflare.config.ts`](./cloudflare.config.ts).
 
 ## Development
+
+Start Docker before building or testing the API. The Cloudflare Vite plugin builds the artifact builder image locally.
 
 Install dependencies from the repository root, then start the worker:
 

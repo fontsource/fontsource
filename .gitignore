@@ -72,6 +72,7 @@ api/dist
 api/worker/bin/
 .dev.vars
 .wrangler
+.cloudflare
 dist
 .npmrc
 *.tsbuildinfo
