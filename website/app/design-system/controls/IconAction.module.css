@@ -1,3 +1,8 @@
+.action:focus-visible {
+	outline: var(--fs-focus-ring);
+	outline-offset: 2px;
+}
+
 @media (pointer: coarse) {
 	.action {
 		min-width: var(--fs-target-size);

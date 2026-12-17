@@ -39,7 +39,7 @@
 .link {
 	display: inline-flex;
 	align-items: center;
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	font-size: var(--mantine-font-size-sm);
 	padding: 0 var(--mantine-spacing-sm);
 	text-decoration: none;

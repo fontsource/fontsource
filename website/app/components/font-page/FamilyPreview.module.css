@@ -85,7 +85,7 @@
 
 .licenseSignal:hover,
 .licenseSignal:focus-visible {
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 }
 
 .studio {
@@ -121,7 +121,7 @@
 }
 
 .alignmentControl:has(button:focus-visible) {
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 2px;
 }
 
@@ -145,8 +145,8 @@
 	background: var(--preview-surface);
 	font-size: var(--preview-type-control);
 	transition:
-		border-color 120ms ease,
-		background-color 120ms ease;
+		border-color var(--fs-control-motion) ease,
+		background-color var(--fs-control-motion) ease;
 }
 
 .languageControl button:hover {
@@ -197,7 +197,7 @@
 	cursor: pointer;
 	transition:
 		color var(--preview-control-duration) var(--preview-control-ease),
-		background-color 120ms ease-out;
+		background-color var(--fs-control-motion) ease-out;
 }
 
 .alignmentControl button + button {
@@ -208,14 +208,14 @@
 .alignmentControl button:focus-visible,
 .adjustButton:hover,
 .adjustButton:focus-visible {
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	background: var(--preview-chrome-subtle);
 }
 
 .alignmentControl button[aria-pressed='true'] {
 	position: relative;
 	z-index: 1;
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	background: var(--preview-selection);
 }
 
@@ -226,7 +226,7 @@
 }
 
 .adjustButton:focus-visible {
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 2px;
 }
 
@@ -298,7 +298,7 @@
 		padding: 0;
 		min-height: 40px;
 		border: 0;
-		color: light-dark(#473ef6, #c2bfff);
+		color: var(--fs-action);
 		font: inherit;
 		font-size: 14px;
 		font-weight: 600;
@@ -373,7 +373,7 @@
 
 	a {
 		flex: 0 0 auto;
-		color: var(--mantine-color-purple-0);
+		color: var(--fs-action);
 		font-weight: 650;
 		text-decoration: none;
 		white-space: nowrap;
@@ -385,7 +385,7 @@
 	}
 
 	a:focus-visible {
-		outline: 2px solid var(--mantine-color-purple-0);
+		outline: var(--fs-focus-ring);
 		outline-offset: 3px;
 	}
 }
@@ -397,7 +397,8 @@
 
 .canvas:focus-visible,
 .sampleInput:focus-visible {
-	outline: none;
+	outline: var(--fs-focus-ring);
+	outline-offset: -2px;
 }
 
 .derivedCanvas {
@@ -586,7 +587,7 @@
 	font-weight: 500;
 	white-space: nowrap;
 	cursor: pointer;
-	transition: color 120ms ease;
+	transition: color var(--fs-control-motion) ease;
 }
 
 .sectionHeading[data-typography] {
@@ -602,7 +603,7 @@
 }
 
 .sectionHeading button:not(:disabled):hover {
-	color: var(--mantine-color-purple-0);
+	color: var(--fs-action);
 	background: var(--mantine-color-purple-light);
 }
 
@@ -611,7 +612,7 @@
 }
 
 .sectionHeading button:focus-visible {
-	outline: 2px solid var(--mantine-color-purple-0);
+	outline: var(--fs-focus-ring);
 	outline-offset: 3px;
 }
 
@@ -843,8 +844,8 @@
 
 	.alignmentControl button,
 	.adjustButton {
-		min-width: 44px;
-		min-height: 44px;
+		min-width: var(--fs-target-size);
+		min-height: var(--fs-target-size);
 	}
 
 	.adjustButton {
@@ -904,8 +905,8 @@
 
 	.sectionHeading button,
 	.drawerHeader :global(.mantine-Drawer-close) {
-		min-width: 44px;
-		min-height: 44px;
+		min-width: var(--fs-target-size);
+		min-height: var(--fs-target-size);
 	}
 
 }

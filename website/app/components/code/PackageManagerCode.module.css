@@ -15,7 +15,7 @@
 	.wrapper .tab {
 		flex: 1;
 		padding-inline: 4px;
-		min-height: 44px;
+		min-height: var(--fs-target-size);
 	}
 }
 

@@ -13,8 +13,8 @@
 	font-weight: 400;
 	text-align: start;
 	transition:
-		background-color 120ms ease,
-		border-color 120ms ease;
+		background-color var(--fs-control-motion) ease,
+		border-color var(--fs-control-motion) ease;
 
 	&[data-no-border="true"] {
 		border: none;
@@ -34,7 +34,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple-0);
+		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
 	}
 
@@ -55,7 +55,7 @@
 	width: 10px;
 	height: 6px;
 	flex-shrink: 0;
-	transition: transform 120ms ease;
+	transition: transform var(--fs-control-motion) ease;
 }
 
 .dropdown {
@@ -64,7 +64,7 @@
 }
 
 .item {
-	min-height: 44px;
+	min-height: var(--fs-target-size);
 	padding: 6px 10px;
 	display: flex;
 	align-items: center;

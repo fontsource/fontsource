@@ -67,7 +67,7 @@ const preview: Preview = {
 		},
 		viewport: {
 			options: Object.fromEntries(
-				[375, 576, 768, 992, 1200, 1408].map((width) => [
+				[320, 375, 576, 768, 992, 1200, 1408].map((width) => [
 					width,
 					{
 						name: `${width} px`,

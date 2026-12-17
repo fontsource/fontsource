@@ -47,12 +47,12 @@
 
 	&:hover,
 	&[data-active="true"] {
-		color: var(--mantine-color-purple);
+		color: var(--fs-action);
 		font-weight: 700;
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple);
+		outline: var(--fs-focus-ring);
 		outline-offset: 3px;
 		border-radius: 3px;
 	}
@@ -70,11 +70,11 @@
 
 	&:hover,
 	&:focus-visible {
-		color: var(--mantine-color-purple);
+		color: var(--fs-action);
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mantine-color-purple);
+		outline: var(--fs-focus-ring);
 		outline-offset: 3px;
 		border-radius: 3px;
 	}
