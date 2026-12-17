@@ -19,6 +19,7 @@ import {
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
 	getRegistrySourcePreviewFamily,
+	specimenSettings,
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import { rememberPreview } from '@/utils/preview-handoff';
@@ -227,18 +228,21 @@ const PreviewCanvas = observer(() => {
 		sampleLanguage?.direction ?? model.registry.primaryDirection ?? 'ltr';
 	const previewLanguage = getPreviewLanguageTag(sampleLanguage);
 	const hasNamedLigatures = usesNameLigatures(model.registry);
-	const featureSettings = [
-		...featureTags.map((tag) => `"${tag}" ${featureValues[tag] ? 1 : 0}`),
-		...(hasNamedLigatures && !featureTags.includes('liga') ? ['"liga" 1'] : []),
-	].join(', ');
+	const features = Object.fromEntries(
+		featureTags.map((tag) => [tag, Boolean(featureValues[tag])]),
+	);
+	if (hasNamedLigatures && !featureTags.includes('liga')) {
+		features.liga = true;
+	}
 	const variationAxes =
 		activeSource?.type === 'variable' &&
 		activeSource.axes.some((axis) => axis.tag === 'ital')
 			? { ...axisValues, ital: Number(typography.italic) }
 			: axisValues;
-	const variationSettings = Object.entries(variationAxes)
-		.map(([axis, value]) => `"${axis}" ${value}`)
-		.join(', ');
+	const {
+		fontVariationSettings: variationSettings,
+		fontFeatureSettings: featureSettings,
+	} = specimenSettings(variationAxes, features);
 	const previewStyle = {
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
