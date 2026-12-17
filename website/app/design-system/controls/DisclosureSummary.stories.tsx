@@ -7,6 +7,15 @@ const meta = {
 	title: 'Disclosure/Disclosure summary',
 	id: 'controls-disclosuresummary',
 
+	tags: ['autodocs'],
+	parameters: {
+		docs: {
+			description: {
+				component:
+					'Place the summary first inside native details. Name the content it reveals and keep other buttons outside the summary. Press Enter or Space to toggle it.',
+			},
+		},
+	},
 	component: DisclosureSummary,
 	args: { children: 'Font details' },
 } satisfies Meta<typeof DisclosureSummary>;

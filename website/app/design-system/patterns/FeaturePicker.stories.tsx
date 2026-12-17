@@ -1,39 +1,48 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
 import { FeaturePicker } from './FeaturePicker';
 
-function Picker() {
-	const [search, setSearch] = useState('');
-	const [values, setValues] = useState<Record<string, boolean>>({
-		pnum: true,
-	});
-	return (
-		<FeaturePicker
-			tags={[
-				'lnum',
-				'onum',
-				'tnum',
-				'pnum',
-				'subs',
-				'sups',
-				'liga',
-				'kern',
-				'smcp',
-			]}
-			values={values}
-			onChange={setValues}
-			search={search}
-			onSearch={setSearch}
-		/>
-	);
-}
-const meta = {
+const meta: Meta<typeof FeaturePicker> = {
 	title: 'Feature picker',
 	id: 'patterns-featurepicker',
-	component: Picker,
-} satisfies Meta<typeof Picker>;
+	tags: ['autodocs'],
+	parameters: {
+		docs: {
+			description: {
+				component:
+					'Use the picker when users need to find and combine OpenType features. Search appears above eight tags. Choosing tabular numerals clears proportional numerals. Use the feature list when the caller manages filtering and conflicts.',
+			},
+		},
+	},
+	component: FeaturePicker,
+	args: {
+		tags: [
+			'lnum',
+			'onum',
+			'tnum',
+			'pnum',
+			'subs',
+			'sups',
+			'liga',
+			'kern',
+			'smcp',
+		],
+		search: '',
+		values: { pnum: true },
+	},
+	render: function Picker(args) {
+		const [, update] = useArgs();
+		return (
+			<FeaturePicker
+				{...args}
+				onChange={(values) => update({ values })}
+				onSearch={(search) => update({ search })}
+			/>
+		);
+	},
+};
 export default meta;
 export const Numerals: StoryObj<typeof meta> = {
 	play: async ({ canvas, userEvent }) => {

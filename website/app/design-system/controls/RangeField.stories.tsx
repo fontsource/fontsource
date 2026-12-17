@@ -11,7 +11,7 @@ const meta = {
 		docs: {
 			description: {
 				component:
-					'Use editor for family typography, compact for specimen and export controls, and inline for the browse toolbar. The feature supplies units, limits and valid steps. Use fixed for a single valid value and disabled for a temporarily unavailable control.',
+					'Use editor for family typography, compact for specimen and export controls, and inline for the browse toolbar. The feature supplies units, limits and valid steps. Use fixed for a single valid value and disabled for a temporarily unavailable control. [Compare sliders](?path=/story/comparisons-sliders--all-sliders).',
 			},
 		},
 	},

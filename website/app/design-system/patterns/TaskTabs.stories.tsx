@@ -8,6 +8,16 @@ const meta = {
 	title: 'Task tabs',
 	id: 'patterns-tasktabs',
 
+	tags: ['autodocs'],
+	parameters: {
+		controls: { include: ['label', 'descriptions'] },
+		docs: {
+			description: {
+				component:
+					'Switch between downloading files and setting up a project. Match each tab value to a panel in the same Tabs container and label the tab list. Use a segmented field for a setting within one panel.',
+			},
+		},
+	},
 	component: TaskTabs,
 	args: { files: 'files', setup: 'setup', label: 'Font output' },
 	decorators: [
