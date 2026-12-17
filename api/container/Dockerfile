@@ -17,7 +17,7 @@ COPY website/package.json ./website/package.json
 
 FROM workspace AS build
 
-RUN pnpm install --frozen-lockfile
+RUN pnpm --filter 'api...' install --frozen-lockfile
 
 COPY tsconfig.json ./
 COPY api ./api
