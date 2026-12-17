@@ -101,6 +101,15 @@ export const FamilyIdentity = ({
 			<div className={classes.titleFrame}>
 				{source && previewFamily ? (
 					<>
+						{source.previewUrl?.startsWith('/v1/registry/sources/') && (
+							<link
+								rel="preload"
+								as="font"
+								type="font/woff2"
+								crossOrigin="anonymous"
+								href={`https://api.fontsource.org${source.previewUrl}`}
+							/>
+						)}
 						<style>{getRegistrySourcePreviewCSS(source, previewFamily)}</style>
 						<FontSkeleton
 							name="font-detail-compact-title"

@@ -1,4 +1,6 @@
+import sourceCodeProLatinURL from '@fontsource-variable/source-code-pro/files/source-code-pro-latin-wght-normal.woff2?url';
 import type {
+	LinksFunction,
 	LoaderFunctionArgs,
 	MetaFunction,
 	ShouldRevalidateFunctionArgs,
@@ -11,6 +13,16 @@ import { FamilyUse } from '@/components/font-page/FamilyUse';
 import { cacheHeaders } from '@/utils/cache';
 import { loadFontUsePage } from '@/utils/font-page.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
+
+export const links: LinksFunction = () => [
+	{
+		rel: 'preload',
+		as: 'font',
+		type: 'font/woff2',
+		crossOrigin: 'anonymous',
+		href: sourceCodeProLatinURL,
+	},
+];
 
 export const loader = async ({ params, request, url }: LoaderFunctionArgs) => {
 	const { id } = params;
