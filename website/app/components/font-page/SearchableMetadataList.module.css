@@ -104,12 +104,6 @@
 	}
 }
 
-.empty {
-	margin: 10px 0 0 !important;
-	color: light-dark(#52617a, #aeb9cc);
-	font-size: 13px !important;
-}
-
 @media (--lt-sm) {
 	.list,
 	.languageList {
