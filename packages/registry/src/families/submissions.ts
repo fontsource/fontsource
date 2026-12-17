@@ -36,11 +36,6 @@ export async function inspectSources(
 	read: (path: string) => Uint8Array | Promise<Uint8Array>,
 ) {
 	const directory = `sources/${metadata.id}`;
-	for (const path of paths) {
-		if (!/\.(?:otf|ttf)$/i.test(path)) {
-			throw new Error(`${directory}/${path} must be a TTF or OTF source`);
-		}
-	}
 	const remaining = new Set(paths);
 	for (const { path } of metadata.sourceFiles) {
 		if (!remaining.delete(path)) {

@@ -1,15 +1,16 @@
 import { readdir, rm } from 'node:fs/promises';
-import { join, posix } from 'node:path';
+import { join } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as hex from '@ayuhito/unicode-set/hex';
 
+import { assertScalars } from '../families/coverage.ts';
 import {
 	type SubsetDefinition,
 	subsetDefinitionSchema,
 } from '../families/schema.ts';
 import type { GitSnapshot } from '../git.ts';
-import { compareStrings, pathExists, sha256, writeJson } from '../shared.ts';
+import { compareStrings, sha256, writeJson } from '../shared.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';
 
 interface SlicingStrategyProto {
@@ -21,22 +22,9 @@ const slicingStrategyProto = loadProtoType(
 	'SlicingStrategy',
 );
 
-const surrogates = UnicodeSet.range(0xd800, 0xdfff);
-
-export function scalarSet(points: Iterable<number>) {
-	const coverage = new UnicodeSet(points);
-	if (!coverage.isDisjointFrom(surrogates)) {
-		throw new Error('Invalid Unicode scalar: surrogate');
-	}
-	return coverage;
-}
-
 export const parseNam = (source: string): UnicodeSet => {
 	const codepoints: number[] = [];
-	for (const [index, rawLine] of source
-		.replaceAll('\r\n', '\n')
-		.split('\n')
-		.entries()) {
+	for (const [index, rawLine] of source.split('\n').entries()) {
 		const line = rawLine.trim();
 		if (!line || line.startsWith('#')) {
 			continue;
@@ -47,7 +35,7 @@ export const parseNam = (source: string): UnicodeSet => {
 		}
 		codepoints.push(Number.parseInt(match[1], 16));
 	}
-	return scalarSet(codepoints);
+	return assertScalars(new UnicodeSet(codepoints), 'NAM');
 };
 
 export const parseSlices = (source: string): UnicodeSet[] => {
@@ -58,30 +46,9 @@ export const parseSlices = (source: string): UnicodeSet[] => {
 	// Google stores the lowest-priority slice first; delivery order is reversed.
 	return strategy.subsets
 		.reverse()
-		.map(({ codepoints }) => scalarSet(codepoints));
-};
-
-const buildSubsetDefinition = (
-	snapshot: GitSnapshot,
-	path: string,
-	contents: Buffer,
-	coverage: UnicodeSet,
-	slices?: UnicodeSet[],
-): SubsetDefinition => {
-	const lastChanged = snapshot.lastChanged(path);
-	return subsetDefinitionSchema.parse({
-		ranges: hex.formatRanges(coverage),
-		slices: slices?.map((slice, index) => ({
-			id: String(index + 1),
-			ranges: hex.formatRanges(slice),
-		})),
-		source: {
-			upstream: 'namFiles',
-			revision: lastChanged.revision,
-			path,
-			sha256: sha256(contents),
-		},
-	});
+		.map(({ codepoints }) =>
+			assertScalars(new UnicodeSet(codepoints), 'NAM slice'),
+		);
 };
 
 export const generateNam = async (
@@ -91,66 +58,46 @@ export const generateNam = async (
 ): Promise<string[]> => {
 	const definitions = new Map(supplemental);
 
-	for (const path of snapshot.paths.filter((path) =>
-		/^Lib\/gfsubsets\/data\/[^/]+_unique-glyphs\.nam$/.test(path),
-	)) {
-		const filename = posix.basename(path);
-		const id = filename
-			.replace(/_unique-glyphs\.nam$/, '')
-			.replaceAll('_', '-');
+	for (const path of snapshot.paths) {
+		const nam = /^Lib\/gfsubsets\/data\/([^/]+)_unique-glyphs\.nam$/.exec(path);
+		const sliced = /^slices\/([^/]+)_default\.txt$/.exec(path);
+		const name = nam?.[1] ?? sliced?.[1];
+		if (!name) {
+			continue;
+		}
+		const id = name.replaceAll('_', '-') + (sliced ? '-web' : '');
 		const contents = snapshot.read(path);
-		definitions.set(
-			id,
-			buildSubsetDefinition(
-				snapshot,
+		const text = contents.toString('utf8');
+		const slices = sliced ? parseSlices(text) : undefined;
+		const coverage = slices ? UnicodeSet.unionAll(slices) : parseNam(text);
+		definitions.set(id, {
+			ranges: hex.formatRanges(coverage),
+			slices: slices?.map((slice, index) => ({
+				id: String(index + 1),
+				ranges: hex.formatRanges(slice),
+			})),
+			source: subsetDefinitionSchema.shape.source.parse({
+				upstream: 'namFiles',
+				revision: snapshot.lastChanged(path).revision,
 				path,
-				contents,
-				parseNam(contents.toString('utf8')),
-			),
-		);
-	}
-
-	for (const path of snapshot.paths.filter((path) =>
-		/^slices\/[^/]+_default\.txt$/.test(path),
-	)) {
-		const filename = posix.basename(path);
-		const baseId = filename.replace(/_default\.txt$/, '').replaceAll('_', '-');
-		const id = `${baseId}-web`;
-		const contents = snapshot.read(path);
-		const slices = parseSlices(contents.toString('utf8'));
-
-		definitions.set(
-			id,
-			buildSubsetDefinition(
-				snapshot,
-				path,
-				contents,
-				UnicodeSet.unionAll(slices),
-				slices,
-			),
-		);
+				sha256: sha256(contents),
+			}),
+		});
 	}
 
 	if (definitions.size === 0) {
 		throw new Error('No NAM definitions found');
 	}
-	for (const [id, value] of Array.from(definitions).toSorted(
-		([left], [right]) => compareStrings(left, right),
-	)) {
-		await writeJson(join(root, 'subsets', `${id}.json`), value);
+	const subsetDirectory = join(root, 'subsets');
+	const ids = [...definitions.keys()].sort(compareStrings);
+	for (const id of ids) {
+		await writeJson(join(subsetDirectory, `${id}.json`), definitions.get(id));
 	}
 
-	const subsetDirectory = join(root, 'subsets');
-	if (await pathExists(subsetDirectory)) {
-		for (const filename of await readdir(subsetDirectory)) {
-			if (
-				filename.endsWith('.json') &&
-				!definitions.has(filename.slice(0, -5))
-			) {
-				await rm(join(subsetDirectory, filename));
-			}
+	for (const filename of await readdir(subsetDirectory)) {
+		if (filename.endsWith('.json') && !definitions.has(filename.slice(0, -5))) {
+			await rm(join(subsetDirectory, filename));
 		}
 	}
-
-	return Array.from(definitions.keys()).toSorted(compareStrings);
+	return ids;
 };

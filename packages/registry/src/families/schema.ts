@@ -1,3 +1,4 @@
+import type { HexRange } from '@ayuhito/unicode-set/hex';
 import { z } from 'zod';
 
 // Zod is the single schema source for committed registry data.
@@ -308,17 +309,19 @@ export const familyDistributionSchema = z
 		message: 'must declare static or variable packages',
 	});
 
-const rangeSchema = z.tuple([
+const rangeSchema: z.ZodType<HexRange> = z.tuple([
 	z.string().regex(/^[0-9A-F]+$/),
 	z.string().regex(/^[0-9A-F]+$/),
 ]);
+
+export const sliceIdSchema = z.string().regex(/^[1-9]\d*$/);
 
 export const subsetDefinitionSchema = z.strictObject({
 	ranges: z.array(rangeSchema),
 	slices: z
 		.array(
 			z.strictObject({
-				id: z.string().regex(/^[1-9]\d*$/),
+				id: sliceIdSchema,
 				ranges: z.array(rangeSchema),
 			}),
 		)

@@ -5,13 +5,10 @@ import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import * as hex from '@ayuhito/unicode-set/hex';
 
-import {
-	type SubsetDefinition,
-	subsetDefinitionSchema,
-} from '../families/schema.ts';
+import { assertScalars } from '../families/coverage.ts';
+import { type SubsetDefinition, sliceIdSchema } from '../families/schema.ts';
 import { pathExists, sha256 } from '../shared.ts';
 import { parseGoogleFamily } from './google/metadata.ts';
-import { scalarSet } from './nam.ts';
 
 const cssUrl = (family: string) =>
 	`https://fonts.googleapis.com/css2?${new URLSearchParams({ family: `${family}:wght@400`, display: 'swap' })}`;
@@ -21,7 +18,7 @@ function parseRanges(value: string) {
 	if (!value.trim() || value.includes('?')) {
 		throw new Error(`Invalid Google CSS range: ${value}`);
 	}
-	return scalarSet(css.parse(value.replaceAll(/\s+/gu, ' ')));
+	return assertScalars(css.parse(value.replaceAll(/\s+/gu, ' ')), 'Google CSS');
 }
 
 // Numbered faces in a mixed emoji family are the emoji slices. CJK also uses
@@ -55,12 +52,12 @@ const parseEmojiCSS = (stylesheet: string, family: string) => {
 		throw new Error(`No numbered emoji faces for ${family}`);
 	}
 
-	const web = subsetDefinitionSchema.parse({
+	const web: SubsetDefinition = {
 		ranges: hex.formatRanges(UnicodeSet.unionAll(groups.values())),
 		slices: [...groups]
 			.sort(([a], [b]) => a - b)
 			.map(([id, points]) => ({
-				id: String(id),
+				id: sliceIdSchema.parse(String(id)),
 				ranges: hex.formatRanges(points),
 			})),
 		source: {
@@ -68,7 +65,7 @@ const parseEmojiCSS = (stylesheet: string, family: string) => {
 			url: cssUrl(family),
 			sha256: sha256(stylesheet),
 		},
-	});
+	};
 	return {
 		web,
 		named: { source: web.source, ranges: web.ranges },

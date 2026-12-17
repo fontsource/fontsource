@@ -11,14 +11,12 @@ import {
 	listSubsetIds,
 	registryData,
 } from '../data.ts';
+import { canonicalJson, normalizeText, pathExists, sha256 } from '../shared.ts';
 import {
-	canonicalJson,
-	compareStrings,
-	normalizeText,
-	pathExists,
-	sha256,
-} from '../shared.ts';
-import { assertSampleCoverage, sampleCodepoints } from './coverage.ts';
+	assertSampleCoverage,
+	assertScalars,
+	sampleCodepoints,
+} from './coverage.ts';
 import {
 	resolveDistributionSources,
 	selectPreviewSubset,
@@ -54,18 +52,17 @@ const parseFamilyKey = (
 	return { provider: familyProviderSchema.parse(provider), id };
 };
 
-const assertSortedUnique = <Value>(
-	values: readonly Value[],
-	key: (value: Value) => string,
+function assertSortedUnique(
+	keys: readonly string[] | readonly number[],
 	context: string,
-): void => {
-	const keys = values.map(key);
-	deepStrictEqual(
-		keys,
-		Array.from(new Set(keys)).toSorted(compareStrings),
-		`${context} must be sorted and unique`,
-	);
-};
+) {
+	for (let index = 1; index < keys.length; index++) {
+		assert(
+			keys[index - 1] < keys[index],
+			`${context} must be sorted and unique`,
+		);
+	}
+}
 
 const validateCanonicalJson = async <Schema extends z.ZodType>(
 	path: string,
@@ -87,8 +84,6 @@ const validateRanges = (
 		ranges.map(([first, last = first]) => {
 			const start = Number.parseInt(first, 16);
 			const end = Number.parseInt(last, 16);
-			assert(start <= end, `${context} contains a reversed range`);
-			assert(end <= 0x10ffff, `${context} exceeds Unicode`);
 			assert(
 				start > previousEnd + 1,
 				`${context} ranges must be sorted, disjoint, and minimal`,
@@ -112,16 +107,12 @@ const validateFamily = async (
 		join(directory, 'family.json'),
 		familySchema,
 	);
-	assertSortedUnique(
-		family.classifications,
-		(value) => value,
-		`${id} classifications`,
-	);
-	assertSortedUnique(family.tags, (value) => value, `${id} tags`);
+	assertSortedUnique(family.classifications, `${id} classifications`);
+	assertSortedUnique(family.tags, `${id} tags`);
 	for (const tag of family.tags) {
 		assert(taxonomy.tags[tag], `${id} references unknown tag ${tag}`);
 	}
-	assertSortedUnique(family.languages, (value) => value, `${id} languages`);
+	assertSortedUnique(family.languages, `${id} languages`);
 	for (const language of family.languages) {
 		assert(
 			languages[language],
@@ -138,10 +129,11 @@ const validateFamily = async (
 			`${id} primary language is not included in its languages`,
 		);
 	}
-	assertSortedUnique(family.sources, (file) => file.path, `${id} source files`);
-	const licensePath = join(directory, 'license.txt');
-	assert(await pathExists(licensePath), `${id} is missing license.txt`);
-	const licenseText = await readFile(licensePath, 'utf8');
+	assertSortedUnique(
+		family.sources.map((file) => file.path),
+		`${id} source files`,
+	);
+	const licenseText = await readFile(join(directory, 'license.txt'), 'utf8');
 	assert(licenseText.trim(), `${id} license.txt is empty`);
 	strictEqual(
 		licenseText,
@@ -152,12 +144,11 @@ const validateFamily = async (
 	const sample = sampleCodepoints(family.sampleText);
 	for (const source of family.sources) {
 		const file = source.inspection;
+		assertSortedUnique(file.colorTables, `${source.path} color tables`);
 		assertSortedUnique(
-			file.colorTables,
-			(table) => table,
-			`${source.path} color tables`,
+			file.axes.map((axis) => axis.tag),
+			`${source.path} axes`,
 		);
-		assertSortedUnique(file.axes, (axis) => axis.tag, `${source.path} axes`);
 		const coverage = validateRanges(
 			file.unicodeRange.split(', ').map((range) => range.slice(2).split('-')),
 			source.path,
@@ -168,11 +159,7 @@ const validateFamily = async (
 			`${source.path} codepoint count does not match its Unicode range`,
 		);
 		for (const [table, features] of Object.entries(file.features)) {
-			assertSortedUnique(
-				features,
-				(feature) => feature,
-				`${source.path} ${table} features`,
-			);
+			assertSortedUnique(features, `${source.path} ${table} features`);
 		}
 		if (typeof file.weight !== 'number') {
 			assert(
@@ -203,35 +190,31 @@ const validateFamily = async (
 			family.classifications.includes('symbols'),
 			`${id} has icons but is not classified as symbols`,
 		);
+		assertSortedUnique(icons.inputModes, `${id} icon input modes`);
 		assertSortedUnique(
-			icons.inputModes,
-			(value) => value,
-			`${id} icon input modes`,
-		);
-		assertSortedUnique(
-			icons.icons,
-			(icon) => `${icon.name}\0${icon.codepoint.toString(16).padStart(6, '0')}`,
+			icons.icons.map(
+				(icon) =>
+					`${icon.name}\0${icon.codepoint.toString(16).padStart(6, '0')}`,
+			),
 			`${id} icons`,
 		);
 	}
 
-	const distributionPath = join(directory, 'distribution.json');
-	assert(
-		await pathExists(distributionPath),
-		`${id} is missing distribution.json`,
-	);
 	const distribution = await validateCanonicalJson(
-		distributionPath,
+		join(directory, 'distribution.json'),
 		familyDistributionSchema,
 	);
 	assertSortedUnique(
-		distribution.static ?? [],
-		(variant) => `${String(variant.weight).padStart(4, '0')}:${variant.style}`,
+		(distribution.static ?? []).map(
+			(variant) =>
+				`${String(variant.weight).padStart(4, '0')}:${variant.style}`,
+		),
 		`${id} static variants`,
 	);
 	assertSortedUnique(
-		distribution.variable ?? [],
-		(variant) => `${variant.axisKey.toLowerCase()}:${variant.style}`,
+		(distribution.variable ?? []).map(
+			(variant) => `${variant.axisKey.toLowerCase()}:${variant.style}`,
+		),
 		`${id} variable variants`,
 	);
 	if (distribution.characters !== 'all') {
@@ -241,8 +224,7 @@ const validateFamily = async (
 			subsets: publicSubsets,
 		} = distribution.characters;
 		assertSortedUnique(
-			publicSubsets,
-			(subset) => subset.id,
+			publicSubsets.map((subset) => subset.id),
 			`${id} public subsets`,
 		);
 		assert(
@@ -294,8 +276,6 @@ const validateFamily = async (
 	};
 };
 
-const surrogates = UnicodeSet.range(0xd800, 0xdfff);
-
 const validateSubset = async (
 	root: string,
 	id: string,
@@ -305,13 +285,12 @@ const validateSubset = async (
 		subsetDefinitionSchema,
 	);
 	const expected = validateRanges(definition.ranges, id);
-	assert(expected.isDisjointFrom(surrogates), `${id} contains a surrogate`);
+	assertScalars(expected, id);
 	if (!definition.slices) {
 		return definition;
 	}
 	assertSortedUnique(
-		definition.slices,
-		(slice) => String(Number(slice.id)).padStart(8, '0'),
+		definition.slices.map((slice) => String(Number(slice.id)).padStart(8, '0')),
 		`${id} slices`,
 	);
 	const slices = definition.slices.map((slice) =>
@@ -370,15 +349,9 @@ export const validateRegistry = async (root = registryData) => {
 		languageCatalogSchema,
 	);
 	for (const [id, language] of Object.entries(languages)) {
-		if (!language.requiredCodepoints) {
-			continue;
-		}
-		deepStrictEqual(
-			language.requiredCodepoints,
-			Array.from(new Set(language.requiredCodepoints)).toSorted(
-				(left, right) => left - right,
-			),
-			`${id} required codepoints must be sorted and unique`,
+		assertSortedUnique(
+			language.requiredCodepoints ?? [],
+			`${id} required codepoints`,
 		);
 	}
 	for (const tag of Object.keys(taxonomy.tags)) {
@@ -411,7 +384,7 @@ export const validateRegistry = async (root = registryData) => {
 	const familiesById = new Map(families.map((family) => [family.id, family]));
 	for (const [tag, ids] of Object.entries(familyTags)) {
 		assert(taxonomy.tags[tag], `Curated family tag ${tag} does not exist`);
-		assertSortedUnique(ids, (id) => id, `${tag} families`);
+		assertSortedUnique(ids, `${tag} families`);
 		for (const id of ids) {
 			assert(familiesById.has(id), `${tag} references missing family ${id}`);
 		}
