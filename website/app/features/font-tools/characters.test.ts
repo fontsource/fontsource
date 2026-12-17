@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as css from '@ayuhito/unicode-set/css';
 import {
 	createFontContext,
 	type FontContext,
@@ -10,7 +12,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { FamilyPreview } from '@/utils/preview-handoff';
 import { createRegistryCodepointMatcher } from '@/utils/registry';
-import { resolveCharacters } from './characters';
+import { nonVisible, resolveCharacters } from './characters';
 import {
 	characterSelectionError,
 	defaultOutput,
@@ -265,6 +267,16 @@ describe('font exports', () => {
 });
 
 describe('optimizer character selection', () => {
+	it('excludes exactly controls, format characters and separators from visible coverage', () => {
+		const excluded: number[] = [];
+		for (let point = 0; point <= 0x10ffff; point++) {
+			if (/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point))) {
+				excluded.push(point);
+			}
+		}
+		expect(css.format(nonVisible)).toBe(css.format(new UnicodeSet(excluded)));
+	});
+
 	it('combines selected character sets', async () => {
 		const codepoints = await resolveCharacters({
 			mode: 'subsets',

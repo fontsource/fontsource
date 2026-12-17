@@ -194,14 +194,6 @@ async function buildTarget(
 	};
 }
 
-function* visibleCharacters(points: UnicodeSet) {
-	for (const point of points) {
-		if (!/[\p{Cc}\p{Cf}\p{Z}]/u.test(String.fromCodePoint(point))) {
-			yield point;
-		}
-	}
-}
-
 function coverageNotice(file: File, missing: UnicodeSet, exact: boolean) {
 	const count = missing.size;
 	if (!count) {
@@ -236,7 +228,7 @@ export async function runPackageBuild(
 	)
 		? output.fixedWeight
 		: undefined;
-	const { resolveCharacters } = await import('./characters');
+	const { nonVisible, resolveCharacters } = await import('./characters');
 	const formats = (['woff2', 'woff'] as const).filter(
 		(format) => output.formats[format],
 	);
@@ -244,9 +236,7 @@ export async function runPackageBuild(
 	// Spacing and control characters still go into a valid subset, but a
 	// space shared with an unsupported script isn't a usable export.
 	const visible =
-		codepoints === 'all'
-			? undefined
-			: new UnicodeSet(visibleCharacters(codepoints));
+		codepoints === 'all' ? undefined : codepoints.difference(nonVisible);
 	const exact = output.characters.mode === 'text';
 	const resolver: UrlResolver = ({ source }) =>
 		webfontUrl(output.path, source.filename);
