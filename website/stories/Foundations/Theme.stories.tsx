@@ -1,54 +1,49 @@
-import {
-	ActionIcon,
-	Button,
-	Code,
-	Group,
-	Stack,
-	Text,
-	useMantineTheme,
-} from '@mantine/core';
+import { Code, Group, Stack, Text, useMantineTheme } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import {
-	IconCopy,
-	IconDownload,
-	IconPlus,
-	IconSearch,
-	IconX,
-} from '@tabler/icons-react';
 
-const meta = { parameters: { layout: 'padded' } } satisfies Meta;
+const meta = {
+	title: 'Foundations/Design tokens',
+	id: 'foundations-theme',
+	parameters: { layout: 'padded' },
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const tokens = [
-	'surface',
-	'ink',
-	'ink-soft',
-	'muted',
-	'accent',
-	'action',
-	'action-fill',
-	'danger',
-	'danger-fill',
-	'selection',
-	'track',
-	'line',
-	'strong-line',
-];
+const tokens = {
+	surface: 'Page and panel backgrounds',
+	ink: 'Headings and primary text',
+	'ink-soft': 'Secondary text',
+	muted: 'Hints and supporting details',
+	accent: 'Brand highlights',
+	action: 'Links and focus indicators',
+	'action-fill': 'Primary button backgrounds',
+	danger: 'Error messages',
+	'danger-fill': 'Destructive button backgrounds',
+	selection: 'Selected items',
+	track: 'Slider tracks',
+	line: 'Dividers and borders',
+	'strong-line': 'Emphasized borders',
+};
+
 export const Colors: Story = {
 	render: () => (
 		<Stack>
-			{tokens.map((token) => (
+			<Text>
+				Use semantic colors so the same component works in both themes. Switch
+				the toolbar theme to check the pairing.
+			</Text>
+			{Object.entries(tokens).map(([token, usage]) => (
 				<Group key={token}>
 					<div
 						style={{
-							width: 140,
-							height: 42,
+							width: 60,
+							height: 32,
 							background: `var(--fs-${token})`,
 							border: '1px solid var(--fs-line)',
 						}}
 					/>
 					<Code>--fs-{token}</Code>
+					<Text>{usage}</Text>
 				</Group>
 			))}
 		</Stack>
@@ -59,6 +54,10 @@ export const Typography: Story = {
 		const theme = useMantineTheme();
 		return (
 			<Stack>
+				<Text>
+					Use IBM Plex Sans for the interface and Source Code Pro for code.
+					Reserve the selected family for specimens.
+				</Text>
 				{Object.entries(theme.fontSizes).map(([name, size]) => (
 					<div key={name}>
 						<Code>
@@ -72,16 +71,23 @@ export const Typography: Story = {
 						Weight · 400 (Regular) · --fs-type-{size}
 					</Text>
 				))}
-				<Text ff="monospace">font-variation-settings: "wght" 450;</Text>
+				<Text ff="monospace" style={{ overflowWrap: 'anywhere' }}>
+					font-variation-settings: "wght" 450;
+				</Text>
 			</Stack>
 		);
 	},
 };
 export const Geometry: Story = {
+	name: 'Spacing and geometry',
 	render: function Geometry() {
 		const theme = useMantineTheme();
 		return (
 			<Stack gap="xl">
+				<Text>
+					Choose a spacing step before adding a custom gap. Use the viewport
+					toolbar to check both sides of a breakpoint, starting at 375 px.
+				</Text>
 				{(['spacing', 'radius', 'shadows', 'breakpoints'] as const).map(
 					(scale) => (
 						<div key={scale}>
@@ -119,29 +125,4 @@ export const Geometry: Story = {
 			</Stack>
 		);
 	},
-};
-export const IconsAndFocus: Story = {
-	render: () => (
-		<Stack align="start">
-			<Group>
-				{[IconCopy, IconDownload, IconSearch, IconPlus, IconX].map(
-					(Icon, i) => (
-						<ActionIcon
-							key={Icon.displayName}
-							aria-label={['Copy', 'Download', 'Search', 'Add', 'Close'][i]}
-							variant="subtle"
-						>
-							<Icon size={18} />
-						</ActionIcon>
-					),
-				)}
-			</Group>
-			<Group>
-				<Button>Download</Button>
-				<Button variant="light">Preview</Button>
-				<Button variant="default">Cancel</Button>
-				<Button disabled>Unavailable</Button>
-			</Group>
-		</Stack>
-	),
 };
