@@ -1,3 +1,5 @@
+import '@mantine/dropzone/styles.css';
+
 import { Dropzone } from '@mantine/dropzone';
 import { IconPlus, IconUpload } from '@tabler/icons-react';
 
