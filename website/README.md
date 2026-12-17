@@ -76,6 +76,22 @@ config. Storybook uses `react-docgen` for component props. The
 `@typescript/native` alias keeps `tsc` on TypeScript 7; update its version with
 the workspace TypeScript pin. See [the design guide](DESIGN.md) for visual decisions.
 
+### Storybook previews
+
+Connect the GitHub repository to a separate Cloudflare Pages project named
+`fontsource-storybook`. Use these settings for both production and previews:
+
+- Root directory: repository root (leave blank)
+- Build command: `pnpm build:storybook`
+- Output directory: `website/dist/storybook`
+- Build variables: `NODE_VERSION=26.15.0` and `PNPM_VERSION=12.29.0`, matching
+  `mise.toml`. No website secrets or Worker bindings are needed.
+
+Set `main` as the production branch and enable previews for all other branches.
+Add `storybook.fontsource.org` under **Custom domains** for the production build.
+For same-repository PRs, use the Pages check on GitHub to open the preview.
+The branch alias updates on each successful build. Fork PRs do not get previews.
+
 ## Error tracking
 
 Production builds report browser, React Router, hydration, and server errors to
