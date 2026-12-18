@@ -1,19 +1,36 @@
 import { useValue } from '@legendapp/state/react';
 import { Menu, TextInput, UnstyledButton } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
+import { Fragment } from 'react';
 
 import { IconCaret } from '@/components/icons';
 import { previewText } from '@/utils/preview-text';
 import type { SearchState } from './observables';
 import classes from './PreviewTextInput.module.css';
 
-const samples = [
-	{ text: previewText.language.fallback },
-	{ text: 'The quick brown fox jumps over the lazy dog.' },
-	{ text: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', label: 'Uppercase alphabet' },
-	{ text: 'abcdefghijklmnopqrstuvwxyz', label: 'Lowercase alphabet' },
-	{ text: '0123456789', label: 'Numbers' },
-	{ text: "!@#$%^&*()_+-=[]{}|;':,./<>?", label: 'Symbols' },
+const samples: {
+	heading: string;
+	values: { text: string; label?: string }[];
+}[] = [
+	{
+		heading: 'Sentences',
+		values: [
+			{ text: previewText.language.fallback },
+			{ text: 'The quick brown fox jumps over the lazy dog.' },
+		],
+	},
+	{
+		heading: 'Alphabets',
+		values: [
+			{ text: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', label: 'Uppercase alphabet' },
+			{ text: 'abcdefghijklmnopqrstuvwxyz', label: 'Lowercase alphabet' },
+		],
+	},
+	{ heading: 'Numbers', values: [{ text: '0123456789', label: 'Numbers' }] },
+	{
+		heading: 'Symbols',
+		values: [{ text: "!@#$%^&*()_+-=[]{}|;':,./<>?", label: 'Symbols' }],
+	},
 ];
 
 export function PreviewTextInput({ state$ }: { state$: SearchState }) {
@@ -57,16 +74,20 @@ export function PreviewTextInput({ state$ }: { state$: SearchState }) {
 						<Menu.RadioItem closeMenuOnClick value="">
 							Default
 						</Menu.RadioItem>
-						<Menu.Divider />
-						{samples.map(({ text, label }) => (
-							<Menu.RadioItem
-								key={text}
-								value={text}
-								closeMenuOnClick
-								aria-label={label && `${label}: ${text}`}
-							>
-								{text}
-							</Menu.RadioItem>
+						{samples.map(({ heading, values }) => (
+							<Fragment key={heading}>
+								<Menu.Label>{heading}</Menu.Label>
+								{values.map(({ text, label }) => (
+									<Menu.RadioItem
+										key={text}
+										value={text}
+										closeMenuOnClick
+										aria-label={label && `${label}: ${text}`}
+									>
+										{text}
+									</Menu.RadioItem>
+								))}
+							</Fragment>
 						))}
 					</Menu.RadioGroup>
 				</Menu.Dropdown>
