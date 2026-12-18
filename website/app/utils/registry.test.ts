@@ -224,7 +224,7 @@ describe('registry preview language', () => {
 		]);
 	});
 
-	it('keeps handoff labels and only removes unusable samples for a single source', () => {
+	it('keeps handoff labels and alternate-only specimens, including on older snapshots', () => {
 		const handoff = {
 			id: 'ar_Arab',
 			language: 'ar',
@@ -250,6 +250,13 @@ describe('registry preview language', () => {
 			supported,
 		]);
 		expect(previewLanguages(catalog, font, capabilities)).toEqual(catalog);
+		expect(previewLanguages(catalog, font, capabilities, '')).toEqual([
+			handoff,
+			supported,
+		]);
+		expect(
+			previewLanguages(catalog, font, capabilities, 'U+30A0-30FF,U+8A9E'),
+		).toEqual([handoff, supported, languages[0]]);
 		expect(
 			getSupportedRegistryPreviewText(
 				{ ...single, defSubset: 'latin', sampleText: supported.sampleText },

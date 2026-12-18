@@ -6,10 +6,14 @@ import { boneyardPlugin } from 'boneyard-js/vite';
 import mdx from 'fumadocs-mdx/vite';
 import { defineConfig } from 'vite';
 
+import { previewCoverage } from './scripts/preview-coverage.ts';
 import * as MdxConfig from './source.config.ts';
 import shared from './vite.shared.ts';
 
 export default defineConfig({
+	environments: {
+		ssr: { define: { __PREVIEW_COVERAGE__: previewCoverage() } },
+	},
 	build: {
 		cssMinify: 'lightningcss',
 		minify: true,
