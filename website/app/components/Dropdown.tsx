@@ -5,6 +5,7 @@ import {
 	Group,
 	rem,
 	UnstyledButton,
+	useComboboxContext,
 	useVirtualizedCombobox,
 } from '@mantine/core';
 import {
@@ -47,6 +48,45 @@ interface DropdownProps {
 	search?: (query: string) => void;
 }
 
+function DropdownTrigger({
+	label,
+	ariaLabel,
+	w,
+	noBorder,
+	disabled,
+	hasSearch = false,
+}: Pick<DropdownProps, 'label' | 'ariaLabel' | 'w' | 'noBorder'> & {
+	disabled: boolean;
+	hasSearch?: boolean;
+}) {
+	const { store } = useComboboxContext();
+	return (
+		<Combobox.Target
+			targetType="button"
+			withAriaAttributes={!hasSearch}
+			withExpandedAttribute
+		>
+			<UnstyledButton
+				type="button"
+				aria-label={ariaLabel ?? label}
+				aria-expanded={store.dropdownOpened}
+				className={classes.input}
+				w={w ?? rem(250)}
+				data-no-border={noBorder}
+				disabled={disabled}
+				onClick={() => store.toggleDropdown()}
+				onKeyDown={(event) => {
+					if (event.key === 'Tab') {
+						store.closeDropdown('keyboard');
+					}
+				}}
+			>
+				<span className={classes.label}>{label}</span>
+				<IconCaret className={classes.caret} aria-hidden="true" />
+			</UnstyledButton>
+		</Combobox.Target>
+	);
+}
 const DropdownSimple = memo(function DropdownSimple({
 	label,
 	ariaLabel,
@@ -87,19 +127,13 @@ const DropdownSimple = memo(function DropdownSimple({
 				}
 			}}
 		>
-			<ComboboxPopover.Target>
-				<UnstyledButton
-					type="button"
-					aria-label={ariaLabel ?? label}
-					className={classes.input}
-					w={w ?? rem(250)}
-					data-no-border={noBorder}
-					disabled={items.length === 0}
-				>
-					<span className={classes.label}>{label}</span>
-					<IconCaret className={classes.caret} aria-hidden="true" />
-				</UnstyledButton>
-			</ComboboxPopover.Target>
+			<DropdownTrigger
+				label={label}
+				ariaLabel={ariaLabel}
+				w={w}
+				noBorder={noBorder}
+				disabled={items.length === 0}
+			/>
 		</ComboboxPopover>
 	);
 });
@@ -249,22 +283,32 @@ const DropdownList = ({
 			resetSelectionOnOptionHover={false}
 			onOptionSubmit={submit}
 		>
-			<Combobox.Target targetType="button" withAriaAttributes={!search}>
-				<UnstyledButton
-					type="button"
-					aria-label={ariaLabel ? `${ariaLabel}: ${label}` : label}
-					aria-expanded={combobox.dropdownOpened}
-					className={classes.input}
-					w={w ?? rem(250)}
-					data-no-border={noBorder}
-					disabled={items.length === 0 && !search}
-					onClick={() => combobox.toggleDropdown()}
-				>
-					<span className={classes.label}>{label}</span>
-					<IconCaret className={classes.caret} aria-hidden="true" />
-				</UnstyledButton>
-			</Combobox.Target>
-			<Combobox.Dropdown>
+			<DropdownTrigger
+				label={label}
+				ariaLabel={ariaLabel ? `${ariaLabel}: ${label}` : label}
+				w={w}
+				noBorder={noBorder}
+				disabled={items.length === 0 && !search}
+				hasSearch={!!search}
+			/>
+			<Combobox.Dropdown
+				onKeyDown={(event) => {
+					if (event.key !== 'Tab' || !search) {
+						return;
+					}
+					const fromSearch = event.target === combobox.searchRef.current;
+					// Tab between search and Browse normally in both directions.
+					if (browse && (event.shiftKey ? !fromSearch : fromSearch)) {
+						return;
+					}
+					// The menu is portaled. Resume native tab order from its trigger, not the end of the document.
+					combobox.closeDropdown();
+					combobox.targetRef.current?.focus();
+					if (event.shiftKey) {
+						event.preventDefault();
+					}
+				}}
+			>
 				{search && (
 					<Combobox.Search
 						value={searchQuery}

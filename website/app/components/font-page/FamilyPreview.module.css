@@ -120,11 +120,6 @@
 	background: var(--preview-surface);
 }
 
-.alignmentControl:has(button:focus-visible) {
-	outline: var(--fs-focus-ring);
-	outline-offset: 2px;
-}
-
 .toolbarActions {
 	min-width: 0;
 	display: flex;
@@ -222,7 +217,8 @@
 .alignmentControl button:focus-visible {
 	position: relative;
 	z-index: 1;
-	outline: 0;
+	outline: var(--fs-focus-ring);
+	outline-offset: -3px;
 }
 
 .adjustButton:focus-visible {

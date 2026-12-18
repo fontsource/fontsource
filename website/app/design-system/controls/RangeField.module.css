@@ -75,10 +75,9 @@
 }
 
 .numberInput:focus-visible {
-	border-color: var(--fs-accent);
-	background: var(--fs-surface);
+	border-color: var(--fs-strong-line);
 	outline: var(--fs-focus-ring);
-	outline-offset: 1px;
+	outline-offset: 2px;
 }
 
 .controlDescription {

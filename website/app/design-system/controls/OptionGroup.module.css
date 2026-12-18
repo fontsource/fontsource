@@ -48,6 +48,10 @@
 		&:has(input:focus-visible) {
 			outline: var(--fs-focus-ring);
 			outline-offset: -2px;
+
+			input:focus-visible {
+				outline: none;
+			}
 		}
 
 		&:has(input:disabled) label {
@@ -168,7 +172,7 @@
 }
 
 .chips input:focus-visible {
-	outline: 2px solid var(--fs-accent);
+	outline: var(--fs-focus-ring);
 	outline-offset: 2px;
 }
 

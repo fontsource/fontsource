@@ -1,8 +1,8 @@
-import { TextInput } from '@mantine/core';
 import { useFocusWithin } from '@mantine/hooks';
 import { useState } from 'react';
 
-import { IconSearch, SearchByAlgolia } from '@/components/icons';
+import { SearchByAlgolia } from '@/components/icons';
+import { SearchField } from '@/design-system/controls/SearchField';
 import { MAX_SEARCH_QUERY_LENGTH } from '@/utils/search';
 import classes from './SearchTextInput.module.css';
 
@@ -16,9 +16,9 @@ const SearchBar = ({
 	const { ref, focused } = useFocusWithin();
 	const [inputValue, setInputValue] = useState(query);
 
-	const onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-		setInputValue(event.currentTarget.value);
-		onSearch(event.currentTarget.value);
+	const onChange = (value: string) => {
+		setInputValue(value);
+		onSearch(value);
 	};
 
 	// Track when the InstantSearch query changes to synchronize it with
@@ -30,32 +30,20 @@ const SearchBar = ({
 	}
 
 	return (
-		<TextInput
-			value={inputValue}
-			onChange={onChange}
-			placeholder="Search fonts"
-			aria-label="Search fonts"
-			variant="unstyled"
-			classNames={{
-				wrapper: classes.wrapper,
-				input: classes.input,
-			}}
-			autoComplete="off"
-			autoCorrect="off"
-			spellCheck={false}
-			maxLength={MAX_SEARCH_QUERY_LENGTH}
-			ref={ref}
-			leftSection={
-				<IconSearch
-					aria-hidden="true"
-					className={classes.left}
-					data-active={focused}
-				/>
-			}
-			leftSectionWidth={60}
-			rightSection={<SearchByAlgolia height={14} />}
-			rightSectionWidth={100}
-		/>
+		<div className={classes.wrapper}>
+			<SearchField
+				ref={ref}
+				className={classes.field}
+				value={inputValue}
+				onChange={onChange}
+				label="Search fonts"
+				placeholder="Search fonts"
+				autoCorrect="off"
+				spellCheck={false}
+				maxLength={MAX_SEARCH_QUERY_LENGTH}
+			/>
+			<SearchByAlgolia height={14} role="img" aria-label="Algolia" />
+		</div>
 	);
 };
 
