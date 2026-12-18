@@ -13,11 +13,19 @@ import { historicalSubsets, replacementSubset } from './v5-imports.ts';
 // Splitting name ligatures, emoji sequences or math layout across faces
 // breaks shaping, even if the union of codepoints is unchanged.
 function indivisibleSubset({
+	symbols,
 	id,
 	provider,
 	classifications,
-}: Pick<RegistryFamilyDetail, 'id' | 'provider' | 'classifications'>) {
-	if (provider === 'google-icons') return 'icons';
+}: Pick<
+	RegistryFamilyDetail,
+	'id' | 'provider' | 'classifications' | 'symbols'
+>) {
+	if (
+		provider === 'google-icons' ||
+		symbols?.inputModes.includes('name-ligature')
+	)
+		return 'icons';
 	if (
 		['noto-color-emoji', 'noto-emoji', 'noto-color-emoji-compat-test'].includes(
 			id,
@@ -73,7 +81,7 @@ export const languageScript = (id: string) => id.slice(id.lastIndexOf('_') + 1);
 export function automaticSubsets(
 	family: Pick<
 		RegistryFamilyDetail,
-		'id' | 'provider' | 'classifications' | 'languages'
+		'id' | 'provider' | 'classifications' | 'symbols' | 'languages'
 	>,
 ) {
 	if (indivisibleSubset(family)) return new Set<string>();
@@ -97,7 +105,12 @@ export function automaticSubsets(
 export function planFamily(
 	family: Pick<
 		RegistryFamilyDetail,
-		'id' | 'family' | 'provider' | 'distribution' | 'classifications'
+		| 'id'
+		| 'family'
+		| 'provider'
+		| 'distribution'
+		| 'classifications'
+		| 'symbols'
 	> & {
 		sources: Array<
 			{ sha256: string } & (
@@ -230,3 +243,5 @@ export function compileFamily(
 		}),
 	});
 }
+
+export { withLegacyImports } from './v5-imports.ts';

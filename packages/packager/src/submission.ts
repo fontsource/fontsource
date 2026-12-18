@@ -6,12 +6,14 @@ import {
 	automaticSubsets,
 	compileFamily,
 	planFamily,
+	withLegacyImports,
 } from '@fontsource-utils/registry/family';
 import {
 	createLanguageMatcher,
 	inspectSources,
 	normalizeText,
 	parseSubmission,
+	submissionIcons,
 	submissionVariants,
 } from '@fontsource-utils/registry/submissions';
 
@@ -81,7 +83,17 @@ async function readSubmission(
 		return content;
 	});
 	const variants = submissionVariants(metadata, sources);
-	return { metadata, license, modified, variants, sources };
+	const symbols = (await readdir(root)).includes('icons.codepoints')
+		? {
+				inputModes: submissionIcons(
+					metadata,
+					sources,
+					await document('icons.codepoints'),
+				).inputModes,
+				catalogUrl: `/v1/registry/families/${id}/symbols`,
+			}
+		: undefined;
+	return { metadata, license, modified, variants, sources, symbols };
 }
 
 export function verifySubmission(directory: string) {
@@ -107,10 +119,11 @@ export function buildSubmission(directory: string, out: string) {
 	return stage(out, (temporary) =>
 		withFontContext(async (ctx) => {
 			const bytes = new Map<string, Uint8Array>();
-			const { metadata, license, modified, variants, sources } =
+			const { metadata, license, modified, variants, sources, symbols } =
 				await readSubmission(ctx, directory, bytes);
 			const family = {
 				id: metadata.id,
+				symbols,
 				family: metadata.family,
 				provider: 'fontsource',
 				classifications: metadata.classifications,
@@ -147,7 +160,17 @@ export function buildSubmission(directory: string, out: string) {
 				await writePackage(
 					join(temporary, kind, metadata.id),
 					family,
-					result,
+					symbols
+						? {
+								fonts: result.fonts,
+								faces: result.faces,
+								entrypoints: withLegacyImports(
+									metadata.id,
+									kind,
+									result.entrypoints,
+								),
+							}
+						: result,
 					variable,
 				);
 			}

@@ -1,12 +1,11 @@
 import { writeFile } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 
-import { UnicodeSet } from '@ayuhito/unicode-set';
-import * as css from '@ayuhito/unicode-set/css';
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
 
+import { parseIcons } from '../families/icons.ts';
 import {
-	type FamilyIcons,
+	type FamilySource,
 	familyIconsSchema,
 	familySchema,
 } from '../families/schema.ts';
@@ -121,34 +120,19 @@ const readIconCategories = (snapshot: GitSnapshot) => {
 const readIcons = (
 	snapshot: GitSnapshot,
 	path: string,
-): { manifest: FamilyIcons; modified: string } => {
+	source: FamilySource,
+) => {
 	const categoryCatalog = readIconCategories(snapshot);
 	const contents = snapshot.read(path);
-	const icons = contents
-		.toString('utf8')
-		.trim()
-		.split(/\r?\n/)
-		.map((line, index) => {
-			const match = line.match(/^(\S+)\s+([0-9a-fA-F]+)$/);
-			if (!match?.[1] || !match[2]) {
-				throw new Error(`${path}:${index + 1} is not a codepoint mapping`);
-			}
-			return {
-				name: match[1],
-				codepoint: Number.parseInt(match[2], 16),
-				categories: categoryCatalog.categories.get(match[1]),
-			};
-		})
-		.toSorted(
-			(left, right) =>
-				compareStrings(left.name, right.name) ||
-				left.codepoint - right.codepoint,
-		);
 	const changed = snapshot.lastChanged(path);
 	return {
 		manifest: familyIconsSchema.parse({
-			inputModes: ['codepoint', 'name-ligature'],
-			icons,
+			...parseIcons(
+				path,
+				contents.toString('utf8'),
+				[source],
+				categoryCatalog.categories,
+			),
 			categoriesSource: categoryCatalog.source,
 			source: {
 				revision: changed.revision,
@@ -180,6 +164,7 @@ const writeFamily = async (
 	const { manifest: icons, modified: iconsModified } = readIcons(
 		snapshot,
 		codepointsPath(definition.fontPath),
+		source,
 	);
 	const changed = snapshot.lastChanged(definition.fontPath);
 	const family = familySchema.parse({
@@ -205,14 +190,6 @@ const writeFamily = async (
 	const distribution = await syncDistribution(output, definition.id, family);
 	if (!distribution) {
 		return;
-	}
-	const missingCodepoints = new UnicodeSet(
-		icons.icons.map((icon) => icon.codepoint),
-	).difference(css.parse(source.inspection.unicodeRange));
-	if (missingCodepoints.size > 0) {
-		throw new Error(
-			`${definition.id} codepoint manifest references ${missingCodepoints.size} missing glyphs`,
-		);
 	}
 	await writeFamilyRecord(output, family, distribution);
 	await writeJson(join(output, 'icons.json'), icons);

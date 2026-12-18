@@ -288,6 +288,7 @@ const historical: Record<string, string[]> = {
 		'material-icons-round',
 		'material-icons-sharp',
 		'material-icons-two-tone',
+		'material-symbols',
 		'material-symbols-outlined',
 		'material-symbols-rounded',
 		'material-symbols-sharp',

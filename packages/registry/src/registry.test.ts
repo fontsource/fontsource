@@ -446,6 +446,7 @@ const createFontFilesRepository = async (): Promise<{
 			sourceFiles: [{ path: 'files/Symbols-Regular.ttf' }],
 		}),
 	);
+	await writeFixture(repository, 'sources/symbols/icons.codepoints', 'a 61\n');
 	await writeFixture(
 		repository,
 		'sources/symbols/license.txt',
@@ -704,6 +705,13 @@ describe('registry ingestion', () => {
 		);
 		expect(symbols).toMatchObject({ languages: [], primaryScript: 'Latn' });
 		expect(symbols).not.toHaveProperty('primaryLanguage');
+		expect(
+			await readJson(join(registry, 'families/fontsource/symbols/icons.json')),
+		).toMatchObject({
+			inputModes: ['codepoint', 'name-ligature'],
+			icons: [{ name: 'a', codepoint: 97 }],
+			source: { path: 'sources/symbols/icons.codepoints' },
+		});
 	});
 
 	it('retains a family only while competing sources cannot be resolved', async () => {
