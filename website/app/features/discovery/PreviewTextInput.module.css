@@ -7,6 +7,11 @@
 	border-inline: 1px solid var(--fs-line);
 	border-bottom: 1px solid var(--fs-line);
 
+	&:has(input:focus) {
+		border-bottom-color: var(--fs-action);
+		box-shadow: inset 0 -1px var(--fs-action);
+	}
+
 	@media (--lt-md) {
 		border-inline-end: none;
 	}
@@ -71,8 +76,7 @@
 	border-radius: var(--mantine-radius-sm);
 
 	&:focus-visible {
-		outline: var(--fs-focus-ring);
-		outline-offset: 2px;
+		outline: 2px solid transparent;
 	}
 
 	@media (pointer: coarse) {
