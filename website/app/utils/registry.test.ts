@@ -298,6 +298,60 @@ describe('registry preview language', () => {
 		).toBe('\uE001\uE002\uE003');
 	});
 
+	it('uses prose for Paragraph without changing which sources can show a language', () => {
+		const english = {
+			id: 'en_Latn',
+			name: 'English',
+			language: 'en',
+			script: 'Latn',
+			sampleText: { short: 'A', long: 'A longer phrase' },
+		};
+		const font = { ...family, defSubset: 'latin', languages: [english.id] };
+		const ascii = { ...capabilities, unicodeRange: 'U+0020-007E' };
+		const payload = previewLanguages([english], font, ascii, '');
+		const pangram = 'Sphinx of black quartz, judge my vow.';
+		expect(getSupportedRegistryPreviewText(font, 'short', payload, ascii)).toBe(
+			pangram,
+		);
+		expect(
+			previewLanguages([english], font, ascii, 'U+002C')[0].sampleText?.short,
+		).toBe('The North Wind and the Sun');
+		expect(
+			getSupportedRegistryPreviewText(font, 'long', payload, ascii),
+		).toContain('wrapped in a cloak.');
+		expect(previewLanguages([english], font, ascii, 'U+0065')).toEqual([
+			english,
+		]);
+	});
+
+	it('offers supplemental titles without changing the catalog recommendation', () => {
+		const bambara = {
+			id: 'bm_Nkoo',
+			language: 'bm',
+			script: 'Nkoo',
+			name: 'Bambara',
+		};
+		const nko = {
+			id: 'nqo_Nkoo',
+			language: 'nqo',
+			script: 'Nkoo',
+			name: 'N’Ko',
+			sampleText: { short: 'ߒߞߏ' },
+		};
+		const font = {
+			...family,
+			defSubset: 'nko',
+			primaryScript: 'Nkoo',
+			languages: [bambara.id, nko.id],
+		};
+		const source = { ...capabilities, unicodeRange: 'U+0000-07FF' };
+		const payload = previewLanguages([bambara, nko], font, source, '');
+		expect(payload[0].sampleText?.short).toBeTruthy();
+		expect(
+			getSupportedRegistryPreviewText(font, 'short', payload, source),
+		).toBe(nko.sampleText.short);
+	});
+
 	it('keeps the reviewed family sample authoritative', () => {
 		expect(
 			getSupportedRegistryPreviewText(

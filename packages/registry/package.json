@@ -30,6 +30,7 @@
 		"compare-google-web": "node scripts/compare-google-web.ts",
 		"generate": "node scripts/generate.ts",
 		"refresh-emoji": "node scripts/refresh-emoji.ts",
+		"refresh-specimens": "node scripts/refresh-specimens.ts",
 		"search": "node scripts/search.ts",
 		"validate": "node scripts/validate.ts",
 		"test": "pnpm --filter '@fontsource-utils/core' build && vitest run",
