@@ -19,7 +19,6 @@ import {
 	IconHeart,
 	IconPencil,
 	IconPlus,
-	IconSearch,
 	IconStackPush,
 	IconTrash,
 	IconX,
@@ -27,6 +26,7 @@ import {
 import { type SubmitEvent, useRef, useState } from 'react';
 
 import { IconAction } from '@/design-system/controls/IconAction';
+import { SearchField } from '@/design-system/controls/SearchField';
 import { useCurrentProjectStoreOptional } from '@/features/projects/CurrentProjectProvider';
 import classes from './CollectionManager.module.css';
 import menuClasses from './CollectionMenu.module.css';
@@ -272,12 +272,11 @@ const ManageCollectionsModal = ({
 							justify={showSearch ? 'space-between' : 'flex-end'}
 						>
 							{showSearch && (
-								<TextInput
-									aria-label="Search collections"
-									attributes={{ input: { dir: 'auto' } }}
+								<SearchField
+									label="Search collections"
+									dir="auto"
 									data-autofocus
-									leftSection={<IconSearch size={16} />}
-									onChange={(event) => setQuery(event.currentTarget.value)}
+									onChange={setQuery}
 									placeholder="Search collections"
 									ref={searchRef}
 									onFocus={() => setQuery(query ?? '')}

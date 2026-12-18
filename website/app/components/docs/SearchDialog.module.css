@@ -30,38 +30,7 @@
 }
 
 .search {
-	display: flex;
-	align-items: center;
-	gap: 12px;
 	margin: 8px;
-	padding: 14px;
-	border: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
-	border-radius: 6px;
-	background: light-dark(#fff, var(--mantine-color-background-5));
-	box-shadow: 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.04)) inset;
-	color: light-dark(#5d6880, #a9b3ca);
-	transition:
-		background-color 100ms ease,
-		border-color 100ms ease,
-		box-shadow 100ms ease,
-		color 100ms ease;
-
-	&:focus-within {
-		border-color: light-dark(rgba(98, 91, 248, 0.64), rgba(164, 160, 255, 0.68));
-		box-shadow:
-			0 0 0 3px light-dark(rgba(98, 91, 248, 0.12), rgba(98, 91, 248, 0.2)),
-			0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.04)) inset;
-		color: var(--fs-action);
-	}
-}
-
-.search input {
-	width: 100%;
-	border: 0;
-	outline: 0;
-	background: transparent;
-	color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
-	font: inherit;
 	font-size: 17px;
 }
 
@@ -107,61 +76,17 @@
 }
 
 .breadcrumbs,
-.empty,
-.error {
+.empty {
 	color: light-dark(#667086, #a9b3ca);
 	font-size: 13px;
 }
 
-.empty,
-.error {
+.empty {
 	margin: 0;
 	padding: 24px 14px;
 	border: 1px dashed light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
 	border-radius: 6px;
 	background: light-dark(rgba(245, 247, 249, 0.58), rgba(23, 33, 56, 0.36));
-}
-
-.error {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-
-	p {
-		margin: 0;
-	}
-
-	button {
-		flex: 0 0 auto;
-		min-height: 40px;
-		padding: 8px 12px;
-		border: 1px solid var(--mantine-color-purple);
-		border-radius: 5px;
-		background: transparent;
-		color: light-dark(#473ef6, #8f8aff);
-		font: inherit;
-		font-weight: 700;
-		cursor: pointer;
-
-		&:hover {
-			background: var(--mantine-color-purpleHover-0);
-		}
-
-		&:focus-visible {
-			outline: var(--fs-focus-ring);
-			outline-offset: 2px;
-		}
-	}
-
-	@media (--lt-sm) {
-		align-items: stretch;
-		flex-direction: column;
-
-		button {
-			min-height: var(--fs-target-size);
-		}
-	}
 }
 
 .content {

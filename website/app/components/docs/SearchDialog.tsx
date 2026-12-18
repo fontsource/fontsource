@@ -1,9 +1,10 @@
 import { Modal, VisuallyHidden } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { Skeleton } from '@/components/Skeleton';
+import { SearchField } from '@/design-system/controls/SearchField';
+import { Feedback } from '@/design-system/patterns/Feedback';
 import classes from './SearchDialog.module.css';
 
 interface SearchResult {
@@ -173,7 +174,7 @@ export function SearchDialogView({
 		<Modal
 			opened={open}
 			onClose={onClose}
-			aria-label="Search documentation"
+			attributes={{ content: { 'aria-label': 'Search documentation' } }}
 			withCloseButton={false}
 			closeOnClickOutside
 			size="min(720px, calc(100vw - 48px))"
@@ -190,40 +191,31 @@ export function SearchDialogView({
 				body: classes.body,
 			}}
 		>
-			<label className={classes.search} htmlFor={inputId}>
-				<IconSearch size={20} stroke={1.8} aria-hidden="true" />
-				<VisuallyHidden>Search documentation</VisuallyHidden>
-				<input
-					id={inputId}
-					data-autofocus
-					ref={inputRef}
-					type="search"
-					autoComplete="off"
-					aria-controls={resultsId}
-					aria-describedby={statusMessage ? statusId : undefined}
-					value={query}
-					onChange={(event) => {
-						onQuery(event.currentTarget.value);
-					}}
-					placeholder="Search documentation..."
-				/>
-			</label>
+			<SearchField
+				label="Search documentation"
+				className={classes.search}
+				id={inputId}
+				data-autofocus
+				ref={inputRef}
+				aria-controls={resultsId}
+				aria-describedby={
+					statusMessage || showSearchError ? statusId : undefined
+				}
+				value={query}
+				onChange={onQuery}
+				placeholder="Search documentation…"
+			/>
 			<div className={classes.results} id={resultsId}>
 				{showSearchError && (
-					<div className={classes.error}>
-						<p id={statusId} role="status">
-							Search could not load. Check your connection and try again.
-						</p>
-						<button
-							type="button"
-							onClick={() => {
-								onRetry();
-								inputRef.current?.focus();
-							}}
-						>
-							Try again
-						</button>
-					</div>
+					<Feedback
+						id={statusId}
+						retry={() => {
+							onRetry();
+							inputRef.current?.focus();
+						}}
+					>
+						Search could not load. Check your connection and try again.
+					</Feedback>
 				)}
 				{statusMessage && showSearchSkeleton && (
 					<VisuallyHidden id={statusId} role="status">

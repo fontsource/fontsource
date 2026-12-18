@@ -31,3 +31,6 @@ export const Recoverable: StoryObj<typeof meta> = {
 		await expect(args.retry).toHaveBeenCalledOnce();
 	},
 };
+export const Loading: StoryObj<typeof meta> = {
+	args: { children: 'Loading font details…' },
+};
