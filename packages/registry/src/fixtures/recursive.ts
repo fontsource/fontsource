@@ -35,7 +35,7 @@ export function recursiveFixture() {
 	const snapshot = {
 		revision: 'a'.repeat(40),
 		families: [family],
-		subsets: { latin: { id: 'latin', ranges: [['30', '39']] } },
+		subsets: { latin: { id: 'latin', unicodeRange: 'U+0030-0039' } },
 	};
 	return { source, sha256, snapshot };
 }

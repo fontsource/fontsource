@@ -1,18 +1,23 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
-import * as hex from '@ayuhito/unicode-set/hex';
-import type { FontBuildCharacters } from '@fontsource-utils/core';
+import * as css from '@ayuhito/unicode-set/css';
 
 import { subsetToLanguage } from '@/utils/language/subsets';
 import { type CharacterSelection, characterSelectionError } from './model';
 import { textCodepoints } from './utils';
 
+// Unicode controls, format characters and separators (Cc, Cf, Z). The test
+// checks this compact list against the runtime's Unicode properties.
+export const nonVisible = css.parse(
+	'U+0000-0020, U+007F-00A0, U+00AD, U+0600-0605, U+061C, U+06DD, U+070F, U+0890-0891, U+08E2, U+1680, U+180E, U+2000-200F, U+2028-202F, U+205F-2064, U+2066-206F, U+3000, U+FEFF, U+FFF9-FFFB, U+110BD, U+110CD, U+13430-1343F, U+1BCA0-1BCA3, U+1D173-1D17A, U+E0001, U+E0020-E007F',
+);
+
 // Load only the selected definitions; large CJK sets stay out of the initial bundle.
-const subsetSources = import.meta.glob<hex.HexRange[]>(
+const subsetSources = import.meta.glob<string>(
 	[
 		'../../../../registry/data/subsets/*.json',
 		'!../../../../registry/data/subsets/*-web.json',
 	],
-	{ import: 'ranges' },
+	{ import: 'unicodeRange' },
 );
 const subsetLoaders = new Map(
 	Object.entries(subsetSources).map(([path, load]) => [
@@ -37,26 +42,20 @@ export const characterSetOptions = [
 	},
 ];
 
-export const resolveCharacters = async (
+export async function resolveCharacters(
 	selection: CharacterSelection,
-): Promise<{ characters: FontBuildCharacters; codepoints: number[] }> => {
+): Promise<UnicodeSet | 'all'> {
 	if (selection.mode === 'all') {
-		return { characters: 'all', codepoints: [] };
+		return 'all';
 	}
 	const problem = characterSelectionError(selection);
 	if (problem) {
 		throw new Error(problem);
 	}
-	const codepoints =
-		selection.mode === 'text'
-			? new UnicodeSet(textCodepoints(selection.text))
-			: await subsetCodepoints(selection.subsets);
-
-	return {
-		codepoints: [...codepoints],
-		characters: [{ subset: 'custom', codepoints }],
-	};
-};
+	return selection.mode === 'text'
+		? textCodepoints(selection.text)
+		: subsetCodepoints(selection.subsets);
+}
 
 async function subsetCodepoints(subsets: string[]) {
 	const sets = await Promise.all(
@@ -65,7 +64,7 @@ async function subsetCodepoints(subsets: string[]) {
 			if (!load) {
 				throw new Error(`Unknown character set: ${subset}`);
 			}
-			return load().then(hex.parseRanges);
+			return load().then(css.parse);
 		}),
 	);
 	return UnicodeSet.unionAll(sets);

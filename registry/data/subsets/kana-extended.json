@@ -1,46 +1,9 @@
 {
-	"ranges": [
-		[
-			"0",
-			"0"
-		],
-		[
-			"D",
-			"D"
-		],
-		[
-			"20",
-			"20"
-		],
-		[
-			"A0",
-			"A0"
-		],
-		[
-			"3099",
-			"309C"
-		],
-		[
-			"1AFF0",
-			"1AFF3"
-		],
-		[
-			"1AFF5",
-			"1AFFB"
-		],
-		[
-			"1AFFD",
-			"1AFFE"
-		],
-		[
-			"1B000",
-			"1B128"
-		]
-	],
 	"source": {
 		"path": "Lib/gfsubsets/data/kana-extended_unique-glyphs.nam",
 		"revision": "2a68014b16056e965c18fd47de1f3fde9a5b0095",
 		"sha256": "4026ce2a8fe9ff95c5a605f2b1939b24e7e59cb815fc6f3847486b02ce0d10ef",
 		"upstream": "namFiles"
-	}
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+3099-309C, U+1AFF0-1AFF3, U+1AFF5-1AFFB, U+1AFFD-1AFFE, U+1B000-1B128"
 }
