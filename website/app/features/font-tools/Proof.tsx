@@ -1,10 +1,8 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
 import type { FontInspection } from '@fontsource-utils/core';
 
 import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
-import {
-	createRegistryCodepointMatcher,
-	getOpenTypeTags,
-} from '@/utils/registry';
+import { getOpenTypeTags } from '@/utils/registry';
 import type { InspectedSource } from './model';
 import classes from './Specimen.module.css';
 import { textCodepoints } from './utils';
@@ -21,30 +19,29 @@ export function Proof({
 	const before = source.inspection;
 	const kept = new Set(getOpenTypeTags(result));
 	const dropped = getOpenTypeTags(before).filter((tag) => !kept.has(tag));
-	const points = text ? textCodepoints(text) : [];
-	const supports = points.length
-		? createRegistryCodepointMatcher(result)
-		: undefined;
-	const missing = supports ? points.filter((point) => !supports(point)) : [];
-	const lost = missing.length
-		? missing.filter(createRegistryCodepointMatcher(before))
-		: [];
+	const points = textCodepoints(text ?? '');
+	const missing = points.size
+		? points.difference(new UnicodeSet(result.unicodeRanges))
+		: points;
+	const lost = missing.size
+		? missing.intersection(new UnicodeSet(before.unicodeRanges)).size
+		: 0;
 	return (
 		<div className={classes.check}>
-			{lost.length > 0 && (
+			{lost > 0 && (
 				<p role="status">
-					{lost.length === 1
+					{lost === 1
 						? '1 character was lost during export.'
-						: `${lost.length} characters were lost during export.`}
+						: `${lost} characters were lost during export.`}
 				</p>
 			)}
 			<details>
 				<DisclosureSummary>Compare with original</DisclosureSummary>
-				{points.length > 0 && missing.length === 0 && (
+				{points.size > 0 && missing.size === 0 && (
 					<p>
-						{points.length === 1
+						{points.size === 1
 							? '1 character included'
-							: `${points.length} distinct characters included`}
+							: `${points.size} distinct characters included`}
 					</p>
 				)}
 				<p>

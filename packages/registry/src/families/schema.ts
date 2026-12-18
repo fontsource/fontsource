@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { SubsetCoverageSchema } from '../formats/views.ts';
+import { UnicodeRangeSchema } from '../formats/views.ts';
 
 // Zod is the single schema source for committed registry data.
 const idSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -183,7 +183,7 @@ const sourceInspectionSchema = z.strictObject({
 	style: z.enum(['normal', 'italic', 'oblique']),
 	axes: z.array(axisSchema),
 	codepoints: z.number().int().positive(),
-	unicodeRange: SubsetCoverageSchema.min(1),
+	unicodeRange: UnicodeRangeSchema.min(1),
 	features: z.strictObject({
 		gsub: z.array(z.string().length(4)),
 		gpos: z.array(z.string().length(4)),
@@ -308,12 +308,12 @@ export const familyDistributionSchema = z
 export const sliceIdSchema = z.string().regex(/^[1-9]\d*$/);
 
 export const subsetDefinitionSchema = z.strictObject({
-	unicodeRange: SubsetCoverageSchema,
+	unicodeRange: UnicodeRangeSchema,
 	slices: z
 		.array(
 			z.strictObject({
 				id: sliceIdSchema,
-				unicodeRange: SubsetCoverageSchema,
+				unicodeRange: UnicodeRangeSchema,
 			}),
 		)
 		.optional(),

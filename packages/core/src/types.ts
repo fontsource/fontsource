@@ -103,8 +103,8 @@ export interface FontConfig
 
 export interface FontCharacterSet {
 	subset: string;
-	/** A UnicodeSet or a list of codepoints and inclusive [start, end] intervals. */
-	codepoints: UnicodeSet | (number | readonly [number, number])[];
+	/** Unicode coverage requested for this subset. */
+	codepoints: UnicodeSet;
 	/** Numbered slices start at 1; named subsets omit this field. */
 	sliceIndex?: number;
 }

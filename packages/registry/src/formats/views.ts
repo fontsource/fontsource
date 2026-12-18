@@ -255,14 +255,16 @@ export const RegistryFamilySymbolsSchema = z
 	)
 	.min(1);
 
+export const UnicodeRangeSchema = z
+	.string()
+	.regex(
+		/^(?:U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$/,
+	);
+
 export const RegistrySourceCapabilitiesSchema = z.strictObject({
 	glyphCount: z.number().int().positive(),
 	codepointCount: z.number().int().positive(),
-	unicodeRange: z
-		.string()
-		.regex(
-			/^U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*$/,
-		),
+	unicodeRange: UnicodeRangeSchema.min(1),
 	features: z.strictObject({
 		gsub: z.array(z.string().length(4)),
 		gpos: z.array(z.string().length(4)),
@@ -286,18 +288,11 @@ const RegistryLanguageSchema = z.strictObject({
 
 export const RegistryLanguagesSchema = z.array(RegistryLanguageSchema);
 
-export const SubsetCoverageSchema = z
-	.string()
-	.regex(
-		/^(?:U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$/,
-	);
 export const RegistrySubsetSchema = z.strictObject({
 	id: IdSchema,
-	unicodeRange: SubsetCoverageSchema,
+	unicodeRange: UnicodeRangeSchema,
 	slices: z
-		.array(
-			z.strictObject({ id: z.string(), unicodeRange: SubsetCoverageSchema }),
-		)
+		.array(z.strictObject({ id: z.string(), unicodeRange: UnicodeRangeSchema }))
 		.optional(),
 });
 
