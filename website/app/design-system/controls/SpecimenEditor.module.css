@@ -1,0 +1,30 @@
+.sample {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	color: var(--fs-ink);
+	background: transparent;
+	resize: none;
+	overflow-wrap: anywhere;
+}
+
+.sample:focus-visible {
+	outline: var(--fs-focus-ring);
+	outline-offset: -2px;
+}
+
+.sample[aria-invalid='true'] {
+	box-shadow: inset 0 -3px var(--fs-danger);
+}
+
+.bounded {
+	min-height: 1lh;
+	max-height: 5lh;
+	field-sizing: content;
+	line-height: 1.25;
+	text-align: center;
+}

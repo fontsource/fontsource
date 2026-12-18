@@ -1,30 +1,16 @@
 import { observer, useValue } from '@legendapp/state/react';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconAlertTriangle } from '@tabler/icons-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 
+import { CharacterCoverage } from '@/design-system/patterns/CharacterCoverage';
 import { useMissingCharacters } from '@/hooks/useMissingCharacters';
-import { usesNameLigatures, visibleCharacter } from '@/utils/registry';
-import classes from './FamilyPreview.module.css';
+import { usesNameLigatures } from '@/utils/registry';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import {
 	getActiveCapabilities,
 	getActivePreviewText,
 } from './FamilyPreviewState';
-
-const visibleItemLimit = 6;
-const visibleNameLength = 32;
-
-const truncateName = (value: string) => {
-	const characters = Array.from(value);
-	return characters.length > visibleNameLength
-		? `${characters.slice(0, visibleNameLength - 1).join('')}…`
-		: value;
-};
-
-const formatUnsupportedCharacters = (characters: string[]) =>
-	characters.slice(0, visibleItemLimit).map(visibleCharacter).join(' ');
 
 const PreviewCoverage = observer(() => {
 	const model = usePreviewEditor();
@@ -44,50 +30,24 @@ const PreviewCoverage = observer(() => {
 		return null;
 	}
 
-	let title: string;
-	let message: string;
-
+	let items = unmapped;
 	if (checksSymbolNames) {
-		if (catalogNames.size === 0) {
+		if (!catalogNames.size) {
 			return null;
 		}
-		const names = Array.from(new Set(text.trim().split(/\s+/u)));
-		const unknownNames = names.filter((name) => !catalogNames.has(name));
-		if (unknownNames.length === 0) {
-			return null;
-		}
-
-		title =
-			unknownNames.length === 1
-				? '1 symbol name isn’t recognized'
-				: `${unknownNames.length.toLocaleString('en')} symbol names aren’t recognized`;
-		message = `${unknownNames
-			.slice(0, visibleItemLimit)
-			.map(truncateName)
-			.join(', ')}${unknownNames.length > visibleItemLimit ? ', …' : ''}`;
-	} else {
-		if (unmapped.length === 0) {
-			return null;
-		}
-
-		title =
-			unmapped.length === 1
-				? '1 character isn’t supported by this font'
-				: `${unmapped.length.toLocaleString('en')} characters aren’t supported by this font`;
-		message = `${formatUnsupportedCharacters(unmapped)}${unmapped.length > visibleItemLimit ? ' …' : ''}`;
+		items = Array.from(new Set(text.trim().split(/\s+/u))).filter(
+			(name) => !catalogNames.has(name),
+		);
 	}
-
 	return (
-		<div className={classes.coverageWarning} role="status" aria-atomic="true">
-			<IconAlertTriangle aria-hidden="true" size={18} stroke={1.8} />
-			<p>
-				<strong>{title}</strong>
-				<span>{message}</span>
-			</p>
+		<CharacterCoverage
+			items={items}
+			kind={checksSymbolNames ? 'symbols' : 'characters'}
+		>
 			<Link to={`/fonts/${model.metadata.id}/glyphs`}>
 				{model.familyKind === 'symbols' ? 'Browse symbols' : 'Browse glyphs'}
 			</Link>
-		</div>
+		</CharacterCoverage>
 	);
 });
 
