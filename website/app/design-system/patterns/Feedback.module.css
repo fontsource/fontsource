@@ -9,6 +9,12 @@
 	line-height: 1.5;
 	overflow-wrap: anywhere;
 
+	&[data-role='alert'] {
+		border-inline-start: 3px solid var(--fs-danger);
+		padding-inline-start: 12px;
+		color: var(--fs-ink);
+	}
+
 	> div {
 		flex: 1 1 240px;
 		min-width: 0;

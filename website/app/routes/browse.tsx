@@ -1,11 +1,12 @@
-import { Button, TextInput } from '@mantine/core';
+import { Button } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
-import { IconArrowRight, IconSearch } from '@tabler/icons-react';
-import { useState } from 'react';
+import { IconArrowRight } from '@tabler/icons-react';
+import { useRef, useState } from 'react';
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { data, Link, useLoaderData } from 'react-router';
 
 import { CarbonAd } from '@/components/CarbonAd';
+import { SearchField } from '@/design-system/controls/SearchField';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import classes from '@/styles/browse.module.css';
 import { cacheHeaders } from '@/utils/cache';
@@ -242,6 +243,7 @@ const TagPreview = ({
 
 export default function Browse() {
 	const { pages, tagGroups, tagSpecimens } = useLoaderData<typeof loader>();
+	const searchRef = useRef<HTMLInputElement>(null);
 	const [query, setQuery] = useState('');
 	const normalizedQuery = query.trim().toLocaleLowerCase();
 	const matchingPages = pages.filter((page) => {
@@ -285,23 +287,28 @@ export default function Browse() {
 						{languages.length > 0 && <a href="#languages">Languages</a>}
 						{groups.length > 0 && <a href="#tags">Style & character</a>}
 					</nav>
-					<TextInput
-						aria-label="Find a category, language, or tag"
+					<SearchField
+						ref={searchRef}
+						label="Find a category, language, or tag"
 						placeholder="Find a category, language, or tag"
-						leftSection={<IconSearch size={18} aria-hidden />}
 						value={query}
-						onChange={(event) => setQuery(event.currentTarget.value)}
+						onChange={setQuery}
 						className={classes.search}
 					/>
 				</div>
 				{normalizedQuery && (
-					<p className={classes.results} role="status">
-						{matchingPages.length}{' '}
-						{matchingPages.length === 1 ? 'match' : 'matches'}
+					<p className={classes.results}>
+						<span role="status">
+							{matchingPages.length}{' '}
+							{matchingPages.length === 1 ? 'match' : 'matches'}
+						</span>
 						<Button
 							variant="subtle"
 							size="compact-sm"
-							onClick={() => setQuery('')}
+							onClick={() => {
+								setQuery('');
+								searchRef.current?.focus();
+							}}
 						>
 							Clear search
 						</Button>

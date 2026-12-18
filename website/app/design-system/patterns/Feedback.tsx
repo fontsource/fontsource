@@ -17,8 +17,8 @@ export function Feedback({
 	id?: string;
 }) {
 	return (
-		<div className={classes.feedback} id={id} role={role} aria-atomic="true">
-			<div>
+		<div className={classes.feedback} data-role={role}>
+			<div id={id} role={role} aria-atomic="true">
 				{title && <strong>{title}</strong>}
 				{children}
 			</div>

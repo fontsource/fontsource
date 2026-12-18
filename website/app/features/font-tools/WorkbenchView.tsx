@@ -1,4 +1,3 @@
-import { Alert } from '@mantine/core';
 import {
 	useElementSize,
 	useMergedRef,
@@ -15,6 +14,7 @@ import {
 } from 'react';
 import { Link } from 'react-router';
 
+import { Feedback } from '@/design-system/patterns/Feedback';
 import { FileList } from './FileList';
 import { FileUpload } from './FileUpload';
 import classes from './FontWorkbench.module.css';
@@ -206,19 +206,12 @@ export function WorkbenchView({
 					/>
 				)}
 				{problem && (
-					<Alert color="red" role="alert">
-						{problem}{' '}
-						{retry && (
-							<button type="button" className={classes.link} onClick={retry}>
-								Try again
-							</button>
-						)}
-					</Alert>
+					<Feedback role="alert" retry={retry}>
+						{problem}
+					</Feedback>
 				)}
 				{workbench.projectError && (
-					<Alert role="alert" color="red">
-						{workbench.projectError}
-					</Alert>
+					<Feedback role="alert">{workbench.projectError}</Feedback>
 				)}
 				{workbench.projectNotice && (
 					<p role="status">{workbench.projectNotice}</p>
@@ -237,7 +230,7 @@ export function WorkbenchView({
 							}}
 						/>
 					) : (
-						<p role="status">Loading preview…</p>
+						<Feedback>Loading preview…</Feedback>
 					))}
 				{sponsor}
 			</div>
