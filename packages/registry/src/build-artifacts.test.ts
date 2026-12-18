@@ -406,6 +406,38 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 	}
 });
 
+it('omits remaining characters only for explicitly selected packages', () => {
+	const { snapshot } = recursiveFixture();
+	const family = RegistryFamilyDetailSchema.parse({
+		...snapshot.families[0],
+		provider: 'google',
+	});
+	const subsets = { latin: RegistrySubsetSchema.parse(snapshot.subsets.latin) };
+	const kinds = ['static', 'variable'] as const;
+	for (const omitExtra of [undefined, ['static'], ['variable'], [...kinds]]) {
+		const current = RegistryFamilyDetailSchema.parse({
+			...family,
+			distribution: { ...family.distribution, omitExtra },
+		});
+		for (const kind of kinds) {
+			const plan = planFamily(current, subsets, kind);
+			expect(plan.includeRemainingCharacters).toBe(!omitExtra?.includes(kind));
+		}
+	}
+	for (const omitExtra of [[], ['static', 'static'], ['variable'], ['both']]) {
+		expect(
+			RegistryFamilyDetailSchema.safeParse({
+				...family,
+				distribution: {
+					...family.distribution,
+					variable: undefined,
+					omitExtra,
+				},
+			}).success,
+		).toBe(false);
+	}
+});
+
 it('invalidates only the affected compilation unless coverage or the engine changes', () => {
 	const { snapshot } = recursiveFixture();
 	const family = RegistryFamilyDetailSchema.parse(snapshot.families[0]);

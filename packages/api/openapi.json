@@ -3418,6 +3418,18 @@
                               "additionalProperties": false
                             }
                           ]
+                        },
+                        "omitExtra": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "static",
+                              "variable"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 2
                         }
                       },
                       "required": [
@@ -4315,6 +4327,18 @@
                                   "additionalProperties": false
                                 }
                               ]
+                            },
+                            "omitExtra": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "static",
+                                  "variable"
+                                ]
+                              },
+                              "minItems": 1,
+                              "maxItems": 2
                             }
                           },
                           "required": [

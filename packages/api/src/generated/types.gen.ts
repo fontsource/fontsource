@@ -1319,6 +1319,7 @@ export type GetRegistryFamilyResponses = {
                 slicing?: string;
                 slicingSubset?: string;
             };
+            omitExtra?: Array<'static' | 'variable'>;
         };
     };
 };
@@ -1615,6 +1616,7 @@ export type GetPreparedArtifactResponses = {
                     slicing?: string;
                     slicingSubset?: string;
                 };
+                omitExtra?: Array<'static' | 'variable'>;
             };
         };
         manifest: {

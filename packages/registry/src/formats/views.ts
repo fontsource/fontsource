@@ -70,6 +70,14 @@ const CharacterDistributionSchema = z.discriminatedUnion('type', [
 		slicingSubset: IdSchema.optional(),
 	}),
 ]);
+export const OmitExtraSchema = z
+	.array(z.enum(['static', 'variable']))
+	.min(1)
+	.max(2)
+	.refine(
+		(kinds) => new Set(kinds).size === kinds.length,
+		'Duplicate extra exclusion',
+	);
 const RegistryDistributionSchema = z
 	.strictObject({
 		static: z
@@ -78,10 +86,15 @@ const RegistryDistributionSchema = z
 			.optional(),
 		variable: z.array(VariableDistributionSchema).min(1).optional(),
 		characters: CharacterDistributionSchema,
+		omitExtra: OmitExtraSchema.optional(),
 	})
 	.refine((value) => value.static || value.variable, {
 		message: 'must declare static or variable outputs',
-	});
+	})
+	.refine(
+		(value) => value.omitExtra?.every((kind) => value[kind]) ?? true,
+		'Cannot omit extra for an undeclared output',
+	);
 
 const PreviewContextSchema = z.strictObject({
 	fallbackFamilies: z.array(z.string().min(1)).min(1),

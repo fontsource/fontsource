@@ -27,6 +27,7 @@ export const resolveDistributionSources = (
 	family: Pick<Family, 'sources'>,
 	context: string,
 ): {
+	omitExtra?: FamilyDistribution['omitExtra'];
 	static?: Array<
 		NonNullable<FamilyDistribution['static']>[number] & { source: string }
 	>;
@@ -95,7 +96,11 @@ export const resolveDistributionSources = (
 		return { ...variant, source: matches[0].source.sha256 };
 	});
 
-	return { static: staticVariants, variable: variableVariants };
+	return {
+		static: staticVariants,
+		variable: variableVariants,
+		...(distribution.omitExtra && { omitExtra: distribution.omitExtra }),
+	};
 };
 
 // A preview preference may outlive an upstream subset. Never advertise a

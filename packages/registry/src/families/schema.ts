@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
 	LanguageIdSchema as languageIdSchema,
+	OmitExtraSchema,
 	RegistryLanguageSchema,
 	SampleTextSchema as sampleTextSchema,
 	ScriptSchema as scriptSchema,
@@ -283,10 +284,15 @@ export const familyDistributionSchema = z
 		static: z.array(staticVariantSchema).min(1).optional(),
 		variable: z.array(variableDistributionSchema).min(1).optional(),
 		characters: z.union([z.literal('all'), subsetDistributionSchema]),
+		omitExtra: OmitExtraSchema.optional(),
 	})
 	.refine((value) => value.static || value.variable, {
 		message: 'must declare static or variable packages',
-	});
+	})
+	.refine(
+		(value) => value.omitExtra?.every((kind) => value[kind]) ?? true,
+		'Cannot omit extra for an undeclared output',
+	);
 
 export const sliceIdSchema = z.string().regex(/^[1-9]\d*$/);
 
