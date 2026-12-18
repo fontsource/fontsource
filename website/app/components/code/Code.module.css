@@ -84,11 +84,6 @@ pre.code {
 	tab-size: 2;
 	box-shadow: 0 0.875rem 2.125rem rgba(5, 13, 31, 0.14);
 
-	&:global(.shiki) {
-		color: #c2bfff !important;
-		background: #01112c !important;
-	}
-
 	@media (--lt-sm) {
 		padding-top: 2.875rem;
 	}
@@ -96,10 +91,6 @@ pre.code {
 
 .highlight {
 	--ch-background: #01112c;
-}
-
-.code :global(span) {
-	color: var(--shiki-light, inherit);
 }
 
 .code code {
@@ -133,14 +124,6 @@ pre.code {
 
 .scrollarea {
 	border-radius: 0.625rem;
-}
-
-:global([data-mantine-color-scheme='dark']) .code:global(.shiki) {
-	background: var(--shiki-dark-bg, #01112c) !important;
-}
-
-:global([data-mantine-color-scheme='dark']) .code :global(span) {
-	color: var(--shiki-dark, var(--shiki-light, inherit)) !important;
 }
 
 .inline-code {

@@ -28,7 +28,10 @@ import { Link } from 'react-router';
 
 import { Blockquote } from '@/components/Blockquote';
 import { CodeMdx, CodePre } from '@/components/code/Code';
-import { PackageManagerCode } from '@/components/code/PackageManagerCode';
+import {
+	PackageManagerCode,
+	PackageManagerPanel,
+} from '@/components/code/PackageManagerCode';
 import docsMdxClasses from '@/components/docs/Mdx.module.css';
 
 const documentResourceExtension = /\.(?:md|txt)$/;
@@ -157,6 +160,7 @@ const mdxComponents = {
 	DocsLink: MdxLink,
 	DocsExternalLinkIcon: MdxExternalLinkIcon,
 	PackageManagerCode,
+	PackageManagerPanel,
 };
 
 export { mdxComponents };

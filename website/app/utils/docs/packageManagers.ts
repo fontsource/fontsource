@@ -1,18 +1,16 @@
-const packageManagers = [
-	{ value: 'npm', command: (cmd: string) => `npm install ${cmd}` },
-	{ value: 'yarn', command: (cmd: string) => `yarn add ${cmd}` },
-	{ value: 'pnpm', command: (cmd: string) => `pnpm add ${cmd}` },
-	{ value: 'bun', command: (cmd: string) => `bun add ${cmd}` },
-];
+const packageManagers = {
+	npm: 'npm install',
+	yarn: 'yarn add',
+	pnpm: 'pnpm add',
+	bun: 'bun add',
+};
 
-export const packageManagerValues = packageManagers.map(
-	(manager) => manager.value,
-);
+export const packageManagerValues = Object.keys(packageManagers);
 
 export const getPackageManagerCommands = (cmd: string, exact = false) =>
-	packageManagers.map(({ command, value }) => ({
+	Object.entries(packageManagers).map(([value, prefix]) => ({
 		value,
-		command: command(exact ? `-E ${cmd}` : cmd),
+		command: `${prefix} ${exact ? '-E ' : ''}${cmd}`,
 	}));
 
 export const getPackageManagerCommandBlock = (cmd: string) =>

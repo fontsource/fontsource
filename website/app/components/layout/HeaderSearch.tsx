@@ -10,7 +10,6 @@ import { useEffect, useId, useState } from 'react';
 import { Form, Link, useNavigate } from 'react-router';
 
 import { IconSearch } from '@/components/icons';
-import { DEFAULT_SEARCH_INDEX, searchClient } from '@/utils/algolia-client';
 import { MAX_SEARCH_QUERY_LENGTH } from '@/utils/search';
 import classes from './HeaderSearch.module.css';
 
@@ -32,6 +31,12 @@ export const HeaderSearch = () => {
 		let active = true;
 		const timeout = window.setTimeout(async () => {
 			try {
+				const { DEFAULT_SEARCH_INDEX, searchClient } = await import(
+					'@/utils/algolia-client'
+				);
+				if (!active) {
+					return;
+				}
 				const { results } = await searchClient.searchForHits<FontMatch>({
 					requests: [
 						{
