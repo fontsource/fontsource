@@ -49,6 +49,11 @@ published WOFF2 bytes through the existing artifact builder.
 Version 5 keeps its existing catalog path. A missing, invalid, or unavailable V6
 manifest fails explicitly rather than falling back to guessed outputs. Pinned
 binary objects already in R2 keep their existing fast path and cache behavior.
+For a promoted v6 variable package, `/v1/variable/:id` reads the axes from all
+bundles of that exact manifest, preferring upright defaults when styles differ.
+The API and website use the same checked-in axis registry for step sizes. Open Graph names and weight labels use
+promoted manifests when available; specimen text and licensing come from the registry.
+
 Legacy catalog listing endpoints retain their V5 response shapes. Unpinned ZIPs,
 saved sets and CDN `@latest` use verified promotions. A v6 range must match the
 current promotion; `@5` and `@5.x` still use stable v5 inventory.

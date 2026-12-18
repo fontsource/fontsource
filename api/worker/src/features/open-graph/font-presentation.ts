@@ -6,7 +6,7 @@ export type OpenGraphMetadata = Pick<
 	'family' | 'category'
 > & {
 	variable: boolean;
-	weightLabel: string;
+	weightLabel?: string;
 	license: string;
 };
 

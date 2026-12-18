@@ -1,5 +1,9 @@
 import { packageCategory } from '@fontsource-utils/registry/package-metadata';
-import type { PublishedPackages } from '@fontsource-utils/registry/published-packages';
+import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+import {
+	type PublishedPackages,
+	packageAxes,
+} from '@fontsource-utils/registry/published-packages';
 import {
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
@@ -66,19 +70,16 @@ const loadPreviewFont = async (
 	c: Context<AppEnv>,
 	registry: RegistryFamilyDetail,
 	versions: PublishedPackages[string],
+	manifest?: PackageOutputManifest | null,
 ): Promise<Uint8Array | undefined> => {
 	const { id } = registry;
 	const version = versions.static ?? versions.variable;
-	if (!version) {
+	if (!version || manifest === null) {
 		return;
 	}
 	const variable = !versions.static;
-	if (Number.parseInt(version, 10) >= 6) {
-		const { faces, entrypoints } = await fetchPackageOutput(
-			id,
-			version,
-			variable,
-		);
+	if (manifest) {
+		const { faces, entrypoints } = manifest;
 		const root = entrypoints['index.css'].map((index) => faces[index]);
 		const face =
 			root.find(
@@ -147,6 +148,41 @@ const renderImage = async (
 	}
 };
 
+export function openGraphMetadata(
+	registry: RegistryFamilyDetail,
+	versions: PublishedPackages[string],
+	staticOutput?: PackageOutputManifest | null,
+	variableOutput?: PackageOutputManifest | null,
+): OpenGraphMetadata {
+	// undefined means historical or absent; null means an exact manifest failed.
+	const legacy = staticOutput === undefined && variableOutput === undefined;
+	const weights = new Set(
+		(staticOutput?.faces ?? (legacy ? registry.distribution.static : []))?.map(
+			(entry) => entry.weight,
+		),
+	);
+	const axis = legacy
+		? registry.sources
+				.flatMap((source) => (source.type === 'variable' ? source.axes : []))
+				.find((item) => item.tag === 'wght')
+		: variableOutput && packageAxes(variableOutput).wght;
+	return {
+		family:
+			staticOutput?.family ??
+			variableOutput?.family ??
+			(legacy ? registry.family : registry.id),
+		category: packageCategory(registry),
+		license: registry.license.id,
+		variable: Boolean(versions.variable),
+		weightLabel:
+			axis && versions.variable
+				? `${axis.min}–${axis.max}`
+				: weights.size || legacy
+					? `${weights.size || 1} weight${weights.size > 1 ? 's' : ''}`
+					: undefined,
+	};
+}
+
 export const getFontOpenGraphImage = async (
 	c: Context<AppEnv>,
 	id: string,
@@ -162,28 +198,30 @@ export const getFontOpenGraphImage = async (
 		'Not Found. Registry family does not exist.',
 	);
 
-	const weights = new Set(
-		registry.distribution.static?.map((entry) => entry.weight),
-	);
-	const axis = registry.sources
-		.flatMap((source) => (source.type === 'variable' ? source.axes : []))
-		.find((item) => item.tag === 'wght');
-	const metadata: OpenGraphMetadata = {
-		family: registry.family,
-		category: packageCategory(registry),
-		license: registry.license.id,
-		variable: Boolean(versions.variable),
-		weightLabel:
-			axis && versions.variable
-				? `${axis.min}–${axis.max}`
-				: `${weights.size || 1} weight${weights.size > 1 ? 's' : ''}`,
+	const failed = (error: unknown) => {
+		logger.error(
+			{ err: error, fontId: id },
+			'Cannot read Open Graph package manifest',
+		);
+		return null;
 	};
+	const [staticOutput, variableOutput] = await Promise.all([
+		fetchPackageOutput(id, versions.static, false).catch(failed),
+		fetchPackageOutput(id, versions.variable, true).catch(failed),
+	]);
+	const preview = versions.static ? staticOutput : variableOutput;
+	const metadata = openGraphMetadata(
+		registry,
+		versions,
+		staticOutput,
+		variableOutput,
+	);
 	let image: Uint8Array<ArrayBufferLike>;
 	try {
 		image = await renderImage(
 			metadata,
 			registry,
-			await loadPreviewFont(c, registry, versions),
+			await loadPreviewFont(c, registry, versions, preview),
 		);
 	} catch (error) {
 		logger.error(

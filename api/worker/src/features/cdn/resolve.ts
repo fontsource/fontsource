@@ -65,12 +65,9 @@ export const resolveFontRequest = async (
 		}
 	}
 	const tag = { ...parsedTag, requestedVersion: parsedTag.version, version };
-	// Older packages predate manifests and retain their legacy catalog behavior.
-	if (Number(version.split('.')[0]) >= 6) {
-		return {
-			tag,
-			manifest: await fetchPackageOutput(tag.id, version, tag.isVariable),
-		};
+	const manifest = await fetchPackageOutput(tag.id, version, tag.isVariable);
+	if (manifest) {
+		return { tag, manifest };
 	}
 	const metadata = await getFontById(c, tag.id);
 	if (!metadata) {
