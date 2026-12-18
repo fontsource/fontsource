@@ -13,29 +13,6 @@
 .editor > div {
 	width: 100%;
 }
-.editor:focus-within {
-	outline: var(--fs-focus-ring);
-	outline-offset: 2px;
-}
-.editor .sample:focus {
-	outline: none;
-}
-.editor:has([aria-invalid='true']) {
-	outline-color: var(--mantine-color-red-6);
-}
-.editor .sample {
-	width: 100%;
-	min-height: 1lh;
-	max-height: 5lh;
-	field-sizing: content;
-	overflow-wrap: anywhere;
-	background: transparent;
-	color: inherit;
-	padding: 0;
-	line-height: 1.25;
-	text-align: center;
-	resize: none;
-}
 
 .controls {
 	display: flex;

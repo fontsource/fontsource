@@ -1,14 +1,14 @@
 import type { FontInspectionAxis } from '@fontsource-utils/core/inspection';
-import { Textarea } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
+import { useDebouncedValue, useMediaQuery } from '@mantine/hooks';
 import { IconPencil, IconRestore } from '@tabler/icons-react';
 import { type CSSProperties, useRef } from 'react';
 
 import { AxisField } from '@/design-system/controls/AxisField';
 import { RangeField } from '@/design-system/controls/RangeField';
+import { SpecimenEditor } from '@/design-system/controls/SpecimenEditor';
+import { CharacterCoverage } from '@/design-system/patterns/CharacterCoverage';
 import { useMissingCharacters } from '@/hooks/useMissingCharacters';
 import { specimenSettings } from '@/utils/font-preview';
-import { formatCodepoint, visibleCharacter } from '@/utils/registry';
 import type { LoadedFont } from './fonts';
 import classes from './Specimen.module.css';
 import type { Workbench } from './useFontWorkbench';
@@ -107,24 +107,9 @@ function Missing({
 	text: string;
 	font: Pick<LoadedFont, 'inspection'>;
 }) {
-	const missing = useMissingCharacters(text, font.inspection);
-	if (!missing.length) {
-		return null;
-	}
-	return (
-		<p role="status" className={classes.warn}>
-			{missing.length}{' '}
-			{missing.length === 1 ? 'character is' : 'characters are'} missing:{' '}
-			{missing
-				.slice(0, 8)
-				.map(
-					(c) =>
-						`${visibleCharacter(c)} (${formatCodepoint(c.codePointAt(0) ?? 0)})`,
-				)
-				.join(', ')}
-			{missing.length > 8 ? '…' : ''}. Your browser may use another font.
-		</p>
-	);
+	const [sample] = useDebouncedValue(text, 300);
+	const missing = useMissingCharacters(sample, font.inspection);
+	return <CharacterCoverage items={missing} kind="codepoints" />;
 }
 
 export function Editor({
@@ -140,33 +125,21 @@ export function Editor({
 }) {
 	const ref = useRef<HTMLTextAreaElement>(null);
 	const editRef = useRef<HTMLButtonElement>(null);
-	// Native sizing measures the actual variable font, including custom axes.
-	const nativeSizing = CSS.supports('field-sizing', 'content');
 	return (
 		<div className={classes.editor}>
-			<Textarea
+			<SpecimenEditor
 				ref={ref}
+				bounded
 				id="tool-preview-text"
 				readOnly={disabled}
-				aria-label="Preview text"
-				attributes={{
-					input: {
-						'aria-invalid': linked && !!error,
-						'aria-describedby': linked ? 'preview-selection-hint' : undefined,
-					},
-				}}
-				variant="unstyled"
-				autosize={!nativeSizing}
-				rows={1}
-				minRows={nativeSizing ? undefined : 1}
-				maxRows={nativeSizing ? undefined : 5}
-				classNames={{ input: classes.sample }}
-				styles={{ input: { ...spec.style, fontSize: spec.size } }}
+				label="Preview text"
+				invalid={linked && !!error}
+				describedBy={linked ? 'preview-selection-hint' : undefined}
+				style={{ ...spec.style, fontSize: spec.size }}
 				placeholder="Type here"
 				value={spec.text}
-				spellCheck={false}
 				dir="auto"
-				onChange={(e) => spec.setText(e.currentTarget.value)}
+				onChange={spec.setText}
 			/>
 			<div className={classes.editorActions}>
 				<button
