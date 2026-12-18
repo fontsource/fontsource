@@ -390,7 +390,10 @@ it('rejects changed selection, channel, stale processor and corrupt last archive
 	for (const scopes of [
 		manifest.scopes.slice(1),
 		[
-			{ ...manifest.scopes[0], destination: 'fonts/other/recursive' },
+			{
+				...manifest.scopes[0],
+				destination: 'fonts/fontsource/static/recursive',
+			},
 			manifest.scopes[1],
 		],
 	]) {
@@ -399,6 +402,10 @@ it('rejects changed selection, channel, stale processor and corrupt last archive
 			publish(args.with(-1, sha256(await readFile(path)))),
 		).rejects.toThrow('selection does not match');
 	}
+	// A matching archive is not sufficient if its release would write a flat v5 path.
+	manifest.scopes[0].destination = 'fonts/google/recursive';
+	await writeJson(path, manifest);
+	await expect(verifyRelease(out)).rejects.toThrow('destination');
 	await writeFile(path, bytes);
 	await writeFile(tarball(out, changed[1]), 'broken');
 	await expect(publish(args)).rejects.toThrow('Integrity mismatch');
