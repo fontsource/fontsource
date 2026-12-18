@@ -35,11 +35,14 @@ import {
 	putSourcePreview,
 	readCurrentSnapshot,
 	readPreparedCatalog,
+	uploads,
 } from './r2.ts';
 
 describe('R2 source archive', () => {
 	beforeEach(() => {
 		s3.send.mockReset();
+		uploads.objects = 0;
+		uploads.bytes = 0;
 	});
 
 	it('backfills a full-source preview, retries failed uploads, and reuses stored bytes', async () => {
@@ -198,6 +201,26 @@ describe('R2 source archive', () => {
 			read,
 		});
 		expect(read).not.toHaveBeenCalled();
+		// A matching concurrent write is success for staging, not another upload.
+		s3.send
+			.mockRejectedValueOnce(
+				new S3ServiceException({
+					name: 'PreconditionFailed',
+					$fault: 'client',
+					$metadata: { httpStatusCode: 412 },
+				}),
+			)
+			.mockResolvedValueOnce({
+				ContentLength: body.byteLength,
+				Metadata: { sha256: hash },
+			});
+		await putObject({
+			key: 'snapshots/example/file',
+			size: body.byteLength,
+			sha256: hash,
+			read: async () => body,
+		});
+		expect(uploads).toEqual({ objects: 2, bytes: 8 });
 	});
 
 	it('switches the registry and artifact index only if the planned baseline is still live', async () => {

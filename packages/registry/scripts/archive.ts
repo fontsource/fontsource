@@ -2,6 +2,7 @@ import { appendFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
 import { archiveRegistry } from '../src/archive.ts';
+import { uploads } from '../src/r2.ts';
 
 const { values } = parseArgs({
 	options: {
@@ -28,6 +29,8 @@ if (plan && process.env.GITHUB_STEP_SUMMARY) {
 | ${eligible} | ${selected} | ${eligible - selected} | ${include.length} |
 
 ${objects} archive objects processed · ${previews} previews checked
+
+**Archive uploads:** ${uploads.objects} objects · ${uploads.bytes.toLocaleString('en-US')} bytes
 `,
 	).catch(console.warn);
 }
