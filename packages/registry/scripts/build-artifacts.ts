@@ -18,14 +18,16 @@ const { revision, stage, base, repair, inputs, out } = values;
 if (repair && revision && !stage && !base && !inputs && !out) {
 	await buildArtifacts(positionals, { revision, repair });
 } else if (stage && revision && !repair && !inputs && !out) {
+	const { uploads } = await import('../src/r2.ts');
 	const stats = buildStats();
 	try {
 		await buildArtifacts(positionals, { revision, stage, base }, stats);
 	} finally {
 		if (process.env.GITHUB_STEP_SUMMARY) {
-			await writeFile(`${stage}.stats`, JSON.stringify(stats)).catch(
-				console.warn,
-			);
+			await writeFile(
+				`${stage}.stats`,
+				JSON.stringify({ ...stats, ...uploads }),
+			).catch(console.warn);
 		}
 	}
 } else if (inputs && out && !repair && !stage && !base) {
