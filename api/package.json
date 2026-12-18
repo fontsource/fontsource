@@ -38,7 +38,7 @@
 	"devDependencies": {
 		"@fontsource-utils/registry": "workspace:*",
 		"@cloudflare/vite-plugin": "catalog:",
-		"@cloudflare/vitest-plugin": "^1.11.3",
+		"@cloudflare/vitest-plugin": "^1.12.1",
 		"@hey-api/openapi-ts": "0.99.0",
 		"@msw/cloudflare": "0.2.0",
 		"@types/node": "catalog:node26",

@@ -20,7 +20,7 @@ The bindings and schedules live in [`cloudflare.config.ts`](./cloudflare.config.
 
 ## Development
 
-Start Docker before building or testing the API. The Cloudflare Vite plugin builds the artifact builder image locally.
+Start Docker before building the API. Worker tests mock the artifact builder and run without Docker.
 
 Install dependencies from the repository root, then start the worker:
 
