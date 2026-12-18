@@ -206,24 +206,22 @@ const PreviewCanvas = observer(() => {
 		model.metadata,
 		Boolean(model.variable),
 	);
-	const activePreviewFamily = activeSource
+	const family = activeSource
 		? getRegistrySourcePreviewFamily(activeSource)
 		: packagePreviewFamily;
+	// A variable face loads once. Its displayed weight follows the slider directly.
+	const weight =
+		activeSource?.type === 'variable' ? undefined : typography.weight;
+	const style = typography.italic ? 'italic' : 'normal';
 	const face = useMemo(
 		() => ({
 			id: model.metadata.id,
-			family: activePreviewFamily,
+			family,
 			source: activeSource,
-			weights: [typography.weight],
-			style: typography.italic ? 'italic' : 'normal',
+			weights: weight === undefined ? undefined : [weight],
+			style,
 		}),
-		[
-			model.metadata.id,
-			activePreviewFamily,
-			activeSource,
-			typography.weight,
-			typography.italic,
-		],
+		[model.metadata.id, family, activeSource, weight, style],
 	);
 	const status = useFontPreview({ ...face, text: activeText });
 	const [loaded, setLoaded] = useState<typeof face>();
@@ -234,20 +232,20 @@ const PreviewCanvas = observer(() => {
 	}, [face, status]);
 
 	// Keep the last face and its @font-face rule until the replacement is ready.
-	const pending = status === 'loading' && loaded?.id === face.id;
-	const visible = pending ? loaded : face;
+	const previous = loaded?.id === face.id ? loaded : undefined;
+	const visible = status === 'ready' ? face : (previous ?? face);
+	const comparePackages =
+		mode === 'compare' &&
+		(!activeSource ||
+			(activeSource.type === 'static' && availableWeights.length > 1));
 	const fontFamily = getFontFamilyStack(
-		{ ...model.metadata, family: visible.family },
+		{
+			...model.metadata,
+			family: comparePackages ? packagePreviewFamily : visible.family,
+		},
 		false,
 		model.registry,
 	);
-	// A variable source can render every row; static families with several
-	// weights still need each packaged face for the comparison.
-	const useActiveSourceForCompare =
-		activeSource &&
-		(activeSource.type === 'variable' || availableWeights.length === 1);
-	// Only packaged comparisons need additional faces beyond the canvas face.
-	const comparePackages = mode === 'compare' && !useActiveSourceForCompare;
 	const compareStatus = useFontPreview({
 		enabled: comparePackages,
 		family: packagePreviewFamily,
@@ -273,7 +271,7 @@ const PreviewCanvas = observer(() => {
 	const previewStyle = {
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
-		fontWeight: visible.weights[0],
+		fontWeight: visible.weights?.[0] ?? typography.weight,
 		fontStyle: visible.style,
 		letterSpacing: `${typography.tracking}px`,
 		lineHeight: typography.lineHeight,
@@ -422,13 +420,6 @@ const PreviewCanvas = observer(() => {
 											styles={{
 												input: {
 													...previewStyle,
-													fontFamily: useActiveSourceForCompare
-														? fontFamily
-														: getFontFamilyStack(
-																model.metadata,
-																Boolean(model.variable),
-																model.registry,
-															),
 													fontWeight: value,
 													fontSize: typography.size,
 												},
@@ -465,14 +456,13 @@ const PreviewCanvas = observer(() => {
 
 	return (
 		<>
-			{loaded?.id === face.id &&
-				loaded.source?.type === 'static' &&
+			{previous?.source?.type === 'static' &&
 				model.registry.sources.map((source) =>
 					source.previewUrl &&
-					source.sha256 !== loaded.source?.sha256 &&
+					source.sha256 !== previous.source?.sha256 &&
 					model.registry.distribution.static?.some(
 						(entry) =>
-							entry.style === loaded.style && entry.source === source.sha256,
+							entry.style === previous.style && entry.source === source.sha256,
 					) ? (
 						<link
 							key={source.sha256}
@@ -486,7 +476,7 @@ const PreviewCanvas = observer(() => {
 						/>
 					) : null,
 				)}
-			{(pending && loaded.family !== face.family ? [loaded, face] : [face]).map(
+			{(visible.family === family ? [face] : [visible, face]).map(
 				({ family, source }) =>
 					source && (
 						<style key={family}>
@@ -496,7 +486,7 @@ const PreviewCanvas = observer(() => {
 			)}
 			<Skeleton
 				name="font-detail-canvas"
-				loading={status === 'loading' && !pending}
+				loading={status === 'loading' && !previous}
 				className={classes.canvasSkeleton}
 			>
 				{content}
