@@ -2,6 +2,8 @@
 
 Fontsource’s registry records which source fonts, variants, and subsets each family distributes. This repository stores the metadata and licenses in [`data/`](./data/), not the font binaries.
 
+Subset definitions and their numbered slices use the same CSS `unicodeRange` string as source capabilities, for example `"U+0041-005A, U+0061-007A"`. The API returns this format even for pinned revisions. Older offline snapshots with hexadecimal `ranges` pairs are converted in memory, without rewriting the snapshot.
+
 ## Reproduce a snapshot
 
 Use the four repositories and exact commits in

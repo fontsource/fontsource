@@ -18,13 +18,15 @@ const variationSelectors = new UnicodeSet([
 ]);
 
 export function sampleCodepoints(sampleText: Family['sampleText']) {
-	// Variation selectors aren't part of the base cmap.
-	return new Set(
-		Array.from(Object.values(sampleText ?? {}).join(''))
-			.filter((character) => character.trim())
-			.map((character) => character.codePointAt(0) as number)
-			.filter((point) => !variationSelectors.has(point)),
-	);
+	// Report missing characters in reading order. Variation selectors aren't in the base cmap.
+	const points = new Set<number>();
+	for (const character of Object.values(sampleText ?? {}).join('')) {
+		const point = character.codePointAt(0) as number;
+		if (character.trim() && !variationSelectors.has(point)) {
+			points.add(point);
+		}
+	}
+	return points;
 }
 
 export function assertSampleCoverage(

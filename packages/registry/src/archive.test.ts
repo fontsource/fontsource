@@ -554,7 +554,10 @@ describe('registry source archive', () => {
 			await writeJson(abel, { ...family, displayName: 'Abel Test' });
 			const japanese = subsetDefinitionSchema.parse(await readJson(subset));
 			const [first, second] = japanese.slices ?? [];
-			[first.ranges, second.ranges] = [second.ranges, first.ranges];
+			[first.unicodeRange, second.unicodeRange] = [
+				second.unicodeRange,
+				first.unicodeRange,
+			];
 			await writeJson(subset, japanese);
 			expect(
 				await publishArchive(copy, 'c'.repeat(40), { previous, pointers }),

@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
-import * as hex from '@ayuhito/unicode-set/hex';
 
 import { assertScalars } from '../families/coverage.ts';
 import { type SubsetDefinition, sliceIdSchema } from '../families/schema.ts';
@@ -53,12 +52,12 @@ const parseEmojiCSS = (stylesheet: string, family: string) => {
 	}
 
 	const web: SubsetDefinition = {
-		ranges: hex.formatRanges(UnicodeSet.unionAll(groups.values())),
+		unicodeRange: css.format(UnicodeSet.unionAll(groups.values())),
 		slices: [...groups]
 			.sort(([a], [b]) => a - b)
 			.map(([id, points]) => ({
 				id: sliceIdSchema.parse(String(id)),
-				ranges: hex.formatRanges(points),
+				unicodeRange: css.format(points),
 			})),
 		source: {
 			upstream: 'googleFontsCss',
@@ -68,7 +67,7 @@ const parseEmojiCSS = (stylesheet: string, family: string) => {
 	};
 	return {
 		web,
-		named: { source: web.source, ranges: web.ranges },
+		named: { source: web.source, unicodeRange: web.unicodeRange },
 	};
 };
 

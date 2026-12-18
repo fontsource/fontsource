@@ -1,30 +1,9 @@
 {
-	"ranges": [
-		[
-			"0",
-			"0"
-		],
-		[
-			"D",
-			"D"
-		],
-		[
-			"20",
-			"20"
-		],
-		[
-			"A0",
-			"A0"
-		],
-		[
-			"10FE0",
-			"10FF6"
-		]
-	],
 	"source": {
 		"path": "Lib/gfsubsets/data/elymaic_unique-glyphs.nam",
 		"revision": "ba4c153a3be2d197aa1929977d1be9da68944559",
 		"sha256": "c65f32660948db863d959311720bca3ef2d335268c02ab1a20257183f8874471",
 		"upstream": "namFiles"
-	}
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+10FE0-10FF6"
 }

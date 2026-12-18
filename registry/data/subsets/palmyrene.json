@@ -1,30 +1,9 @@
 {
-	"ranges": [
-		[
-			"0",
-			"0"
-		],
-		[
-			"D",
-			"D"
-		],
-		[
-			"20",
-			"20"
-		],
-		[
-			"A0",
-			"A0"
-		],
-		[
-			"10860",
-			"1087F"
-		]
-	],
 	"source": {
 		"path": "Lib/gfsubsets/data/palmyrene_unique-glyphs.nam",
 		"revision": "ba4c153a3be2d197aa1929977d1be9da68944559",
 		"sha256": "4fb09b491c2d26e6ee6e6f42ceb43a84c9dffc283f207ed664535c71f8c9c160",
 		"upstream": "namFiles"
-	}
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+10860-1087F"
 }

@@ -545,6 +545,9 @@ importers:
       '@algolia/requester-fetch':
         specifier: ^5.68.0
         version: 5.68.0
+      '@ayuhito/unicode-set':
+        specifier: 'catalog:'
+        version: 0.1.0
       '@fontsource-utils/api':
         specifier: workspace:*
         version: link:../packages/api

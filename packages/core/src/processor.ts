@@ -91,18 +91,18 @@ function planCharacters(config: FontBuildConfig) {
 		}
 		// Glypht intersects the gaps with each source's character map. We skip
 		// empty faces below, so a fully covered source emits no extra file.
-		const covered = new UnicodeSet(
+		const covered = UnicodeSet.unionAll(
 			characterSets.flatMap((selection) =>
-				isBundled(selection, slicedSubsets) ? selection.codepoints : [],
+				isBundled(selection, slicedSubsets) ? [selection.codepoints] : [],
 			),
 		);
-		const codepoints = [...covered.complement().ranges()];
-		if (codepoints.length) {
+		const codepoints = covered.complement();
+		if (codepoints.size) {
 			characterSets.push({ subset: 'extra', codepoints });
 		}
 	}
 	const includeCharacters = characterSets.map(({ codepoints }) => ({
-		includeUnicodeRanges: codepoints,
+		includeUnicodeRanges: [...codepoints.ranges()],
 	}));
 	return { characterSets, slicedSubsets, includeCharacters, keepAllCharacters };
 }

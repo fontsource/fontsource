@@ -364,7 +364,7 @@ it('invalidates only the affected compilation unless coverage or the engine chan
 	const changed = keys();
 	expect(changed[0]).toBe(original[0]);
 	expect(changed[1]).not.toBe(original[1]);
-	subsets.latin.ranges = [['30', '38']];
+	subsets.latin.unicodeRange = 'U+0030-0038';
 	const narrowed = keys();
 	for (const i of [0, 1]) {
 		expect(narrowed[i]).not.toBe(changed[i]);
