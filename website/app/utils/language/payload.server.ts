@@ -2,7 +2,7 @@ import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
 
 import {
 	type CharacterCoverage,
-	createRegistryCodepointMatcher,
+	getCharacterCoverage,
 	isLanguageSampleSupported,
 	type RegistryFamily,
 	selectRegistryFamilyLanguages,
@@ -40,13 +40,13 @@ export function aboutLanguages(
 export function previewLanguages(
 	languages: ListRegistryLanguagesResponse,
 	family: RegistryFamily,
-	coverage: CharacterCoverage,
+	capabilities: CharacterCoverage,
 ) {
 	const familyIds = new Set(family.languages);
 	// A different weight or style can cover characters missing from the initial source.
-	const supports =
+	const coverage =
 		family.sources.length === 1
-			? createRegistryCodepointMatcher(coverage)
+			? getCharacterCoverage(capabilities)
 			: undefined;
 
 	return languages.filter((language) => {
@@ -65,6 +65,6 @@ export function previewLanguages(
 		) {
 			return true;
 		}
-		return !supports || isLanguageSampleSupported(language, supports);
+		return !coverage || isLanguageSampleSupported(language, coverage);
 	});
 }

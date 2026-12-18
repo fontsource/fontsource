@@ -5,7 +5,7 @@ import { z } from 'zod';
 export const REGISTRY_PREVIEW_VERSION = 1;
 
 export const IdSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-const LanguageIdSchema = z
+export const LanguageIdSchema = z
 	.string()
 	.regex(/^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$/);
 const TagIdSchema = z
@@ -21,16 +21,18 @@ const ClassificationSchema = z.enum([
 	'monospace',
 	'symbols',
 ]);
-const UnicodeScalarSchema = z
+export const UnicodeScalarSchema = z
 	.number()
 	.int()
 	.min(0)
 	.max(0x10ffff)
-	.refine((value) => value < 0xd800 || value > 0xdfff);
-const ScriptSchema = z.string().regex(/^[A-Z][a-z]{3}$/);
+	.refine((value) => value < 0xd800 || value > 0xdfff, {
+		message: 'must not be a Unicode surrogate',
+	});
+export const ScriptSchema = z.string().regex(/^[A-Z][a-z]{3}$/);
 const SymbolInputModeSchema = z.enum(['codepoint', 'name-ligature']);
 
-const SampleTextSchema = z.strictObject({
+export const SampleTextSchema = z.strictObject({
 	short: z.string().min(1).describe('Compact preview text'),
 	long: z.string().min(1).describe('Extended preview text').optional(),
 });
@@ -275,7 +277,7 @@ export const RegistrySourceCapabilitiesSchema = z.strictObject({
 
 export const RegistrySubsetsSchema = z.array(IdSchema);
 
-const RegistryLanguageSchema = z.strictObject({
+export const RegistryLanguageSchema = z.strictObject({
 	id: LanguageIdSchema,
 	language: z.string().min(1).describe('BCP 47 language subtag'),
 	script: ScriptSchema.describe('ISO 15924 script code'),

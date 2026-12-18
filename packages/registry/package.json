@@ -9,6 +9,7 @@
 		"./catalog": "./src/artifact-catalog.ts",
 		"./content": "./src/content.ts",
 		"./published": "./src/published.ts",
+		"./submission-data": "./src/submission-data.ts",
 		"./submissions": "./src/families/submissions.ts",
 		"./views": "./src/formats/views.ts",
 		"./legacy-catalog": "./src/formats/catalog.ts",

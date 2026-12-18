@@ -10,7 +10,8 @@ import {
 	S3Client,
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
-import { createFontContext, inspectFont } from '@fontsource-utils/core';
+import { createFontContext } from '@fontsource-utils/core';
+import { inspectFont } from '@fontsource-utils/core/inspection';
 import { expect, it, vi } from 'vitest';
 
 import { packageMetadata } from '../../../api/tests/fixtures/publication.ts';
@@ -37,6 +38,12 @@ it('selects named definitions for new text families without v5 imports', () => {
 	expect(automaticSubsets(family)).toEqual(
 		new Set(['sinhala', 'malayalam', 'latin']),
 	);
+	expect([
+		...automaticSubsets({
+			...family,
+			languages: ['ja_Jpan', 'ko_Kore', 'zh_Hans'],
+		}),
+	]).toEqual(['korean']);
 	expect(automaticSubsets({ ...family, provider: 'google-icons' }).size).toBe(
 		0,
 	);

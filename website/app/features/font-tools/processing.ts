@@ -1,15 +1,15 @@
-import { UnicodeSet } from '@ayuhito/unicode-set';
+import type { UnicodeSet } from '@ayuhito/unicode-set';
 import {
 	buildFont,
 	convertFont,
 	createFontContext,
 	type FontBuildConfig,
 	type FontBuildTarget,
-	inspectFont,
 	planConversionFormats,
 	UnsupportedCffToTtfError,
 } from '@fontsource-utils/core';
 import { generateCSS, type UrlResolver } from '@fontsource-utils/core/css';
+import { inspectFont } from '@fontsource-utils/core/inspection';
 
 import { processWithConcurrency } from '@/utils/processWithConcurrency';
 import { formatCodepoint } from '@/utils/registry';
@@ -272,7 +272,7 @@ export async function runPackageBuild(
 					if (visible && codepoints !== 'all') {
 						const familyNotices: string[] = [];
 						for (const source of family.sources) {
-							const covered = new UnicodeSet(source.inspection.unicodeRanges);
+							const covered = source.inspection.coverage;
 							if (visible.isDisjointFrom(covered)) {
 								errors[family.id] =
 									`${source.file.name} doesn’t support any visible characters in your selection. Choose another character set or enter different text.`;

@@ -1,12 +1,15 @@
 import { z } from 'zod';
 
-import { UnicodeRangeSchema } from '../formats/views.ts';
+import {
+	LanguageIdSchema as languageIdSchema,
+	RegistryLanguageSchema,
+	SampleTextSchema as sampleTextSchema,
+	ScriptSchema as scriptSchema,
+	UnicodeRangeSchema,
+	UnicodeScalarSchema as unicodeScalarSchema,
+} from '../formats/views.ts';
 
-// Zod is the single schema source for committed registry data.
 const idSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-const languageIdSchema = z
-	.string()
-	.regex(/^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$/);
 export const familyProviderSchema = z.enum([
 	'google',
 	'google-icons',
@@ -17,15 +20,6 @@ const sha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
 const dateSchema = z.iso.date();
 const finiteNumberSchema = z.number().finite();
 const fontStyleSchema = z.enum(['normal', 'italic']);
-const scriptSchema = z.string().regex(/^[A-Z][a-z]{3}$/);
-const unicodeScalarSchema = z
-	.number()
-	.int()
-	.min(0)
-	.max(0x10ffff)
-	.refine((value) => value < 0xd800 || value > 0xdfff, {
-		message: 'must not be a Unicode surrogate',
-	});
 const fontClassificationSchema = z.enum([
 	'serif',
 	'sans-serif',
@@ -66,24 +60,13 @@ const githubRepositorySchema = z
 	.string()
 	.regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/);
 
-const sampleTextSchema = z.strictObject({
-	short: z.string().min(1),
-	long: z.string().min(1).optional(),
-});
-
 const previewContextSchema = z.strictObject({
 	fallbackFamilies: z.array(z.string().min(1)).min(1),
 });
 
 export const languageCatalogSchema = z.record(
 	languageIdSchema,
-	z.strictObject({
-		language: z.string().min(1),
-		script: scriptSchema,
-		name: z.string().min(1),
-		preferredName: z.string().min(1).optional(),
-		autonym: z.string().min(1).optional(),
-		sampleText: sampleTextSchema.optional(),
+	RegistryLanguageSchema.omit({ id: true, direction: true }).extend({
 		requiredCodepoints: z.array(unicodeScalarSchema).min(1).optional(),
 	}),
 );

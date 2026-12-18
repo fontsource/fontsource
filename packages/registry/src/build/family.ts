@@ -33,6 +33,43 @@ function indivisibleSubset({
 	return undefined;
 }
 
+const scriptSubsets = {
+	Latn: 'latin',
+	Cyrl: 'cyrillic',
+	Grek: 'greek',
+	Arab: 'arabic',
+	Hebr: 'hebrew',
+	Deva: 'devanagari',
+	Thai: 'thai',
+	Taml: 'tamil',
+	Sinh: 'sinhala',
+	Mlym: 'malayalam',
+	Khmr: 'khmer',
+	Beng: 'bengali',
+	Guru: 'gurmukhi',
+	Knda: 'kannada',
+	Gujr: 'gujarati',
+	Telu: 'telugu',
+	Armn: 'armenian',
+	Geor: 'georgian',
+	Brah: 'brahmi',
+	Thaa: 'thaana',
+	Tfng: 'tifinagh',
+	Newa: 'newa',
+	Copt: 'coptic',
+	Runr: 'runic',
+};
+// Prefer one East Asian subset, in this order, unless v5 already selected one.
+const cjkSubsets = {
+	Kore: 'korean',
+	Jpan: 'japanese',
+	Hans: 'chinese-simplified',
+	Hant: 'chinese-traditional',
+};
+
+export const automaticScripts = () => ({ ...scriptSubsets, ...cjkSubsets });
+export const languageScript = (id: string) => id.slice(id.lastIndexOf('_') + 1);
+
 export function automaticSubsets(
 	family: Pick<
 		RegistryFamilyDetail,
@@ -43,47 +80,15 @@ export function automaticSubsets(
 	// Use v5 names as candidates, never as proof of coverage. Core intersects
 	// each definition with each source and keeps the remainder as extra.
 	const names = new Set(historicalSubsets(family.id).map(replacementSubset));
-	const scripts = new Set(
-		family.languages.map((language) => language.split('_').at(-1)),
-	);
-	for (const [script, name] of Object.entries({
-		Latn: 'latin',
-		Cyrl: 'cyrillic',
-		Grek: 'greek',
-		Arab: 'arabic',
-		Hebr: 'hebrew',
-		Deva: 'devanagari',
-		Thai: 'thai',
-		Taml: 'tamil',
-		Sinh: 'sinhala',
-		Mlym: 'malayalam',
-		Khmr: 'khmer',
-		Beng: 'bengali',
-		Guru: 'gurmukhi',
-		Knda: 'kannada',
-		Gujr: 'gujarati',
-		Telu: 'telugu',
-		Armn: 'armenian',
-		Geor: 'georgian',
-		Brah: 'brahmi',
-		Thaa: 'thaana',
-		Tfng: 'tifinagh',
-		Newa: 'newa',
-		Copt: 'coptic',
-		Runr: 'runic',
-	})) {
+	const scripts = new Set(family.languages.map(languageScript));
+	for (const [script, name] of Object.entries(scriptSubsets)) {
 		if (scripts.has(script)) names.add(name);
 	}
-	if (
-		!names.has('japanese') &&
-		!names.has('korean') &&
-		!names.has('chinese-simplified') &&
-		!names.has('chinese-traditional')
-	) {
-		if (scripts.has('Kore')) names.add('korean');
-		else if (scripts.has('Jpan')) names.add('japanese');
-		else if (scripts.has('Hans')) names.add('chinese-simplified');
-		else if (scripts.has('Hant')) names.add('chinese-traditional');
+	if (!Object.values(cjkSubsets).some(name => names.has(name))) {
+		const selected = Object.entries(cjkSubsets).find(([script]) =>
+			scripts.has(script),
+		);
+		if (selected) names.add(selected[1]);
 	}
 	if (!names.size) names.add('latin');
 	return names;

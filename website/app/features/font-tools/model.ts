@@ -1,4 +1,5 @@
-import type { FontFileFormat, FontInspection } from '@fontsource-utils/core';
+import type { FontFileFormat } from '@fontsource-utils/core';
+import type { FontInspection } from '@fontsource-utils/core/inspection';
 
 import type { FamilyPreview } from '@/utils/preview-handoff';
 import type { RegistrySource } from '@/utils/registry';

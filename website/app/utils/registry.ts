@@ -5,7 +5,6 @@ import type {
 	GetRegistrySourceCapabilitiesResponse,
 	ListRegistryLanguagesResponse,
 } from '@fontsource-utils/api';
-import type { FontInspection } from '@fontsource-utils/core';
 import { featureMetadata } from '@glypht/bundler-utils/feature-metadata.js';
 
 type RegistryFamily = GetRegistryFamilyResponse;
@@ -69,11 +68,11 @@ const selectRegistryFamilyLanguages = (
 
 export type CharacterCoverage =
 	| Pick<GetRegistrySourceCapabilitiesResponse, 'unicodeRange'>
-	| Pick<FontInspection, 'unicodeRanges'>;
+	| { coverage: UnicodeSet };
 
-function coverage(source: CharacterCoverage) {
-	if ('unicodeRanges' in source) {
-		return new UnicodeSet(source.unicodeRanges);
+export function getCharacterCoverage(source: CharacterCoverage): UnicodeSet {
+	if ('coverage' in source) {
+		return source.coverage;
 	}
 	const { unicodeRange } = source;
 	try {
@@ -81,7 +80,7 @@ function coverage(source: CharacterCoverage) {
 			return css.parse(unicodeRange);
 		}
 	} catch {
-		// Older capability records can contain invalid entries alongside valid ones.
+		// Recover exact entries from malformed historical records.
 	}
 	return UnicodeSet.unionAll(
 		unicodeRange.split(',').flatMap((token) => {
@@ -97,22 +96,14 @@ function coverage(source: CharacterCoverage) {
 	);
 }
 
-const createRegistryCodepointMatcher = (source: CharacterCoverage) => {
-	const points = coverage(source);
-	return (value: number) => points.has(value);
-};
-
 const isBrowsableCharacter = (character: string) =>
 	!/^[\p{Cc}\p{Cf}\p{Cs}\p{Cn}\p{Z}]$/u.test(character);
 
-const isRegistryTextSupported = (
-	value: string,
-	supportsCodepoint: (value: number) => boolean,
-) => {
+const isRegistryTextSupported = (value: string, coverage: UnicodeSet) => {
 	for (const character of value) {
 		if (
 			isBrowsableCharacter(character) &&
-			!supportsCodepoint(character.codePointAt(0) ?? 0)
+			!coverage.has(character.codePointAt(0) ?? 0)
 		) {
 			return false;
 		}
@@ -122,11 +113,11 @@ const isRegistryTextSupported = (
 
 const isLanguageSampleSupported = (
 	{ sampleText }: ListRegistryLanguagesResponse[number],
-	supportsCodepoint: (value: number) => boolean,
+	coverage: UnicodeSet,
 ) => {
 	const short = sampleText?.short.trim();
 	// Every mode can use the short specimen if the paragraph has missing glyphs.
-	return Boolean(short && isRegistryTextSupported(short, supportsCodepoint));
+	return Boolean(short && isRegistryTextSupported(short, coverage));
 };
 
 type RegistryCharacterGroups = Record<
@@ -135,12 +126,8 @@ type RegistryCharacterGroups = Record<
 >;
 
 const getRegistryCharacterGroups = (
-	capabilities?: CharacterCoverage,
-): RegistryCharacterGroups | undefined => {
-	if (!capabilities) {
-		return;
-	}
-
+	coverage: UnicodeSet,
+): RegistryCharacterGroups => {
 	const groups: RegistryCharacterGroups = {
 		all: [],
 		letters: [],
@@ -149,7 +136,7 @@ const getRegistryCharacterGroups = (
 		punctuation: [],
 		symbols: [],
 	};
-	for (const codepoint of coverage(capabilities)) {
+	for (const codepoint of coverage) {
 		const character = getUnicodeCharacter(codepoint);
 		if (!character) {
 			continue;
@@ -194,43 +181,27 @@ export const visibleCharacter = (character: string) =>
 
 const findUnmappedCharacters = (
 	value: string,
-	capabilities?: CharacterCoverage,
-	supportsCodepoint?: (value: number) => boolean,
+	coverage: UnicodeSet,
 ): string[] => {
-	if (!capabilities) {
-		return [];
-	}
-	const isMapped =
-		supportsCodepoint ?? createRegistryCodepointMatcher(capabilities);
-
 	return [...new Set(value)].filter(
 		(character) =>
 			isBrowsableCharacter(character) &&
-			!isMapped(character.codePointAt(0) ?? 0),
+			!coverage.has(character.codePointAt(0) ?? 0),
 	);
 };
 
 const getSupportedPreviewFallback = (
 	preferredText: string,
-	capabilities?: GetRegistrySourceCapabilitiesResponse,
+	coverage?: UnicodeSet,
 ) => {
-	if (!capabilities) {
+	if (!coverage || isRegistryTextSupported(preferredText, coverage)) {
 		return preferredText;
 	}
-	if (findUnmappedCharacters(preferredText, capabilities).length === 0) {
-		return preferredText;
-	}
-
-	const groups = getRegistryCharacterGroups(capabilities);
-	const mappedCharacters = groups?.letters.length
-		? groups.letters
-		: groups?.numbers.length
-			? groups.numbers
-			: groups?.symbols.length
-				? groups.symbols
-				: groups?.punctuation.length
-					? groups.punctuation
-					: groups?.all;
+	const { letters, numbers, symbols, punctuation, all } =
+		getRegistryCharacterGroups(coverage);
+	const mappedCharacters = [letters, numbers, symbols, punctuation, all].find(
+		(group) => group.length,
+	);
 	return mappedCharacters?.slice(0, 12).join('') || preferredText;
 };
 
@@ -402,7 +373,6 @@ const getOpenTypeFeatureDescription = (tag: string) => {
 
 export type { RegistryFamily, RegistrySource };
 export {
-	createRegistryCodepointMatcher,
 	findUnmappedCharacters,
 	getOpenTypeFeatureDescription,
 	getOpenTypeFeatureName,

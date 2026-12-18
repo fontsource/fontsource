@@ -107,11 +107,7 @@ const inspectFamilySources = async (
 	id: string,
 	source: GoogleFamilyDirectory,
 	ctx: FontContext,
-	matchLanguages: ReturnType<typeof createLanguageMatcher>,
-): Promise<{
-	sources: Family['sources'];
-	languages: string[];
-}> => {
+): Promise<Family['sources']> => {
 	const { directory, family, files } = source;
 	const sourcePaths = new Set<string>();
 	const declaredVariants = new Map<string, GoogleFont>();
@@ -152,13 +148,7 @@ const inspectFamilySources = async (
 		);
 	}
 
-	return {
-		sources,
-		languages:
-			family.languages.length > 0
-				? [...family.languages].toSorted(compareStrings)
-				: matchLanguages(sources),
-	};
+	return sources;
 };
 
 interface SyncWarnings {
@@ -188,13 +178,10 @@ const writeFamily = async (
 		.map((filename) => `${directory}/${filename}`)
 		.find((path) => files.has(path));
 
-	const { sources, languages: detectedLanguages } = await inspectFamilySources(
-		snapshot,
-		id,
-		source,
-		ctx,
-		matchLanguages,
-	);
+	const sources = await inspectFamilySources(snapshot, id, source, ctx);
+	const detectedLanguages = google.languages.length
+		? google.languages
+		: matchLanguages(sources);
 	const languages = new Set(
 		detectedLanguages.filter((language) => languageCatalog[language]),
 	);
@@ -309,7 +296,7 @@ export const generateGoogle = async (
 	previousFamilyIds: readonly string[],
 	taxonomy: Taxonomy,
 	definitions: ReadonlySet<string>,
-): Promise<{ ids: string[]; heldMigrations: string[] }> => {
+) => {
 	const families = readGoogleFamilies(snapshot);
 	const tagsByFamily = readGoogleTags(snapshot, taxonomy);
 	const languageCatalog = readGoogleLanguages(snapshot);
@@ -386,5 +373,6 @@ export const generateGoogle = async (
 	return {
 		ids: Array.from(familyIds).toSorted(compareStrings),
 		heldMigrations,
+		matchLanguages,
 	};
 };

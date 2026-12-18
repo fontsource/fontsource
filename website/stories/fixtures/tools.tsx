@@ -1,3 +1,4 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
 import type { ReactNode } from 'react';
 
 import classes from '@/features/font-tools/FontWorkbench.module.css';
@@ -16,10 +17,10 @@ export const font: LoadedFont = {
 		style: 'normal',
 		weight: { min: 100, max: 700, default: 400 },
 		axes: [{ tag: 'wght', min: 100, max: 700, default: 400 }],
-		unicodeRanges: [
+		coverage: new UnicodeSet([
 			[32, 126],
 			[160, 255],
-		],
+		]),
 		features: { gsub: ['liga', 'smcp', 'onum'], gpos: ['kern'] },
 		tables: ['GSUB', 'GPOS', 'fvar'],
 	},

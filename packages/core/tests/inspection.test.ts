@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { createFontContext, inspectFont } from '../src';
+import { createFontContext } from '../src';
+import { inspectFont } from '../src/inspection/index';
 import {
 	loadStaticFontFixture,
 	loadStaticWoff2Fixture,
@@ -70,13 +71,14 @@ describe('inspectFont', () => {
 		});
 		expect(result.glyphs).toBeGreaterThan(0);
 		expect(result.tables).toContain('glyf');
-		expect(result.unicodeRanges.length).toBeGreaterThan(0);
+		expect(result.coverage.size).toBeGreaterThan(0);
 	});
 
 	it('reads the same facts from compressed input', async () => {
 		const raw = await inspectFont(ctx, loadStaticFontFixture());
 		const compressed = await inspectFont(ctx, loadStaticWoff2Fixture());
 
+		expect(compressed.coverage.equals(raw.coverage)).toBe(true);
 		expect(compressed).toEqual(raw);
 	});
 

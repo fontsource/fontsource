@@ -1,19 +1,15 @@
-import type {
-	AxisInfo,
-	FontRef,
-	StyleValue,
-	SubsetAxisInfo,
-} from '@glypht/core';
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import type { FontRef, StyleValue } from '@glypht/core';
 
 import type { FontContext } from './context';
+import {
+	axisRange,
+	type FontInspectionAxis,
+	inspectFontAxes,
+} from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
 
-export type FontInspectionAxis = {
-	tag: string;
-	min: number;
-	max: number;
-	default: number;
-};
+export type { FontInspectionAxis } from './inspection/axes';
 
 export type FontInspection = {
 	familyName: string;
@@ -23,7 +19,7 @@ export type FontInspection = {
 	weight: number | { min: number; max: number; default: number };
 	style: 'normal' | 'italic' | 'oblique';
 	axes: FontInspectionAxis[];
-	unicodeRanges: Array<number | readonly [number, number]>;
+	coverage: UnicodeSet;
 	features: {
 		gsub: string[];
 		gpos: string[];
@@ -276,47 +272,8 @@ const readSfntFace = (buffer: Uint8Array): SfntFace => {
 	};
 };
 
-const axisRange = (value: {
-	min: number;
-	max: number;
-	defaultValue: number;
-}) => ({
-	min: value.min,
-	max: value.max,
-	// Glypht's subset metadata retains the source default when a range is narrowed.
-	// The emitted fvar default is clamped to that retained range.
-	default: Math.min(value.max, Math.max(value.min, value.defaultValue)),
-});
-
-const styleAxis = (
-	tag: string,
-	value: StyleValue,
-): FontInspectionAxis | null =>
-	value.type === 'variable' ? { tag, ...axisRange(value.value) } : null;
-
 const styleValue = (value: StyleValue): number =>
 	value.type === 'single' ? value.value : value.value.defaultValue;
-
-/** Read retained axes from either an original or subsetted Glypht font. */
-export const inspectFontAxes = (font: {
-	styleValues: FontRef['styleValues'];
-	axes: Array<AxisInfo | SubsetAxisInfo>;
-}): FontInspectionAxis[] =>
-	[
-		styleAxis('wght', font.styleValues.weight),
-		styleAxis('wdth', font.styleValues.width),
-		styleAxis('ital', font.styleValues.italic),
-		styleAxis('slnt', font.styleValues.slant),
-		...font.axes.map((axis) =>
-			'type' in axis
-				? styleAxis(axis.tag, axis)
-				: { tag: axis.tag, ...axisRange(axis) },
-		),
-	]
-		.filter((axis): axis is FontInspectionAxis => axis !== null)
-		.sort((left, right) =>
-			left.tag < right.tag ? -1 : left.tag > right.tag ? 1 : 0,
-		);
 
 const inspectFace = (font: FontRef, sfnt: SfntFace): FontInspection => {
 	const weight = font.styleValues.weight;
@@ -332,7 +289,7 @@ const inspectFace = (font: FontRef, sfnt: SfntFace): FontInspection => {
 		weight: weight.type === 'single' ? weight.value : axisRange(weight.value),
 		style: italic >= 0.5 ? 'italic' : slant === 0 ? 'normal' : 'oblique',
 		axes: inspectFontAxes(font),
-		unicodeRanges: font.unicodeRanges,
+		coverage: new UnicodeSet(font.unicodeRanges),
 		features: sfnt.features,
 		tables: sfnt.tables,
 	};

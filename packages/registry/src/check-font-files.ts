@@ -15,6 +15,7 @@ import {
 import { validateRegistry } from './families/validator.ts';
 import { applyFamilyOverrides, applyReplacements } from './generate.ts';
 import { assertGitPathClean, getGitRevision, openGitSnapshot } from './git.ts';
+import { createLanguageMatcher } from './languages.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { readJson, writeJson } from './shared.ts';
 
@@ -102,7 +103,7 @@ export async function checkFontFiles(
 			snapshot,
 			root,
 			previousFamilyIds,
-			languages,
+			createLanguageMatcher(languages),
 			googleFamilyIds,
 			(message) => {
 				throw new Error(message);

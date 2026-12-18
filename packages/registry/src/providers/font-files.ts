@@ -4,11 +4,7 @@ import { join } from 'node:path';
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
 
-import {
-	familySchema,
-	type LanguageCatalog,
-	type SourceFamily,
-} from '../families/schema.ts';
+import { familySchema, type SourceFamily } from '../families/schema.ts';
 import { inspectSources, parseSubmission } from '../families/submissions.ts';
 import {
 	deprecateMissing,
@@ -16,7 +12,7 @@ import {
 	writeFamilyRecord,
 } from '../families/sync.ts';
 import type { GitSnapshot } from '../git.ts';
-import { createLanguageMatcher } from '../languages.ts';
+import type { createLanguageMatcher } from '../languages.ts';
 import { compareStrings, normalizeText } from '../shared.ts';
 
 const FONT_FILES_REPOSITORY = 'fontsource/font-files';
@@ -139,7 +135,7 @@ export const generateFontFiles = async (
 	snapshot: GitSnapshot,
 	root: string,
 	previousFamilyIds: readonly string[],
-	languages: LanguageCatalog,
+	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 	googleFamilyIds: readonly string[],
 	onHold?: (message: string) => void,
 ): Promise<string[]> => {
@@ -149,7 +145,6 @@ export const generateFontFiles = async (
 	);
 	const previous = previousFamilyIds.filter((id) => !googleIds.has(id));
 	const currentIds = new Set<string>();
-	const matchLanguages = createLanguageMatcher(languages);
 	await withFontContext(async (ctx) => {
 		for (const [index, family] of families.entries()) {
 			await writeFamily(snapshot, family, root, ctx, matchLanguages, onHold);
