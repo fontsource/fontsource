@@ -16,6 +16,7 @@ import {
 	type PreparedArtifact,
 	preparedArtifactPrefix,
 } from './formats/prepared-artifacts.ts';
+import { isTransientRegistryError } from './registry-client.ts';
 
 export { artifactIdentity, processorIdentity } from './artifacts/identity.ts';
 
@@ -23,6 +24,8 @@ export type ArtifactBuildOptions =
 	| { inputs: string; out: string; revision?: string }
 	| { stage: string; revision: string; base?: string }
 	| { repair: true; revision: string };
+
+const SHARD_FAILURE_LIMIT = 5;
 
 class FamilyArtifactError extends Error {}
 
@@ -126,17 +129,18 @@ export async function buildArtifacts(
 				}
 				pointers[id] = artifact;
 			} catch (error) {
-				if (
-					ids.length === 1 ||
-					!(
-						error instanceof FamilyArtifactError ||
-						(storage && error instanceof storage.ImmutableConflict)
-					)
-				) {
+				const familyFailure =
+					error instanceof FamilyArtifactError ||
+					(storage && error instanceof storage.ImmutableConflict) ||
+					(stage && isTransientRegistryError(error));
+				if (ids.length === 1 || !familyFailure) {
 					throw error;
 				}
 				consola.error(error);
 				failed.push(id);
+				if (stage && failed.length >= SHARD_FAILURE_LIMIT) {
+					break;
+				}
 			}
 		}
 	} finally {

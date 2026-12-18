@@ -1,7 +1,7 @@
 import { GetObjectCommand } from '@aws-sdk/client-s3';
-import fastq from 'fastq';
 
 import { artifactJson, type preparedOutput } from '../build/prepared-output.ts';
+import { forEachConcurrent } from '../concurrency.ts';
 import { sha256 } from '../content.ts';
 import {
 	type PreparedArtifact,
@@ -103,8 +103,9 @@ export async function upload(
 			typeof content === 'string' ? Buffer.from(content) : content,
 		]),
 	);
-	const queue = fastq.promise(
-		async (file: PreparedArtifact['files'][number]) => {
+	await forEachConcurrent(
+		manifest.files,
+		async (file) => {
 			const bytes = fresh.get(file.path) ?? (await previous?.read(file));
 			if (!bytes) {
 				throw new Error(`Missing ${file.path}`);
@@ -118,13 +119,6 @@ export async function upload(
 		},
 		8,
 	);
-	try {
-		await Promise.all(manifest.files.map((file) => queue.push(file)));
-	} catch (error) {
-		queue.abort();
-		await queue.drained();
-		throw error;
-	}
 	const body = Buffer.from(artifactJson(manifest));
 	await putArtifact(
 		`${prefix}/manifest.json`,

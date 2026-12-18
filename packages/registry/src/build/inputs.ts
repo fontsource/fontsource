@@ -1,7 +1,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { getRegistryFamily, getRegistrySubset } from '@fontsource-utils/api';
+import {
+	ApiError,
+	getRegistryFamily,
+	getRegistrySubset,
+} from '@fontsource-utils/api';
 import { z } from 'zod';
 
 import { sha256 } from '../content.ts';
@@ -73,12 +77,12 @@ export async function loadBuildSnapshot(
 		if (target.origin !== origin) {
 			throw new Error('Unexpected registry origin');
 		}
-		const response = await fetchRegistryInput(url, {
-			redirect: 'error',
-			signal: AbortSignal.timeout(90_000),
-		});
+		const response = await fetchRegistryInput(url, { redirect: 'error' });
 		if (!response.ok) {
-			throw new Error(`${target}: ${response.status} ${response.statusText}`);
+			throw new ApiError(
+				response,
+				`${target}: ${response.status} ${response.statusText}`,
+			);
 		}
 		if (metadata) {
 			revision = registryRevision(response, revision);
@@ -130,7 +134,12 @@ export async function loadBuildSnapshot(
 		// Share reads within one run, but hash only this family's definitions in declaration order.
 		for (const definition of requiredDefinitions(family)) {
 			const key = `${registryUrl}/${revision}/${definition}`;
-			const pending = definitions.get(key) ?? readSubset(definition);
+			const pending =
+				definitions.get(key) ??
+				readSubset(definition).catch((error) => {
+					definitions.delete(key);
+					throw error;
+				});
 			definitions.set(key, pending);
 			subsets[definition] = await pending;
 		}

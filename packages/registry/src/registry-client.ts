@@ -1,4 +1,5 @@
-import ky, { isNetworkError } from 'ky';
+import { ApiError } from '@fontsource-utils/api';
+import ky, { isNetworkError, isTimeoutError } from 'ky';
 
 import { revisionSchema } from './families/schema.ts';
 
@@ -12,13 +13,24 @@ export function registryRevision(response: Response, expected?: string) {
 	return revision.data;
 }
 
+const retryStatuses = [429, 500, 502, 503, 504];
+
+export function isTransientRegistryError(error: unknown) {
+	return (
+		isNetworkError(error) ||
+		isTimeoutError(error) ||
+		(error instanceof DOMException && error.name === 'TimeoutError') ||
+		(error instanceof ApiError && retryStatuses.includes(error.status))
+	);
+}
+
 const registry = ky.create({
-	timeout: false,
+	timeout: 30_000,
 	throwHttpErrors: false,
 	retry: {
 		limit: 4,
-		delay: (attempt) => 1000 * 2 ** (attempt - 1),
-		jitter: (delay) => delay * (0.5 + Math.random() / 2),
+		retryOnTimeout: true,
+		jitter: true,
 	},
 	hooks: {
 		// Retry from headers alone, without waiting for an error body.
@@ -26,7 +38,7 @@ const registry = ky.create({
 			({ response, retryCount, options }) => {
 				if (
 					retryCount >= options.retry.limit ||
-					![429, 500, 502, 503, 504].includes(response.status)
+					!retryStatuses.includes(response.status)
 				) {
 					return;
 				}
@@ -49,16 +61,17 @@ const registry = ky.create({
 	},
 });
 
-export async function fetchRegistryInput(
+export function fetchRegistryInput(
 	url: URL | Request,
-	options: Pick<RequestInit, 'signal' | 'redirect'> = {},
+	options: Pick<RequestInit, 'redirect' | 'signal'> = {},
 ) {
-	try {
-		return await registry.get(url, options);
-	} catch (error) {
-		if (isNetworkError(error)) {
-			throw error.cause;
-		}
-		throw error;
+	// Ky retries before headers. Bound the entire download too, including streamed bodies.
+	const signals = [AbortSignal.timeout(90_000)];
+	if (url instanceof Request) {
+		signals.push(url.signal);
 	}
+	if (options.signal) {
+		signals.push(options.signal);
+	}
+	return registry.get(url, { ...options, signal: AbortSignal.any(signals) });
 }

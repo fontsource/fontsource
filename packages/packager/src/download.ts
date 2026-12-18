@@ -23,7 +23,6 @@ export async function resolveFamily(id: string, pinned?: string) {
 			{
 				fetch: (input) =>
 					fetchRegistryInput(new Request(input), {
-						signal: AbortSignal.timeout(90_000),
 						redirect: 'error',
 					}),
 			},
