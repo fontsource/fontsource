@@ -7,17 +7,20 @@ import {
 	IconAlignLeft,
 	IconAlignRight,
 } from '@tabler/icons-react';
-import { type CSSProperties, useEffect } from 'react';
+import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { Skeleton } from '@/components/Skeleton';
 import { CopyAction } from '@/design-system/controls/CopyAction';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
+import { useFontPreview } from '@/hooks/useFontPreview';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
+	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
 	specimenSettings,
 } from '@/utils/font-preview';
@@ -37,7 +40,6 @@ import {
 	modeLabels,
 	updateCurrentTypography,
 } from './FamilyPreviewState';
-import { FontSkeleton } from './FontSkeleton';
 import { buildFamilyUsageCSS } from './family-use-css';
 
 function usePreviewLanguage() {
@@ -207,8 +209,35 @@ const PreviewCanvas = observer(() => {
 	const activePreviewFamily = activeSource
 		? getRegistrySourcePreviewFamily(activeSource)
 		: packagePreviewFamily;
+	const face = useMemo(
+		() => ({
+			id: model.metadata.id,
+			family: activePreviewFamily,
+			source: activeSource,
+			weights: [typography.weight],
+			style: typography.italic ? 'italic' : 'normal',
+		}),
+		[
+			model.metadata.id,
+			activePreviewFamily,
+			activeSource,
+			typography.weight,
+			typography.italic,
+		],
+	);
+	const status = useFontPreview({ ...face, text: activeText });
+	const [loaded, setLoaded] = useState<typeof face>();
+	useEffect(() => {
+		if (status === 'ready') {
+			setLoaded(face);
+		}
+	}, [face, status]);
+
+	// Keep the last face and its @font-face rule until the replacement is ready.
+	const pending = status === 'loading' && loaded?.id === face.id;
+	const visible = pending ? loaded : face;
 	const fontFamily = getFontFamilyStack(
-		{ ...model.metadata, family: activePreviewFamily },
+		{ ...model.metadata, family: visible.family },
 		false,
 		model.registry,
 	);
@@ -217,6 +246,14 @@ const PreviewCanvas = observer(() => {
 	const useActiveSourceForCompare =
 		activeSource &&
 		(activeSource.type === 'variable' || availableWeights.length === 1);
+	// Only packaged comparisons need additional faces beyond the canvas face.
+	const comparePackages = mode === 'compare' && !useActiveSourceForCompare;
+	const compareStatus = useFontPreview({
+		enabled: comparePackages,
+		family: packagePreviewFamily,
+		weights: availableWeights,
+		text: activeText,
+	});
 	const hasNamedLigatures = usesNameLigatures(model.registry);
 	const features = Object.fromEntries(
 		featureTags.map((tag) => [tag, Boolean(featureValues[tag])]),
@@ -236,8 +273,8 @@ const PreviewCanvas = observer(() => {
 	const previewStyle = {
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
-		fontWeight: typography.weight,
-		fontStyle: typography.italic ? 'italic' : 'normal',
+		fontWeight: visible.weights[0],
+		fontStyle: visible.style,
 		letterSpacing: `${typography.tracking}px`,
 		lineHeight: typography.lineHeight,
 		textAlign: typography.alignment,
@@ -359,15 +396,9 @@ const PreviewCanvas = observer(() => {
 							))}
 						</div>
 					) : (
-						<FontSkeleton
+						<Skeleton
 							name="font-detail-weight-strip"
-							family={
-								useActiveSourceForCompare
-									? activePreviewFamily
-									: packagePreviewFamily
-							}
-							weights={availableWeights}
-							text={activeText}
+							loading={comparePackages && compareStatus === 'loading'}
 							className={classes.compareSkeleton}
 						>
 							<div className={classes.compareGrid}>
@@ -406,7 +437,7 @@ const PreviewCanvas = observer(() => {
 									</div>
 								))}
 							</div>
-						</FontSkeleton>
+						</Skeleton>
 					)}
 					<PreviewCoverage />
 				</div>
@@ -433,16 +464,44 @@ const PreviewCanvas = observer(() => {
 	})();
 
 	return (
-		<FontSkeleton
-			name="font-detail-canvas"
-			family={activePreviewFamily}
-			weight={typography.weight}
-			style={typography.italic ? 'italic' : 'normal'}
-			text={activeText}
-			className={classes.canvasSkeleton}
-		>
-			{content}
-		</FontSkeleton>
+		<>
+			{loaded?.id === face.id &&
+				loaded.source?.type === 'static' &&
+				model.registry.sources.map((source) =>
+					source.previewUrl &&
+					source.sha256 !== loaded.source?.sha256 &&
+					model.registry.distribution.static?.some(
+						(entry) =>
+							entry.style === loaded.style && entry.source === source.sha256,
+					) ? (
+						<link
+							key={source.sha256}
+							rel="preload"
+							as="font"
+							type="font/woff2"
+							crossOrigin="anonymous"
+							href={
+								new URL(source.previewUrl, 'https://api.fontsource.org').href
+							}
+						/>
+					) : null,
+				)}
+			{(pending && loaded.family !== face.family ? [loaded, face] : [face]).map(
+				({ family, source }) =>
+					source && (
+						<style key={family}>
+							{getRegistrySourcePreviewCSS(source, family)}
+						</style>
+					),
+			)}
+			<Skeleton
+				name="font-detail-canvas"
+				loading={status === 'loading' && !pending}
+				className={classes.canvasSkeleton}
+			>
+				{content}
+			</Skeleton>
+		</>
 	);
 });
 

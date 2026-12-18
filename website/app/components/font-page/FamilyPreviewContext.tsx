@@ -16,11 +16,6 @@ import {
 } from 'react';
 import { useLocation } from 'react-router';
 
-import {
-	getFontPreviewFamily,
-	getRegistrySourcePreviewCSS,
-	getRegistrySourcePreviewFamily,
-} from '@/utils/font-preview';
 import { readSearch } from '@/utils/preview-handoff';
 import {
 	clamp,
@@ -290,28 +285,10 @@ const PreviewProvider = ({
 	);
 };
 
-const PreviewFontStyle = observer(() => {
+const PreviewFontStyle = () => {
 	const model = usePreviewEditor();
-	const activeSource = useValue(() => getActiveSource(model));
-	const packagePreviewFamily = getFontPreviewFamily(
-		model.metadata,
-		Boolean(model.variable),
-	);
-	const activePreviewFamily = activeSource
-		? getRegistrySourcePreviewFamily(activeSource)
-		: packagePreviewFamily;
-
-	return (
-		<>
-			<link rel="stylesheet" href={model.previewStylesheet} />
-			{activeSource && (
-				<style>
-					{getRegistrySourcePreviewCSS(activeSource, activePreviewFamily)}
-				</style>
-			)}
-		</>
-	);
-});
+	return <link rel="stylesheet" href={model.previewStylesheet} />;
+};
 
 export {
 	PreviewCapabilitiesLoader,
