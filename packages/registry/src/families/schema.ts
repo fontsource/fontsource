@@ -339,7 +339,6 @@ export type Family = z.infer<typeof familySchema>;
 export type FamilyOverrides = z.infer<typeof familyOverridesSchema>;
 export type FamilyProvider = z.infer<typeof familyProviderSchema>;
 export type FamilySource = Family['sources'][number];
-export type FamilyIcons = z.infer<typeof familyIconsSchema>;
 export type FamilyDistribution = z.infer<typeof familyDistributionSchema>;
 export type LanguageCatalog = z.infer<typeof languageCatalogSchema>;
 export type ReplacementRegistry = z.infer<typeof replacementRegistrySchema>;
