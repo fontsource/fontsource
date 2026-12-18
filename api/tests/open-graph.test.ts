@@ -2,9 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../shared/logger.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
+import { openGraphMetadata } from '../worker/src/features/open-graph/handler.ts';
 import { staticWoff2Bytes, variableWoff2Bytes } from './fixtures/fonts.ts';
 import { staticMetadata, testCatalog } from './fixtures/metadata.ts';
-import { packageManifest } from './fixtures/publication.ts';
+import { packageManifest, packageMetadata } from './fixtures/publication.ts';
 import { dispatch, setupWorkerTest, testEnv } from './helpers.ts';
 import { mockUpstreamResponses, toResponse } from './network.ts';
 
@@ -141,6 +142,63 @@ describe('font Open Graph route', () => {
 		expect(second.response.headers.get('Cache-Control')).toBe(
 			'public, max-age=300',
 		);
+	});
+
+	it('labels promoted packages independently of a newer registry revision', () => {
+		const registry = {
+			...packageMetadata,
+			family: 'Unreleased',
+			sources: [
+				{
+					...packageMetadata.sources[0],
+					type: 'variable' as const,
+					axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }],
+				},
+			],
+		};
+		const versions = { static: '6.0.0' };
+		expect(openGraphMetadata(registry, versions, null)).toMatchObject({
+			family: 'new-math',
+			weightLabel: undefined,
+		});
+		const face = packageManifest.faces[0];
+		const output = {
+			...packageManifest,
+			faces: [face, { ...face, weight: 700 }, face],
+		};
+		expect(openGraphMetadata(registry, versions, output)).toMatchObject({
+			family: 'New Math',
+			weightLabel: '2 weights',
+		});
+		const mixed = { ...versions, variable: '5.0.0' };
+		expect(openGraphMetadata(registry, mixed, output).weightLabel).toBe(
+			'100–900',
+		);
+		expect(
+			openGraphMetadata(
+				registry,
+				{ ...versions, variable: '6.0.0' },
+				output,
+				null,
+			).weightLabel,
+		).toBe('2 weights');
+		expect(
+			openGraphMetadata(
+				registry,
+				{ static: '5.0.0', variable: '6.0.1' },
+				undefined,
+				{
+					...packageManifest,
+					faces: [
+						{
+							...face,
+							isVariable: true,
+							axes: [{ tag: 'wght', min: 200, max: 800, default: 400 }],
+						},
+					],
+				},
+			),
+		).toMatchObject({ family: 'New Math', weightLabel: '200–800' });
 	});
 
 	it('renders a promoted v6 family without a legacy catalog entry or inferred Latin filename', async () => {

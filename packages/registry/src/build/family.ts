@@ -211,7 +211,8 @@ export function planFamily(
 		targets,
 		characters,
 		includeRemainingCharacters:
-			family.provider === 'google' || distribution.characters.type === 'all',
+			(family.provider === 'google' || distribution.characters.type === 'all') &&
+			!distribution.omitExtra?.includes(kind),
 		formats: ['woff2'] satisfies WebFontFormat[],
 		// Retain CSS numeral alternates without enabling them in stylesheets.
 		featureSettings: {

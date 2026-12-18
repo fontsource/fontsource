@@ -40,6 +40,9 @@
 			}
 		]
 	},
+	"omitExtra": [
+		"static"
+	],
 	"static": [
 		{
 			"style": "italic",

@@ -104,6 +104,10 @@ reads public stats and any exact v6 outputs but does not publish.
 
 For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Curated custom selections stay limited to the requested characters.
 
+For an oversized package, set `"omitExtra": ["static"]` in its `distribution.json` (or select `"variable"` or both). This is a reviewed coverage reduction, never an automatic size fallback. The selected web build, including its preview and npm package, loses the remaining characters. Named subsets, numbered slices and desktop originals are unchanged. Compare the packed archives and character coverage before changing a publication exclusion.
+
+The Chiron Sung HK static trial reduced the npm archive from 196,661,989 to 110,835,734 bytes but removed 27,953 codepoints per face. Its 1,904 named and numbered WOFF2 files were byte-identical. The variable package retains the full repertoire (46,276,029 bytes packed). Keep static publication excluded until registry acceptance is established.
+
 Named imports follow current declarations. Single Day, Song Myung, Stylish and Sunflower now serve Latin characters through their aggregate stylesheets rather than separate `latin.css` imports.
 
 Web packages use the pinned subsetter’s shaping defaults and retain lining, oldstyle, proportional and tabular numerals when the source provides them. Generated CSS does not turn these features on. Other discretionary alternates are not guaranteed in a web subset; original font files retain the full upstream feature set.

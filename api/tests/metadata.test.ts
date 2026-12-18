@@ -9,6 +9,7 @@ import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
 import worker from '../worker/src/index.ts';
 import { testAxisRegistry, testCatalog } from './fixtures/metadata.ts';
+import { packageManifest } from './fixtures/publication.ts';
 import {
 	dispatch,
 	jsonSnapshot,
@@ -87,6 +88,58 @@ describe('metadata routes', () => {
 		expect(response.status).toBe(200);
 		expect(css).toContain('latin-400-normal.woff2');
 		expect(css).not.toMatch(/\.woff\b/);
+	});
+
+	it('reads promoted axes across v6 bundles instead of a stale combined catalog', async () => {
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({ recursive: { static: '5.0.0', variable: '6.0.1' } }),
+		);
+		const url = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/recursive@6.0.1/manifest.json`;
+		const path = 'https://fontsource.test/v1/variable/recursive';
+		const weight = { tag: 'wght', min: 300, max: 1000, default: 400 };
+		const face = {
+			...packageManifest.faces[0],
+			isVariable: true,
+			weight: '300 1000',
+			axes: [weight],
+			sources: [
+				{ filename: 'recursive-latin-wght-normal.woff2', format: 'woff2' },
+			],
+		};
+		mockUpstreamResponses({
+			[url]: Response.json({
+				...packageManifest,
+				family: 'Released',
+				faces: [
+					face,
+					{
+						...face,
+						style: 'italic',
+						axes: [
+							{ ...weight, default: 300 },
+							{ tag: 'MONO', min: 0, max: 1, default: 0 },
+						],
+						sources: [
+							{
+								filename: 'recursive-latin-full-italic.woff2',
+								format: 'woff2',
+							},
+						],
+					},
+				],
+				entrypoints: { 'index.css': [0], 'full-italic.css': [1] },
+			}),
+		});
+		expect((await jsonSnapshot(path)).body).toEqual({
+			family: 'Released',
+			axes: {
+				wght: { min: '300', max: '1000', default: '400', step: '1' },
+				MONO: { min: '0', max: '1', default: '0', step: '0.01' },
+			},
+		});
+		mockUpstreamResponses({ [url]: Response.json(packageManifest) });
+		expect((await jsonSnapshot(path)).status).toBe(502);
 	});
 
 	it('recovers missing variable axes from the promoted v5 package independently of its static sibling', async () => {

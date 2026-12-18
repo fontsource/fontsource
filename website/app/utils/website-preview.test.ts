@@ -100,6 +100,38 @@ it('uses the shipped name and manifest only for the v6 scope of a mixed family',
 	}).toMatchSnapshot();
 });
 
+it('uses the promoted variable defaults and fractional axis steps', async () => {
+	const id = 'recursive';
+	vi.mocked(getRegistryFamily, { partial: true }).mockResolvedValue({
+		id,
+		family: 'Renamed',
+	});
+	vi.mocked(getPackageOutput, { partial: true, deep: true }).mockResolvedValue({
+		metadata: {
+			id,
+			family: 'Recursive',
+			category: 'sans-serif',
+			defaultSubset: 'latin',
+		},
+		manifest: {
+			faces: [
+				{
+					weight: '300 1000',
+					style: 'normal',
+					axes: [{ tag: 'MONO', min: 0, max: 1, default: 0.5 }],
+				},
+			],
+		},
+	});
+	const page = await loadFontUsePage(id, request.signal, { variable: '6.0.0' });
+	expect(page.variable?.axes.MONO).toEqual({
+		min: '0',
+		max: '1',
+		default: '0.5',
+		step: '0.01',
+	});
+});
+
 it('pins historical installs across all package managers', () => {
 	expect(
 		getPackageManagerCommands('@fontsource/andada@4.5.0', true),

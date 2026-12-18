@@ -2,6 +2,7 @@ import {
 	matchesPackageScope,
 	PackageOutputSchema,
 } from '@fontsource-utils/registry/package-output';
+import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
 import { HTTPException } from 'hono/http-exception';
 
 interface JsDelivrPackageResponse {
@@ -254,12 +255,16 @@ export const fetchPackageAssetBytes = async (
 		`${UPSTREAM_URLS.jsdelivrNpm}/${packageName(id, isVariable)}@${version}/files/${id}-${file}`,
 	);
 
-/** V6 packages require an exact-version manifest; unavailable data must not invent faces. */
+// Only absent or historical scopes lack a manifest. Never turn a failed
+// v6 lookup into permission to guess filenames from the legacy catalog.
 export const fetchPackageOutput = async (
 	id: string,
-	version: string,
+	version: string | undefined,
 	isVariable: boolean,
 ) => {
+	if (!version || !hasPackageManifest(version)) {
+		return;
+	}
 	const url = `${UPSTREAM_URLS.jsdelivrNpm}/${packageName(id, isVariable)}@${version}/manifest.json`;
 	try {
 		const parsed = PackageOutputSchema.safeParse(

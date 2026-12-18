@@ -19,6 +19,7 @@ RUN pnpm --filter 'api' --prod deploy /app/deploy
 
 COPY api ./api
 COPY packages/registry/src/formats ./packages/registry/src/formats
+COPY packages/registry/src/content.ts ./packages/registry/src/content.ts
 
 RUN pnpm --filter 'api' container:build
 

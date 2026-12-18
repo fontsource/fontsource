@@ -519,6 +519,10 @@ describe('registry ingestion', () => {
 			);
 		const { ids } = await sync(google.revision, []);
 		const family = join(registry, 'families/google/recursive-sans');
+		await writeFile(
+			join(family, 'distribution.json'),
+			canonicalJson({ ...RECURSIVE_DISTRIBUTION, omitExtra: ['variable'] }),
+		);
 		const path = 'ofl/recursive/Recursive.ttf';
 		const metadata = join(google.repository, 'ofl/recursive/METADATA.pb');
 		const original = await readFile(metadata, 'utf8');
@@ -533,10 +537,19 @@ describe('registry ingestion', () => {
 		);
 		await sync(dropped, ids);
 		expect(await readJson(join(family, 'family.json'))).toMatchObject({
+			provenance: { revision: google.revision },
+		});
+		await writeFile(
+			join(family, 'distribution.json'),
+			canonicalJson({ ...RECURSIVE_DISTRIBUTION, omitExtra: ['static'] }),
+		);
+		await sync(dropped, ids);
+		expect(await readJson(join(family, 'family.json'))).toMatchObject({
 			provenance: { revision: dropped },
 		});
 		expect(await readJson(join(family, 'distribution.json'))).toEqual({
 			static: [{ weight: 400, style: 'normal' }],
+			omitExtra: ['static'],
 			characters: {
 				defaultSubset: 'japanese',
 				subsets: [{ id: 'japanese', definition: 'japanese' }],
@@ -563,9 +576,10 @@ describe('registry ingestion', () => {
 			commitAll(google.repository, 'restore variable font and Latin'),
 			ids,
 		);
-		expect(await readJson(join(family, 'distribution.json'))).toEqual(
-			RECURSIVE_DISTRIBUTION,
-		);
+		expect(await readJson(join(family, 'distribution.json'))).toEqual({
+			...RECURSIVE_DISTRIBUTION,
+			omitExtra: ['static'],
+		});
 	}, 30_000);
 
 	it('archives only committed registry data', async () => {

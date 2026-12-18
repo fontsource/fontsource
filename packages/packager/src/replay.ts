@@ -52,10 +52,6 @@ const Package = z.object({
 });
 const kinds = ['static', 'variable'] as const;
 
-type ReplayOptions =
-	| { from: string; textOnly: boolean }
-	| { from: string; out: string; cache?: string; offline?: boolean };
-
 export async function localIds(root: string) {
 	const ids = new Set<string>();
 	for (const kind of kinds) {
@@ -153,20 +149,7 @@ async function readPackage(
 	assertFontInventory(source, manifest, inventory.files);
 	const license = await readFile(join(source, 'LICENSE'), 'utf8');
 	assertPackageLicense(metadata, pkg.license, license);
-	return { source, metadata, manifest, pkg, inventory, license };
-}
-
-// Recreate text from the checked-in contract. No live registry metadata is consulted.
-export async function replayPackage(
-	id: string,
-	kind: (typeof kinds)[number],
-	options: ReplayOptions,
-) {
-	const input = await readPackage(options.from, id, kind);
-	if (!input) {
-		return;
-	}
-	const { source, metadata, manifest, pkg, inventory, license } = input;
+	// Recreate text once from the checked-in contract, never from live metadata.
 	const styles = inventory.css
 		? await readPinnedStyles(source, manifest, inventory.css)
 		: renderStyles(manifest);
@@ -186,9 +169,25 @@ export async function replayPackage(
 		throw new Error(`${pkg.name}: stale publishHash`);
 	}
 
-	if ('out' in options) {
+	async function write(options: {
+		out: string;
+		cache?: string;
+		offline?: boolean;
+		version?: string;
+	}) {
 		const directory = join(options.out, kind, id);
-		await writeAssets(directory, assets);
+		const { version } = options;
+		const files = assets.map((asset) => {
+			if (!version || asset.filename !== 'package.json') {
+				return asset;
+			}
+			const descriptor = JSON.parse(asset.content);
+			return {
+				filename: asset.filename,
+				content: json({ ...descriptor, version, publishHash: hash }),
+			};
+		});
+		await writeAssets(directory, files);
 		await forEachConcurrent(
 			Object.entries(inventory.files),
 			async ([filename, ref]) => {
@@ -209,7 +208,9 @@ export async function replayPackage(
 				await writeAssets(directory, [{ filename, content }]);
 			},
 		);
-	} else {
+	}
+
+	async function verify(textOnly: boolean) {
 		// Verification must not repair missing files from the cache or network.
 		for (const { filename, content } of assets) {
 			if (inventory.css && filename.endsWith('.css')) {
@@ -220,29 +221,38 @@ export async function replayPackage(
 			}
 		}
 		const expected = assets.map(({ filename }) => filename);
-		if (!options.textOnly) {
+		if (!textOnly) {
 			const fonts = Object.entries(inventory.files);
 			await forEachConcurrent(fonts, async ([filename, ref]) => {
 				await readLocalObject(join(source, filename), ref);
 			});
 			expected.push(...Object.keys(inventory.files));
 		}
-		if (
-			!isDeepStrictEqual(
-				expected.sort(),
-				await filesAt(source, options.textOnly),
-			)
-		) {
+		if (!isDeepStrictEqual(expected.sort(), await filesAt(source, textOnly))) {
 			throw new Error(`Wrong package file set: ${source}`);
 		}
 	}
 	return {
+		verify,
+		write,
 		metadata,
 		sourceModified: manifest.sourceModified,
 		inventory,
 		hash,
 		artifact: inventory.artifact,
 	};
+}
+
+// Select from verified text before fetching any binaries. The writer uses the
+// same in-memory assets and checks each font against the selected inventory.
+export async function reviewPackage(
+	from: string,
+	id: string,
+	kind: (typeof kinds)[number],
+) {
+	const pkg = await readPackage(from, id, kind);
+	await pkg?.verify(true);
+	return pkg;
 }
 
 async function replayTree(
@@ -252,15 +262,17 @@ async function replayTree(
 	const ids = await localIds(from);
 	for (const id of ids) {
 		for (const kind of kinds) {
-			const result = await replayPackage(
-				id,
-				kind,
-				output ? { from, ...output } : { from, textOnly: false },
-			);
-			if (output && result) {
+			const result = await readPackage(from, id, kind);
+			if (!result) {
+				continue;
+			}
+			if (output) {
+				await result.write(output);
 				await writeAssets(join(output.out, 'inventory', kind), [
 					{ filename: `${id}.json`, content: json(result.inventory) },
 				]);
+			} else {
+				await result.verify(false);
 			}
 		}
 	}

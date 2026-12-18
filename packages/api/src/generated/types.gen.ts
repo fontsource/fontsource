@@ -490,6 +490,19 @@ export type GetVariableFontErrors = {
          */
         error: string;
     };
+    /**
+     * Published variable package manifest unavailable or invalid
+     */
+    502: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
 };
 
 export type GetVariableFontError = GetVariableFontErrors[keyof GetVariableFontErrors];
@@ -1319,6 +1332,7 @@ export type GetRegistryFamilyResponses = {
                 slicing?: string;
                 slicingSubset?: string;
             };
+            omitExtra?: Array<'static' | 'variable'>;
         };
     };
 };
@@ -1615,6 +1629,7 @@ export type GetPreparedArtifactResponses = {
                     slicing?: string;
                     slicingSubset?: string;
                 };
+                omitExtra?: Array<'static' | 'variable'>;
             };
         };
         manifest: {

@@ -2,12 +2,9 @@ import { rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { digest, json, packageName } from '@fontsource-utils/packager';
-import { localIds, replayPackage } from '@fontsource-utils/packager/replay';
-import {
-	forEachConcurrent,
-	readJson,
-	stage,
-} from '@fontsource-utils/packager/storage';
+import { registryUrl } from '@fontsource-utils/packager/download';
+import { localIds, reviewPackage } from '@fontsource-utils/packager/replay';
+import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
 import {
 	isDefaultArtifact,
 	loadArtifactCatalog,
@@ -71,9 +68,7 @@ export async function prepareRelease(
 	const base = await loadBaseline(resolve(options.fontFiles), {
 		index: packages ? 'optional' : 'required',
 	});
-	const catalog = packages
-		? undefined
-		: await loadArtifactCatalog('https://api.fontsource.org');
+	const catalog = packages ? undefined : await loadArtifactCatalog(registryUrl);
 	// A catalog run can require its own promotion, never select an unpublished snapshot.
 	if (
 		options.expectedRevision !== undefined &&
@@ -115,10 +110,7 @@ export async function prepareRelease(
 				for (const kind of ['static', 'variable'] as const) {
 					const name = packageName(id, kind === 'variable');
 					const expected = frozen?.scopes.get(name);
-					const review = await replayPackage(id, kind, {
-						from,
-						textOnly: true,
-					});
+					const review = await reviewPackage(from, id, kind);
 					if (
 						frozen &&
 						(expected?.hash !== review?.hash ||
@@ -162,21 +154,12 @@ export async function prepareRelease(
 						destination,
 						version,
 					};
-					await replayPackage(id, kind, {
-						from,
+					await review.write({
 						out: built,
 						offline,
 						cache: options.cache,
+						version,
 					});
-					const source = join(built, kind, id);
-					const descriptor = join(source, 'package.json');
-					const pkg = z
-						.record(z.string(), z.unknown())
-						.parse(await readJson(descriptor));
-					await writeFile(
-						descriptor,
-						json({ ...pkg, version, publishHash: hash }),
-					);
 					pending.push({ ...entry, name, occupied });
 				}
 				if (!found) {

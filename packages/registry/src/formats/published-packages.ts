@@ -1,9 +1,39 @@
 import { validateStrict } from 'compare-versions';
 import { z } from 'zod';
 
+import type { VariableAxes } from './catalog.ts';
 import { PackageMetadataSchema } from './package-metadata.ts';
-import { PackageOutputSchema } from './package-output.ts';
+import {
+	type PackageOutputManifest,
+	PackageOutputSchema,
+} from './package-output.ts';
 import { RegistryIdParamSchema } from './registry.ts';
+
+// Apply only to resolved versions, never to ranges or npm tags.
+export const hasPackageManifest = (version: string) =>
+	Number.parseInt(version, 10) >= 6;
+
+// Include opt-in bundles. Styles can have different defaults (Pitagon Sans Mono);
+// use the upright face for family-level controls when available.
+export function packageAxes(
+	{ faces }: PackageOutputManifest,
+	registry?: Record<string, { precision: number }>,
+): VariableAxes {
+	const axes: VariableAxes = {};
+	for (const face of faces) {
+		for (const { tag, min, max, default: value } of face.axes ?? []) {
+			if (!Object.hasOwn(axes, tag) || face.style === 'normal') {
+				axes[tag] = {
+					min: String(min),
+					max: String(max),
+					default: String(value),
+					step: String(10 ** (registry?.[tag]?.precision ?? 0)),
+				};
+			}
+		}
+	}
+	return axes;
+}
 
 // Publication advances independently of source registry snapshots.
 export const PackageVersionSchema = z

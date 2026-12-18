@@ -40,11 +40,11 @@ export const getPackageOutput = async (
 	kind: 'static' | 'variable',
 	version: string,
 ): Promise<Response> => {
-	if (Number(version.split('.')[0]) < 6) {
-		throw notFound('Package output manifests are available from version 6.');
-	}
 	const isVariable = kind === 'variable';
 	const manifest = await fetchPackageOutput(id, version, isVariable);
+	if (!manifest) {
+		throw notFound('Package output manifests are available from version 6.');
+	}
 	try {
 		const metadata = await readPackageMetadata(id, version, isVariable);
 		if (!matchesOutput(metadata, manifest, isVariable)) {

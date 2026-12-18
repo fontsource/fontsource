@@ -34,15 +34,24 @@ export async function syncDistribution(
 	const existing = await pathExists(join(directory, 'family.json'));
 	// Only new families may default to full coverage. A missing distribution
 	// on an existing family could hide a curated character selection.
-	let previous: Characters = 'all';
+	let previous: FamilyDistribution | undefined;
 	if (existing || (await pathExists(path))) {
-		previous = familyDistributionSchema.parse(await readJson(path)).characters;
+		previous = familyDistributionSchema.parse(await readJson(path));
 	}
-	const distribution = familyDistributionSchema.parse({
-		...sourceVariants(family.sources),
-		characters: selectCharacters ? selectCharacters(previous) : previous,
-	});
+	const characters = previous?.characters ?? 'all';
+	const variants = sourceVariants(family.sources);
 	try {
+		const missing = previous?.omitExtra?.find((kind) => !variants[kind]);
+		if (missing) {
+			throw new DistributionSourceError(
+				`omitExtra references the removed ${missing} package`,
+			);
+		}
+		const distribution = familyDistributionSchema.parse({
+			...variants,
+			characters: selectCharacters ? selectCharacters(characters) : characters,
+			omitExtra: previous?.omitExtra,
+		});
 		resolveDistributionSources(distribution, family, id);
 		return distribution;
 	} catch (error) {

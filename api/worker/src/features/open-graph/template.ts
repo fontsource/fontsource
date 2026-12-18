@@ -201,7 +201,7 @@ const createMetadataChildren = (metadata: OpenGraphMetadata): Node[] => {
 		metadata.family,
 		metadata.category,
 		metadata.variable ? 'variable' : 'static',
-		metadata.weightLabel,
+		...(metadata.weightLabel ? [metadata.weightLabel] : []),
 		metadata.license,
 	];
 

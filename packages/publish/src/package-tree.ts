@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 
 import { json, packageName } from '@fontsource-utils/packager';
-import { localIds, replayPackage } from '@fontsource-utils/packager/replay';
+import { localIds, reviewPackage } from '@fontsource-utils/packager/replay';
 import {
 	forEachConcurrent,
 	readJson,
@@ -62,7 +62,7 @@ async function reviewTree(base: Baseline, from: string, out: string) {
 			if (base.exclude.has(packageName(id, kind === 'variable'))) {
 				continue;
 			}
-			const pkg = await replayPackage(id, kind, { from, textOnly: true });
+			const pkg = await reviewPackage(from, id, kind);
 			if (!pkg) {
 				continue;
 			}
@@ -115,7 +115,7 @@ async function exportTree(base: Baseline, from: string, out: string) {
 	}
 	for (const id of await localIds(out)) {
 		for (const kind of kinds) {
-			const pkg = await replayPackage(id, kind, { from: out, textOnly: true });
+			const pkg = await reviewPackage(out, id, kind);
 			const original = base.packages.get(packageName(id, kind === 'variable'));
 			if (pkg && original) {
 				checkProviderPath(original.path, id, kind, pkg.metadata.provider);

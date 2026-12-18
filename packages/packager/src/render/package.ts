@@ -150,13 +150,30 @@ export function packageText({
 		})
 		.filter(Boolean);
 	const npm = `https://www.npmjs.com/package/${name}`;
+	const kind = variable ? 'variable' : 'static';
+	const homepage = `https://fontsource.org/fonts/${metadata.id}`;
+	const stats = `https://api.fontsource.org/v1/stats/${metadata.id}`;
+	const badge = `https://img.shields.io/badge/dynamic/json?url=${encodeURIComponent(stats)}&query=%24.${kind}.npmDownload`;
+	const defaults = new Set(
+		manifest.entrypoints['index.css'].map((index) => {
+			const face = manifest.faces[index];
+			return [variable ? face.axisKey : face.weight, face.style]
+				.filter(Boolean)
+				.join(' ');
+		}),
+	);
 	const readme = [
 		`# Fontsource ${family}`,
-		`[![npm version](https://img.shields.io/npm/v/${name})](${npm}) [![Monthly downloads](https://img.shields.io/npm/dm/${name})](${npm})`,
-		`Self-host [${family}](https://fontsource.org/fonts/${metadata.id}) with the CSS and WOFF2 files in this package.`,
+		[
+			`[![npm version](https://img.shields.io/npm/v/${name})](${npm})`,
+			'[![Fontsource](https://img.shields.io/badge/fontsource-passing-brightgreen)](https://github.com/fontsource/fontsource)',
+			`[![Monthly downloads](${badge}Monthly&label=downloads&suffix=%2Fmonth&color=brightgreen)](${stats})`,
+			`[![Total downloads](${badge}Total&label=total%20downloads&color=brightgreen)](${stats})`,
+		].join(' '),
+		`Self-host [${family}](${homepage}) with the CSS and WOFF2 files in this package.`,
 		'## Quick Installation',
 		`\`\`\`sh\nnpm install ${name}\n\`\`\``,
-		'Import the font in your app’s entry file:',
+		`Import the font in your app’s entry file${defaults.size === 1 ? ` (default: ${[...defaults][0]})` : ''}:`,
 		`\`\`\`js\nimport '${name}';\n\`\`\``,
 	];
 	if (imports.length) {
@@ -174,7 +191,7 @@ export function packageText({
 		`\`\`\`css\nbody {\n  font-family: ${JSON.stringify(cssFamily)};\n}\n\`\`\``,
 		'## Supported variants',
 		[
-			`- Weights: ${weights.join(', ')}`,
+			`- Weights: ${weights.map((weight) => String(weight).replace(/^(\d+) (\d+)$/, '$1–$2')).join(', ')}`,
 			`- Styles: ${fontStyles.join(', ')}`,
 			`- Subsets: ${subsets.join(', ')}`,
 			...(axes.length ? [`- Axes: ${axes.join(', ')}`] : []),
@@ -189,7 +206,7 @@ export function packageText({
 	}
 	readme.push(
 		'## Other Notes',
-		'Found a problem? [Open an issue](https://github.com/fontsource/fontsource/issues) on GitHub.',
+		'Found a problem? [Open an issue](https://github.com/fontsource/font-files/issues) on GitHub.',
 	);
 	// Share one empty declaration, but never claim a missing stylesheet exists.
 	const styles: Record<string, { types: string; default: string }> = {};
@@ -218,10 +235,26 @@ export function packageText({
 				version,
 				description: `Self-host the ${metadata.family} font.`,
 				license: license,
-				homepage: `https://fontsource.org/fonts/${metadata.id}`,
+				keywords: [
+					'fontsource',
+					'font',
+					'font family',
+					...(metadata.provider === 'google' ? ['google fonts'] : []),
+					metadata.id,
+					family,
+					'css',
+					'sass',
+					'front-end',
+					'web',
+					'typeface',
+					...(variable ? ['variable'] : []),
+				],
+				homepage,
+				bugs: { url: 'https://github.com/fontsource/font-files/issues' },
 				repository: {
 					type: 'git',
 					url: 'https://github.com/fontsource/font-files.git',
+					directory: `fonts/${metadata.provider}/${kind}/${metadata.id}`,
 				},
 				funding: 'https://github.com/sponsors/ayuhito',
 				publishHash,

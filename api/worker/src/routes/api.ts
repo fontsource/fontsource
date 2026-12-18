@@ -190,6 +190,11 @@ export class GetVariableFontRoute extends OpenAPIRoute {
 				description: 'Variable metadata not found for this font',
 				...contentJson(ErrorResponseSchema),
 			},
+			'502': {
+				description:
+					'Published variable package manifest unavailable or invalid',
+				...contentJson(ErrorResponseSchema),
+			},
 		},
 	};
 

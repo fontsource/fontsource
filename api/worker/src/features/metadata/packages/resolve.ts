@@ -1,3 +1,4 @@
+import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
 import { RegistryFamiliesSchema } from '@fontsource-utils/registry/views';
 import type { Context } from 'hono';
 import limitConcur from 'limit-concur';
@@ -41,7 +42,7 @@ export const resolveFontPackages = async (
 		}
 		const variable = Boolean(versions.variable);
 		let family: string | undefined;
-		if (Number.parseInt(version, 10) >= 6) {
+		if (hasPackageManifest(version)) {
 			family = (
 				await readPackageMetadata(id, version, variable).catch(() => undefined)
 			)?.family;

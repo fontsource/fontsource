@@ -14,6 +14,7 @@ import {
 } from './families/schema.ts';
 import { FONT_CATEGORIES, FONT_STYLES, FONT_TYPES } from './formats/catalog.ts';
 import {
+	hasPackageManifest,
 	type PublishedPackages,
 	PublishedPackagesSchema,
 } from './formats/published-packages.ts';
@@ -235,7 +236,7 @@ async function publishedFields(
 		if (!version) {
 			return [];
 		}
-		return [{ kind, version, legacy: Number(version.split('.')[0]) < 6 }];
+		return [{ kind, version, legacy: !hasPackageManifest(version) }];
 	});
 
 	const legacy = registry.legacy[id];

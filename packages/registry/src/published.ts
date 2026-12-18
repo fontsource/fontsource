@@ -1,9 +1,6 @@
 import { getPackageOutput } from '@fontsource-utils/api';
 
-import {
-	matchesOutput,
-	PackageMetadataSchema,
-} from './formats/package-metadata.ts';
+import { matchesOutput } from './formats/package-metadata.ts';
 import {
 	PublishedPackageOutputSchema,
 	type PublishedPackages,
@@ -20,9 +17,7 @@ export async function readPublishedOutput(
 		{ signal: AbortSignal.timeout(30_000) },
 	);
 	// Release confirmation and search require a sealed summary, not a registry view.
-	const output = PublishedPackageOutputSchema.extend({
-		metadata: PackageMetadataSchema,
-	}).parse(data);
+	const output = PublishedPackageOutputSchema.parse(data);
 	if (
 		output.id !== id ||
 		output.kind !== kind ||

@@ -1464,6 +1464,30 @@
                 }
               }
             }
+          },
+          "502": {
+            "description": "Published variable package manifest unavailable or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -3418,6 +3442,18 @@
                               "additionalProperties": false
                             }
                           ]
+                        },
+                        "omitExtra": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "static",
+                              "variable"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 2
                         }
                       },
                       "required": [
@@ -4315,6 +4351,18 @@
                                   "additionalProperties": false
                                 }
                               ]
+                            },
+                            "omitExtra": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "static",
+                                  "variable"
+                                ]
+                              },
+                              "minItems": 1,
+                              "maxItems": 2
                             }
                           },
                           "required": [

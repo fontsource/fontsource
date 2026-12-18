@@ -17,7 +17,7 @@ const LegacyPackage = z.object({
 // Some static community packages overwrote the axes in the combined v5 catalog.
 export async function readLegacyVariablePackage(id: string, version?: string) {
 	const missing = `Not Found. Variable metadata for ${id} not found.`;
-	if (!version || Number.parseInt(version, 10) >= 6) {
+	if (!version) {
 		throw notFound(missing);
 	}
 	const metadata = await fetchCachedJson<unknown>(

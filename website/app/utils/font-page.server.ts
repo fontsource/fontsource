@@ -17,6 +17,10 @@ import {
 	describePackage,
 	type PackageMetadata,
 } from '@fontsource-utils/registry/package-metadata';
+import {
+	hasPackageManifest,
+	packageAxes,
+} from '@fontsource-utils/registry/published-packages';
 import { redirect } from 'react-router';
 
 import { apiOptions } from '@/utils/api.server';
@@ -26,6 +30,7 @@ import {
 	loadOptionalRegistryData,
 	loadRequiredRegistryData,
 } from '@/utils/registry-request.server';
+import axisRegistry from '../../../registry/data/axes.json';
 import { loadPreparedPreview } from './prepared-preview.server';
 
 const presentOutput = (
@@ -45,19 +50,7 @@ const presentOutput = (
 		kind === 'variable'
 			? {
 					family: family.family,
-					axes: Object.fromEntries(
-						faces.flatMap((face) =>
-							(face.axes ?? []).map((axis) => [
-								axis.tag,
-								{
-									min: String(axis.min),
-									max: String(axis.max),
-									default: String(axis.default),
-									step: '1',
-								},
-							]),
-						),
-					),
+					axes: packageAxes(manifest, axisRegistry),
 				}
 			: undefined;
 	const { category, defaultSubset } =
@@ -113,7 +106,7 @@ const loadFontUsePage = async (
 	versions ??= await loadVersions(id, signal);
 	// A verified legacy package can outlive its source registry entry.
 	const loadRegistry = Object.values(versions).some(
-		(version) => version && Number.parseInt(version, 10) >= 6,
+		(version) => version && hasPackageManifest(version),
 	)
 		? loadRequiredRegistryData
 		: loadOptionalRegistryData;
@@ -131,7 +124,7 @@ const loadFontUsePage = async (
 		if (!version) {
 			return;
 		}
-		if (Number(version.split('.')[0]) < 6) {
+		if (!hasPackageManifest(version)) {
 			legacyDetail ??= getFont({ id }, options);
 			const {
 				variants: _variants,
