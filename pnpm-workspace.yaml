@@ -13,7 +13,7 @@ allowBuilds:
 
 catalog:
   '@biomejs/biome': 2.6.11
-  '@cloudflare/vite-plugin': 2.0.3
+  '@cloudflare/vite-plugin': 2.1.1
   '@vitest/coverage-v8': 5.1.2
   cf: 1.1.0
   esbuild: 0.28.2

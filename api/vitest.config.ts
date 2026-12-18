@@ -10,6 +10,7 @@ export default defineConfig({
 	plugins: [
 		cloudflareTest(async () => ({
 			config: true,
+			containers: false,
 			miniflare: {
 				bindings: {
 					TEST_MIGRATIONS: await readD1Migrations(
