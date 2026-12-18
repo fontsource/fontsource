@@ -4,6 +4,7 @@ import type { FontContext } from '@fontsource-utils/core';
 import { compareStrings } from '../content.ts';
 import { assertSampleCoverage, sampleCodepoints } from './coverage.ts';
 import { resolveDistributionSources } from './distribution.ts';
+import { parseIcons } from './icons.ts';
 import {
 	type Family,
 	familyDistributionSchema,
@@ -84,4 +85,21 @@ export function submissionVariants(
 		characters: 'all',
 	});
 	return resolveDistributionSources(distribution, { sources }, id);
+}
+
+export function submissionIcons(
+	metadata: SourceFamily,
+	sources: Family['sources'],
+	contents: string,
+) {
+	if (!metadata.classifications.includes('symbols')) {
+		throw new Error(
+			`${metadata.id} has icons but is not classified as symbols`,
+		);
+	}
+	return parseIcons(
+		`sources/${metadata.id}/icons.codepoints`,
+		contents,
+		sources,
+	);
 }

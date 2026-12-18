@@ -5,7 +5,11 @@ import { type FontContext, withFontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
 
 import { familySchema, type SourceFamily } from '../families/schema.ts';
-import { inspectSources, parseSubmission } from '../families/submissions.ts';
+import {
+	inspectSources,
+	parseSubmission,
+	submissionIcons,
+} from '../families/submissions.ts';
 import {
 	deprecateMissing,
 	syncDistribution,
@@ -13,7 +17,7 @@ import {
 } from '../families/sync.ts';
 import type { GitSnapshot } from '../git.ts';
 import type { createLanguageMatcher } from '../languages.ts';
-import { compareStrings, normalizeText } from '../shared.ts';
+import { compareStrings, normalizeText, sha256, writeJson } from '../shared.ts';
 
 const FONT_FILES_REPOSITORY = 'fontsource/font-files';
 const logger = consola.withTag('registry');
@@ -79,6 +83,18 @@ const writeFamily = async (
 		actualPaths,
 		(path) => snapshot.read(`${directory}/${path}`),
 	);
+	const path = `${directory}/icons.codepoints`;
+	const contents = files.has(path) ? snapshot.read(path) : undefined;
+	const icons = contents
+		? {
+				...submissionIcons(sourceMetadata, sources, contents.toString('utf8')),
+				source: {
+					path,
+					revision: snapshot.lastChanged(path).revision,
+					sha256: sha256(contents),
+				},
+			}
+		: undefined;
 	const lastChanged = snapshot.lastChanged(directory);
 	const languages = new Set(
 		sourceMetadata.languages ?? matchLanguages(sources),
@@ -113,6 +129,12 @@ const writeFamily = async (
 		return;
 	}
 	await writeFamilyRecord(output, family, distribution);
+	const iconsPath = join(output, 'icons.json');
+	if (icons) {
+		await writeJson(iconsPath, icons);
+	} else {
+		await rm(iconsPath, { force: true });
+	}
 
 	await writeFile(
 		join(output, 'license.txt'),
