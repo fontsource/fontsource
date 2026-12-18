@@ -34,7 +34,7 @@ export function catalogPreview(
 		label: preview.customValue
 			? 'Custom'
 			: (label ?? (scope ? 'Sample' : previewText.search.default.label)),
-		languageId: language?.id,
+		languageId: preview.customValue ? undefined : language?.id,
 		text: preview.customValue || (scope ? value : undefined),
 		preset: current ? preview.presetValue : previewText.search.default.value,
 	};

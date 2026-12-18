@@ -78,14 +78,14 @@ it('adds registry facets and curated tags without changing V5 fields', async () 
 
 it('selects one sampled language without changing refinement membership', async () => {
 	const languages = {
-		zz_Jpan: { script: 'Jpan', sampleText: { short: 'Z' } },
+		ain_Jpan: { script: 'Jpan', sampleText: { short: 'Z' } },
 		ja_Jpan: { script: 'Jpan', sampleText: { short: '日本語' } },
 	};
 	const project = (overrides: Partial<Family> = {}) => {
 		const family = {
 			...familyRecord,
 			primaryScript: 'Jpan',
-			languages: ['zz_Jpan', 'ja_Jpan'],
+			languages: ['ain_Jpan', 'ja_Jpan'],
 			...overrides,
 		};
 		const families = new Map([['roboto', family]]);
@@ -100,11 +100,11 @@ it('selects one sampled language without changing refinement membership', async 
 
 	expect(await project()).toMatchObject({
 		preview: { primaryLanguage: 'ja_Jpan' },
-		languageIds: ['zz_Jpan', 'ja_Jpan'],
+		languageIds: ['ain_Jpan', 'ja_Jpan'],
 	});
 
-	const preferred = await project({ primaryLanguage: 'zz_Jpan' });
-	expect(preferred.preview?.primaryLanguage).toBe('zz_Jpan');
+	const preferred = await project({ primaryLanguage: 'ain_Jpan' });
+	expect(preferred.preview?.primaryLanguage).toBe('ain_Jpan');
 	expect((await project({ languages: [] })).preview).toBeUndefined();
 
 	const curated = await project({

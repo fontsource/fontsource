@@ -212,6 +212,9 @@ const sampleTextCodepoints = (value: GoogleRawSampleText | undefined) => {
 	return new UnicodeSet(withNFC(text).replaceAll(/[\p{P}\p{Z}\s]/gu, ''));
 };
 
+export const parseGoogleLanguage = (source: string) =>
+	parseProto<GoogleLanguageProto>(languageProto, source);
+
 export const readGoogleLanguages = (snapshot: GitSnapshot): LanguageCatalog => {
 	const paths = snapshot.paths.filter((path) =>
 		/^lang\/Lib\/gflanguages\/data\/languages\/[^/]+\.textproto$/.test(path),
@@ -222,10 +225,7 @@ export const readGoogleLanguages = (snapshot: GitSnapshot): LanguageCatalog => {
 
 	const catalog: Record<string, unknown> = {};
 	for (const path of paths) {
-		const language = parseProto<GoogleLanguageProto>(
-			languageProto,
-			snapshot.read(path).toString('utf8'),
-		);
+		const language = parseGoogleLanguage(snapshot.read(path).toString('utf8'));
 		const id = language.id ?? '';
 		if (basename(path, '.textproto') !== id) {
 			throw new Error(`Google language ID does not match ${path}`);

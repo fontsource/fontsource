@@ -152,7 +152,13 @@ function previewLanguage(family: Family, languages: Registry['languages']) {
 		return language?.script === primaryScript && Boolean(language.sampleText);
 	};
 	if (family.languages.length) {
-		return family.languages.filter(hasScriptSample).sort()[0];
+		const preferred = new Intl.Locale(`und-${primaryScript}`).maximize()
+			.language;
+		const candidates = family.languages.filter(hasScriptSample);
+		return (
+			candidates.find((id) => id === `${preferred}_${primaryScript}`) ??
+			candidates.sort()[0]
+		);
 	}
 
 	// Without membership, only an unambiguous sample is safe.

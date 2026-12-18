@@ -1,7 +1,9 @@
 import fontUrl from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
 
 import type { PreviewEditorProps } from '@/components/font-page/FamilyPreviewState';
+import specimens from '@/generated/specimens.json';
 import type { FontPageMetadata } from '@/utils/font-package';
+import { previewText } from '@/utils/preview-text';
 import type { RegistrySource } from '@/utils/registry';
 
 export const metadata: FontPageMetadata = {
@@ -53,7 +55,32 @@ export const family: PreviewEditorProps = {
 			language: 'en',
 			name: 'English',
 			script: 'Latn',
-			sampleText: { short: 'The quick brown fox jumps over the lazy dog.' },
+			sampleText: {
+				short: previewText.language.fallback,
+				long: specimens.en_Latn.paragraph,
+			},
+		},
+		{
+			id: 'fr_Latn',
+			language: 'fr',
+			name: 'French',
+			autonym: 'Français',
+			script: 'Latn',
+			sampleText: {
+				short: specimens.fr_Latn.title,
+				long: specimens.fr_Latn.paragraph,
+			},
+		},
+		{
+			id: 'es_Latn',
+			language: 'es',
+			name: 'Spanish',
+			autonym: 'Español',
+			script: 'Latn',
+			sampleText: {
+				short: specimens.es_Latn.title,
+				long: specimens.es_Latn.paragraph,
+			},
 		},
 	],
 	registry: {
@@ -65,12 +92,11 @@ export const family: PreviewEditorProps = {
 		tags: [],
 		sourceModified: metadata.lastModified,
 		axes: ['wght', 'wdth'],
-		languages: ['en_Latn'],
+		languages: ['en_Latn', 'fr_Latn', 'es_Latn'],
 		designer: 'IBM',
 		provenance: { type: 'registry' },
 		sources: [source],
 		previewSource: source.sha256,
-		sampleText: { short: 'The quick brown fox jumps over the lazy dog.' },
 		license: {
 			id: 'OFL-1.1',
 			url: 'https://openfontlicense.org',

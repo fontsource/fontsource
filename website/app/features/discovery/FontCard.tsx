@@ -113,7 +113,11 @@ const FontCard = ({
 				layout,
 				previewHeight,
 				size,
-				selectedPreviewText,
+				// Let the family choose a supported sample for its current source.
+				selectedPreviewText:
+					selectedPreviewText === sampleLanguage?.sampleText?.short
+						? undefined
+						: selectedPreviewText,
 				previewLanguageId,
 				previewText,
 				previewStatus,

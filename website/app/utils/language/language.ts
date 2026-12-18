@@ -15,36 +15,52 @@ import {
 export const getPreviewText = (subset: string) =>
 	previewText.language.subsets[subset] ?? previewText.language.fallback;
 
-type PreviewLanguage = ListRegistryLanguagesResponse[number];
+type PreviewLanguage = ListRegistryLanguagesResponse[number] & {
+	selectionOnly?: boolean;
+};
 
 export const getRecommendedPreviewLanguage = (
 	font: Pick<
 		GetRegistryFamilyResponse,
 		'sampleText' | 'previewSubset' | 'primaryLanguage' | 'primaryScript'
 	> & { languages?: string[] },
-	languages: ListRegistryLanguagesResponse,
+	languages: PreviewLanguage[],
 	accepts: (language: PreviewLanguage) => boolean = () => true,
 ) => {
 	if (font.sampleText || font.previewSubset) {
 		return undefined;
 	}
 	const hasSample = (language: PreviewLanguage) =>
-		language.sampleText && accepts(language);
-	const primary = languages.find(
-		(language) => language.id === font.primaryLanguage && hasSample(language),
-	);
+		!language.selectionOnly && language.sampleText && accepts(language);
+	const primary = font.primaryLanguage
+		? languages.find(
+				(language) =>
+					language.id === font.primaryLanguage && hasSample(language),
+			)
+		: undefined;
 	if (primary || !font.primaryScript || font.primaryScript === 'Latn') {
 		return primary;
 	}
 	const candidates = languages.filter(
-		(language) => language.script === font.primaryScript && hasSample(language),
+		(language) =>
+			language.script === font.primaryScript &&
+			hasSample(language) &&
+			(!font.languages?.length || font.languages.includes(language.id)),
 	);
 	// Older search records may omit membership. Don't guess between languages.
-	return font.languages?.length
-		? candidates.find((language) => font.languages?.includes(language.id))
-		: candidates.length === 1
-			? candidates[0]
-			: undefined;
+	if (!font.languages?.length) {
+		return candidates.length === 1 ? candidates[0] : undefined;
+	}
+	if (candidates.length < 2) {
+		return candidates[0];
+	}
+	const preferred = new Intl.Locale(`und-${font.primaryScript}`).maximize()
+		.language;
+	return (
+		candidates.find(
+			(language) => language.id === `${preferred}_${font.primaryScript}`,
+		) ?? candidates[0]
+	);
 };
 
 export const getRecommendedPreviewText = (
@@ -74,6 +90,22 @@ export const getRecommendedPreviewText = (
 			)?.sampleText,
 		);
 	const generic = getPreviewText(font.previewSubset ?? font.defSubset);
+	// Only family pages have membership and distinct English specimens.
+	if (
+		!sample &&
+		!font.previewSubset &&
+		!font.sampleText &&
+		!font.primaryLanguage &&
+		generic === previewText.language.fallback &&
+		font.languages?.includes('en_Latn')
+	) {
+		const english = pick(
+			languages.find((language) => language.id === 'en_Latn')?.sampleText,
+		);
+		if (english) {
+			return english;
+		}
+	}
 	return sample ?? (accepts(generic) ? generic : '');
 };
 
