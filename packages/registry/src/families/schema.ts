@@ -1,5 +1,6 @@
-import type { HexRange } from '@ayuhito/unicode-set/hex';
 import { z } from 'zod';
+
+import { UnicodeRangeSchema } from '../formats/views.ts';
 
 // Zod is the single schema source for committed registry data.
 const idSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -25,11 +26,6 @@ const unicodeScalarSchema = z
 	.refine((value) => value < 0xd800 || value > 0xdfff, {
 		message: 'must not be a Unicode surrogate',
 	});
-const cssUnicodeRangeSchema = z
-	.string()
-	.regex(
-		/^U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*$/,
-	);
 const fontClassificationSchema = z.enum([
 	'serif',
 	'sans-serif',
@@ -187,7 +183,7 @@ const sourceInspectionSchema = z.strictObject({
 	style: z.enum(['normal', 'italic', 'oblique']),
 	axes: z.array(axisSchema),
 	codepoints: z.number().int().positive(),
-	unicodeRange: cssUnicodeRangeSchema,
+	unicodeRange: UnicodeRangeSchema.min(1),
 	features: z.strictObject({
 		gsub: z.array(z.string().length(4)),
 		gpos: z.array(z.string().length(4)),
@@ -309,20 +305,15 @@ export const familyDistributionSchema = z
 		message: 'must declare static or variable packages',
 	});
 
-const rangeSchema: z.ZodType<HexRange> = z.tuple([
-	z.string().regex(/^[0-9A-F]+$/),
-	z.string().regex(/^[0-9A-F]+$/),
-]);
-
 export const sliceIdSchema = z.string().regex(/^[1-9]\d*$/);
 
 export const subsetDefinitionSchema = z.strictObject({
-	ranges: z.array(rangeSchema),
+	unicodeRange: UnicodeRangeSchema,
 	slices: z
 		.array(
 			z.strictObject({
 				id: sliceIdSchema,
-				ranges: z.array(rangeSchema),
+				unicodeRange: UnicodeRangeSchema,
 			}),
 		)
 		.optional(),

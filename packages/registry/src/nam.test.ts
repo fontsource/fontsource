@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-import * as hex from '@ayuhito/unicode-set/hex';
+import * as css from '@ayuhito/unicode-set/css';
 import { describe, expect, it } from 'vitest';
 
 import { registryData } from './data.ts';
@@ -26,7 +26,7 @@ it('derives standalone emoji coverage from the same numbered web faces', async (
 	const web = definitions.get('kablammo-emoji-web');
 	expect(web?.slices?.length).toBeGreaterThan(0);
 	expect(definitions.get('kablammo-emoji')).toEqual({
-		ranges: web?.ranges,
+		unicodeRange: web?.unicodeRange,
 		source: web?.source,
 	});
 });
@@ -37,10 +37,9 @@ describe('NAM normalization', () => {
 			await fixture('nam-files', 'latin_unique-glyphs.nam'),
 		);
 		expect(codepoints.size).toBeGreaterThan(100);
-		expect(hex.formatRanges(parseNam('0x42\n0x41\n0x42\n0x45'))).toEqual([
-			['41', '42'],
-			['45', '45'],
-		]);
+		expect(css.format(parseNam('0x42\n0x41\n0x42\n0x45'))).toBe(
+			'U+0041-0042, U+0045',
+		);
 	});
 
 	it('keeps Google slice priority and rejects invalid Unicode scalars', async () => {

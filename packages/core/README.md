@@ -57,7 +57,11 @@ try {
 Reuse a context across builds, then destroy it. Variable targets specify their
 source, style, axis bundle, and axes; omitted axes are pinned to source defaults.
 Use `characters: 'all'` to preserve complete source coverage, or provide
-`{ subset, codepoints, sliceIndex? }` selections. Each `codepoints` entry is a number or an inclusive `[start, end]` pair. CSS ranges reflect the requested
+`{ subset, codepoints, sliceIndex? }` selections. Each `codepoints` value must be
+a `UnicodeSet` from `@ayuhito/unicode-set`. Wrap existing arrays with
+`new UnicodeSet(points)`, or use `new UnicodeSet('ABC')` for text.
+
+CSS ranges reflect the requested
 codepoints present in each generated face; full-font faces omit the descriptor.
 With explicit selections, set `includeRemainingCharacters: true` to add an
 `extra` face for source characters outside the aggregate stylesheet's ranges.

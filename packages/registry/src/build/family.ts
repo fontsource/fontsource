@@ -1,6 +1,6 @@
+import * as css from '@ayuhito/unicode-set/css';
 import {
 	compileFont,
-	type FontBuildCharacters,
 	type FontContext,
 	type WebFontFormat,
 } from '@fontsource-utils/core';
@@ -9,12 +9,6 @@ import type { FontInspectionAxis } from '@fontsource-utils/core/inspection';
 import type { RegistryFamilyDetail } from '../formats/views.ts';
 import type { BuildInputs } from './inputs.ts';
 import { historicalSubsets, replacementSubset } from './v5-imports.ts';
-
-const numericRanges = (ranges: [string, string][]): [number, number][] =>
-	ranges.map(([start, end]) => [
-		Number.parseInt(start, 16),
-		Number.parseInt(end, 16),
-	]);
 
 // Splitting name ligatures, emoji sequences or math layout across faces
 // breaks shaping, even if the union of codepoints is unchanged.
@@ -112,14 +106,19 @@ export function planFamily(
 ) {
 	const variable = kind === 'variable';
 	const distribution = family.distribution;
-	let characters: FontBuildCharacters;
+	// Keep coverage serializable for compilation fingerprints. Parse only on a cache miss.
+	let characters: {
+		subset: string;
+		sliceIndex?: number;
+		unicodeRange: string;
+	}[];
 	if (distribution.characters.type === 'all') {
 		const whole = indivisibleSubset(family);
 		characters = whole
-			? [{ subset: whole, codepoints: [[0, 0x10ffff]] }]
-			: Object.values(subsetsById).map(({ id, ranges }) => ({
+			? [{ subset: whole, unicodeRange: 'U+0000-10FFFF' }]
+			: Object.values(subsetsById).map(({ id, unicodeRange }) => ({
 					subset: id,
-					codepoints: numericRanges(ranges),
+					unicodeRange,
 				}));
 	} else {
 		const selection = distribution.characters;
@@ -140,7 +139,7 @@ export function planFamily(
 			.filter(({ id }) => !(variable && emojiSlices && id === 'emoji'))
 			.map(({ id, definition }) => ({
 				subset: id,
-				codepoints: numericRanges(subsetsById[definition].ranges),
+				unicodeRange: subsetsById[definition].unicodeRange,
 			}));
 		if (selection.slicing) {
 			const slices = subsetsById[selection.slicing].slices;
@@ -151,7 +150,7 @@ export function planFamily(
 			const sliced = slices.map((slice) => ({
 				subset,
 				sliceIndex: Number(slice.id),
-				codepoints: numericRanges(slice.ranges),
+				unicodeRange: slice.unicodeRange,
 			}));
 			// Google lists emoji slices before named text faces (digits and spaces overlap).
 			characters = emojiSlices
@@ -213,6 +212,10 @@ export function compileFamily(
 ) {
 	return compileFont(context, {
 		...plan,
+		characters: plan.characters.map(({ unicodeRange, ...selection }) => ({
+			...selection,
+			codepoints: css.parse(unicodeRange),
+		})),
 		targets: plan.targets.map((target) => {
 			const source = sources.get(target.source);
 			if (!source) {

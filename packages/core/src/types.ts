@@ -1,3 +1,5 @@
+import type { UnicodeSet } from '@ayuhito/unicode-set';
+
 /** Compressed webfont formats emitted by package builds. */
 export type WebFontFormat = 'woff' | 'woff2';
 
@@ -101,8 +103,8 @@ export interface FontConfig
 
 export interface FontCharacterSet {
 	subset: string;
-	/** Unicode codepoints or inclusive [start, end] intervals. */
-	codepoints: (number | readonly [number, number])[];
+	/** Unicode coverage requested for this subset. */
+	codepoints: UnicodeSet;
 	/** Numbered slices start at 1; named subsets omit this field. */
 	sliceIndex?: number;
 }

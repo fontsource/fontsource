@@ -1,50 +1,9 @@
 {
-	"ranges": [
-		[
-			"0",
-			"0"
-		],
-		[
-			"D",
-			"D"
-		],
-		[
-			"20",
-			"20"
-		],
-		[
-			"A0",
-			"A0"
-		],
-		[
-			"93D",
-			"93D"
-		],
-		[
-			"964",
-			"96F"
-		],
-		[
-			"200B",
-			"200D"
-		],
-		[
-			"25CC",
-			"25CC"
-		],
-		[
-			"A830",
-			"A839"
-		],
-		[
-			"11800",
-			"1183B"
-		]
-	],
 	"source": {
 		"path": "Lib/gfsubsets/data/dogra_unique-glyphs.nam",
 		"revision": "893b401e8912bf3ffa7409528213f317a3dc6d75",
 		"sha256": "65ed5d57cd2e336148148be3f20bc5b8202bb12eec2344bfa9928a6e4da84b21",
 		"upstream": "namFiles"
-	}
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+093D, U+0964-096F, U+200B-200D, U+25CC, U+A830-A839, U+11800-1183B"
 }

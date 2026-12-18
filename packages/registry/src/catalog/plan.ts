@@ -245,8 +245,8 @@ export const createArchivePlan = async (
 		const path = `subsets/${id}.json`;
 		definitions[id] = RegistrySubsetSchema.parse({
 			id,
-			ranges: subset.ranges,
-			slices: subset.slices?.map(({ id, ranges }) => ({ id, ranges })),
+			unicodeRange: subset.unicodeRange,
+			slices: subset.slices,
 		});
 		return createJsonFile(path, definitions[id]);
 	});
@@ -508,7 +508,9 @@ function viewObjects(
 	views: ArchiveFile[],
 	previous?: Manifest,
 ) {
-	const objects: ReturnType<typeof fileObject>[] = [];
+	const objects: (ReturnType<typeof fileObject> & {
+		metadata?: Record<string, string>;
+	})[] = [];
 	const known = new Set(
 		previous?.indexedViews
 			? previous.views
@@ -532,7 +534,12 @@ function viewObjects(
 		}
 		entries[file.path] = file.sha256;
 		if (!known.has(file.sha256)) {
-			objects.push(fileObject(`views/sha256/${file.sha256}`, file));
+			const object = fileObject(`views/sha256/${file.sha256}`, file);
+			objects.push(
+				file.path.startsWith('subsets/')
+					? { ...object, metadata: { coverage: 'css' } }
+					: object,
+			);
 			known.add(file.sha256);
 		}
 	}

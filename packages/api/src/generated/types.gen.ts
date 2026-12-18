@@ -2088,16 +2088,10 @@ export type GetRegistrySubsetResponses = {
      */
     200: {
         id: string;
-        ranges: Array<[
-            string,
-            string
-        ]>;
+        unicodeRange: string;
         slices?: Array<{
             id: string;
-            ranges: Array<[
-                string,
-                string
-            ]>;
+            unicodeRange: string;
         }>;
     };
 };

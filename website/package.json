@@ -25,6 +25,7 @@
 	},
 	"dependencies": {
 		"@algolia/requester-fetch": "^5.68.0",
+		"@ayuhito/unicode-set": "catalog:",
 		"@fontsource-utils/api": "workspace:*",
 		"@fontsource-utils/core": "workspace:*",
 		"@fontsource-variable/ibm-plex-sans": "^5.3.1",

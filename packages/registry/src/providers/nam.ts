@@ -2,7 +2,7 @@ import { readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
-import * as hex from '@ayuhito/unicode-set/hex';
+import * as css from '@ayuhito/unicode-set/css';
 
 import { assertScalars } from '../families/coverage.ts';
 import {
@@ -71,10 +71,10 @@ export const generateNam = async (
 		const slices = sliced ? parseSlices(text) : undefined;
 		const coverage = slices ? UnicodeSet.unionAll(slices) : parseNam(text);
 		definitions.set(id, {
-			ranges: hex.formatRanges(coverage),
+			unicodeRange: css.format(coverage),
 			slices: slices?.map((slice, index) => ({
 				id: String(index + 1),
-				ranges: hex.formatRanges(slice),
+				unicodeRange: css.format(slice),
 			})),
 			source: subsetDefinitionSchema.shape.source.parse({
 				upstream: 'namFiles',
