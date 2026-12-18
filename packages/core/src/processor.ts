@@ -32,6 +32,8 @@ import {
 } from './utils';
 import { getFaceStretch, getFaceStyle, pickAxisConfig } from './utils/variable';
 
+export { UnicodeSet };
+
 const VARIABLE_STYLE_AXIS_MAP: Partial<Record<string, keyof StyleValues>> = {
 	wght: 'weight',
 	wdth: 'width',

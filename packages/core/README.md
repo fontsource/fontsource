@@ -33,7 +33,7 @@ two to `renderCSSAssets` from `@fontsource-utils/core/css` to style them later.
 
 ```ts
 import { readFile } from 'node:fs/promises';
-import { buildFont, createFontContext } from '@fontsource-utils/core';
+import { buildFont, createFontContext, UnicodeSet } from '@fontsource-utils/core';
 
 const context = createFontContext();
 try {
@@ -46,7 +46,7 @@ try {
       weight: 400,
       style: 'normal',
     }],
-    characters: 'all',
+    characters: [{ subset: 'digits', codepoints: new UnicodeSet('0123456789') }],
   });
   // result contains font bytes, resolved faces, and package CSS assets.
 } finally {
@@ -64,9 +64,9 @@ intervals. For JSON, use `summarizeFont` from the same entry point to get
 a CSS `unicodeRange` and codepoint count.
 
 Use `characters: 'all'` to preserve complete source coverage, or provide
-`{ subset, codepoints, sliceIndex? }` selections. Each `codepoints` value must be
-a `UnicodeSet` from `@ayuhito/unicode-set`. Wrap existing arrays with
-`new UnicodeSet(points)`, or use `new UnicodeSet('ABC')` for text.
+`{ subset, codepoints, sliceIndex? }` selections. Import `UnicodeSet` from
+`@fontsource-utils/core` to use the same constructor as `inspectFont`.
+For an existing array of code points, use `new UnicodeSet(points)`.
 
 CSS ranges reflect the requested
 codepoints present in each generated face; full-font faces omit the descriptor.

@@ -1,10 +1,13 @@
-import { UnicodeSet } from '@ayuhito/unicode-set';
 import { describe, expect, it } from 'vitest';
 
-import { createFontContext } from '../src/context';
-import { inspectFont } from '../src/inspection';
-import { buildFont } from '../src/processor';
-import type { FontBuildConfig, FontBuildResult } from '../src/types';
+import {
+	buildFont,
+	createFontContext,
+	type FontBuildConfig,
+	type FontBuildResult,
+	UnicodeSet,
+} from '../src';
+import { inspectFont } from '../src/inspection/index';
 import {
 	loadCffFontFixture,
 	loadStaticFontFixture,
