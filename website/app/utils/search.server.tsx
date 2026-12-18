@@ -29,7 +29,7 @@ import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders, PUBLIC_ORIGIN } from '@/utils/cache';
 import { cloudflareContext } from '@/utils/cloudflare-context';
 import type { DiscoveryPage } from '@/utils/discovery';
-import { withShortSample } from '@/utils/language/payload.server';
+import { catalogLanguage } from '@/utils/language/payload.server';
 import {
 	catalogSearchParameters,
 	createPageSearchState,
@@ -85,7 +85,7 @@ export const loadSearch = async (
 			? null
 			: env.ALGOLIA.get('catalog-revision'),
 	]);
-	const facets = { languages: languages.map(withShortSample), taxonomy };
+	const facets = { languages: languages.map(catalogLanguage), taxonomy };
 	const serverUrl = `${PUBLIC_ORIGIN}${requestUrl.pathname}${requestUrl.search}`;
 	let serverState: InstantSearchServerState | undefined;
 	// Collection membership exists only in localStorage and is unavailable to SSR.

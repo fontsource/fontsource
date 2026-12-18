@@ -10,9 +10,12 @@ import { previewCoverage } from './scripts/preview-coverage.ts';
 import * as MdxConfig from './source.config.ts';
 import shared from './vite.shared.ts';
 
+const { table, englishFallback } = previewCoverage();
+
 export default defineConfig({
+	define: { __ENGLISH_FALLBACK__: englishFallback },
 	environments: {
-		ssr: { define: { __PREVIEW_COVERAGE__: previewCoverage() } },
+		ssr: { define: { __PREVIEW_COVERAGE__: table } },
 	},
 	build: {
 		cssMinify: 'lightningcss',

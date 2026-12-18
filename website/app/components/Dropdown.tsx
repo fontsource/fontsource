@@ -32,7 +32,6 @@ interface DropdownItem {
 	isRefined: boolean;
 	pinned?: boolean;
 	native?: string;
-	sample?: string;
 	lang?: string;
 }
 
@@ -115,19 +114,18 @@ const DropdownList = ({
 	refine,
 	search,
 	single = false,
-	sampleFont,
 	browse,
 	onClose,
 }: DropdownProps & {
 	single?: boolean;
-	sampleFont?: string;
 	browse?: {
 		expanded: boolean;
 		setExpanded: (expanded: boolean) => void;
 	};
 	onClose?: () => void;
 }) => {
-	const rowHeight = single ? 60 : 44;
+	const rowHeight = 44;
+	const maxRows = single ? 5 : 6;
 	const [searchQuery, setSearchQuery] = useState('');
 	const [activeValue, setActiveValue] = useState<string | null>(null);
 	const pinned = (item: DropdownItem) =>
@@ -228,25 +226,12 @@ const DropdownList = ({
 		>
 			<Group gap="sm" wrap="nowrap" h="100%" w="100%">
 				{!single && <Checkbox.Indicator checked={item.isRefined} aria-hidden />}
-				<span className={classes.option}>
-					<span className={classes.names}>
-						<span className={classes.name}>
-							<span>{item.label}</span>
-							{single && item.isRefined && <IconCheck size={16} aria-hidden />}
-						</span>
-						{item.native && <bdi lang={item.lang}>{item.native}</bdi>}
+				<span className={classes.names}>
+					<span className={classes.name}>
+						<span>{item.label}</span>
+						{single && item.isRefined && <IconCheck size={16} aria-hidden />}
 					</span>
-					{item.sample && (
-						<span
-							className={classes.sample}
-							lang={item.lang}
-							dir="auto"
-							aria-hidden
-							style={{ fontFamily: sampleFont }}
-						>
-							{item.sample}
-						</span>
-					)}
+					{item.native && <bdi lang={item.lang}>{item.native}</bdi>}
 				</span>
 			</Group>
 		</Combobox.Option>
@@ -267,7 +252,7 @@ const DropdownList = ({
 			<Combobox.Target targetType="button" withAriaAttributes={!search}>
 				<UnstyledButton
 					type="button"
-					aria-label={ariaLabel ?? label}
+					aria-label={ariaLabel ? `${ariaLabel}: ${label}` : label}
 					aria-expanded={combobox.dropdownOpened}
 					className={classes.input}
 					w={w ?? rem(250)}
@@ -302,11 +287,8 @@ const DropdownList = ({
 					className={classes.options}
 					style={{
 						// Keep the search field still, even if the menu opens above its trigger.
-						height: search
-							? single
-								? 300
-								: 264
-							: Math.min(items.length, single ? 5 : 6) * rowHeight,
+						height:
+							(search ? maxRows : Math.min(items.length, maxRows)) * rowHeight,
 					}}
 				>
 					{selectedItems.length > 0 && (

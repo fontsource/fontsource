@@ -20,6 +20,16 @@ type Language = ListRegistryLanguagesResponse[number];
 const specimens: Record<string, { title?: string; paragraph?: string }> =
 	generated;
 
+export function catalogLanguage(language: Language): Language {
+	const title =
+		language.id === 'en_Latn'
+			? previewText.language.fallback
+			: specimens[language.id]?.title;
+	return title
+		? { ...language, sampleText: { short: title } }
+		: withShortSample(language);
+}
+
 export const withShortSample = (language: Language): Language =>
 	language.sampleText?.long
 		? { ...language, sampleText: { short: language.sampleText.short } }

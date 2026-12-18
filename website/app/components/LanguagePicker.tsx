@@ -10,7 +10,7 @@ interface LanguagePickerProps {
 	selected: string[];
 	refine: (value: string) => void;
 	subsets?: { label: string; value: string; isRefined: boolean }[];
-	preview?: { label: string; primaryLanguage?: string; fontFamily?: string };
+	preview?: { label: string; primaryLanguage?: string };
 }
 
 // A small, script-diverse starting point, not a ranking of the catalog.
@@ -81,7 +81,6 @@ export function LanguagePicker({
 						value: id,
 						label,
 						native: autonym !== label ? autonym : undefined,
-						sample: language.sampleText?.short,
 						lang: `${language.language}-${language.script}`,
 						terms: [name, preferredName, autonym, id].map((term) =>
 							searchTerm(term ?? ''),
@@ -93,11 +92,11 @@ export function LanguagePicker({
 	);
 	const preferences = useMemo(() => (mounted ? preferredIds() : []), [mounted]);
 	const chosen = options.filter((item) => selected.includes(item.value));
-	const labels = [...subsets, ...chosen].map((item) => item.label);
+	const count = subsets.length + chosen.length;
 	const label =
-		labels.length > 1
-			? `${labels[0]} + ${labels.length - 1}`
-			: (labels[0] ?? 'All languages');
+		count > 1
+			? `${count} ${subsets.length ? 'selected' : 'languages'}`
+			: (subsets[0]?.label ?? chosen[0]?.label ?? 'All languages');
 	const initial = pinned ?? selected;
 	const suggestions: typeof options = [];
 	const canBrowse = options.length > 8;
@@ -140,23 +139,21 @@ export function LanguagePicker({
 				...suggestions,
 			]
 		: matches;
-	const items = visible.map(({ value, label, native, sample, lang }) => ({
+	const items = visible.map(({ value, label, native, lang }) => ({
 		lang,
 		value,
 		label,
 		native,
-		sample: preview ? sample : undefined,
 		isRefined: selected.includes(value),
 		pinned: showSuggestions && initial.includes(value),
 	}));
 	return (
 		<DropdownList
 			label={preview?.label ?? label}
-			ariaLabel={preview ? 'Preview sample' : 'Languages'}
+			ariaLabel={preview ? 'Preview language' : 'Languages'}
 			w="100%"
 			dropdownWidth="min(340px, calc(100vw - 24px))"
 			single={Boolean(preview)}
-			sampleFont={preview?.fontFamily}
 			items={[
 				...subsets,
 				...(preview && !query

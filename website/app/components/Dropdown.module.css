@@ -75,16 +75,11 @@
 	}
 }
 
-.option {
-	flex: 1;
-	min-width: 0;
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-}
-
 .names {
 	display: flex;
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
 	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: baseline;
@@ -105,15 +100,9 @@
 }
 
 .name span,
-.names bdi,
-.sample {
+.names bdi {
 	overflow: hidden;
 	text-overflow: ellipsis;
-}
-
-.names bdi,
-.sample {
-	color: var(--fs-muted);
 }
 
 .item[data-chosen] .name {
@@ -122,18 +111,9 @@
 }
 
 .names bdi {
+	color: var(--fs-muted);
 	font-size: var(--fs-type-control);
 	max-width: 100%;
-}
-
-.option:has(.sample) .name {
-	font-weight: 500;
-}
-
-.sample {
-	display: block;
-	font-size: var(--mantine-font-size-sm);
-	line-height: 1.5;
 }
 
 .empty {
@@ -204,16 +184,12 @@
 
 /* Fit whole rows in the two scrolling regions on short screens. */
 @supports (height: round(down, 50dvh, 44px)) {
-	.options[aria-multiselectable="true"] {
+	.options {
 		max-height: round(down, 50dvh, 44px);
 	}
 
 	.selectedOptions {
 		max-height: min(132px, round(down, 25dvh, 44px));
-	}
-
-	.options[aria-multiselectable="false"] {
-		max-height: round(down, 50dvh, 60px);
 	}
 }
 

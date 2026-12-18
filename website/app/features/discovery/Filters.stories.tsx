@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { DropdownSimple } from '@/components/Dropdown';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { createSearchState } from './observables';
-import { PreviewSelector } from './PreviewTextInput';
+import { PreviewTextInput } from './PreviewTextInput';
 import { SizeSlider } from './SizeSlider';
 import { getSortItems, ResultControls } from './Sort';
 
@@ -80,7 +80,7 @@ export const Results: Story = {
 export const PreviewText: Story = {
 	render: function Preview() {
 		const state$ = useObservable(createSearchState());
-		return <PreviewSelector state$={state$} />;
+		return <PreviewTextInput state$={state$} />;
 	},
 };
 export const PreviewSize: Story = {

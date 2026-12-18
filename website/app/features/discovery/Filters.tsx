@@ -21,8 +21,7 @@ import {
 } from './Dropdowns';
 import classes from './Filters.module.css';
 import type { SearchState } from './observables';
-import { PreviewSelector } from './PreviewTextInput';
-import { selectedLanguages } from './preview';
+import { PreviewTextInput } from './PreviewTextInput';
 import { SearchBar } from './SearchTextInput';
 import { SizeSlider } from './SizeSlider';
 
@@ -84,13 +83,7 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 			<Configure filters={collectionFilter} />
 			<div className={classes.controls}>
 				<SearchBar query={query} onSearch={search} />
-				<PreviewSelector
-					state$={state$}
-					languages={selectedLanguages(
-						languages,
-						indexUiState.refinementList?.languageIds,
-					)}
-				/>
+				<PreviewTextInput state$={state$} />
 				<SizeSlider state$={state$} />
 			</div>
 			<Box className={classes.filters}>
