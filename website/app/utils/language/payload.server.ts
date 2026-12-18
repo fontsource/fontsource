@@ -7,6 +7,11 @@ import {
 	type RegistryFamily,
 	selectRegistryFamilyLanguages,
 } from '../registry';
+import { sourceKey } from './source-key.server';
+
+declare const __PREVIEW_COVERAGE__: Record<string, string | undefined>;
+// Vite substitutes a large object literal. Share it across requests.
+const coverageIndex = __PREVIEW_COVERAGE__;
 
 type Language = ListRegistryLanguagesResponse[number];
 
@@ -41,13 +46,19 @@ export function previewLanguages(
 	languages: ListRegistryLanguagesResponse,
 	family: RegistryFamily,
 	capabilities: CharacterCoverage,
+	varyingRange = family.sources.length === 1
+		? ''
+		: coverageIndex[sourceKey(family.sources)],
 ) {
 	const familyIds = new Set(family.languages);
-	// A different weight or style can cover characters missing from the initial source.
+	// Combined coverage can only rule specimens out. The active source still
+	// has to cover the entire text before it appears in the picker.
+	const base = getCharacterCoverage(capabilities);
+	const varies = varyingRange
+		? getCharacterCoverage({ unicodeRange: varyingRange })
+		: undefined;
 	const coverage =
-		family.sources.length === 1
-			? getCharacterCoverage(capabilities)
-			: undefined;
+		varyingRange === undefined ? undefined : varies ? base.union(varies) : base;
 
 	return languages.filter((language) => {
 		// A catalog filter can hand off a language even without a sample. Keep
