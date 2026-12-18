@@ -1,0 +1,21 @@
+.inline {
+	background: transparent;
+	padding: 0;
+	min-height: var(--fs-target-size);
+	border: 0;
+	color: var(--fs-action);
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 600;
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: 2px;
+	}
+}

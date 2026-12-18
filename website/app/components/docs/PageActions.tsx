@@ -1,62 +1,18 @@
 import { Group, UnstyledButton } from '@mantine/core';
 import { IconCopy, IconFileText } from '@tabler/icons-react';
-import { useEffect, useRef, useState } from 'react';
 
+import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import classes from './PageActions.module.css';
 
-type CopyStatus = 'idle' | 'copied' | 'failed';
-
-interface PageActionsProps {
-	markdownUrl: string;
-}
-
-const copyLabel = (status: CopyStatus) => {
-	if (status === 'copied') {
-		return 'Copied Markdown';
-	}
-	if (status === 'failed') {
-		return 'Copy failed — retry';
-	}
-	return 'Copy Markdown';
-};
-
-export const PageActions = ({ markdownUrl }: PageActionsProps) => {
-	const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
-	const copyStatusTimeout = useRef<number | undefined>(undefined);
-
-	useEffect(
-		() => () => {
-			window.clearTimeout(copyStatusTimeout.current);
-		},
-		[],
-	);
-
-	const settleCopyStatus = (status: CopyStatus) => {
-		window.clearTimeout(copyStatusTimeout.current);
-		setCopyStatus(status);
-		copyStatusTimeout.current = window.setTimeout(
-			() => {
-				setCopyStatus('idle');
-			},
-			status === 'failed' ? 3000 : 1500,
-		);
-	};
-
-	const copyPage = async () => {
-		try {
-			const response = await fetch(markdownUrl);
-			if (!response.ok) {
-				throw new Error('Markdown request failed');
-			}
-
-			const text = await response.text();
-			await navigator.clipboard.writeText(text);
-			settleCopyStatus('copied');
-		} catch {
-			settleCopyStatus('failed');
+export const PageActions = ({ markdownUrl }: { markdownUrl: string }) => {
+	const { copy, copied, error } = useCopyFeedback();
+	const fetchMarkdown = async () => {
+		const response = await fetch(markdownUrl);
+		if (!response.ok) {
+			throw new Error('Markdown request failed');
 		}
+		return response.text();
 	};
-
 	return (
 		<Group
 			component="nav"
@@ -67,11 +23,15 @@ export const PageActions = ({ markdownUrl }: PageActionsProps) => {
 			<UnstyledButton
 				type="button"
 				className={classes.action}
-				onClick={copyPage}
+				onClick={() => copy(fetchMarkdown)}
 			>
 				<IconCopy size={16} stroke={1.8} aria-hidden="true" />
 				<span aria-live="polite" aria-atomic="true">
-					{copyLabel(copyStatus)}
+					{copied
+						? 'Copied Markdown'
+						: error
+							? 'Copy failed — retry'
+							: 'Copy Markdown'}
 				</span>
 			</UnstyledButton>
 			<UnstyledButton

@@ -5,15 +5,11 @@ import {
 	CodeHighlight as MantineCodeHighlight,
 } from '@mantine/code-highlight';
 import {
-	ActionIcon,
 	type CodeProps,
 	Group,
 	Code as MantineCode,
 	Text,
-	Tooltip,
-	VisuallyHidden,
 } from '@mantine/core';
-import { IconCheck } from '@tabler/icons-react';
 import cx from 'clsx';
 import {
 	type ComponentProps,
@@ -22,8 +18,7 @@ import {
 	useRef,
 } from 'react';
 
-import { IconCopy } from '@/components/icons';
-import { useCopyFeedback } from '@/design-system/controls/CopyAction';
+import { CopyAction } from '@/design-system/controls/CopyAction';
 import classes from './Code.module.css';
 import {
 	codeHighlightAdapter,
@@ -38,17 +33,8 @@ interface CodeWrapperProps {
 }
 
 export const CodeWrapper = ({ children, language, code }: CodeWrapperProps) => {
-	const clipboard = useCopyFeedback();
-	const copyLabel = clipboard.feedback ?? 'Copy code';
-	const copyStatus = clipboard.copied
-		? 'Code copied to clipboard.'
-		: clipboard.error
-			? 'Could not copy code. Select and copy it manually.'
-			: '';
-
 	return (
 		<figure className={classes.root} translate="no">
-			<VisuallyHidden aria-live="polite">{copyStatus}</VisuallyHidden>
 			<span className={classes.dots} aria-hidden="true" />
 			{children}
 			<Group gap={0} className={classes.tools} component="figcaption">
@@ -59,21 +45,12 @@ export const CodeWrapper = ({ children, language, code }: CodeWrapperProps) => {
 						</Text>
 					</div>
 				) : null}
-				<Tooltip label={copyLabel} withArrow arrowSize={6} offset={6}>
-					<ActionIcon
-						className={classes.copy}
-						aria-label={copyLabel}
-						onClick={() => {
-							clipboard.copy(typeof code === 'string' ? code : code());
-						}}
-					>
-						{clipboard.copied ? (
-							<IconCheck aria-hidden color="white" size={18} />
-						) : (
-							<IconCopy aria-hidden="true" stroke="white" />
-						)}
-					</ActionIcon>
-				</Tooltip>
+				<CopyAction
+					iconOnly
+					label="Copy code"
+					value={code}
+					className={classes.copy}
+				/>
 			</Group>
 		</figure>
 	);

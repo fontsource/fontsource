@@ -347,9 +347,7 @@ const PreviewCanvas = observer(() => {
 		<div className={classes.editorHeader}>
 			<label htmlFor={textInputId}>{editorLabel}</label>
 			{mode !== 'compare' && model.familyKind !== 'symbols' && (
-				<div className={classes.previewActions}>
-					<CopyAction inline value={styleCSS} label="Copy style CSS" />
-				</div>
+				<CopyAction inline value={styleCSS} label="Copy style CSS" />
 			)}
 		</div>
 	);

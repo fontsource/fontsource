@@ -142,7 +142,7 @@ const SourceFileItem = ({
 				<button
 					type="button"
 					className={classes.sourceChecksum}
-					aria-label={`${copyLabel} for ${source.filename}`}
+					aria-label={`Copy checksum for ${source.filename}`}
 					onClick={() => clipboard.copy(source.sha256)}
 				>
 					<IconCopy aria-hidden height={16} stroke="currentColor" />
