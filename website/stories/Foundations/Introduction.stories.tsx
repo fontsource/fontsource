@@ -21,6 +21,9 @@ const sections = [
 			['Icons and focus', 'foundations-theme--icons-and-focus'],
 			['Color contrast', 'foundations-accessibility--contrast'],
 			['Keyboard navigation', 'foundations-accessibility--keyboard-and-focus'],
+			['Announcements', 'foundations-accessibility--announcements'],
+			['Motion', 'foundations-accessibility--reduced-motion'],
+			['Zoom and reflow', 'foundations-accessibility--zoom-and-reflow'],
 		],
 	],
 	[
@@ -31,6 +34,8 @@ const sections = [
 			['Selection and modes', 'comparisons-selectors--modes'],
 			['Axes and OpenType features', 'comparisons-patterns--typography'],
 			['Copy and icon actions', 'comparisons-patterns--actions'],
+			['Search fields', 'comparisons-patterns--search-fields'],
+			['Editable specimens', 'comparisons-patterns--editable-specimens'],
 			['Empty states and recovery', 'comparisons-patterns--feedback-states'],
 			['Export settings', 'comparisons-selectors--export-settings'],
 		],

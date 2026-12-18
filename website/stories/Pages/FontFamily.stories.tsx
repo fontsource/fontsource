@@ -1,3 +1,4 @@
+import { VisuallyHidden } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { FamilyAbout } from '@/components/font-page/FamilyAbout';
@@ -14,7 +15,9 @@ const meta = {
 	decorators: [
 		(Story) => (
 			<Stores>
-				<Story />
+				<main>
+					<Story />
+				</main>
 			</Stores>
 		),
 	],
@@ -31,18 +34,28 @@ export const Preview: Story = {
 };
 export const About: Story = {
 	render: () => (
-		<FamilyAbout
-			{...family}
-			axisRegistry={{}}
-			scriptLabels={{ Latn: 'Latin' }}
-			taxonomy={{
-				classifications: { 'sans-serif': { label: 'Sans Serif' } },
-				tags: {},
-				tagGroups: {},
-			}}
-			monthlyUsage={[
-				{ provider: 'npm', compact: '45k', exact: '45,000', unit: 'downloads' },
-			]}
-		/>
+		<>
+			<VisuallyHidden component="h1">
+				About {family.metadata.family}
+			</VisuallyHidden>
+			<FamilyAbout
+				{...family}
+				axisRegistry={{}}
+				scriptLabels={{ Latn: 'Latin' }}
+				taxonomy={{
+					classifications: { 'sans-serif': { label: 'Sans Serif' } },
+					tags: {},
+					tagGroups: {},
+				}}
+				monthlyUsage={[
+					{
+						provider: 'npm',
+						compact: '45k',
+						exact: '45,000',
+						unit: 'downloads',
+					},
+				]}
+			/>
+		</>
 	),
 };

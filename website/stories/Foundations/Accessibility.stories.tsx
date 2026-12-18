@@ -12,9 +12,14 @@ import { useEffect, useRef, useState } from 'react';
 import { expect } from 'storybook/test';
 
 import { AxisField } from '@/design-system/controls/AxisField';
+import { CopyAction } from '@/design-system/controls/CopyAction';
 import { IconAction } from '@/design-system/controls/IconAction';
 import { SearchField } from '@/design-system/controls/SearchField';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
+import { Feedback } from '@/design-system/patterns/Feedback';
+import { FavoriteButton } from '@/features/collections/FavoriteButton';
+import { metadata } from '../fixtures/family';
+import { Stores } from '../fixtures/Stores';
 import { guide } from './guide';
 
 const meta = { ...guide } satisfies Meta;
@@ -212,4 +217,75 @@ export const FieldSpacing: Story = {
 			<Button disabled>Save collection</Button>
 		</Stack>
 	),
+};
+
+export const Announcements: Story = {
+	render: function Announcements() {
+		const [query, set] = useState('');
+		const fonts = ['Abel', 'Alegreya', 'IBM Plex Sans'].filter((name) =>
+			name.toLowerCase().includes(query.toLowerCase()),
+		);
+		return (
+			<Stack maw={420}>
+				<Text>
+					Filter the list, then copy the declaration. Listen for the result
+					count and clipboard feedback without a focus change.
+				</Text>
+				<SearchField
+					label="Filter fonts"
+					placeholder="Filter fonts"
+					value={query}
+					onChange={set}
+				/>
+				<Feedback>
+					{fonts.length === 1
+						? '1 matching font'
+						: `${fonts.length} matching fonts`}
+				</Feedback>
+				<Text>{fonts.join(', ')}</Text>
+				<CopyAction value="font-weight: 450;" label="Copy CSS" />
+			</Stack>
+		);
+	},
+};
+export const ReducedMotion: Story = {
+	render: () => (
+		<Stores>
+			<Stack align="start" maw={440}>
+				<Text>
+					Toggle the heart with Space. With reduced motion enabled, the fill
+					should change without the bounce.
+				</Text>
+				<FavoriteButton font={metadata} />
+			</Stack>
+		</Stores>
+	),
+};
+export const ZoomAndReflow: Story = {
+	render: function Reflow() {
+		const [retry, set] = useState(false);
+		return (
+			<Stack maw={320}>
+				<Text>
+					At 320 CSS pixels, check that long labels wrap and the retry button
+					stays visible. Repeat at 400% browser zoom on a wide screen.
+				</Text>
+				{retry ? (
+					<Feedback>Font details loaded.</Feedback>
+				) : (
+					<Feedback
+						role="alert"
+						title="Couldn’t load font details"
+						retry={() => set(true)}
+					>
+						Check your connection and try again.
+					</Feedback>
+				)}
+				<CopyAction
+					label="Copy variable font CSS for IBM Plex Sans"
+					value="font-weight: 100 700;"
+				/>
+			</Stack>
+		);
+	},
 };
