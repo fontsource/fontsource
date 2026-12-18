@@ -7,17 +7,20 @@ import {
 	IconAlignLeft,
 	IconAlignRight,
 } from '@tabler/icons-react';
-import { type CSSProperties, useEffect } from 'react';
+import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { Skeleton } from '@/components/Skeleton';
 import { CopyAction } from '@/design-system/controls/CopyAction';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
+import { useFontPreview } from '@/hooks/useFontPreview';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
+	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
 	specimenSettings,
 } from '@/utils/font-preview';
@@ -37,7 +40,6 @@ import {
 	modeLabels,
 	updateCurrentTypography,
 } from './FamilyPreviewState';
-import { FontSkeleton } from './FontSkeleton';
 import { buildFamilyUsageCSS } from './family-use-css';
 
 function usePreviewLanguage() {
@@ -204,19 +206,52 @@ const PreviewCanvas = observer(() => {
 		model.metadata,
 		Boolean(model.variable),
 	);
-	const activePreviewFamily = activeSource
+	const family = activeSource
 		? getRegistrySourcePreviewFamily(activeSource)
 		: packagePreviewFamily;
+	// A variable face loads once. Its displayed weight follows the slider directly.
+	const weight =
+		activeSource?.type === 'variable' ? undefined : typography.weight;
+	const style = typography.italic ? 'italic' : 'normal';
+	const face = useMemo(
+		() => ({
+			id: model.metadata.id,
+			family,
+			source: activeSource,
+			weights: weight === undefined ? undefined : [weight],
+			style,
+		}),
+		[model.metadata.id, family, activeSource, weight, style],
+	);
+	const status = useFontPreview({ ...face, text: activeText });
+	const [loaded, setLoaded] = useState<typeof face>();
+	useEffect(() => {
+		if (status === 'ready') {
+			setLoaded(face);
+		}
+	}, [face, status]);
+
+	// Keep the last face and its @font-face rule until the replacement is ready.
+	const previous = loaded?.id === face.id ? loaded : undefined;
+	const visible = status === 'ready' ? face : (previous ?? face);
+	const comparePackages =
+		mode === 'compare' &&
+		(!activeSource ||
+			(activeSource.type === 'static' && availableWeights.length > 1));
 	const fontFamily = getFontFamilyStack(
-		{ ...model.metadata, family: activePreviewFamily },
+		{
+			...model.metadata,
+			family: comparePackages ? packagePreviewFamily : visible.family,
+		},
 		false,
 		model.registry,
 	);
-	// A variable source can render every row; static families with several
-	// weights still need each packaged face for the comparison.
-	const useActiveSourceForCompare =
-		activeSource &&
-		(activeSource.type === 'variable' || availableWeights.length === 1);
+	const compareStatus = useFontPreview({
+		enabled: comparePackages,
+		family: packagePreviewFamily,
+		weights: availableWeights,
+		text: activeText,
+	});
 	const hasNamedLigatures = usesNameLigatures(model.registry);
 	const features = Object.fromEntries(
 		featureTags.map((tag) => [tag, Boolean(featureValues[tag])]),
@@ -236,8 +271,8 @@ const PreviewCanvas = observer(() => {
 	const previewStyle = {
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
-		fontWeight: typography.weight,
-		fontStyle: typography.italic ? 'italic' : 'normal',
+		fontWeight: visible.weights?.[0] ?? typography.weight,
+		fontStyle: visible.style,
 		letterSpacing: `${typography.tracking}px`,
 		lineHeight: typography.lineHeight,
 		textAlign: typography.alignment,
@@ -359,15 +394,9 @@ const PreviewCanvas = observer(() => {
 							))}
 						</div>
 					) : (
-						<FontSkeleton
+						<Skeleton
 							name="font-detail-weight-strip"
-							family={
-								useActiveSourceForCompare
-									? activePreviewFamily
-									: packagePreviewFamily
-							}
-							weights={availableWeights}
-							text={activeText}
+							loading={comparePackages && compareStatus === 'loading'}
 							className={classes.compareSkeleton}
 						>
 							<div className={classes.compareGrid}>
@@ -391,13 +420,6 @@ const PreviewCanvas = observer(() => {
 											styles={{
 												input: {
 													...previewStyle,
-													fontFamily: useActiveSourceForCompare
-														? fontFamily
-														: getFontFamilyStack(
-																model.metadata,
-																Boolean(model.variable),
-																model.registry,
-															),
 													fontWeight: value,
 													fontSize: typography.size,
 												},
@@ -406,7 +428,7 @@ const PreviewCanvas = observer(() => {
 									</div>
 								))}
 							</div>
-						</FontSkeleton>
+						</Skeleton>
 					)}
 					<PreviewCoverage />
 				</div>
@@ -433,16 +455,43 @@ const PreviewCanvas = observer(() => {
 	})();
 
 	return (
-		<FontSkeleton
-			name="font-detail-canvas"
-			family={activePreviewFamily}
-			weight={typography.weight}
-			style={typography.italic ? 'italic' : 'normal'}
-			text={activeText}
-			className={classes.canvasSkeleton}
-		>
-			{content}
-		</FontSkeleton>
+		<>
+			{previous?.source?.type === 'static' &&
+				model.registry.sources.map((source) =>
+					source.previewUrl &&
+					source.sha256 !== previous.source?.sha256 &&
+					model.registry.distribution.static?.some(
+						(entry) =>
+							entry.style === previous.style && entry.source === source.sha256,
+					) ? (
+						<link
+							key={source.sha256}
+							rel="preload"
+							as="font"
+							type="font/woff2"
+							crossOrigin="anonymous"
+							href={
+								new URL(source.previewUrl, 'https://api.fontsource.org').href
+							}
+						/>
+					) : null,
+				)}
+			{(visible.family === family ? [face] : [visible, face]).map(
+				({ family, source }) =>
+					source && (
+						<style key={family}>
+							{getRegistrySourcePreviewCSS(source, family)}
+						</style>
+					),
+			)}
+			<Skeleton
+				name="font-detail-canvas"
+				loading={status === 'loading' && !previous}
+				className={classes.canvasSkeleton}
+			>
+				{content}
+			</Skeleton>
+		</>
 	);
 });
 
