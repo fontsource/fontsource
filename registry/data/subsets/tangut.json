@@ -1,50 +1,9 @@
 {
-	"ranges": [
-		[
-			"0",
-			"0"
-		],
-		[
-			"D",
-			"D"
-		],
-		[
-			"20",
-			"20"
-		],
-		[
-			"A0",
-			"A0"
-		],
-		[
-			"2FF0",
-			"2FFF"
-		],
-		[
-			"31EF",
-			"31EF"
-		],
-		[
-			"16FE0",
-			"16FE0"
-		],
-		[
-			"17000",
-			"18AFF"
-		],
-		[
-			"18D00",
-			"18D20"
-		],
-		[
-			"18D80",
-			"18DF2"
-		]
-	],
 	"source": {
 		"path": "Lib/gfsubsets/data/tangut_unique-glyphs.nam",
 		"revision": "2a68014b16056e965c18fd47de1f3fde9a5b0095",
 		"sha256": "679dfc9ccf2418e84618df3c1d9dc1af2565d7ed7aebf42e31593721cbdc3036",
 		"upstream": "namFiles"
-	}
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+2FF0-2FFF, U+31EF, U+16FE0, U+17000-18AFF, U+18D00-18D20, U+18D80-18DF2"
 }

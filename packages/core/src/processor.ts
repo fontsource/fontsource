@@ -73,14 +73,7 @@ const extractFontStyle = (
 function planCharacters(config: FontBuildConfig) {
 	const keepAllCharacters = config.characters === 'all';
 	const characterSets =
-		config.characters === 'all'
-			? []
-			: config.characters.map(({ codepoints, ...selection }) => ({
-					...selection,
-					codepoints: Array.isArray(codepoints)
-						? codepoints
-						: [...codepoints.ranges()],
-				}));
+		config.characters === 'all' ? [] : [...config.characters];
 	if (!keepAllCharacters && !characterSets.length) {
 		throw new Error('At least one character subset is required');
 	}
@@ -98,18 +91,18 @@ function planCharacters(config: FontBuildConfig) {
 		}
 		// Glypht intersects the gaps with each source's character map. We skip
 		// empty faces below, so a fully covered source emits no extra file.
-		const covered = new UnicodeSet(
+		const covered = UnicodeSet.unionAll(
 			characterSets.flatMap((selection) =>
-				isBundled(selection, slicedSubsets) ? selection.codepoints : [],
+				isBundled(selection, slicedSubsets) ? [selection.codepoints] : [],
 			),
 		);
-		const codepoints = [...covered.complement().ranges()];
-		if (codepoints.length) {
+		const codepoints = covered.complement();
+		if (codepoints.size) {
 			characterSets.push({ subset: 'extra', codepoints });
 		}
 	}
 	const includeCharacters = characterSets.map(({ codepoints }) => ({
-		includeUnicodeRanges: codepoints,
+		includeUnicodeRanges: [...codepoints.ranges()],
 	}));
 	return { characterSets, slicedSubsets, includeCharacters, keepAllCharacters };
 }

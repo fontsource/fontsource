@@ -1,3 +1,5 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as css from '@ayuhito/unicode-set/css';
 import type {
 	GetRegistryFamilyResponse,
 	GetRegistrySourceCapabilitiesResponse,
@@ -8,7 +10,6 @@ import { featureMetadata } from '@glypht/bundler-utils/feature-metadata.js';
 
 type RegistryFamily = GetRegistryFamilyResponse;
 type RegistrySource = RegistryFamily['sources'][number];
-type UnicodeRange = readonly [number, number];
 type RegistryFamilyKind = 'text' | 'symbols';
 
 export const formatCodepoint = (point: number) =>
@@ -66,74 +67,39 @@ const selectRegistryFamilyLanguages = (
 	return orderedLanguages;
 };
 
-const parseRegistryUnicodeRange = (value: string): UnicodeRange[] =>
-	value.split(',').flatMap((range) => {
-		const match = /^U\+([\dA-F]{1,6})(?:-([\dA-F]{1,6}))?$/iu.exec(
-			range.trim(),
-		);
-		if (!match) {
-			return [];
-		}
-
-		const start = Number.parseInt(match[1] ?? '', 16);
-		const end = Number.parseInt(match[2] ?? match[1] ?? '', 16);
-		if (start > end || start < 0 || end > maxUnicodeCodepoint) {
-			return [];
-		}
-		return [[start, end] as const];
-	});
-
-const includesCodepoint = (ranges: readonly UnicodeRange[], value: number) => {
-	let lower = 0;
-	let upper = ranges.length - 1;
-
-	while (lower <= upper) {
-		const middle = Math.floor((lower + upper) / 2);
-		const range = ranges[middle];
-		if (!range) {
-			return false;
-		}
-		if (value < range[0]) {
-			upper = middle - 1;
-		} else if (value > range[1]) {
-			lower = middle + 1;
-		} else {
-			return true;
-		}
-	}
-
-	return false;
-};
-
 export type CharacterCoverage =
 	| Pick<GetRegistrySourceCapabilitiesResponse, 'unicodeRange'>
 	| Pick<FontInspection, 'unicodeRanges'>;
 
-function coverageRanges(source: CharacterCoverage): UnicodeRange[] {
-	const ranges =
-		'unicodeRange' in source
-			? parseRegistryUnicodeRange(source.unicodeRange)
-			: source.unicodeRanges.map(
-					(range): UnicodeRange =>
-						typeof range === 'number' ? [range, range] : range,
-				);
-
-	// Binary search and glyph enumeration both need disjoint ranges.
-	const merged: UnicodeRange[] = [];
-	for (const range of ranges.sort((a, b) => a[0] - b[0])) {
-		const last = merged.at(-1);
-		if (last && range[0] <= last[1]) {
-			merged[merged.length - 1] = [last[0], Math.max(last[1], range[1])];
-		} else {
-			merged.push(range);
-		}
+function coverage(source: CharacterCoverage) {
+	if ('unicodeRanges' in source) {
+		return new UnicodeSet(source.unicodeRanges);
 	}
-	return merged;
+	const { unicodeRange } = source;
+	try {
+		if (!unicodeRange.includes('?')) {
+			return css.parse(unicodeRange);
+		}
+	} catch {
+		// Older capability records can contain invalid entries alongside valid ones.
+	}
+	return UnicodeSet.unionAll(
+		unicodeRange.split(',').flatMap((token) => {
+			if (token.includes('?')) {
+				return [];
+			}
+			try {
+				return [css.parse(token.trim())];
+			} catch {
+				return [];
+			}
+		}),
+	);
 }
 
 const createRegistryCodepointMatcher = (source: CharacterCoverage) => {
-	const ranges = coverageRanges(source);
-	return (value: number) => includesCodepoint(ranges, value);
+	const points = coverage(source);
+	return (value: number) => points.has(value);
 };
 
 const isBrowsableCharacter = (character: string) =>
@@ -183,27 +149,25 @@ const getRegistryCharacterGroups = (
 		punctuation: [],
 		symbols: [],
 	};
-	for (const [start, end] of coverageRanges(capabilities)) {
-		for (let codepoint = start; codepoint <= end; codepoint += 1) {
-			const character = getUnicodeCharacter(codepoint);
-			if (!character) {
-				continue;
-			}
-			if (!isBrowsableCharacter(character)) {
-				continue;
-			}
-			groups.all.push(character);
-			if (/^\p{L}$/u.test(character)) {
-				groups.letters.push(character);
-			} else if (/^\p{M}$/u.test(character)) {
-				groups.marks.push(character);
-			} else if (/^\p{N}$/u.test(character)) {
-				groups.numbers.push(character);
-			} else if (/^\p{P}$/u.test(character)) {
-				groups.punctuation.push(character);
-			} else if (/^[\p{S}\p{Co}]$/u.test(character)) {
-				groups.symbols.push(character);
-			}
+	for (const codepoint of coverage(capabilities)) {
+		const character = getUnicodeCharacter(codepoint);
+		if (!character) {
+			continue;
+		}
+		if (!isBrowsableCharacter(character)) {
+			continue;
+		}
+		groups.all.push(character);
+		if (/^\p{L}$/u.test(character)) {
+			groups.letters.push(character);
+		} else if (/^\p{M}$/u.test(character)) {
+			groups.marks.push(character);
+		} else if (/^\p{N}$/u.test(character)) {
+			groups.numbers.push(character);
+		} else if (/^\p{P}$/u.test(character)) {
+			groups.punctuation.push(character);
+		} else if (/^[\p{S}\p{Co}]$/u.test(character)) {
+			groups.symbols.push(character);
 		}
 	}
 

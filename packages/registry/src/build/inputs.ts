@@ -10,18 +10,18 @@ import {
 	IdSchema,
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
-	RegistrySubsetSchema,
+	StoredSubsetSchema,
 } from '../formats/views.ts';
 import { fetchRegistryInput, registryRevision } from '../registry-client.ts';
 import { automaticSubsets } from './family.ts';
 
-type Subset = ReturnType<typeof RegistrySubsetSchema.parse>;
+type Subset = ReturnType<typeof StoredSubsetSchema.parse>;
 export type SubsetCache = Map<string, Promise<Subset>>;
 
 const SnapshotSchema = z.object({
 	revision: revisionSchema,
 	families: z.array(RegistryFamilyDetailSchema),
-	subsets: z.record(z.string(), RegistrySubsetSchema),
+	subsets: z.record(z.string(), StoredSubsetSchema),
 });
 
 export interface BuildInputs {
@@ -92,7 +92,7 @@ export async function loadBuildSnapshot(
 
 	const readSubset = async (definition: string) => {
 		const data = await getRegistrySubset({ id: definition, revision }, options);
-		const subset = RegistrySubsetSchema.parse(data);
+		const subset = StoredSubsetSchema.parse(data);
 		if (subset.id !== definition) {
 			throw new Error(`Registry returned ${subset.id} for ${definition}`);
 		}

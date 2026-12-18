@@ -1,42 +1,9 @@
 {
-	"ranges": [
-		[
-			"0",
-			"0"
-		],
-		[
-			"D",
-			"D"
-		],
-		[
-			"20",
-			"20"
-		],
-		[
-			"A0",
-			"A0"
-		],
-		[
-			"25CC",
-			"25CC"
-		],
-		[
-			"2669",
-			"266F"
-		],
-		[
-			"1D000",
-			"1D0F5"
-		],
-		[
-			"1D100",
-			"1D245"
-		]
-	],
 	"source": {
 		"path": "Lib/gfsubsets/data/music_unique-glyphs.nam",
 		"revision": "2a68014b16056e965c18fd47de1f3fde9a5b0095",
 		"sha256": "ad3088b243da411d6ee03cae8679fe0ed28bf30cb00259f342de5d3344dd21b5",
 		"upstream": "namFiles"
-	}
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+25CC, U+2669-266F, U+1D000-1D0F5, U+1D100-1D245"
 }

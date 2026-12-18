@@ -1,46 +1,9 @@
 {
-	"ranges": [
-		[
-			"0",
-			"0"
-		],
-		[
-			"D",
-			"D"
-		],
-		[
-			"20",
-			"20"
-		],
-		[
-			"A0",
-			"A0"
-		],
-		[
-			"300",
-			"301"
-		],
-		[
-			"304",
-			"304"
-		],
-		[
-			"307",
-			"307"
-		],
-		[
-			"16EA0",
-			"16EB8"
-		],
-		[
-			"16EBB",
-			"16ED3"
-		]
-	],
 	"source": {
 		"path": "Lib/gfsubsets/data/beria-erfe_unique-glyphs.nam",
 		"revision": "d03bef8444292b84e6fcb74034ad8c0ab582433d",
 		"sha256": "4d41e1ab6dcbf072bb0bdedcfa5195ac43cff4315f70de6e35ef2d5c4a666210",
 		"upstream": "namFiles"
-	}
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+0300-0301, U+0304, U+0307, U+16EA0-16EB8, U+16EBB-16ED3"
 }
