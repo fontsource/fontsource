@@ -12,17 +12,19 @@ allowBuilds:
   workerd: true
 
 catalog:
-  '@biomejs/biome': 2.6.11
-  '@cloudflare/vite-plugin': 2.0.3
-  '@vitest/coverage-v8': 5.1.2
-  cf: 1.1.0
-  esbuild: 0.28.2
-  knip: 6.56.0
-  tsdown: 0.23.10
-  typescript: 7.0.2
-  '@ayuhito/unicode-set': 0.1.0
-  vite: 8.4.4
-  vitest: 5.1.2
+  unused: prune
+  entries:
+    '@biomejs/biome': 2.6.11
+    '@cloudflare/vite-plugin': 2.0.3
+    '@vitest/coverage-v8': 5.1.2
+    cf: 1.1.0
+    esbuild: 0.28.2
+    knip: 6.56.0
+    tsdown: 0.23.10
+    typescript: 7.0.2
+    '@ayuhito/unicode-set': 0.1.0
+    vite: 8.4.4
+    vitest: 5.1.2
 
 catalogs:
   node24:
@@ -31,13 +33,10 @@ catalogs:
     '@types/node': 26.6.12
 
 catalogMode: manual
-catalogPrune: true
 engineStrict: true
 injectWorkspacePackages: true
 minimumReleaseAgeExclude:
   - '@ayuhito/unicode-set@0.1.0'
-  - '@glypht/bundler-utils@1.0.0'
-  - '@glypht/core@1.0.0'
 strictPeerDependencies: true
 syncInjectedDepsAfterScripts:
   - build

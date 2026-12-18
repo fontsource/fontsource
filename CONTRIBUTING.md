@@ -64,10 +64,10 @@ Fontsource is a Node.js and TypeScript monorepo. The pinned Node.js and pnpm ver
 
 ```shell
 mise install
-pnpm install
+mise exec -- pnpm install
 ```
 
-The project uses pnpm workspaces, so package tooling, the API, and the website install together.
+Use the pinned pnpm version: older launchers may reject the catalog before switching versions. The project uses pnpm workspaces, so package tooling, the API, and the website install together.
 
 ### Useful Scripts
 
