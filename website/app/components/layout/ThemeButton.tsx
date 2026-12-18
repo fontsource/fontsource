@@ -1,8 +1,6 @@
 import {
-	ActionIcon,
 	Group,
 	Text,
-	Tooltip,
 	UnstyledButton,
 	useComputedColorScheme,
 	useMantineColorScheme,
@@ -10,6 +8,7 @@ import {
 
 import type { IconProps } from '@/components/icons';
 import { IconMoon, IconSun } from '@/components/icons';
+import { IconAction } from '@/design-system/controls/IconAction';
 import classes from './ThemeButton.module.css';
 
 const ColorSchemeIcons = (props: IconProps) => (
@@ -23,38 +22,30 @@ const ColorSchemeIcons = (props: IconProps) => (
 	</>
 );
 
-export const ThemeButton = ({ ...others }: IconProps) => {
+function useThemeAction() {
 	const { setColorScheme } = useMantineColorScheme();
-	const colorScheme = useComputedColorScheme('light');
-
+	const dark = useComputedColorScheme('light') === 'dark';
+	return {
+		label: dark ? 'Light Mode' : 'Dark Mode',
+		toggle: () => setColorScheme(dark ? 'light' : 'dark'),
+	};
+}
+export const ThemeButton = (props: IconProps) => {
+	const { label, toggle } = useThemeAction();
 	return (
-		<Tooltip label="Toggle color scheme">
-			<ActionIcon
-				variant="transparent"
-				size={40}
-				aria-label="Toggle color scheme"
-				onClick={() => {
-					setColorScheme(colorScheme === 'dark' ? 'light' : 'dark');
-				}}
-			>
-				<ColorSchemeIcons {...others} />
-			</ActionIcon>
-		</Tooltip>
+		<IconAction
+			label={`Switch to ${label}`}
+			variant="transparent"
+			size={40}
+			onClick={toggle}
+			icon={<ColorSchemeIcons {...props} />}
+		/>
 	);
 };
-
 export const ThemeButtonMobile = ({ ...others }: IconProps) => {
-	const { setColorScheme } = useMantineColorScheme();
-	const colorScheme = useComputedColorScheme('light');
-
+	const { toggle } = useThemeAction();
 	return (
-		<UnstyledButton
-			className={classes.button}
-			aria-label="Toggle color scheme"
-			onClick={() => {
-				setColorScheme(colorScheme === 'dark' ? 'light' : 'dark');
-			}}
-		>
+		<UnstyledButton className={classes.button} onClick={toggle}>
 			<Group gap="xs">
 				<span className={classes.mobileIcon} aria-hidden="true">
 					<ColorSchemeIcons {...others} />
