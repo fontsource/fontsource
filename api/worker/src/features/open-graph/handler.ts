@@ -161,11 +161,12 @@ export function openGraphMetadata(
 			(entry) => entry.weight,
 		),
 	);
-	const axis = legacy
-		? registry.sources
-				.flatMap((source) => (source.type === 'variable' ? source.axes : []))
-				.find((item) => item.tag === 'wght')
-		: variableOutput && packageAxes(variableOutput).wght;
+	const axis =
+		variableOutput === undefined && versions.variable
+			? registry.sources
+					.flatMap((source) => (source.type === 'variable' ? source.axes : []))
+					.find((item) => item.tag === 'wght')
+			: variableOutput && packageAxes(variableOutput).wght;
 	return {
 		family:
 			staticOutput?.family ??

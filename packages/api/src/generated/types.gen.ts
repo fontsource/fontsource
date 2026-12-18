@@ -490,6 +490,19 @@ export type GetVariableFontErrors = {
          */
         error: string;
     };
+    /**
+     * Published variable package manifest unavailable or invalid
+     */
+    502: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
 };
 
 export type GetVariableFontError = GetVariableFontErrors[keyof GetVariableFontErrors];

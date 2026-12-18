@@ -145,7 +145,17 @@ describe('font Open Graph route', () => {
 	});
 
 	it('labels promoted packages independently of a newer registry revision', () => {
-		const registry = { ...packageMetadata, family: 'Unreleased' };
+		const registry = {
+			...packageMetadata,
+			family: 'Unreleased',
+			sources: [
+				{
+					...packageMetadata.sources[0],
+					type: 'variable' as const,
+					axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }],
+				},
+			],
+		};
 		const versions = { static: '6.0.0' };
 		expect(openGraphMetadata(registry, versions, null)).toMatchObject({
 			family: 'new-math',
@@ -160,6 +170,18 @@ describe('font Open Graph route', () => {
 			family: 'New Math',
 			weightLabel: '2 weights',
 		});
+		const mixed = { ...versions, variable: '5.0.0' };
+		expect(openGraphMetadata(registry, mixed, output).weightLabel).toBe(
+			'100–900',
+		);
+		expect(
+			openGraphMetadata(
+				registry,
+				{ ...versions, variable: '6.0.0' },
+				output,
+				null,
+			).weightLabel,
+		).toBe('2 weights');
 		expect(
 			openGraphMetadata(
 				registry,
