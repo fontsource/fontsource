@@ -10,7 +10,7 @@ export {
 	UnsupportedCffToTtfError,
 } from './conversion';
 export { decodeDesktopFont } from './desktop-font';
-export { buildFont, compileFont } from './processor';
+export { buildFont, compileFont, UnicodeSet } from './processor';
 export type {
 	CSSAsset,
 	FontAsset,
