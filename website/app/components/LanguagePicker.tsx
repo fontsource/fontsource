@@ -1,5 +1,4 @@
 import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
-import { useMounted } from '@mantine/hooks';
 import { useMemo, useState } from 'react';
 
 import { normalizeSearchValue } from '@/utils/search';
@@ -13,31 +12,34 @@ interface LanguagePickerProps {
 	preview?: { label: string; primaryLanguage?: string };
 }
 
-// A small, script-diverse starting point, not a ranking of the catalog.
+// Broadly by speaker population, with distinct writing systems near the top.
+// The menu scrolls; suggestions don't need to fit in the first six rows.
 const startingLanguages = [
 	'en_Latn',
+	'zh_Hans',
+	'hi_Deva',
 	'es_Latn',
+	'ar_Arab',
 	'fr_Latn',
 	'ja_Jpan',
-	'ar_Arab',
-	'zh_Hans',
-	'de_Latn',
-	'pt_Latn',
-	'hi_Deva',
 	'ko_Kore',
+	'zh_Hant',
+	'bn_Beng',
+	'pt_Latn',
+	'id_Latn',
+	'ur_Arab',
 	'ru_Cyrl',
+	'de_Latn',
+	'mr_Deva',
+	'vi_Latn',
+	'te_Telu',
+	'tr_Latn',
+	'ta_Taml',
+	'fa_Arab',
+	'th_Thai',
 	'it_Latn',
+	'pl_Latn',
 ];
-
-const preferredIds = () =>
-	navigator.languages.flatMap((tag) => {
-		try {
-			const { language, script, region } = new Intl.Locale(tag).maximize();
-			return [`${language}_${script}_${region}`, `${language}_${script}`];
-		} catch {
-			return [];
-		}
-	});
 
 const collator = new Intl.Collator('en');
 
@@ -67,7 +69,6 @@ export function LanguagePicker({
 }: LanguagePickerProps) {
 	const [search, setSearch] = useState('');
 	const [expanded, setExpanded] = useState(false);
-	const mounted = useMounted();
 	const query = searchTerm(search);
 	// Keep the same rows under the pointer while checking several suggestions.
 	const [pinned, setPinned] = useState<string[]>();
@@ -75,7 +76,15 @@ export function LanguagePicker({
 		() =>
 			languages
 				.map((language) => {
-					const { id, name, preferredName, autonym } = language;
+					const { id, name, preferredName } = language;
+					const autonym =
+						language.autonym ??
+						(startingLanguages.includes(id)
+							? new Intl.DisplayNames(language.language, {
+									type: 'language',
+									fallback: 'none',
+								}).of(language.language)
+							: undefined);
 					const label = preferredName ?? name;
 					return {
 						value: id,
@@ -90,7 +99,10 @@ export function LanguagePicker({
 				.sort((a, b) => collator.compare(a.label, b.label)),
 		[languages],
 	);
-	const preferences = useMemo(() => (mounted ? preferredIds() : []), [mounted]);
+	const byId = useMemo(
+		() => new Map(options.map((item) => [item.value, item])),
+		[options],
+	);
 	const chosen = options.filter((item) => selected.includes(item.value));
 	const count = subsets.length + chosen.length;
 	const label =
@@ -102,21 +114,11 @@ export function LanguagePicker({
 	const canBrowse = options.length > 8;
 	const showSuggestions = canBrowse && !expanded && !query;
 	if (showSuggestions) {
-		const limit = preview
-			? 4 - chosen.length
-			: Math.max(3, 6 - initial.length - subsets.length);
-		const ids = new Set([
-			preview?.primaryLanguage,
-			...preferences,
-			...startingLanguages,
-		]);
+		const ids = new Set([preview?.primaryLanguage, ...startingLanguages]);
 		for (const id of ids) {
-			const item = options.find((option) => option.value === id);
+			const item = id && byId.get(id);
 			if (item && !initial.includes(item.value)) {
 				suggestions.push(item);
-			}
-			if (suggestions.length >= limit) {
-				break;
 			}
 		}
 	}
