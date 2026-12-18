@@ -1,57 +1,27 @@
-/* PreviewTextInput */
 .wrapper {
-	padding: 0 24px;
-
-	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
-	border-bottom: light-dark(1px solid var(--mantine-color-border-0), 1px solid var(--mantine-color-border-1));
-	border-left: light-dark(1px solid var(--mantine-color-border-0), 1px solid var(--mantine-color-border-1));
-	border-right: light-dark(1px solid var(--mantine-color-border-0), 1px solid var(--mantine-color-border-1));
+	height: 64px;
+	border-inline: 1px solid var(--fs-line);
+	border-bottom: 1px solid var(--fs-line);
 
 	&:focus-within {
-		border-bottom-color: var(--mantine-color-purple);
+		border-bottom-color: var(--fs-action);
 	}
 
 	@media (--lt-md) {
-		border-right: none;
+		border-inline-end: none;
 	}
+
 	@media (--lt-sm) {
-		border-left: none;
-		min-height: 52px;
-		padding-inline: 12px 24px;
-		.input {
-			font-size: 1rem;
-		}
+		height: 52px;
+		border-inline-start: none;
 	}
-}
-
-.samples {
-	max-width: min(24rem, calc(100vw - 24px));
-	max-height: min(60dvh, 28rem);
-	overflow-y: auto;
-	overflow-wrap: anywhere;
-}
-
-.button {
-	max-width: 50%;
-	padding: 2px 16px;
-	height: 40px;
-
-	font-weight: 400;
-
-	color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
-	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
-
-	&:hover {
-		color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
-		background-color: light-dark(var(--mantine-color-purple-hover), var(--mantine-color-background-6));
-	}
-}
-
-.inputRoot {
-	flex: 1;
-	min-width: 0;
 }
 
 .input {
-	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
+	height: 100%;
+	padding-inline: 30px;
+
+	@media (pointer: coarse) {
+		font-size: 1rem;
+	}
 }

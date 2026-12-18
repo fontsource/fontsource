@@ -77,7 +77,7 @@ const createPageSearchState = (
 	const state = createSearchState();
 	const subset = discovery?.routeState.subsets;
 	if (subset) {
-		state.preview.presetValue = getPreviewText(subset);
+		state.preview.subsetText = getPreviewText(subset);
 	}
 
 	return state;

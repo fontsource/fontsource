@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { getSupportedRegistryPreviewText } from './language/language';
 import {
 	aboutLanguages,
+	catalogLanguage,
 	previewLanguages,
 	withShortSample,
 } from './language/payload.server';
@@ -310,6 +311,7 @@ describe('registry preview language', () => {
 		const ascii = { ...capabilities, unicodeRange: 'U+0020-007E' };
 		const payload = previewLanguages([english], font, ascii, '');
 		const pangram = 'Sphinx of black quartz, judge my vow.';
+		expect(catalogLanguage(english).sampleText?.short).toBe(pangram);
 		expect(getSupportedRegistryPreviewText(font, 'short', payload, ascii)).toBe(
 			pangram,
 		);

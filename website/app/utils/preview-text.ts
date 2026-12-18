@@ -3,29 +3,17 @@ const previewModes = ['headline', 'paragraph', 'waterfall', 'compare'] as const;
 export type PreviewMode = (typeof previewModes)[number];
 type PreviewSampleLength = 'short' | 'long';
 
-interface PreviewTextOption {
-	label: string;
-	value: string;
-}
-
 interface PreviewTextCorpus {
 	language: {
 		fallback: string;
 		subsets: Readonly<Record<string, string>>;
-	};
-	search: {
-		default: PreviewTextOption;
-		groups: Array<{ label: string; options: PreviewTextOption[] }>;
 	};
 	editor: {
 		sampleLengths: Record<PreviewMode, PreviewSampleLength>;
 	};
 }
 
-const sharedPreviewText = {
-	digits: '0123456789',
-	latinSentence: 'Sphinx of black quartz, judge my vow.',
-} as const;
+const latinSentence = 'Sphinx of black quartz, judge my vow.';
 
 export const previewModeOptions: Array<{
 	label: string;
@@ -39,11 +27,11 @@ export const previewModeOptions: Array<{
 
 export const previewText: PreviewTextCorpus = {
 	language: {
-		fallback: sharedPreviewText.latinSentence,
+		fallback: latinSentence,
 		subsets: {
-			latin: sharedPreviewText.latinSentence,
-			'latin-ext': sharedPreviewText.latinSentence,
-			all: sharedPreviewText.latinSentence,
+			latin: latinSentence,
+			'latin-ext': latinSentence,
+			all: latinSentence,
 			adlam: '𞤚𞤵𞥅𞤺𞤢𞥄𞤣𞤫 𞤱𞤮𞤲𞤣𞤫 𞤸𞤫𞤬𞤼𞤭𞤲𞤺𞤮𞤤 𞤸𞤮𞤪𞤥𞤢 𞤳𞤢𞤤𞤢 𞤲𞤫𞤯𞥆𞤮 𞤫',
 			ahom: '𑜊𑜄𑜞 𑜊𑜕𑜄𑜣 𑜏𑜡𑜃𑜫𑜄𑜣𑜃𑜫𑜊𑜡𑜊𑜏𑜫𑜈𑜡𑜄𑜃𑜫𑜄𑜞𑜫𑜊𑜡𑜃𑜪𑜡 𑜒𑜡𑜔𑜡𑜍𑜑𑜫 𑜉𑜡𑜃𑜈𑜆𑜍𑜣𑜈𑜡𑜍𑜏𑜫𑜊 𑜏𑜍𑜫𑜈𑜦𑜧𑜏𑜡𑜉𑜆𑜣',
 			'anatolian-hieroglyphs': '𔗷𔗬𔑈𔓯𔐤𔗷𔖶𔔆𔗐𔓱𔑣𔓢𔑈𔓷𔖻𔗔𔑏𔖱𔗷𔖶𔑦𔗬𔓯𔓷 𔖖𔓢𔕙𔑯𔗦 𔖪𔖱𔖪 𔑮𔐓𔗵𔗬 𔐱𔕬𔗬𔑰𔖱',
@@ -204,42 +192,6 @@ export const previewText: PreviewTextCorpus = {
 			yi: 'ꊽꋩꅍꏭꉜꀋꒉꌠꌋꆀꉜꄸꑠꆹꅢꎆꌊꆀꍀꆿꃅꇏꅊꀐꃅꇏꋋꈨꆹꃰꊿꂄꉌꇬꍍꄀꌠꉬꊿꂷꈀꐥꃅꐥꋭꅇꉉꈋꍣꌋꆀꑇꌠꄿꐨꐥ',
 			'zanabazar-square': '𑨪𑨙𑩇𑨫 𑨒𑨍𑨙𑨁 𑨮𑨊𑨝𑩇𑨙𑨁𑨝𑩇𑨪𑨊𑨪𑨰𑩇𑨭𑨊𑨙𑨝𑩇𑨙𑩇𑨫𑩇𑨪𑨊𑨘𑨊𑨸 𑨀𑨊𑨜𑨊𑨫𑨹',
 		},
-	},
-	search: {
-		default: {
-			label: 'Sentence',
-			value: sharedPreviewText.latinSentence,
-		},
-		groups: [
-			{
-				label: 'Sentences',
-				options: [
-					{
-						label: 'Sentence',
-						value: 'The quick brown fox jumps over the lazy dog.',
-					},
-					{
-						label: 'Sentence',
-						value: sharedPreviewText.latinSentence,
-					},
-				],
-			},
-			{
-				label: 'Alphabets',
-				options: [
-					{ label: 'Alphabet', value: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' },
-					{ label: 'Alphabet', value: 'abcdefghijklmnopqrstuvwxyz' },
-				],
-			},
-			{
-				label: 'Numbers',
-				options: [{ label: 'Number', value: sharedPreviewText.digits }],
-			},
-			{
-				label: 'Symbols',
-				options: [{ label: 'Symbol', value: "!@#$%^&*()_+-=[]{}|;':,./<>?" }],
-			},
-		],
 	},
 	editor: {
 		sampleLengths: {

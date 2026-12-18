@@ -21,7 +21,6 @@ import {
 	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
 } from '@/utils/font-preview';
-import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import { readSearch } from '@/utils/preview-handoff';
 import {
 	clamp,
@@ -246,26 +245,13 @@ const PreviewProvider = ({
 			return;
 		}
 
-		const previewText = readSearch(location.state.searchKey, metadata.id);
-		const language = languages.find(
-			(item) => item.id === location.state?.previewLanguageId,
-		);
-		const recommendedText = getSupportedRegistryPreviewText(
-			{
-				...metadata,
-				...registry,
-				sampleText: language?.sampleText ?? registry.sampleText,
-			},
-			'short',
-			languages,
-			capabilities,
-		);
+		const { previewLanguageId, searchKey } = location.state;
+		const language = previewLanguageId
+			? languages.find((item) => item.id === previewLanguageId)
+			: undefined;
 		state$.assign({
 			selectedLanguageId: language?.id ?? '',
-			customText:
-				typeof previewText === 'string' && previewText !== recommendedText
-					? previewText
-					: null,
+			customText: readSearch(searchKey, metadata.id) ?? null,
 		});
 	});
 	const model = useMemo<PreviewEditorModel>(

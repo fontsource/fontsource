@@ -11,10 +11,11 @@ import {
 	SearchFailure,
 } from '@/features/discovery/Hits';
 import { createSearchState } from '@/features/discovery/observables';
-import { PreviewSelector } from '@/features/discovery/PreviewTextInput';
+import { PreviewTextInput } from '@/features/discovery/PreviewTextInput';
 import { SearchBar } from '@/features/discovery/SearchTextInput';
 import { SizeSlider } from '@/features/discovery/SizeSlider';
-import { metadata } from './family';
+import { getRecommendedPreviewText } from '@/utils/language/language';
+import { family, metadata } from './family';
 import { Stores } from './Stores';
 
 export const cards = [
@@ -47,7 +48,7 @@ export function Discovery({
 			<Stack>
 				<SearchBar query={query} onSearch={setQuery} />
 				<SimpleGrid cols={{ base: 1, md: 2 }}>
-					<PreviewSelector state$={state$} />
+					<PreviewTextInput state$={state$} />
 					<SizeSlider state$={state$} />
 				</SimpleGrid>
 
@@ -70,8 +71,7 @@ export function Discovery({
 								fontFamily={font.fontFamily}
 								previewText={
 									preview.customValue ||
-									preview.presetValue ||
-									'The quick brown fox jumps over the lazy dog.'
+									getRecommendedPreviewText(font, 'short', family.languages)
 								}
 								previewStatus="ready"
 								size={size}

@@ -14,10 +14,7 @@ import {
 	getPreviewLanguageTag,
 } from '@/utils/font-preview';
 import type { FontSummary } from '@/utils/font-summary';
-import {
-	getRecommendedPreviewLanguage,
-	getRecommendedPreviewText,
-} from '@/utils/language/language';
+import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import { rememberSearch } from '@/utils/preview-handoff';
 import { resetPreviewStylesheet } from '@/utils/preview-stylesheet';
 import type { RegistryFamily } from '@/utils/registry';
@@ -25,9 +22,9 @@ import classes from './FontCard.module.css';
 
 interface FontCardProps {
 	font: FontSummary;
+	previewText: string;
 	layout?: 'grid' | 'list';
-	preview?: string;
-	selectedPreviewText?: string;
+	hasSelectedText?: boolean;
 	previewLanguageId?: string;
 	languages?: ListRegistryLanguagesResponse;
 	previewHeight?: number;
@@ -65,9 +62,9 @@ const loadRegistryCardFont = async (
 
 const FontCard = ({
 	font,
+	previewText,
 	layout = 'grid',
-	preview,
-	selectedPreviewText,
+	hasSelectedText,
 	previewLanguageId,
 	languages,
 	previewHeight,
@@ -79,8 +76,6 @@ const FontCard = ({
 	const { ref, entry } = useIntersection<HTMLDivElement>({
 		rootMargin: '150% 0px',
 	});
-	const previewText =
-		preview ?? getRecommendedPreviewText(font, 'short', languages);
 	const fallbackFamily = `Fontsource Card Preview ${font.id}`;
 	const [attempt, setAttempt] = useState(0);
 	const previewStatus = useFontPreview({
@@ -94,9 +89,11 @@ const FontCard = ({
 			loadRegistryCardFont(font.id, fallbackFamily, signal),
 	});
 
-	const sampleLanguage = selectedPreviewText
-		? languages?.find((language) => language.id === previewLanguageId)
-		: getRecommendedPreviewLanguage(font, languages ?? []);
+	const sampleLanguage = !hasSelectedText
+		? getRecommendedPreviewLanguage(font, languages ?? [])
+		: previewLanguageId
+			? languages?.find((language) => language.id === previewLanguageId)
+			: undefined;
 	const fontFamily =
 		previewStatus === 'fallback-ready'
 			? getFontFamilyStack({ ...font, family: fallbackFamily }, false, font)
@@ -113,11 +110,7 @@ const FontCard = ({
 				layout,
 				previewHeight,
 				size,
-				// Let the family choose a supported sample for its current source.
-				selectedPreviewText:
-					selectedPreviewText === sampleLanguage?.sampleText?.short
-						? undefined
-						: selectedPreviewText,
+				hasSelectedText,
 				previewLanguageId,
 				previewText,
 				previewStatus,
@@ -136,7 +129,7 @@ export function FontCardView({
 	layout = 'grid',
 	size,
 	previewHeight,
-	selectedPreviewText,
+	hasSelectedText,
 	previewLanguageId,
 	previewText,
 	previewStatus,
@@ -149,11 +142,11 @@ export function FontCardView({
 	| 'size'
 	| 'layout'
 	| 'previewHeight'
-	| 'selectedPreviewText'
+	| 'previewText'
+	| 'hasSelectedText'
 	| 'previewLanguageId'
 > & {
 	font: Pick<FontSummary, 'family' | 'id' | 'variable'>;
-	previewText: string;
 	previewStatus: ReturnType<typeof useFontPreview>;
 	onRetry?: () => void;
 	fontFamily: string;
@@ -178,7 +171,12 @@ export function FontCardView({
 					previewLanguageId,
 				}}
 				onClick={() =>
-					rememberSearch(location.key, font.id, selectedPreviewText)
+					rememberSearch(
+						location.key,
+						font.id,
+						// A language selection must adapt to the family's source and mode.
+						hasSelectedText && !previewLanguageId ? previewText : undefined,
+					)
 				}
 			>
 				<div className={classes.preview}>

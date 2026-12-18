@@ -30,6 +30,13 @@ import type { SearchState } from './observables';
 import { catalogPreview, selectedLanguages } from './preview';
 import { Sort } from './Sort';
 
+declare const __ENGLISH_FALLBACK__: { families: string[]; text: string };
+// Storybook renders placeholders without the catalog build data.
+const englishFallback =
+	typeof __ENGLISH_FALLBACK__ === 'undefined'
+		? undefined
+		: __ENGLISH_FALLBACK__;
+
 interface AlgoliaMetadata extends BaseHit {
 	objectID: string;
 	family: string;
@@ -135,12 +142,6 @@ const HitComponent = observer(
 		const display = useValue(state$.display);
 		const size = useValue(state$.size);
 
-		// Latin presets may not render in other scripts or in symbol fonts.
-		const needsFontSample =
-			hit.defSubset !== 'latin' ||
-			hit.category === 'icons' ||
-			hit.category === 'other';
-
 		const font = {
 			...hit.preview,
 			id: hit.objectID,
@@ -150,33 +151,36 @@ const HitComponent = observer(
 			variable: hit.variable,
 		};
 
-		const { preset, languageId: previewLanguageId } = preview;
-		const usesRecommended = Boolean(
+		// Prefer the font's own sample over a discovery page's subset fallback.
+		const usesRecommended =
+			preview.subsetText === previewText.language.fallback ||
 			font.sampleText ||
-				font.previewSubset ||
-				font.primaryLanguage ||
-				needsFontSample,
-		);
+			font.previewSubset ||
+			font.primaryLanguage ||
+			font.defSubset !== 'latin' ||
+			font.category === 'icons' ||
+			font.category === 'other';
 
-		const chosenPreset =
-			!usesRecommended && preset !== previewText.search.default.value
-				? preset
-				: undefined;
-		const selectedPreviewText = preview.text ?? chosenPreset;
-		const currentPreview =
-			selectedPreviewText ??
-			(usesRecommended
-				? getRecommendedPreviewText(font, 'short', languages)
-				: preset);
+		const selected =
+			preview.text ?? (usesRecommended ? undefined : preview.subsetText);
+		const sample =
+			selected ?? getRecommendedPreviewText(font, 'short', languages);
+		// Substitute only automatic samples, never a visitor's own text.
+		const text =
+			(!preview.text || preview.languageId === 'en_Latn') &&
+			sample === previewText.language.fallback &&
+			englishFallback?.families.includes(font.id)
+				? englishFallback.text
+				: sample;
 
 		return (
 			<FontCard
 				font={font}
-				selectedPreviewText={selectedPreviewText}
+				previewText={text}
+				hasSelectedText={Boolean(selected)}
 				layout={display}
-				preview={currentPreview}
 				languages={languages}
-				previewLanguageId={previewLanguageId}
+				previewLanguageId={preview.languageId}
 				previewHeight={getGridPreviewHeight(size)}
 				size={size}
 				eagerStylesheet={eagerStylesheet}
@@ -283,7 +287,7 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 		state$.preview.get(),
 		selectedLanguages(languages, indexUiState.refinementList?.languageIds),
 	);
-	const previewValue = preview.text ?? preview.preset;
+	const previewValue = preview.text ?? preview.subsetText ?? '';
 	const searchKey = JSON.stringify({
 		collectionId,
 		menu: indexUiState.menu ?? {},

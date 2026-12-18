@@ -82,7 +82,6 @@ const PreviewToolbar = observer(() => {
 			: 'headline';
 	const alignment = useValue(model.state$.typographyByMode[mode].alignment);
 	const verifiedLanguages = useValue(() => getActiveLanguages(model));
-	const activeSource = useValue(() => getActiveSource(model));
 	const { selectedLanguage, previewDirection } = usePreviewLanguage();
 	const selectedLanguageId = selectedLanguage?.id;
 	const StartAlignmentIcon =
@@ -151,9 +150,6 @@ const PreviewToolbar = observer(() => {
 										selectedLanguage?.name ??
 										'Recommended'),
 							primaryLanguage: model.registry.primaryLanguage,
-							fontFamily: activeSource
-								? getRegistrySourcePreviewFamily(activeSource)
-								: undefined,
 						}}
 						languages={model.familyKind === 'symbols' ? [] : verifiedLanguages}
 						selected={customText === null ? [selectedLanguageId ?? ''] : []}
