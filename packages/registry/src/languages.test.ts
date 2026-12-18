@@ -1,28 +1,41 @@
+import * as css from '@ayuhito/unicode-set/css';
 import { expect, it } from 'vitest';
 
+import languageData from '../../../registry/data/languages.json' with {
+	type: 'json',
+};
+import { automaticSubsets } from './build/family.ts';
 import { languageCatalogSchema } from './families/schema.ts';
-import { createLanguageMatcher } from './languages.ts';
+import { createLanguageMatcher, languageRequirements } from './languages.ts';
+import offline from './submission-data.ts';
 
 it('reports only languages supported by every source face', () => {
-	const matchLanguages = createLanguageMatcher(
-		languageCatalogSchema.parse({
-			en_Latn: {
-				language: 'en',
-				script: 'Latn',
-				name: 'English',
-				requiredCodepoints: [65, 66],
-			},
-			el_Grek: {
-				language: 'el',
-				script: 'Grek',
-				name: 'Greek',
-				requiredCodepoints: [913],
-			},
-		}),
-	);
+	const matchLanguages = createLanguageMatcher({
+		en_Latn: { requiredCodepoints: [65, 66] },
+		el_Grek: { requiredCodepoints: [913] },
+		no_sample: {},
+	});
 
 	const both = { inspection: { unicodeRange: 'U+0041-0042, U+0391' } };
 	const latin = { inspection: { unicodeRange: 'U+0041-0042' } };
 	expect(matchLanguages([both, latin])).toEqual(['en_Latn']);
 	expect(matchLanguages([both])).toEqual(['el_Grek', 'en_Latn']);
+});
+
+it('selects the same offline subsets at every language coverage threshold', () => {
+	const catalog = languageCatalogSchema.parse(languageData);
+	const full = createLanguageMatcher(catalog);
+	const compact = createLanguageMatcher(offline.languages);
+	const subsets = (languages: string[]) => [
+		...automaticSubsets({
+			id: 'local-test',
+			provider: 'fontsource',
+			classifications: ['serif'],
+			languages,
+		}),
+	];
+	for (const { id, required } of languageRequirements(catalog)) {
+		const sources = [{ inspection: { unicodeRange: css.format(required) } }];
+		expect(subsets(compact(sources)), id).toEqual(subsets(full(sources)));
+	}
 });

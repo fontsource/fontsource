@@ -11,7 +11,7 @@ import type { FontRef, StyleValues } from '@glypht/core';
 import type { FontContext } from './context';
 import { type CSSOptions, renderCSSAssets } from './css/assets';
 import { getSlicedSubsets, isBundled, planCSSEntrypoints } from './css/planner';
-import { inspectFontAxes } from './inspection';
+import { inspectFontAxes } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
 import type {
 	FontAsset,

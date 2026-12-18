@@ -22,7 +22,7 @@ import {
 } from '@/utils/font-preview';
 import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
-	createRegistryCodepointMatcher,
+	getCharacterCoverage,
 	getRegistryContent,
 	getRegistryFamilyKind,
 	getRegistrySourcePreviewStyle,
@@ -206,7 +206,7 @@ export const FamilyAbout = ({
 		(!registry.primaryScript || registry.primaryScript === 'Latn') &&
 		isRegistryTextSupported(
 			metadata.family,
-			createRegistryCodepointMatcher(capabilities),
+			getCharacterCoverage(capabilities),
 		);
 	const specimenText = useFamilyName
 		? metadata.family

@@ -1,3 +1,4 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
 import type {
 	GetRegistryFamilyResponse,
 	GetRegistrySourceCapabilitiesResponse,
@@ -13,6 +14,7 @@ import {
 } from './language/payload.server';
 import {
 	findUnmappedCharacters,
+	getCharacterCoverage,
 	getRegistryCharacterGroups,
 	getRegistrySourcePreviewStyle,
 	getUnicodeCharacter,
@@ -84,7 +86,9 @@ const capabilities = {
 
 describe('registry character capabilities', () => {
 	it('groups exact mapped characters without invisible codepoints', () => {
-		const groups = getRegistryCharacterGroups(capabilities);
+		const groups = getRegistryCharacterGroups(
+			getCharacterCoverage(capabilities),
+		);
 
 		expect(groups).toEqual({
 			all: ['!', '1', 'A', 'a', '©', '́', '\uE000'],
@@ -94,36 +98,43 @@ describe('registry character capabilities', () => {
 			punctuation: ['!'],
 			symbols: ['©', '\uE000'],
 		});
-		for (const characters of Object.values(groups ?? {})) {
-			expect(groups?.all).toEqual(expect.arrayContaining(characters));
+		for (const characters of Object.values(groups)) {
+			expect(groups.all).toEqual(expect.arrayContaining(characters));
 		}
 	});
 
 	it('includes supplementary private-use mappings but excludes controls and separators', () => {
-		const groups = getRegistryCharacterGroups({
-			...capabilities,
-			unicodeRange: 'U+0000, U+0020, U+0378, U+200D, U+E000, U+F0000, U+100000',
-		});
-		expect(groups?.all).toEqual(['\uE000', '\u{F0000}', '\u{100000}']);
-		expect(groups?.symbols).toEqual(groups?.all);
+		const groups = getRegistryCharacterGroups(
+			getCharacterCoverage({
+				...capabilities,
+				unicodeRange:
+					'U+0000, U+0020, U+0378, U+200D, U+E000, U+F0000, U+100000',
+			}),
+		);
+		expect(groups.all).toEqual(['\uE000', '\u{F0000}', '\u{100000}']);
+		expect(groups.symbols).toEqual(groups.all);
 	});
 
 	it('counts overlapping inspected ranges once without dropping their endpoints', () => {
-		const coverage = { unicodeRanges: [66, [65, 70] as const, 68] };
-		expect(getRegistryCharacterGroups(coverage)?.all.join('')).toBe('ABCDEF');
+		const coverage = new UnicodeSet([66, [65, 70], 68]);
+		expect(getRegistryCharacterGroups(coverage).all.join('')).toBe('ABCDEF');
 		expect(findUnmappedCharacters('EFG', coverage)).toEqual(['G']);
 	});
 
 	it('reports unique visible characters without a cmap entry', () => {
-		expect(findUnmappedCharacters('A B? B', capabilities)).toEqual(['B', '?']);
+		expect(
+			findUnmappedCharacters('A B? B', getCharacterCoverage(capabilities)),
+		).toEqual(['B', '?']);
 	});
 
 	it('ignores malformed, reversed, and out-of-range capability entries', () => {
 		expect(
-			getRegistryCharacterGroups({
-				...capabilities,
-				unicodeRange: 'invalid, U+110000, U+0042-0041, U+0041',
-			}),
+			getRegistryCharacterGroups(
+				getCharacterCoverage({
+					...capabilities,
+					unicodeRange: 'invalid, U+110000, U+0042-0041, U+4??, U+0041',
+				}),
+			),
 		).toEqual({
 			all: ['A'],
 			letters: ['A'],

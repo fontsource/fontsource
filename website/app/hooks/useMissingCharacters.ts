@@ -2,20 +2,20 @@ import { useMemo } from 'react';
 
 import {
 	type CharacterCoverage,
-	createRegistryCodepointMatcher,
 	findUnmappedCharacters,
+	getCharacterCoverage,
 } from '@/utils/registry';
 
 export function useMissingCharacters(
 	text: string,
 	coverage?: CharacterCoverage,
 ) {
-	const supports = useMemo(
-		() => coverage && createRegistryCodepointMatcher(coverage),
+	const points = useMemo(
+		() => coverage && getCharacterCoverage(coverage),
 		[coverage],
 	);
 	return useMemo(
-		() => findUnmappedCharacters(text, coverage, supports),
-		[text, coverage, supports],
+		() => (points ? findUnmappedCharacters(text, points) : []),
+		[text, points],
 	);
 }

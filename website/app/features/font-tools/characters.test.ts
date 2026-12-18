@@ -2,16 +2,12 @@ import { readFileSync } from 'node:fs';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
-import {
-	createFontContext,
-	type FontContext,
-	inspectFont,
-} from '@fontsource-utils/core';
+import { createFontContext, type FontContext } from '@fontsource-utils/core';
+import { inspectFont } from '@fontsource-utils/core/inspection';
 import { strFromU8, unzipSync } from 'fflate';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { FamilyPreview } from '@/utils/preview-handoff';
-import { createRegistryCodepointMatcher } from '@/utils/registry';
 import { nonVisible, resolveCharacters } from './characters';
 import {
 	characterSelectionError,
@@ -123,13 +119,9 @@ describe('font exports', () => {
 		);
 		const font = zip['abel/files/abel-custom-400-normal.woff2'];
 		expect(font.length).toBeLessThan(source.file.size);
-		const supports = createRegistryCodepointMatcher(
-			await inspectFont(ctx, font),
-		);
-		for (const character of 'Abba é XYZ') {
-			expect(supports(character.codePointAt(0) ?? 0)).toBe(true);
-		}
-		expect(supports(68)).toBe(false);
+		const { coverage } = await inspectFont(ctx, font);
+		expect(coverage.isSupersetOf(new UnicodeSet('Abba é XYZ'))).toBe(true);
+		expect(coverage.has(68)).toBe(false);
 		const css = strFromU8(zip['abel/index.css']);
 		expect(css).toContain('url(/assets/fonts/abel-custom-400-normal.woff2)');
 		expect(css).toContain('font-display: fallback;');

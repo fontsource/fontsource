@@ -16,7 +16,6 @@ import { describe, expect, it, onTestFinished } from 'vitest';
 import { listFamilyKeys, registryData } from './data.ts';
 import {
 	familySchema,
-	languageCatalogSchema,
 	sourceFamilySchema,
 	taxonomySchema,
 	upstreamsSchema,
@@ -24,6 +23,7 @@ import {
 import { validateRegistry } from './families/validator.ts';
 import { generateRegistry } from './generate.ts';
 import { assertGitPathClean, openGitSnapshot } from './git.ts';
+import { createLanguageMatcher } from './languages.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { generateGoogle } from './providers/google/sync.ts';
 import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
@@ -54,19 +54,9 @@ const RECURSIVE_DISTRIBUTION = {
 	},
 } as const;
 
-const TEST_LANGUAGES = languageCatalogSchema.parse({
-	en_Latn: {
-		language: 'en',
-		script: 'Latn',
-		name: 'English',
-		requiredCodepoints: [65, 66, 67],
-	},
-	zz_Latn: {
-		language: 'zz',
-		script: 'Latn',
-		name: 'Test language',
-		requiredCodepoints: [0x10ffff],
-	},
+const matchLanguages = createLanguageMatcher({
+	en_Latn: { requiredCodepoints: [65, 66, 67] },
+	zz_Latn: { requiredCodepoints: [0x10ffff] },
 });
 
 const temporaryDirectory = async (name: string): Promise<string> => {
@@ -652,7 +642,7 @@ describe('registry ingestion', () => {
 		const snapshot = openGitSnapshot(source.repository, source.revision);
 
 		await expect(
-			generateFontFiles(snapshot, registry, [], TEST_LANGUAGES, []),
+			generateFontFiles(snapshot, registry, [], matchLanguages, []),
 		).resolves.toEqual(['example', 'symbols']);
 		for (const id of ['example', 'symbols']) {
 			expect(
@@ -677,7 +667,7 @@ describe('registry ingestion', () => {
 			snapshot,
 			registry,
 			['example', 'symbols'],
-			TEST_LANGUAGES,
+			matchLanguages,
 			[],
 		);
 		expect(await readJson(join(registry, curatedPath))).toEqual(curated);
@@ -724,7 +714,7 @@ describe('registry ingestion', () => {
 				openGitSnapshot(source.repository, revision),
 				registry,
 				ids,
-				TEST_LANGUAGES,
+				matchLanguages,
 				[],
 			);
 		const ids = await sync(source.revision, []);

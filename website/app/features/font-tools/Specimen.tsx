@@ -1,4 +1,4 @@
-import type { FontInspectionAxis } from '@fontsource-utils/core';
+import type { FontInspectionAxis } from '@fontsource-utils/core/inspection';
 import { Textarea } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconPencil, IconRestore } from '@tabler/icons-react';

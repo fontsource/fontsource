@@ -195,26 +195,21 @@ export const parseGoogleFamily = (source: string): GoogleFamily => {
 
 // Braces group grapheme sequences in Google exemplars. Font cmap support is
 // determined by both their original and NFC-normalized component codepoints.
-const withNFC = (text: string) =>
-	new UnicodeSet(text).union(new UnicodeSet(text.normalize('NFC')));
+const withNFC = (text: string) => text + text.normalize('NFC');
 
 const exemplarCodepoints = (value: string) =>
-	UnicodeSet.unionAll(
+	new UnicodeSet(
 		value
 			.split(/\s+/u)
 			.map((token) =>
 				withNFC(token.length > 1 ? token.replace(/^\{+|\}+$/gu, '') : token),
-			),
+			)
+			.join(''),
 	);
 
 const sampleTextCodepoints = (value: GoogleRawSampleText | undefined) => {
 	const text = SAMPLE_TEXT_FIELDS.map((field) => value?.[field]).join('\n');
-	const forms = [text, text.normalize('NFC')];
-	return UnicodeSet.unionAll(
-		forms.map(
-			(form) => new UnicodeSet(form.replaceAll(/[\p{P}\p{Z}\s]/gu, '')),
-		),
-	);
+	return new UnicodeSet(withNFC(text).replaceAll(/[\p{P}\p{Z}\s]/gu, ''));
 };
 
 export const readGoogleLanguages = (snapshot: GitSnapshot): LanguageCatalog => {

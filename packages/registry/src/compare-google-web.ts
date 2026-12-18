@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { inspectFont, withFontContext } from '@fontsource-utils/core';
+import { withFontContext } from '@fontsource-utils/core';
+import { inspectFont } from '@fontsource-utils/core/inspection';
 
 import { PackageOutputSchema } from './formats/package-output.ts';
 
@@ -88,7 +89,7 @@ export async function compareGoogleWeb(
 	}
 	return withFontContext(async (ctx) => {
 		const inspect = async (bytes: Uint8Array) => {
-			const { axes, tables, features, unicodeRanges, glyphs, fontVersion } =
+			const { axes, tables, features, coverage, glyphs, fontVersion } =
 				await inspectFont(ctx, bytes);
 			return {
 				bytes: bytes.length,
@@ -96,7 +97,7 @@ export async function compareGoogleWeb(
 				axes,
 				tables,
 				features,
-				unicodeRanges,
+				unicodeRanges: [...coverage.ranges()],
 				glyphs,
 				fontVersion,
 			};

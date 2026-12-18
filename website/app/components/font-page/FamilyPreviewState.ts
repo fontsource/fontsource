@@ -16,8 +16,8 @@ import {
 	previewText,
 } from '@/utils/preview-text';
 import {
-	createRegistryCodepointMatcher,
 	enabledByDefaultFeatureTags,
+	getCharacterCoverage,
 	getPreviewFeatureTags,
 	getRegistryFamilyKind,
 	getSupportedPreviewFallback,
@@ -145,7 +145,7 @@ const getActivePreviewText = (model: PreviewEditorModel) => {
 	if (model.familyKind === 'symbols' && !model.registry.sampleText) {
 		return getSupportedPreviewFallback(
 			model.metadata.family,
-			model.capabilities,
+			getCharacterCoverage(model.capabilities),
 		);
 	}
 	return getSupportedRegistryPreviewText(
@@ -167,9 +167,9 @@ const getVerifiedLanguages = (
 	if (!languages || !capabilities) {
 		return [];
 	}
-	const supportsCodepoint = createRegistryCodepointMatcher(capabilities);
+	const coverage = getCharacterCoverage(capabilities);
 	return languages.filter((language) =>
-		isLanguageSampleSupported(language, supportsCodepoint),
+		isLanguageSampleSupported(language, coverage),
 	);
 };
 

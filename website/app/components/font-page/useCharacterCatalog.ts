@@ -4,8 +4,8 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { formatFontLabel } from '@/utils/font-labels';
 import {
 	type CharacterCoverage,
-	createRegistryCodepointMatcher,
 	formatCodepoint,
+	getCharacterCoverage,
 	getRegistryCharacterGroups,
 	getUnicodeCharacter,
 } from '@/utils/registry';
@@ -135,14 +135,14 @@ export function useCharacterCatalog(
 	symbols: GetRegistryFamilySymbolsResponse | undefined,
 	mounted: boolean,
 ) {
-	const supportsCodepoint = useMemo(
-		() => createRegistryCodepointMatcher(capabilities),
+	const coverage = useMemo(
+		() => getCharacterCoverage(capabilities),
 		[capabilities],
 	);
 
 	const catalog = useMemo(() => {
 		const mappedSymbols = symbols?.filter((symbol) =>
-			supportsCodepoint(symbol.codepoint),
+			coverage.has(symbol.codepoint),
 		);
 		if (!mappedSymbols?.length) {
 			return;
@@ -166,17 +166,15 @@ export function useCharacterCatalog(
 		labels.sort((a, b) => a.label.localeCompare(b.label));
 		labels.unshift({ label: 'All categories', value: 'all' });
 		return { groups, labels, search: createSymbolSearch(mappedSymbols) };
-	}, [symbols, supportsCodepoint]);
+	}, [symbols, coverage]);
 
 	const hasCatalogEntries = Boolean(catalog);
 	const symbolSearch = catalog?.search;
 	// Unicode categories can differ across runtimes. Resolve after hydration.
 	const characterGroups = useMemo(
 		() =>
-			mounted && !catalog
-				? getRegistryCharacterGroups(capabilities)
-				: undefined,
-		[mounted, catalog, capabilities],
+			mounted && !catalog ? getRegistryCharacterGroups(coverage) : undefined,
+		[mounted, catalog, coverage],
 	);
 	const explorerGroups: Record<string, readonly string[]> =
 		catalog?.groups ?? characterGroups ?? emptyCharacterGroups;

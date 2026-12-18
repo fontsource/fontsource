@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
 	convertFont,
 	createFontContext,
-	inspectFont,
 	UnsupportedCffToTtfError,
 } from '../src';
+import { inspectFont } from '../src/inspection/index';
 import {
 	loadCffFontFixture,
 	loadStaticFontFixture,
@@ -35,7 +35,9 @@ describe('convertFont smoke tests', () => {
 					['woff2'],
 					'preview.ttf',
 				);
-				expect(await inspectFont(ctx, compressed.data)).toEqual(before);
+				const after = await inspectFont(ctx, compressed.data);
+				expect(after.coverage.equals(before.coverage)).toBe(true);
+				expect(after).toEqual(before);
 				expect(compressed.data.byteLength).toBeLessThan(source.byteLength);
 			} finally {
 				ctx.destroy();

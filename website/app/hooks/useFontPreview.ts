@@ -1,8 +1,9 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { loadPreviewStylesheet } from '@/utils/preview-stylesheet';
 import {
-	createRegistryCodepointMatcher,
+	getCharacterCoverage,
 	isRegistryTextSupported,
 } from '@/utils/registry';
 
@@ -91,10 +92,8 @@ export const useFontPreview = ({
 		if (!checkCoverage) {
 			return;
 		}
-		const matches = faces.map(createRegistryCodepointMatcher);
-		if (
-			!isRegistryTextSupported(text, (cp) => matches.some((match) => match(cp)))
-		) {
+		const coverage = UnicodeSet.unionAll(faces.map(getCharacterCoverage));
+		if (!isRegistryTextSupported(text, coverage)) {
 			throw new Error('Preview text is outside the package CSS ranges');
 		}
 		return text;

@@ -19,8 +19,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Latin: Story = {};
 export const Limited: Story = {
-	args: { capabilities: { ...font.inspection, unicodeRanges: [[65, 90]] } },
+	args: { capabilities: { unicodeRange: 'U+0041-005A' } },
 };
 export const Empty: Story = {
-	args: { capabilities: { ...font.inspection, unicodeRanges: [] } },
+	args: { capabilities: { unicodeRange: '' } },
 };

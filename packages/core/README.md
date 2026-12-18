@@ -56,6 +56,13 @@ try {
 
 Reuse a context across builds, then destroy it. Variable targets specify their
 source, style, axis bundle, and axes; omitted axes are pinned to source defaults.
+Import `inspectFont`, `FontInspection` and `FontInspectionAxis` from
+`@fontsource-utils/core/inspection` instead of the package root.
+`inspectFont` now returns a `UnicodeSet` in `coverage` instead of `unicodeRanges`.
+Use `coverage.has(point)` for membership and `coverage.ranges()` for inclusive
+intervals. For JSON, use `summarizeFont` from the same entry point to get
+a CSS `unicodeRange` and codepoint count.
+
 Use `characters: 'all'` to preserve complete source coverage, or provide
 `{ subset, codepoints, sliceIndex? }` selections. Each `codepoints` value must be
 a `UnicodeSet` from `@ayuhito/unicode-set`. Wrap existing arrays with

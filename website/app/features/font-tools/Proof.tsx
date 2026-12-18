@@ -1,5 +1,4 @@
-import { UnicodeSet } from '@ayuhito/unicode-set';
-import type { FontInspection } from '@fontsource-utils/core';
+import type { FontInspection } from '@fontsource-utils/core/inspection';
 
 import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
 import { getOpenTypeTags } from '@/utils/registry';
@@ -20,12 +19,8 @@ export function Proof({
 	const kept = new Set(getOpenTypeTags(result));
 	const dropped = getOpenTypeTags(before).filter((tag) => !kept.has(tag));
 	const points = textCodepoints(text ?? '');
-	const missing = points.size
-		? points.difference(new UnicodeSet(result.unicodeRanges))
-		: points;
-	const lost = missing.size
-		? missing.intersection(new UnicodeSet(before.unicodeRanges)).size
-		: 0;
+	const missing = points.difference(result.coverage);
+	const lost = missing.intersection(before.coverage).size;
 	return (
 		<div className={classes.check}>
 			{lost > 0 && (

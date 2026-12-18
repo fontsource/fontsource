@@ -11,7 +11,6 @@ import {
 	familyOverridesSchema,
 	familySchema,
 	familyTagsSchema,
-	languageCatalogSchema,
 	type ReplacementRegistry,
 	replacementRegistrySchema,
 	taxonomySchema,
@@ -145,7 +144,11 @@ export const generateRegistry = async (
 	logger.success(`Generated ${subsets.length} subsets`);
 
 	logger.start(`Generating families from google/fonts@${google.revision}`);
-	const { ids: googleFamilies, heldMigrations } = await generateGoogle(
+	const {
+		ids: googleFamilies,
+		heldMigrations,
+		matchLanguages,
+	} = await generateGoogle(
 		google,
 		root,
 		previousGoogleIds,
@@ -169,9 +172,6 @@ export const generateRegistry = async (
 		previousGoogleIconIds,
 	);
 	logger.success(`Generated ${googleIconFamilies.length} Google icon families`);
-	const languages = languageCatalogSchema.parse(
-		await readJson(join(root, 'languages.json')),
-	);
 	logger.start(
 		`Generating families from fontsource/font-files@${fontFiles.revision}`,
 	);
@@ -179,7 +179,7 @@ export const generateRegistry = async (
 		fontFiles,
 		root,
 		previousFontsourceIds,
-		languages,
+		matchLanguages,
 		// An unsuccessful takeover must not refresh or deprecate the old record.
 		[...googleFamilies, ...heldMigrations],
 	);

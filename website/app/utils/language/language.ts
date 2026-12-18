@@ -6,7 +6,7 @@ import type {
 
 import { previewText } from '../preview-text';
 import {
-	createRegistryCodepointMatcher,
+	getCharacterCoverage,
 	getSupportedPreviewFallback,
 	isRegistryTextSupported,
 	type RegistryFamily,
@@ -92,16 +92,15 @@ export const getSupportedRegistryPreviewText = (
 	languages: ListRegistryLanguagesResponse,
 	capabilities?: GetRegistrySourceCapabilitiesResponse,
 ) => {
-	const supportsCodepoint =
-		capabilities && createRegistryCodepointMatcher(capabilities);
+	const coverage = capabilities && getCharacterCoverage(capabilities);
 	const sample = getRecommendedPreviewText(
 		font,
 		length,
 		languages,
 		(text) =>
-			!supportsCodepoint ||
+			!coverage ||
 			Boolean(font.previewContext) ||
-			isRegistryTextSupported(text, supportsCodepoint),
+			isRegistryTextSupported(text, coverage),
 	);
-	return sample || getSupportedPreviewFallback(font.family, capabilities);
+	return sample || getSupportedPreviewFallback(font.family, coverage);
 };

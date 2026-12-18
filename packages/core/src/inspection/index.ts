@@ -1,4 +1,3 @@
-import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 
 import type { FontInspection } from '../inspection';
@@ -40,7 +39,7 @@ const outlineKind = (
 };
 
 export const summarizeFont = (font: FontInspection) => {
-	const coverage = new UnicodeSet(font.unicodeRanges);
+	const { coverage } = font;
 	return {
 		fontVersion: font.fontVersion,
 		glyphs: font.glyphs,

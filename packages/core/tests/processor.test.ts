@@ -85,9 +85,8 @@ describe('buildFont integration with real fixtures', () => {
 		try {
 			const original = await inspectFont(ctx, source);
 			for (const font of result.fonts) {
-				expect((await inspectFont(ctx, font.content)).unicodeRanges).toEqual(
-					original.unicodeRanges,
-				);
+				const { coverage } = await inspectFont(ctx, font.content);
+				expect(coverage.equals(original.coverage)).toBe(true);
 			}
 		} finally {
 			ctx.destroy();
@@ -194,9 +193,8 @@ describe('buildFont integration with real fixtures', () => {
 		expect(extra).toHaveLength(1);
 		const ctx = createFontContext();
 		try {
-			expect((await inspectFont(ctx, extra[0].content)).unicodeRanges).toEqual([
-				66,
-			]);
+			const { coverage } = await inspectFont(ctx, extra[0].content);
+			expect([...coverage]).toEqual([66]);
 		} finally {
 			ctx.destroy();
 		}
@@ -315,7 +313,7 @@ describe('buildFont integration with real fixtures', () => {
 		try {
 			const output = await inspectFont(ctx, result.fonts[0].content);
 			expect(output.tables).toContain('CFF ');
-			expect(output.unicodeRanges).toEqual([65]);
+			expect([...output.coverage]).toEqual([65]);
 			expect(result.faces[0].unicodeRange).toBe('U+41');
 		} finally {
 			ctx.destroy();
