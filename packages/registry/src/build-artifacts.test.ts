@@ -18,7 +18,7 @@ import { packageMetadata } from '../../../api/tests/fixtures/publication.ts';
 import { loadStaticFontFixture } from '../../core/tests/font-fixture.ts';
 import * as identity from './artifacts/identity.ts';
 import { automaticSubsets, planFamily } from './build/family.ts';
-import { buildArtifacts } from './build-artifacts.ts';
+import { buildArtifacts, buildStats } from './build-artifacts.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
 import {
 	RegistryFamilyDetailSchema,
@@ -300,7 +300,8 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		);
 		expect(uploaded.some((key) => key.endsWith('.json'))).toBe(false);
 		interrupted = false;
-		await buildArtifacts(['abel'], stage);
+		const stats = buildStats();
+		await buildArtifacts(['abel'], stage, stats);
 		expect(uploaded).not.toContain('prepared/abel/current.json');
 		const marker = `prepared/abel/static/${first.artifact}/manifest.json`;
 		expect(uploaded.at(-1)).toBe(marker);
@@ -308,7 +309,7 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		expect(JSON.parse(staged)).toEqual({ abel: first.artifact });
 		await rm(shard);
 		uploaded.length = 0;
-		expect(await buildArtifacts(['abel'], stage)).toEqual([]);
+		expect(await buildArtifacts(['abel'], stage, stats)).toEqual([]);
 		expect(uploaded).toEqual([]);
 		expect(await readFile(shard, 'utf8')).toBe(staged);
 		await expect(buildArtifacts([], repair)).rejects.toThrow(
@@ -352,7 +353,8 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			code: 'ENOENT',
 		});
 		bodies.set(key, original);
-		const [updated] = await buildArtifacts(['abel'], incremental);
+		const [updated] = await buildArtifacts(['abel'], incremental, stats);
+		expect(stats).toEqual({ compiled: 1, complete: 1, reused: 1, failed: 0 });
 		expect(updated.artifact).not.toBe(first.artifact);
 		expect(updated.files.find((file) => file.path === font.path)?.sha256).toBe(
 			font.sha256,
@@ -392,8 +394,9 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		await expect(readFile(shard)).rejects.toMatchObject({ code: 'ENOENT' });
 		const request = vi.mocked(fetch).mockClear().mockRejectedValue(timeout);
 		await expect(
-			buildArtifacts(['a', 'a', 'b', 'c', 'd', 'e', 'f'], stage),
+			buildArtifacts(['a', 'a', 'b', 'c', 'd', 'e', 'f'], stage, stats),
 		).rejects.toThrow('Failed artifact families: a, b, c, d, e');
+		expect(stats.failed).toBe(5);
 		expect(request).toHaveBeenCalledTimes(5);
 		await expect(readFile(shard)).rejects.toMatchObject({ code: 'ENOENT' });
 	} finally {

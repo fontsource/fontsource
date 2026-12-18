@@ -493,6 +493,7 @@ export const createArchivePlan = async (
 	);
 	return {
 		objects,
+		eligible: Object.keys(pointers).length,
 		matrix: changedArtifacts(pointers, baseline),
 		index: fileObject(index.path, index),
 		manifest: {

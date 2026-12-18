@@ -25,6 +25,13 @@ export type ArtifactBuildOptions =
 	| { stage: string; revision: string; base?: string }
 	| { repair: true; revision: string };
 
+export const buildStats = () => ({
+	compiled: 0,
+	reused: 0,
+	complete: 0,
+	failed: 0,
+});
+
 const SHARD_FAILURE_LIMIT = 5;
 
 class FamilyArtifactError extends Error {}
@@ -48,6 +55,7 @@ async function writeLocal(
 export async function buildArtifacts(
 	ids: string[],
 	options: ArtifactBuildOptions,
+	stats = buildStats(),
 ): Promise<PreparedArtifact[]> {
 	if (!ids.length) {
 		throw new Error('Specify at least one family');
@@ -97,6 +105,7 @@ export async function buildArtifacts(
 							preparedArtifactPrefix(id, kind, artifact),
 						))
 					) {
+						stats.complete++;
 						continue;
 					}
 					const plan = planFamily(family, snapshot.subsets, kind);
@@ -125,10 +134,12 @@ export async function buildArtifacts(
 					} else if (local) {
 						await writeLocal(options.out, output);
 					}
+					stats[reused ? 'reused' : 'compiled']++;
 					completed.push(output.manifest);
 				}
 				pointers[id] = artifact;
 			} catch (error) {
+				stats.failed++;
 				const familyFailure =
 					error instanceof FamilyArtifactError ||
 					(storage && error instanceof storage.ImmutableConflict) ||

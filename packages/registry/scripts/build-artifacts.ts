@@ -1,6 +1,7 @@
+import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
-import { buildArtifacts } from '../src/build-artifacts.ts';
+import { buildArtifacts, buildStats } from '../src/build-artifacts.ts';
 
 const { values, positionals } = parseArgs({
 	allowPositionals: true,
@@ -17,7 +18,16 @@ const { revision, stage, base, repair, inputs, out } = values;
 if (repair && revision && !stage && !base && !inputs && !out) {
 	await buildArtifacts(positionals, { revision, repair });
 } else if (stage && revision && !repair && !inputs && !out) {
-	await buildArtifacts(positionals, { revision, stage, base });
+	const stats = buildStats();
+	try {
+		await buildArtifacts(positionals, { revision, stage, base }, stats);
+	} finally {
+		if (process.env.GITHUB_STEP_SUMMARY) {
+			await writeFile(`${stage}.stats`, JSON.stringify(stats)).catch(
+				console.warn,
+			);
+		}
+	}
 } else if (inputs && out && !repair && !stage && !base) {
 	await buildArtifacts(positionals, { revision, inputs, out });
 } else {
