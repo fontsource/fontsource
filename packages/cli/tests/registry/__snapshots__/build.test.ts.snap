@@ -79,6 +79,9 @@ exports[`builds a complete package from prepared artifacts 1`] = `
     },
   ],
   "descriptor": {
+    "bugs": {
+      "url": "https://github.com/fontsource/font-files/issues",
+    },
     "description": "Self-host the Abel font.",
     "exports": {
       ".": {
@@ -159,11 +162,25 @@ exports[`builds a complete package from prepared artifacts 1`] = `
     },
     "funding": "https://github.com/sponsors/ayuhito",
     "homepage": "https://fontsource.org/fonts/abel",
+    "keywords": [
+      "fontsource",
+      "font",
+      "font family",
+      "google fonts",
+      "abel",
+      "Abel",
+      "css",
+      "sass",
+      "front-end",
+      "web",
+      "typeface",
+    ],
     "license": "OFL-1.1",
     "main": "index.css",
     "name": "@fontsource/abel",
     "publishHash": "",
     "repository": {
+      "directory": "fonts/google/static/abel",
       "type": "git",
       "url": "https://github.com/fontsource/font-files.git",
     },
@@ -296,7 +313,7 @@ exports[`builds a complete package from prepared artifacts 1`] = `
   },
   "readme": "# Fontsource Abel
 
-[![npm version](https://img.shields.io/npm/v/@fontsource/abel)](https://www.npmjs.com/package/@fontsource/abel) [![Monthly downloads](https://img.shields.io/npm/dm/@fontsource/abel)](https://www.npmjs.com/package/@fontsource/abel)
+[![npm version](https://img.shields.io/npm/v/@fontsource/abel)](https://www.npmjs.com/package/@fontsource/abel) [![Fontsource](https://img.shields.io/badge/fontsource-passing-brightgreen)](https://github.com/fontsource/fontsource) [![Monthly downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.fontsource.org%2Fv1%2Fstats%2Fabel&query=%24.static.npmDownloadMonthly&label=downloads&suffix=%2Fmonth&color=brightgreen)](https://api.fontsource.org/v1/stats/abel) [![Total downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.fontsource.org%2Fv1%2Fstats%2Fabel&query=%24.static.npmDownloadTotal&label=total%20downloads&color=brightgreen)](https://api.fontsource.org/v1/stats/abel)
 
 Self-host [Abel](https://fontsource.org/fonts/abel) with the CSS and WOFF2 files in this package.
 
@@ -306,7 +323,7 @@ Self-host [Abel](https://fontsource.org/fonts/abel) with the CSS and WOFF2 files
 npm install @fontsource/abel
 \`\`\`
 
-Import the font in your app’s entry file:
+Import the font in your app’s entry file (default: 400 normal):
 
 \`\`\`js
 import '@fontsource/abel';
@@ -340,7 +357,7 @@ See [manifest.json](./manifest.json) for available combinations and the [Fontsou
 
 ## Other Notes
 
-Found a problem? [Open an issue](https://github.com/fontsource/fontsource/issues) on GitHub.
+Found a problem? [Open an issue](https://github.com/fontsource/font-files/issues) on GitHub.
 ",
   "types": "export {};
 ",

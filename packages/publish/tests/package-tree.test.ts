@@ -131,6 +131,15 @@ it('round-trips a review and stages only independently confirmed scopes from the
 		);
 		const readme = await readFile(join(dir, 'README.md'), 'utf8');
 		expect(readme).toContain(family.license.attribution);
+		expect(readme).toContain(`%24.${kind}.npmDownloadMonthly`);
+		expect(readme).toContain(`%24.${kind}.npmDownloadTotal`);
+		const descriptor = JSON.parse(
+			await readFile(join(dir, 'package.json'), 'utf8'),
+		);
+		expect(descriptor.repository.directory).toBe(
+			`fonts/google/${kind}/recursive`,
+		);
+		expect(descriptor.keywords.includes('variable')).toBe(kind === 'variable');
 		expect(readme).toContain(`import '${name}'`);
 	}
 	const receipt = {
