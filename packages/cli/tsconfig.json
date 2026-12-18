@@ -1,21 +1,4 @@
 {
-	"include": ["src"],
-	"compilerOptions": {
-		"target": "esnext",
-		"lib": ["es2025", "dom"],
-		"moduleDetection": "force",
-		"module": "preserve",
-		"moduleResolution": "bundler",
-		"resolveJsonModule": true,
-		"types": ["node"],
-		"strict": true,
-		"noUnusedLocals": true,
-		"esModuleInterop": true,
-		"isolatedModules": true,
-		"verbatimModuleSyntax": true,
-		"skipLibCheck": true,
-		"noEmit": true,
-		"allowImportingTsExtensions": true
-	},
-	"$schema": "https://json.schemastore.org/tsconfig"
+	"extends": "../tsconfig.base.json",
+	"include": ["src"]
 }

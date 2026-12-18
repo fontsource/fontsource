@@ -13,7 +13,7 @@
 		"check": "biome check --error-on-warnings .",
 		"ci": "pnpm check && pnpm knip && pnpm build && pnpm typecheck:all && pnpm test:all && pnpm pack:check",
 		"fix": "biome check --write .",
-		"knip": "pnpm --dir website typecheck && knip --cache",
+		"knip": "knip --cache",
 		"pack:check": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --filter '!@fontsource-utils/packager' --filter '!@fontsource-utils/publish' --filter '!@fontsource-utils/registry' pack --dry-run",
 		"test": "pnpm build:packages && pnpm test:all",
 		"test:all": "pnpm --workspace-concurrency=1 --recursive --if-present run test",
