@@ -74,6 +74,30 @@ it.each([
 	}
 });
 
+it('honors caller cancellation when applying the download deadline', async () => {
+	const signal = AbortSignal.abort();
+	await expect(
+		fetchRegistryInput(new URL('data:text/plain,font'), { signal }),
+	).rejects.toBe(signal.reason);
+});
+
+it('retries a stalled registry request', async () => {
+	vi.useFakeTimers();
+	const request = vi
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(() => new Promise(() => {}))
+		.mockResolvedValueOnce(new Response('ok'));
+	try {
+		const response = fetchRegistryInput(new URL('https://example.com/font'));
+		await vi.advanceTimersByTimeAsync(31_000);
+		expect(await (await response).text()).toBe('ok');
+		expect(request).toHaveBeenCalledTimes(2);
+	} finally {
+		request.mockRestore();
+		vi.useRealTimers();
+	}
+});
+
 it('builds verified web artifacts offline, reuses them, and rejects corrupted cached bytes', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'fontsource-artifacts-'));
 	const source = loadStaticFontFixture();
@@ -166,10 +190,19 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		vi.stubEnv('REGISTRY_R2_ACCESS_KEY_ID', 'test');
 		vi.stubEnv('REGISTRY_R2_SECRET_ACCESS_KEY', 'test');
 		let revision = snapshot.revision;
+		let unavailableSubset = false;
+		const timeout = new DOMException('Request timed out', 'TimeoutError');
 		vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
 			const url = new URL(input instanceof Request ? input.url : String(input));
 			const headers = { 'X-Registry-Revision': revision };
 			if (url.pathname.endsWith('/subsets/latin')) {
+				if (unavailableSubset) {
+					unavailableSubset = false;
+					return new Response(null, {
+						status: 503,
+						headers: { 'Retry-After': '120' },
+					});
+				}
 				return Response.json(snapshot.subsets.latin, { headers });
 			}
 			if (url.pathname.includes('/families/')) {
@@ -340,6 +373,22 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		expect(uploaded.at(-1)).toMatch(
 			/^prepared\/sibling\/static\/\w+\/manifest.json$/,
 		);
+
+		await rm(shard);
+		unavailableSubset = true;
+		await expect(buildArtifacts(['first', 'second'], stage)).rejects.toThrow(
+			'Failed artifact families: first',
+		);
+		expect(uploaded.at(-1)).toMatch(
+			/^prepared\/second\/static\/\w+\/manifest.json$/,
+		);
+		await expect(readFile(shard)).rejects.toMatchObject({ code: 'ENOENT' });
+		const request = vi.mocked(fetch).mockClear().mockRejectedValue(timeout);
+		await expect(
+			buildArtifacts(['a', 'a', 'b', 'c', 'd', 'e', 'f'], stage),
+		).rejects.toThrow('Failed artifact families: a, b, c, d, e');
+		expect(request).toHaveBeenCalledTimes(5);
+		await expect(readFile(shard)).rejects.toMatchObject({ code: 'ENOENT' });
 	} finally {
 		vi.restoreAllMocks();
 		vi.unstubAllEnvs();

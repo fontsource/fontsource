@@ -3,7 +3,6 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { withFontContext } from '@fontsource-utils/core';
 import { consola } from 'consola';
-import fastq from 'fastq';
 
 import {
 	changedArtifacts,
@@ -11,6 +10,7 @@ import {
 	type Manifest,
 	type Pointers,
 } from './catalog/plan.ts';
+import { forEachConcurrent } from './concurrency.ts';
 import { registryData, repositoryRoot } from './data.ts';
 import { assertGitPathClean, getGitRevision } from './git.ts';
 import {
@@ -60,16 +60,17 @@ export const publishArchive = async (
 	const plan = await createArchivePlan(root, registryRevision, baseline);
 	const { objects, previewSources: previews } = plan;
 	logger.start(`Processing ${objects.length} archive objects`);
-	const uploads = fastq.promise(putObject, CONCURRENCY);
 	let processed = 0;
-	await Promise.all(
-		objects.map(async (object) => {
-			await uploads.push(object);
+	await forEachConcurrent(
+		objects,
+		async (object) => {
+			await putObject(object);
 			processed += 1;
 			if (processed % 500 === 0 && processed < objects.length) {
 				logger.info(`Processed ${processed}/${objects.length} archive objects`);
 			}
-		}),
+		},
+		CONCURRENCY,
 	);
 	logger.success(`Processed ${objects.length} archive objects`);
 

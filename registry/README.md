@@ -66,6 +66,11 @@ new snapshot seeds immutable `views/sha256/<digest>` objects. Later snapshots
 reuse unchanged nested views through 32 per-revision indexes. The five root
 catalogs remain direct. Retain referenced objects and indexes for pinned reads.
 
+The registry client retries transient requests within a 90-second download deadline.
+Shards continue past isolated build failures, timeouts and immutable conflicts,
+stopping after five failed families. Other shards run independently. Any unresolved
+failure blocks promotion; completed manifests remain reusable.
+
 Only staged builds can hand off completed shard identities, including reused builds.
 `archive --promote <shard-directory> --base <live-revision>` (with the same
 `--full` setting) verifies those receipts against the immutable index. No shards

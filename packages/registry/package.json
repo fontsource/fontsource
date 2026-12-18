@@ -4,6 +4,7 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./concurrency": "./src/concurrency.ts",
 		"./client": "./src/registry-client.ts",
 		"./catalog": "./src/artifact-catalog.ts",
 		"./content": "./src/content.ts",
