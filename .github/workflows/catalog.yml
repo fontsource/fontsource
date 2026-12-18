@@ -245,9 +245,12 @@ jobs:
           pnpm --dir packages/registry run build-artifacts "${args[@]}" -- "${fonts[@]}"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
         with:
           name: pointers-${{ matrix.shard }}
-          path: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
+          path: |
+            ${{ runner.temp }}/shard-${{ matrix.shard }}.json
+            ${{ runner.temp }}/shard-${{ matrix.shard }}.json.stats
           if-no-files-found: error
           overwrite: true
 
@@ -303,12 +306,26 @@ jobs:
       - name: Verify packages and prepare search records
         run: pnpm --silent --dir packages/registry run search "$GITHUB_WORKSPACE/font-files/metadata" > "$RUNNER_TEMP/records.json"
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.build.result == 'success'
+      - &download-shards
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.build.result != 'skipped'
         with:
           pattern: pointers-*
           merge-multiple: true
           path: ${{ runner.temp }}/pointers
+
+      - &summarize-builds
+        name: Summarize package builds
+        if: needs.build.result != 'skipped'
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP/pointers"
+          jq -s -r '
+            "### Package builds (\(length) shards reporting)\n",
+            "| Compiled | Reused compilation | Already complete | Failed families |",
+            "| ---: | ---: | ---: | ---: |",
+            "| \(map(.compiled) | add) | \(map(.reused) | add) | \(map(.complete) | add) | \(map(.failed) | add) |"
+          ' shard-*.json.stats >> "$GITHUB_STEP_SUMMARY"
 
       # Only a validated search projection may advance the live registry.
       - name: Promote the completed snapshot
@@ -348,6 +365,16 @@ jobs:
           namespace=1705b67984ae42a29a2c7cb8102ff730 # Website ALGOLIA
           pnpm exec cf kv keys put catalog-revision --namespace-id "$namespace" \
             --body "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+  # Successful runs already download the same artifacts for promotion.
+  summarize-failure:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'failure' }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - *download-shards
+      - *summarize-builds
 
   review-packages:
     needs: [sync, promote-and-refresh]

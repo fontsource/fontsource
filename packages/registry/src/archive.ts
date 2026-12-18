@@ -90,7 +90,12 @@ export const publishArchive = async (
 	await putObject(plan.index);
 	await putObject(plan.manifest);
 	logger.success(`Archived snapshot ${registryRevision}`);
-	return plan.matrix;
+	return {
+		matrix: plan.matrix,
+		eligible: plan.eligible,
+		objects: objects.length,
+		previews: previews.length,
+	};
 };
 
 export async function archiveRegistry({

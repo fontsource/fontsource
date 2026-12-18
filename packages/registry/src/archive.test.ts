@@ -184,7 +184,7 @@ describe('registry source archive', () => {
 			},
 		);
 
-		const matrix = await publishArchive(root, REVISION);
+		const { matrix, eligible } = await publishArchive(root, REVISION);
 		for (const { path, sha256 } of archiveManifestSchema.parse(manifest)
 			.views) {
 			if (!path.includes('/')) {
@@ -218,6 +218,7 @@ describe('registry source archive', () => {
 		expect(r2.putCurrentObject).not.toHaveBeenCalled();
 		const [index] = r2.putObject.mock.calls.at(-2) ?? [];
 		const pointers = JSON.parse((await index.read()).toString());
+		expect(eligible).toBe(Object.keys(pointers).length);
 		expect(Object.keys(pointers).sort()).toEqual(matrix.include[0].fonts);
 		expect(matrix).toMatchSnapshot();
 		r2.readPreparedCatalog.mockResolvedValue({ pointers, hash: index.sha256 });
@@ -533,7 +534,8 @@ describe('registry source archive', () => {
 		r2.putObject.mockClear();
 		r2.putSourcePreview.mockClear();
 		expect(
-			await publishArchive(root, 'b'.repeat(40), { previous, pointers }),
+			(await publishArchive(root, 'b'.repeat(40), { previous, pointers }))
+				.matrix,
 		).toEqual({
 			include: [],
 		});
@@ -560,7 +562,8 @@ describe('registry source archive', () => {
 			];
 			await writeJson(subset, japanese);
 			expect(
-				await publishArchive(copy, 'c'.repeat(40), { previous, pointers }),
+				(await publishArchive(copy, 'c'.repeat(40), { previous, pointers }))
+					.matrix,
 			).toEqual({
 				include: [{ shard: 1, fonts: ['abel', 'noto-sans-jp'] }],
 			});
