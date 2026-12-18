@@ -92,16 +92,15 @@ export const Toolbar: Story = {
 	},
 	play: async ({ canvas, userEvent }) => {
 		const search = canvas.getByRole('searchbox', { name: 'Search fonts' });
+		const preview = canvas.getByRole('textbox', { name: 'Preview text' });
 		const samples = canvas.getByRole('button', { name: 'Samples' });
 		search.focus();
 		await userEvent.tab();
-		await expect(samples).toHaveFocus();
+		await expect(preview).toHaveFocus();
 		await userEvent.tab();
-		await expect(
-			canvas.getByRole('textbox', { name: 'Preview text' }),
-		).toHaveFocus();
-		await userEvent.tab({ shift: true });
 		await expect(samples).toHaveFocus();
+		await userEvent.tab({ shift: true });
+		await expect(preview).toHaveFocus();
 		await userEvent.tab({ shift: true });
 		await expect(search).toHaveFocus();
 	},
@@ -116,12 +115,15 @@ export const PreviewText: Story = {
 		const input = canvas.getByRole('textbox', { name: 'Preview text' });
 		await userEvent.click(menu);
 		await userEvent.click(
-			await screen.findByRole('menuitem', { name: '0123456789' }),
+			await screen.findByRole('menuitemradio', { name: 'Numbers: 0123456789' }),
 		);
 		await expect(input).toHaveValue('0123456789');
 		await userEvent.click(menu);
+		await expect(
+			await screen.findByRole('menuitemradio', { checked: true }),
+		).toHaveTextContent('0123456789');
 		await userEvent.click(
-			await screen.findByRole('menuitem', { name: 'Automatic' }),
+			await screen.findByRole('menuitemradio', { name: 'Default' }),
 		);
 		await expect(input).toHaveValue('');
 	},
