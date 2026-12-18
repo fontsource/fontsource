@@ -1,0 +1,1 @@
+Google designed Material Symbols so icons can match the text around them. Adjust the weight and optical size to keep the strokes legible at small sizes, or change the grade without changing the width. The roundness axis takes the same icon from sharp corners to soft curves, and the fill axis lets you mark a selected state.
