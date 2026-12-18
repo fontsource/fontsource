@@ -16,9 +16,15 @@
 	&::placeholder {
 		color: light-dark(#66738a, #aeb9cc);
 	}
-	&:focus-within {
-		border-color: var(--mantine-color-purple-0);
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: 2px;
 	}
+}
+
+.search :global(.mantine-ActionIcon-root):focus-visible {
+	outline: var(--fs-focus-ring);
+	outline-offset: 0;
 }
 
 .dropdown {

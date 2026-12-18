@@ -15,17 +15,19 @@
 	border: 1px solid var(--fs-line);
 	transition: transform 150ms ease-in-out;
 
-	&:hover,
-	&:focus-within {
+	&:hover {
 		box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
 		transform: scale(1.005);
-		border: light-dark(1px solid var(--mantine-color-purple-0), 1px solid var(--mantine-color-purple-1));
 		color: var(--fs-action);
+	}
+
+	&:hover:not(:focus-within) {
+		border-color: var(--fs-accent);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.wrapper:is(:hover, :focus-within) {
+	.wrapper:hover {
 		transform: none;
 		transition: none;
 	}

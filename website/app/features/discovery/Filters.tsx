@@ -14,6 +14,7 @@ import {
 
 import { CollectionFilter } from '@/features/collections/CollectionFilter';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
+import { CatalogToolbar } from './CatalogToolbar';
 import {
 	CategoriesDropdown,
 	LanguagesDropdown,
@@ -21,9 +22,6 @@ import {
 } from './Dropdowns';
 import classes from './Filters.module.css';
 import type { SearchState } from './observables';
-import { PreviewTextInput } from './PreviewTextInput';
-import { SearchBar } from './SearchTextInput';
-import { SizeSlider } from './SizeSlider';
 
 interface FilterProps extends SearchFacets {
 	state$: SearchState;
@@ -81,11 +79,7 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 	return (
 		<Box className={classes.container}>
 			<Configure filters={collectionFilter} />
-			<div className={classes.controls}>
-				<SearchBar query={query} onSearch={search} />
-				<PreviewTextInput state$={state$} />
-				<SizeSlider state$={state$} />
-			</div>
+			<CatalogToolbar query={query} onSearch={search} state$={state$} />
 			<Box className={classes.filters}>
 				<div className={classes.dropdowns}>
 					<CollectionFilter

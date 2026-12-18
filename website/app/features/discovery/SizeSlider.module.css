@@ -8,9 +8,5 @@
 	border-radius: 0 4px 0 0;
 
 	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
-	border-bottom: light-dark(1px solid #e1e3ec, 1px solid #2c3651);
-
-	&:focus-within {
-		border-color: var(--mantine-color-purple);
-	}
+	border-bottom: 1px solid var(--fs-line);
 }

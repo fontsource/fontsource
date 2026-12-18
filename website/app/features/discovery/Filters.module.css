@@ -15,10 +15,6 @@
 	justify-content: space-between;
 	padding: 12px 24px;
 
-	&:focus-within {
-		border-bottom-color: var(--mantine-color-purple-0);
-	}
-
 	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
 }
 

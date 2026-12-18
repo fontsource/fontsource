@@ -1,7 +1,8 @@
 import { useObservable, useValue } from '@legendapp/state/react';
-import { SimpleGrid, Stack } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import { useState } from 'react';
 
+import { CatalogToolbar } from '@/features/discovery/CatalogToolbar';
 import { FontCardView } from '@/features/discovery/FontCard';
 import {
 	EmptyResults,
@@ -11,9 +12,6 @@ import {
 	SearchFailure,
 } from '@/features/discovery/Hits';
 import { createSearchState } from '@/features/discovery/observables';
-import { PreviewTextInput } from '@/features/discovery/PreviewTextInput';
-import { SearchBar } from '@/features/discovery/SearchTextInput';
-import { SizeSlider } from '@/features/discovery/SizeSlider';
 import { getRecommendedPreviewText } from '@/utils/language/language';
 import { family, metadata } from './family';
 import { Stores } from './Stores';
@@ -46,11 +44,7 @@ export function Discovery({
 	return (
 		<Stores>
 			<Stack>
-				<SearchBar query={query} onSearch={setQuery} />
-				<SimpleGrid cols={{ base: 1, md: 2 }}>
-					<PreviewTextInput state$={state$} />
-					<SizeSlider state$={state$} />
-				</SimpleGrid>
+				<CatalogToolbar query={query} onSearch={setQuery} state$={state$} />
 
 				{status === 'loading' ? (
 					<LoadingRow

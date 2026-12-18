@@ -6,6 +6,7 @@ import { expect, screen } from 'storybook/test';
 
 import { DropdownSimple } from '@/components/Dropdown';
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { CatalogToolbar } from './CatalogToolbar';
 import { createSearchState } from './observables';
 import { PreviewTextInput } from './PreviewTextInput';
 import { SizeSlider } from './SizeSlider';
@@ -81,6 +82,28 @@ export const Results: Story = {
 				refine={refine}
 			/>
 		);
+	},
+};
+export const Toolbar: Story = {
+	render: function Toolbar() {
+		const [query, setQuery] = useState('');
+		const state$ = useObservable(createSearchState());
+		return <CatalogToolbar query={query} onSearch={setQuery} state$={state$} />;
+	},
+	play: async ({ canvas, userEvent }) => {
+		const search = canvas.getByRole('searchbox', { name: 'Search fonts' });
+		const samples = canvas.getByRole('button', { name: 'Samples' });
+		search.focus();
+		await userEvent.tab();
+		await expect(samples).toHaveFocus();
+		await userEvent.tab();
+		await expect(
+			canvas.getByRole('textbox', { name: 'Preview text' }),
+		).toHaveFocus();
+		await userEvent.tab({ shift: true });
+		await expect(samples).toHaveFocus();
+		await userEvent.tab({ shift: true });
+		await expect(search).toHaveFocus();
 	},
 };
 export const PreviewText: Story = {

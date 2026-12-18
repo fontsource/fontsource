@@ -26,6 +26,7 @@ const sections = [
 	[
 		'Compare controls',
 		[
+			['Catalog toolbar focus', 'features-discovery-filters--toolbar'],
 			['Sliders', 'comparisons-sliders--all-sliders'],
 			['Selection and modes', 'comparisons-selectors--modes'],
 			['Axes and OpenType features', 'comparisons-patterns--typography'],

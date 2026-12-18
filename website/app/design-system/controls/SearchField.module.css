@@ -25,9 +25,8 @@
 	}
 
 	&:focus-within {
-		border-color: var(--fs-accent);
 		outline: var(--fs-focus-ring);
-		outline-offset: 1px;
+		outline-offset: 2px;
 	}
 }
 .search[data-compact] {

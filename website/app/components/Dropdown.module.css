@@ -26,7 +26,9 @@
 
 	&[aria-expanded="true"],
 	&[data-expanded="true"] {
-		border-color: var(--mantine-color-purple-0);
+		&:not(:focus-visible) {
+			border-color: var(--fs-accent);
+		}
 
 		.caret {
 			transform: rotate(180deg);
@@ -135,6 +137,11 @@
 .search {
 	min-height: var(--fs-target-size);
 	font-size: var(--mantine-font-size-sm);
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: -2px;
+	}
 
 	@media (pointer: coarse) {
 		font-size: 1rem;

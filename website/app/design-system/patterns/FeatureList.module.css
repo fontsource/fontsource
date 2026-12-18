@@ -37,6 +37,11 @@
 	cursor: pointer;
 }
 
+.featureSwitchBody input:focus-visible + .featureSwitchTrack {
+	outline: var(--fs-focus-ring);
+	outline-offset: 2px;
+}
+
 .featureSwitchTrack {
 	margin-block-start: 2px;
 }

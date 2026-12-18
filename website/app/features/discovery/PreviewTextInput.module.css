@@ -1,21 +1,18 @@
 .wrapper {
 	display: flex;
 	align-items: center;
+	gap: 6px;
 	padding-inline: 16px;
 	height: 64px;
 	border-inline: 1px solid var(--fs-line);
 	border-bottom: 1px solid var(--fs-line);
-
-	&:focus-within {
-		border-bottom-color: var(--fs-action);
-	}
 
 	@media (--lt-md) {
 		border-inline-end: none;
 	}
 
 	@media (--lt-sm) {
-		height: 52px;
+		height: 56px;
 		padding-inline: 10px;
 		border-inline-start: none;
 	}
@@ -24,9 +21,14 @@
 .button {
 	color: var(--fs-ink);
 	font-weight: 400;
-	height: 40px;
+	height: var(--fs-target-size);
 	flex-shrink: 0;
 	padding-inline: 12px;
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: 2px;
+	}
 
 	&:hover,
 	&[aria-expanded="true"] {
@@ -45,12 +47,17 @@
 .field {
 	flex: 1;
 	min-width: 0;
-	height: 100%;
 }
 
 .input {
-	height: 100%;
+	height: var(--fs-target-size);
 	padding-inline: 12px;
+	border-radius: var(--mantine-radius-sm);
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: 2px;
+	}
 
 	@media (pointer: coarse) {
 		font-size: 1rem;
