@@ -1,4 +1,7 @@
 .wrapper {
+	display: flex;
+	align-items: center;
+	padding-inline: 16px;
 	height: 64px;
 	border-inline: 1px solid var(--fs-line);
 	border-bottom: 1px solid var(--fs-line);
@@ -13,13 +16,41 @@
 
 	@media (--lt-sm) {
 		height: 52px;
+		padding-inline: 10px;
 		border-inline-start: none;
 	}
 }
 
+.button {
+	color: var(--fs-ink);
+	font-weight: 400;
+	height: 40px;
+	flex-shrink: 0;
+	padding-inline: 12px;
+
+	&:hover,
+	&[aria-expanded="true"] {
+		background-color: var(--fs-selection);
+	}
+}
+
+.samples {
+	max-width: min(24rem, calc(100vw - 24px));
+	max-height: 60dvh;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	overflow-wrap: anywhere;
+}
+
+.field {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+}
+
 .input {
 	height: 100%;
-	padding-inline: 30px;
+	padding-inline: 12px;
 
 	@media (pointer: coarse) {
 		font-size: 1rem;

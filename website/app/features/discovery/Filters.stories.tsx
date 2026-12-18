@@ -2,6 +2,7 @@ import { useObservable } from '@legendapp/state/react';
 import { Group } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, screen } from 'storybook/test';
 
 import { DropdownSimple } from '@/components/Dropdown';
 import { LanguagePicker } from '@/components/LanguagePicker';
@@ -86,6 +87,20 @@ export const PreviewText: Story = {
 	render: function Preview() {
 		const state$ = useObservable(createSearchState());
 		return <PreviewTextInput state$={state$} />;
+	},
+	play: async ({ canvas, userEvent }) => {
+		const menu = canvas.getByRole('button', { name: 'Samples' });
+		const input = canvas.getByRole('textbox', { name: 'Preview text' });
+		await userEvent.click(menu);
+		await userEvent.click(
+			await screen.findByRole('menuitem', { name: '0123456789' }),
+		);
+		await expect(input).toHaveValue('0123456789');
+		await userEvent.click(menu);
+		await userEvent.click(
+			await screen.findByRole('menuitem', { name: 'Automatic' }),
+		);
+		await expect(input).toHaveValue('');
 	},
 };
 export const PreviewSize: Story = {
