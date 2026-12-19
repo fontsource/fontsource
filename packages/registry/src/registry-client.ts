@@ -1,3 +1,5 @@
+import timers from 'node:timers/promises';
+
 import { ApiError } from '@fontsource-utils/api';
 import ky, { isNetworkError, isTimeoutError } from 'ky';
 
@@ -24,6 +26,29 @@ export function isTransientRegistryError(error: unknown) {
 	);
 }
 
+// A rate limit applies to the downloader, not just the file that hit it.
+const registryOrigin = 'https://api.fontsource.org';
+let resumeAt = 0;
+
+async function waitForRegistry({ request }: { request: Request }) {
+	while (resumeAt > Date.now()) {
+		await timers.setTimeout(resumeAt - Date.now(), undefined, {
+			signal: request.signal,
+		});
+	}
+}
+
+function retryAfter(response: Response) {
+	const header = response.headers.get('Retry-After');
+	if (!header) {
+		return undefined;
+	}
+	const ms = /^\d+$/.test(header)
+		? Number(header) * 1000
+		: Date.parse(header) - Date.now();
+	return Number.isNaN(ms) ? undefined : Math.max(0, ms);
+}
+
 const registry = ky.create({
 	timeout: 30_000,
 	throwHttpErrors: false,
@@ -35,29 +60,36 @@ const registry = ky.create({
 	hooks: {
 		// Retry from headers alone, without waiting for an error body.
 		afterResponse: [
-			({ response, retryCount, options }) => {
-				if (
-					retryCount >= options.retry.limit ||
-					!retryStatuses.includes(response.status)
-				) {
+			({ request, response, retryCount, options }) => {
+				if (!retryStatuses.includes(response.status)) {
 					return;
 				}
-				const header = response.headers.get('Retry-After');
-				if (!header) {
-					return ky.retry();
+				let delay = retryAfter(response);
+				if (
+					response.status === 429 &&
+					new URL(request.url).origin === registryOrigin
+				) {
+					delay = Math.max(delay ?? 0, 5000 * 2 ** retryCount);
+					// A longer server delay stops this read, but still slows its peers.
+					resumeAt = Math.max(resumeAt, Date.now() + Math.min(delay, 120_000));
+					if (delay > 120_000) {
+						return;
+					}
+				} else if (delay !== undefined && delay > 60_000) {
+					return;
 				}
-				const delay = /^\d+$/.test(header)
-					? Number(header) * 1000
-					: Date.parse(header) - Date.now();
-				if (Number.isNaN(delay)) {
-					return ky.retry();
-				}
-				// Never retry earlier than requested or sleep indefinitely.
-				if (delay <= 60_000) {
-					return ky.retry({ delay: Math.max(0, delay) });
+				if (retryCount < options.retry.limit) {
+					return delay === undefined ? ky.retry() : ky.retry({ delay });
 				}
 			},
 		],
+	},
+});
+
+const fontsource = registry.extend({
+	hooks: {
+		beforeRequest: [waitForRegistry],
+		beforeRetry: [waitForRegistry],
 	},
 });
 
@@ -66,12 +98,17 @@ export function fetchRegistryInput(
 	options: Pick<RequestInit, 'redirect' | 'signal'> = {},
 ) {
 	// Ky retries before headers. Bound the entire download too, including streamed bodies.
-	const signals = [AbortSignal.timeout(90_000)];
+	const target = url instanceof URL ? url : new URL(url.url);
+	const own = target.origin === registryOrigin;
+	const signals = [AbortSignal.timeout(own ? 300_000 : 90_000)];
 	if (url instanceof Request) {
 		signals.push(url.signal);
 	}
 	if (options.signal) {
 		signals.push(options.signal);
 	}
-	return registry.get(url, { ...options, signal: AbortSignal.any(signals) });
+	return (own ? fontsource : registry).get(url, {
+		...options,
+		signal: AbortSignal.any(signals),
+	});
 }

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import timers from 'node:timers/promises';
 
 import {
 	GetObjectCommand,
@@ -76,6 +77,49 @@ it.each([
 			statuses.map(() => url.href),
 		);
 	} finally {
+		request.mockRestore();
+		vi.useRealTimers();
+	}
+});
+
+it('pauses concurrent Fontsource reads but not other origins on 429', async () => {
+	vi.useFakeTimers({ now: 0 });
+	// Vitest doesn't advance node:timers/promises.
+	const sleep = vi
+		.spyOn(timers, 'setTimeout')
+		.mockImplementation(
+			(ms) =>
+				new Promise((resolve) => setTimeout(() => resolve(undefined), ms)),
+		);
+	const request = vi
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 429 }))
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '75' } }),
+		)
+		.mockImplementation(async () => new Response('ok'));
+	try {
+		const first = fetchRegistryInput(
+			new URL('https://api.fontsource.org/v1/registry/a'),
+		);
+		// A concurrent 429 must extend the first request's five-second retry.
+		const second = fetchRegistryInput(
+			new URL('https://api.fontsource.org/v1/registry/b'),
+		);
+		await vi.advanceTimersByTimeAsync(0);
+		const third = fetchRegistryInput(
+			new URL('https://api.fontsource.org/v1/registry/c'),
+		);
+		await fetchRegistryInput(new URL('https://example.com/other'));
+		await vi.advanceTimersByTimeAsync(74_999);
+		expect(request).toHaveBeenCalledTimes(3);
+		await vi.advanceTimersByTimeAsync(1);
+		expect(
+			(await Promise.all([first, second, third])).map((r) => r.status),
+		).toEqual([200, 200, 200]);
+		expect(request).toHaveBeenCalledTimes(6);
+	} finally {
+		sleep.mockRestore();
 		request.mockRestore();
 		vi.useRealTimers();
 	}
