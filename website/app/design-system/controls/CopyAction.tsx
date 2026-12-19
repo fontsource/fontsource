@@ -1,56 +1,124 @@
-import { Button } from '@mantine/core';
-import { useClipboard } from '@mantine/hooks';
-import { useEffect, useEffectEvent } from 'react';
+import { Button, VisuallyHidden } from '@mantine/core';
+import { IconCheck, IconCopy, IconX } from '@tabler/icons-react';
+import { useEffect, useRef, useState } from 'react';
 
-const feedbackDuration = 1500;
+import classes from './CopyAction.module.css';
+import { IconAction } from './IconAction';
+
+type CopyValue = string | (() => string | Promise<string>);
+type CopyFeedback = 'Copied' | 'Copy failed' | null;
 
 export function useCopyFeedback() {
-	const clipboard = useClipboard({ timeout: feedbackDuration });
-	const resetError = useEffectEvent(() => clipboard.reset());
-	// Mantine clears successful copies, but leaves errors until the next write.
-	useEffect(() => {
-		if (!clipboard.error) {
+	const [feedback, setFeedback] = useState<CopyFeedback>(null);
+	const attempt = useRef(0);
+	const timer = useRef<number | undefined>(undefined);
+	useEffect(
+		() => () => {
+			attempt.current++;
+			window.clearTimeout(timer.current);
+		},
+		[],
+	);
+	async function copy(value: CopyValue) {
+		const id = ++attempt.current;
+		window.clearTimeout(timer.current);
+		setFeedback(null);
+		let result: CopyFeedback;
+		try {
+			const text = typeof value === 'function' ? value() : value;
+			const content = typeof text === 'string' ? text : await text;
+			if (id !== attempt.current) {
+				return;
+			}
+			await navigator.clipboard.writeText(content);
+			result = 'Copied';
+		} catch {
+			result = 'Copy failed';
+		}
+		if (id !== attempt.current) {
 			return;
 		}
-		const timer = window.setTimeout(() => resetError(), feedbackDuration);
-		return () => window.clearTimeout(timer);
-	}, [clipboard.error]);
-	const feedback = clipboard.copied
-		? 'Copied'
-		: clipboard.error
-			? 'Copy failed'
-			: null;
+		setFeedback(result);
+		timer.current = window.setTimeout(
+			() => setFeedback(null),
+			result === 'Copied' ? 1500 : 3000,
+		);
+	}
 	return {
-		...clipboard,
+		copy,
 		feedback,
-		copy: (value: string) => {
-			if (clipboard.error) {
-				clipboard.reset();
-			}
-			clipboard.copy(value);
-		},
+		copied: feedback === 'Copied',
+		error: feedback === 'Copy failed',
 	};
 }
 
-export function CopyAction({
-	value,
-	label,
-	inline = false,
-}: {
-	value: string;
+interface CopyProps {
 	label: string;
 	inline?: boolean;
-}) {
+	iconOnly?: boolean;
+	className?: string;
+}
+export function CopyButton({
+	label,
+	inline,
+	iconOnly,
+	className,
+	feedback,
+	onClick,
+}: CopyProps & { feedback: CopyFeedback; onClick: () => void }) {
+	const Icon = feedback === 'Copied' ? IconCheck : feedback ? IconX : IconCopy;
+	return (
+		<>
+			{iconOnly ? (
+				<IconAction
+					className={className}
+					label={label}
+					tooltip={feedback ?? label}
+					onClick={onClick}
+					variant="filled"
+					size="md"
+					icon={<Icon aria-hidden size={18} />}
+				/>
+			) : inline ? (
+				<button
+					type="button"
+					className={`${classes.inline} ${className ?? ''}`}
+					onClick={onClick}
+				>
+					{feedback ?? label}
+				</button>
+			) : (
+				<Button
+					variant="default"
+					className={className}
+					onClick={onClick}
+					h="auto"
+					mih="var(--fs-target-size)"
+					styles={{
+						label: {
+							whiteSpace: 'normal',
+							overflowWrap: 'anywhere',
+							paddingBlock: 6,
+						},
+					}}
+				>
+					{feedback ?? label}
+				</Button>
+			)}
+			<VisuallyHidden role="status">
+				{feedback === 'Copy failed'
+					? 'Copy failed. Select and copy the text manually.'
+					: feedback}
+			</VisuallyHidden>
+		</>
+	);
+}
+export function CopyAction({
+	value,
+	...props
+}: CopyProps & { value: CopyValue }) {
 	const { copy, feedback } = useCopyFeedback();
-	const text = <span aria-live="polite">{feedback ?? label}</span>;
-	const onClick = () => copy(value);
-	return inline ? (
-		<button type="button" aria-label={label} onClick={onClick}>
-			{text}
-		</button>
-	) : (
-		<Button variant="default" aria-label={label} onClick={onClick}>
-			{text}
-		</Button>
+	return (
+		<CopyButton {...props} feedback={feedback} onClick={() => copy(value)} />
 	);
 }

@@ -7,6 +7,13 @@ const meta = {
 	id: 'pages-fontworkbench',
 
 	component: Workbench,
+	decorators: [
+		(Story) => (
+			<main>
+				<Story />
+			</main>
+		),
+	],
 } satisfies Meta<typeof Workbench>;
 export default meta;
 type Story = StoryObj<typeof meta>;

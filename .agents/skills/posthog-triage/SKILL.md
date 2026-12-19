@@ -5,8 +5,13 @@ description: Triage Fontsource PostHog alerts and linked GitHub issues. Decide w
 
 # PostHog triage
 
-Treat each alert as a claim to test, not a request for code. Recommend
-only unless cleanup is authorized. Never post GitHub comments.
+Run triage end to end unless the user asks for review only. Apply ticket
+closures, duplicate merges, grouping rules and individual issue suppression
+without asking for approval. Never post GitHub comments.
+
+Treat each alert as a claim to test, not a request for code. If a decision
+is uncertain or blocked, leave the signal visible and continue. Don't change
+application code or permanently drop future events without explicit approval.
 
 ## Challenge the ticket
 
@@ -47,5 +52,7 @@ Preview proposed rules over 30 days across all statuses, including test
 accounts. Prefer library, exception type and stable message over bundle names.
 Reject unrelated matches. Full suppression permanently drops events.
 
-Report decisions with evidence, links and verification gaps. After cleanup,
-read back rules and statuses and re-list open bot tickets.
+Read back changed rules and statuses and re-list open bot tickets. Finish
+with one concise summary of what changed, what still needs engineering work
+and anything skipped or unverified. Include links and the deciding evidence.
+Don't end with a request to approve routine cleanup.

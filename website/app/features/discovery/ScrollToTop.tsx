@@ -1,7 +1,9 @@
-import { ActionIcon, Portal, Transition } from '@mantine/core';
+import { Portal, Transition } from '@mantine/core';
+import { useReducedMotion } from '@mantine/hooks';
 import { useEffect, useState } from 'react';
 
 import { IconUp } from '@/components/icons/Up';
+import { IconAction } from '@/design-system/controls/IconAction';
 import classes from './ScrollToTop.module.css';
 
 interface ScrollToTopProps {
@@ -9,14 +11,8 @@ interface ScrollToTopProps {
 	targetRef: React.RefObject<HTMLElement | null>;
 }
 
-const scrollUp = () => {
-	window.scrollTo({
-		top: 0,
-		behavior: 'smooth',
-	});
-};
-
 const ScrollToTop = ({ containerId, targetRef }: ScrollToTopProps) => {
+	const reducedMotion = useReducedMotion();
 	const [showButton, setShowButton] = useState(false);
 
 	useEffect(() => {
@@ -43,19 +39,24 @@ const ScrollToTop = ({ containerId, targetRef }: ScrollToTopProps) => {
 		<Transition
 			mounted={showButton}
 			transition="fade-up"
-			duration={300}
+			duration={reducedMotion ? 0 : 300}
 			timingFunction="ease"
 		>
 			{(styles) => (
 				<Portal target={containerId}>
-					<ActionIcon
+					<IconAction
 						style={styles}
 						className={classes.button}
-						onClick={scrollUp}
-						aria-label="Scroll to top"
-					>
-						<IconUp height={24} width={24} />
-					</ActionIcon>
+						label="Scroll to top"
+						variant="filled"
+						onClick={() =>
+							window.scrollTo({
+								top: 0,
+								behavior: reducedMotion ? 'instant' : 'smooth',
+							})
+						}
+						icon={<IconUp height={24} width={24} />}
+					/>
 				</Portal>
 			)}
 		</Transition>

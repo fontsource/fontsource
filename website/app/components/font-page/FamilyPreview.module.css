@@ -21,9 +21,6 @@
 	--preview-selection: var(--fs-selection);
 	--preview-control-active: light-dark(#fff, #232d45);
 	--preview-track: var(--fs-track);
-	--preview-warning-surface: light-dark(#fffaf0, #211d14);
-	--preview-warning-border: light-dark(#e2c986, #635425);
-	--preview-warning-text: light-dark(#60490f, #ead692);
 	--preview-active-shadow: inset 0 -2px var(--mantine-color-purple-0);
 	--preview-control-duration: 160ms;
 	--preview-control-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -266,7 +263,7 @@
 	z-index: 1;
 }
 
-.editorHeader:has(.previewActions) {
+.editorHeader:has(button) {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -281,34 +278,6 @@
 		+ .canvas {
 			padding-top: 12px;
 		}
-	}
-}
-
-.previewActions {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-
-	button {
-		background: transparent;
-		padding: 0;
-		min-height: 40px;
-		border: 0;
-		color: var(--fs-action);
-		font: inherit;
-		font-size: 14px;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	button:hover {
-		text-decoration: underline;
-		text-underline-offset: 4px;
-	}
-
-	button:disabled {
-		color: var(--preview-text-muted);
-		cursor: default;
 	}
 }
 
@@ -335,64 +304,12 @@
 	overflow: auto;
 }
 
-.coverageWarning {
-	min-width: 0;
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 12px;
-	padding: 12px 32px;
-	border-top: 1px solid var(--preview-warning-border);
-	background: var(--preview-warning-surface);
-	color: var(--preview-text-muted);
-	font-size: var(--preview-type-label);
-	line-height: 1.45;
-
-	> svg {
-		align-self: start;
-		margin-top: 1px;
-		color: var(--preview-warning-text);
-	}
-
-	p {
-		min-width: 0;
-		display: grid;
-		gap: 2px;
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-
-	strong {
-		color: var(--preview-warning-text);
-		font-weight: 650;
-	}
-
-	a {
-		flex: 0 0 auto;
-		color: var(--fs-action);
-		font-weight: 650;
-		text-decoration: none;
-		white-space: nowrap;
-	}
-
-	a:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-
-	a:focus-visible {
-		outline: var(--fs-focus-ring);
-		outline-offset: 3px;
-	}
-}
-
 .canvasField[data-mode='paragraph'] .canvas {
 	max-inline-size: none;
 	padding-inline-end: max(32px, calc(100% - 68ch));
 }
 
-.canvas:focus-visible,
-.sampleInput:focus-visible {
+.canvas:focus-visible {
 	outline: var(--fs-focus-ring);
 	outline-offset: -2px;
 }
@@ -405,20 +322,6 @@
 	flex-direction: column;
 	background: var(--preview-surface);
 	overflow: clip;
-}
-
-.sampleInput {
-	display: block;
-	box-sizing: border-box;
-	width: 100%;
-	min-width: 0;
-	padding: 0;
-	border: 0;
-	border-radius: 0;
-	color: var(--preview-text);
-	background: transparent;
-	resize: none;
-	overflow-wrap: anywhere;
 }
 
 .waterfall {
@@ -851,16 +754,6 @@
 	.canvas {
 		padding-inline: 18px;
 		padding-block-start: 62px;
-	}
-
-	.coverageWarning {
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: 4px 10px;
-		padding-inline: 18px;
-
-		a {
-			grid-column: 2;
-		}
 	}
 
 	.editorHeader {

@@ -60,6 +60,7 @@ export async function processorIdentities() {
 			'build/v5-imports.ts',
 			'formats/prepared-artifacts.ts',
 			'formats/package-output.ts',
+			'formats/package-metadata.ts',
 			'content.ts',
 		].map(async (path) =>
 			sha256(await readFile(join(import.meta.dirname, '..', path))),

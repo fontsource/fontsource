@@ -1,6 +1,6 @@
 import { batch } from '@legendapp/state';
 import { observer, useValue } from '@legendapp/state/react';
-import { Textarea, VisuallyHidden } from '@mantine/core';
+import { VisuallyHidden } from '@mantine/core';
 import {
 	IconAdjustmentsHorizontal,
 	IconAlignCenter,
@@ -14,6 +14,7 @@ import { LanguagePicker } from '@/components/LanguagePicker';
 import { Skeleton } from '@/components/Skeleton';
 import { CopyAction } from '@/design-system/controls/CopyAction';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
+import { SpecimenEditor } from '@/design-system/controls/SpecimenEditor';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
@@ -347,9 +348,7 @@ const PreviewCanvas = observer(() => {
 		<div className={classes.editorHeader}>
 			<label htmlFor={textInputId}>{editorLabel}</label>
 			{mode !== 'compare' && model.familyKind !== 'symbols' && (
-				<div className={classes.previewActions}>
-					<CopyAction inline value={styleCSS} label="Copy style CSS" />
-				</div>
+				<CopyAction inline value={styleCSS} label="Copy style CSS" />
 			)}
 		</div>
 	);
@@ -374,21 +373,12 @@ const PreviewCanvas = observer(() => {
 							{sizes.map((previewSize, index) => (
 								<div key={previewSize}>
 									<span>{previewSize}</span>
-									<Textarea
+									<SpecimenEditor
 										id={index === 0 ? textInputId : undefined}
-										aria-label={`Waterfall text at ${previewSize} pixels`}
-										unstyled
-										autosize
-										minRows={1}
-										classNames={{ input: classes.sampleInput }}
-										styles={{
-											input: { ...previewStyle, fontSize: previewSize },
-										}}
+										label={`Waterfall text at ${previewSize} pixels`}
+										style={{ ...previewStyle, fontSize: previewSize }}
 										value={activeText}
-										spellCheck={false}
-										onChange={(event) =>
-											setActiveText(event.currentTarget.value)
-										}
+										onChange={setActiveText}
 									/>
 								</div>
 							))}
@@ -405,24 +395,15 @@ const PreviewCanvas = observer(() => {
 										<span>
 											{fontWeightNames[value] ?? 'Weight'} {value}
 										</span>
-										<Textarea
+										<SpecimenEditor
 											id={index === 0 ? textInputId : undefined}
-											aria-label={`Comparison text at weight ${value}`}
-											unstyled
-											autosize
-											minRows={1}
-											classNames={{ input: classes.sampleInput }}
+											label={`Comparison text at weight ${value}`}
 											value={activeText}
-											spellCheck={false}
-											onChange={(event) =>
-												setActiveText(event.currentTarget.value)
-											}
-											styles={{
-												input: {
-													...previewStyle,
-													fontWeight: value,
-													fontSize: typography.size,
-												},
+											onChange={setActiveText}
+											style={{
+												...previewStyle,
+												fontWeight: value,
+												fontSize: typography.size,
 											}}
 										/>
 									</div>

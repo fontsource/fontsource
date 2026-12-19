@@ -27,16 +27,16 @@
 	width: 1.875rem;
 	height: 1.875rem;
 	border-radius: 0 0.5rem 0 0;
-	color: var(--mantine-color-text-0);
+	color: white;
+
+	&:focus-visible {
+		outline: 2px solid white;
+		outline-offset: -4px;
+	}
 
 	&,
 	&:hover {
 		background-color: var(--fs-action-fill);
-	}
-
-	&:focus-visible {
-		outline: var(--fs-focus-ring);
-		outline-offset: 2px;
 	}
 
 	@media (--lt-sm) {

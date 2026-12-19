@@ -1,5 +1,5 @@
 import { ActionIcon, Tooltip } from '@mantine/core';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import classes from './IconAction.module.css';
 
@@ -12,22 +12,38 @@ export function IconAction({
 	icon,
 	onClick,
 	disabled,
-	color = 'gray',
+	color,
+	variant = 'subtle',
+	size = 'lg',
+	className,
+	tooltip = label,
+	...button
 }: IconProps & {
 	onClick: () => void;
 	disabled?: boolean;
-	color?: 'gray' | 'red';
+	color?: 'gray' | 'red' | 'purple.0';
+	variant?: 'transparent' | 'subtle' | 'filled';
+	size?: number | 'lg' | 'md';
+	className?: string;
+	style?: CSSProperties;
+	tooltip?: string;
+	'aria-pressed'?: boolean;
 }) {
 	return (
-		<Tooltip label={label}>
+		<Tooltip
+			label={tooltip}
+			events={{ hover: true, focus: true, touch: false }}
+		>
 			<ActionIcon
-				className={classes.action}
-				variant="subtle"
-				size="lg"
-				color={color}
+				type="button"
+				className={`${classes.action} ${className ?? ''}`}
+				variant={variant}
+				size={size}
+				color={color ?? (variant === 'subtle' ? 'gray' : undefined)}
 				aria-label={label}
 				disabled={disabled}
 				onClick={onClick}
+				{...button}
 			>
 				{icon}
 			</ActionIcon>
@@ -36,7 +52,7 @@ export function IconAction({
 }
 export function IconLink({ label, icon, href }: IconProps & { href: string }) {
 	return (
-		<Tooltip label={label}>
+		<Tooltip label={label} events={{ hover: true, focus: true, touch: false }}>
 			<ActionIcon
 				className={classes.action}
 				component="a"

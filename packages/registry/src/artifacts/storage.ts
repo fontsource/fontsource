@@ -6,6 +6,7 @@ import { sha256 } from '../content.ts';
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
+	packageViewKey,
 	preparedArtifactPrefix,
 } from '../formats/prepared-artifacts.ts';
 import {
@@ -88,7 +89,7 @@ export async function complete(prefix: string) {
 }
 
 export async function upload(
-	{ assets, manifest }: ReturnType<typeof preparedOutput>,
+	{ assets, manifest, view }: ReturnType<typeof preparedOutput>,
 	compilation: string,
 	previous: Awaited<ReturnType<typeof reuse>>,
 ) {
@@ -118,6 +119,12 @@ export async function upload(
 			);
 		},
 		8,
+	);
+	await putArtifact(
+		packageViewKey(view.hash),
+		Buffer.from(view.body),
+		'application/json',
+		view.hash,
 	);
 	const body = Buffer.from(artifactJson(manifest));
 	await putArtifact(

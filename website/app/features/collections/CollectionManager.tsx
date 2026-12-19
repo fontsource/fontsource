@@ -9,7 +9,6 @@ import {
 	Stack,
 	Text,
 	TextInput,
-	Tooltip,
 	VisuallyHidden,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
@@ -20,13 +19,14 @@ import {
 	IconHeart,
 	IconPencil,
 	IconPlus,
-	IconSearch,
 	IconStackPush,
 	IconTrash,
 	IconX,
 } from '@tabler/icons-react';
 import { type SubmitEvent, useRef, useState } from 'react';
 
+import { IconAction } from '@/design-system/controls/IconAction';
+import { SearchField } from '@/design-system/controls/SearchField';
 import { useCurrentProjectStoreOptional } from '@/features/projects/CurrentProjectProvider';
 import classes from './CollectionManager.module.css';
 import menuClasses from './CollectionMenu.module.css';
@@ -272,12 +272,11 @@ const ManageCollectionsModal = ({
 							justify={showSearch ? 'space-between' : 'flex-end'}
 						>
 							{showSearch && (
-								<TextInput
-									aria-label="Search collections"
-									attributes={{ input: { dir: 'auto' } }}
+								<SearchField
+									label="Search collections"
+									dir="auto"
 									data-autofocus
-									leftSection={<IconSearch size={16} />}
-									onChange={(event) => setQuery(event.currentTarget.value)}
+									onChange={setQuery}
 									placeholder="Search collections"
 									ref={searchRef}
 									onFocus={() => setQuery(query ?? '')}
@@ -400,50 +399,42 @@ const ManageCollectionsModal = ({
 														!isDeleting &&
 														collection.fontIds.length > 0 &&
 														projectStore && (
-															<Tooltip
+															<IconAction
 																label={`Add ${collection.name} to font set`}
-															>
-																<ActionIcon
-																	aria-label={`Add ${collection.name} to font set`}
-																	disabled={!fontSetReady}
-																	onClick={() =>
-																		addCollectionToFontSet(collection.id)
-																	}
-																	variant="transparent"
-																>
-																	<IconStackPush size={18} />
-																</ActionIcon>
-															</Tooltip>
+																disabled={!fontSetReady}
+																onClick={() =>
+																	addCollectionToFontSet(collection.id)
+																}
+																variant="transparent"
+																size="md"
+																icon={<IconStackPush size={18} />}
+															/>
 														)}
 													{isCustom && isEditing ? (
 														<>
-															<Tooltip label="Save name">
-																<ActionIcon
-																	aria-label={`Save ${collection.name} name`}
-																	disabled={
-																		!formatCollectionName(editingName) ||
-																		!!editingNameError
-																	}
-																	onClick={() =>
-																		saveCollectionName(collection.id)
-																	}
-																	variant="transparent"
-																>
-																	<IconCheck size={18} />
-																</ActionIcon>
-															</Tooltip>
-															<Tooltip label="Cancel rename">
-																<ActionIcon
-																	aria-label={`Cancel renaming ${collection.name}`}
-																	onClick={() => {
-																		setEditingId(null);
-																		focusControls();
-																	}}
-																	variant="transparent"
-																>
-																	<IconX size={18} />
-																</ActionIcon>
-															</Tooltip>
+															<IconAction
+																label={`Save ${collection.name} name`}
+																disabled={
+																	!formatCollectionName(editingName) ||
+																	!!editingNameError
+																}
+																onClick={() =>
+																	saveCollectionName(collection.id)
+																}
+																variant="transparent"
+																size="md"
+																icon={<IconCheck size={18} />}
+															/>
+															<IconAction
+																label={`Cancel renaming ${collection.name}`}
+																onClick={() => {
+																	setEditingId(null);
+																	focusControls();
+																}}
+																variant="transparent"
+																size="md"
+																icon={<IconX size={18} />}
+															/>
 														</>
 													) : isCustom && isDeleting ? (
 														<>

@@ -51,7 +51,11 @@ immutable sources, views, previews and a complete family → artifact index befo
 the snapshot manifest. The manifest makes pinned reads possible, not live.
 Only changed identities need builds. An identity covers the processor, family
 and its referenced subset definitions. The first migration and `--full` check
-all eligible families. UnifontEX has no live artifact to repair. A completed manifest permits reuse without downloading
+all eligible families. UnifontEX has no live artifact to repair. Before the completion marker, the builder writes an immutable
+`package-views/<sha256>.json` summary in the same bucket. Its digest is pinned
+by the npm descriptor. Retain both the summary and prepared manifest across
+catalog changes: exact package reads do not consult the live pointer.
+A completed manifest permits reuse without downloading
 fonts; this is not a byte audit of every stored asset.
 
 Incremental shards compare each static and variable build plan with the
