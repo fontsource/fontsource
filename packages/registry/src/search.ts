@@ -1,10 +1,13 @@
 import { join } from 'node:path';
 
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as css from '@ayuhito/unicode-set/css';
 import { listStats } from '@fontsource-utils/api';
 import { algoliasearch } from 'algoliasearch';
 import fastq from 'fastq';
 import { z } from 'zod';
 
+import { packageView } from './build/prepared-output.ts';
 import { listFamilyKeys, registryData } from './data.ts';
 import {
 	familyTagsSchema,
@@ -12,14 +15,31 @@ import {
 	type Family as RegistryFamily,
 	taxonomySchema,
 } from './families/schema.ts';
-import { FONT_CATEGORIES, FONT_STYLES, FONT_TYPES } from './formats/catalog.ts';
+import {
+	buildVariableIndex,
+	FONT_CATEGORIES,
+	FONT_STYLES,
+	FONT_TYPES,
+} from './formats/catalog.ts';
+import {
+	PreparedArtifactSchema,
+	packageViewKey,
+	preparedArtifactPrefix,
+} from './formats/prepared-artifacts.ts';
 import {
 	hasPackageManifest,
 	type PublishedPackages,
 	PublishedPackagesSchema,
+	packageAxes,
 } from './formats/published-packages.ts';
+import {
+	publicAxes,
+	RegistryAxesSchema,
+	Sha256Schema,
+} from './formats/views.ts';
 import { readPublishedOutput } from './published.ts';
-import { compareStrings, readJson } from './shared.ts';
+import { fetchRegistryInput } from './registry-client.ts';
+import { compareStrings, readJson, writeJson } from './shared.ts';
 
 // V5 search fields differ from the public API projection (e.g. slab-serif).
 const legacyMetadataSchema = z.object({
@@ -57,6 +77,7 @@ export const legacyCatalogSchema = z
 			version: z.string(),
 			npmVersion: z.string().optional(),
 			variable: z.union([z.literal(false), z.record(z.string(), axis)]),
+			variableFamily: z.string().min(1).optional(),
 			unicodeRange: z.record(z.string(), z.string()),
 		}),
 	)
@@ -65,9 +86,6 @@ export const legacyCatalogSchema = z
 			Object.keys(catalog).length > 0 &&
 			Object.entries(catalog).every(([id, family]) => family.id === id),
 		'Empty or inconsistent legacy catalog',
-	)
-	.transform((catalog) =>
-		z.record(z.string(), legacyMetadataSchema).parse(catalog),
 	);
 
 type Family = Pick<
@@ -94,7 +112,8 @@ interface Registry {
 	families: Map<string, Family>;
 	languages: Record<string, { script: string; sampleText?: { short: string } }>;
 	taxonomy: Taxonomy;
-	legacy: Record<string, SearchFields>;
+	legacy: z.infer<typeof legacyCatalogSchema>;
+	axes: z.infer<typeof RegistryAxesSchema>;
 }
 
 async function readRegistry(
@@ -126,8 +145,11 @@ async function readRegistry(
 
 	return {
 		families,
+		axes: RegistryAxesSchema.parse(
+			await readJson(join(directory, 'axes.json')),
+		),
 		legacy: legacyCatalogSchema.parse(
-			await readJson(join(metadata, 'fontsource.json')),
+			await readJson(join(metadata, 'legacy.json')),
 		),
 		languages: languageCatalogSchema.parse(
 			await readJson(join(directory, 'languages.json')),
@@ -198,13 +220,11 @@ function weightFacets(weight: number | string) {
 	return [min, max, ...STANDARD_WEIGHTS.filter((w) => w >= min && w <= max)];
 }
 
-async function manifestFields(
-	id: string,
-	kind: keyof PublishedPackages[string],
-	version: string,
+type Output = Awaited<ReturnType<typeof readPublishedOutput>>;
+function manifestFields(
+	{ manifest, metadata }: Output,
 	family?: Family,
-): Promise<SearchFields> {
-	const { manifest, metadata } = await readPublishedOutput(id, kind, version);
+): SearchFields {
 	const classification = family?.classifications.find(
 		(value) => value !== 'symbols',
 	);
@@ -225,38 +245,23 @@ async function manifestFields(
 	};
 }
 
-async function publishedFields(
-	id: string,
-	versions: PublishedPackages[string],
-	registry: Registry,
-): Promise<SearchFields> {
-	// Static comes first: its default subset wins when both scopes are published.
-	const scopes = (['static', 'variable'] as const).flatMap((kind) => {
-		const version = versions[kind];
-		if (!version) {
-			return [];
+function publishedFields(
+	legacy: SearchFields | undefined,
+	family: Family | undefined,
+	scopes: (Output | undefined)[],
+): SearchFields {
+	const packages = scopes.map((output) => {
+		if (output) {
+			return manifestFields(output, family);
 		}
-		return [{ kind, version, legacy: !hasPackageManifest(version) }];
+		if (!legacy) {
+			throw new Error('Missing legacy metadata');
+		}
+		return legacyMetadataSchema.parse(legacy);
 	});
-
-	const legacy = registry.legacy[id];
-	if (!legacy && scopes.some((scope) => scope.legacy)) {
-		throw new Error(`Missing legacy metadata for ${id}`);
+	if (scopes.every((output) => !output)) {
+		return packages[0];
 	}
-
-	// Preserve V5 names and facet ordering until at least one scope has a manifest.
-	if (scopes.every((scope) => scope.legacy)) {
-		return legacy;
-	}
-
-	const family = registry.families.get(id);
-	const packages = await Promise.all(
-		scopes.map((scope) =>
-			scope.legacy
-				? legacy
-				: manifestFields(id, scope.kind, scope.version, family),
-		),
-	);
 
 	// Facets describe the union of both packages, not valid file combinations.
 	return {
@@ -273,6 +278,96 @@ async function publishedFields(
 	};
 }
 
+// Old static packages overwrote the variable axes of nine community families.
+async function legacyAxes(id: string, version: string) {
+	const response = await fetchRegistryInput(
+		new URL(
+			`https://cdn.jsdelivr.net/npm/@fontsource-variable/${id}@${version}/metadata.json`,
+		),
+	);
+	if (!response.ok) {
+		throw new Error(`Missing variable metadata for ${id}@${version}`);
+	}
+	return z
+		.object({ id: z.literal(id), variable: z.record(z.string(), axis) })
+		.parse(await response.json()).variable;
+}
+
+// Exact output responses (including cached ones) deliberately omit the
+// original license URL and source version. Follow the same immutable npm pin.
+async function publishedOrigin(output: Output) {
+	const { id, kind, version, metadata, manifest } = output;
+	const name = `@fontsource${kind === 'variable' ? '-variable' : ''}/${id}`;
+	const response = await fetchRegistryInput(
+		new URL(`https://registry.npmjs.org/${name}/${version}`),
+	);
+	if (!response.ok) {
+		throw new Error(`Missing descriptor for ${name}@${version}`);
+	}
+	const { fontsource } = z
+		.object({
+			name: z.literal(name),
+			version: z.literal(version),
+			fontsource: Sha256Schema,
+		})
+		.parse(await response.json());
+	const { readArtifact } = await import('./r2.ts');
+	const { artifact } = z
+		.object({ artifact: Sha256Schema })
+		.parse(await readArtifact(packageViewKey(fontsource), fontsource));
+	if (packageView(metadata, manifest, artifact).hash !== fontsource) {
+		throw new Error(`Package pin mismatch: ${name}@${version}`);
+	}
+	const prepared = PreparedArtifactSchema.parse(
+		await readArtifact(
+			`${preparedArtifactPrefix(id, kind, artifact)}/manifest.json`,
+		),
+	);
+	const family = prepared.metadata;
+	if (
+		prepared.id !== id ||
+		prepared.kind !== kind ||
+		prepared.artifact !== artifact ||
+		prepared.profile !== 'web-1' ||
+		family.provider !== metadata.provider ||
+		packageView(metadata, prepared.manifest, artifact).hash !== fontsource
+	) {
+		throw new Error(`Wrong prepared origin: ${name}@${version}`);
+	}
+	return {
+		source:
+			family.project?.repository ??
+			(family.provenance.type === 'github' ? family.provenance.repository : ''),
+		version:
+			family.sources.find((source) => source.sha256 === family.previewSource)
+				?.fontVersion ?? '',
+		license: {
+			type: family.license.id,
+			url: family.license.url,
+			attribution: metadata.attribution ?? '',
+		},
+		type: metadata.provider === 'fontsource' ? 'other' : 'google',
+	};
+}
+
+function ranges(outputs: Output[]) {
+	const groups = Map.groupBy(
+		outputs.flatMap(({ manifest }) => manifest.faces),
+		(face) => face.subset,
+	);
+	return Object.fromEntries(
+		Array.from(groups, ([subset, faces]) => {
+			const values = new Set(faces.map((face) => face.unicodeRange));
+			return [
+				subset,
+				css.format(
+					UnicodeSet.unionAll(Array.from(values, (value) => css.parse(value))),
+				),
+			];
+		}),
+	);
+}
+
 export async function projectPublishedRecord(
 	id: string,
 	versions: PublishedPackages[string],
@@ -280,38 +375,87 @@ export async function projectPublishedRecord(
 	downloadMonth: number,
 	randomIndex: number,
 ) {
-	const { lastModified, ...metadata } = await publishedFields(
-		id,
-		versions,
-		registry,
-	);
 	const family = registry.families.get(id);
+	const legacy = registry.legacy[id];
+	const kinds = (['static', 'variable'] as const).filter(
+		(kind) => versions[kind],
+	);
+	const scopes = await Promise.all(
+		kinds.map((kind) => {
+			const version = versions[kind];
+			if (version && hasPackageManifest(version)) {
+				return readPublishedOutput(id, kind, version);
+			}
+			return undefined;
+		}),
+	);
+	const outputs = scopes.filter((output) => output !== undefined);
+	const { lastModified, ...metadata } = publishedFields(legacy, family, scopes);
+	// Read private artifacts only when staging, never for a search-only comparison.
+	async function catalogEntry() {
+		const primary = scopes[0];
+		const origin = primary ? await publishedOrigin(primary) : legacy;
+		const variable = outputs.find((output) => output.kind === 'variable');
+		const name = primary?.manifest.family ?? legacy.family;
+		const variableFamily = variable?.manifest.family ?? legacy?.family;
+		let axes: typeof legacy.variable = false;
+		if (variable) {
+			axes = packageAxes(variable.manifest, registry.axes);
+		} else if (versions.variable) {
+			axes = legacy.variable || (await legacyAxes(id, versions.variable));
+		}
+		if (axes && !Object.keys(axes).length) {
+			throw new Error(`Missing axes for ${id}`);
+		}
+		return {
+			id,
+			...metadata,
+			lastModified,
+			variable: axes,
+			family: name,
+			...(axes && variableFamily !== name && { variableFamily }),
+			category: primary?.metadata.category ?? legacy.category,
+			version: legacy?.version ?? origin.version,
+			source: origin.source,
+			type: origin.type,
+			license: origin.license,
+			npmVersion: outputs.length
+				? (versions.static ?? versions.variable)
+				: legacy.npmVersion,
+			// Historical details use the original ranges alongside the v5 variants.
+			unicodeRange: legacy ? {} : ranges(outputs),
+		};
+	}
 	const classifications = family?.classifications ?? [];
 	const preview = family && catalogPreview(family, registry.languages);
 	const tags = [...new Set(family?.tags)].sort();
 
 	return {
-		objectID: id,
-		...(preview && { preview }),
-		...metadata,
-		variable: Boolean(versions.variable),
-		lastModified: Math.floor(new Date(lastModified).getTime() / 1000),
-		downloadMonth,
-		randomIndex,
-		classifications,
-		tags,
-		languageIds: family?.languages ?? [],
-		displayName: family?.displayName ?? family?.family ?? metadata.family,
-		designer: family?.designer ?? '',
-		classificationLabels: classifications.map(
-			(id) => registry.taxonomy.classifications[id].label,
-		),
-		tagLabels: tags.map((id) => registry.taxonomy.tags[id].label),
+		catalogEntry,
+		record: {
+			objectID: id,
+			...(preview && { preview }),
+			...metadata,
+			variable: Boolean(versions.variable),
+			lastModified: Math.floor(new Date(lastModified).getTime() / 1000),
+			downloadMonth,
+			randomIndex,
+			classifications,
+			tags,
+			languageIds: family?.languages ?? [],
+			displayName: family?.displayName ?? family?.family ?? metadata.family,
+			designer: family?.designer ?? '',
+			classificationLabels: classifications.map(
+				(id) => registry.taxonomy.classifications[id].label,
+			),
+			tagLabels: tags.map((id) => registry.taxonomy.tags[id].label),
+		},
 	};
 }
 
 export async function searchRecords(
 	metadata: string,
+	exportDirectory?: string,
 	directory = registryData,
 ) {
 	const registry = await readRegistry(metadata, directory);
@@ -347,21 +491,51 @@ export async function searchRecords(
 		const id = ids[index];
 		const downloads = stats[id]?.total.npmDownloadMonthly ?? 0;
 
-		return projectPublishedRecord(
+		const { catalogEntry, record } = await projectPublishedRecord(
 			id,
 			published[id],
 			registry,
 			downloads,
 			index,
 		);
+		return { record, font: exportDirectory ? await catalogEntry() : undefined };
 	}, 8);
-	return Promise.all(ids.map((_, index) => queue.push(index)));
+	const rows = await Promise.all(ids.map((_, index) => queue.push(index)));
+	const records = rows.map((row) => row.record);
+	if (!exportDirectory) {
+		return { records };
+	}
+	const catalog = legacyCatalogSchema.parse(
+		Object.fromEntries(rows.map(({ record, font }) => [record.objectID, font])),
+	);
+	// The API joins frozen v5 ranges only on detail reads. Include them in Git.
+	const fonts = Object.fromEntries(
+		Object.entries(catalog).map(([id, font]) => [
+			id,
+			{
+				...font,
+				unicodeRange: registry.legacy[id]?.unicodeRange ?? font.unicodeRange,
+			},
+		]),
+	);
+	await Promise.all([
+		writeJson(join(exportDirectory, 'fonts.json'), fonts),
+		writeJson(
+			join(exportDirectory, 'variable.json'),
+			buildVariableIndex(catalog),
+		),
+		writeJson(
+			join(exportDirectory, 'axis-registry.json'),
+			publicAxes(registry.axes),
+		),
+	]);
+	return { catalog, records };
 }
 
 export async function publishSearch(path: string, key: string) {
 	const records = (await readJson(path)) as Awaited<
 		ReturnType<typeof searchRecords>
-	>;
+	>['records'];
 	if (!records.length) {
 		throw new Error('Refusing to publish an empty index');
 	}

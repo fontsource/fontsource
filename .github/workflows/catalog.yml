@@ -261,16 +261,17 @@ jobs:
       inputs.update != 'repair'
     runs-on: ubuntu-latest
 
+    outputs:
+      files: ${{ steps.export.outputs.files }}
     steps:
       - *checkout-code
 
       - name: Check out the selected registry data
         env:
           REVISION: ${{ needs.sync.outputs.revision }}
-          FILES: ${{ needs.sync.outputs.files }}
         run: |
           if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
-            test "$(git ls-remote https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)" = "$FILES"
+            test "$(git ls-remote https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)" = "${{ needs.sync.outputs.files }}"
             # The live base can stay unchanged when main reverts a failed build.
             if [[ "$UPDATE" != search ]]; then
               git fetch --depth=1 origin refs/heads/main
@@ -293,8 +294,8 @@ jobs:
           path: font-files
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /metadata/fontsource.json
             /metadata/published.json
+            /metadata/api/
           persist-credentials: false
 
       - *setup
@@ -303,8 +304,21 @@ jobs:
           pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
           pnpm --filter '@fontsource-utils/core' build
 
-      - name: Verify packages and prepare search records
-        run: pnpm --silent --dir packages/registry run search "$GITHUB_WORKSPACE/font-files/metadata" > "$RUNNER_TEMP/records.json"
+      # This is the last v5 catalog, not a moving input. See registry/README.md for recovery.
+      - name: Read the frozen v5 compatibility catalog
+        working-directory: api
+        env: &cloudflare
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          legacy="$GITHUB_WORKSPACE/font-files/metadata/legacy.json"
+          pnpm exec cf kv keys get catalog --namespace-id 49e9d329349446cf948f84af9828914f > "$legacy"
+          echo "a400f2cb8f3cef2c2e47cf7f7fca299ee60a67b5bc4a9aec126e6ed443d78881  $legacy" | sha256sum --check
+
+      - name: Verify confirmed versions and stage API and search views
+        env: *archive-env
+        run: |
+          pnpm --silent --dir packages/registry run search "$GITHUB_WORKSPACE/font-files/metadata" --stage > "$RUNNER_TEMP/records.json"
 
       - &download-shards
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -341,18 +355,17 @@ jobs:
           REVISION: ${{ needs.sync.outputs.revision }}
         run: test "$(curl -fsS --retry 3 https://api.fontsource.org/v1/registry/revision | jq -er .revision)" = "$REVISION"
 
-      - name: Refresh API metadata
+      - name: Select confirmed versions and their catalog in one KV write
         working-directory: api
-        env: &cloudflare
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        env: *cloudflare
         run: |
-          metadata="$GITHUB_WORKSPACE/font-files/metadata"
-          namespace=49e9d329349446cf948f84af9828914f # API METADATA
-          pnpm exec cf kv keys put catalog --namespace-id "$namespace" \
-            --file "$metadata/fontsource.json"
-          pnpm exec cf kv keys put published_packages --namespace-id "$namespace" \
-            --file "$metadata/published.json"
+          test "$(git ls-remote https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)" = "$(git -C ../font-files rev-parse HEAD)" || {
+            echo '::error::font-files changed. Start a new catalog update.'
+            exit 1
+          }
+          pnpm exec cf kv keys put published_packages --namespace-id 49e9d329349446cf948f84af9828914f \
+            --file "$GITHUB_WORKSPACE/font-files/metadata/published.json" \
+            --metadata "$(< "$GITHUB_WORKSPACE/font-files/metadata/selection.json")"
 
       - name: Replace search records
         env:
@@ -366,6 +379,37 @@ jobs:
           namespace=1705b67984ae42a29a2c7cb8102ff730 # Website ALGOLIA
           pnpm exec cf kv keys put catalog-revision --namespace-id "$namespace" \
             --body "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      - name: Commit changed API snapshots
+        id: export
+        working-directory: font-files
+        run: |
+          git add -- metadata/api/{fonts,variable,axis-registry}.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'fontsource-release[bot]'
+            git config user.email '306564713+fontsource-release[bot]@users.noreply.github.com'
+            git commit -m 'chore(metadata): refresh published api snapshots'
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "files=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Create snapshot push token
+        if: &changed steps.export.outputs.changed == 'true'
+        id: snapshot-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: fontsource
+          repositories: font-files
+          permission-contents: write
+
+      - name: Push snapshots only if the baseline still matches
+        if: *changed
+        working-directory: font-files
+        env:
+          GH_TOKEN: ${{ steps.snapshot-token.outputs.token }}
+        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:main
 
   # Successful runs already download the same artifacts for promotion.
   summarize-failure:
@@ -385,7 +429,7 @@ jobs:
     uses: ./.github/workflows/font-release.yml
     with:
       code: ${{ needs.sync.outputs.code }}
-      files: ${{ needs.sync.outputs.files }}
+      files: ${{ needs.promote-and-refresh.outputs.files }}
       revision: ${{ needs.sync.outputs.revision }}
       rc: ${{ inputs.packages == 'rc' }}
       fonts: ${{ inputs.package_fonts }}

@@ -6,7 +6,6 @@ import {
 export const KV_KEYS = {
 	catalog: 'catalog',
 	publishedPackages: 'published_packages',
-	axisRegistry: 'axis_registry',
 } as const;
 
 export { UPSTREAM_URLS } from '../../shared/upstream.ts';
@@ -53,13 +52,9 @@ export const CACHE_POLICIES = {
 } as const;
 
 export const KV_CACHE_TTLS = {
-	metadata: 3600,
 	versions: 900,
 } as const;
 
-export const DERIVED_METADATA_CACHE_TTL_MS = 5 * 60 * 1000;
-
-export const METADATA_CRON = '0 */3 * * *';
 export const STATS_CRON = '15 0 * * *';
 
 export const CONTENT_TYPES: Record<string, string> = {

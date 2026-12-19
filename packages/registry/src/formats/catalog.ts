@@ -49,6 +49,7 @@ interface SourceFontSummary {
 
 export interface SourceFontMetadata extends SourceFontSummary {
 	variable: false | VariableAxes;
+	variableFamily?: string;
 	version: string;
 	license: LicenseData;
 	source: string;
@@ -82,3 +83,20 @@ export const getMetadataSubsetKeys = (
 		? Array.from(new Set([...unicodeKeys, ...metadata.subsets]))
 		: metadata.subsets;
 };
+
+export function buildVariableIndex(
+	catalog: Record<
+		string,
+		Pick<SourceFontMetadata, 'family' | 'variable' | 'variableFamily'>
+	>,
+) {
+	const index: Record<string, { family: string; axes: VariableAxes }> = {};
+	for (const [id, { family, variable, variableFamily }] of Object.entries(
+		catalog,
+	)) {
+		if (variable) {
+			index[id] = { family: variableFamily ?? family, axes: variable };
+		}
+	}
+	return index;
+}

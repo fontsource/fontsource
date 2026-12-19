@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getBuildKey } from '../shared/build.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
-import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
 import {
 	staticTtfBytes,
 	staticWoff2Bytes,
@@ -460,7 +459,6 @@ describe('cdn routes', () => {
 					},
 				}),
 			);
-			clearMetadataCachesForTest();
 			const { response, settle } = await dispatch(
 				'https://fontsource.test/css/familypack@5.0.0/latin.css',
 			);
@@ -530,7 +528,6 @@ describe('cdn routes', () => {
 						},
 					}),
 				);
-				clearMetadataCachesForTest();
 				mockUpstreamResponses({
 					[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource-variable/${id}@${version}?structure=flat`]:
 						Response.json({ files: [{ name: `/files/${id}-${file}` }] }),
@@ -603,7 +600,6 @@ describe('cdn routes', () => {
 					slanted: slantedMetadata,
 				}),
 			);
-			clearMetadataCachesForTest();
 
 			const { response, settle } = await dispatch(
 				'https://fontsource.test/css/slanted:vf@5.0.0/index.css',
@@ -821,7 +817,6 @@ describe('cdn routes', () => {
 			KV_KEYS.publishedPackages,
 			JSON.stringify({ recursive: { static: '6.0.0' } }),
 		);
-		clearMetadataCachesForTest();
 		const ready = await dispatch(url);
 		expect(ready.response.status).toBe(200);
 		expect(await ready.response.text()).toBe('verified pair');
@@ -903,7 +898,6 @@ describe('cdn routes', () => {
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource-variable/recursive`]:
 				new Response(JSON.stringify({ versions: [{ version: '1.1.0' }] })),
 		});
-		clearMetadataCachesForTest();
 
 		await testEnv.METADATA.put(
 			KV_KEYS.publishedPackages,
@@ -1131,7 +1125,6 @@ describe('cdn routes', () => {
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource-variable/recursive`]:
 				new Response('boom', { status: 500 }),
 		});
-		clearMetadataCachesForTest();
 		expect(
 			await jsonSnapshot('https://fontsource.test/v1/version/recursive'),
 		).toMatchSnapshot();

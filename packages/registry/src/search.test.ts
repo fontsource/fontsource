@@ -1,6 +1,15 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { expect, it, vi } from 'vitest';
 
+import { packageView } from './build/prepared-output.ts';
+import { sha256 } from './content.ts';
 import type { Family } from './families/schema.ts';
+import { mockPreparedRegistry } from './fixtures/prepared.ts';
+import { recursiveFixture } from './fixtures/recursive.ts';
+import { describePackage } from './formats/package-metadata.ts';
 import type { PublishedPackages } from './formats/published-packages.ts';
 import { legacyCatalogSchema, projectPublishedRecord } from './search.ts';
 
@@ -33,7 +42,19 @@ const familyRecord = {
 };
 
 const registry = {
-	legacy: { roboto },
+	axes: {},
+	legacy: {
+		roboto: {
+			...roboto,
+			id: 'roboto',
+			type: 'google' as const,
+			variable: { wght: { min: '100', max: '900', default: '400', step: '1' } },
+			license: { type: 'OFL', url: '', attribution: '' },
+			version: 'v1',
+			source: 'google',
+			unicodeRange: {},
+		},
+	},
 	languages: {},
 	families: new Map([['roboto', familyRecord]]),
 	taxonomy: {
@@ -51,7 +72,7 @@ const registry = {
 const legacy = { static: '5.2.0', variable: '5.2.1' };
 
 it('adds registry facets and curated tags without changing V5 fields', async () => {
-	const record = await projectPublishedRecord(
+	const { record } = await projectPublishedRecord(
 		'roboto',
 		legacy,
 		registry,
@@ -95,7 +116,7 @@ it('selects one sampled language without changing refinement membership', async 
 			{ ...registry, languages, families },
 			0,
 			0,
-		);
+		).then((row) => row.record);
 	};
 
 	expect(await project()).toMatchObject({
@@ -114,7 +135,7 @@ it('selects one sampled language without changing refinement membership', async 
 });
 
 it('keeps verified V5 families that are missing from the registry', async () => {
-	const record = await projectPublishedRecord(
+	const { record } = await projectPublishedRecord(
 		'roboto',
 		legacy,
 		{ ...registry, families: new Map() },
@@ -145,7 +166,9 @@ it('validates legacy API fields without adding them to search records', () => {
 		...entry,
 		license: { type: 'OFL', url: '', attribution: '' },
 	};
-	expect(legacyCatalogSchema.parse({ roboto: complete })).toEqual({ roboto });
+	expect(legacyCatalogSchema.parse({ roboto: complete })).toEqual({
+		roboto: complete,
+	});
 	expect(legacyCatalogSchema.safeParse({ wrong: complete }).success).toBe(
 		false,
 	);
@@ -174,7 +197,10 @@ it('projects published package outputs with frozen defaults and current registry
 							style,
 							isVariable: variable,
 							sliceIndex: 0,
-							unicodeRange: '',
+							unicodeRange: 'U+0020',
+							axes: variable
+								? [{ tag: 'wght', min: 300, max: 700, default: 400 }]
+								: undefined,
 							sources: [{ filename: 'roboto-example.woff2', format: 'woff2' }],
 						},
 					],
@@ -208,7 +234,7 @@ it('projects published package outputs with frozen defaults and current registry
 			{ ...registry, families },
 			12,
 			0,
-		);
+		).then((row) => row.record);
 	};
 
 	try {
@@ -247,9 +273,18 @@ it('projects published package outputs with frozen defaults and current registry
 			weights: [300, 400, 500, 600, 700],
 		});
 
-		const mixed = await project({ static: '5.2.0', variable: '6.0.1' }, [
-			'sans-serif',
-		]);
+		const { record: mixed, catalogEntry } = await projectPublishedRecord(
+			'roboto',
+			{ static: '5.2.0', variable: '6.0.1' },
+			registry,
+			12,
+			0,
+		);
+		expect(await catalogEntry()).toMatchObject({
+			family: 'Roboto',
+			variableFamily: 'Build-time family',
+			variable: { wght: { min: '300', max: '700', default: '400', step: '1' } },
+		});
 		expect(mixed).toMatchObject({
 			family: 'Roboto',
 			category: 'sans-serif',
@@ -276,5 +311,54 @@ it('projects published package outputs with frozen defaults and current registry
 		);
 	} finally {
 		fetchMock.mockRestore();
+	}
+});
+
+it('projects the pinned package rather than a newer discovery name or license', async () => {
+	const root = await mkdtemp(join(tmpdir(), 'published-'));
+	try {
+		const { source, snapshot } = recursiveFixture();
+		const [output] = await mockPreparedRegistry(root, source, snapshot);
+		const { id, kind, manifest, artifact } = output;
+		const metadata = describePackage(output.metadata, manifest);
+		const version = '6.0.0';
+		const pin = packageView(metadata, manifest, artifact).hash;
+		vi.doMock('./r2.ts', () => ({
+			readArtifact: async (key: string, expected?: string) => {
+				const body = await readFile(join(root, key));
+				if (expected && sha256(body) !== expected) {
+					throw new Error('Wrong view');
+				}
+				return JSON.parse(body.toString());
+			},
+		}));
+		vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>
+			new Request(input).url.includes('registry.npmjs.org')
+				? Response.json({
+						name: '@fontsource/recursive',
+						version,
+						fontsource: pin,
+					})
+				: Response.json({ id, kind, version, manifest, metadata }),
+		);
+		const row = await projectPublishedRecord(
+			id,
+			{ static: version },
+			{ ...registry, families: new Map([[id, familyRecord]]) },
+			0,
+			0,
+		);
+		expect(row.record.family).toBe('Roboto');
+		expect(await row.catalogEntry()).toMatchObject({
+			id,
+			family: 'Recursive',
+			license: { type: output.metadata.license.id },
+			npmVersion: version,
+			unicodeRange: { latin: 'U+0030-0039' },
+		});
+	} finally {
+		vi.unstubAllGlobals();
+		vi.doUnmock('./r2.ts');
+		await rm(root, { force: true, recursive: true });
 	}
 });

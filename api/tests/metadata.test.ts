@@ -1,18 +1,11 @@
-import {
-	createExecutionContext,
-	createScheduledController,
-	waitOnExecutionContext,
-} from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
-import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
-import worker from '../worker/src/index.ts';
 import { testAxisRegistry, testCatalog } from './fixtures/metadata.ts';
-import { packageManifest } from './fixtures/publication.ts';
 import {
 	dispatch,
 	jsonSnapshot,
+	seedCatalog,
 	seedStats,
 	setupWorkerTest,
 	testEnv,
@@ -50,16 +43,13 @@ describe('metadata routes', () => {
 	});
 
 	it('only advertises published WOFF2 variants, without empty styles or weights', async () => {
-		await testEnv.METADATA.put(
-			KV_KEYS.catalog,
-			JSON.stringify({
-				familypack: {
-					...testCatalog.familypack,
-					weights: [400, 700, 900],
-					styles: ['normal', 'italic'],
-				},
-			}),
-		);
+		await seedCatalog({
+			familypack: {
+				...testCatalog.familypack,
+				weights: [400, 700, 900],
+				styles: ['normal', 'italic'],
+			},
+		});
 		const { status, body } = await jsonSnapshot(
 			'https://fontsource.test/v1/fonts/familypack',
 		);
@@ -91,91 +81,34 @@ describe('metadata routes', () => {
 		expect(css).not.toMatch(/\.woff\b/);
 	});
 
-	it('reads promoted axes across v6 bundles instead of a stale combined catalog', async () => {
-		await testEnv.METADATA.put(
-			KV_KEYS.publishedPackages,
-			JSON.stringify({ recursive: { static: '5.0.0', variable: '6.0.1' } }),
-		);
-		const seed = (manifest: unknown) =>
-			seedView('recursive', '6.0.1', true, manifest);
-		const path = 'https://fontsource.test/v1/variable/recursive';
-		const weight = { tag: 'wght', min: 300, max: 1000, default: 400 };
-		const face = {
-			...packageManifest.faces[0],
-			isVariable: true,
-			weight: '300 1000',
-			axes: [weight],
-			sources: [
-				{ filename: 'recursive-latin-wght-normal.woff2', format: 'woff2' },
-			],
-		};
-		mockUpstreamResponses(
-			await seed({
-				...packageManifest,
-				family: 'Released',
-				faces: [
-					face,
-					{
-						...face,
-						style: 'italic',
-						axes: [
-							{ ...weight, default: 300 },
-							{ tag: 'MONO', min: 0, max: 1, default: 0 },
-						],
-						sources: [
-							{
-								filename: 'recursive-latin-full-italic.woff2',
-								format: 'woff2',
-							},
-						],
-					},
-				],
-				entrypoints: { 'index.css': [0], 'full-italic.css': [1] },
-			}),
-		);
-		expect((await jsonSnapshot(path)).body).toEqual({
-			family: 'Released',
-			axes: {
-				wght: { min: '300', max: '1000', default: '400', step: '1' },
-				MONO: { min: '0', max: '1', default: '0', step: '0.01' },
+	it('uses the same confirmed variable name and axes for list and detail', async () => {
+		const axes = { wght: { min: '0', max: '1500', default: '0', step: '1' } };
+		await seedCatalog({
+			...testCatalog,
+			recursive: {
+				...testCatalog.recursive,
+				variableFamily: 'Released',
+				variable: axes,
 			},
 		});
-		mockUpstreamResponses(await seed(packageManifest));
-		expect((await jsonSnapshot(path)).status).toBe(502);
-	});
-
-	it('recovers missing variable axes from the promoted v5 package independently of its static sibling', async () => {
-		await testEnv.METADATA.put(
-			KV_KEYS.publishedPackages,
-			JSON.stringify({
-				lineal: { static: '6.0.0', variable: '5.2.2' },
-			}),
-		);
-		const url = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/lineal@5.2.2/metadata.json`;
-		const path = 'https://fontsource.test/v1/variable/lineal';
-		const axes = { wght: { min: '0', max: '1500', default: '0', step: '1' } };
-		const pkg = { id: 'lineal', family: 'Lineal', variable: axes };
-		mockUpstreamResponses({ [url]: Response.json(pkg) });
-		expect((await jsonSnapshot(path)).body).toEqual({ family: 'Lineal', axes });
-		for (const variable of [false, {}]) {
-			mockUpstreamResponses({ [url]: Response.json({ ...pkg, variable }) });
-			expect((await jsonSnapshot(path)).status).toBe(404);
-		}
-		mockUpstreamResponses({ [url]: new Response(null, { status: 503 }) });
-		expect((await jsonSnapshot(path)).status).toBe(502);
-		mockUpstreamResponses({
-			[url]: Response.json({ id: 'other', family: 'Other', variable: axes }),
+		await testEnv.METADATA.delete(KV_KEYS.catalog);
+		const path = 'https://fontsource.test/v1/variable';
+		expect((await jsonSnapshot(path)).body).toMatchObject({
+			recursive: { family: 'Released', axes },
 		});
-		expect((await jsonSnapshot(path)).status).toBe(502);
-		mockUpstreamResponses({ [url]: new Response(null, { status: 404 }) });
-		expect((await jsonSnapshot(path)).status).toBe(404);
+		expect((await jsonSnapshot(`${path}/recursive`)).body).toEqual({
+			family: 'Released',
+			axes,
+		});
 	});
 
 	const seedAxisRegistry = async (
 		registry: typeof expandedAxisRegistry = expandedAxisRegistry,
 	) => {
-		await testEnv.METADATA.put(KV_KEYS.axisRegistry, JSON.stringify(registry));
-		clearMetadataCachesForTest();
+		await testEnv.REGISTRY.put(
+			`snapshots/${'1'.repeat(40)}/api/axes.json`,
+			JSON.stringify(registry),
+		);
 	};
 
 	it.each([
@@ -595,32 +528,27 @@ describe('metadata routes', () => {
 		expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
 	});
 
-	it('refreshes axes without replacing catalog updates', async () => {
-		await testEnv.METADATA.put(
-			KV_KEYS.catalog,
-			JSON.stringify({ current: true }),
+	it('preserves legacy axis filters and values from the registry', async () => {
+		const axis = testAxisRegistry.MONO;
+		await testEnv.REGISTRY.put(
+			`snapshots/${'1'.repeat(40)}/api/axes.json`,
+			JSON.stringify({
+				CTRS: { ...axis, precision: 0 },
+				CRSV: { ...axis, name: 'Cursive' },
+				opsz: { ...axis, min: 1 },
+			}),
 		);
-		await testEnv.METADATA.put(
-			KV_KEYS.publishedPackages,
-			JSON.stringify({ abel: { static: '5.0.0' } }),
-		);
-		const ctrl = createScheduledController({
-			cron: '0 */3 * * *',
-			scheduledTime: new Date('2026-03-22T00:00:00.000Z'),
-		});
-		const ctx = createExecutionContext();
-		await worker.scheduled(ctrl, testEnv, ctx);
-		await waitOnExecutionContext(ctx);
-
-		expect(await testEnv.METADATA.get(KV_KEYS.catalog, 'json')).toEqual({
-			current: true,
-		});
 		expect(
-			await testEnv.METADATA.get(KV_KEYS.publishedPackages, 'json'),
-		).toEqual({ abel: { static: '5.0.0' } });
-		expect(
-			await testEnv.METADATA.get(KV_KEYS.axisRegistry, 'json'),
-		).toMatchSnapshot();
+			(
+				await jsonSnapshot(
+					'https://fontsource.test/v1/axis-registry?name=On&tag=opsz,ctrs',
+				)
+			).body,
+		).toEqual({
+			CTRS: axis,
+			CRSV: { ...axis, name: 'On' },
+			opsz: { ...axis, min: 5 },
+		});
 	});
 
 	it('lists all variable fonts', async () => {

@@ -37,9 +37,6 @@ export default defineConfig({
 		},
 		triggers: [
 			triggers.scheduled({
-				schedule: '0 */3 * * *',
-			}),
-			triggers.scheduled({
 				schedule: '15 0 * * *',
 			}),
 			triggers.queue({

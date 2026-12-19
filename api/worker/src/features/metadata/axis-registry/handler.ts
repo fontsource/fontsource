@@ -1,9 +1,13 @@
+import {
+	publicAxes,
+	RegistryAxesSchema,
+} from '@fontsource-utils/registry/views';
 import type { Context } from 'hono';
 
 import type { AppEnv } from '../../../env.ts';
 import { AxisRegistryQuerySchema } from '../../../schemas/metadata.ts';
 import { badRequest, notFound } from '../../../utils/errors.ts';
-import { getAxisRegistry } from '../store.ts';
+import { readRegistryView } from '../../registry/views.ts';
 
 const queryKeys = AxisRegistryQuerySchema.keyof().array();
 const splitValues = (values: string[] = []) =>
@@ -22,11 +26,12 @@ export const listAxisRegistry = async (
 	const tagQueries = splitValues(queries.tag);
 	const nameQueries = splitValues(queries.name);
 
-	if (tagQueries.length === 0 && nameQueries.length === 0) {
-		return c.json(await getAxisRegistry(c), 200);
+	const registry = publicAxes(
+		await readRegistryView(c.env.REGISTRY, 'axes.json', RegistryAxesSchema),
+	);
+	if (!tagQueries.length && !nameQueries.length) {
+		return c.json(registry, 200);
 	}
-
-	const registry = await getAxisRegistry(c);
 	const tagFilter = new Set(tagQueries.map((query) => query.toUpperCase()));
 	const nameFilter = new Set(nameQueries.map((query) => query.toLowerCase()));
 	const filtered = Object.fromEntries(

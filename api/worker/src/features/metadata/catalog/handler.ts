@@ -14,6 +14,7 @@ import {
 	getFontById,
 	getFontIndex,
 	getFontlist,
+	getPublishedFont,
 	getPublishedVersions,
 } from '../store.ts';
 
@@ -65,16 +66,19 @@ export const getFont = async (
 	c: Context<AppEnv>,
 	id: string,
 ): Promise<Response> => {
-	const font = await getFontById(c, id);
+	const font = await getPublishedFont(c, id);
 	if (!font) {
 		throw notFound('Not Found. Font does not exist.');
 	}
 
 	const lastModified = toHttpDate(font.lastModified);
+	const legacy = await getFontById(c, id);
 	// A v6 static release does not supply URLs for a legacy variable sibling.
-	const version = sortPublishedVersionsDesc(
-		await getPublishedVersions(id, false),
-	).find((value) => /^5\.\d+\.\d+$/.test(value));
+	const version =
+		legacy &&
+		sortPublishedVersionsDesc(await getPublishedVersions(id, false)).find(
+			(value) => /^5\.\d+\.\d+$/.test(value),
+		);
 	const published = version
 		? {
 				version,
@@ -83,7 +87,7 @@ export const getFont = async (
 		: undefined;
 
 	return c.json(
-		buildFontDetail(font, published),
+		buildFontDetail(font, legacy, published),
 		200,
 		lastModified ? { 'Last-Modified': lastModified } : {},
 	);

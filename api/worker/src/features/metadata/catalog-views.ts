@@ -10,7 +10,6 @@ import type {
 	FontFilterQueryKey,
 	FontListItem,
 	FontListQueryKey,
-	VariableCatalog,
 } from '../../schemas/metadata.ts';
 
 const buildFontListItem = (metadata: SourceFontMetadata): FontListItem => ({
@@ -29,7 +28,8 @@ const buildFontListItem = (metadata: SourceFontMetadata): FontListItem => ({
 
 /** Builds the full font detail response, including its nested variant map. */
 export const buildFontDetail = (
-	metadata: SourceFontMetadata,
+	font: SourceFontMetadata,
+	metadata: SourceFontMetadata = font,
 	published?: { version: string; files: ReadonlySet<string> },
 ): FontDetail => {
 	const variants: FontDetail['variants'] = {};
@@ -69,10 +69,10 @@ export const buildFontDetail = (
 	}
 
 	return {
-		...buildFontListItem(metadata),
-		version: metadata.version,
-		source: metadata.source,
-		...(metadata.npmVersion ? { npmVersion: metadata.npmVersion } : {}),
+		...buildFontListItem(font),
+		version: font.version,
+		source: font.source,
+		...(font.npmVersion ? { npmVersion: font.npmVersion } : {}),
 		unicodeRange: metadata.unicodeRange,
 		variants,
 	};
@@ -131,16 +131,3 @@ export const buildFontlist = (
 
 	return list;
 };
-
-/** Filters the catalog down to variable-only families with their axis definitions. */
-export const buildVariableIndex = (catalog: FontCatalog): VariableCatalog =>
-	Object.values(catalog).reduce<VariableCatalog>((accumulator, metadata) => {
-		if (metadata.variable) {
-			accumulator[metadata.id] = {
-				family: metadata.family,
-				axes: metadata.variable,
-			};
-		}
-
-		return accumulator;
-	}, {});

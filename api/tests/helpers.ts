@@ -1,3 +1,5 @@
+import { sha256 } from '@fontsource-utils/registry/content';
+
 import {
 	publishedFamilies,
 	publishedPackages,
@@ -19,7 +21,6 @@ import {
 	getBuildKey,
 } from '../shared/build.ts';
 import { KV_KEYS } from '../worker/src/constants.ts';
-import { clearMetadataCachesForTest } from '../worker/src/features/metadata/store.ts';
 import worker from '../worker/src/index.ts';
 import { testAxisRegistry, testCatalog } from './fixtures/metadata.ts';
 
@@ -60,7 +61,6 @@ export const textSnapshot = async (input: string | Request) => {
 
 export const setupWorkerTest = async (): Promise<void> => {
 	await reset();
-	clearMetadataCachesForTest();
 	installArtifactBuilderMock(testEnv);
 	await applyD1Migrations(
 		testEnv.STATS,
@@ -112,6 +112,18 @@ const serializeHeaders = (response: Response): Record<string, string> => {
 	return result;
 };
 
+export async function seedCatalog(data: typeof testCatalog) {
+	const body = JSON.stringify(data);
+	const catalog = sha256(body);
+	await testEnv.REGISTRY.put(`views/sha256/${catalog}`, body);
+	await testEnv.METADATA.put(
+		KV_KEYS.publishedPackages,
+		JSON.stringify(publishedPackages),
+		{ metadata: { catalog } },
+	);
+	await testEnv.METADATA.put(KV_KEYS.catalog, body);
+}
+
 const seedMetadata = async (env: Env): Promise<void> => {
 	const revision = '1'.repeat(40);
 	await env.REGISTRY.put(
@@ -122,13 +134,9 @@ const seedMetadata = async (env: Env): Promise<void> => {
 		`snapshots/${revision}/api/families.json`,
 		JSON.stringify(publishedFamilies),
 	);
-	await env.METADATA.put(
-		KV_KEYS.publishedPackages,
-		JSON.stringify(publishedPackages),
-	);
-	await env.METADATA.put(KV_KEYS.catalog, JSON.stringify(testCatalog));
-	await env.METADATA.put(
-		KV_KEYS.axisRegistry,
+	await seedCatalog(testCatalog);
+	await env.REGISTRY.put(
+		`snapshots/${revision}/api/axes.json`,
 		JSON.stringify(testAxisRegistry),
 	);
 };

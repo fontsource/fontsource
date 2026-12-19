@@ -415,16 +415,3 @@ exports[`metadata routes > only advertises published WOFF2 variants, without emp
   ],
 }
 `;
-
-exports[`metadata routes > refreshes axes without replacing catalog updates 1`] = `
-{
-  "MONO": {
-    "default": 0,
-    "description": "Monospace axis",
-    "max": 1,
-    "min": 0,
-    "name": "Monospace",
-    "precision": 1,
-  },
-}
-`;
