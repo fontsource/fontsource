@@ -114,31 +114,43 @@ export async function buildArtifacts(
 					}
 					const plan = planFamily(family, snapshot.subsets, kind);
 					const compilation = compilationIdentity(compiler, plan);
+					const buildError = (cause: unknown) =>
+						new FamilyArtifactError(`${id}: ${kind} build failed: ${cause}`, {
+							cause,
+						});
+					// Concurrent misses in a single package share one source build.
+					let compiled: ReturnType<typeof compileFamily> | undefined;
+					const compile = () => {
+						compiled ??= snapshot
+							.loadSources(plan.targets)
+							.then((sources) => compileFamily(getContext(), plan, sources))
+							.catch((cause: unknown) => {
+								throw buildError(cause);
+							});
+						return compiled;
+					};
 					const reused = repair
 						? undefined
-						: await storage?.reuse(previous?.[id], id, kind, compilation);
+						: await storage?.reuse(
+								previous?.[id],
+								id,
+								kind,
+								compilation,
+								compile,
+							);
+					const result = reused?.prior ?? (await compile());
 					let output: ReturnType<typeof preparedOutput>;
 					try {
-						const result =
-							reused?.prior ??
-							(await compileFamily(
-								getContext(),
-								plan,
-								await snapshot.loadSources(plan.targets),
-							));
 						output = preparedOutput(family, kind, artifact, result);
 					} catch (cause) {
-						throw new FamilyArtifactError(
-							`${id}: ${kind} build failed: ${cause}`,
-							{ cause },
-						);
+						throw buildError(cause);
 					}
 					if (storage) {
 						await storage.upload(output, compilation, reused);
 					} else if (local) {
 						await writeLocal(options.out, output);
 					}
-					stats[reused ? 'reused' : 'compiled']++;
+					stats[compiled ? 'compiled' : 'reused']++;
 					completed.push(output.manifest);
 				}
 				pointers[id] = artifact;
