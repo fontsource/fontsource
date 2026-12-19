@@ -17,10 +17,10 @@ import { toResponseBody } from '../../../../shared/response.ts';
 import {
 	fetchPackageAssetBytes,
 	fetchPackageFileList,
-	fetchPackageOutput,
 } from '../../../../shared/upstream.ts';
 import type { AppEnv } from '../../env.ts';
 import { notFound } from '../../utils/errors.ts';
+import { fetchPackageOutput } from '../metadata/packages/output.ts';
 import { getFontById, getPublishedPackages } from '../metadata/store.ts';
 import { readRegistryView } from '../registry/views.ts';
 import {
@@ -207,8 +207,8 @@ export const getFontOpenGraphImage = async (
 		return null;
 	};
 	const [staticOutput, variableOutput] = await Promise.all([
-		fetchPackageOutput(id, versions.static, false).catch(failed),
-		fetchPackageOutput(id, versions.variable, true).catch(failed),
+		fetchPackageOutput(c, id, versions.static, false).catch(failed),
+		fetchPackageOutput(c, id, versions.variable, true).catch(failed),
 	]);
 	const preview = versions.static ? staticOutput : variableOutput;
 	const metadata = openGraphMetadata(

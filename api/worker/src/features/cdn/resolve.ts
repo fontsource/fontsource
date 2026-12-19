@@ -5,7 +5,6 @@ import type {
 import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
 import type { Context } from 'hono';
 
-import { fetchPackageOutput } from '../../../../shared/upstream.ts';
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { notFound } from '../../utils/errors.ts';
@@ -14,6 +13,7 @@ import {
 	type ParsedFontTag,
 	resolveVersionTag,
 } from '../font-tag.ts';
+import { fetchPackageOutput } from '../metadata/packages/output.ts';
 import {
 	getFontById,
 	getPublishedPackages,
@@ -65,7 +65,7 @@ export const resolveFontRequest = async (
 		}
 	}
 	const tag = { ...parsedTag, requestedVersion: parsedTag.version, version };
-	const manifest = await fetchPackageOutput(tag.id, version, tag.isVariable);
+	const manifest = await fetchPackageOutput(c, tag.id, version, tag.isVariable);
 	if (manifest) {
 		return { tag, manifest };
 	}

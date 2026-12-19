@@ -9,6 +9,7 @@ import {
 } from './fixtures/publication.ts';
 import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
 import { mockUpstreamResponses } from './network.ts';
+import { seedView } from './package-view.ts';
 
 const packageMetadata = {
 	schemaVersion: 1,
@@ -25,19 +26,62 @@ const packageMetadata = {
 beforeEach(setupWorkerTest);
 
 it('serves promoted versions and exact outputs independently of catalog membership', async () => {
-	mockUpstreamResponses({
-		[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/manifest.json`]:
-			Response.json(packageManifest),
-		[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/metadata.json`]:
-			Response.json(packageMetadata),
-	});
-	const output = await jsonSnapshot(
-		'https://fontsource.test/v1/packages/new-math/static/6.0.0',
+	mockUpstreamResponses(
+		await seedView(
+			'new-math',
+			'6.0.0',
+			false,
+			packageManifest,
+			packageMetadata,
+		),
 	);
+	const url = 'https://fontsource.test/v1/packages/new-math/static/6.0.0';
+	const summary = (await testEnv.FONTS.list({ prefix: 'package-views/' }))
+		.objects[0].key;
+	const body = await (await testEnv.FONTS.get(summary))?.text();
+	if (!body) {
+		throw new Error('Missing test summary');
+	}
+	await testEnv.FONTS.put(summary, `${body} `);
+	expect((await jsonSnapshot(url)).status).toBe(502);
+	await testEnv.FONTS.put(summary, body);
+	const output = await jsonSnapshot(url);
 	expect({
 		packages: await jsonSnapshot('https://fontsource.test/v1/packages'),
 		output,
 	}).toMatchSnapshot();
+});
+
+it('reads explicitly exported historical v6 documents but never falls back from a broken pin', async () => {
+	const name = '@fontsource/new-math';
+	const version = '6.0.0-rc.1';
+	const base = `${UPSTREAM_URLS.jsdelivrNpm}/${name}@${version}`;
+	const url = `https://fontsource.test/v1/packages/new-math/static/${version}`;
+	function mock(pin: Record<string, string>) {
+		mockUpstreamResponses({
+			[`${UPSTREAM_URLS.npmRegistry}/${name}/${version}`]: Response.json({
+				name,
+				version,
+				...pin,
+				exports: {
+					'./metadata.json': './metadata.json',
+					'./manifest.json': './manifest.json',
+				},
+			}),
+			[`${base}/metadata.json`]: Response.json(packageMetadata),
+			[`${base}/manifest.json`]: Response.json(packageManifest),
+		});
+	}
+	mock({ fontsource: 'a'.repeat(64) });
+	expect((await jsonSnapshot(url)).status).toBe(502);
+	mock({});
+	expect((await jsonSnapshot(url)).body).toEqual({
+		id: 'new-math',
+		kind: 'static',
+		version,
+		metadata: packageMetadata,
+		manifest: packageManifest,
+	});
 });
 
 it('verifies an exact candidate without promoting it', async () => {
@@ -46,15 +90,14 @@ it('verifies an exact candidate without promoting it', async () => {
 		KV_KEYS.publishedPackages,
 		JSON.stringify(previous),
 	);
-	const base = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0-rc.0`;
+
 	const metadata = {
 		...packageMetadata,
 		attribution: 'New Math Authors',
 	};
-	mockUpstreamResponses({
-		[`${base}/manifest.json`]: Response.json(packageManifest),
-		[`${base}/metadata.json`]: Response.json(metadata),
-	});
+	mockUpstreamResponses(
+		await seedView('new-math', '6.0.0-rc.0', false, packageManifest, metadata),
+	);
 	const { response, settle } = await dispatch(
 		'https://fontsource.test/v1/packages/new-math/static/6.0.0-rc.0',
 	);
@@ -104,12 +147,9 @@ it.each([
 	{ ...packageMetadata, variable: true },
 	{ ...packageMetadata, defaultSubset: 'latin' },
 ])('rejects inconsistent package metadata %j', async (metadata) => {
-	mockUpstreamResponses({
-		[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/manifest.json`]:
-			Response.json(packageManifest),
-		[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/metadata.json`]:
-			Response.json(metadata),
-	});
+	mockUpstreamResponses(
+		await seedView('new-math', '6.0.0', false, packageManifest, metadata),
+	);
 	const { response, settle } = await dispatch(
 		'https://fontsource.test/v1/packages/new-math/static/6.0.0',
 	);

@@ -11,7 +11,7 @@ import type {
 } from '../../../schemas/metadata.ts';
 import { readRegistryView } from '../../registry/views.ts';
 import { getFontIndex, getPublishedPackages } from '../store.ts';
-import { readPackageMetadata } from './output.ts';
+import { readSummary } from './output.ts';
 
 /** Resolve only promoted packages, preserving the existing variable preference. */
 export const resolveFontPackages = async (
@@ -44,8 +44,8 @@ export const resolveFontPackages = async (
 		let family: string | undefined;
 		if (hasPackageManifest(version)) {
 			family = (
-				await readPackageMetadata(id, version, variable).catch(() => undefined)
-			)?.family;
+				await readSummary(c, id, version, variable).catch(() => undefined)
+			)?.metadata.family;
 		} else {
 			legacy ??= getFontIndex(c);
 			family =

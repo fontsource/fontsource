@@ -2,9 +2,9 @@ import { packageAxes } from '@fontsource-utils/registry/published-packages';
 import type { Context } from 'hono';
 
 import axisRegistry from '../../../../../../registry/data/axes.json';
-import { fetchPackageOutput } from '../../../../../shared/upstream.ts';
 import type { AppEnv } from '../../../env.ts';
 import { badGateway } from '../../../utils/errors.ts';
+import { fetchPackageOutput } from '../packages/output.ts';
 import { getPublishedPackages, getVariableCatalog } from '../store.ts';
 import { readLegacyVariablePackage } from './legacy.ts';
 
@@ -23,7 +23,7 @@ export const getVariableFont = async (
 	id: string,
 ): Promise<Response> => {
 	const version = (await getPublishedPackages(c))[id]?.variable;
-	const manifest = await fetchPackageOutput(id, version, true);
+	const manifest = await fetchPackageOutput(c, id, version, true);
 	if (!manifest) {
 		const item = (await getVariableCatalog(c))[id];
 		return c.json(item ?? (await readLegacyVariablePackage(id, version)), 200);
