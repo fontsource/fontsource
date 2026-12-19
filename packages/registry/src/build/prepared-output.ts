@@ -2,7 +2,14 @@ import type { FontBuildResult } from '@fontsource-utils/core';
 import { renderCSSAssets } from '@fontsource-utils/core/css';
 
 import { compareStrings, sha256 } from '../content.ts';
-import { packageOutput } from '../formats/package-output.ts';
+import {
+	describePackage,
+	type PackageMetadata,
+} from '../formats/package-metadata.ts';
+import {
+	type PackageOutputManifest,
+	packageOutput,
+} from '../formats/package-output.ts';
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
@@ -14,6 +21,21 @@ import { withLegacyImports } from './v5-imports.ts';
 export const PROFILE = 'web-1';
 export const artifactJson = (value: PreparedArtifact) =>
 	`${JSON.stringify(value, null, 2)}\n`;
+
+// The descriptor pins this small view. Its digest also binds the exact ordered
+// faces and CSS mappings without copying the full prepared artifact into npm.
+export function packageView(
+	metadata: PackageMetadata,
+	manifest: PackageOutputManifest,
+	artifact?: string,
+) {
+	const body = JSON.stringify({
+		artifact,
+		metadata,
+		manifestHash: sha256(JSON.stringify(manifest)),
+	});
+	return { body, hash: sha256(body) };
+}
 
 export function preparedOutput(
 	family: BuildInputs['families'][number],
@@ -53,5 +75,10 @@ export function preparedOutput(
 			})),
 		].sort((a, b) => compareStrings(a.path, b.path)),
 	});
-	return { assets, manifest };
+	const view = packageView(
+		describePackage(family, manifest.manifest),
+		manifest.manifest,
+		artifact,
+	);
+	return { assets, manifest, view };
 }
