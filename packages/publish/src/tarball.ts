@@ -38,7 +38,7 @@ const Ready = z.strictObject({
 	destination: z
 		.string()
 		.regex(
-			/^fonts\/(?:[a-z-]+|(?:google|google-icons|fontsource)\/(?:static|variable))\/[a-z0-9-]+$/,
+			/^fonts\/(?:google|google-icons|fontsource)\/(?:static|variable)\/[a-z0-9-]+$/,
 		),
 	version: z
 		.string()
