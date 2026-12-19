@@ -198,6 +198,8 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		vi.stubEnv('REGISTRY_R2_SECRET_ACCESS_KEY', 'test');
 		let revision = snapshot.revision;
 		let unavailableSubset = false;
+		let readFailure: { key: string; status: number } | undefined;
+		let downloads = 0;
 		const timeout = new DOMException('Request timed out', 'TimeoutError');
 		vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
 			const url = new URL(input instanceof Request ? input.url : String(input));
@@ -224,7 +226,7 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 				);
 			}
 			if (revision !== snapshot.revision) {
-				throw new Error('Unexpected source download');
+				downloads++;
 			}
 			return new Response(new Uint8Array(source));
 		});
@@ -241,6 +243,13 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			async (command: unknown) => {
 				if (command instanceof GetObjectCommand) {
 					const key = command.input.Key ?? '';
+					if (readFailure?.key === key) {
+						throw new S3ServiceException({
+							name: 'R2 error',
+							$fault: readFailure.status === 403 ? 'client' : 'server',
+							$metadata: { httpStatusCode: readFailure.status, attempts: 10 },
+						});
+					}
 					if (key === 'current.json') {
 						return {
 							Body: {
@@ -353,6 +362,12 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 			code: 'ENOENT',
 		});
 		bodies.set(key, original);
+		readFailure = { key, status: 403 };
+		await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
+			`Unable to read ${key}`,
+		);
+		expect(downloads).toBe(0);
+		readFailure = undefined;
 		const [updated] = await buildArtifacts(['abel'], incremental, stats);
 		expect(stats).toEqual({ compiled: 1, complete: 1, reused: 1, failed: 0 });
 		expect(updated.artifact).not.toBe(first.artifact);
@@ -362,6 +377,27 @@ it('builds verified web artifacts offline, reuses them, and rejects corrupted ca
 		expect(
 			updated.files.find((file) => file.path === 'index.css')?.sha256,
 		).not.toBe(first.files.find((file) => file.path === 'index.css')?.sha256);
+		expect(downloads).toBe(0);
+		const destination = `prepared/abel/static/${updated.artifact}`;
+		const target = `${destination}/${font.path}`;
+		for (const failedKey of [key, marker]) {
+			objects.delete(`${destination}/manifest.json`);
+			objects.delete(target);
+			bodies.delete(target);
+			await rm(incremental.stage);
+			readFailure = { key: failedKey, status: 500 };
+			const recovered = buildStats();
+			const [rebuilt] = await buildArtifacts(['abel'], incremental, recovered);
+			expect(rebuilt).toEqual(updated);
+			expect(bodies.get(target)).toEqual(original);
+			expect(uploaded.at(-1)).toBe(`${destination}/manifest.json`);
+			expect(recovered.compiled).toBe(1);
+			expect(JSON.parse(await readFile(incremental.stage, 'utf8'))).toEqual({
+				abel: updated.artifact,
+			});
+		}
+		expect(downloads).toBe(2);
+		readFailure = undefined;
 		revision = snapshot.revision;
 		const [file] = first.files;
 		objects.set(`prepared/abel/static/${first.artifact}/${file.path}`, {

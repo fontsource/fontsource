@@ -1,4 +1,6 @@
-import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { GetObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
+import type { FontBuildResult } from '@fontsource-utils/core';
+import { consola } from 'consola';
 
 import { artifactJson, type preparedOutput } from '../build/prepared-output.ts';
 import { forEachConcurrent } from '../concurrency.ts';
@@ -24,11 +26,38 @@ export async function baseline(revision: string) {
 	return readBaseline(revision, await readCurrentSnapshot());
 }
 
+// Only the previous compilation is optional. The SDK has already retried
+// this GET; don't retry writes or treat invalid bytes as a cache miss.
+async function readPrevious(key: string) {
+	try {
+		const { Body } = await client.send(
+			new GetObjectCommand({ Bucket: ARTIFACTS, Key: key }),
+		);
+		if (!Body) {
+			throw new Error('Missing response body');
+		}
+		return await Body.transformToByteArray();
+	} catch (cause) {
+		const status =
+			cause instanceof S3ServiceException
+				? cause.$metadata.httpStatusCode
+				: undefined;
+		if (status && [500, 502, 503, 504].includes(status)) {
+			consola.warn(
+				`R2 GET ${key} returned ${status}; recompiling from pinned sources`,
+			);
+			return undefined;
+		}
+		throw new Error(`Unable to read ${key}`, { cause });
+	}
+}
+
 export async function reuse(
 	artifact: string | undefined,
 	id: string,
 	kind: PreparedArtifact['kind'],
 	compilation: string,
+	compile: () => Promise<Pick<FontBuildResult, 'fonts'>>,
 ) {
 	if (!artifact) {
 		return;
@@ -40,16 +69,10 @@ export async function reuse(
 	if (marker?.Metadata?.compilation !== compilation) {
 		return;
 	}
-	const get = async (Key: string) => {
-		const { Body } = await client.send(
-			new GetObjectCommand({ Bucket: ARTIFACTS, Key }),
-		);
-		if (!Body) {
-			throw new Error(`Missing ${Key}`);
-		}
-		return Body.transformToByteArray();
-	};
-	const bytes = await get(key);
+	const bytes = await readPrevious(key);
+	if (!bytes) {
+		return;
+	}
 	if (sha256(bytes) !== marker.Metadata.sha256) {
 		throw new ImmutableConflict(`Corrupt ${key}`);
 	}
@@ -68,8 +91,15 @@ export async function reuse(
 	return {
 		prior,
 		async read(file: PreparedArtifact['files'][number]) {
-			const bytes = await get(`${prefix}/${file.path}`);
-			if (bytes.byteLength !== file.size || sha256(bytes) !== file.sha256) {
+			const bytes =
+				(await readPrevious(`${prefix}/${file.path}`)) ??
+				(await compile()).fonts.find((font) => font.filename === file.path)
+					?.content;
+			if (
+				!bytes ||
+				bytes.byteLength !== file.size ||
+				sha256(bytes) !== file.sha256
+			) {
 				throw new ImmutableConflict(
 					`${id}: artifact integrity mismatch for ${file.path}`,
 				);
