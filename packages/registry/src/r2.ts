@@ -96,6 +96,22 @@ export async function readCurrentSnapshot() {
 	};
 }
 
+export async function readArtifact(Key: string, expected?: string) {
+	const { Body, Metadata } = await client.send(
+		new GetObjectCommand({ Bucket: ARTIFACTS, Key }),
+	);
+	const bytes = await Body?.transformToByteArray();
+	if (
+		!bytes ||
+		!Metadata?.sha256 ||
+		sha256(bytes) !== Metadata.sha256 ||
+		(expected && expected !== Metadata.sha256)
+	) {
+		throw new ImmutableConflict(`Corrupt ${Key}`);
+	}
+	return JSON.parse(Buffer.from(bytes).toString()) as unknown;
+}
+
 export async function readPreparedCatalog(revision: string) {
 	const key = `snapshots/${revision}/artifacts.json`;
 	const { Body, Metadata } = await client.send(

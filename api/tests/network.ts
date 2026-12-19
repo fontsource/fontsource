@@ -9,12 +9,7 @@ import {
 	staticWoffBytes,
 	variableWoff2Bytes,
 } from './fixtures/fonts.ts';
-import {
-	scheduledAxisRegistry,
-	scheduledCatalog,
-	testVersions,
-} from './fixtures/metadata.ts';
-import { publishedPackages } from './fixtures/publication.ts';
+import { testVersions } from './fixtures/metadata.ts';
 import { publishedFiles } from './fixtures/published-files.ts';
 
 export const toResponse = (body: string | Uint8Array<ArrayBufferLike>) =>
@@ -80,9 +75,6 @@ const unexpectedRequests: string[] = [];
 const handlerErrors: Error[] = [];
 
 const handlers = [
-	http.get(UPSTREAM_URLS.publishedPackages, () =>
-		HttpResponse.json(publishedPackages),
-	),
 	http.get(`${UPSTREAM_URLS.npmRegistry}/*`, ({ request }) => {
 		const packageName = decodeURIComponent(
 			request.url.slice(`${UPSTREAM_URLS.npmRegistry}/`.length),
@@ -164,10 +156,6 @@ const handlers = [
 			request.url.endsWith('/LICENSE')
 				? HttpResponse.text('Example License')
 				: toResponse(variableWoff2Bytes),
-	),
-	http.get(UPSTREAM_URLS.catalog, () => HttpResponse.json(scheduledCatalog)),
-	http.get(UPSTREAM_URLS.axisRegistry, () =>
-		HttpResponse.json(scheduledAxisRegistry),
 	),
 	http.all('*', ({ request }) => {
 		const url = new URL(request.url);

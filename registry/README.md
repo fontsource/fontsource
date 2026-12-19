@@ -94,15 +94,36 @@ family pointers for pre-migration snapshots.
 
 Font-files dispatches `font-files` for source changes and `search` for index
 changes. These are wakeups, not
-publication evidence. Search uses `metadata/published.json` per scope, legacy
-catalog fields for v5, verified exact outputs for v6 and the selected registry
-for discovery facets. A legacy-only family can still be installed without
-originals. The workflow verifies the package outputs and prepares search records
-before promoting the snapshot. It checks the live revision before refreshing API
-metadata, replacing Algolia records and invalidating cached searches. These are separate
-writes: rerun `search` after a partial refresh or rollback. For a read-only
-comparison, `pnpm --silent --dir packages/registry run search /path/to/font-files/metadata > records.json`
-reads public stats and any exact v6 outputs but does not publish.
+publication evidence. Only confirmed scopes in `metadata/published.json` enter
+the API catalog and search. CI uses exact v6 outputs and their pinned prepared
+artifacts, not the latest source family. Search can apply current discovery labels.
+The primary package is static if available. Historical provider versions and v5
+variant ranges stay frozen; for new families the version describes the pinned
+preview source (empty if unknown) and ranges combine faces by subset.
+
+Keep the API METADATA key `catalog` frozen. To recover it, extract the exact
+bytes with `git show a28051ce770906e5d1db643df31be8782c883c78:metadata/fontsource.json > legacy.json`
+in font-files, check the SHA-256 against catalog.yml and restore those bytes.
+For a read-only search comparison, place that file beside `published.json` and
+run `pnpm --silent --dir packages/registry run search /path/to/directory > records.json`.
+
+Catalog Update stages the immutable catalog in registry R2 before promotion.
+After checking the live revision, it selects the versions and catalog digest
+together in the value and metadata of `published_packages`. Older Workers
+can read just the versions. Only the original v5 selection can bootstrap without
+a digest. Verify the new reader and a successful refresh before advancing v6
+versions. Keep prior objects for rollback. Algolia replacement and cache
+invalidation are separate writes: rerun `search` after a partial refresh or
+after reverting confirmed evidence. Never roll back just the KV value.
+
+The last step commits readable snapshots to `font-files/metadata/api/` only
+when they change. `fonts.json` includes the v5 ranges used by detail requests,
+`variable.json` contains the variable index, and `axis-registry.json` includes
+the v1 compatibility values. No download counts, ranking or run timestamps are
+stored. Compare any two commits with `git diff <before> <after> -- metadata/api`.
+These files are outputs only: they do not trigger a sync. Confirmation still
+owns `metadata/published.json` and `FONTLIST.json`. If the push loses a race,
+run a new update against current main rather than forcing the snapshot.
 
 ## Web package behavior
 

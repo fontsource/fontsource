@@ -1,11 +1,8 @@
-import { packageAxes } from '@fontsource-utils/registry/published-packages';
 import type { Context } from 'hono';
 
-import axisRegistry from '../../../../../../registry/data/axes.json';
 import type { AppEnv } from '../../../env.ts';
-import { badGateway } from '../../../utils/errors.ts';
-import { fetchPackageOutput } from '../packages/output.ts';
-import { getPublishedPackages, getVariableCatalog } from '../store.ts';
+import { notFound } from '../../../utils/errors.ts';
+import { getVariableCatalog, readPublication } from '../store.ts';
 import { readLegacyVariablePackage } from './legacy.ts';
 
 /**
@@ -22,16 +19,17 @@ export const getVariableFont = async (
 	c: Context<AppEnv>,
 	id: string,
 ): Promise<Response> => {
-	const version = (await getPublishedPackages(c))[id]?.variable;
-	const manifest = await fetchPackageOutput(c, id, version, true);
-	if (!manifest) {
-		const item = (await getVariableCatalog(c))[id];
-		return c.json(item ?? (await readLegacyVariablePackage(id, version)), 200);
+	const selection = await readPublication(c.env);
+	const item = (await getVariableCatalog(c, selection))[id];
+	if (item) {
+		return c.json(item, 200);
 	}
-
-	const axes = packageAxes(manifest, axisRegistry);
-	if (!Object.keys(axes).length) {
-		throw badGateway('Bad Gateway. Variable package has no axes.');
+	// Before the first CI projection, nine community families lack axes.
+	if (!selection.catalog) {
+		return c.json(
+			await readLegacyVariablePackage(id, selection.packages[id]?.variable),
+			200,
+		);
 	}
-	return c.json({ family: manifest.family, axes }, 200);
+	throw notFound(`Not Found. Variable metadata for ${id} not found.`);
 };

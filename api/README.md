@@ -6,11 +6,11 @@ This is the current Fontsource API built on Cloudflare Workers. It serves font m
 
 | Cloudflare service | What it does here |
 | --- | --- |
-| Workers | Handles API requests, scheduled refreshes, and queue messages. |
+| Workers | Handles API requests, scheduled download statistics, and queue messages. |
 | Workers Cache | Keeps cacheable responses close to callers. |
-| KV (`METADATA`) | Stores the font catalog, axis registry, and public metadata. |
+| KV (`METADATA`) | Stores the confirmed package selection and frozen v5 compatibility data. |
 | R2 (`FONTS`) | Stores generated font files and package archives. |
-| R2 (`REGISTRY`) | Stores registry snapshots and original source fonts. |
+| R2 (`REGISTRY`) | Stores registry snapshots, published catalogs and original source fonts. |
 | D1 (`STATS`) | Stores incremental npm and jsDelivr download history. |
 | Queues (`STATS_QUEUE`) | Spreads stats refreshes across small, retryable package jobs. |
 | Durable Objects (`ARTIFACT_BUILDER`) | Coordinates package builds so the same artifact is not built twice. |
@@ -52,8 +52,8 @@ Original v6 descriptors explicitly exporting both JSON files use those exact
 files only when no registry pin exists. Version 5 keeps its existing catalog path. A missing, invalid, or unavailable V6
 manifest fails explicitly rather than falling back to guessed outputs. Pinned
 binary objects already in R2 keep their existing fast path and cache behavior.
-For a promoted v6 variable package, `/v1/variable/:id` reads the axes from all
-bundles of that exact manifest, preferring upright defaults when styles differ.
+Catalog Update derives variable axes from all bundles of the promoted manifest,
+preferring upright defaults when styles differ. List and detail use that same selection.
 The API and website use the same checked-in axis registry for step sizes. Open Graph names and weight labels use
 promoted manifests when available; specimen text and licensing come from the registry.
 
@@ -71,6 +71,8 @@ pointers. Exact artifact URLs remain independent of current discovery.
 Deploy the compatible reader before enabling catalog promotion.
 
 ### Published packages
+
+[Catalog Update](../registry/README.md) is the sole metadata writer. The Worker reads the catalog digest and versions together from `published_packages`, and verifies the selected R2 object before caching it. The v1 axis endpoint reads the selected registry snapshot with historical overrides. Missing data is an error, not a reason to fetch a different catalog from GitHub.
 
 `GET /v1/packages` lists verified static and variable versions independently.
 `GET /v1/packages/:id/:kind/:version` checks the immutable registry summary against

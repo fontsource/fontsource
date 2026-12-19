@@ -19,12 +19,6 @@ export class UpstreamNotFoundError extends Error {
  * Canonical upstream endpoints for metadata, package files, and public CDN URLs.
  */
 export const UPSTREAM_URLS = {
-	publishedPackages:
-		'https://raw.githubusercontent.com/fontsource/font-files/main/metadata/published.json',
-	catalog:
-		'https://raw.githubusercontent.com/fontsource/font-files/main/metadata/fontsource.json',
-	axisRegistry:
-		'https://raw.githubusercontent.com/fontsource/font-files/main/metadata/axis-registry.json',
 	npmDownloads: 'https://api.npmjs.org/downloads/range',
 	npmDownloadsPoint: 'https://api.npmjs.org/downloads/point',
 	npmRegistry: 'https://registry.npmjs.org',

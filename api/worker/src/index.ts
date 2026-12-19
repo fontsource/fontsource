@@ -2,9 +2,8 @@ import { app } from './app.ts';
 
 export { ArtifactBuilder } from './container/binding.ts';
 
-import { METADATA_CRON, STATS_CRON } from './constants.ts';
+import { STATS_CRON } from './constants.ts';
 import { parseEnv } from './env.ts';
-import { refreshAxisRegistry } from './features/metadata/refresh.ts';
 import {
 	consumeStatsQueue,
 	type StatsQueueMessage,
@@ -14,8 +13,7 @@ import {
 /**
  * Worker entrypoint.
  *
- * `fetch` serves the public API/CDN surface, `scheduled` refreshes metadata and
- * enqueues stats packages, and `queue` persists provider data.
+ * `fetch` serves the public API/CDN surface, `scheduled` enqueues stats packages, and `queue` persists provider data.
  */
 const worker = {
 	fetch: async (
@@ -36,13 +34,6 @@ const worker = {
 
 		if (event.cron === STATS_CRON) {
 			await scheduleStatsRefresh(env);
-			return;
-		}
-
-		if (event.cron === METADATA_CRON) {
-			// Catalog Update owns both release indexes. A cached upstream response
-			// must not roll them back after a release.
-			await refreshAxisRegistry(env);
 		}
 	},
 

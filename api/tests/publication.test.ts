@@ -1,7 +1,8 @@
+import { sha256 } from '@fontsource-utils/registry/content';
 import { beforeEach, expect, it } from 'vitest';
 
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
-import { fetchPublishedPackages } from '../worker/src/features/metadata/refresh.ts';
+import { testCatalog } from './fixtures/metadata.ts';
 import {
 	packageManifest,
 	publishedPackages,
@@ -113,32 +114,38 @@ it('verifies an exact candidate without promoting it', async () => {
 	);
 });
 
-it('serves a cold publication index without racing the catalog writer', async () => {
+it('pins the catalog alongside promoted versions and rejects broken selections', async () => {
+	const url = 'https://fontsource.test/v1/packages';
 	await testEnv.METADATA.delete(KV_KEYS.publishedPackages);
-	mockUpstreamResponses({
-		[UPSTREAM_URLS.publishedPackages]: Response.json(publishedPackages),
-	});
-	expect(
-		(await jsonSnapshot('https://fontsource.test/v1/packages')).body,
-	).toEqual(publishedPackages);
-	expect(await testEnv.METADATA.get(KV_KEYS.publishedPackages)).toBeNull();
+	expect((await jsonSnapshot(url)).status).toBe(502);
+	for (const version of ['latest', '6.0.0-rc.0']) {
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({ broken: { static: version } }),
+		);
+		expect((await jsonSnapshot(url)).status).toBe(502);
+	}
+	await testEnv.METADATA.put(
+		KV_KEYS.publishedPackages,
+		JSON.stringify(publishedPackages),
+	);
+	expect((await jsonSnapshot('https://fontsource.test/v1/fonts')).status).toBe(
+		502,
+	);
+	const body = JSON.stringify({ abel: testCatalog.abel });
+	const catalog = sha256(body);
+	await testEnv.METADATA.put(
+		KV_KEYS.publishedPackages,
+		JSON.stringify({ abel: publishedPackages.abel }),
+		{ metadata: { catalog } },
+	);
+	const list = 'https://fontsource.test/fontlist?family';
+	expect((await jsonSnapshot(list)).status).toBe(502);
+	await testEnv.REGISTRY.put(`views/sha256/${catalog}`, `${body} `);
+	expect((await jsonSnapshot(list)).status).toBe(502);
+	await testEnv.REGISTRY.put(`views/sha256/${catalog}`, body);
+	expect((await jsonSnapshot(list)).body).toEqual({ abel: 'Abel' });
 });
-
-it.each(['latest', '6.0.0-rc.0'])(
-	'rejects %s as a promotion and retains the previous index',
-	async (version) => {
-		mockUpstreamResponses({
-			[UPSTREAM_URLS.publishedPackages]: Response.json({
-				broken: { static: version },
-			}),
-		});
-		await expect(fetchPublishedPackages()).rejects.toThrow();
-		expect(
-			await testEnv.METADATA.get(KV_KEYS.publishedPackages, 'json'),
-		).toEqual(publishedPackages);
-	},
-);
-
 it.each([
 	registryMetadata,
 	{ ...packageMetadata, id: 'different' },

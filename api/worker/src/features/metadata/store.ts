@@ -1,34 +1,27 @@
-import type {
-	FontCatalog,
-	SourceFontMetadata,
+import { sha256 } from '@fontsource-utils/registry/content';
+import {
+	buildVariableIndex,
+	type FontCatalog,
+	type SourceFontMetadata,
 } from '@fontsource-utils/registry/legacy-catalog';
-import type { PublishedPackages } from '@fontsource-utils/registry/published-packages';
+import {
+	type PublishedPackages,
+	PublishedPackagesSchema,
+} from '@fontsource-utils/registry/published-packages';
+import { Sha256Schema } from '@fontsource-utils/registry/views';
 import type { Context } from 'hono';
 
-import type { AxisRegistry } from '../../../../shared/axis-registry.ts';
 import { fetchPackageVersions } from '../../../../shared/upstream.ts';
-import {
-	DERIVED_METADATA_CACHE_TTL_MS,
-	KV_CACHE_TTLS,
-	KV_KEYS,
-} from '../../constants.ts';
+import { KV_CACHE_TTLS, KV_KEYS } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import type {
 	FontListQueryKey,
 	VariableCatalog,
 	VersionResponse,
 } from '../../schemas/metadata.ts';
+import { badGateway } from '../../utils/errors.ts';
 import { sortPublishedVersionsDesc } from '../font-tag.ts';
-import {
-	buildFontIndex,
-	buildFontlist,
-	buildVariableIndex,
-} from './catalog-views.ts';
-import {
-	fetchCatalog,
-	fetchPublishedPackages,
-	refreshAxisRegistry,
-} from './refresh.ts';
+import { buildFontIndex, buildFontlist } from './catalog-views.ts';
 
 export const buildVersionResponse = (
 	staticVersions: readonly string[],
@@ -51,62 +44,57 @@ export const buildVersionResponse = (
 	};
 };
 
-const derivedMetadataCache = new Map<
-	string,
-	{ value: unknown; expiresAt: number }
->();
-
-export const clearMetadataCachesForTest = (): void => {
-	derivedMetadataCache.clear();
-};
-
-/**
- * Reads a JSON payload from KV and refreshes it from upstream on a cold miss.
- */
-const readKvJsonOrRefresh = async <T>(
-	c: Context<AppEnv>,
-	key: string,
-	refresh: (env: AppEnv['Bindings']) => Promise<T>,
-): Promise<T> => {
-	// Catalog Update pushes changes directly to KV. Use its default 60s edge TTL.
-	const cached = await c.env.METADATA.get<T>(key, 'json');
-
-	return cached ?? (await refresh(c.env));
-};
-
-/**
- * Builds a derived catalog view lazily and keeps it in isolate memory.
- *
- * The catalog is the only persisted source of truth; other metadata views are
- * cheap enough to rebuild on demand.
- */
-const getDerivedView = async <T>(
-	c: Context<AppEnv>,
-	cacheKey: string,
-	build: (catalog: FontCatalog) => T,
-): Promise<T> => {
-	const cached = derivedMetadataCache.get(cacheKey);
-	const now = Date.now();
-
-	if (cached && cached.expiresAt > now) {
-		return cached.value as T;
+// The KV value and its metadata are one selection. Old deployments read just
+// the versions; the new reader never mixes those with another catalog.
+export async function readPublication(env: Env) {
+	const { value, metadata } = await env.METADATA.getWithMetadata<
+		unknown,
+		{ catalog: string }
+	>(KV_KEYS.publishedPackages, 'json');
+	const result = PublishedPackagesSchema.safeParse(value);
+	if (
+		!result.success ||
+		(metadata !== null && !Sha256Schema.safeParse(metadata.catalog).success)
+	) {
+		throw badGateway('Bad Gateway. Invalid publication index.');
 	}
+	return { packages: result.data, catalog: metadata?.catalog };
+}
 
-	const value = build(await getCatalog(c));
-	derivedMetadataCache.set(cacheKey, {
-		value,
-		expiresAt: now + DERIVED_METADATA_CACHE_TTL_MS,
-	});
+export async function legacyCatalog(env: Env) {
+	const legacy = await env.METADATA.get<FontCatalog>(KV_KEYS.catalog, 'json');
+	if (!legacy) {
+		throw badGateway('Bad Gateway. Legacy catalog is unavailable.');
+	}
+	return legacy;
+}
 
-	return value;
-};
-
-/**
- * Returns the normalized catalog, using KV before falling back to an upstream
- * refresh.
- */
-const getCatalog = (c: Context<AppEnv>): Promise<FontCatalog> =>
-	readKvJsonOrRefresh(c, KV_KEYS.catalog, fetchCatalog);
+type Publication = Awaited<ReturnType<typeof readPublication>>;
+let cached: { hash: string; data: FontCatalog } | undefined;
+async function getCatalog(c: Context<AppEnv>, selection?: Publication) {
+	const { catalog: hash, packages } =
+		selection ?? (await readPublication(c.env));
+	// Before the first coordinated refresh, KV contains only the v5 catalog.
+	if (!hash) {
+		if (
+			sha256(JSON.stringify(packages)) !==
+			'2deaa865e0caf05b5acf4a95416313f64dd9c4ae8b917e79501fc14c9b0e8da5'
+		) {
+			throw badGateway('Bad Gateway. Missing published catalog.');
+		}
+		return legacyCatalog(c.env);
+	}
+	if (cached?.hash === hash) {
+		return cached.data;
+	}
+	const body = await (await c.env.REGISTRY.get(`views/sha256/${hash}`))?.text();
+	if (!body || sha256(body) !== hash) {
+		throw badGateway('Bad Gateway. Invalid published catalog.');
+	}
+	const data: FontCatalog = JSON.parse(body);
+	cached = { hash, data };
+	return data;
+}
 
 /**
  * Returns the flattened catalog view used by filter endpoints.
@@ -114,7 +102,7 @@ const getCatalog = (c: Context<AppEnv>): Promise<FontCatalog> =>
 export const getFontIndex = (
 	c: Context<AppEnv>,
 ): Promise<ReturnType<typeof buildFontIndex>> =>
-	getDerivedView(c, 'metadata:font_index', buildFontIndex);
+	getCatalog(c).then(buildFontIndex);
 
 /**
  * Returns one projected `/fontlist` view.
@@ -123,23 +111,16 @@ export const getFontlist = (
 	c: Context<AppEnv>,
 	key: FontListQueryKey,
 ): Promise<ReturnType<typeof buildFontlist>> =>
-	getDerivedView(c, `metadata:fontlist:${key}`, (catalog) =>
-		buildFontlist(catalog, key),
-	);
+	getCatalog(c).then((catalog) => buildFontlist(catalog, key));
 
 /**
  * Returns the variable-only view derived from the catalog.
  */
 export const getVariableCatalog = (
 	c: Context<AppEnv>,
+	selection?: Publication,
 ): Promise<VariableCatalog> =>
-	getDerivedView(c, 'metadata:variable_catalog', buildVariableIndex);
-
-/**
- * Returns the normalized axis registry.
- */
-export const getAxisRegistry = (c: Context<AppEnv>): Promise<AxisRegistry> =>
-	readKvJsonOrRefresh(c, KV_KEYS.axisRegistry, refreshAxisRegistry);
+	getCatalog(c, selection).then(buildVariableIndex);
 
 /**
  * Returns the version payload for one family directly from jsDelivr metadata.
@@ -166,11 +147,12 @@ export const getFontById = async (
 	c: Context<AppEnv>,
 	id: string,
 ): Promise<SourceFontMetadata | undefined> => {
-	const catalog = await getCatalog(c);
-	return catalog[id];
+	return (await legacyCatalog(c.env))[id];
 };
 
 export const getPublishedPackages = (
 	c: Context<AppEnv>,
 ): Promise<PublishedPackages> =>
-	readKvJsonOrRefresh(c, KV_KEYS.publishedPackages, fetchPublishedPackages);
+	readPublication(c.env).then((selection) => selection.packages);
+export const getPublishedFont = async (c: Context<AppEnv>, id: string) =>
+	(await getCatalog(c))[id];

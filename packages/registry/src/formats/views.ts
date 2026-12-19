@@ -345,6 +345,21 @@ export const RegistryAxesSchema = z.record(
 	AxisRegistryEntrySchema,
 );
 
+// Preserve the three historical v1 values, including name-based queries.
+export function publicAxes(axes: z.infer<typeof RegistryAxesSchema>) {
+	const result = { ...axes };
+	if (axes.CTRS) {
+		result.CTRS = { ...axes.CTRS, precision: 1 };
+	}
+	if (axes.CRSV) {
+		result.CRSV = { ...axes.CRSV, name: 'On' };
+	}
+	if (axes.opsz) {
+		result.opsz = { ...axes.opsz, min: 5 };
+	}
+	return result;
+}
+
 const TaxonomyLabelSchema = z.strictObject({ label: z.string().min(1) });
 
 export const RegistryTaxonomySchema = z.strictObject({

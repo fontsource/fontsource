@@ -10,7 +10,7 @@ import type {
 	FontPackageResponseSchema,
 } from '../../../schemas/metadata.ts';
 import { readRegistryView } from '../../registry/views.ts';
-import { getFontIndex, getPublishedPackages } from '../store.ts';
+import { getPublishedPackages, legacyCatalog } from '../store.ts';
 import { readSummary } from './output.ts';
 
 /** Resolve only promoted packages, preserving the existing variable preference. */
@@ -32,7 +32,7 @@ export const resolveFontPackages = async (
 			: [],
 	]);
 	const summaries = new Map(families.map((family) => [family.id, family]));
-	let legacy: ReturnType<typeof getFontIndex> | undefined;
+	let legacy: ReturnType<typeof legacyCatalog> | undefined;
 	const ids = [...new Set(requestedIds)];
 	const resolve = limitConcur(6, async (id: string) => {
 		const versions = published[id];
@@ -47,10 +47,8 @@ export const resolveFontPackages = async (
 				await readSummary(c, id, version, variable).catch(() => undefined)
 			)?.metadata.family;
 		} else {
-			legacy ??= getFontIndex(c);
-			family =
-				(await legacy).find((font) => font.id === id)?.family ??
-				summaries.get(id)?.family;
+			legacy ??= legacyCatalog(c.env);
+			family = (await legacy)[id]?.family ?? summaries.get(id)?.family;
 		}
 		if (!family) {
 			return;

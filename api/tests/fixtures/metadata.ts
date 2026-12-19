@@ -4,8 +4,6 @@ import type {
 	VariableAxes,
 } from '@fontsource-utils/registry/legacy-catalog';
 
-import type { AxisRegistry } from '../../shared/axis-registry.ts';
-
 export const testCatalog: FontCatalog = {
 	abel: {
 		id: 'abel',
@@ -83,15 +81,11 @@ export const testCatalog: FontCatalog = {
 	},
 };
 
-export const scheduledCatalog = {
-	abel: testCatalog.abel,
-} satisfies FontCatalog;
-
 export const staticMetadata: SourceFontMetadata = testCatalog.abel;
 export const variableMetadata: SourceFontMetadata = testCatalog.recursive;
 export const variableAxes = testCatalog.recursive.variable as VariableAxes;
 
-export const testAxisRegistry: AxisRegistry = {
+export const testAxisRegistry = {
 	MONO: {
 		name: 'Monospace',
 		description: 'Monospace axis',
@@ -101,18 +95,6 @@ export const testAxisRegistry: AxisRegistry = {
 		precision: 1,
 	},
 };
-
-export const scheduledAxisRegistry = [
-	{
-		tag: 'MONO',
-		name: 'Monospace',
-		description: 'Monospace axis',
-		min: 0,
-		max: 1,
-		default: 0,
-		precision: 1,
-	},
-];
 
 export const testVersions = {
 	abel: {
