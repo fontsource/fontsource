@@ -14,6 +14,7 @@ export async function packagerIdentity() {
 		'./render/sass.ts',
 		'./render/content.ts',
 		import.meta.resolve('@fontsource-utils/registry/package-metadata'),
+		import.meta.resolve('@fontsource-utils/registry/prepared-output'),
 	];
 	const sources = await Promise.all(
 		files.map((file) => readFile(new URL(file, import.meta.url))),
@@ -31,6 +32,7 @@ export function preparedPackageHash(
 		metadata: describePackage(family, output.manifest),
 		manifest: output.manifest,
 		license: family.license.id,
+		artifact: output.artifact,
 	});
 	return packageContentHash(
 		[

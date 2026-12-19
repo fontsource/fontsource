@@ -47,10 +47,11 @@ function registry(input: string | URL) {
 	);
 }
 
-function writeAbel(kind: 'static' | 'variable') {
+function writeAbel(kind: 'static' | 'variable', artifact?: string) {
 	const variable = kind === 'variable';
 	const manifest = structuredClone(fixtureManifest);
 	const filename = 'abel-full-400-normal.woff2';
+	const content = Buffer.from('web font bytes');
 	manifest.faces[0].sources[0].filename = filename;
 	manifest.faces[0].isVariable = variable;
 	return writePackage(
@@ -63,11 +64,24 @@ function writeAbel(kind: 'static' | 'variable') {
 				{
 					filename: `files/${filename}`,
 					format: 'woff2',
-					content: Buffer.from('web font bytes'),
+					content,
 				},
 			],
 		},
 		variable,
+		artifact
+			? {
+					artifact,
+					files: [
+						{
+							path: `files/${filename}`,
+							size: content.length,
+							sha256: sha256(content),
+							url: `/v1/registry/families/abel/artifacts/${kind}/${artifact}/files/${filename}`,
+						},
+					],
+				}
+			: undefined,
 	);
 }
 
@@ -180,17 +194,26 @@ it('checks local builds offline without authorizing uploads or mutating the base
 	expect(
 		await readJson(join(repository, 'fonts/google/abel/package.json')),
 	).toMatchObject({ version: '5.2.0' });
-	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs']);
+	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs', 'views']);
 	expect(fetch).not.toHaveBeenCalled();
 	expect(upload).not.toHaveBeenCalled();
 });
 
-it('does not repair corrupt or missing local fonts during offline packing', async () => {
+it('rejects missing or altered release views even with an intact tarball', async () => {
 	await writeAbel('static');
+	await local({ offline: true });
+	const path = join(out, 'views/static/abel.json');
+	const view = JSON.parse(await readFile(path, 'utf8'));
+	view.manifest.sourceModified = '1999-12-31';
+	await writeFile(path, JSON.stringify(view));
+	await expect(verifyRelease(out)).rejects.toThrow('Package view mismatch');
+	await rm(path);
+	await expect(verifyRelease(out)).rejects.toMatchObject({ code: 'ENOENT' });
+});
+
+it('does not repair corrupt or missing local fonts during offline packing', async () => {
+	await writeAbel('static', 'b'.repeat(64));
 	const font = join(packages, 'static/abel/files/abel-full-400-normal.woff2');
-	const path = join(packages, 'inventory/static/abel.json');
-	const inventory = JSON.parse(await readFile(path, 'utf8'));
-	await writeJson(path, { ...inventory, artifact: 'b'.repeat(64) });
 	const run = () => local({ offline: true, cache: join(root, 'empty') });
 	await writeFile(font, 'bad font bytes');
 	await expect(run()).rejects.toThrow('artifact integrity mismatch');
@@ -327,7 +350,7 @@ async function dryRun(channel: 'rc' | 'stable') {
 		...(channel === 'stable' ? ['--expect-revision', snapshot.revision] : []),
 	]);
 	expect(upload).not.toHaveBeenCalled();
-	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs']);
+	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs', 'views']);
 	const release = await verifyRelease(out);
 	expect(release.changed).toHaveLength(2);
 	expect(release.changed[0].artifact).toEqual(prepared[0].artifact);

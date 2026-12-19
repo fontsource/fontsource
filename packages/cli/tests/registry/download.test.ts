@@ -122,14 +122,12 @@ it('builds the eligible catalog and rebuilds pinned packages offline', async ({
 	expect(await readFile(join(pkg, font))).toEqual(bytes);
 	expect(await readFile(join(pkg, 'index.css'), 'utf8')).toBe(css);
 	expect(
-		JSON.parse(await readFile(join(pkg, 'manifest.json'), 'utf8')),
-	).toEqual(packageManifest);
-	expect(
 		JSON.parse(
 			await readFile(join(out, 'inventory/static/new-math.json'), 'utf8'),
 		),
 	).toMatchObject({
 		artifact,
+		manifest: packageManifest,
 		css: { 'index.css': createHash('sha256').update(css).digest('hex') },
 	});
 	await expect(cli('build', 'new-math', '--out', out)).rejects.toThrow(

@@ -34,8 +34,6 @@ exports[`round-trips a review and stages only independently confirmed scopes fro
   "fonts/google/variable/recursive/README.md",
   "fonts/google/variable/recursive/index.css",
   "fonts/google/variable/recursive/index.d.css.ts",
-  "fonts/google/variable/recursive/manifest.json",
-  "fonts/google/variable/recursive/metadata.json",
   "fonts/google/variable/recursive/package.json",
   "fonts/google/variable/recursive/scss",
   "fonts/google/variable/recursive/scss/metadata.scss",

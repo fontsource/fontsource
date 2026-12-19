@@ -21,7 +21,7 @@ The packages are in `static/<id>` and `variable/<id>`, with checksums alongside
 them in `inventory/<kind>/<id>.json`. A failed build discards its staging tree.
 To make a tarball, use npm directly: `npm pack ./dist/static/inter`.
 
-`build --from <directory>` rebuilds an existing tree from its manifests and
+`build --from <directory>` rebuilds an existing tree from its
 inventories instead of selecting current registry versions. It preserves pinned
 CSS, regenerates package text and checks local fonts. Missing fonts can come
 from the verified cache (`$XDG_CACHE_HOME/fontsource/objects`, default
@@ -63,14 +63,9 @@ nonzero. The catalog-wide registry check still runs in CI.
 
 ## V6 package contract
 
-- `metadata.json` schema 1 summarizes **this scope**: id, family, provider,
-  category, variable flag, weights (including continuous CSS ranges), styles,
-  subsets and default subset. `attribution` preserves the source credit when
-  supplied, omitting placeholders. Registry editorial data, full source records
-  and sibling configurations stay out of npm.
-- `manifest.json` schema 1 describes actual faces, axes, Unicode ranges,
-  filenames, source modification date and ordered entrypoint indexes. Read
-  the faces selected by the desired stylesheet, not a v5 `unicode.json` map.
+- Use the physical CSS entrypoints to choose variants. The build inventory
+  holds the scope summary, ordered face manifest and checksums for replay.
+  It sits outside the installable package and is not needed to serve fonts.
 - Use `package.json` for version, exports and license ID, and `LICENSE` for
   license text. No generated changelog, WOFF fallback or local Sass mixins.
 - The matching workspace Sass utility supports

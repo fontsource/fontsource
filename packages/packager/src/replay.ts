@@ -37,6 +37,8 @@ import {
 } from './storage.ts';
 
 const Inventory = z.strictObject({
+	metadata: PackageMetadataSchema,
+	manifest: PackageOutputSchema,
 	artifact: Sha256Schema.optional(),
 	css: z.record(z.string(), Sha256Schema).optional(),
 	files: z.record(
@@ -130,14 +132,9 @@ async function readPackage(
 		}
 		return;
 	}
-	const metadata = PackageMetadataSchema.parse(
-		await readJson(join(source, 'metadata.json')),
-	);
-	const manifest = PackageOutputSchema.parse(
-		await readJson(join(source, 'manifest.json')),
-	);
 	const pkg = Package.parse(await readJson(join(source, 'package.json')));
 	const inventory = Inventory.parse(await readJson(join(from, index)));
+	const { metadata, manifest } = inventory;
 	const variable = kind === 'variable';
 	if (
 		metadata.id !== id ||
@@ -157,7 +154,12 @@ async function readPackage(
 		assertStyleReferences(pkg.name, manifest, filename, content);
 	}
 	const assets = [
-		...packageText({ ...pkg, metadata, manifest }),
+		...packageText({
+			...pkg,
+			metadata,
+			manifest,
+			artifact: inventory.artifact,
+		}),
 		...styles,
 		{ filename: 'LICENSE', content: license },
 	];

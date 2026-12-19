@@ -108,6 +108,9 @@ export async function publishApproved(
 		approveRelease,
 		approveSelection,
 	});
+	if (release.schemaVersion !== 2) {
+		throw new Error('Historical archives are for offline verification only');
+	}
 	if (channel !== release.channel) {
 		throw new Error('Wrong channel for approved release');
 	}

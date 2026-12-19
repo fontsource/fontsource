@@ -138,8 +138,6 @@ exports[`builds a complete package from prepared artifacts 1`] = `
         "default": "./latin.css",
         "types": "./index.d.css.ts",
       },
-      "./manifest.json": "./manifest.json",
-      "./metadata.json": "./metadata.json",
       "./package.json": "./package.json",
       "./scss": "./scss/metadata.scss",
       "./scss/*": "./scss/*",
@@ -160,6 +158,7 @@ exports[`builds a complete package from prepared artifacts 1`] = `
         "types": "./index.d.css.ts",
       },
     },
+    "fontsource": StringMatching /\\^\\[a-f0-9\\]\\{64\\}\\$/,
     "funding": "https://github.com/sponsors/ayuhito",
     "homepage": "https://fontsource.org/fonts/abel",
     "keywords": [
@@ -201,8 +200,6 @@ exports[`builds a complete package from prepared artifacts 1`] = `
     "index.d.css.ts",
     "latin-400.css",
     "latin.css",
-    "manifest.json",
-    "metadata.json",
     "package.json",
     "scss",
     "scss/metadata.scss",
@@ -349,7 +346,7 @@ body {
 - Styles: normal
 - Subsets: extra, latin, symbols
 
-See [manifest.json](./manifest.json) for available combinations and the [Fontsource documentation](https://fontsource.org/docs/getting-started/introduction) for more ways to use this font.
+See [all available variants](https://fontsource.org/fonts/abel) or read the [installation guide](https://fontsource.org/docs/getting-started/install).
 
 ## Licensing
 

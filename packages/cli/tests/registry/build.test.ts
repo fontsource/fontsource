@@ -80,16 +80,21 @@ it('builds a complete package from prepared artifacts', async ({
 		const content = await text(file);
 		css.set(content, [...(css.get(content) ?? []), file]);
 	}
+	const inventory = JSON.parse(
+		await readFile(join(out, 'inventory/static/abel.json'), 'utf8'),
+	);
 	expect(await text('LICENSE')).toBe(family.license.text);
 	expect({
 		files,
 		descriptor: JSON.parse(await text('package.json')),
-		metadata: JSON.parse(await text('metadata.json')),
-		manifest: JSON.parse(await text('manifest.json')),
+		metadata: inventory.metadata,
+		manifest: inventory.manifest,
 		readme: await text('README.md'),
 		types: await text('index.d.css.ts'),
 		css: [...css].map(([content, filenames]) => ({ filenames, content })),
-	}).toMatchSnapshot();
+	}).toMatchSnapshot({
+		descriptor: { fontsource: expect.stringMatching(/^[a-f0-9]{64}$/) },
+	});
 
 	const invalid = join(root, 'invalid');
 	for (const [id, text, error] of [
