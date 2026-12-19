@@ -18,6 +18,7 @@ import {
 	testEnv,
 } from './helpers.ts';
 import { mockUpstreamResponses } from './network.ts';
+import { seedView } from './package-view.ts';
 
 const expandedAxisRegistry = {
 	MONO: {
@@ -95,7 +96,8 @@ describe('metadata routes', () => {
 			KV_KEYS.publishedPackages,
 			JSON.stringify({ recursive: { static: '5.0.0', variable: '6.0.1' } }),
 		);
-		const url = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/recursive@6.0.1/manifest.json`;
+		const seed = (manifest: unknown) =>
+			seedView('recursive', '6.0.1', true, manifest);
 		const path = 'https://fontsource.test/v1/variable/recursive';
 		const weight = { tag: 'wght', min: 300, max: 1000, default: 400 };
 		const face = {
@@ -107,8 +109,8 @@ describe('metadata routes', () => {
 				{ filename: 'recursive-latin-wght-normal.woff2', format: 'woff2' },
 			],
 		};
-		mockUpstreamResponses({
-			[url]: Response.json({
+		mockUpstreamResponses(
+			await seed({
 				...packageManifest,
 				family: 'Released',
 				faces: [
@@ -130,7 +132,7 @@ describe('metadata routes', () => {
 				],
 				entrypoints: { 'index.css': [0], 'full-italic.css': [1] },
 			}),
-		});
+		);
 		expect((await jsonSnapshot(path)).body).toEqual({
 			family: 'Released',
 			axes: {
@@ -138,7 +140,7 @@ describe('metadata routes', () => {
 				MONO: { min: '0', max: '1', default: '0', step: '0.01' },
 			},
 		});
-		mockUpstreamResponses({ [url]: Response.json(packageManifest) });
+		mockUpstreamResponses(await seed(packageManifest));
 		expect((await jsonSnapshot(path)).status).toBe(502);
 	});
 
@@ -332,32 +334,30 @@ describe('metadata routes', () => {
 
 	it('resolves saved sets using the exact promoted CSS family, not the current registry name', async () => {
 		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/metadata.json`]:
-				Response.json({
-					schemaVersion: 1,
-					id: 'new-math',
-					family: 'Original Math',
-					provider: 'other',
-					category: 'serif',
-					variable: false,
-					weights: [400],
-					styles: ['normal'],
-					subsets: ['full'],
-					defaultSubset: 'full',
-				}),
-			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/variable-only@6.0.1/metadata.json`]:
-				Response.json({
-					schemaVersion: 1,
-					id: 'variable-only',
-					family: 'Variable Only',
-					provider: 'other',
-					category: 'serif',
-					variable: true,
-					weights: ['100 900'],
-					styles: ['normal'],
-					subsets: ['full'],
-					defaultSubset: 'full',
-				}),
+			...(await seedView('new-math', '6.0.0', false, undefined, {
+				schemaVersion: 1,
+				id: 'new-math',
+				family: 'Original Math',
+				provider: 'other',
+				category: 'serif',
+				variable: false,
+				weights: [400],
+				styles: ['normal'],
+				subsets: ['full'],
+				defaultSubset: 'full',
+			})),
+			...(await seedView('variable-only', '6.0.1', true, undefined, {
+				schemaVersion: 1,
+				id: 'variable-only',
+				family: 'Variable Only',
+				provider: 'other',
+				category: 'serif',
+				variable: true,
+				weights: ['100 900'],
+				styles: ['normal'],
+				subsets: ['full'],
+				defaultSubset: 'full',
+			})),
 		});
 		const { response, settle } = await dispatch(
 			new Request('https://fontsource.test/v1/font-packages', {

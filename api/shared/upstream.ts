@@ -1,8 +1,3 @@
-import {
-	matchesPackageScope,
-	PackageOutputSchema,
-} from '@fontsource-utils/registry/package-output';
-import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
 import { HTTPException } from 'hono/http-exception';
 
 interface JsDelivrPackageResponse {
@@ -255,43 +250,27 @@ export const fetchPackageAssetBytes = async (
 		`${UPSTREAM_URLS.jsdelivrNpm}/${packageName(id, isVariable)}@${version}/files/${id}-${file}`,
 	);
 
-// Only absent or historical scopes lack a manifest. Never turn a failed
-// v6 lookup into permission to guess filenames from the legacy catalog.
-export const fetchPackageOutput = async (
+export const fetchPackageDescriptor = async (
 	id: string,
-	version: string | undefined,
-	isVariable: boolean,
+	version: string,
+	variable: boolean,
 ) => {
-	if (!version || !hasPackageManifest(version)) {
-		return;
+	const name = packageName(id, variable);
+	const response = await fetchWithCache(
+		`${UPSTREAM_URLS.npmRegistry}/${name}/${version}`,
+		{
+			cacheEverything: true,
+			cacheTtlByStatus: { '200-299': 86400, 404: 0, '500-599': 0 },
+		},
+	);
+	const descriptor = (await response.json()) as {
+		name: string;
+		version: string;
+		fontsource?: unknown;
+		exports?: Record<string, unknown>;
+	};
+	if (descriptor.name !== name || descriptor.version !== version) {
+		throw new Error('Package identity mismatch');
 	}
-	const url = `${UPSTREAM_URLS.jsdelivrNpm}/${packageName(id, isVariable)}@${version}/manifest.json`;
-	try {
-		const parsed = PackageOutputSchema.safeParse(
-			await fetchCachedJson<unknown>(url, 86400),
-		);
-		if (!parsed.success || !matchesPackageScope(parsed.data, id, isVariable)) {
-			throw new HTTPException(502, {
-				message: 'Bad Gateway. Invalid package output manifest.',
-			});
-		}
-		return parsed.data;
-	} catch (error) {
-		if (error instanceof UpstreamNotFoundError) {
-			if (!(await isPackageVersionPublished(id, version, isVariable))) {
-				throw new HTTPException(404, {
-					message: `Unable to resolve version "${version}"`,
-				});
-			}
-			throw new HTTPException(502, {
-				message: 'Bad Gateway. Package output manifest is unavailable.',
-			});
-		}
-		if (error instanceof HTTPException) {
-			throw error;
-		}
-		throw new HTTPException(502, {
-			message: 'Bad Gateway. Unable to read package output manifest.',
-		});
-	}
+	return descriptor;
 };

@@ -23,6 +23,7 @@ import {
 	textSnapshot,
 } from './helpers.ts';
 import { mockUpstreamResponses, network } from './network.ts';
+import { seedView } from './package-view.ts';
 
 const slantedMetadata: SourceFontMetadata = {
 	id: 'slanted',
@@ -89,8 +90,7 @@ describe('cdn routes', () => {
 			],
 		};
 		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/abel@${rc}/manifest.json`]:
-				Response.json(manifest),
+			...(await seedView('abel', rc, false, manifest)),
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel`]: Response.json({
 				versions: [{ version: '6.0.0' }, { version: rc }, { version: '5.0.0' }],
 			}),
@@ -133,8 +133,7 @@ describe('cdn routes', () => {
 
 	it('renders exact manifest entrypoints without legacy catalog coverage or formats', async () => {
 		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0/manifest.json`]:
-				Response.json(packageManifest),
+			...(await seedView('new-math', '6.0.0', false, packageManifest)),
 		});
 		expect({
 			pinned: await textSnapshot(
@@ -200,7 +199,7 @@ describe('cdn routes', () => {
 			})),
 			entrypoints: { 'wght.css': [0, 1], 'index.css': [1, 0] },
 		};
-		const slicesOnly = Response.json(manifest);
+		const slicesOnly = structuredClone(manifest);
 		// The standalone subset remains directly addressable, not bundled twice.
 		manifest.faces.push({
 			...manifest.faces[0],
@@ -214,10 +213,8 @@ describe('cdn routes', () => {
 			],
 		});
 		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/new-variable@6.0.0/manifest.json`]:
-				Response.json(manifest),
-			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/new-variable@6.0.0-rc.0/manifest.json`]:
-				slicesOnly,
+			...(await seedView('new-variable', '6.0.0', true, manifest)),
+			...(await seedView('new-variable', '6.0.0-rc.0', true, slicesOnly)),
 		});
 		expect(
 			await textSnapshot(
@@ -263,22 +260,37 @@ describe('cdn routes', () => {
 	});
 
 	it.each([
-		['unavailable', () => new Response(null, { status: 404 })],
-		['invalid', () => Response.json({ schemaVersion: 2 })],
-		['wrong-family', () => Response.json(packageManifest)],
-		['failed', () => new Response(null, { status: 500 })],
+		['missing', null],
+		[
+			'bad digest',
+			{ manifest: { ...packageManifest, sourceModified: '2024-01-01' } },
+		],
+		['wrong profile', { profile: 'web-2' }],
+		['wrong artifact', { artifact: 'a'.repeat(64) }],
+		['wrong kind', { kind: 'variable' }],
+		['wrong family', { id: 'abel' }],
 	] as const)(
-		'fails closed for a %s manifest instead of inventing legacy CSS',
-		async (_name, response) => {
-			mockUpstreamResponses({
-				[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/abel@6.0.0/manifest.json`]:
-					response,
-				[`${UPSTREAM_URLS.npmRegistry}/@fontsource/abel/6.0.0`]: Response.json({
-					version: '6.0.0',
-				}),
-			});
+		'fails closed for %s instead of inventing legacy CSS',
+		async (_, patch) => {
+			mockUpstreamResponses(
+				await seedView('new-math', '6.0.0', false, packageManifest),
+			);
+			const key = (await testEnv.FONTS.list({ prefix: 'prepared/new-math/' }))
+				.objects[0].key;
+			const object = await testEnv.FONTS.get(key);
+			if (!object) {
+				throw new Error('Missing test manifest');
+			}
+			if (patch) {
+				await testEnv.FONTS.put(
+					key,
+					JSON.stringify({ ...(await object.json<object>()), ...patch }),
+				);
+			} else {
+				await testEnv.FONTS.delete(key);
+			}
 			const result = await dispatch(
-				'https://fontsource.test/css/abel@6.0.0/index.css',
+				'https://fontsource.test/css/new-math@6.0.0/index.css',
 			);
 			expect(result.response.status).toBe(502);
 			await result.response.text();
@@ -1063,8 +1075,6 @@ describe('cdn routes', () => {
 	it('rejects missing exact package versions before the builder runs', async () => {
 		const builder = installArtifactBuilderMock(testEnv);
 		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/abel@9.9.9/manifest.json`]:
-				new Response('not found', { status: 404 }),
 			[`${UPSTREAM_URLS.npmRegistry}/@fontsource/abel/9.9.9`]: new Response(
 				'not found',
 				{ status: 404 },

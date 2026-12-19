@@ -41,12 +41,15 @@ pnpm build
 ### V6 package output manifests
 
 CSS and font-file routes for package major versions 6 and later read the exact
-npm version's `manifest.json` through jsDelivr. The manifest supplies real faces,
+npm version's `fontsource` digest. It pins a compact registry summary, the
+prepared artifact identity and the hash of its ordered manifest. Saved sets
+need only the summary. The manifest supplies real faces,
 formats, coverage, and ordered CSS entrypoints; these routes do not infer V6
 outputs from the legacy catalog. Static desktop conversions still decode the
 published WOFF2 bytes through the existing artifact builder.
 
-Version 5 keeps its existing catalog path. A missing, invalid, or unavailable V6
+Original v6 descriptors explicitly exporting both JSON files use those exact
+files only when no registry pin exists. Version 5 keeps its existing catalog path. A missing, invalid, or unavailable V6
 manifest fails explicitly rather than falling back to guessed outputs. Pinned
 binary objects already in R2 keep their existing fast path and cache behavior.
 For a promoted v6 variable package, `/v1/variable/:id` reads the axes from all
@@ -70,7 +73,7 @@ Deploy the compatible reader before enabling catalog promotion.
 ### Published packages
 
 `GET /v1/packages` lists verified static and variable versions independently.
-`GET /v1/packages/:id/:kind/:version` checks the compact `metadata.json` against
+`GET /v1/packages/:id/:kind/:version` checks the immutable registry summary against
 the exact v6 manifest and scope without consulting that index, so a package can be verified
 before it is listed. `GET /v1/version/:id` includes prereleases; exact RC reads
 and pinned CDN URLs work independently of promotion.

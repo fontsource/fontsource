@@ -8,6 +8,7 @@ import { staticMetadata, testCatalog } from './fixtures/metadata.ts';
 import { packageManifest, packageMetadata } from './fixtures/publication.ts';
 import { dispatch, setupWorkerTest, testEnv } from './helpers.ts';
 import { mockUpstreamResponses, toResponse } from './network.ts';
+import { seedView } from './package-view.ts';
 
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const REGISTRY_REVISION = '1'.repeat(40);
@@ -209,7 +210,7 @@ describe('font Open Graph route', () => {
 		);
 		const base = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0`;
 		mockUpstreamResponses({
-			[`${base}/manifest.json`]: Response.json(packageManifest),
+			...(await seedView('new-math', '6.0.0', false, packageManifest)),
 			[`${base}/files/new-math-full-400-normal.woff2`]:
 				toResponse(staticWoff2Bytes),
 		});
