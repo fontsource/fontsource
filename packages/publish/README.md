@@ -39,6 +39,11 @@ git fetch ./package-review.bundle package-review
 git diff FETCH_HEAD^ FETCH_HEAD -- fonts/google/abel/package.json fonts/google/static/abel/package.json
 ```
 
+Keep `release/views/` with the tarballs. Each schema 2 release stores the summary
+and manifest there for offline verification. The packed descriptor binds both to
+the prepared artifact. Schema 1 archives remain readable for offline audits
+only. Regenerate candidates after deploying the registry and API readers.
+
 Review `release/manifest.json` for exclusions, unchanged packages, versions
 and destinations. The exact npm
 archives are in `release/tarballs/{static,variable}`. Use a new `--out` for each run.

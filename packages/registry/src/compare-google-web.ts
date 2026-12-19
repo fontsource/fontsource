@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 
 import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
@@ -16,8 +16,15 @@ export async function compareGoogleWeb(
 		baseline,
 	}: { entry?: string; subset?: string; baseline?: string },
 ) {
+	const path = resolve(directory);
+	const inventory = join(
+		path,
+		'../../inventory',
+		basename(resolve(path, '..')),
+		`${basename(path)}.json`,
+	);
 	const manifest = PackageOutputSchema.parse(
-		JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8')),
+		JSON.parse(await readFile(inventory, 'utf8')).manifest,
 	);
 	const faces = manifest.entrypoints[entry]
 		?.map((i) => manifest.faces[i])

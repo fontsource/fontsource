@@ -141,16 +141,12 @@ async function checkPublication(entry: Candidate, sealed: string) {
 		throw new Error('Approved release is not the verified latest package');
 	}
 	const output = await readPublishedOutput(id, kind, version);
-	const directory = join(sealed, kind, id);
+	const { metadata, manifest } = z
+		.object({ metadata: z.unknown(), manifest: z.unknown() })
+		.parse(await readJson(join(sealed, 'inventory', kind, `${id}.json`)));
 	if (
-		!isDeepStrictEqual(
-			output.manifest,
-			await readJson(join(directory, 'manifest.json')),
-		) ||
-		!isDeepStrictEqual(
-			output.metadata,
-			await readJson(join(directory, 'metadata.json')),
-		)
+		!isDeepStrictEqual(output.manifest, manifest) ||
+		!isDeepStrictEqual(output.metadata, metadata)
 	) {
 		throw new Error('API output differs from the sealed package');
 	}
@@ -187,12 +183,12 @@ async function updateList(
 			if (!sibling) {
 				throw new Error(`Unconfirmed sibling ${id}/${kind}`);
 			}
-			const manifest = await readJson(
-				join(repository, sibling.path, 'manifest.json'),
+			const inventory = await readJson(
+				join(repository, 'metadata/artifacts', kind, `${id}.json`),
 			);
 			changes[kind] = z
-				.object({ sourceModified: z.iso.date() })
-				.parse(manifest).sourceModified;
+				.object({ manifest: z.object({ sourceModified: z.iso.date() }) })
+				.parse(inventory).manifest.sourceModified;
 		}
 		dates[id] = Object.values(changes).sort((a, b) => compareStrings(b, a))[0];
 	}
@@ -206,7 +202,11 @@ async function recoverApprovedEntries(
 	sealed: string,
 ) {
 	const release = await verifyRelease(approval.release, approval, sealed);
-	if (release.channel !== 'stable' || release.baseline !== base.fingerprint) {
+	if (
+		release.schemaVersion !== 2 ||
+		release.channel !== 'stable' ||
+		release.baseline !== base.fingerprint
+	) {
 		throw new Error(
 			'Expected a stable release for the current font-files baseline',
 		);

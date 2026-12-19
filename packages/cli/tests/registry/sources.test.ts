@@ -73,13 +73,10 @@ it('verifies local originals, license and unambiguous variants without a registr
 	expect(await readFile(join(out, 'static/abel/LICENSE'), 'utf8')).toBe(
 		canonicalLicense,
 	);
-	expect(
-		JSON.parse(await readFile(join(out, 'static/abel/metadata.json'), 'utf8'))
-			.category,
-	).toBe('display');
-	const manifest = JSON.parse(
-		await readFile(join(out, 'static/abel/manifest.json'), 'utf8'),
+	const { metadata: summary, manifest } = JSON.parse(
+		await readFile(join(out, 'inventory/static/abel.json'), 'utf8'),
 	);
+	expect(summary.category).toBe('display');
 	expect(manifest.entrypoints['latin.css']).toBeDefined();
 	expect(manifest.entrypoints['full.css']).toBeUndefined();
 	await expect(cli('verify', out)).resolves.toEqual({ families: 1 });

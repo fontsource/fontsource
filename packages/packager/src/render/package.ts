@@ -16,6 +16,7 @@ import {
 	packageOutput,
 } from '@fontsource-utils/registry/package-output';
 import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
+import { packageView } from '@fontsource-utils/registry/prepared-output';
 
 import { packageSass } from './sass.ts';
 
@@ -113,6 +114,7 @@ export interface PackageRecipe {
 	license: string;
 	version?: string;
 	publishHash?: string;
+	artifact?: string;
 }
 
 export function packageText({
@@ -121,6 +123,7 @@ export function packageText({
 	license,
 	version = '6.0.0',
 	publishHash = '',
+	artifact,
 }: PackageRecipe) {
 	const name = packageName(metadata.id, metadata.variable);
 	const { family, variable, weights, styles: fontStyles, subsets } = metadata;
@@ -196,7 +199,7 @@ export function packageText({
 			`- Subsets: ${subsets.join(', ')}`,
 			...(axes.length ? [`- Axes: ${axes.join(', ')}`] : []),
 		].join('\n'),
-		'See [manifest.json](./manifest.json) for available combinations and the [Fontsource documentation](https://fontsource.org/docs/getting-started/introduction) for more ways to use this font.',
+		`See [all available variants](${homepage}) or read the [installation guide](https://fontsource.org/docs/getting-started/install).`,
 		'## Licensing',
 		`[License](./LICENSE): ${license}`,
 	);
@@ -217,7 +220,6 @@ export function packageText({
 	}
 	return [
 		{ filename: 'index.d.css.ts', content: 'export {};\n' },
-		{ filename: 'metadata.json', content: json(metadata) },
 		{
 			filename: 'scss/metadata.scss',
 			content: packageSass(
@@ -227,7 +229,6 @@ export function packageText({
 				metadata.variable,
 			),
 		},
-		{ filename: 'manifest.json', content: json(manifest) },
 		{
 			filename: 'package.json',
 			content: json({
@@ -257,6 +258,7 @@ export function packageText({
 					directory: `fonts/${metadata.provider}/${kind}/${metadata.id}`,
 				},
 				funding: 'https://github.com/sponsors/ayuhito',
+				fontsource: packageView(metadata, manifest, artifact).hash,
 				publishHash,
 				main: 'index.css',
 				types: 'index.d.css.ts',
@@ -266,8 +268,6 @@ export function packageText({
 					'./files/*': './files/*',
 					'./LICENSE': './LICENSE',
 					'./package.json': './package.json',
-					'./metadata.json': './metadata.json',
-					'./manifest.json': './manifest.json',
 					'./scss': './scss/metadata.scss',
 					'./scss/*': './scss/*',
 				},
@@ -331,7 +331,12 @@ export async function writePackage(
 		...result.fonts,
 		...styles,
 		{ filename: 'LICENSE', content: family.license.text },
-		...packageText({ metadata, manifest, license: family.license.id }),
+		...packageText({
+			metadata,
+			manifest,
+			license: family.license.id,
+			artifact: prepared?.artifact,
+		}),
 	]);
 	// A pinned artifact can predate the installed CSS renderer. Preserve its checksums
 	// only for exact copies; a rendered proposal uses the current renderer instead.
@@ -346,7 +351,13 @@ export async function writePackage(
 	await writeAssets(join(directory, '../../inventory', kind), [
 		{
 			filename: `${family.id}.json`,
-			content: json({ artifact: prepared?.artifact, files, css }),
+			content: json({
+				artifact: prepared?.artifact,
+				metadata,
+				manifest,
+				files,
+				css,
+			}),
 		},
 	]);
 }

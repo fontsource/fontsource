@@ -14,7 +14,7 @@ import { expect, it, onTestFinished, vi } from 'vitest';
 
 import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
 import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
-import { readJson, writeJson } from '../../registry/src/shared.ts';
+import { readJson, sha256, writeJson } from '../../registry/src/shared.ts';
 import { loadBaseline } from '../src/baseline.ts';
 import { packageTree } from '../src/package-tree.ts';
 import { prepareRelease } from '../src/release.ts';
@@ -136,6 +136,17 @@ it('round-trips a review and stages only independently confirmed scopes from the
 		const descriptor = JSON.parse(
 			await readFile(join(dir, 'package.json'), 'utf8'),
 		);
+		const summary = JSON.parse(
+			await readFile(
+				join(root, 'package-views', `${descriptor.fontsource}.json`),
+				'utf8',
+			),
+		);
+		const view = JSON.parse(
+			await readFile(join(out, 'views', kind, 'recursive.json'), 'utf8'),
+		);
+		expect(summary.metadata).toEqual(view.metadata);
+		expect(summary.manifestHash).toEqual(sha256(JSON.stringify(view.manifest)));
 		expect(descriptor.repository.directory).toBe(
 			`fonts/google/${kind}/recursive`,
 		);
@@ -213,14 +224,10 @@ it('round-trips a review and stages only independently confirmed scopes from the
 				if (!apiReady) {
 					return new Response(null, { status: 503 });
 				}
-				const dir = join(text, kind, id);
-				return Response.json({
-					id,
-					kind,
-					version,
-					metadata: await readJson(join(dir, 'metadata.json')),
-					manifest: await readJson(join(dir, 'manifest.json')),
-				});
+				const { metadata, manifest } = JSON.parse(
+					await readFile(join(text, 'inventory', kind, `${id}.json`), 'utf8'),
+				);
+				return Response.json({ id, kind, version, metadata, manifest });
 			}
 		}
 		throw new Error(`Unexpected request ${input}`);

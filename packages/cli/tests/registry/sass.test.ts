@@ -31,9 +31,12 @@ it('compiles the generated static and variable Sass entrypoints from a real offl
 
 	const variableRoot = join(out, 'variable/recursive');
 	const read = (file: string) => readFile(join(variableRoot, file), 'utf8');
+	const { metadata, manifest } = JSON.parse(
+		await readFile(join(out, 'inventory/variable/recursive.json'), 'utf8'),
+	);
 	expect({
-		metadata: JSON.parse(await read('metadata.json')),
-		entrypoints: JSON.parse(await read('manifest.json')).entrypoints,
+		metadata,
+		entrypoints: manifest.entrypoints,
 		files: (await readdir(variableRoot, { recursive: true }))
 			.map((file) => file.replaceAll('\\', '/'))
 			.sort(),

@@ -19,7 +19,10 @@ import {
 	PackageMetadataSchema,
 } from '@fontsource-utils/registry/package-metadata';
 import { PackageOutputSchema } from '@fontsource-utils/registry/package-output';
-import { PROFILE } from '@fontsource-utils/registry/prepared-output';
+import {
+	PROFILE,
+	packageView,
+} from '@fontsource-utils/registry/prepared-output';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { unpackTar } from 'modern-tar';
 import { z } from 'zod';
@@ -46,7 +49,7 @@ const Ready = z.strictObject({
 	integrity: z.string().regex(/^sha512-[A-Za-z0-9+/]{86}==$/),
 });
 const Manifest = z.strictObject({
-	schemaVersion: z.literal(1),
+	schemaVersion: z.union([z.literal(1), z.literal(2)]),
 	channel: z.enum(['rc', 'stable']),
 	baseline: Sha256Schema,
 	registry: z
@@ -136,7 +139,12 @@ export async function readTarball(root: string, entry: Candidate) {
 	return bytes;
 }
 
-async function inspect(bytes: Buffer, entry: Candidate, out?: string) {
+async function inspect(
+	bytes: Buffer,
+	entry: Candidate,
+	viewPath: string | undefined,
+	out?: string,
+) {
 	const files = new Map<string, Uint8Array>();
 	for (const { header, data } of await unpackTar(
 		gunzipSync(bytes, { maxOutputLength: 512 * 1024 * 1024 }),
@@ -158,13 +166,22 @@ async function inspect(bytes: Buffer, entry: Candidate, out?: string) {
 		Buffer.from(files.get(path) ?? []).toString();
 	const read = (name: string) => JSON.parse(textFile(name));
 	const pkg = read('package.json');
-	const manifest = PackageOutputSchema.parse(read('manifest.json'));
-	const metadata = PackageMetadataSchema.parse(read('metadata.json'));
+	// Schema 1 archives predate external views. Never fall back on a missing v2 view.
+	const view = viewPath
+		? JSON.parse(await readFile(viewPath, 'utf8'))
+		: { manifest: read('manifest.json'), metadata: read('metadata.json') };
+	const manifest = PackageOutputSchema.parse(view.manifest);
+	const metadata = PackageMetadataSchema.parse(view.metadata);
+	if (
+		viewPath &&
+		pkg.fontsource !== packageView(metadata, manifest, entry.artifact).hash
+	) {
+		throw new Error(`Package view mismatch: ${entry.name}`);
+	}
 	checkProviderPath(entry.destination, entry.id, entry.kind, metadata.provider);
 	const required = new Set([
 		'package.json',
-		'manifest.json',
-		'metadata.json',
+		...(viewPath ? [] : ['manifest.json', 'metadata.json']),
 		'LICENSE',
 		'index.d.css.ts',
 		'README.md',
@@ -208,7 +225,12 @@ async function inspect(bytes: Buffer, entry: Candidate, out?: string) {
 	await writeAssets(join(out, 'inventory', entry.kind), [
 		{
 			filename: `${entry.id}.json`,
-			content: json({ artifact: entry.artifact, files: fonts }),
+			content: json({
+				artifact: entry.artifact,
+				metadata,
+				manifest,
+				files: fonts,
+			}),
 		},
 	]);
 }
@@ -259,7 +281,11 @@ export async function verifyRelease(
 			throw new Error(`Wrong destination or version: ${name}`);
 		}
 		const entry = { ...row, name };
-		await inspect(await readTarball(root, entry), entry, out);
+		const viewPath =
+			release.schemaVersion === 2
+				? join(root, 'views', entry.kind, `${entry.id}.json`)
+				: undefined;
+		await inspect(await readTarball(root, entry), entry, viewPath, out);
 		changed.push(entry);
 	}
 	return { ...release, releaseDigest, selection, changed };

@@ -1,7 +1,12 @@
 import { rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-import { digest, json, packageName } from '@fontsource-utils/packager';
+import {
+	digest,
+	json,
+	packageName,
+	writeAssets,
+} from '@fontsource-utils/packager';
 import { registryUrl } from '@fontsource-utils/packager/download';
 import { localIds, reviewPackage } from '@fontsource-utils/packager/replay';
 import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
@@ -160,6 +165,10 @@ export async function prepareRelease(
 						cache: options.cache,
 						version,
 					});
+					const { metadata, manifest } = review.inventory;
+					await writeAssets(join(root, 'views', kind), [
+						{ filename: `${id}.json`, content: json({ metadata, manifest }) },
+					]);
 					pending.push({ ...entry, name, occupied });
 				}
 				if (!found) {
@@ -187,7 +196,7 @@ export async function prepareRelease(
 			);
 			await rm(work, { recursive: true, force: true });
 			const release: Release = {
-				schemaVersion: 1,
+				schemaVersion: 2,
 				channel,
 				baseline: base.fingerprint,
 				registry: frozen?.registry ?? null,

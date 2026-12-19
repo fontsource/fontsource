@@ -22,7 +22,7 @@ Import the mixins and font metadata. This example uses the "Recursive" font fami
 
 ### Usage
 
-For v6 packages, select an actual stylesheet from `manifest.json`:
+For v6 packages, select a stylesheet shipped in the package:
 
 ```scss
 @include fontsource.entrypoint(recursive.$metadata); // index.css
