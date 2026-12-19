@@ -9,4 +9,9 @@
 
 	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
 	border-bottom: 1px solid var(--fs-line);
+
+	&:focus-within {
+		border-bottom-color: var(--fs-action);
+		box-shadow: inset 0 -1px var(--fs-action);
+	}
 }
