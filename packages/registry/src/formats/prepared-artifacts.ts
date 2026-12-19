@@ -4,6 +4,7 @@ import { matchesPackageScope, PackageOutputSchema } from './package-output.ts';
 import { RegistryIdParamSchema } from './registry.ts';
 import { RegistryFamilyDetailSchema } from './views.ts';
 
+export const packageViewKey = (hash: string) => `package-views/${hash}.json`;
 export const PreparedArtifactIdSchema = z.string().regex(/^[0-9a-f]{64}$/);
 export const PreparedArtifactParamsSchema = RegistryIdParamSchema.extend({
 	kind: z.enum(['static', 'variable']),

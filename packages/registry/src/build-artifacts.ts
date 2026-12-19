@@ -14,6 +14,7 @@ import { loadBuildSnapshot, type SubsetCache } from './build/inputs.ts';
 import { artifactJson, preparedOutput } from './build/prepared-output.ts';
 import {
 	type PreparedArtifact,
+	packageViewKey,
 	preparedArtifactPrefix,
 } from './formats/prepared-artifacts.ts';
 import { isTransientRegistryError } from './registry-client.ts';
@@ -38,7 +39,7 @@ class FamilyArtifactError extends Error {}
 
 async function writeLocal(
 	out: string,
-	{ manifest, assets }: ReturnType<typeof preparedOutput>,
+	{ manifest, assets, view }: ReturnType<typeof preparedOutput>,
 ) {
 	const directory = join(
 		out,
@@ -49,6 +50,9 @@ async function writeLocal(
 		await mkdir(dirname(path), { recursive: true });
 		await writeFile(path, content);
 	}
+	const summary = join(out, packageViewKey(view.hash));
+	await mkdir(dirname(summary), { recursive: true });
+	await writeFile(summary, view.body);
 	await writeFile(join(directory, 'manifest.json'), artifactJson(manifest));
 }
 
