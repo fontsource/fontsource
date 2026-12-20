@@ -1,12 +1,14 @@
 # Fontsource SCSS
 
-Generate custom `@font-face` rules from Fontsource packages. For standard stylesheets, import the font package directly from your application.
+A helper library for using [Fontsource](https://fontsource.org) with SCSS.
 
-## Choose faces
+## Installation
 
 ```sh
 npm install @fontsource-utils/scss @fontsource/open-sans
 ```
+
+## Usage
 
 Enable the [Node package importer](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls) in Dart Sass 1.72.0 or later.
 
@@ -19,9 +21,7 @@ Enable the [Node package importer](https://sass-lang.com/documentation/at-rules/
 
 For variable fonts, use `$axes` instead of `$weights`. For example, `$axes: all` selects the full bundle.
 
-## Add descriptors
-
-Pass a block to `faces` to add declarations to every selected rule:
+To add descriptors to each `@font-face` rule, pass a block to [`faces`](https://fontsource.org/docs/getting-started/faces-mixin):
 
 ```scss
 @include fs.faces(font.$metadata, $weights: (400, 700)) {
@@ -34,11 +34,7 @@ To write the whole rule yourself, use [`generator`](https://fontsource.org/docs/
 
 Check that your bundler emits the referenced fonts. If you copy them yourself, set `$directory` to the public URL of their folder.
 
-## Upgrading from 0.3.0
-
-Both mixins work with v5 and v6 font packages. Leave `$formats` unset so each package uses its own defaults. V6 packages provide only WOFF2.
-
-Replace `fs.entrypoint(font.$metadata)` with `fs.faces(font.$metadata)`. For `700.css`, pass `$weights: 700`.
+Learn more in the [Fontsource SCSS documentation](https://fontsource.org/docs/getting-started/sass-introduction).
 
 ## License
 
