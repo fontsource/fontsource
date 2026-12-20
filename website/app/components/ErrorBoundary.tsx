@@ -1,4 +1,5 @@
 import { Button, Center, Flex, Stack, Text, Title } from '@mantine/core';
+import { IconBrandGithub } from '@tabler/icons-react';
 import {
 	isRouteErrorResponse,
 	Link,
@@ -7,7 +8,6 @@ import {
 } from 'react-router';
 
 import styles from './ErrorBoundary.module.css';
-import { IconGithub } from './icons/Github';
 
 export function ErrorBoundary() {
 	const error = useRouteError();
@@ -90,7 +90,7 @@ export function ErrorBoundary() {
 						href="https://github.com/fontsource/fontsource/issues/new"
 						variant="outline"
 						size="md"
-						leftSection={<IconGithub height={16} />}
+						leftSection={<IconBrandGithub aria-hidden size={16} stroke={1.8} />}
 						target="_blank"
 						rel="noopener noreferrer"
 						fullWidth

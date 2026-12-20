@@ -1,60 +1,46 @@
 import {
-	Group,
-	Text,
 	UnstyledButton,
 	useComputedColorScheme,
 	useMantineColorScheme,
 } from '@mantine/core';
+import { useMounted } from '@mantine/hooks';
+import { IconMoon, IconSun } from '@tabler/icons-react';
 
-import type { IconProps } from '@/components/icons';
-import { IconMoon, IconSun } from '@/components/icons';
-import { IconAction } from '@/design-system/controls/IconAction';
+import {
+	IconAction,
+	navigationIconProps,
+} from '@/design-system/controls/IconAction';
 import classes from './ThemeButton.module.css';
 
-const ColorSchemeIcons = (props: IconProps) => (
+const themeIcons = (
 	<>
-		<span className={classes.moonIcon} aria-hidden="true">
-			<IconMoon {...props} />
-		</span>
-		<span className={classes.sunIcon} aria-hidden="true">
-			<IconSun {...props} />
-		</span>
+		<IconMoon className={classes.light} aria-hidden size={20} stroke={1.8} />
+		<IconSun className={classes.dark} aria-hidden size={20} stroke={1.8} />
 	</>
 );
 
-function useThemeAction() {
+export function ThemeButton({ mobileClassName }: { mobileClassName?: string }) {
+	const mounted = useMounted();
 	const { setColorScheme } = useMantineColorScheme();
 	const dark = useComputedColorScheme('light') === 'dark';
-	return {
-		label: dark ? 'Light Mode' : 'Dark Mode',
-		toggle: () => setColorScheme(dark ? 'light' : 'dark'),
-	};
-}
-export const ThemeButton = (props: IconProps) => {
-	const { label, toggle } = useThemeAction();
+	const mode = dark ? 'Light Mode' : 'Dark Mode';
+	const toggle = () => setColorScheme(dark ? 'light' : 'dark');
+
+	if (mobileClassName) {
+		return (
+			<UnstyledButton className={mobileClassName} onClick={toggle}>
+				{themeIcons}
+				{mode}
+			</UnstyledButton>
+		);
+	}
+
 	return (
 		<IconAction
-			label={`Switch to ${label}`}
-			variant="transparent"
-			size={40}
+			label={mounted ? `Switch to ${mode}` : 'Switch color scheme'}
+			{...navigationIconProps}
 			onClick={toggle}
-			icon={<ColorSchemeIcons {...props} />}
+			icon={themeIcons}
 		/>
 	);
-};
-export const ThemeButtonMobile = ({ ...others }: IconProps) => {
-	const { toggle } = useThemeAction();
-	return (
-		<UnstyledButton className={classes.button} onClick={toggle}>
-			<Group gap="xs">
-				<span className={classes.mobileIcon} aria-hidden="true">
-					<ColorSchemeIcons {...others} />
-				</span>
-				<Text>
-					<span className={classes.lightLabel}>Dark Mode</span>
-					<span className={classes.darkLabel}>Light Mode</span>
-				</Text>
-			</Group>
-		</UnstyledButton>
-	);
-};
+}
