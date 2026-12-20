@@ -236,6 +236,7 @@ describe('registry routes', () => {
 		const initial = await dispatch(
 			'https://fontsource.test/v1/registry/families',
 		);
+		expect(initial.response.headers.get('X-Robots-Tag')).toBe('noindex');
 		expect(initial.response.headers.get('X-Registry-Revision')).toBe(REVISION);
 		expect(
 			initial.response.headers.get('Access-Control-Expose-Headers'),

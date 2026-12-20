@@ -119,6 +119,7 @@ describe('font Open Graph route', () => {
 
 		expect(first.response.status).toBe(200);
 		expect(first.response.headers.get('Content-Type')).toBe('image/png');
+		expect(first.response.headers.has('X-Robots-Tag')).toBe(false);
 		expect(first.response.headers.get('Cache-Control')).toBe(
 			'public, max-age=300',
 		);

@@ -4,6 +4,7 @@ import { cacheHeaders } from '@/utils/cache';
 
 const prod = `User-agent: *
 Allow: /
+Disallow: /v1/
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 Sitemap: https://fontsource.org/sitemap.xml`;
