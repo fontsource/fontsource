@@ -88,7 +88,6 @@ function writeAbel(kind: 'static' | 'variable', artifact?: string) {
 function local(options: Partial<ReleaseOptions> = {}) {
 	return prepareRelease(['abel'], {
 		fontFiles: repository,
-		channel: 'stable',
 		packages,
 		out,
 		...options,
@@ -183,9 +182,6 @@ it('checks local builds offline without authorizing uploads or mutating the base
 		publish([
 			'--from',
 			out,
-			'--channel',
-			'stable',
-			'--allow-stable',
 			'--approve-release',
 			releaseDigest,
 			'--approve-selection',
@@ -290,7 +286,6 @@ it('skips only exact exclusions or confirmed hashes and never fetches unchanged 
 it.each([
 	['5.2.0', '6.0.0', '6.0.1'],
 	['6.0.0', '6.0.1', '6.0.2'],
-	['5.2.0', '6.0.0-rc.0', '6.0.0-rc.1'],
 ])(
 	'skips different occupied bytes at %s -> %s',
 	async (baseline, occupied, expected) => {
@@ -303,9 +298,7 @@ it.each([
 			version: occupied,
 			publishHash: 'different',
 		});
-		const [result] = await local({
-			channel: occupied.includes('-rc.') ? 'rc' : 'stable',
-		});
+		const [result] = await local();
 		expect(result.version).toBe(expected);
 	},
 );
@@ -331,7 +324,7 @@ it('reuses a matching occupied version only when its actual archive matches', as
 	);
 });
 
-async function dryRun(channel: 'rc' | 'stable') {
+async function dryRun() {
 	await writeJson(join(repository, 'metadata/published.json'), {
 		abel: { static: '5.2.0' },
 	});
@@ -346,9 +339,8 @@ async function dryRun(channel: 'rc' | 'stable') {
 		out,
 		'--cache',
 		join(root, 'cache'),
-		'--channel',
-		channel,
-		...(channel === 'stable' ? ['--expect-revision', snapshot.revision] : []),
+		'--expect-revision',
+		snapshot.revision,
 	]);
 	expect(upload).not.toHaveBeenCalled();
 	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs', 'views']);
@@ -358,8 +350,6 @@ async function dryRun(channel: 'rc' | 'stable') {
 	const args = [
 		'--from',
 		out,
-		'--channel',
-		channel,
 		'--approve-selection',
 		release.selection ?? '',
 		'--approve-release',
@@ -368,10 +358,10 @@ async function dryRun(channel: 'rc' | 'stable') {
 	return { args, prepared, ...release };
 }
 
-it('rejects changed selection, channel, stale processor and corrupt last archive before writing anything', {
+it('rejects changed selection, historical seals, stale processor and corrupt last archive before writing anything', {
 	timeout: 20000,
 }, async () => {
-	const { args, prepared, changed } = await dryRun('rc');
+	const { args, prepared, changed } = await dryRun();
 	const stale = join(root, 'stale');
 	await expect(
 		publish([
@@ -389,7 +379,6 @@ it('rejects changed selection, channel, stale processor and corrupt last archive
 	await expect(
 		prepareRelease([], {
 			fontFiles: repository,
-			channel: 'rc',
 			out: join(root, 'stale'),
 		}),
 	).rejects.toThrow('does not match the registry snapshot');
@@ -399,18 +388,17 @@ it('rejects changed selection, channel, stale processor and corrupt last archive
 	await expect(publish([...args, '--offline'])).rejects.toThrow(
 		'fonts:publish',
 	);
-	await expect(publish([...args, '--allow-stable'])).rejects.toThrow(
-		'allow-stable',
-	);
-	await expect(
-		publish([...args.with(3, 'stable'), '--allow-stable']),
-	).rejects.toThrow('channel');
 	await expect(publish(args.with(-1, '0'.repeat(64)))).rejects.toThrow(
 		'Release does not match',
 	);
 	const path = join(out, 'manifest.json');
 	const bytes = await readFile(path);
 	const manifest = JSON.parse(bytes.toString());
+	expect(manifest).not.toHaveProperty('channel');
+	await writeJson(path, { ...manifest, channel: 'rc' });
+	await expect(
+		publish(args.with(-1, sha256(await readFile(path)))),
+	).rejects.toThrow('offline verification only');
 	for (const scopes of [
 		manifest.scopes.slice(1),
 		[
@@ -437,72 +425,64 @@ it('rejects changed selection, channel, stale processor and corrupt last archive
 	expect(upload).not.toHaveBeenCalled();
 });
 
-it.each(['rc', 'stable'] as const)(
-	'publishes reviewed %s bytes, recovers lost acknowledgements and retries only failed siblings',
-	{ timeout: 20000 },
-	async (channel) => {
-		const { args, changed, releaseDigest } = await dryRun(channel);
-		vi.stubGlobal('fetch', vi.fn(registry));
-		await expect(publish(args.with(3, 'stable'))).rejects.toThrow(
-			'allow-stable',
-		);
-		if (channel === 'stable') {
-			args.push('--allow-stable');
-		}
-		const [first, second] = changed;
-		const accepted = (entry: typeof first) =>
-			npm.set(`/${entry.name}/${entry.version}`, {
-				name: entry.name,
-				version: entry.version,
-				dist: { integrity: entry.integrity },
-			});
-		const failure = {
-			status: 1,
-			stderr: 'npm error code E403\nprivate detail',
-		};
-		upload.mockReturnValueOnce(failure).mockImplementationOnce(() => {
-			accepted(second);
-			return failure;
+it('publishes reviewed bytes to latest, recovers lost acknowledgements and retries only failed siblings', {
+	timeout: 20000,
+}, async () => {
+	const { args, changed, releaseDigest } = await dryRun();
+	vi.stubGlobal('fetch', vi.fn(registry));
+	const [first, second] = changed;
+	const accepted = (entry: typeof first) =>
+		npm.set(`/${entry.name}/${entry.version}`, {
+			name: entry.name,
+			version: entry.version,
+			dist: { integrity: entry.integrity },
 		});
-		await expect(publish(args)).rejects.toThrow('E403');
-		const receipt = join(out, 'publication.json');
-		expect(await readJson(receipt)).toMatchObject({
-			releaseDigest,
-			verified: [second.name],
-		});
-		expect(await readFile(receipt, 'utf8')).not.toContain('private detail');
-		const bytes = await readFile(tarball(out, first));
-		let sent: Buffer | undefined;
-		upload.mockImplementationOnce((_, argv: string[]) => {
-			sent = readFileSync(argv[1]);
-			accepted(first);
-			return { status: 0 };
-		});
-		await publish(args);
-		expect(sent).toEqual(bytes);
-		expect(upload).toHaveBeenCalledTimes(3);
-		expect(upload.mock.calls[2][1]).toEqual([
-			'publish',
-			expect.any(String),
-			'--ignore-scripts',
-			'--access',
-			'public',
-			'--tag',
-			channel === 'rc' ? 'rc' : 'latest',
-			'--provenance',
-			'--registry=https://registry.npmjs.org/',
-			'--@fontsource:registry=https://registry.npmjs.org/',
-			'--@fontsource-variable:registry=https://registry.npmjs.org/',
-		]);
-		expect(await readJson(receipt)).toEqual({
-			releaseDigest,
-			verified: [first.name, second.name],
-			failed: [],
-		});
-		accepted({ ...first, integrity: 'sha512-different' });
-		await expect(publish(args)).rejects.toThrow('Registry integrity');
-		vi.stubGlobal('fetch', async () => new Response(null, { status: 403 }));
-		await expect(publish(args)).rejects.toThrow('npm returned 403');
-		expect(upload).toHaveBeenCalledTimes(3);
-	},
-);
+	const failure = {
+		status: 1,
+		stderr: 'npm error code E403\nprivate detail',
+	};
+	upload.mockReturnValueOnce(failure).mockImplementationOnce(() => {
+		accepted(second);
+		return failure;
+	});
+	await expect(publish(args)).rejects.toThrow('E403');
+	const receipt = join(out, 'publication.json');
+	expect(await readJson(receipt)).toMatchObject({
+		releaseDigest,
+		verified: [second.name],
+	});
+	expect(await readFile(receipt, 'utf8')).not.toContain('private detail');
+	const bytes = await readFile(tarball(out, first));
+	let sent: Buffer | undefined;
+	upload.mockImplementationOnce((_, argv: string[]) => {
+		sent = readFileSync(argv[1]);
+		accepted(first);
+		return { status: 0 };
+	});
+	await publish(args);
+	expect(sent).toEqual(bytes);
+	expect(upload).toHaveBeenCalledTimes(3);
+	expect(upload.mock.calls[2][1]).toEqual([
+		'publish',
+		expect.any(String),
+		'--ignore-scripts',
+		'--access',
+		'public',
+		'--tag',
+		'latest',
+		'--provenance',
+		'--registry=https://registry.npmjs.org/',
+		'--@fontsource:registry=https://registry.npmjs.org/',
+		'--@fontsource-variable:registry=https://registry.npmjs.org/',
+	]);
+	expect(await readJson(receipt)).toEqual({
+		releaseDigest,
+		verified: [first.name, second.name],
+		failed: [],
+	});
+	accepted({ ...first, integrity: 'sha512-different' });
+	await expect(publish(args)).rejects.toThrow('Registry integrity');
+	vi.stubGlobal('fetch', async () => new Response(null, { status: 403 }));
+	await expect(publish(args)).rejects.toThrow('npm returned 403');
+	expect(upload).toHaveBeenCalledTimes(3);
+});

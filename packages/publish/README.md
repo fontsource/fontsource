@@ -13,8 +13,7 @@ Run from the Fontsource root after `pnpm install --frozen-lockfile` and
 pnpm fonts:publish --dry-run --font-files ../font-files --fonts recursive,abel
 ```
 
-Dry runs prepare stable versions by default. Use `--channel rc` to prepare a
-prerelease (`6.0.0-rc.N`). Omit `--fonts` for all eligible families.
+Omit `--fonts` for all eligible families.
 The [manual workflow](../../.github/workflows/font-release.yml) only runs
 this dry run. It checks the stable font-files index and stamped descriptors,
 pins registry inputs, and packs changed scopes only. If the index contains a
@@ -67,17 +66,17 @@ content and versions; the second also binds every archive's SHA-512. Neither
 hash alone establishes provenance. Never take approvals from an untrusted upload.
 
 ```sh
-pnpm fonts:publish --from release --channel stable --allow-stable \
+pnpm fonts:publish --from release \
   --approve-selection "$selection_sha256" --approve-release "$release_sha256"
 ```
 
 Run authorized publication in **fontsource/font-files** CI with a reviewed
 Fontsource tooling checkout. The CI repository must match the npm package
 repository for provenance. This requires OIDC and npm access to both scopes.
-Each stable upload immediately moves npm `latest` for that package, even if a
-later upload fails. Approve that effect before dispatch. For a prerelease, use
-a separately reviewed RC build with `--channel rc` and omit `--allow-stable`.
-RCs only move `rc`. Neither operation commits, pushes or updates the catalog.
+Each upload immediately moves npm `latest` for that package, even if a
+later upload fails. Approve that effect before dispatch. Publishing does not
+commit, push or update the catalog. Older manifests with a channel are for
+offline verification only. Prepare a new release before requesting approval.
 
 For interrupted or partial uploads, repeat the same approved invocation with the
 same directory. It checks npm before sending anything for each version and again
@@ -97,7 +96,7 @@ node packages/publish/src/package-tree.ts --font-files ../font-files --export --
 
 Export verifies package text and inventories without fetching fonts. Omit
 `--from` on export to select confirmed v6 scopes in a mixed checkout.
-Only `package-tree.ts --release` stages replacements from a verified stable
+Only `package-tree.ts --release` stages replacements from a verified
 publication, never from the proposed text. It checks the approved baseline,
 sealed bytes, npm `latest` and exact API output. Follow the [font-files cutover
 and rollback instructions](https://github.com/fontsource/font-files/blob/main/V6.md)

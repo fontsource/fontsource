@@ -10,7 +10,6 @@ import { PackageSchema } from './baseline.ts';
 import {
 	type Approval,
 	type Candidate,
-	type Release,
 	readTarball,
 	verifyRelease,
 } from './tarball.ts';
@@ -43,12 +42,7 @@ export async function npmPackage(name: string, version: string) {
 	return published;
 }
 
-async function publishOne(
-	root: string,
-	entry: Candidate,
-	archive: string,
-	tag: 'rc' | 'latest',
-) {
+async function publishOne(root: string, entry: Candidate, archive: string) {
 	const { name, version } = entry;
 	let remote = await npmPackage(name, version);
 	if (!remote) {
@@ -63,7 +57,7 @@ async function publishOne(
 				'--access',
 				'public',
 				'--tag',
-				tag,
+				'latest',
 				'--provenance',
 				'--registry=https://registry.npmjs.org/',
 				'--@fontsource:registry=https://registry.npmjs.org/',
@@ -92,29 +86,8 @@ async function publishOne(
 	}
 }
 
-export async function publishApproved(
-	root: string,
-	channel: Release['channel'],
-	{
-		approveRelease,
-		approveSelection,
-		allowStable,
-	}: Approval & { allowStable?: boolean },
-) {
-	if (Boolean(allowStable) !== (channel === 'stable')) {
-		throw new Error('Only stable publication requires --allow-stable');
-	}
-	const release = await verifyRelease(root, {
-		approveRelease,
-		approveSelection,
-	});
-	if (release.schemaVersion !== 2) {
-		throw new Error('Historical archives are for offline verification only');
-	}
-	if (channel !== release.channel) {
-		throw new Error('Wrong channel for approved release');
-	}
-	const { changed, releaseDigest } = release;
+export async function publishApproved(root: string, approval: Approval) {
+	const { changed, releaseDigest } = await verifyRelease(root, approval);
 	await rm(join(root, 'publication.json'), { force: true });
 	const temp = await mkdtemp(join(tmpdir(), 'fontsource-publish-'));
 	const verified: string[] = [];
@@ -126,7 +99,6 @@ export async function publishApproved(
 					root,
 					entry,
 					join(temp, `${entry.kind}-${entry.id}.tgz`),
-					channel === 'stable' ? 'latest' : 'rc',
 				);
 			} catch (error) {
 				failed.push({

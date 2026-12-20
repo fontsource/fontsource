@@ -54,7 +54,6 @@ async function availableVersion(name: string, version: string, hash: string) {
 export interface ReleaseOptions {
 	fontFiles: string;
 	out: string;
-	channel: Release['channel'];
 	expectedRevision?: string;
 	packages?: string;
 	cache?: string;
@@ -66,7 +65,7 @@ export async function prepareRelease(
 	requested: string[],
 	options: ReleaseOptions,
 ) {
-	const { packages, channel, offline, out } = options;
+	const { packages, offline, out } = options;
 	if (offline && !packages) {
 		throw new Error('Offline builds require --packages');
 	}
@@ -149,10 +148,9 @@ export async function prepareRelease(
 						previous && Number.parseInt(previous, 10) >= 6
 							? incrementLast(previous)
 							: '6.0.0';
-					const proposed = channel === 'rc' ? `${next}-rc.0` : next;
 					const { version, integrity: occupied } = offline
-						? { version: proposed, integrity: undefined }
-						: await availableVersion(name, proposed, hash);
+						? { version: next, integrity: undefined }
+						: await availableVersion(name, next, hash);
 					const entry = {
 						...scope,
 						status: 'ready' as const,
@@ -197,7 +195,6 @@ export async function prepareRelease(
 			await rm(work, { recursive: true, force: true });
 			const release: Release = {
 				schemaVersion: 2,
-				channel,
 				baseline: base.fingerprint,
 				registry: frozen?.registry ?? null,
 				scopes,

@@ -91,7 +91,6 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	const out = join(root, 'release');
 	const entries = await prepareRelease([], {
 		fontFiles: repository,
-		channel: 'stable',
 		out,
 		cache: join(root, 'cache'),
 	});
@@ -267,7 +266,6 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	).rejects.toThrow('current font-files baseline');
 	const retry = await prepareRelease([], {
 		fontFiles: repository,
-		channel: 'stable',
 		out: join(root, 'retry'),
 		packages: text,
 		cache: join(root, 'cache'),

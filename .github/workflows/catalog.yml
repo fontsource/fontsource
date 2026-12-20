@@ -16,9 +16,8 @@ on:
         type: string
       packages:
         description: Pack for review after sync, font-files or registry (never publishes)
-        type: choice
-        options: [none, rc, stable]
-        default: none
+        type: boolean
+        default: false
       package_fonts:
         description: Package review only — comma-separated family IDs (empty packs the catalog)
         type: string
@@ -425,11 +424,10 @@ jobs:
     needs: [sync, promote-and-refresh]
     if: >-
       !cancelled() && needs.promote-and-refresh.result == 'success' &&
-      inputs.update != 'search' && (inputs.packages == 'rc' || inputs.packages == 'stable')
+      inputs.update != 'search' && inputs.packages
     uses: ./.github/workflows/font-release.yml
     with:
       code: ${{ needs.sync.outputs.code }}
       files: ${{ needs.promote-and-refresh.outputs.files }}
       revision: ${{ needs.sync.outputs.revision }}
-      rc: ${{ inputs.packages == 'rc' }}
       fonts: ${{ inputs.package_fonts }}

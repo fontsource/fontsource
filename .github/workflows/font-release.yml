@@ -12,18 +12,11 @@ on:
       revision:
         type: string
         required: true
-      rc:
-        type: boolean
-        required: true
       fonts:
         type: string
         default: ''
   workflow_dispatch:
     inputs:
-      rc:
-        description: Preview prerelease versions instead of stable versions
-        type: boolean
-        default: false
       fonts:
         description: Comma-separated family IDs (empty builds the catalog)
         type: string
@@ -76,7 +69,7 @@ jobs:
           FONT_IDS: ${{ inputs.fonts }}
           REVISION: ${{ inputs.revision }}
         run: |
-          args=(--dry-run --channel ${{ inputs.rc && 'rc' || 'stable' }})
+          args=(--dry-run)
           if [[ -n "$REVISION" ]]; then args+=(--expect-revision "$REVISION"); fi
           pnpm fonts:publish "${args[@]}" --font-files "$GITHUB_WORKSPACE/.font-files" \
             --out "$RUNNER_TEMP/font-release" --fonts "$FONT_IDS"

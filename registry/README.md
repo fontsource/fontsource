@@ -160,7 +160,7 @@ Conflicting stored bytes are never overwritten.
 ## Publish font packages
 
 To prepare packages in the same Catalog Update run, manually choose `sync`,
-`font-files` or `registry` and set `packages` to `rc` or `stable`. Use
+`font-files` or `registry` and check `packages`. Use
 `package_fonts` for a comma-separated selection such as `abel,inter`; leave it
 empty for all eligible families. The catalog update itself is **live**. Only the
 package step is a dry run, and scheduled or push runs never request it.

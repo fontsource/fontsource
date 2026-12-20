@@ -50,7 +50,8 @@ const Ready = z.strictObject({
 });
 const Manifest = z.strictObject({
 	schemaVersion: z.union([z.literal(1), z.literal(2)]),
-	channel: z.enum(['rc', 'stable']),
+	// Older seals include a channel and can only be replayed offline.
+	channel: z.enum(['rc', 'stable']).optional(),
 	baseline: Sha256Schema,
 	registry: z
 		.strictObject({
@@ -259,6 +260,12 @@ export async function verifyRelease(
 		throw new Error('Release does not match approval');
 	}
 	const release = Manifest.parse(JSON.parse(bytes.toString()));
+	if (
+		approval &&
+		(release.schemaVersion !== 2 || release.channel !== undefined)
+	) {
+		throw new Error('Historical archives are for offline verification only');
+	}
 	const selection = selectionDigest(release);
 	if (approval && (!selection || selection !== approval.approveSelection)) {
 		throw new Error('Registry selection does not match approval');

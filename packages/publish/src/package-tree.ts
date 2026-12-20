@@ -202,14 +202,8 @@ async function recoverApprovedEntries(
 	sealed: string,
 ) {
 	const release = await verifyRelease(approval.release, approval, sealed);
-	if (
-		release.schemaVersion !== 2 ||
-		release.channel !== 'stable' ||
-		release.baseline !== base.fingerprint
-	) {
-		throw new Error(
-			'Expected a stable release for the current font-files baseline',
-		);
+	if (release.baseline !== base.fingerprint) {
+		throw new Error('Expected a release for the current font-files baseline');
 	}
 	const receipt = z
 		.strictObject({
