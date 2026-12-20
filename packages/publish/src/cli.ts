@@ -69,7 +69,7 @@ export async function publish(args: string[]) {
 		const changed = await prepareRelease(fonts ? fonts.split(',') : [], {
 			fontFiles,
 			out: out ?? 'release',
-			channel: channel ?? 'rc',
+			channel: channel ?? 'stable',
 			expectedRevision,
 			packages,
 			offline,

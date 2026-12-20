@@ -175,7 +175,7 @@ it('checks local builds offline without authorizing uploads or mutating the base
 	expect(changed).toMatchObject([
 		{
 			name: '@fontsource/abel',
-			version: '6.0.0-rc.0',
+			version: '6.0.0',
 			destination: 'fonts/google/static/abel',
 		},
 	]);
@@ -184,7 +184,8 @@ it('checks local builds offline without authorizing uploads or mutating the base
 			'--from',
 			out,
 			'--channel',
-			'rc',
+			'stable',
+			'--allow-stable',
 			'--approve-release',
 			releaseDigest,
 			'--approve-selection',
@@ -487,7 +488,7 @@ it.each(['rc', 'stable'] as const)(
 			'--access',
 			'public',
 			'--tag',
-			channel === 'rc' ? 'rc' : 'staged',
+			channel === 'rc' ? 'rc' : 'latest',
 			'--provenance',
 			'--registry=https://registry.npmjs.org/',
 			'--@fontsource:registry=https://registry.npmjs.org/',

@@ -47,7 +47,7 @@ async function publishOne(
 	root: string,
 	entry: Candidate,
 	archive: string,
-	tag: 'rc' | 'staged',
+	tag: 'rc' | 'latest',
 ) {
 	const { name, version } = entry;
 	let remote = await npmPackage(name, version);
@@ -126,7 +126,7 @@ export async function publishApproved(
 					root,
 					entry,
 					join(temp, `${entry.kind}-${entry.id}.tgz`),
-					channel === 'rc' ? 'rc' : 'staged',
+					channel === 'stable' ? 'latest' : 'rc',
 				);
 			} catch (error) {
 				failed.push({

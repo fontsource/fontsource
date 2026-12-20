@@ -13,8 +13,9 @@ Run from the Fontsource root after `pnpm install --frozen-lockfile` and
 pnpm fonts:publish --dry-run --font-files ../font-files --fonts recursive,abel
 ```
 
-The default is a real prerelease (`6.0.0-rc.N`); omit `--fonts` for all eligible
-families. The [manual workflow](../../.github/workflows/font-release.yml) only runs
+Dry runs prepare stable versions by default. Use `--channel rc` to prepare a
+prerelease (`6.0.0-rc.N`). Omit `--fonts` for all eligible families.
+The [manual workflow](../../.github/workflows/font-release.yml) only runs
 this dry run. It checks the stable font-files index and stamped descriptors,
 pins registry inputs, and packs changed scopes only. If the index contains a
 placeholder such as `0.0.0-stage`, rerun `bun run published --pending` in a clean
@@ -66,17 +67,17 @@ content and versions; the second also binds every archive's SHA-512. Neither
 hash alone establishes provenance. Never take approvals from an untrusted upload.
 
 ```sh
-pnpm fonts:publish --from release --channel rc \
+pnpm fonts:publish --from release --channel stable --allow-stable \
   --approve-selection "$selection_sha256" --approve-release "$release_sha256"
 ```
 
 Run authorized publication in **fontsource/font-files** CI with a reviewed
 Fontsource tooling checkout. The CI repository must match the npm package
 repository for provenance. This requires OIDC and npm access to both scopes.
-RCs use `rc`.
-For stable versions, run a new dry run with `--channel stable`, obtain fresh
-approvals and use `--channel stable --allow-stable` to publish under `staged`.
-Moving `latest` is separate. Nothing here commits, pushes or updates an index.
+Each stable upload immediately moves npm `latest` for that package, even if a
+later upload fails. Approve that effect before dispatch. For a prerelease, use
+a separately reviewed RC build with `--channel rc` and omit `--allow-stable`.
+RCs only move `rc`. Neither operation commits, pushes or updates the catalog.
 
 For interrupted or partial uploads, repeat the same approved invocation with the
 same directory. It checks npm before sending anything for each version and again

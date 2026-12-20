@@ -23,7 +23,7 @@ on:
       rc:
         description: Preview prerelease versions instead of stable versions
         type: boolean
-        default: true
+        default: false
       fonts:
         description: Comma-separated family IDs (empty builds the catalog)
         type: string
