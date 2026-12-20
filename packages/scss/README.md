@@ -1,37 +1,36 @@
 # Fontsource SCSS
 
-This is a helper library to use [Fontsource](https://fontsource.org) with SCSS.
+Generate custom `@font-face` rules from Fontsource packages. For standard stylesheets, import the font package directly from your application.
 
 ## Installation
 
-```bash
-npm install @fontsource-utils/scss
+```sh
+npm install @fontsource-utils/scss @fontsource/open-sans
 ```
 
-## Import
-
-Import the mixins and font metadata. This example uses the "Recursive" font family.
+Enable the [Node package importer](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls) in Dart Sass 1.72.0 or later.
 
 ```scss
-// Recommended: Use NodePackageImporter().
-@use "pkg:@fontsource-utils/scss" as fontsource;
-@use "pkg:@fontsource-variable/recursive/scss" as recursive;
+@use "pkg:@fontsource-utils/scss" as fs;
+@use "pkg:@fontsource/open-sans/scss" as font;
+
+@include fs.faces(font.$metadata, $weights: (400, 700), $display: optional);
 ```
 
-- `NodePackageImporter()` reference: [`sass-lang.com`](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls)
-
-### Usage
-
-For v6 packages, select a stylesheet shipped in the package:
+To add descriptors to each generated `@font-face` rule, pass a block to `faces`:
 
 ```scss
-@include fontsource.entrypoint(recursive.$metadata); // index.css
+@include fs.faces(font.$metadata, $weights: (400, 700)) {
+  size-adjust: 105%;
+  ascent-override: 90%;
+}
 ```
 
-Pass a filename such as `'wght.css'` as the second argument to select another
-entrypoint. Your bundler must resolve npm asset URLs; otherwise copy `files/`
-and pass its public URL as `$directory`. Check the emitted fonts, not just the
-compiled CSS. The `faces` and `generator` mixins take v5 metadata only.
+Use `generator` with a content block to write entire rules yourself. Both mixins support v5 and v6 font packages. For variable fonts, choose a bundle with `$axes` rather than requesting individual weights. Leave `$formats` unset to use the package defaults. V6 packages provide only WOFF2.
+
+Upgrading from 0.3.0? Replace `fs.entrypoint(font.$metadata)` with `fs.faces(font.$metadata)`. For `700.css`, pass `$weights: 700`.
+
+Check that your bundler emits the referenced fonts. If you copy them yourself, set `$directory` to the public URL of their folder.
 
 Learn more in the [Fontsource SCSS documentation](https://fontsource.org/docs/getting-started/sass-introduction).
 

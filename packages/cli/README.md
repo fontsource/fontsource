@@ -68,11 +68,10 @@ nonzero. The catalog-wide registry check still runs in CI.
   It sits outside the installable package and is not needed to serve fonts.
 - Use `package.json` for version, exports and license ID, and `LICENSE` for
   license text. No generated changelog, WOFF fallback or local Sass mixins.
-- The matching workspace Sass utility supports
-  `@include mixins.entrypoint($metadata, 'index.css')`. The old v5
-  generator mixins reject the v6 map. Use ordinary CSS/JS imports if you do
-  not need Sass customization. Each actual stylesheet has an explicit export
-  with and without `.css`; all use the same side-effect-only TypeScript declaration.
+- Use `@include mixins.faces($metadata)` to customize font rules or
+  `mixins.generator` to write your own. Otherwise, import the CSS directly.
+  Each stylesheet has an explicit export with and without `.css`; all use
+  the same side-effect-only TypeScript declaration.
 
 ## Working from the repository
 
