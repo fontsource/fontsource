@@ -19,20 +19,23 @@ let carbonHost: HTMLSpanElement | undefined;
 interface CarbonAdProps extends BoxProps {
 	layout?: 'vertical' | 'horizontal';
 	slotClassName?: string;
+	refreshKey?: string;
 }
 
 export const CarbonAd = ({
 	layout = 'vertical',
 	className,
 	slotClassName,
+	refreshKey,
 	...props
 }: CarbonAdProps) => {
 	const { pathname } = useLocation();
+	const placement = refreshKey ?? pathname;
 	const mountRef = useRef<HTMLSpanElement>(null);
 	const desktop = useMediaQuery('(min-width: 1201px)');
 	const shouldLoad = !slotClassName || desktop;
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Refresh the ad when the tab route changes.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Refresh only when the ad placement changes.
 	useEffect(() => {
 		if (!shouldLoad) {
 			return;
@@ -59,7 +62,7 @@ export const CarbonAd = ({
 			host.hidden = true;
 			document.body.appendChild(host);
 		};
-	}, [pathname, shouldLoad]);
+	}, [placement, shouldLoad]);
 
 	const ad = (
 		<Box

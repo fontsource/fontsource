@@ -2,9 +2,12 @@ import { Select } from '@mantine/core';
 import { useMemo } from 'react';
 
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
-import { buildDuplicateFilenameLabels } from './FileList';
 import classes from './FontWorkbench.module.css';
-import type { FontToolPreset, InspectedSource } from './model';
+import {
+	buildDuplicateFilenameLabels,
+	type FontToolPreset,
+	type InspectedSource,
+} from './model';
 import type { Workbench } from './useFontWorkbench';
 import { formatFileSize } from './utils';
 
@@ -24,7 +27,7 @@ export function ExportMode({
 			aria-label="Export type"
 			disabled={disabled}
 			data={[
-				{ value: 'optimizer', label: 'Webfont' },
+				{ value: 'optimizer', label: 'Optimize' },
 				{ value: 'converter', label: 'Convert' },
 			]}
 			onChange={changeMode}

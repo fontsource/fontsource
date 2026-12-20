@@ -4,12 +4,11 @@ import {
 	MultiSelect,
 	Select,
 	Stack,
-	Text,
 	TextInput,
 } from '@mantine/core';
+import { IconChevronRight } from '@tabler/icons-react';
 import { useState } from 'react';
 
-import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
 import {
 	DependentFields,
 	OptionGroup,
@@ -31,7 +30,6 @@ export function WebfontOptions({
 		Workbench,
 		| 'output'
 		| 'single'
-		| 'readySources'
 		| 'isProcessing'
 		| 'updateOutput'
 		| 'fixedWeight'
@@ -42,33 +40,19 @@ export function WebfontOptions({
 	>;
 	invalidPath: boolean;
 }) {
-	const { output, single, readySources, isProcessing: disabled } = workbench;
+	const { output, single, isProcessing: disabled } = workbench;
 	const update = (patch: Partial<FontOutputSettings>) =>
 		workbench.updateOutput({ ...output, ...patch });
-	const [advanced, setAdvanced] = useState(false);
-	const available =
-		advanced && single ? getOpenTypeTags(single.inspection) : [];
+
+	const [showCss, setShowCss] = useState(false);
+	const available = single ? getOpenTypeTags(single.inspection) : [];
 	const styleCSS = originalStyleCSS(single, output);
-	const hasLicense = readySources.some((source) => source.registry);
-	const hasArchive =
-		readySources.length > 1 ||
-		output.formats.woff ||
-		output.includeCss ||
-		hasLicense;
-	const zipContents = [
-		workbench.fixedWeight !== undefined
-			? `WOFF2 (weight ${workbench.fixedWeight})`
-			: readySources.length > 1
-				? 'WOFF2 fonts'
-				: 'WOFF2',
-		...(output.formats.woff ? ['WOFF fallback'] : []),
-		...(output.includeCss
-			? [styleCSS ? 'CSS with your original style' : 'CSS']
-			: []),
-		...(hasLicense ? ['license'] : []),
-	];
+	const previewWeight =
+		workbench.preview.axes?.wght ??
+		single?.registry?.preview?.axes.wght ??
+		workbench.weightAxis?.default;
 	return (
-		<Stack gap="sm">
+		<div className={classes.options}>
 			<CharacterSelector
 				value={output.characters}
 				canLinkPreview={!!single}
@@ -76,159 +60,144 @@ export function WebfontOptions({
 				disabled={disabled || workbench.isInspecting}
 				onChange={(characters) => update({ characters })}
 			/>
-			<details
-				className={classes.advanced}
-				onToggle={(e) => setAdvanced(e.currentTarget.open)}
-			>
-				<DisclosureSummary>
-					Advanced settings
-					{!advanced && invalidPath ? ' · Check the font path' : ''}
-				</DisclosureSummary>
-				{advanced && (
-					<Stack gap="lg" className={classes.advancedContent}>
-						{(workbench.weightAxis || available.length > 0) && (
-							<OptionGroup layout="fields" title="Font">
-								{workbench.weightAxis && (
-									<Stack gap={4}>
-										<Checkbox
-											label="Use one weight"
-											description={
-												single && single.inspection.axes.length > 1
-													? 'Creates a static font at the selected weight. Other axes use their default values.'
-													: 'Creates a static font.'
-											}
-											classNames={{ description: classes.supportingText }}
-											checked={workbench.fixedWeight !== undefined}
-											disabled={disabled}
-											onChange={({ currentTarget: { checked } }) =>
-												update({
-													fixedWeight: checked
-														? (workbench.preview.axes?.wght ??
-															single?.registry?.preview?.axes.wght ??
-															workbench.weightAxis?.default)
-														: undefined,
-												})
-											}
-										/>
-										{workbench.fixedWeight !== undefined && (
-											<DependentFields>
-												<RangeField
-													variant="inline"
-													label="Export weight"
-													min={workbench.weightAxis.min}
-													max={workbench.weightAxis.max}
-													value={workbench.fixedWeight}
-													disabled={disabled}
-													onChange={(fixedWeight) => update({ fixedWeight })}
-												/>
-											</DependentFields>
-										)}
-									</Stack>
-								)}
-								{available.length > 0 && (
-									<MultiSelect
-										label="Keep extra OpenType features"
-										description="Keep these features in the font so you can enable them with CSS."
-										placeholder="Choose features"
-										searchable
+			{available.length > 0 && (
+				<MultiSelect
+					label="OpenType features"
+					placeholder={output.features?.length ? undefined : 'Font defaults'}
+					searchable
+					disabled={disabled}
+					data={available.map((tag) => ({
+						value: tag,
+						label: `${getOpenTypeFeatureName(tag)} · ${tag}`,
+					}))}
+					value={output.features ?? []}
+					onChange={(features) => update({ features })}
+				/>
+			)}
+			<OptionGroup title="Webfont options">
+				{workbench.weightAxis && (
+					<Stack gap={4}>
+						<Checkbox
+							label="Use one weight"
+							description={
+								workbench.fixedWeight !== undefined &&
+								single &&
+								single.inspection.axes.length > 1
+									? 'Other axes use their default values.'
+									: undefined
+							}
+							classNames={{ description: classes.supportingText }}
+							checked={workbench.fixedWeight !== undefined}
+							disabled={disabled}
+							onChange={({ currentTarget: { checked } }) =>
+								update({
+									fixedWeight: checked ? previewWeight : undefined,
+								})
+							}
+						/>
+						{workbench.fixedWeight !== undefined && (
+							<DependentFields>
+								<RangeField
+									variant="inline"
+									label="Export weight"
+									min={workbench.weightAxis.min}
+									max={workbench.weightAxis.max}
+									value={workbench.fixedWeight}
+									disabled={disabled}
+									onChange={(fixedWeight) => update({ fixedWeight })}
+								/>
+								{previewWeight !== workbench.fixedWeight && (
+									<button
+										type="button"
+										className={classes.link}
 										disabled={disabled}
-										data={available.map((tag) => ({
-											value: tag,
-											label: `${getOpenTypeFeatureName(tag)} · ${tag}`,
-										}))}
-										value={output.features ?? []}
-										onChange={(features) => update({ features })}
-									/>
+										onClick={() => update({ fixedWeight: previewWeight })}
+									>
+										Use preview weight ({previewWeight})
+									</button>
 								)}
-							</OptionGroup>
+							</DependentFields>
 						)}
-						<OptionGroup layout="fields" title="Output">
-							<Checkbox
-								label="Include WOFF fallback"
-								description="For older browsers."
-								classNames={{ description: classes.supportingText }}
-								checked={output.formats.woff}
-								disabled={disabled}
-								onChange={({ currentTarget: { checked } }) =>
-									update({ formats: { ...output.formats, woff: checked } })
-								}
-							/>
-							<Checkbox
-								label="Include CSS"
-								description="Creates an index.css file with @font-face rules for each family."
-								classNames={{ description: classes.supportingText }}
-								checked={output.includeCss}
-								disabled={disabled}
-								onChange={({ currentTarget: { checked } }) =>
-									update({
-										includeCss: checked,
-									})
-								}
-							/>
-							{output.includeCss && (
-								<DependentFields>
-									{styleCSS && (
-										<details>
-											<DisclosureSummary>
-												CSS for the original style
-											</DisclosureSummary>
-											<Code block className={classes.pathPreview}>
-												{styleCSS}
-											</Code>
-										</details>
-									)}
-									<Select
-										label="font-display"
-										allowDeselect={false}
-										data={[...fontDisplayOptions]}
-										value={output.display}
-										classNames={{ description: classes.supportingText }}
-										disabled={disabled}
-										onChange={(value) => update({ display: value ?? 'swap' })}
-									/>
-									<TextInput
-										label="CSS font path"
-										error={
-											invalidPath
-												? 'Use a URL path without spaces, quotes, parentheses or backslashes.'
-												: undefined
-										}
-										description={
-											invalidPath ? undefined : (
-												<>
-													Example:{' '}
-													<Code className={classes.pathPreview}>
-														{`url('${webfontUrl(output.path, 'font-file.woff2')}')`}
-													</Code>
-												</>
-											)
-										}
-										inputWrapperOrder={[
-											'label',
-											'input',
-											'description',
-											'error',
-										]}
-										value={output.path}
-										classNames={{ description: classes.supportingText }}
-										disabled={disabled}
-										onChange={({ currentTarget: { value } }) =>
-											update({
-												path: value,
-											})
-										}
-									/>
-								</DependentFields>
-							)}
-						</OptionGroup>
 					</Stack>
 				)}
-			</details>
-			{hasArchive && (!advanced || hasLicense) && (
-				<Text size="sm" className={classes.supportingText}>
-					ZIP: {zipContents.join(', ')}
-				</Text>
-			)}
-		</Stack>
+				<Checkbox
+					label="Include WOFF fallback"
+					checked={output.formats.woff}
+					disabled={disabled}
+					onChange={({ currentTarget: { checked } }) =>
+						update({ formats: { ...output.formats, woff: checked } })
+					}
+				/>
+
+				<div className={classes.cssRow}>
+					<Checkbox
+						label="Include CSS"
+						checked={output.includeCss}
+						disabled={disabled}
+						onChange={({ currentTarget: { checked } }) =>
+							update({
+								includeCss: checked,
+							})
+						}
+					/>
+					{output.includeCss && (
+						<button
+							type="button"
+							className={classes.link}
+							aria-expanded={showCss}
+							onClick={() => setShowCss(!showCss)}
+						>
+							{showCss ? 'Done' : invalidPath ? 'Check font path' : 'Edit CSS'}
+							<IconChevronRight size={16} aria-hidden />
+						</button>
+					)}
+				</div>
+				{output.includeCss && showCss && (
+					<Stack mt="sm" gap="sm">
+						<Select
+							label="font-display"
+							allowDeselect={false}
+							data={[...fontDisplayOptions]}
+							value={output.display}
+							classNames={{ description: classes.supportingText }}
+							disabled={disabled}
+							onChange={(value) => update({ display: value ?? 'swap' })}
+						/>
+						<TextInput
+							label="Font path"
+							error={
+								invalidPath
+									? 'Use a URL path without spaces, quotes, parentheses or backslashes.'
+									: undefined
+							}
+							description={
+								invalidPath ? undefined : (
+									<>
+										Example:{' '}
+										<Code className={classes.pathPreview}>
+											{`url('${webfontUrl(output.path, 'font-file.woff2')}')`}
+										</Code>
+									</>
+								)
+							}
+							inputWrapperOrder={['label', 'input', 'description', 'error']}
+							value={output.path}
+							classNames={{ description: classes.supportingText }}
+							disabled={disabled}
+							onChange={({ currentTarget: { value } }) =>
+								update({
+									path: value,
+								})
+							}
+						/>
+						{styleCSS && (
+							<Code block className={classes.pathPreview}>
+								{styleCSS}
+							</Code>
+						)}
+					</Stack>
+				)}
+			</OptionGroup>
+		</div>
 	);
 }

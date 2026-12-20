@@ -7,7 +7,7 @@ import { useRef, useState } from 'react';
 import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
 import { IconAction } from '@/design-system/controls/IconAction';
 import classes from './FontWorkbench.module.css';
-import type { FontSourceEntry } from './model';
+import { buildDuplicateFilenameLabels, type FontSourceEntry } from './model';
 import { formatFileSize } from './utils';
 
 interface FileListProps {
@@ -48,29 +48,6 @@ interface SourceTableProps {
 	onRemove: (id: number) => void;
 	disabled: boolean;
 }
-
-export const buildDuplicateFilenameLabels = (
-	sources: FontSourceEntry[],
-): ReadonlyMap<number, string> => {
-	const groups = new Map<string, FontSourceEntry[]>();
-	for (const source of sources) {
-		const filename = source.file.name.normalize('NFC').toLowerCase();
-		const group = groups.get(filename) ?? [];
-		group.push(source);
-		groups.set(filename, group);
-	}
-
-	const labels = new Map<number, string>();
-	for (const group of groups.values()) {
-		if (group.length < 2) {
-			continue;
-		}
-		for (const [index, source] of group.entries()) {
-			labels.set(source.id, `, duplicate ${index + 1} of ${group.length}`);
-		}
-	}
-	return labels;
-};
 
 const SourceTable = ({
 	sources,

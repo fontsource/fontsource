@@ -31,8 +31,6 @@ export const ExportSettings: StoryObj<typeof meta> = {
 		</SimpleGrid>
 	),
 	play: async ({ canvas }) => {
-		// Expand the example without moving focus or scrolling past the first controls.
-		canvas.getAllByText('Advanced settings')[0].click();
 		await expect(
 			await canvas.findByRole('slider', { name: 'Export weight' }),
 		).toBeVisible();

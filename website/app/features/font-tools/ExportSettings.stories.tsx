@@ -17,8 +17,7 @@ export const Convert: Story = { args: { preset: 'converter' } };
 
 export const Advanced: Story = {
 	args: { fixedWeight: 450 },
-	play: async ({ canvas, userEvent }) => {
-		await userEvent.click(canvas.getByText('Advanced settings'));
+	play: async ({ canvas }) => {
 		await expect(
 			await canvas.findByRole('slider', { name: 'Export weight' }),
 		).toBeVisible();

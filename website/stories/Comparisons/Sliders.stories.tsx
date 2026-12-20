@@ -42,8 +42,6 @@ export const AllSliders: StoryObj<typeof meta> = {
 		);
 	},
 	play: async ({ canvas }) => {
-		// Expand the example without moving focus or scrolling past the first controls.
-		canvas.getByText('Advanced settings').click();
 		await expect(
 			await canvas.findByRole('slider', { name: 'Export weight' }),
 		).toBeVisible();
