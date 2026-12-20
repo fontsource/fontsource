@@ -6,4 +6,3 @@ export { IconExternal } from './External';
 export { IconGrid } from './Grid';
 export { IconList } from './List';
 export { IconSearch } from './Search';
-export type { IconProps } from './types';
