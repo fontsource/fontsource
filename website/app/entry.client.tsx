@@ -1,35 +1,55 @@
-import {
-	AnalyticsExtensions,
-	ErrorTrackingExtensions,
-} from 'posthog-js/dist/extension-bundles';
-import posthog from 'posthog-js/dist/module.slim';
 import { StrictMode, startTransition } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { isRouteErrorResponse } from 'react-router';
 import { HydratedRouter } from 'react-router/dom';
 
-import { posthogHost, posthogProjectToken } from '@/utils/posthog';
-
-if (import.meta.env.PROD) {
-	posthog.init(posthogProjectToken, {
-		__extensionClasses: {
-			...AnalyticsExtensions,
-			...ErrorTrackingExtensions,
+// Start the download without blocking hydration. Hand off global errors to
+// the SDK once it has installed its own listeners.
+function loadAnalytics() {
+	const landing = new URL(location.href);
+	const listeners = new AbortController();
+	const options = { signal: listeners.signal };
+	window.addEventListener(
+		'error',
+		(event) => {
+			captureException(event.error ?? new Error(event.message), {
+				startupError: 'onerror',
+				filename: event.filename,
+				lineno: event.lineno,
+				colno: event.colno,
+			});
 		},
-		api_host: posthogHost,
-		ui_host: 'https://eu.posthog.com',
-		defaults: '2026-05-30',
-		cookieless_mode: 'always',
-		autocapture: false,
-		rageclick: false,
-		capture_pageview: 'history_change',
-		disable_session_recording: true,
-		disable_surveys: true,
-		capture_performance: { web_vitals: true, network_timing: false },
-		capture_exceptions: true,
-		capture_heatmaps: true,
-		capture_dead_clicks: false,
-		advanced_disable_flags: true,
+		options,
+	);
+	window.addEventListener(
+		'unhandledrejection',
+		(event) => {
+			captureException(event.reason, { startupError: 'onunhandledrejection' });
+		},
+		options,
+	);
+
+	return import('@/utils/analytics.client')
+		.then(({ initAnalytics }) => initAnalytics(landing))
+		.catch((error) => {
+			console.error('Could not load analytics', error);
+		})
+		.finally(() => listeners.abort());
+}
+
+const analytics = import.meta.env.PROD ? loadAnalytics() : undefined;
+
+function captureException(
+	error: unknown,
+	properties?: Record<string, unknown>,
+) {
+	const { href, pathname } = location;
+	void analytics?.then((client) => {
+		client?.captureException(error, {
+			$current_url: href,
+			$pathname: pathname,
+			...properties,
+		});
 	});
 }
 
@@ -56,7 +76,7 @@ startTransition(() => {
 								}`,
 							)
 						: error;
-					posthog.captureException(exception, {
+					captureException(exception, {
 						source: 'react-router',
 						route: pattern,
 						status: response?.status,
@@ -69,7 +89,7 @@ startTransition(() => {
 			onRecoverableError(error, errorInfo) {
 				console.error(error);
 				if (import.meta.env.PROD) {
-					posthog.captureException(error, {
+					captureException(error, {
 						source: 'react-hydration',
 						componentStack: errorInfo.componentStack,
 					});
