@@ -2,7 +2,7 @@
 
 Generate custom `@font-face` rules from Fontsource packages. For standard stylesheets, import the font package directly from your application.
 
-## Installation
+## Choose faces
 
 ```sh
 npm install @fontsource-utils/scss @fontsource/open-sans
@@ -17,7 +17,11 @@ Enable the [Node package importer](https://sass-lang.com/documentation/at-rules/
 @include fs.faces(font.$metadata, $weights: (400, 700), $display: optional);
 ```
 
-To add descriptors to each generated `@font-face` rule, pass a block to `faces`:
+For variable fonts, use `$axes` instead of `$weights`. For example, `$axes: all` selects the full bundle.
+
+## Add descriptors
+
+Pass a block to `faces` to add declarations to every selected rule:
 
 ```scss
 @include fs.faces(font.$metadata, $weights: (400, 700)) {
@@ -26,13 +30,15 @@ To add descriptors to each generated `@font-face` rule, pass a block to `faces`:
 }
 ```
 
-Use `generator` with a content block to write entire rules yourself. Both mixins support v5 and v6 font packages. For variable fonts, choose a bundle with `$axes` rather than requesting individual weights. Leave `$formats` unset to use the package defaults. V6 packages provide only WOFF2.
-
-Upgrading from 0.3.0? Replace `fs.entrypoint(font.$metadata)` with `fs.faces(font.$metadata)`. For `700.css`, pass `$weights: 700`.
+To write the whole rule yourself, use [`generator`](https://fontsource.org/docs/getting-started/generator-mixin). Its block receives a map for each face.
 
 Check that your bundler emits the referenced fonts. If you copy them yourself, set `$directory` to the public URL of their folder.
 
-Learn more in the [Fontsource SCSS documentation](https://fontsource.org/docs/getting-started/sass-introduction).
+## Upgrading from 0.3.0
+
+Both mixins work with v5 and v6 font packages. Leave `$formats` unset so each package uses its own defaults. V6 packages provide only WOFF2.
+
+Replace `fs.entrypoint(font.$metadata)` with `fs.faces(font.$metadata)`. For `700.css`, pass `$weights: 700`.
 
 ## License
 

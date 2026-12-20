@@ -8,7 +8,6 @@
 
 $metadata: null !default;
 $directory: null !default;
-
 $family: null !default;
 $display: null !default;
 $formats: null !default;
@@ -17,47 +16,24 @@ $weights: null !default;
 $styles: null !default;
 $axes: null !default;
 
-@function -options($metadata, $directory, $family, $display) {
-	@if meta.type-of($metadata) != map {
-		@error '$metadata is a required variable and must be a map for the Fontsource mixin.';
-	}
-	$scope: '@fontsource';
-	$name: map.get($metadata, family);
-	@if map.get($metadata, variable) or map.get($metadata, axes) {
-		$scope: '@fontsource-variable';
-		@if string.slice($name, -9) != ' Variable' {
-			$name: $name + ' Variable';
+// Both mixins accept the same options. A block adds descriptors to each rule.
+@mixin faces($metadata: $metadata, $options...) {
+	@include generator($metadata, $options...) using ($face) {
+		/* #{map.get($face, variant)} */
+		@font-face {
+			font-family: map.get($face, font-family);
+			font-style: map.get($face, font-style);
+			font-display: map.get($face, font-display);
+			font-weight: map.get($face, font-weight);
+			font-stretch: map.get($face, font-stretch);
+			unicode-range: map.get($face, unicode-range);
+			src: map.get($face, src);
+			@content;
 		}
 	}
-	@return (
-		metadata: $metadata,
-		directory: $directory or '#{$scope}/#{map.get($metadata, id)}/files',
-		family: $family or $name,
-		display: $display or swap,
-	);
 }
 
-@function -properties($options, $face) {
-	@return map.merge(map.merge($options, $face), (
-		font-family: string.quote(map.get($options, family)),
-		font-display: map.get($options, display),
-		unicode-range: map.get($face, unicodeRange),
-	));
-}
-
-@function -select($metadata, $key, $requested, $default) {
-	$available: map.get($metadata, $key);
-	@if $requested == all {
-		@return $available;
-	}
-	@each $value in $requested {
-		@if $value and not list.index($available, $value) {
-			@error 'Unknown Fontsource #{$key}: #{$value}';
-		}
-	}
-	@return $requested or $default;
-}
-
+// The callback receives the resolved options and one face at a time.
 @mixin generator(
 	$metadata: $metadata,
 	$directory: $directory,
@@ -69,22 +45,25 @@ $axes: null !default;
 	$styles: $styles,
 	$axes: $axes
 ) {
-	$options: -options($metadata, $directory, $family, $display);
-	$prepared: map.has-key($metadata, entrypoints);
-	$variable: map.get($metadata, variable) or map.get($metadata, axes);
-	@if not $formats or $formats == all {
-		$formats: woff2;
-		@if not $prepared and not $variable {
-			$formats: (woff2, woff);
-		}
+	@if meta.type-of($metadata) != map {
+		@error '$metadata is a required variable and must be a map for the Fontsource mixin.';
 	}
-	$requested-axes: $axes;
-	$default: not $weights and not $styles and not $axes;
-	$subsets: -select($metadata, subsets, $subsets, map.get($metadata, subsets));
-	$styles: -select($metadata, styles, $styles, map.get($metadata, defaults, style));
+
+	$legacy: not map.has-key($metadata, entrypoints);
+	$variable: map.get($metadata, variable) or map.get($metadata, axes);
+	$use-index: not $weights and not $styles and not $axes;
+
+	$scope: '@fontsource';
+	$name: map.get($metadata, family);
+	$bundle: null;
+	$default-weight: map.get($metadata, defaults, weight);
 	@if $variable {
-		$axes: selection.axis($metadata, $axes);
-		$weights: $weights or map.get($metadata, defaults, weight);
+		$scope: '@fontsource-variable';
+		@if string.slice($name, -9) != ' Variable' {
+			$name: $name + ' Variable';
+		}
+		$bundle: selection.axis($metadata, $axes);
+		// A variable file covers a range rather than discrete weights.
 		@if $weights == all {
 			$weights: map.get($metadata, weights);
 		}
@@ -92,63 +71,63 @@ $axes: null !default;
 		@if $axes {
 			@error 'Static fonts do not have variable axes.';
 		}
-		$weights: -select($metadata, weights, $weights, map.get($metadata, defaults, weight));
+		$weights: -select($metadata, weights, $weights);
 	}
 
-	$options: map.merge($options, (
-		formats: $formats,
-		subsets: $subsets,
-		weights: $weights,
-		styles: $styles,
-		axes: $axes,
-	));
-	@if not $prepared {
+	$options: (
+		metadata: $metadata,
+		directory: $directory or '#{$scope}/#{map.get($metadata, id)}/files',
+		family: $family or $name,
+		display: $display or swap,
+		formats: -formats($formats, $legacy, $variable),
+		subsets: -select($metadata, subsets, $subsets or all),
+		weights: $weights or $default-weight,
+		styles: -select($metadata, styles, $styles) or map.get($metadata, defaults, style),
+		axes: $bundle,
+	);
+
+	@if $legacy {
 		@include legacy.generate($options) using ($face) {
 			@content (-properties($options, $face));
 		}
 	} @else {
-		@if list.length($formats) != 1 or not list.index($formats, woff2) {
-			@error 'This package provides only WOFF2 files.';
-		}
-		$names: ('index.css',);
-		@if not $default {
-			$names: selection.names($metadata, $axes or $weights, $styles, $requested-axes);
-		}
-		$matched: false;
-		@each $name in $names {
-			@include selection.stylesheet($metadata, $name, map.get($options, directory), $subsets) using ($face) {
-				$matched: true;
-				@content (-properties($options, $face));
-			}
-		}
-		@if not $matched {
-			@error 'No matching Fontsource faces for weights #{$weights}, styles #{$styles}, axes #{$requested-axes} and subsets #{$subsets}.';
+		@include selection.generate($options, $axes, $use-index) using ($face) {
+			@content (-properties($options, $face));
 		}
 	}
 }
 
-@mixin faces(
-	$metadata: $metadata,
-	$directory: $directory,
-	$family: $family,
-	$display: $display,
-	$formats: $formats,
-	$subsets: $subsets,
-	$weights: $weights,
-	$styles: $styles,
-	$axes: $axes
-) {
-	@include generator($metadata, $directory, $family, $display, $formats, $subsets, $weights, $styles, $axes) using ($props) {
-		/* #{map.get($props, variant)} */
-		@font-face {
-			font-family: map.get($props, font-family);
-			font-style: map.get($props, font-style);
-			font-display: map.get($props, font-display);
-			font-weight: map.get($props, font-weight);
-			font-stretch: map.get($props, font-stretch);
-			unicode-range: map.get($props, unicode-range);
-			src: map.get($props, src);
-			@content;
+@function -properties($options, $face) {
+	$properties: map.merge($options, $face);
+	@return map.merge($properties, (
+		font-family: string.quote(map.get($options, family)),
+		font-display: map.get($options, display),
+		unicode-range: map.get($face, unicodeRange),
+	));
+}
+
+@function -formats($formats, $legacy, $variable) {
+	@if not $formats or $formats == all {
+		@if $legacy and not $variable {
+			@return (woff2, woff);
+		}
+		@return woff2;
+	}
+	@if not $legacy and (list.length($formats) != 1 or not list.index($formats, woff2)) {
+		@error 'This package provides only WOFF2 files.';
+	}
+	@return $formats;
+}
+
+@function -select($metadata, $key, $requested) {
+	$available: map.get($metadata, $key);
+	@if $requested == all {
+		@return $available;
+	}
+	@each $value in $requested {
+		@if $value and not list.index($available, $value) {
+			@error 'Unknown Fontsource #{$key}: #{$value}';
 		}
 	}
+	@return $requested;
 }

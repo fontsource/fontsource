@@ -36,37 +36,42 @@ const selectionStyle = (face: FontFace) =>
 	(face.variantStyle ?? face.style) === 'normal' ? 'normal' : 'italic';
 
 function sassFace(face: FontFace) {
-	const {
-		subset,
-		sliceIndex,
-		axisKey,
-		variantStyle,
-		weight,
-		style,
-		stretch,
-		unicodeRange,
-		sources,
-	} = face;
 	return sass({
-		subset,
-		...(sliceIndex && { sliceIndex }),
-		...(axisKey && { axisKey: axisKey.toLowerCase() }),
-		...(variantStyle && { variantStyle }),
-		weight,
-		style,
-		stretch,
-		unicodeRange,
-		sources,
+		subset: face.subset,
+		...(face.sliceIndex && { sliceIndex: face.sliceIndex }),
+		...(face.axisKey && { axisKey: face.axisKey.toLowerCase() }),
+		...(face.variantStyle && { variantStyle: face.variantStyle }),
+		weight: face.weight,
+		style: face.style,
+		stretch: face.stretch,
+		unicodeRange: face.unicodeRange,
+		sources: face.sources,
 	});
+}
+
+type Stylesheets = Pick<FontBuildResult, 'faces' | 'entrypoints'>;
+
+// An axis can be available in italic but not upright. Each stylesheet
+// groups faces from the same bundle and style.
+function stylesheetAxes({ faces, entrypoints }: Stylesheets) {
+	const tags: Record<string, string[]> = {};
+	for (const [name, [first]] of Object.entries(entrypoints)) {
+		const face = faces[first];
+		tags[name] = face.axes?.map((axis) => axis.tag.toLowerCase()) ?? [
+			(face.axisKey ?? 'wght').toLowerCase(),
+		];
+	}
+	return tags;
 }
 
 /** Sass uses the same actual faces and default entrypoint as generated CSS. */
 export const packageSass = (
 	id: string,
 	family: string,
-	{ faces, entrypoints }: Pick<FontBuildResult, 'faces' | 'entrypoints'>,
+	stylesheets: Stylesheets,
 	variable: boolean,
 ) => {
+	const { faces, entrypoints } = stylesheets;
 	const first = faces[entrypoints['index.css'][0]];
 	const defaults = {
 		weight: first.weight,
@@ -81,16 +86,7 @@ export const packageSass = (
 		subsets: [...new Set(faces.map((face) => face.subset))],
 		styles: [...new Set(faces.map(selectionStyle))],
 		weights: [...new Set(faces.map((face) => face.weight))],
-		...(variable && {
-			// Check each requested axis against the selected style, not the whole family.
-			axisTags: Object.fromEntries(
-				Object.entries(entrypoints).map(([name, indices]) => {
-					const face = faces[indices[0]];
-					const tags = face.axes?.map((axis) => axis.tag.toLowerCase());
-					return [name, tags ?? [(face.axisKey ?? 'wght').toLowerCase()]];
-				}),
-			),
-		}),
+		...(variable && { axisTags: stylesheetAxes(stylesheets) }),
 	};
 	return `$metadata: (
 ${Object.entries(selection)

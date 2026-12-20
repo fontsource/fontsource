@@ -35,26 +35,20 @@ $-standard-axes: (wght, wdth, slnt, opsz);
 		}
 	}
 
+	// Italic is a style. A single additional axis already includes weight.
 	$active: ();
 	@each $axis in $requested {
 		$axis: string.to-lower-case($axis);
-		@if $axis != ital and not list.index($active, $axis) {
+		@if $axis == wght {
+			$default: wght;
+		} @else if $axis != ital and not list.index($active, $axis) {
 			$active: list.append($active, $axis);
 		}
 	}
-
 	@if list.length($active) == 0 {
 		@return $default;
 	}
-
 	@if list.length($active) == 1 {
-		@return list.nth($active, 1);
-	}
-
-	@if list.length($active) == 2 and list.index($active, wght) {
-		@if list.nth($active, 1) == wght {
-			@return list.nth($active, 2);
-		}
 		@return list.nth($active, 1);
 	}
 
@@ -69,7 +63,8 @@ $-standard-axes: (wght, wdth, slnt, opsz);
 
 @function -supports($tags, $requested) {
 	@each $axis in $requested {
-		@if $axis and not list.index((ital, all, full, standard), $axis) and not list.index($tags, string.to-lower-case($axis)) {
+		@if $axis and not list.index((ital, all, full, standard), $axis) and
+			not list.index($tags, string.to-lower-case($axis)) {
 			@return false;
 		}
 	}
@@ -77,10 +72,12 @@ $-standard-axes: (wght, wdth, slnt, opsz);
 }
 
 // A weight may have no italic, or the upright bundle may lack an italic axis.
-@function names($metadata, $keys, $styles, $requested) {
+@function -stylesheets($options, $requested) {
+	$metadata: map.get($options, metadata);
+	$keys: map.get($options, axes) or map.get($options, weights);
 	$names: ();
 	@each $key in $keys {
-		@each $style in $styles {
+		@each $style in map.get($options, styles) {
 			$name: '#{$key}.css';
 			@if $style != normal {
 				$name: '#{$key}-#{$style}.css';
@@ -95,56 +92,66 @@ $-standard-axes: (wght, wdth, slnt, opsz);
 	@return $names;
 }
 
-// Start with the same ordered indices as the stylesheet, never all raw faces:
-// a standalone CJK file and its numbered slices must not be emitted together.
-@mixin stylesheet($metadata, $name, $directory, $subsets: null) {
-	$indices: map.get($metadata, entrypoints, $name);
-	@if not $indices {
-		@error 'Unknown Fontsource entrypoint: #{$name}';
-	}
+// Follow the stylesheet order. Iterating every face would include both
+// the standalone CJK file and the numbered slices that replace it.
+@mixin generate($options, $requested, $use-index) {
+	$metadata: map.get($options, metadata);
+	$subsets: map.get($options, subsets);
+	$directory: map.get($options, directory);
 	$variable: map.get($metadata, variable);
-	$format: 'woff2';
-	@if $variable {
-		$format: 'woff2-variations';
+	$names: ('index.css',);
+	@if not $use-index {
+		$names: -stylesheets($options, $requested);
 	}
-	@each $index in $indices {
-		$face: list.nth(map.get($metadata, faces), $index + 1);
-		$subset: map.get($face, subset);
-		@if not $subsets or list.index($subsets, $subset) {
-			$file: map.get(list.nth(map.get($face, sources), 1), filename);
-			$range: map.get($face, unicodeRange);
-			@if $range == '' {
-				$range: null;
-			} @else {
-				$range: string.unquote($range);
+
+	$matched: false;
+	@each $name in $names {
+		@each $index in map.get($metadata, entrypoints, $name) {
+			$face: list.nth(map.get($metadata, faces), $index + 1);
+			@if list.index($subsets, map.get($face, subset)) {
+				$matched: true;
+				@content (-properties($face, $directory, $variable));
 			}
-			$stretch: map.get($face, stretch);
-			@if $stretch {
-				$stretch: string.unquote($stretch);
-			}
-			$weight: map.get($face, weight);
-			$descriptor: $weight;
-			@if meta.type-of($descriptor) == string {
-				$descriptor: string.unquote($descriptor);
-			}
-			$axis: map.get($face, axisKey);
-			@if $variable {
-				$weight: null;
-			}
-			@content ((
-				// The callback exposes the basename without the .woff2 extension.
-				variant: string.slice($file, 1, -7),
-				subset: $subset,
-				unicodeSubset: map.get($face, sliceIndex) or $subset,
-				unicodeRange: $range,
-				weight: $weight,
-				axis: $axis,
-				style: map.get($face, variantStyle) or map.get($face, style),
-				font-style: string.unquote(map.get($face, style)),
-				font-weight: $descriptor,
-				font-stretch: $stretch,
-				src: (url('#{$directory}/#{$file}') format($format),),
-			));
 		}
 	}
+	@if not $matched {
+		@error 'No matching Fontsource faces for weights #{map.get($options, weights)}, styles #{map.get($options, styles)}, axes #{$requested} and subsets #{$subsets}.';
+	}
+}
+
+@function -descriptor($value) {
+	@if $value == '' {
+		@return null;
+	}
+	@if meta.type-of($value) == string {
+		@return string.unquote($value);
+	}
+	@return $value;
+}
+
+@function -properties($face, $directory, $variable) {
+	$source: list.nth(map.get($face, sources), 1);
+	$file: map.get($source, filename);
+	$subset: map.get($face, subset);
+	$weight: map.get($face, weight);
+	$format: 'woff2';
+	@if $variable {
+		$weight: null;
+		$format: 'woff2-variations';
+	}
+
+	@return (
+		// The callback exposes the basename without the .woff2 extension.
+		variant: string.slice($file, 1, -7),
+		subset: $subset,
+		unicodeSubset: map.get($face, sliceIndex) or $subset,
+		unicodeRange: -descriptor(map.get($face, unicodeRange)),
+		weight: $weight,
+		axis: map.get($face, axisKey),
+		style: map.get($face, variantStyle) or map.get($face, style),
+		font-style: -descriptor(map.get($face, style)),
+		font-weight: -descriptor(map.get($face, weight)),
+		font-stretch: -descriptor(map.get($face, stretch)),
+		src: (url('#{$directory}/#{$file}') format($format),),
+	);
 }
