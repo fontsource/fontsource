@@ -305,9 +305,23 @@ describe('registry routes', () => {
 			expect(await response.response.json()).toEqual(body);
 			await response.settle();
 		}
+		const nextRevision = '3'.repeat(40);
+		const nextDigest = 'b'.repeat(64);
+		const updated = { ...body, family: 'Updated Abel' };
+		await putJson(viewIndexKey(nextRevision, path), { [path]: nextDigest });
+		await putJson(`views/sha256/${nextDigest}`, updated);
+		await testEnv.REGISTRY.put(
+			'current.json',
+			JSON.stringify({ schemaVersion: 1, registryRevision: nextRevision }),
+			{ customMetadata: { views: 'indexed' } },
+		);
+		const current = await dispatch(`https://fontsource.test${route}`);
+		expect(await current.response.json()).toEqual(updated);
+		await current.settle();
+
 		const absent = 'families/absent.json';
-		await putJson(viewIndexKey(REVISION, absent), {});
-		await putJson(`snapshots/${REVISION}/api/${absent}`, body);
+		await putJson(viewIndexKey(nextRevision, absent), {});
+		await putJson(`snapshots/${nextRevision}/api/${absent}`, body);
 		const missing = await dispatch(
 			'https://fontsource.test/v1/registry/families/absent',
 		);
