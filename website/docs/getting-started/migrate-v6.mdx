@@ -9,7 +9,7 @@ If you import a package from your application entry file, start by changing **on
 
 ## Upgrade one package
 
-Check that the edition you use lists a stable v6 release on Fontsource. Pin that exact version rather than installing a staged release. For example, if your static Open Sans release is 6.0.0:
+Check the version of the **edition** you use. npm’s `latest` tag can move before Fontsource confirms that version on the website and CDN. If your app uses both npm and the CDN, pin a version available on both. For example, once static Open Sans 6.0.0 is available:
 
 ```sh
 npm install --save-exact @fontsource/open-sans@6.0.0
@@ -26,10 +26,14 @@ If you're using `@fontsource-variable/open-sans`, upgrade that package instead a
 
 ## Check imports that name a file
 
-- **Weights and styles:** Look in the installed package's `manifest.json`. The keys in `entrypoints` are the available stylesheets. If an old import fails, check whether the new source still has that weight or italic style. Pin your previous version if you need a face that's no longer available.
+- **Weights and styles:** Check the CSS files in the installed package. For example, `700-italic.css` requires a bold italic face. The `exports` field in `package.json` lists supported import paths. If an old import fails, check whether the new source still has that weight or italic style. Pin your previous version if you need a face that's no longer available.
 - **Subsets:** Use a weight stylesheet like `400.css` for all its character ranges. A subset import like `latin-400.css` deliberately limits coverage. For example, Fredoka One now puts Ł in a separate `extra` file. The weight stylesheet includes both ranges and the browser selects files based on your text.
 - **Variable axes:** In a variable package, `full.css` selects the full set of available axes, not a character subset. Keep it if you use those axes and the package lists it.
 - **Preloads and copied fonts:** Follow the URLs in the new CSS. V6 ships WOFF2. Remove hardcoded WOFF fallbacks and update [preloads](/docs/getting-started/preload) to match the files your page actually requests. A numbered file may cover only part of a script.
+
+## Check character coverage
+
+A stylesheet covers the characters **shipped in that edition**, not necessarily every character in the desktop font. For example, the static v6 builds of Chiron Hei HK and Chiron Sung HK omit `extra` for size. Keep your working v5 static package if you rely on those characters, or test the variable edition with your own text. The desktop originals are unchanged.
 
 ## Update custom integrations
 
@@ -44,7 +48,17 @@ If you're using `@fontsource-variable/open-sans`, upgrade that package instead a
 
 Remove the matching CSS import so you don't load the rules twice. Keep the old mixins for any packages still on v5.
 
-**Custom CSS and metadata.** Use [Custom CSS](/docs/getting-started/display) for a different `font-display` value. If you generate your own rules, treat `metadata.json` as a summary of one package. Replace reads of the v5 `unicode.json` file with `manifest.json`. Follow each stylesheet's ordered face indexes in `manifest.json` and read the sources from those faces instead of constructing filenames from weights and subsets.
+**Custom CSS.** To change `font-display`, use [Custom CSS](/docs/getting-started/display) or the Sass mixin. For a self-hosted build, copy the files referenced by your selected stylesheet and preserve their relative paths.
+
+**Metadata.** V6 packages ship only one JSON file: `package.json`. Remove imports of `metadata.json` and `unicode.json`. There is no local `manifest.json` replacement. You don't need a network request to use the CSS or Sass.
+
+If your tooling needs structured data, use the [package API](/docs/api/font-id) at build time. Read the exact version from the installed package, not a floating tag. For example:
+
+```text
+GET https://api.fontsource.org/v1/packages/open-sans/static/6.0.0
+```
+
+Use `variable` instead of `static` for the variable edition. The response contains `metadata` and `manifest`. For a stylesheet such as `700.css`, look up `manifest.entrypoints["700.css"]`, read those entries of `manifest.faces` in order, and use the filenames in each face’s `sources`. The family API’s historical WOFF and WOFF2 pairs are not a list of v6 package files.
 
 **CDN.** Pin an [exact version](/docs/getting-started/cdn#choosing-a-version) for each edition. Update the stylesheet and any direct file URLs together.
 

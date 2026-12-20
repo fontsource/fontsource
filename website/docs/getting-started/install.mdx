@@ -77,7 +77,7 @@ import "@fontsource/open-sans/900-italic.css"; // Includes weight 900 in italic 
 
 If you need many weights, prefer the variable package instead of adding every static face.
 
-Not every weight has an italic face. In v6, check `manifest.json` → `entrypoints` for the exact stylesheets a package provides.
+Not every weight has an italic face. Check the installed package’s CSS files and the `exports` field in its `package.json` before importing a specific style.
 
 ### 4. TypeScript Configuration
 

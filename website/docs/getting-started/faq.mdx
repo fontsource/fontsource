@@ -16,7 +16,7 @@ On the family page, choose **Get font** → **Download files** → **Download co
 An exact package version always contains the same files. If the CSS refers to a missing font, pin a working version or choose a maintained family. A replacement is a separate install, not an alias: change your import and CSS family name and check the weights, styles and character coverage.
 
 - **Andada:** `@fontsource/andada@4.5.1` and `4.5.2` shipped without the font files. Use `npm install --save-exact @fontsource/andada@4.5.0` for the original, or switch to [Andada Pro](/fonts/andada-pro).
-- **Source Sans Pro:** For new projects, consider [Source Sans 3](/fonts/source-sans-3). If you need the original, keep the `@fontsource/source-sans-pro` import. The v6 package includes separate Latin, Greek, Cyrillic and Vietnamese subsets. Check `manifest.json` before upgrading a deep import.
+- **Source Sans Pro:** For new projects, consider [Source Sans 3](/fonts/source-sans-3). If you need the original, keep the `@fontsource/source-sans-pro` import. The v6 package includes separate Latin, Greek, Cyrillic and Vietnamese subsets. Check the package’s exported CSS paths before upgrading a deep import.
 
 If the fonts are present in the package but missing from your build, check [how Sass resolves font URLs](/docs/getting-started/sass-import).
 

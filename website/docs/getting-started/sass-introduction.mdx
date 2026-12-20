@@ -9,7 +9,7 @@ For standard stylesheets, [import the CSS from your application entry file](/doc
 
 ## V6 entrypoints
 
-For Sass customization, install `@fontsource-utils/scss` with your v6 font package. The `entrypoint` mixin uses actual faces in the order recorded by `manifest.json`.
+For Sass customization, install `@fontsource-utils/scss` with your v6 font package. The `entrypoint` mixin uses the package’s Sass metadata to emit the same faces in the same order as the selected stylesheet.
 
 ```scss
 @use "pkg:@fontsource-utils/scss" as fs;

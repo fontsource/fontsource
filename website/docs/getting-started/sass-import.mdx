@@ -35,7 +35,7 @@ If you need to customize the rules, use the [v6 entrypoint mixin](/docs/getting-
 @include fs.entrypoint(font.$metadata, "700.css");
 ```
 
-Choose names from `manifest.json` → `entrypoints`. If you copy the fonts to a public directory yourself, pass its URL as `$directory` to each call.
+Pass a CSS filename from the installed package, including `.css`. If you copy the fonts to a public directory yourself, pass its URL as `$directory` to each call.
 
 ## If the CSS compiles but fonts are missing
 

@@ -23,7 +23,7 @@ Use an exact version such as `@5.2.7` in production. Exact versions are immutabl
 
 `@latest` selects the stable version verified by Fontsource for that package. `@5` and `@5.2` select the highest matching stable v5 release. From v6, a major or minor selector must match the currently verified version. Pin an older release or a release candidate such as `@6.0.0-rc.0` explicitly.
 
-Floating stylesheets have shorter caches and contain exact-version font file URLs. For v6, use the stylesheet or the package manifest to find filenames. The v5 patterns below do not describe every v6 face or numbered slice.
+Floating stylesheets have shorter caches and contain exact-version font file URLs. For v6, use the stylesheet or the [exact package API](/docs/api/font-id) to find filenames. The v5 patterns below do not describe every v6 face or numbered slice.
 
 ### CSS Stylesheets
 
@@ -60,7 +60,7 @@ Static font URLs follow this pattern:
 
 For Chinese, Japanese and Korean fonts, start with the stylesheet. For example, `https://cdn.jsdelivr.net/fontsource/css/noto-sans-sc:vf@latest/index.css` lists the exact files and Unicode ranges for that version. Pin the version before deploying.
 
-A numbered slice covers only part of a script. Some older versions publish only slices, so a URL such as `chinese-simplified-wght-normal.woff2` can return 404. Use the stylesheet rather than substituting one slice for the whole subset. In v6, check `manifest.faces[].sources` for a standalone file; the default stylesheet can use slices even when the package includes both.
+A numbered slice covers only part of a script. Some older versions publish only slices, so a URL such as `chinese-simplified-wght-normal.woff2` can return 404. Use the stylesheet rather than substituting one slice for the whole subset. In the v6 package API response, check `manifest.faces[].sources` for a standalone file; the default stylesheet can use slices even when the package includes both.
 
 For an unsliced v5 face the URL generally has this format:
 

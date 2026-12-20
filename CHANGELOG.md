@@ -19,7 +19,9 @@ Start with the [v5 to v6 migration guide](website/docs/getting-started/migrate-v
 ### What changed
 
 - A weight stylesheet can now load separate files for different scripts, even for families previously shipped as one file. The browser uses the text on the page to decide which files to request. Characters outside the named subsets go in `extra` for automatically split text fonts.
-- Each package lists its stylesheets, faces and files in `manifest.json`. TypeScript can check individual stylesheet imports as well as the package import.
+- TypeScript can check individual stylesheet imports as well as the package import. The `exports` field in `package.json` lists the supported paths.
+- Variable `full.css` selects all available axes. It does not select a character subset.
+- Static Chiron Hei HK and Chiron Sung HK remain on v5 for this rollout. Their variable editions retain the full character coverage.
 - The family download separates the original desktop files from the web packages. Use the originals for desktop installation.
 
 ### Before upgrading
@@ -27,7 +29,7 @@ Start with the [v5 to v6 migration guide](website/docs/getting-started/migrate-v
 - V6 webfonts use WOFF2. Check direct file imports, preloads and custom CSS. Don't assume a v5 filename, weight or style still exists.
 - For the complete character range of a weight, import its weight stylesheet rather than a single subset. For example, use `@fontsource/fredoka-one/400.css` for both Latin and the remaining characters.
 - Sass users can mix v5 and v6 packages with `@fontsource-utils/scss` 0.3.0. Use `entrypoint` for v6 and keep `faces` and `generator` for v5.
-- If you read package metadata, use the manifest for file selection. The v6 `metadata.json` describes the installed edition, not the entire family.
+- Replace package-local `metadata.json` and `unicode.json` reads. V6 ships no JSON besides `package.json`. For programmatic access to faces and files, use [the exact package API](website/docs/api/font-id.mdx) with the installed edition and version.
 
 # 5.x Release
 
