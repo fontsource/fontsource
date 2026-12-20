@@ -21,7 +21,7 @@ Start with the [v5 to v6 migration guide](website/docs/getting-started/migrate-v
 - A weight stylesheet can now load separate files for different scripts, even for families previously shipped as one file. The browser uses the text on the page to decide which files to request. Characters outside the named subsets go in `extra` for automatically split text fonts.
 - TypeScript can check individual stylesheet imports as well as the package import. The `exports` field in `package.json` lists the supported paths.
 - Variable `full.css` selects all available axes. It does not select a character subset.
-- Static Chiron Hei HK and Chiron Sung HK remain on v5 for this rollout. Their variable editions retain the full character coverage.
+- This rollout includes the variable editions of Chiron Hei HK and Chiron Sung HK, but not their static packages. The variable editions retain full character coverage.
 - The family download separates the original desktop files from the web packages. Use the originals for desktop installation.
 
 ### Before upgrading

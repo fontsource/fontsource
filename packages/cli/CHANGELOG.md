@@ -2,7 +2,7 @@
 
 ## [0.10.0](https://github.com/fontsource/fontsource/compare/cli-v0.9.2...cli-v0.10.0) (2026-12-16)
 
-The CLI now requires Node.js 24.24 or later. It has three commands: `build`, `inspect` and `verify`.
+Install `@fontsource-utils/cli@0.10.0` explicitly or use the `next` tag. The CLI now requires Node.js 24.24 or later. It has three commands: `build`, `inspect` and `verify`.
 
 - To download a family, run `fontsource build inter`. The default output is a new `dist` directory, with separate static and variable packages.
 - To replace the old interactive creation and verification commands, start with a source directory. Use `fontsource verify ./sources/example` and `fontsource build ./sources/example --out preview`. Keep the `./`: a bare name selects a registry family.
