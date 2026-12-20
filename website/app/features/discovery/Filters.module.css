@@ -12,10 +12,23 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px 24px;
-	justify-content: space-between;
 	padding: 12px 24px;
 
 	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
+}
+
+.actions {
+	flex-grow: 1;
+
+	@media (width < 360px) {
+		.button {
+			padding-inline: 4px;
+		}
+
+		.resetIcon {
+			display: none;
+		}
+	}
 }
 
 .button {
