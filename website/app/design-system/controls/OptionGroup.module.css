@@ -77,7 +77,8 @@
 		min-width: 0;
 		flex: 1;
 	}
-	label {
+	:global(.mantine-Radio-label),
+	:global(.mantine-Checkbox-label) {
 		display: flex;
 		align-items: center;
 		min-height: 40px;

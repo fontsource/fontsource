@@ -82,10 +82,20 @@
 .heading h1 {
 	font-size: 2.625rem;
 }
+.heading a {
+	white-space: nowrap;
+	color: var(--action);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 1px;
+	&:hover {
+		text-decoration-thickness: 2px;
+	}
+}
 .heading p {
 	margin-top: 10px;
 	max-width: 65ch;
-	text-wrap: pretty;
+	text-wrap: balance;
 }
 .identity p {
 	margin-top: 6px;
@@ -174,7 +184,7 @@
 }
 
 @media (width > 56em) {
-	.workspace > [data-sticky='true'] {
+	.workspace > [data-sticky="true"] {
 		position: sticky;
 		top: 24px;
 	}
@@ -182,7 +192,7 @@
 
 .export {
 	padding-top: 6px;
-	gap: 16px;
+	gap: 14px;
 	scroll-margin-block: 24px;
 	&:focus-visible {
 		outline: var(--fs-focus-ring);
@@ -253,14 +263,16 @@
 		font-size: 1rem;
 		min-height: var(--fs-target-size);
 	}
-	.source[data-loaded] [role='button'] {
+	.source[data-loaded] [role="button"] {
 		justify-self: start;
 	}
 	.hints {
+		justify-content: center;
 		margin-top: 2px;
 		gap: 2px 20px;
 	}
 	.hints span {
+		justify-content: center;
 		flex-basis: 100%;
 	}
 	.export {
@@ -285,7 +297,7 @@
 	font-weight: 600;
 }
 
-.batchStatus[data-state='warning'],
+.batchStatus[data-state="warning"],
 .errorText {
 	color: var(--mantine-color-error);
 }
@@ -296,11 +308,32 @@
 	gap: var(--mantine-spacing-lg);
 }
 
-.settings {
+.export .settings {
 	min-width: 0;
+	legend,
+	:global(.mantine-InputWrapper-label) {
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	legend {
+		margin-bottom: 6px;
+	}
+	:global(.mantine-Checkbox-label),
+	.link {
+		font-size: var(--fs-type-control);
+	}
+	@media (width > 56em) and (pointer: fine) {
+		:global(.mantine-Input-input),
+		:global(.mantine-PillsInputField-field) {
+			font-size: var(--fs-type-control);
+		}
+	}
+	.supportingText,
+	:global(.mantine-Checkbox-description),
 	:global(.mantine-InputWrapper-description) {
 		color: var(--muted);
-		font-size: 0.875rem;
+		font-size: var(--fs-type-label);
 		line-height: 1.45;
 	}
 	:global(.mantine-InputWrapper-description) + :global(.mantine-Input-wrapper) {
@@ -311,25 +344,66 @@
 		border-color: var(--muted);
 	}
 	.pathPreview {
-		font-size: 0.875rem;
+		font-size: var(--fs-type-label);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
 }
 
-.advanced {
-	border-top: 1px solid var(--line);
+.previewChoice {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 6px 12px;
+	margin-top: 12px;
+}
+.cssRow {
+	&:has(input:checked) {
+		border-radius: var(--mantine-radius-sm);
+		background: var(--fs-selection);
+		padding-inline-end: 10px;
+	}
 
-	:global(.mantine-Checkbox-label) {
-		font-weight: 550;
-		font-size: 0.9375rem;
-		cursor: pointer;
+	:global(.mantine-Checkbox-root) {
+		flex: 1;
+		min-width: 0;
 	}
-	:global(.mantine-InputWrapper-label) {
-		font-size: 0.9375rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	button {
+		display: flex;
+		align-items: center;
+		gap: 4px;
 	}
-	.advancedContent {
-		padding: 10px 0 8px;
+	button[aria-expanded="true"] svg {
+		transform: rotate(90deg);
+	}
+}
+.actionBar {
+	@media (min-height: 36em) {
+		position: sticky;
+	}
+	bottom: 0;
+	z-index: 2;
+	padding-block: 12px;
+	border-top: 1px solid var(--line);
+	background: light-dark(
+		var(--mantine-color-background-0),
+		var(--mantine-color-background-4)
+	);
+}
+.options {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: minmax(0, 1fr);
+	> :global(.mantine-InputWrapper-root) > :global(.mantine-InputWrapper-label) {
+		margin-bottom: 6px;
+	}
+	:where(input, button) {
+		scroll-margin-block: 18px 80px;
 	}
 }
 
@@ -419,13 +493,7 @@
 }
 
 @media (pointer: coarse) {
-	.advanced :global(.mantine-Input-input) {
+	.options :global(.mantine-Input-input) {
 		min-height: var(--fs-target-size);
-	}
-	.advanced :global(.mantine-Checkbox-label) {
-		padding-block: 4px;
-	}
-	.advanced :global(.mantine-Checkbox-inner) {
-		margin-top: 4px;
 	}
 }

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { SearchField } from '@/design-system/controls/SearchField';
 import { Feedback } from '@/design-system/patterns/Feedback';
 import {
@@ -15,12 +17,14 @@ const exclusivePairs = [
 ];
 
 export function FeaturePicker({
+	action,
 	tags,
 	values,
 	onChange,
 	search,
 	onSearch,
 }: {
+	action?: (tag: string) => ReactNode;
 	tags: readonly string[];
 	values: Record<string, boolean>;
 	onChange: (values: Record<string, boolean>) => void;
@@ -61,6 +65,7 @@ export function FeaturePicker({
 			)}
 			{filtered.length ? (
 				<FeatureList
+					action={action}
 					tags={filtered}
 					isEnabled={(tag) =>
 						values[tag] ?? enabledByDefaultFeatureTags.has(tag)

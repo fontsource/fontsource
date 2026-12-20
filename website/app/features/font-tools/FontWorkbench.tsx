@@ -1,5 +1,6 @@
 import sampleUrl from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import { CarbonAd } from '@/components/CarbonAd';
 import classes from './FontWorkbench.module.css';
@@ -17,6 +18,12 @@ interface Props {
 
 export function FontWorkbench({ initialPreset, initial, children }: Props) {
 	const workbench = useFontWorkbench(initialPreset);
+	const navigate = useNavigate();
+	function showTool(mode: FontToolPreset) {
+		if (mode !== workbench.preset) {
+			void navigate(`/tools/${mode}`, { preventScrollReset: true });
+		}
+	}
 	const catalog = useCatalogFont(initial, workbench);
 	const { opening, clearCatalog } = catalog;
 	const face = useFace(workbench.current?.file);
@@ -56,14 +63,28 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 
 	return (
 		<WorkbenchView
-			workbench={workbench}
+			workbench={{
+				...workbench,
+				changeMode(mode) {
+					if (workbench.hasResults) {
+						workbench.changeMode(initialPreset ?? mode);
+						return;
+					}
+					showTool(mode);
+					workbench.changeMode(mode);
+				},
+				selectCharacters(text) {
+					showTool('optimizer');
+					workbench.selectCharacters(text);
+				},
+			}}
 			catalog={catalog}
 			face={face}
 			example={example}
 			sampleStatus={sampleStatus}
 			sponsor={
 				<CarbonAd
-					key={`${workbench.sources.length}:${workbench.preview.id}:${workbench.preset}:${workbench.hasResults}`}
+					refreshKey="font-tools"
 					layout="horizontal"
 					slotClassName={classes.sponsor}
 				/>

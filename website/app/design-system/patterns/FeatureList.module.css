@@ -82,3 +82,55 @@
 		transition: none;
 	}
 }
+
+.headings,
+.withAction {
+	--column: 3.75rem;
+	display: grid;
+	align-items: center;
+}
+.headings {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	grid-template-columns: minmax(0, 1fr) repeat(2, var(--column));
+	background: light-dark(
+		var(--mantine-color-background-0),
+		var(--mantine-color-background-4)
+	);
+	font-size: 0.875rem;
+	font-weight: 600;
+	padding-block: 8px;
+	text-align: center;
+	span:first-child {
+		text-align: start;
+	}
+}
+.withAction {
+	grid-template-columns: minmax(0, 1fr) var(--column);
+	.featureSwitchBody {
+		grid-template-columns: minmax(0, 1fr) var(--column);
+		align-items: center;
+		gap: 6px;
+	}
+	.featureSwitchTrack {
+		justify-self: center;
+		margin: 0;
+	}
+	.featureLabel {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+	}
+}
+.action {
+	justify-self: center;
+	input[type="checkbox"] {
+		cursor: pointer;
+		&::after {
+			content: "";
+			position: absolute;
+			inset: -10px;
+		}
+	}
+}

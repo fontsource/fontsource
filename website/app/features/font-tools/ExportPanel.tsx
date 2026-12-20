@@ -111,7 +111,12 @@ function ExportSettings({
 	workbench: ComponentProps<typeof WebfontOptions>['workbench'] &
 		Pick<
 			Workbench,
-			'preset' | 'stopProcessing' | 'processFiles' | 'isStopping' | 'progress'
+			| 'readySources'
+			| 'preset'
+			| 'stopProcessing'
+			| 'processFiles'
+			| 'isStopping'
+			| 'progress'
 		>;
 }) {
 	const { readySources, preset, output, isProcessing } = workbench;
@@ -142,27 +147,29 @@ function ExportSettings({
 					<WebfontOptions workbench={workbench} invalidPath={invalidPath} />
 				)}
 			</section>
-			<Button
-				className={classes.primaryAction}
-				size="md"
-				leftSection={isProcessing && <IconPlayerStop size={18} aria-hidden />}
-				onClick={
-					isProcessing ? workbench.stopProcessing : workbench.processFiles
-				}
-				disabled={
-					workbench.isStopping ||
-					(!isProcessing &&
-						(workbench.isInspecting || !formats.length || invalidPath))
-				}
-			>
-				{workbench.isStopping
-					? 'Stopping…'
-					: isProcessing
-						? preset === 'optimizer'
-							? 'Stop optimization'
-							: 'Stop conversion'
-						: actionLabel}
-			</Button>
+			<div className={classes.actionBar}>
+				<Button
+					className={classes.primaryAction}
+					size="md"
+					leftSection={isProcessing && <IconPlayerStop size={18} aria-hidden />}
+					onClick={
+						isProcessing ? workbench.stopProcessing : workbench.processFiles
+					}
+					disabled={
+						workbench.isStopping ||
+						(!isProcessing &&
+							(workbench.isInspecting || !formats.length || invalidPath))
+					}
+				>
+					{workbench.isStopping
+						? 'Stopping…'
+						: isProcessing
+							? preset === 'optimizer'
+								? 'Stop optimization'
+								: 'Stop conversion'
+							: actionLabel}
+				</Button>
+			</div>
 			{isProcessing && (
 				<Stack gap={6}>
 					<Progress

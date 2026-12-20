@@ -35,7 +35,31 @@ export interface FontSourceEntry {
 	error?: string;
 }
 
+export const buildDuplicateFilenameLabels = (
+	sources: FontSourceEntry[],
+): ReadonlyMap<number, string> => {
+	const groups = new Map<string, FontSourceEntry[]>();
+	for (const source of sources) {
+		const filename = source.file.name.normalize('NFC').toLowerCase();
+		const group = groups.get(filename) ?? [];
+		group.push(source);
+		groups.set(filename, group);
+	}
+
+	const labels = new Map<number, string>();
+	for (const group of groups.values()) {
+		if (group.length < 2) {
+			continue;
+		}
+		for (const [index, source] of group.entries()) {
+			labels.set(source.id, `, duplicate ${index + 1} of ${group.length}`);
+		}
+	}
+	return labels;
+};
+
 export interface CharacterSelection {
+	customText?: string;
 	linked?: boolean;
 	mode: 'all' | 'subsets' | 'text';
 	subsets: string[];

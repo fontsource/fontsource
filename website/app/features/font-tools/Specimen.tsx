@@ -1,7 +1,7 @@
 import type { FontInspectionAxis } from '@fontsource-utils/core/inspection';
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks';
 import { IconPencil, IconRestore } from '@tabler/icons-react';
-import { type CSSProperties, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef } from 'react';
 
 import { AxisField } from '@/design-system/controls/AxisField';
 import { RangeField } from '@/design-system/controls/RangeField';
@@ -125,6 +125,12 @@ export function Editor({
 }) {
 	const ref = useRef<HTMLTextAreaElement>(null);
 	const editRef = useRef<HTMLButtonElement>(null);
+	useEffect(() => {
+		if (linked && error) {
+			ref.current?.focus();
+			ref.current?.scrollIntoView({ block: 'center' });
+		}
+	}, [linked, error]);
 	return (
 		<div className={classes.editor}>
 			<SpecimenEditor
@@ -141,6 +147,7 @@ export function Editor({
 				dir="auto"
 				onChange={spec.setText}
 			/>
+			{linked && error && <p className={classes.warn}>{error}</p>}
 			<div className={classes.editorActions}>
 				<button
 					ref={editRef}

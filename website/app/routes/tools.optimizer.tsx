@@ -35,7 +35,7 @@ export default function OptimizerPage() {
 	return (
 		<>
 			<h1>Webfont optimizer</h1>
-			<p>Create a WOFF2 web font with just the characters you need.</p>
+			<p>Choose the characters you need and create a WOFF2 font with CSS.</p>
 		</>
 	);
 }

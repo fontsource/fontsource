@@ -61,13 +61,27 @@
 	min-width: 0;
 }
 
+.tabs {
+	margin-bottom: 16px;
+	@container (width < 30rem) {
+		.tab {
+			flex: 1 0 auto;
+			min-height: var(--fs-target-size);
+		}
+	}
+}
+.tabs .tab {
+	padding: 12px clamp(6px, 2cqi, 18px);
+	font-size: clamp(0.8125rem, 3.5cqi, 0.9375rem);
+	font-weight: 550;
+	color: var(--muted);
+	&[data-active] {
+		color: var(--action);
+		border-color: currentColor;
+	}
+}
+
 .details {
-	> details + details {
-		border-top: 1px solid var(--line);
-	}
-	> details[open] {
-		padding-bottom: 14px;
-	}
 	fieldset {
 		padding: 0;
 		margin: 0;
@@ -92,7 +106,13 @@
 	}
 }
 
+.cssTitle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
 .settings pre {
+	margin: 0;
 	background: #01112c;
 	color: #c2bfff;
 	font: 0.875rem / 1.65 var(--mantine-font-family-monospace);
@@ -120,7 +140,11 @@
 .facts dd {
 	margin: 0;
 }
+.features {
+	margin-top: 16px;
+}
 .features > ul {
+	scroll-padding-top: 46px;
 	overflow: auto;
 	max-height: 24rem;
 	padding: 3px 8px;
