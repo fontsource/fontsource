@@ -37,9 +37,9 @@ Returns an object with:
 
 <br />
 
-`variants` lists real static v5 files by `weight`, `style`, then `subset`. The weight, style and subset lists are filters, not all possible combinations. A family with no static v5 package has an empty `variants` map. Each listed variant has both WOFF2 and WOFF files.
+`variants` lists historical static files by `weight`, `style`, then `subset`. The weight, style and subset lists are filters, not all possible combinations. A family with no historical static files has an empty `variants` map. Each listed variant has both WOFF2 and WOFF files.
 
-For v6, get the promoted versions from `GET /v1/packages`. Read `GET /v1/packages/{id}/{kind}/{version}` for the exact package summary and manifest. Each `manifest.entrypoints` value is an ordered list of indices into `manifest.faces`. Use the filenames in each face’s `sources` rather than deriving filenames from the summary.
+For current packages, get the confirmed versions from `GET /v1/packages`. Read `GET /v1/packages/{id}/{kind}/{version}` for the exact package summary and manifest. Each `manifest.entrypoints` value is an ordered list of indices into `manifest.faces`. Use the filenames in each face’s `sources` rather than deriving filenames from the summary.
 
 ### Response example:
 

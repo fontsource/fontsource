@@ -7,19 +7,19 @@ description: Configure Dart Sass package imports for Fontsource font packages.
 
 For standard stylesheets, [import the CSS from your application entry file](/docs/getting-started/install). Sass can inline a package stylesheet without rebasing its relative `./files/` URLs, leaving the fonts out of the build.
 
-## V6 entrypoints
+## Customize a stylesheet
 
-For Sass customization, install `@fontsource-utils/scss` with your v6 font package. The `entrypoint` mixin uses the package’s Sass metadata to emit the same faces in the same order as the selected stylesheet.
+Install `@fontsource-utils/scss` alongside your font package. Use `entrypoint` to generate the rules for a stylesheet and change how the font loads.
 
 ```scss
 @use "pkg:@fontsource-utils/scss" as fs;
 @use "pkg:@fontsource/open-sans/scss" as font;
 
 @include fs.entrypoint(font.$metadata);
-@include fs.entrypoint(font.$metadata, "700.css");
+@include fs.entrypoint(font.$metadata, "700.css", $display: optional);
 ```
 
-Choose a stylesheet listed in the installed package. Check that the bundler emits the WOFF2 files. If you copy the files yourself, set `$directory` to the public URL of their directory.
+Use `$family` to rename the font or `$directory` to point to files you host yourself.
 
 ## Configuration
 
@@ -44,11 +44,3 @@ sass.compileString('@use "pkg:@fontsource-variable/roboto/scss" as roboto;', {
   importers: [new sass.NodePackageImporter()]
 });
 ```
-
-## V5 packages
-
-The older mixins expect the v5 metadata map and reject v6 packages.
-
-- [Import Stylesheets](/docs/getting-started/sass-import)
-- [Faces Mixin](/docs/getting-started/faces-mixin)
-- [Generator Mixin](/docs/getting-started/generator-mixin)

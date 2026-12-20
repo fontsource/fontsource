@@ -23,19 +23,7 @@ body {
 }
 ```
 
-## Generate the rules in Sass
-
-If you need to customize the rules, use the [v6 entrypoint mixin](/docs/getting-started/sass-introduction#v6-entrypoints) **instead of** the JavaScript font imports. Install `@fontsource-utils/scss` and [enable Dart Sass’s package importer](/docs/getting-started/sass-introduction#configuration).
-
-```scss
-@use "pkg:@fontsource-utils/scss" as fs;
-@use "pkg:@fontsource/open-sans/scss" as font;
-
-@include fs.entrypoint(font.$metadata);
-@include fs.entrypoint(font.$metadata, "700.css");
-```
-
-Pass a CSS filename from the installed package, including `.css`. If you copy the fonts to a public directory yourself, pass its URL as `$directory` to each call.
+To change the generated rules, use the [entrypoint mixin](/docs/getting-started/sass-introduction#customize-a-stylesheet) instead of importing the font in JavaScript.
 
 ## If the CSS compiles but fonts are missing
 
