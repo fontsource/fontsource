@@ -120,7 +120,7 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 						})}
 					</Group>
 				)}
-				<Group justify="space-between" gap="sm">
+				<Group justify="space-between" className={classes.actions} gap="sm">
 					<Checkbox
 						checked={variableValue.isRefined}
 						color="purple.0"
@@ -130,19 +130,21 @@ const Filters = ({ state$, languages, taxonomy }: FilterProps) => {
 							variableRefine(variableValue);
 						}}
 					/>
-					{(hasFilters || collection) && (
-						<Button
-							leftSection={<IconRestore size={16} aria-hidden />}
-							variant="subtle"
-							className={classes.button}
-							onClick={() => {
-								clearRefinements();
-								handleCollectionChange(null);
-							}}
-						>
-							Clear filters
-						</Button>
-					)}
+					<Button
+						style={{
+							visibility: hasFilters || collection ? undefined : 'hidden',
+						}}
+						classNames={{ section: classes.resetIcon }}
+						leftSection={<IconRestore size={16} aria-hidden />}
+						variant="subtle"
+						className={classes.button}
+						onClick={() => {
+							clearRefinements();
+							handleCollectionChange(null);
+						}}
+					>
+						Clear filters
+					</Button>
 				</Group>
 			</Box>
 		</Box>
