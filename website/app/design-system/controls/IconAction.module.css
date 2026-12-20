@@ -1,3 +1,37 @@
+.navigation {
+	--mantine-cursor-type: pointer;
+	transition:
+		background-color var(--fs-control-motion) ease,
+		color var(--fs-control-motion) ease;
+}
+
+.action.navigation:not(:disabled, [data-disabled]) {
+	color: var(--fs-ink);
+	text-decoration: none;
+
+	@media (hover: hover) {
+		&:hover {
+			color: var(--fs-action);
+			background-color: var(--fs-selection);
+		}
+	}
+
+	&:focus-visible,
+	&[aria-current="page"] {
+		color: var(--fs-action);
+		background-color: var(--fs-selection);
+	}
+
+	&[aria-current="page"] {
+		border-color: currentColor;
+	}
+
+	&:active {
+		color: var(--fs-action);
+		background-color: color-mix(in srgb, var(--fs-action) 14%, var(--fs-selection));
+	}
+}
+
 .action:focus-visible {
 	outline: var(--fs-focus-ring);
 	outline-offset: 2px;

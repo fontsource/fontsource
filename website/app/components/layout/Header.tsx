@@ -8,22 +8,21 @@ import {
 	Group,
 	ScrollArea,
 	Stack,
-	Text,
-	Tooltip,
 	UnstyledButton,
 } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
+import { useDisclosure, useHotkeys } from '@mantine/hooks';
 import { IconStack2 } from '@tabler/icons-react';
+import { useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 
 import { LeftSidebar } from '@/components/docs/LeftSidebar';
-import { IconDiscord, IconGithub } from '@/components/icons';
 import { LogoText } from '@/components/logo/LogoText';
 import { IconLink } from '@/design-system/controls/IconAction';
 import { useCurrentProjectStore } from '@/features/projects/CurrentProjectProvider';
 import classes from './Header.module.css';
 import { HeaderSearch } from './HeaderSearch';
-import { ThemeButton, ThemeButtonMobile } from './ThemeButton';
+import { communityLinks, IconBar } from './IconBar';
+import { ThemeButton } from './ThemeButton';
 
 interface HeaderNavLinkProps {
 	label: string;
@@ -33,103 +32,89 @@ interface HeaderNavLinkProps {
 
 const HeaderNavLink = ({ label, to, toggle }: HeaderNavLinkProps) => {
 	return (
-		<Text>
-			<NavLink
-				to={to}
-				prefetch="intent"
-				className={classes.link}
-				onClick={toggle}
-			>
-				{label}
-			</NavLink>
-		</Text>
-	);
-};
-
-const SelectedFontsLink = ({
-	count,
-	ready,
-}: {
-	count: number;
-	ready: boolean;
-}) => {
-	const label =
-		ready && count > 0
-			? `Font set, ${count} ${count === 1 ? 'font' : 'fonts'}`
-			: 'Font set';
-
-	return (
-		<Tooltip label="Font set">
-			<NavLink
-				to="/selected-fonts"
-				aria-label={label}
-				className={classes.selectedFonts}
-			>
-				<IconStack2 aria-hidden size={20} stroke={1.8} />
-				{ready && count > 0 && (
-					<span className={classes.selectedCount} aria-hidden>
-						{count > 99 ? '99+' : count}
-					</span>
-				)}
-			</NavLink>
-		</Tooltip>
-	);
-};
-
-const MobileExternalIcon = ({
-	icon,
-	label,
-	href,
-}: React.ComponentProps<typeof IconLink>) => {
-	return (
-		<UnstyledButton
-			component="a"
-			className={classes['mobile-link']}
-			href={href}
-			target="_blank"
-			rel="noreferrer"
+		<NavLink
+			to={to}
+			prefetch="intent"
+			className={classes.link}
+			onClick={toggle}
 		>
-			<Group>
-				{icon}
-				<Text>{label}</Text>
-			</Group>
-		</UnstyledButton>
+			{label}
+		</NavLink>
 	);
 };
+
+export function HeaderIconBar({ count }: { count: number }) {
+	const label =
+		count > 0
+			? `Font Set, ${count} ${count === 1 ? 'font' : 'fonts'}`
+			: 'Font Set';
+
+	return (
+		<IconBar>
+			<IconLink
+				to="/selected-fonts"
+				label={label}
+				icon={
+					<>
+						<IconStack2 aria-hidden size={20} stroke={1.8} />
+						{count > 0 && (
+							<span className={classes.selectedCount} aria-hidden>
+								{count > 99 ? '99+' : count}
+							</span>
+						)}
+					</>
+				}
+			/>
+		</IconBar>
+	);
+}
 
 interface MobileHeaderProps {
+	onEscape: () => void;
 	toggle: () => void;
 	selectedLabel: string;
 }
 
-const MobileHeader = ({ toggle, selectedLabel }: MobileHeaderProps) => {
+const MobileHeader = ({
+	toggle,
+	selectedLabel,
+	onEscape,
+}: MobileHeaderProps) => {
+	useHotkeys([['Escape', onEscape]]);
 	const isDocs = useLocation().pathname.startsWith('/docs');
 
 	return (
 		<ScrollArea.Autosize mah="95vh" className={classes['mobile-links']}>
 			<Stack>
-				<Stack px={24}>
+				<Stack px={12} py={4}>
 					<HeaderNavLink label="Fonts" to="/" toggle={toggle} />
 					<HeaderNavLink label="Documentation" to="/docs" toggle={toggle} />
 					<HeaderNavLink label="Tools" to="/tools" toggle={toggle} />
-					<HeaderNavLink
-						label={selectedLabel}
-						to="/selected-fonts"
-						toggle={toggle}
-					/>
 					<HeaderNavLink label="Privacy Policy" to="/privacy" toggle={toggle} />
-					<Divider />
-					<ThemeButtonMobile />
-					<MobileExternalIcon
-						label="GitHub"
-						href="https://github.com/fontsource/fontsource"
-						icon={<IconGithub />}
-					/>
-					<MobileExternalIcon
-						label="Discord"
-						href="/discord"
-						icon={<IconDiscord />}
-					/>
+					<Divider mx={12} />
+					<NavLink
+						to="/selected-fonts"
+						prefetch="intent"
+						className={classes.link}
+						onClick={toggle}
+					>
+						<IconStack2 aria-hidden size={20} stroke={1.8} />
+						{selectedLabel}
+					</NavLink>
+					<ThemeButton mobileClassName={classes.link} />
+					{communityLinks.map(({ label, href, icon }) => (
+						<UnstyledButton
+							key={href}
+							component="a"
+							className={classes.link}
+							href={href}
+							target="_blank"
+							rel="noreferrer"
+						>
+							{icon}
+							{label}
+						</UnstyledButton>
+					))}
 				</Stack>
 				{isDocs && (
 					<>
@@ -143,65 +128,57 @@ const MobileHeader = ({ toggle, selectedLabel }: MobileHeaderProps) => {
 };
 
 export const Header = ({ ...other }: ContainerProps) => {
-	const [opened, { toggle }] = useDisclosure(false);
+	const [opened, { toggle, close }] = useDisclosure(false);
+	const burger = useRef<HTMLButtonElement>(null);
 	const projectStore = useCurrentProjectStore();
-	const projectReady = useValue(projectStore.ready$);
-	const projectCount = useValue(() => projectStore.getItems().length);
+	const projectCount = useValue(() =>
+		projectStore.ready$.get() ? projectStore.getItems().length : 0,
+	);
 	const selectedLabel =
-		projectReady && projectCount > 0
-			? `Font set (${projectCount})`
-			: 'Font set';
+		projectCount > 0 ? `Font Set (${projectCount})` : 'Font Set';
 	const isFontPage = useLocation().pathname.startsWith('/fonts/');
 
 	return (
 		<>
 			<Box component="header" className={classes.header}>
 				<Container className={classes.inner} {...other}>
-					<Link to="/" prefetch="intent" aria-label="Fontsource home">
+					<Link
+						className={classes.logo}
+						to="/"
+						prefetch="intent"
+						aria-label="Fontsource home"
+					>
 						<LogoText height={31} isHeader />
 					</Link>
 					{isFontPage && <HeaderSearch />}
-					<Box className={classes.links} visibleFrom="sm">
-						<Tooltip.Group openDelay={600} closeDelay={100}>
-							<Group gap="md" justify="right">
-								<HeaderNavLink label="Fonts" to="/" />
-								<HeaderNavLink label="Documentation" to="/docs" />
-
-								<HeaderNavLink label="Tools" to="/tools" />
-								<Group gap={4} wrap="nowrap">
-									<SelectedFontsLink
-										count={projectCount}
-										ready={projectReady}
-									/>
-
-									<ThemeButton />
-									<IconLink
-										label="GitHub"
-										href="https://github.com/fontsource/fontsource"
-										icon={<IconGithub />}
-									/>
-									<IconLink
-										label="Discord"
-										href="/discord"
-										icon={<IconDiscord />}
-									/>
-								</Group>
-							</Group>
-						</Tooltip.Group>
-					</Box>
-					<Group gap="sm" hiddenFrom="sm">
-						<SelectedFontsLink count={projectCount} ready={projectReady} />
-						<Burger
-							className={classes.burger}
-							opened={opened}
-							onClick={toggle}
-							size="sm"
-							aria-label={opened ? 'Close navigation' : 'Open navigation'}
-						/>
+					<Group gap="md" h="100%" wrap="nowrap" visibleFrom="sm">
+						<HeaderNavLink label="Fonts" to="/" />
+						<HeaderNavLink label="Documentation" to="/docs" />
+						<HeaderNavLink label="Tools" to="/tools" />
+						<HeaderIconBar count={projectCount} />
 					</Group>
+					<Burger
+						hiddenFrom="sm"
+						ref={burger}
+						aria-expanded={opened}
+						className={classes.burger}
+						opened={opened}
+						onClick={toggle}
+						size="sm"
+						aria-label={opened ? 'Close navigation' : 'Open navigation'}
+					/>
 				</Container>
 			</Box>
-			{opened && <MobileHeader toggle={toggle} selectedLabel={selectedLabel} />}
+			{opened && (
+				<MobileHeader
+					toggle={toggle}
+					selectedLabel={selectedLabel}
+					onEscape={() => {
+						close();
+						burger.current?.focus();
+					}}
+				/>
+			)}
 		</>
 	);
 };

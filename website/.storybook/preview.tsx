@@ -17,6 +17,7 @@ import {
 } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { GLOBALS_UPDATED } from 'storybook/internal/core-events';
+import { useGlobals } from 'storybook/preview-api';
 import { themes } from 'storybook/theming';
 
 import { theme } from '@/styles/theme';
@@ -75,16 +76,26 @@ const preview: Preview = {
 	},
 	initialGlobals: { theme: 'dark' },
 	decorators: [
-		(Story, { globals, id, parameters }) => (
-			<MantineProvider
-				theme={theme}
-				forceColorScheme={globals.theme === 'dark' ? 'dark' : 'light'}
-			>
-				<StoryRouter key={id} path={parameters.route ?? '/'}>
-					<Story />
-				</StoryRouter>
-			</MantineProvider>
-		),
+		(Story, { globals, id, parameters }) => {
+			const [, updateGlobals] = useGlobals();
+			const scheme = globals.theme === 'dark' ? 'dark' : 'light';
+			return (
+				<MantineProvider
+					theme={theme}
+					colorSchemeManager={{
+						get: () => scheme,
+						set: (theme) => updateGlobals({ theme }),
+						subscribe: (notify) => notify(scheme),
+						unsubscribe: () => {},
+						clear: () => updateGlobals({ theme: 'dark' }),
+					}}
+				>
+					<StoryRouter key={id} path={parameters.route ?? '/'}>
+						<Story />
+					</StoryRouter>
+				</MantineProvider>
+			);
+		},
 	],
 	parameters: {
 		docs: { container: ThemedDocs },

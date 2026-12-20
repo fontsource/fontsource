@@ -30,6 +30,11 @@
 }
 
 .links {
+	--fs-ink: white;
+	--fs-action: #c2bfff;
+	--fs-selection: #1a2240;
+	--fs-focus-ring: 2px solid var(--fs-action);
+
 	display: flex;
 	flex-shrink: 0;
 	max-width: 100%;

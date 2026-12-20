@@ -1,12 +1,10 @@
 import type { ContainerProps } from '@mantine/core';
-import { Box, Container, Group, Tooltip } from '@mantine/core';
+import { Box, Container, Group } from '@mantine/core';
 import { Link } from 'react-router';
 
-import { IconDiscord, IconGithub } from '@/components/icons';
 import { LogoText } from '@/components/logo/LogoText';
-import { IconLink } from '@/design-system/controls/IconAction';
 import classes from './Footer.module.css';
-import { ThemeButton } from './ThemeButton';
+import { IconBar } from './IconBar';
 
 interface FooterNavLinkProps {
 	label: string;
@@ -37,27 +35,13 @@ export const Footer = ({ ...other }: ContainerProps) => {
 					<LogoText height={31} />
 				</Link>
 				<Box className={classes.links}>
-					<Tooltip.Group openDelay={600} closeDelay={100}>
-						<Group gap="md" justify="right">
-							<FooterNavLink label="Fonts" to="/" />
-							<FooterNavLink label="Categories" to="/browse" />
-							<FooterNavLink label="Documentation" to="/docs" />
-							<FooterNavLink label="Privacy Policy" to="/privacy" />
-							<Group gap={4} wrap="nowrap">
-								<ThemeButton stroke="white" />
-								<IconLink
-									label="GitHub"
-									href="https://github.com/fontsource/fontsource"
-									icon={<IconGithub stroke="white" />}
-								/>
-								<IconLink
-									label="Discord"
-									href="/discord"
-									icon={<IconDiscord stroke="white" />}
-								/>
-							</Group>
-						</Group>
-					</Tooltip.Group>
+					<Group gap="md" justify="right">
+						<FooterNavLink label="Fonts" to="/" />
+						<FooterNavLink label="Categories" to="/browse" />
+						<FooterNavLink label="Documentation" to="/docs" />
+						<FooterNavLink label="Privacy Policy" to="/privacy" />
+						<IconBar />
+					</Group>
 				</Box>
 			</Container>
 		</Box>

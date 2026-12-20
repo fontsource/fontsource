@@ -1,13 +1,8 @@
 export { SearchByAlgolia } from './Algolia';
 export { IconCaret } from './Caret';
 export { IconCopy } from './Copy';
-export { IconDiscord } from './Discord';
 export { IconDownload } from './Download';
 export { IconExternal } from './External';
-export { IconGithub } from './Github';
 export { IconGrid } from './Grid';
 export { IconList } from './List';
-export { IconMoon } from './Moon';
 export { IconSearch } from './Search';
-export { IconSun } from './Sun';
-export type { IconProps } from './types';

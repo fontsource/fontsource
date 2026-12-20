@@ -34,6 +34,7 @@ const sections = [
 			['Selection and modes', 'comparisons-selectors--modes'],
 			['Axes and OpenType features', 'comparisons-patterns--typography'],
 			['Copy and icon actions', 'comparisons-patterns--actions'],
+			['Navigation icon bar', 'patterns-navigation--icon-bar'],
 			['Search fields', 'comparisons-patterns--search-fields'],
 			['Editable specimens', 'comparisons-patterns--editable-specimens'],
 			['Empty states and recovery', 'comparisons-patterns--feedback-states'],
