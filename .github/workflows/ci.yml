@@ -201,6 +201,32 @@ jobs:
       - name: Validate registry data
         run: pnpm --dir packages/registry run validate
 
+  release-please:
+    if: github.event_name == 'push' && github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main'
+    needs: [lint, packages, api, website, registry]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Create release token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: fontsource
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+
+      - name: Update the release PR or tag merged releases
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
   release:
     if: >-
       github.event_name == 'workflow_dispatch' &&
