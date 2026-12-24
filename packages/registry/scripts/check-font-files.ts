@@ -6,18 +6,11 @@ const { values, positionals } = parseArgs({
 	allowPositionals: true,
 	options: {
 		write: { type: 'boolean' },
-		sparse: { type: 'boolean' },
 	},
 });
 const [repository] = positionals;
-if (
-	!repository ||
-	positionals.length !== 1 ||
-	(values.sparse && !values.write)
-) {
-	throw new Error(
-		'Usage: check-font-files.ts <font-files-repo> [--write [--sparse]]',
-	);
+if (!repository || positionals.length !== 1) {
+	throw new Error('Usage: check-font-files.ts <font-files-repo> [--write]');
 }
 
 await checkFontFiles(repository, values);

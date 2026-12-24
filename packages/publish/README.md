@@ -1,8 +1,8 @@
 # Publish font packages
 
-`@fontsource-utils/publish` is a private workspace. Pin the reviewed Fontsource
-commit for the publisher, [packager](../packager/README.md) and [registry](../../registry/README.md)
-together. The workspace version is not an npm release. New packages go to
+`@fontsource-utils/publish` is a private workspace. Each run checks out Fontsource
+main once to select the publisher, [packager](../packager/README.md) and
+[registry](../../registry/README.md). The publish job uses that same commit. The workspace version is not an npm release. New packages go to
 `fonts/<provider>/<static|variable>/<id>`. List legacy roots and exclusions in
 `font-publish.json` until migration is complete.
 
@@ -41,7 +41,7 @@ Use the [CLI](../cli/README.md) for custom local builds.
 ## Automatic publication
 
 [Catalog Update](../../registry/README.md#publish-font-packages) notifies
-fontsource/font-files of the promoted revision. Its pinned prepare job checks
+fontsource/font-files of the promoted revision. Its prepare job checks
 the live snapshot, skips confirmed hashes and exclusions, and seals a batch.
 It stops after the first group of 24 families that brings the batch to at
 least 240 changed packages. Standalone dry runs have no batch limit.

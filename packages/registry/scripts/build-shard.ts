@@ -1,0 +1,42 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { z } from 'zod';
+
+import { liveRevision } from '../src/artifact-catalog.ts';
+import { buildArtifacts, buildStats } from '../src/build-artifacts.ts';
+import { readPlan } from '../src/catalog/update.ts';
+import { IdSchema } from '../src/formats/views.ts';
+import { uploads } from '../src/r2.ts';
+
+const plan = readPlan();
+const { shard, fonts } = z
+	.object({
+		shard: z.number().int().positive(),
+		fonts: z.array(IdSchema).min(1),
+	})
+	.parse(JSON.parse(process.env.SHARD ?? 'null'));
+const [directory] = process.argv.slice(2);
+if (!directory || plan.revision !== plan.code) {
+	throw new Error('Expected a staged catalog and shard directory');
+}
+if (
+	Number(process.env.GITHUB_RUN_ATTEMPT) > 1 &&
+	(await liveRevision()) !== plan.base
+) {
+	throw new Error('The live registry changed; replan the catalog update');
+}
+const stage = join(directory, `shard-${shard}.json`);
+const stats = buildStats();
+try {
+	await buildArtifacts(
+		fonts,
+		{ revision: plan.revision, stage, base: plan.full ? undefined : plan.base },
+		stats,
+	);
+} finally {
+	await writeFile(
+		`${stage}.stats`,
+		JSON.stringify({ ...stats, ...uploads }),
+	).catch(console.warn);
+}

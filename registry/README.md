@@ -20,6 +20,12 @@ pnpm --dir packages/registry run generate \
 pnpm --dir packages/registry run validate
 ```
 
+To update registry data from upstream instead, run
+`pnpm --dir packages/registry run sync /absolute/path/to/empty-directory`.
+Use `sync-community` in place of `sync` for changed font-files sources only.
+Both commands clone full history into the supplied directory and leave the
+checkouts there for inspection. Neither commits nor publishes changes.
+
 NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `pnpm --dir packages/registry run refresh-emoji <google-fonts-checkout> ../../registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import uses the union of that family’s numbered ranges. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
 
 Sync generates `data/families/<provider>/<id>/distribution.json` from current source files, including weights, styles and axis bundles. Google’s current subset declarations and available definitions determine its named imports and slicing. A still-available default subset keeps its priority. Custom families may specify a character selection; otherwise they use the full font.
@@ -36,11 +42,18 @@ and moves, before doing the same reconciliation. A failed source check does
 not advance the recorded source revision.
 
 The workflow pins the tooling commit, live base, target revision and font-files
-commit. For a new snapshot, `archive --stage --base <live-revision>` writes
+commit. To inspect an incremental plan without writing to storage, run
+`pnpm --silent --dir packages/registry run plan /absolute/path/to/font-files`
+with the live registry commit available locally. Omit the checkout to use
+font-files main. A packager-only change refreshes publication without rebuilding
+registry data.
+
+The following storage operations belong to CI. They share the JSON plan in
+`CATALOG_PLAN` and check the pinned tooling commit. For a new snapshot, `archive` writes
 immutable sources, views, previews and a complete family → artifact index before
 the snapshot manifest. The manifest makes pinned reads possible, not live.
 Only changed identities need builds. An identity covers the processor, family
-and its referenced subset definitions. The first migration and `--full` check
+and its referenced subset definitions. The first migration and weekly runs check
 all eligible families. UnifontEX has no live artifact to repair. Before the completion marker, the builder writes an immutable
 `package-views/<sha256>.json` summary in the same bucket. Its digest is pinned
 by the npm descriptor. Retain both the summary and prepared manifest across
@@ -72,8 +85,7 @@ stopping after five failed families. Other shards run independently. Any unresol
 failure blocks promotion; completed manifests remain reusable.
 
 Only staged builds can hand off completed shard identities, including reused builds.
-`archive --promote <shard-directory> --base <live-revision>` (with the same
-`--full` setting) verifies those receipts against the immutable index. No shards
+`build-shard` reads the matrix entry from `SHARD`. `promote <shard-directory>` verifies those receipts against the immutable index. No shards
 are needed for an unchanged index. One conditional write selects both the
 registry revision and index digest in `current.json`. Never run these storage
 commands for a local build. Retry failed shards while the base is still live;
@@ -96,7 +108,8 @@ in font-files, check the SHA-256 against catalog.yml and restore those bytes.
 For a read-only search comparison, place that file beside `published.json` and
 run `pnpm --silent --dir packages/registry run search /path/to/directory > records.json`.
 
-Catalog Update stages the immutable catalog in registry R2 before promotion.
+Catalog Update runs `stage-views` before promotion. It writes the immutable
+catalog to registry R2 and saves the validated records for `publish-search`.
 After checking the live revision, it selects the versions and catalog digest
 together in the value and metadata of `published_packages`. Older Workers
 can read just the versions. Only the original v5 selection can bootstrap without

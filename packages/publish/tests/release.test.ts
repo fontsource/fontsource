@@ -15,6 +15,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
 import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
 import { readJson, sha256, writeJson } from '../../registry/src/shared.ts';
+import { checkReleaseBaseline } from '../src/check-release.ts';
 import { publish } from '../src/cli.ts';
 import { publishRelease } from '../src/publish.ts';
 import { prepareRelease } from '../src/release.ts';
@@ -193,6 +194,29 @@ it('reconciles occupied versions and skips confirmed or excluded scopes', {
 		recursive: { static: first.version },
 	});
 	expect((await retry('unchanged')).changed).toEqual([]);
+});
+
+it('rejects superseded registry and checkout pins before publication', async () => {
+	const { registry: origin } = await dryRun();
+	const revision = origin?.registryRevision ?? '';
+	await checkReleaseBaseline(repository, out, revision);
+	await expect(
+		checkReleaseBaseline(repository, out, 'b'.repeat(40)),
+	).rejects.toThrow('Registry revision changed');
+	await writeJson(join(repository, 'font-publish.json'), {
+		packages: ['fonts/google'],
+		exclude: ['@fontsource/recursive'],
+	});
+	await expect(checkReleaseBaseline(repository, out, revision)).rejects.toThrow(
+		'Package baseline changed',
+	);
+	vi.stubGlobal('fetch', async () =>
+		Response.json({ revision: 'b'.repeat(40) }),
+	);
+	await expect(checkReleaseBaseline(repository, out, revision)).rejects.toThrow(
+		'Registry revision changed',
+	);
+	expect(upload).not.toHaveBeenCalled();
 });
 
 it('rejects missing and altered sidecars independently of archive integrity', async () => {

@@ -10,7 +10,7 @@ const runGitBuffer = (repository: string, args: string[]): Buffer =>
 		stdio: ['ignore', 'pipe', 'pipe'],
 	});
 
-const runGitText = (repository: string, args: string[]): string =>
+export const runGitText = (repository: string, args: string[]): string =>
 	runGitBuffer(repository, args).toString('utf8').trim();
 
 export const getGitRevision = (repository: string): string =>

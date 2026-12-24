@@ -13,6 +13,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 import { describe, expect, it, onTestFinished } from 'vitest';
 
+import { planUpdate } from './catalog/update.ts';
 import { listFamilyKeys, registryData } from './data.ts';
 import {
 	familySchema,
@@ -99,6 +100,33 @@ const createGitRepository = async (name: string): Promise<string> => {
 	runGit(repository, ['config', 'user.email', 'registry@example.com']);
 	return repository;
 };
+
+it('pins package-only refreshes to the live registry but rebuilds changed inputs and weekly snapshots', async () => {
+	const repo = await createGitRepository('catalog-update');
+	await writeFile(join(repo, 'README.md'), 'base');
+	const base = commitAll(repo, 'initial snapshot');
+	await mkdir(join(repo, 'packages/packager/src'), { recursive: true });
+	await writeFile(join(repo, 'packages/packager/src/text.ts'), 'changed');
+	const code = commitAll(repo, 'change package rendering');
+	expect(planUpdate(repo, base, code, false)).toEqual({
+		base,
+		code,
+		files: code,
+		revision: base,
+		full: false,
+	});
+	expect(planUpdate(repo, base, code, true).revision).toBe(code);
+	await writeFile(join(repo, 'pnpm-lock.yaml'), 'dependencies');
+	const revision = commitAll(repo, 'change dependencies');
+	expect(planUpdate(repo, base, code, false)).toEqual({
+		base,
+		code: revision,
+		files: code,
+		revision,
+		full: false,
+	});
+	expect(() => planUpdate(repo, '0'.repeat(40), code, false)).toThrow();
+});
 
 const copyFont = async (
 	repository: string,
