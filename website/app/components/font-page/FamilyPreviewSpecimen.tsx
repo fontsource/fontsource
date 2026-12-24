@@ -53,6 +53,7 @@ function usePreviewLanguage() {
 	// A typed or generic preset can be in a different script from the font.
 	if (hasCustomText && !selectedLanguage) {
 		return {
+			hasCustomText,
 			selectedLanguage,
 			previewDirection: 'auto' as const,
 			previewLanguage: undefined,
@@ -67,6 +68,7 @@ function usePreviewLanguage() {
 	const previewDirection =
 		sampleLanguage?.direction ?? model.registry.primaryDirection ?? 'ltr';
 	return {
+		hasCustomText,
 		selectedLanguage,
 		previewDirection,
 		previewLanguage: getPreviewLanguageTag(sampleLanguage),
@@ -85,8 +87,10 @@ const PreviewToolbar = observer(() => {
 			: 'headline';
 	const alignment = useValue(model.state$.typographyByMode[mode].alignment);
 	const verifiedLanguages = useValue(() => getActiveLanguages(model));
-	const { selectedLanguage, previewDirection } = usePreviewLanguage();
-	const selectedLanguageId = selectedLanguage?.id;
+	const { hasCustomText, selectedLanguage, previewDirection } =
+		usePreviewLanguage();
+	const languageLabel =
+		selectedLanguage?.preferredName ?? selectedLanguage?.name ?? 'Recommended';
 	const StartAlignmentIcon =
 		previewDirection === 'rtl' ? IconAlignRight : IconAlignLeft;
 	const EndAlignmentIcon =
@@ -116,7 +120,6 @@ const PreviewToolbar = observer(() => {
 			preventScrollReset: true,
 		});
 	};
-	const customText = useValue(model.state$.customText);
 	const selectLanguage = (languageId: string) => {
 		batch(() => {
 			model.state$.selectedLanguageId.set(languageId);
@@ -146,16 +149,11 @@ const PreviewToolbar = observer(() => {
 				<div className={classes.languageControl}>
 					<LanguagePicker
 						preview={{
-							label:
-								customText !== null
-									? 'Custom text'
-									: (selectedLanguage?.preferredName ??
-										selectedLanguage?.name ??
-										'Recommended'),
+							label: hasCustomText ? 'Custom text' : languageLabel,
 							primaryLanguage: model.registry.primaryLanguage,
 						}}
 						languages={model.familyKind === 'symbols' ? [] : verifiedLanguages}
-						selected={customText === null ? [selectedLanguageId ?? ''] : []}
+						selected={hasCustomText ? [] : [selectedLanguage?.id ?? '']}
 						refine={selectLanguage}
 					/>
 				</div>
