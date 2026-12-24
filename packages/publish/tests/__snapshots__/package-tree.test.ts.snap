@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`round-trips a review and stages only independently confirmed scopes from the sealed release 1`] = `
+exports[`stages and verifies only independently confirmed scopes from the sealed release 1`] = `
 {
   "archives": [
     "static",
@@ -23,7 +23,7 @@ exports[`round-trips a review and stages only independently confirmed scopes fro
 }
 `;
 
-exports[`round-trips a review and stages only independently confirmed scopes from the sealed release 2`] = `
+exports[`stages and verifies only independently confirmed scopes from the sealed release 2`] = `
 [
   "FONTLIST.json",
   "fonts",

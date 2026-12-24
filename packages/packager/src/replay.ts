@@ -54,7 +54,7 @@ const Package = z.object({
 });
 const kinds = ['static', 'variable'] as const;
 
-export async function localIds(root: string) {
+async function localIds(root: string) {
 	const ids = new Set<string>();
 	for (const kind of kinds) {
 		const inventory = join(root, 'inventory', kind);
@@ -120,20 +120,19 @@ async function readPinnedStyles(
 }
 
 async function readPackage(
-	from: string,
+	source: string,
+	index: string,
 	id: string,
 	kind: (typeof kinds)[number],
 ) {
-	const source = join(from, kind, id);
-	const index = join('inventory', kind, `${id}.json`);
 	if (!(await exists(source))) {
-		if (await exists(join(from, index))) {
+		if (await exists(index)) {
 			throw new Error(`Missing package ${source}`);
 		}
 		return;
 	}
 	const pkg = Package.parse(await readJson(join(source, 'package.json')));
-	const inventory = Inventory.parse(await readJson(join(from, index)));
+	const inventory = Inventory.parse(await readJson(index));
 	const { metadata, manifest } = inventory;
 	const variable = kind === 'variable';
 	if (
@@ -171,25 +170,9 @@ async function readPackage(
 		throw new Error(`${pkg.name}: stale publishHash`);
 	}
 
-	async function write(options: {
-		out: string;
-		cache?: string;
-		offline?: boolean;
-		version?: string;
-	}) {
+	async function write(options: { out: string; offline: boolean }) {
 		const directory = join(options.out, kind, id);
-		const { version } = options;
-		const files = assets.map((asset) => {
-			if (!version || asset.filename !== 'package.json') {
-				return asset;
-			}
-			const descriptor = JSON.parse(asset.content);
-			return {
-				filename: asset.filename,
-				content: json({ ...descriptor, version, publishHash: hash }),
-			};
-		});
-		await writeAssets(directory, files);
+		await writeAssets(directory, assets);
 		await forEachConcurrent(
 			Object.entries(inventory.files),
 			async ([filename, ref]) => {
@@ -237,24 +220,19 @@ async function readPackage(
 	return {
 		verify,
 		write,
-		metadata,
-		sourceModified: manifest.sourceModified,
 		inventory,
-		hash,
-		artifact: inventory.artifact,
 	};
 }
 
-// Select from verified text before fetching any binaries. The writer uses the
-// same in-memory assets and checks each font against the selected inventory.
-export async function reviewPackage(
-	from: string,
+export async function verifyPackageText(
+	source: string,
+	index: string,
 	id: string,
 	kind: (typeof kinds)[number],
 ) {
-	const pkg = await readPackage(from, id, kind);
+	const pkg = await readPackage(source, index, id, kind);
 	await pkg?.verify(true);
-	return pkg;
+	return pkg?.inventory.metadata;
 }
 
 async function replayTree(
@@ -264,7 +242,12 @@ async function replayTree(
 	const ids = await localIds(from);
 	for (const id of ids) {
 		for (const kind of kinds) {
-			const result = await readPackage(from, id, kind);
+			const result = await readPackage(
+				join(from, kind, id),
+				join(from, 'inventory', kind, `${id}.json`),
+				id,
+				kind,
+			);
 			if (!result) {
 				continue;
 			}

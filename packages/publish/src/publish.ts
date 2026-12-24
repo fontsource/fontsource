@@ -2,16 +2,17 @@ import { spawnSync } from 'node:child_process';
 import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { json } from '@fontsource-utils/packager';
+import { fetchRegistryInput } from '@fontsource-utils/registry/client';
 import { z } from 'zod';
 
 import { PackageSchema } from './baseline.ts';
 import {
-	type Approval,
 	type Candidate,
-	type Release,
 	readTarball,
+	type Seals,
 	verifyRelease,
 } from './tarball.ts';
 
@@ -21,12 +22,9 @@ const NpmPackageSchema = PackageSchema.extend({
 
 // Only an explicit 404 means that an immutable version is free.
 export async function npmPackage(name: string, version: string) {
-	const response = await fetch(
-		`https://registry.npmjs.org/${name}/${version}`,
-		{
-			redirect: 'error',
-			signal: AbortSignal.timeout(30_000),
-		},
+	const response = await fetchRegistryInput(
+		new URL(`https://registry.npmjs.org/${name}/${version}`),
+		{ redirect: 'error' },
 	);
 	if (response.status === 404) {
 		return;
@@ -37,21 +35,34 @@ export async function npmPackage(name: string, version: string) {
 		);
 	}
 	const published = NpmPackageSchema.parse(await response.json());
-	if (published.name !== name || published.version !== version) {
+	if (
+		published.name !== name ||
+		(version !== 'latest' && published.version !== version)
+	) {
 		throw new Error(`npm package identity mismatch for ${name}@${version}`);
 	}
 	return published;
 }
 
-async function publishOne(
-	root: string,
-	entry: Candidate,
-	archive: string,
-	tag: 'rc' | 'staged',
-) {
+// PackageSchema admits only stable versions and historical -rc.N versions.
+// The candidate is always stable, so an RC at the same core is older.
+export function compareLatest(latest: string, candidate: string) {
+	const [core, rc] = latest.split('-rc.');
+	const comparison = core.localeCompare(candidate, 'en', { numeric: true });
+	return comparison || (rc === undefined ? 0 : -1);
+}
+
+async function publishOne(root: string, entry: Candidate, archive: string) {
 	const { name, version } = entry;
 	let remote = await npmPackage(name, version);
 	if (!remote) {
+		// A gap in immutable versions is not permission to roll latest back.
+		const latest = await npmPackage(name, 'latest');
+		if (latest && compareLatest(latest.version, version) >= 0) {
+			throw new Error(
+				`Refusing to replace npm latest ${latest.version} with ${version}`,
+			);
+		}
 		// Never pass the mutable review path to npm. Recheck the bytes copied into our private directory.
 		await writeFile(archive, await readTarball(root, entry), { flag: 'wx' });
 		const result = spawnSync(
@@ -63,7 +74,7 @@ async function publishOne(
 				'--access',
 				'public',
 				'--tag',
-				tag,
+				'latest',
 				'--provenance',
 				'--registry=https://registry.npmjs.org/',
 				'--@fontsource:registry=https://registry.npmjs.org/',
@@ -74,6 +85,14 @@ async function publishOne(
 		await rm(archive, { force: true });
 		// npm can accept the bytes even when the runner loses the acknowledgement.
 		remote = await npmPackage(name, version);
+		// An acknowledged upload may not yet be visible at the read endpoint.
+		for (const wait of [2000, 5000, 10000]) {
+			if (remote || result.status !== 0) {
+				break;
+			}
+			await delay(wait);
+			remote = await npmPackage(name, version);
+		}
 		if (!remote) {
 			if (result.status === 0) {
 				throw new Error('Not yet visible on npm; recheck before retrying');
@@ -88,33 +107,12 @@ async function publishOne(
 		}
 	}
 	if (remote.dist?.integrity !== entry.integrity) {
-		throw new Error('Registry integrity does not match the approved tarball');
+		throw new Error('Registry integrity does not match the sealed tarball');
 	}
 }
 
-export async function publishApproved(
-	root: string,
-	channel: Release['channel'],
-	{
-		approveRelease,
-		approveSelection,
-		allowStable,
-	}: Approval & { allowStable?: boolean },
-) {
-	if (Boolean(allowStable) !== (channel === 'stable')) {
-		throw new Error('Only stable publication requires --allow-stable');
-	}
-	const release = await verifyRelease(root, {
-		approveRelease,
-		approveSelection,
-	});
-	if (release.schemaVersion !== 2) {
-		throw new Error('Historical archives are for offline verification only');
-	}
-	if (channel !== release.channel) {
-		throw new Error('Wrong channel for approved release');
-	}
-	const { changed, releaseDigest } = release;
+export async function publishRelease(root: string, seals: Seals) {
+	const { changed, releaseDigest } = await verifyRelease(root, seals);
 	await rm(join(root, 'publication.json'), { force: true });
 	const temp = await mkdtemp(join(tmpdir(), 'fontsource-publish-'));
 	const verified: string[] = [];
@@ -126,7 +124,6 @@ export async function publishApproved(
 					root,
 					entry,
 					join(temp, `${entry.kind}-${entry.id}.tgz`),
-					channel === 'rc' ? 'rc' : 'staged',
 				);
 			} catch (error) {
 				failed.push({

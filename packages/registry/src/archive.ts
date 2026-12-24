@@ -101,21 +101,14 @@ export const publishArchive = async (
 export async function archiveRegistry({
 	base,
 	full,
-	stage,
 	promote,
 }: {
 	base: string;
 	full?: boolean;
-	stage?: boolean;
 	promote?: string;
 }) {
 	assertGitPathClean(repositoryRoot, 'registry/data');
 	const revision = getGitRevision(repositoryRoot);
-	if (!base || Boolean(stage) === Boolean(promote)) {
-		throw new Error(
-			'Specify --base <live-revision> [--full] and either --stage or --promote <shard-directory>',
-		);
-	}
 	const live = await readCurrentSnapshot();
 	if (live.revision !== base) {
 		// A successful switch may have lost its acknowledgement.

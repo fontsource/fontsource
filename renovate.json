@@ -21,6 +21,12 @@
 			"pinDigests": true
 		},
 		{
+			"description": "Follow main for internal Fontsource workflows",
+			"matchManagers": ["github-actions"],
+			"matchPackageNames": ["fontsource/**"],
+			"pinDigests": false
+		},
+		{
 			"description": "Require manual review for major upgrades",
 			"automerge": false,
 			"matchUpdateTypes": ["major"]
