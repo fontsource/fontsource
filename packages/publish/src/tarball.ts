@@ -249,8 +249,8 @@ async function inspect(
 			text.push({ filename, content });
 		}
 	}
-	await writeAssets(join(out, entry.kind, entry.id), text);
-	await writeAssets(join(out, 'inventory', entry.kind), [
+	await writeAssets(join(out, entry.destination), text);
+	await writeAssets(join(out, 'metadata/artifacts', entry.kind), [
 		{
 			filename: `${entry.id}.json`,
 			content: json({

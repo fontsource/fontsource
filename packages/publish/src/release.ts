@@ -146,10 +146,14 @@ export async function prepareRelease(
 		if (!selection) {
 			throw new Error('Missing registry selection');
 		}
-		const verified = await verifyRelease(root, {
-			releaseDigest: digest(manifest),
-			selectionDigest: selection,
-		});
+		const verified = await verifyRelease(
+			root,
+			{
+				releaseDigest: digest(manifest),
+				selectionDigest: selection,
+			},
+			expectedRevision ? undefined : join(root, 'generated'),
+		);
 		return { ...verified, selection };
 	});
 	console.log(
