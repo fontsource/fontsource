@@ -5,29 +5,26 @@ description: Configure Dart Sass package imports for Fontsource font packages.
 
 # Introduction
 
-For standard stylesheets, [import the CSS from your application entry file](/docs/getting-started/install). Sass can inline a package stylesheet without rebasing its relative `./files/` URLs, leaving the fonts out of the build.
+If you just need a font, [import its CSS alongside your Sass file](/docs/getting-started/sass-import). You don’t need a Sass helper.
 
 ## Customize a stylesheet
 
-Install `@fontsource-utils/scss` alongside your font package. Use `entrypoint` to generate the rules for a stylesheet and change how the font loads.
+To change the generated `@font-face` rules, install the helper and a font package, then [enable package imports](#configuration).
+
+<PackageManagerCode cmd="@fontsource-utils/scss @fontsource/open-sans" />
 
 ```scss
 @use "pkg:@fontsource-utils/scss" as fs;
 @use "pkg:@fontsource/open-sans/scss" as font;
 
-@include fs.entrypoint(font.$metadata);
-@include fs.entrypoint(font.$metadata, "700.css", $display: optional);
+@include fs.faces(font.$metadata, $weights: (400, 700), $display: optional);
 ```
 
-Use `$family` to rename the font or `$directory` to point to files you host yourself.
+Use [faces](/docs/getting-started/faces-mixin) to choose styles and subsets, or [generator](/docs/getting-started/generator-mixin) to write your own rules. Don’t also import the same font’s CSS.
 
 ## Configuration
 
-It is required to use Dart Sass `v1.71.0` or later to resolve the [`pkg:`](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls) import directive.
-
-### Command Line
-
-If you are using the command line to compile your Sass files, you can use the [`--pkg-importer=node`](https://sass-lang.com/documentation/cli/dart-sass/#pkg-importer-node) flag to resolve the imports. Here's an example of how to compile a Sass file using the command line flag:
+Use Dart Sass 1.72.0 or later for the short `/scss` paths in these [`pkg:` imports](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls). Enable them on the command line:
 
 ```sh
 sass --pkg-importer=node style.scss style.css
@@ -35,12 +32,12 @@ sass --pkg-importer=node style.scss style.css
 
 ### JavaScript API
 
-If you are using the JavaScript API to compile your Sass files, you can use the [`NodePackageImporter()`](https://sass-lang.com/documentation/js-api/classes/nodepackageimporter/) to resolve the imports. Here's an example of how to configure the Sass compiler:
+Or pass `NodePackageImporter` to the JavaScript API:
 
 ```js
 const sass = require('sass');
 
-sass.compileString('@use "pkg:@fontsource-variable/roboto/scss" as roboto;', {
+sass.compile('style.scss', {
   importers: [new sass.NodePackageImporter()]
 });
 ```

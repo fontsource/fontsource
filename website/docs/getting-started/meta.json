@@ -18,10 +18,10 @@
 		"---Sass---",
 		"sass-introduction",
 		"sass-import",
+		"faces-mixin",
+		"generator-mixin",
 		"---Migration---",
 		"migrate-v6",
-		"migrate-v5",
-		"faces-mixin",
-		"generator-mixin"
+		"migrate-v5"
 	]
 }

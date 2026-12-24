@@ -28,7 +28,7 @@ Start with the [v5 to v6 migration guide](website/docs/getting-started/migrate-v
 
 - V6 webfonts use WOFF2. Check direct file imports, preloads and custom CSS. Don't assume a v5 filename, weight or style still exists.
 - For the complete character range of a weight, import its weight stylesheet rather than a single subset. For example, use `@fontsource/fredoka-one/400.css` for both Latin and the remaining characters.
-- Sass users can mix v5 and v6 packages with `@fontsource-utils/scss` 0.3.0. Use `entrypoint` for v6 and keep `faces` and `generator` for v5.
+- Sass users can mix v5 and v6 packages with `@fontsource-utils/scss` 0.4.0. Keep your `faces` and `generator` calls. Remove explicit `woff` requests when upgrading a font to v6.
 - Replace package-local `metadata.json` and `unicode.json` reads. V6 ships no JSON besides `package.json`. For programmatic access to faces and files, use [the exact package API](website/docs/api/font-id.mdx) with the installed edition and version.
 
 # 5.x Release

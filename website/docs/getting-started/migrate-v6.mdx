@@ -37,16 +37,16 @@ A stylesheet covers the characters **shipped in that edition**, not necessarily 
 
 ## Update custom integrations
 
-**Sass.** If you only need CSS, import it from your application entry file alongside your Sass. For custom rules, install `@fontsource-utils/scss@0.3.0` or a compatible newer version and [configure the Sass package importer](/docs/getting-started/sass-introduction#configuration). The `faces` and `generator` mixins still work with v5 packages. With v6, use `entrypoint` once for each stylesheet you need. You can override `$family`, `$display` and `$directory`, but there’s no equivalent to the `generator` content block. For custom rules, start with the package CSS.
+**Sass.** Upgrade `@fontsource-utils/scss` to 0.4.0 or later before upgrading your fonts. You can keep using [`faces`](/docs/getting-started/faces-mixin) and [`generator`](/docs/getting-started/generator-mixin) with v5 and v6 packages in the same project. Remove explicit `woff` requests. If you tried `entrypoint` in 0.3.0, replace it with `faces`. For example, select `700.css` with `$weights: 700`:
 
 ```scss
 @use "pkg:@fontsource-utils/scss" as fs;
 @use "pkg:@fontsource/open-sans/scss" as font;
 
-@include fs.entrypoint(font.$metadata, "700.css");
+@include fs.faces(font.$metadata, $weights: 700);
 ```
 
-Remove the matching CSS import so you don't load the rules twice. Keep the old mixins for any packages still on v5.
+Remove the matching CSS import so you don't load the rules twice. For custom rules, use the callback’s `src` and `unicode-range` instead of constructing filenames.
 
 **Custom CSS.** To change `font-display`, use [Custom CSS](/docs/getting-started/display) or the Sass mixin. For a self-hosted build, copy the files referenced by your selected stylesheet and preserve their relative paths.
 
