@@ -8,13 +8,13 @@ import {
 	writeAssets,
 } from '@fontsource-utils/packager';
 import { registryUrl } from '@fontsource-utils/packager/download';
-import { reviewPackage } from '@fontsource-utils/packager/replay';
+import { preparedPackageHash } from '@fontsource-utils/packager/identity';
 import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
 import { compareStrings } from '@fontsource-utils/registry/content';
 
 import { loadBaseline } from './baseline.ts';
-import { prepareRegistryPackages } from './prepared-packages.ts';
+import { releaseRegistry, writeCandidate } from './prepared-packages.ts';
 import { compareLatest, npmPackage } from './publish.ts';
 import {
 	type PendingPackage,
@@ -54,13 +54,13 @@ async function availableVersion(name: string, version: string, hash: string) {
 export async function prepareRelease(
 	fontFiles: string,
 	out: string,
-	run?: { revision: string } | { review: string },
+	expectedRevision?: string,
 ) {
 	const base = await loadBaseline(fontFiles);
 	const { revision, eligible: ids } = await loadArtifactCatalog(registryUrl);
-	if (run && 'revision' in run && revision !== run.revision) {
+	if (expectedRevision && revision !== expectedRevision) {
 		throw new Error(
-			`Expected registry revision ${run.revision}, got ${revision}`,
+			`Expected registry revision ${expectedRevision}, got ${revision}`,
 		);
 	}
 	if (!ids.length) {
@@ -69,34 +69,13 @@ export async function prepareRelease(
 	ids.sort();
 	const result = await stage(out, async (root) => {
 		const scopes: Release['scopes'] = [];
-		const work = join(root, 'work');
-		const from = join(work, 'registry');
-		const frozen = await prepareRegistryPackages(ids, revision, from);
-		const built = join(work, 'packages');
+		const frozen = await releaseRegistry(revision);
+		const built = join(root, 'packages');
 		async function prepareFamily(id: string, pending: PendingPackage[]) {
-			let found = false;
-			for (const kind of ['static', 'variable'] as const) {
+			for (const output of await frozen.resolve(id)) {
+				const { kind, artifact, metadata: family } = output;
 				const name = packageName(id, kind === 'variable');
-				const expected = frozen.scopes.get(name);
-				const review = await reviewPackage(
-					join(from, kind, id),
-					join(from, 'inventory', kind, `${id}.json`),
-					id,
-					kind,
-				);
-				if (
-					expected?.hash !== review?.hash ||
-					expected?.artifact !== review?.artifact
-				) {
-					throw new Error(
-						`${name}: candidate does not match frozen registry inputs`,
-					);
-				}
-				if (!review) {
-					continue;
-				}
-				found = true;
-				const { hash, artifact } = review;
+				const hash = preparedPackageHash(family, output);
 				const scope = { id, kind, artifact, hash };
 				if (base.exclude.has(name)) {
 					scopes.push({ ...scope, status: 'excluded' });
@@ -106,11 +85,7 @@ export async function prepareRelease(
 					scopes.push({ ...scope, status: 'unchanged' });
 					continue;
 				}
-				const destination = base.destination(
-					id,
-					kind,
-					review.metadata.provider,
-				);
+				const destination = base.destination(id, kind, family.provider);
 				const previous = base.published[id]?.[kind];
 				const next =
 					previous && Number.parseInt(previous, 10) >= 6
@@ -127,18 +102,11 @@ export async function prepareRelease(
 					destination,
 					version,
 				};
-				await review.write({
-					out: built,
-					version,
-				});
-				const { metadata, manifest } = review.inventory;
+				const view = await writeCandidate(built, output, version, hash);
 				await writeAssets(join(root, 'views', kind), [
-					{ filename: `${id}.json`, content: json({ metadata, manifest }) },
+					{ filename: `${id}.json`, content: json(view) },
 				]);
 				pending.push({ ...entry, name, occupied });
-			}
-			if (!found) {
-				throw new Error(`Missing package ${id}`);
 			}
 		}
 		// Amortize npm startup without staging the entire catalog's fonts at once.
@@ -159,14 +127,13 @@ export async function prepareRelease(
 			console.log(`Prepared ${i + batch.length}/${ids.length} families`);
 			// Finish whole families. The confirmed commit wakes the next batch.
 			ready += pending.length;
-			if (run && 'revision' in run && ready >= 240) {
+			if (expectedRevision && ready >= 240) {
 				break;
 			}
 		}
 		scopes.sort(
 			(a, b) => compareStrings(a.id, b.id) || compareStrings(a.kind, b.kind),
 		);
-		await rm(work, { recursive: true, force: true });
 		const release: Release = {
 			schemaVersion: 2,
 			baseline: base.fingerprint,
@@ -179,19 +146,16 @@ export async function prepareRelease(
 		if (!selection) {
 			throw new Error('Missing registry selection');
 		}
-		return verifyRelease(
-			root,
-			{
-				releaseDigest: digest(manifest),
-				selectionDigest: selection,
-			},
-			run && 'review' in run ? run.review : undefined,
-		);
+		const verified = await verifyRelease(root, {
+			releaseDigest: digest(manifest),
+			selectionDigest: selection,
+		});
+		return { ...verified, selection };
 	});
 	console.log(
 		`Verified ${result.changed.length} packages. Release SHA-256: ${result.releaseDigest}`,
 	);
-	return { ...result, replaced: base.replacedPaths(result.changed) };
+	return result;
 }
 
 // Only the repository-dispatch job can hand a release to its own publish job.
@@ -203,11 +167,8 @@ if (import.meta.main) {
 	const { selection, releaseDigest, changed } = await prepareRelease(
 		process.cwd(),
 		join(RUNNER_TEMP, 'release'),
-		{ revision: REVISION },
+		REVISION,
 	);
-	if (!selection) {
-		throw new Error('Missing registry selection');
-	}
 	await appendFile(
 		GITHUB_OUTPUT,
 		`selection=${selection}\nrelease=${releaseDigest}\nchanged=${changed.length}\n`,

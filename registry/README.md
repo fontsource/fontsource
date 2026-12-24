@@ -73,7 +73,7 @@ new snapshot seeds immutable `views/sha256/<digest>` objects. Later snapshots
 reuse unchanged nested views through 32 per-revision indexes. The five root
 catalogs remain direct. Retain referenced objects and indexes for pinned reads.
 
-The Actions summary counts families selected for work and static and variable
+The plan reports selected families. Each shard reports static and variable
 packages compiled, reused or already complete. Upload totals count acknowledged
 R2 writes and payload bytes for the reported attempts, not requests or network
 traffic. They exclude objects reused without writing, conditional conflicts and

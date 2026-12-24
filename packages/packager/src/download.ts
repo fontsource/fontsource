@@ -69,16 +69,6 @@ export async function resolveFamily(id: string, pinned?: string) {
 	return artifacts;
 }
 
-export function writePreparedText(out: string, artifact: PreparedArtifact) {
-	return writePackage(
-		join(out, artifact.kind, artifact.id),
-		artifact.metadata,
-		{ ...artifact.manifest, fonts: [] },
-		artifact.kind === 'variable',
-		artifact,
-	);
-}
-
 async function downloadPackage(out: string, artifact: PreparedArtifact) {
 	const directory = join(out, artifact.kind, artifact.id);
 	const css: FontBuildResult['css'] = [];

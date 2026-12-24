@@ -10,21 +10,10 @@ Run `pnpm fonts:publish --dry-run` from the Fontsource root with a current
 `../font-files` checkout after `pnpm install --frozen-lockfile` and
 `pnpm build:packages`. Start with no `release/` directory. This checks the
 confirmed index and packs changes across the entire eligible catalog.
-The [hosted rehearsal](../../.github/workflows/font-release.yml) also produces
-a review bundle. Neither path publishes. If a pinned artifact is missing
-after a processor change, finish the matching artifact build rather than using
-an older preview.
-
-For a dry run with changes, download `package-review.bundle` and run these commands
-in a font-files clone. The commit shows package replacements and inventories from
-the verified tarballs, not a second build. It is for review only: do not merge it.
-The published index and font list stay unchanged until confirmation.
-
-```sh
-git fetch origin main
-git fetch ./package-review.bundle package-review
-git diff FETCH_HEAD^ FETCH_HEAD -- fonts/google/abel/package.json fonts/google/static/abel/package.json
-```
+The [hosted rehearsal](../../.github/workflows/font-release.yml) uploads the verified
+release for offline inspection. Neither path publishes. If a pinned artifact is
+missing after a processor change, finish the matching artifact build rather than
+using an older preview.
 
 Keep `release/views/` with the tarballs. Each schema 2 release stores the summary
 and manifest there for offline verification. The packed descriptor binds both to
@@ -66,4 +55,4 @@ checks committed text and inventories in place without downloading fonts.
 Partial confirmation preserves failed scopes and their previous files. A
 successful commit triggers another catalog refresh and the next batch.
 If no scope can be confirmed, the job fails without pushing. Check the
-receipt before retrying. Never merge the dry-run review branch.
+receipt before retrying.

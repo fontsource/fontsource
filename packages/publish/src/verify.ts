@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { reviewPackage } from '@fontsource-utils/packager/replay';
+import { verifyPackageText } from '@fontsource-utils/packager/replay';
 
 import { checkProviderPath, loadBaseline } from './baseline.ts';
 
@@ -18,16 +18,16 @@ export async function verifyCheckout(repository: string) {
 			if (!pkg) {
 				throw new Error(`Unconfirmed package ${id}/${kind}`);
 			}
-			const review = await reviewPackage(
+			const metadata = await verifyPackageText(
 				join(repository, pkg.path),
 				join(repository, 'metadata/artifacts', kind, `${id}.json`),
 				id,
 				kind,
 			);
-			if (!review) {
+			if (!metadata) {
 				throw new Error(`Missing package ${id}/${kind}`);
 			}
-			checkProviderPath(pkg.path, id, kind, review.metadata.provider);
+			checkProviderPath(pkg.path, id, kind, metadata.provider);
 		}
 	}
 }

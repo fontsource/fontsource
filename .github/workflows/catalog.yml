@@ -28,10 +28,10 @@ concurrency:
   queue: max
 
 env:
-  GIT_AUTHOR_NAME: &bot fontsource-release[bot]
-  GIT_COMMITTER_NAME: *bot
-  GIT_AUTHOR_EMAIL: &email 306564713+fontsource-release[bot]@users.noreply.github.com
-  GIT_COMMITTER_EMAIL: *email
+  GIT_AUTHOR_NAME: fontsource-release[bot]
+  GIT_COMMITTER_NAME: fontsource-release[bot]
+  GIT_AUTHOR_EMAIL: 306564713+fontsource-release[bot]@users.noreply.github.com
+  GIT_COMMITTER_EMAIL: 306564713+fontsource-release[bot]@users.noreply.github.com
 
 jobs:
   sync:
@@ -47,24 +47,13 @@ jobs:
       archive: ${{ steps.snapshot.outputs.archive }}
 
     steps:
-      - name: Create registry commit token
-        if: &sync-sources github.event_name != 'push'
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          token: ${{ steps.app-token.outputs.token || github.token }}
+          persist-credentials: false
 
-      - &setup
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-      - &install
-        run: |
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - run: |
           pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
           pnpm --filter '@fontsource-utils/core' build
 
@@ -76,8 +65,19 @@ jobs:
         if: github.event_name == 'schedule'
         run: pnpm --dir packages/registry run sync "$RUNNER_TEMP"
 
+      - name: Create registry commit token
+        if: github.event_name != 'push'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
       - name: Commit registry snapshot
-        if: *sync-sources
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           git diff --exit-code HEAD -- . ':(exclude)registry/data'
           git add -A -- registry/data
@@ -93,7 +93,7 @@ jobs:
               exit 1
             fi
             git rebase --onto FETCH_HEAD HEAD^
-            if git push origin HEAD:main; then exit 0; fi
+            if git -c credential.helper='!gh auth git-credential' push origin HEAD:main; then exit 0; fi
             echo "Snapshot push failed (attempt $attempt of 3)."
           done
           exit 1
@@ -112,16 +112,17 @@ jobs:
       matrix: ${{ steps.stage.outputs.matrix }}
 
     steps:
-      - &checkout-code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ fromJSON(needs.sync.outputs.plan).code }}
-      - *setup
-      - *install
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - run: |
+          pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
+          pnpm --filter '@fontsource-utils/core' build
 
       - name: Stage snapshot and select affected families
         id: stage
-        env: &archive-env
+        env:
           REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
           REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
           REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
@@ -148,20 +149,23 @@ jobs:
           sparse-checkout: |
             /*
             !/registry/data/
-      - *setup
-      - *install
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - run: |
+          pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
+          pnpm --filter '@fontsource-utils/core' build
 
       - name: Build web assets
-        env: *archive-env
+        env:
+          REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
+          REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
+          REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
+          CATALOG_PLAN: ${{ needs.sync.outputs.plan }}
         run: pnpm --dir packages/registry run build-shard "$RUNNER_TEMP"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
         with:
           name: pointers-${{ matrix.shard }}
-          path: |
-            ${{ runner.temp }}/shard-${{ matrix.shard }}.json
-            ${{ runner.temp }}/shard-${{ matrix.shard }}.json.stats
+          path: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
           if-no-files-found: error
           overwrite: true
 
@@ -174,7 +178,9 @@ jobs:
       CATALOG_PLAN: ${{ needs.sync.outputs.plan }}
 
     steps:
-      - *checkout-code
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ fromJSON(needs.sync.outputs.plan).code }}
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -187,7 +193,7 @@ jobs:
             /metadata/api/
           persist-credentials: false
 
-      - *setup
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - name: Install registry tooling and Cloudflare CLI
         run: |
           pnpm --filter '@fontsource-utils/registry...' --filter api install --frozen-lockfile
@@ -200,7 +206,7 @@ jobs:
       # This is the last v5 catalog, not a moving input. See registry/README.md for recovery.
       - name: Read the frozen v5 compatibility catalog
         working-directory: api
-        env: &cloudflare
+        env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -209,35 +215,26 @@ jobs:
           echo "a400f2cb8f3cef2c2e47cf7f7fca299ee60a67b5bc4a9aec126e6ed443d78881  $legacy" | sha256sum --check
 
       - name: Verify confirmed versions and stage API and search views
-        env: *archive-env
+        env:
+          REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
+          REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
+          REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
         run: pnpm --dir packages/registry run stage-views "$GITHUB_WORKSPACE/font-files/metadata" "$RUNNER_TEMP/records.json"
 
-      - &download-shards
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.build.result != 'skipped'
         with:
           pattern: pointers-*
           merge-multiple: true
           path: ${{ runner.temp }}/pointers
 
-      - &summarize-builds
-        name: Summarize package builds
-        if: needs.build.result != 'skipped'
-        continue-on-error: true
-        run: |
-          cd "$RUNNER_TEMP/pointers"
-          jq -s -r '
-            "### Package builds (\(length) shards reporting)\n",
-            "| Compiled | Reused compilation | Already complete | Failed families |",
-            "| ---: | ---: | ---: | ---: |",
-            "| \(map(.compiled) | add) | \(map(.reused) | add) | \(map(.complete) | add) | \(map(.failed) | add) |",
-            "\n**Artifact uploads:** \(map(.objects) | add) objects · \(map(.bytes) | add) bytes"
-          ' shard-*.json.stats >> "$GITHUB_STEP_SUMMARY"
-
       # Only a validated search projection may advance the live registry.
       - name: Promote the completed snapshot
         if: needs.archive.result == 'success'
-        env: *archive-env
+        env:
+          REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
+          REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
+          REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
         run: pnpm --dir packages/registry run promote "$RUNNER_TEMP/pointers"
 
       - name: Check the live revision and font-files before refreshing readers
@@ -245,7 +242,9 @@ jobs:
 
       - name: Select confirmed versions and their catalog in one KV write
         working-directory: api
-        env: *cloudflare
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           pnpm exec cf kv keys put published_packages --namespace-id 49e9d329349446cf948f84af9828914f \
             --file "$GITHUB_WORKSPACE/font-files/metadata/published.json" \
@@ -258,7 +257,9 @@ jobs:
 
       - name: Invalidate cached search results
         working-directory: api
-        env: *cloudflare
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           namespace=1705b67984ae42a29a2c7cb8102ff730 # Website ALGOLIA
           pnpm exec cf kv keys put catalog-revision --namespace-id "$namespace" \
@@ -297,13 +298,3 @@ jobs:
           GH_TOKEN: ${{ steps.snapshot-token.outputs.token }}
           REVISION: ${{ fromJSON(needs.sync.outputs.plan).revision }}
         run: gh api repos/fontsource/font-files/dispatches -f event_type=catalog-ready -f "client_payload[revision]=$REVISION"
-
-  # Successful runs already download the same artifacts for promotion.
-  summarize-failure:
-    needs: build
-    if: ${{ !cancelled() && needs.build.result == 'failure' }}
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - *download-shards
-      - *summarize-builds

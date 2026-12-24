@@ -170,25 +170,9 @@ async function readPackage(
 		throw new Error(`${pkg.name}: stale publishHash`);
 	}
 
-	async function write(options: {
-		out: string;
-		cache?: string;
-		offline?: boolean;
-		version?: string;
-	}) {
+	async function write(options: { out: string; offline: boolean }) {
 		const directory = join(options.out, kind, id);
-		const { version } = options;
-		const files = assets.map((asset) => {
-			if (!version || asset.filename !== 'package.json') {
-				return asset;
-			}
-			const descriptor = JSON.parse(asset.content);
-			return {
-				filename: asset.filename,
-				content: json({ ...descriptor, version, publishHash: hash }),
-			};
-		});
-		await writeAssets(directory, files);
+		await writeAssets(directory, assets);
 		await forEachConcurrent(
 			Object.entries(inventory.files),
 			async ([filename, ref]) => {
@@ -236,16 +220,11 @@ async function readPackage(
 	return {
 		verify,
 		write,
-		metadata,
 		inventory,
-		hash,
-		artifact: inventory.artifact,
 	};
 }
 
-// Select from verified text before fetching any binaries. The writer uses the
-// same in-memory assets and checks each font against the selected inventory.
-export async function reviewPackage(
+export async function verifyPackageText(
 	source: string,
 	index: string,
 	id: string,
@@ -253,7 +232,7 @@ export async function reviewPackage(
 ) {
 	const pkg = await readPackage(source, index, id, kind);
 	await pkg?.verify(true);
-	return pkg;
+	return pkg?.inventory.metadata;
 }
 
 async function replayTree(

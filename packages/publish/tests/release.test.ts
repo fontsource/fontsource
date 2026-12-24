@@ -128,9 +128,7 @@ async function dryRun() {
 	const { source, snapshot } = recursiveFixture();
 	snapshot.families[0].provider = 'google';
 	const prepared = await mockPreparedRegistry(root, source, snapshot);
-	const release = await prepareRelease(repository, out, {
-		revision: snapshot.revision,
-	});
+	const release = await prepareRelease(repository, out, snapshot.revision);
 	expect(upload).not.toHaveBeenCalled();
 	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs', 'views']);
 
@@ -138,7 +136,7 @@ async function dryRun() {
 	expect(release.changed[0].artifact).toEqual(prepared[0].artifact);
 	const send = (digest = release.releaseDigest) =>
 		publishRelease(out, {
-			selectionDigest: release.selection ?? '',
+			selectionDigest: release.selection,
 			releaseDigest: digest,
 		});
 	return { send, prepared, ...release };
@@ -236,7 +234,7 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 	const { send, prepared, changed } = await dryRun();
 	const stale = join(root, 'stale');
 	await expect(
-		prepareRelease(repository, stale, { revision: 'b'.repeat(40) }),
+		prepareRelease(repository, stale, 'b'.repeat(40)),
 	).rejects.toThrow('Expected registry revision');
 	await expect(readdir(stale)).rejects.toMatchObject({ code: 'ENOENT' });
 	prepared[0].profile = 'stale';

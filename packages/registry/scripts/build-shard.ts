@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { appendFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { z } from 'zod';
@@ -35,8 +35,15 @@ try {
 		stats,
 	);
 } finally {
-	await writeFile(
-		`${stage}.stats`,
-		JSON.stringify({ ...stats, ...uploads }),
-	).catch(console.warn);
+	const summary = process.env.GITHUB_STEP_SUMMARY;
+	if (summary) {
+		await appendFile(
+			summary,
+			`### Shard ${shard}
+Compiled: ${stats.compiled} · Reused: ${stats.reused} · Already complete: ${stats.complete} · Failed families: ${stats.failed}
+
+Uploaded ${uploads.objects} objects (${uploads.bytes} bytes)
+`,
+		).catch(console.warn);
+	}
 }
