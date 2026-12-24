@@ -1,5 +1,5 @@
 import { appendFile, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 
 import {
 	digest,
@@ -8,19 +8,14 @@ import {
 	writeAssets,
 } from '@fontsource-utils/packager';
 import { registryUrl } from '@fontsource-utils/packager/download';
-import { localIds, reviewPackage } from '@fontsource-utils/packager/replay';
+import { reviewPackage } from '@fontsource-utils/packager/replay';
 import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
-import {
-	isDefaultArtifact,
-	loadArtifactCatalog,
-} from '@fontsource-utils/registry/catalog';
+import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
 import { compareStrings } from '@fontsource-utils/registry/content';
-import { IdSchema } from '@fontsource-utils/registry/views';
-import { z } from 'zod';
 
 import { loadBaseline } from './baseline.ts';
 import { prepareRegistryPackages } from './prepared-packages.ts';
-import { npmPackage } from './publish.ts';
+import { compareLatest, npmPackage } from './publish.ts';
 import {
 	type PendingPackage,
 	pack,
@@ -45,79 +40,53 @@ async function availableVersion(name: string, version: string, hash: string) {
 			if (!published.dist) {
 				throw new Error(`Missing archive integrity for ${name}@${version}`);
 			}
-			return { version, integrity: published.dist.integrity };
+			// Two unrecorded uploads can leave matching bytes behind a newer tag.
+			// Continue looking rather than trying to confirm a superseded version.
+			const latest = await npmPackage(name, 'latest');
+			if (!latest || compareLatest(latest.version, version) <= 0) {
+				return { version, integrity: published.dist.integrity };
+			}
 		}
 		version = incrementLast(version);
 	}
 }
 
-export interface ReleaseOptions {
-	fontFiles: string;
-	out: string;
-	expectedRevision?: string;
-	packages?: string;
-	cache?: string;
-	offline?: boolean;
-	batchLimit?: number;
-}
-
-// Only called for a fresh dry run. Publication never selects versions or packs files.
 export async function prepareRelease(
-	requested: string[],
-	options: ReleaseOptions,
+	fontFiles: string,
+	out: string,
+	run?: { revision: string } | { review: string },
 ) {
-	const { packages, offline, out } = options;
-	if (offline && !packages) {
-		throw new Error('Offline builds require --packages');
-	}
-	const base = await loadBaseline(resolve(options.fontFiles), {
-		index: packages ? 'optional' : 'required',
-	});
-	const catalog = packages ? undefined : await loadArtifactCatalog(registryUrl);
-	// A catalog run can require its own promotion, never select an unpublished snapshot.
-	if (
-		options.expectedRevision !== undefined &&
-		catalog?.revision !== options.expectedRevision
-	) {
+	const base = await loadBaseline(fontFiles);
+	const { revision, eligible: ids } = await loadArtifactCatalog(registryUrl);
+	if (run && 'revision' in run && revision !== run.revision) {
 		throw new Error(
-			`Expected registry revision ${options.expectedRevision}, got ${catalog?.revision}`,
+			`Expected registry revision ${run.revision}, got ${revision}`,
 		);
 	}
-	const ids = requested.length
-		? z.array(IdSchema).parse([...new Set(requested)])
-		: catalog
-			? catalog.eligible
-			: (await localIds(resolve(packages ?? ''))).filter(isDefaultArtifact);
 	if (!ids.length) {
 		throw new Error('No eligible candidates');
-	}
-	if (
-		catalog &&
-		ids.some((id) => !catalog.catalog.has(id) || !isDefaultArtifact(id))
-	) {
-		throw new Error(
-			'Requested family is missing or held from official releases',
-		);
 	}
 	ids.sort();
 	const result = await stage(out, async (root) => {
 		const scopes: Release['scopes'] = [];
 		const work = join(root, 'work');
-		const from = packages ? resolve(packages) : join(work, 'registry');
-		const frozen = catalog
-			? await prepareRegistryPackages(ids, catalog.revision, from)
-			: undefined;
+		const from = join(work, 'registry');
+		const frozen = await prepareRegistryPackages(ids, revision, from);
 		const built = join(work, 'packages');
 		async function prepareFamily(id: string, pending: PendingPackage[]) {
 			let found = false;
 			for (const kind of ['static', 'variable'] as const) {
 				const name = packageName(id, kind === 'variable');
-				const expected = frozen?.scopes.get(name);
-				const review = await reviewPackage(from, id, kind);
+				const expected = frozen.scopes.get(name);
+				const review = await reviewPackage(
+					join(from, kind, id),
+					join(from, 'inventory', kind, `${id}.json`),
+					id,
+					kind,
+				);
 				if (
-					frozen &&
-					(expected?.hash !== review?.hash ||
-						expected?.artifact !== review?.artifact)
+					expected?.hash !== review?.hash ||
+					expected?.artifact !== review?.artifact
 				) {
 					throw new Error(
 						`${name}: candidate does not match frozen registry inputs`,
@@ -147,9 +116,11 @@ export async function prepareRelease(
 					previous && Number.parseInt(previous, 10) >= 6
 						? incrementLast(previous)
 						: '6.0.0';
-				const { version, integrity: occupied } = offline
-					? { version: next, integrity: undefined }
-					: await availableVersion(name, next, hash);
+				const { version, integrity: occupied } = await availableVersion(
+					name,
+					next,
+					hash,
+				);
 				const entry = {
 					...scope,
 					status: 'ready' as const,
@@ -158,8 +129,6 @@ export async function prepareRelease(
 				};
 				await review.write({
 					out: built,
-					offline,
-					cache: options.cache,
 					version,
 				});
 				const { metadata, manifest } = review.inventory;
@@ -190,7 +159,7 @@ export async function prepareRelease(
 			console.log(`Prepared ${i + batch.length}/${ids.length} families`);
 			// Finish whole families. The confirmed commit wakes the next batch.
 			ready += pending.length;
-			if (options.batchLimit && ready >= options.batchLimit) {
+			if (run && 'revision' in run && ready >= 240) {
 				break;
 			}
 		}
@@ -201,27 +170,28 @@ export async function prepareRelease(
 		const release: Release = {
 			schemaVersion: 2,
 			baseline: base.fingerprint,
-			registry: frozen?.registry ?? null,
+			registry: frozen.registry,
 			scopes,
 		};
 		const manifest = json(release);
 		await writeFile(join(root, 'manifest.json'), manifest);
 		const selection = selectionDigest(release);
+		if (!selection) {
+			throw new Error('Missing registry selection');
+		}
 		return verifyRelease(
 			root,
-			selection
-				? { approveRelease: digest(manifest), approveSelection: selection }
-				: undefined,
+			{
+				releaseDigest: digest(manifest),
+				selectionDigest: selection,
+			},
+			run && 'review' in run ? run.review : undefined,
 		);
 	});
-	const { selection, releaseDigest } = result;
 	console.log(
-		selection
-			? `Registry selection SHA-256: ${selection}`
-			: 'Local packages: not eligible for publication',
+		`Verified ${result.changed.length} packages. Release SHA-256: ${result.releaseDigest}`,
 	);
-	console.log(`Release SHA-256: ${releaseDigest}`);
-	return result;
+	return { ...result, replaced: base.replacedPaths(result.changed) };
 }
 
 // Only the repository-dispatch job can hand a release to its own publish job.
@@ -230,13 +200,11 @@ if (import.meta.main) {
 	if (!GITHUB_OUTPUT || !RUNNER_TEMP || !REVISION) {
 		throw new Error('Missing catalog job context');
 	}
-	const { selection, releaseDigest, changed } = await prepareRelease([], {
-		fontFiles: process.cwd(),
-		out: join(RUNNER_TEMP, 'release'),
-		expectedRevision: REVISION,
-		// Leave time for sequential npm uploads and confirmation on a hosted runner.
-		batchLimit: 240,
-	});
+	const { selection, releaseDigest, changed } = await prepareRelease(
+		process.cwd(),
+		join(RUNNER_TEMP, 'release'),
+		{ revision: REVISION },
+	);
 	if (!selection) {
 		throw new Error('Missing registry selection');
 	}

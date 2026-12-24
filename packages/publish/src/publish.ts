@@ -10,9 +10,9 @@ import { z } from 'zod';
 
 import { PackageSchema } from './baseline.ts';
 import {
-	type Approval,
 	type Candidate,
 	readTarball,
+	type Seals,
 	verifyRelease,
 } from './tarball.ts';
 
@@ -44,16 +44,21 @@ export async function npmPackage(name: string, version: string) {
 	return published;
 }
 
+// PackageSchema admits only stable versions and historical -rc.N versions.
+// The candidate is always stable, so an RC at the same core is older.
+export function compareLatest(latest: string, candidate: string) {
+	const [core, rc] = latest.split('-rc.');
+	const comparison = core.localeCompare(candidate, 'en', { numeric: true });
+	return comparison || (rc === undefined ? 0 : -1);
+}
+
 async function publishOne(root: string, entry: Candidate, archive: string) {
 	const { name, version } = entry;
 	let remote = await npmPackage(name, version);
 	if (!remote) {
 		// A gap in immutable versions is not permission to roll latest back.
 		const latest = await npmPackage(name, 'latest');
-		if (
-			latest &&
-			latest.version.localeCompare(version, 'en', { numeric: true }) >= 0
-		) {
+		if (latest && compareLatest(latest.version, version) >= 0) {
 			throw new Error(
 				`Refusing to replace npm latest ${latest.version} with ${version}`,
 			);
@@ -102,12 +107,12 @@ async function publishOne(root: string, entry: Candidate, archive: string) {
 		}
 	}
 	if (remote.dist?.integrity !== entry.integrity) {
-		throw new Error('Registry integrity does not match the approved tarball');
+		throw new Error('Registry integrity does not match the sealed tarball');
 	}
 }
 
-export async function publishApproved(root: string, approval: Approval) {
-	const { changed, releaseDigest } = await verifyRelease(root, approval);
+export async function publishRelease(root: string, seals: Seals) {
+	const { changed, releaseDigest } = await verifyRelease(root, seals);
 	await rm(join(root, 'publication.json'), { force: true });
 	const temp = await mkdtemp(join(tmpdir(), 'fontsource-publish-'));
 	const verified: string[] = [];

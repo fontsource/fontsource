@@ -44,15 +44,13 @@ jobs:
         run: pnpm --filter '@fontsource-utils/core' build
 
       - name: Pack and verify without publishing
-        run: |
-          pnpm fonts:publish --dry-run --font-files "$GITHUB_WORKSPACE/.font-files" \
-            --out "$RUNNER_TEMP/font-release"
+        run: pnpm fonts:publish --dry-run
 
       - name: Upload verified packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: font-release-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/font-release/
+          path: release/
           compression-level: 0
           if-no-files-found: error
 

@@ -72,9 +72,36 @@ const Manifest = z.strictObject({
 });
 export type Release = z.infer<typeof Manifest>;
 export type Candidate = z.infer<typeof Ready> & { name: string };
-export interface Approval {
-	approveRelease: string;
-	approveSelection: string;
+export interface Seals {
+	releaseDigest: string;
+	selectionDigest: string;
+}
+
+// Both steps consume only the seals produced by the same run's prepare job.
+export function jobRelease() {
+	const {
+		GITHUB_REPOSITORY,
+		GITHUB_REF,
+		GITHUB_JOB,
+		GITHUB_EVENT_NAME,
+		RUNNER_TEMP,
+		RELEASE,
+		SELECTION,
+	} = process.env;
+	if (
+		GITHUB_REPOSITORY !== 'fontsource/font-files' ||
+		GITHUB_REF !== 'refs/heads/main' ||
+		GITHUB_JOB !== 'publish' ||
+		GITHUB_EVENT_NAME !== 'repository_dispatch' ||
+		!RUNNER_TEMP
+	) {
+		throw new Error('Publication requires the font-files release job');
+	}
+	return {
+		release: join(RUNNER_TEMP, 'release'),
+		releaseDigest: Sha256Schema.parse(RELEASE),
+		selectionDigest: Sha256Schema.parse(SELECTION),
+	};
 }
 
 // npm flattens the scope separator. Keep the two scopes apart: @fontsource/variable-x
@@ -249,26 +276,19 @@ export function selectionDigest(release: Release) {
 	);
 }
 
-export async function verifyRelease(
-	root: string,
-	approval?: Approval,
-	out?: string,
-) {
+export async function verifyRelease(root: string, seals?: Seals, out?: string) {
 	const bytes = await readFile(join(root, 'manifest.json'));
 	const releaseDigest = digest(bytes);
-	if (approval && releaseDigest !== approval.approveRelease) {
-		throw new Error('Release does not match approval');
+	if (seals && releaseDigest !== seals.releaseDigest) {
+		throw new Error('Release does not match seals');
 	}
 	const release = Manifest.parse(JSON.parse(bytes.toString()));
-	if (
-		approval &&
-		(release.schemaVersion !== 2 || release.channel !== undefined)
-	) {
+	if (seals && (release.schemaVersion !== 2 || release.channel !== undefined)) {
 		throw new Error('Historical archives are for offline verification only');
 	}
 	const selection = selectionDigest(release);
-	if (approval && (!selection || selection !== approval.approveSelection)) {
-		throw new Error('Registry selection does not match approval');
+	if (seals && (!selection || selection !== seals.selectionDigest)) {
+		throw new Error('Registry selection does not match seals');
 	}
 	const changed: Candidate[] = [];
 	const seen = new Set<string>();
@@ -296,4 +316,15 @@ export async function verifyRelease(
 		changed.push(entry);
 	}
 	return { ...release, releaseDigest, selection, changed };
+}
+
+if (import.meta.main) {
+	const [, , root] = process.argv;
+	if (!root) {
+		throw new Error('Specify an archive directory');
+	}
+	const verified = await verifyRelease(root);
+	console.log(
+		`Verified ${verified.changed.length} packages offline. Release SHA-256: ${verified.releaseDigest}`,
+	);
 }

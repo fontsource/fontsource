@@ -10,18 +10,14 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { renderStyles, writePackage } from '@fontsource-utils/packager';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import {
-	packageManifest as fixtureManifest,
-	packageMetadata,
-} from '../../../api/tests/fixtures/publication.ts';
 import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
 import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
 import { readJson, sha256, writeJson } from '../../registry/src/shared.ts';
 import { publish } from '../src/cli.ts';
-import { prepareRelease, type ReleaseOptions } from '../src/release.ts';
+import { publishRelease } from '../src/publish.ts';
+import { prepareRelease } from '../src/release.ts';
 import { tarball, verifyRelease } from '../src/tarball.ts';
 
 // Only npm pack runs for real, always offline. Never give a test access to npm publish.
@@ -34,7 +30,6 @@ vi.mock(import('node:child_process'), async (original) => ({
 let root: string;
 let repository: string;
 let out: string;
-let packages: string;
 const npm = new Map<string, unknown>();
 function registry(input: RequestInfo | URL) {
 	const url = new URL(new Request(input).url);
@@ -47,60 +42,11 @@ function registry(input: RequestInfo | URL) {
 	);
 }
 
-function writeAbel(kind: 'static' | 'variable', artifact?: string) {
-	const variable = kind === 'variable';
-	const manifest = structuredClone(fixtureManifest);
-	const filename = 'abel-full-400-normal.woff2';
-	const content = Buffer.from('web font bytes');
-	manifest.faces[0].sources[0].filename = filename;
-	manifest.faces[0].isVariable = variable;
-	return writePackage(
-		join(packages, kind, 'abel'),
-		{ ...packageMetadata, id: 'abel', provider: 'google' },
-		{
-			...manifest,
-			css: renderStyles(manifest),
-			fonts: [
-				{
-					filename: `files/${filename}`,
-					format: 'woff2',
-					content,
-				},
-			],
-		},
-		variable,
-		artifact
-			? {
-					artifact,
-					files: [
-						{
-							path: `files/${filename}`,
-							size: content.length,
-							sha256: sha256(content),
-							url: `/v1/registry/families/abel/artifacts/${kind}/${artifact}/files/${filename}`,
-						},
-					],
-				}
-			: undefined,
-	);
-}
-
-function local(options: Partial<ReleaseOptions> = {}) {
-	return prepareRelease(['abel'], {
-		fontFiles: repository,
-		packages,
-		out,
-		...options,
-	}).then(({ changed }) => changed);
-}
-
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), 'release-proof-'));
 	repository = join(root, 'font-files');
 	out = join(root, 'release');
-	packages = join(root, 'review');
 	await writeJson(join(repository, 'font-publish.json'), {
-		providerLayout: true,
 		packages: ['fonts/google', 'fonts/variable'],
 	});
 	await mkdir(join(repository, 'fonts/variable'), { recursive: true });
@@ -120,8 +66,7 @@ afterEach(async () => {
 });
 
 it('requires a stable, complete index and matching stamps for each v6 scope before contacting the registry', async () => {
-	const run = () =>
-		publish(['--dry-run', '--font-files', repository, '--out', out]);
+	const run = () => prepareRelease(repository, out);
 	const index = join(repository, 'metadata/published.json');
 	await expect(run()).rejects.toThrow('published.json');
 	for (const invalid of [
@@ -157,171 +102,22 @@ it('requires a stable, complete index and matching stamps for each v6 scope befo
 	expect(fetch).not.toHaveBeenCalled();
 });
 
-it('checks local builds offline without authorizing uploads or mutating the baseline', async () => {
-	await writeAbel('static');
-	await publish([
-		'--dry-run',
-		'--font-files',
-		repository,
-		'--packages',
-		packages,
-		'--offline',
-		'--out',
-		out,
-	]);
-	const { selection, releaseDigest, changed } = await verifyRelease(out);
-	expect(selection).toBeUndefined();
-	expect(changed).toMatchObject([
-		{
-			name: '@fontsource/abel',
-			version: '6.0.0',
-			destination: 'fonts/google/static/abel',
-		},
-	]);
-	await expect(
-		publish([
-			'--from',
-			out,
-			'--approve-release',
-			releaseDigest,
-			'--approve-selection',
-			'a'.repeat(64),
-		]),
-	).rejects.toThrow('selection');
-	expect(
-		await readJson(join(repository, 'fonts/google/abel/package.json')),
-	).toMatchObject({ version: '5.2.0' });
-	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs', 'views']);
-	expect(fetch).not.toHaveBeenCalled();
-	expect(upload).not.toHaveBeenCalled();
-});
-
-it('rejects missing or altered release views even with an intact tarball', async () => {
-	await writeAbel('static');
-	await local({ offline: true });
-	const path = join(out, 'views/static/abel.json');
-	const view = JSON.parse(await readFile(path, 'utf8'));
-	view.manifest.sourceModified = '1999-12-31';
-	await writeFile(path, JSON.stringify(view));
-	await expect(verifyRelease(out)).rejects.toThrow('Package view mismatch');
-	await rm(path);
-	await expect(verifyRelease(out)).rejects.toMatchObject({ code: 'ENOENT' });
-});
-
-it('does not repair corrupt or missing local fonts during offline packing', async () => {
-	await writeAbel('static', 'b'.repeat(64));
-	const font = join(packages, 'static/abel/files/abel-full-400-normal.woff2');
-	const run = () => local({ offline: true, cache: join(root, 'empty') });
-	await writeFile(font, 'bad font bytes');
-	await expect(run()).rejects.toThrow('artifact integrity mismatch');
-	await rm(font);
-	await expect(run()).rejects.toThrow('Missing offline object');
-	await expect(readFile(font)).rejects.toMatchObject({ code: 'ENOENT' });
-	await expect(readdir(out)).rejects.toMatchObject({ code: 'ENOENT' });
-	expect(fetch).not.toHaveBeenCalled();
-});
-
-it('rejects a checksum-valid stylesheet pointing to an absent font before packing', async () => {
-	await writeAbel('static');
-	const pkg = join(packages, 'static/abel');
-	const path = join(packages, 'inventory/static/abel.json');
-	const wrong = '@font-face{src:url("./files/missing.woff2")}';
-	await writeFile(join(pkg, 'index.css'), wrong);
-	const inventory = JSON.parse(await readFile(path, 'utf8'));
-	await writeJson(path, {
-		...inventory,
-		css: {
-			'index.css': sha256(wrong),
-			'400.css': sha256(await readFile(join(pkg, '400.css'))),
-		},
-	});
-	await expect(local({ offline: true })).rejects.toThrow(
-		'@fontsource/abel: incorrect font references in index.css',
-	);
-	await writeFile(join(pkg, 'index.css'), 'edited');
-	await expect(local({ offline: true })).rejects.toThrow(
-		'index.css: artifact integrity mismatch',
-	);
-	await expect(readdir(out)).rejects.toMatchObject({ code: 'ENOENT' });
-});
-
-it('skips only exact exclusions or confirmed hashes and never fetches unchanged fonts', async () => {
-	await writeAbel('static');
-	await writeAbel('variable');
-	const config = join(repository, 'font-publish.json');
-	const roots = ['fonts/google', 'fonts/variable'];
-	await writeJson(config, {
-		providerLayout: true,
-		packages: roots,
-		exclude: ['@fontsource-variable/abel'],
-	});
-	const first = await local({ offline: true });
-	expect(first).toMatchObject([{ name: '@fontsource/abel', version: '6.0.0' }]);
-	await writeJson(join(repository, 'metadata/published.json'), {
-		abel: { static: '6.2.3', variable: '6.0.4' },
-	});
-	await rm(join(repository, 'fonts/google/abel'), { recursive: true });
-	await writeJson(join(repository, 'fonts/google/static/abel/package.json'), {
-		name: first[0].name,
-		version: '6.2.3',
-		publishHash: first[0].hash,
-	});
-	await rm(join(packages, 'static/abel/files'), { recursive: true });
-	expect(await local({ out: join(root, 'unchanged'), offline: true })).toEqual(
-		[],
-	);
-	await writeJson(config, { providerLayout: true, packages: roots });
-	expect(
-		await local({ out: join(root, 'mixed'), offline: true }),
-	).toMatchObject([{ name: '@fontsource-variable/abel', version: '6.0.5' }]);
-	const stamped = join(root, 'text');
-	await publish(['--dry-run', '--from', out, '--offline', '--out', stamped]);
-	await writeFile(join(stamped, 'static/abel/LICENSE'), 'tampered');
-	await expect(
-		local({ packages: stamped, out: join(root, 'stale'), offline: true }),
-	).rejects.toThrow('stale publishHash');
-	expect(fetch).not.toHaveBeenCalled();
-});
-
-it.each([
-	['5.2.0', '6.0.0', '6.0.1'],
-	['6.0.0', '6.0.1', '6.0.2'],
-])(
-	'skips different occupied bytes at %s -> %s',
-	async (baseline, occupied, expected) => {
-		await writeAbel('static');
-		await writeJson(join(repository, 'metadata/published.json'), {
-			abel: { static: baseline },
-		});
-		npm.set(`/@fontsource/abel/${occupied}`, {
-			name: '@fontsource/abel',
-			version: occupied,
-			publishHash: 'different',
-		});
-		const [result] = await local();
-		expect(result.version).toBe(expected);
-	},
-);
-
-it('reuses a matching occupied version only when its actual archive matches', async () => {
-	await writeAbel('static');
-	const [first] = await local();
-	const path = '/@fontsource/abel/6.0.0';
-	const published = {
-		name: first.name,
-		version: first.version,
-		publishHash: first.hash,
-	};
-	npm.set(path, { ...published, dist: { integrity: first.integrity } });
-	expect(await local({ out: join(root, 'retry') })).toEqual([first]);
-	npm.set(path, { ...published, dist: { integrity: 'sha512-different' } });
-	await expect(local({ out: join(root, 'conflict') })).rejects.toThrow(
-		'different archive integrity',
-	);
-	npm.set(path, published);
-	await expect(local({ out: join(root, 'missing') })).rejects.toThrow(
-		'Missing archive integrity',
-	);
+it('rejects manual publishing and retired flags before any I/O', async () => {
+	vi.stubEnv('GITHUB_REPOSITORY', 'fontsource/fontsource');
+	try {
+		await expect(publish([])).rejects.toThrow('release job');
+		for (const args of [
+			['--from', out],
+			['--dry-run', '--offline'],
+			['--approve-release', 'abc'],
+		]) {
+			await expect(publish(args)).rejects.toThrow('Usage');
+		}
+		expect(upload).not.toHaveBeenCalled();
+		expect(fetch).not.toHaveBeenCalled();
+	} finally {
+		vi.unstubAllEnvs();
+	}
 });
 
 async function dryRun() {
@@ -331,74 +127,109 @@ async function dryRun() {
 	const { source, snapshot } = recursiveFixture();
 	snapshot.families[0].provider = 'google';
 	const prepared = await mockPreparedRegistry(root, source, snapshot);
-	await publish([
-		'--dry-run',
-		'--font-files',
-		repository,
-		'--out',
-		out,
-		'--cache',
-		join(root, 'cache'),
-		'--expect-revision',
-		snapshot.revision,
-	]);
+	const release = await prepareRelease(repository, out, {
+		revision: snapshot.revision,
+	});
 	expect(upload).not.toHaveBeenCalled();
 	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs', 'views']);
-	const release = await verifyRelease(out);
+
 	expect(release.changed).toHaveLength(2);
 	expect(release.changed[0].artifact).toEqual(prepared[0].artifact);
-	const args = [
-		'--from',
-		out,
-		'--approve-selection',
-		release.selection ?? '',
-		'--approve-release',
-		release.releaseDigest,
-	];
-	return { args, prepared, ...release };
+	const send = (digest = release.releaseDigest) =>
+		publishRelease(out, {
+			selectionDigest: release.selection ?? '',
+			releaseDigest: digest,
+		});
+	return { send, prepared, ...release };
 }
+
+it('reconciles occupied versions and skips confirmed or excluded scopes', {
+	timeout: 30000,
+}, async () => {
+	const {
+		changed: [first],
+	} = await dryRun();
+	const inputs = fetch;
+	vi.stubGlobal('fetch', (input: RequestInfo | URL) =>
+		new URL(new Request(input).url).hostname === 'registry.npmjs.org'
+			? registry(input)
+			: inputs(input),
+	);
+	const path = `/${first.name}/${first.version}`;
+	const pkg = {
+		name: first.name,
+		version: first.version,
+		publishHash: first.hash,
+	};
+	await writeJson(join(repository, 'font-publish.json'), {
+		packages: ['fonts/google', 'fonts/variable'],
+		exclude: ['@fontsource-variable/recursive'],
+	});
+	const retry = (dir: string) => prepareRelease(repository, join(root, dir));
+	npm.set(path, pkg);
+	await expect(retry('missing')).rejects.toThrow('Missing archive integrity');
+	npm.set(path, { ...pkg, dist: { integrity: 'sha512-different' } });
+	await expect(retry('conflict')).rejects.toThrow(
+		'different archive integrity',
+	);
+	npm.set(path, { ...pkg, dist: { integrity: first.integrity } });
+	expect((await retry('match')).changed).toEqual([first]);
+	npm.set(`/${first.name}/latest`, { ...pkg, version: '6.0.1' });
+	npm.set(`/${first.name}/6.0.1`, {
+		...pkg,
+		version: '6.0.1',
+		publishHash: 'other',
+	});
+	expect((await retry('superseded')).changed).toMatchObject([
+		{ version: '6.0.2' },
+	]);
+	npm.clear();
+	npm.set(path, { ...pkg, publishHash: 'other' });
+	expect((await retry('occupied')).changed).toMatchObject([
+		{ version: '6.0.1' },
+	]);
+	await writeJson(join(repository, first.destination, 'package.json'), pkg);
+	await writeJson(join(repository, 'metadata/published.json'), {
+		recursive: { static: first.version },
+	});
+	expect((await retry('unchanged')).changed).toEqual([]);
+});
+
+it('rejects missing and altered sidecars independently of archive integrity', async () => {
+	const {
+		changed: [entry],
+	} = await dryRun();
+	const path = join(out, 'views', entry.kind, `${entry.id}.json`);
+	await writeJson(path, {});
+	await expect(verifyRelease(out)).rejects.toThrow();
+	await rm(path);
+	await expect(verifyRelease(out)).rejects.toThrow('recursive.json');
+});
 
 it('rejects changed selection, historical seals, stale processor and corrupt last archive before writing anything', {
 	timeout: 20000,
 }, async () => {
-	const { args, prepared, changed } = await dryRun();
+	const { send, prepared, changed } = await dryRun();
 	const stale = join(root, 'stale');
 	await expect(
-		publish([
-			'--dry-run',
-			'--font-files',
-			repository,
-			'--expect-revision',
-			'b'.repeat(40),
-			'--out',
-			stale,
-		]),
+		prepareRelease(repository, stale, { revision: 'b'.repeat(40) }),
 	).rejects.toThrow('Expected registry revision');
 	await expect(readdir(stale)).rejects.toMatchObject({ code: 'ENOENT' });
 	prepared[0].profile = 'stale';
-	await expect(
-		prepareRelease([], {
-			fontFiles: repository,
-			out: join(root, 'stale'),
-		}),
-	).rejects.toThrow('does not match the registry snapshot');
+	await expect(prepareRelease(repository, stale)).rejects.toThrow(
+		'does not match the registry snapshot',
+	);
 	vi.stubGlobal('fetch', vi.fn(registry));
-	await publish(['--dry-run', '--from', out, '--offline']);
-	await expect(publish(['--from', out])).rejects.toThrow('fonts:publish');
-	await expect(publish([...args, '--offline'])).rejects.toThrow(
-		'fonts:publish',
-	);
-	await expect(publish(args.with(-1, '0'.repeat(64)))).rejects.toThrow(
-		'Release does not match',
-	);
+	await verifyRelease(out);
+	await expect(send('0'.repeat(64))).rejects.toThrow('Release does not match');
 	const path = join(out, 'manifest.json');
 	const bytes = await readFile(path);
 	const manifest = JSON.parse(bytes.toString());
 	expect(manifest).not.toHaveProperty('channel');
 	await writeJson(path, { ...manifest, channel: 'rc' });
-	await expect(
-		publish(args.with(-1, sha256(await readFile(path)))),
-	).rejects.toThrow('offline verification only');
+	await expect(send(sha256(await readFile(path)))).rejects.toThrow(
+		'offline verification only',
+	);
 	for (const scopes of [
 		manifest.scopes.slice(1),
 		[
@@ -410,9 +241,9 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 		],
 	]) {
 		await writeJson(path, { ...manifest, scopes });
-		await expect(
-			publish(args.with(-1, sha256(await readFile(path)))),
-		).rejects.toThrow('selection does not match');
+		await expect(send(sha256(await readFile(path)))).rejects.toThrow(
+			'selection does not match',
+		);
 	}
 	// A matching archive is not sufficient if its release would write a flat v5 path.
 	manifest.scopes[0].destination = 'fonts/google/recursive';
@@ -420,7 +251,7 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 	await expect(verifyRelease(out)).rejects.toThrow('destination');
 	await writeFile(path, bytes);
 	await writeFile(tarball(out, changed[1]), 'broken');
-	await expect(publish(args)).rejects.toThrow('Integrity mismatch');
+	await expect(send()).rejects.toThrow('Integrity mismatch');
 	expect(fetch).not.toHaveBeenCalled();
 	expect(upload).not.toHaveBeenCalled();
 });
@@ -428,7 +259,7 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 it('publishes reviewed bytes to latest, recovers lost acknowledgements and retries only failed siblings', {
 	timeout: 20000,
 }, async () => {
-	const { args, changed, releaseDigest } = await dryRun();
+	const { send, changed, releaseDigest } = await dryRun();
 	vi.stubGlobal('fetch', vi.fn(registry));
 	const [first, second] = changed;
 	const accepted = (entry: typeof first) =>
@@ -445,7 +276,7 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 		accepted(second);
 		return failure;
 	});
-	await expect(publish(args)).rejects.toThrow('E403');
+	await expect(send()).rejects.toThrow('E403');
 	const receipt = join(out, 'publication.json');
 	expect(await readJson(receipt)).toMatchObject({
 		releaseDigest,
@@ -453,9 +284,9 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 	});
 	expect(await readFile(receipt, 'utf8')).not.toContain('private detail');
 	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.10' });
-	await expect(publish(args)).rejects.toThrow('Refusing to replace npm latest');
+	await expect(send()).rejects.toThrow('Refusing to replace npm latest');
 	expect(upload).toHaveBeenCalledTimes(2);
-	npm.set(`/${first.name}/latest`, { name: first.name, version: '5.3.2' });
+	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.0-rc.1' });
 	const bytes = await readFile(tarball(out, first));
 	let sent: Buffer | undefined;
 	upload.mockImplementationOnce((_, argv: string[]) => {
@@ -463,7 +294,7 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 		accepted(first);
 		return { status: 0 };
 	});
-	await publish(args);
+	await send();
 	expect(sent).toEqual(bytes);
 	expect(upload).toHaveBeenCalledTimes(3);
 	expect(upload.mock.calls[2][1]).toEqual([
@@ -485,8 +316,8 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 		failed: [],
 	});
 	accepted({ ...first, integrity: 'sha512-different' });
-	await expect(publish(args)).rejects.toThrow('Registry integrity');
+	await expect(send()).rejects.toThrow('Registry integrity');
 	vi.stubGlobal('fetch', async () => new Response(null, { status: 403 }));
-	await expect(publish(args)).rejects.toThrow('npm returned 403');
+	await expect(send()).rejects.toThrow('npm returned 403');
 	expect(upload).toHaveBeenCalledTimes(3);
 });

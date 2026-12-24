@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-release="$RUNNER_TEMP/font-release"
+release="$PWD/release"
 text="$RUNNER_TEMP/review-text"
 jq -r '.scopes[] | select(.status == "ready") | [.kind, .id, .destination] | @tsv' \
   "$release/manifest.json" > "$RUNNER_TEMP/packages.tsv"
@@ -10,12 +10,10 @@ if [[ ! -s "$RUNNER_TEMP/packages.tsv" ]]; then
   exit 0
 fi
 
-# Read the actual sealed archives, not a second build or the current registry.
-pnpm fonts:publish --dry-run --from "$release" --offline --out "$text"
+# Verification extracted the text directly from each sealed archive.
 cd .font-files
 base=$(git rev-parse HEAD)
 cut -f3 "$RUNNER_TEMP/packages.tsv" > "$RUNNER_TEMP/destinations"
-node ../packages/publish/src/replaced-paths.ts "$release/manifest.json" > "$RUNNER_TEMP/replaced"
 if [[ -s "$RUNNER_TEMP/replaced" ]]; then
   git rm -qr --sparse --pathspec-from-file="$RUNNER_TEMP/replaced"
 fi

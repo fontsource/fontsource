@@ -40,20 +40,13 @@ export function checkProviderPath(
 	}
 }
 
-export async function loadBaseline(
-	repository: string,
-	{
-		index,
-		configRoot = repository,
-	}: { index: 'required' | 'optional' | 'ignore'; configRoot?: string },
-) {
+export async function loadBaseline(repository: string) {
 	const config = z
 		.object({
-			providerLayout: z.literal(true),
 			packages: z.array(z.string()).min(1),
 			exclude: z.array(z.string()).default([]),
 		})
-		.parse(await readJson(join(configRoot, 'font-publish.json')));
+		.parse(await readJson(join(repository, 'font-publish.json')));
 	const roots = new Set(
 		config.packages.map((path) =>
 			relative(repository, resolve(repository, path)),
@@ -73,10 +66,7 @@ export async function loadBaseline(
 		}
 	}
 	const path = join(repository, 'metadata/published.json');
-	const published: PublishedPackages =
-		index === 'required' || (index === 'optional' && (await exists(path)))
-			? PublishedPackagesSchema.parse(await readJson(path))
-			: {};
+	const published = PublishedPackagesSchema.parse(await readJson(path));
 	const packages = new Map<string, LocalPackage>();
 	for (const root of roots) {
 		// Git omits empty directories as individual packages migrate.
@@ -124,21 +114,18 @@ export async function loadBaseline(
 			return pkg;
 		}
 	}
-	if (index === 'required') {
-		for (const [id, versions] of Object.entries(published)) {
-			for (const kind of ['static', 'variable'] as const) {
-				const version = versions[kind];
-				if (
-					version &&
-					Number.parseInt(version, 10) >= 6 &&
-					!Sha256Schema.safeParse(
-						stampedPackage(id, kind)?.metadata.publishHash,
-					).success
-				) {
-					throw new Error(
-						`Unconfirmed descriptor: ${packageName(id, kind === 'variable')}`,
-					);
-				}
+	for (const [id, versions] of Object.entries(published)) {
+		for (const kind of ['static', 'variable'] as const) {
+			const version = versions[kind];
+			if (
+				version &&
+				Number.parseInt(version, 10) >= 6 &&
+				!Sha256Schema.safeParse(stampedPackage(id, kind)?.metadata.publishHash)
+					.success
+			) {
+				throw new Error(
+					`Unconfirmed descriptor: ${packageName(id, kind === 'variable')}`,
+				);
 			}
 		}
 	}
@@ -150,8 +137,14 @@ export async function loadBaseline(
 		}),
 	);
 	return {
-		roots,
-		packages,
+		// Only a verified replacement can remove an existing package. Never take
+		// the old path from an archive or delete an unconfirmed sibling.
+		replacedPaths(entries: { name: string }[]) {
+			return entries
+				.map(({ name }) => packages.get(name)?.path)
+				.filter(Boolean)
+				.join('\n');
+		},
 		published,
 		exclude: new Set(config.exclude),
 		fingerprint,
