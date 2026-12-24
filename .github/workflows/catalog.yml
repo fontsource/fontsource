@@ -33,6 +33,10 @@ env:
   GIT_AUTHOR_EMAIL: 306564713+fontsource-release[bot]@users.noreply.github.com
   GIT_COMMITTER_EMAIL: 306564713+fontsource-release[bot]@users.noreply.github.com
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   sync:
     # The generating run already owns its registry commit.
@@ -40,7 +44,7 @@ jobs:
       github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main' &&
       !(github.event_name == 'push' && github.actor == 'fontsource-release[bot]' &&
         github.event.head_commit.message == 'chore(registry): update metadata snapshot')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
       plan: ${{ steps.snapshot.outputs.plan }}
@@ -105,8 +109,9 @@ jobs:
         run: pnpm --dir packages/registry run plan
 
   archive:
+    timeout-minutes: 90
     needs: sync
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: needs.sync.outputs.archive == 'true'
     outputs:
       matrix: ${{ steps.stage.outputs.matrix }}
@@ -115,6 +120,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ fromJSON(needs.sync.outputs.plan).code }}
+          persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - run: |
           pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile
@@ -130,13 +136,14 @@ jobs:
         run: pnpm --dir packages/registry run archive
 
   build:
+    timeout-minutes: 120
     name: Build shard ${{ matrix.shard }}
     needs: [sync, archive]
     if: needs.archive.outputs.matrix != ''
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.archive.outputs.matrix) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       SHARD: ${{ toJSON(matrix) }}
 
@@ -145,6 +152,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ fromJSON(needs.sync.outputs.plan).code }}
+          persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
@@ -170,10 +178,11 @@ jobs:
           overwrite: true
 
   promote-and-refresh:
+    timeout-minutes: 60
     needs: [sync, archive, build]
     if: >-
       !cancelled() && !failure() && needs.sync.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       CATALOG_PLAN: ${{ needs.sync.outputs.plan }}
 
@@ -181,6 +190,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ fromJSON(needs.sync.outputs.plan).code }}
+          persist-credentials: false
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -96,3 +96,7 @@ The CLI uses the `next` npm tag; other tooling uses `latest`. Font packages are 
 Website documentation lives under [`website/docs`](https://github.com/fontsource/fontsource/tree/main/website/docs). Edit the relevant Markdown file and preview the website locally when practical.
 
 When adding a page, also update the nearest [`meta.json`](https://github.com/fontsource/fontsource/blob/main/website/docs/meta.json) so it appears in the documentation sidebar.
+
+## GitHub Actions
+
+Run `mise -E workflows exec -- arbitre --strict-exit` from the repository root to lint workflows and their shell scripts. After changing versions in `mise.workflows.toml`, regenerate the checksums with `mise -E workflows lock arbitre shellcheck`.

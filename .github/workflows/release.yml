@@ -11,23 +11,24 @@ permissions:
   contents: read
 
 env:
+  TAG: ${{ inputs.release_tag }}
   NODE_VERSION: 26.15.0
   PNPM_VERSION: 12.29.0
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  publish:
+  build:
     if: >-
       github.event_name == 'push' &&
       github.repository == 'fontsource/fontsource' &&
       github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
-    environment: npm
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      TAG: ${{ inputs.release_tag }}
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
 
     steps:
       - name: Check the public tooling release
@@ -57,11 +58,11 @@ jobs:
           version: ${{ env.PNPM_VERSION }}
           run_install: false
 
-      - name: Set up Node.js
+      - &node
+        name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       - name: Install dependencies
@@ -80,30 +81,55 @@ jobs:
         working-directory: ${{ env.PACKAGE }}
         run: pnpm pack --out "$RUNNER_TEMP/package.tgz"
 
+      - name: Save the packed release
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tooling-${{ inputs.release_tag }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/package.tgz
+          if-no-files-found: error
+
+      - name: Check the installed CLI against the published dependencies
+        if: env.PACKAGE == 'packages/cli'
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --prefix cli-check --ignore-scripts --no-audit --no-fund ./package.tgz
+          cli-check/node_modules/.bin/fontsource inspect "$GITHUB_WORKSPACE/packages/core/tests/fixtures/fonts/abel-latin-400-normal.ttf"
+
+  # Never run checkout, dependency installation or package code with the npm identity.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing.
+
+    steps:
+      - *node
+      - name: Download the tested tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}
+
       - name: Verify packed identity
         run: |
           tar -xOf "$RUNNER_TEMP/package.tgz" package/package.json |
             jq -e --arg name "@fontsource-utils/${TAG%-v*}" --arg version "${TAG#*-v}" \
               '.name == $name and .version == $version and .private != true'
 
-      - name: Check the installed CLI against the published dependencies
-        if: env.PACKAGE == 'packages/cli'
-        working-directory: ${{ runner.temp }}
-        run: |
-          npm install --prefix cli-check --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
-          cli-check/node_modules/.bin/fontsource inspect "$GITHUB_WORKSPACE/packages/core/tests/fixtures/fonts/abel-latin-400-normal.ttf"
-
       - name: Publish
-        working-directory: ${{ env.PACKAGE }}
         env:
           # Keep the registry-based CLI opt-in until v5 has retired.
-          NPM_TAG: ${{ env.PACKAGE == 'packages/cli' && 'next' || 'latest' }}
+          NPM_TAG: ${{ startsWith(inputs.release_tag, 'cli-v') && 'next' || 'latest' }}
         run: |
           # A full CI rerun can rediscover a release that already succeeded.
           url="https://registry.npmjs.org/@fontsource-utils/${TAG%-v*}/${TAG#*-v}"
           status=$(curl -sS -o "$RUNNER_TEMP/published.json" -w '%{http_code}' "$url")
           case "$status" in
-            404) npm publish "$RUNNER_TEMP/package.tgz" --access public --tag "$NPM_TAG" ;;
+            404) npm publish "$RUNNER_TEMP/package.tgz" --ignore-scripts --access public --tag "$NPM_TAG" ;;
             200)
               integrity="sha512-$(openssl dgst -sha512 -binary "$RUNNER_TEMP/package.tgz" | openssl base64 -A)"
               jq -e --arg integrity "$integrity" '.dist.integrity == $integrity' "$RUNNER_TEMP/published.json"
