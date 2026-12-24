@@ -18,7 +18,6 @@ import { readJson, sha256, writeJson } from '../../registry/src/shared.ts';
 import { loadBaseline } from '../src/baseline.ts';
 import { packageTree } from '../src/package-tree.ts';
 import { prepareRelease } from '../src/release.ts';
-import { verifyRelease } from '../src/tarball.ts';
 import { verifyCheckout } from '../src/verify.ts';
 
 // Use a small real variable font with the named and sliced layout of CJK families.
@@ -88,7 +87,11 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	const { source, family, snapshot } = slicedRecursive();
 	await mockPreparedRegistry(root, source, snapshot);
 	const out = join(root, 'release');
-	const { changed: entries } = await prepareRelease(repository, out);
+	const {
+		changed: entries,
+		releaseDigest,
+		selection,
+	} = await prepareRelease(repository, out);
 	expect({
 		selection: entries.map(({ name, version, destination }) => ({
 			name,
@@ -100,26 +103,26 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 			.sort(),
 	}).toMatchSnapshot();
 	const report = join(out, 'publication.json');
-	const text = join(root, 'text');
-	const { releaseDigest, selection } = await verifyRelease(
-		out,
-		undefined,
-		text,
-	);
-	const variable = join(text, 'variable/recursive');
+	const text = join(out, 'generated');
+	expect(await readdir(text)).toEqual(['fonts', 'metadata']);
+	expect(await readdir(join(text, 'metadata'))).toEqual(['artifacts']);
+	await cp(text, join(repository, 'generated'), { recursive: true });
+	await verifyCheckout(repository);
+	const variable = join(text, 'fonts/google/variable/recursive');
+	expect(await readdir(variable)).not.toContain('files');
 	const css = await readFile(join(variable, 'index.css'), 'utf8');
 	expect(css).toContain('recursive-latin-wght-normal-7.woff2');
 	expect(css).toContain('recursive-latin-wght-normal-12.woff2');
 	expect(css).not.toContain('recursive-latin-wght-normal.woff2');
 	expect(
-		await readJson(join(text, 'inventory/variable/recursive.json')),
+		await readJson(join(text, 'metadata/artifacts/variable/recursive.json')),
 	).toMatchObject({
 		files: {
 			'files/recursive-latin-wght-normal.woff2': { size: expect.any(Number) },
 		},
 	});
 	for (const { kind, name } of entries) {
-		const dir = join(text, kind, 'recursive');
+		const dir = join(text, 'fonts/google', kind, 'recursive');
 		expect(await readFile(join(dir, 'LICENSE'), 'utf8')).toBe(
 			family.license.text,
 		);
@@ -155,7 +158,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	const release = {
 		release: out,
 		releaseDigest: releaseDigest,
-		selectionDigest: selection ?? '',
+		selectionDigest: selection,
 	};
 	const overlay = join(root, 'overlay');
 	const confirmTree = () => packageTree(repository, overlay, release);
@@ -197,7 +200,10 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 					return new Response(null, { status: 503 });
 				}
 				const { metadata, manifest } = JSON.parse(
-					await readFile(join(text, 'inventory', kind, `${id}.json`), 'utf8'),
+					await readFile(
+						join(text, 'metadata/artifacts', kind, `${id}.json`),
+						'utf8',
+					),
 				);
 				return Response.json({ id, kind, version, metadata, manifest });
 			}

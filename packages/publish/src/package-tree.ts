@@ -49,7 +49,9 @@ async function checkPublication(entry: Candidate, sealed: string) {
 	const output = await readPublishedOutput(id, kind, version);
 	const { metadata, manifest } = z
 		.object({ metadata: z.unknown(), manifest: z.unknown() })
-		.parse(await readJson(join(sealed, 'inventory', kind, `${id}.json`)));
+		.parse(
+			await readJson(join(sealed, 'metadata/artifacts', kind, `${id}.json`)),
+		);
 	if (
 		!isDeepStrictEqual(output.manifest, manifest) ||
 		!isDeepStrictEqual(output.metadata, metadata)
@@ -101,7 +103,7 @@ async function updateList(
 	await writeList(out, dates);
 }
 
-// Recover only from the sealed archives, never the editable review checkout.
+// Recover only from the sealed archives, never the generated files in Git.
 async function readReceipt(base: Baseline, seals: Release, sealed: string) {
 	const release = await verifyRelease(seals.release, seals, sealed);
 	if (release.baseline !== base.fingerprint) {
@@ -156,15 +158,10 @@ async function confirmTree(
 		if (destination !== base.destination(id, kind, output.metadata.provider)) {
 			throw new Error(`Unexpected destination for ${name}`);
 		}
-		const target = join(out, destination);
-		const inventory = join(out, 'metadata/artifacts', kind);
-		await mkdir(dirname(target), { recursive: true });
-		await mkdir(inventory, { recursive: true });
-		await rename(join(sealed, kind, id), target);
-		await rename(
-			join(sealed, 'inventory', kind, `${id}.json`),
-			join(inventory, `${id}.json`),
-		);
+		for (const path of [destination, `metadata/artifacts/${kind}/${id}.json`]) {
+			await mkdir(dirname(join(out, path)), { recursive: true });
+			await rename(join(sealed, path), join(out, path));
+		}
 		published[id] = { ...published[id], [kind]: version };
 		updates.set(id, {
 			...updates.get(id),

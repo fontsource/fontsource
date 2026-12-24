@@ -10,10 +10,16 @@ Run `pnpm fonts:publish --dry-run` from the Fontsource root with a current
 `../font-files` checkout after `pnpm install --frozen-lockfile` and
 `pnpm build:packages`. Start with no `release/` directory. This checks the
 confirmed index and packs changes across the entire eligible catalog.
-The [hosted rehearsal](../../.github/workflows/font-release.yml) uploads the verified
-release for offline inspection. Neither path publishes. If a pinned artifact is
-missing after a processor change, finish the matching artifact build rather than
-using an older preview.
+Local dry runs write package text and inventories to `release/generated/`.
+The [hosted dry run](../../.github/workflows/font-release.yml) replaces
+[`generated/` on font-files main](https://github.com/fontsource/font-files/tree/main/generated)
+with those changes and uploads the verified archives separately. An empty
+selection clears the previous output. Neither run publishes to npm or changes
+confirmed packages, `metadata/published.json` or `FONTLIST.json`.
+
+Run the hosted dry run between releases. Both jobs push without force. If
+`main` advances, rerun the dry run or, for an interrupted publication, follow
+the recovery steps below.
 
 Keep `release/views/` with the tarballs. Each schema 2 release stores the summary
 and manifest there for offline verification. The packed descriptor binds both to
