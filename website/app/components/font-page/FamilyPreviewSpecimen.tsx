@@ -89,7 +89,8 @@ const PreviewToolbar = observer(() => {
 	const verifiedLanguages = useValue(() => getActiveLanguages(model));
 	const { hasCustomText, selectedLanguage, previewDirection } =
 		usePreviewLanguage();
-	const selectedLanguageId = selectedLanguage?.id;
+	const languageLabel =
+		selectedLanguage?.preferredName ?? selectedLanguage?.name ?? 'Recommended';
 	const StartAlignmentIcon =
 		previewDirection === 'rtl' ? IconAlignRight : IconAlignLeft;
 	const EndAlignmentIcon =
@@ -148,15 +149,11 @@ const PreviewToolbar = observer(() => {
 				<div className={classes.languageControl}>
 					<LanguagePicker
 						preview={{
-							label: hasCustomText
-								? 'Custom text'
-								: (selectedLanguage?.preferredName ??
-									selectedLanguage?.name ??
-									'Recommended'),
+							label: hasCustomText ? 'Custom text' : languageLabel,
 							primaryLanguage: model.registry.primaryLanguage,
 						}}
 						languages={model.familyKind === 'symbols' ? [] : verifiedLanguages}
-						selected={hasCustomText ? [] : [selectedLanguageId ?? '']}
+						selected={hasCustomText ? [] : [selectedLanguage?.id ?? '']}
 						refine={selectLanguage}
 					/>
 				</div>
