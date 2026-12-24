@@ -99,4 +99,4 @@ When adding a page, also update the nearest [`meta.json`](https://github.com/fon
 
 ## GitHub Actions
 
-Run `mise -E workflows exec -- arbitre --strict-exit` from the repository root to lint workflows and their shell scripts. After changing versions in `mise.workflows.toml`, regenerate the checksums with `mise -E workflows lock arbitre shellcheck`.
+Run `mise run lint-workflows` to check workflows and their shell scripts locally without Docker.

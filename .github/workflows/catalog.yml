@@ -33,10 +33,6 @@ env:
   GIT_AUTHOR_EMAIL: 306564713+fontsource-release[bot]@users.noreply.github.com
   GIT_COMMITTER_EMAIL: 306564713+fontsource-release[bot]@users.noreply.github.com
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
   sync:
     # The generating run already owns its registry commit.
