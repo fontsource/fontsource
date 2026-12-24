@@ -16,6 +16,7 @@ import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
 
 import { checkProviderPath, loadBaseline } from './baseline.ts';
+import { npmPackage } from './publish.ts';
 import { type Approval, type Candidate, verifyRelease } from './tarball.ts';
 
 type Baseline = Awaited<ReturnType<typeof loadBaseline>>;
@@ -126,18 +127,8 @@ async function exportTree(base: Baseline, from: string, out: string) {
 
 async function checkPublication(entry: Candidate, sealed: string) {
 	const { name, id, kind, version } = entry;
-	const response = await fetch(`https://registry.npmjs.org/${name}/latest`, {
-		signal: AbortSignal.timeout(30_000),
-	});
-	if (!response.ok) {
-		throw new Error(`npm returned ${response.status}`);
-	}
-	const pkg = await response.json();
-	if (
-		pkg.name !== name ||
-		pkg.version !== version ||
-		pkg.dist?.integrity !== entry.integrity
-	) {
+	const pkg = await npmPackage(name, 'latest');
+	if (pkg?.version !== version || pkg.dist?.integrity !== entry.integrity) {
 		throw new Error('Approved release is not the verified latest package');
 	}
 	const output = await readPublishedOutput(id, kind, version);

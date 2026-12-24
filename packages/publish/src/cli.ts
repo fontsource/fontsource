@@ -53,7 +53,7 @@ export async function publish(args: string[]) {
 		if (!dryRun || !fontFiles || approveRelease || approveSelection) {
 			throw new Error(usage);
 		}
-		const changed = await prepareRelease(fonts ? fonts.split(',') : [], {
+		const { changed } = await prepareRelease(fonts ? fonts.split(',') : [], {
 			fontFiles,
 			out: out ?? 'release',
 			expectedRevision,

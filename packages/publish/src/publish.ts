@@ -2,8 +2,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { json } from '@fontsource-utils/packager';
+import { fetchRegistryInput } from '@fontsource-utils/registry/client';
 import { z } from 'zod';
 
 import { PackageSchema } from './baseline.ts';
@@ -20,12 +22,9 @@ const NpmPackageSchema = PackageSchema.extend({
 
 // Only an explicit 404 means that an immutable version is free.
 export async function npmPackage(name: string, version: string) {
-	const response = await fetch(
-		`https://registry.npmjs.org/${name}/${version}`,
-		{
-			redirect: 'error',
-			signal: AbortSignal.timeout(30_000),
-		},
+	const response = await fetchRegistryInput(
+		new URL(`https://registry.npmjs.org/${name}/${version}`),
+		{ redirect: 'error' },
 	);
 	if (response.status === 404) {
 		return;
@@ -36,7 +35,10 @@ export async function npmPackage(name: string, version: string) {
 		);
 	}
 	const published = NpmPackageSchema.parse(await response.json());
-	if (published.name !== name || published.version !== version) {
+	if (
+		published.name !== name ||
+		(version !== 'latest' && published.version !== version)
+	) {
 		throw new Error(`npm package identity mismatch for ${name}@${version}`);
 	}
 	return published;
@@ -46,6 +48,16 @@ async function publishOne(root: string, entry: Candidate, archive: string) {
 	const { name, version } = entry;
 	let remote = await npmPackage(name, version);
 	if (!remote) {
+		// A gap in immutable versions is not permission to roll latest back.
+		const latest = await npmPackage(name, 'latest');
+		if (
+			latest &&
+			latest.version.localeCompare(version, 'en', { numeric: true }) >= 0
+		) {
+			throw new Error(
+				`Refusing to replace npm latest ${latest.version} with ${version}`,
+			);
+		}
 		// Never pass the mutable review path to npm. Recheck the bytes copied into our private directory.
 		await writeFile(archive, await readTarball(root, entry), { flag: 'wx' });
 		const result = spawnSync(
@@ -68,6 +80,14 @@ async function publishOne(root: string, entry: Candidate, archive: string) {
 		await rm(archive, { force: true });
 		// npm can accept the bytes even when the runner loses the acknowledgement.
 		remote = await npmPackage(name, version);
+		// An acknowledged upload may not yet be visible at the read endpoint.
+		for (const wait of [2000, 5000, 10000]) {
+			if (remote || result.status !== 0) {
+				break;
+			}
+			await delay(wait);
+			remote = await npmPackage(name, version);
+		}
 		if (!remote) {
 			if (result.status === 0) {
 				throw new Error('Not yet visible on npm; recheck before retrying');

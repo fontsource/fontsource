@@ -21,12 +21,9 @@ placeholder such as `0.0.0-stage`, rerun `bun run published --pending` in a clea
 v5 font-files checkout and review the verified versions before updating the index.
 Text-only proposal review does not require an index.
 
-[Catalog Update](../../registry/README.md#publish-font-packages) can also call this
-dry run after refreshing discovery. It passes `--expect-revision <sha>` to reject
-a different live snapshot before packing. This is a check, not an override. If a
-pinned artifact is missing after a processor change, finish the matching artifact
-build rather than using an older preview. Review the `font-release-attempt-N`
-artifact for the successful run attempt.
+The rehearsal does not trigger publication. If a pinned artifact is missing
+after a processor change, finish the matching artifact build rather than using
+an older preview.
 
 For a dry run with changes, download `package-review.bundle` and run these commands
 in a font-files clone. The commit shows package replacements and inventories from
@@ -58,33 +55,25 @@ pnpm fonts:publish --dry-run --font-files ../font-files --packages dist --offlin
 Local inputs cannot authorize publication. Local dry runs accept a missing
 publication index but validate it if present.
 
-## Publish approved archives
+## Automatic publication
 
-Obtain the selection SHA-256 independently from the trusted registry dry run. Approve
-the manifest SHA-256 after reviewing the archives. The first binds the inputs,
-content and versions; the second also binds every archive's SHA-512. Neither
-hash alone establishes provenance. Never take approvals from an untrusted upload.
+[Catalog Update](../../registry/README.md#publish-font-packages) notifies
+fontsource/font-files of the promoted revision. Its pinned prepare job checks
+the live snapshot, skips confirmed hashes and exclusions, and seals a batch.
+It stops after the first group of 24 families that brings the batch to at
+least 240 changed packages. Standalone dry runs have no batch limit.
 
-```sh
-pnpm fonts:publish --from release \
-  --approve-selection "$selection_sha256" --approve-release "$release_sha256"
-```
+The publish job takes the artifact ID and both digests from its own prepare job.
+The selection binds inputs, contents and versions. The release digest also
+binds each archive's SHA-512. Neither digest taken from an arbitrary download
+establishes provenance. Historical channel-bearing manifests are audit-only.
 
-Run authorized publication in **fontsource/font-files** CI with a reviewed
-Fontsource tooling checkout. The CI repository must match the npm package
-repository for provenance. This requires OIDC and npm access to both scopes.
-Each upload immediately moves npm `latest` for that package, even if a
-later upload fails. Approve that effect before dispatch. Publishing does not
-commit, push or update the catalog. Older manifests with a channel are for
-offline verification only. Prepare a new release before requesting approval.
+Each upload immediately moves npm `latest`. The publisher checks exact bytes
+before and after upload, including after a lost acknowledgement. It never
+replaces an occupied version or retags it. The receipt includes verified names
+and failures. A subsequent run reconciles unconfirmed uploads against npm.
 
-For interrupted or partial uploads, repeat the same approved invocation with the
-same directory. It checks npm before sending anything for each version and again
-after an upload, even on error. Matching bytes are skipped, different bytes are
-never replaced, and one failed scope does not block its sibling. Only a completed
-attempt writes `publication.json`, including verified names and any failures.
-
-## Review and adopt packages
+## Verify and record packages/
 
 To review the generated text in font-files layout, run these commands from the
 same tooling checkout. These operations are offline and use new directories:
@@ -102,6 +91,7 @@ sealed bytes, npm `latest` and exact API output. Follow the [font-files cutover
 and rollback instructions](https://github.com/fontsource/font-files/blob/main/V6.md)
 to adopt confirmed directories, inventories and both JSON indexes together.
 
-If confirmation is partial, retry the same release against the same frozen
-checkout into a fresh directory before adopting anything. Adopting a subset
-ends that approval: deferred scopes need fresh review against the changed baseline.
+Partial confirmation preserves failed scopes and their previous files. A
+successful commit triggers another catalog refresh and the next batch.
+If no scope can be confirmed, the job fails without pushing. Check the
+receipt before retrying. Never merge the dry-run review branch.

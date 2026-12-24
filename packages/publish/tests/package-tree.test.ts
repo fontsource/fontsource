@@ -89,7 +89,7 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	const { source, family, snapshot } = slicedRecursive();
 	await mockPreparedRegistry(root, source, snapshot);
 	const out = join(root, 'release');
-	const entries = await prepareRelease([], {
+	const { changed: entries } = await prepareRelease([], {
 		fontFiles: repository,
 		out,
 		cache: join(root, 'cache'),
@@ -264,7 +264,7 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	await expect(
 		packageTree(repository, join(root, 'stale'), release),
 	).rejects.toThrow('current font-files baseline');
-	const retry = await prepareRelease([], {
+	const { changed: retry } = await prepareRelease([], {
 		fontFiles: repository,
 		out: join(root, 'retry'),
 		packages: text,

@@ -1,26 +1,24 @@
 name: Catalog Update
 
 on:
-  workflow_call:
+  push:
+    branches: [main]
+    paths:
+      - 'registry/data/**'
+      - 'packages/registry/src/**'
+      - 'packages/registry/scripts/**'
+      - 'packages/registry/package.json'
+      - 'packages/packager/src/**'
+      - 'packages/core/src/**'
+      - 'packages/core/package.json'
+      - 'packages/core/tsdown.config.ts'
+      - '.node-version'
+      - 'mise.toml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
-    inputs:
-      update:
-        description: Catalog operation
-        type: choice
-        options: [repair, font-files, registry, sync, search]
-        default: repair
-      fonts:
-        description: Repair only — required space-separated live family IDs
-        type: string
-      packages:
-        description: Pack for review after sync, font-files or registry (never publishes)
-        type: boolean
-        default: false
-      package_fonts:
-        description: Package review only — comma-separated family IDs (empty packs the catalog)
-        type: string
 
 permissions:
   contents: read
@@ -34,11 +32,14 @@ env:
     packages/core/src packages/core/package.json packages/core/tsdown.config.ts
     .node-version mise.toml pnpm-lock.yaml pnpm-workspace.yaml registry/data
     packages/registry/src packages/registry/scripts packages/registry/package.json
-  UPDATE: ${{ inputs.update || (github.event_name == 'schedule' && 'sync' || 'registry') }}
 
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main'
+    # The generating run already owns its registry commit.
+    if: >-
+      github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main' &&
+      !(github.event_name == 'push' && github.actor == 'fontsource-release[bot]' &&
+        github.event.head_commit.message == 'chore(registry): update metadata snapshot')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -50,7 +51,7 @@ jobs:
 
     steps:
       - name: Create registry commit token
-        if: &sync-sources env.UPDATE == 'sync' || env.UPDATE == 'font-files'
+        if: &sync-sources github.event_name != 'push'
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -77,11 +78,11 @@ jobs:
         if: *sync-sources
 
       - name: Update changed families
-        if: env.UPDATE == 'font-files'
+        if: github.event_name == 'workflow_dispatch'
         run: pnpm --dir packages/registry run check-font-files --write "$RUNNER_TEMP/font-files" --sparse
 
       - name: Sync all providers
-        if: env.UPDATE == 'sync'
+        if: github.event_name == 'schedule'
         run: |
           git -C "$RUNNER_TEMP/font-files" sparse-checkout set sources
 
@@ -134,11 +135,10 @@ jobs:
           base=$(curl -fsS --retry 3 https://api.fontsource.org/v1/registry/revision | jq -er .revision)
           revision=$base
 
-          # Repair and search keep the live snapshot. Full sync always stages main.
-          if [[ "$UPDATE" == sync ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
             echo 'full=true' >> "$GITHUB_OUTPUT"
             revision=$code
-          elif [[ "$UPDATE" == registry || "$UPDATE" == font-files ]]; then
+          else
             git fetch --depth=1 origin "$base"
             read -ra paths <<< "$CATALOG_INPUTS"
             if ! git diff --quiet "$base" HEAD -- "${paths[@]}"; then
@@ -151,8 +151,6 @@ jobs:
             echo "base=$base"
             echo "revision=$revision"
           } >> "$GITHUB_OUTPUT"
-
-          if [[ "$UPDATE" == repair ]]; then exit 0; fi
 
           if [[ -d "$RUNNER_TEMP/font-files" ]]; then
             files=$(git -C "$RUNNER_TEMP/font-files" rev-parse HEAD)
@@ -167,11 +165,9 @@ jobs:
     runs-on: ubuntu-latest
     if: >-
       needs.sync.outputs.revision != needs.sync.outputs.base ||
-      needs.sync.outputs.full || inputs.update == 'repair'
+      needs.sync.outputs.full
     outputs:
       matrix: ${{ steps.stage.outputs.matrix }}
-    env:
-      FONT_IDS: ${{ inputs.fonts }}
 
     steps:
       - &checkout-code
@@ -187,20 +183,12 @@ jobs:
 
       - name: Stage snapshot and select affected families
         id: stage
-        if: env.UPDATE != 'repair'
         env: &archive-env
           REGISTRY_R2_ENDPOINT: ${{ secrets.REGISTRY_R2_ENDPOINT }}
           REGISTRY_R2_ACCESS_KEY_ID: ${{ secrets.REGISTRY_R2_ACCESS_KEY_ID }}
           REGISTRY_R2_SECRET_ACCESS_KEY: ${{ secrets.REGISTRY_R2_SECRET_ACCESS_KEY }}
           BASE: ${{ needs.sync.outputs.base }}
         run: pnpm --dir packages/registry run archive --stage --base "$BASE" ${{ needs.sync.outputs.full && '--full' || '' }}
-
-      - name: Restore missing files for selected live families
-        if: env.UPDATE == 'repair'
-        env: *archive-env
-        run: |
-          read -ra fonts <<< "$FONT_IDS"
-          pnpm --dir packages/registry run build-artifacts --repair --revision "$BASE" -- "${fonts[@]}"
 
   build:
     name: Build shard ${{ matrix.shard }}
@@ -256,35 +244,19 @@ jobs:
   promote-and-refresh:
     needs: [sync, archive, build]
     if: >-
-      !cancelled() && !failure() && needs.sync.result == 'success' &&
-      inputs.update != 'repair'
+      !cancelled() && !failure() && needs.sync.result == 'success'
     runs-on: ubuntu-latest
 
-    outputs:
-      files: ${{ steps.export.outputs.files }}
     steps:
       - *checkout-code
 
-      - name: Check out the selected registry data
-        env:
-          REVISION: ${{ needs.sync.outputs.revision }}
+      - name: Reject stale retries
+        if: github.run_attempt > 1
         run: |
-          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
-            test "$(git ls-remote https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)" = "${{ needs.sync.outputs.files }}"
-            # The live base can stay unchanged when main reverts a failed build.
-            if [[ "$UPDATE" != search ]]; then
-              git fetch --depth=1 origin refs/heads/main
-              read -ra paths <<< "$CATALOG_INPUTS"
-              git diff --quiet HEAD FETCH_HEAD -- "${paths[@]}" || {
-                echo '::error::Catalog inputs changed. Start a new update from main.'
-                exit 1
-              }
-            fi
-          fi
-          if [[ "$UPDATE" == search && "$(git rev-parse HEAD)" != "$REVISION" ]]; then
-            git fetch --depth=1 origin "$REVISION"
-            git restore --source="$REVISION" -- registry/data
-          fi
+          test "$(git ls-remote https://github.com/fontsource/font-files.git refs/heads/main | cut -f1)" = "${{ needs.sync.outputs.files }}"
+          git fetch --depth=1 origin refs/heads/main
+          read -ra paths <<< "$CATALOG_INPUTS"
+          git diff --quiet HEAD FETCH_HEAD -- "${paths[@]}"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -390,10 +362,8 @@ jobs:
             git commit -m 'chore(metadata): refresh published api snapshots'
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "files=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Create snapshot push token
-        if: &changed steps.export.outputs.changed == 'true'
+      - name: Create font-files token
         id: snapshot-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -404,11 +374,20 @@ jobs:
           permission-contents: write
 
       - name: Push snapshots only if the baseline still matches
-        if: *changed
+        if: steps.export.outputs.changed == 'true'
         working-directory: font-files
         env:
           GH_TOKEN: ${{ steps.snapshot-token.outputs.token }}
         run: git -c credential.helper='!gh auth git-credential' push origin HEAD:main
+
+      # A wakeup only. The publisher never takes packages or code from the event.
+      - name: Request font reconciliation
+        env:
+          GH_TOKEN: ${{ steps.snapshot-token.outputs.token }}
+          REVISION: ${{ needs.sync.outputs.revision }}
+        run: |
+          jq -n --arg revision "$REVISION" '{event_type:"catalog-ready", client_payload:{revision:$revision}}' |
+            gh api repos/fontsource/font-files/dispatches --input -
 
   # Successful runs already download the same artifacts for promotion.
   summarize-failure:
@@ -419,15 +398,3 @@ jobs:
     steps:
       - *download-shards
       - *summarize-builds
-
-  review-packages:
-    needs: [sync, promote-and-refresh]
-    if: >-
-      !cancelled() && needs.promote-and-refresh.result == 'success' &&
-      inputs.update != 'search' && inputs.packages
-    uses: ./.github/workflows/font-release.yml
-    with:
-      code: ${{ needs.sync.outputs.code }}
-      files: ${{ needs.promote-and-refresh.outputs.files }}
-      revision: ${{ needs.sync.outputs.revision }}
-      fonts: ${{ inputs.package_fonts }}

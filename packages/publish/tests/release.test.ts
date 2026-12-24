@@ -36,8 +36,8 @@ let repository: string;
 let out: string;
 let packages: string;
 const npm = new Map<string, unknown>();
-function registry(input: string | URL) {
-	const url = new URL(input);
+function registry(input: RequestInfo | URL) {
+	const url = new URL(new Request(input).url);
 	if (url.hostname !== 'registry.npmjs.org') {
 		throw new Error(`Unexpected URL ${url}`);
 	}
@@ -91,7 +91,7 @@ function local(options: Partial<ReleaseOptions> = {}) {
 		packages,
 		out,
 		...options,
-	});
+	}).then(({ changed }) => changed);
 }
 
 beforeEach(async () => {
@@ -452,6 +452,10 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 		verified: [second.name],
 	});
 	expect(await readFile(receipt, 'utf8')).not.toContain('private detail');
+	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.10' });
+	await expect(publish(args)).rejects.toThrow('Refusing to replace npm latest');
+	expect(upload).toHaveBeenCalledTimes(2);
+	npm.set(`/${first.name}/latest`, { name: first.name, version: '5.3.2' });
 	const bytes = await readFile(tarball(out, first));
 	let sent: Buffer | undefined;
 	upload.mockImplementationOnce((_, argv: string[]) => {
