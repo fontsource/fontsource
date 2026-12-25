@@ -1,6 +1,7 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"includeExtra": true,
 		"subsets": [
 			{
 				"definition": "latin",

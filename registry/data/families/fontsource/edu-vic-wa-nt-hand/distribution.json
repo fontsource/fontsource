@@ -1,6 +1,7 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"includeExtra": true,
 		"subsets": [
 			{
 				"definition": "latin",
@@ -9,10 +10,6 @@
 			{
 				"definition": "latin-ext",
 				"id": "latin-ext"
-			},
-			{
-				"definition": "vietnamese",
-				"id": "vietnamese"
 			}
 		]
 	},
