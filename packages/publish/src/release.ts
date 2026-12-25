@@ -111,7 +111,6 @@ export async function prepareRelease(
 		}
 		// Amortize npm startup without staging the entire catalog's fonts at once.
 		const batchSize = 24;
-		let ready = 0;
 		for (let i = 0; i < ids.length; i += batchSize) {
 			const batch = ids.slice(i, i + batchSize);
 			const pending: PendingPackage[] = [];
@@ -125,11 +124,6 @@ export async function prepareRelease(
 			}
 			await rm(built, { recursive: true, force: true });
 			console.log(`Prepared ${i + batch.length}/${ids.length} families`);
-			// Finish whole families. The confirmed commit wakes the next batch.
-			ready += pending.length;
-			if (expectedRevision && ready >= 240) {
-				break;
-			}
 		}
 		scopes.sort(
 			(a, b) => compareStrings(a.id, b.id) || compareStrings(a.kind, b.kind),

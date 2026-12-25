@@ -9,6 +9,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import timers from 'node:timers/promises';
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -23,9 +24,9 @@ import { tarball, verifyRelease } from '../src/tarball.ts';
 
 // Only npm pack runs for real, always offline. Never give a test access to npm publish.
 const upload = vi.hoisted(() => vi.fn());
-vi.mock(import('node:child_process'), async (original) => ({
-	...(await original()),
-	spawnSync: upload,
+vi.mock('node:child_process', async (original) => ({
+	...(await original<typeof import('node:child_process')>()),
+	execFile: upload,
 }));
 
 let root: string;
@@ -62,6 +63,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+	vi.restoreAllMocks();
+	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	await rm(root, { recursive: true, force: true });
 });
@@ -290,15 +293,31 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 			version: entry.version,
 			dist: { integrity: entry.integrity },
 		});
-	const failure = {
-		status: 1,
-		stderr: 'npm error code E403\nprivate detail',
-	};
-	upload.mockReturnValueOnce(failure).mockImplementationOnce(() => {
-		accepted(second);
-		return failure;
+	vi.useFakeTimers({ toFake: ['Date'] });
+	const sleep = vi
+		.spyOn(timers, 'setTimeout')
+		.mockImplementation(async (ms) => {
+			vi.setSystemTime(Date.now() + (ms ?? 0));
+			if (ms === 2000) {
+				accepted(second);
+			}
+		});
+	// Hold the first command until its sibling starts, then lose one acknowledgement.
+	const pending: (() => void)[] = [];
+	upload.mockImplementation((_, argv: string[], done) => {
+		const code = argv[1].endsWith('variable-recursive.tgz') ? 'E429' : 'E403';
+		const error = Object.assign(new Error('private detail'), {
+			stderr: `npm error code ${code}\nprivate detail`,
+		});
+		pending.push(() => done(error));
+		if (pending.length === 2) {
+			for (const finish of pending) {
+				finish();
+			}
+		}
 	});
 	await expect(send()).rejects.toThrow('E403');
+	expect(sleep.mock.calls.some(([ms]) => ms === 60_000)).toBe(true);
 	const receipt = join(out, 'publication.json');
 	expect(await readJson(receipt)).toMatchObject({
 		releaseDigest,
@@ -311,10 +330,10 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.0-rc.1' });
 	const bytes = await readFile(tarball(out, first));
 	let sent: Buffer | undefined;
-	upload.mockImplementationOnce((_, argv: string[]) => {
+	upload.mockImplementationOnce((_, argv: string[], done) => {
 		sent = readFileSync(argv[1]);
 		accepted(first);
-		return { status: 0 };
+		done(null);
 	});
 	await send();
 	expect(sent).toEqual(bytes);
@@ -328,13 +347,14 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 		'--tag',
 		'latest',
 		'--provenance',
+		'--fetch-retries=0',
 		'--registry=https://registry.npmjs.org/',
 		'--@fontsource:registry=https://registry.npmjs.org/',
 		'--@fontsource-variable:registry=https://registry.npmjs.org/',
 	]);
 	expect(await readJson(receipt)).toEqual({
 		releaseDigest,
-		verified: [first.name, second.name],
+		verified: [second.name, first.name],
 		failed: [],
 	});
 	accepted({ ...first, integrity: 'sha512-different' });
