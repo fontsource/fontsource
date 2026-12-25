@@ -9,7 +9,9 @@ If you import a package from your application entry file, start by changing **on
 
 ## Upgrade one package
 
-Check the version of the **edition** you use. npm’s `latest` tag can move before Fontsource confirms that version on the website and CDN. If your app uses both npm and the CDN, pin a version available on both. For example, once static Open Sans 6.0.0 is available:
+Check the [published package index](https://api.fontsource.org/v1/packages) for your family ID. For Open Sans, find `open-sans` and check `static` for `@fontsource/open-sans` or `variable` for `@fontsource-variable/open-sans`. The two versions can differ. A preview in the font-files repository isn't a published release.
+
+If you use both npm and the CDN, pin a version available on both. npm’s `latest` tag can change before the website and CDN catch up. For example, once static Open Sans 6.0.0 is available:
 
 ```sh
 npm install --save-exact @fontsource/open-sans@6.0.0
@@ -27,17 +29,39 @@ If you're using `@fontsource-variable/open-sans`, upgrade that package instead a
 ## Check imports that name a file
 
 - **Weights and styles:** Check the CSS files in the installed package. For example, `700-italic.css` requires a bold italic face. The `exports` field in `package.json` lists supported import paths. If an old import fails, check whether the new source still has that weight or italic style. Pin your previous version if you need a face that's no longer available.
-- **Subsets:** Use a weight stylesheet like `400.css` for all its character ranges. A subset import like `latin-400.css` deliberately limits coverage. For example, Fredoka One now puts Ł in a separate `extra` file. The weight stylesheet includes both ranges and the browser selects files based on your text.
+- **Subsets:** Use a weight stylesheet like `400.css` for all its character ranges. A subset import like `latin-400.css` deliberately limits coverage. Automatically split fonts put remaining characters in `extra`.
 - **Variable axes:** In a variable package, `full.css` selects the full set of available axes, not a character subset. Keep it if you use those axes and the package lists it.
 - **Preloads and copied fonts:** Follow the URLs in the new CSS. V6 ships WOFF2. Remove hardcoded WOFF fallbacks and update [preloads](/docs/getting-started/preload) to match the files your page actually requests. A numbered file may cover only part of a script.
 
+V6 includes TypeScript declarations for the package and its exported stylesheets. If you added a wildcard declaration just for Fontsource, try removing it. Check the installed files and run your production build too. A bundler’s global `*.css` declaration can hide a misspelled import.
+
 ## Check character coverage
 
-A stylesheet covers the characters **shipped in that edition**, not necessarily every character in the desktop font. For example, the static v6 builds of Chiron Hei HK and Chiron Sung HK omit `extra` for size. Keep your working v5 static package if you rely on those characters, or test the variable edition with your own text. The desktop originals are unchanged.
+If you used a Latin subset to get the whole font in v5, switch to the weight stylesheet. For example, Fredoka One puts the Ł in **Łukasz** in `extra`. Replace:
+
+```js
+import "@fontsource/fredoka-one/latin-400.css";
+```
+
+with:
+
+```js
+import "@fontsource/fredoka-one/400.css";
+```
+
+The browser uses `unicode-range` to choose which files to load. For Chinese, Japanese and Korean fonts, a single style can span many numbered files. Keep the stylesheet’s ranges rather than picking one file or preloading every slice.
+
+A stylesheet covers the characters **shipped in that edition**, not necessarily every character in the desktop font. The initial v6 rollout excludes the static editions of Chiron Hei HK and Chiron Sung HK because their size-limited builds omit `extra`. Keep your existing static version if you have one, or test the variable edition, which retains full coverage. UnifontEX stays on v5.
+
+If you need the original fonts, choose **Get font → Download files → Download complete family (.zip)** on the family page. Use `desktop/` for the originals and `web/` for the published web packages.
 
 ## Update custom integrations
 
-**Sass.** Upgrade `@fontsource-utils/scss` to 0.4.0 or later before upgrading your fonts. You can keep using [`faces`](/docs/getting-started/faces-mixin) and [`generator`](/docs/getting-started/generator-mixin) with v5 and v6 packages in the same project. Remove explicit `woff` requests. If you tried `entrypoint` in 0.3.0, replace it with `faces`. For example, select `700.css` with `$weights: 700`:
+### Sass
+
+If you only [import CSS alongside Sass](/docs/getting-started/sass-import), you don’t need a helper. If you generate font rules, upgrade `@fontsource-utils/scss` to 0.4.0 or later before upgrading your fonts. You can keep using [`faces`](/docs/getting-started/faces-mixin) and [`generator`](/docs/getting-started/generator-mixin) with v5 and v6 packages in the same project. Remove explicit `woff` requests. The `entrypoint` mixin from 0.3.0 is no longer available.
+
+To replace `fs.entrypoint(font.$metadata, "700.css")`, [enable package imports](/docs/getting-started/sass-introduction#configuration) with Dart Sass 1.72.0 or later and select the weight with `faces`:
 
 ```scss
 @use "pkg:@fontsource-utils/scss" as fs;
@@ -48,9 +72,15 @@ A stylesheet covers the characters **shipped in that edition**, not necessarily 
 
 Remove the matching CSS import so you don't load the rules twice. For custom rules, use the callback’s `src` and `unicode-range` instead of constructing filenames.
 
-**Custom CSS.** To change `font-display`, use [Custom CSS](/docs/getting-started/display) or the Sass mixin. For a self-hosted build, copy the files referenced by your selected stylesheet and preserve their relative paths.
+### Custom CSS and CDN URLs
 
-**Metadata.** V6 packages ship only one JSON file: `package.json`. Remove imports of `metadata.json` and `unicode.json`. There is no local `manifest.json` replacement. You don't need a network request to use the CSS or Sass.
+V6 stylesheets set `font-display: swap` directly. If you used `--fontsource-display` to override it, use [Custom CSS](/docs/getting-started/display) or the Sass mixin. For a self-hosted build, copy the files referenced by your selected stylesheet and preserve their relative paths.
+
+Pin an [exact CDN version](/docs/getting-started/cdn#choosing-a-version) for each edition. Update the stylesheet and any direct file URLs together.
+
+### Package metadata
+
+V6 packages ship only one JSON file: `package.json`. Remove imports of `metadata.json` and `unicode.json`. There is no local `manifest.json` replacement. You don't need a network request to use the CSS or Sass.
 
 If your tooling needs structured data, use the [package API](/docs/api/font-id) at build time. Read the exact version from the installed package, not a floating tag. For example:
 
@@ -60,7 +90,18 @@ GET https://api.fontsource.org/v1/packages/open-sans/static/6.0.0
 
 Use `variable` instead of `static` for the variable edition. The response contains `metadata` and `manifest`. For a stylesheet such as `700.css`, look up `manifest.entrypoints["700.css"]`, read those entries of `manifest.faces` in order, and use the filenames in each face’s `sources`. The family API’s historical WOFF and WOFF2 pairs are not a list of v6 package files.
 
-**CDN.** Pin an [exact version](/docs/getting-started/cdn#choosing-a-version) for each edition. Update the stylesheet and any direct file URLs together.
+The exact package endpoint only provides manifests for v6 and later. If your build processes both generations, keep reading the local JSON files for v5 packages. Don’t substitute another version’s manifest if a request fails.
+
+### Build scripts
+
+You don’t need the CLI to install fonts. If your build scripts use the old `fontsource fetch` command, switch to [the Fontsource CLI](https://github.com/fontsource/fontsource/tree/main/packages/cli) on Node.js 24.24 or later. Install `@fontsource-utils/cli@0.11.0` or use the `next` tag. Then run these commands with the CLI on your path:
+
+```sh
+fontsource build open-sans
+fontsource verify dist
+```
+
+Use a new output directory for each build. Look under `dist/static/open-sans/` and `dist/variable/open-sans/` for the packages and `dist/inventory/` for their checksums. To reproduce the selection offline, keep the complete build and run `fontsource build --from dist --offline --out rebuilt`.
 
 ## Check the production build
 
