@@ -11,7 +11,7 @@
 		"build:storybook": "pnpm build:packages && pnpm --filter website build-storybook",
 		"build:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --if-present run build",
 		"check": "biome check --error-on-warnings .",
-		"ci": "pnpm check && pnpm knip && pnpm build && pnpm typecheck:all && pnpm test:all && pnpm pack:check",
+		"ci": "mise run check",
 		"fix": "biome check --write .",
 		"knip": "knip --cache",
 		"pack:check": "pnpm --workspace-concurrency=1 --recursive --filter '@fontsource-utils/cli' --filter '@fontsource-utils/core' --filter '@fontsource-utils/scss' pack --dry-run",

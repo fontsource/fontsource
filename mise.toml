@@ -7,3 +7,82 @@ pnpm = "12.29.0"
 [tasks.lint-workflows]
 tools = { arbitre = "3.1.0", shellcheck = "0.12.0" }
 run = "arbitre --strict-exit"
+
+# CI runs the scanner without network access or a writable checkout.
+[tasks.lint-workflows-ci]
+run = '''
+docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+  -v "$PWD:/repo:ro" -w /repo \
+  ghcr.io/jdx/arbitre:3.1.0@sha256:0518eacbcb163932604cd17e6d51f10f300d9590f2795e44797a3f7088971b1b \
+  --strict-exit --format github
+'''
+
+# These checks share build outputs, so run them in order in a single checkout.
+[tasks.check]
+description = "Run all local CI checks"
+run = [
+  { task = "lint-workflows" },
+  { task = "check-lint" },
+  { task = "check-packages" },
+  { task = "check-api" },
+  { task = "check-website" },
+  { task = "check-registry" },
+]
+
+[tasks.check-lint]
+run = ["pnpm check", "pnpm knip"]
+
+[tasks.check-packages]
+run = [
+  "pnpm build:packages",
+  "pnpm typecheck:packages",
+  "pnpm test:packages",
+  "pnpm pack:check",
+]
+
+[tasks.check-api]
+run = [
+  { task = "check-sdk" },
+  "pnpm --filter api typecheck",
+  "pnpm --filter api test",
+  "pnpm --filter api build",
+]
+
+[tasks.check-sdk]
+run = '''
+set -eu
+check_generated() {
+  changes=$(git status --porcelain -- packages/api/src/generated packages/api/openapi.json)
+  if [ -n "$changes" ]; then
+    printf 'Review generated SDK changes before continuing:\n%s\n' "$changes" >&2
+    exit 1
+  fi
+}
+check_generated
+pnpm --filter api generate:client
+check_generated
+'''
+
+[tasks.check-website]
+# A local check must never upload source maps.
+env = { POSTHOG_API_KEY = "" }
+run = [
+  "pnpm --filter @fontsource-utils/core build",
+  "pnpm --filter website typecheck",
+  "pnpm --filter website test",
+  "pnpm --filter website build",
+]
+
+[tasks.check-font-files]
+description = "Verify a committed font-files checkout against the registry"
+run = [
+  "pnpm --filter @fontsource-utils/core build",
+  "pnpm --dir packages/registry run check-font-files",
+]
+
+[tasks.check-registry]
+run = [
+  "pnpm --filter @fontsource-utils/registry typecheck",
+  "pnpm --filter @fontsource-utils/registry test",
+  "pnpm --dir packages/registry run validate",
+]
