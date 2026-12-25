@@ -85,11 +85,11 @@ More details can be found in the [README.md](https://github.com/fontsource/fonts
 
 Release Please maintains one release PR for the public packages under `packages/`. Use Conventional Commit titles: `fix` for patches, `feat` for features and `!` for breaking changes. Each package has its own version and changelog.
 
-After the release PR merges and CI passes on `main`, Release Please creates a GitHub release and tag for each updated package (for example, `core-v0.8.0`). This does not publish to npm.
+Merge the release PR to publish. After CI passes on `main`, Release Please creates a GitHub release and tag for each updated package (for example, `core-v0.8.0`). The same CI run verifies each new tag against the tested commit and publishes the matching package to npm. Core publishes before the CLI. If publication fails, check npm first, then rerun only the failed jobs in that CI run.
 
-To publish a package, run **CI** on `main` with its tag in `release_tag` before `main` advances. The run rejects a tag that does not point to the commit CI tested or does not match the package name and version. Leave the input blank to run checks only. Once CI passes, the release workflow builds, tests and publishes the tagged package through the `npm` environment. Protect the existing `npm` environment with reviewer approval and restrict it to `main`. Configure npm trusted publishing for `.github/workflows/ci.yml` on each public package.
+Configure npm trusted publishing for `.github/workflows/ci.yml` on each public package and restrict the `npm` environment to `main`.
 
-Publish Core before a CLI that depends on it. The CLI uses the `next` npm tag; other tooling uses `latest`. Font packages are published separately from the font-files repository.
+The CLI uses the `next` npm tag; other tooling uses `latest`. Font packages are published separately from the font-files repository.
 
 ## Submit Documentation
 
