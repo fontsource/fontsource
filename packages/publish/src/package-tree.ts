@@ -18,7 +18,7 @@ import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
 
 import { loadBaseline, packagePaths } from './baseline.ts';
-import { npmPackage } from './publish.ts';
+import { npmPackage } from './npm.ts';
 import {
 	type Candidate,
 	jobRelease,

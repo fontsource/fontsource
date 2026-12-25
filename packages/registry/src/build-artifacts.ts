@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
+import { isTransientRegistryError } from '@fontsource-utils/registry-client';
 import { consola } from 'consola';
 
 import {
@@ -17,7 +18,6 @@ import {
 	packageViewKey,
 	preparedArtifactPrefix,
 } from './formats/prepared-artifacts.ts';
-import { isTransientRegistryError } from './registry-client.ts';
 
 export { artifactIdentity, processorIdentity } from './artifacts/identity.ts';
 

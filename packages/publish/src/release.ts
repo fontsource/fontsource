@@ -16,8 +16,8 @@ import { hasPackageManifest } from '@fontsource-utils/registry/published-package
 import { compareVersions } from 'compare-versions';
 
 import { loadBaseline } from './baseline.ts';
+import { npmPackage } from './npm.ts';
 import { releaseRegistry, writeCandidate } from './prepared-packages.ts';
-import { npmPackage } from './publish.ts';
 import {
 	type PendingPackage,
 	pack,

@@ -434,6 +434,9 @@ importers:
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
+      '@fontsource-utils/registry-client':
+        specifier: workspace:*
+        version: link:../registry-client
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -453,6 +456,9 @@ importers:
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
+      '@fontsource-utils/registry-client':
+        specifier: workspace:*
+        version: link:../registry-client
       compare-versions:
         specifier: ^6.1.1
         version: 6.1.1
@@ -493,6 +499,9 @@ importers:
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core
+      '@fontsource-utils/registry-client':
+        specifier: workspace:*
+        version: link:../registry-client
       algoliasearch:
         specifier: ^5.68.0
         version: 5.68.0
@@ -511,9 +520,6 @@ importers:
       fastq:
         specifier: ^1.20.5
         version: 1.20.5
-      ky:
-        specifier: 2.3.0
-        version: 2.3.0
       protobufjs:
         specifier: 8.8.1
         version: 8.8.1
@@ -539,6 +545,25 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+
+  packages/registry-client:
+    dependencies:
+      '@fontsource-utils/api':
+        specifier: workspace:*
+        version: link:../api
+      ky:
+        specifier: 2.3.0
+        version: 2.3.0
+    devDependencies:
+      '@types/node':
+        specifier: catalog:node24
+        version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
 
   packages/scss:
     devDependencies:

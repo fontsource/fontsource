@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { sha256 } from '../content.ts';
 import { IdSchema, Sha256Schema } from './views.ts';
 
+export const RevisionSchema = z.string().regex(/^[0-9a-f]{40}$/);
+
 export const CurrentSnapshotSchema = z.strictObject({
 	schemaVersion: z.literal(1),
-	registryRevision: z.string().regex(/^[0-9a-f]{40}$/),
+	registryRevision: RevisionSchema,
 });
 
 export const PreparedCatalogSchema = z
