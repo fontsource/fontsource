@@ -21,10 +21,11 @@ defaults:
 
 jobs:
   build:
+    name: Build and test the release
     if: >-
-      github.event_name == 'push' &&
+      ${{ github.event_name == 'push' &&
       github.repository == 'fontsource/fontsource' &&
-      github.ref == 'refs/heads/main'
+      github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -66,7 +67,7 @@ jobs:
           package-manager-cache: false
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm --filter "{${PACKAGE}}..." install --frozen-lockfile --ignore-scripts
 
       - name: Build dependencies and package
         run: pnpm --filter "{${PACKAGE}}..." --if-present run build
@@ -91,6 +92,7 @@ jobs:
 
   # Never run checkout, dependency installation or package code with the npm identity.
   publish:
+    name: Publish the verified tarball
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
