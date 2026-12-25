@@ -17,7 +17,7 @@ env:
 jobs:
   publish:
     if: >-
-      github.event_name == 'workflow_dispatch' &&
+      github.event_name == 'push' &&
       github.repository == 'fontsource/fontsource' &&
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -99,4 +99,15 @@ jobs:
           # Keep the registry-based CLI opt-in until v5 has retired.
           NPM_TAG: ${{ env.PACKAGE == 'packages/cli' && 'next' || 'latest' }}
         run: |
-          npm publish "$RUNNER_TEMP/package.tgz" --access public --tag "$NPM_TAG"
+          # A full CI rerun can rediscover a release that already succeeded.
+          url="https://registry.npmjs.org/@fontsource-utils/${TAG%-v*}/${TAG#*-v}"
+          status=$(curl -sS -o "$RUNNER_TEMP/published.json" -w '%{http_code}' "$url")
+          case "$status" in
+            404) npm publish "$RUNNER_TEMP/package.tgz" --access public --tag "$NPM_TAG" ;;
+            200)
+              integrity="sha512-$(openssl dgst -sha512 -binary "$RUNNER_TEMP/package.tgz" | openssl base64 -A)"
+              jq -e --arg integrity "$integrity" '.dist.integrity == $integrity' "$RUNNER_TEMP/published.json"
+              echo "$TAG already published with matching integrity"
+              ;;
+            *) echo "Unexpected npm registry status: $status" >&2; exit 1 ;;
+          esac
