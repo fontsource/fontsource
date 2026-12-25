@@ -1,0 +1,1 @@
+Readex Mono Wide reserves two cells for the broad isolated and final forms of س, ش, ص and ض. Regular and Bold share the same cell counts, keeping columns aligned even when individual words are emphasised.

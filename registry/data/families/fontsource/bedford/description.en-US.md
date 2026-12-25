@@ -1,0 +1,1 @@
+Bedford takes its name from the trucks decorated by sign painters in Pakistan. A fine line runs through the heavy strokes, which swell into ball terminals and end in quick flicks. Umair drew the letters programmatically with Claude.

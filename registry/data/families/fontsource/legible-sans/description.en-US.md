@@ -1,0 +1,1 @@
+Legible Sans borrows wider forms of i, j, l and t from Roboto Mono and narrows broad letters such as m and w with Roboto Semi-Condensed. The result is a more even rhythm without forcing every letter to the same width. The digits line up in columns.

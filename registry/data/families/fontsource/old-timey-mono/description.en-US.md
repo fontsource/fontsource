@@ -1,0 +1,1 @@
+Darren Embry based Old Timey Mono on Reproducing Typewriter, a metal face that imitated typing in small print. Unlike Old Timey Code, it has an unslashed zero and smaller punctuation. At 12 points, ten characters fit in an inch.

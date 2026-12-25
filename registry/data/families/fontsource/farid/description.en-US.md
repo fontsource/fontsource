@@ -1,0 +1,1 @@
+Farid is a Persian handwriting face by TDC. Long, sweeping curves connect the letters, while small, almost vertical strokes form the dots above and below them. The font includes Persian digits and a Latin alphabet.

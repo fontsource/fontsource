@@ -1,0 +1,63 @@
+{
+	"classifications": [
+		"handwriting"
+	],
+	"designer": "Chirani Amarasiri, Mooniak",
+	"family": "Atlas-Chirani",
+	"languages": [
+		"sa_Sinh",
+		"si_Sinh"
+	],
+	"license": {
+		"attribution": "Copyright 2022 The Atlas Handwriting Font Project Authors (https://github.com/mooniak/atlas-handwriting-font)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/mooniak/atlas-handwriting-font/08684a7310df6f6d98feed2e10600515a52996d2/OFL.txt"
+	},
+	"primaryScript": "Sinh",
+	"project": {
+		"repository": "https://github.com/mooniak/atlas-handwriting-font",
+		"revision": "08684a7310df6f6d98feed2e10600515a52996d2"
+	},
+	"provenance": {
+		"directory": "sources/atlas-chirani",
+		"repository": "fontsource/font-files",
+		"revision": "0ec59e85dc909b5af2f803b17b79de754cb38819",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 109,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"aalt",
+						"abvs",
+						"blws",
+						"pstf",
+						"psts",
+						"vatu"
+					]
+				},
+				"fontVersion": "Version 1.007;Glyphs 3.1.1 (3148)",
+				"glyphs": 321,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002C, U+002E-003B, U+003F, U+005C, U+00A0, U+0D82-0D83, U+0D85-0D96, U+0D9A-0DB1, U+0DB3-0DBB, U+0DBD, U+0DC0-0DC6, U+0DCA, U+0DCF-0DD4, U+0DD6, U+0DD8-0DDF, U+0DF2-0DF4, U+200C-200D, U+2018-2019, U+201C-201D, U+2022",
+				"weight": 400
+			},
+			"path": "sources/atlas-chirani/files/Atlas-Chirani-Regular.otf",
+			"sha256": "28ff6e9437e15595660aaf4fc8a911b104d8c6cf42101a705b9b961cdcc2bb09",
+			"size": 78984,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

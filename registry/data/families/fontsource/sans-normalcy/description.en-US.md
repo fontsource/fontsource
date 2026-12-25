@@ -1,0 +1,1 @@
+SYwaves drew Sans Normalcy as a replacement for Bauhaus in the SCP Wiki’s Sigma-9 theme. Its single bold cut builds the letters from simple geometric shapes, with round bowls set against straight stems.

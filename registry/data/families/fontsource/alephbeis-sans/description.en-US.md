@@ -1,0 +1,1 @@
+Meir Sadan drew Alephbeis Sans for children learning to read Hebrew. Wide, nearly square letters soften the shapes of traditional book type with rounded corners and even strokes. The ten weights include vowel points for fully vocalized text.

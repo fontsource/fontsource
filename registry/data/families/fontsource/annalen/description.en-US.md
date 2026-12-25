@@ -1,0 +1,1 @@
+Annalen replaces Geologica’s round dots with squares to match the flat ends of its strokes. The comma and quotation marks follow the same shape. The family spans nine weights with matching italics for Latin, Greek and Cyrillic.

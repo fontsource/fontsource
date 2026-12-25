@@ -1,0 +1,1 @@
+CuteNote brings the uneven strokes of handwritten notes to mathematical notation. Its letters draw on Shantell Sans, while the font’s math tables tell typesetting engines how to size brackets and place limits around operators.

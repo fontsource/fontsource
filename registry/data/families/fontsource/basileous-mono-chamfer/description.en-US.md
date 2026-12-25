@@ -1,0 +1,1 @@
+Basileous Mono Chamfer carries its angular Latin and Cyrillic letters onto a terminal grid. Even the box-drawing characters that usually have rounded corners turn at 45 degrees. Block elements and braille patterns share the grid.

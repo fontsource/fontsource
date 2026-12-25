@@ -1,0 +1,59 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "Icecube1225",
+	"family": "HeptaMythia",
+	"languages": [
+		"duu_Latn"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2026 Icecube1225 (icecube1225@outlook.com).",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/Icecube1225/HeptaMythia/7ceba86b1cd5bb7b5337f5aab30a0d889469876d/LICENSE.txt"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://github.com/Icecube1225/HeptaMythia",
+		"revision": "7ceba86b1cd5bb7b5337f5aab30a0d889469876d"
+	},
+	"provenance": {
+		"directory": "sources/heptamythia",
+		"repository": "fontsource/font-files",
+		"revision": "cc7f79e9e240d03947efdce2918141ab09f0fa8e",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 37,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark"
+					],
+					"gsub": [
+						"liga"
+					]
+				},
+				"fontVersion": "Version 1.0.2",
+				"glyphs": 106,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0041, U+0044-0046, U+004E, U+0053-0054, U+0056, U+0058-005A, U+0061-0070, U+0072-007A",
+				"weight": 400
+			},
+			"path": "sources/heptamythia/files/HeptaMythia_1.0.2.otf",
+			"sha256": "5283413a5ef927dcf4063f510720e09b93a936acb2f32c4f0ba0e8414e030954",
+			"size": 43908,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

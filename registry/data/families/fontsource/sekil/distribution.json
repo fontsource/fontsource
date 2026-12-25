@@ -1,0 +1,19 @@
+{
+	"characters": "all",
+	"static": [
+		{
+			"style": "normal",
+			"weight": 400
+		}
+	],
+	"variable": [
+		{
+			"axisKey": "ELSH",
+			"style": "normal"
+		},
+		{
+			"axisKey": "full",
+			"style": "normal"
+		}
+	]
+}

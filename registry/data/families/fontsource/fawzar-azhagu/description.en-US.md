@@ -1,0 +1,1 @@
+Fawzar Azhagu sets heavy vertical strokes against fine horizontals and gives the Tamil pulli a teardrop shape. Its long tails and pointed terminals stand out at headline sizes. The bold face also includes Latin letters with Vietnamese accents.

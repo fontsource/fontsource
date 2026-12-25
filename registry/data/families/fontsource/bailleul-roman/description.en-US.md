@@ -1,0 +1,1 @@
+For Bailleul Roman, yomli took inspiration from the narrow letters of the nineteenth-century Parisian foundry Bailleul et Cie. Built on Khunrath’s Justus Roman, the design pairs heavy vertical strokes with fine hairlines and flat serifs.

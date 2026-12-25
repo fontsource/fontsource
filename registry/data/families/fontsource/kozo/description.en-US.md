@@ -1,0 +1,1 @@
+Keaton Elvins adapted Paper Mono for Kozo, a typewriter face for prose and code named after the Japanese paper mulberry. Broad serifs on narrow letters such as i and l help fill the fixed space. Each of the five weights has a matching italic.

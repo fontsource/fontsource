@@ -1,0 +1,1 @@
+Sungsit Sawaiwan drew Vain as a protest against censorship in Thailand. Instead of legible letters, its upright and italic cuts turn words into bars. The effect is only visual: the underlying text can still be read or copied.

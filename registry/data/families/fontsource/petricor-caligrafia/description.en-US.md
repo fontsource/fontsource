@@ -1,0 +1,1 @@
+Petricor Caligrafia follows the movement of Mário Lúcio’s pen from one lowercase letter to the next. The joins change with the neighbouring letters, while the capitals and figures match the unconnected Petricor.

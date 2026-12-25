@@ -1,0 +1,1 @@
+Korab Reveal pairs an optical size axis with a BLUR control that softens the outlines of Sora Sagano’s Aileron. At the blurred end of the range, the stems swell and the joins narrow to fine points. The character set includes accented Latin letters such as ñ, ø and ÿ.

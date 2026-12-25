@@ -1,0 +1,1 @@
+Namrata Goyal drew Roundo’s Gurmukhi letters with a compass-like precision that echoes the circles in Shiva Nallaperumal’s Latin capitals. The Latin lowercase has a tall x-height and puts more weight at the tops of the curves than at the bottoms.

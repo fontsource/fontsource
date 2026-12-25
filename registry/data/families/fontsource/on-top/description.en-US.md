@@ -1,0 +1,1 @@
+The four letters in the ON TOP logo gave the designer enough measurements to construct a full display alphabet. On Top carries their width and weight across the other letters and sets lowercase input in capitals.

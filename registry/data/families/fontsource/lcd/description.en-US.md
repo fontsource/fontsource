@@ -1,0 +1,1 @@
+Fredrick Brennan built LCD around the fourteen segments of an electronic display. A narrow colon fits between pairs of digits in a clock readout. The same grid also shapes Greek, Cyrillic, Hebrew and runic letters.

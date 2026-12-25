@@ -1,0 +1,1 @@
+Enchante designed Lisin Cadre for reports and administrative documents. Upright letters stand on broad slab serifs, with carefully placed tone marks for Vietnamese and optional equal-width digits for tables.

@@ -1,0 +1,1 @@
+Takashi Nagai used symmetry and continuous curves to shape Mathematical Sans. Its five weights pair Latin and modern Greek letters with mathematical signs and complete sets of superscript and subscript digits.

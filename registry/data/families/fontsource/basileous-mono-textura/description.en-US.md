@@ -1,0 +1,1 @@
+Basileous Mono Textura fits the contrasting strokes and diamond dots of broad-pen lettering into fixed-width cells. The alphabet sits alongside box-drawing lines, braille patterns and separators for terminal prompts.

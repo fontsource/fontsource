@@ -1,0 +1,1 @@
+Heliopause puts a dot like a small planet inside both the capital O and the zero. An orbital stroke crosses the lowercase x. Each of the three weights grows from the same set of geometric drawing rules.

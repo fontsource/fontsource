@@ -1,0 +1,1 @@
+Tamil Terminal Mono fits the syllables of Noto Sans Tamil to the grid of Cascadia Mono for code and terminal output. Its regular and bold faces also include 51 Tamil fractions and historical symbols, each occupying one column.

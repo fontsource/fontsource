@@ -1,0 +1,1 @@
+Gitunik takes its blocky Latin letters from the example of Technica, a design by Armenian typographer Henrik Mnatsakanyan. Its name means “little scientist,” a nod to the science magazine whose logo featured his lettering.

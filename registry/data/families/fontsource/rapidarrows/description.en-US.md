@@ -1,0 +1,1 @@
+Michal Hotovec drew RapidArrows in the spirit of the Czech comic Rychlé šípy. Lowercase letters take the shape of hand-drawn capitals, with slightly uneven strokes and rounded ends. The alphabet includes Czech, Slovak and Polish accents.

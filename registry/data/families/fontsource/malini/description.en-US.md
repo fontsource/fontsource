@@ -1,0 +1,1 @@
+Santhosh Thottingal designed Malini for Malayalam body text. At small optical sizes the letters have looser spacing and less contrast between thick and thin strokes. The variable font also lets readers adjust weight, width and slant independently.

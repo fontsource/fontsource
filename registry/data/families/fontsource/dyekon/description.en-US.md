@@ -1,0 +1,1 @@
+Jules Raymond drew Dyekon by hand, with contributions from Beatrice and Arthur Raymond. The standard-width family pairs five weights from Light to Black with italics, giving the same letters room to change from fine strokes to dense headlines.

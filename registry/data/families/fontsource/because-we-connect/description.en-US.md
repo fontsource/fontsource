@@ -1,0 +1,1 @@
+Tall, closely spaced capitals give Because We Connect the look of a sign written with a thick marker. Repeated letters change shape, as they do in the handwriting that inspired the Because We Had To series.

@@ -1,0 +1,1 @@
+Moryarti Sans Limited turns the MORYARTI logotype into an alphabet of heavy capitals with halftone shadows. Lowercase input gives the same capitals, and a stylistic set switches 1, 3 and 5 to solid forms.

@@ -1,0 +1,1 @@
+Pix Cyrillic extends Zacchary Dempsey-Plante’s Pixellari with letters for Russian, Ukrainian and Belarusian. The designer lotva carried the stepped outlines of the original Latin alphabet into letters such as Ж, Ґ and Ў.

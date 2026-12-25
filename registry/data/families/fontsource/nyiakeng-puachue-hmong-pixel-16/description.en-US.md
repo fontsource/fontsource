@@ -1,0 +1,1 @@
+Pixel 16 uses a finer grid than its Pixel 8 companion, leaving more room for detail in Hmong letters and their tone marks. The design takes its cue from 16-bit games and is sharpest at multiples of 20 pixels.

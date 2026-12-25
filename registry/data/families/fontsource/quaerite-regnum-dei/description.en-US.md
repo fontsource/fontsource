@@ -1,0 +1,1 @@
+Quaerite Regnum Dei takes its rounded blackletter from a Spanish manuscript held by the National Library of Spain. Fredrick Brennan drew alternate lowercase forms so repeated letters need not look like identical impressions.

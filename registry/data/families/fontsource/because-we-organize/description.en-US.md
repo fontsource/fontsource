@@ -1,0 +1,1 @@
+Because We Organize uses a thin, loose pen stroke and mixes capital and lowercase shapes within a line. In this hand from the Because We Had To series, even adjacent copies of the same letter can differ in width.

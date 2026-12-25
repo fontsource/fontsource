@@ -1,0 +1,323 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Meir Sadan",
+	"family": "Alephbeis Sans",
+	"languages": [
+		"he_Hebr",
+		"jpr_Hebr",
+		"lad_Hebr"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2019 Alephbeis & Meir Sadan\nCopyright 2019 The Alephbeis Sans Project Authors (https://github.com/alephbeis/alephbeis-sans)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/alephbeis/alephbeis-sans/3f66f70d1c7d1656bc0ea7ef0eba0137c2ae5c32/OFL.txt"
+	},
+	"primaryScript": "Hebr",
+	"project": {
+		"repository": "https://github.com/alephbeis/alephbeis-sans",
+		"revision": "3f66f70d1c7d1656bc0ea7ef0eba0137c2ae5c32"
+	},
+	"provenance": {
+		"directory": "sources/alephbeis-sans",
+		"repository": "fontsource/font-files",
+		"revision": "0ec59e85dc909b5af2f803b17b79de754cb38819",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 900
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-Black.ttf",
+			"sha256": "5b75d765ec6ee15aa7a70b4f5942d775c6ad0f742e1192cf420508b5d40f48f4",
+			"size": 24700,
+			"variant": {
+				"style": "normal",
+				"weight": 900
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 700
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-Bold.ttf",
+			"sha256": "d77c427ecdd302701407dcd06e1f9e576c9ecdf9eb531ea8164c93373fe961b0",
+			"size": 24780,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 800
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-ExtraBold.ttf",
+			"sha256": "3216514343ea042585956b03c6ca3bd716b57e8ee0887797757afc4978dfb003",
+			"size": 25080,
+			"variant": {
+				"style": "normal",
+				"weight": 800
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 200
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-ExtraLight.ttf",
+			"sha256": "76a97f21caefe9407ef909ea932d5e08d246cf335e0bc40911885c279f810d88",
+			"size": 24448,
+			"variant": {
+				"style": "normal",
+				"weight": 200
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 50
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-Hairline.ttf",
+			"sha256": "2e4f99389edbd585d782839f4f681f359b8cd099a874934bff39003fdd779e5e",
+			"size": 22996,
+			"variant": {
+				"style": "normal",
+				"weight": 50
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 300
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-Light.ttf",
+			"sha256": "218a27f0d423039225627edbf32ed12a85959c9e2b74d2292224f9090bc55bca",
+			"size": 24400,
+			"variant": {
+				"style": "normal",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 500
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-Medium.ttf",
+			"sha256": "b4888f7bc4c88b7b7e968b6310eafb89e5917f90b618d4ffdb7dc93fb0f65a26",
+			"size": 24460,
+			"variant": {
+				"style": "normal",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 400
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-Regular.ttf",
+			"sha256": "a7a5584afd45f7c607ef240721df9eeaf39f32abb766fa83a8d113cfe638ffd2",
+			"size": 24472,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 600
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-SemiBold.ttf",
+			"sha256": "9a0718ad5131cefca677c27e4851ff87e096d8131fda4713b5fb264e91fffae0",
+			"size": 24768,
+			"variant": {
+				"style": "normal",
+				"weight": 600
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 139,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark"
+					],
+					"gsub": [
+						"ccmp"
+					]
+				},
+				"fontVersion": "Version 1.500; ttfautohint (v1.8.3)",
+				"glyphs": 143,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0025, U+0027-003F, U+005B-005F, U+007B-007D, U+00A0, U+00A9, U+00AE, U+00B0, U+00B7, U+00D7, U+00F7, U+05B0-05BC, U+05BE-05BF, U+05C1-05C2, U+05D0-05EA, U+05F3-05F4, U+2013-2014, U+2022, U+20AA, U+20AC, U+2122, U+2190-2199, U+2212, U+2260, U+FB2A-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4B",
+				"weight": 100
+			},
+			"path": "sources/alephbeis-sans/files/AlephbeisSans-Thin.ttf",
+			"sha256": "00f5b07a0cd1819a9c60b65e19510ef15d11b859b8a6c72ec956e4afa576b170",
+			"size": 23872,
+			"variant": {
+				"style": "normal",
+				"weight": 100
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

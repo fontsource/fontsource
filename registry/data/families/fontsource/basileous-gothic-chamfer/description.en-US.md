@@ -1,0 +1,1 @@
+Vasil Vasilev drew Basileous Gothic Chamfer with straight segments throughout. Even the roundest letters turn through a series of 45-degree cuts, giving the Latin and Cyrillic capitals an octagonal silhouette.

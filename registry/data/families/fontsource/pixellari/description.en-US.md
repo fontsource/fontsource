@@ -1,0 +1,1 @@
+Zacchary Dempsey-Plante built Pixellari on a pixel grid using BitFontMaker 2. Stepped curves give the lowercase letters their rounded outlines, and a diagonal stroke distinguishes zero from the capital O. The game A Short Hike uses the typeface.

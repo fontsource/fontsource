@@ -1,0 +1,1 @@
+Kutti Tamil recalls a child practising letters in a school notebook. Rounded strokes wobble slightly and the baseline rises and falls across a word. The design pairs Tamil with a broad Latin alphabet, including Vietnamese accents.

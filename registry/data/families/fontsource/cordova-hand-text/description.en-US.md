@@ -1,0 +1,1 @@
+Cordova Hand Text restores Andrew White’s original lowercase letters alongside the capitals of Cordova Hand. The mixed-case alphabet keeps the irregular pen strokes and equal-width digits of the capitals-only edition.

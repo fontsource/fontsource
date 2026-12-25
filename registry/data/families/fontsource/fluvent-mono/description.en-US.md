@@ -1,0 +1,1 @@
+Fluvent Mono fits the forms of Fluvent Sans Serif into equal-width cells. A dotted zero and distinct shapes for I, l and 1 help separate lookalikes in code. Box-drawing and block characters extend the family to terminal graphics.

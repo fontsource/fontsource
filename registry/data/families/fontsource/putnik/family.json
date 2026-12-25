@@ -1,0 +1,65 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "la-ninpre",
+	"family": "Putnik",
+	"languages": [
+		"abq_Cyrl",
+		"bg_Cyrl",
+		"crh_Cyrl",
+		"kum_Cyrl",
+		"lfn_Cyrl",
+		"mdf_Cyrl",
+		"myv_Cyrl",
+		"nog_Cyrl",
+		"ru_Cyrl"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2020, la-ninpre (leobrekalini@gmail.com)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/la-ninpre/Putnik/d5f4249b371c79987ac18b5b28808f9466903593/LICENSE"
+	},
+	"primaryScript": "Cyrl",
+	"project": {
+		"repository": "https://github.com/la-ninpre/Putnik",
+		"revision": "d5f4249b371c79987ac18b5b28808f9466903593"
+	},
+	"provenance": {
+		"directory": "sources/putnik",
+		"repository": "fontsource/font-files",
+		"revision": "cc7f79e9e240d03947efdce2918141ab09f0fa8e",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 91,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.022",
+				"glyphs": 92,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020-0022, U+0028-002A, U+002C-003B, U+003D, U+003F, U+005C, U+0401, U+0410-044F, U+0451",
+				"weight": 400
+			},
+			"path": "sources/putnik/files/Putnik.otf",
+			"sha256": "38c98d005e6a63be015006d1bfd2397083735d90809eb98f61001a5d467626c5",
+			"size": 18976,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

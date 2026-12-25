@@ -1,0 +1,1 @@
+The Universal Paper project adapted Funnel Sans for agreements that mix prose with dates, amounts and codes. Digits share one width, and the hyphen between numbers rises to sit closer to their vertical centre.

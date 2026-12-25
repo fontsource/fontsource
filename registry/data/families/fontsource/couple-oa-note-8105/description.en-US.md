@@ -1,0 +1,1 @@
+Couple OA Note 8105 extends a set of handwritten note forms to all 8,105 characters in China’s Table of General Standard Chinese Characters. The added letters use Source Han Serif as a guide to character structure and the original notes as a model for the light strokes.

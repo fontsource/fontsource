@@ -1,0 +1,23 @@
+{
+	"characters": "all",
+	"static": [
+		{
+			"style": "normal",
+			"weight": 400
+		}
+	],
+	"variable": [
+		{
+			"axisKey": "BLUR",
+			"style": "normal"
+		},
+		{
+			"axisKey": "full",
+			"style": "normal"
+		},
+		{
+			"axisKey": "opsz",
+			"style": "normal"
+		}
+	]
+}

@@ -1,0 +1,1 @@
+Space Grotesk FA adds Persian and Arabic lettering to Florian Karsten’s Latin design. The new letters match the weight and proportions of the original across five weights, with room for vowel marks and separate dots in heavy strokes.

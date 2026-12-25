@@ -1,0 +1,1 @@
+Andrew White drew Cordova Hand for games with an early 2000s look. Both cases produce capitals with uneven, handwritten strokes. The letters vary in width, but the digits line up for counters and scores.

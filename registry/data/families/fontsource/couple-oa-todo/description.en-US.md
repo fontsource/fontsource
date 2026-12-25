@@ -1,0 +1,1 @@
+Couple OA Todo began with the handwritten shapes of 待办事项, a to-do list. Its uneven strokes and changing letter widths suit short notes and journal headings. The collection includes 604 Chinese characters alongside Latin letters, figures and punctuation.

@@ -1,0 +1,1 @@
+The letters B, a hyphen and 3 on a wrecked 1930s excavator in New Zealand gave Dale Sattler the starting point for Quarry Digger. He extended those three marks into a heavy alphabet with very little stroke contrast.

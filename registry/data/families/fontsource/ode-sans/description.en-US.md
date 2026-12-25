@@ -1,0 +1,1 @@
+Jonas List gave Inter square dots, comma-shaped quotation marks and a curved flag on the numeral 1. Ode Sans pairs these details with slightly tighter spacing and an optical size axis that moves from text to display proportions.

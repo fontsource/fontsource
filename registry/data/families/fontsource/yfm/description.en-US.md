@@ -1,0 +1,1 @@
+Y.F.M (Your First Manga) is hand lettering for Ukrainian and English manga translations. Both uppercase and lowercase text produce capital forms, with rounded strokes and small shifts in height along the line.

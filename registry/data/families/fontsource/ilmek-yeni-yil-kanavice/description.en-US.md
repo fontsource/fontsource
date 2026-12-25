@@ -1,0 +1,1 @@
+Ilmek Yeni Yil Kanavice builds each stroke of a blackletter alphabet from tiny cross stitches. The repeated X shapes recall embroidered holiday greetings and distinguish this face from its knitted companion, Ilmek Yeni Yil Orgu.

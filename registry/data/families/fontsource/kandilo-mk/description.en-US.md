@@ -1,0 +1,1 @@
+Kandilo MK uses Macedonian italic forms even when the writing software cannot specify a language. The change applies to all Cyrillic text, including the barred г and the ѓ with its acute accent above the bar.

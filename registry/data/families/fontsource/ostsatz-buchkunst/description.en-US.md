@@ -1,0 +1,1 @@
+Ostsatz Buchkunst draws on Albert Kapr’s Leipziger Antiqua and Leipziger Kursiv. The upright and italic share proportions, but the italic gives a and g a single storey and carries the f below the baseline.

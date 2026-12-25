@@ -1,0 +1,1 @@
+Because We Mentor sets wide, rounded letters beside narrow upright strokes. This compact hand from the Because We Had To series uses alternate forms to break up repeated letters in words such as “bookkeeper.”

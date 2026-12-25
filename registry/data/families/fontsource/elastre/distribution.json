@@ -1,0 +1,23 @@
+{
+	"characters": "all",
+	"static": [
+		{
+			"style": "normal",
+			"weight": 400
+		}
+	],
+	"variable": [
+		{
+			"axisKey": "full",
+			"style": "normal"
+		},
+		{
+			"axisKey": "INKT",
+			"style": "normal"
+		},
+		{
+			"axisKey": "wdth",
+			"style": "normal"
+		}
+	]
+}

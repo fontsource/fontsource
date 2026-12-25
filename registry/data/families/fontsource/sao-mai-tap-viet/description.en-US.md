@@ -1,0 +1,1 @@
+Ma Quang drew Sao Mai Tap Viet for Vietnamese primary-school handwriting practice. The strokes keep an even thickness from beginning to end, and the letters sit apart so pupils can study each shape and its tone marks.

@@ -1,0 +1,1 @@
+Két Việt designed Porto Faifo Mono for interfaces that mix Vietnamese text with numbers and symbols. Each letter occupies one cell, with combining accents adding no width. Both Regular and Medium include the đồng sign.

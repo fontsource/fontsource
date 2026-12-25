@@ -1,0 +1,72 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Zoha Asgharzadeh, Amin Abedi",
+	"family": "Ulduz",
+	"languages": [
+		"ar_Arab",
+		"arb_Arab",
+		"arz_Arab",
+		"azb_Arab",
+		"fa_Arab",
+		"gbz_Arab",
+		"mis_Arab",
+		"mzn_Arab",
+		"prs_Arab",
+		"tg_Arab"
+	],
+	"license": {
+		"attribution": "Copyright 2024 The Ulduz Project Authors (https://github.com/zoha-fontgraph/Ulduz)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/zoha-fontgraph/Ulduz/8370f6bf02b9c866b16b5a19ab65357e0fc9dcac/OFL.txt"
+	},
+	"primaryScript": "Arab",
+	"project": {
+		"repository": "https://github.com/zoha-fontgraph/Ulduz",
+		"revision": "8370f6bf02b9c866b16b5a19ab65357e0fc9dcac"
+	},
+	"provenance": {
+		"directory": "sources/ulduz",
+		"repository": "fontsource/font-files",
+		"revision": "0ec59e85dc909b5af2f803b17b79de754cb38819",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 228,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"fina",
+						"init",
+						"medi"
+					]
+				},
+				"fontVersion": "Version 1.0",
+				"glyphs": 231,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002E, U+003A, U+003D, U+00D7, U+00F7, U+060C, U+061B, U+061F, U+0621-063A, U+0640-0657, U+0660-0669, U+066B-066C, U+066E-0670, U+067E, U+0686, U+0698, U+06A1, U+06A9, U+06AF, U+06C0, U+06CC, U+06F0-06F9, U+200C-200D, U+E000-E017, U+FB57-FB59, U+FB7B-FB7D, U+FB8B, U+FB8F-FB91, U+FB93-FB95, U+FBA5, U+FBFD-FBFF, U+FE82, U+FE84, U+FE86, U+FE88, U+FE8A-FE8C, U+FE8E, U+FE90-FE92, U+FE94, U+FE96-FE98, U+FE9A-FE9C, U+FE9E-FEA0, U+FEA2-FEA4, U+FEA6-FEA8, U+FEAA, U+FEAC, U+FEAE, U+FEB0, U+FEB2-FEB4, U+FEB6-FEB8, U+FEBA-FEBC, U+FEBE-FEC0, U+FEC2-FEC4, U+FEC6-FEC8, U+FECA-FECC, U+FECE-FED0, U+FED2-FED4, U+FED6-FED8, U+FEDA-FEDC, U+FEDE-FEE0, U+FEE2-FEE4, U+FEE6-FEE8, U+FEEA-FEEC, U+FEEE, U+FEF0, U+FEF2-FEFC",
+				"weight": 400
+			},
+			"path": "sources/ulduz/files/Ulduz.ttf",
+			"sha256": "a2e1a05cc42f044165d01763ccc70b991b7a3030d986a06f03eb223368de328d",
+			"size": 33944,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

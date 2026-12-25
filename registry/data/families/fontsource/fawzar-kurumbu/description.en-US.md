@@ -1,0 +1,1 @@
+Fawzar Kurumbu curls the ends of its heavy Tamil strokes into tight spirals. The letters lean forward, a nod to the mischief in the name குறும்பு. This single bold face includes Tamil numerals but no Latin alphabet.

@@ -1,0 +1,382 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Involta",
+	"family": "Involta Volki",
+	"languages": [
+		"abq_Cyrl",
+		"aii_Latn",
+		"ain_Latn",
+		"amc_Latn",
+		"ami_Latn",
+		"amr_Latn",
+		"arp_Latn",
+		"art_Latn",
+		"asa_Latn",
+		"awo_Latn",
+		"bbc_Latn",
+		"bbp_Latn",
+		"bcq_Latn",
+		"bej_Latn",
+		"bem_Latn",
+		"bew_Latn",
+		"bez_Latn",
+		"bg_Cyrl",
+		"bi_Latn",
+		"bik_Latn",
+		"bjn_Latn",
+		"bng_Latn",
+		"brx_Latn",
+		"bsj_Latn",
+		"bto_Latn",
+		"bus_Latn",
+		"cbu_Latn",
+		"ceb_Latn",
+		"cfa_Latn",
+		"cgg_Latn",
+		"cjk_Latn",
+		"cnh_Latn",
+		"cni_Latn",
+		"cof_Latn",
+		"cot_Latn",
+		"crh_Cyrl",
+		"crs_Latn",
+		"ctd_Latn",
+		"cwe_Latn",
+		"cyo_Latn",
+		"dav_Latn",
+		"dri_Latn",
+		"dtp_Latn",
+		"dug_Latn",
+		"duu_Latn",
+		"dwr_Latn",
+		"en_Latn",
+		"fbl_Latn",
+		"fj_Latn",
+		"flr_Latn",
+		"gah_Latn",
+		"gil_Latn",
+		"giw_Latn",
+		"gmh_Latn",
+		"gmv_Latn",
+		"gof_Latn",
+		"guz_Latn",
+		"gwd_Latn",
+		"gyi_Latn",
+		"hdy_Latn",
+		"hea_Latn",
+		"hil_Latn",
+		"hlt_Latn",
+		"hmn_Latn",
+		"hms_Latn",
+		"hni_Latn",
+		"hnj_Latn",
+		"hus_Latn",
+		"ia_Latn",
+		"id_Latn",
+		"io_Latn",
+		"jam_Latn",
+		"jbo_Latn",
+		"jmc_Latn",
+		"kad_Latn",
+		"kck_Latn",
+		"kdc_Latn",
+		"kde_Latn",
+		"kek_Latn",
+		"kg_Latn",
+		"kj_Latn",
+		"kln_Latn",
+		"koo_Latn",
+		"kqn_Latn",
+		"ksb_Latn",
+		"ktu_Latn",
+		"kum_Cyrl",
+		"kw_Latn",
+		"la_Latn",
+		"lad_Latn",
+		"lfn_Cyrl",
+		"lfn_Latn",
+		"lln_Latn",
+		"lot_Latn",
+		"lua_Latn",
+		"lue_Latn",
+		"luo_Latn",
+		"luy_Latn",
+		"mdf_Cyrl",
+		"mfe_Latn",
+		"mgh_Latn",
+		"min_Latn",
+		"mrw_Latn",
+		"mui_Latn",
+		"mxc_Latn",
+		"mxi_Latn",
+		"myv_Cyrl",
+		"myx_Latn",
+		"mzi_Latn",
+		"nat_Latn",
+		"nba_Latn",
+		"nd_Latn",
+		"ndc_Latn",
+		"ndj_Latn",
+		"ng_Latn",
+		"ngl_Latn",
+		"ngp_Latn",
+		"nnq_Latn",
+		"nog_Cyrl",
+		"nov_Latn",
+		"nr_Latn",
+		"nrb_Latn",
+		"nui_Latn",
+		"nup_Latn",
+		"nyn_Latn",
+		"nyo_Latn",
+		"oki_Latn",
+		"om_Latn",
+		"owl_Latn",
+		"pam_Latn",
+		"pck_Latn",
+		"piu_Latn",
+		"pko_Latn",
+		"pon_Latn",
+		"poy_Latn",
+		"ppl_Latn",
+		"pro_Latn",
+		"quc_Latn",
+		"quh_Latn",
+		"quy_Latn",
+		"quz_Latn",
+		"qvc_Latn",
+		"qvn_Latn",
+		"qxn_Latn",
+		"qxu_Latn",
+		"ray_Latn",
+		"rel_Latn",
+		"rn_Latn",
+		"rof_Latn",
+		"ru_Cyrl",
+		"ruf_Latn",
+		"rw_Latn",
+		"rwk_Latn",
+		"saq_Latn",
+		"sas_Latn",
+		"sbp_Latn",
+		"sco_Latn",
+		"sga_Latn",
+		"shp_Latn",
+		"shu_Latn",
+		"sid_Latn",
+		"sn_Latn",
+		"so_Latn",
+		"ss_Latn",
+		"sw_Latn",
+		"swc_Latn",
+		"sxb_Latn",
+		"tiw_Latn",
+		"tjs_Latn",
+		"tke_Latn",
+		"tlh_Latn",
+		"tlj_Latn",
+		"toi_Latn",
+		"top_Latn",
+		"tpi_Latn",
+		"ts_Latn",
+		"tsb_Latn",
+		"ttj_Latn",
+		"tul_Latn",
+		"tzh_Latn",
+		"tzo_Latn",
+		"vid_Latn",
+		"vun_Latn",
+		"wal_Latn",
+		"wbp_Latn",
+		"xh_Latn",
+		"xog_Latn",
+		"yko_Latn",
+		"za_Latn",
+		"zam_Latn",
+		"zay_Latn",
+		"zdj_Latn",
+		"ziw_Latn",
+		"zlm_Latn",
+		"zne_Latn",
+		"zu_Latn"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2026, Involta",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/Involta/volki/d50658726a711235d903dae3eb814723521b7a55/OFL.txt"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://github.com/Involta/volki",
+		"revision": "d50658726a711235d903dae3eb814723521b7a55"
+	},
+	"provenance": {
+		"directory": "sources/involta-volki",
+		"repository": "fontsource/font-files",
+		"revision": "0e725fc6cb4d6a39296212a681475d5ff780257f",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 199,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 214,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A3, U+00A5, U+00A9, U+00AB, U+00AE, U+00B0-00B1, U+00BB, U+00D7, U+00F7, U+0401, U+0410-044F, U+0451, U+2009, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+202F-2030, U+20AC, U+20B9-20BA, U+20BD, U+20BF, U+2116, U+2122, U+2190-2193, U+221E, U+2248, U+2260, U+2264-2265",
+				"weight": 700
+			},
+			"path": "sources/involta-volki/files/InvoltaVolki-Bold.ttf",
+			"sha256": "14c6fdbcb1d95d6ffca3cbb387f4eec52bdb0b487240411f394bc56a45c26d84",
+			"size": 46132,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 199,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 214,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A3, U+00A5, U+00A9, U+00AB, U+00AE, U+00B0-00B1, U+00BB, U+00D7, U+00F7, U+0401, U+0410-044F, U+0451, U+2009, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+202F-2030, U+20AC, U+20B9-20BA, U+20BD, U+20BF, U+2116, U+2122, U+2190-2193, U+221E, U+2248, U+2260, U+2264-2265",
+				"weight": 800
+			},
+			"path": "sources/involta-volki/files/InvoltaVolki-ExtraBold.ttf",
+			"sha256": "a4db5597b1b949c3092b946e799d7fd7d7046529737d79dbaa9bb2d78a7afcdd",
+			"size": 46284,
+			"variant": {
+				"style": "normal",
+				"weight": 800
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 199,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 214,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A3, U+00A5, U+00A9, U+00AB, U+00AE, U+00B0-00B1, U+00BB, U+00D7, U+00F7, U+0401, U+0410-044F, U+0451, U+2009, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+202F-2030, U+20AC, U+20B9-20BA, U+20BD, U+20BF, U+2116, U+2122, U+2190-2193, U+221E, U+2248, U+2260, U+2264-2265",
+				"weight": 300
+			},
+			"path": "sources/involta-volki/files/InvoltaVolki-Light.ttf",
+			"sha256": "40e35a96589f00b3c15bd68615a9f7215231824fdce4149d633b053cc698ee30",
+			"size": 45472,
+			"variant": {
+				"style": "normal",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 199,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 214,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A3, U+00A5, U+00A9, U+00AB, U+00AE, U+00B0-00B1, U+00BB, U+00D7, U+00F7, U+0401, U+0410-044F, U+0451, U+2009, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+202F-2030, U+20AC, U+20B9-20BA, U+20BD, U+20BF, U+2116, U+2122, U+2190-2193, U+221E, U+2248, U+2260, U+2264-2265",
+				"weight": 500
+			},
+			"path": "sources/involta-volki/files/InvoltaVolki-Medium.ttf",
+			"sha256": "5d99bebe6d074ac02d293b6c7292c5bfb1a5f6d85b21eed974cd95df2af12ca5",
+			"size": 45816,
+			"variant": {
+				"style": "normal",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 199,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 214,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A3, U+00A5, U+00A9, U+00AB, U+00AE, U+00B0-00B1, U+00BB, U+00D7, U+00F7, U+0401, U+0410-044F, U+0451, U+2009, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+202F-2030, U+20AC, U+20B9-20BA, U+20BD, U+20BF, U+2116, U+2122, U+2190-2193, U+221E, U+2248, U+2260, U+2264-2265",
+				"weight": 400
+			},
+			"path": "sources/involta-volki/files/InvoltaVolki-Regular.ttf",
+			"sha256": "e1894efc78df4b351aba2045b3674054938db3a32f731cb6e2ec83aaa22344fa",
+			"size": 45348,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 199,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 214,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-005F, U+0061-007E, U+00A0, U+00A2-00A3, U+00A5, U+00A9, U+00AB, U+00AE, U+00B0-00B1, U+00BB, U+00D7, U+00F7, U+0401, U+0410-044F, U+0451, U+2009, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+202F-2030, U+20AC, U+20B9-20BA, U+20BD, U+20BF, U+2116, U+2122, U+2190-2193, U+221E, U+2248, U+2260, U+2264-2265",
+				"weight": 600
+			},
+			"path": "sources/involta-volki/files/InvoltaVolki-SemiBold.ttf",
+			"sha256": "01a621a3c8c74b7f9b5062e9584dece51f2ef83ad0ae02b5825785232c7bcf37",
+			"size": 46180,
+			"variant": {
+				"style": "normal",
+				"weight": 600
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

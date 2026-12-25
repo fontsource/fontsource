@@ -1,0 +1,1 @@
+Danial Keshani adapted Markazi Text for Persian, Arabic and Sorani Kurdish headlines. In Javidnam the dot of ن sits inside a wider bowl, and the top stroke of ک flows into the leg in one curve. The Latin letters and figures come from Inter.

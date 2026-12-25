@@ -1,0 +1,1 @@
+Davide Piscitelli built Maschine from modular strokes that fit a fixed grid. Unexpected openings and inverted shapes give the letters a mechanical rhythm, especially in short titles where each form has room to stand out.

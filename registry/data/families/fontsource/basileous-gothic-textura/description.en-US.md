@@ -1,0 +1,1 @@
+Basileous Gothic Textura takes its angles from the cut of a broad pen. Deep diagonal cuts at the upper left and lower right contrast with sharp corners on the opposite sides, and diamonds take the place of round dots.

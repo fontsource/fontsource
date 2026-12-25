@@ -1,0 +1,1 @@
+Tharique Azeez drew RiseStarHand with tall, narrow ascenders and wide loops. The long crossbar of the capital H rises to the right, giving the lettering a slight tilt even where the stems stand upright.

@@ -1,0 +1,1 @@
+Inrond adds a roundness axis to Inter. The ends of strokes soften as the setting increases, without changing the advance widths of the letters. Upright and italic styles also retain separate controls for weight and optical size.

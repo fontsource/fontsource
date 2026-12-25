@@ -1,0 +1,1 @@
+Microma JP pairs Michroma’s wide Latin letters with hiragana and katakana adapted from M PLUS 2. John Morris adjusted the spacing, stroke endings and voicing marks to bring the two scripts together. Both weights include small kana for Ainu but no kanji.

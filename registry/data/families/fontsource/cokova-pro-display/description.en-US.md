@@ -1,0 +1,1 @@
+Gökhan Çokova drew Cokova Pro Display for titles, contrasting fine tapered strokes with broad shapes and triangular details. Lowercase input also produces capitals, with language-specific forms for dotted and dotless i in Turkish.

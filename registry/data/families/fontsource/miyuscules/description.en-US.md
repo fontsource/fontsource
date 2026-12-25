@@ -1,0 +1,1 @@
+How little of a letter has to remain for a reader to recognize it? Carolina Short explored that question at the University of Buenos Aires in the early 1990s. Miyuscules cuts white shapes out of black rectangles to suggest the 26 Latin capitals. The only other characters are a space and a tilde.

@@ -1,0 +1,1 @@
+Yafta takes its name from the Egyptian Arabic word for a shop sign. A round marker gives the Arabic and Latin letters their thick strokes. The Arabic letters lean into one another, with a single sweeping ribbon for lam-alef.

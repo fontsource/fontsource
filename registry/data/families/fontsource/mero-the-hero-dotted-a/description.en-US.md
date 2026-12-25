@@ -1,0 +1,1 @@
+Mero The Hero Dotted A marks the centre of each handwritten stroke with small round dots. The wide gaps give pupils room to draw the line between them while following the letter shapes of Marwa Said’s original alphabet.

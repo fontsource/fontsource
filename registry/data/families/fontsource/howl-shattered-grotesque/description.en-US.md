@@ -1,0 +1,1 @@
+Howl Shattered Grotesque breaks the strokes of Frex Sans GB into jagged fragments. The cuts run through the Chinese characters as well as the Latin letters, giving a bilingual headline the look of cracked glass.

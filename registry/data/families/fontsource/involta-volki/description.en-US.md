@@ -1,0 +1,1 @@
+Involta Volki is an interface typeface for English and Russian. Its six upright weights run from Light to ExtraBold, with a compact character set covering basic Latin and the Russian alphabet, including Ё and ё.

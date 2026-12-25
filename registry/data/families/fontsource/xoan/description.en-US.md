@@ -1,0 +1,1 @@
+Xoan brings the contrast of a broad pen to Vietnamese school handwriting. Thick downstrokes and fine connecting strokes appear within each letter, while the space between letters leaves their individual shapes clear.

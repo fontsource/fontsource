@@ -1,0 +1,1 @@
+Jab Bonstein traced Molander from a single sheet of Thomas Molander’s handwriting. Evening out the weight of the pen strokes kept the shapes of the individual letters intact while making them easier to set together.

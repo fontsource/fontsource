@@ -1,0 +1,1 @@
+Marwa Said drew Mero The Hero for classroom worksheets. The lowercase f has a compact, rounded hook and a straight crossbar, while the t reaches the height of the ascenders. The family includes a heavier bold and a gently slanted italic.

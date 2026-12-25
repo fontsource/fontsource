@@ -1,0 +1,1 @@
+NT Somic keeps its geometric forms simple enough for small credits and longer passages. Its weight axis runs from Regular to Bold, giving headlines a heavier version of the same Latin and Cyrillic lettering.

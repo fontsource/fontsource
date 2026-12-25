@@ -1,0 +1,1 @@
+Raidynas Pixel fits its capitals and numerals into a five-by-seven grid while leaving space above the capitals for accents. It includes the Lithuanian, Latvian and Estonian alphabets, from ė and ģ to õ.

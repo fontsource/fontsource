@@ -1,0 +1,1 @@
+The six letters of CLOSED came straight from a photograph of Colin’s cardboard sign. Colin and Ryan drew the rest of the alphabet to match the narrow marker strokes and shaky edges, using smaller capitals for lowercase letters.

@@ -1,0 +1,1 @@
+Sagitta builds its letters from straight lines and circular arcs of a single radius. A quarter turn, a semicircle or a full circle all keep the same stroke width, giving the alphabet the look of a continuous pen line.

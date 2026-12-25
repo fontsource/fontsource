@@ -1,0 +1,1 @@
+Ærin Gray designed Ornith Sans for teaching materials where prose and musical notation appear together. The Latin and Greek alphabets share a family with flat, natural and sharp signs, in upright and italic styles from Thin to Black.

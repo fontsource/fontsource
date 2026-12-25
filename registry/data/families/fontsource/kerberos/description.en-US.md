@@ -1,0 +1,1 @@
+Kerberos is a reading face in the Kis–Janson tradition, drawn from Alegreya and Crimson Pro. Its optical sizes range from sturdy caption lettering to fine, bracketed serifs at display sizes. Separate grade and x-height controls let readers adjust contrast and lowercase height without changing line breaks.

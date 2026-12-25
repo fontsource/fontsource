@@ -1,0 +1,1 @@
+Jacob Perez expanded the Latin character set of Atkinson Hyperlegible and adjusted the spacing between letter pairs. Lexica Ultralegible keeps the distinct shapes of easily confused characters such as capital O and zero to help readers with low vision.

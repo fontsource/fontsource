@@ -1,0 +1,1 @@
+Kagami Aso opened the enclosed spaces of Zen Kaku Gothic New so the centres of letters and kanji stay attached when cut as stencils. In Latin capitals such as B, D and P the openings sit on the curved side, leaving the straight stem intact.

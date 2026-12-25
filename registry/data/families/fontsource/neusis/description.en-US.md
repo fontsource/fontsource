@@ -1,0 +1,1 @@
+Wade Hunter drew Neusis with a ruler and compass using the angles of a nine-sided figure. At small optical sizes the thin strokes strengthen and the upright capitals come closer in weight to the lowercase.

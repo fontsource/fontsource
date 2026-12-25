@@ -1,0 +1,1 @@
+Éléonore Fines took the grid of the ÉSAD Orléans building as the starting point for Façade. A contrast axis changes how the weight is distributed across the letters, moving away from the regular pattern of the windows.

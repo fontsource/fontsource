@@ -1,0 +1,1 @@
+Each character in Neun began as a single coloured-pencil drawing by a nine-year-old. The scanned outlines retain the small irregularities of the original pencil marks, especially visible at headline sizes.

@@ -1,0 +1,1 @@
+Octaeve Grotesk A began with a single weight of Inter. Octaeve redrew the letters to bring back some of the irregularity of early grotesques, then extended the design from Light to ExtraBlack with matching italics.

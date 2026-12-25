@@ -1,0 +1,1 @@
+Grigoriy Semenenkov redrew the Latin alphabet of Crystal Kluge’s Fredericka the Great and added Cyrillic. In Lisa la Grande, repeated letters and digits cycle through three patterns of pencil hatching without changing width.

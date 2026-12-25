@@ -1,0 +1,1 @@
+Qyrandar softens the corners where straight strokes meet in Montserrat. The rounding grows more pronounced as the strokes thicken from Thin to Black. Both the upright and italic alphabets include the Cyrillic letters used in Kazakh.

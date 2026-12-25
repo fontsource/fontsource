@@ -1,0 +1,1 @@
+Icecube1225 designed HeptaMythia for a school puzzle about English speech sounds. A small set of Latin keys encodes the phonetic symbols. Letter sequences form ligatures, and marks can attach to individual parts of a combined glyph. The font is intended for this notation rather than ordinary Latin text.

@@ -1,0 +1,1 @@
+Eleko takes its spirals and sweeping strokes from marks painted on cloth, walls and skin in southern Nigeria. Each letter follows the movement of a brush, widening as it turns and thinning as it runs.

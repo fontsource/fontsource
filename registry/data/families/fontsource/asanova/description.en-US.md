@@ -1,0 +1,1 @@
+Asanova extends the rounded strokes of NASA’s 1975 wordmark to a full Latin alphabet, hiragana and katakana. Lowercase Latin input produces capitals, making both weights useful for short labels and horizontal titles.

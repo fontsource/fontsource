@@ -1,0 +1,1 @@
+Fluvent Sans Serif leaves a little extra space between straight stems while bringing letters such as f and r closer to their neighbours. A broad foot anchors the numeral 1, even in its raised and lowered forms.

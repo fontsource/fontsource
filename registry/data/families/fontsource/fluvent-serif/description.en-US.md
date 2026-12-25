@@ -1,0 +1,1 @@
+LubrieDev strengthened the fine strokes and joins of Fluvent Serif for small text. The digits have extra room on either side, and the zero rests on a flat base. Its mathematical symbols include double-struck letters for number sets.

@@ -1,0 +1,1 @@
+Coddy Round softens the outer corners of Audiowide to match the Coddy wordmark. The designers built new Cyrillic letters from the same curved strokes and extended the design from Regular to ExtraBold.

@@ -1,0 +1,1 @@
+Fawzar Thendral draws Tamil letters with tall ascenders and lower curves that taper to a fine point. A diamond-shaped pulli echoes the angled stroke endings. The font is intended for signs and titles and does not include a Latin alphabet.

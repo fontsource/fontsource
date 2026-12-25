@@ -1,0 +1,1 @@
+Simon Doba adjusted the horizontal proportions of Geist for Zutat Sans, then reworked the spacing between letter pairs to fit the new widths. Four upright weights cover small interface labels and heavier headings.

@@ -1,0 +1,1 @@
+Elijah Panique reworked the proportions of Inter for Draft Grotesk. Its optical size axis moves from a generously spaced design for interface text to a tighter cut for headlines, across seven weights from Light to Black.

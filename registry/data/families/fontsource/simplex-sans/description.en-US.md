@@ -1,0 +1,1 @@
+Markus Popp began drawing Simplex Sans in the early 1990s, digitized it in 1998 and revisited it in 2025. Its modular grid recalls lettering drawn with a ruler and compass, with circular arcs meeting straight strokes.

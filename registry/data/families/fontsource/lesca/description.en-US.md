@@ -1,0 +1,1 @@
+Maxim Vinogradov softened the geometric construction of Lesca by rounding the stroke endings and easing the corners. The same treatment carries through the upright and italic letters in four weights from Light to Bold.

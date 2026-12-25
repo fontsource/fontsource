@@ -1,0 +1,1 @@
+Davide Piscitelli took the grid of a dot-matrix printer as the starting point for Tecnica A. This edition uses the five-by-five grid of the 55 cut, with broad, blocky letters for large labels and headings.

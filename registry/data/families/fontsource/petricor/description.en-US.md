@@ -1,0 +1,1 @@
+Mário Lúcio turned his everyday handwriting into two related alphabets. Petricor keeps its lowercase letters separate, like hand printing, and shares its capitals and numerals with the cursive Petricor Caligrafia.

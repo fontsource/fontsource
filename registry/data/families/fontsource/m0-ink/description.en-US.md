@@ -1,0 +1,1 @@
+M0 Ink takes its angles from the m0 logotypes. Horizontal, vertical and diagonal strokes meet in square corners or end in 45-degree cuts. The same construction carries across Latin and Cyrillic in Regular and Bold.
