@@ -1,8 +1,8 @@
 # Publish font packages
 
-`@fontsource-utils/publish` is a private workspace. Each run checks out Fontsource
-main once to select the publisher, [packager](../packager/README.md) and
-[registry](../../registry/README.md). The publish job uses that same commit. The workspace version is not an npm release. New packages go to
+`@fontsource-utils/publish` is a private workspace. Each run pins one Fontsource
+commit for the publisher, [packager](../packager/README.md) and
+[registry](../../registry/README.md). The workspace version is not an npm release. New packages go to
 `fonts/<provider>/<static|variable>/<id>`. List legacy roots and exclusions in
 `font-publish.json` until migration is complete.
 
@@ -36,11 +36,16 @@ Use the [CLI](../cli/README.md) for custom local builds.
 ## Automatic publication
 
 [Catalog Update](../../registry/README.md#publish-font-packages) notifies
-fontsource/font-files of the promoted revision. Its prepare job checks
+fontsource/font-files of the promoted revision. An isolated tooling job bundles
+the release commands from Fontsource main without reading the font inputs.
+The prepare job uses that exact tooling commit. It checks
 the live snapshot, skips confirmed hashes and exclusions, and seals all changes
 in one release. It packs 24 families at a time to bound temporary storage.
 
-The publish job takes the artifact ID and both digests from its own prepare job.
+The publish job downloads the commands by artifact ID from the tooling job and
+takes the package artifact ID and both digests from its own prepare job.
+Neither publication nor confirmation installs dependencies. Only publication
+has npm credentials; only confirmation can push to GitHub.
 The selection binds inputs, contents and versions. The release digest also
 binds each archive's SHA-512. Neither digest taken from an arbitrary download
 establishes provenance. Historical channel-bearing manifests are audit-only.
@@ -54,7 +59,7 @@ The receipt lists verified packages and failures for the next run to reconcile.
 
 ## Recording confirmed packages
 
-The publisher checks the baseline, receipt, sealed archives, npm `latest` and
+A fresh confirmation job checks the baseline, receipt, sealed archives, npm `latest` and
 exact API output before replacing package files and updating both indexes.
 The [font-files verifier](https://github.com/fontsource/font-files/blob/main/scripts/verify.ts)
 checks committed text and inventories in place without downloading fonts.

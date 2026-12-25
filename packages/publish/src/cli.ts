@@ -1,6 +1,5 @@
-import { publishRelease } from './publish.ts';
+import { publishJob } from './publish.ts';
 import { prepareRelease } from './release.ts';
-import { jobRelease } from './tarball.ts';
 
 export async function publish(args: string[]) {
 	if (args.length === 1 && args[0] === '--dry-run') {
@@ -10,8 +9,7 @@ export async function publish(args: string[]) {
 	if (args.length) {
 		throw new Error('Usage: pnpm fonts:publish [--dry-run]');
 	}
-	const run = jobRelease();
-	await publishRelease(run.release, run);
+	await publishJob();
 }
 
 if (import.meta.main) {

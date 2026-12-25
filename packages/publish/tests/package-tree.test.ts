@@ -20,9 +20,10 @@ import {
 import { expect, it, onTestFinished, vi } from 'vitest';
 
 import { loadBaseline } from '../src/baseline.ts';
+import { packageTree } from '../src/confirm.ts';
 import { stagePreviews } from '../src/dry-run.ts';
-import { packageTree } from '../src/package-tree.ts';
 import { prepareRelease } from '../src/release.ts';
+import { stagePackages } from '../src/stage.ts';
 import { verifyCheckout } from '../src/verify.ts';
 
 // Use a small real variable font with the named and sliced layout of CJK families.
@@ -180,6 +181,14 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	await expect(confirmTree()).rejects.toThrow('Invalid publication receipt');
 	await writeJson(report, { ...receipt, verified: [entries[1].name] });
 	await expect(confirmTree()).rejects.toThrow('Invalid publication receipt');
+	await writeJson(report, {
+		releaseDigest,
+		verified: [],
+		failed: entries.map(({ name }) => ({ name, message: 'Not visible' })),
+	});
+	await expect(confirmTree()).rejects.toThrow(
+		'No packages verified on npm (2 unconfirmed)',
+	);
 	await writeJson(report, receipt);
 	await expect(
 		packageTree(repository, overlay, {
@@ -220,10 +229,8 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	});
 	await expect(confirmTree()).rejects.toThrow('No confirmed packages to stage');
 	apiReady = true;
-	expect(await confirmTree()).toMatchObject({
-		partial: true,
-		replaced: 'fonts/variable/recursive\nfonts/google/variable/recursive',
-	});
+	const changes = await confirmTree();
+	expect(changes.partial).toBe(true);
 	expect(await readJson(join(overlay, published))).toEqual({
 		...baseline,
 		recursive: { static: '5.2.0', variable: '6.0.0' },
@@ -246,27 +253,51 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 		...baseline,
 		recursive: { static: '6.0.0', variable: '6.0.0' },
 	});
-	await rm(join(repository, 'fonts/variable/recursive'), { recursive: true });
-	await cp(overlay, repository, { recursive: true });
+
+	// A checkout containing only descriptors must still replace the full Git tree.
+	const git = (...args: string[]) =>
+		execFileSync('git', args, { cwd: repository, encoding: 'utf8' });
+	const obsolete = 'fonts/variable/recursive/obsolete.css';
+	await writeFile(join(repository, obsolete), 'old');
+	git('init', '-q');
+	git('add', '.');
+	git(
+		'-c',
+		'user.name=test',
+		'-c',
+		'user.email=test@example.org',
+		'commit',
+		'-qm',
+		'baseline',
+	);
+	git(
+		'sparse-checkout',
+		'set',
+		'--no-cone',
+		'/font-publish.json',
+		'/FONTLIST.json',
+		'/metadata/',
+		'/fonts/*/*/package.json',
+		'/fonts/*/*/*/package.json',
+	);
+	await stagePackages(repository, overlay, changes.replaced, [
+		...changes.targets,
+		'FONTLIST.json',
+		published,
+	]);
+	const index = git('ls-files').split('\n');
+	expect(index).toContain('fonts/google/variable/recursive/index.css');
+	expect(index).not.toContain(obsolete);
+	expect(index).toContain('fonts/other/recursive/package.json');
+	expect(JSON.parse(git('show', `:${published}`)).recursive).toEqual({
+		static: '5.2.0',
+		variable: '6.0.0',
+	});
+	git('sparse-checkout', 'disable');
 	await verifyCheckout(repository);
 
 	// A subsequent dry run can remove the static preview but must not overwrite
 	// the confirmed variable edition, even when a new version is ready.
-	execFileSync('git', ['init', '-q'], { cwd: repository });
-	execFileSync('git', ['add', '.'], { cwd: repository });
-	execFileSync(
-		'git',
-		[
-			'-c',
-			'user.name=test',
-			'-c',
-			'user.email=test@example.org',
-			'commit',
-			'-qm',
-			'baseline',
-		],
-		{ cwd: repository },
-	);
 	await writeFile(join(variable, 'index.css'), 'new version');
 	const base = await loadBaseline(repository);
 	await stagePreviews(repository, out, {

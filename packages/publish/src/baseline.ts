@@ -181,8 +181,7 @@ export async function loadBaseline(repository: string) {
 						edition?.preview && edition.destination,
 					];
 				})
-				.filter(Boolean)
-				.join('\n');
+				.filter((path) => typeof path === 'string');
 		},
 		published,
 		exclude: new Set(config.exclude),

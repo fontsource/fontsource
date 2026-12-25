@@ -25,7 +25,7 @@
 			"entry": ["src/index.{ts,tsx}", "tests/**/*.test.ts"]
 		},
 		"packages/publish": {
-			// Package verification, hosted dry run and confirmed publication.
+			// Package verification and the previous font-files confirmation adapter.
 			"entry": ["src/verify.ts", "src/package-tree.ts"]
 		},
 		"packages/scss": {
