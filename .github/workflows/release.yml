@@ -34,7 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$TAG" =~ ^(api|cli|core|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$TAG" =~ ^(cli|core|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft,tagName |
             jq -e --arg tag "$TAG" '.isDraft == false and .tagName == $tag'
           echo "PACKAGE=packages/${TAG%-v*}" >> "$GITHUB_ENV"

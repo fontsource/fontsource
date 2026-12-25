@@ -1,5 +1,4 @@
 {
-	"packages/api": "0.1.0",
 	"packages/cli": "0.11.0",
 	"packages/core": "0.9.0",
 	"packages/scss": "0.4.0"

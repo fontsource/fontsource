@@ -83,7 +83,7 @@ More details can be found in the [README.md](https://github.com/fontsource/fonts
 
 ## Package Releases
 
-Release Please maintains one release PR for the public packages under `packages/`. Use Conventional Commit titles: `fix` for patches, `feat` for features and `!` for breaking changes. Each package has its own version and changelog.
+Release Please maintains one release PR for CLI, Core and SCSS. The API SDK is private to the workspace. Use Conventional Commit titles: `fix` for patches, `feat` for features and `!` for breaking changes. Each package has its own version and changelog.
 
 Merge the release PR to publish. After CI passes on `main`, Release Please creates a GitHub release and tag for each updated package (for example, `core-v0.8.0`). The same CI run verifies each new tag against the tested commit and publishes the matching package to npm. Core publishes before the CLI. If publication fails, check npm first, then rerun only the failed jobs in that CI run.
 
