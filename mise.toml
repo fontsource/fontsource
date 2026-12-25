@@ -27,7 +27,7 @@ run = "pnpm --filter website dev"
 
 [tasks.build-storybook]
 description = "Build the website component catalog"
-run = "pnpm --filter website build-storybook"
+run = "pnpm build:storybook"
 
 [tasks.lint-workflows]
 description = "Lint workflows with Arbitre and ShellCheck"

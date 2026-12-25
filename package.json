@@ -8,6 +8,7 @@
 	"scripts": {
 		"fonts:publish": "node packages/publish/src/cli.ts",
 		"build": "pnpm --workspace-concurrency=1 --recursive --if-present run build",
+		"build:storybook": "pnpm --filter website build-storybook",
 		"build:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --if-present run build",
 		"check": "biome check --error-on-warnings .",
 		"ci": "mise run check",
