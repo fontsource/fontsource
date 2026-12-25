@@ -154,7 +154,7 @@ export async function prepareRelease(
 			},
 			expectedRevision ? undefined : join(root, 'generated'),
 		);
-		return { ...verified, selection };
+		return { ...verified, selection, base };
 	});
 	console.log(
 		`Verified ${result.changed.length} packages. Release SHA-256: ${result.releaseDigest}`,

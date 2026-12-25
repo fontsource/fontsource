@@ -14,7 +14,7 @@ import { PublishedPackagesSchema } from '@fontsource-utils/registry/published-pa
 import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
 
-import { loadBaseline } from './baseline.ts';
+import { loadBaseline, packagePaths } from './baseline.ts';
 import { npmPackage } from './publish.ts';
 import {
 	type Candidate,
@@ -158,7 +158,7 @@ async function confirmTree(
 		if (destination !== base.destination(id, kind, output.metadata.provider)) {
 			throw new Error(`Unexpected destination for ${name}`);
 		}
-		for (const path of [destination, `metadata/artifacts/${kind}/${id}.json`]) {
+		for (const path of packagePaths(entry)) {
 			await mkdir(dirname(join(out, path)), { recursive: true });
 			await rename(join(sealed, path), join(out, path));
 		}
@@ -207,10 +207,7 @@ if (import.meta.main) {
 		join(RUNNER_TEMP, 'confirmed'),
 		jobRelease(),
 	);
-	const targets = verified.flatMap(({ destination, kind, id }) => [
-		destination,
-		`metadata/artifacts/${kind}/${id}.json`,
-	]);
+	const targets = verified.flatMap(packagePaths);
 	await writeFile(join(RUNNER_TEMP, 'targets'), `${targets.join('\n')}\n`);
 	await writeFile(join(RUNNER_TEMP, 'replaced'), replaced);
 	await appendFile(GITHUB_OUTPUT, `partial=${partial}\n`);
