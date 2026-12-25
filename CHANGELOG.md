@@ -10,6 +10,16 @@ These occur when an automatic update is pushed from a source, such as Google, or
 
 These will always contain changes from Fontsource's end.
 
+# 6.x Release
+
+## 6.0.0
+
+Fontsource now builds webfonts from source, fixing over 20+ long-standing GitHub issues related to character coverage, language subsets, and variable font axes. Huge shoutout to [**@valadaptive**](https://github.com/valadaptive) for creating [Glypht](https://github.com/valadaptive/glypht) that helped us achieve this landmark goal!
+
+Additionally, as a breaking change, NPM packages have dropped WOFF binary support. The NPM packages now only ship WOFF2 binaries, cutting package sizes in half. WOFF2 is [baseline widely available](https://caniuse.com/#search=woff2) and it is recommended to let extremely older browsers to fallback onto system fonts for performance and security considerations.
+
+See the [v5 to v6 migration guide](website/docs/getting-started/migrate-v6.mdx).
+
 # 5.x Release
 
 ## 5.3.x

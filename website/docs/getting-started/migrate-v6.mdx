@@ -1,0 +1,26 @@
+---
+title: Migrating to V6
+description: Migrate Fontsource projects to from v5 to v6.
+---
+
+# Migration Guide V6
+
+Fontsource now builds webfonts from source, fixing over 20+ long-standing GitHub issues related to character coverage, language subsets, and variable font axes. Huge shoutout to [**@valadaptive**](https://github.com/valadaptive) for creating [Glypht](https://github.com/valadaptive/glypht) that helped us achieve this landmark goal!
+
+If you are importing Fontsource stylesheets, you can usually keep your existing imports. Please review the following breaking changes and apply the necessary updates.
+
+## Breaking Changes
+
+### Removal of WOFF Support
+
+Fontsource previously included both WOFF and WOFF2 files in each package. As WOFF2 is [supported by all modern browsers](https://caniuse.com/#search=woff2), we have removed the WOFF files in this version to reduce the size of each package. It is recommended to let extremely old browsers to fallback onto system fonts instead for performance and security considerations.
+
+If you were referencing the `.woff` files directly, you will need to update your code to use the corresponding `.woff2` files instead.
+
+### Sass Integration
+
+If you are using the Fontsource Sass mixins, please update `@fontsource-utils/scss` to version `0.4.0` or later. This version supports both V5 and V6 font packages.
+
+### Font Metadata
+
+The `metadata.json` and `unicode.json` files are no longer included in V6 font packages. If you were using these files, please refer to the [Fontsource API](/docs/api/font-id) to retrieve the metadata for your package.
