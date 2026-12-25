@@ -1,11 +1,18 @@
-import { spawnSync } from 'node:child_process';
-import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdtempDisposable, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import timers from 'node:timers/promises';
 
 import { json } from '@fontsource-utils/packager';
-import { fetchRegistryInput } from '@fontsource-utils/registry/client';
+import { forEachConcurrent } from '@fontsource-utils/packager/storage';
+import {
+	fetchRegistryInput,
+	npmCooldown,
+	npmOrigin,
+} from '@fontsource-utils/registry/client';
+import { compareStrings } from '@fontsource-utils/registry/content';
+import { compareVersions } from 'compare-versions';
+import { type Output, x } from 'tinyexec';
 import { z } from 'zod';
 
 import { PackageSchema } from './baseline.ts';
@@ -23,7 +30,7 @@ const NpmPackageSchema = PackageSchema.extend({
 // Only an explicit 404 means that an immutable version is free.
 export async function npmPackage(name: string, version: string) {
 	const response = await fetchRegistryInput(
-		new URL(`https://registry.npmjs.org/${name}/${version}`),
+		new URL(`${npmOrigin}/${name}/${version}`),
 		{ redirect: 'error' },
 	);
 	if (response.status === 404) {
@@ -44,109 +51,110 @@ export async function npmPackage(name: string, version: string) {
 	return published;
 }
 
-// PackageSchema admits only stable versions and historical -rc.N versions.
-// The candidate is always stable, so an RC at the same core is older.
-export function compareLatest(latest: string, candidate: string) {
-	const [core, rc] = latest.split('-rc.');
-	const comparison = core.localeCompare(candidate, 'en', { numeric: true });
-	return comparison || (rc === undefined ? 0 : -1);
+async function upload(archive: string) {
+	await npmCooldown.wait();
+	const args = [
+		'publish',
+		archive,
+		'--ignore-scripts',
+		'--access',
+		'public',
+		'--tag',
+		'latest',
+		'--provenance',
+		'--fetch-retries=0',
+		`--registry=${npmOrigin}/`,
+		`--@fontsource:registry=${npmOrigin}/`,
+		`--@fontsource-variable:registry=${npmOrigin}/`,
+	];
+	let result: Output;
+	try {
+		result = await x('npm', args, { nodePath: false });
+	} catch {
+		return 'spawn error';
+	}
+	if (result.exitCode === 0) {
+		return;
+	}
+	// Only retain the error code. npm diagnostics may contain credentials.
+	const code = /^npm (?:error|ERR!) code (E[A-Z0-9_]+)$/m.exec(
+		result.stderr,
+	)?.[1];
+	if (code === 'E429') {
+		// The CLI does not expose response headers.
+		npmCooldown.pause(60_000);
+	}
+	return code ?? 'unknown';
 }
 
-async function publishOne(root: string, entry: Candidate, archive: string) {
+async function publishMissing(root: string, entry: Candidate, temp: string) {
 	const { name, version } = entry;
-	let remote = await npmPackage(name, version);
-	if (!remote) {
-		// A gap in immutable versions is not permission to roll latest back.
-		const latest = await npmPackage(name, 'latest');
-		if (latest && compareLatest(latest.version, version) >= 0) {
-			throw new Error(
-				`Refusing to replace npm latest ${latest.version} with ${version}`,
-			);
-		}
-		// Never pass the mutable review path to npm. Recheck the bytes copied into our private directory.
-		await writeFile(archive, await readTarball(root, entry), { flag: 'wx' });
-		const result = spawnSync(
-			'npm',
-			[
-				'publish',
-				archive,
-				'--ignore-scripts',
-				'--access',
-				'public',
-				'--tag',
-				'latest',
-				'--provenance',
-				'--registry=https://registry.npmjs.org/',
-				'--@fontsource:registry=https://registry.npmjs.org/',
-				'--@fontsource-variable:registry=https://registry.npmjs.org/',
-			],
-			{ encoding: 'utf8' },
+	const latest = await npmPackage(name, 'latest');
+	if (latest && compareVersions(latest.version, version) >= 0) {
+		throw new Error(
+			`Refusing to replace npm latest ${latest.version} with ${version}`,
 		);
-		await rm(archive, { force: true });
-		// npm can accept the bytes even when the runner loses the acknowledgement.
-		remote = await npmPackage(name, version);
-		// An acknowledged upload may not yet be visible at the read endpoint.
-		for (const wait of [2000, 5000, 10000]) {
-			if (remote || result.status !== 0) {
-				break;
-			}
-			await delay(wait);
-			remote = await npmPackage(name, version);
+	}
+	const archive = join(temp, `${entry.kind}-${entry.id}.tgz`);
+	await writeFile(archive, await readTarball(root, entry), { flag: 'wx' });
+	const failure = await upload(archive);
+	await rm(archive, { force: true });
+
+	// Even a failed command may have published. Retry reads, never the upload.
+	for (const wait of [0, 2000, 5000, 10000]) {
+		if (wait) {
+			await timers.setTimeout(wait);
 		}
-		if (!remote) {
-			if (result.status === 0) {
-				throw new Error('Not yet visible on npm; recheck before retrying');
-			}
-			// Do not copy npm output, which can contain credentials, into the receipt.
-			const code = /^npm (?:error|ERR!) code (E[A-Z0-9_]+)$/m.exec(
-				result.stderr ?? '',
-			)?.[1];
-			throw new Error(
-				`npm publish failed (${code ?? result.status ?? 'spawn error'}); check access and provenance permissions`,
-			);
+		const remote = await npmPackage(name, version);
+		if (remote) {
+			return remote;
 		}
 	}
-	if (remote.dist?.integrity !== entry.integrity) {
-		throw new Error('Registry integrity does not match the sealed tarball');
-	}
+	throw new Error(
+		failure
+			? `npm publish failed (${failure})`
+			: 'Not yet visible on npm; recheck before retrying',
+	);
 }
 
 export async function publishRelease(root: string, seals: Seals) {
 	const { changed, releaseDigest } = await verifyRelease(root, seals);
 	await rm(join(root, 'publication.json'), { force: true });
-	const temp = await mkdtemp(join(tmpdir(), 'fontsource-publish-'));
+	await using temp = await mkdtempDisposable(
+		join(tmpdir(), 'fontsource-publish-'),
+	);
 	const verified: string[] = [];
 	const failed: { name: string; message: string }[] = [];
-	try {
-		for (const entry of changed) {
-			try {
-				await publishOne(
-					root,
-					entry,
-					join(temp, `${entry.kind}-${entry.id}.tgz`),
-				);
-			} catch (error) {
-				failed.push({
-					name: entry.name,
-					message: error instanceof Error ? error.message : String(error),
-				});
-				continue;
+	async function publish(entry: Candidate) {
+		const { name, version } = entry;
+		try {
+			const remote =
+				(await npmPackage(name, version)) ??
+				(await publishMissing(root, entry, temp.path));
+			if (remote.dist?.integrity !== entry.integrity) {
+				throw new Error('Registry integrity does not match the sealed tarball');
 			}
-			verified.push(entry.name);
-			console.log(`Verified ${entry.name}@${entry.version}`);
+			verified.push(name);
+			console.log(`Verified ${name}@${version}`);
+		} catch (error) {
+			failed.push({
+				name,
+				message: error instanceof Error ? error.message : String(error),
+			});
 		}
-		const receipt = join(root, `.publication-${crypto.randomUUID()}.json`);
-		await writeFile(receipt, json({ releaseDigest, verified, failed }), {
-			flag: 'wx',
-			flush: true,
-		});
-		await rename(receipt, join(root, 'publication.json'));
-		if (failed.length) {
-			throw new Error(
-				failed.map((row) => `${row.name}: ${row.message}`).join('\n'),
-			);
-		}
-	} finally {
-		await rm(temp, { recursive: true, force: true });
+	}
+	await forEachConcurrent(changed, publish, 8);
+	verified.sort();
+	failed.sort((a, b) => compareStrings(a.name, b.name));
+	const receipt = join(root, `.publication-${crypto.randomUUID()}.json`);
+	await writeFile(receipt, json({ releaseDigest, verified, failed }), {
+		flag: 'wx',
+		flush: true,
+	});
+	await rename(receipt, join(root, 'publication.json'));
+	if (failed.length) {
+		throw new Error(
+			failed.map((row) => `${row.name}: ${row.message}`).join('\n'),
+		);
 	}
 }

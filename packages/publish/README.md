@@ -37,19 +37,20 @@ Use the [CLI](../cli/README.md) for custom local builds.
 
 [Catalog Update](../../registry/README.md#publish-font-packages) notifies
 fontsource/font-files of the promoted revision. Its prepare job checks
-the live snapshot, skips confirmed hashes and exclusions, and seals a batch.
-It stops after the first group of 24 families that brings the batch to at
-least 240 changed packages. Standalone dry runs have no batch limit.
+the live snapshot, skips confirmed hashes and exclusions, and seals all changes
+in one release. It packs 24 families at a time to bound temporary storage.
 
 The publish job takes the artifact ID and both digests from its own prepare job.
 The selection binds inputs, contents and versions. The release digest also
 binds each archive's SHA-512. Neither digest taken from an arbitrary download
 establishes provenance. Historical channel-bearing manifests are audit-only.
 
-Each upload immediately moves npm `latest`. The publisher checks exact bytes
-before and after upload, including after a lost acknowledgement. It never
-replaces an occupied version or retags it. The receipt includes verified names
-and failures. A subsequent run reconciles unconfirmed uploads against npm.
+Up to eight uploads run concurrently. If the npm CLI reports E429, all workers
+pause new uploads for a minute. Each upload immediately moves npm `latest`.
+
+The publisher checks exact bytes before and after upload. If the acknowledgement
+is lost, it retries only reads. It never replaces or retags an occupied version.
+The receipt lists verified packages and failures for the next run to reconcile.
 
 ## Recording confirmed packages
 
@@ -59,6 +60,6 @@ The [font-files verifier](https://github.com/fontsource/font-files/blob/main/scr
 checks committed text and inventories in place without downloading fonts.
 
 Partial confirmation preserves failed scopes and their previous files. A
-successful commit triggers another catalog refresh and the next batch.
+successful commit triggers a catalog refresh. Unchanged packages are skipped.
 If no scope can be confirmed, the job fails without pushing. Check the
 receipt before retrying.

@@ -10,7 +10,10 @@ import {
 } from '@fontsource-utils/packager/storage';
 import { compareStrings } from '@fontsource-utils/registry/content';
 import { readPublishedOutput } from '@fontsource-utils/registry/published';
-import { PublishedPackagesSchema } from '@fontsource-utils/registry/published-packages';
+import {
+	hasPackageManifest,
+	PublishedPackagesSchema,
+} from '@fontsource-utils/registry/published-packages';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
 
@@ -80,7 +83,7 @@ async function updateList(
 			if (!version || changes[kind]) {
 				continue;
 			}
-			if (Number.parseInt(version, 10) < 6) {
+			if (!hasPackageManifest(version)) {
 				legacy ??= z
 					.record(IdSchema, z.object({ lastModified: z.iso.date() }))
 					.parse(await readJson(join(repository, 'metadata/fontsource.json')));

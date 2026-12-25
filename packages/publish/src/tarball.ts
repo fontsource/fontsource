@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { hash } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -25,6 +24,7 @@ import {
 } from '@fontsource-utils/registry/prepared-output';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { unpackTar } from 'modern-tar';
+import { x } from 'tinyexec';
 import { z } from 'zod';
 
 import { checkProviderPath } from './baseline.ts';
@@ -133,7 +133,7 @@ export async function pack(
 ) {
 	const target = join(root, 'tarballs', kind);
 	await mkdir(target, { recursive: true });
-	execFileSync(
+	await x(
 		'npm',
 		[
 			'pack',
@@ -144,7 +144,11 @@ export async function pack(
 			target,
 			...entries.map(({ id }) => `./${id}`),
 		],
-		{ cwd: join(built, kind) },
+		{
+			nodePath: false,
+			throwOnError: true,
+			nodeOptions: { cwd: join(built, kind) },
+		},
 	);
 	const packed: Release['scopes'] = [];
 	for (const { name, occupied, ...entry } of entries) {
@@ -223,7 +227,6 @@ async function inspect(
 		pkg.name !== entry.name ||
 		pkg.version !== entry.version ||
 		pkg.publishHash !== entry.hash ||
-		packageContentHash(files) !== entry.hash ||
 		metadata.id !== entry.id ||
 		!matchesOutput(metadata, manifest, entry.kind === 'variable') ||
 		files.size !== required.size ||
@@ -235,21 +238,28 @@ async function inspect(
 	for (const path of Object.keys(manifest.entrypoints)) {
 		assertStyleReferences(entry.name, manifest, path, textFile(path));
 	}
+	// When extracting, reuse the inventory hashes instead of hashing each font twice.
+	const fonts: Record<string, { sha256: string; size: number }> = {};
+	if (out) {
+		for (const [filename, content] of [...files].sort(([a], [b]) =>
+			compareStrings(a, b),
+		)) {
+			if (filename.startsWith('files/')) {
+				fonts[filename] = { sha256: digest(content), size: content.byteLength };
+				files.delete(filename);
+			}
+		}
+	}
+	if (packageContentHash(files, fonts) !== entry.hash) {
+		throw new Error(`Inconsistent package hash: ${entry.name}`);
+	}
 	if (!out) {
 		return;
 	}
-	const fonts: Record<string, { sha256: string; size: number }> = {};
-	const text: { filename: string; content: Uint8Array }[] = [];
-	for (const [filename, content] of [...files].sort(([a], [b]) =>
-		compareStrings(a, b),
-	)) {
-		if (filename.startsWith('files/')) {
-			fonts[filename] = { sha256: digest(content), size: content.byteLength };
-		} else {
-			text.push({ filename, content });
-		}
-	}
-	await writeAssets(join(out, entry.destination), text);
+	await writeAssets(
+		join(out, entry.destination),
+		[...files].map(([filename, content]) => ({ filename, content })),
+	);
 	await writeAssets(join(out, 'metadata/artifacts', entry.kind), [
 		{
 			filename: `${entry.id}.json`,
@@ -301,11 +311,8 @@ export async function verifyRelease(root: string, seals?: Seals, out?: string) {
 		if (row.status !== 'ready') {
 			continue;
 		}
-		if (
-			!row.destination.endsWith(`/${row.id}`) ||
-			row.version.includes('-rc.') !== (release.channel === 'rc')
-		) {
-			throw new Error(`Wrong destination or version: ${name}`);
+		if (row.version.includes('-rc.') !== (release.channel === 'rc')) {
+			throw new Error(`Wrong version: ${name}`);
 		}
 		const entry = { ...row, name };
 		const viewPath =

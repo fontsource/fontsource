@@ -28,14 +28,30 @@ export function isTransientRegistryError(error: unknown) {
 
 // A rate limit applies to the downloader, not just the file that hit it.
 const registryOrigin = 'https://api.fontsource.org';
-let resumeAt = 0;
+export const npmOrigin = 'https://registry.npmjs.org';
 
-async function waitForRegistry({ request }: { request: Request }) {
-	while (resumeAt > Date.now()) {
-		await timers.setTimeout(resumeAt - Date.now(), undefined, {
-			signal: request.signal,
-		});
-	}
+function cooldown() {
+	let resumeAt = 0;
+	return {
+		pause(ms: number) {
+			resumeAt = Math.max(resumeAt, Date.now() + ms);
+		},
+		async wait(signal?: AbortSignal) {
+			while (resumeAt > Date.now()) {
+				await timers.setTimeout(resumeAt - Date.now(), undefined, { signal });
+			}
+		},
+	};
+}
+
+export const npmCooldown = cooldown();
+const limits = new Map([
+	[registryOrigin, cooldown()],
+	[npmOrigin, npmCooldown],
+]);
+
+function waitForRegistry({ request }: { request: Request }) {
+	return limits.get(new URL(request.url).origin)?.wait(request.signal);
 }
 
 function retryAfter(response: Response) {
@@ -58,6 +74,8 @@ const registry = ky.create({
 		jitter: true,
 	},
 	hooks: {
+		beforeRequest: [waitForRegistry],
+		beforeRetry: [waitForRegistry],
 		// Retry from headers alone, without waiting for an error body.
 		afterResponse: [
 			({ request, response, retryCount, options }) => {
@@ -65,13 +83,11 @@ const registry = ky.create({
 					return;
 				}
 				let delay = retryAfter(response);
-				if (
-					response.status === 429 &&
-					new URL(request.url).origin === registryOrigin
-				) {
+				const limit = limits.get(new URL(request.url).origin);
+				if (response.status === 429 && limit) {
 					delay = Math.max(delay ?? 0, 5000 * 2 ** retryCount);
 					// A longer server delay stops this read, but still slows its peers.
-					resumeAt = Math.max(resumeAt, Date.now() + Math.min(delay, 120_000));
+					limit.pause(Math.min(delay, 120_000));
 					if (delay > 120_000) {
 						return;
 					}
@@ -86,28 +102,22 @@ const registry = ky.create({
 	},
 });
 
-const fontsource = registry.extend({
-	hooks: {
-		beforeRequest: [waitForRegistry],
-		beforeRetry: [waitForRegistry],
-	},
-});
-
 export function fetchRegistryInput(
 	url: URL | Request,
 	options: Pick<RequestInit, 'redirect' | 'signal'> = {},
 ) {
 	// Ky retries before headers. Bound the entire download too, including streamed bodies.
 	const target = url instanceof URL ? url : new URL(url.url);
-	const own = target.origin === registryOrigin;
-	const signals = [AbortSignal.timeout(own ? 300_000 : 90_000)];
+	const signals = [
+		AbortSignal.timeout(limits.has(target.origin) ? 300_000 : 90_000),
+	];
 	if (url instanceof Request) {
 		signals.push(url.signal);
 	}
 	if (options.signal) {
 		signals.push(options.signal);
 	}
-	return (own ? fontsource : registry).get(url, {
+	return registry.get(url, {
 		...options,
 		signal: AbortSignal.any(signals),
 	});

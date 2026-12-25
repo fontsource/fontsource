@@ -5,6 +5,7 @@ import { digest, json, packageName } from '@fontsource-utils/packager';
 import { exists, readJson } from '@fontsource-utils/packager/storage';
 import { compareStrings } from '@fontsource-utils/registry/content';
 import {
+	hasPackageManifest,
 	type PublishedPackages,
 	PublishedPackagesSchema,
 } from '@fontsource-utils/registry/published-packages';
@@ -28,10 +29,6 @@ interface Edition {
 	destination: string;
 	kind: Kind;
 	id: string;
-}
-
-function isV6(version?: string) {
-	return version !== undefined && Number.parseInt(version, 10) >= 6;
 }
 
 export function packagePaths({ destination, kind, id }: Edition) {
@@ -107,7 +104,7 @@ export async function loadBaseline(repository: string) {
 			const kind = nested.get(root);
 			if (
 				metadata.name.split('/')[1] !== entry.name ||
-				Boolean(kind) !== isV6(metadata.version) ||
+				Boolean(kind) !== hasPackageManifest(metadata.version) ||
 				(kind && metadata.name !== packageName(entry.name, kind === 'variable'))
 			) {
 				throw new Error(`Unexpected package directory ${directory}`);
@@ -118,7 +115,8 @@ export async function loadBaseline(repository: string) {
 				}
 				// Only the first v6 candidate can coexist with a flat package.
 				// Once migrated, a version mismatch must fail, never become a preview.
-				const preview = !isV6(published[entry.name]?.[kind]);
+				const version = published[entry.name]?.[kind];
+				const preview = !version || !hasPackageManifest(version);
 				editions.set(metadata.name, {
 					destination: directory,
 					id: entry.name,
@@ -156,7 +154,7 @@ export async function loadBaseline(repository: string) {
 			const descriptor = packages.get(name)?.metadata;
 			if (
 				descriptor?.version !== version ||
-				(isV6(version) &&
+				(hasPackageManifest(version) &&
 					!Sha256Schema.safeParse(descriptor.publishHash).success)
 			) {
 				throw new Error(`Unconfirmed descriptor: ${name}`);
