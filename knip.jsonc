@@ -18,8 +18,8 @@
 			"ignoreIssues": { "src/generated/**": ["exports", "types"] }
 		},
 		"packages/cli": {
-			// Bundled registry code imports unicode-set at runtime in the submission chunk.
-			"ignoreDependencies": ["@ayuhito/unicode-set"]
+			// The submission chunk imports unicode-set; Sass resolves the pkg: specifier at runtime.
+			"ignoreDependencies": ["@ayuhito/unicode-set", "@fontsource-utils/scss"]
 		},
 		"packages/core": {
 			"entry": ["src/index.{ts,tsx}", "tests/**/*.test.ts"]

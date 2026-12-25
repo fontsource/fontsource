@@ -3,11 +3,11 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { loadStaticFontFixture } from '@fontsource-utils/font-fixtures';
+import { mockPreparedRegistry } from '@fontsource-utils/registry/testing';
+import { packageMetadata } from '@fontsource-utils/registry/testing/publication';
 import { expect, it, vi } from 'vitest';
 
-import { packageMetadata } from '../../../../api/tests/fixtures/publication';
-import { loadStaticFontFixture } from '../../../core/tests/font-fixture';
-import { mockPreparedRegistry } from '../../../registry/src/fixtures/prepared';
 import { cli } from '../../src/commands';
 
 it('builds a complete package from prepared artifacts', async ({

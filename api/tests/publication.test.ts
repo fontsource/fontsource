@@ -1,13 +1,13 @@
 import { sha256 } from '@fontsource-utils/registry/content';
-import { beforeEach, expect, it } from 'vitest';
-
-import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
-import { testCatalog } from './fixtures/metadata.ts';
 import {
 	packageManifest,
 	publishedPackages,
 	packageMetadata as registryMetadata,
-} from './fixtures/publication.ts';
+} from '@fontsource-utils/registry/testing/publication';
+import { beforeEach, expect, it } from 'vitest';
+
+import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
+import { testCatalog } from './fixtures/metadata.ts';
 import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
 import { mockUpstreamResponses } from './network.ts';
 import { seedView } from './package-view.ts';

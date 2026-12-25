@@ -1,3 +1,9 @@
+import {
+	loadCffFontFixture,
+	loadStaticFontFixture,
+	loadStaticWoff2Fixture,
+	loadVariableFontFixture,
+} from '@fontsource-utils/font-fixtures';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -8,12 +14,6 @@ import {
 	UnicodeSet,
 } from '../src';
 import { inspectFont } from '../src/inspection/index';
-import {
-	loadCffFontFixture,
-	loadStaticFontFixture,
-	loadStaticWoff2Fixture,
-	loadVariableFontFixture,
-} from './font-fixture';
 
 const build = async (
 	config: FontBuildConfig,

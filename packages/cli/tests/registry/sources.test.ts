@@ -9,12 +9,12 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { expect, it, vi } from 'vitest';
-
 import {
 	loadStaticFontFixture,
 	loadVariableFontFixture,
-} from '../../../core/tests/font-fixture';
+} from '@fontsource-utils/font-fixtures';
+import { expect, it, vi } from 'vitest';
+
 import { cli } from '../../src/commands';
 
 it('inspects an original before submission metadata exists', async ({

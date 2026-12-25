@@ -6,22 +6,23 @@ import {
 	rm,
 	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
+import {
+	mockPreparedRegistry,
+	recursiveFixture,
+} from '@fontsource-utils/registry/testing';
 import { compileString, NodePackageImporter } from 'sass';
 import { build } from 'vite';
 import { expect, it, vi } from 'vitest';
 
-import { mockPreparedRegistry } from '../../../registry/src/fixtures/prepared';
-import { recursiveFixture } from '../../../registry/src/fixtures/recursive';
 import { cli } from '../../src/commands';
 
 it('compiles the generated static and variable Sass entrypoints from a real offline build', async ({
 	onTestFinished,
 }) => {
-	const root = await mkdtemp(join(tmpdir(), 'fontsource-sass-'));
+	// Let Sass resolve the installed workspace mixins from the temporary app.
+	const root = await mkdtemp(join(import.meta.dirname, 'fontsource-sass-'));
 	onTestFinished(() => rm(root, { recursive: true, force: true }));
 	vi.stubEnv('XDG_CACHE_HOME', root);
 	const { source, snapshot } = recursiveFixture();
@@ -43,19 +44,17 @@ it('compiles the generated static and variable Sass entrypoints from a real offl
 		defaultCss: await read('index.css'),
 	}).toMatchSnapshot();
 
-	const loadPaths = [
-		out,
-		fileURLToPath(new URL('../../../scss/src/', import.meta.url)),
-	];
+	const importer = new NodePackageImporter(import.meta.dirname);
 	const imports = `
 		@use 'sass:map';
 		@use 'sass:list';
-		@use 'mixins' as fs;
+		@use 'pkg:@fontsource-utils/scss' as fs;
 		@use 'static/recursive/scss/metadata' as regular;
 		@use 'variable/recursive/scss/metadata' as variable;
 	`;
 	const compile = (body: string) =>
-		compileString(imports + body, { loadPaths }).css;
+		compileString(imports + body, { loadPaths: [out], importers: [importer] })
+			.css;
 	const output = compile(`
 		@include fs.faces(regular.$metadata, $subsets: latin, $weights: 400, $directory: 'fonts');
 		@include fs.faces(variable.$metadata, $axes: wght);
@@ -99,14 +98,6 @@ it('compiles the generated static and variable Sass entrypoints from a real offl
 		join(modules, '@fontsource-variable/recursive'),
 		{ recursive: true },
 	);
-	const scss = join(modules, '@fontsource-utils/scss');
-	await cp(
-		join(import.meta.dirname, '../../../scss/package.json'),
-		join(scss, 'package.json'),
-	);
-	await cp(join(import.meta.dirname, '../../../scss/src'), join(scss, 'src'), {
-		recursive: true,
-	});
 	await writeFile(
 		join(root, 'app.js'),
 		`import '@fontsource/recursive'; import './app.scss';`,

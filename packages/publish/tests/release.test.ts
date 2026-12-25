@@ -11,11 +11,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import timers from 'node:timers/promises';
 
+import { readJson } from '@fontsource-utils/packager/storage';
+import { sha256 } from '@fontsource-utils/registry/content';
+import {
+	mockPreparedRegistry,
+	recursiveFixture,
+	writeJson,
+} from '@fontsource-utils/registry/testing';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
-import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
-import { readJson, sha256, writeJson } from '../../registry/src/shared.ts';
 import { checkReleaseBaseline } from '../src/check-release.ts';
 import { publish } from '../src/cli.ts';
 import { publishRelease } from '../src/publish.ts';

@@ -1,9 +1,8 @@
-import { readFileSync } from 'node:fs';
-
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
+import { loadFontFixture } from '@fontsource-utils/font-fixtures';
 import { strFromU8, unzipSync } from 'fflate';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -21,14 +20,10 @@ import {
 	runPackageBuild,
 } from './processing';
 
-const fonts = new URL(
-	'../../../../packages/core/tests/fixtures/fonts/',
-	import.meta.url,
-);
 const job = { onProgress: () => {}, shouldStop: () => false };
 
 async function readSource(ctx: FontContext, name: string) {
-	const bytes = new Uint8Array(readFileSync(new URL(name, fonts)));
+	const bytes = loadFontFixture(name);
 	return {
 		id: 0,
 		file: new File([bytes], name),

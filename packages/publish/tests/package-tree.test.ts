@@ -10,11 +10,15 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { readJson } from '@fontsource-utils/packager/storage';
+import { sha256 } from '@fontsource-utils/registry/content';
+import {
+	mockPreparedRegistry,
+	recursiveFixture,
+	writeJson,
+} from '@fontsource-utils/registry/testing';
 import { expect, it, onTestFinished, vi } from 'vitest';
 
-import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
-import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
-import { readJson, sha256, writeJson } from '../../registry/src/shared.ts';
 import { loadBaseline } from '../src/baseline.ts';
 import { stagePreviews } from '../src/dry-run.ts';
 import { packageTree } from '../src/package-tree.ts';

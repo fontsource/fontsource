@@ -4,6 +4,7 @@ import {
 	createScheduledController,
 	getQueueResult,
 } from 'cloudflare:test';
+import { publishedPackages } from '@fontsource-utils/registry/testing/publication';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import legacyFontIds from '../shared/legacy-fonts.json';
@@ -12,7 +13,6 @@ import type { StatsQueueMessage } from '../worker/src/features/metadata/stats/in
 import { fetchNpmDownloads } from '../worker/src/features/metadata/stats/providers.ts';
 import { seedStatsPackages } from '../worker/src/features/metadata/stats/repository.ts';
 import worker from '../worker/src/index.ts';
-import { publishedPackages } from './fixtures/publication.ts';
 import { dispatch, setupWorkerTest, testEnv } from './helpers.ts';
 import { mockUpstreamResponses } from './network.ts';
 

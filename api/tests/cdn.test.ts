@@ -1,5 +1,9 @@
 import type { SourceFontMetadata } from '@fontsource-utils/registry/legacy-catalog';
 import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+import {
+	packageManifest,
+	publishedPackages,
+} from '@fontsource-utils/registry/testing/publication';
 import { zipSync } from 'fflate';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +16,6 @@ import {
 	variableWoff2Bytes,
 } from './fixtures/fonts.ts';
 import { testCatalog } from './fixtures/metadata.ts';
-import { packageManifest, publishedPackages } from './fixtures/publication.ts';
 import {
 	dispatch,
 	installArtifactBuilderMock,

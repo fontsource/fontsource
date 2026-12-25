@@ -291,6 +291,9 @@ importers:
       '@cloudflare/vitest-plugin':
         specifier: ^1.12.1
         version: 1.12.1(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2)
+      '@fontsource-utils/font-fixtures':
+        specifier: workspace:*
+        version: link:../packages/font-fixtures
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../packages/registry
@@ -346,12 +349,18 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@fontsource-utils/font-fixtures':
+        specifier: workspace:*
+        version: link:../font-fixtures
       '@fontsource-utils/packager':
         specifier: workspace:*
         version: link:../packager
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
+      '@fontsource-utils/scss':
+        specifier: workspace:*
+        version: link:../scss
       '@types/node':
         specifier: catalog:node24
         version: 24.19.5
@@ -389,6 +398,9 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
     devDependencies:
+      '@fontsource-utils/font-fixtures':
+        specifier: workspace:*
+        version: link:../font-fixtures
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2)
@@ -401,6 +413,15 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+
+  packages/font-fixtures:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:node24
+        version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
 
   packages/packager:
     dependencies:
@@ -503,6 +524,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@fontsource-utils/font-fixtures':
+        specifier: workspace:*
+        version: link:../font-fixtures
       '@types/node':
         specifier: catalog:node26
         version: 26.6.12
@@ -672,6 +696,9 @@ importers:
       '@cloudflare/vite-plugin':
         specifier: 'catalog:'
         version: 2.1.1(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))(workerd@1.20261210.1)
+      '@fontsource-utils/font-fixtures':
+        specifier: workspace:*
+        version: link:../packages/font-fixtures
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../packages/registry

@@ -1,6 +1,6 @@
-import staticWoffUrl from './fonts/abel-latin-400-normal.woff?inline';
-import staticWoff2Url from './fonts/abel-latin-400-normal.woff2?inline';
-import variableWoff2Url from './fonts/recursive-latin-full-normal.woff2?inline';
+import staticWoffUrl from '@fontsource-utils/font-fixtures/fonts/abel-latin-400-normal.woff?inline';
+import staticWoff2Url from '@fontsource-utils/font-fixtures/fonts/abel-latin-400-normal.woff2?inline';
+import variableWoff2Url from '@fontsource-utils/font-fixtures/fonts/recursive-latin-full-normal.woff2?inline';
 
 const decodeInlineAsset = (value: string): Uint8Array => {
 	const [, encoded = ''] = value.split(',', 2);

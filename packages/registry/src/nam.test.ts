@@ -10,12 +10,7 @@ import { parseNam, parseSlices } from './providers/nam.ts';
 
 const fixture = (directory: string, filename: string): Promise<string> =>
 	readFile(
-		resolve(
-			import.meta.dirname,
-			'../../core/tests/fixtures',
-			directory,
-			filename,
-		),
+		resolve(import.meta.dirname, 'fixtures', directory, filename),
 		'utf8',
 	);
 

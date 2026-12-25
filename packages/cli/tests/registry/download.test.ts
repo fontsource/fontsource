@@ -3,12 +3,12 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { expect, it, vi } from 'vitest';
-
 import {
 	packageManifest,
 	packageMetadata,
-} from '../../../../api/tests/fixtures/publication';
+} from '@fontsource-utils/registry/testing/publication';
+import { expect, it, vi } from 'vitest';
+
 import { cli } from '../../src/commands';
 
 const bytes = Buffer.from('verified web-font bytes');

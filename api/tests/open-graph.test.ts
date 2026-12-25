@@ -1,3 +1,7 @@
+import {
+	packageManifest,
+	packageMetadata,
+} from '@fontsource-utils/registry/testing/publication';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../shared/logger.ts';
@@ -5,7 +9,6 @@ import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { openGraphMetadata } from '../worker/src/features/open-graph/handler.ts';
 import { staticWoff2Bytes, variableWoff2Bytes } from './fixtures/fonts.ts';
 import { staticMetadata, testCatalog } from './fixtures/metadata.ts';
-import { packageManifest, packageMetadata } from './fixtures/publication.ts';
 import { dispatch, setupWorkerTest, testEnv } from './helpers.ts';
 import { mockUpstreamResponses, toResponse } from './network.ts';
 import { seedView } from './package-view.ts';

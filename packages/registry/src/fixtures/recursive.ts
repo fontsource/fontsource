@@ -1,12 +1,12 @@
-import { createHash } from 'node:crypto';
+import { loadVariableFontFixture } from '@fontsource-utils/font-fixtures';
 
-import { packageMetadata } from '../../../../api/tests/fixtures/publication.ts';
-import { loadVariableFontFixture } from '../../../core/tests/font-fixture.ts';
+import { sha256 as digest } from '../content.ts';
+import { packageMetadata } from './publication.ts';
 
 // One real variable source, a static instance and a variable bundle over the same digits.
 export function recursiveFixture() {
 	const source = loadVariableFontFixture();
-	const sha256 = createHash('sha256').update(source).digest('hex');
+	const sha256 = digest(source);
 	const family = {
 		...packageMetadata,
 		id: 'recursive',

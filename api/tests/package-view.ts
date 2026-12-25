@@ -5,9 +5,9 @@ import {
 	packageViewKey,
 	preparedArtifactPrefix,
 } from '@fontsource-utils/registry/prepared-artifacts';
+import { packageMetadata } from '@fontsource-utils/registry/testing/publication';
 
 import { UPSTREAM_URLS } from '../worker/src/constants.ts';
-import { packageMetadata } from './fixtures/publication.ts';
 import { testEnv } from './helpers.ts';
 
 export async function seedView(
