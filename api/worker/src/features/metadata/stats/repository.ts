@@ -1,6 +1,8 @@
 import type { PublishedPackages } from '@fontsource-utils/registry/published-packages';
 
-import legacyFontIds from '../../../../../shared/legacy-fonts.json';
+import legacyFontIds from '../../../../../shared/legacy-fonts.json' with {
+	type: 'json',
+};
 import type { StatsResponse } from '../../../../../shared/stats.ts';
 
 // Three values per seed keeps each statement below D1's 100-parameter limit.

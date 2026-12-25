@@ -20,13 +20,10 @@
 		"./openapi.json": "./openapi.json"
 	},
 	"scripts": {
-		"build": "tsdown",
 		"test": "node --test tests/*.test.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
-		"@arethetypeswrong/core": "0.18.5",
-		"tsdown": "catalog:",
 		"typescript": "catalog:"
 	}
 }
