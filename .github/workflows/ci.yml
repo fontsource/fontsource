@@ -131,7 +131,6 @@ jobs:
     timeout-minutes: 10
 
     outputs:
-      api: ${{ steps.tags.outputs.api }}
       core: ${{ steps.tags.outputs.core }}
       scss: ${{ steps.tags.outputs.scss }}
       cli: ${{ steps.tags.outputs.cli }}
@@ -166,20 +165,10 @@ jobs:
             while read -r sha ref; do
               tag=${ref#refs/tags/}
               tag=${tag%'^{}'}
-              if [[ $sha == "$GITHUB_SHA" && $tag =~ ^(api|cli|core|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              if [[ $sha == "$GITHUB_SHA" && $tag =~ ^(cli|core|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
                 echo "${BASH_REMATCH[1]}=$tag"
               fi
             done >> "$GITHUB_OUTPUT"
-
-  publish-api:
-    needs: release-please
-    if: ${{ needs.release-please.outputs.api != '' }}
-    permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/release.yml
-    with:
-      release_tag: ${{ needs.release-please.outputs.api }}
 
   publish-core:
     needs: release-please
