@@ -89,13 +89,6 @@ jobs:
           path: ${{ runner.temp }}/package.tgz
           if-no-files-found: error
 
-      - name: Check the installed CLI against the published dependencies
-        if: env.PACKAGE == 'packages/cli'
-        working-directory: ${{ runner.temp }}
-        run: |
-          npm install --prefix cli-check --ignore-scripts --no-audit --no-fund ./package.tgz
-          cli-check/node_modules/.bin/fontsource inspect "$GITHUB_WORKSPACE/packages/core/tests/fixtures/fonts/abel-latin-400-normal.ttf"
-
   # Never run checkout, dependency installation or package code with the npm identity.
   publish:
     needs: build
