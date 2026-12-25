@@ -1,0 +1,18 @@
+{
+	"characters": {
+		"defaultSubset": "nko",
+		"includeExtra": true,
+		"subsets": [
+			{
+				"definition": "nko",
+				"id": "nko"
+			}
+		]
+	},
+	"static": [
+		{
+			"style": "normal",
+			"weight": 400
+		}
+	]
+}
