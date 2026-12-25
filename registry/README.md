@@ -169,7 +169,7 @@ changed packages itself and records only confirmed replacements. That commit
 triggers the next refresh. An unchanged catalog produces no publication commit.
 
 Use [Font Package Dry Run](../.github/workflows/font-release.yml) to update
-`generated/` on font-files main without publishing. Catalog Update can publish. Disable Font Release before rollback or any
+unconfirmed packages under `fonts/` on font-files main without publishing. Catalog Update can publish. Disable Font Release before rollback or any
 reconciliation that must not publish. See the [publisher](../packages/publish/README.md).
 
 ## Compare package output/

@@ -4,10 +4,7 @@ import { jobRelease } from './tarball.ts';
 
 export async function publish(args: string[]) {
 	if (args.length === 1 && args[0] === '--dry-run') {
-		await prepareRelease(
-			process.env.GITHUB_ACTIONS ? '.font-files' : '../font-files',
-			'release',
-		);
+		await prepareRelease('../font-files', 'release');
 		return;
 	}
 	if (args.length) {

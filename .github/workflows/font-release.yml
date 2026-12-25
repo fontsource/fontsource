@@ -46,17 +46,12 @@ jobs:
         run: pnpm --filter '@fontsource-utils/core' build
 
       - name: Pack and verify without publishing
-        run: pnpm fonts:publish --dry-run
+        run: node packages/publish/src/dry-run.ts
 
       - name: Update generated packages without changing confirmed releases
         id: generated
         working-directory: .font-files
         run: |
-          git rm -qr --sparse --cached --ignore-unmatch -- generated
-          if test -d ../release/generated; then
-            mv ../release/generated .
-            git add --sparse -f -- generated
-          fi
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='fontsource-release[bot]' -c user.email='306564713+fontsource-release[bot]@users.noreply.github.com' \
             commit -q -m 'chore(fonts): refresh generated packages without publishing'

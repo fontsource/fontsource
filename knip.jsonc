@@ -23,7 +23,7 @@
 			"entry": ["src/index.{ts,tsx}", "tests/**/*.test.ts"]
 		},
 		"packages/publish": {
-			// Run from the font-files checkout by both Git bundle builders.
+			// Package verification, hosted dry run and confirmed publication.
 			"entry": ["src/verify.ts", "src/package-tree.ts"]
 		},
 		"packages/scss": {

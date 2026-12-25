@@ -11,11 +11,11 @@ Run `pnpm fonts:publish --dry-run` from the Fontsource root with a current
 `pnpm build:packages`. Start with no `release/` directory. This checks the
 confirmed index and packs changes across the entire eligible catalog.
 Local dry runs write package text and inventories to `release/generated/`.
-The [hosted dry run](../../.github/workflows/font-release.yml) replaces
-[`generated/` on font-files main](https://github.com/fontsource/font-files/tree/main/generated)
-with those changes and uploads the verified archives separately. An empty
-selection clears the previous output. Neither run publishes to npm or changes
-confirmed packages, `metadata/published.json` or `FONTLIST.json`.
+The [hosted dry run](../../.github/workflows/font-release.yml) refreshes unconfirmed
+packages in `fonts/<provider>/<kind>/<id>` and `metadata/artifacts/<kind>/<id>.json`.
+A flat v5 package stays in place until its replacement is confirmed. Updates to
+already confirmed v6 packages are available only in the uploaded archives.
+Neither run publishes to npm or changes confirmed packages, `metadata/published.json` or `FONTLIST.json`.
 
 Run the hosted dry run between releases. Both jobs push without force. If
 `main` advances, rerun the dry run or, for an interrupted publication, follow

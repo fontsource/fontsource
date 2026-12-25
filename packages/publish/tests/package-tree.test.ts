@@ -1,6 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import {
 	cp,
-	mkdir,
 	mkdtemp,
 	readdir,
 	readFile,
@@ -16,6 +16,7 @@ import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
 import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
 import { readJson, sha256, writeJson } from '../../registry/src/shared.ts';
 import { loadBaseline } from '../src/baseline.ts';
+import { stagePreviews } from '../src/dry-run.ts';
 import { packageTree } from '../src/package-tree.ts';
 import { prepareRelease } from '../src/release.ts';
 import { verifyCheckout } from '../src/verify.ts';
@@ -83,7 +84,10 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 		name: '@fontsource-variable/recursive',
 		version: '5.2.1',
 	});
-	await mkdir(join(repository, 'fonts/google'));
+	await writeJson(join(repository, 'fonts/google/untouched/package.json'), {
+		name: '@fontsource/untouched',
+		version: '5.1.0',
+	});
 	const { source, family, snapshot } = slicedRecursive();
 	await mockPreparedRegistry(root, source, snapshot);
 	const out = join(root, 'release');
@@ -106,7 +110,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	const text = join(out, 'generated');
 	expect(await readdir(text)).toEqual(['fonts', 'metadata']);
 	expect(await readdir(join(text, 'metadata'))).toEqual(['artifacts']);
-	await cp(text, join(repository, 'generated'), { recursive: true });
+	await cp(text, repository, { recursive: true });
 	await verifyCheckout(repository);
 	const variable = join(text, 'fonts/google/variable/recursive');
 	expect(await readdir(variable)).not.toContain('files');
@@ -214,7 +218,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	apiReady = true;
 	expect(await confirmTree()).toMatchObject({
 		partial: true,
-		replaced: 'fonts/variable/recursive',
+		replaced: 'fonts/variable/recursive\nfonts/google/variable/recursive',
 	});
 	expect(await readJson(join(overlay, published))).toEqual({
 		...baseline,
@@ -240,6 +244,40 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	});
 	await rm(join(repository, 'fonts/variable/recursive'), { recursive: true });
 	await cp(overlay, repository, { recursive: true });
+	await verifyCheckout(repository);
+
+	// A subsequent dry run can remove the static preview but must not overwrite
+	// the confirmed variable edition, even when a new version is ready.
+	execFileSync('git', ['init', '-q'], { cwd: repository });
+	execFileSync('git', ['add', '.'], { cwd: repository });
+	execFileSync(
+		'git',
+		[
+			'-c',
+			'user.name=test',
+			'-c',
+			'user.email=test@example.org',
+			'commit',
+			'-qm',
+			'baseline',
+		],
+		{ cwd: repository },
+	);
+	await writeFile(join(variable, 'index.css'), 'new version');
+	const base = await loadBaseline(repository);
+	await stagePreviews(repository, out, {
+		base,
+		changed: entries.filter((entry) => entry.kind === 'variable'),
+	});
+	await expect(
+		readFile(join(repository, 'fonts/google/static/recursive/package.json')),
+	).rejects.toMatchObject({ code: 'ENOENT' });
+	await expect(
+		readFile(join(repository, 'metadata/artifacts/static/recursive.json')),
+	).rejects.toMatchObject({ code: 'ENOENT' });
+	expect(
+		await readJson(join(repository, 'fonts/other/recursive/package.json')),
+	).toMatchObject({ version: '5.2.0' });
 	await verifyCheckout(repository);
 	await writeFile(
 		join(repository, 'fonts/google/variable/recursive/index.css'),
@@ -302,8 +340,12 @@ it('migrates each flat scope once and rejects duplicate or relocated packages', 
 	await writeJson(join(flat, 'package.json'), descriptor);
 	const nested = join(repo, 'fonts/google/static/recursive/package.json');
 	await writeJson(nested, descriptor);
-	await expect(read()).rejects.toThrow('Duplicate package');
+	await expect(read()).rejects.toThrow('Unexpected package directory');
 	await rm(flat, { recursive: true });
+	await writeJson(nested, { ...descriptor, version: '6.0.0' });
+	await expect(read()).rejects.toThrow(
+		'Unconfirmed descriptor: @fontsource/recursive',
+	);
 	await writeJson(nested, {
 		...descriptor,
 		name: '@fontsource-variable/recursive',
