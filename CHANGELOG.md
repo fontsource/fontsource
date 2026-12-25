@@ -14,13 +14,9 @@ These will always contain changes from Fontsource's end.
 
 ## 6.0.0
 
-Upgrade static and variable packages independently. Most CSS imports stay the same.
+Fontsource now builds webfonts from source and ships WOFF2 only. This release fixes issues with character coverage, language subsets and variable font axes.
 
-- Webfonts are WOFF2 only. Check direct file URLs, preloads and subset coverage.
-- Use `@fontsource-utils/scss` 0.4.0 or later to generate rules for both v5 and v6.
-- Packages no longer include `metadata.json` or `unicode.json`. Use the exact package API for v6.
-
-See the [v5 to v6 migration guide](website/docs/getting-started/migrate-v6.mdx) for details.
+See the [v5 to v6 migration guide](website/docs/getting-started/migrate-v6.mdx).
 
 # 5.x Release
 

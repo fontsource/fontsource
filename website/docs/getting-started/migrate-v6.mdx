@@ -1,37 +1,20 @@
 ---
 title: Migrating to v6
-description: Breaking changes for Fontsource v5 users.
+description: What changed in Fontsource v6 and when to update your imports.
 ---
 
 # Migrating to v6
 
-If you import the default stylesheet or a weight like `@fontsource/open-sans/700.css`, you can usually keep your imports and just upgrade the package.
+Fontsource now builds webfonts directly from the original font files. This fixes issues with missing characters, incorrect language subsets and variable font axes.
 
-## Font files and CSS
+## WOFF2 only
 
-- **WOFF2 only.** Remove `.woff` fallbacks. If you reference font files directly or preload them, use the URLs in the new stylesheet.
-- **Subset imports are narrower.** If you relied on a subset containing the whole font, switch from a subset stylesheet like `latin-400.css` to `400.css`. This includes characters now split into `extra`.
-- **Font display.** Stylesheets now set `font-display: swap` directly. Replace `--fontsource-display` overrides with [custom CSS](/docs/getting-started/display) or the Sass `$display` option.
+**V6 packages ship WOFF2 instead of both WOFF and WOFF2.** Modern browsers support WOFF2, so dropping the duplicate WOFF files makes packages smaller.
 
-## Sass
+If you import Fontsource CSS, you can usually keep your imports as they are. If you link to `.woff` files directly, switch to the `.woff2` files referenced by the new CSS.
 
-If you use the mixins, upgrade `@fontsource-utils/scss` to 0.4.0 or later. `faces` and `generator` work with both v5 and v6 fonts. Remove explicit `woff` requests.
+## Other changes
 
-The `entrypoint` mixin from 0.3.0 was removed. For example, replace `fs.entrypoint(font.$metadata, "700.css")` with:
-
-```scss
-@use "pkg:@fontsource-utils/scss" as fs;
-@use "pkg:@fontsource/open-sans/scss" as font;
-
-@include fs.faces(font.$metadata, $weights: 700);
-```
-
-## Package metadata
-
-V6 packages no longer include `metadata.json` or `unicode.json`. If your build reads those files, request the [package manifest](/docs/api/font-id) using the installed npm version and edition (`static` or `variable`):
-
-```text
-GET https://api.fontsource.org/v1/packages/{id}/{kind}/{version}
-```
-
-The response contains `metadata` and `manifest`. For example, `manifest.entrypoints["700.css"]` lists indices into `manifest.faces`. Each face’s `sources` lists its files.
+- **Subsets:** If you need all characters for a weight, import `400.css` rather than a single subset like `latin-400.css`.
+- **Sass:** Upgrade `@fontsource-utils/scss` to 0.4.0 or later for v6 support.
+- **Metadata:** If you used `metadata.json` or `unicode.json`, use the [package API](/docs/api/font-id) instead.
