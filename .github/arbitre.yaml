@@ -1,0 +1,15 @@
+profile: pedantic
+
+rules:
+  forbidden-uses:
+    allow:
+      - actions/checkout
+      - actions/create-github-app-token
+      - actions/download-artifact
+      - actions/setup-node
+      - actions/upload-artifact
+      - googleapis/release-please-action
+      - jdx/mise-action
+      - pnpm/action-setup
+    images-allow:
+      - ghcr.io/jdx/arbitre

@@ -94,7 +94,9 @@ Release Please maintains one release PR for CLI, Core and SCSS. The API SDK is p
 
 Merge the release PR to publish. After CI passes on `main`, Release Please creates a GitHub release and tag for each updated package (for example, `core-v0.8.0`). The same CI run verifies each new tag against the tested commit and publishes the matching package to npm. Core publishes before the CLI. If publication fails, check npm first, then rerun only the failed jobs in that CI run.
 
-Configure npm trusted publishing for `.github/workflows/ci.yml` on each public package and restrict the `npm` environment to `main`.
+Configure npm trusted publishing for `.github/workflows/ci.yml` on each public package with the `npm` environment. Restrict all release environments to the `main` branch. Keep GitHub App credentials in `release`, staging storage credentials in `registry-build`, and promotion, KV and search credentials in `catalog`. Environment declarations alone don't restrict repository secrets.
+
+Run `mise run lint-workflows` before changing automation. Arbitre checks the pedantic profile and the action allowlist in `.github/arbitre.yaml`. Pin actions to full commit SHAs and update the Linux x64 binary checksum when upgrading mise.
 
 The CLI uses the `next` npm tag; other tooling uses `latest`. Font packages are published separately from the font-files repository.
 
