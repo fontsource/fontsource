@@ -1,5 +1,24 @@
 # @fontsource-utils/scss
 
+## [0.4.0](https://github.com/fontsource/fontsource/compare/scss-v0.3.0...scss-v0.4.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762))
+
+### Features
+
+* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762)) ([56cabab](https://github.com/fontsource/fontsource/commit/56cabab30ab666ad52aa0a80c9ecaabf155e5f09))
+* **fonts:** keep package metadata out of npm archives ([#1912](https://github.com/fontsource/fontsource/issues/1912)) ([5294fe9](https://github.com/fontsource/fontsource/commit/5294fe93a8d88f38124c93ba4eac90928ed3c69d))
+* **scss:** support faces and generator across font package versions ([#1924](https://github.com/fontsource/fontsource/issues/1924)) ([bb19ba5](https://github.com/fontsource/fontsource/commit/bb19ba5bdda1f059fcd82462797c957697339360))
+
+
+### Bug Fixes
+
+* **sass:** replace deprecated if() function with @if/[@else](https://github.com/else) blocks ([#1106](https://github.com/fontsource/fontsource/issues/1106)) ([c940bfd](https://github.com/fontsource/fontsource/commit/c940bfda535aaf84dbca9a1157dc9d41d7ec194a))
+* **scss:** resolve variable axis bundles ([#1189](https://github.com/fontsource/fontsource/issues/1189)) ([a82cf22](https://github.com/fontsource/fontsource/commit/a82cf22cecef81620cf7aba9932c60d98f8425d7))
+
 ## [0.3.0](https://github.com/fontsource/fontsource/compare/scss-v0.2.4...scss-v0.3.0) (2026-12-16)
 
 
