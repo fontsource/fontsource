@@ -1,5 +1,57 @@
 # @fontsource-utils/cli
 
+## [0.11.0](https://github.com/fontsource/fontsource/compare/cli-v0.10.0...cli-v0.11.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **fonts:** expose unicode coverage as a set and shrink the offline cli ([#1882](https://github.com/fontsource/fontsource/issues/1882))
+* **node:** require node 24.24 for the cli and core library ([#1862](https://github.com/fontsource/fontsource/issues/1862))
+* **publish:** seal, verify and publish approved package archives ([#1765](https://github.com/fontsource/fontsource/issues/1765))
+* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762))
+* **publish:** the registry publisher uses SHA-256 instead of v5 publish hashes. Registry tools are opt-in under the next tag.
+* **cli:** the CLI now builds explicit families from frozen registry inputs and source fonts. Remove the legacy fetch command, build flags, library exports and CommonJS/browser bundles. Require Node.js 22 or newer.
+
+### Features
+
+* **cli:** assemble v6 packages from prepared web assets ([#1542](https://github.com/fontsource/fontsource/issues/1542)) ([98d9fe4](https://github.com/fontsource/fontsource/commit/98d9fe4e8dd33e88e042edd37393d77555c1ea36))
+* **cli:** build and verify local submissions and package trees ([#1804](https://github.com/fontsource/fontsource/issues/1804)) ([ba16030](https://github.com/fontsource/fontsource/commit/ba16030ecefe4de024882725cda00d56d2207a7f))
+* **cli:** build prepared packages and verify local font submissions ([#1762](https://github.com/fontsource/fontsource/issues/1762)) ([56cabab](https://github.com/fontsource/fontsource/commit/56cabab30ab666ad52aa0a80c9ecaabf155e5f09))
+* **cli:** replace Google metadata builds with registry sources ([#1448](https://github.com/fontsource/fontsource/issues/1448)) ([efa39dc](https://github.com/fontsource/fontsource/commit/efa39dcb6479427f784632aa126355140f1c26a7))
+* **fonts:** align v6 package metadata and coverage with generated output ([#1894](https://github.com/fontsource/fontsource/issues/1894)) ([3c6976c](https://github.com/fontsource/fontsource/commit/3c6976c6c54e26f44efe5f4933eee3db954ba7f7))
+* **fonts:** expose font inspection, unicode and variable axis helpers ([#1799](https://github.com/fontsource/fontsource/issues/1799)) ([bdf26a5](https://github.com/fontsource/fontsource/commit/bdf26a519eeaaea7d40b5612e12a91f969bc4e9a))
+* **fonts:** keep package metadata out of npm archives ([#1912](https://github.com/fontsource/fontsource/issues/1912)) ([5294fe9](https://github.com/fontsource/fontsource/commit/5294fe93a8d88f38124c93ba4eac90928ed3c69d))
+* **publish:** seal, verify and publish approved package archives ([#1765](https://github.com/fontsource/fontsource/issues/1765)) ([f20d35d](https://github.com/fontsource/fontsource/commit/f20d35d5484d6b5a81337f12fb318b05feeedb66))
+* **registry:** prepare web assets for api downloads ([#1541](https://github.com/fontsource/fontsource/issues/1541)) ([31231ee](https://github.com/fontsource/fontsource/commit/31231ee99b2433a69ec7819f9f0a2f6172821631))
+* **scss:** support faces and generator across font package versions ([#1924](https://github.com/fontsource/fontsource/issues/1924)) ([bb19ba5](https://github.com/fontsource/fontsource/commit/bb19ba5bdda1f059fcd82462797c957697339360))
+
+
+### Bug Fixes
+
+* **cdn:** serve V6 assets from published output manifests ([#1464](https://github.com/fontsource/fontsource/issues/1464)) ([293f707](https://github.com/fontsource/fontsource/commit/293f7073362ffc516c9c2ce415b737157d1d4f2c))
+* **cli:** add css type declarations ([#1172](https://github.com/fontsource/fontsource/issues/1172)) ([8895f35](https://github.com/fontsource/fontsource/commit/8895f35378c9c1fae3bb20ec32bd8ef5c4976d02))
+* **cli:** generate variable index css fallback ([#1173](https://github.com/fontsource/fontsource/issues/1173)) ([b06aa6d](https://github.com/fontsource/fontsource/commit/b06aa6df73544b719f07214d8db3e4150e3a0c06))
+* **cli:** release generated packages at 5.3.0 ([#1185](https://github.com/fontsource/fontsource/issues/1185)) ([1e3b14c](https://github.com/fontsource/fontsource/commit/1e3b14c21fbf3ce939a6957f6ef7a9e823c23de7))
+* **css:** centralize font-face generation and correct package CSS output ([8d2fb46](https://github.com/fontsource/fontsource/commit/8d2fb4693cdc8145f92c3dd89d9a2b1ede84b8d0))
+* **css:** restore weight-specific subset imports ([#1615](https://github.com/fontsource/fontsource/issues/1615)) ([2b74d2b](https://github.com/fontsource/fontsource/commit/2b74d2b16cbcde5b3cd1520c33f8f137cb35ee3d))
+* **publish:** isolate registry tools from v5 releases ([#1590](https://github.com/fontsource/fontsource/issues/1590)) ([0ba7ca8](https://github.com/fontsource/fontsource/commit/0ba7ca8c4372cc6aec96d821ae3311c58c7eb450))
+* **registry:** cover characters missing from google web subsets ([#1682](https://github.com/fontsource/fontsource/issues/1682)) ([d134373](https://github.com/fontsource/fontsource/commit/d134373730779bec4fb3c09eb92512170787f42f))
+* **registry:** prefer the default subset in unsliced web bundles ([#1650](https://github.com/fontsource/fontsource/issues/1650)) ([31cbe72](https://github.com/fontsource/fontsource/commit/31cbe7209e7ada43124ab2783cfa506870236ea6))
+* **registry:** retain numeric spacing features in web fonts ([#1618](https://github.com/fontsource/fontsource/issues/1618)) ([0f974b8](https://github.com/fontsource/fontsource/commit/0f974b8194a109409da02aae0819cdddef59b242))
+* **registry:** retry stalled requests and bound catalog shard failures ([#1881](https://github.com/fontsource/fontsource/issues/1881)) ([4033aca](https://github.com/fontsource/fontsource/commit/4033acafe4104f51f27117823188e04eef40ded3))
+* **registry:** retry temporary server errors during builds and release planning ([#1769](https://github.com/fontsource/fontsource/issues/1769)) ([62e8f70](https://github.com/fontsource/fontsource/commit/62e8f7013428bf05663597f73aced0bd6e32cc19))
+* **registry:** split whole text fonts into named web subsets ([#1847](https://github.com/fontsource/fontsource/issues/1847)) ([74810aa](https://github.com/fontsource/fontsource/commit/74810aa503b091c68a5d57003bd72c60c0bf579e))
+
+
+### Code Refactoring
+
+* **fonts:** expose unicode coverage as a set and shrink the offline cli ([#1882](https://github.com/fontsource/fontsource/issues/1882)) ([288f5a8](https://github.com/fontsource/fontsource/commit/288f5a8a1352c5161f0b19aea6cec382855ef440))
+
+
+### Build System
+
+* **node:** require node 24.24 for the cli and core library ([#1862](https://github.com/fontsource/fontsource/issues/1862)) ([57ae17f](https://github.com/fontsource/fontsource/commit/57ae17fbbc234b456e63dc63df8f0e5e3f12d329))
+
 ## [0.10.0](https://github.com/fontsource/fontsource/compare/cli-v0.9.2...cli-v0.10.0) (2026-12-16)
 
 
