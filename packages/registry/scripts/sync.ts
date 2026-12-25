@@ -1,3 +1,4 @@
+import { appendFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { checkFontFiles } from '../src/check-font-files.ts';
@@ -19,20 +20,18 @@ function clone(repository: string, ...options: string[]) {
 		`https://github.com/${repository}.git`,
 		path,
 	]);
-	return [path, getGitRevision(path)] as const;
+	return { repository: path, revision: getGitRevision(path) };
 }
 
 const sparse = ['--filter=blob:none', '--sparse'];
 const files = clone('fontsource/font-files', ...sparse);
 if (scope === 'community') {
-	await checkFontFiles(files[0], { write: true, sparse: true });
+	await checkFontFiles(files.repository, { write: true, sparse: true });
 } else {
-	if (process.env.GITHUB_STEP_SUMMARY) {
-		process.env.REGISTRY_SYNC_SUMMARY = process.env.GITHUB_STEP_SUMMARY;
-	}
-	runGitText(files[0], ['sparse-checkout', 'set', 'sources']);
+	const summary = process.env.GITHUB_STEP_SUMMARY;
+	runGitText(files.repository, ['sparse-checkout', 'set', 'sources']);
 	const google = clone('google/fonts', ...sparse);
-	runGitText(google[0], [
+	runGitText(google.repository, [
 		'sparse-checkout',
 		'set',
 		'ofl',
@@ -42,14 +41,15 @@ if (scope === 'community') {
 		'tags',
 		'lang',
 	]);
-	await generateRegistry(
-		...google,
-		...clone(
+	await generateRegistry({
+		google,
+		googleIcons: clone(
 			'google/material-design-icons',
 			'--filter=blob:none',
 			'--no-checkout',
 		),
-		...clone('googlefonts/nam-files', '--no-checkout'),
-		...files,
-	);
+		nam: clone('googlefonts/nam-files', '--no-checkout'),
+		fontFiles: files,
+		report: summary ? (warning) => appendFile(summary, warning) : undefined,
+	});
 }

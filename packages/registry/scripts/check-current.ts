@@ -1,23 +1,13 @@
 import { liveRevision } from '../src/artifact-catalog.ts';
 import {
-	catalogChanged,
+	checkRetryInputs,
 	fontFilesHead,
 	readPlan,
 } from '../src/catalog/update.ts';
-import { repositoryRoot } from '../src/data.ts';
-import { runGitText } from '../src/git.ts';
 
-const plan = readPlan();
+const plan = readPlan(process.env.CATALOG_PLAN);
 if (process.argv[2] === 'retry') {
-	runGitText(repositoryRoot, [
-		'fetch',
-		'--depth=1',
-		'origin',
-		'refs/heads/main',
-	]);
-	if (catalogChanged(repositoryRoot, plan.code, 'FETCH_HEAD')) {
-		throw new Error('Catalog inputs changed. Start a new catalog update.');
-	}
+	checkRetryInputs(plan.code);
 } else if ((await liveRevision()) !== plan.revision) {
 	throw new Error('The live registry changed; replan the catalog update');
 }

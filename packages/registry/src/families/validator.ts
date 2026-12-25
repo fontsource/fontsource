@@ -12,6 +12,7 @@ import {
 	listSubsetIds,
 	registryData,
 } from '../data.ts';
+import { IdSchema } from '../formats/views.ts';
 import { canonicalJson, normalizeText, pathExists, sha256 } from '../shared.ts';
 import {
 	assertSampleCoverage,
@@ -46,10 +47,7 @@ const parseFamilyKey = (
 ): { provider: FamilyProvider; id: string } => {
 	const [provider, id, extra] = key.split('/');
 	assert(provider && id && !extra, `Invalid family directory ${key}`);
-	assert(
-		/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id),
-		`Invalid family directory ${key}`,
-	);
+	assert(IdSchema.safeParse(id).success, `Invalid family directory ${key}`);
 	return { provider: familyProviderSchema.parse(provider), id };
 };
 

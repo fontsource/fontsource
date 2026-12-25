@@ -10,8 +10,8 @@ import {
 import { assertGitPathClean, getGitRevision } from '../src/git.ts';
 import { parseGoogleLanguage } from '../src/providers/google/metadata.ts';
 import { readJson, writeJson } from '../src/shared.ts';
+import { fableSample, googleParagraph } from '../src/specimens.ts';
 
-// Offline sources only. These strings are for display, never orthography matching.
 const [google, fables] = process.argv.slice(2);
 const { googleFonts } = upstreamsSchema.parse(
 	await readJson(join(registryData, 'upstreams.json')),
@@ -45,22 +45,9 @@ for (const id of Object.keys(languages)) {
 	if (!text) {
 		continue;
 	}
-	const paragraph = [text.specimen_32, text.specimen_36, text.specimen_48]
-		.map((value) => value?.trim())
-		.find(
-			(value) =>
-				value &&
-				[...value].length <= 220 &&
-				/\p{Sentence_Terminal}[\p{Pe}\p{Pf}"'»]*$/u.test(value),
-		);
+	const paragraph = googleParagraph(text);
 	if (paragraph) {
-		// Google repeats short passages to fill a specimen at a given size.
-		const lines = paragraph.split('\n');
-		samples[id] = {
-			paragraph: lines.every((line) => line === lines[0])
-				? lines[0]
-				: paragraph,
-		};
+		samples[id] = { paragraph };
 	}
 }
 
@@ -79,34 +66,9 @@ for (const file of await readdir(join(fables, 'texts'))) {
 		continue;
 	}
 	const source = await readFile(join(fables, 'texts', file), 'utf8');
-	const [heading, , body] = source.trim().split(/\r?\n\r?\n/);
-	if (!heading.startsWith('# ') || !body) {
-		throw new Error(`Unexpected fable format: ${file}`);
-	}
-	const title = heading.slice(2).trim();
-	const sentences = [
-		...new Intl.Segmenter(tag, { granularity: 'sentence' }).segment(body),
-	];
-	const opening = sentences
-		.slice(0, 2)
-		.map((s) => s.segment)
-		.join('')
-		.trim();
-	const paragraph =
-		sentences.length >= 2 && [...opening].length <= 280
-			? opening
-			: samples[id]?.paragraph;
-	// Don't replace a renderable phrase with a heading that needs extra glyphs.
-	const safe =
-		!record.sampleText ||
-		[...title].every(
-			(c) =>
-				/\s/u.test(c) ||
-				record.sampleText?.short.includes(c) ||
-				record.requiredCodepoints?.includes(c.codePointAt(0) ?? 0),
-		);
-	if (safe || paragraph) {
-		samples[id] = { title: safe ? title : undefined, paragraph };
+	const sample = fableSample(tag, source, record, samples[id]?.paragraph);
+	if (sample) {
+		samples[id] = sample;
 	}
 }
 // Keep only paragraphs the website can recommend. The full upstream catalog
