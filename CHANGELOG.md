@@ -14,23 +14,13 @@ These will always contain changes from Fontsource's end.
 
 ## 6.0.0
 
-Start with the [v5 to v6 migration guide](website/docs/getting-started/migrate-v6.mdx). If you import the package directly, you can usually keep the same import. Upgrade static and variable packages independently.
+Upgrade static and variable packages independently. Most CSS imports stay the same.
 
-### What changed
+- Webfonts are WOFF2 only. Check direct file URLs, preloads and subset coverage.
+- Use `@fontsource-utils/scss` 0.4.0 or later to generate rules for both v5 and v6.
+- Packages no longer include `metadata.json` or `unicode.json`. Use the exact package API for v6.
 
-- A weight stylesheet can now load separate files for different scripts, even for families previously shipped as one file. The browser uses the text on the page to decide which files to request. Characters outside the named subsets go in `extra` for automatically split text fonts.
-- Packages include TypeScript declarations for exported stylesheets. Check the `exports` field in `package.json` and run your build, since wildcard CSS declarations can hide invalid imports.
-- Variable `full.css` selects all available axes. It does not select a character subset.
-- This rollout includes the variable editions of Chiron Hei HK and Chiron Sung HK, but not their static packages. The variable editions retain full character coverage.
-- The family download separates the original desktop files from the web packages. Use the originals for desktop installation.
-
-### Before upgrading
-
-- V6 webfonts use WOFF2. Check direct file imports, preloads and custom CSS. Don't assume a v5 filename, weight or style still exists.
-- Stylesheets use `font-display: swap` directly. Replace `--fontsource-display` overrides with custom CSS or the Sass `$display` option.
-- For the complete character range of a weight, import its weight stylesheet rather than a single subset. For example, use `@fontsource/fredoka-one/400.css` for both Latin and the remaining characters.
-- Sass users can mix v5 and v6 packages with `@fontsource-utils/scss` 0.4.0. Keep your `faces` and `generator` calls. Remove explicit `woff` requests when upgrading a font to v6.
-- Replace package-local `metadata.json` and `unicode.json` reads. V6 ships no JSON besides `package.json`. For programmatic access to faces and files, use [the exact package API](website/docs/api/font-id.mdx) with the installed edition and version.
+See the [v5 to v6 migration guide](website/docs/getting-started/migrate-v6.mdx) for details.
 
 # 5.x Release
 

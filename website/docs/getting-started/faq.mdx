@@ -7,15 +7,29 @@ description: Find answers to common Fontsource installation, bundler, and packag
 
 This page addresses common issues and questions that users encounter when working with Fontsource.
 
-## Where can I download the original fonts?
+## TypeScript Errors
 
-On the family page, choose **Get font** → **Download files** → **Download complete family (.zip)**. The `desktop/` folder contains the original fonts and their license. The `web/` folder contains optimized webfonts and CSS. Some older packages are still available on npm even when Fontsource has no originals to download.
+### Cannot find module '@fontsource/[font-name]' or its corresponding type declarations
 
-## Why can’t TypeScript find my font import?
+If you're encountering TypeScript errors like:
 
-Check that you installed the package you’re importing. For example, `@fontsource/open-sans` and `@fontsource-variable/open-sans` are separate packages.
+```sh
+Cannot find module '@fontsource/inter' or its corresponding type declarations.
+Cannot find module '@fontsource-variable/open-sans' or its corresponding type declarations.
+```
 
-If you’re importing a specific style, check that the file exists in the installed package. For example, Open Sans has `700-italic.css`, not `900-italic.css`. Run your app’s build to check the path. Some setups accept any import ending in `.css`, even if the file is missing.
+This is due to TypeScript's [`noUncheckedSideEffects`](https://www.typescriptlang.org/tsconfig/#noUncheckedSideEffectImports) flag rejecting CSS files as having side effects. To resolve this, add ambient module declarations to your project:
+
+Create a global TypeScript declaration file (e.g., `src/globals.d.ts`) and include:
+
+```ts
+// ./src/globals.d.ts
+declare module "*.css";
+declare module "@fontsource/*" {}
+declare module "@fontsource-variable/*" {}
+```
+
+This tells TypeScript to allow imports from CSS files and Fontsource packages without type checking.
 
 ## Performance Issues
 

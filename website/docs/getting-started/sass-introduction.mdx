@@ -5,26 +5,15 @@ description: Configure Dart Sass package imports for Fontsource font packages.
 
 # Introduction
 
-If you just need a font, [import its CSS alongside your Sass file](/docs/getting-started/sass-import). You don’t need a Sass helper.
-
-## Customize a stylesheet
-
-To change the generated `@font-face` rules, install the helper and a font package, then [enable package imports](#configuration).
-
-<PackageManagerCode cmd="@fontsource-utils/scss @fontsource/open-sans" />
-
-```scss
-@use "pkg:@fontsource-utils/scss" as fs;
-@use "pkg:@fontsource/open-sans/scss" as font;
-
-@include fs.faces(font.$metadata, $weights: (400, 700), $display: optional);
-```
-
-Use [faces](/docs/getting-started/faces-mixin) to choose styles and subsets, or [generator](/docs/getting-started/generator-mixin) to write your own rules. Don’t also import the same font’s CSS.
+When using Fontsource in a Sass/SCSS project, you will need to configure your Sass compiler to resolve the [`pkg:`](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls) import directive to resolve the font stylesheets from the NPM package.
 
 ## Configuration
 
-Use Dart Sass 1.72.0 or later for the short `/scss` paths in these [`pkg:` imports](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls). Enable them on the command line:
+It is required to use Dart Sass `v1.71.0` or later to resolve the [`pkg:`](https://sass-lang.com/documentation/at-rules/use/#pkg-ur-ls) import directive.
+
+### Command Line
+
+If you are using the command line to compile your Sass files, you can use the [`--pkg-importer=node`](https://sass-lang.com/documentation/cli/dart-sass/#pkg-importer-node) flag to resolve the imports. Here's an example of how to compile a Sass file using the command line flag:
 
 ```sh
 sass --pkg-importer=node style.scss style.css
@@ -32,12 +21,33 @@ sass --pkg-importer=node style.scss style.css
 
 ### JavaScript API
 
-Or pass `NodePackageImporter` to the JavaScript API:
+If you are using the JavaScript API to compile your Sass files, you can use the [`NodePackageImporter()`](https://sass-lang.com/documentation/js-api/classes/nodepackageimporter/) to resolve the imports. Here's an example of how to configure the Sass compiler:
 
 ```js
 const sass = require('sass');
 
-sass.compile('style.scss', {
+sass.compileString('@use "pkg:@fontsource-variable/roboto', {
   importers: [new sass.NodePackageImporter()]
 });
 ```
+
+### Direct URLs
+
+If you cannot use the `pkg:` import directive, you can still import the Fontsource stylesheets using the direct URI to the CSS file. Here's an example of importing the Open Sans font using the direct URL:
+
+```scss
+// Adjust path as necessary.
+@use "../node_modules/@fontsource-utils/src/mixins.scss" as fontsource;
+@use "../node_modules/@fontsource-variable/recursive/scss/metadata.scss" as recursive;
+```
+
+## Usage
+
+Once configured, you can import Fontsource stylesheets using the `@use` rule in your Sass/SCSS files.
+
+- [Import Stylesheets](/docs/getting-started/sass-import)
+
+For more advanced usage, you can use the mixins to generate a highly customizable CSS file for your font.
+
+- [Faces Mixin](/docs/getting-started/faces-mixin)
+- [Generator Mixin](/docs/getting-started/generator-mixin)

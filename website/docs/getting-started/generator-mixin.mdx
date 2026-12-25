@@ -1,45 +1,139 @@
 ---
 title: Generator Mixin
-description: Write custom font rules for each selected face in Sass.
+description: Generate advanced Fontsource CSS with fine-grained Sass configuration.
 ---
 
 # Generator Mixin
 
-Use `generator` to write the entire rule yourself. To add a descriptor to the default rule, [pass a block to `faces`](/docs/getting-started/faces-mixin#add-descriptors). It accepts the [same arguments](/docs/getting-started/faces-mixin#arguments) and calls your block once per selected face.
+The generator mixin in Fontsource is a powerful tool that allows for advanced use cases in Sass. It provides a way to dynamically generate CSS based on the specified properties. Please note that the generator mixin is more advanced and is recommended for users who require fine-grained control over their font styles. For most use cases, the [Faces mixin](./faces-mixin) is sufficient.
 
-This example adds `size-adjust` while keeping the package’s URLs and character ranges:
+## Installation
+
+To use the Generator mixin, you must install the `@fontsource-utils/scss` helper package and the specific font package you want to customize:
+
+<PackageManagerCode cmd="@fontsource-utils/scss" />
+
+Then, import the Fontsource mixins along with the `sass:map` module to extract the generator properties. Here's an example of how to import the generator mixin for the Open Sans font:
 
 ```scss
 @use "sass:map";
-@use "pkg:@fontsource-utils/scss" as fs;
-@use "pkg:@fontsource/open-sans/scss" as font;
+@use "pkg:@fontsource-utils/scss" as fontsource;
+```
 
-@include fs.generator(font.$metadata, $weights: (400, 700)) using ($face) {
+## Usage
+
+The generator mixin allows you to generate CSS based on the provided properties. It uses a loop to iterate over the properties and generate CSS from the content block. Here's an example of using the generator mixin:
+
+```scss
+@include fontsource.generator(
+  $weights: (
+    400,
+    800,
+  )
+) using ($props) {
+  /* CSS generated dynamically based on the properties */
   @font-face {
-    font-family: map.get($face, font-family);
-    font-style: map.get($face, font-style);
-    font-weight: map.get($face, font-weight);
-    font-stretch: map.get($face, font-stretch);
-    font-display: map.get($face, font-display);
-    unicode-range: map.get($face, unicode-range);
-    src: map.get($face, src);
-    size-adjust: 105%;
+    font-family: "Random stuff #{map.get($props, font-family)}";
+    font-style: normal;
+    font-weight: map.get($props, font-weight);
+    src: map.get($props, src);
   }
 }
 ```
 
-Sass omits declarations whose value is `null`. Keep `unicode-range` so the browser can choose the right file when a script is split across multiple faces.
+In this example, the `fontsource.generator` mixin is called with the desired properties, and the content block is used to generate CSS dynamically based on those properties.
 
-## Callback values
+### Arguments
 
-The map includes the CSS descriptors shown above, the resolved mixin arguments without their `$` prefix, and these values for the current face:
+The generator mixin accepts the same arguments as the faces mixin. You can refer to the [arguments section](./faces-mixin#arguments) of the faces mixin documentation for a complete list of available arguments.
 
-| Key | Meaning |
-| --- | --- |
-| `variant` | Filename without its extension. |
-| `subset` | Selected character subset. |
-| `unicodeSubset` | Range key or slice number, when available. |
-| `unicodeRange` | Character ranges for the face. |
-| `weight` | Static weight, or `null` for variable fonts. |
-| `axis` | Variable bundle, or `null` for static fonts. |
-| `style` | Selected style. Use `font-style` for the actual CSS descriptor, which can include an oblique range. |
+### Properties
+
+The generator mixin provides several properties that can be accessed within the content block. These properties are passed into the content block and can be used to generate dynamic CSS. Here are the properties available:
+
+#### Mixin Arguments
+
+All the arguments passed into the generator mixin are resolved to their final values and passed into the content block. These values are constant throughout each content block iteration. You can refer to the [arguments section](./faces-mixin#arguments) of the faces mixin documentation for a complete list of available arguments.
+
+```scss
+@include generator(
+    $weights: (
+      400,
+      800,
+    )
+  ) using ($props) {
+  /* #{map.get($props, weights)} will resolve to: Hello 400, 800 */
+  /* #{map.get($props, family)} will default to: Open Sans */
+}
+```
+
+| Property  | Example                                                                                                  |
+|-----------|----------------------------------------------------------------------------------------------------------|
+| metadata  | [see here](https://github.com/fontsource/font-files/blob/main/fonts/google/open-sans/scss/metadata.scss) |
+| directory | `@fontsource/open-sans/files`                                                                            |
+| family    | Open Sans                                                                                                |
+| display   | `swap`                                                                                                   |
+| formats   | `(woff, woff2)`                                                                                          |
+| subsets   | `(latin)`                                                                                                |
+| weights   | `(400, 800)`                                                                                             |
+| styles    | `(normal)`                                                                                               |
+| axes      | `(wght, ital)`                                                                                           |
+
+#### Loop Parameters
+
+These variables change on each iteration of the content block:
+
+| Property      | Example                                               |
+|---------------|-------------------------------------------------------|
+| variant       | `open-sans-latin-800-italic`                          |
+| unicodeSubset | `cyrillic`                                            |
+| unicodeRange  | `(U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116)` |
+| weight        | `800`                                                 |
+| axis          | `wght`                                                |
+| style         | `italic`                                              |
+
+#### CSS Properties
+
+These are the CSS properties that are calculated and used by default in the faces mixin:
+
+| Property      | Example                                                                                                                            |
+|---------------|------------------------------------------------------------------------------------------------------------------------------------|
+| font-family   | `"Open Sans"`                                                                                                                      |
+| font-style    | `italic`                                                                                                                           |
+| font-display  | `swap`                                                                                                                             |
+| font-weight   | `800`                                                                                                                              |
+| font-stretch  | `300 800`                                                                                                                          |
+| src           | `url(./files/open-sans-cyrillic-800-italic.woff2) format('woff2'), url(./files/open-sans-cyrillic-800-italic.woff) format('woff')` |
+| unicode-range | `U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116`                                                                                |
+
+## Example
+
+Here's an example of how the faces mixin uses the generator mixin for its implementation:
+
+```scss
+@include generator(
+    // Faces mixin arguments are passed down to the generator
+    $metadata: $metadata,
+    $directory: $directory,
+    $family: $family,
+    $display: $display,
+    $formats: $formats,
+    $subsets: $subsets,
+    $weights: $weights,
+    $styles: $styles,
+    $axes: $axes
+  ) using ($props) {
+  /* #{map.get($props, variant)} */
+  @font-face {
+    font-family: map.get($props, font-family);
+    font-style: map.get($props, font-style);
+    font-display: map.get($props, font-display);
+    font-weight: map.get($props, font-weight);
+    font-stretch: map.get($props, font-stretch);
+    unicode-range: map.get($props, unicode-range);
+    src: map.get($props, src);
+  }
+}
+```
+
+In this example, the faces mixin passes its arguments to the generator mixin, and the content block generates CSS based on the properties.

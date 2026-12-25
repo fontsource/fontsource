@@ -27,7 +27,7 @@ Use your preferred package manager to install the variable package. For example,
 
 <PackageManagerCode cmd="@fontsource-variable/open-sans" />
 
-For a reproducible install, copy the version-pinned command from the family’s **Get font** page. The version belongs in the install command, not the JavaScript import.
+> **Note:** Alternatively, you can download the font files yourself in each directory listing.
 
 ### 3. Import the Font
 
@@ -59,23 +59,49 @@ The root import provides the default weight, which is **400** for most families:
 import "@fontsource/open-sans";
 ```
 
-For bold and bold italic, import both styles:
+Specific weights and styles use their own imports:
 
 ```jsx
-import "@fontsource/open-sans/700.css";
-import "@fontsource/open-sans/700-italic.css";
+import "@fontsource/open-sans/300.css";
+import "@fontsource/open-sans/900-italic.css";
 ```
 
-Check the family’s **Get font** page for available weights and styles.
+If you need both a regular and an italic style for the same weight, you'll need two separate imports. The import for a normal style **does not** include its italic variant.
 
-### 4. Apply the Font
+```jsx
+import "@fontsource/open-sans/900.css"; // Includes weight 900.
+import "@fontsource/open-sans/900-italic.css"; // Includes weight 900 in italic style.
+```
 
-Use the family name that matches your import. For the variable package:
+If you need many weights, prefer the variable package instead of adding every static face.
+
+> **Note:** Each font package will provide information on the supported weights and styles in the directory listing or package README.
+
+### 4. TypeScript Configuration
+
+If you're using TypeScript, you may encounter errors when importing CSS files due to TypeScript's [`noUncheckedSideEffects`](https://www.typescriptlang.org/tsconfig/#noUncheckedSideEffectImports) flag. To resolve this, add ambient module declarations to your project.
+
+Create a global TypeScript declaration file (e.g., `src/globals.d.ts`) and include the following:
+
+```ts
+// ./src/globals.d.ts
+declare module "*.css";
+declare module "@fontsource/*" {}
+declare module "@fontsource-variable/*" {}
+```
+
+This tells TypeScript to allow imports from CSS files and Fontsource packages without type checking.
+
+> **Note:** If you're using a bundler like **Vite** or a framework that handles CSS imports automatically, you likely won't need to do this.
+
+### 5. CSS
+
+Once the font is imported, you can reference it in your CSS stylesheets, CSS Modules, or CSS-in-JS using the font family name.
 
 ```css
 body {
-  font-family: "Open Sans Variable", sans-serif;
+ font-family: "Open Sans", sans-serif;
 }
 ```
 
-For the static package, use `"Open Sans"` instead.
+That's it! You have successfully installed and imported a font from Fontsource into your web application.
