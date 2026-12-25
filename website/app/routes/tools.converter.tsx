@@ -37,8 +37,7 @@ export default function ConverterPage() {
 		<>
 			<h1>Font converter</h1>
 			<p>
-				Convert fonts to WOFF2 or WOFF for the web. Compatible fonts can also be
-				converted to TTF for desktop apps.
+				Create WOFF2 or WOFF files for the web, or TTF from compatible fonts.
 			</p>
 		</>
 	);

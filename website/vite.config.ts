@@ -38,11 +38,23 @@ export default defineConfig({
 			presets: [reactCompilerPreset()],
 		}),
 		reactRouter(),
-		boneyardPlugin(),
+		process.env.BONEYARD_CAPTURE !== '0' && boneyardPlugin(),
 	],
 	optimizeDeps: {
 		exclude: ['@fontsource-utils/core', '@glypht/core'],
-		include: ['@glypht/web-worker'],
+		include: [
+			'@glypht/bundler-utils',
+			'@fontsource-utils/core > @glypht/core > @glypht/web-worker',
+		],
+		// Scan the app shell, workbench and Boneyard's startup pages together.
+		// A late dependency reload discards files opened in the workbench.
+		entries: [
+			'app/entry.client.tsx',
+			'app/root.tsx',
+			'app/features/discovery/CatalogSearchPage.tsx',
+			'app/features/font-tools/FontWorkbench.tsx',
+			'app/components/code/Code.tsx',
+		],
 	},
 	ssr: {
 		target: 'webworker',

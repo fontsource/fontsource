@@ -1,0 +1,78 @@
+@use 'sass:list';
+@use 'sass:map';
+
+// Historical packages describe ranges rather than individual files. A named
+// subset without its own range uses the numbered ranges (e.g. Japanese).
+@mixin -ranges($metadata, $subset) {
+	$numbered: not map.has-key($metadata, unicode, $subset);
+	@each $key, $range in map.get($metadata, unicode) {
+		$is-slice: $numbered and not list.index(map.get($metadata, subsets), $key);
+		@if $key == null or $key == $subset or $is-slice {
+			@content ($key, $range);
+		}
+	}
+}
+
+@function -sources($directory, $variant, $formats, $axis) {
+	$suffix: '';
+	@if $axis {
+		$suffix: '-variations';
+	}
+	$src: ();
+	@each $format in $formats {
+		$src: list.append($src,
+			url('#{$directory}/#{$variant}.#{$format}') format('#{$format}#{$suffix}'),
+			comma);
+	}
+	@return $src;
+}
+
+@mixin generate($options) {
+	$metadata: map.get($options, metadata);
+	$axis: map.get($options, axes);
+	$weights: map.get($options, weights);
+	$stretch: null;
+	$variable-weight: null;
+	@if $axis {
+		// A variable file covers the whole range, regardless of selected weights.
+		$weights: null;
+		$variable-weight: map.get($metadata, defaults, weight);
+		@if map.has-key($metadata, axes, wght) {
+			$variable-weight: map.get($metadata, axes, wght, min) map.get($metadata, axes, wght, max);
+		}
+		@if list.index((full, standard, wdth), $axis) and map.has-key($metadata, axes, wdth) {
+			$stretch: map.get($metadata, axes, wdth, min) * 1% map.get($metadata, axes, wdth, max) * 1%;
+		}
+	}
+
+	$slant: null;
+	@if list.index((full, standard, slnt), $axis) and map.has-key($metadata, axes, slnt) {
+		$slant: oblique map.get($metadata, axes, slnt, min) + deg map.get($metadata, axes, slnt, max) + deg;
+	}
+
+	$directory: map.get($options, directory);
+	$formats: map.get($options, formats);
+	@each $subset in map.get($options, subsets) {
+		@include -ranges($metadata, $subset) using ($key, $range) {
+			$prefix: '#{map.get($metadata, id)}-#{$key or $subset}';
+			@each $weight in $weights {
+				@each $style in map.get($options, styles) {
+					$variant: '#{$prefix}-#{$axis or $weight}-#{$style}';
+					@content ((
+						variant: $variant,
+						subset: $subset,
+						unicodeSubset: $key,
+						unicodeRange: $range,
+						weight: $weight,
+						axis: $axis,
+						style: $style,
+						font-style: $slant or $style,
+						font-weight: $variable-weight or $weight,
+						font-stretch: $stretch,
+						src: -sources($directory, $variant, $formats, $axis),
+					));
+				}
+			}
+		}
+	}
+}

@@ -151,7 +151,7 @@ const CurrentProjectPage = () => {
 		<div className={classes.page}>
 			<header className={classes.intro}>
 				<h1>
-					Font set
+					Font Set
 					{ready && savedItems.length > 0 && <span>{savedItems.length}</span>}
 				</h1>
 				{savedItems.length > 0 && (

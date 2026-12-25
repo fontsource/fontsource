@@ -1,21 +1,22 @@
 import { appendFile } from 'node:fs/promises';
-import { parseArgs } from 'node:util';
 
 import { archiveRegistry } from '../src/archive.ts';
+import { readPlan } from '../src/catalog/update.ts';
 import { uploads } from '../src/r2.ts';
 
-const { values } = parseArgs({
-	options: {
-		base: { type: 'string' },
-		full: { type: 'boolean' },
-		stage: { type: 'boolean' },
-		promote: { type: 'string' },
-	},
-});
-if (!values.base) {
-	throw new Error('Specify --base <revision>');
+const [operation, directory] = process.argv.slice(2);
+if (operation !== 'stage' && !(operation === 'promote' && directory)) {
+	throw new Error('Specify stage or promote <shard-directory>');
 }
-const plan = await archiveRegistry({ ...values, base: values.base });
+const { base, full, code, revision } = readPlan();
+if (code !== revision) {
+	throw new Error('No registry snapshot to archive');
+}
+const plan = await archiveRegistry({
+	base,
+	full,
+	promote: operation === 'promote' ? directory : undefined,
+});
 if (plan && process.env.GITHUB_STEP_SUMMARY) {
 	const { eligible, objects, previews, matrix } = plan;
 	const { include } = matrix;

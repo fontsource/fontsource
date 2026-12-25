@@ -6,16 +6,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: Publish an existing tooling release to npm (leave blank for CI only)
-        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # Don't let a later push replace a pending release merge.
+  queue: ${{ github.event_name == 'push' && 'max' || 'single' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -28,25 +26,10 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
 
       - name: Check formatting and lint rules
         run: pnpm check
@@ -59,25 +42,10 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
 
       - name: Build packages
         run: pnpm build:packages
@@ -96,25 +64,10 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
 
       - name: Check generated SDK
         run: |
@@ -135,25 +88,10 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
 
       - name: Build core dependency
         run: pnpm --filter '@fontsource-utils/core' build
@@ -172,25 +110,10 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-ci
 
       - name: Typecheck registry tooling
         run: pnpm --filter '@fontsource-utils/registry' typecheck
@@ -201,16 +124,82 @@ jobs:
       - name: Validate registry data
         run: pnpm --dir packages/registry run validate
 
-  release:
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/main' &&
-      github.repository == 'fontsource/fontsource' &&
-      inputs.release_tag != ''
+  release-please:
+    if: github.event_name == 'push' && github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main'
     needs: [lint, packages, api, website, registry]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    outputs:
+      core: ${{ steps.tags.outputs.core }}
+      scss: ${{ steps.tags.outputs.scss }}
+      cli: ${{ steps.tags.outputs.cli }}
+
+    steps:
+      - name: Create release token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: fontsource
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+
+      - name: Update the release PR or tag merged releases
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # Release Please can tag a merge while CI for an earlier push is running.
+      # Select by tested commit, even if another run already created the release.
+      - name: Find tooling tags on this commit
+        id: tags
+        shell: bash
+        run: |
+          git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" |
+            while read -r sha ref; do
+              tag=${ref#refs/tags/}
+              tag=${tag%'^{}'}
+              if [[ $sha == "$GITHUB_SHA" && $tag =~ ^(cli|core|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "${BASH_REMATCH[1]}=$tag"
+              fi
+            done >> "$GITHUB_OUTPUT"
+
+  publish-core:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.core != '' }}
     permissions:
       contents: read
       id-token: write
     uses: ./.github/workflows/release.yml
     with:
-      release_tag: ${{ inputs.release_tag }}
+      release_tag: ${{ needs.release-please.outputs.core }}
+
+  publish-scss:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.scss != '' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/release.yml
+    with:
+      release_tag: ${{ needs.release-please.outputs.scss }}
+
+  publish-cli:
+    needs: [release-please, publish-core]
+    if: >-
+      !cancelled() &&
+      needs.release-please.result == 'success' &&
+      needs.release-please.outputs.cli != '' &&
+      (needs.release-please.outputs.core == '' || needs.publish-core.result == 'success')
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/release.yml
+    with:
+      release_tag: ${{ needs.release-please.outputs.cli }}

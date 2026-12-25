@@ -83,11 +83,13 @@ More details can be found in the [README.md](https://github.com/fontsource/fonts
 
 ## Package Releases
 
-Merging a version bump does not publish to npm. Create a GitHub release at the reviewed tip of `main` with a package tag such as `core-v0.8.0`. Check that the tag matches the package version.
+Release Please maintains one release PR for CLI, Core and SCSS. The API SDK is private to the workspace. Use Conventional Commit titles: `fix` for patches, `feat` for features and `!` for breaking changes. Each package has its own version and changelog.
 
-Run **CI** on `main` with that tag in `release_tag`. The run rejects a tag that does not point to the commit CI tested or does not match the package name and version. Leave the input blank to run checks only. Once CI passes, the release workflow builds, tests and publishes the tagged package through the `npm` environment. Protect the existing `npm` environment with reviewer approval and restrict it to `main`. Configure npm trusted publishing for `.github/workflows/ci.yml` on each public package.
+Merge the release PR to publish. After CI passes on `main`, Release Please creates a GitHub release and tag for each updated package (for example, `core-v0.8.0`). The same CI run verifies each new tag against the tested commit and publishes the matching package to npm. Core publishes before the CLI. If publication fails, check npm first, then rerun only the failed jobs in that CI run.
 
-Publish Core before a CLI that depends on it. The CLI uses the `next` npm tag; other tooling uses `latest`. Font packages are published separately from the font-files repository.
+Configure npm trusted publishing for `.github/workflows/ci.yml` on each public package and restrict the `npm` environment to `main`.
+
+The CLI uses the `next` npm tag; other tooling uses `latest`. Font packages are published separately from the font-files repository.
 
 ## Submit Documentation
 

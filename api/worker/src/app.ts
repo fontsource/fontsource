@@ -58,6 +58,10 @@ app.use('*', cors({ exposeHeaders: ['X-Registry-Revision'] }));
 app.use('*', async (c, next) => {
 	await next();
 
+	if (c.req.path.startsWith('/v1/')) {
+		c.res.headers.set('X-Robots-Tag', 'noindex');
+	}
+
 	const policy =
 		c.res.status === 404
 			? CACHE_POLICIES.notFound

@@ -1,14 +1,15 @@
 import { OptionGroup } from '@/design-system/controls/OptionGroup';
-import '@mantine/core/styles/Radio.css';
+import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import '@mantine/core/styles/Pill.css';
 import '@mantine/core/styles/PillsInput.css';
 
-import { MultiSelect, Radio, Text, Textarea } from '@mantine/core';
+import { Checkbox, MultiSelect, Text, Textarea } from '@mantine/core';
 import { useEffect, useRef } from 'react';
 
 import { characterSetOptions } from './characters';
 import classes from './FontWorkbench.module.css';
 import type { CharacterSelection } from './model';
+import { textCodepoints } from './utils';
 
 interface CharacterSelectorProps {
 	value: CharacterSelection;
@@ -27,47 +28,46 @@ const CharacterSelector = ({
 }: CharacterSelectorProps) => {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const textRef = useRef<HTMLTextAreaElement>(null);
-	const usingPreview =
-		canLinkPreview && (value.mode !== 'text' || value.linked === true);
+	const usingPreview = canLinkPreview && value.linked === true;
+	const count = value.mode === 'text' ? textCodepoints(value.text).size : 0;
+	const countLabel = `${count} character${count === 1 ? '' : 's'}`;
 	useEffect(() => {
-		if (error) {
-			(usingPreview && value.mode === 'text'
-				? document.getElementById('tool-preview-text')
-				: (textRef.current ?? inputRef.current)
-			)?.focus();
+		if (error && !usingPreview) {
+			(textRef.current ?? inputRef.current)?.focus();
 		}
-	}, [error, usingPreview, value.mode]);
+	}, [error, usingPreview]);
 	return (
 		<div>
 			<OptionGroup title="Characters to keep">
-				<p className={classes.supportingText}>
-					Subsetting can reduce file size by removing characters you don’t need.
-				</p>
-				<Radio.Group
-					label="Characters to keep"
-					styles={{ label: { display: 'none' } }}
+				<SegmentedField<CharacterSelection['mode']>
+					fullWidth
+					density="compact"
+					aria-label="Characters to keep"
+					disabled={disabled}
+					data={[
+						{ label: 'All', value: 'all' },
+						{ label: 'Languages', value: 'subsets' },
+						{ label: 'Text', value: 'text' },
+					]}
 					value={value.mode}
 					onChange={(mode) =>
 						onChange({
 							...value,
-							mode: mode as CharacterSelection['mode'],
-							linked: mode === 'text' && canLinkPreview,
+							mode,
+							// Preserve a deliberate opt-out when switching character modes.
+							linked:
+								value.linked === false
+									? false
+									: (mode === 'text' && canLinkPreview) || undefined,
 						})
 					}
-				>
-					<Radio value="all" label="All characters" disabled={disabled} />
-					<Radio value="subsets" label="Character sets" disabled={disabled} />
-					<Radio
-						value="text"
-						label={usingPreview ? 'Preview text only' : 'Enter text'}
-						disabled={disabled}
-					/>
-				</Radio.Group>
+				/>
 			</OptionGroup>
 
 			{value.mode === 'subsets' && (
 				<MultiSelect
 					ref={inputRef}
+					openOnFocus={!error}
 					error={error}
 					placeholder="Search character sets"
 					mt="md"
@@ -83,16 +83,35 @@ const CharacterSelector = ({
 					onChange={(subsets) => onChange({ ...value, subsets })}
 				/>
 			)}
-			{value.mode === 'text' && usingPreview && (
-				<Text
-					mt="sm"
-					size="sm"
-					className={error ? classes.errorText : classes.supportingText}
-					role={error ? 'alert' : 'status'}
-					id="preview-selection-hint"
-				>
-					{error ?? 'Best for fixed text, such as a logo or headline.'}
-				</Text>
+			{value.mode === 'text' && canLinkPreview && (
+				<div className={classes.previewChoice}>
+					<Checkbox
+						label="Use preview text only"
+						disabled={disabled}
+						checked={usingPreview}
+						onChange={(e) =>
+							onChange(
+								e.currentTarget.checked
+									? { ...value, linked: true, customText: value.text }
+									: {
+											...value,
+											linked: false,
+											text: value.customText ?? value.text,
+										},
+							)
+						}
+					/>
+					{usingPreview && (
+						<Text
+							id="preview-selection-hint"
+							size="sm"
+							className={error ? classes.errorText : classes.supportingText}
+							role={error ? 'alert' : 'status'}
+						>
+							{error ?? countLabel}
+						</Text>
+					)}
+				</div>
 			)}
 			{value.mode === 'text' && !usingPreview && (
 				<Textarea
@@ -102,8 +121,9 @@ const CharacterSelector = ({
 					maw={700}
 					label="Text to keep"
 					classNames={{ description: classes.supportingText }}
-					description="Other characters may appear in a fallback font."
+					description={`${countLabel} · Other characters may use a fallback font.`}
 					minRows={3}
+					maxRows={6}
 					autosize
 					value={value.text}
 					disabled={disabled}

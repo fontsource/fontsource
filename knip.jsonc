@@ -23,8 +23,8 @@
 			"entry": ["src/index.{ts,tsx}", "tests/**/*.test.ts"]
 		},
 		"packages/publish": {
-			// Run from the font-files checkout by both Git bundle builders.
-			"entry": ["src/replaced-paths.ts"]
+			// Package verification, hosted dry run and confirmed publication.
+			"entry": ["src/verify.ts", "src/package-tree.ts"]
 		},
 		"packages/scss": {
 			// Sass resolves these test fixtures from runtime pkg: specifiers.

@@ -1,13 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
 
 import { compileString, NodePackageImporter } from 'sass';
 import { describe, expect, it } from 'vitest';
 
-const mixins = fs.readFileSync(
-	path.join(__dirname, '../src/mixins.scss'),
-	'utf-8',
-);
+const mixins = "@use 'mixins' as *;";
+const loadPaths = [path.join(import.meta.dirname, '../src')];
 
 const variableMetadata = (
 	id: string,
@@ -58,6 +55,7 @@ const compileSass = (family: string, params?: string[]) => {
 	const options = ['$metadata: font.$metadata', ...(params ?? [])].join(', ');
 
 	const res = compileString(`${metadata}${mixins}@include faces(${options})`, {
+		loadPaths,
 		importers: [new NodePackageImporter(import.meta.dirname)],
 	});
 
@@ -68,9 +66,41 @@ const compileMetadataSass = (metadata: string, axes: string) =>
 	compileString(
 		`${mixins}$fixture-metadata: ${metadata};
 		@include faces($metadata: $fixture-metadata, $axes: ${axes}, $weights: all)`,
+		{ loadPaths },
 	).css.toString();
 
 describe('sass mixins', () => {
+	it('adds the content block to each selected face', () => {
+		const { css } = compileString(
+			`${mixins}
+			@use 'pkg:@fontsource/carlito/scss' as font;
+			$adjust: 105%;
+			@include faces(font.$metadata, $weights: (400, 700), $subsets: latin) {
+				size-adjust: $adjust;
+			}`,
+			{ loadPaths, importers: [new NodePackageImporter(import.meta.dirname)] },
+		);
+		const rules = css.match(/@font-face\s*\{[^}]+\}/g) ?? [];
+		expect(rules).toHaveLength(2);
+		for (const rule of rules) {
+			expect(rule).toContain('size-adjust: 105%');
+		}
+	});
+
+	it('rejects unknown variable axes before building filenames', () => {
+		expect(() =>
+			compileSass('@fontsource-variable/recursive', ['$axes: fake']),
+		).toThrow('fake');
+	});
+
+	it('rejects unavailable static choices before emitting broken URLs', () => {
+		const font = '@fontsource/carlito';
+		expect(() => compileSass(font, ['$weights: 900'])).toThrow('900');
+		expect(() => compileSass(font, ['$subsets: nonexistent'])).toThrow(
+			'nonexistent',
+		);
+	});
+
 	it('should compile sass for non unicode range font successfully', async () => {
 		expect(compileSass('@fontsource/carlito')).toMatchSnapshot();
 	});

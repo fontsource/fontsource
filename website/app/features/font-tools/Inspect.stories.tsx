@@ -17,9 +17,15 @@ export const MissingCharacters: Story = { args: { text: 'Hello 世界' } };
 export const PreviewUnavailable: Story = { args: { source: 'unsupported' } };
 export const Metadata: Story = {
 	play: async ({ canvas, userEvent }) => {
-		await userEvent.click(canvas.getByText('Font details'));
+		await userEvent.click(canvas.getByText('Details'));
+		await expect(await canvas.findByText(/Font tables/)).toBeVisible();
+	},
+};
+export const Glyphs: Story = {
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(canvas.getByRole('tab', { name: 'Glyphs' }));
 		await expect(
-			await canvas.findByText('Preview OpenType features'),
+			await canvas.findByRole('button', { name: 'Select characters' }),
 		).toBeVisible();
 	},
 };

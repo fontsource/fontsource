@@ -1,17 +1,20 @@
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
-import { packageName } from '@fontsource-utils/packager';
+import {
+	packageText,
+	renderStyles,
+	writeAssets,
+} from '@fontsource-utils/packager';
 import {
 	registryUrl,
 	resolveFamily,
-	writePreparedText,
 } from '@fontsource-utils/packager/download';
+import { packagerIdentity } from '@fontsource-utils/packager/identity';
 import {
-	packagerIdentity,
-	preparedPackageHash,
-} from '@fontsource-utils/packager/identity';
-import { forEachConcurrent } from '@fontsource-utils/packager/storage';
+	forEachConcurrent,
+	readObject,
+} from '@fontsource-utils/packager/storage';
 import {
 	artifactIdentity,
 	processorIdentity,
@@ -20,58 +23,75 @@ import {
 	loadBuildSnapshot,
 	type SubsetCache,
 } from '@fontsource-utils/registry/inputs';
+import { describePackage } from '@fontsource-utils/registry/package-metadata';
+import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
 import { PROFILE } from '@fontsource-utils/registry/prepared-output';
 
 // Resolve every declared scope against one snapshot. A current preview pointer may
 // still describe yesterday's processor or a family whose latest refresh failed.
-export async function prepareRegistryPackages(
-	ids: string[],
-	revision: string,
-	out: string,
-) {
+export async function releaseRegistry(revision: string) {
 	const processor = await processorIdentity();
 	const packager = await packagerIdentity();
 	const definitions: SubsetCache = new Map();
-	const scopes = new Map<string, { artifact: string; hash: string }>();
-	// Each family reads its snapshot and pinned manifests before binary downloads.
-	await forEachConcurrent(
-		ids,
-		async (id) => {
-			const snapshot = await loadBuildSnapshot(
-				id,
-				join(out, 'snapshots', id),
-				registryUrl,
-				{ revision, definitions },
-			);
-			const [family] = snapshot.families;
-			const artifact = artifactIdentity(processor, snapshot);
-			const outputs = await resolveFamily(id, artifact);
-			for (const output of outputs) {
-				if (
-					output.profile !== PROFILE ||
-					!isDeepStrictEqual(output.metadata, family)
-				) {
-					throw new Error(
-						`${id}: prepared output does not match the registry snapshot`,
-					);
-				}
-				const name = packageName(id, output.kind === 'variable');
-				scopes.set(name, {
-					artifact,
-					hash: preparedPackageHash(family, output),
-				});
-				await writePreparedText(out, output);
+	async function resolve(id: string) {
+		const snapshot = await loadBuildSnapshot(id, undefined, registryUrl, {
+			revision,
+			definitions,
+		});
+		const [family] = snapshot.families;
+		const artifact = artifactIdentity(processor, snapshot);
+		const outputs = await resolveFamily(id, artifact);
+		for (const output of outputs) {
+			if (
+				output.profile !== PROFILE ||
+				!isDeepStrictEqual(output.metadata, family)
+			) {
+				throw new Error(
+					`${id}: prepared output does not match the registry snapshot`,
+				);
 			}
-		},
-		3,
-	);
+		}
+		return outputs;
+	}
 	return {
+		resolve,
 		registry: {
 			registryRevision: revision,
 			processor,
 			packager,
 			profile: PROFILE,
 		} as const,
-		scopes,
 	};
+}
+
+// The sealed tarball must match the hash computed from the pinned file digests.
+export async function writeCandidate(
+	out: string,
+	output: PreparedArtifact,
+	version: string,
+	publishHash: string,
+) {
+	const { metadata: family, manifest, kind, id, artifact } = output;
+	const directory = join(out, kind, id);
+	const metadata = describePackage(family, manifest);
+	await writeAssets(directory, [
+		...packageText({
+			metadata,
+			manifest,
+			artifact,
+			license: family.license.id,
+			version,
+			publishHash,
+		}),
+		...renderStyles(manifest),
+		{ filename: 'LICENSE', content: family.license.text },
+	]);
+	await forEachConcurrent(
+		output.files.filter((file) => file.path.endsWith('.woff2')),
+		async (file) => {
+			const content = await readObject(file, new URL(file.url, registryUrl));
+			await writeAssets(directory, [{ filename: file.path, content }]);
+		},
+	);
+	return { metadata, manifest };
 }

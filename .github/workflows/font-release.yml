@@ -1,58 +1,32 @@
 name: Font Package Dry Run
 
 on:
-  workflow_call:
-    inputs:
-      code:
-        type: string
-        required: true
-      files:
-        type: string
-        required: true
-      revision:
-        type: string
-        required: true
-      rc:
-        type: boolean
-        required: true
-      fonts:
-        type: string
-        default: ''
   workflow_dispatch:
-    inputs:
-      rc:
-        description: Preview prerelease versions instead of stable versions
-        type: boolean
-        default: true
-      fonts:
-        description: Comma-separated family IDs (empty builds the catalog)
-        type: string
-        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  # A standalone rehearsal must not hold up Catalog Update's submission reviews.
-  group: font-package-review-${{ github.workflow }}
+  group: font-package-dry-run
   cancel-in-progress: false
 
 jobs:
   dry-run:
+    name: Update generated packages on font-files main (no npm publish)
+    if: github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
       - name: Checkout Fontsource
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.code || github.sha }}
           persist-credentials: false
 
       - name: Checkout package baseline
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: fontsource/font-files
-          ref: ${{ inputs.files || 'main' }}
+          ref: main
           path: .font-files
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -72,31 +46,39 @@ jobs:
         run: pnpm --filter '@fontsource-utils/core' build
 
       - name: Pack and verify without publishing
-        env:
-          FONT_IDS: ${{ inputs.fonts }}
-          REVISION: ${{ inputs.revision }}
+        run: node packages/publish/src/dry-run.ts
+
+      - name: Update generated packages without changing confirmed releases
+        id: generated
+        working-directory: .font-files
         run: |
-          args=(--dry-run --channel ${{ inputs.rc && 'rc' || 'stable' }})
-          if [[ -n "$REVISION" ]]; then args+=(--expect-revision "$REVISION"); fi
-          pnpm fonts:publish "${args[@]}" --font-files "$GITHUB_WORKSPACE/.font-files" \
-            --out "$RUNNER_TEMP/font-release" --fonts "$FONT_IDS"
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='fontsource-release[bot]' -c user.email='306564713+fontsource-release[bot]@users.noreply.github.com' \
+            commit -q -m 'chore(fonts): refresh generated packages without publishing'
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload verified packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: font-release-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/font-release/
+          path: release/
           compression-level: 0
           if-no-files-found: error
 
-      - name: Create a local font-files review commit
-        id: review
-        run: bash .github/scripts/review-packages.sh
-
-      - name: Upload the review bundle
-        if: steps.review.outputs.ready == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Create font-files token
+        if: steps.generated.outputs.changed == 'true'
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          name: package-review-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/package-review.bundle
-          if-no-files-found: error
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: fontsource
+          repositories: font-files
+          permission-contents: write
+
+      - name: Push generated packages to font-files main
+        if: steps.generated.outputs.changed == 'true'
+        working-directory: .font-files
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:main

@@ -1,6 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import {
 	cp,
-	mkdir,
 	mkdtemp,
 	readdir,
 	readFile,
@@ -16,9 +16,10 @@ import { mockPreparedRegistry } from '../../registry/src/fixtures/prepared.ts';
 import { recursiveFixture } from '../../registry/src/fixtures/recursive.ts';
 import { readJson, sha256, writeJson } from '../../registry/src/shared.ts';
 import { loadBaseline } from '../src/baseline.ts';
+import { stagePreviews } from '../src/dry-run.ts';
 import { packageTree } from '../src/package-tree.ts';
 import { prepareRelease } from '../src/release.ts';
-import { verifyRelease } from '../src/tarball.ts';
+import { verifyCheckout } from '../src/verify.ts';
 
 // Use a small real variable font with the named and sliced layout of CJK families.
 function slicedRecursive() {
@@ -50,7 +51,7 @@ function slicedRecursive() {
 	};
 }
 
-it('round-trips a review and stages only independently confirmed scopes from the sealed release', {
+it('stages and verifies only independently confirmed scopes from the sealed release', {
 	timeout: 20_000,
 }, async () => {
 	const root = await mkdtemp(join(tmpdir(), 'package-tree-'));
@@ -73,10 +74,8 @@ it('round-trips a review and stages only independently confirmed scopes from the
 		untouched: '2024-01-01',
 	});
 	await writeJson(join(repository, 'font-publish.json'), {
-		providerLayout: true,
 		packages: ['fonts/google', 'fonts/other', 'fonts/variable'],
 	});
-	const destination = 'fonts/google/static/recursive';
 	await writeJson(join(repository, 'fonts/other/recursive/package.json'), {
 		name: '@fontsource/recursive',
 		version: '5.2.0',
@@ -85,16 +84,18 @@ it('round-trips a review and stages only independently confirmed scopes from the
 		name: '@fontsource-variable/recursive',
 		version: '5.2.1',
 	});
-	await mkdir(join(repository, 'fonts/google'));
+	await writeJson(join(repository, 'fonts/google/untouched/package.json'), {
+		name: '@fontsource/untouched',
+		version: '5.1.0',
+	});
 	const { source, family, snapshot } = slicedRecursive();
 	await mockPreparedRegistry(root, source, snapshot);
 	const out = join(root, 'release');
-	const entries = await prepareRelease([], {
-		fontFiles: repository,
-		channel: 'stable',
-		out,
-		cache: join(root, 'cache'),
-	});
+	const {
+		changed: entries,
+		releaseDigest,
+		selection,
+	} = await prepareRelease(repository, out);
 	expect({
 		selection: entries.map(({ name, version, destination }) => ({
 			name,
@@ -106,26 +107,26 @@ it('round-trips a review and stages only independently confirmed scopes from the
 			.sort(),
 	}).toMatchSnapshot();
 	const report = join(out, 'publication.json');
-	const text = join(root, 'text');
-	const { releaseDigest, selection } = await verifyRelease(
-		out,
-		undefined,
-		text,
-	);
-	const variable = join(text, 'variable/recursive');
+	const text = join(out, 'generated');
+	expect(await readdir(text)).toEqual(['fonts', 'metadata']);
+	expect(await readdir(join(text, 'metadata'))).toEqual(['artifacts']);
+	await cp(text, repository, { recursive: true });
+	await verifyCheckout(repository);
+	const variable = join(text, 'fonts/google/variable/recursive');
+	expect(await readdir(variable)).not.toContain('files');
 	const css = await readFile(join(variable, 'index.css'), 'utf8');
 	expect(css).toContain('recursive-latin-wght-normal-7.woff2');
 	expect(css).toContain('recursive-latin-wght-normal-12.woff2');
 	expect(css).not.toContain('recursive-latin-wght-normal.woff2');
 	expect(
-		await readJson(join(text, 'inventory/variable/recursive.json')),
+		await readJson(join(text, 'metadata/artifacts/variable/recursive.json')),
 	).toMatchObject({
 		files: {
 			'files/recursive-latin-wght-normal.woff2': { size: expect.any(Number) },
 		},
 	});
 	for (const { kind, name } of entries) {
-		const dir = join(text, kind, 'recursive');
+		const dir = join(text, 'fonts/google', kind, 'recursive');
 		expect(await readFile(join(dir, 'LICENSE'), 'utf8')).toBe(
 			family.license.text,
 		);
@@ -160,8 +161,8 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	};
 	const release = {
 		release: out,
-		approveRelease: releaseDigest,
-		approveSelection: selection ?? '',
+		releaseDigest: releaseDigest,
+		selectionDigest: selection,
 	};
 	const overlay = join(root, 'overlay');
 	const confirmTree = () => packageTree(repository, overlay, release);
@@ -179,31 +180,9 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	await expect(
 		packageTree(repository, overlay, {
 			...release,
-			approveSelection: '0'.repeat(64),
+			selectionDigest: '0'.repeat(64),
 		}),
 	).rejects.toThrow('selection does not match');
-
-	const review = join(root, 'review');
-	const exported = join(root, 'exported');
-	await writeJson(join(repository, published), {
-		recursive: { static: '0.0.0-stage' },
-	});
-	await expect(confirmTree()).rejects.toThrow();
-	await packageTree(repository, review, { from: text });
-	await writeJson(join(repository, published), baseline);
-	expect(await readdir(join(review, destination))).not.toContain('files');
-	await packageTree(repository, exported, { export: true, from: review });
-	expect(
-		await readJson(join(exported, 'inventory/static/recursive.json')),
-	).toEqual(await readJson(join(text, 'inventory/static/recursive.json')));
-	await writeFile(join(review, destination, 'index.css'), 'stale');
-	await expect(
-		packageTree(repository, overlay, { export: true, from: review }),
-	).rejects.toThrow('stale index.css');
-	await rm(join(review, 'metadata/artifacts/static/recursive.json'));
-	await expect(
-		packageTree(repository, overlay, { export: true, from: review }),
-	).rejects.toThrow('recursive.json');
 
 	// Simulate an accepted static upload that is not yet the verified latest tarball.
 	let apiReady = false;
@@ -225,7 +204,10 @@ it('round-trips a review and stages only independently confirmed scopes from the
 					return new Response(null, { status: 503 });
 				}
 				const { metadata, manifest } = JSON.parse(
-					await readFile(join(text, 'inventory', kind, `${id}.json`), 'utf8'),
+					await readFile(
+						join(text, 'metadata/artifacts', kind, `${id}.json`),
+						'utf8',
+					),
 				);
 				return Response.json({ id, kind, version, metadata, manifest });
 			}
@@ -234,7 +216,10 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	});
 	await expect(confirmTree()).rejects.toThrow('No confirmed packages to stage');
 	apiReady = true;
-	await confirmTree();
+	expect(await confirmTree()).toMatchObject({
+		partial: true,
+		replaced: 'fonts/variable/recursive\nfonts/google/variable/recursive',
+	});
 	expect(await readJson(join(overlay, published))).toEqual({
 		...baseline,
 		recursive: { static: '5.2.0', variable: '6.0.0' },
@@ -249,7 +234,7 @@ it('round-trips a review and stages only independently confirmed scopes from the
 			.sort(),
 	).toMatchSnapshot();
 	expect(await readJson(join(repository, published))).toEqual(baseline);
-	// Before adopting, retry from the same frozen checkout with the same approvals.
+	// Before adopting, retry from the same frozen checkout with the same seals.
 	staticReady = true;
 	const complete = join(root, 'complete');
 	await packageTree(repository, complete, release);
@@ -259,21 +244,51 @@ it('round-trips a review and stages only independently confirmed scopes from the
 	});
 	await rm(join(repository, 'fonts/variable/recursive'), { recursive: true });
 	await cp(overlay, repository, { recursive: true });
-	const confirmed = join(root, 'confirmed');
-	await packageTree(repository, confirmed, { export: true });
-	expect(await readdir(confirmed)).toEqual(['inventory', 'variable']);
+	await verifyCheckout(repository);
+
+	// A subsequent dry run can remove the static preview but must not overwrite
+	// the confirmed variable edition, even when a new version is ready.
+	execFileSync('git', ['init', '-q'], { cwd: repository });
+	execFileSync('git', ['add', '.'], { cwd: repository });
+	execFileSync(
+		'git',
+		[
+			'-c',
+			'user.name=test',
+			'-c',
+			'user.email=test@example.org',
+			'commit',
+			'-qm',
+			'baseline',
+		],
+		{ cwd: repository },
+	);
+	await writeFile(join(variable, 'index.css'), 'new version');
+	const base = await loadBaseline(repository);
+	await stagePreviews(repository, out, {
+		base,
+		changed: entries.filter((entry) => entry.kind === 'variable'),
+	});
+	await expect(
+		readFile(join(repository, 'fonts/google/static/recursive/package.json')),
+	).rejects.toMatchObject({ code: 'ENOENT' });
+	await expect(
+		readFile(join(repository, 'metadata/artifacts/static/recursive.json')),
+	).rejects.toMatchObject({ code: 'ENOENT' });
+	expect(
+		await readJson(join(repository, 'fonts/other/recursive/package.json')),
+	).toMatchObject({ version: '5.2.0' });
+	await verifyCheckout(repository);
+	await writeFile(
+		join(repository, 'fonts/google/variable/recursive/index.css'),
+		'stale',
+	);
+	await expect(verifyCheckout(repository)).rejects.toThrow('stale index.css');
+	await rm(join(repository, 'metadata/artifacts/variable/recursive.json'));
+	await expect(verifyCheckout(repository)).rejects.toThrow('recursive.json');
 	await expect(
 		packageTree(repository, join(root, 'stale'), release),
 	).rejects.toThrow('current font-files baseline');
-	const retry = await prepareRelease([], {
-		fontFiles: repository,
-		channel: 'stable',
-		out: join(root, 'retry'),
-		packages: text,
-		cache: join(root, 'cache'),
-		offline: true,
-	});
-	expect(retry.map((entry) => entry.name)).toEqual(['@fontsource/recursive']);
 	expect(
 		(await readdir(root)).filter((name) =>
 			name.startsWith('.fontsource-build-'),
@@ -285,7 +300,6 @@ it('migrates each flat scope once and rejects duplicate or relocated packages', 
 	const repo = await mkdtemp(join(tmpdir(), 'layout-'));
 	onTestFinished(() => rm(repo, { recursive: true, force: true }));
 	await writeJson(join(repo, 'font-publish.json'), {
-		providerLayout: true,
 		packages: ['fonts/google', 'fonts/variable', 'fonts/other'],
 	});
 	const descriptor = { name: '@fontsource/recursive', version: '5.2.0' };
@@ -295,7 +309,10 @@ it('migrates each flat scope once and rejects duplicate or relocated packages', 
 		name: '@fontsource-variable/recursive',
 		version: '6.0.0',
 	});
-	const read = () => loadBaseline(repo, { index: 'ignore' });
+	await writeJson(join(repo, 'metadata/published.json'), {
+		recursive: { static: '5.2.0' },
+	});
+	const read = () => loadBaseline(repo);
 	const base = await read();
 	expect(base.destination('recursive', 'static', 'google')).toBe(
 		'fonts/google/static/recursive',
@@ -323,8 +340,12 @@ it('migrates each flat scope once and rejects duplicate or relocated packages', 
 	await writeJson(join(flat, 'package.json'), descriptor);
 	const nested = join(repo, 'fonts/google/static/recursive/package.json');
 	await writeJson(nested, descriptor);
-	await expect(read()).rejects.toThrow('Duplicate package');
+	await expect(read()).rejects.toThrow('Unexpected package directory');
 	await rm(flat, { recursive: true });
+	await writeJson(nested, { ...descriptor, version: '6.0.0' });
+	await expect(read()).rejects.toThrow(
+		'Unconfirmed descriptor: @fontsource/recursive',
+	);
 	await writeJson(nested, {
 		...descriptor,
 		name: '@fontsource-variable/recursive',

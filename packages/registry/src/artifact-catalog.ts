@@ -11,8 +11,7 @@ import { fetchRegistryInput, registryRevision } from './registry-client.ts';
 // UnifontEX's BASE table fails subsetting. It has no live artifact to repair.
 export const isDefaultArtifact = (id: string) => id !== 'unifontex';
 
-export async function loadArtifactCatalog(origin: string) {
-	const baseUrl = new URL(origin).origin;
+export async function liveRevision(baseUrl = 'https://api.fontsource.org') {
 	const snapshot: unknown = await getRegistryRevision({
 		baseUrl,
 		fetch: (input) => fetchRegistryInput(new Request(input)),
@@ -21,7 +20,12 @@ export async function loadArtifactCatalog(origin: string) {
 	if (!parsed.success) {
 		throw new Error('Invalid registry revision');
 	}
-	const { revision } = parsed.data;
+	return parsed.data.revision;
+}
+
+export async function loadArtifactCatalog(origin: string) {
+	const baseUrl = new URL(origin).origin;
+	const revision = await liveRevision(baseUrl);
 	const families: unknown = await listRegistryFamilies(
 		{ revision },
 		{

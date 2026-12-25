@@ -24,6 +24,20 @@ interface LocalPackage {
 	metadata: z.infer<typeof PackageSchema>;
 }
 
+interface Edition {
+	destination: string;
+	kind: Kind;
+	id: string;
+}
+
+function isV6(version?: string) {
+	return version !== undefined && Number.parseInt(version, 10) >= 6;
+}
+
+export function packagePaths({ destination, kind, id }: Edition) {
+	return [destination, `metadata/artifacts/${kind}/${id}.json`];
+}
+
 export function checkProviderPath(
 	path: string,
 	id: string,
@@ -40,20 +54,13 @@ export function checkProviderPath(
 	}
 }
 
-export async function loadBaseline(
-	repository: string,
-	{
-		index,
-		configRoot = repository,
-	}: { index: 'required' | 'optional' | 'ignore'; configRoot?: string },
-) {
+export async function loadBaseline(repository: string) {
 	const config = z
 		.object({
-			providerLayout: z.literal(true),
 			packages: z.array(z.string()).min(1),
 			exclude: z.array(z.string()).default([]),
 		})
-		.parse(await readJson(join(configRoot, 'font-publish.json')));
+		.parse(await readJson(join(repository, 'font-publish.json')));
 	const roots = new Set(
 		config.packages.map((path) =>
 			relative(repository, resolve(repository, path)),
@@ -73,11 +80,9 @@ export async function loadBaseline(
 		}
 	}
 	const path = join(repository, 'metadata/published.json');
-	const published: PublishedPackages =
-		index === 'required' || (index === 'optional' && (await exists(path)))
-			? PublishedPackagesSchema.parse(await readJson(path))
-			: {};
+	const published = PublishedPackagesSchema.parse(await readJson(path));
 	const packages = new Map<string, LocalPackage>();
+	const editions = new Map<string, Edition & { preview: boolean }>();
 	for (const root of roots) {
 		// Git omits empty directories as individual packages migrate.
 		if (!(await exists(join(repository, root)))) {
@@ -102,10 +107,27 @@ export async function loadBaseline(
 			const kind = nested.get(root);
 			if (
 				metadata.name.split('/')[1] !== entry.name ||
-				(!kind && Number.parseInt(metadata.version, 10) >= 6) ||
+				Boolean(kind) !== isV6(metadata.version) ||
 				(kind && metadata.name !== packageName(entry.name, kind === 'variable'))
 			) {
 				throw new Error(`Unexpected package directory ${directory}`);
+			}
+			if (kind) {
+				if (editions.has(metadata.name)) {
+					throw new Error(`Duplicate package ${metadata.name}`);
+				}
+				// Only the first v6 candidate can coexist with a flat package.
+				// Once migrated, a version mismatch must fail, never become a preview.
+				const preview = !isV6(published[entry.name]?.[kind]);
+				editions.set(metadata.name, {
+					destination: directory,
+					id: entry.name,
+					kind,
+					preview,
+				});
+				if (preview) {
+					continue;
+				}
 			}
 			if (packages.has(metadata.name)) {
 				throw new Error(`Duplicate package ${metadata.name}`);
@@ -124,21 +146,20 @@ export async function loadBaseline(
 			return pkg;
 		}
 	}
-	if (index === 'required') {
-		for (const [id, versions] of Object.entries(published)) {
-			for (const kind of ['static', 'variable'] as const) {
-				const version = versions[kind];
-				if (
-					version &&
-					Number.parseInt(version, 10) >= 6 &&
-					!Sha256Schema.safeParse(
-						stampedPackage(id, kind)?.metadata.publishHash,
-					).success
-				) {
-					throw new Error(
-						`Unconfirmed descriptor: ${packageName(id, kind === 'variable')}`,
-					);
-				}
+	for (const [id, versions] of Object.entries(published)) {
+		for (const kind of ['static', 'variable'] as const) {
+			const version = versions[kind];
+			if (!version) {
+				continue;
+			}
+			const name = packageName(id, kind === 'variable');
+			const descriptor = packages.get(name)?.metadata;
+			if (
+				descriptor?.version !== version ||
+				(isV6(version) &&
+					!Sha256Schema.safeParse(descriptor.publishHash).success)
+			) {
+				throw new Error(`Unconfirmed descriptor: ${name}`);
 			}
 		}
 	}
@@ -150,22 +171,36 @@ export async function loadBaseline(
 		}),
 	);
 	return {
-		roots,
-		packages,
+		editions,
+		// Only a verified replacement can remove an existing package. Never take
+		// the old path from an archive or delete an unconfirmed sibling.
+		replacedPaths(entries: { name: string }[]) {
+			return entries
+				.flatMap(({ name }) => {
+					const edition = editions.get(name);
+					return [
+						packages.get(name)?.path,
+						edition?.preview && edition.destination,
+					];
+				})
+				.filter(Boolean)
+				.join('\n');
+		},
 		published,
 		exclude: new Set(config.exclude),
 		fingerprint,
 		stampedPackage,
 		// Changing upstream provider must not silently move an existing package.
 		destination(id: string, kind: Kind, provider: string) {
-			const existing = packages.get(packageName(id, kind === 'variable'));
+			const name = packageName(id, kind === 'variable');
+			const existing = editions.get(name);
 			const root = `fonts/${provider}/${kind}`;
 			if (!nested.has(root)) {
 				throw new Error(`Unsupported provider ${provider}`);
 			}
 			// Only migrate flat v5 paths. A subsequent provider change requires review.
 			if (existing) {
-				checkProviderPath(existing.path, id, kind, provider);
+				checkProviderPath(existing.destination, id, kind, provider);
 			}
 			return join(root, id);
 		},

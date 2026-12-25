@@ -1,7 +1,16 @@
 import { ActionIcon, Tooltip } from '@mantine/core';
 import type { CSSProperties, ReactNode } from 'react';
+import { NavLink } from 'react-router';
 
 import classes from './IconAction.module.css';
+
+const tooltipEvents = { hover: true, focus: true, touch: false };
+
+export const navigationIconProps = {
+	className: classes.navigation,
+	variant: 'transparent',
+	size: 40,
+} as const;
 
 interface IconProps {
 	label: string;
@@ -30,10 +39,7 @@ export function IconAction({
 	'aria-pressed'?: boolean;
 }) {
 	return (
-		<Tooltip
-			label={tooltip}
-			events={{ hover: true, focus: true, touch: false }}
-		>
+		<Tooltip label={tooltip} events={tooltipEvents}>
 			<ActionIcon
 				type="button"
 				className={`${classes.action} ${className ?? ''}`}
@@ -50,21 +56,33 @@ export function IconAction({
 		</Tooltip>
 	);
 }
-export function IconLink({ label, icon, href }: IconProps & { href: string }) {
+
+type IconLinkProps = IconProps &
+	({ href: string; to?: never } | { to: string; href?: never });
+
+export function IconLink({ label, icon, href, to }: IconLinkProps) {
+	const props = {
+		...navigationIconProps,
+		className: `${classes.action} ${navigationIconProps.className}`,
+		'aria-label': label,
+	};
 	return (
-		<Tooltip label={label} events={{ hover: true, focus: true, touch: false }}>
-			<ActionIcon
-				className={classes.action}
-				component="a"
-				href={href}
-				target="_blank"
-				rel="noreferrer"
-				variant="transparent"
-				size={40}
-				aria-label={label}
-			>
-				{icon}
-			</ActionIcon>
+		<Tooltip label={label} events={tooltipEvents}>
+			{to !== undefined ? (
+				<ActionIcon component={NavLink} to={to} {...props}>
+					{icon}
+				</ActionIcon>
+			) : (
+				<ActionIcon
+					component="a"
+					href={href}
+					target="_blank"
+					rel="noreferrer"
+					{...props}
+				>
+					{icon}
+				</ActionIcon>
+			)}
 		</Tooltip>
 	);
 }

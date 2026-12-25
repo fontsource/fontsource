@@ -5,12 +5,22 @@ import type { z } from 'zod';
 import { badGateway, notFound } from '../../utils/errors.ts';
 import { selectedSnapshot } from './snapshot.ts';
 
+// Completed indexes are immutable. Keep only validated lookups, not whole
+// shards, live revision pointers, or response bodies.
+const indexedKeys = new Map<string, string>();
+const maxIndexedKeys = 1024;
+
 async function registryViewKey(
 	bucket: R2Bucket,
 	{ revision, indexed }: { revision: string; indexed: boolean },
 	path: string,
 ) {
 	if (indexed && path.includes('/')) {
+		const lookup = `${revision}/${path}`;
+		const cached = indexedKeys.get(lookup);
+		if (cached) {
+			return cached;
+		}
 		const index = await bucket.get(viewIndexKey(revision, path));
 		if (!index) {
 			throw badGateway('Bad Gateway. Registry view index is missing.');
@@ -28,7 +38,15 @@ async function registryViewKey(
 		if (!digest.success) {
 			throw badGateway('Bad Gateway. Registry view index is invalid.');
 		}
-		return `views/sha256/${digest.data}`;
+		const key = `views/sha256/${digest.data}`;
+		if (indexedKeys.size >= maxIndexedKeys) {
+			const oldest = indexedKeys.keys().next();
+			if (!oldest.done) {
+				indexedKeys.delete(oldest.value);
+			}
+		}
+		indexedKeys.set(lookup, key);
+		return key;
 	}
 	// Completed snapshots from before view indexing contain direct objects.
 	return `snapshots/${revision}/api/${path}`;

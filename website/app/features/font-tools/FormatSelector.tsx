@@ -19,10 +19,10 @@ const formatOptions = [
 	{
 		key: 'woff2',
 		label: 'WOFF2',
-		description: 'For modern websites.',
+		description: 'Modern browsers',
 	},
-	{ key: 'woff', label: 'WOFF', description: 'For older browsers.' },
-	{ key: 'ttf', label: 'TTF', description: 'For desktop apps.' },
+	{ key: 'woff', label: 'WOFF', description: 'Older browsers' },
+	{ key: 'ttf', label: 'TTF', description: 'Desktop apps' },
 ] as const;
 
 export const FormatSelector = ({
