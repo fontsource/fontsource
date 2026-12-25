@@ -74,7 +74,9 @@ The project uses pnpm workspaces, so package tooling, the API, and the website i
 
 `mise run check` runs the CI checks in sequence so builds can safely share one checkout. For a focused run, use `mise run` with `check-lint`, `check-packages`, `check-api`, `check-website`, `check-registry`, or `lint-workflows`. The API check includes `mise run check-sdk`, which compares the checked-in document and client with fresh output in a temporary directory. Use `mise run generate-sdk` only to intentionally update them.
 
-### Useful Scripts
+Run `mise tasks` to list operations. Use `mise run dev` for the website, `mise run build` for a local build without source-map uploads, `mise run test` for tests and `mise run fix` for safe Biome fixes.
+
+### Package scripts
 
 -   `pnpm check` - Checks formatting and lint rules.
 -   `pnpm typecheck` - Typechecks every workspace.

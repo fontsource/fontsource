@@ -11,14 +11,14 @@ cd website
 pnpm dev
 ```
 
-Use `pnpm typecheck`, `pnpm test`, and `pnpm build` for local validation.
+Use `pnpm typecheck`, `pnpm test`, and `pnpm build` for local validation. Website commands build Core before consuming its package exports. When editing Core alongside the site, run `pnpm --filter @fontsource-utils/core dev` in another terminal to watch for changes.
 
 ## Refresh preview text
 
 The website uses a generated, server-only selection of [Google Fonts language
 specimens](https://github.com/google/fonts/tree/main/lang) and the CC0 translations
 of [The North Wind and the Sun](https://github.com/TakWolf/the-north-wind-and-the-sun/tree/81a72e1eae116aa541e90cda7387077d89b7fd51).
-From the workspace root, run `pnpm --dir packages/registry refresh-specimens /path/to/google-fonts /path/to/the-north-wind-and-the-sun`
+From the workspace root, run `mise run refresh-specimens /path/to/google-fonts /path/to/the-north-wind-and-the-sun`
 with clean checkouts at the Google Fonts revision in `registry/data/upstreams.json`
 and the fable revision pinned in the script. Review the generated text; don't edit
 `app/generated/specimens.json` or use it to determine language support. Builds

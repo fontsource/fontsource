@@ -13,8 +13,7 @@ history to determine when each source changed.
 Run from the repository root:
 
 ```sh
-pnpm --filter '@fontsource-utils/core' build
-pnpm --dir packages/registry run generate \
+mise run generate-registry \
   <google-fonts-repo> <commit> <google-icons-repo> <commit> \
   <nam-files-repo> <commit> <font-files-repo> <commit>
 pnpm --dir packages/registry run validate
@@ -26,7 +25,7 @@ Use `sync-community` in place of `sync` for changed font-files sources only.
 Both commands clone full history into the supplied directory and leave the
 checkouts there for inspection. Neither commits nor publishes changes.
 
-NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `pnpm --dir packages/registry run refresh-emoji <google-fonts-checkout> ../../registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import uses the union of that family’s numbered ranges. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
+NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji families whose emoji slices are missing from NAM, `data/google-web/` holds reviewed snapshots of the numbered faces from Google's modern CSS2 response. Refresh them deliberately with `mise run refresh-emoji <absolute-google-fonts-checkout> ../../registry/data`, then regenerate and review the package outputs. Weekly sync replays those files offline; each definition records its request URL and response SHA-256. Only ranges are imported, not Google font binaries. The standalone static `emoji` import uses the union of that family’s numbered ranges. Emoji-only distributions remain unsliced; a new family mixing CJK slicing and emoji requires review.
 
 Sync generates `data/families/<provider>/<id>/distribution.json` from current source files, including weights, styles and axis bundles. Google’s current subset declarations and available definitions determine its named imports and slicing. A still-available default subset keeps its priority. Custom families may specify a character selection; otherwise they use the full font.
 

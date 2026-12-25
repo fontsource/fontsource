@@ -3,7 +3,6 @@
 		".storybook/**/*.ts",
 		".storybook/**/*.tsx",
 		".react-router/types/**/*",
-		"../packages/core/src/**/*.ts",
 		"**/*.ts",
 		"**/*.tsx",
 		"**/.server/**/*.ts",
@@ -32,11 +31,6 @@
 		"esModuleInterop": true,
 		"resolveJsonModule": true,
 		"paths": {
-			"@fontsource-utils/core/inspection": [
-				"../packages/core/src/inspection/index.ts"
-			],
-			"@fontsource-utils/core/css": ["../packages/core/src/css/index.ts"],
-			"@fontsource-utils/core": ["../packages/core/src/index.ts"],
 			"@/docs/*": ["./docs/*"],
 			"@/*": ["./app/*"]
 		}

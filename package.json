@@ -8,21 +8,16 @@
 	"scripts": {
 		"fonts:publish": "node packages/publish/src/cli.ts",
 		"build": "pnpm --workspace-concurrency=1 --recursive --if-present run build",
-		"build:storybook": "pnpm build:packages && pnpm --filter website build-storybook",
 		"build:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --if-present run build",
 		"check": "biome check --error-on-warnings .",
 		"ci": "mise run check",
 		"fix": "biome check --write .",
 		"knip": "knip --cache",
 		"pack:check": "pnpm --workspace-concurrency=1 --recursive --filter '@fontsource-utils/cli' --filter '@fontsource-utils/core' --filter '@fontsource-utils/scss' pack --dry-run",
-		"test": "pnpm build:packages && pnpm test:all",
-		"test:all": "pnpm --workspace-concurrency=1 --recursive --if-present run test",
+		"test": "pnpm build:packages && pnpm --workspace-concurrency=1 --recursive --if-present run test",
 		"test:coverage": "pnpm --workspace-concurrency=1 --recursive --if-present run test:coverage",
-		"test:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --filter '!@fontsource-utils/registry' --if-present run test",
 		"test:watch": "pnpm --recursive --parallel --if-present run test:watch",
-		"typecheck": "pnpm build:packages && pnpm typecheck:all",
-		"typecheck:all": "pnpm --workspace-concurrency=1 --recursive --if-present run typecheck",
-		"typecheck:packages": "pnpm --workspace-concurrency=1 --recursive --filter './packages/*' --filter '!@fontsource-utils/registry' --if-present run typecheck"
+		"typecheck": "pnpm build:packages && pnpm --workspace-concurrency=1 --recursive --if-present run typecheck"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
