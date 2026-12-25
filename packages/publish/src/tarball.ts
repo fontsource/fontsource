@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { hash } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -25,6 +24,7 @@ import {
 } from '@fontsource-utils/registry/prepared-output';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { unpackTar } from 'modern-tar';
+import { x } from 'tinyexec';
 import { z } from 'zod';
 
 import { checkProviderPath } from './baseline.ts';
@@ -133,7 +133,7 @@ export async function pack(
 ) {
 	const target = join(root, 'tarballs', kind);
 	await mkdir(target, { recursive: true });
-	execFileSync(
+	await x(
 		'npm',
 		[
 			'pack',
@@ -144,7 +144,11 @@ export async function pack(
 			target,
 			...entries.map(({ id }) => `./${id}`),
 		],
-		{ cwd: join(built, kind) },
+		{
+			nodePath: false,
+			throwOnError: true,
+			nodeOptions: { cwd: join(built, kind) },
+		},
 	);
 	const packed: Release['scopes'] = [];
 	for (const { name, occupied, ...entry } of entries) {

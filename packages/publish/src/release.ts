@@ -12,10 +12,12 @@ import { preparedPackageHash } from '@fontsource-utils/packager/identity';
 import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
 import { compareStrings } from '@fontsource-utils/registry/content';
+import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
+import { compareVersions } from 'compare-versions';
 
 import { loadBaseline } from './baseline.ts';
 import { releaseRegistry, writeCandidate } from './prepared-packages.ts';
-import { compareLatest, npmPackage } from './publish.ts';
+import { npmPackage } from './publish.ts';
 import {
 	type PendingPackage,
 	pack,
@@ -43,7 +45,7 @@ async function availableVersion(name: string, version: string, hash: string) {
 			// Two unrecorded uploads can leave matching bytes behind a newer tag.
 			// Continue looking rather than trying to confirm a superseded version.
 			const latest = await npmPackage(name, 'latest');
-			if (!latest || compareLatest(latest.version, version) <= 0) {
+			if (!latest || compareVersions(latest.version, version) <= 0) {
 				return { version, integrity: published.dist.integrity };
 			}
 		}
@@ -88,7 +90,7 @@ export async function prepareRelease(
 				const destination = base.destination(id, kind, family.provider);
 				const previous = base.published[id]?.[kind];
 				const next =
-					previous && Number.parseInt(previous, 10) >= 6
+					previous && hasPackageManifest(previous)
 						? incrementLast(previous)
 						: '6.0.0';
 				const { version, integrity: occupied } = await availableVersion(

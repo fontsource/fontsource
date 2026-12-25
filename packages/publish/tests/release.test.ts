@@ -24,10 +24,15 @@ import { tarball, verifyRelease } from '../src/tarball.ts';
 
 // Only npm pack runs for real, always offline. Never give a test access to npm publish.
 const upload = vi.hoisted(() => vi.fn());
-vi.mock('node:child_process', async (original) => ({
-	...(await original<typeof import('node:child_process')>()),
-	execFile: upload,
-}));
+vi.mock('tinyexec', async (original) => {
+	const { x } = await original<typeof import('tinyexec')>();
+	return {
+		x: (command: string, args: string[], options: Parameters<typeof x>[2]) =>
+			command === 'npm' && args[0] === 'pack' && args.includes('--offline')
+				? x(command, args, options)
+				: upload(command, args, options),
+	};
+});
 
 let root: string;
 let repository: string;
@@ -303,18 +308,14 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 			}
 		});
 	// Hold the first command until its sibling starts, then lose one acknowledgement.
-	const pending: (() => void)[] = [];
-	upload.mockImplementation((_, argv: string[], done) => {
-		const code = argv[1].endsWith('variable-recursive.tgz') ? 'E429' : 'E403';
-		const error = Object.assign(new Error('private detail'), {
-			stderr: `npm error code ${code}\nprivate detail`,
-		});
-		pending.push(() => done(error));
-		if (pending.length === 2) {
-			for (const finish of pending) {
-				finish();
-			}
+	const both = Promise.withResolvers<void>();
+	upload.mockImplementation(async (_, argv: string[]) => {
+		if (upload.mock.calls.length === 2) {
+			both.resolve();
 		}
+		await both.promise;
+		const code = argv[1].endsWith('variable-recursive.tgz') ? 'E429' : 'E403';
+		return { exitCode: 1, stderr: `npm error code ${code}\nprivate detail` };
 	});
 	await expect(send()).rejects.toThrow('E403');
 	expect(sleep.mock.calls.some(([ms]) => ms === 60_000)).toBe(true);
@@ -330,10 +331,10 @@ it('publishes reviewed bytes to latest, recovers lost acknowledgements and retri
 	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.0-rc.1' });
 	const bytes = await readFile(tarball(out, first));
 	let sent: Buffer | undefined;
-	upload.mockImplementationOnce((_, argv: string[], done) => {
+	upload.mockImplementationOnce((_, argv: string[]) => {
 		sent = readFileSync(argv[1]);
 		accepted(first);
-		done(null);
+		return { exitCode: 0 };
 	});
 	await send();
 	expect(sent).toEqual(bytes);

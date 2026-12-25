@@ -1,9 +1,7 @@
-import { execFile } from 'node:child_process';
 import { mkdtempDisposable, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import timers from 'node:timers/promises';
-import { promisify } from 'node:util';
 
 import { json } from '@fontsource-utils/packager';
 import { forEachConcurrent } from '@fontsource-utils/packager/storage';
@@ -13,6 +11,8 @@ import {
 	npmOrigin,
 } from '@fontsource-utils/registry/client';
 import { compareStrings } from '@fontsource-utils/registry/content';
+import { compareVersions } from 'compare-versions';
+import { type Output, x } from 'tinyexec';
 import { z } from 'zod';
 
 import { PackageSchema } from './baseline.ts';
@@ -51,16 +51,6 @@ export async function npmPackage(name: string, version: string) {
 	return published;
 }
 
-// PackageSchema admits only stable versions and historical -rc.N versions.
-// The candidate is always stable, so an RC at the same core is older.
-export function compareLatest(latest: string, candidate: string) {
-	const [core, rc] = latest.split('-rc.');
-	const comparison = core.localeCompare(candidate, 'en', { numeric: true });
-	return comparison || (rc === undefined ? 0 : -1);
-}
-
-const run = promisify(execFile);
-
 async function upload(archive: string) {
 	await npmCooldown.wait();
 	const args = [
@@ -77,25 +67,30 @@ async function upload(archive: string) {
 		`--@fontsource:registry=${npmOrigin}/`,
 		`--@fontsource-variable:registry=${npmOrigin}/`,
 	];
+	let result: Output;
 	try {
-		await run('npm', args);
-	} catch (error) {
-		// Only retain the error code. npm diagnostics may contain credentials.
-		const stderr =
-			error instanceof Error && 'stderr' in error ? String(error.stderr) : '';
-		const code = /^npm (?:error|ERR!) code (E[A-Z0-9_]+)$/m.exec(stderr)?.[1];
-		if (code === 'E429') {
-			// The CLI does not expose response headers.
-			npmCooldown.pause(60_000);
-		}
-		return code ?? 'unknown';
+		result = await x('npm', args, { nodePath: false });
+	} catch {
+		return 'spawn error';
 	}
+	if (result.exitCode === 0) {
+		return;
+	}
+	// Only retain the error code. npm diagnostics may contain credentials.
+	const code = /^npm (?:error|ERR!) code (E[A-Z0-9_]+)$/m.exec(
+		result.stderr,
+	)?.[1];
+	if (code === 'E429') {
+		// The CLI does not expose response headers.
+		npmCooldown.pause(60_000);
+	}
+	return code ?? 'unknown';
 }
 
 async function publishMissing(root: string, entry: Candidate, temp: string) {
 	const { name, version } = entry;
 	const latest = await npmPackage(name, 'latest');
-	if (latest && compareLatest(latest.version, version) >= 0) {
+	if (latest && compareVersions(latest.version, version) >= 0) {
 		throw new Error(
 			`Refusing to replace npm latest ${latest.version} with ${version}`,
 		);
