@@ -1,43 +1,25 @@
 ---
 title: Migrating to V6
-description: Migrate Fontsource projects to v6 font files, subsets, Sass, and metadata.
+description: Migrate Fontsource projects to from v5 to v6.
 ---
 
 # Migration Guide V6
 
-Fontsource V6 now builds webfonts directly from the original font files. This has allowed us to fix a number of issues related to missing characters, language subsets, and variable font axes.
+Fontsource now builds webfonts from source, fixing over 20+ long-standing GitHub issues related to character coverage, language subsets, and variable font axes. Huge shoutout to [**@valadaptive**](https://github.com/valadaptive) for creating [Glypht](https://github.com/valadaptive/glypht) that helped us achieve this landmark goal!
 
-If you're importing Fontsource stylesheets, you can usually keep your existing imports. Please review the following breaking changes and apply the necessary updates.
+If you are importing Fontsource stylesheets, you can usually keep your existing imports. Please review the following breaking changes and apply the necessary updates.
 
 ## Breaking Changes
 
 ### Removal of WOFF Support
 
-Fontsource previously included both WOFF and WOFF2 files in each package. As WOFF2 is now supported by all modern browsers, we've removed the WOFF files in V6 to reduce the size of each package.
+Fontsource previously included both WOFF and WOFF2 files in each package. As WOFF2 is [supported by all modern browsers](https://caniuse.com/#search=woff2), we have removed the WOFF files in this version to reduce the size of each package. It is recommended to let extremely old browsers to fallback onto system fonts instead for performance and security considerations.
 
 If you were referencing the `.woff` files directly, you will need to update your code to use the corresponding `.woff2` files instead.
 
-#### Before
-
-```css
-src: url("./files/open-sans-latin-400-normal.woff") format("woff");
-```
-
-#### After
-
-```css
-src: url("./files/open-sans-latin-400-normal.woff2") format("woff2");
-```
-
-### Font Subsets
-
-Some fonts previously included the entire font in the Latin subset. For example, if you need all available subsets for weight 400, you will need to import `400.css` instead of `latin-400.css`.
-
-> **Note:** If you only need the Latin subset, you can continue to import `latin-400.css`.
-
 ### Sass Integration
 
-If you're using the Fontsource Sass mixins, please update `@fontsource-utils/scss` to version `0.4.0` or later. This version supports both V5 and V6 font packages.
+If you are using the Fontsource Sass mixins, please update `@fontsource-utils/scss` to version `0.4.0` or later. This version supports both V5 and V6 font packages.
 
 ### Font Metadata
 
