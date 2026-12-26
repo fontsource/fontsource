@@ -6,11 +6,9 @@ import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import {
 	axisRegistrySchema,
-	type FamilyProvider,
 	familyDistributionSchema,
 	familyIconsSchema,
 	familyOverridesSchema,
-	familyProviderSchema,
 	familySchema,
 	familyTagsSchema,
 	type LanguageCatalog,
@@ -22,7 +20,6 @@ import {
 	taxonomySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
-import { IdSchema } from '@fontsource-utils/formats/views';
 import { normalizeText } from '@fontsource-utils/providers/candidate';
 import {
 	assertSampleCoverage,
@@ -39,18 +36,10 @@ import {
 	listFamilyKeys,
 	listFiles,
 	listSubsetIds,
+	parseFamilyKey,
 	registryData,
 } from '../data.ts';
 import { canonicalJson, pathExists, sha256 } from '../shared.ts';
-
-const parseFamilyKey = (
-	key: string,
-): { provider: FamilyProvider; id: string } => {
-	const [provider, id, extra] = key.split('/');
-	assert(provider && id && !extra, `Invalid family directory ${key}`);
-	assert(IdSchema.safeParse(id).success, `Invalid family directory ${key}`);
-	return { provider: familyProviderSchema.parse(provider), id };
-};
 
 function assertSortedUnique(
 	keys: readonly string[] | readonly number[],
@@ -307,12 +296,6 @@ export const validateRegistry = async (root = registryData) => {
 			),
 		),
 	);
-	const familyIds = new Set<string>();
-	for (const family of familyKeys) {
-		const { id } = parseFamilyKey(family);
-		assert(!familyIds.has(id), `Duplicate registry family ID ${id}`);
-		familyIds.add(id);
-	}
 	const replacements = await validateCanonicalJson(
 		join(root, 'replacements.json'),
 		replacementRegistrySchema,

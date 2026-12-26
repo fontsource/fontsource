@@ -1,13 +1,18 @@
 import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { withFontContext } from '@fontsource-utils/core';
+import { compareStrings } from '@fontsource-utils/formats/content';
 import {
 	type FamilyDistribution,
 	type FamilyProvider,
 	familyDistributionSchema,
 	familySchema,
 } from '@fontsource-utils/formats/family';
-import type { FamilyCandidate } from '@fontsource-utils/providers/candidate';
+import type {
+	FamilyCandidate,
+	FamilyInput,
+} from '@fontsource-utils/providers/candidate';
 import {
 	DistributionSourceError,
 	resolveDistributionSources,
@@ -128,17 +133,32 @@ export async function acceptFamily(
 	return true;
 }
 
+// Unlike Google Fonts, absent community and icon families stay with their provider.
+export async function syncFamilies(
+	root: string,
+	provider: 'fontsource' | 'google-icons',
+	previous: ReadonlySet<string>,
+	families: readonly FamilyInput[],
+	onHold?: (message: string) => void,
+) {
+	const current = new Set<string>();
+	await withFontContext(async (ctx) => {
+		for (const family of families) {
+			await acceptFamily(root, provider, await family.inspect(ctx), { onHold });
+			current.add(family.id);
+		}
+	});
+	await deprecateFamilies(root, provider, previous.difference(current));
+	return [...previous.union(current)].sort(compareStrings);
+}
+
 // Keep historical records addressable when a provider withdraws a family.
-export async function deprecateMissing(
+export async function deprecateFamilies(
 	root: string,
 	provider: FamilyProvider,
-	previous: readonly string[],
-	current: Pick<ReadonlySet<string>, 'has'>,
+	ids: Iterable<string>,
 ) {
-	for (const id of previous) {
-		if (current.has(id)) {
-			continue;
-		}
+	for (const id of ids) {
 		const path = join(root, 'families', provider, id, 'family.json');
 		const family = familySchema.parse(await readJson(path));
 		if (family.status !== 'deprecated') {

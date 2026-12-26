@@ -1,33 +1,20 @@
-import { withFontContext } from '@fontsource-utils/core';
-import { compareStrings } from '@fontsource-utils/formats/content';
 import type { GitSnapshot } from '@fontsource-utils/providers/candidate';
 import { readFontFiles } from '@fontsource-utils/providers/font-files';
 import type { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 
-import { acceptFamily, deprecateMissing } from '../families/sync.ts';
+import { syncFamilies } from '../families/sync.ts';
 
-export const generateFontFiles = async (
+export const generateFontFiles = (
 	snapshot: GitSnapshot,
 	root: string,
-	previousFamilyIds: readonly string[],
+	previous: ReadonlySet<string>,
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
-	googleFamilyIds: readonly string[],
+	reserved: ReadonlySet<string>,
 	onHold?: (message: string) => void,
 ): Promise<string[]> => {
-	const googleIds = new Set(googleFamilyIds);
 	const families = readFontFiles(snapshot, matchLanguages).filter(
-		(family) => !googleIds.has(family.id),
+		(family) => !reserved.has(family.id),
 	);
-	const previous = previousFamilyIds.filter((id) => !googleIds.has(id));
-	const currentIds = new Set<string>();
-	await withFontContext(async (ctx) => {
-		for (const family of families) {
-			const candidate = await family.inspect(ctx);
-			await acceptFamily(root, 'fontsource', candidate, { onHold });
-			currentIds.add(family.id);
-		}
-	});
 
-	await deprecateMissing(root, 'fontsource', previous, currentIds);
-	return [...new Set(previous).union(currentIds)].sort(compareStrings);
+	return syncFamilies(root, 'fontsource', previous, families, onHold);
 };

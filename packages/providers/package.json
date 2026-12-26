@@ -14,7 +14,8 @@
 		"./candidate": "./src/candidate.ts",
 		"./nam": "./src/nam.ts",
 		"./google": "./src/google/index.ts",
-		"./google/metadata": "./src/google/metadata.ts"
+		"./google/metadata": "./src/google/metadata.ts",
+		"./lifecycle": "./src/lifecycle.ts"
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit",
