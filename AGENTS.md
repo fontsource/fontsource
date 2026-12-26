@@ -18,6 +18,14 @@ Fontsource is a Node.js/TypeScript monorepo for self-hostable font packages, sha
 - Prefer existing workspace utilities and scripts over new tooling.
 - Treat `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `mise.toml`, `biome.json`, `tsconfig.json`, and `.github/workflows/*` as sources of truth.
 
+## Package boundaries
+
+- Start with a function or module. Extract a private workspace package when it owns an independent contract used across packages or isolates a runtime. Keep public npm releases opt-in.
+- Import a workspace's declared exports, including from tests. Declare direct dependencies, even when a bundler, Sass or a fixture loads them indirectly. Keep the graph acyclic; never reach into a sibling's source or tests.
+- Give each rule one owner. Keep decisions and transformations independent of credentials, checkout paths and CI. Test observable outputs and failures, not call sequences. Prefer platform APIs and installed dependencies when their semantics match.
+- Use mise for discoverable repository tasks, pnpm for package operations, and thin commands for argument parsing, I/O and reporting. Workflows own permissions, credentials, artifacts, approvals and release order. Do not execute additional checkout code with publishing credentials.
+- Keep checks non-destructive. Use `mise run check-sdk` to compare generated files and `mise run generate-sdk` to update them. Never cache publication or integrity decisions.
+
 ## Tooling and Commands
 
 Use pnpm as the package manager and Node.js as the runtime. `mise.toml` and the root `packageManager` field pin their versions.
