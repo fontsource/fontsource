@@ -8,11 +8,11 @@ export const IdSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const LanguageIdSchema = z
 	.string()
 	.regex(/^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$/);
-const TagIdSchema = z
+export const TagIdSchema = z
 	.string()
 	.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const Sha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
-const ClassificationSchema = z.enum([
+export const ClassificationSchema = z.enum([
 	'serif',
 	'sans-serif',
 	'slab-serif',

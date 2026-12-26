@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
@@ -39,7 +40,7 @@ import {
 	Sha256Schema,
 } from './formats/views.ts';
 import { readPublishedOutput } from './published.ts';
-import { compareStrings, readJson, writeJson } from './shared.ts';
+import { compareStrings, readJson, sha256, writeJson } from './shared.ts';
 
 // V5 search fields differ from the public API projection (e.g. slab-serif).
 const legacyMetadataSchema = z.object({
@@ -554,4 +555,27 @@ export async function publishSearch(path: string, key: string) {
 		objects: records,
 	});
 	return records.length;
+}
+
+// Stage a content-addressed view. Only the workflow can promote its selection.
+export async function stageViews(input: string) {
+	const { catalog, records } = await searchRecords(input, join(input, 'api'));
+	if (!catalog) {
+		throw new Error('Missing API catalog');
+	}
+	const { putObject } = await import('./r2.ts');
+	const body = Buffer.from(JSON.stringify(catalog));
+	const hash = sha256(body);
+	await putObject({
+		key: `views/sha256/${hash}`,
+		sha256: hash,
+		size: body.length,
+		contentType: 'application/json',
+		read: async () => body,
+	});
+	await writeFile(
+		join(input, 'selection.json'),
+		JSON.stringify({ catalog: hash }),
+	);
+	return records;
 }

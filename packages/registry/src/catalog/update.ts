@@ -1,14 +1,14 @@
 import { z } from 'zod';
 
 import { repositoryRoot } from '../data.ts';
-import { revisionSchema } from '../families/schema.ts';
+import { RevisionSchema } from '../formats/registry.ts';
 import { getGitRevision, runGitText } from '../git.ts';
 
 const planSchema = z.object({
-	code: revisionSchema,
-	base: revisionSchema,
-	revision: revisionSchema,
-	files: revisionSchema,
+	code: RevisionSchema,
+	base: RevisionSchema,
+	revision: RevisionSchema,
+	files: RevisionSchema,
 	full: z.boolean(),
 });
 
@@ -29,7 +29,7 @@ const inputs = [
 	'packages/registry/package.json',
 ];
 
-export function catalogChanged(repository: string, from: string, to: string) {
+function catalogChanged(repository: string, from: string, to: string) {
 	return Boolean(
 		runGitText(repository, [
 			'diff',
@@ -44,7 +44,7 @@ export function catalogChanged(repository: string, from: string, to: string) {
 }
 
 export function fontFilesHead() {
-	return revisionSchema.parse(
+	return RevisionSchema.parse(
 		runGitText(repositoryRoot, [
 			'ls-remote',
 			'--exit-code',
@@ -65,14 +65,29 @@ export function planUpdate(
 	return planSchema.parse({ code, base, files, revision, full });
 }
 
-export function readPlan() {
-	const plan = planSchema.parse(JSON.parse(process.env.CATALOG_PLAN ?? 'null'));
+export function readPlan(
+	input: string | undefined,
+	checkout = getGitRevision(repositoryRoot),
+) {
+	const plan = planSchema.parse(JSON.parse(input ?? 'null'));
 	const snapshot = plan.revision === plan.code;
 	if (
-		getGitRevision(repositoryRoot) !== plan.code ||
+		checkout !== plan.code ||
 		(!snapshot && (plan.full || plan.revision !== plan.base))
 	) {
 		throw new Error('Catalog plan does not match the checkout');
 	}
 	return plan;
+}
+
+export function checkRetryInputs(code: string) {
+	runGitText(repositoryRoot, [
+		'fetch',
+		'--depth=1',
+		'origin',
+		'refs/heads/main',
+	]);
+	if (catalogChanged(repositoryRoot, code, 'FETCH_HEAD')) {
+		throw new Error('Catalog inputs changed. Start a new catalog update.');
+	}
 }

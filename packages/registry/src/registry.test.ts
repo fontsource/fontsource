@@ -14,7 +14,7 @@ import { dirname, join, relative } from 'node:path';
 import { loadFontFixture } from '@fontsource-utils/font-fixtures';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
-import { planUpdate } from './catalog/update.ts';
+import { planUpdate, readPlan } from './catalog/update.ts';
 import { listFamilyKeys, registryData } from './data.ts';
 import {
 	familySchema,
@@ -109,13 +109,19 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 	await mkdir(join(repo, 'packages/packager/src'), { recursive: true });
 	await writeFile(join(repo, 'packages/packager/src/text.ts'), 'changed');
 	const code = commitAll(repo, 'change package rendering');
-	expect(planUpdate(repo, base, code, false)).toEqual({
+	const plan = planUpdate(repo, base, code, false);
+	expect(plan).toEqual({
 		base,
 		code,
 		files: code,
 		revision: base,
 		full: false,
 	});
+	expect(readPlan(JSON.stringify(plan), code)).toEqual(plan);
+	expect(() => readPlan(JSON.stringify(plan), base)).toThrow('checkout');
+	expect(() => readPlan(JSON.stringify({ ...plan, full: true }), code)).toThrow(
+		'checkout',
+	);
 	expect(planUpdate(repo, base, code, true).revision).toBe(code);
 	await writeFile(join(repo, 'pnpm-lock.yaml'), 'dependencies');
 	const revision = commitAll(repo, 'change dependencies');
@@ -824,17 +830,13 @@ describe('registry ingestion', () => {
 		const registry = await temporaryDirectory('registry-migration');
 		await seedRegistryRequirements(registry);
 		const generate = (revision: string) =>
-			generateRegistry(
-				google.repository,
-				revision,
-				googleIcons.repository,
-				googleIcons.revision,
-				nam.repository,
-				nam.revision,
-				fontFiles.repository,
-				fontFiles.revision,
-				registry,
-			);
+			generateRegistry({
+				google: { ...google, revision: revision },
+				googleIcons,
+				nam,
+				fontFiles,
+				root: registry,
+			});
 		await generate(google.revision);
 		const output = join(registry, 'families/google/example');
 		await cp(
@@ -899,17 +901,13 @@ describe('registry ingestion', () => {
 		const registry = await temporaryDirectory('registry');
 		await seedRegistryRequirements(registry);
 
-		await generateRegistry(
-			google.repository,
-			google.revision,
-			googleIcons.repository,
-			googleIcons.revision,
-			nam.repository,
-			nam.revision,
-			fontFiles.repository,
-			fontFiles.revision,
-			registry,
-		);
+		await generateRegistry({
+			google,
+			googleIcons,
+			nam,
+			fontFiles,
+			root: registry,
+		});
 		await writeFixture(
 			registry,
 			'replacements.json',
@@ -936,46 +934,34 @@ describe('registry ingestion', () => {
 			google.repository,
 			'update stale sans subsets and license',
 		);
-		await generateRegistry(
-			google.repository,
-			updatedRevision,
-			googleIcons.repository,
-			googleIcons.revision,
-			nam.repository,
-			updatedNam,
-			fontFiles.repository,
-			fontFiles.revision,
-			registry,
-		);
+		await generateRegistry({
+			google: { ...google, revision: updatedRevision },
+			googleIcons,
+			nam: { ...nam, revision: updatedNam },
+			fontFiles,
+			root: registry,
+		});
 		const freshRegistry = await temporaryDirectory('fresh-registry');
 		await seedRegistryRequirements(freshRegistry);
-		await generateRegistry(
-			google.repository,
-			google.revision,
-			googleIcons.repository,
-			googleIcons.revision,
-			nam.repository,
-			nam.revision,
-			fontFiles.repository,
-			fontFiles.revision,
-			freshRegistry,
-		);
+		await generateRegistry({
+			google,
+			googleIcons,
+			nam,
+			fontFiles,
+			root: freshRegistry,
+		});
 		await writeFixture(
 			freshRegistry,
 			'replacements.json',
 			canonicalJson({ abel: 'recursive-sans' }),
 		);
-		await generateRegistry(
-			google.repository,
-			updatedRevision,
-			googleIcons.repository,
-			googleIcons.revision,
-			nam.repository,
-			updatedNam,
-			fontFiles.repository,
-			fontFiles.revision,
-			freshRegistry,
-		);
+		await generateRegistry({
+			google: { ...google, revision: updatedRevision },
+			googleIcons,
+			nam: { ...nam, revision: updatedNam },
+			fontFiles,
+			root: freshRegistry,
+		});
 		expect(await treeHashes(registry)).toEqual(await treeHashes(freshRegistry));
 		expect(
 			await readJson(join(registry, 'families/google/abel/family.json')),
@@ -1060,17 +1046,13 @@ describe('registry ingestion', () => {
 		);
 		await seedRegistryRequirements(missingFallbackRegistry);
 		await expect(
-			generateRegistry(
-				google.repository,
-				updatedRevision,
-				googleIcons.repository,
-				googleIcons.revision,
-				nam.repository,
-				nam.revision,
-				fontFiles.repository,
-				fontFiles.revision,
-				missingFallbackRegistry,
-			),
+			generateRegistry({
+				google: { ...google, revision: updatedRevision },
+				googleIcons,
+				nam,
+				fontFiles,
+				root: missingFallbackRegistry,
+			}),
 		).rejects.toThrow('stale-sans has no license file');
 		expect(
 			await readJson(join(registry, 'families/fontsource/example/family.json')),
@@ -1169,17 +1151,13 @@ describe('registry ingestion', () => {
 			googleIcons.repository,
 			'remove Material Icons',
 		);
-		await generateRegistry(
-			google.repository,
-			removedRevision,
-			googleIcons.repository,
-			removedGoogleIconsRevision,
-			nam.repository,
-			updatedNam,
-			fontFiles.repository,
-			removedFontFilesRevision,
-			registry,
-		);
+		await generateRegistry({
+			google: { ...google, revision: removedRevision },
+			googleIcons: { ...googleIcons, revision: removedGoogleIconsRevision },
+			nam: { ...nam, revision: updatedNam },
+			fontFiles: { ...fontFiles, revision: removedFontFilesRevision },
+			root: registry,
+		});
 		const metadata = await readJson(
 			join(registry, 'families/google/abel/family.json'),
 		);
@@ -1221,29 +1199,21 @@ describe('registry ingestion', () => {
 			'changed-license-fallback',
 		);
 		await seedRegistryRequirements(changedLicenseRegistry);
-		await generateRegistry(
-			google.repository,
-			google.revision,
-			googleIcons.repository,
-			googleIcons.revision,
-			nam.repository,
-			nam.revision,
-			fontFiles.repository,
-			fontFiles.revision,
-			changedLicenseRegistry,
-		);
+		await generateRegistry({
+			google,
+			googleIcons,
+			nam,
+			fontFiles,
+			root: changedLicenseRegistry,
+		});
 		await expect(
-			generateRegistry(
-				google.repository,
-				changedLicenseRevision,
-				googleIcons.repository,
-				removedGoogleIconsRevision,
-				nam.repository,
-				nam.revision,
-				fontFiles.repository,
-				removedFontFilesRevision,
-				changedLicenseRegistry,
-			),
+			generateRegistry({
+				google: { ...google, revision: changedLicenseRevision },
+				googleIcons: { ...googleIcons, revision: removedGoogleIconsRevision },
+				nam,
+				fontFiles: { ...fontFiles, revision: removedFontFilesRevision },
+				root: changedLicenseRegistry,
+			}),
 		).rejects.toThrow('stale-sans license changed from OFL-1.1 to Apache-2.0');
 
 		const replacementPath = join(

@@ -9,7 +9,7 @@ import { readPlan } from '../src/catalog/update.ts';
 import { IdSchema } from '../src/formats/views.ts';
 import { uploads } from '../src/r2.ts';
 
-const plan = readPlan();
+const plan = readPlan(process.env.CATALOG_PLAN);
 const { shard, fonts } = z
 	.object({
 		shard: z.number().int().positive(),

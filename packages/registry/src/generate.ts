@@ -89,27 +89,39 @@ export const applyReplacements = async (
 	);
 };
 
+interface Checkout {
+	repository: string;
+	revision: string;
+}
+
+interface RegistryInputs {
+	google: Checkout;
+	googleIcons: Checkout;
+	nam: Checkout;
+	fontFiles: Checkout;
+	root?: string;
+	report?: (warning: string) => Promise<void>;
+}
+
 export const generateRegistry = async (
-	googleRepository: string,
-	googleRevision: string,
-	googleIconsRepository: string,
-	googleIconsRevision: string,
-	namRepository: string,
-	namRevision: string,
-	fontFilesRepository: string,
-	fontFilesRevision: string,
-	root = registryData,
+	inputs: RegistryInputs,
 ): Promise<void> => {
-	const google = openGitSnapshot(googleRepository, googleRevision);
+	const { root = registryData } = inputs;
+	const google = openGitSnapshot(
+		inputs.google.repository,
+		inputs.google.revision,
+	);
 	const googleIcons = openGitSnapshot(
-		googleIconsRepository,
-		googleIconsRevision,
+		inputs.googleIcons.repository,
+		inputs.googleIcons.revision,
 		['LICENSE', 'font', 'variablefont'],
 	);
-	const nam = openGitSnapshot(namRepository, namRevision);
-	const fontFiles = openGitSnapshot(fontFilesRepository, fontFilesRevision, [
-		'sources',
-	]);
+	const nam = openGitSnapshot(inputs.nam.repository, inputs.nam.revision);
+	const fontFiles = openGitSnapshot(
+		inputs.fontFiles.repository,
+		inputs.fontFiles.revision,
+		['sources'],
+	);
 	const previousFamilies = await listFamilyKeys(root);
 	const replacementsValue = await readJsonIfExists(
 		join(root, 'replacements.json'),
@@ -154,6 +166,7 @@ export const generateRegistry = async (
 		previousGoogleIds,
 		taxonomy,
 		new Set(subsets),
+		inputs.report,
 	);
 	logger.success(`Generated ${googleFamilies.length} Google font families`);
 	for (const id of previousFontsourceIds) {

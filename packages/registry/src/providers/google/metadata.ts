@@ -34,7 +34,7 @@ const SAMPLE_TEXT_FIELDS = [
 	'specimen_16',
 ] as const;
 
-type GoogleRawSampleText = Partial<
+export type GoogleRawSampleText = Partial<
 	Record<(typeof SAMPLE_TEXT_FIELDS)[number], string>
 >;
 

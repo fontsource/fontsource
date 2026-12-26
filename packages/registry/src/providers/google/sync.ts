@@ -1,4 +1,4 @@
-import { appendFile, rm, writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
@@ -296,6 +296,7 @@ export const generateGoogle = async (
 	previousFamilyIds: readonly string[],
 	taxonomy: Taxonomy,
 	definitions: ReadonlySet<string>,
+	onWarning?: (report: string) => Promise<void>,
 ) => {
 	const families = readGoogleFamilies(snapshot);
 	const tagsByFamily = readGoogleTags(snapshot, taxonomy);
@@ -363,9 +364,7 @@ export const generateGoogle = async (
 		}
 		const report = `${title}:\n${messages.map((message) => `- ${message}`).join('\n')}\n\n`;
 		logger.warn(report);
-		if (process.env.REGISTRY_SYNC_SUMMARY) {
-			await appendFile(process.env.REGISTRY_SYNC_SUMMARY, report);
-		}
+		await onWarning?.(report);
 	}
 
 	await deprecateMissing(root, 'google', previousFamilyIds, families);

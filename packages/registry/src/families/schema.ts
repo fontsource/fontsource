@@ -1,38 +1,28 @@
 import { z } from 'zod';
 
+import { RevisionSchema as revisionSchema } from '../formats/registry.ts';
 import {
+	ClassificationSchema as fontClassificationSchema,
+	IdSchema as idSchema,
 	LanguageIdSchema as languageIdSchema,
 	OmitExtraSchema,
 	RegistryLanguageSchema,
 	SampleTextSchema as sampleTextSchema,
 	ScriptSchema as scriptSchema,
+	Sha256Schema as sha256Schema,
+	TagIdSchema as tagIdSchema,
 	UnicodeRangeSchema,
 	UnicodeScalarSchema as unicodeScalarSchema,
 } from '../formats/views.ts';
 
-const idSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const familyProviderSchema = z.enum([
 	'google',
 	'google-icons',
 	'fontsource',
 ]);
-export const revisionSchema = z.string().regex(/^[0-9a-f]{40}$/);
-const sha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
 const dateSchema = z.iso.date();
 const finiteNumberSchema = z.number().finite();
 const fontStyleSchema = z.enum(['normal', 'italic']);
-const fontClassificationSchema = z.enum([
-	'serif',
-	'sans-serif',
-	'slab-serif',
-	'display',
-	'handwriting',
-	'monospace',
-	'symbols',
-]);
-const tagIdSchema = z
-	.string()
-	.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const classificationsSchema = z
 	.array(fontClassificationSchema)
 	.min(1)

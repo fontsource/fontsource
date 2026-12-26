@@ -8,7 +8,7 @@ const [operation, directory] = process.argv.slice(2);
 if (operation !== 'stage' && !(operation === 'promote' && directory)) {
 	throw new Error('Specify stage or promote <shard-directory>');
 }
-const { base, full, code, revision } = readPlan();
+const { base, full, code, revision } = readPlan(process.env.CATALOG_PLAN);
 if (code !== revision) {
 	throw new Error('No registry snapshot to archive');
 }
