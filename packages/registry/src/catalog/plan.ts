@@ -25,7 +25,6 @@ import {
 import type { resolveDistributionSources } from '@fontsource-utils/providers/distribution';
 import type { z } from 'zod';
 
-import { isDefaultArtifact } from '../artifact-catalog.ts';
 import {
 	artifactIdentity,
 	processorIdentities,
@@ -408,15 +407,13 @@ export const createArchivePlan = async (
 		familyViews.push(view);
 
 		// Select and verify builds using the builder's actual inputs, not a list of paths.
-		if (isDefaultArtifact(id)) {
-			const required = [...requiredDefinitions(detail)];
-			pointers[id] = artifactIdentity(tooling, {
-				families: [detail],
-				subsets: Object.fromEntries(
-					required.map((key) => [key, definitions[key]]),
-				),
-			});
-		}
+		const required = [...requiredDefinitions(detail)];
+		pointers[id] = artifactIdentity(tooling, {
+			families: [detail],
+			subsets: Object.fromEntries(
+				required.map((key) => [key, definitions[key]]),
+			),
+		});
 		if (previousViews.get(view.path) !== view.sha256) {
 			for (const hash of distributedSources) {
 				previewHashes.add(hash);
