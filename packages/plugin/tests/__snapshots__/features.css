@@ -1,0 +1,20 @@
+:root { --font-sans: Recursive, "recursive fallback", monospace }
+body { font-family: var(--font-sans) }
+.price { font-variant-ligatures: DISCRETIONARY-LIGATURES }
+@font-face {
+  font-family: 'Recursive';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(fonts/recursive-bb93a7055cd91a79.woff2) format(woff2);
+  unicode-range: U+2F-39;
+}
+@font-face {
+  font-family: "recursive fallback";
+  src: local("Arial"), local("Arial Regular"), local("Arial-Regular"), local("ArialMT");
+  size-adjust: 114.4009%;
+  ascent-override: 83.0413%;
+  descent-override: 21.853%;
+  line-gap-override: 0%;
+  unicode-range: U+002F-0039;
+}

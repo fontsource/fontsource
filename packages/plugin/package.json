@@ -1,0 +1,53 @@
+{
+	"name": "@fontsource/plugin",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Self-host fonts referenced by your CSS with Vite or PostCSS.",
+	"license": "MIT",
+	"type": "module",
+	"files": [
+		"dist",
+		"!dist/families.d.ts"
+	],
+	"exports": {
+		"./vite": "./dist/vite.mjs",
+		"./postcss": "./dist/postcss.mjs"
+	},
+	"scripts": {
+		"build": "node scripts/catalog.ts && tsdown",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@ayuhito/unicode-set": "catalog:",
+		"@fontsource-utils/core": "workspace:*",
+		"@fontsource-utils/registry-client": "workspace:*",
+		"fontaine": "1.1.1",
+		"postcss": "8.5.35",
+		"postcss-value-parser": "4.2.0",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@fontsource-utils/distribution": "workspace:*",
+		"@fontsource-utils/font-fixtures": "workspace:*",
+		"@fontsource-utils/formats": "workspace:*",
+		"@fontsource-utils/registry": "workspace:*",
+		"@types/node": "catalog:node26",
+		"@vitest/coverage-v8": "catalog:",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	},
+	"peerDependencies": {
+		"vite": "^8.0.0"
+	},
+	"peerDependenciesMeta": {
+		"vite": {
+			"optional": true
+		}
+	},
+	"engines": {
+		"node": ">=24.24.0"
+	}
+}

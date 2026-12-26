@@ -69,6 +69,30 @@ export async function writeBuildSnapshot(
 	);
 }
 
+export function frozenSnapshot(id: string, data: unknown, revision?: string) {
+	const frozen = SnapshotSchema.parse(data);
+		if (revision && revision !== frozen.revision) {
+			throw new Error('Frozen inputs use a different revision');
+		}
+		
+		const match = frozen.families.find((entry) => entry.id === id);
+		if (!match) {
+			throw new Error(
+				`${id} is not in the frozen inputs; use a new --inputs directory`,
+			);
+		}
+		const family = match;
+		const subsets = selectDefinitions(
+			family,
+			frozen.subsets,
+			(key) =>
+				new Error(
+					`${id}: missing or mismatched frozen definition ${key}; use a new --inputs directory`,
+				),
+		);
+	return { revision: frozen.revision, family: buildFamily(family), subsets };
+}
+
 /** Freeze metadata at one revision and verify the exact source bytes on every build. */
 export async function loadBuildSnapshot(
 	id: string,
@@ -85,11 +109,7 @@ export async function loadBuildSnapshot(
 	IdSchema.parse(id);
 	let family: RegistryFamilyDetail;
 	let subsets: Record<string, Subset>;
-	const frozen = directory
-		? SnapshotSchema.optional().parse(
-				await readJsonIfExists(join(directory, 'snapshot.json')),
-			)
-		: undefined;
+	const frozen = directory ? await readJsonIfExists(join(directory, 'snapshot.json')) : undefined;
 	const request = async (url: URL | Request, metadata: boolean) => {
 		const target = url instanceof URL ? url : new URL(url.url);
 		if (target.origin !== registryOrigin) {
@@ -121,26 +141,8 @@ export async function loadBuildSnapshot(
 		return subset;
 	};
 
-	if (frozen) {
-		if (revision && revision !== frozen.revision) {
-			throw new Error('Frozen inputs use a different revision');
-		}
-		revision = frozen.revision;
-		const match = frozen.families.find((entry) => entry.id === id);
-		if (!match) {
-			throw new Error(
-				`${id} is not in the frozen inputs; use a new --inputs directory`,
-			);
-		}
-		family = match;
-		subsets = selectDefinitions(
-			family,
-			frozen.subsets,
-			(key) =>
-				new Error(
-					`${id}: missing or mismatched frozen definition ${key}; use a new --inputs directory`,
-				),
-		);
+	if (frozen !== undefined) {
+		({ family, subsets, revision } = frozenSnapshot(id, frozen, revision));
 	} else {
 		subsets = {};
 		const data = await getRegistryFamily({ id, revision }, options);

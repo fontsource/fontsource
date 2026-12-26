@@ -1,0 +1,52 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`emits relative URLs and licenses and can normalize the same binaries offline 2`] = `
+[
+  "abel-2ce3140cfa5583a6.woff2",
+  "abel-4f4bc3806a1e5578.txt",
+]
+`;
+
+exports[`explains invalid configuration before downloading any fonts 1`] = `[Error: Fontsource: fonts["Abel"]: include must be true or false]`;
+
+exports[`explains invalid configuration before downloading any fonts 2`] = `[Error: Fontsource: fonts["Inter"]: Unsupported option: "weight". Did you mean "weights"? Available: include, metrics, features, axes, subsets, characters, styles, weights, preload.]`;
+
+exports[`explains invalid configuration before downloading any fonts 3`] = `[Error: Fontsource: fonts["0xProto"]: Unsupported italic weight: "700". Did you mean "400"? Available: 400.]`;
+
+exports[`explains invalid configuration before downloading any fonts 4`] = `[Error: Fontsource: unknown family "Intre". Did you mean "Inter"?]`;
+
+exports[`explains invalid configuration before downloading any fonts 5`] = `[Error: Fontsource: fonts["Inter"]: Unsupported subset: "latn". Did you mean "latin"? Available: cyrillic, cyrillic-ext, greek, greek-ext, latin-ext, vietnamese, latin.]`;
+
+exports[`explains invalid configuration before downloading any fonts 6`] = `[Error: Fontsource: fonts["Inter"]: Unsupported wght range: 50–700. Supported: 100–900 (italic).]`;
+
+exports[`explains invalid configuration before downloading any fonts 7`] = `[Error: Fontsource: fonts["Inter"]: Choose weights or axes.wght, not both]`;
+
+exports[`preserves owned faces, system stacks and unused tokens and only suggests a likely typo 1`] = `
+[
+  {
+    "column": 4,
+    "line": 8,
+    "text": "Unknown font "Intre". Did you mean "Inter"? Leaving it unchanged.",
+  },
+]
+`;
+
+exports[`retains requested layout features and narrows the actual WOFF2 2`] = `
+{
+  "axes": [
+    {
+      "default": 400,
+      "max": 700,
+      "min": 400,
+      "tag": "wght",
+    },
+  ],
+  "coverage": [
+    [
+      47,
+      57,
+    ],
+  ],
+  "discretionary": true,
+}
+`;

@@ -1,0 +1,141 @@
+import type { Plan } from './catalog.ts';
+import { unsupported } from './diagnostics.ts';
+import type { Usage } from './discover.ts';
+import type { FamilyOptions } from './options.ts';
+
+type Target = Plan['targets'][number];
+
+function check<T extends string | number>(
+	option: string,
+	requested: T[] | undefined,
+	available: T[],
+) {
+	for (const value of requested ?? []) {
+		if (!available.includes(value)) {
+			unsupported(option, String(value), available.map(String));
+		}
+	}
+}
+
+function variants(
+	plan: Plan,
+	used: Set<string>,
+	{ styles, weights, axes = {} }: FamilyOptions,
+): Target[] {
+	check(
+		'style',
+		styles,
+		plan.targets.map((t) => t.style),
+	);
+	const targets = plan.targets.filter(
+		(t) => !styles || styles.includes(t.style),
+	);
+	const fixed = targets.filter((t) => t.type === 'static');
+	if (fixed.length) {
+		if (Object.keys(axes).length) {
+			throw new Error('Static face has no variable axes');
+		}
+		// When both dimensions are explicit every combination must exist.
+		for (const style of styles ?? [undefined]) {
+			check(
+				style ? `${style} weight` : 'weight',
+				weights,
+				fixed.filter((t) => !style || t.style === style).map((t) => t.weight),
+			);
+		}
+		return fixed.filter((t) => !weights || weights.includes(t.weight));
+	}
+
+	if (weights && axes.wght !== undefined) {
+		throw new Error('Choose weights or axes.wght, not both');
+	}
+	const requested = weights
+		? { ...axes, wght: [Math.min(...weights), Math.max(...weights)] }
+		: axes;
+	// Multiple registry entrypoints can describe the same variable style.
+	const variable = targets.filter((t) => t.type === 'variable');
+	return Array.from(
+		Map.groupBy(variable, (t) => t.style).values(),
+		([target]) => {
+			if (weights && !target.axes.wght) {
+				throw new Error('This variable font has no weight axis. Omit weights.');
+			}
+			const retained = Object.fromEntries(
+				Object.entries(target.axes).filter(
+					([tag]) => tag === 'wght' || used.has(tag) || !target.axes.wght,
+				),
+			);
+			for (const [tag, bounds] of Object.entries(requested)) {
+				if (!Object.hasOwn(target.axes, tag)) {
+					unsupported('axis', tag, Object.keys(target.axes));
+				}
+				const source = target.axes[tag];
+				const [min, max] =
+					typeof bounds === 'number' ? [bounds, bounds] : bounds;
+				if (min < source.min || max > source.max || min > max) {
+					throw new Error(
+						`Unsupported ${tag} range: ${min}–${max}. Supported: ${source.min}–${source.max} (${target.style}).`,
+					);
+				}
+				retained[tag] = {
+					min,
+					max,
+					default: Math.min(max, Math.max(min, source.default)),
+				};
+			}
+			return { ...target, axisKey: 'full', axes: retained };
+		},
+	);
+}
+
+export function select(
+	plan: Plan,
+	usage: Pick<Usage, 'features' | 'axes'>,
+	options: FamilyOptions,
+) {
+	const { subsets, features, characters } = options;
+	if (subsets && characters !== undefined) {
+		throw new Error('Choose subsets or characters, not both');
+	}
+	if (features !== 'all') {
+		check('feature', features, plan.features);
+	}
+	const keep = plan.features.filter(
+		(tag) =>
+			features === 'all' || features?.includes(tag) || usage.features.has(tag),
+	);
+	check(
+		'subset',
+		subsets,
+		plan.characters.map((c) => c.subset),
+	);
+	const ranges = plan.characters.filter(
+		(c) => !subsets || subsets.includes(c.subset),
+	);
+	// Prefer the browser-selectable slices over a second whole CJK import.
+	const sliced = new Set(
+		ranges.filter((c) => c.sliceIndex).map((c) => c.subset),
+	);
+	const selections = ranges.filter(
+		(c) => c.sliceIndex || !sliced.has(c.subset),
+	);
+	if (!selections.length && !characters) {
+		throw new Error('Empty character selection');
+	}
+	const targets = variants(plan, usage.axes, options);
+	if (!targets.length) {
+		throw new Error('No matching variants');
+	}
+	return {
+		id: plan.id,
+		family: plan.family,
+		featureSettings: {
+			...plan.featureSettings,
+			...Object.fromEntries(keep.map((tag) => [tag, true])),
+		},
+		targets,
+		characters: characters ?? selections,
+		includeRemainingCharacters:
+			!subsets && characters === undefined && plan.includeRemainingCharacters,
+	};
+}
