@@ -17,7 +17,7 @@ import {
 } from '@fontsource-utils/font-fixtures';
 import { zipSync } from 'fflate';
 import { parse } from 'smol-toml';
-import { expect, it, onTestFinished, vi } from 'vitest';
+import { assert, expect, it, onTestFinished, vi } from 'vitest';
 
 import { stageRelease } from '../index.ts';
 
@@ -39,8 +39,18 @@ const entries = {
 	'release/fonts/variable/OFL.txt': Buffer.from('Unselected edition'),
 };
 
+const routes = new Map<string, () => Response>();
+
 async function setup() {
+	vi.stubGlobal('fetch', async (url: string) => {
+		const respond = routes.get(url);
+		if (!respond) {
+			throw new Error(`Unexpected URL: ${url}`);
+		}
+		return respond();
+	});
 	onTestFinished(() => {
+		routes.clear();
 		vi.unstubAllGlobals();
 	});
 	const root = await mkdtemp(join(tmpdir(), 'fontsource-recipe-'));
@@ -73,7 +83,7 @@ async function setup() {
 	await writeFile(join(family, 'files', filename), font);
 	const lock = join(root, 'recipes/recursive.lock');
 	async function run(
-		options: { tag?: string } = {},
+		options: { tag?: string; update?: boolean } = {},
 		check: (directory: string) => void | Promise<void> = () => {},
 	) {
 		const result = await stageRelease(root, 'recursive', options, check);
@@ -99,29 +109,27 @@ function release(
 ) {
 	const sha256 = createHash('sha256').update(archive).digest('hex');
 	const api = 'https://api.github.com/repos/example/recursive';
-	vi.stubGlobal('fetch', async (url: string) => {
-		switch (url) {
-			case `${api}/releases/${pinned ? `tags/${tag}` : 'latest'}`:
-				return Response.json({
-					url: `https://api.github.com/repos/${repository}/releases/1`,
-					tag_name: tag,
-					published_at: published,
-					assets: names.map((name) => ({
-						name,
-						size: archive.length,
-						digest: `sha256:${sha256}`,
-					})),
-				});
-			case `${api}/commits/refs%2Ftags%2F${tag}`:
-				return new Response(commit);
-			case licenseUrl.replace(revision, commit):
-				return new Response(license);
-			case `https://github.com/example/recursive/releases/download/${tag}/${names[0]}`:
-				return new Response(archive);
-			default:
-				throw new Error(`Unexpected URL: ${url}`);
-		}
-	});
+	const metadata = () =>
+		Response.json({
+			url: `https://api.github.com/repos/${repository}/releases/1`,
+			tag_name: tag,
+			published_at: published,
+			assets: names.map((name) => ({
+				name,
+				size: archive.length,
+				digest: `sha256:${sha256}`,
+			})),
+		});
+	if (!pinned) {
+		routes.set(`${api}/releases/latest`, metadata);
+	}
+	routes.set(`${api}/releases/tags/${tag}`, metadata);
+	routes.set(`${api}/commits/refs%2Ftags%2F${tag}`, () => new Response(commit));
+	routes.set(licenseUrl.replace(revision, commit), () => new Response(license));
+	routes.set(
+		`https://github.com/example/recursive/releases/download/${tag}/${names[0]}`,
+		() => new Response(archive),
+	);
 	return sha256;
 }
 
@@ -142,9 +150,11 @@ it('pins the selected originals and replays the release without changing the che
 		},
 	});
 	await expect(readFile(lock)).rejects.toMatchObject({ code: 'ENOENT' });
+	assert.isDefined(initial.directory);
 	await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
 	const replay = await run();
 	expect(replay.lock).toEqual(initial.lock);
+	assert.isDefined(replay.directory);
 	const candidate = join(replay.directory, 'sources/recursive');
 	expect(await readdir(join(candidate, 'files'))).toEqual([filename]);
 	for (const path of [
@@ -163,6 +173,91 @@ it('pins the selected originals and replays the release without changing the che
 	release(zipSync({ ...entries, README: license }), { pinned: true });
 	await expect(run()).rejects.toThrow(/changed/);
 	expect(parse(await readFile(lock, 'utf8'))).toEqual(initial.lock);
+});
+
+it('rejects moved or older releases and skips unchanged inputs', async () => {
+	const { run, lock } = await setup();
+	await expect(run({ update: true })).rejects.toThrow(/accepted lock/);
+	const archive = zipSync(entries);
+	release(archive);
+	const initial = await run();
+	assert.isDefined(initial.directory);
+	await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
+	expect(await run({ update: true })).toEqual({
+		unchanged: true,
+		lock: initial.lock,
+	});
+	release(archive, { tag: 'v1.0-reissued', published: '2026-02-01T00:00:00Z' });
+	expect(await run({ update: true })).toEqual({
+		unchanged: true,
+		lock: initial.lock,
+	});
+	// Even a newer release with identical contents must not hide a moved pin.
+	release(archive, { pinned: true, commit: 'b'.repeat(40) });
+	await expect(run({ update: true })).rejects.toThrow(/v1\.0 changed/);
+	release(zipSync({ ...entries, README: license }));
+	await expect(run({ update: true })).rejects.toThrow(/changed/);
+	release(archive, { tag: 'old', published: '2025-01-01T00:00:00Z' });
+	await expect(run({ update: true })).rejects.toThrow(/older/);
+	expect(parse(await readFile(lock, 'utf8'))).toEqual(initial.lock);
+});
+
+it('stages only the new original and provenance, preserving curated metadata and the accepted lock', async () => {
+	const { run, lock, metadata, family } = await setup();
+	release(zipSync(entries));
+	const initial = await run();
+	assert.isDefined(initial.directory);
+	await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
+	const commit = 'c'.repeat(40);
+	const updated = Buffer.concat([font, Buffer.alloc(4)]);
+	release(zipSync({ ...entries, [`release/fonts/ttf/${filename}`]: updated }), {
+		tag: '2026-r2',
+		commit,
+		published: '2026-03-01T00:00:00Z',
+	});
+	const original = join(family, 'files', filename);
+	await writeFile(original, updated);
+	await expect(run({ update: true })).rejects.toThrow(
+		/Accepted originals differ/,
+	);
+	await writeFile(original, font);
+	const result = await run({ update: true });
+	assert.isDefined(result.directory);
+	expect(result.families).toEqual([
+		{ id: 'recursive', changed: [`files/${filename}`] },
+	]);
+	const candidate = join(result.directory, 'sources/recursive');
+	expect(await readdir(join(candidate, 'files'))).toEqual([filename]);
+	expect(await readFile(join(candidate, 'files', filename))).toEqual(updated);
+	expect(await readFile(join(candidate, 'description.en-US.md'), 'utf8')).toBe(
+		'Editorial text.',
+	);
+	expect(
+		JSON.parse(await readFile(join(candidate, 'metadata.json'), 'utf8')),
+	).toEqual({
+		...metadata,
+		project: { ...metadata.project, revision: commit },
+		license: { ...metadata.license, url: licenseUrl.replace(revision, commit) },
+	});
+	expect(
+		parse(
+			await readFile(join(result.directory, 'recipes/recursive.lock'), 'utf8'),
+		),
+	).toMatchObject({
+		tag: '2026-r2',
+		revision: commit,
+		originals: {
+			recursive: {
+				[`files/${filename}`]: createHash('sha256')
+					.update(updated)
+					.digest('hex'),
+			},
+		},
+	});
+	expect(parse(await readFile(lock, 'utf8'))).toEqual(initial.lock);
+	expect(await readFile(join(family, 'files', filename))).toEqual(
+		Buffer.from(font),
+	);
 });
 
 it('refuses to adopt ambiguous, unsafe or different sources and incomplete notices', async () => {

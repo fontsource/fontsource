@@ -35,7 +35,11 @@ export const lockSchema = z.strictObject({
 export type Recipe = z.infer<typeof recipeSchema>;
 export type ReleaseLock = z.infer<typeof lockSchema>;
 
-export async function readRecipe(root: string, key: string, tag?: string) {
+export async function readRecipe(
+	root: string,
+	key: string,
+	{ tag, update }: { tag?: string; update?: boolean },
+) {
 	const base = join(root, 'recipes', IdSchema.parse(key));
 	const recipe = recipeSchema.parse(
 		parse(await readFile(`${base}.toml`, 'utf8')),
@@ -43,6 +47,9 @@ export async function readRecipe(root: string, key: string, tag?: string) {
 	const lock = lstatSync(`${base}.lock`, { throwIfNoEntry: false })
 		? lockSchema.parse(parse(await readFile(`${base}.lock`, 'utf8')))
 		: undefined;
+	if (update && !lock) {
+		throw new Error('Establish an accepted lock before checking for updates');
+	}
 	if (tag !== undefined && lock) {
 		throw new Error('--tag is only for initial adoption');
 	}
@@ -52,7 +59,9 @@ export async function readRecipe(root: string, key: string, tag?: string) {
 	return {
 		recipe,
 		lock,
-		pinned: lock?.tag ?? lockSchema.shape.tag.optional().parse(tag),
+		pinned: update
+			? undefined
+			: (lock?.tag ?? lockSchema.shape.tag.optional().parse(tag)),
 	};
 }
 

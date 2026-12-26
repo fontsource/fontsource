@@ -67,6 +67,12 @@ export async function resolveRelease(
 	if (pinned && tag !== pinned) {
 		throw new Error(`Expected tag ${pinned}, got ${tag}`);
 	}
+	if (previous && tag !== previous.tag) {
+		// Font release tags need not be semver. Never infer order from their spelling.
+		if (Date.parse(published) <= Date.parse(previous.published)) {
+			throw new Error(`Refusing an older or simultaneous release: ${tag}`);
+		}
+	}
 	const matches = assets.filter(
 		({ name }) =>
 			lockSchema.shape.asset.safeParse(name).success &&
@@ -106,7 +112,7 @@ export async function resolveRelease(
 		sha256,
 	};
 	if (
-		previous &&
+		previous?.tag === tag &&
 		!isDeepStrictEqual(previous, { ...lock, originals: previous.originals })
 	) {
 		throw new Error(
