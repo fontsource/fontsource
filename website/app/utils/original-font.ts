@@ -1,3 +1,4 @@
+import { fetchArchiveResource } from './download';
 import type { RegistrySource } from './registry';
 
 export async function readDesktopFont(
@@ -7,12 +8,10 @@ export async function readDesktopFont(
 	const digest = source.sha256.replace(/../g, (hex) =>
 		String.fromCharCode(Number.parseInt(hex, 16)),
 	);
-	const response = await fetch(
+	const response = await fetchArchiveResource(
+		'original-font',
 		new URL(source.downloadUrl, 'https://api.fontsource.org'),
 		{ integrity: `sha256-${btoa(digest)}`, signal },
 	);
-	if (!response.ok) {
-		throw new Error(`Original font unavailable: ${source.filename}`);
-	}
 	return new Uint8Array(await response.arrayBuffer());
 }

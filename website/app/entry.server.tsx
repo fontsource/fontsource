@@ -7,21 +7,10 @@ import type {
 } from 'react-router';
 import { ServerRouter } from 'react-router';
 
-import { cloudflareContext } from '@/utils/cloudflare-context';
-import { captureServerError } from '@/utils/posthog.server';
+import { logRequestError } from '@/utils/errors.server';
 
-export const handleError: HandleErrorFunction = (
-	error,
-	{ request, context },
-) => {
-	if (request.signal.aborted) {
-		return;
-	}
-	console.error(error);
-	context
-		.get(cloudflareContext)
-		.ctx.waitUntil(captureServerError(error, request));
-};
+export const handleError: HandleErrorFunction = (error, { request }) =>
+	logRequestError(error, request);
 
 export default async function handleRequest(
 	request: Request,

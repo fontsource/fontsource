@@ -1,10 +1,14 @@
 import {
+	posthogHost,
+	posthogProjectToken,
+} from '@fontsource-utils/telemetry/posthog';
+import {
 	AnalyticsExtensions,
 	ErrorTrackingExtensions,
 } from 'posthog-js/dist/extension-bundles';
 import posthog from 'posthog-js/dist/module.slim';
 
-import { posthogHost, posthogProjectToken } from '@/utils/posthog';
+import { filterFailureProperties } from './failure-properties';
 
 function landingProperties(url: URL) {
 	const campaign: Record<string, string> = {};
@@ -52,8 +56,21 @@ export function initAnalytics(landing: URL) {
 				Object.assign(event.properties, firstPageview);
 				firstPageview = undefined;
 			}
+			if (event?.event !== '$exception') {
+				return event;
+			}
+
+			if (
+				event.properties.source === 'font-download' ||
+				event.properties.source === 'font-tools'
+			) {
+				filterFailureProperties(event.properties);
+			} else {
+				delete event.properties.$referrer;
+				delete event.properties.$initial_referrer;
+			}
 			// Errors queued during startup were uncaught, not handled by React.
-			if (event?.event === '$exception' && event.properties.startupError) {
+			if (event.properties.startupError) {
 				const exception = event.properties.$exception_list?.[0];
 				if (exception?.mechanism) {
 					exception.mechanism.handled = false;

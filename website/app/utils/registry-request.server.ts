@@ -1,7 +1,7 @@
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null;
 
-const getResponseStatus = (error: unknown): number | undefined => {
+export const getResponseStatus = (error: unknown): number | undefined => {
 	if (error instanceof Response) {
 		return error.status;
 	}
@@ -26,7 +26,7 @@ const getResponseStatus = (error: unknown): number | undefined => {
 	}
 };
 
-const isAbortError = (error: unknown) =>
+export const isAbortError = (error: unknown) =>
 	isRecord(error) && error.name === 'AbortError';
 
 const loadOptionalRegistryData = async <T>(

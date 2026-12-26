@@ -690,9 +690,6 @@ importers:
       posthog-js:
         specifier: ^1.462.0
         version: 1.462.0(@types/react@19.3.4)(react@19.3.1)
-      posthog-node:
-        specifier: 6.10.0
-        version: 6.10.0
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -736,6 +733,9 @@ importers:
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../packages/registry
+      '@fontsource-utils/telemetry':
+        specifier: workspace:*
+        version: link:../packages/telemetry
       '@react-router/dev':
         specifier: ^8.5.4
         version: 8.5.4(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))

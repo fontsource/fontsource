@@ -1,6 +1,6 @@
 import type { ListPublishedPackagesResponse } from '@fontsource-utils/api';
 
-const triggerBlobDownload = (filename: string, blob: Blob) => {
+export const triggerBlobDownload = (filename: string, blob: Blob) => {
 	const objectUrl = URL.createObjectURL(blob);
 	const anchor = document.createElement('a');
 
@@ -28,4 +28,41 @@ export const publishedDownloadQuery = (
 	return query.size ? query.toString() : undefined;
 };
 
-export { triggerBlobDownload };
+type ArchiveResource = 'original-font' | 'web-package' | 'archive-unavailable';
+
+export async function fetchArchiveResource(
+	resource: ArchiveResource,
+	url: string | URL,
+	init: RequestInit,
+) {
+	const response = await fetch(url, init).catch((error: unknown) => {
+		if (init.signal?.aborted) {
+			throw error;
+		}
+		throw new ArchiveError('Download request failed', resource);
+	});
+	if (!response.ok) {
+		throw new ArchiveError('Download unavailable', resource);
+	}
+	return response;
+}
+
+type ArchiveFailure =
+	| ArchiveResource
+	| 'invalid-package'
+	| 'too-large'
+	| 'invalid-family'
+	| 'build-timeout';
+
+export class ArchiveError extends Error {
+	readonly code: ArchiveFailure;
+
+	constructor(message: string, code: ArchiveFailure) {
+		super(message);
+		this.code = code;
+	}
+
+	get expected() {
+		return this.code === 'too-large' || this.code === 'invalid-family';
+	}
+}

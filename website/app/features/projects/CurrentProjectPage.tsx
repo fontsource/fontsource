@@ -5,11 +5,12 @@ import { Link, useFetcher } from 'react-router';
 
 import { Feedback } from '@/design-system/patterns/Feedback';
 import { AddFontSetToCollectionMenu } from '@/features/collections/AddToCollectionMenu';
-import { triggerBlobDownload } from '@/utils/download';
+import { ArchiveError, triggerBlobDownload } from '@/utils/download';
+import { logger } from '@/utils/errors.client';
 import { formatFontLabel } from '@/utils/font-labels';
 import classes from './CurrentProjectPage.module.css';
 import { useCurrentProjectStore } from './CurrentProjectProvider';
-import { createFontSetArchive, FontSetArchiveError } from './downloadFontSet';
+import { createFontSetArchive } from './downloadFontSet';
 import { FontSetFamilyRow, RemoveFamily } from './FontSetFamilyRow';
 import { FontSetOutput, type ZipDownloadState } from './FontSetOutput';
 import type { ResolvedFontSetFamily } from './model';
@@ -89,8 +90,9 @@ const CurrentProjectPage = () => {
 				setZipDownloadState('idle');
 				return;
 			}
+			logger.error(error, { operation: 'font-set-archive' });
 			setZipError(
-				error instanceof FontSetArchiveError && error.code === 'too-large'
+				error instanceof ArchiveError && error.code === 'too-large'
 					? 'This font set is too large to download all at once. Download each family separately.'
 					: 'Couldn’t download your font set. Check your connection and try again.',
 			);

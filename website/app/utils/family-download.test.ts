@@ -57,5 +57,7 @@ it('keeps desktop originals and self-hostable web packages in one ZIP', async ()
 	expect(strFromU8(archive['web/static/index.css'])).toBe(css);
 	expect(strFromU8(archive['desktop/LICENSE.txt'])).toBe(family.license.text);
 	source.downloadUrl = source.previewUrl;
-	await expect(createFamilyArchive(family, {})).rejects.toThrow();
+	await expect(createFamilyArchive(family, {})).rejects.toMatchObject({
+		code: 'original-font',
+	});
 });

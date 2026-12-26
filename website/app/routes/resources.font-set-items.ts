@@ -1,9 +1,14 @@
 import { resolveFontPackages } from '@fontsource-utils/api';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import type { ActionFunctionArgs } from 'react-router';
 
 import { MAX_FONT_SET_SIZE } from '@/features/projects/model';
 import { resolveFontSetFamily } from '@/features/projects/resolveFontSetFamily';
 import { apiOptions } from '@/utils/api.server';
+import {
+	getResponseStatus,
+	isAbortError,
+} from '@/utils/registry-request.server';
 
 const familyIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_FAMILY_ID_LENGTH = 96;
@@ -61,6 +66,13 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 	} catch (error) {
 		if (request.signal.aborted) {
 			throw error;
+		}
+		// The API Worker owns HTTP failures. Report transport and local failures here.
+		if (!isAbortError(error) && getResponseStatus(error) === undefined) {
+			logger.error(error, {
+				operation: 'font-set.resolve',
+				source: 'website-server',
+			});
 		}
 		return {
 			requestId,
