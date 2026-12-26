@@ -199,12 +199,23 @@ export function planFamily(
 					),
 				};
 			})
-		: (distribution.static ?? []).map((target) => ({
-				type: 'static' as const,
-				source: target.source,
-				weight: target.weight,
-				style: target.style,
-			}));
+		: (distribution.static ?? []).flatMap((target) => {
+				const face = {
+					type: 'static' as const,
+					source: target.source,
+					weight: target.weight,
+					style: target.style,
+				};
+				// SVG documents reference the original glyph IDs. Only pass them
+				// through for the indivisible emoji face, never for individual slices.
+				if (family.id === 'noto-color-emoji' && distribution.characters.type === 'all') {
+					return [
+						{ ...face, tech: 'color-COLRv1' as const },
+						{ ...face, tech: 'color-SVG' as const },
+					];
+				}
+				return [face];
+			});
 	return {
 		id: family.id,
 		family: family.family,

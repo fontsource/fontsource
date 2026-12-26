@@ -217,7 +217,7 @@ const readLayoutFeatures = (
 	return Array.from(featureTags).sort();
 };
 
-const readSfntFace = (buffer: Uint8Array): SfntFace => {
+export const readSfntTables = (buffer: Uint8Array) => {
 	if (buffer.byteLength < 12) {
 		throw new Error('Invalid SFNT file');
 	}
@@ -232,9 +232,7 @@ const readSfntFace = (buffer: Uint8Array): SfntFace => {
 	}
 
 	const numTables = data.getUint16(4);
-	const tables: string[] = [];
 	const records = new Map<string, SfntTable>();
-	let fontVersion: string | null = null;
 
 	for (let index = 0; index < numTables; index += 1) {
 		const recordOffset = 12 + index * 16;
@@ -248,13 +246,17 @@ const readSfntFace = (buffer: Uint8Array): SfntFace => {
 		if (tableOffset + tableLength > buffer.byteLength) {
 			throw new Error(`Invalid SFNT table range for ${tag}`);
 		}
-		tables.push(tag);
 		records.set(tag, { offset: tableOffset, length: tableLength });
-		if (tag === 'name') {
-			fontVersion = readFontVersion(buffer, data, tableOffset, tableLength);
-		}
 	}
+	return { data, records };
+};
 
+const readSfntFace = (buffer: Uint8Array): SfntFace => {
+	const { data, records } = readSfntTables(buffer);
+	const name = records.get('name');
+	const fontVersion = name
+		? readFontVersion(buffer, data, name.offset, name.length)
+		: null;
 	const maxp = records.get('maxp');
 	if (!maxp) {
 		throw new Error('Font is missing the maxp table');
@@ -268,7 +270,7 @@ const readSfntFace = (buffer: Uint8Array): SfntFace => {
 			gsub: readLayoutFeatures(data, records.get('GSUB'), 'GSUB'),
 			gpos: readLayoutFeatures(data, records.get('GPOS'), 'GPOS'),
 		},
-		tables: tables.sort(),
+		tables: [...records.keys()].sort(),
 	};
 };
 
