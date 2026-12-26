@@ -4,6 +4,7 @@ import {
 	type CSSFontFace,
 	generateCSS,
 	generateCSSAssets,
+	planCSSEntrypoints,
 	renderFontFaceRule,
 	resolveFontFaces,
 } from '../src/css';
@@ -451,4 +452,26 @@ it('distinguishes empty input from a face with no font file', () => {
 	expect(() => generateCSS('Inter', [{ ...latin, sources: [] }])).toThrow(
 		'renderFontFace requires at least one source',
 	);
+});
+
+it('uses variantStyle when choosing static index.css for oblique-descriptor faces', () => {
+	const uprightOblique: FontFace = {
+		...latin,
+		style: 'oblique 10deg',
+		variantStyle: 'normal',
+	};
+	const italic: FontFace = {
+		...latin,
+		style: 'italic',
+		sources: [{ format: 'woff2', filename: 'inter-latin-400-italic.woff2' }],
+	};
+	expect(planCSSEntrypoints([uprightOblique])).toEqual({
+		'400.css': [0],
+		'latin.css': [0],
+		'latin-400.css': [0],
+		'index.css': [0],
+	});
+	expect(planCSSEntrypoints([uprightOblique, italic])['index.css']).toEqual([
+		0,
+	]);
 });

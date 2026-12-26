@@ -4,6 +4,8 @@ import { determineAxisKey } from '../utils/variable';
 
 type StaticFace = FontFace & { isVariable: false; weight: number };
 
+const selectionStyle = (face: FontFace) => face.variantStyle ?? face.style;
+
 const isStaticFace = (face: FontFace): face is StaticFace =>
 	!face.isVariable && typeof face.weight === 'number';
 
@@ -20,7 +22,9 @@ const pickStaticIndexCSS = (faces: readonly FontFace[]): string | undefined => {
 	};
 
 	const staticFaces = faces.filter(isStaticFace);
-	const normalFaces = staticFaces.filter((face) => face.style === 'normal');
+	const normalFaces = staticFaces.filter(
+		(face) => selectionStyle(face) === 'normal',
+	);
 
 	const index = findClosestFace(normalFaces) ?? findClosestFace(staticFaces);
 
@@ -28,9 +32,10 @@ const pickStaticIndexCSS = (faces: readonly FontFace[]): string | undefined => {
 		return undefined;
 	}
 
-	return index.style === 'normal'
+	const style = selectionStyle(index);
+	return style === 'normal'
 		? `${index.weight}.css`
-		: `${index.weight}-${formatStyle(index.style)}.css`;
+		: `${index.weight}-${formatStyle(style)}.css`;
 };
 
 const pickVariableIndexCSS = (
@@ -112,7 +117,7 @@ const groupFacesByCSSFile = (
 };
 
 const getCSSFiles = (face: FontFace, isAggregateFace: boolean): string[] => {
-	const style = formatStyle(face.variantStyle ?? face.style);
+	const style = formatStyle(selectionStyle(face));
 	const isSlice = face.sliceIndex > 0;
 
 	if (face.isVariable) {
