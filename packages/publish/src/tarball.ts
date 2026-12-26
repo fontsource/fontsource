@@ -23,6 +23,7 @@ import {
 	packageView,
 } from '@fontsource-utils/registry/prepared-output';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { unpackTar } from 'modern-tar';
 import { x } from 'tinyexec';
 import { z } from 'zod';
@@ -331,7 +332,9 @@ if (import.meta.main) {
 		throw new Error('Specify an archive directory');
 	}
 	const verified = await verifyRelease(root);
-	console.log(
-		`Verified ${verified.changed.length} packages offline. Release SHA-256: ${verified.releaseDigest}`,
-	);
+	logger.info('Verified packages offline', {
+		operation: 'release.verify',
+		packages: verified.changed.length,
+		releaseDigest: verified.releaseDigest,
+	});
 }

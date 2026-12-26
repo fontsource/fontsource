@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
 import { isTransientRegistryError } from '@fontsource-utils/registry-client';
-import { consola } from 'consola';
+import { logger } from '@fontsource-utils/telemetry/logger';
 
 import {
 	artifactIdentity,
@@ -35,7 +35,20 @@ export const buildStats = () => ({
 
 const SHARD_FAILURE_LIMIT = 5;
 
-class FamilyArtifactError extends Error {}
+class FamilyArtifactError extends Error {
+	readonly kind: 'static' | 'variable';
+	readonly stage: 'compile' | 'prepare';
+	constructor(
+		id: string,
+		kind: FamilyArtifactError['kind'],
+		stage: FamilyArtifactError['stage'],
+		cause: unknown,
+	) {
+		super(`${id}: ${kind} build failed: ${cause}`, { cause });
+		this.kind = kind;
+		this.stage = stage;
+	}
+}
 
 async function writeLocal(
 	out: string,
@@ -114,10 +127,6 @@ export async function buildArtifacts(
 					}
 					const plan = planFamily(family, snapshot.subsets, kind);
 					const compilation = compilationIdentity(compiler, plan);
-					const buildError = (cause: unknown) =>
-						new FamilyArtifactError(`${id}: ${kind} build failed: ${cause}`, {
-							cause,
-						});
 					// Concurrent misses in a single package share one source build.
 					let compiled: ReturnType<typeof compileFamily> | undefined;
 					const compile = () => {
@@ -125,7 +134,7 @@ export async function buildArtifacts(
 							.loadSources(plan.targets)
 							.then((sources) => compileFamily(getContext(), plan, sources))
 							.catch((cause: unknown) => {
-								throw buildError(cause);
+								throw new FamilyArtifactError(id, kind, 'compile', cause);
 							});
 						return compiled;
 					};
@@ -143,7 +152,7 @@ export async function buildArtifacts(
 					try {
 						output = preparedOutput(family, kind, artifact, result);
 					} catch (cause) {
-						throw buildError(cause);
+						throw new FamilyArtifactError(id, kind, 'prepare', cause);
 					}
 					if (storage) {
 						await storage.upload(output, compilation, reused);
@@ -156,14 +165,22 @@ export async function buildArtifacts(
 				pointers[id] = artifact;
 			} catch (error) {
 				stats.failed++;
-				const familyFailure =
-					error instanceof FamilyArtifactError ||
-					(storage && error instanceof storage.ImmutableConflict) ||
-					(stage && isTransientRegistryError(error));
-				if (ids.length === 1 || !familyFailure) {
+				const details =
+					error instanceof FamilyArtifactError
+						? { reason: 'family-build', kind: error.kind, stage: error.stage }
+						: storage && error instanceof storage.ImmutableConflict
+							? { reason: 'immutable-conflict' }
+							: stage && isTransientRegistryError(error)
+								? { reason: 'transient' }
+								: undefined;
+				if (ids.length === 1 || !details) {
 					throw error;
 				}
-				consola.error(error);
+				logger.error(error, {
+					operation: 'registry.build',
+					fontId: id,
+					...details,
+				});
 				failed.push(id);
 				if (stage && failed.length >= SHARD_FAILURE_LIMIT) {
 					break;

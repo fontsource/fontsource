@@ -208,7 +208,10 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 					name,
 					version,
 					dist: {
-						integrity: kind === 'static' && !staticReady ? 'wrong' : integrity,
+						integrity:
+							kind === 'static' && !staticReady
+								? `sha512-${'A'.repeat(86)}==`
+								: integrity,
 					},
 				});
 			}

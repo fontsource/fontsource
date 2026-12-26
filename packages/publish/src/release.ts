@@ -13,6 +13,7 @@ import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
 import { compareStrings } from '@fontsource-utils/registry/content';
 import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
 
 import { loadBaseline } from './baseline.ts';
@@ -125,7 +126,11 @@ export async function prepareRelease(
 				}
 			}
 			await rm(built, { recursive: true, force: true });
-			console.log(`Prepared ${i + batch.length}/${ids.length} families`);
+			logger.info('Prepared families', {
+				operation: 'release.prepare',
+				prepared: i + batch.length,
+				total: ids.length,
+			});
 		}
 		scopes.sort(
 			(a, b) => compareStrings(a.id, b.id) || compareStrings(a.kind, b.kind),
@@ -152,9 +157,11 @@ export async function prepareRelease(
 		);
 		return { ...verified, selection, base };
 	});
-	console.log(
-		`Verified ${result.changed.length} packages. Release SHA-256: ${result.releaseDigest}`,
-	);
+	logger.info('Verified packages', {
+		operation: 'release.verify',
+		packages: result.changed.length,
+		releaseDigest: result.releaseDigest,
+	});
 	return result;
 }
 

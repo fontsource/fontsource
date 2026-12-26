@@ -1,6 +1,6 @@
 import { GetObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
 import type { FontBuildResult } from '@fontsource-utils/core';
-import { consola } from 'consola';
+import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { artifactJson, type preparedOutput } from '../build/prepared-output.ts';
 import { forEachConcurrent } from '../concurrency.ts';
@@ -26,32 +26,6 @@ export async function baseline(revision: string) {
 	return readBaseline(revision, await readCurrentSnapshot());
 }
 
-// Only the previous compilation is optional. The SDK has already retried
-// this GET; don't retry writes or treat invalid bytes as a cache miss.
-async function readPrevious(key: string) {
-	try {
-		const { Body } = await client.send(
-			new GetObjectCommand({ Bucket: ARTIFACTS, Key: key }),
-		);
-		if (!Body) {
-			throw new Error('Missing response body');
-		}
-		return await Body.transformToByteArray();
-	} catch (cause) {
-		const status =
-			cause instanceof S3ServiceException
-				? cause.$metadata.httpStatusCode
-				: undefined;
-		if (status && [500, 502, 503, 504].includes(status)) {
-			consola.warn(
-				`R2 GET ${key} returned ${status}; recompiling from pinned sources`,
-			);
-			return undefined;
-		}
-		throw new Error(`Unable to read ${key}`, { cause });
-	}
-}
-
 export async function reuse(
 	artifact: string | undefined,
 	id: string,
@@ -62,6 +36,39 @@ export async function reuse(
 	if (!artifact) {
 		return;
 	}
+	let warned = false;
+	// Only the previous compilation is optional. The SDK has already retried
+	// this GET; don't retry writes or treat invalid bytes as a cache miss.
+	async function readPrevious(key: string) {
+		try {
+			const { Body } = await client.send(
+				new GetObjectCommand({ Bucket: ARTIFACTS, Key: key }),
+			);
+			if (!Body) {
+				throw new Error('Missing response body');
+			}
+			return await Body.transformToByteArray();
+		} catch (cause) {
+			const status =
+				cause instanceof S3ServiceException
+					? cause.$metadata.httpStatusCode
+					: undefined;
+			if (status && [500, 502, 503, 504].includes(status)) {
+				if (!warned) {
+					warned = true;
+					logger.warn('R2 read failed; recompiling from pinned sources', {
+						operation: 'registry.reuse',
+						fontId: id,
+						kind,
+						status,
+					});
+				}
+				return undefined;
+			}
+			throw new Error(`Unable to read ${key}`, { cause });
+		}
+	}
+
 	const prefix = preparedArtifactPrefix(id, kind, artifact);
 	const key = `${prefix}/manifest.json`;
 	// A newly added kind and legacy manifests have no reusable compilation.

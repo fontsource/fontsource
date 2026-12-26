@@ -7,6 +7,7 @@ import { json } from '@fontsource-utils/packager';
 import { forEachConcurrent } from '@fontsource-utils/packager/storage';
 import { compareStrings } from '@fontsource-utils/registry/content';
 import { npmCooldown, npmOrigin } from '@fontsource-utils/registry-client';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
 import { type Output, x } from 'tinyexec';
 
@@ -112,7 +113,11 @@ export async function publishRelease(root: string, seals: Seals) {
 				throw new Error('Registry integrity does not match the sealed tarball');
 			}
 			verified.push(name);
-			console.log(`Verified ${name}@${version}`);
+			logger.info('Verified publication', {
+				operation: 'release.publish',
+				packageName: name,
+				version,
+			});
 		} catch (error) {
 			failed.push({
 				name,

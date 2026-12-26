@@ -1,6 +1,7 @@
 import { appendFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
 import { liveRevision } from '../src/artifact-catalog.ts';
@@ -44,6 +45,10 @@ Compiled: ${stats.compiled} · Reused: ${stats.reused} · Already complete: ${st
 
 Uploaded ${uploads.objects} objects (${uploads.bytes} bytes)
 `,
-		).catch(console.warn);
+		).catch(() =>
+			logger.warn('Could not write job summary', {
+				operation: 'registry.build-shard',
+			}),
+		);
 	}
 }

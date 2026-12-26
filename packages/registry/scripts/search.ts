@@ -1,5 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 
+import { logger } from '@fontsource-utils/telemetry/logger';
+
 import { publishSearch, searchRecords, stageViews } from '../src/search.ts';
 
 const [operation, input, output] = process.argv.slice(2);
@@ -8,7 +10,10 @@ if (operation === 'publish') {
 	if (!input || !key || output) {
 		throw new Error('Specify records and ALGOLIA_ADMIN_KEY');
 	}
-	console.log(`Indexed ${await publishSearch(input, key)} families`);
+	logger.info('Indexed families', {
+		operation: 'registry.search',
+		families: await publishSearch(input, key),
+	});
 } else if (operation === 'preview' && input && !output) {
 	const { records } = await searchRecords(input);
 	console.log(JSON.stringify(records));

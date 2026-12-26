@@ -3,7 +3,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { consola } from 'consola';
+import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { listFamilyKeys, registryData } from './data.ts';
 import {
@@ -18,8 +18,6 @@ import { assertGitPathClean, getGitRevision, openGitSnapshot } from './git.ts';
 import { createLanguageMatcher } from './languages.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { readJson, writeJson } from './shared.ts';
-
-const logger = consola.withTag('registry');
 
 export async function checkFontFiles(
 	repository: string,
@@ -49,7 +47,9 @@ export async function checkFontFiles(
 		}
 
 		if (!changed.size) {
-			logger.success('No font-files source changes');
+			logger.info('No font-files source changes', {
+				operation: 'registry.check',
+			});
 			return;
 		}
 
@@ -98,7 +98,10 @@ export async function checkFontFiles(
 			.filter((family) => family.startsWith('google/'))
 			.map((family) => family.slice('google/'.length));
 
-		logger.start(`Checking fontsource/font-files@${revision}`);
+		logger.info('Checking fontsource/font-files', {
+			operation: 'registry.check',
+			revision,
+		});
 		const familyIds = await generateFontFiles(
 			snapshot,
 			root,
@@ -127,7 +130,10 @@ export async function checkFontFiles(
 			upstreams.fontFiles.revision = revision;
 			await writeJson(join(root, 'upstreams.json'), upstreams);
 		}
-		logger.success(`Checked ${familyIds.length} Fontsource font families`);
+		logger.info('Checked Fontsource font families', {
+			operation: 'registry.check',
+			families: familyIds.length,
+		});
 	} finally {
 		if (temporary) {
 			await rm(temporary, { recursive: true, force: true });

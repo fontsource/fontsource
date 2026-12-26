@@ -5,6 +5,7 @@ import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import { listStats } from '@fontsource-utils/api';
 import { fetchRegistryInput } from '@fontsource-utils/registry-client';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { algoliasearch } from 'algoliasearch';
 import fastq from 'fastq';
 import { z } from 'zod';
@@ -466,9 +467,10 @@ export async function searchRecords(
 	const ids = Object.keys(published);
 	const missing = ids.filter((id) => !registry.families.has(id));
 	if (missing.length) {
-		console.warn(
-			`Registry missing ${missing.length} legacy families; retaining with empty new facets: ${missing.join(', ')}`,
-		);
+		logger.warn('Retaining legacy families with empty facets', {
+			operation: 'registry.search',
+			missing: missing.join(', '),
+		});
 	}
 
 	const data = await listStats({

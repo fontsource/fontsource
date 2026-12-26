@@ -2,7 +2,6 @@ import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
-import { consola } from 'consola';
 
 import { familySchema, type SourceFamily } from '../families/schema.ts';
 import {
@@ -20,8 +19,6 @@ import type { createLanguageMatcher } from '../languages.ts';
 import { compareStrings, normalizeText, sha256, writeJson } from '../shared.ts';
 
 const FONT_FILES_REPOSITORY = 'fontsource/font-files';
-const logger = consola.withTag('registry');
-
 const DOCUMENTS = ['article.en-US.md', 'description.en-US.md'] as const;
 
 interface FontFilesFamily {
@@ -168,15 +165,9 @@ export const generateFontFiles = async (
 	const previous = previousFamilyIds.filter((id) => !googleIds.has(id));
 	const currentIds = new Set<string>();
 	await withFontContext(async (ctx) => {
-		for (const [index, family] of families.entries()) {
+		for (const family of families) {
 			await writeFamily(snapshot, family, root, ctx, matchLanguages, onHold);
 			currentIds.add(family.metadata.id);
-			const processed = index + 1;
-			if (processed % 25 === 0 && processed < families.length) {
-				logger.info(
-					`Processed ${processed}/${families.length} Fontsource font families`,
-				);
-			}
 		}
 	});
 

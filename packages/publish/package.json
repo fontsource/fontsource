@@ -13,6 +13,7 @@
 		"@fontsource-utils/packager": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
 		"@fontsource-utils/registry-client": "workspace:*",
+		"@fontsource-utils/telemetry": "workspace:*",
 		"compare-versions": "^6.1.1",
 		"modern-tar": "0.8.7",
 		"tinyexec": "1.5.1",
