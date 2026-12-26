@@ -23,5 +23,6 @@
 }
 
 .heading {
+	scroll-margin-top: 82px;
 	text-wrap: balance;
 }

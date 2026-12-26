@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 import type { Config } from '@react-router/dev/config';
 
+import { generateReference } from './scripts/api-reference.ts';
+
 const docsDirectory = fileURLToPath(new URL('./docs', import.meta.url));
 const mdxExtension = '.mdx';
 
@@ -41,6 +43,8 @@ const getDocsPageRoutes = (directory: string): string[] => {
 
 	return routes;
 };
+
+generateReference(join(docsDirectory, 'api/reference'));
 
 const prerenderRoutes = [
 	...staticPageRoutes,

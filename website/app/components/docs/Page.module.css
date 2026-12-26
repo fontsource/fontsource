@@ -31,6 +31,7 @@
 }
 
 .title {
+	scroll-margin-top: 82px;
 	margin: 0 0 16px;
 	color: light-dark(#101a2f, var(--mantine-color-text-0));
 	font-size: 42px;

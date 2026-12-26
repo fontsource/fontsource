@@ -133,6 +133,10 @@
 	},
 	"overrides": [
 		{
+			"includes": ["website/app/components/docs/api-operation.css"],
+			"css": { "parser": { "tailwindDirectives": true } }
+		},
+		{
 			"includes": [
 				"packages/**/*.ts",
 				"api/**/*.ts",

@@ -25,10 +25,19 @@ import {
 	getRegistryView,
 } from '../features/registry/handler.ts';
 import { getCurrentSnapshot } from '../features/registry/snapshot.ts';
-import { ErrorResponseSchema } from '../schemas/common.ts';
+import { ErrorResponseSchema, FamilyParamSchema } from '../schemas/common.ts';
 import { RegistryQuerySchema } from '../schemas/registry.ts';
 
 type AppContext = Context<AppEnv>;
+
+const sourceParams = RegistrySourceParamSchema.extend({
+	// Cardo Regular from the checked-in registry.
+	sha256: RegistrySourceParamSchema.shape.sha256.meta({
+		examples: [
+			'bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261',
+		],
+	}),
+});
 
 const registryResponses = (schema: z.ZodType) => ({
 	'200': {
@@ -61,7 +70,9 @@ export class GetRegistryRevisionRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getRegistryRevision',
-		summary: 'Read the current completed registry revision',
+		summary: 'Get the Registry Revision',
+		description:
+			'Returns the current registry revision. Pass it as the `revision` query parameter on subsequent requests to read related data from the same snapshot.',
 		responses: {
 			'200': {
 				description: 'Current revision for pinned registry requests',
@@ -89,7 +100,9 @@ export class ListRegistryFamiliesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'listRegistryFamilies',
-		summary: 'List registry font families',
+		summary: 'List Font Families',
+		description:
+			'Returns an array of font family summaries. Use the family ID to retrieve its sources and distribution settings. Some families do not yet have a published npm package.',
 		request: { query: RegistryQuerySchema },
 		responses: registryResponses(RegistryFamiliesSchema),
 	};
@@ -103,7 +116,9 @@ export class GetRegistryTaxonomyRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getRegistryTaxonomy',
-		summary: 'Get registry classifications and tags',
+		summary: 'Get Classifications and Tags',
+		description:
+			'Returns the classifications and tags used by the font families in the selected registry revision.',
 		request: { query: RegistryQuerySchema },
 		responses: registryResponses(RegistryTaxonomySchema),
 	};
@@ -117,10 +132,12 @@ export class GetRegistryFamilyRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getRegistryFamily',
-		summary: 'Get a registry font family',
+		summary: 'Get a Font Family',
+		description:
+			'Returns the family’s license, provenance, source files and distribution settings. For the files included in an npm release, use the package manifest.',
 		request: {
 			query: RegistryQuerySchema,
-			params: RegistryIdParamSchema,
+			params: FamilyParamSchema,
 		},
 		responses: {
 			...registryResponses(RegistryFamilyDetailSchema),
@@ -145,10 +162,16 @@ export class GetRegistryFamilySymbolsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getRegistryFamilySymbols',
-		summary: 'Get a registry family symbol catalog',
+		summary: 'Get Family Symbols',
+		description:
+			'Returns the symbols in a font family. If the family has no symbol catalog, the request returns `404`.',
 		request: {
 			query: RegistryQuerySchema,
-			params: RegistryIdParamSchema,
+			params: RegistryIdParamSchema.extend({
+				id: RegistryIdParamSchema.shape.id.meta({
+					examples: ['material-icons'],
+				}),
+			}),
 		},
 		responses: {
 			...registryResponses(RegistryFamilySymbolsSchema),
@@ -174,7 +197,9 @@ export class ListRegistryLanguagesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'listRegistryLanguages',
-		summary: 'List registry languages',
+		summary: 'List Languages',
+		description:
+			'Returns the languages supported by families in the registry. A language can span multiple Unicode subsets.',
 		request: { query: RegistryQuerySchema },
 		responses: registryResponses(RegistryLanguagesSchema),
 	};
@@ -188,7 +213,9 @@ export class ListRegistrySubsetsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'listRegistrySubsets',
-		summary: 'List registry Unicode subsets',
+		summary: 'List Unicode Subsets',
+		description:
+			'Returns the Unicode subsets defined in the registry. For the subsets included in a font package, see its manifest.',
 		request: { query: RegistryQuerySchema },
 		responses: registryResponses(RegistrySubsetsSchema),
 	};
@@ -202,10 +229,14 @@ export class GetRegistrySubsetRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getRegistrySubset',
-		summary: 'Get a registry Unicode subset',
+		summary: 'Get a Unicode Subset',
+		description:
+			'Returns the Unicode range and slices for a subset in the selected registry revision.',
 		request: {
 			query: RegistryQuerySchema,
-			params: RegistryIdParamSchema,
+			params: RegistryIdParamSchema.extend({
+				id: RegistryIdParamSchema.shape.id.meta({ examples: ['latin'] }),
+			}),
 		},
 		responses: {
 			...registryResponses(RegistrySubsetSchema),
@@ -230,7 +261,9 @@ export class ListRegistryAxesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'listRegistryAxes',
-		summary: 'List registry variable axes',
+		summary: 'List Variable Axes',
+		description:
+			'Returns the axis definitions for a registry revision. To find the ranges supported by a particular family, request its variable font axes.',
 		request: { query: RegistryQuerySchema },
 		responses: registryResponses(RegistryAxesSchema),
 	};
@@ -244,9 +277,11 @@ export class GetRegistrySourceRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getRegistrySource',
-		summary: 'Get an archived source font',
+		summary: 'Get a Source Font',
+		description:
+			'Returns the original TTF or OTF file identified by its SHA-256 digest. Use the WOFF2 preview to display the font in a browser.',
 		request: {
-			params: RegistrySourceParamSchema,
+			params: sourceParams,
 		},
 		responses: {
 			'200': {
@@ -280,13 +315,16 @@ export class GetRegistrySourcePreviewRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getRegistrySourcePreview',
-		summary: 'Get a full-coverage WOFF2 source font preview',
+		summary: 'Get a Source Font Preview',
+		description:
+			'Returns a WOFF2 preview of the full source font. Use the versioned filename in the source’s `previewUrl`.',
 		request: {
-			params: RegistrySourceParamSchema.extend({
+			params: sourceParams.extend({
 				file: z
 					.string()
 					.regex(/^[1-9][0-9]*\.woff2$/)
-					.describe('Versioned WOFF2 filename'),
+					.describe('Versioned WOFF2 filename')
+					.meta({ examples: ['1.woff2'] }),
 			}),
 		},
 		responses: {
@@ -321,10 +359,12 @@ export class GetRegistrySourceCapabilitiesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getRegistrySourceCapabilities',
-		summary: 'Get archived source font capabilities',
+		summary: 'Get Source Font Capabilities',
+		description:
+			'Returns the Unicode coverage, OpenType features and outline format of a single source file.',
 		request: {
 			query: RegistryQuerySchema,
-			params: RegistrySourceParamSchema,
+			params: sourceParams,
 		},
 		responses: {
 			...registryResponses(RegistrySourceCapabilitiesSchema),
