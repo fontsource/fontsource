@@ -52,7 +52,7 @@ export class ListFontValuesRoute extends OpenAPIRoute {
 		operationId: 'listFontValues',
 		summary: 'List Font Attributes',
 		description:
-			'Returns one attribute for every font, keyed by font ID. For example, `/fontlist?family` returns the family names. If you omit the query, the response contains the `type` of each font.',
+			'Returns one attribute for every font, keyed by font ID. For example, `/fontlist?family` returns the family names. If you omit the query, the response contains the `type` of each font. Requesting multiple attributes returns `400`.',
 		request: {
 			query: FontlistQuerySchema,
 		},
@@ -180,7 +180,8 @@ export class GetVariableFontRoute extends OpenAPIRoute {
 		tags: ['Metadata'],
 		operationId: 'getVariableFont',
 		summary: 'Get Variable Font Axes',
-		description: 'Returns the variable-axis metadata for a single font family.',
+		description:
+			'Returns the axes supported by a family, keyed by tag. A family can support a narrower range than the axis registry defines. Convert `min`, `max`, `default` and `step` from strings to numbers before using them in calculations.',
 		request: {
 			params: IdParamSchema,
 		},
@@ -244,7 +245,7 @@ export class ListStatsRoute extends OpenAPIRoute {
 		operationId: 'listStats',
 		summary: 'List Download Statistics',
 		description:
-			'Returns aggregated download statistics for all font families.',
+			'Returns npm downloads and jsDelivr requests keyed by font ID. These counts do not represent unique users.',
 		responses: {
 			'200': {
 				description: 'Download statistics keyed by font ID',
@@ -264,7 +265,7 @@ export class GetStatsBadgeRoute extends OpenAPIRoute {
 		operationId: 'getStatsBadge',
 		summary: 'Get a Download Badge',
 		description:
-			'Returns aggregate download statistics formatted for a Shields endpoint badge.',
+			'Returns JSON for a Shields endpoint badge, not an image. For example, `npm-monthly` gives the monthly npm downloads across all families.',
 		request: {
 			params: z.object({ metric: StatsBadgeMetricSchema }),
 		},
@@ -292,7 +293,7 @@ export class GetFontStatsRoute extends OpenAPIRoute {
 		operationId: 'getFontStats',
 		summary: 'Get Font Download Statistics',
 		description:
-			'Returns download statistics for a single font family, split by static and variable packages.',
+			'Returns npm downloads and jsDelivr requests for the static and variable packages of one family. For example, `total.npmDownloadMonthly` combines monthly npm downloads for both packages. These counts do not represent unique users.',
 		request: {
 			params: IdParamSchema,
 		},

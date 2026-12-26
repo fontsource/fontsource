@@ -13,6 +13,9 @@ export const loader: LoaderFunction = async () => {
 	};
 };
 
+// The navigation tree and endpoint labels are fixed for the life of this build.
+export const shouldRevalidate = () => false;
+
 export default function Docs() {
 	return (
 		<>

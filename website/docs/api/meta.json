@@ -2,17 +2,10 @@
 	"title": "API",
 	"defaultOpen": true,
 	"pages": [
-		"introduction",
-		"reference",
 		"---API Guides---",
-		"fontlist",
-		"fonts",
+		"introduction",
 		"font-id",
-		"variable",
-		"axis-registry",
-		"version",
-		"assets",
 		"registry",
-		"stats"
+		"reference"
 	]
 }

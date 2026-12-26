@@ -9,6 +9,53 @@ import { join } from 'node:path';
 
 import spec from '@fontsource-utils/api/openapi.json';
 
+// Group related operations across OpenAPI tags without changing Swagger.
+const sections: Record<string, string[]> = {
+	Fonts: ['listFonts', 'getFont', 'listFontValues'],
+	'Variable Fonts': [
+		'listVariableFonts',
+		'getVariableFont',
+		'listAxisRegistry',
+	],
+	Packages: [
+		'listPublishedPackages',
+		'getPackageOutput',
+		'getFontVersions',
+		'resolveFontPackages',
+	],
+	'Files and Downloads': [
+		'getCssFile',
+		'getBinaryAsset',
+		'downloadFont',
+		'getFontOpenGraphImage',
+	],
+	Statistics: ['listStats', 'getFontStats', 'getStatsBadge'],
+	'Registry Families': [
+		'listRegistryFamilies',
+		'getRegistryFamily',
+		'getRegistryFamilySymbols',
+		'getRegistryTaxonomy',
+		'getRegistryRevision',
+	],
+	'Languages and Axes': [
+		'listRegistryLanguages',
+		'listRegistrySubsets',
+		'getRegistrySubset',
+		'listRegistryAxes',
+	],
+	'Source Fonts': [
+		'getRegistrySource',
+		'getRegistrySourcePreview',
+		'getRegistrySourceCapabilities',
+	],
+	'Web Assets': [
+		'getPreparedArtifact',
+		'getPreparedArtifactFile',
+		'getPreparedArtifactFont',
+	],
+	Compatibility: ['legacyFontFileRedirect'],
+};
+
 // Generate before React Router discovers prerender paths. Ordinary MDX keeps the
 // reference in the same navigation, search and Markdown exports as the guides.
 export function generateReference(directory: string) {
@@ -24,26 +71,17 @@ export function generateReference(directory: string) {
 		'',
 		'# All Endpoints',
 		'',
-		'Select an endpoint to view its parameters, response and examples. You can send a request directly from the playground.',
+		'Choose an endpoint to see its parameters and example responses. Select **Try in Playground** to send a request.',
 	];
-	const groups = new Map<string, { id: string; link: string }[]>();
+	const links = new Map<string, string>();
 	for (const [path, methods] of Object.entries(spec.paths)) {
 		for (const [method, operation] of Object.entries(methods)) {
-			const { operationId, summary, description, tags } = operation;
-			const group = [
-				'listPublishedPackages',
-				'getPackageOutput',
-				'resolveFontPackages',
-			].includes(operationId)
-				? 'Packages'
-				: tags[0];
+			const { operationId, summary, description } = operation;
 			const endpoint = `${method.toUpperCase()} ${path}`;
-			const entries = groups.get(group) ?? [];
-			entries.push({
-				id: operationId,
-				link: `<EndpointLink method="${method.toUpperCase()}" href="/docs/api/reference/${operationId}" title="${summary}" path="${path}" />`,
-			});
-			groups.set(group, entries);
+			links.set(
+				operationId,
+				`<EndpointLink method="${method.toUpperCase()}" href="/docs/api/reference/${operationId}" title="${summary}" path="${path}" />`,
+			);
 			files.set(
 				`${operationId}.mdx`,
 				[
@@ -67,9 +105,22 @@ export function generateReference(directory: string) {
 			);
 		}
 	}
-	for (const [group, entries] of groups) {
-		pages.push(`---${group}---`, ...entries.map((entry) => entry.id));
-		index.push('', `## ${group}`, '', ...entries.map((entry) => entry.link));
+	for (const [group, ids] of Object.entries(sections)) {
+		pages.push(`---${group}---`, ...ids);
+		index.push('', `## ${group}`, '');
+		for (const id of ids) {
+			const link = links.get(id);
+			if (!link) {
+				throw new Error(`Unknown or repeated API operation: ${id}`);
+			}
+			index.push(link);
+			links.delete(id);
+		}
+	}
+	if (links.size) {
+		throw new Error(
+			`Missing API reference groups for: ${[...links.keys()].join(', ')}`,
+		);
 	}
 	index.push(
 		'',

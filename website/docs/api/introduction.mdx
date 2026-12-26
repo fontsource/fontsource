@@ -1,39 +1,23 @@
 ---
-title: Getting Started with the API
+title: API Overview
 description: Get started with the public, read-only Fontsource API and its request limits.
 ---
 
-# Getting Started with the API
+# API Overview
 
-The Fontsource API provides information about the fonts available on Fontsource. You can use it to search for families, check which files are available and download fonts for self-hosting.
+The Fontsource API is public and read-only. [Browse all endpoints](/docs/api/reference) for request parameters, response fields and examples, or [download the OpenAPI document](https://api.fontsource.org/openapi.json) to generate a client.
 
-## Usage
+## Your First Request
 
-The API is read-only and can be accessed with any HTTP client. For example, the following request retrieves the [Fonts](/docs/api/fonts) entry for Cardo:
+Use [List Fonts](/docs/api/reference/listFonts) to find a family. For example, to look up Cardo:
 
 ```sh
 curl 'https://api.fontsource.org/v1/fonts?id=cardo'
 ```
 
-Use the `id` from the response to look up [font files](/docs/api/font-id), [package versions](/docs/api/version) or [download statistics](/docs/api/stats).
+The response is an array. Use the `id` of a matching family to [find its font files](/docs/api/font-id) or [look up its download statistics](/docs/api/reference/getFontStats).
 
-## API Reference
-
-[Browse all endpoints](/docs/api/reference) to view the HTTP request, parameters, response and examples for each endpoint. Select **Try in Playground** to send a request to the public API.
-
-| Guide | Description |
-| --- | --- |
-| [Font List](/docs/api/fontlist) | Retrieve one attribute for every family |
-| [Fonts](/docs/api/fonts) | Filter families by weight, style, subset and more |
-| [Font ID](/docs/api/font-id) | Find the files available for a particular family |
-| [Variable Font Axes](/docs/api/variable) | Check the ranges supported by a variable font |
-| [Axis Registry](/docs/api/axis-registry) | Look up axis names and descriptions |
-| [Package Versions](/docs/api/version) | Find the static and variable versions of a package |
-| [Font Downloads](/docs/api/assets) | Request a stylesheet, font file or ZIP archive |
-| [Font Registry](/docs/api/registry) | Inspect sources and preview builds before publication |
-| [Download Statistics](/docs/api/stats) | Compare npm downloads and jsDelivr requests |
-
-You can also [download the OpenAPI 3.1 document](https://api.fontsource.org/openapi.json) to generate a client.
+For source files and previews of fonts that may not yet be published, see [Working with the Registry](/docs/api/registry).
 
 ## HTTP Status Codes
 

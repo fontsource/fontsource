@@ -55,7 +55,7 @@ export const getPackageOutput = <ThrowOnError extends boolean = true>(parameters
 /**
  * List Font Attributes
  *
- * Returns one attribute for every font, keyed by font ID. For example, `/fontlist?family` returns the family names. If you omit the query, the response contains the `type` of each font.
+ * Returns one attribute for every font, keyed by font ID. For example, `/fontlist?family` returns the family names. If you omit the query, the response contains the `type` of each font. Requesting multiple attributes returns `400`.
  */
 export const listFontValues = <ThrowOnError extends boolean = true>(parameters?: {
     family?: string;
@@ -180,7 +180,7 @@ export const listVariableFonts = <ThrowOnError extends boolean = true>(options?:
 /**
  * Get Variable Font Axes
  *
- * Returns the variable-axis metadata for a single font family.
+ * Returns the axes supported by a family, keyed by tag. A family can support a narrower range than the axis registry defines. Convert `min`, `max`, `default` and `step` from strings to numbers before using them in calculations.
  */
 export const getVariableFont = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -215,7 +215,7 @@ export const listAxisRegistry = <ThrowOnError extends boolean = true>(parameters
 /**
  * List Download Statistics
  *
- * Returns aggregated download statistics for all font families.
+ * Returns npm downloads and jsDelivr requests keyed by font ID. These counts do not represent unique users.
  */
 export const listStats = <ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<ListStatsResponses, unknown, ThrowOnError, 'data'> => (options?.client ?? client).get<ListStatsResponses, unknown, ThrowOnError, 'data'>({
     responseStyle: 'data',
@@ -226,7 +226,7 @@ export const listStats = <ThrowOnError extends boolean = true>(options?: Options
 /**
  * Get a Download Badge
  *
- * Returns aggregate download statistics formatted for a Shields endpoint badge.
+ * Returns JSON for a Shields endpoint badge, not an image. For example, `npm-monthly` gives the monthly npm downloads across all families.
  */
 export const getStatsBadge = <ThrowOnError extends boolean = true>(parameters: {
     metric: 'npm-monthly' | 'npm-total' | 'jsdelivr-monthly' | 'jsdelivr-total';
@@ -243,7 +243,7 @@ export const getStatsBadge = <ThrowOnError extends boolean = true>(parameters: {
 /**
  * Get Font Download Statistics
  *
- * Returns download statistics for a single font family, split by static and variable packages.
+ * Returns npm downloads and jsDelivr requests for the static and variable packages of one family. For example, `total.npmDownloadMonthly` combines monthly npm downloads for both packages. These counts do not represent unique users.
  */
 export const getFontStats = <ThrowOnError extends boolean = true>(parameters: {
     id: string;

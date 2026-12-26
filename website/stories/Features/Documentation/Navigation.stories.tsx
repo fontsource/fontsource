@@ -54,9 +54,10 @@ export const ApiSidebar: Story = {
 							type: 'folder',
 							name: 'API',
 							children: [
+								{ type: 'separator', name: 'API Guides' },
 								{
 									type: 'page',
-									name: 'Getting Started with the API',
+									name: 'API Overview',
 									url: '/docs/api/introduction',
 								},
 								{
@@ -105,7 +106,9 @@ export const ApiGuide: Story = {
 		await expect(
 			canvas.getByRole('link', { name: 'All Endpoints' }),
 		).toBeVisible();
-		await expect(canvas.queryByText('POST')).not.toBeInTheDocument();
+		await expect(
+			canvas.getByRole('link', { name: 'POST Resolve Font Packages' }),
+		).toBeVisible();
 	},
 };
 

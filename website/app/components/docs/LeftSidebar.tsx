@@ -95,28 +95,6 @@ const PageLink = ({
 	);
 };
 
-// The generated reference starts with All Endpoints, followed by one
-// separator per group. Keep the directory link and the current group only.
-function referenceLinks(nodes: PageTree.Node[], currentPath: string) {
-	const directory = nodes.slice(0, 1);
-	const current = nodes.findIndex(
-		(node) => node.type === 'page' && node.url === currentPath,
-	);
-	if (current < 1) {
-		return directory;
-	}
-
-	let start = current;
-	while (start > 1 && nodes[start].type !== 'separator') {
-		start--;
-	}
-	let end = current + 1;
-	while (end < nodes.length && nodes[end].type !== 'separator') {
-		end++;
-	}
-	return directory.concat(nodes.slice(start, end));
-}
-
 interface SidebarNodesProps {
 	endpoints: Endpoints;
 	nodes: PageTree.Node[];
@@ -155,17 +133,6 @@ const SidebarNodes = ({
 						/>
 					);
 				case 'folder': {
-					if (firstInternalPageUrl(node) === '/docs/api/reference') {
-						return (
-							<SidebarNodes
-								key={nodeKey(node)}
-								endpoints={endpoints}
-								nodes={referenceLinks(node.children, currentPath)}
-								currentPath={currentPath}
-								toggle={toggle}
-							/>
-						);
-					}
 					return (
 						<Stack className={classes.folder} gap={3} key={nodeKey(node)}>
 							<Text component="div" className={classes.folderTitle}>

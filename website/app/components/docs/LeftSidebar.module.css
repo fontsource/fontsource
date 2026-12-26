@@ -71,6 +71,27 @@
 	opacity: 0.82;
 }
 
+.activeSection:has([data-method]) {
+	> .page {
+		padding: 4px 8px;
+		font-size: 0.875rem;
+	}
+
+	> .folder {
+		margin-top: 14px;
+		padding-top: 14px;
+		border-top: 1px solid var(--fs-line);
+	}
+
+	.folder > .separator {
+		margin: 14px 0 5px;
+	}
+
+	> .separator:first-child {
+		color: var(--fs-ink);
+	}
+}
+
 .activeSection {
 	> .separator:first-child {
 		margin-top: 2px;

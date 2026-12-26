@@ -1,23 +1,17 @@
 ---
-title: Font ID
-description: Retrieve metadata and available files for a specific Fontsource family by its ID.
+title: Finding Font Files
+description: Check which weights, styles and subsets a family provides before requesting a file.
 ---
 
-# Font ID
+# Finding Font Files
 
-The Font ID endpoint returns information about a single font family. To find a font ID, see [Font List](/docs/api/fontlist).
+[Search for a family](/docs/api/reference/listFonts) to get its font ID. A family can match both `weights=700` and `styles=italic` without providing a bold italic file. Check the available files before you build a URL.
 
-## HTTP Request
+For V6, use the [package manifest](#v6-packages). For older static packages, use the `variants` returned by [Get a Font by ID](/docs/api/reference/getFont). The `v1` in the API URL is unrelated to the package version.
 
-[`GET https://api.fontsource.org/v1/fonts/{id}`](/docs/api/reference/getFont)
+## V5 Packages
 
-## Response
-
-The response includes the family’s [font attributes](/docs/api/fonts), Unicode ranges and available static V5 files. For V6 packages, use the [package manifest](#v6-packages) instead. The `v1` in the URL refers to the API version, not the package version.
-
-### Variants
-
-The `variants` object lists files by weight, style and subset. A family can support a weight and a style separately without providing a file for that combination.
+The `variants` object lists files by weight, style and subset.
 
 For example, [Cardo](https://api.fontsource.org/v1/fonts/cardo) includes the following Latin variants:
 
@@ -42,8 +36,8 @@ If a lookup returns `undefined`, skip the request or explicitly choose another f
 
 ## V6 Packages
 
-1. Look up the family in [`/v1/packages`](https://api.fontsource.org/v1/packages). Choose `static` or `variable`. If the key is missing, there's no promoted package of that kind.
-2. Request that exact version. If you're inspecting an installed package, use its installed version instead.
+1. Look up the family in [List Published Packages](/docs/api/reference/listPublishedPackages). Choose `static` or `variable`. If the key is missing, there's no promoted package of that kind.
+2. Request the [package manifest](/docs/api/reference/getPackageOutput) for that exact version. If you're inspecting an installed package, use its installed version instead.
 3. Read `manifest.faces` for the available combinations. For a particular stylesheet, follow the indices in `manifest.entrypoints` in order. Each index selects a face, and each face lists its own source filenames and formats.
 
 This example prints the files used by Cardo's default static stylesheet:
@@ -73,4 +67,10 @@ for (const index of manifest.entrypoints['index.css']) {
 }
 ```
 
-For a variable package, use `variable` in the package lookup and `:vf` in the [asset tag](/docs/api/assets). A face can cover a range of weights.
+## CSS and Font Files
+
+Use the same package tag for the [stylesheet](/docs/api/reference/getCssFile) and its [font files](/docs/api/reference/getBinaryAsset). For example, `cardo@latest` follows the current static release. For reproducible builds, replace `latest` with an [exact version](/docs/api/reference/getFontVersions).
+
+For a variable package, choose `variable` in the package lookup and add `:vf` to the family ID, as in `inter:vf@latest`. A face can cover a range of weights.
+
+To download a whole family instead of individual files, [request a ZIP archive](/docs/api/reference/downloadFont).
