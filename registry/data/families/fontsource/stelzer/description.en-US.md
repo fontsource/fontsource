@@ -1,0 +1,1 @@
+Stelzer is a compact text serif in the Plantin tradition. It sets the letters of Splentinex closer together while extending the ascenders and descenders, giving the tall lowercase letters more distinct silhouettes in a line of prose.
