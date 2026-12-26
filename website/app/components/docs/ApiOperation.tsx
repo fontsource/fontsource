@@ -10,12 +10,31 @@ import { CodeHighlight } from '@/components/code/Code';
 
 // The relative server in Swagger points to the Worker. Here it would point
 // to the website instead, including in copied request examples.
-const payload = {
-	bundled: {
-		...spec,
-		servers: spec.servers.filter((server) => server.url.startsWith('https://')),
-	} as Document,
-};
+const bundled = structuredClone(spec) as Document;
+bundled.servers = spec.servers.filter((server) =>
+	server.url.startsWith('https://'),
+);
+
+// Fumadocs samples binary schemas as "string". Label downloads only in the
+// renderer, not in the API contract or the Markdown copy of the operation.
+for (const item of Object.values(bundled.paths ?? {})) {
+	const response = item?.get?.responses?.['200'];
+	if (!response || !('content' in response)) {
+		continue;
+	}
+	for (const [type, media] of Object.entries(response.content ?? {})) {
+		if (
+			'schema' in media &&
+			typeof media.schema === 'object' &&
+			'format' in media.schema &&
+			media.schema.format === 'binary'
+		) {
+			media.example = `[Binary response: ${type}]`;
+		}
+	}
+}
+
+const payload = { bundled };
 
 const OpenAPIPage = createOpenAPIPage({
 	content: {
@@ -40,7 +59,7 @@ const OpenAPIPage = createOpenAPIPage({
 export function ApiOperation(operation: OperationItem) {
 	if (asMarkdown()) {
 		const { path, method } = operation;
-		const definition = payload.bundled.paths?.[path]?.[method];
+		const definition = (spec as Document).paths?.[path]?.[method];
 		return [
 			`\`${method.toUpperCase()} ${path}\``,
 			'',

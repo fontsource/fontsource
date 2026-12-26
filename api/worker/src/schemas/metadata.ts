@@ -15,46 +15,30 @@ const AxisValueSchema = z.object({
 
 const VariableAxesSchema = z.record(z.string(), AxisValueSchema);
 
-const fontExample = {
-	id: 'abel',
-	family: 'Abel',
-	subsets: ['latin'],
-	weights: [400],
-	styles: ['normal'],
-	defSubset: 'latin',
-	variable: false,
-	lastModified: '2024-01-01',
-	category: 'sans-serif',
-	license: 'OFL-1.1',
-	type: 'google',
-};
-
-export const FontListItemSchema = z
-	.object({
-		id: z.string().describe('Font ID used in API requests and package names.'),
-		family: z.string().describe('Font family name.'),
-		subsets: z
-			.array(z.string())
-			.describe('Unicode subsets available for this family.'),
-		weights: z
-			.array(z.number().int())
-			.describe(
-				'Available font weights. A weight may not be available in every style.',
-			),
-		styles: z.array(z.enum(FONT_STYLES)).describe('Available font styles.'),
-		defSubset: z.string().describe('Default subset for the family.'),
-		variable: z.boolean().describe('Whether the family has a variable font.'),
-		lastModified: z.string().describe('Date the font was last modified.'),
-		category: z.enum(FONT_CATEGORIES).describe('Font category.'),
-		license: z.string().describe('License identifier.'),
-		type: z.enum(FONT_TYPES).describe('Font source.'),
-	})
-	.meta({ examples: [fontExample] });
+export const FontListItemSchema = z.object({
+	id: z.string().describe('Font ID used in API requests and package names.'),
+	family: z.string().describe('Font family name.'),
+	subsets: z
+		.array(z.string())
+		.describe('Unicode subsets available for this family.'),
+	weights: z
+		.array(z.number().int())
+		.describe(
+			'Available font weights. A weight may not be available in every style.',
+		),
+	styles: z.array(z.enum(FONT_STYLES)).describe('Available font styles.'),
+	defSubset: z.string().describe('Default subset for the family.'),
+	variable: z.boolean().describe('Whether the family has a variable font.'),
+	lastModified: z.string().describe('Date the font was last modified.'),
+	category: z.enum(FONT_CATEGORIES).describe('Font category.'),
+	license: z.string().describe('License identifier.'),
+	type: z.enum(FONT_TYPES).describe('Font source.'),
+});
 
 const FontVariantUrlsSchema = z.object({
-	woff2: z.string(),
-	woff: z.string(),
-	ttf: z.string(),
+	woff2: z.url(),
+	woff: z.url(),
+	ttf: z.url(),
 });
 
 const FontVariantsSchema = z.record(
@@ -80,16 +64,6 @@ export const FontDetailSchema = FontListItemSchema.extend({
 	variants: FontVariantsSchema.describe(
 		'Static file links, when available. Use the package manifest for the files included in a specific release.',
 	),
-}).meta({
-	examples: [
-		{
-			...fontExample,
-			version: 'v12',
-			source: 'https://fonts.google.com/specimen/Abel',
-			unicodeRange: { latin: 'U+0000-00FF' },
-			variants: {},
-		},
-	],
 });
 
 export const VariableFontDetailSchema = z.object({
@@ -105,12 +79,25 @@ export const VariableCatalogSchema = z.record(
 );
 
 const DownloadStatsSchema = z.object({
-	npmDownloadTotal: z.number().int().describe('Total npm downloads.'),
-	npmDownloadMonthly: z.number().int().describe('Monthly npm downloads.'),
-	jsDelivrHitsTotal: z.number().int().describe('Total requests to jsDelivr.'),
+	npmDownloadTotal: z
+		.number()
+		.int()
+		.nonnegative()
+		.describe('Total npm downloads.'),
+	npmDownloadMonthly: z
+		.number()
+		.int()
+		.nonnegative()
+		.describe('Monthly npm downloads.'),
+	jsDelivrHitsTotal: z
+		.number()
+		.int()
+		.nonnegative()
+		.describe('Total requests to jsDelivr.'),
 	jsDelivrHitsMonthly: z
 		.number()
 		.int()
+		.nonnegative()
 		.describe('Monthly requests to jsDelivr.'),
 });
 
@@ -171,7 +158,10 @@ export const FontPackageRequestSchema = z.object({
 	ids: z
 		.array(z.string().min(1))
 		.max(100)
-		.meta({ examples: [['cardo', 'inter']] }),
+		.describe(
+			'Up to 100 IDs. Repeated IDs are resolved once. An empty array returns no items.',
+		)
+		.meta({ examples: [['abel', 'recursive']] }),
 	includeRegistry: z
 		.boolean()
 		.optional()
@@ -192,7 +182,11 @@ const FontPackageItemSchema = z.object({
 
 export const FontPackageResponseSchema = z.object({
 	items: z.array(FontPackageItemSchema),
-	failedIds: z.array(z.string()),
+	failedIds: z
+		.array(z.string())
+		.describe(
+			'Unresolved IDs, in request order. Other items can still succeed.',
+		),
 });
 
 export const FontlistResponseSchema = z.record(
@@ -229,11 +223,13 @@ export const FontFilterQuerySchema = z.object({
 	weights: z
 		.string()
 		.optional()
-		.describe('Comma-separated weight values to filter by'),
+		.describe('Comma-separated weight values to filter by')
+		.meta({ examples: ['400,700'] }),
 	styles: z
 		.string()
 		.optional()
-		.describe('Comma-separated style values to filter by'),
+		.describe('Comma-separated style values to filter by')
+		.meta({ examples: ['normal', 'italic'] }),
 	defSubset: z.string().optional().describe('Filter by default subset'),
 	variable: z
 		.string()

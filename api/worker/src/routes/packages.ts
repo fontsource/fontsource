@@ -1,16 +1,21 @@
 import {
 	PackageKindSchema,
-	PackageVersionSchema,
 	PublishedPackageOutputSchema,
 	PublishedPackagesSchema,
 } from '@fontsource-utils/formats/published-packages';
-import { contentJson, OpenAPIRoute } from 'chanfana';
+import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 
 import type { AppEnv } from '../env.ts';
 import { getPackageOutput } from '../features/metadata/packages/output.ts';
 import { getPublishedPackages } from '../features/metadata/store.ts';
-import { ErrorResponseSchema, FamilyParamSchema } from '../schemas/common.ts';
+import {
+	ExactVersionSchema,
+	errorExample,
+	FamilyParamSchema,
+	jsonExample,
+} from '../schemas/common.ts';
+import { manifest } from '../schemas/package-examples.ts';
 
 export class ListPublishedPackagesRoute extends OpenAPIRoute {
 	schema = {
@@ -22,7 +27,10 @@ export class ListPublishedPackagesRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Promoted versions keyed by family ID',
-				...contentJson(PublishedPackagesSchema),
+				...jsonExample(PublishedPackagesSchema, {
+					abel: { static: '6.0.0' },
+					recursive: { static: '6.0.0', variable: '6.0.0' },
+				}),
 			},
 		},
 	};
@@ -39,22 +47,50 @@ export class GetPackageOutputRoute extends OpenAPIRoute {
 			'Returns the metadata and manifest for an exact package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.',
 		request: {
 			params: FamilyParamSchema.extend({
-				kind: PackageKindSchema,
-				version: PackageVersionSchema.meta({ examples: ['6.0.0'] }),
+				kind: PackageKindSchema.meta({ examples: ['static'] }),
+				id: FamilyParamSchema.shape.id.meta({ examples: ['abel'] }),
+				version: ExactVersionSchema,
 			}),
 		},
 		responses: {
 			'200': {
 				description: 'Built faces, entrypoints and frozen build metadata',
-				...contentJson(PublishedPackageOutputSchema),
+				...jsonExample(PublishedPackageOutputSchema, {
+					id: 'abel',
+					kind: 'static',
+					version: '6.0.0',
+					manifest,
+					metadata: {
+						schemaVersion: 1,
+						id: 'abel',
+						family: 'Abel',
+						provider: 'google',
+						category: 'sans-serif',
+						variable: false,
+						weights: [400],
+						styles: ['normal'],
+						subsets: ['latin'],
+						defaultSubset: 'latin',
+					},
+				}),
+			},
+			'400': {
+				description: 'Invalid family ID, package kind or exact version',
+				...errorExample(
+					400,
+					'Bad Request. params.version: Expected an exact package version.',
+				),
 			},
 			'404': {
 				description: 'Package version unavailable',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Unable to resolve version "6.9.9"'),
 			},
 			'502': {
 				description: 'Published package output unavailable or invalid',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					502,
+					'Bad Gateway. Package output manifest is unavailable.',
+				),
 			},
 		},
 	};

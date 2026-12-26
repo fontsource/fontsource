@@ -1,6 +1,7 @@
 import {
 	RegistryIdParamSchema,
 	RegistrySourceParamSchema,
+	RevisionSchema,
 } from '@fontsource-utils/formats/registry';
 import {
 	RegistryAxesSchema,
@@ -13,7 +14,7 @@ import {
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
 } from '@fontsource-utils/formats/views';
-import { contentJson, OpenAPIRoute } from 'chanfana';
+import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
@@ -25,44 +26,55 @@ import {
 	getRegistryView,
 } from '../features/registry/handler.ts';
 import { getCurrentSnapshot } from '../features/registry/snapshot.ts';
-import { ErrorResponseSchema, FamilyParamSchema } from '../schemas/common.ts';
+import {
+	errorExample,
+	FamilyParamSchema,
+	jsonExample,
+} from '../schemas/common.ts';
+import { weightAxis } from '../schemas/metadata-examples.ts';
 import { RegistryQuerySchema } from '../schemas/registry.ts';
+import {
+	capabilities,
+	family,
+	familyDetail,
+	sourceHash,
+} from '../schemas/registry-examples.ts';
 
 type AppContext = Context<AppEnv>;
 
 const sourceParams = RegistrySourceParamSchema.extend({
-	// Cardo Regular from the checked-in registry.
 	sha256: RegistrySourceParamSchema.shape.sha256.meta({
-		examples: [
-			'bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261',
-		],
+		examples: [sourceHash],
 	}),
 });
 
-const registryResponses = (schema: z.ZodType) => ({
+const registryResponses = <T>(schema: z.ZodType<T>, example: NoInfer<T>) => ({
 	'200': {
 		description: 'Registry data from the selected snapshot',
 		headers: z.object({
-			'X-Registry-Revision': z
+			ETag: z
 				.string()
-				.describe('Resolved registry snapshot revision'),
+				.describe('Pass this value in If-None-Match to check for updates.'),
+			'X-Registry-Revision': RevisionSchema.describe(
+				'Resolved registry snapshot revision',
+			),
 		}),
-		...contentJson(schema),
+		...jsonExample(schema, example),
 	},
 	'304': {
 		description: 'Not modified (conditional request)',
 	},
 	'400': {
 		description: 'Invalid registry revision',
-		...contentJson(ErrorResponseSchema),
+		...errorExample(400, 'Bad Request. Invalid registry revision.'),
 	},
 	'404': {
 		description: 'Registry snapshot not found',
-		...contentJson(ErrorResponseSchema),
+		...errorExample(404, 'Not Found. Registry snapshot does not exist.'),
 	},
 	'502': {
 		description: 'The selected registry snapshot is unavailable or incomplete',
-		...contentJson(ErrorResponseSchema),
+		...errorExample(502, 'Bad Gateway. Registry snapshot is incomplete.'),
 	},
 });
 
@@ -76,13 +88,13 @@ export class GetRegistryRevisionRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Current revision for pinned registry requests',
-				...contentJson(
-					z.object({ revision: z.string().regex(/^[0-9a-f]{40}$/) }),
-				),
+				...jsonExample(z.object({ revision: RevisionSchema }), {
+					revision: 'c42536aaf1067705b1b37fa2c9af2c5992ae1e1c',
+				}),
 			},
 			'502': {
 				description: 'Registry pointer is unavailable or invalid',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(502, 'Bad Gateway. Registry snapshot is unavailable.'),
 			},
 		},
 	};
@@ -104,7 +116,7 @@ export class ListRegistryFamiliesRoute extends OpenAPIRoute {
 		description:
 			'Returns an array of font family summaries. Use the family ID to retrieve its sources and distribution settings. Some families do not yet have a published npm package.',
 		request: { query: RegistryQuerySchema },
-		responses: registryResponses(RegistryFamiliesSchema),
+		responses: registryResponses(RegistryFamiliesSchema, [family]),
 	};
 
 	async handle(c: AppContext) {
@@ -120,7 +132,19 @@ export class GetRegistryTaxonomyRoute extends OpenAPIRoute {
 		description:
 			'Returns the classifications and tags used by the font families in the selected registry revision.',
 		request: { query: RegistryQuerySchema },
-		responses: registryResponses(RegistryTaxonomySchema),
+		responses: registryResponses(RegistryTaxonomySchema, {
+			classifications: {
+				display: { label: 'Display' },
+				handwriting: { label: 'Handwriting' },
+				monospace: { label: 'Monospace' },
+				'sans-serif': { label: 'Sans Serif' },
+				serif: { label: 'Serif' },
+				'slab-serif': { label: 'Slab Serif' },
+				symbols: { label: 'Symbols' },
+			},
+			tagGroups: { expressive: { label: 'Expressive' } },
+			tags: { 'expressive/calm': { label: 'Calm' } },
+		}),
 	};
 
 	async handle(c: AppContext) {
@@ -137,13 +161,15 @@ export class GetRegistryFamilyRoute extends OpenAPIRoute {
 			'Returns the family’s license, provenance, source files and distribution settings. For the files included in an npm release, use the package manifest.',
 		request: {
 			query: RegistryQuerySchema,
-			params: FamilyParamSchema,
+			params: FamilyParamSchema.extend({
+				id: FamilyParamSchema.shape.id.meta({ examples: ['abel'] }),
+			}),
 		},
 		responses: {
-			...registryResponses(RegistryFamilyDetailSchema),
+			...registryResponses(RegistryFamilyDetailSchema, familyDetail),
 			'404': {
 				description: 'Registry family not found or snapshot not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Registry family does not exist.'),
 			},
 		},
 	};
@@ -174,11 +200,16 @@ export class GetRegistryFamilySymbolsRoute extends OpenAPIRoute {
 			}),
 		},
 		responses: {
-			...registryResponses(RegistryFamilySymbolsSchema),
+			...registryResponses(RegistryFamilySymbolsSchema, [
+				{ name: 'home', codepoint: 0xe88a, categories: ['action'] },
+			]),
 			'404': {
 				description:
 					'Registry family symbol catalog not found or snapshot not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					404,
+					'Not Found. Registry family does not have a symbol catalog.',
+				),
 			},
 		},
 	};
@@ -201,7 +232,20 @@ export class ListRegistryLanguagesRoute extends OpenAPIRoute {
 		description:
 			'Returns the languages supported by families in the registry. A language can span multiple Unicode subsets.',
 		request: { query: RegistryQuerySchema },
-		responses: registryResponses(RegistryLanguagesSchema),
+		responses: registryResponses(RegistryLanguagesSchema, [
+			{
+				id: 'en_Latn',
+				language: 'en',
+				script: 'Latn',
+				direction: 'ltr',
+				name: 'English',
+				autonym: 'English',
+				sampleText: {
+					short: 'All people are born free',
+					long: 'All people are born free and equal',
+				},
+			},
+		]),
 	};
 
 	async handle(c: AppContext) {
@@ -217,7 +261,12 @@ export class ListRegistrySubsetsRoute extends OpenAPIRoute {
 		description:
 			'Returns the Unicode subsets defined in the registry. For the subsets included in a font package, see its manifest.',
 		request: { query: RegistryQuerySchema },
-		responses: registryResponses(RegistrySubsetsSchema),
+		responses: registryResponses(RegistrySubsetsSchema, [
+			'cyrillic',
+			'greek',
+			'latin',
+			'latin-ext',
+		]),
 	};
 
 	async handle(c: AppContext) {
@@ -239,10 +288,13 @@ export class GetRegistrySubsetRoute extends OpenAPIRoute {
 			}),
 		},
 		responses: {
-			...registryResponses(RegistrySubsetSchema),
+			...registryResponses(RegistrySubsetSchema, {
+				id: 'latin',
+				unicodeRange: 'U+0000-00FF',
+			}),
 			'404': {
 				description: 'Registry subset not found or snapshot not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Registry subset does not exist.'),
 			},
 		},
 	};
@@ -265,7 +317,7 @@ export class ListRegistryAxesRoute extends OpenAPIRoute {
 		description:
 			'Returns the axis definitions for a registry revision. To find the ranges supported by a particular family, request its variable font axes.',
 		request: { query: RegistryQuerySchema },
-		responses: registryResponses(RegistryAxesSchema),
+		responses: registryResponses(RegistryAxesSchema, weightAxis),
 	};
 
 	async handle(c: AppContext) {
@@ -296,11 +348,14 @@ export class GetRegistrySourceRoute extends OpenAPIRoute {
 			},
 			'404': {
 				description: 'Registry source not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Registry source does not exist.'),
 			},
 			'502': {
 				description: 'The archived source metadata is invalid',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					502,
+					'Bad Gateway. Registry source metadata is invalid.',
+				),
 			},
 		},
 	};
@@ -340,11 +395,17 @@ export class GetRegistrySourcePreviewRoute extends OpenAPIRoute {
 			},
 			'404': {
 				description: 'Registry source preview not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					404,
+					'Not Found. Registry source preview does not exist.',
+				),
 			},
 			'502': {
 				description: 'The archived source preview metadata is invalid',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					502,
+					'Bad Gateway. Registry source preview metadata is invalid.',
+				),
 			},
 		},
 	};
@@ -367,11 +428,14 @@ export class GetRegistrySourceCapabilitiesRoute extends OpenAPIRoute {
 			params: sourceParams,
 		},
 		responses: {
-			...registryResponses(RegistrySourceCapabilitiesSchema),
+			...registryResponses(RegistrySourceCapabilitiesSchema, capabilities),
 			'404': {
 				description:
 					'Registry source capabilities not found or snapshot not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					404,
+					'Not Found. Registry source capabilities do not exist.',
+				),
 			},
 		},
 	};

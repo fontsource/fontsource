@@ -33,6 +33,9 @@ export type GetPackageOutputData = {
          */
         id: string;
         kind: 'static' | 'variable';
+        /**
+         * Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.
+         */
         version: string;
     };
     query?: never;
@@ -40,6 +43,19 @@ export type GetPackageOutputData = {
 };
 
 export type GetPackageOutputErrors = {
+    /**
+     * Invalid family ID, package kind or exact version
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
     /**
      * Package version unavailable
      */
@@ -445,6 +461,9 @@ export type GetFontResponse = GetFontResponses[keyof GetFontResponses];
 
 export type ResolveFontPackagesData = {
     body?: {
+        /**
+         * Up to 100 IDs. Repeated IDs are resolved once. An empty array returns no items.
+         */
         ids: Array<string>;
         /**
          * Include each available registry family summary
@@ -455,6 +474,24 @@ export type ResolveFontPackagesData = {
     query?: never;
     url: '/v1/font-packages';
 };
+
+export type ResolveFontPackagesErrors = {
+    /**
+     * Invalid request body, such as an empty ID or more than 100 IDs
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+};
+
+export type ResolveFontPackagesError = ResolveFontPackagesErrors[keyof ResolveFontPackagesErrors];
 
 export type ResolveFontPackagesResponses = {
     /**
@@ -511,6 +548,9 @@ export type ResolveFontPackagesResponses = {
             };
             fontFamily: string;
         }>;
+        /**
+         * Unresolved IDs, in request order. Other items can still succeed.
+         */
         failedIds: Array<string>;
     };
 };
@@ -1902,7 +1942,7 @@ export type GetPreparedArtifactFileData = {
         id: string;
         kind: 'static' | 'variable';
         /**
-         * Use the artifact digest from the completed build response
+         * Copy artifact from Get Web Assets for this family and kind; the example is snapshot-specific
          */
         artifact: string;
         file: string;
@@ -1973,7 +2013,7 @@ export type GetPreparedArtifactFontData = {
         id: string;
         kind: 'static' | 'variable';
         /**
-         * Use the artifact digest from the completed build response
+         * Copy artifact from Get Web Assets for this family and kind; the example is snapshot-specific
          */
         artifact: string;
         /**
@@ -2739,13 +2779,32 @@ export type DownloadFontData = {
         id: string;
     };
     query?: {
+        /**
+         * Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.
+         */
         static?: string;
+        /**
+         * Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.
+         */
         variable?: string;
     };
     url: '/v1/download/{id}';
 };
 
 export type DownloadFontErrors = {
+    /**
+     * Invalid family ID or package version
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
     /**
      * Font not found
      */
