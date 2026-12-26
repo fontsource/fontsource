@@ -1,10 +1,9 @@
 import { getPackageOutput } from '@fontsource-utils/api';
-
-import { matchesOutput } from './formats/package-metadata.ts';
+import { matchesOutput } from '@fontsource-utils/formats/package-metadata';
 import {
 	PublishedPackageOutputSchema,
 	type PublishedPackages,
-} from './formats/published-packages.ts';
+} from '@fontsource-utils/formats/published-packages';
 
 // Both search and promotion need the exact package, never the current catalog record.
 export async function readPublishedOutput(

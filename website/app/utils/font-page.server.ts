@@ -16,11 +16,11 @@ import {
 import {
 	describePackage,
 	type PackageMetadata,
-} from '@fontsource-utils/registry/package-metadata';
+} from '@fontsource-utils/formats/package-metadata';
 import {
 	hasPackageManifest,
 	packageAxes,
-} from '@fontsource-utils/registry/published-packages';
+} from '@fontsource-utils/formats/published-packages';
 import { redirect } from 'react-router';
 
 import { apiOptions } from '@/utils/api.server';

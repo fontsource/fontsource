@@ -1,4 +1,4 @@
-import type { PublishedPackages } from '@fontsource-utils/registry/published-packages';
+import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
 
 import legacyFontIds from '../../../../../shared/legacy-fonts.json' with {
 	type: 'json',

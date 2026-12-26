@@ -6,7 +6,7 @@ import {
 } from '@fontsource-utils/core';
 import type { FontInspectionAxis } from '@fontsource-utils/core/inspection';
 
-import type { RegistryFamilyDetail } from '../formats/views.ts';
+import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
 import type { BuildInputs } from './inputs.ts';
 import { historicalSubsets, replacementSubset } from './v5-imports.ts';
 

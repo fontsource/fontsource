@@ -4,25 +4,6 @@ import { join } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
-import type { z } from 'zod';
-
-import {
-	listFamilyKeys,
-	listFiles,
-	listSubsetIds,
-	registryData,
-} from '../data.ts';
-import { IdSchema } from '../formats/views.ts';
-import { canonicalJson, normalizeText, pathExists, sha256 } from '../shared.ts';
-import {
-	assertSampleCoverage,
-	assertScalars,
-	sampleCodepoints,
-} from './coverage.ts';
-import {
-	resolveDistributionSources,
-	selectPreviewSubset,
-} from './distribution.ts';
 import {
 	axisRegistrySchema,
 	type FamilyProvider,
@@ -40,7 +21,26 @@ import {
 	type Taxonomy,
 	taxonomySchema,
 	upstreamsSchema,
-} from './schema.ts';
+} from '@fontsource-utils/formats/family';
+import { IdSchema } from '@fontsource-utils/formats/views';
+import type { z } from 'zod';
+
+import {
+	listFamilyKeys,
+	listFiles,
+	listSubsetIds,
+	registryData,
+} from '../data.ts';
+import { canonicalJson, normalizeText, pathExists, sha256 } from '../shared.ts';
+import {
+	assertSampleCoverage,
+	assertScalars,
+	sampleCodepoints,
+} from './coverage.ts';
+import {
+	resolveDistributionSources,
+	selectPreviewSubset,
+} from './distribution.ts';
 
 const parseFamilyKey = (
 	key: string,

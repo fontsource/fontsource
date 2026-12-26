@@ -1,5 +1,5 @@
-import type { SourceFontMetadata } from '@fontsource-utils/registry/legacy-catalog';
-import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+import type { SourceFontMetadata } from '@fontsource-utils/formats/catalog';
+import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
 import {
 	packageManifest,
 	publishedPackages,

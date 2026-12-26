@@ -1,13 +1,13 @@
-import { packageCategory } from '@fontsource-utils/registry/package-metadata';
-import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+import { packageCategory } from '@fontsource-utils/formats/package-metadata';
+import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
 import {
 	type PublishedPackages,
 	packageAxes,
-} from '@fontsource-utils/registry/published-packages';
+} from '@fontsource-utils/formats/published-packages';
 import {
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
-} from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/views';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import type { Context } from 'hono';
 import wasmModule, { init as initWasm, Renderer } from 'takumi-js/wasm';

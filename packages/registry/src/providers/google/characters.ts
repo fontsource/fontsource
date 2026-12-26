@@ -1,5 +1,5 @@
-import { compareStrings } from '../../content.ts';
-import type { FamilyDistribution } from '../../families/schema.ts';
+import { compareStrings } from '@fontsource-utils/formats/content';
+import type { FamilyDistribution } from '@fontsource-utils/formats/family';
 
 // Google names the complete CJK repertoire; Fontsource publishes the matching
 // NAM definition as smaller web slices.

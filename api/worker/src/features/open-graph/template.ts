@@ -1,4 +1,4 @@
-import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
+import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
 import type { Node } from 'takumi-js';
 import type { Renderer } from 'takumi-js/wasm';
 

@@ -12,16 +12,16 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { loadFontFixture } from '@fontsource-utils/font-fixtures';
-import { describe, expect, it, onTestFinished } from 'vitest';
-
-import { planUpdate, readPlan } from './catalog/update.ts';
-import { listFamilyKeys, registryData } from './data.ts';
 import {
 	familySchema,
 	sourceFamilySchema,
 	taxonomySchema,
 	upstreamsSchema,
-} from './families/schema.ts';
+} from '@fontsource-utils/formats/family';
+import { describe, expect, it, onTestFinished } from 'vitest';
+
+import { planUpdate, readPlan } from './catalog/update.ts';
+import { listFamilyKeys, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { generateRegistry } from './generate.ts';
 import { assertGitPathClean, openGitSnapshot } from './git.ts';
@@ -106,8 +106,9 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 	const repo = await createGitRepository('catalog-update');
 	await writeFile(join(repo, 'README.md'), 'base');
 	const base = commitAll(repo, 'initial snapshot');
-	await mkdir(join(repo, 'packages/packager/src'), { recursive: true });
-	await writeFile(join(repo, 'packages/packager/src/text.ts'), 'changed');
+	await writeFixture(repo, 'packages/packager/src/text.ts', 'changed');
+	await writeFixture(repo, 'packages/core/tests/fonts/example.ttf', 'fixture');
+	await writeFixture(repo, 'packages/registry-client/README.md', 'docs');
 	const code = commitAll(repo, 'change package rendering');
 	const plan = planUpdate(repo, base, code, false);
 	expect(plan).toEqual({
@@ -132,6 +133,9 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 		revision,
 		full: false,
 	});
+	await writeFixture(repo, 'packages/formats/src/example.ts', 'changed');
+	const formats = commitAll(repo, 'change formats');
+	expect(planUpdate(repo, revision, code, false).revision).toBe(formats);
 	expect(() => planUpdate(repo, '0'.repeat(40), code, false)).toThrow();
 });
 

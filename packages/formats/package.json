@@ -1,0 +1,29 @@
+{
+	"name": "@fontsource-utils/formats",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./catalog": "./src/catalog.ts",
+		"./content": "./src/content.ts",
+		"./family": "./src/family.ts",
+		"./package-metadata": "./src/package-metadata.ts",
+		"./package-output": "./src/package-output.ts",
+		"./prepared-artifacts": "./src/prepared-artifacts.ts",
+		"./published-packages": "./src/published-packages.ts",
+		"./registry": "./src/registry.ts",
+		"./views": "./src/views.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@ayuhito/unicode-set": "catalog:",
+		"compare-versions": "^6.1.1",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:"
+	}
+}

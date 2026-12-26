@@ -1,12 +1,13 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { listFamilyKeys, registryData, repositoryRoot } from '../src/data.ts';
 import {
 	familySchema,
 	languageCatalogSchema,
 	upstreamsSchema,
-} from '../src/families/schema.ts';
+} from '@fontsource-utils/formats/family';
+
+import { listFamilyKeys, registryData, repositoryRoot } from '../src/data.ts';
 import { assertGitPathClean, getGitRevision } from '../src/git.ts';
 import { parseGoogleLanguage } from '../src/providers/google/metadata.ts';
 import { readJson, writeJson } from '../src/shared.ts';

@@ -1,10 +1,6 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { logger } from '@fontsource-utils/telemetry/logger';
-
-import { listFamilyKeys, registryData } from './data.ts';
-import { selectPreviewSubset } from './families/distribution.ts';
 import {
 	type FamilyOverrides,
 	familyDistributionSchema,
@@ -15,7 +11,11 @@ import {
 	replacementRegistrySchema,
 	taxonomySchema,
 	upstreamsSchema,
-} from './families/schema.ts';
+} from '@fontsource-utils/formats/family';
+import { logger } from '@fontsource-utils/telemetry/logger';
+
+import { listFamilyKeys, registryData } from './data.ts';
+import { selectPreviewSubset } from './families/distribution.ts';
 import { validateRegistry } from './families/validator.ts';
 import { openGitSnapshot } from './git.ts';
 import { generateFontFiles } from './providers/font-files.ts';

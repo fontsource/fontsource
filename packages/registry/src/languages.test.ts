@@ -1,11 +1,11 @@
 import * as css from '@ayuhito/unicode-set/css';
+import { languageCatalogSchema } from '@fontsource-utils/formats/family';
 import { expect, it } from 'vitest';
 
 import languageData from '../../../registry/data/languages.json' with {
 	type: 'json',
 };
 import { automaticSubsets } from './build/family.ts';
-import { languageCatalogSchema } from './families/schema.ts';
 import { createLanguageMatcher, languageRequirements } from './languages.ts';
 import offline from './submission-data.ts';
 

@@ -1,6 +1,11 @@
-import { compareStrings } from '../content.ts';
+import { compareStrings } from '@fontsource-utils/formats/content';
+import type {
+	Family,
+	FamilyDistribution,
+	FamilySource,
+} from '@fontsource-utils/formats/family';
+
 import { publishedAxisKeys } from './distribution.ts';
-import type { Family, FamilyDistribution, FamilySource } from './schema.ts';
 
 const STATIC_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
 

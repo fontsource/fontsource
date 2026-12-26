@@ -1,13 +1,13 @@
 import { basename } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
-
 import {
 	axisRegistrySchema,
 	type Family,
 	type LanguageCatalog,
 	languageCatalogSchema,
-} from '../../families/schema.ts';
+} from '@fontsource-utils/formats/family';
+
 import type { GitSnapshot } from '../../git.ts';
 import { loadProtoType, parseProto } from '../protobuf.ts';
 export interface GoogleFont {

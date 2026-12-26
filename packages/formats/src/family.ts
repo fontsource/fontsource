@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { RevisionSchema as revisionSchema } from '../formats/registry.ts';
+import { RevisionSchema as revisionSchema } from './registry.ts';
 import {
 	ClassificationSchema as fontClassificationSchema,
 	IdSchema as idSchema,
@@ -13,7 +13,7 @@ import {
 	TagIdSchema as tagIdSchema,
 	UnicodeRangeSchema,
 	UnicodeScalarSchema as unicodeScalarSchema,
-} from '../formats/views.ts';
+} from './views.ts';
 
 export const familyProviderSchema = z.enum([
 	'google',

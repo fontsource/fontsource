@@ -2,7 +2,7 @@ import { resolveFontFaces } from '@fontsource-utils/core/css';
 import type {
 	SourceFontMetadata,
 	VariableAxes,
-} from '@fontsource-utils/registry/legacy-catalog';
+} from '@fontsource-utils/formats/catalog';
 
 import { buildFontConfig } from './font-config.ts';
 

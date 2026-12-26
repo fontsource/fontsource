@@ -1,6 +1,8 @@
 import { appendFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { compareStrings } from '@fontsource-utils/formats/content';
+import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
 import {
 	digest,
 	json,
@@ -11,8 +13,6 @@ import { registryUrl } from '@fontsource-utils/packager/download';
 import { preparedPackageHash } from '@fontsource-utils/packager/identity';
 import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
-import { compareStrings } from '@fontsource-utils/registry/content';
-import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
 

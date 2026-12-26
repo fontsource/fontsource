@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { sha256 } from '@fontsource-utils/formats/content';
 import { build } from 'esbuild';
 
 import type { planFamily } from '../build/family.ts';
 import type { BuildInputs } from '../build/inputs.ts';
-import { sha256 } from '../content.ts';
 import { repositoryRoot } from '../data.ts';
 
 // Fingerprint the reachable implementation, not unrelated inspection exports
@@ -56,27 +56,38 @@ export async function processorIdentities() {
 		// Keep schema serializers, but don't bundle every catalog validator
 		// reachable from the prepared manifest (e.g. taxonomy validation).
 		...[
-			'build/prepared-output.ts',
-			'build/v5-imports.ts',
-			'formats/prepared-artifacts.ts',
-			'formats/package-output.ts',
-			'formats/package-metadata.ts',
-			'content.ts',
-		].map(async (path) =>
-			sha256(await readFile(join(import.meta.dirname, '..', path))),
-		),
+			import.meta.resolve('../build/prepared-output.ts'),
+			import.meta.resolve('../build/v5-imports.ts'),
+			import.meta.resolve('@fontsource-utils/formats/prepared-artifacts'),
+			import.meta.resolve('@fontsource-utils/formats/package-output'),
+			import.meta.resolve('@fontsource-utils/formats/package-metadata'),
+			import.meta.resolve('@fontsource-utils/formats/content'),
+		].map(async (path) => sha256(await readFile(new URL(path)))),
 	]);
 	const compiler = sha256(
 		JSON.stringify([process.versions.node, dependencies, binary]),
 	);
-	return {
-		compiler,
-		processor: sha256(JSON.stringify([compiler, output, ...serializers])),
-	};
-}
+	const processor = sha256(JSON.stringify([compiler, output, ...serializers]));
 
-export const processorIdentity = async () =>
-	(await processorIdentities()).processor;
+	// The formats move changed only the imports in prepared-output.ts.
+	// Reuse the previous serializer fingerprint for that exact source, while
+	// keeping the real processor in release records. Retire on the next rebuild.
+	const [prepared, ...rest] = serializers;
+	const compatible =
+		prepared ===
+		'efecd841d9b3556176356bcbb31ae6a6d44b5ea8bd4201ff336fe01684f7dac7';
+	const artifactProcessor = compatible
+		? sha256(
+				JSON.stringify([
+					compiler,
+					output,
+					'2d3b3210df32669ca16470c14d97578f70f9e0bc51d981907e07271fbd8bb0af',
+					...rest,
+				]),
+			)
+		: processor;
+	return { compiler, processor, artifactProcessor };
+}
 
 // Include the ordered selections and targets, not catalog metadata or the
 // display family (the explicit id, not that label, determines filenames).
@@ -87,7 +98,11 @@ export function compilationIdentity(
 	return sha256(JSON.stringify({ compiler, plan }));
 }
 
-export const artifactIdentity = (
-	processor: string,
+export function artifactIdentity(
+	{ artifactProcessor }: Awaited<ReturnType<typeof processorIdentities>>,
 	{ families: [family], subsets }: Pick<BuildInputs, 'families' | 'subsets'>,
-) => sha256(JSON.stringify({ processor, family, subsets }));
+) {
+	return sha256(
+		JSON.stringify({ processor: artifactProcessor, family, subsets }),
+	);
+}

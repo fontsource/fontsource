@@ -1,5 +1,5 @@
-import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
-import { RegistryFamiliesSchema } from '@fontsource-utils/registry/views';
+import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
+import { RegistryFamiliesSchema } from '@fontsource-utils/formats/views';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';

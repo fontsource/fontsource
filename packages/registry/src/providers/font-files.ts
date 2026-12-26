@@ -2,8 +2,11 @@ import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
+import {
+	familySchema,
+	type SourceFamily,
+} from '@fontsource-utils/formats/family';
 
-import { familySchema, type SourceFamily } from '../families/schema.ts';
 import {
 	inspectSources,
 	parseSubmission,

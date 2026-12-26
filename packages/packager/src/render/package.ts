@@ -9,13 +9,13 @@ import {
 	describePackage,
 	type PackageFamily,
 	type PackageMetadata,
-} from '@fontsource-utils/registry/package-metadata';
+} from '@fontsource-utils/formats/package-metadata';
 import {
 	matchesPackageScope,
 	type PackageOutputManifest,
 	packageOutput,
-} from '@fontsource-utils/registry/package-output';
-import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
+} from '@fontsource-utils/formats/package-output';
+import type { PreparedArtifact } from '@fontsource-utils/formats/prepared-artifacts';
 import { packageView } from '@fontsource-utils/registry/prepared-output';
 
 import { packageSass } from './sass.ts';

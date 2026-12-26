@@ -17,7 +17,8 @@
 		"compare-versions": "^6.1.1",
 		"modern-tar": "0.8.7",
 		"tinyexec": "1.5.1",
-		"zod": "4.6.7"
+		"zod": "4.6.7",
+		"@fontsource-utils/formats": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:node26",

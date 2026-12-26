@@ -1,7 +1,7 @@
 import {
 	RegistryIdParamSchema,
 	RegistrySourceParamSchema,
-} from '@fontsource-utils/registry/snapshot';
+} from '@fontsource-utils/formats/registry';
 import {
 	RegistryAxesSchema,
 	RegistryFamiliesSchema,
@@ -12,7 +12,7 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/views';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';

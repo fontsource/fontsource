@@ -3,12 +3,12 @@ import { join } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
-
-import { assertScalars } from '../families/coverage.ts';
 import {
 	type SubsetDefinition,
 	subsetDefinitionSchema,
-} from '../families/schema.ts';
+} from '@fontsource-utils/formats/family';
+
+import { assertScalars } from '../families/coverage.ts';
 import type { GitSnapshot } from '../git.ts';
 import { compareStrings, sha256, writeJson } from '../shared.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';

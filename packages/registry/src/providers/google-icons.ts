@@ -2,13 +2,13 @@ import { writeFile } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
-
-import { parseIcons } from '../families/icons.ts';
 import {
 	type FamilySource,
 	familyIconsSchema,
 	familySchema,
-} from '../families/schema.ts';
+} from '@fontsource-utils/formats/family';
+
+import { parseIcons } from '../families/icons.ts';
 import { inspectSource } from '../families/source.ts';
 import {
 	deprecateMissing,

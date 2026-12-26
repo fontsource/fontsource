@@ -2,15 +2,15 @@ import { rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
-import { logger } from '@fontsource-utils/telemetry/logger';
-import TurndownService from 'turndown';
-
 import {
 	type Family,
 	familySchema,
 	type LanguageCatalog,
 	type Taxonomy,
-} from '../../families/schema.ts';
+} from '@fontsource-utils/formats/family';
+import { logger } from '@fontsource-utils/telemetry/logger';
+import TurndownService from 'turndown';
+
 import { inspectSource } from '../../families/source.ts';
 import {
 	deprecateMissing,

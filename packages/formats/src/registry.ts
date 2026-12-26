@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { sha256 } from '../content.ts';
+import { sha256 } from './content.ts';
 import { IdSchema, Sha256Schema } from './views.ts';
 
 export const RevisionSchema = z.string().regex(/^[0-9a-f]{40}$/);

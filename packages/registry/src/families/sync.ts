@@ -1,17 +1,18 @@
 import { join } from 'node:path';
 
-import { pathExists, readJson, writeJson } from '../shared.ts';
-import {
-	DistributionSourceError,
-	resolveDistributionSources,
-} from './distribution.ts';
 import {
 	type Family,
 	type FamilyDistribution,
 	type FamilyProvider,
 	familyDistributionSchema,
 	familySchema,
-} from './schema.ts';
+} from '@fontsource-utils/formats/family';
+
+import { pathExists, readJson, writeJson } from '../shared.ts';
+import {
+	DistributionSourceError,
+	resolveDistributionSources,
+} from './distribution.ts';
 import { sourceVariants } from './variants.ts';
 
 type Characters = FamilyDistribution['characters'];

@@ -1,10 +1,10 @@
-import { sha256 } from '@fontsource-utils/registry/content';
-import { describePackage } from '@fontsource-utils/registry/package-metadata';
-import { PackageOutputSchema } from '@fontsource-utils/registry/package-output';
+import { sha256 } from '@fontsource-utils/formats/content';
+import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import { PackageOutputSchema } from '@fontsource-utils/formats/package-output';
 import {
 	packageViewKey,
 	preparedArtifactPrefix,
-} from '@fontsource-utils/registry/prepared-artifacts';
+} from '@fontsource-utils/formats/prepared-artifacts';
 import { packageMetadata } from '@fontsource-utils/registry/testing/publication';
 
 import { UPSTREAM_URLS } from '../worker/src/constants.ts';

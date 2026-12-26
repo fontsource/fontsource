@@ -2,6 +2,11 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
+import {
+	type PreparedArtifact,
+	packageViewKey,
+	preparedArtifactPrefix,
+} from '@fontsource-utils/formats/prepared-artifacts';
 import { isTransientRegistryError } from '@fontsource-utils/registry-client';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
@@ -13,13 +18,8 @@ import {
 import { compileFamily, planFamily } from './build/family.ts';
 import { loadBuildSnapshot, type SubsetCache } from './build/inputs.ts';
 import { artifactJson, preparedOutput } from './build/prepared-output.ts';
-import {
-	type PreparedArtifact,
-	packageViewKey,
-	preparedArtifactPrefix,
-} from './formats/prepared-artifacts.ts';
 
-export { artifactIdentity, processorIdentity } from './artifacts/identity.ts';
+export { artifactIdentity, processorIdentities } from './artifacts/identity.ts';
 
 export type ArtifactBuildOptions =
 	| { inputs: string; out: string; revision?: string }
@@ -87,7 +87,7 @@ export async function buildArtifacts(
 		throw new Error('Repair requires live family IDs');
 	}
 	let revision = options.revision;
-	const { processor, compiler } = await processorIdentities();
+	const tooling = await processorIdentities();
 	const definitions: SubsetCache = new Map();
 	const completed: PreparedArtifact[] = [];
 	const pointers: Record<string, string> = {};
@@ -108,7 +108,7 @@ export async function buildArtifacts(
 				);
 				revision ??= snapshot.revision;
 				const [family] = snapshot.families;
-				const artifact = artifactIdentity(processor, snapshot);
+				const artifact = artifactIdentity(tooling, snapshot);
 				if (repair && previous?.[id] !== artifact) {
 					throw new Error(`${id}: cannot repair a different live artifact`);
 				}
@@ -126,7 +126,7 @@ export async function buildArtifacts(
 						continue;
 					}
 					const plan = planFamily(family, snapshot.subsets, kind);
-					const compilation = compilationIdentity(compiler, plan);
+					const compilation = compilationIdentity(tooling.compiler, plan);
 					// Concurrent misses in a single package share one source build.
 					let compiled: ReturnType<typeof compileFamily> | undefined;
 					const compile = () => {

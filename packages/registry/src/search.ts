@@ -4,6 +4,34 @@ import { join } from 'node:path';
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import { listStats } from '@fontsource-utils/api';
+import {
+	buildVariableIndex,
+	FONT_CATEGORIES,
+	FONT_STYLES,
+	FONT_TYPES,
+} from '@fontsource-utils/formats/catalog';
+import {
+	familyTagsSchema,
+	languageCatalogSchema,
+	type Family as RegistryFamily,
+	taxonomySchema,
+} from '@fontsource-utils/formats/family';
+import {
+	PreparedArtifactSchema,
+	packageViewKey,
+	preparedArtifactPrefix,
+} from '@fontsource-utils/formats/prepared-artifacts';
+import {
+	hasPackageManifest,
+	type PublishedPackages,
+	PublishedPackagesSchema,
+	packageAxes,
+} from '@fontsource-utils/formats/published-packages';
+import {
+	publicAxes,
+	RegistryAxesSchema,
+	Sha256Schema,
+} from '@fontsource-utils/formats/views';
 import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { algoliasearch } from 'algoliasearch';
@@ -12,34 +40,6 @@ import { z } from 'zod';
 
 import { packageView } from './build/prepared-output.ts';
 import { listFamilyKeys, registryData } from './data.ts';
-import {
-	familyTagsSchema,
-	languageCatalogSchema,
-	type Family as RegistryFamily,
-	taxonomySchema,
-} from './families/schema.ts';
-import {
-	buildVariableIndex,
-	FONT_CATEGORIES,
-	FONT_STYLES,
-	FONT_TYPES,
-} from './formats/catalog.ts';
-import {
-	PreparedArtifactSchema,
-	packageViewKey,
-	preparedArtifactPrefix,
-} from './formats/prepared-artifacts.ts';
-import {
-	hasPackageManifest,
-	type PublishedPackages,
-	PublishedPackagesSchema,
-	packageAxes,
-} from './formats/published-packages.ts';
-import {
-	publicAxes,
-	RegistryAxesSchema,
-	Sha256Schema,
-} from './formats/views.ts';
 import { readPublishedOutput } from './published.ts';
 import { compareStrings, readJson, sha256, writeJson } from './shared.ts';
 

@@ -1,6 +1,8 @@
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
+import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import type { PreparedArtifact } from '@fontsource-utils/formats/prepared-artifacts';
 import {
 	packageText,
 	renderStyles,
@@ -17,20 +19,18 @@ import {
 } from '@fontsource-utils/packager/storage';
 import {
 	artifactIdentity,
-	processorIdentity,
+	processorIdentities,
 } from '@fontsource-utils/registry/artifacts';
 import {
 	loadBuildSnapshot,
 	type SubsetCache,
 } from '@fontsource-utils/registry/inputs';
-import { describePackage } from '@fontsource-utils/registry/package-metadata';
-import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
 import { PROFILE } from '@fontsource-utils/registry/prepared-output';
 
 // Resolve every declared scope against one snapshot. A current preview pointer may
 // still describe yesterday's processor or a family whose latest refresh failed.
 export async function releaseRegistry(revision: string) {
-	const processor = await processorIdentity();
+	const tooling = await processorIdentities();
 	const packager = await packagerIdentity();
 	const definitions: SubsetCache = new Map();
 	async function resolve(id: string) {
@@ -39,7 +39,7 @@ export async function releaseRegistry(revision: string) {
 			definitions,
 		});
 		const [family] = snapshot.families;
-		const artifact = artifactIdentity(processor, snapshot);
+		const artifact = artifactIdentity(tooling, snapshot);
 		const outputs = await resolveFamily(id, artifact);
 		for (const output of outputs) {
 			if (
@@ -57,7 +57,7 @@ export async function releaseRegistry(revision: string) {
 		resolve,
 		registry: {
 			registryRevision: revision,
-			processor,
+			processor: tooling.processor,
 			packager,
 			profile: PROFILE,
 		} as const,

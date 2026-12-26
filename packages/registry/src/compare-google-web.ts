@@ -4,8 +4,7 @@ import { basename, join, resolve } from 'node:path';
 
 import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
-
-import { PackageOutputSchema } from './formats/package-output.ts';
+import { PackageOutputSchema } from '@fontsource-utils/formats/package-output';
 
 // Compare the files consumers actually receive, not the unprocessed registry source.
 export async function compareGoogleWeb(

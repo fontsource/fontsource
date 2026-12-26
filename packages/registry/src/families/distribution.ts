@@ -3,8 +3,11 @@ import {
 	fontSupportsWeight,
 } from '@fontsource-utils/core/inspection';
 import { getVariableAxisKeys } from '@fontsource-utils/core/variable';
-
-import type { Family, FamilyDistribution, FamilySource } from './schema.ts';
+import type {
+	Family,
+	FamilyDistribution,
+	FamilySource,
+} from '@fontsource-utils/formats/family';
 
 export const publishedAxisKeys = (font: FamilySource['inspection']) =>
 	getVariableAxisKeys(

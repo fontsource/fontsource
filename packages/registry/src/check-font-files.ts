@@ -3,15 +3,15 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { logger } from '@fontsource-utils/telemetry/logger';
-
-import { listFamilyKeys, registryData } from './data.ts';
 import {
 	familyOverridesSchema,
 	languageCatalogSchema,
 	replacementRegistrySchema,
 	upstreamsSchema,
-} from './families/schema.ts';
+} from '@fontsource-utils/formats/family';
+import { logger } from '@fontsource-utils/telemetry/logger';
+
+import { listFamilyKeys, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { applyFamilyOverrides, applyReplacements } from './generate.ts';
 import { assertGitPathClean, getGitRevision, openGitSnapshot } from './git.ts';

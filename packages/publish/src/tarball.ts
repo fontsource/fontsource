@@ -3,6 +3,13 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
+import { compareStrings } from '@fontsource-utils/formats/content';
+import {
+	matchesOutput,
+	PackageMetadataSchema,
+} from '@fontsource-utils/formats/package-metadata';
+import { PackageOutputSchema } from '@fontsource-utils/formats/package-output';
+import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import {
 	assertPackageLicense,
 	assertStyleReferences,
@@ -12,17 +19,10 @@ import {
 	writeAssets,
 } from '@fontsource-utils/packager';
 import { packageContentHash } from '@fontsource-utils/packager/content';
-import { compareStrings } from '@fontsource-utils/registry/content';
-import {
-	matchesOutput,
-	PackageMetadataSchema,
-} from '@fontsource-utils/registry/package-metadata';
-import { PackageOutputSchema } from '@fontsource-utils/registry/package-output';
 import {
 	PROFILE,
 	packageView,
 } from '@fontsource-utils/registry/prepared-output';
-import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { unpackTar } from 'modern-tar';
 import { x } from 'tinyexec';

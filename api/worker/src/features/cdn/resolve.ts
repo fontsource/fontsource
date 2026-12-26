@@ -1,8 +1,8 @@
 import type {
 	SourceFontMetadata,
 	VariableAxes,
-} from '@fontsource-utils/registry/legacy-catalog';
-import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+} from '@fontsource-utils/formats/catalog';
+import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
 import type { Context } from 'hono';
 
 import { CACHE_POLICIES } from '../../constants.ts';

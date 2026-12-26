@@ -1,4 +1,4 @@
-import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
+import { RegistryIdParamSchema } from '@fontsource-utils/formats/registry';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';

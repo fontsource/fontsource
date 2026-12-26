@@ -1,22 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import type { z } from 'zod';
-
-import { isDefaultArtifact } from '../artifact-catalog.ts';
-import { artifactIdentity, processorIdentity } from '../artifacts/identity.ts';
-import { requiredDefinitions } from '../build/inputs.ts';
-import type { resolveDistributionSources } from '../families/distribution.ts';
 import {
 	archiveManifestSchema,
 	type Family,
 	type FamilyDistribution,
 	type FamilySource,
-} from '../families/schema.ts';
-import { validateRegistry } from '../families/validator.ts';
-import { licenseAttribution } from '../formats/package-metadata.ts';
-import type { PreparedCatalogSchema } from '../formats/registry.ts';
-import { VIEW_BUCKETS, viewIndexKey } from '../formats/registry.ts';
+} from '@fontsource-utils/formats/family';
+import { licenseAttribution } from '@fontsource-utils/formats/package-metadata';
+import type { PreparedCatalogSchema } from '@fontsource-utils/formats/registry';
+import { VIEW_BUCKETS, viewIndexKey } from '@fontsource-utils/formats/registry';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
@@ -28,7 +21,17 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '../formats/views.ts';
+} from '@fontsource-utils/formats/views';
+import type { z } from 'zod';
+
+import { isDefaultArtifact } from '../artifact-catalog.ts';
+import {
+	artifactIdentity,
+	processorIdentities,
+} from '../artifacts/identity.ts';
+import { requiredDefinitions } from '../build/inputs.ts';
+import type { resolveDistributionSources } from '../families/distribution.ts';
+import { validateRegistry } from '../families/validator.ts';
 import { readPinnedSource } from '../git.ts';
 import { canonicalJson, compareStrings, sha256 } from '../shared.ts';
 
@@ -254,7 +257,7 @@ export const createArchivePlan = async (
 	const previousViews = new Map(
 		previous?.views.map((file) => [file.path, file.sha256]),
 	);
-	const processor = await processorIdentity();
+	const tooling = await processorIdentities();
 	const pointers: Record<string, string> = {};
 	const sourceMap = new Map<string, SourceFile>();
 	const previewHashes = new Set<string>();
@@ -410,7 +413,7 @@ export const createArchivePlan = async (
 		// Select and verify builds using the builder's actual inputs, not a list of paths.
 		if (isDefaultArtifact(id)) {
 			const required = [...requiredDefinitions(detail)];
-			pointers[id] = artifactIdentity(processor, {
+			pointers[id] = artifactIdentity(tooling, {
 				families: [detail],
 				subsets: Object.fromEntries(
 					required.map((key) => [key, definitions[key]]),
