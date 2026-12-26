@@ -2,6 +2,7 @@
 idiomatic_version_file_enable_tools = ["node"]
 
 [tools]
+"github:khaledhosny/ots" = "9.3.0"
 pnpm = "12.29.0"
 
 [vars]
@@ -122,3 +123,7 @@ run = "pnpm --dir packages/registry run refresh-specimens"
 [tasks.refresh-emoji]
 description = "Refresh emoji definitions from Google Fonts (checkout and output directory required)"
 run = "pnpm --dir packages/registry run refresh-emoji"
+
+[tasks.check-ots]
+description = "Check a directory of fonts with OpenType Sanitizer"
+run = "node packages/sanitizer/check.ts"

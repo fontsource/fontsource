@@ -627,6 +627,18 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
 
+  packages/sanitizer:
+    devDependencies:
+      '@fontsource-utils/font-fixtures':
+        specifier: workspace:*
+        version: link:../font-fixtures
+      '@types/node':
+        specifier: catalog:node24
+        version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   packages/scss:
     devDependencies:
       '@fontsource-variable/recursive':
