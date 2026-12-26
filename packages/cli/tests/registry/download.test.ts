@@ -65,7 +65,7 @@ function prepared(
 	};
 }
 
-function registry(failure?: 'corrupt' | 'incomplete' | 'mixed') {
+function registry(failure?: 'corrupt' | 'incomplete' | 'mixed' | 'missing') {
 	const requests: string[] = [];
 	vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
 		const url = new URL(new Request(input).url);
@@ -75,9 +75,12 @@ function registry(failure?: 'corrupt' | 'incomplete' | 'mixed') {
 			return Response.json({ revision });
 		}
 		if (path === `/v1/registry/families?revision=${revision}`) {
-			return Response.json([{ id: 'new-math' }, { id: 'unifontex' }], {
+			return Response.json([{ id: 'new-math' }], {
 				headers: { 'X-Registry-Revision': revision },
 			});
+		}
+		if (failure === 'missing' && path.startsWith(`${base}/`)) {
+			return new Response(null, { status: 404 });
 		}
 		if (path === `${base}/static`) {
 			return Response.json(
@@ -105,7 +108,7 @@ function registry(failure?: 'corrupt' | 'incomplete' | 'mixed') {
 	return requests;
 }
 
-it('builds the eligible catalog and rebuilds pinned packages offline', async ({
+it('builds the full catalog and rebuilds pinned packages offline', async ({
 	onTestFinished,
 }) => {
 	const root = await mkdtemp(join(tmpdir(), 'fontsource-download-'));
@@ -168,6 +171,7 @@ it('builds the eligible catalog and rebuilds pinned packages offline', async ({
 });
 
 it.each([
+	['missing', 'new-math: no completed artifacts'],
 	['corrupt', 'artifact integrity mismatch'],
 	['incomplete', 'missing completed artifacts'],
 	['mixed', 'artifact identity mismatch'],
@@ -179,7 +183,7 @@ it.each([
 			vi.stubEnv('XDG_CACHE_HOME', root);
 			registry(failure);
 			await expect(
-				cli('build', 'new-math', '--out', join(root, 'out')),
+				cli('build', '--all', '--out', join(root, 'out')),
 			).rejects.toThrow(message);
 			expect(await readdir(root)).toEqual([]);
 		} finally {
