@@ -3,37 +3,34 @@ import { findClosestWeight, formatStyle } from '../utils/style';
 import { getSlicedSubsets, isBundled } from '../utils/subsets';
 import { determineAxisKey } from '../utils/variable';
 
-type StaticFace = FontFace & { isVariable: false; weight: number };
+type VariantStyle = 'normal' | 'italic';
 
 const variantStyle = (face: FontFace) =>
 	formatStyle(face.variantStyle ?? face.style);
 
-const cssFilename = (name: string | number, face: FontFace) =>
-	variantStyle(face) === 'normal' ? `${name}.css` : `${name}-italic.css`;
+const cssFilename = (name: string | number, style: VariantStyle) =>
+	style === 'normal' ? `${name}.css` : `${name}-italic.css`;
 
-const isStaticFace = (face: FontFace): face is StaticFace =>
-	!face.isVariable && typeof face.weight === 'number';
-
-// Packages prefer a 400 weight normal face for `index.css`, but there are fonts
-// which do not have weight 400, or are only italic.
-const pickStaticIndexCSS = (faces: readonly FontFace[]): string | undefined => {
-	const findClosestFace = (candidates: readonly StaticFace[]) => {
-		if (candidates.length === 0) {
-			return undefined;
+// Prefer the normal bundle closest to 400, falling back to italic-only families.
+const pickStaticIndexCSS = (
+	faces: readonly FontFace[],
+	slicedSubsets: ReadonlySet<string>,
+): string | undefined => {
+	const weights: Record<VariantStyle, number[]> = { normal: [], italic: [] };
+	for (const face of faces) {
+		if (
+			!face.isVariable &&
+			typeof face.weight === 'number' &&
+			isBundled(face, slicedSubsets)
+		) {
+			weights[variantStyle(face)].push(face.weight);
 		}
-
-		const weight = findClosestWeight(candidates.map((face) => face.weight));
-		return candidates.find((face) => face.weight === weight);
-	};
-
-	const staticFaces = faces.filter(isStaticFace);
-	const normalFaces = staticFaces.filter(
-		(face) => variantStyle(face) === 'normal',
-	);
-
-	const index = findClosestFace(normalFaces) ?? findClosestFace(staticFaces);
-
-	return index && cssFilename(index.weight, index);
+	}
+	const style = weights.normal.length ? 'normal' : 'italic';
+	if (!weights[style].length) {
+		return undefined;
+	}
+	return cssFilename(findClosestWeight(weights[style]), style);
 };
 
 const pickVariableIndexCSS = (
@@ -47,7 +44,10 @@ const pickVariableIndexCSS = (
 		'opsz',
 		determineAxisKey(variable).toLowerCase(),
 	]) {
-		for (const filename of [`${key}.css`, `${key}-italic.css`]) {
+		for (const filename of [
+			cssFilename(key, 'normal'),
+			cssFilename(key, 'italic'),
+		]) {
 			if (entrypoints.has(filename)) {
 				return filename;
 			}
@@ -90,11 +90,11 @@ const groupFacesByCSSFile = (
 		if (face.isVariable || face.sliceIndex) {
 			continue;
 		}
-		const base = `${face.subset}.css`;
+		const base = cssFilename(face.subset, 'normal');
 		if (facesByCSSFile.has(base)) {
 			continue;
 		}
-		const italic = facesByCSSFile.get(cssFilename(face.subset, face));
+		const italic = facesByCSSFile.get(cssFilename(face.subset, 'italic'));
 		if (italic) {
 			facesByCSSFile.set(base, italic);
 		}
@@ -103,6 +103,7 @@ const groupFacesByCSSFile = (
 };
 
 const getCSSFiles = (face: FontFace, isAggregateFace: boolean): string[] => {
+	const style = variantStyle(face);
 	const isSlice = face.sliceIndex > 0;
 
 	if (face.isVariable) {
@@ -111,18 +112,18 @@ const getCSSFiles = (face: FontFace, isAggregateFace: boolean): string[] => {
 		}
 
 		const axisKey = (face.axisKey ?? 'wght').toLowerCase();
-		return [cssFilename(axisKey, face)];
+		return [cssFilename(axisKey, style)];
 	}
 
 	const assetFilenames = isAggregateFace
-		? [cssFilename(face.weight, face)]
+		? [cssFilename(face.weight, style)]
 		: [];
 
 	// Named subsets and full-repertoire builds keep their direct entrypoints.
 	if (!isSlice) {
 		assetFilenames.push(
-			cssFilename(face.subset, face),
-			cssFilename(`${face.subset}-${face.weight}`, face),
+			cssFilename(face.subset, style),
+			cssFilename(`${face.subset}-${face.weight}`, style),
 		);
 	}
 
@@ -138,9 +139,7 @@ export const planCSSEntrypoints = (
 	const facesByFile = groupFacesByCSSFile(faces, slicedSubsets);
 	const indexCSSFile = variable
 		? pickVariableIndexCSS(variable, faces, facesByFile)
-		: pickStaticIndexCSS(
-				faces.filter((face) => isBundled(face, slicedSubsets)),
-			);
+		: pickStaticIndexCSS(faces, slicedSubsets);
 	const indexFaces = indexCSSFile ? facesByFile.get(indexCSSFile) : undefined;
 	if (indexFaces) {
 		facesByFile.set('index.css', indexFaces);

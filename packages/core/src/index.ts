@@ -30,4 +30,4 @@ export type {
 	VariableFontAxis,
 	WebFontFormat,
 } from './types';
-export { getVariableAxisKeys } from './utils';
+export { getVariableAxisKeys } from './utils/variable';
