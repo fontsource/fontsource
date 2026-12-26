@@ -54,7 +54,6 @@
 		"isbot": "^5.2.5",
 		"markdown-to-jsx": "^9.12.0",
 		"posthog-js": "^1.462.0",
-		"posthog-node": "6.10.0",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
 		"react-instantsearch": "^8.0.0",
@@ -69,6 +68,7 @@
 	"devDependencies": {
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
+		"@fontsource-utils/telemetry": "workspace:*",
 		"@babel/core": "^8.1.8",
 		"@cloudflare/vite-plugin": "catalog:",
 		"@react-router/dev": "^8.5.4",

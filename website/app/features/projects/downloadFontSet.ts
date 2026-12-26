@@ -1,19 +1,13 @@
-import { publishedDownloadQuery } from '@/utils/download';
+import {
+	ArchiveError,
+	fetchArchiveResource,
+	publishedDownloadQuery,
+} from '@/utils/download';
 import type { ResolvedFontSetFamily } from './model';
 
 const DOWNLOAD_ORIGIN = 'https://api.fontsource.org';
 const MAX_ARCHIVE_ATTEMPTS = 20;
 const MAX_ARCHIVE_BYTES = 250 * 1024 * 1024;
-
-class FontSetArchiveError extends Error {
-	constructor(
-		message: string,
-		readonly code: 'too-large' | 'invalid-family',
-	) {
-		super(message);
-		this.name = 'FontSetArchiveError';
-	}
-}
 
 const abortError = () =>
 	new DOMException('Archive creation aborted', 'AbortError');
@@ -43,7 +37,7 @@ const getArchive = async (
 ) => {
 	const query = publishedDownloadQuery(versions);
 	if (!query) {
-		throw new FontSetArchiveError(
+		throw new ArchiveError(
 			`No published versions for ${familyId}`,
 			'invalid-family',
 		);
@@ -51,25 +45,23 @@ const getArchive = async (
 	const url = `${DOWNLOAD_ORIGIN}/v1/download/${encodeURIComponent(familyId)}?${query}`;
 
 	for (let attempt = 0; attempt < MAX_ARCHIVE_ATTEMPTS; attempt += 1) {
-		const response = await fetch(url, { signal });
+		const response = await fetchArchiveResource('archive-unavailable', url, {
+			signal,
+		});
 		if (response.status === 202) {
 			await response.body?.cancel();
 			const retryAfter = Number(response.headers.get('Retry-After')) || 3;
 			await delay(Math.min(Math.max(retryAfter, 1), 5) * 1000, signal);
 			continue;
 		}
-		if (!response.ok) {
-			throw new Error(`Unable to download ${familyId}`);
-		}
-
 		const contentLength = Number(response.headers.get('Content-Length'));
 		if (contentLength > MAX_ARCHIVE_BYTES) {
-			throw new FontSetArchiveError('Font set is too large', 'too-large');
+			throw new ArchiveError('Font set is too large', 'too-large');
 		}
 		return new Uint8Array(await response.arrayBuffer());
 	}
 
-	throw new Error(`Timed out preparing ${familyId}`);
+	throw new ArchiveError(`Timed out preparing ${familyId}`, 'build-timeout');
 };
 
 const safeArchivePath = (path: string) =>
@@ -84,7 +76,7 @@ const safeFamilyDirectory = (familyId: string) => {
 		.replace(/[^a-z0-9_-]+/gi, '-')
 		.replace(/^-+|-+$/g, '');
 	if (!directory) {
-		throw new FontSetArchiveError('Invalid font family ID', 'invalid-family');
+		throw new ArchiveError('Invalid font family ID', 'invalid-family');
 	}
 	return directory;
 };
@@ -133,7 +125,7 @@ const createFontSetArchive = async (
 			}
 			expandedBytes += contents.byteLength;
 			if (expandedBytes > maxExpandedBytes) {
-				throw new FontSetArchiveError('Font set is too large', 'too-large');
+				throw new ArchiveError('Font set is too large', 'too-large');
 			}
 			files[`${familyDirectory}/${safePath}`] = contents;
 		}
@@ -156,4 +148,4 @@ const createFontSetArchive = async (
 	return new Blob([data as BlobPart], { type: 'application/zip' });
 };
 
-export { createFontSetArchive, FontSetArchiveError };
+export { createFontSetArchive };

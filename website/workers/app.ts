@@ -3,7 +3,7 @@ import { createRequestHandler, RouterContextProvider } from 'react-router';
 import { cacheHeaders } from '../app/utils/cache';
 import { cloudflareContext } from '../app/utils/cloudflare-context';
 import { getDocsMarkdownResponse } from '../app/utils/docs/markdown.server';
-import { captureServerError } from '../app/utils/posthog.server';
+import { logRequestError } from '../app/utils/errors.server';
 
 const requestHandler = createRequestHandler(
 	() => import('virtual:react-router/server-build'),
@@ -42,7 +42,7 @@ export default {
 
 			return preventErrorCaching(await requestHandler(request, context));
 		} catch (error) {
-			ctx.waitUntil(captureServerError(error, request));
+			logRequestError(error, request);
 			throw error;
 		}
 	},

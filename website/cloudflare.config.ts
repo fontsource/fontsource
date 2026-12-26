@@ -1,3 +1,4 @@
+import { workerObservability } from '@fontsource-utils/telemetry';
 import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig(({ isPreview }) => ({
@@ -7,6 +8,7 @@ export default defineConfig(({ isPreview }) => ({
 		compatibilityFlags: ['nodejs_compat'],
 		entrypoint: './workers/app.ts',
 		workersDev: true,
+		observability: workerObservability,
 		placement: {
 			mode: 'smart',
 		},

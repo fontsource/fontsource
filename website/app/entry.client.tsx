@@ -3,56 +3,11 @@ import { hydrateRoot } from 'react-dom/client';
 import { isRouteErrorResponse } from 'react-router';
 import { HydratedRouter } from 'react-router/dom';
 
-// Start the download without blocking hydration. Hand off global errors to
-// the SDK once it has installed its own listeners.
-function loadAnalytics() {
-	const landing = new URL(location.href);
-	const listeners = new AbortController();
-	const options = { signal: listeners.signal };
-	window.addEventListener(
-		'error',
-		(event) => {
-			captureException(event.error ?? new Error(event.message), {
-				startupError: 'onerror',
-				filename: event.filename,
-				lineno: event.lineno,
-				colno: event.colno,
-			});
-		},
-		options,
-	);
-	window.addEventListener(
-		'unhandledrejection',
-		(event) => {
-			captureException(event.reason, { startupError: 'onunhandledrejection' });
-		},
-		options,
-	);
+import { captureException, startAnalytics } from '@/utils/errors.client';
 
-	return import('@/utils/analytics.client')
-		.then(({ initAnalytics }) => initAnalytics(landing))
-		.catch((error) => {
-			console.error('Could not load analytics', error);
-		})
-		.finally(() => listeners.abort());
+if (import.meta.env.PROD) {
+	startAnalytics();
 }
-
-const analytics = import.meta.env.PROD ? loadAnalytics() : undefined;
-
-function captureException(
-	error: unknown,
-	properties?: Record<string, unknown>,
-) {
-	const { href, pathname } = location;
-	void analytics?.then((client) => {
-		client?.captureException(error, {
-			$current_url: href,
-			$pathname: pathname,
-			...properties,
-		});
-	});
-}
-
 startTransition(() => {
 	hydrateRoot(
 		document,

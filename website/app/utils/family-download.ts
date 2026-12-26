@@ -2,6 +2,7 @@ import type { ListPublishedPackagesResponse } from '@fontsource-utils/api';
 import { strToU8 } from 'fflate';
 import { unpackTar } from 'modern-tar';
 
+import { ArchiveError, fetchArchiveResource } from './download';
 import { readDesktopFont } from './original-font';
 import type { RegistryFamily } from './registry';
 import { createZip } from './zip';
@@ -16,9 +17,9 @@ async function readWebPackage(
 ) {
 	const scope = kind === 'variable' ? '@fontsource-variable' : '@fontsource';
 	const url = `https://registry.npmjs.org/${scope}/${id}/-/${id}-${version}.tgz`;
-	const response = await fetch(url, { signal });
-	if (!response.ok || !response.body) {
-		throw new Error(`Web package unavailable: ${scope}/${id}@${version}`);
+	const response = await fetchArchiveResource('web-package', url, { signal });
+	if (!response.body) {
+		throw new ArchiveError('Empty package', 'web-package');
 	}
 	return unpackTar(response.body.pipeThrough(new DecompressionStream('gzip')), {
 		strict: true,
@@ -59,7 +60,7 @@ export async function createFamilyArchive(
 						!part || part === '..' || part === '.' || /[\\:]/.test(part),
 				)
 			) {
-				throw new Error('Invalid package path');
+				throw new ArchiveError('Invalid package path', 'invalid-package');
 			}
 			zip.add(`web/${kind}/${path.join('/')}`, data);
 		}

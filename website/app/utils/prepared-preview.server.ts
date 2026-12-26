@@ -1,7 +1,8 @@
 import { getPreparedArtifact } from '@fontsource-utils/api';
+import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { apiOptions } from '@/utils/api.server';
-import { loadOptionalRegistryData } from './registry-request.server';
+import { getResponseStatus, isAbortError } from './registry-request.server';
 
 export const loadPreparedPreview = async (
 	id: string,
@@ -9,14 +10,7 @@ export const loadPreparedPreview = async (
 	signal: AbortSignal,
 ) => {
 	try {
-		const output = await loadOptionalRegistryData(
-			getPreparedArtifact({ id, kind }, apiOptions(signal)),
-			signal,
-			'Font preview',
-		);
-		if (!output) {
-			return { degraded: false };
-		}
+		const output = await getPreparedArtifact({ id, kind }, apiOptions(signal));
 		const css = output.files.find((file) => file.path === 'index.css');
 		if (!css) {
 			throw new Error('Missing index.css');
@@ -32,7 +26,13 @@ export const loadPreparedPreview = async (
 		if (signal.aborted) {
 			throw error;
 		}
-		console.warn(`Prepared preview unavailable for ${id}/${kind}`);
-		return { degraded: true };
+		const status = getResponseStatus(error);
+		if (status === undefined && !isAbortError(error)) {
+			logger.warn('Prepared preview unavailable', {
+				operation: 'preview.prepare',
+				kind,
+			});
+		}
+		return { degraded: status !== 404 };
 	}
 };

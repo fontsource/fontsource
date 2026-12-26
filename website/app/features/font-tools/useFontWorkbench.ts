@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { triggerBlobDownload } from '@/utils/download';
+import { logger } from '@/utils/errors.client';
 import {
 	characterSelectionError,
 	defaultOutput,
@@ -197,7 +198,12 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 				);
 			}
 			setProjectNotice(result.notices.join(' ') || undefined);
-		} catch {
+		} catch (error) {
+			if (!stopRequested.current) {
+				logger.error(error, {
+					operation: packageOutput ? 'optimize' : 'convert',
+				});
+			}
 			setProjectError(
 				packageOutput
 					? 'Couldn’t optimize the fonts. Your files are still open. Try again.'
@@ -237,7 +243,8 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 								: `font/${artifact.format}`,
 				}),
 			);
-		} catch {
+		} catch (error) {
+			logger.error(error, { operation: 'tools-download' });
 			setProjectError(`Download failed for ${artifact.filename}. Try again.`);
 		}
 	};
@@ -256,7 +263,8 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 					: 'fontsource-webfonts.zip',
 				createToolArchive(artifacts),
 			);
-		} catch {
+		} catch (error) {
+			logger.error(error, { operation: 'tools-zip' });
 			setProjectError(
 				'The ZIP couldn’t be created. Try again or download the individual files.',
 			);

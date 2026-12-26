@@ -20,6 +20,7 @@ import classes from '@/styles/download.module.css';
 import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import { publishedDownloadQuery } from '@/utils/download';
+import { logger } from '@/utils/errors.client';
 import { loadRequiredRegistryData } from '@/utils/registry-request.server';
 
 export const meta: MetaFunction = () => [
@@ -81,9 +82,10 @@ export default function Download() {
 				setUrl(objectUrl);
 			}
 		}
-		void prepare().catch(() => {
+		void prepare().catch((error) => {
 			if (!controller.signal.aborted) {
 				setFailed(true);
+				logger.error(error, { operation: 'family-archive' });
 			}
 		});
 		return () => {
