@@ -6,7 +6,15 @@ import { repositoryRoot } from '../src/data.ts';
 import { getGitRevision, runGitText } from '../src/git.ts';
 
 const checkout = process.argv[2] ?? process.env.FONT_FILES;
-const full = process.env.GITHUB_EVENT_NAME === 'schedule';
+const { GITHUB_EVENT_NAME, FONT_FILES_REVISION } = process.env;
+const full = GITHUB_EVENT_NAME === 'schedule';
+if (
+	!checkout &&
+	(full || GITHUB_EVENT_NAME === 'workflow_dispatch') &&
+	!FONT_FILES_REVISION
+) {
+	throw new Error('Missing font-files revision from registry sync');
+}
 const base = await liveRevision();
 if (
 	!full &&
@@ -16,7 +24,9 @@ if (
 ) {
 	runGitText(repositoryRoot, ['fetch', '--depth=1', 'origin', base]);
 }
-const files = checkout ? getGitRevision(checkout) : fontFilesHead();
+const files = checkout
+	? getGitRevision(checkout)
+	: FONT_FILES_REVISION || fontFilesHead();
 const plan = planUpdate(repositoryRoot, base, files, full);
 console.log(JSON.stringify(plan));
 if (process.env.GITHUB_OUTPUT) {

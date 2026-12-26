@@ -53,3 +53,7 @@ if (scope === 'community') {
 		report: summary ? (warning) => appendFile(summary, warning) : undefined,
 	});
 }
+
+if (process.env.GITHUB_OUTPUT) {
+	await appendFile(process.env.GITHUB_OUTPUT, `files=${files.revision}\n`);
+}
