@@ -2,7 +2,9 @@
 
 Private workspace prototype for Vite 8 and standalone PostCSS. Build it from the
 repository root with `pnpm --filter '@fontsource/plugin...' build`. Run its local
-fixture tests with `pnpm --dir packages/plugin test`. It isn't published.
+fixture tests with `pnpm --dir packages/plugin test`. To include the backend
+delivery test, prefix that command with `FONTSOURCE_BROWSER=1` and have Chrome
+installed. The plugin isn't published.
 
 Choose **one** adapter. For a framework using Vite, add the Vite plugin to the
 framework's Vite plugins rather than installing a separate integration.
@@ -24,10 +26,6 @@ import fontsource from '@fontsource/plugin/postcss';
 export default { plugins: [fontsource()] };
 ```
 
-PostCSS processes one document at a time. Pass an output CSS path (`to`) or
-configure `outputDir`. Assets default to a `fonts/` directory next to the CSS.
-Set `publicPath` if the served URL differs from the relative file path.
-
 Write ordinary CSS. No font imports or separate Fontsource configuration file
 are required.
 
@@ -43,6 +41,49 @@ including referenced custom properties. It skips families with an existing
 Vite collects stylesheets across the client build. In development it can only
 see stylesheets that have been requested.
 
+### Server-rendered pages
+
+Keep your existing template helpers. Add `fontsource()` after CSS-producing
+plugins in the Vite config. A standalone CSS entry imports its generated font
+stylesheet, so linking just the entry’s manifest `file` works. For JavaScript
+entries, keep loading the stylesheets listed by Vite, including the ones on
+static imports. Deploy the whole build directory, not just the entry files.
+
+| Pipeline | Example |
+| --- | --- |
+| Laravel / Blade | `@vite(['resources/css/app.css', 'resources/js/app.js'])` |
+| Rails / Vite Ruby | `<%= vite_stylesheet_tag "app.css" %>` |
+| Django / django-vite | `<link rel="stylesheet" href="{% vite_asset_url 'src/app.css' %}">` |
+| WordPress / Sage | Keep the theme's Blade entries and the editor's `Vite::asset('resources/css/editor.css')`. |
+
+Use one owner per family. For example, don't also register the same font
+through Laravel's font provider. Vite requires CSS splitting for standalone
+CSS inputs. In development, if a different origin serves the page and JS
+imports CSS, set Vite's `server.origin` to the browser-facing Vite origin and
+allow the page origin in `server.cors`. Laravel's Vite plugin supplies the
+origin automatically. With a same-origin proxy, leave it unset.
+
+### PostCSS and static site generators
+
+The PostCSS adapter sees one expanded document. It writes fonts and licenses
+to `fonts/` beside the output CSS (`to`). With stdin/stdout and no `to`, it
+uses the working directory instead. Redirecting stdout doesn't tell PostCSS
+where you'll serve the stylesheet.
+
+For a pipeline like Hugo that moves or fingerprints the CSS, point
+`outputDir` at a directory the site publishes. Set `publicPath` to the URL
+where browsers can actually fetch those files, including any site prefix:
+
+```js
+fontsource({ outputDir: 'static/fonts', publicPath: '/blog/fonts/' })
+```
+
+Here the runner starts in the site root without `to`, and the site publishes
+`static/` under `/blog/`. Use an absolute `outputDir` to make it independent
+of the output CSS location.
+
+### Runtime families
+
 For names that only appear in a CMS, inline styles, or JavaScript, opt in to
 the known families at build time:
 
@@ -55,6 +96,8 @@ per-family overrides and is equivalent to setting `include: true` on each
 family. A `false` override takes precedence. It does not inspect runtime
 text, rewrite inline styles, or download arbitrary font names at runtime.
 An author-provided `@font-face` still wins.
+
+### Builds and caching
 
 The first build normally downloads pinned originals from the Fontsource
 registry, checks their SHA-256 hashes, and compiles WOFF2 files locally.
@@ -73,6 +116,8 @@ across the stylesheet, not enabled globally. By default, only the local
 fallback gets metric adjustments. Its Unicode coverage is limited to the
 generated text faces so it won't capture unrelated characters later in the
 stack. Icon, symbol, math-only and emoji-only families don't get text fallbacks.
+
+### Selecting faces
 
 Both adapters accept optional overrides. Only restrict the repertoire or
 ranges when you know what **all** the text using that family will need:

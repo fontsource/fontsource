@@ -1,9 +1,16 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
-import { build, createLogger, createServer, type InlineConfig } from 'vite';
+import { chromium } from 'playwright-core';
+import {
+	build,
+	createLogger,
+	createServer,
+	type InlineConfig,
+	preview,
+} from 'vite';
 import { expect, it, vi } from 'vitest';
 
 import fontsource from '../src/vite.ts';
@@ -95,6 +102,138 @@ it('serves the latest dev stylesheet and keeps the previous font URL live during
 		await server.close();
 	}
 });
+
+it('makes CSS entry URLs self-sufficient and changes their hash with the font selection', async () => {
+	const app = await site({
+		'site.css': 'body{font-family:var(--family)} h1{font-family:Inter}',
+		'theme.css': '.theme{color:red}',
+	});
+	async function output(
+		characters: string,
+		transformer: 'postcss' | 'lightningcss',
+	) {
+		await app.build({
+			css: { transformer },
+			build: {
+				manifest: true,
+				rolldownOptions: {
+					input: ['site.css', 'theme.css'].map((file) => join(app.root, file)),
+					output: { assetFileNames: 'styles/nested/[name]-[hash][extname]' },
+				},
+			},
+			plugins: [
+				fontsource({ fonts: { Abel: { characters } } }),
+				{
+					name: 'theme',
+					transform(code, id) {
+						if (id.endsWith('theme.css')) {
+							return `${code}\n:root{--family:Abel}@font-face{font-family:Inter;src:local(Inter)}`;
+						}
+					},
+				},
+			],
+		});
+		const manifest = JSON.parse(await app.read('.vite/manifest.json'));
+		const path = manifest['site.css'].file;
+		const css = await app.read(path);
+		expect(await app.read(manifest['theme.css'].file)).toContain('.theme');
+		const imported = css.match(/@import\s+(?:url\()?["']?([^"')\s;]+)/)?.[1];
+		expect(imported).toMatch(/^\.\.\/\.\.\/assets\/fontsource\//);
+		const sheet = join(dirname(path), imported ?? '');
+		const styles = await app.read(sheet);
+		expect(styles).toContain("font-family: 'Abel'");
+		expect(styles).not.toContain('Inter');
+		const file = styles.match(/url\(([^)]+\.woff2)\)/)?.[1] ?? '';
+		const bytes = await readFile(join(app.dist, dirname(sheet), file));
+		expect(bytes.toString('ascii', 0, 4)).toBe('wOF2');
+		return path;
+	}
+	const latin = await output('abcd', 'postcss');
+	expect(await output('0123', 'postcss')).not.toBe(latin);
+	await output('abcd', 'lightningcss');
+});
+
+// GitHub's Ubuntu runners include Chrome. No browser download in a package install.
+it.runIf(process.env.CI || process.env.FONTSOURCE_BROWSER)(
+	'loads the actual font through a backend CSS link and cross-origin Vite development JS',
+	async ({ onTestFinished }) => {
+		const app = await site({
+			'app.css': 'body{font-family:Abel,sans-serif}',
+			'app.js': 'import "./app.css"',
+			'index.html': '<script type="module" src="./app.js"></script>',
+		});
+		await app.build({
+			base: '/build/',
+			build: {
+				outDir: 'dist/build',
+				manifest: true,
+				rolldownOptions: {
+					input: ['index.html', 'app.css'].map((file) => join(app.root, file)),
+				},
+			},
+			plugins: [fontsource({ fonts: { Abel: { preload: true } } })],
+		});
+		expect(await app.read('build/index.html')).toMatch(
+			/rel="preload"[^>]*\.woff2/,
+		);
+		const manifest = JSON.parse(await app.read('build/.vite/manifest.json'));
+		const backend = await preview({
+			root: app.root,
+			configFile: false,
+			envDir: false,
+			logLevel: 'silent',
+			preview: { host: '127.0.0.1', port: 0 },
+		});
+		onTestFinished(() => backend.close());
+		const appOrigin = new URL(backend.resolvedUrls?.local[0] ?? '').origin;
+		const browser = await chromium.launch({ channel: 'chrome' });
+		onTestFinished(() => browser.close());
+		const page = await browser.newPage();
+		async function loaded(name: string, html: string) {
+			await writeFile(join(app.dist, name), `${html}<body>Abc</body>`);
+			await page.goto(`${appOrigin}/${name}`);
+			return page.evaluate(async () => {
+				await document.fonts.ready;
+				return (await document.fonts.load('16px Abel', 'Abc')).map(
+					(face) => face.status,
+				);
+			});
+		}
+		expect(
+			await loaded(
+				'production.html',
+				`<link rel="stylesheet" href="/build/${manifest['app.css'].file}">`,
+			),
+		).toEqual(['loaded']);
+		const server = await createServer({
+			root: app.root,
+			base: '/dev/',
+			envDir: false,
+			configFile: false,
+			logLevel: 'silent',
+			server: {
+				host: '127.0.0.1',
+				port: 0,
+				watch: null,
+				ws: false,
+				cors: { origin: appOrigin },
+			},
+			optimizeDeps: { noDiscovery: true },
+			plugins: [fontsource()],
+		});
+		onTestFinished(() => server.close());
+		await server.listen();
+		const url = new URL(server.resolvedUrls?.local[0] ?? '');
+		server.config.server.origin = url.origin;
+		expect(
+			await loaded(
+				'development.html',
+				`<script type="module" src="${url}app.js"></script>`,
+			),
+		).toEqual(['loaded']);
+	},
+	20000,
+);
 
 it('includes a runtime-only family without requiring an imported stylesheet', async () => {
 	const app = await site({

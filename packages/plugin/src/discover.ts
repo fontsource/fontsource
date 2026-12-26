@@ -1,6 +1,6 @@
 import type { Declaration, Root } from 'postcss';
 
-import { lookup, type Plan, suggestFamily } from './catalog.ts';
+import { lookup, suggestFamily } from './catalog.ts';
 import { primary, settings } from './css-values.ts';
 import type { FamilyOptions } from './options.ts';
 
@@ -21,82 +21,73 @@ export function collect(root: Root) {
 	return sheet;
 }
 
-type Use = NonNullable<ReturnType<typeof primary>>;
-interface Request {
-	plan: Plan;
-	config: FamilyOptions;
-	uses: Use[];
-}
-
+export type Use = NonNullable<ReturnType<typeof primary>>;
 export type Warn = (message: string, decl: Declaration) => void;
-export type Usage = ReturnType<typeof discover>;
+export type Overrides = ReadonlyMap<string, FamilyOptions | false>;
 
-export function discover(
-	sheets: Iterable<Sheet>,
-	overrides: ReadonlyMap<string, FamilyOptions | false>,
-	mode: 'bindings' | 'preload' | 'render',
-	warn?: Warn,
-) {
+// Walk only referenced custom properties. During Vite transforms another
+// module may reference any token in this sheet, so bind all candidates.
+export function references(sheets: Iterable<Sheet>, bindTokens = false) {
 	const variables: Declaration[] = [];
 	const properties: Declaration[] = [];
 	const pending = new Map<Declaration, boolean>();
-	const axes = new Set<string>();
-	const features = new Set<string>();
 	for (const sheet of sheets) {
 		for (const { decl, face } of sheet) {
 			if (decl.prop.startsWith('--')) {
 				variables.push(decl);
-				if (mode === 'bindings') {
+				if (bindTokens) {
 					pending.set(decl, false);
 				}
-			} else {
-				if (/^font(?:-family)?$/i.test(decl.prop)) {
-					pending.set(decl, face);
-				}
-				if (mode === 'render' && !face) {
-					properties.push(decl);
-				}
+				continue;
+			}
+			if (!face) {
+				properties.push(decl);
+			}
+			if (/^font(?:-family)?$/i.test(decl.prop)) {
+				pending.set(decl, face);
 			}
 		}
 	}
 	const definitions = Map.groupBy(variables, (decl) => decl.prop);
 	const owned = new Set<string>();
-	const references: Use[] = [];
-	// Traversing the live map follows each referenced declaration once.
-	function reference(name: string) {
-		for (const def of definitions.get(name) ?? []) {
-			pending.set(def, false);
-		}
-	}
+	const uses: Use[] = [];
+	const axes = new Set<string>();
+	// A live Map visits each declaration once, even for cyclic var() chains.
 	for (const [decl, face] of pending) {
-		const use = primary(decl, axes, reference);
+		const use = primary(decl, axes, (name) => {
+			for (const def of definitions.get(name) ?? []) {
+				pending.set(def, false);
+			}
+		});
 		if (!use?.label) {
 			continue;
 		}
 		if (face) {
 			owned.add(use.label.toLowerCase());
 		} else {
-			references.push(use);
+			uses.push(use);
 		}
 	}
-	const requests = Map.groupBy(references, (use) => use.label.toLowerCase());
-	if (mode !== 'bindings') {
-		for (const [name, config] of overrides) {
-			if (config !== false && config.include && !requests.has(name)) {
-				requests.set(name, []);
-			}
-		}
+	const requests = Map.groupBy(uses, (use) => use.label.toLowerCase());
+	for (const name of owned) {
+		requests.delete(name);
 	}
-	const families = new Map<string, Request>();
+	return { requests, owned, axes, definitions, properties };
+}
+
+export function* resolveFamilies(
+	requests: Map<string, Use[]>,
+	overrides: Overrides,
+	warn?: Warn,
+) {
 	for (const [name, uses] of requests) {
-		if (owned.has(name) || overrides.get(name) === false) {
+		if (overrides.get(name) === false) {
 			continue;
 		}
 		const plan = lookup(name);
 		if (!plan) {
-			const match =
-				warn && uses.length && name.length >= 5 && suggestFamily(name);
-			if (match) {
+			const match = warn && name.length >= 5 && suggestFamily(name);
+			if (match && uses.length) {
 				warn?.(
 					`Unknown font "${uses[0].label}". Did you mean "${match}"? Leaving it unchanged.`,
 					uses[0].decl,
@@ -107,13 +98,32 @@ export function discover(
 		const config =
 			overrides.get(name) ?? overrides.get(plan.family.toLowerCase()) ?? {};
 		if (config !== false) {
-			families.set(name, { plan, config, uses });
+			yield { name, plan, config, uses };
 		}
 	}
-	if (families.size) {
+}
+
+export function discover(
+	sheets: Iterable<Sheet>,
+	overrides: Overrides,
+	included: Set<string>,
+	warn: Warn,
+) {
+	const { requests, owned, axes, definitions, properties } = references(sheets);
+	for (const name of included) {
+		if (!owned.has(name) && !requests.has(name)) {
+			requests.set(name, []);
+		}
+	}
+	const families = Array.from(resolveFamilies(requests, overrides, warn));
+	// Module transforms can finish in any order.
+	families.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+	const features = new Set<string>();
+	if (families.length) {
 		for (const decl of properties) {
 			settings(decl, definitions, axes, features);
 		}
 	}
-	return { families, axes, features };
+	return { families, features, axes };
 }
+export type Usage = ReturnType<typeof discover>;

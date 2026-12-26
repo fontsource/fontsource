@@ -45,17 +45,16 @@ export function serveFonts(
 		return css();
 	}
 
-	server.middlewares.use(async (req, res, next) => {
+	server.middlewares.use((req, res, next) => {
 		const path = req.url?.split('?')[0];
 		if (path === stylesheet) {
-			try {
-				const result = await css();
-				res.setHeader('Content-Type', 'text/css');
-				res.setHeader('Cache-Control', 'no-store');
-				res.end(result);
-			} catch (error) {
-				next(error);
-			}
+			void css()
+				.then((result) => {
+					res.setHeader('Content-Type', 'text/css');
+					res.setHeader('Cache-Control', 'no-store');
+					res.end(result);
+				})
+				.catch(next);
 			return;
 		}
 		const asset = path && (assets.get(path) ?? previous.get(path));
@@ -73,6 +72,7 @@ export function serveFonts(
 	});
 	return () => {
 		current = undefined;
-		return `${stylesheet}?v=${++revision}`;
+		// Vite injects JS-imported CSS into the backend document, not the Vite origin.
+		return `${server.config.server.origin ?? ''}${stylesheet}?v=${++revision}`;
 	};
 }

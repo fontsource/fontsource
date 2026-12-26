@@ -12,9 +12,9 @@ import { type Metrics, measure } from './metrics.ts';
 import type { FamilyOptions, Options } from './options.ts';
 import { select } from './selection.ts';
 
-interface Output {
+interface Output<Files = Map<string, Uint8Array>> {
 	faces: FontFace[];
-	files: Record<string, string | Uint8Array>;
+	files: Files;
 	metrics: Metrics;
 }
 
@@ -96,11 +96,9 @@ async function compile(
 	if (!result.faces.length) {
 		throw new Error('No characters available for the requested selection');
 	}
-	const files: Record<string, string> = {};
-	for (const file of result.fonts) {
-		files[file.filename.slice('files/'.length)] = Buffer.from(
-			file.content,
-		).toString('base64');
+	const files = new Map<string, Uint8Array>();
+	for (const { filename, content } of result.fonts) {
+		files.set(filename.slice('files/'.length), content);
 	}
 	return {
 		faces: result.faces,
@@ -112,12 +110,19 @@ async function compile(
 // A checksum covers the complete compiled result, never a partial build.
 async function cachedBuild(path: string): Promise<Output | undefined> {
 	const stored = await read(path);
-	if (stored) {
-		const data = stored.subarray(64);
-		if (digest(data) === stored.toString('ascii', 0, 64)) {
-			return JSON.parse(data.toString());
-		}
+	if (!stored) {
+		return;
 	}
+	const data = stored.subarray(64);
+	if (digest(data) !== stored.toString('ascii', 0, 64)) {
+		return;
+	}
+	const cached: Output<Record<string, string>> = JSON.parse(data.toString());
+	const files = new Map<string, Uint8Array>();
+	for (const [name, content] of Object.entries(cached.files)) {
+		files.set(name, Buffer.from(content, 'base64'));
+	}
+	return { ...cached, files };
 }
 
 export function createCompiler({ offline = false }: Options, cache: string) {
@@ -134,26 +139,30 @@ export function createCompiler({ offline = false }: Options, cache: string) {
 					return {
 						faces: pin.faces,
 						metrics: pin.metrics,
-						files: Object.fromEntries(files),
+						files,
 					};
 				}
 			}
 			const path = join(cache, 'builds', key);
-			let result = await cachedBuild(path);
-			if (!result) {
-				result = await compile(selection, cache, offline);
-			} else if (!result.metrics && overrides.metrics === 'normalize') {
-				// Retry a failed measurement without recompiling any binaries.
+			const cached = await cachedBuild(path);
+			if (cached) {
+				if (cached.metrics || overrides.metrics !== 'normalize') {
+					return cached;
+				}
+				// Retry missing metrics without recompiling verified binaries.
 				const source = referenceSource(selection);
 				await fontFile(cache, source, offline);
-				result.metrics = await measure(join(cache, 'sources', source));
-				if (!result.metrics) {
-					return result;
+				cached.metrics = await measure(join(cache, 'sources', source));
+				if (!cached.metrics) {
+					return cached;
 				}
-			} else {
-				return result;
 			}
-			const data = JSON.stringify(result);
+			const result = cached ?? (await compile(selection, cache, offline));
+			const files: Record<string, string> = {};
+			for (const [name, bytes] of result.files) {
+				files[name] = Buffer.from(bytes).toString('base64');
+			}
+			const data = JSON.stringify({ ...result, files });
 			await save(path, digest(data) + data);
 			return result;
 		});

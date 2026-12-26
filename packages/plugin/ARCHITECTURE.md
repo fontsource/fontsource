@@ -4,6 +4,39 @@ The adapters decide **where CSS is visible** and **how to emit assets**. The
 shared code decides **which faces exist**, compiles them, and renders their
 CSS. A new adapter should supply those two boundaries, not another resolver.
 
+## From a declaration to a browser request
+
+1. `css-values.ts` reads CSS values. `discover.ts` follows references and
+   excludes author-owned families before resolving catalog entries. The same
+   reference walk scopes HTML preloads without compiling fonts.
+2. `selection.ts` maps requests to compiler inputs. `compile.ts` returns
+   faces, measurements and a map of WOFF2 bytes whether the source is a
+   prepared artifact, a local build or its cache.
+3. `transform.ts` renders faces and emits fonts and licenses through the
+   adapter. PostCSS can edit stacks directly. Vite must defer fallback
+   bindings until every stylesheet has had a chance to declare its own face.
+
+### Why standalone CSS entries need special handling
+
+A JS entry can advertise a companion sheet through Vite's chunk metadata.
+[Vite Rails](https://github.com/ElMassimo/vite_ruby/blob/main/vite_rails/lib/vite_rails/tag_helpers.rb)
+and [Sage's editor](https://github.com/roots/sage/blob/main/app/setup.php)
+can instead link a CSS entry by URL alone. An extra manifest field isn't
+enough, and editing the asset after extraction would leave its hash stale.
+
+Vite 8 has no public hook between graph discovery and CSS extraction.
+`vite-entries.ts` wraps [Vite's CSS collector](https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/plugins/css.ts)
+to index the final client CSS after other transforms. Only standalone entries
+retain the CSS for replay. At render start the adapter supplies the generated
+sheet as an `@import` using a Vite asset reference. Vite resolves the URL
+and hashes the result. Treat `vite:css-post` and `__VITE_ASSET__` as private
+interfaces: check both CSS transformers, custom asset paths, mixed HTML/CSS
+inputs and the browser test on Vite upgrades.
+
+In development, JS-imported CSS lives in the page's origin. `vite-dev.ts`
+uses Vite's configured origin for the import. Font URLs in that external
+stylesheet resolve against the stylesheet's own origin.
+
 ## Decisions backed by failure reports
 
 The linked reports include closed issues. They describe regression cases,

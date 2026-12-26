@@ -1,17 +1,11 @@
 import { join } from 'node:path';
 
 import { type FontFace, generateCSS } from '@fontsource-utils/core/css';
-import type { Declaration } from 'postcss';
 
 import { digest } from './cache.ts';
 import { createCompiler } from './compile.ts';
-import { discover, type Sheet, type Warn } from './discover.ts';
-import {
-	applyMetrics,
-	fallbackFor,
-	hasTextFallback,
-	normalize,
-} from './metrics.ts';
+import { discover, type Sheet, type Use, type Warn } from './discover.ts';
+import { applyMetrics, fallbackFor, normalize } from './metrics.ts';
 import { familyOverrides, type Options } from './options.ts';
 
 export interface Asset {
@@ -34,32 +28,15 @@ function critical(faces: FontFace[]) {
 export function createTransform(
 	options: Options,
 	cache: string,
-	scope: 'document' | 'graph',
+	applyFallback: (family: string, stack: string, uses: Use[]) => string,
 ) {
 	const compile = createCompiler(options, cache);
 	const overrides = familyOverrides(options);
-	// Vite hands a stylesheet to its CSS pipeline before other modules are
-	// known. A missing binding must compute to exactly the authored family.
-	// Scope by custom property so a matching content token doesn't opt in.
-	function binding(name: string, decl: Declaration) {
-		const prop = decl.prop.startsWith('--') ? decl.prop : '';
-		return `--fontsource-${digest(`${name}\0${prop}`).slice(0, 12)}`;
-	}
-	function deferFallbacks(sheet: Sheet) {
-		if (options.fallback === false) {
-			return false;
+	const included = new Set<string>();
+	for (const [name, config] of overrides) {
+		if (config !== false && config.include) {
+			included.add(name);
 		}
-		const usage = discover([sheet], overrides, 'bindings');
-		for (const [name, { plan, uses }] of usage.families) {
-			if (!hasTextFallback(plan)) {
-				continue;
-			}
-			for (const { decl, start, end } of uses) {
-				const value = decl.value;
-				decl.value = `${value.slice(0, start)}var(${binding(name, decl)}, ${value.slice(start, end)})${value.slice(end)}`;
-			}
-		}
-		return usage.families.size > 0;
 	}
 	async function render(
 		sheets: Iterable<Sheet>,
@@ -67,7 +44,7 @@ export function createTransform(
 		warn: Warn,
 		report?: (message: string) => void,
 	) {
-		const usage = discover(sheets, overrides, 'render', warn);
+		const usage = discover(sheets, overrides, included, warn);
 		const rows: string[] = [];
 		const assets = new Map<string, string>();
 		const candidates = new Map<string, string>();
@@ -92,11 +69,7 @@ export function createTransform(
 			return { name, url };
 		}
 		let css = '';
-		// Module transform completion order is not stable between builds.
-		const ordered = [...usage.families].sort(([a], [b]) =>
-			a < b ? -1 : a > b ? 1 : 0,
-		);
-		for (const [name, { plan, config, uses }] of ordered) {
+		for (const { name, plan, config, uses } of usage.families) {
 			const variable = name.endsWith(' variable');
 			try {
 				const result = await compile(plan, usage, config);
@@ -115,9 +88,7 @@ export function createTransform(
 				const preload = config.preload ? critical(result.faces) : undefined;
 				const urls = new Map<string, string>();
 				const before = total;
-				for (const [filename, data] of Object.entries(result.files)) {
-					const bytes =
-						typeof data === 'string' ? Buffer.from(data, 'base64') : data;
+				for (const [filename, bytes] of result.files) {
 					const asset = await publish(plan.id, bytes, 'woff2');
 					urls.set(filename, asset.url);
 					if (preload?.sources[0].filename === filename) {
@@ -153,19 +124,7 @@ export function createTransform(
 				css += `${normalized ? applyMetrics(primary, normalized) : primary}\n`;
 				if (fallback) {
 					css += `${fallback}\n`;
-					const stack = `"${plan.id} fallback"`;
-					if (scope === 'graph') {
-						const bindings = new Set(
-							uses.map(({ decl }) => binding(name, decl)),
-						);
-						for (const key of [...bindings].sort()) {
-							css += `:root { ${key}: ${JSON.stringify(family)}, ${stack}; }\n`;
-						}
-					} else {
-						for (const { decl, end } of uses) {
-							decl.value = `${decl.value.slice(0, end)}, ${stack}${decl.value.slice(end)}`;
-						}
-					}
+					css += applyFallback(family, `"${plan.id} fallback"`, uses);
 				}
 			} catch (error) {
 				const message = `Fontsource: ${plan.family}: ${error instanceof Error ? error.message : String(error)}`;
@@ -181,13 +140,7 @@ export function createTransform(
 		}
 		return { css, candidates };
 	}
-	function families(sheets: Iterable<Sheet>) {
-		return discover(sheets, overrides, 'preload').families.keys();
-	}
-	const includes = [...overrides.values()].some(
-		(config) => config !== false && config.include,
-	);
-	return { deferFallbacks, render, families, includes };
+	return { render, overrides, included };
 }
 
 export const defaultCache = (root: string) =>

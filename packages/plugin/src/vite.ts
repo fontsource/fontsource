@@ -13,6 +13,8 @@ import { collect, type Sheet, type Warn } from './discover.ts';
 import type { Options } from './options.ts';
 import { createTransform, defaultCache } from './transform.ts';
 import { serveFonts } from './vite-dev.ts';
+import { cssEntries, entryPreloads } from './vite-entries.ts';
+import { bindFallback, deferFallbacks } from './vite-fallback.ts';
 
 function isStylesheet(id: string) {
 	return (
@@ -27,8 +29,9 @@ export default function fontsource(options: Options = {}): Plugin {
 	let config: ResolvedConfig;
 	let transform: ReturnType<typeof createTransform>;
 	const sheets = new Map<string, Sheet>();
+	let entries: ReturnType<typeof cssEntries>;
 	let invalidate: (() => string) | undefined;
-	const preloads = new Map<string, Set<string>>();
+	let preloads = new Map<string, string[]>();
 	let sheet: string | undefined;
 	const file = (name: string) =>
 		posix.join(config.build.assetsDir, 'fontsource', name);
@@ -40,16 +43,51 @@ export default function fontsource(options: Options = {}): Plugin {
 		config.logger.warnOnce(`Fontsource: ${location}${message}`);
 	};
 	const relative = () => config.base === './' || config.base === '';
+
+	function indexStyle(code: string, id: string) {
+		if (!isStylesheet(id)) {
+			return;
+		}
+		const url = invalidate?.();
+		const from = id.split('?')[0];
+		const root =
+			transform.included.size || /font|--/i.test(code)
+				? postcss.parse(code, { from })
+				: undefined;
+		const declarations = root ? collect(root) : [];
+		if (!root || (!declarations.length && !transform.included.size)) {
+			sheets.delete(id);
+			return;
+		}
+		// Index the authored values, not the fallback bindings we send to Vite.
+		sheets.set(
+			id,
+			declarations.map(({ decl, face }) => ({ decl: decl.clone(), face })),
+		);
+		const deferred =
+			options.fallback !== false &&
+			deferFallbacks(declarations, transform.overrides);
+		if (url) {
+			root.prepend(`@import url("${url}");`);
+		}
+		if (url || deferred) {
+			return root;
+		}
+	}
+
 	return {
 		name: 'fontsource',
 		applyToEnvironment: (environment) =>
 			environment.config.consumer === 'client',
 		configResolved(resolved) {
 			config = resolved;
+			if (config.command === 'build') {
+				entries = cssEntries(config.plugins, sheets, indexStyle);
+			}
 			transform = createTransform(
 				options,
 				resolve(config.root, options.cacheDir ?? defaultCache(config.root)),
-				'graph',
+				bindFallback,
 			);
 		},
 		configureServer(server) {
@@ -81,33 +119,15 @@ export default function fontsource(options: Options = {}): Plugin {
 			}
 			return [...affected];
 		},
-		// Vite's normal transform runs after preprocessors, before CSS becomes JS.
+		// Build collects the final CSS at extraction; dev needs a regular
+		// transform so Vite can return direct stylesheets with their maps.
 		transform(code, id) {
-			if (!isStylesheet(id)) {
+			const style = invalidate && indexStyle(code, id);
+			if (!style) {
 				return;
 			}
-			const url = invalidate?.();
-			const from = id.split('?')[0];
-			const root = /font|--/i.test(code)
-				? postcss.parse(code, { from })
-				: undefined;
-			const declarations = root && collect(root);
-			if (!root || !declarations?.length) {
-				sheets.delete(id);
-				return;
-			}
-			sheets.set(
-				id,
-				declarations.map(({ decl, face }) => ({ decl: decl.clone(), face })),
-			);
-			const deferred = transform.deferFallbacks(declarations);
-			if (url) {
-				root.prepend(`@import url("${url}");`);
-			} else if (!deferred) {
-				return;
-			}
-			const result = root.toResult({
-				from,
+			const result = style.toResult({
+				from: id.split('?')[0],
 				map: { inline: false, annotation: false },
 			});
 			return { code: result.css, map: result.map?.toString() };
@@ -116,9 +136,9 @@ export default function fontsource(options: Options = {}): Plugin {
 		// theme variable or feature. Never rewrite already hashed CSS assets.
 		async renderStart() {
 			sheet = undefined;
-			preloads.clear();
 			for (const id of sheets.keys()) {
 				if (!this.getModuleInfo(id)) {
+					entries.delete(id);
 					sheets.delete(id);
 				}
 			}
@@ -132,54 +152,32 @@ export default function fontsource(options: Options = {}): Plugin {
 				warn,
 				options.report ? (message) => config.logger.info(message) : undefined,
 			);
-			if (!css) {
-				return;
+			let ref: string | undefined;
+			if (css) {
+				sheet = file(`${digest(css).slice(0, 16)}.css`);
+				ref = this.emitFile({
+					type: 'asset',
+					fileName: sheet,
+					source: css,
+				});
 			}
-			sheet = file(`${digest(css).slice(0, 16)}.css`);
-			this.emitFile({ type: 'asset', fileName: sheet, source: css });
-			if (!candidates.size) {
-				return;
+			for (const link of entries.values()) {
+				await link(ref);
 			}
-
-			// Vite may remove pure CSS chunks before the HTML hook. Record
-			// static reachability now, following neither dynamic imports nor
-			// unused tokens in a shared theme.
-			for (const entry of this.getModuleIds()) {
-				if (!this.getModuleInfo(entry)?.isEntry) {
-					continue;
-				}
-				const visited = new Set([entry]);
-				const styles: Sheet[] = [];
-				for (const id of visited) {
-					const style = sheets.get(id);
-					if (style) {
-						styles.push(style);
-					}
-					for (const dep of this.getModuleInfo(id)?.importedIds ?? []) {
-						visited.add(dep);
-					}
-				}
-				const files = new Set<string>();
-				for (const family of transform.families(styles)) {
-					const name = candidates.get(family);
-					if (name) {
-						files.add(file(name));
-					}
-				}
-				preloads.set(entry, files);
-			}
+			preloads = entryPreloads(this, sheets, transform.included, candidates);
 		},
 		renderChunk(_code, chunk) {
 			if (
 				sheet &&
-				((transform.includes && chunk.isEntry) ||
+				!entries.has(chunk.facadeModuleId ?? '') &&
+				((transform.included.size && chunk.isEntry) ||
 					Object.keys(chunk.modules).some((id) => sheets.has(id)))
 			) {
 				chunk.viteMetadata?.importedCss.add(sheet);
 			}
 		},
 		transformIndexHtml(html, { path, bundle, chunk, filename }) {
-			if (config.command === 'serve' && transform.includes) {
+			if (config.command === 'serve' && transform.included.size) {
 				return [
 					{
 						tag: 'link',
@@ -196,7 +194,7 @@ export default function fontsource(options: Options = {}): Plugin {
 					: config.base + name;
 			const tags: HtmlTagDescriptor[] = [];
 			if (
-				(!config.build.cssCodeSplit || transform.includes) &&
+				(!config.build.cssCodeSplit || transform.included.size) &&
 				!html.includes(sheet)
 			) {
 				tags.push({
@@ -204,11 +202,8 @@ export default function fontsource(options: Options = {}): Plugin {
 					attrs: { rel: 'stylesheet', href: href(sheet) },
 				});
 			}
-			if (!html.includes(sheet) && !tags.length) {
-				return;
-			}
-			const files = preloads.get(chunk?.facadeModuleId ?? filename);
-			for (const name of [...(files ?? [])].sort()) {
+			const files = preloads.get(chunk?.facadeModuleId ?? filename) ?? [];
+			for (const name of files) {
 				tags.push({
 					tag: 'link',
 					attrs: {
@@ -216,7 +211,7 @@ export default function fontsource(options: Options = {}): Plugin {
 						as: 'font',
 						type: 'font/woff2',
 						crossorigin: 'anonymous',
-						href: href(name),
+						href: href(file(name)),
 					},
 				});
 			}

@@ -97,6 +97,29 @@ p { font-family: var(--heading, Abel),serif }`;
 	expect(await read('.woff2')).toEqual(bytes);
 });
 
+it('resolves streamed CSS assets from the working directory unless given a public URL', async () => {
+	const { root, cacheDir } = await project();
+	vi.spyOn(process, 'cwd').mockReturnValue(root);
+	const run = (options: PostCSSOptions) =>
+		postcss([fontsource({ cacheDir, ...options })]).process(
+			'body{font-family:Abel}',
+			{ from: undefined },
+		);
+	const { css } = await run({});
+	const files = await readdir(join(root, 'fonts'));
+	const name = files.find((file) => file.endsWith('.woff2'));
+	expect(css).toContain(`url(fonts/${name})`);
+	expect(files.some((file) => file.endsWith('.txt'))).toBe(true);
+	const site = await run({
+		outputDir: 'public/assets',
+		publicPath: '/blog/assets/',
+	});
+	expect(site.css).toContain(`url(/blog/assets/${name})`);
+	expect((await readdir(join(root, 'public/assets'))).sort()).toEqual(
+		files.sort(),
+	);
+});
+
 it('recovers missing measurements on a later offline build', async () => {
 	const { cacheDir, render } = await stylesheet();
 	vi.spyOn(metrics, 'measure').mockResolvedValueOnce(null);

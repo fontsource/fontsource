@@ -34,6 +34,7 @@
 		"@fontsource-utils/registry": "workspace:*",
 		"@types/node": "catalog:node26",
 		"@vitest/coverage-v8": "catalog:",
+		"playwright-core": "1.63.0",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vite": "catalog:",
