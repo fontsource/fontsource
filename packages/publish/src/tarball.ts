@@ -77,8 +77,8 @@ export interface Seals {
 	selectionDigest: string;
 }
 
-// Both steps consume only the seals produced by the same run's prepare job.
-export function jobRelease() {
+// Each entry point may consume the prepare job's seals only in its own job.
+export function jobRelease(job: 'publish' | 'confirm') {
 	const {
 		GITHUB_REPOSITORY,
 		GITHUB_REF,
@@ -91,7 +91,7 @@ export function jobRelease() {
 	if (
 		GITHUB_REPOSITORY !== 'fontsource/font-files' ||
 		GITHUB_REF !== 'refs/heads/main' ||
-		GITHUB_JOB !== 'publish' ||
+		GITHUB_JOB !== job ||
 		GITHUB_EVENT_NAME !== 'repository_dispatch' ||
 		!RUNNER_TEMP
 	) {

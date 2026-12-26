@@ -13,6 +13,7 @@ import { type Output, x } from 'tinyexec';
 import { npmPackage } from './npm.ts';
 import {
 	type Candidate,
+	jobRelease,
 	readTarball,
 	type Seals,
 	verifyRelease,
@@ -82,6 +83,15 @@ async function publishMissing(root: string, entry: Candidate, temp: string) {
 			? `npm publish failed (${failure})`
 			: 'Not yet visible on npm; recheck before retrying',
 	);
+}
+
+export async function publishJob() {
+	const run = jobRelease('publish');
+	await publishRelease(run.release, run);
+}
+
+if (import.meta.main) {
+	await publishJob();
 }
 
 export async function publishRelease(root: string, seals: Seals) {

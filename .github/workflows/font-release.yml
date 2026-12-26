@@ -10,11 +10,18 @@ concurrency:
   group: font-package-dry-run
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   dry-run:
-    name: Update generated packages on font-files main (no npm publish)
-    if: github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    name: Generate unconfirmed previews
+    outputs:
+      baseline: ${{ steps.baseline.outputs.commit }}
+      preview: ${{ steps.upload.outputs.artifact-id }}
+    if: ${{ github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - name: Checkout Fontsource
@@ -23,6 +30,7 @@ jobs:
           persist-credentials: false
 
       - name: Checkout package baseline
+        id: baseline
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: fontsource/font-files
@@ -38,9 +46,13 @@ jobs:
 
       - name: Setup
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: '2026.12.16'
+          sha256: 18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5
+          cache: false
 
       - name: Install publisher dependencies
-        run: pnpm --filter '@fontsource-utils/publish...' install --frozen-lockfile
+        run: pnpm --filter '@fontsource-utils/publish...' install --frozen-lockfile --ignore-scripts
 
       - name: Build the font processor
         run: pnpm --filter '@fontsource-utils/core' build
@@ -48,14 +60,21 @@ jobs:
       - name: Pack and verify without publishing
         run: node packages/publish/src/dry-run.ts
 
-      - name: Update generated packages without changing confirmed releases
+      - name: Export only changed preview files
         id: generated
         working-directory: .font-files
         run: |
           if git diff --cached --quiet; then exit 0; fi
-          git -c user.name='fontsource-release[bot]' -c user.email='306564713+fontsource-release[bot]@users.noreply.github.com' \
-            commit -q -m 'chore(fonts): refresh generated packages without publishing'
+          git diff --cached --no-renames --binary -- fonts metadata/artifacts > "$RUNNER_TEMP/previews.patch"
           echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - id: upload
+        if: ${{ steps.generated.outputs.changed == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: previews-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/previews.patch
+          if-no-files-found: error
 
       - name: Upload verified packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -65,8 +84,44 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
+  record:
+    name: Record unconfirmed previews
+    needs: dry-run
+    if: ${{ needs.dry-run.outputs.preview != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: fontsource/font-files
+          ref: ${{ needs.dry-run.outputs.baseline }}
+          sparse-checkout: /metadata/published.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .review
+          sparse-checkout: /packages/publish/scripts/check-previews.ts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.dry-run.outputs.preview }}
+          merge-multiple: true
+          path: ${{ runner.temp }}
+      - name: Apply only generated preview paths to the original baseline
+        run: |
+          git apply --cached "$RUNNER_TEMP/previews.patch"
+          node .review/packages/publish/scripts/check-previews.ts
+          git -c user.name='fontsource-release[bot]' -c user.email='306564713+fontsource-release[bot]@users.noreply.github.com' \
+            commit -q -m 'chore(fonts): refresh generated packages without publishing'
+
       - name: Create font-files token
-        if: steps.generated.outputs.changed == 'true'
         id: bot
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -77,8 +132,6 @@ jobs:
           permission-contents: write
 
       - name: Push generated packages to font-files main
-        if: steps.generated.outputs.changed == 'true'
-        working-directory: .font-files
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: git -c credential.helper='!gh auth git-credential' push origin HEAD:main

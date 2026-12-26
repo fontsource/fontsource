@@ -4,6 +4,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"bundle:release": "esbuild src/check-release.ts src/publish.ts src/confirm.ts --bundle --splitting --platform=node --format=esm --target=node26 --out-extension:.js=.mjs --outdir=dist",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
@@ -20,6 +21,7 @@
 	"devDependencies": {
 		"@types/node": "catalog:node26",
 		"@vitest/coverage-v8": "catalog:",
+		"esbuild": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}

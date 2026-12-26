@@ -24,7 +24,7 @@ import { checkReleaseBaseline } from '../src/check-release.ts';
 import { publish } from '../src/cli.ts';
 import { publishRelease } from '../src/publish.ts';
 import { prepareRelease } from '../src/release.ts';
-import { tarball, verifyRelease } from '../src/tarball.ts';
+import { jobRelease, tarball, verifyRelease } from '../src/tarball.ts';
 
 // Only npm pack runs for real, always offline. Never give a test access to npm publish.
 const upload = vi.hoisted(() => vi.fn());
@@ -113,6 +113,25 @@ it('requires a stable, complete index and matching stamps for each v6 scope befo
 		'Unconfirmed descriptor: @fontsource-variable/abel',
 	);
 	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps the publication and confirmation job identities separate', () => {
+	vi.stubEnv('GITHUB_REPOSITORY', 'fontsource/font-files');
+	vi.stubEnv('GITHUB_REF', 'refs/heads/main');
+	vi.stubEnv('GITHUB_EVENT_NAME', 'repository_dispatch');
+	vi.stubEnv('RUNNER_TEMP', root);
+	vi.stubEnv('RELEASE', 'a'.repeat(64));
+	vi.stubEnv('SELECTION', 'b'.repeat(64));
+	try {
+		vi.stubEnv('GITHUB_JOB', 'confirm');
+		expect(() => jobRelease('publish')).toThrow('release job');
+		expect(jobRelease('confirm').release).toBe(join(root, 'release'));
+		vi.stubEnv('GITHUB_JOB', 'publish');
+		expect(() => jobRelease('confirm')).toThrow('release job');
+		expect(jobRelease('publish').release).toBe(join(root, 'release'));
+	} finally {
+		vi.unstubAllEnvs();
+	}
 });
 
 it('rejects manual publishing and retired flags before any I/O', async () => {
