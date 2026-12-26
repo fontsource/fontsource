@@ -50,7 +50,7 @@ export async function stageFamily(
 	url: string,
 ) {
 	// A curated submission can carry notices absent from the release ZIP.
-	const existing = await readFile(join(source, 'license.txt'), 'utf8');
+	const existing = await readFile(join(source, 'license.txt'));
 	if (normalizeNotice(existing) !== notice) {
 		throw new Error(
 			`${source}: license or attribution changed; review manually`,

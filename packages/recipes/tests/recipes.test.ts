@@ -19,7 +19,7 @@ import { zipSync } from 'fflate';
 import { parse } from 'smol-toml';
 import { assert, expect, it, onTestFinished, vi } from 'vitest';
 
-import { stageRelease } from '../index.ts';
+import { checkRelease, stageRelease } from '../index.ts';
 import type { ReleaseOptions } from '../src/recipe.ts';
 
 const revision = 'a'.repeat(40);
@@ -108,7 +108,7 @@ async function setup() {
 		await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
 		return initial.lock;
 	}
-	return { family, metadata, lock, run, adopt };
+	return { root, family, metadata, lock, run, adopt };
 }
 
 function release(
@@ -247,6 +247,77 @@ it('stages only the new original and provenance, preserving curated metadata and
 	expect(await readFile(original)).toEqual(Buffer.from(font));
 });
 
+it('checks the pin and a new release without retaining either candidate or changing the lock', async () => {
+	const { root, lock, adopt } = await setup();
+	const checked = new Map<string, string>();
+	const check = () =>
+		checkRelease(
+			root,
+			'recursive',
+			async (directory) => {
+				const data = JSON.parse(
+					await readFile(join(directory, 'metadata.json'), 'utf8'),
+				);
+				checked.set(data.project.revision, directory);
+			},
+			'read-only-test',
+		);
+	await expect(check()).rejects.toThrow(/Missing accepted lock/);
+	const accepted = await adopt();
+	const commit = 'c'.repeat(40);
+	release(
+		zipSync({ ...entries, [zipPath]: Buffer.concat([font, Buffer.alloc(4)]) }),
+		{
+			tag: 'next',
+			commit,
+			published: '2026-02-01T00:00:00Z',
+		},
+	);
+	const fetchRelease = globalThis.fetch;
+	vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
+		const auth = new Headers(init.headers).get('authorization');
+		expect(auth).toBe(
+			new URL(url).hostname === 'api.github.com'
+				? 'Bearer read-only-test'
+				: null,
+		);
+		return fetchRelease(url, init);
+	});
+	await expect(check()).resolves.toBe('next');
+	expect([...checked.keys()].sort()).toEqual([revision, commit]);
+	for (const source of checked.values()) {
+		await expect(readdir(source)).rejects.toMatchObject({ code: 'ENOENT' });
+	}
+	expect(await readLock(lock)).toEqual(accepted);
+});
+
+it('retries a connection timeout once, but surfaces a persistent outage', async () => {
+	const { root, adopt } = await setup();
+	await adopt();
+	const timeout = new TypeError('fetch failed', {
+		cause: { code: 'UND_ERR_CONNECT_TIMEOUT' },
+	});
+	const request = vi.fn(fetch).mockRejectedValueOnce(timeout);
+	vi.stubGlobal('fetch', request);
+	await expect(
+		checkRelease(root, 'recursive', () => {}),
+	).resolves.toBeUndefined();
+	request.mockClear().mockRejectedValue(timeout);
+	await expect(checkRelease(root, 'recursive', () => {})).rejects.toBe(timeout);
+	expect(request).toHaveBeenCalledTimes(2);
+});
+
+it('reports broken latest assets even when the pinned release still replays', async () => {
+	const { root, lock, adopt } = await setup();
+	const accepted = await adopt();
+	release(archive, { names: ['one.zip', 'two.zip'] });
+	release(archive, { pinned: true });
+	await expect(checkRelease(root, 'recursive', () => {})).rejects.toThrow(
+		/expected one ZIP/,
+	);
+	expect(await readLock(lock)).toEqual(accepted);
+});
+
 it('rejects repository transfers and ambiguous assets', async () => {
 	const { run } = await setup();
 	release(archive, { repository: 'other/recursive' });
@@ -262,6 +333,21 @@ it.each([
 	['release/fonts/ttf/OFL.txt', Buffer.from('Other credits'), /Nested license/],
 	['release/NOTICE', Buffer.from('Extra credits'), /Additional license notice/],
 	['COPYRIGHT', license, /Additional license notice/],
+	[
+		'release/OFL.txt',
+		Buffer.alloc(1024 * 1024 + 1),
+		/notice exceeds size limit/,
+	],
+	[
+		'release/OFL.txt',
+		Buffer.concat([Buffer.from('\uFEFF'), license]),
+		/Bundled license differs/,
+	],
+	[
+		'release/OFL.txt',
+		Buffer.concat([license, Buffer.from('\uFEFF')]),
+		/Bundled license differs/,
+	],
 	[zipPath, Buffer.from('different'), /differs at the accepted revision/],
 	[
 		'release/OFL.txt',
@@ -277,6 +363,30 @@ it.each([
 		await expect(readFile(lock)).rejects.toMatchObject({ code: 'ENOENT' });
 	},
 );
+
+it('ignores notice line endings and trailing spaces without changing the ZIP hash or accepted text', async () => {
+	const { run } = await setup();
+	const text = license.toString();
+	const bundled = Buffer.from(text.replaceAll('\n', ' \t\r\n'));
+	const sha256 = release(zipSync({ ...entries, 'release/OFL.txt': bundled }));
+	routes.set(licenseUrl, () => new Response(text.replaceAll('\n', ' \n')));
+	const result = await run();
+	assert.isDefined(result.directory);
+	expect(result.lock.sha256).toBe(sha256);
+	expect(
+		await readFile(join(result.directory, 'sources/recursive/license.txt')),
+	).toEqual(license);
+});
+
+it('rejects changes inside a line of the pinned notice', async () => {
+	const { run } = await setup();
+	release(archive);
+	routes.set(
+		licenseUrl,
+		() => new Response(license.toString().replace('Copyright ', 'Copyright  ')),
+	);
+	await expect(run()).rejects.toThrow(/Bundled license differs/);
+});
 
 it('refuses to drop attribution from an accepted notice', async () => {
 	const { run, lock, family } = await setup();
