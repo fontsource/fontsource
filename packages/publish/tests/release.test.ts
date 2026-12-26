@@ -82,6 +82,10 @@ it('requires a stable, complete index and matching stamps for each v6 scope befo
 	const run = () => prepareRelease(repository, out);
 	const index = join(repository, 'metadata/published.json');
 	await expect(run()).rejects.toThrow('published.json');
+	await writeJson(index, { abel: { variable: '5.2.1' } });
+	await expect(run()).rejects.toThrow(
+		'Variable packages require a v6 or newer manifest',
+	);
 	for (const invalid of [
 		{},
 		{ abel: { static: '6.0.0-rc.1' } },

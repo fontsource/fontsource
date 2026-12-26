@@ -59,6 +59,16 @@ export const PublishedPackagesSchema = z
 		'Expected a nonempty publication index',
 	);
 export type PublishedPackages = z.infer<typeof PublishedPackagesSchema>;
+
+// Public readers still accept archived v5 indexes. Current release and search
+// inputs must have a sealed manifest for every variable package.
+export const PublicationIndexSchema = PublishedPackagesSchema.refine(
+	(index) =>
+		Object.values(index).every(
+			({ variable }) => !variable || hasPackageManifest(variable),
+		),
+	'Variable packages require a v6 or newer manifest',
+);
 export const PublishedPackageOutputSchema = z.object({
 	id: RegistryIdParamSchema.shape.id,
 	kind: PackageKindSchema,

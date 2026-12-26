@@ -67,7 +67,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	const repository = join(root, 'font-files');
 	const published = 'metadata/published.json';
 	const baseline = {
-		recursive: { static: '5.2.0', variable: '5.2.1' },
+		recursive: { static: '5.2.0' },
 		untouched: { static: '5.1.0' },
 	};
 	await writeJson(join(repository, published), baseline);
@@ -85,10 +85,13 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 		name: '@fontsource/recursive',
 		version: '5.2.0',
 	});
-	await writeJson(join(repository, 'fonts/variable/recursive/package.json'), {
-		name: '@fontsource-variable/recursive',
-		version: '5.2.1',
-	});
+	await writeJson(
+		join(repository, 'fonts/google/variable/recursive/package.json'),
+		{
+			name: '@fontsource-variable/recursive',
+			version: '6.0.0',
+		},
+	);
 	await writeJson(join(repository, 'fonts/google/untouched/package.json'), {
 		name: '@fontsource/untouched',
 		version: '5.1.0',
@@ -260,7 +263,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	// A checkout containing only descriptors must still replace the full Git tree.
 	const git = (...args: string[]) =>
 		execFileSync('git', args, { cwd: repository, encoding: 'utf8' });
-	const obsolete = 'fonts/variable/recursive/obsolete.css';
+	const obsolete = 'fonts/google/variable/recursive/obsolete.css';
 	await writeFile(join(repository, obsolete), 'old');
 	git('init', '-q');
 	git('add', '.');

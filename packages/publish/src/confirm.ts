@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { compareStrings } from '@fontsource-utils/formats/content';
 import {
 	hasPackageManifest,
-	PublishedPackagesSchema,
+	PublicationIndexSchema,
 } from '@fontsource-utils/formats/published-packages';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import { json } from '@fontsource-utils/packager';
@@ -197,7 +197,7 @@ async function confirmTree(
 	);
 	await writeFile(
 		join(out, 'metadata/published.json'),
-		json(PublishedPackagesSchema.parse(Object.fromEntries(sorted))),
+		json(PublicationIndexSchema.parse(Object.fromEntries(sorted))),
 	);
 	const partial = verified.length !== total;
 	logger[partial ? 'warn' : 'info']('Package replacement summary', {

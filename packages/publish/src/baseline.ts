@@ -4,8 +4,8 @@ import { join, relative, resolve } from 'node:path';
 import { compareStrings } from '@fontsource-utils/formats/content';
 import {
 	hasPackageManifest,
+	PublicationIndexSchema,
 	type PublishedPackages,
-	PublishedPackagesSchema,
 } from '@fontsource-utils/formats/published-packages';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
 import { digest, json, packageName } from '@fontsource-utils/packager';
@@ -85,7 +85,7 @@ export async function loadBaseline(repository: string) {
 		}
 	}
 	const path = join(repository, 'metadata/published.json');
-	const published = PublishedPackagesSchema.parse(await readJson(path));
+	const published = PublicationIndexSchema.parse(await readJson(path));
 	const packages = new Map<string, LocalPackage>();
 	const editions = new Map<string, Edition & { preview: boolean }>();
 	for (const root of roots) {
