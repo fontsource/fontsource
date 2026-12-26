@@ -129,9 +129,22 @@ $-standard-axes: (wght, wdth, slnt, opsz);
 	@return $value;
 }
 
+@function -sources($sources, $directory, $format) {
+	$src: ();
+	@each $source in $sources {
+		$item: url('#{$directory}/#{map.get($source, filename)}') format($format);
+		$tech: map.get($source, tech);
+		@if $tech {
+			$item: list.append($item, tech(string.unquote($tech)));
+		}
+		$src: list.append($src, $item, comma);
+	}
+	@return $src;
+}
+
 @function -properties($face, $directory, $variable) {
-	$source: list.nth(map.get($face, sources), 1);
-	$file: map.get($source, filename);
+	$sources: map.get($face, sources);
+	$file: map.get(list.nth($sources, 1), filename);
 	$subset: map.get($face, subset);
 	$weight: map.get($face, weight);
 	$format: 'woff2';
@@ -152,6 +165,6 @@ $-standard-axes: (wght, wdth, slnt, opsz);
 		font-style: -descriptor(map.get($face, style)),
 		font-weight: -descriptor(map.get($face, weight)),
 		font-stretch: -descriptor(map.get($face, stretch)),
-		src: (url('#{$directory}/#{$file}') format($format),),
+		src: -sources($sources, $directory, $format),
 	);
 }

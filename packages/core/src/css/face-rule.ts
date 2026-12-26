@@ -1,3 +1,5 @@
+import type { FontSource } from '../types';
+
 /** Validated face data. The renderer escapes CSS syntax; callers own metadata validation. */
 export interface CSSFontFace {
 	family: string;
@@ -10,6 +12,7 @@ export interface CSSFontFace {
 	sources: readonly {
 		/** Trusted URL, already safe for unquoted CSS url(). */
 		url: string;
+		tech?: FontSource['tech'];
 		format: 'woff' | 'woff2' | 'truetype' | 'opentype' | 'woff2-variations';
 	}[];
 }
@@ -53,11 +56,11 @@ export const renderFontFaceRule = (
 		declarations.push(`font-stretch:${space}${face.stretch};`);
 	}
 
-	const sources = face.sources.map(({ url, format }) => {
+	const sources = face.sources.map(({ url, format, tech }) => {
 		// Legacy hints such as 'woff2-variations' require string syntax.
 		const sourceFormat =
 			format === 'woff2-variations' ? "'woff2-variations'" : format;
-		return `url(${url}) format(${sourceFormat})`;
+		return `url(${url}) format(${sourceFormat})${tech ? ` tech(${tech})` : ''}`;
 	});
 	declarations.push(`src:${space}${sources.join(`,${space}`)};`);
 	if (face.unicodeRange) {

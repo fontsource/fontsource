@@ -72,8 +72,10 @@ const buildStaticArtifacts = async (
 	const copyPlan = [...packageFiles].filter(
 		([filename]) => filename.endsWith('.woff2') || filename.endsWith('.woff'),
 	);
-	const convertPlan = copyPlan.filter(([filename]) =>
-		filename.endsWith('.woff2'),
+	// SVG is an alternate web source, not a second desktop face.
+	const convertPlan = copyPlan.filter(
+		([filename]) =>
+			filename.endsWith('.woff2') && !filename.endsWith('-svg.woff2'),
 	);
 
 	const copied = copyPlan.map(([filename, bytes]) =>

@@ -288,6 +288,13 @@
                                         "woff",
                                         "ttf"
                                       ]
+                                    },
+                                    "tech": {
+                                      "type": "string",
+                                      "enum": [
+                                        "color-COLRv1",
+                                        "color-SVG"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -4524,6 +4531,13 @@
                                         "woff2",
                                         "woff",
                                         "ttf"
+                                      ]
+                                    },
+                                    "tech": {
+                                      "type": "string",
+                                      "enum": [
+                                        "color-COLRv1",
+                                        "color-SVG"
                                       ]
                                     }
                                   },

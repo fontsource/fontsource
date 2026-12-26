@@ -61,9 +61,13 @@ const findManifestSource = (
 	// Validated package manifests contain only WOFF2 sources. Desktop
 	// downloads are decoded from the matching static source.
 	const source = tag.isVariable ? file : file.replace(/\.(ttf|otf)$/, '.woff2');
+	const desktop = source !== file;
 	const filename = `${tag.id}-${source}`;
 	return manifest.faces.some((face) =>
-		face.sources.some((item) => item.filename === filename),
+		face.sources.some(
+			(item) =>
+				item.filename === filename && (!desktop || item.tech !== 'color-SVG'),
+		),
 	)
 		? source
 		: undefined;
