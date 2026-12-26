@@ -1,7 +1,24 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"includeExtra": true,
 		"subsets": [
+			{
+				"definition": "cyrillic",
+				"id": "cyrillic"
+			},
+			{
+				"definition": "cyrillic-ext",
+				"id": "cyrillic-ext"
+			},
+			{
+				"definition": "greek",
+				"id": "greek"
+			},
+			{
+				"definition": "greek-ext",
+				"id": "greek-ext"
+			},
 			{
 				"definition": "latin",
 				"id": "latin"
@@ -18,26 +35,16 @@
 	},
 	"static": [
 		{
-			"style": "normal",
-			"weight": 400
+			"style": "italic",
+			"weight": 300
 		},
 		{
 			"style": "normal",
-			"weight": 500
-		},
-		{
-			"style": "normal",
-			"weight": 600
+			"weight": 300
 		},
 		{
 			"style": "normal",
 			"weight": 700
-		}
-	],
-	"variable": [
-		{
-			"axisKey": "wght",
-			"style": "normal"
 		}
 	]
 }

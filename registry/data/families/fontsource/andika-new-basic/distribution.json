@@ -1,6 +1,7 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"includeExtra": true,
 		"subsets": [
 			{
 				"definition": "latin",
@@ -9,31 +10,29 @@
 			{
 				"definition": "latin-ext",
 				"id": "latin-ext"
+			},
+			{
+				"definition": "vietnamese",
+				"id": "vietnamese"
 			}
 		]
 	},
 	"static": [
 		{
-			"style": "normal",
+			"style": "italic",
 			"weight": 400
 		},
 		{
 			"style": "normal",
-			"weight": 500
+			"weight": 400
 		},
 		{
-			"style": "normal",
-			"weight": 600
+			"style": "italic",
+			"weight": 700
 		},
 		{
 			"style": "normal",
 			"weight": 700
-		}
-	],
-	"variable": [
-		{
-			"axisKey": "wght",
-			"style": "normal"
 		}
 	]
 }

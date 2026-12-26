@@ -1,6 +1,7 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"includeExtra": true,
 		"subsets": [
 			{
 				"definition": "latin",
@@ -13,6 +14,18 @@
 		]
 	},
 	"static": [
+		{
+			"style": "normal",
+			"weight": 100
+		},
+		{
+			"style": "normal",
+			"weight": 200
+		},
+		{
+			"style": "normal",
+			"weight": 300
+		},
 		{
 			"style": "normal",
 			"weight": 400
@@ -28,6 +41,14 @@
 		{
 			"style": "normal",
 			"weight": 700
+		},
+		{
+			"style": "normal",
+			"weight": 800
+		},
+		{
+			"style": "normal",
+			"weight": 900
 		}
 	],
 	"variable": [

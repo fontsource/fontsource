@@ -1,0 +1,62 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"dateAdded": "2020-11-19",
+	"designer": "Google",
+	"displayName": "Noto Sans N'Ko",
+	"family": "Noto Sans N Ko",
+	"languages": [
+		"bm_Nkoo",
+		"dyu_Nkoo",
+		"man_Nkoo",
+		"nqo_Nkoo"
+	],
+	"license": {
+		"attribution": "Copyright 2017 Google Inc. All Rights Reserved.",
+		"id": "OFL-1.1",
+		"url": "https://openfontlicense.org/open-font-license-official-text/"
+	},
+	"provenance": {
+		"directory": "ofl/notosansnko",
+		"repository": "google/fonts",
+		"revision": "2ad41cdc116dc19982d5af55d0407018679f5d75",
+		"type": "github"
+	},
+	"sourceModified": "2022-05-24",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 79,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark"
+					],
+					"gsub": [
+						"ccmp",
+						"fina",
+						"init",
+						"medi"
+					]
+				},
+				"fontVersion": "Version 2.001; ttfautohint (v1.8.3) -l 8 -r 50 -G 200 -x 14 -D nkoo -f none -a qsq -X \"\"",
+				"glyphs": 184,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+060C, U+061B, U+061F, U+066A, U+07C0-07FA, U+07FD-07FF, U+200C-200F, U+25CC, U+2E1C-2E1D, U+FD3E-FD3F",
+				"weight": 400
+			},
+			"path": "ofl/notosansnko/NotoSansNKo-Regular.ttf",
+			"sha256": "389f4082894bf1833dc5f140a282496114366b410779fbb16b3486f4660e9313",
+			"size": 38352,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "deprecated",
+	"tags": []
+}

@@ -1,6 +1,7 @@
 {
 	"characters": {
 		"defaultSubset": "latin",
+		"includeExtra": true,
 		"subsets": [
 			{
 				"definition": "latin",
@@ -9,18 +10,6 @@
 			{
 				"definition": "latin-ext",
 				"id": "latin-ext"
-			},
-			{
-				"definition": "math",
-				"id": "math"
-			},
-			{
-				"definition": "phags-pa",
-				"id": "phags-pa"
-			},
-			{
-				"definition": "symbols",
-				"id": "symbols"
 			}
 		]
 	},
@@ -28,6 +17,24 @@
 		{
 			"style": "normal",
 			"weight": 400
+		},
+		{
+			"style": "normal",
+			"weight": 500
+		},
+		{
+			"style": "normal",
+			"weight": 600
+		},
+		{
+			"style": "normal",
+			"weight": 700
+		}
+	],
+	"variable": [
+		{
+			"axisKey": "wght",
+			"style": "normal"
 		}
 	]
 }
