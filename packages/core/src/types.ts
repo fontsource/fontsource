@@ -114,7 +114,14 @@ export interface FontCharacterSet {
 export type FontBuildCharacters = 'all' | FontCharacterSet[];
 
 export type FontBuildTarget =
-	| { type: 'static'; source: Uint8Array; weight: number; style: FontStyle }
+	| {
+			type: 'static';
+			source: Uint8Array;
+			weight: number;
+			style: FontStyle;
+			/** Export one color technology from a whole, static font. */
+			tech?: FontSource['tech'];
+	  }
 	// Axes describe the available bundle; omitted axes are pinned to source defaults.
 	| {
 			type: 'variable';

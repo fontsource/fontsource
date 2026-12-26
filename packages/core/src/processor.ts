@@ -11,6 +11,7 @@ import type { FontRef, StyleValues } from '@glypht/core';
 import type { FontContext } from './context';
 import { type CSSOptions, renderCSSAssets } from './css/assets';
 import { getSlicedSubsets, isBundled, planCSSEntrypoints } from './css/planner';
+import { checkColorFont } from './inspection';
 import { inspectFontAxes } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
 import type {
@@ -118,6 +119,13 @@ function inspectSource(fonts: FontRef[]) {
 	return { font, sourceAxes, fixedOutline: sourceAxes.length === 0 };
 }
 
+const svgSettings = {
+	dropTables: ['COLR', 'CPAL'],
+	passthroughTables: ['SVG '],
+	// Keep glyf nonempty after pruning the COLR layer outlines.
+	retainNotdefOutline: true,
+};
+
 function targetSettings(
 	{ font, sourceAxes, fixedOutline }: ReturnType<typeof inspectSource>,
 	target: FontBuildConfig['targets'][number],
@@ -214,6 +222,7 @@ function targetSettings(
 		// Each target binds exactly one face; no family grouping or shared style inference.
 		fonts: [{ font }],
 		enableSubsetting: true,
+		...(target.type === 'static' && target.tech === 'color-SVG' && svgSettings),
 		styleValues,
 		axes,
 		// Glypht/HarfBuzz defaults retain shaping features and drop discretionary
@@ -301,6 +310,17 @@ export async function compileFont(
 
 			const isVariableFont = target.type === 'variable';
 			const axisKey = isVariableFont ? target.axisKey : undefined;
+			const tech = isVariableFont ? undefined : target.tech;
+			if (tech) {
+				const coverage = new UnicodeSet(source.font.unicodeRanges);
+				const whole =
+					keepAllCharacters ||
+					(characterSets.length === 1 &&
+						characterSets[0]?.codepoints.isSupersetOf(coverage));
+				if (!source.fixedOutline || !whole) {
+					throw new Error('Color alternatives require a whole static font');
+				}
+			}
 			if (isVariableFont) {
 				variable ??= {};
 				Object.assign(variable, target.axes);
@@ -326,6 +346,9 @@ export async function compileFont(
 			);
 
 			for (const exported of exportedFonts) {
+				if (tech) {
+					checkColorFont(exported.font.data, tech);
+				}
 				// Fixed outlines have no coordinates to select: the distribution names
 				// the CSS face, even when OS/2 uses a different weight or style.
 				const { weight, style } =
@@ -383,8 +406,10 @@ export async function compileFont(
 									style,
 									sliceIndex,
 									format,
+									tech,
 								);
 
+					const fontSource = { format, filename, ...(tech && { tech }) };
 					const assetFilename = `files/${filename}`;
 					const existingAsset = fontAssets.get(assetFilename);
 					if (existingAsset && !buffersEqual(existingAsset.content, content)) {
@@ -393,8 +418,11 @@ export async function compileFont(
 						);
 					}
 					if (!existingAsset) {
-						const asset = { filename: assetFilename, format, content };
-						fontAssets.set(assetFilename, asset);
+						fontAssets.set(assetFilename, {
+							...fontSource,
+							filename: assetFilename,
+							content,
+						});
 					}
 
 					const faceWeight = isVariableFont
@@ -434,7 +462,7 @@ export async function compileFont(
 								source.format === format && source.filename === filename,
 						)
 					) {
-						face.sources.push({ format, filename });
+						face.sources.push(fontSource);
 					}
 					faceMap.set(faceKey, face);
 				}

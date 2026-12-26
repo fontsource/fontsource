@@ -8,6 +8,7 @@ import {
 	inspectFontAxes,
 } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
+import type { FontSource } from './types';
 
 export type { FontInspectionAxis } from './inspection/axes';
 
@@ -217,7 +218,7 @@ const readLayoutFeatures = (
 	return Array.from(featureTags).sort();
 };
 
-const readSfntFace = (buffer: Uint8Array): SfntFace => {
+const readSfntTables = (buffer: Uint8Array) => {
 	if (buffer.byteLength < 12) {
 		throw new Error('Invalid SFNT file');
 	}
@@ -232,9 +233,7 @@ const readSfntFace = (buffer: Uint8Array): SfntFace => {
 	}
 
 	const numTables = data.getUint16(4);
-	const tables: string[] = [];
 	const records = new Map<string, SfntTable>();
-	let fontVersion: string | null = null;
 
 	for (let index = 0; index < numTables; index += 1) {
 		const recordOffset = 12 + index * 16;
@@ -248,13 +247,36 @@ const readSfntFace = (buffer: Uint8Array): SfntFace => {
 		if (tableOffset + tableLength > buffer.byteLength) {
 			throw new Error(`Invalid SFNT table range for ${tag}`);
 		}
-		tables.push(tag);
 		records.set(tag, { offset: tableOffset, length: tableLength });
-		if (tag === 'name') {
-			fontVersion = readFontVersion(buffer, data, tableOffset, tableLength);
-		}
 	}
+	return { data, records };
+};
 
+// A missing paint table can produce blank glyphs instead of browser fallback.
+export function checkColorFont(
+	bytes: Uint8Array,
+	tech: NonNullable<FontSource['tech']>,
+) {
+	const { records, data } = readSfntTables(bytes);
+	const colr = records.get('COLR');
+	const palette = records.has('CPAL');
+	const svg = records.has('SVG ');
+	const version = colr && data.getUint16(tableRange(colr, 0, 2, 'COLR'));
+	const valid =
+		tech === 'color-SVG'
+			? svg && !colr && !palette
+			: version === 1 && palette && !svg;
+	if (!valid) {
+		throw new Error(`Invalid ${tech} output`);
+	}
+}
+
+const readSfntFace = (buffer: Uint8Array): SfntFace => {
+	const { data, records } = readSfntTables(buffer);
+	const name = records.get('name');
+	const fontVersion = name
+		? readFontVersion(buffer, data, name.offset, name.length)
+		: null;
 	const maxp = records.get('maxp');
 	if (!maxp) {
 		throw new Error('Font is missing the maxp table');
@@ -268,7 +290,7 @@ const readSfntFace = (buffer: Uint8Array): SfntFace => {
 			gsub: readLayoutFeatures(data, records.get('GSUB'), 'GSUB'),
 			gpos: readLayoutFeatures(data, records.get('GPOS'), 'GPOS'),
 		},
-		tables: tables.sort(),
+		tables: [...records.keys()].sort(),
 	};
 };
 

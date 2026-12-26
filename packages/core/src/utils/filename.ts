@@ -1,5 +1,6 @@
 import type {
 	FontFileFormat,
+	FontSource,
 	FontStyle,
 	VariableAxisKey,
 	WebFontFormat,
@@ -13,11 +14,13 @@ export const generateStaticFilename = (
 	style: FontStyle,
 	sliceIndex: number,
 	format: FontFileFormat,
+	tech?: FontSource['tech'],
 ): string => {
 	const filenameStyle = formatStyle(style);
 	const sliceSuffix = sliceIndex > 0 ? `-${sliceIndex}` : '';
 
-	return `${familyId}-${subset}-${weight}-${filenameStyle}${sliceSuffix}.${format}`;
+	const colorSuffix = tech === 'color-SVG' ? '-svg' : '';
+	return `${familyId}-${subset}-${weight}-${filenameStyle}${sliceSuffix}${colorSuffix}.${format}`;
 };
 
 export const generateVariableFilename = (

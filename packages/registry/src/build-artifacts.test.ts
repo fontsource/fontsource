@@ -10,13 +10,16 @@ import {
 	S3Client,
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
-import { createFontContext } from '@fontsource-utils/core';
-import { inspectFont } from '@fontsource-utils/core/inspection';
-import { loadStaticFontFixture } from '@fontsource-utils/font-fixtures';
+import { createFontContext, withFontContext } from '@fontsource-utils/core';
+import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
+import {
+	loadFontFixture,
+	loadStaticFontFixture,
+} from '@fontsource-utils/font-fixtures';
 import { expect, it, vi } from 'vitest';
 
 import * as identity from './artifacts/identity.ts';
-import { automaticSubsets, planFamily } from './build/family.ts';
+import { automaticSubsets, compileFamily, planFamily } from './build/family.ts';
 import { buildArtifacts, buildStats } from './build-artifacts.ts';
 import { packageMetadata } from './fixtures/publication.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
@@ -46,6 +49,40 @@ it('selects named definitions for new text families without v5 imports', () => {
 	expect(automaticSubsets({ ...family, provider: 'google-icons' }).size).toBe(
 		0,
 	);
+});
+
+it('builds Noto Color Emoji as one face with separate COLRv1 and SVG sources', async () => {
+	const family = {
+		...packageMetadata,
+		id: 'noto-color-emoji',
+		family: 'Noto Color Emoji',
+	};
+	const plan = planFamily(family, {}, 'static');
+	const sources = new Map([
+		[family.previewSource, loadFontFixture('color-square.ttf')],
+	]);
+	await withFontContext(async (context) => {
+		const { faces, fonts } = await compileFamily(context, plan, sources);
+		expect(faces).toHaveLength(1);
+		expect(faces[0].sources).toEqual([
+			{
+				filename: 'noto-color-emoji-emoji-400-normal.woff2',
+				format: 'woff2',
+				tech: 'color-COLRv1',
+			},
+			{
+				filename: 'noto-color-emoji-emoji-400-normal-svg.woff2',
+				format: 'woff2',
+				tech: 'color-SVG',
+			},
+		]);
+		const [primary, fallback] = await Promise.all(
+			fonts.map(({ content }) => inspectFont(context, content)),
+		);
+		expect(summarizeFont(primary).colorTables).toEqual(['COLR', 'CPAL']);
+		expect(summarizeFont(fallback).colorTables).toEqual(['SVG ']);
+		expect(fallback.coverage.equals(primary.coverage)).toBe(true);
+	});
 });
 
 it('builds verified web artifacts offline, reuses them, and rejects corrupted cached bytes', async () => {

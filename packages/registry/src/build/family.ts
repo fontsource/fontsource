@@ -199,12 +199,17 @@ export function planFamily(
 					),
 				};
 			})
-		: (distribution.static ?? []).map((target) => ({
-				type: 'static' as const,
-				source: target.source,
-				weight: target.weight,
-				style: target.style,
-			}));
+		: (distribution.static ?? []).flatMap(({ source, weight, style }) => {
+				const face = { type: 'static' as const, source, weight, style };
+				// The SVG fallback needs the whole emoji font, not individual slices.
+				if (family.id !== 'noto-color-emoji' || distribution.characters.type !== 'all') {
+					return [face];
+				}
+				return [
+					{ ...face, tech: 'color-COLRv1' as const },
+					{ ...face, tech: 'color-SVG' as const },
+				];
+			});
 	return {
 		id: family.id,
 		family: family.family,
