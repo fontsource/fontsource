@@ -10,8 +10,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { sha256 } from '@fontsource-utils/formats/content';
 import { readJson } from '@fontsource-utils/packager/storage';
-import { sha256 } from '@fontsource-utils/registry/content';
 import {
 	mockPreparedRegistry,
 	recursiveFixture,

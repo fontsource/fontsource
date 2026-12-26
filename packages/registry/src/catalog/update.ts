@@ -1,7 +1,7 @@
+import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { z } from 'zod';
 
 import { repositoryRoot } from '../data.ts';
-import { RevisionSchema } from '../formats/registry.ts';
 import { getGitRevision, runGitText } from '../git.ts';
 
 const planSchema = z.object({
@@ -14,19 +14,17 @@ const planSchema = z.object({
 
 // Packager changes wake publication but don't change the registry snapshot.
 const inputs = [
-	'packages/core/src',
-	'packages/core/package.json',
-	'packages/core/tsdown.config.ts',
 	'.node-version',
 	'mise.toml',
 	'pnpm-lock.yaml',
 	'pnpm-workspace.yaml',
 	'registry/data',
-	'packages/registry-client/src',
-	'packages/registry-client/package.json',
-	'packages/registry/src',
-	'packages/registry/scripts',
-	'packages/registry/package.json',
+	'packages/core',
+	'packages/formats',
+	'packages/registry-client',
+	'packages/registry',
+	':(exclude,glob)packages/*/*.md',
+	':(exclude,glob)packages/*/tests/**',
 ];
 
 function catalogChanged(repository: string, from: string, to: string) {

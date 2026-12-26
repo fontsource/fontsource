@@ -3,9 +3,12 @@ import { join } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
+import {
+	type SubsetDefinition,
+	sliceIdSchema,
+} from '@fontsource-utils/formats/family';
 
 import { assertScalars } from '../families/coverage.ts';
-import { type SubsetDefinition, sliceIdSchema } from '../families/schema.ts';
 import { pathExists, sha256 } from '../shared.ts';
 import { parseGoogleFamily } from './google/metadata.ts';
 

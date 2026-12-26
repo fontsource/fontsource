@@ -3,8 +3,8 @@ import {
 	PackageVersionSchema,
 	PublishedPackageOutputSchema,
 	PublishedPackagesSchema,
-} from '@fontsource-utils/registry/published-packages';
-import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
+} from '@fontsource-utils/formats/published-packages';
+import { RegistryIdParamSchema } from '@fontsource-utils/formats/registry';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 

@@ -1,5 +1,5 @@
-import { viewIndexKey } from '@fontsource-utils/registry/snapshot';
-import { Sha256Schema } from '@fontsource-utils/registry/views';
+import { viewIndexKey } from '@fontsource-utils/formats/registry';
+import { Sha256Schema } from '@fontsource-utils/formats/views';
 import type { z } from 'zod';
 
 import { badGateway, notFound } from '../../utils/errors.ts';

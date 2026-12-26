@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-import { describePackage } from '@fontsource-utils/registry/package-metadata';
-import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
-import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
+import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import type { PreparedArtifact } from '@fontsource-utils/formats/prepared-artifacts';
+import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
 
 import { packageContentHash } from './render/content.ts';
 import { digest, packageText } from './render/package.ts';
@@ -13,7 +13,7 @@ export async function packagerIdentity() {
 		'./render/package.ts',
 		'./render/sass.ts',
 		'./render/content.ts',
-		import.meta.resolve('@fontsource-utils/registry/package-metadata'),
+		import.meta.resolve('@fontsource-utils/formats/package-metadata'),
 		import.meta.resolve('@fontsource-utils/registry/prepared-output'),
 	];
 	const sources = await Promise.all(

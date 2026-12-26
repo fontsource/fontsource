@@ -2,15 +2,15 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { sha256 } from '@fontsource-utils/formats/content';
+import type { Family } from '@fontsource-utils/formats/family';
+import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
 import { expect, it, vi } from 'vitest';
 
 import { packageView } from './build/prepared-output.ts';
-import { sha256 } from './content.ts';
-import type { Family } from './families/schema.ts';
 import { mockPreparedRegistry } from './fixtures/prepared.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
-import { describePackage } from './formats/package-metadata.ts';
-import type { PublishedPackages } from './formats/published-packages.ts';
 import { legacyCatalogSchema, projectPublishedRecord } from './search.ts';
 
 const roboto = {

@@ -1,7 +1,7 @@
 import {
 	publicAxes,
 	RegistryAxesSchema,
-} from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/views';
 import type { Context } from 'hono';
 
 import type { AppEnv } from '../../../env.ts';

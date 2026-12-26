@@ -2,6 +2,12 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { viewIndexKey } from '@fontsource-utils/formats/registry';
+import {
+	RegistryFamilyDetailSchema,
+	RegistryFamilySymbolsSchema,
+	RegistrySourceCapabilitiesSchema,
+} from '@fontsource-utils/formats/views';
 import {
 	afterAll,
 	beforeAll,
@@ -13,12 +19,6 @@ import {
 } from 'vitest';
 
 import { registryData } from './data.ts';
-import { viewIndexKey } from './formats/registry.ts';
-import {
-	RegistryFamilyDetailSchema,
-	RegistryFamilySymbolsSchema,
-	RegistrySourceCapabilitiesSchema,
-} from './formats/views.ts';
 
 const r2 = vi.hoisted(() => ({
 	putCurrentObject: vi.fn(),
@@ -30,7 +30,6 @@ const r2 = vi.hoisted(() => ({
 
 vi.mock('./r2.ts', () => r2);
 
-import { promoteArchive, publishArchive } from './archive.ts';
 import {
 	archiveManifestSchema,
 	familyOverridesSchema,
@@ -38,7 +37,9 @@ import {
 	familyTagsSchema,
 	replacementRegistrySchema,
 	subsetDefinitionSchema,
-} from './families/schema.ts';
+} from '@fontsource-utils/formats/family';
+
+import { promoteArchive, publishArchive } from './archive.ts';
 import { readJson, writeJson } from './shared.ts';
 
 const REGISTRY_ROOT = registryData;

@@ -5,13 +5,13 @@ import { isDeepStrictEqual } from 'node:util';
 import {
 	matchesOutput,
 	PackageMetadataSchema,
-} from '@fontsource-utils/registry/package-metadata';
+} from '@fontsource-utils/formats/package-metadata';
 import {
 	type PackageOutputManifest,
 	PackageOutputSchema,
-} from '@fontsource-utils/registry/package-output';
-import { preparedArtifactUrl } from '@fontsource-utils/registry/prepared-artifacts';
-import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/package-output';
+import { preparedArtifactUrl } from '@fontsource-utils/formats/prepared-artifacts';
+import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import { z } from 'zod';
 
 import { registryUrl } from './download.ts';

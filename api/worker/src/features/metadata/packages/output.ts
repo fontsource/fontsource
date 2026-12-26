@@ -1,15 +1,15 @@
-import { sha256 } from '@fontsource-utils/registry/content';
+import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	matchesOutput,
 	PackageMetadataSchema,
-} from '@fontsource-utils/registry/package-metadata';
-import { PackageOutputSchema } from '@fontsource-utils/registry/package-output';
+} from '@fontsource-utils/formats/package-metadata';
+import { PackageOutputSchema } from '@fontsource-utils/formats/package-output';
 import {
 	packageViewKey,
 	preparedArtifactPrefix,
-} from '@fontsource-utils/registry/prepared-artifacts';
-import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
-import { Sha256Schema } from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/prepared-artifacts';
+import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
+import { Sha256Schema } from '@fontsource-utils/formats/views';
 import type { Context } from 'hono';
 import { z } from 'zod';
 

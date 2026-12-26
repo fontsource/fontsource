@@ -10,14 +10,14 @@ import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
 import { registryRevision } from '../artifact-catalog.ts';
-import { sha256 } from '../content.ts';
-import { RevisionSchema } from '../formats/registry.ts';
+import { sha256 } from '@fontsource-utils/formats/content';
+import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import {
 	IdSchema,
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
 	StoredSubsetSchema,
-} from '../formats/views.ts';
+} from '@fontsource-utils/formats/views';
 import { automaticSubsets } from './family.ts';
 
 type Subset = ReturnType<typeof StoredSubsetSchema.parse>;

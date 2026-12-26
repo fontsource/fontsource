@@ -1,9 +1,9 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
-import { compareStrings } from './content.ts';
+import { compareStrings } from '@fontsource-utils/formats/content';
 
-export { compareStrings, sha256 } from './content.ts';
+export { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 
 const sortJsonKeys = (value: unknown): unknown => {
 	if (Array.isArray(value)) {

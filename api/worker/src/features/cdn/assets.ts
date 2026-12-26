@@ -1,4 +1,4 @@
-import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { HTTPException } from 'hono/http-exception';
 

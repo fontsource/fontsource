@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import timers from 'node:timers/promises';
 
+import { compareStrings } from '@fontsource-utils/formats/content';
 import { json } from '@fontsource-utils/packager';
 import { forEachConcurrent } from '@fontsource-utils/packager/storage';
-import { compareStrings } from '@fontsource-utils/registry/content';
 import { npmCooldown, npmOrigin } from '@fontsource-utils/registry-client';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';

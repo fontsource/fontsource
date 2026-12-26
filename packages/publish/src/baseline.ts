@@ -1,15 +1,15 @@
 import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
-import { digest, json, packageName } from '@fontsource-utils/packager';
-import { exists, readJson } from '@fontsource-utils/packager/storage';
-import { compareStrings } from '@fontsource-utils/registry/content';
+import { compareStrings } from '@fontsource-utils/formats/content';
 import {
 	hasPackageManifest,
 	type PublishedPackages,
 	PublishedPackagesSchema,
-} from '@fontsource-utils/registry/published-packages';
-import { Sha256Schema } from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/published-packages';
+import { Sha256Schema } from '@fontsource-utils/formats/views';
+import { digest, json, packageName } from '@fontsource-utils/packager';
+import { exists, readJson } from '@fontsource-utils/packager/storage';
 import { z } from 'zod';
 
 type Kind = keyof PublishedPackages[string];

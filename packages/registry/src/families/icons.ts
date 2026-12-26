@@ -1,8 +1,10 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
-
-import { compareStrings } from '../content.ts';
-import { type Family, familyIconsSchema } from './schema.ts';
+import { compareStrings } from '@fontsource-utils/formats/content';
+import {
+	type Family,
+	familyIconsSchema,
+} from '@fontsource-utils/formats/family';
 
 export function parseIcons(
 	path: string,

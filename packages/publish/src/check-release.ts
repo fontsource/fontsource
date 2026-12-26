@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 
+import { Sha256Schema } from '@fontsource-utils/formats/views';
 import { readJson } from '@fontsource-utils/packager/storage';
 import { liveRevision } from '@fontsource-utils/registry/catalog';
-import { Sha256Schema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
 
 import { loadBaseline } from './baseline.ts';

@@ -245,6 +245,9 @@ importers:
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@fontsource-utils/formats':
+        specifier: workspace:*
+        version: link:../packages/formats
       '@fontsource/ibm-plex-sans':
         specifier: 5.3.1
         version: 5.3.1
@@ -349,6 +352,9 @@ importers:
       '@fontsource-utils/font-fixtures':
         specifier: workspace:*
         version: link:../font-fixtures
+      '@fontsource-utils/formats':
+        specifier: workspace:*
+        version: link:../formats
       '@fontsource-utils/packager':
         specifier: workspace:*
         version: link:../packager
@@ -420,6 +426,25 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  packages/formats:
+    dependencies:
+      '@ayuhito/unicode-set':
+        specifier: 'catalog:'
+        version: 0.1.0
+      compare-versions:
+        specifier: ^6.1.1
+        version: 6.1.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: catalog:node26
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   packages/packager:
     dependencies:
       '@fontsource-utils/api':
@@ -428,6 +453,9 @@ importers:
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core
+      '@fontsource-utils/formats':
+        specifier: workspace:*
+        version: link:../formats
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
@@ -447,6 +475,9 @@ importers:
 
   packages/publish:
     dependencies:
+      '@fontsource-utils/formats':
+        specifier: workspace:*
+        version: link:../formats
       '@fontsource-utils/packager':
         specifier: workspace:*
         version: link:../packager
@@ -502,6 +533,9 @@ importers:
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core
+      '@fontsource-utils/formats':
+        specifier: workspace:*
+        version: link:../formats
       '@fontsource-utils/registry-client':
         specifier: workspace:*
         version: link:../registry-client
@@ -511,9 +545,6 @@ importers:
       algoliasearch:
         specifier: ^5.68.0
         version: 5.68.0
-      compare-versions:
-        specifier: ^6.1.1
-        version: 6.1.1
       csv-parse:
         specifier: ^7.0.3
         version: 7.0.3
@@ -733,9 +764,9 @@ importers:
       '@fontsource-utils/font-fixtures':
         specifier: workspace:*
         version: link:../packages/font-fixtures
-      '@fontsource-utils/registry':
+      '@fontsource-utils/formats':
         specifier: workspace:*
-        version: link:../packages/registry
+        version: link:../packages/formats
       '@fontsource-utils/telemetry':
         specifier: workspace:*
         version: link:../packages/telemetry

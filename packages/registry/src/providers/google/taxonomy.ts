@@ -1,7 +1,7 @@
+import { compareStrings } from '@fontsource-utils/formats/content';
+import type { Family, Taxonomy } from '@fontsource-utils/formats/family';
 import { parse } from 'csv-parse/sync';
 
-import { compareStrings } from '../../content.ts';
-import type { Family, Taxonomy } from '../../families/schema.ts';
 import type { GitSnapshot } from '../../git.ts';
 import type { GoogleFamily } from './metadata.ts';
 

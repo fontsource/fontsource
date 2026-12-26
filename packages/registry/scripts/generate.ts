@@ -1,6 +1,6 @@
+import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { z } from 'zod';
 
-import { RevisionSchema } from '../src/formats/registry.ts';
 import { generateRegistry } from '../src/generate.ts';
 
 // Replay the four exact upstreams.json pins, never the current branches.

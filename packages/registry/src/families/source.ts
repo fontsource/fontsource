@@ -1,8 +1,7 @@
 import type { FontContext } from '@fontsource-utils/core';
 import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
-
-import { sha256 } from '../content.ts';
-import type { FamilySource } from './schema.ts';
+import { sha256 } from '@fontsource-utils/formats/content';
+import type { FamilySource } from '@fontsource-utils/formats/family';
 
 export async function inspectSource(
 	ctx: FontContext,

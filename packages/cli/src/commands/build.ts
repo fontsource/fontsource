@@ -1,9 +1,9 @@
+import { IdSchema } from '@fontsource-utils/formats/views';
 import {
 	downloadPackages,
 	registryUrl,
 } from '@fontsource-utils/packager/download';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
-import { IdSchema } from '@fontsource-utils/registry/views';
 import { z } from 'zod';
 
 export interface BuildOptions {

@@ -1,17 +1,17 @@
 import * as css from '@ayuhito/unicode-set/css';
 import type { FontContext } from '@fontsource-utils/core';
-
-import { compareStrings } from '../content.ts';
-import { assertSampleCoverage, sampleCodepoints } from './coverage.ts';
-import { resolveDistributionSources } from './distribution.ts';
-import { parseIcons } from './icons.ts';
+import { compareStrings } from '@fontsource-utils/formats/content';
 import {
 	type Family,
 	familyDistributionSchema,
 	familySchema,
 	type SourceFamily,
 	sourceFamilySchema,
-} from './schema.ts';
+} from '@fontsource-utils/formats/family';
+
+import { assertSampleCoverage, sampleCodepoints } from './coverage.ts';
+import { resolveDistributionSources } from './distribution.ts';
+import { parseIcons } from './icons.ts';
 import { inspectSource } from './source.ts';
 import { sourceVariants } from './variants.ts';
 

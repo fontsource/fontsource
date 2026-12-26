@@ -1,13 +1,13 @@
 import { join } from 'node:path';
 
 import type { UnicodeSet } from '@ayuhito/unicode-set';
-
-import { automaticScripts, languageScript } from './build/family.ts';
-import { registryData } from './data.ts';
 import {
 	languageCatalogSchema,
 	subsetDefinitionSchema,
-} from './families/schema.ts';
+} from '@fontsource-utils/formats/family';
+
+import { automaticScripts, languageScript } from './build/family.ts';
+import { registryData } from './data.ts';
 import { languageRequirements } from './languages.ts';
 import { readJson } from './shared.ts';
 

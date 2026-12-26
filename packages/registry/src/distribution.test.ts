@@ -1,7 +1,10 @@
+import type {
+	Family,
+	FamilyDistribution,
+} from '@fontsource-utils/formats/family';
 import { describe, expect, it } from 'vitest';
 
 import { resolveDistributionSources } from './families/distribution.ts';
-import type { Family, FamilyDistribution } from './families/schema.ts';
 
 const sourceCapabilities = {
 	glyphs: 1,

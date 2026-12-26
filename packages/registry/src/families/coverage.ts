@@ -1,7 +1,6 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as hex from '@ayuhito/unicode-set/hex';
-
-import type { Family } from './schema.ts';
+import type { Family } from '@fontsource-utils/formats/family';
 
 const surrogates = UnicodeSet.range(0xd800, 0xdfff);
 

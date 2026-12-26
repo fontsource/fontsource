@@ -3,7 +3,7 @@ import {
 	PreparedArtifactParamsSchema,
 	PreparedArtifactPathSchema,
 	PreparedArtifactSchema,
-} from '@fontsource-utils/registry/prepared-artifacts';
+} from '@fontsource-utils/formats/prepared-artifacts';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';

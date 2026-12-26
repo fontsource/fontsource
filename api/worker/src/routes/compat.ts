@@ -1,5 +1,5 @@
-import { PackageVersionSchema } from '@fontsource-utils/registry/published-packages';
-import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
+import { PackageVersionSchema } from '@fontsource-utils/formats/published-packages';
+import { RegistryIdParamSchema } from '@fontsource-utils/formats/registry';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
