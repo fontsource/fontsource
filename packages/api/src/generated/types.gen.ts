@@ -357,7 +357,7 @@ export type GetFontError = GetFontErrors[keyof GetFontErrors];
 
 export type GetFontResponses = {
     /**
-     * Font metadata, available variants and Unicode ranges
+     * Font metadata and Unicode ranges
      */
     200: {
         /**
@@ -423,7 +423,7 @@ export type GetFontResponses = {
             [key: string]: string;
         };
         /**
-         * Available static V5 files, keyed by weight, style and subset. An empty object means no compatible files are available.
+         * Static file links, when available. Use the package manifest for the files included in a specific release.
          */
         variants: {
             [key: string]: {

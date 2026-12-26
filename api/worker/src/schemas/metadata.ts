@@ -78,7 +78,7 @@ export const FontDetailSchema = FontListItemSchema.extend({
 		.record(z.string(), z.string())
 		.describe('CSS Unicode ranges keyed by subset.'),
 	variants: FontVariantsSchema.describe(
-		'Available static V5 files, keyed by weight, style and subset. An empty object means no compatible files are available.',
+		'Static file links, when available. Use the package manifest for the files included in a specific release.',
 	),
 }).meta({
 	examples: [
@@ -86,22 +86,8 @@ export const FontDetailSchema = FontListItemSchema.extend({
 			...fontExample,
 			version: 'v12',
 			source: 'https://fonts.google.com/specimen/Abel',
-			npmVersion: '5.0.0',
 			unicodeRange: { latin: 'U+0000-00FF' },
-			variants: {
-				'400': {
-					normal: {
-						latin: {
-							url: {
-								woff2:
-									'https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff2',
-								woff: 'https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff',
-								ttf: 'https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.ttf',
-							},
-						},
-					},
-				},
-			},
+			variants: {},
 		},
 	],
 });

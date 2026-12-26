@@ -16,7 +16,7 @@ import { cacheHeaders } from '@/utils/cache';
 import { docsClient } from '@/utils/docs/collection';
 import type { Breadcrumb, Pager as PagerData } from '@/utils/docs/navigation';
 import { getBreadcrumbs, getPager } from '@/utils/docs/navigation';
-import { apiGuideRedirects, source } from '@/utils/docs/source.server';
+import { docsRedirects, source } from '@/utils/docs/source.server';
 import { mdxComponents } from '@/utils/mdx/getMdxComponent';
 import { ogMeta } from '@/utils/meta';
 
@@ -67,7 +67,7 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 	}
 
 	const permanentRedirectTo =
-		apiGuideRedirects.get(route) ?? permanentRedirects[route];
+		docsRedirects.get(route) ?? permanentRedirects[route];
 	if (permanentRedirectTo) {
 		return redirect(permanentRedirectTo, {
 			status: 301,

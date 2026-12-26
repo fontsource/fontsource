@@ -97,7 +97,7 @@
         ],
         "operationId": "getPackageOutput",
         "summary": "Get a Package Manifest",
-        "description": "Returns the metadata and manifest for an exact V6 package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.",
+        "description": "Returns the metadata and manifest for an exact package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.",
         "parameters": [
           {
             "schema": {
@@ -920,7 +920,7 @@
         ],
         "operationId": "getFont",
         "summary": "Get a Font by ID",
-        "description": "Returns metadata for a font family and links to its static V5 files. Use `variants[weight][style][subset]` to check whether a file exists. For example, Cardo has a 400 italic face and a 700 normal face, but no 700 italic face. For V6 files, use the package manifest.",
+        "description": "Returns family metadata, including weights, styles and Unicode ranges. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.",
         "parameters": [
           {
             "schema": {
@@ -939,7 +939,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Font metadata, available variants and Unicode ranges",
+            "description": "Font metadata and Unicode ranges",
             "content": {
               "application/json": {
                 "schema": {
@@ -1071,7 +1071,7 @@
                           }
                         }
                       },
-                      "description": "Available static V5 files, keyed by weight, style and subset. An empty object means no compatible files are available."
+                      "description": "Static file links, when available. Use the package manifest for the files included in a specific release."
                     }
                   },
                   "required": [
@@ -1112,23 +1112,10 @@
                       "type": "google",
                       "version": "v12",
                       "source": "https://fonts.google.com/specimen/Abel",
-                      "npmVersion": "5.0.0",
                       "unicodeRange": {
                         "latin": "U+0000-00FF"
                       },
-                      "variants": {
-                        "400": {
-                          "normal": {
-                            "latin": {
-                              "url": {
-                                "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff2",
-                                "woff": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff",
-                                "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.ttf"
-                              }
-                            }
-                          }
-                        }
-                      }
+                      "variants": {}
                     }
                   ]
                 }
@@ -6377,7 +6364,7 @@
               "minLength": 1,
               "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\"",
               "examples": [
-                "cardo@5"
+                "cardo@latest"
               ]
             },
             "required": true,
@@ -6526,7 +6513,7 @@
               "minLength": 1,
               "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\"",
               "examples": [
-                "cardo@5"
+                "cardo@latest"
               ]
             },
             "required": true,

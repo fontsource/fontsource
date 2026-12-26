@@ -19,8 +19,13 @@ export const endpoints = Object.fromEntries(
 	}),
 );
 
-// Keep bookmarks and Markdown links to the former endpoint guides working.
-export const apiGuideRedirects = new Map([
+// Keep bookmarks and Markdown links to retired documentation pages working.
+export const docsRedirects = new Map([
+	['getting-started/migrate-v5', '/docs/getting-started/migrate-v6'],
+	[
+		'api/reference/legacyFontFileRedirect',
+		'/docs/api/reference/getBinaryAsset',
+	],
 	['api/fonts', '/docs/api/reference/listFonts'],
 	['api/fontlist', '/docs/api/reference/listFontValues'],
 	['api/variable', '/docs/api/reference/getVariableFont'],

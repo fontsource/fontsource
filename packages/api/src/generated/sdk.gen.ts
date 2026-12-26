@@ -32,7 +32,7 @@ export const listPublishedPackages = <ThrowOnError extends boolean = true>(optio
 /**
  * Get a Package Manifest
  *
- * Returns the metadata and manifest for an exact V6 package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.
+ * Returns the metadata and manifest for an exact package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.
  */
 export const getPackageOutput = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -129,7 +129,7 @@ export const listFonts = <ThrowOnError extends boolean = true>(parameters?: {
 /**
  * Get a Font by ID
  *
- * Returns metadata for a font family and links to its static V5 files. Use `variants[weight][style][subset]` to check whether a file exists. For example, Cardo has a 400 italic face and a 700 normal face, but no 700 italic face. For V6 files, use the package manifest.
+ * Returns family metadata, including weights, styles and Unicode ranges. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.
  */
 export const getFont = <ThrowOnError extends boolean = true>(parameters: {
     id: string;

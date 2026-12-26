@@ -36,7 +36,7 @@ export class GetPackageOutputRoute extends OpenAPIRoute {
 		operationId: 'getPackageOutput',
 		summary: 'Get a Package Manifest',
 		description:
-			'Returns the metadata and manifest for an exact V6 package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.',
+			'Returns the metadata and manifest for an exact package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.',
 		request: {
 			params: FamilyParamSchema.extend({
 				kind: PackageKindSchema,

@@ -21,7 +21,6 @@
 		"faces-mixin",
 		"generator-mixin",
 		"---Migration---",
-		"migrate-v6",
-		"migrate-v5"
+		"migrate-v6"
 	]
 }

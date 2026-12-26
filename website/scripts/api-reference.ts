@@ -53,7 +53,6 @@ const sections: Record<string, string[]> = {
 		'getPreparedArtifactFile',
 		'getPreparedArtifactFont',
 	],
-	Compatibility: ['legacyFontFileRedirect'],
 };
 
 // Generate before React Router discovers prerender paths. Ordinary MDX keeps the
@@ -77,6 +76,10 @@ export function generateReference(directory: string) {
 	for (const [path, methods] of Object.entries(spec.paths)) {
 		for (const [method, operation] of Object.entries(methods)) {
 			const { operationId, summary, description } = operation;
+			// Retain the redirect in the SDK for existing clients, not in new integrations.
+			if (operationId === 'legacyFontFileRedirect') {
+				continue;
+			}
 			const endpoint = `${method.toUpperCase()} ${path}`;
 			links.set(
 				operationId,

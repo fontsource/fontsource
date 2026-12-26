@@ -26,7 +26,7 @@ export const TagFileParamSchema = z.object({
 		.string()
 		.min(1)
 		.describe('Font tag in the format "{id}@{version}" or "{id}:vf@{version}"')
-		.meta({ examples: ['cardo@5'] }),
+		.meta({ examples: ['cardo@latest'] }),
 	file: z
 		.string()
 		.min(1)

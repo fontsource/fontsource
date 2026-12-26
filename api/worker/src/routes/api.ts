@@ -107,7 +107,7 @@ export class GetFontRoute extends OpenAPIRoute {
 		operationId: 'getFont',
 		summary: 'Get a Font by ID',
 		description:
-			'Returns metadata for a font family and links to its static V5 files. Use `variants[weight][style][subset]` to check whether a file exists. For example, Cardo has a 400 italic face and a 700 normal face, but no 700 italic face. For V6 files, use the package manifest.',
+			'Returns family metadata, including weights, styles and Unicode ranges. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.',
 		request: {
 			params: IdParamSchema.extend({
 				id: IdParamSchema.shape.id.meta({ examples: ['abel'] }),
@@ -115,7 +115,7 @@ export class GetFontRoute extends OpenAPIRoute {
 		},
 		responses: {
 			'200': {
-				description: 'Font metadata, available variants and Unicode ranges',
+				description: 'Font metadata and Unicode ranges',
 				...contentJson(FontDetailSchema),
 			},
 			'404': {
