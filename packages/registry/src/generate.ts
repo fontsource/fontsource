@@ -12,14 +12,14 @@ import {
 	taxonomySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
+import { selectPreviewSubset } from '@fontsource-utils/providers/distribution';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { listFamilyKeys, registryData } from './data.ts';
-import { selectPreviewSubset } from './families/distribution.ts';
 import { validateRegistry } from './families/validator.ts';
 import { openGitSnapshot } from './git.ts';
 import { generateFontFiles } from './providers/font-files.ts';
-import { generateGoogle } from './providers/google/sync.ts';
+import { generateGoogle } from './providers/google.ts';
 import { readEmojiDefinitions } from './providers/google-emoji.ts';
 import { generateGoogleIcons } from './providers/google-icons.ts';
 import { generateNam } from './providers/nam.ts';

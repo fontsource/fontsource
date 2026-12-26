@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseGoogleFamily } from './providers/google/metadata.ts';
+import { parseGoogleFamily } from './metadata.ts';
 
 const ABEL_METADATA = `
 name: "Abel"

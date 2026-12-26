@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
 
+import type { GitSnapshot } from '@fontsource-utils/providers/candidate';
+
 import { compareStrings } from './shared.ts';
 
 const MAX_GIT_OUTPUT = 512 * 1024 * 1024;
@@ -29,13 +31,6 @@ export const assertGitPathClean = (repository: string, path: string): void => {
 		throw new Error(`${path} must match HEAD before it can be archived`);
 	}
 };
-
-export interface GitSnapshot {
-	revision: string;
-	paths: readonly string[];
-	read: (path: string) => Buffer;
-	lastChanged: (path: string) => { revision: string; date: string };
-}
 
 /** Open one immutable Git tree with the history required for provenance. */
 export const openGitSnapshot = (

@@ -1,6 +1,5 @@
 import type { LanguageCatalog } from '@fontsource-utils/formats/family';
-
-import type { GoogleRawSampleText } from './providers/google/metadata.ts';
+import type { GoogleRawSampleText } from '@fontsource-utils/providers/google/metadata';
 
 // Offline sources only. These strings are for display, never orthography matching.
 export function googleParagraph(text: GoogleRawSampleText) {

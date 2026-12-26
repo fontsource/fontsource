@@ -7,6 +7,7 @@ on:
       - 'registry/data/**'
       - 'packages/core/**'
       - 'packages/formats/**'
+      - 'packages/providers/**'
       - 'packages/registry-client/**'
       - 'packages/registry/**'
       - 'packages/packager/src/**'

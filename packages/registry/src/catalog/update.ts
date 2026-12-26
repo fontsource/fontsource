@@ -21,6 +21,7 @@ const inputs = [
 	'registry/data',
 	'packages/core',
 	'packages/formats',
+	'packages/providers',
 	'packages/registry-client',
 	'packages/registry',
 	':(exclude,glob)packages/*/*.md',

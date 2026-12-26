@@ -1,31 +1,23 @@
-import { rm, writeFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename } from 'node:path';
 
-import { type FontContext, withFontContext } from '@fontsource-utils/core';
+import type { FontContext } from '@fontsource-utils/core';
+import { compareStrings } from '@fontsource-utils/formats/content';
 import {
 	type Family,
 	familySchema,
 	type LanguageCatalog,
 	type Taxonomy,
 } from '@fontsource-utils/formats/family';
-import { logger } from '@fontsource-utils/telemetry/logger';
 import TurndownService from 'turndown';
 
-import { inspectSource } from '../../families/source.ts';
 import {
-	deprecateMissing,
-	syncDistribution,
-	writeFamilyRecord,
-} from '../../families/sync.ts';
-import type { GitSnapshot } from '../../git.ts';
-import { createLanguageMatcher } from '../../languages.ts';
-import {
-	compareStrings,
+	type FamilyCandidate,
+	type FamilyInput,
+	type GitSnapshot,
 	normalizeText,
-	pathExists,
-	readJsonIfExists,
-	writeJson,
-} from '../../shared.ts';
+} from '../candidate.ts';
+import { createLanguageMatcher } from '../languages.ts';
+import { inspectSource } from '../source.ts';
 import { googleCharacters } from './characters.ts';
 import {
 	type GoogleFamilyDirectory,
@@ -56,11 +48,6 @@ const LICENSES: Record<
 		filenames: ['UFL.txt', 'LICENCE.txt'],
 	},
 };
-
-const DOCUMENTS = [
-	['DESCRIPTION.en_us.html', 'description.en-US.md'],
-	['article/ARTICLE.en_us.html', 'article.en-US.md'],
-] as const;
 
 const turndown = new TurndownService({
 	bulletListMarker: '-',
@@ -154,19 +141,17 @@ interface SyncWarnings {
 	subsets: string[];
 }
 
-const writeFamily = async (
+const readFamily = async (
 	snapshot: GitSnapshot,
 	id: string,
 	source: GoogleFamilyDirectory,
-	root: string,
 	ctx: FontContext,
 	tags: readonly string[],
 	languageCatalog: LanguageCatalog,
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
-	isNew: boolean,
 	definitions: ReadonlySet<string>,
 	warnings: SyncWarnings,
-): Promise<boolean> => {
+): Promise<FamilyCandidate> => {
 	const { directory, family: google, files } = source;
 	const license = LICENSES[google.license];
 	if (!license) {
@@ -225,77 +210,36 @@ const writeFamily = async (
 		project: google.project,
 		sources,
 	});
-	const output = join(root, 'families', 'google', id);
-	// Check a provider takeover against the last accepted Fontsource record
-	// before creating a second directory for the same public id.
-	const previous = join(root, 'families', 'fontsource', id);
-	const migrating = isNew && (await pathExists(join(previous, 'family.json')));
-	const outputFamilyPath = join(output, 'family.json');
-	const outputLicensePath = join(output, 'license.txt');
-	if (!licensePath) {
-		if (!(await pathExists(outputLicensePath))) {
-			throw new Error(
-				`${id} has no license file in google/fonts or reviewed registry fallback`,
-			);
-		}
-		const previousFamily = familySchema.parse(
-			await readJsonIfExists(outputFamilyPath),
-		);
-		if (previousFamily.license.id !== license.id) {
-			throw new Error(
-				`${id} license changed from ${previousFamily.license.id} to ${license.id}; review its fallback`,
-			);
-		}
+	function document(name: string) {
+		const path = `${directory}/${name}`;
+		return files.has(path)
+			? htmlToMarkdown(snapshot.read(path).toString('utf8'))
+			: undefined;
 	}
-	const distribution = await syncDistribution(
-		migrating ? previous : output,
+	return {
 		id,
 		family,
-		{
-			selectCharacters: (characters) =>
-				googleCharacters(
-					id,
-					google.subsets,
-					definitions,
-					characters,
-					warnings.subsets,
-				),
-			onHold: (message) => warnings.variants.push(message),
-		},
-	);
-	if (!distribution) {
-		return false;
-	}
-	await writeFamilyRecord(output, family, distribution);
-	if (licensePath) {
-		await writeFile(
-			outputLicensePath,
-			normalizeText(snapshot.read(licensePath).toString('utf8')),
-		);
-	}
-
-	for (const [sourcePath, outputName] of DOCUMENTS) {
-		const path = `${directory}/${sourcePath}`;
-		if (files.has(path)) {
-			await writeFile(
-				join(output, outputName),
-				htmlToMarkdown(snapshot.read(path).toString('utf8')),
-			);
-		} else {
-			await rm(join(output, outputName), { force: true });
-		}
-	}
-	return true;
+		license: licensePath
+			? normalizeText(snapshot.read(licensePath).toString('utf8'))
+			: undefined,
+		description: document('DESCRIPTION.en_us.html'),
+		article: document('article/ARTICLE.en_us.html'),
+		selectCharacters: (characters) =>
+			googleCharacters(
+				id,
+				google.subsets,
+				definitions,
+				characters,
+				warnings.subsets,
+			),
+	};
 };
 
-export const generateGoogle = async (
+export function readGoogle(
 	snapshot: GitSnapshot,
-	root: string,
-	previousFamilyIds: readonly string[],
 	taxonomy: Taxonomy,
 	definitions: ReadonlySet<string>,
-	onWarning?: (report: string) => Promise<void>,
-) => {
+) {
 	const families = readGoogleFamilies(snapshot);
 	const tagsByFamily = readGoogleTags(snapshot, taxonomy);
 	const languageCatalog = readGoogleLanguages(snapshot);
@@ -308,76 +252,32 @@ export const generateGoogle = async (
 	const unknownLanguages = [...referencedLanguages]
 		.filter((language) => !languageCatalog[language])
 		.toSorted(compareStrings);
-	if (unknownLanguages.length > 0) {
-		logger.warn('Ignoring stale Google language references', {
-			operation: 'registry.sync',
-			languages: unknownLanguages.join(', '),
-		});
-	}
-	await writeJson(join(root, 'languages.json'), languageCatalog);
 
-	const warnings: SyncWarnings = { variants: [], subsets: [] };
-	const familyIds = new Set(previousFamilyIds);
-	const heldMigrations: string[] = [];
 	const matchLanguages = createLanguageMatcher(languageCatalog);
-	const sortedFamilies = Array.from(families).toSorted(([left], [right]) =>
+	const warnings: SyncWarnings = { variants: [], subsets: [] };
+	const entries = Array.from(families).toSorted(([left], [right]) =>
 		compareStrings(left, right),
 	);
-
-	await withFontContext(async (ctx) => {
-		for (const [index, [id, family]] of sortedFamilies.entries()) {
-			const isNew = !familyIds.has(id);
-			const accepted = await writeFamily(
-				snapshot,
-				id,
-				family,
-				root,
-				ctx,
-				tagsByFamily.get(family.family.name) ?? [],
-				languageCatalog,
-				matchLanguages,
-				isNew,
-				definitions,
-				warnings,
-			);
-			if (accepted) {
-				familyIds.add(id);
-			} else if (isNew) {
-				heldMigrations.push(id);
-			}
-			const processed = index + 1;
-			if (processed % 100 === 0) {
-				logger.info('Processed Google font families', {
-					operation: 'registry.sync',
-					provider: 'google',
-					processed,
-					total: sortedFamilies.length,
-				});
-			}
-		}
-	});
-
-	for (const [title, messages] of [
-		['Google distribution reconciliation', warnings.variants],
-		['Google subset reconciliation', warnings.subsets],
-	] as const) {
-		if (!messages.length) {
-			continue;
-		}
-		const report = `${title}:\n${messages.map((message) => `- ${message}`).join('\n')}\n\n`;
-		logger.warn(title, {
-			operation: 'registry.reconcile',
-			count: messages.length,
-			details: onWarning ? undefined : messages.join('\n'),
-		});
-		await onWarning?.(report);
-	}
-
-	await deprecateMissing(root, 'google', previousFamilyIds, families);
-	await writeJson(join(root, 'axes.json'), readGoogleAxes(snapshot));
 	return {
-		ids: Array.from(familyIds).toSorted(compareStrings),
-		heldMigrations,
+		languageCatalog,
 		matchLanguages,
+		unknownLanguages,
+		warnings,
+		axes: readGoogleAxes(snapshot),
+		families: entries.map<FamilyInput>(([id, family]) => ({
+			id,
+			inspect: (ctx: FontContext) =>
+				readFamily(
+					snapshot,
+					id,
+					family,
+					ctx,
+					tagsByFamily.get(family.family.name) ?? [],
+					languageCatalog,
+					matchLanguages,
+					definitions,
+					warnings,
+				),
+		})),
 	};
-};
+}
