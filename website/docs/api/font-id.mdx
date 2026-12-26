@@ -1,80 +1,76 @@
 ---
-title: Font ID
-description: Retrieve metadata for a specific Fontsource font family by its ID.
+title: Finding Font Files
+description: Check which weights, styles and subsets a family provides before requesting a file.
 ---
 
-# Font ID
+# Finding Font Files
 
-The Font ID endpoint allows you to retrieve detailed information about a specific font supported by Fontsource.
+[Search for a family](/docs/api/reference/listFonts) to get its font ID. A family can match both `weights=700` and `styles=italic` without providing a bold italic file. Check the available files before you build a URL.
 
-## HTTP Request
+For V6, use the [package manifest](#v6-packages). For older static packages, use the `variants` returned by [Get a Font by ID](/docs/api/reference/getFont). The `v1` in the API URL is unrelated to the package version.
 
-- `GET https://api.fontsource.org/v1/fonts/{id}`
+## V5 Packages
 
-## Response
+The `variants` object lists files by weight, style and subset.
 
-The API response for the Font ID endpoint is a JSON object that provides comprehensive details about the font.
+For example, [Cardo](https://api.fontsource.org/v1/fonts/cardo) includes the following Latin variants:
 
-### Attributes:
+| Weight | Normal | Italic |
+| --- | --- | --- |
+| 400 | Available | Available |
+| 700 | Available | Not available |
 
-Returns an object with:
+Requesting `latin-700-italic.woff2` would return `404`. Check the variant before requesting a file and use the versioned URL returned by the API.
 
-| Attribute    | Type                         | Description          |
-| ------------ | ---------------------------- | -------------------- |
-| id           | string                       | The font ID          |
-| family       | string                       | The font family      |
-| subsets      | string[]                     | Language subsets     |
-| weights      | number[]                     | Font weights         |
-| styles       | string[]                     | Font styles          |
-| unicodeRange | Record&lt;string, string&gt; | Unicode range        |
-| defSubset    | string                       | Default subset       |
-| variable     | boolean                      | Is the font variable |
-| lastModified | string                       | Last modified date   |
-| category     | string                       | Font category        |
-| version      | string                       | Font version         |
-| type         | string                       | Font type            |
-| variants     | Record&lt;string, object&gt; | File variants        |
+```js
+const response = await fetch('https://api.fontsource.org/v1/fonts/cardo');
+if (!response.ok) throw new Error('Cardo: ' + response.status);
+const { variants } = await response.json();
 
-<br />
+const italic = variants['400']?.italic?.latin?.url.woff2;
+const bold = variants['700']?.normal?.latin?.url.woff2;
+const boldItalic = variants['700']?.italic?.latin?.url.woff2; // undefined
+```
 
-`variants` lists real static v5 files by `weight`, `style`, then `subset`. The weight, style and subset lists are filters, not all possible combinations. A family with no static v5 package has an empty `variants` map. Each listed variant has both WOFF2 and WOFF files.
+If a lookup returns `undefined`, skip the request or explicitly choose another face. A family without a compatible static V5 package has an empty `variants` map.
 
-For v6, get the promoted versions from `GET /v1/packages`. Read `GET /v1/packages/{id}/{kind}/{version}` for the exact package summary and manifest. Each `manifest.entrypoints` value is an ordered list of indices into `manifest.faces`. Use the filenames in each face’s `sources` rather than deriving filenames from the summary.
+## V6 Packages
 
-### Response example:
+1. Look up the family in [List Published Packages](/docs/api/reference/listPublishedPackages). Choose `static` or `variable`. If the key is missing, there's no promoted package of that kind.
+2. Request the [package manifest](/docs/api/reference/getPackageOutput) for that exact version. If you're inspecting an installed package, use its installed version instead.
+3. Read `manifest.faces` for the available combinations. For a particular stylesheet, follow the indices in `manifest.entrypoints` in order. Each index selects a face, and each face lists its own source filenames and formats.
 
-```json
-{
-  "id": "abel",
-  "family": "Abel",
-  "subsets": ["latin"],
-  "weights": [400],
-  "styles": ["normal"],
-  "unicodeRange": {
-    "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
-  },
-  "defSubset": "latin",
-  "variable": false,
-  "lastModified": "2020-09-10",
-  "category": "sans-serif",
-  "version": "v12",
-  "type": "google",
-  "variants": {
-    "400": {
-      "normal": {
-        "latin": {
-          "url": {
-            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff2",
-            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff",
-            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.ttf"
-          }
-        }
-      }
-    }
+This example prints the files used by Cardo's default static stylesheet:
+
+```js
+const api = 'https://api.fontsource.org';
+
+async function read(path) {
+  const response = await fetch(api + path);
+  if (!response.ok) throw new Error(path + ': ' + response.status);
+  return response.json();
+}
+
+const packages = await read('/v1/packages');
+const version = packages.cardo?.static;
+if (!version) throw new Error('No promoted static package for Cardo');
+
+const { manifest } = await read('/v1/packages/cardo/static/' + version);
+for (const index of manifest.entrypoints['index.css']) {
+  const face = manifest.faces[index];
+  for (const source of face.sources) {
+    // The CDN tag already contains the family ID.
+    const file = source.filename.replace(/^cardo-/, '');
+    const url = api + '/fonts/cardo@' + version + '/' + file;
+    console.log(face.weight, face.style, face.subset, url);
   }
 }
 ```
-### Example:
 
-- `GET https://api.fontsource.org/v1/fonts/abel`
-- `GET https://api.fontsource.org/v1/fonts/open-sans`
+## CSS and Font Files
+
+Use the same package tag for the [stylesheet](/docs/api/reference/getCssFile) and its [font files](/docs/api/reference/getBinaryAsset). For example, `cardo@latest` follows the current static release. For reproducible builds, replace `latest` with an [exact version](/docs/api/reference/getFontVersions).
+
+For a variable package, choose `variable` in the package lookup and add `:vf` to the family ID, as in `inter:vf@latest`. A face can cover a range of weights.
+
+To download a whole family instead of individual files, [request a ZIP archive](/docs/api/reference/downloadFont).

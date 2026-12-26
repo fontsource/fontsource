@@ -62,3 +62,26 @@ export const Loading: Story = { args: { loading: true } };
 export const NoMatches: Story = { args: { query: 'unlisted' } };
 export const Failed: Story = { args: { searchFailed: true } };
 export const Results: Story = {};
+export const ApiResults: Story = {
+	args: {
+		query: 'packages',
+		results: [
+			{
+				id: 'published',
+				type: 'page',
+				method: 'GET',
+				url: '/docs/api/reference/listPublishedPackages',
+				content: 'List Published <mark>Packages</mark>',
+				breadcrumbs: ['API', 'API Reference'],
+			},
+			{
+				id: 'resolve',
+				type: 'page',
+				method: 'POST',
+				url: '/docs/api/reference/resolveFontPackages',
+				content: 'Resolve Font <mark>Packages</mark>',
+				breadcrumbs: ['API', 'API Reference'],
+			},
+		],
+	},
+};

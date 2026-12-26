@@ -1,0 +1,57 @@
+.badge,
+:global(.api-operation .not-prose:has(> .font-mono + button[aria-haspopup='dialog']) > span.font-mono) {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	min-width: 2.625rem;
+	padding: 0.1875rem 0.375rem;
+	border-radius: 4px;
+	font: 700 0.6875rem/1.25 'Source Code Pro', monospace;
+	letter-spacing: 0.025em;
+	color: var(--method-ink, light-dark(#086545, #78dfbc));
+	background: var(--method-surface, light-dark(#e1f6ed, #143c37));
+}
+
+.badge[data-method='POST'],
+:global(.api-operation[data-method='POST']) {
+	--method-ink: light-dark(#174da6, #a3caff);
+	--method-surface: light-dark(#e5efff, #1c355c);
+}
+
+.endpoint {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 3px 12px;
+	padding: 12px 8px;
+	border-bottom: 1px solid var(--fs-line);
+	color: var(--fs-ink);
+	font-weight: 600;
+	text-decoration: none;
+
+	code {
+		grid-column: 2;
+		color: var(--fs-muted);
+		font-size: 0.8125rem;
+		font-weight: 400;
+		overflow-wrap: anywhere;
+	}
+
+	@media (--gt-md) {
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 52%);
+
+		code {
+			grid-column: 3;
+			text-align: right;
+		}
+	}
+
+	&:hover, &:focus-visible {
+		color: var(--fs-action);
+		background: var(--fs-selection);
+	}
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+	}
+}

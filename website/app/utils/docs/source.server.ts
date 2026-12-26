@@ -9,6 +9,27 @@ export const source = loader({
 	source: docs.toFumadocsSource(),
 });
 
+export const endpoints = Object.fromEntries(
+	source.getPages().flatMap(({ url, data }) => {
+		if (!data.method) {
+			return [];
+		}
+		const label = data.title.replace(/^(?:Get (?:an? |the )?|List )/, '');
+		return [[url, { method: data.method, label }]] as const;
+	}),
+);
+
+// Keep bookmarks and Markdown links to the former endpoint guides working.
+export const apiGuideRedirects = new Map([
+	['api/fonts', '/docs/api/reference/listFonts'],
+	['api/fontlist', '/docs/api/reference/listFontValues'],
+	['api/variable', '/docs/api/reference/getVariableFont'],
+	['api/axis-registry', '/docs/api/reference/listAxisRegistry'],
+	['api/version', '/docs/api/reference/getFontVersions'],
+	['api/stats', '/docs/api/reference/listStats'],
+	['api/assets', '/docs/api/font-id'],
+]);
+
 const docsSearch = createFromSource(source);
 const cacheDocsData = import.meta.env.PROD;
 let docsLLMsIndex: string | undefined;

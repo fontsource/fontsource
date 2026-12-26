@@ -37,6 +37,8 @@
 			]
 		},
 		"website": {
+			// Vitest output contains illustrative font imports, not application dependencies.
+			"ignore": ["app/components/font-page/__snapshots__/family-use-*.css"],
 			// Vite config reads a workspace-relative stylesheet, so retain its static import graph.
 			"entry": [
 				"cloudflare.config.ts",
@@ -44,6 +46,8 @@
 				"workers/app.ts",
 				"vite.config.ts",
 				"docs/**/*.mdx",
+				// The generated API directory imports EndpointLink after lint runs.
+				"app/components/docs/MethodBadge.tsx",
 				"app/**/*.test.{ts,tsx}",
 				// Routes are registered dynamically by React Router's flatRoutes helper.
 				"app/routes/**/*.{ts,tsx}"

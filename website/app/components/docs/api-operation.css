@@ -1,0 +1,138 @@
+@layer theme, base, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import 'fumadocs-openapi/css/preset.css';
+@import 'fumadocs-ui/css/generated/shared.css';
+@import 'fumadocs-ui/css/lib/base.css';
+
+@custom-variant dark (&:where([data-mantine-color-scheme='dark'] *));
+
+@theme inline {
+	--color-fd-background: var(--fs-surface);
+	--color-fd-foreground: var(--fs-ink);
+	--color-fd-muted: var(--fs-selection);
+	--color-fd-muted-foreground: var(--fs-muted);
+	--color-fd-card: var(--fs-surface);
+	--color-fd-card-foreground: var(--fs-ink-soft);
+	--color-fd-border: var(--fs-line);
+	--color-fd-primary: var(--fs-action);
+	--color-fd-primary-foreground: white;
+	--color-fd-secondary: var(--fs-selection);
+	--color-fd-secondary-foreground: var(--fs-ink);
+	--color-fd-accent: var(--fs-selection);
+	--color-fd-accent-foreground: var(--fs-action);
+	--color-fd-ring: var(--fs-action);
+	--color-fd-popover: var(--fs-surface);
+	--color-fd-popover-foreground: var(--fs-ink);
+}
+
+/* Keep the reset local to the reference and its Base UI portals. */
+@layer base {
+	:where(.api-operation, [data-base-ui-portal]) * {
+		border: 0 solid var(--fs-line);
+	}
+
+	:where(.api-operation, [data-base-ui-portal]) :where(button, select, input, textarea) {
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		padding: 0;
+	}
+
+	:where(.api-operation, [data-base-ui-portal]) button {
+		cursor: pointer;
+	}
+}
+
+.api-operation {
+	margin: 12px 0 32px;
+	color: var(--fs-ink-soft);
+	overflow-wrap: anywhere;
+}
+
+.api-operation :is(h2, h3) {
+	font-size: 1.125rem;
+	line-height: 1.3;
+	scroll-margin-top: 9rem;
+}
+
+.api-operation :is(#response-body, #examples) {
+	font-size: 1.5rem;
+	line-height: 1.25;
+}
+
+.api-examples {
+	min-width: 0;
+	margin-top: 24px;
+}
+
+.api-examples h2 {
+	margin: 0 0 12px;
+}
+
+.api-examples figure {
+	margin: 0;
+
+	> .fd-scroll-container {
+		padding-block: 0;
+	}
+
+	.mantine-CodeHighlight-codeHighlight {
+		border-radius: 0;
+	}
+
+	pre code {
+		min-width: 0;
+	}
+
+	pre {
+		padding-top: 1rem;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+}
+
+.api-examples > figure {
+	margin-bottom: 1.5rem;
+}
+
+.api-operation [role='tab'] {
+	min-height: 2rem;
+	padding-inline: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.api-operation [role='tablist'] {
+	min-height: 2.5rem;
+}
+
+:where(.api-operation, [data-base-ui-portal]) .bg-fd-primary {
+	background-color: var(--fs-action-fill);
+}
+
+/* Keep long paths readable when the playground action competes for space. */
+.api-operation .not-prose:has(> .font-mono + button[aria-haspopup='dialog']) {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+
+	> div.font-mono {
+		flex-wrap: wrap;
+		white-space: normal;
+	}
+
+	@container (max-width: 30rem) {
+		grid-template-columns: auto minmax(0, 1fr);
+		padding: 12px;
+
+		> button {
+			grid-column: 1 / -1;
+			min-height: var(--fs-target-size);
+		}
+	}
+}
+
+.api-operation a {
+	color: inherit;
+	text-decoration: none;
+}

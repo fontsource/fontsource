@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 
+import tailwindcss from '@tailwindcss/vite';
 import browserslist from 'browserslist';
 import { browserslistToTargets } from 'lightningcss';
 import type { UserConfig } from 'vite';
@@ -29,6 +30,7 @@ export default {
 		},
 	},
 	plugins: [
+		...tailwindcss(),
 		{
 			name: 'css-additional-data',
 			enforce: 'pre',

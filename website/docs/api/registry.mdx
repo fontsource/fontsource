@@ -1,0 +1,37 @@
+---
+title: Working with the Registry
+description: Read consistent family metadata, inspect original sources and preview completed web builds.
+---
+
+# Working with the Registry
+
+Use the registry for source metadata and previews. A family can appear here before a package is published. To reproduce an npm installation, use the [published manifest](/docs/api/font-id) instead.
+
+## Registry Revisions
+
+Read [the current revision](/docs/api/reference/getRegistryRevision) once and pass its `revision` value to each registry operation that accepts it. Otherwise the current snapshot can change between requests.
+
+```sh
+base=https://api.fontsource.org/v1/registry
+revision=$(curl -fsS "$base/revision" | jq -r .revision)
+curl -fsS "$base/families/cardo?revision=$revision"
+curl -fsS "$base/taxonomy?revision=$revision"
+```
+
+Use the [family list](/docs/api/reference/listRegistryFamilies) for discovery and [taxonomy](/docs/api/reference/getRegistryTaxonomy) for classification and tag labels. [Family details](/docs/api/reference/getRegistryFamily) include licensing, provenance and source files. For symbol families, follow `symbols.catalogUrl` when present.
+
+Use languages for linguistic coverage, subsets for Unicode ranges and axes for variable font definitions. These describe the registry, not the files in a specific package.
+
+## Source Files
+
+Match `previewSource` to a `sha256` in `sources` to find the default preview. Resolve relative URLs against `https://api.fontsource.org`.
+
+- `previewUrl` points to a full-coverage WOFF2 preview.
+- `downloadUrl` retrieves the original TTF or OTF.
+- `capabilitiesUrl` describes that source's coverage and OpenType features. Pass the same `revision` when reading capabilities.
+
+## Web Previews
+
+Request [web assets](/docs/api/reference/getPreparedArtifact) with `static` or `variable`. Follow each `files` item's `url` for the stylesheet or WOFF2 file. These URLs include the build's artifact ID.
+
+To reopen the same build, pass its ID as `?artifact=` on the build lookup. This ID selects a completed build independently of the registry revision and npm version.

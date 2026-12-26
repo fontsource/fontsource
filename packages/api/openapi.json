@@ -3,7 +3,7 @@
   "info": {
     "title": "Fontsource API",
     "version": "1.0.0",
-    "description": "Public API for Fontsource self-hosted font distribution.",
+    "description": "The Fontsource API provides font metadata, package versions, stylesheets and font files. See the [API documentation](https://fontsource.org/docs/api/introduction) for guides and examples.",
     "contact": {
       "name": "Fontsource",
       "url": "https://fontsource.org"
@@ -60,7 +60,8 @@
           "Metadata"
         ],
         "operationId": "listPublishedPackages",
-        "summary": "List verified published packages",
+        "summary": "List Published Packages",
+        "description": "Returns the current published versions of the static and variable packages for each font ID. A family only lists the packages available for it.",
         "responses": {
           "200": {
             "description": "Promoted versions keyed by family ID",
@@ -95,13 +96,17 @@
           "Metadata"
         ],
         "operationId": "getPackageOutput",
-        "summary": "Read exact published V6 package output",
+        "summary": "Get a Package Manifest",
+        "description": "Returns the metadata and manifest for an exact V6 package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "cardo"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -122,7 +127,10 @@
           },
           {
             "schema": {
-              "type": "string"
+              "type": "string",
+              "examples": [
+                "6.0.0"
+              ]
             },
             "required": true,
             "name": "version",
@@ -482,96 +490,96 @@
           "Metadata"
         ],
         "operationId": "listFontValues",
-        "summary": "List projected font field values",
-        "description": "Returns a map of font IDs to one projected field from the catalog. Only one query parameter may be used at a time; defaults to \"type\" when none is supplied.",
+        "summary": "List Font Attributes",
+        "description": "Returns one attribute for every font, keyed by font ID. For example, `/fontlist?family` returns the family names. If you omit the query, the response contains the `type` of each font. Requesting multiple attributes returns `400`.",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "description": "Project by family name"
+              "description": "Return family names"
             },
             "required": false,
-            "description": "Project by family name",
+            "description": "Return family names",
             "name": "family",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Project by subset"
+              "description": "Return available subsets"
             },
             "required": false,
-            "description": "Project by subset",
+            "description": "Return available subsets",
             "name": "subsets",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Project by weight"
+              "description": "Return available weights"
             },
             "required": false,
-            "description": "Project by weight",
+            "description": "Return available weights",
             "name": "weights",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Project by style"
+              "description": "Return available styles"
             },
             "required": false,
-            "description": "Project by style",
+            "description": "Return available styles",
             "name": "styles",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Project by variable flag"
+              "description": "Return whether each family has a variable font"
             },
             "required": false,
-            "description": "Project by variable flag",
+            "description": "Return whether each family has a variable font",
             "name": "variable",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Project by last modified date"
+              "description": "Return last modified dates"
             },
             "required": false,
-            "description": "Project by last modified date",
+            "description": "Return last modified dates",
             "name": "lastModified",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Project by category"
+              "description": "Return font categories"
             },
             "required": false,
-            "description": "Project by category",
+            "description": "Return font categories",
             "name": "category",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Project by version"
+              "description": "Return upstream font versions"
             },
             "required": false,
-            "description": "Project by version",
+            "description": "Return upstream font versions",
             "name": "version",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Project by type (default)"
+              "description": "Return font sources (default)"
             },
             "required": false,
-            "description": "Project by type (default)",
+            "description": "Return font sources (default)",
             "name": "type",
             "in": "query"
           }
@@ -642,16 +650,16 @@
           "Metadata"
         ],
         "operationId": "listFonts",
-        "summary": "List fonts with optional filtering",
-        "description": "Returns an array of font summaries from the catalog. Multiple filter query parameters may be combined; repeated params are applied sequentially.",
+        "summary": "List Fonts",
+        "description": "Returns an array of font families that match the specified queries. Use a comma to match either value (`weights=400,700`) or repeat the query to require both (`weights=400&weights=700`). Filters apply to the family, not to individual files.",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "description": "Filter by font id"
+              "description": "Filter by font ID"
             },
             "required": false,
-            "description": "Filter by font id",
+            "description": "Filter by font ID",
             "name": "id",
             "in": "query"
           },
@@ -767,22 +775,26 @@
                     "type": "object",
                     "properties": {
                       "id": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Font ID used in API requests and package names."
                       },
                       "family": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Font family name."
                       },
                       "subsets": {
                         "type": "array",
                         "items": {
                           "type": "string"
-                        }
+                        },
+                        "description": "Unicode subsets available for this family."
                       },
                       "weights": {
                         "type": "array",
                         "items": {
                           "type": "integer"
-                        }
+                        },
+                        "description": "Available font weights. A weight may not be available in every style."
                       },
                       "styles": {
                         "type": "array",
@@ -792,16 +804,20 @@
                             "normal",
                             "italic"
                           ]
-                        }
+                        },
+                        "description": "Available font styles."
                       },
                       "defSubset": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Default subset for the family."
                       },
                       "variable": {
-                        "type": "boolean"
+                        "type": "boolean",
+                        "description": "Whether the family has a variable font."
                       },
                       "lastModified": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Date the font was last modified."
                       },
                       "category": {
                         "type": "string",
@@ -813,10 +829,12 @@
                           "monospace",
                           "icons",
                           "other"
-                        ]
+                        ],
+                        "description": "Font category."
                       },
                       "license": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "License identifier."
                       },
                       "type": {
                         "type": "string",
@@ -825,7 +843,8 @@
                           "league",
                           "icons",
                           "other"
-                        ]
+                        ],
+                        "description": "Font source."
                       }
                     },
                     "required": [
@@ -840,6 +859,27 @@
                       "category",
                       "license",
                       "type"
+                    ],
+                    "examples": [
+                      {
+                        "id": "abel",
+                        "family": "Abel",
+                        "subsets": [
+                          "latin"
+                        ],
+                        "weights": [
+                          400
+                        ],
+                        "styles": [
+                          "normal"
+                        ],
+                        "defSubset": "latin",
+                        "variable": false,
+                        "lastModified": "2024-01-01",
+                        "category": "sans-serif",
+                        "license": "OFL-1.1",
+                        "type": "google"
+                      }
                     ]
                   }
                 }
@@ -879,14 +919,17 @@
           "Metadata"
         ],
         "operationId": "getFont",
-        "summary": "Get font detail",
-        "description": "Returns legacy V5 family metadata and download URLs pinned to a compatible V5 package. Use package outputs for V6.",
+        "summary": "Get a Font by ID",
+        "description": "Returns metadata for a font family and links to its static V5 files. Use `variants[weight][style][subset]` to check whether a file exists. For example, Cardo has a 400 italic face and a 700 normal face, but no 700 italic face. For V6 files, use the package manifest.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")"
+              "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
+              "examples": [
+                "abel"
+              ]
             },
             "required": true,
             "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
@@ -896,29 +939,33 @@
         ],
         "responses": {
           "200": {
-            "description": "Font detail with variants and unicode ranges",
+            "description": "Font metadata, available variants and Unicode ranges",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Font ID used in API requests and package names."
                     },
                     "family": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Font family name."
                     },
                     "subsets": {
                       "type": "array",
                       "items": {
                         "type": "string"
-                      }
+                      },
+                      "description": "Unicode subsets available for this family."
                     },
                     "weights": {
                       "type": "array",
                       "items": {
                         "type": "integer"
-                      }
+                      },
+                      "description": "Available font weights. A weight may not be available in every style."
                     },
                     "styles": {
                       "type": "array",
@@ -928,16 +975,20 @@
                           "normal",
                           "italic"
                         ]
-                      }
+                      },
+                      "description": "Available font styles."
                     },
                     "defSubset": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Default subset for the family."
                     },
                     "variable": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Whether the family has a variable font."
                     },
                     "lastModified": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Date the font was last modified."
                     },
                     "category": {
                       "type": "string",
@@ -949,10 +1000,12 @@
                         "monospace",
                         "icons",
                         "other"
-                      ]
+                      ],
+                      "description": "Font category."
                     },
                     "license": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "License identifier."
                     },
                     "type": {
                       "type": "string",
@@ -961,22 +1014,27 @@
                         "league",
                         "icons",
                         "other"
-                      ]
+                      ],
+                      "description": "Font source."
                     },
                     "version": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Upstream font version, not the npm package version."
                     },
                     "source": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "URL of the font source."
                     },
                     "npmVersion": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "npm package version, when available."
                     },
                     "unicodeRange": {
                       "type": "object",
                       "additionalProperties": {
                         "type": "string"
-                      }
+                      },
+                      "description": "CSS Unicode ranges keyed by subset."
                     },
                     "variants": {
                       "type": "object",
@@ -1012,7 +1070,8 @@
                             ]
                           }
                         }
-                      }
+                      },
+                      "description": "Available static V5 files, keyed by weight, style and subset. An empty object means no compatible files are available."
                     }
                   },
                   "required": [
@@ -1031,6 +1090,46 @@
                     "source",
                     "unicodeRange",
                     "variants"
+                  ],
+                  "examples": [
+                    {
+                      "id": "abel",
+                      "family": "Abel",
+                      "subsets": [
+                        "latin"
+                      ],
+                      "weights": [
+                        400
+                      ],
+                      "styles": [
+                        "normal"
+                      ],
+                      "defSubset": "latin",
+                      "variable": false,
+                      "lastModified": "2024-01-01",
+                      "category": "sans-serif",
+                      "license": "OFL-1.1",
+                      "type": "google",
+                      "version": "v12",
+                      "source": "https://fonts.google.com/specimen/Abel",
+                      "npmVersion": "5.0.0",
+                      "unicodeRange": {
+                        "latin": "U+0000-00FF"
+                      },
+                      "variants": {
+                        "400": {
+                          "normal": {
+                            "latin": {
+                              "url": {
+                                "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff2",
+                                "woff": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff",
+                                "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.ttf"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
                   ]
                 }
               }
@@ -1069,8 +1168,8 @@
           "Metadata"
         ],
         "operationId": "resolveFontPackages",
-        "summary": "Resolve standard font packages",
-        "description": "Returns the current standard package identity and version for multiple font families.",
+        "summary": "Resolve Font Packages",
+        "description": "Returns package names and versions for up to 100 font IDs. Set `includeRegistry` to `true` to include family summaries. If an ID cannot be resolved, it appears in `failedIds` even when the request succeeds.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1083,7 +1182,13 @@
                       "type": "string",
                       "minLength": 1
                     },
-                    "maxItems": 100
+                    "maxItems": 100,
+                    "examples": [
+                      [
+                        "cardo",
+                        "inter"
+                      ]
+                    ]
                   },
                   "includeRegistry": {
                     "type": "boolean",
@@ -1320,7 +1425,7 @@
           "Metadata"
         ],
         "operationId": "listVariableFonts",
-        "summary": "List variable fonts",
+        "summary": "List Variable Fonts",
         "description": "Returns a map of font IDs to variable font metadata for all families that support variable axes.",
         "responses": {
           "200": {
@@ -1333,7 +1438,8 @@
                     "type": "object",
                     "properties": {
                       "family": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Font family name."
                       },
                       "axes": {
                         "type": "object",
@@ -1341,16 +1447,20 @@
                           "type": "object",
                           "properties": {
                             "default": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Default value of the axis."
                             },
                             "min": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Minimum value supported by this family."
                             },
                             "max": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Maximum value supported by this family."
                             },
                             "step": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Increment between values on this axis."
                             }
                           },
                           "required": [
@@ -1359,7 +1469,8 @@
                             "max",
                             "step"
                           ]
-                        }
+                        },
+                        "description": "Axis values keyed by tag, such as `wght` for weight. Values are returned as strings."
                       }
                     },
                     "required": [
@@ -1380,14 +1491,17 @@
           "Metadata"
         ],
         "operationId": "getVariableFont",
-        "summary": "Get variable font detail",
-        "description": "Returns the variable-axis metadata for a single font family.",
+        "summary": "Get Variable Font Axes",
+        "description": "Returns the axes supported by a family, keyed by tag. A family can support a narrower range than the axis registry defines. Convert `min`, `max`, `default` and `step` from strings to numbers before using them in calculations.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")"
+              "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
+              "examples": [
+                "inter"
+              ]
             },
             "required": true,
             "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
@@ -1404,7 +1518,8 @@
                   "type": "object",
                   "properties": {
                     "family": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Font family name."
                     },
                     "axes": {
                       "type": "object",
@@ -1412,16 +1527,20 @@
                         "type": "object",
                         "properties": {
                           "default": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Default value of the axis."
                           },
                           "min": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Minimum value supported by this family."
                           },
                           "max": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Maximum value supported by this family."
                           },
                           "step": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Increment between values on this axis."
                           }
                         },
                         "required": [
@@ -1430,7 +1549,8 @@
                           "max",
                           "step"
                         ]
-                      }
+                      },
+                      "description": "Axis values keyed by tag, such as `wght` for weight. Values are returned as strings."
                     }
                   },
                   "required": [
@@ -1498,8 +1618,8 @@
           "Metadata"
         ],
         "operationId": "listAxisRegistry",
-        "summary": "List axis registry",
-        "description": "Returns the axis registry. Optionally filter by axis tag(s) or name(s). Supports repeated query params and comma-separated values. Tag and name filters are unioned (not intersected).",
+        "summary": "Get the Axis Registry",
+        "description": "Returns axis definitions keyed by tag. Filter by `tag` or `name` using repeated queries or comma-separated values. If you specify both, the response includes axes that match either query.",
         "parameters": [
           {
             "schema": {
@@ -1641,8 +1761,8 @@
           "Metadata"
         ],
         "operationId": "listStats",
-        "summary": "List download statistics",
-        "description": "Returns aggregated download statistics for all font families.",
+        "summary": "List Download Statistics",
+        "description": "Returns npm downloads and jsDelivr requests keyed by font ID. These counts do not represent unique users.",
         "responses": {
           "200": {
             "description": "Download statistics keyed by font ID",
@@ -1657,16 +1777,20 @@
                         "type": "object",
                         "properties": {
                           "npmDownloadTotal": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Total npm downloads."
                           },
                           "npmDownloadMonthly": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Monthly npm downloads."
                           },
                           "jsDelivrHitsTotal": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Total requests to jsDelivr."
                           },
                           "jsDelivrHitsMonthly": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Monthly requests to jsDelivr."
                           }
                         },
                         "required": [
@@ -1674,22 +1798,27 @@
                           "npmDownloadMonthly",
                           "jsDelivrHitsTotal",
                           "jsDelivrHitsMonthly"
-                        ]
+                        ],
+                        "description": "Combined counts for both package types."
                       },
                       "static": {
                         "type": "object",
                         "properties": {
                           "npmDownloadTotal": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Total npm downloads."
                           },
                           "npmDownloadMonthly": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Monthly npm downloads."
                           },
                           "jsDelivrHitsTotal": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Total requests to jsDelivr."
                           },
                           "jsDelivrHitsMonthly": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Monthly requests to jsDelivr."
                           }
                         },
                         "required": [
@@ -1697,22 +1826,27 @@
                           "npmDownloadMonthly",
                           "jsDelivrHitsTotal",
                           "jsDelivrHitsMonthly"
-                        ]
+                        ],
+                        "description": "Counts for the static package."
                       },
                       "variable": {
                         "type": "object",
                         "properties": {
                           "npmDownloadTotal": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Total npm downloads."
                           },
                           "npmDownloadMonthly": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Monthly npm downloads."
                           },
                           "jsDelivrHitsTotal": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Total requests to jsDelivr."
                           },
                           "jsDelivrHitsMonthly": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "Monthly requests to jsDelivr."
                           }
                         },
                         "required": [
@@ -1720,7 +1854,8 @@
                           "npmDownloadMonthly",
                           "jsDelivrHitsTotal",
                           "jsDelivrHitsMonthly"
-                        ]
+                        ],
+                        "description": "Counts for the variable package, if available."
                       }
                     },
                     "required": [
@@ -1741,8 +1876,8 @@
           "Metadata"
         ],
         "operationId": "getStatsBadge",
-        "summary": "Get an aggregate download badge",
-        "description": "Returns aggregate download statistics formatted for a Shields endpoint badge.",
+        "summary": "Get a Download Badge",
+        "description": "Returns JSON for a Shields endpoint badge, not an image. For example, `npm-monthly` gives the monthly npm downloads across all families.",
         "parameters": [
           {
             "schema": {
@@ -1826,14 +1961,17 @@
           "Metadata"
         ],
         "operationId": "getFontStats",
-        "summary": "Get font download statistics",
-        "description": "Returns download statistics for a single font family, split by static and variable packages.",
+        "summary": "Get Font Download Statistics",
+        "description": "Returns npm downloads and jsDelivr requests for the static and variable packages of one family. For example, `total.npmDownloadMonthly` combines monthly npm downloads for both packages. These counts do not represent unique users.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")"
+              "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
+              "examples": [
+                "inter"
+              ]
             },
             "required": true,
             "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
@@ -1853,16 +1991,20 @@
                       "type": "object",
                       "properties": {
                         "npmDownloadTotal": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Total npm downloads."
                         },
                         "npmDownloadMonthly": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Monthly npm downloads."
                         },
                         "jsDelivrHitsTotal": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Total requests to jsDelivr."
                         },
                         "jsDelivrHitsMonthly": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Monthly requests to jsDelivr."
                         }
                       },
                       "required": [
@@ -1870,22 +2012,27 @@
                         "npmDownloadMonthly",
                         "jsDelivrHitsTotal",
                         "jsDelivrHitsMonthly"
-                      ]
+                      ],
+                      "description": "Combined counts for both package types."
                     },
                     "static": {
                       "type": "object",
                       "properties": {
                         "npmDownloadTotal": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Total npm downloads."
                         },
                         "npmDownloadMonthly": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Monthly npm downloads."
                         },
                         "jsDelivrHitsTotal": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Total requests to jsDelivr."
                         },
                         "jsDelivrHitsMonthly": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Monthly requests to jsDelivr."
                         }
                       },
                       "required": [
@@ -1893,22 +2040,27 @@
                         "npmDownloadMonthly",
                         "jsDelivrHitsTotal",
                         "jsDelivrHitsMonthly"
-                      ]
+                      ],
+                      "description": "Counts for the static package."
                     },
                     "variable": {
                       "type": "object",
                       "properties": {
                         "npmDownloadTotal": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Total npm downloads."
                         },
                         "npmDownloadMonthly": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Monthly npm downloads."
                         },
                         "jsDelivrHitsTotal": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Total requests to jsDelivr."
                         },
                         "jsDelivrHitsMonthly": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Monthly requests to jsDelivr."
                         }
                       },
                       "required": [
@@ -1916,7 +2068,8 @@
                         "npmDownloadMonthly",
                         "jsDelivrHitsTotal",
                         "jsDelivrHitsMonthly"
-                      ]
+                      ],
+                      "description": "Counts for the variable package, if available."
                     }
                   },
                   "required": [
@@ -1960,14 +2113,17 @@
           "Metadata"
         ],
         "operationId": "getFontVersions",
-        "summary": "Get font versions",
+        "summary": "Get Package Versions",
         "description": "Returns the published version list for a font family, including both static and variable package versions when available.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "cardo"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -1984,22 +2140,26 @@
                   "type": "object",
                   "properties": {
                     "latest": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Latest static package version."
                     },
                     "static": {
                       "type": "array",
                       "items": {
                         "type": "string"
-                      }
+                      },
+                      "description": "Published static package versions."
                     },
                     "latestVariable": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Latest variable package version, if available."
                     },
                     "variable": {
                       "type": "array",
                       "items": {
                         "type": "string"
-                      }
+                      },
+                      "description": "Published variable package versions, if available."
                     }
                   },
                   "required": [
@@ -2043,14 +2203,17 @@
           "Open Graph"
         ],
         "operationId": "getFontOpenGraphImage",
-        "summary": "Render a font Open Graph image",
-        "description": "Renders a 1200×630 PNG social card from the current font metadata and a published font face.",
+        "summary": "Get an Open Graph Image",
+        "description": "Returns a 1200 × 630 PNG image for sharing a font family page.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")"
+              "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
+              "examples": [
+                "inter"
+              ]
             },
             "required": true,
             "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
@@ -2106,7 +2269,8 @@
           "Registry"
         ],
         "operationId": "getRegistryRevision",
-        "summary": "Read the current completed registry revision",
+        "summary": "Get the Registry Revision",
+        "description": "Returns the current registry revision. Pass it as the `revision` query parameter on subsequent requests to read related data from the same snapshot.",
         "responses": {
           "200": {
             "description": "Current revision for pinned registry requests",
@@ -2160,7 +2324,8 @@
           "Registry"
         ],
         "operationId": "getRegistryTaxonomy",
-        "summary": "Get registry classifications and tags",
+        "summary": "Get Classifications and Tags",
+        "description": "Returns the classifications and tags used by the font families in the selected registry revision.",
         "parameters": [
           {
             "schema": {
@@ -2415,7 +2580,8 @@
           "Registry"
         ],
         "operationId": "listRegistryFamilies",
-        "summary": "List registry font families",
+        "summary": "List Font Families",
+        "description": "Returns an array of font family summaries. Use the family ID to retrieve its sources and distribution settings. Some families do not yet have a published npm package.",
         "parameters": [
           {
             "schema": {
@@ -2687,13 +2853,17 @@
           "Registry"
         ],
         "operationId": "getRegistryFamily",
-        "summary": "Get a registry font family",
+        "summary": "Get a Font Family",
+        "description": "Returns the family’s license, provenance, source files and distribution settings. For the files included in an npm release, use the package manifest.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "cardo"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -3567,13 +3737,17 @@
           "Registry"
         ],
         "operationId": "getPreparedArtifact",
-        "summary": "Get completed standard web assets before or after npm publication",
+        "summary": "Get Web Assets",
+        "description": "Returns the stylesheets and WOFF2 files for a completed build, even before publication on npm. Use the URLs in `files` to download the assets. Specify `artifact` to retrieve an earlier build.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "cardo"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -4696,13 +4870,17 @@
           "CDN"
         ],
         "operationId": "getPreparedArtifactFile",
-        "summary": "Get a completed stylesheet",
+        "summary": "Get a Web Stylesheet",
+        "description": "Returns a CSS stylesheet from a completed build. Use the stylesheet URL in `files` to request the same build as the web fonts.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "cardo"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -4724,16 +4902,24 @@
           {
             "schema": {
               "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Use the artifact digest from the completed build response",
+              "examples": [
+                "ARTIFACT_ID"
+              ]
             },
             "required": true,
+            "description": "Use the artifact digest from the completed build response",
             "name": "artifact",
             "in": "path"
           },
           {
             "schema": {
               "type": "string",
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.css$"
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.css$",
+              "examples": [
+                "index.css"
+              ]
             },
             "required": true,
             "name": "file",
@@ -4835,13 +5021,17 @@
           "CDN"
         ],
         "operationId": "getPreparedArtifactFont",
-        "summary": "Get a completed web font",
+        "summary": "Get a Web Font",
+        "description": "Returns a WOFF2 file from a completed build. Use the URL in `files` to select the correct artifact ID and filename.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "cardo"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -4863,18 +5053,28 @@
           {
             "schema": {
               "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Use the artifact digest from the completed build response",
+              "examples": [
+                "ARTIFACT_ID"
+              ]
             },
             "required": true,
+            "description": "Use the artifact digest from the completed build response",
             "name": "artifact",
             "in": "path"
           },
           {
             "schema": {
               "type": "string",
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.woff2$"
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.woff2$",
+              "description": "Use the WOFF2 filename from the same build",
+              "examples": [
+                "FONT_FILE.woff2"
+              ]
             },
             "required": true,
+            "description": "Use the WOFF2 filename from the same build",
             "name": "file",
             "in": "path"
           }
@@ -4975,13 +5175,17 @@
           "Registry"
         ],
         "operationId": "getRegistryFamilySymbols",
-        "summary": "Get a registry family symbol catalog",
+        "summary": "Get Family Symbols",
+        "description": "Returns the symbols in a font family. If the family has no symbol catalog, the request returns `404`.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "material-icons"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -5134,7 +5338,8 @@
           "Registry"
         ],
         "operationId": "listRegistryLanguages",
-        "summary": "List registry languages",
+        "summary": "List Languages",
+        "description": "Returns the languages supported by families in the registry. A language can span multiple Unicode subsets.",
         "parameters": [
           {
             "schema": {
@@ -5317,7 +5522,8 @@
           "Registry"
         ],
         "operationId": "listRegistrySubsets",
-        "summary": "List registry Unicode subsets",
+        "summary": "List Unicode Subsets",
+        "description": "Returns the Unicode subsets defined in the registry. For the subsets included in a font package, see its manifest.",
         "parameters": [
           {
             "schema": {
@@ -5440,13 +5646,17 @@
           "Registry"
         ],
         "operationId": "getRegistrySubset",
-        "summary": "Get a registry Unicode subset",
+        "summary": "Get a Unicode Subset",
+        "description": "Returns the Unicode range and slices for a subset in the selected registry revision.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "latin"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -5605,7 +5815,8 @@
           "Registry"
         ],
         "operationId": "listRegistryAxes",
-        "summary": "List registry variable axes",
+        "summary": "List Variable Axes",
+        "description": "Returns the axis definitions for a registry revision. To find the ranges supported by a particular family, request its variable font axes.",
         "parameters": [
           {
             "schema": {
@@ -5756,13 +5967,17 @@
           "Registry"
         ],
         "operationId": "getRegistrySource",
-        "summary": "Get an archived source font",
+        "summary": "Get a Source Font",
+        "description": "Returns the original TTF or OTF file identified by its SHA-256 digest. Use the WOFF2 preview to display the font in a browser.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{64}$",
-              "description": "Archived source font SHA-256 digest"
+              "description": "Archived source font SHA-256 digest",
+              "examples": [
+                "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261"
+              ]
             },
             "required": true,
             "description": "Archived source font SHA-256 digest",
@@ -5848,13 +6063,17 @@
           "Registry"
         ],
         "operationId": "getRegistrySourcePreview",
-        "summary": "Get a full-coverage WOFF2 source font preview",
+        "summary": "Get a Source Font Preview",
+        "description": "Returns a WOFF2 preview of the full source font. Use the versioned filename in the source’s `previewUrl`.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{64}$",
-              "description": "Archived source font SHA-256 digest"
+              "description": "Archived source font SHA-256 digest",
+              "examples": [
+                "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261"
+              ]
             },
             "required": true,
             "description": "Archived source font SHA-256 digest",
@@ -5865,7 +6084,10 @@
             "schema": {
               "type": "string",
               "pattern": "^[1-9][0-9]*\\.woff2$",
-              "description": "Versioned WOFF2 filename"
+              "description": "Versioned WOFF2 filename",
+              "examples": [
+                "1.woff2"
+              ]
             },
             "required": true,
             "description": "Versioned WOFF2 filename",
@@ -5945,13 +6167,17 @@
           "Registry"
         ],
         "operationId": "getRegistrySourceCapabilities",
-        "summary": "Get archived source font capabilities",
+        "summary": "Get Source Font Capabilities",
+        "description": "Returns the Unicode coverage, OpenType features and outline format of a single source file.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{64}$",
-              "description": "Archived source font SHA-256 digest"
+              "description": "Archived source font SHA-256 digest",
+              "examples": [
+                "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261"
+              ]
             },
             "required": true,
             "description": "Archived source font SHA-256 digest",
@@ -6142,14 +6368,17 @@
           "CDN"
         ],
         "operationId": "getBinaryAsset",
-        "summary": "Get binary font asset",
+        "summary": "Get a Font File",
         "description": "Serves binary font files (woff2, woff, ttf, otf) from the CDN. Supports pinned and floating version tags. Latest download aliases redirect to the download endpoint.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\""
+              "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\"",
+              "examples": [
+                "cardo@5"
+              ]
             },
             "required": true,
             "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\"",
@@ -6160,7 +6389,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Binary asset filename (e.g. \"latin-400-normal.woff2\")"
+              "description": "Binary asset filename (e.g. \"latin-400-normal.woff2\")",
+              "examples": [
+                "latin-400-normal.woff2"
+              ]
             },
             "required": true,
             "description": "Binary asset filename (e.g. \"latin-400-normal.woff2\")",
@@ -6285,14 +6517,17 @@
           "CDN"
         ],
         "operationId": "getCssFile",
-        "summary": "Get generated CSS stylesheet",
+        "summary": "Get a CSS Stylesheet",
         "description": "Serves dynamically generated CSS stylesheets for font face declarations. Supports static and variable font tags, with .min.css aliases for minified output.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\""
+              "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\"",
+              "examples": [
+                "cardo@5"
+              ]
             },
             "required": true,
             "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\"",
@@ -6303,10 +6538,13 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Binary asset filename (e.g. \"latin-400-normal.woff2\")"
+              "description": "Stylesheet filename (e.g. \"index.css\" or \"400.min.css\")",
+              "examples": [
+                "index.css"
+              ]
             },
             "required": true,
-            "description": "Binary asset filename (e.g. \"latin-400-normal.woff2\")",
+            "description": "Stylesheet filename (e.g. \"index.css\" or \"400.min.css\")",
             "name": "file",
             "in": "path"
           }
@@ -6379,14 +6617,17 @@
           "Downloads"
         ],
         "operationId": "downloadFont",
-        "summary": "Download latest font family",
-        "description": "Serves a zip archive containing the latest available static and variable packages for a font family.",
+        "summary": "Download a Font Family",
+        "description": "Returns a ZIP archive of the current font packages. To request a specific archive, specify all the package versions you need. Only the current selection can start a new build. If the response is `202`, wait for the interval in `Retry-After` before repeating the request.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "cardo"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -6506,14 +6747,17 @@
           "Compatibility"
         ],
         "operationId": "legacyFontFileRedirect",
-        "summary": "Legacy font file redirect",
+        "summary": "Legacy Font File Redirect",
         "description": "Backward-compatible redirect from the old `/v1/fonts/:id/:file` layout to the public jsDelivr CDN.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier"
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "cardo"
+              ]
             },
             "required": true,
             "description": "Registry family or subset identifier",
@@ -6524,7 +6768,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Asset filename or \"download.zip\""
+              "description": "Asset filename or \"download.zip\"",
+              "examples": [
+                "latin-400-normal.woff2"
+              ]
             },
             "required": true,
             "description": "Asset filename or \"download.zip\"",

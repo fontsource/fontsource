@@ -11,9 +11,9 @@ export class GetFontOpenGraphRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Open Graph'],
 		operationId: 'getFontOpenGraphImage',
-		summary: 'Render a font Open Graph image',
+		summary: 'Get an Open Graph Image',
 		description:
-			'Renders a 1200×630 PNG social card from the current font metadata and a published font face.',
+			'Returns a 1200 × 630 PNG image for sharing a font family page.',
 		request: {
 			params: IdParamSchema,
 		},

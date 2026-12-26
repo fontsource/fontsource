@@ -4,20 +4,21 @@ import {
 	PublishedPackageOutputSchema,
 	PublishedPackagesSchema,
 } from '@fontsource-utils/registry/published-packages';
-import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 
 import type { AppEnv } from '../env.ts';
 import { getPackageOutput } from '../features/metadata/packages/output.ts';
 import { getPublishedPackages } from '../features/metadata/store.ts';
-import { ErrorResponseSchema } from '../schemas/common.ts';
+import { ErrorResponseSchema, FamilyParamSchema } from '../schemas/common.ts';
 
 export class ListPublishedPackagesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listPublishedPackages',
-		summary: 'List verified published packages',
+		summary: 'List Published Packages',
+		description:
+			'Returns the current published versions of the static and variable packages for each font ID. A family only lists the packages available for it.',
 		responses: {
 			'200': {
 				description: 'Promoted versions keyed by family ID',
@@ -33,11 +34,13 @@ export class GetPackageOutputRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getPackageOutput',
-		summary: 'Read exact published V6 package output',
+		summary: 'Get a Package Manifest',
+		description:
+			'Returns the metadata and manifest for an exact V6 package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.',
 		request: {
-			params: RegistryIdParamSchema.extend({
+			params: FamilyParamSchema.extend({
 				kind: PackageKindSchema,
-				version: PackageVersionSchema,
+				version: PackageVersionSchema.meta({ examples: ['6.0.0'] }),
 			}),
 		},
 		responses: {

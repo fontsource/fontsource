@@ -75,6 +75,12 @@
 	}
 }
 
+.breadcrumbs {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
 .breadcrumbs,
 .empty {
 	color: light-dark(#667086, #a9b3ca);

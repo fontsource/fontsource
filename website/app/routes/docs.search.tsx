@@ -1,7 +1,7 @@
 import type { LoaderFunctionArgs } from 'react-router';
 
 import { cacheHeaders } from '@/utils/cache';
-import { searchDocs } from '@/utils/docs/source.server';
+import { endpoints, searchDocs } from '@/utils/docs/source.server';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
 	const { searchParams } = new URL(request.url);
@@ -12,5 +12,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 	const results = await searchDocs(query, 8);
 
-	return Response.json(results, { headers: cacheHeaders.short });
+	return Response.json(
+		results.map((result) => ({
+			...result,
+			method: endpoints[result.url.split('#')[0]]?.method,
+		})),
+		{ headers: cacheHeaders.short },
+	);
 };

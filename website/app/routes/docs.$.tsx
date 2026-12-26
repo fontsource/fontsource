@@ -4,7 +4,7 @@ import type {
 	LoaderFunctionArgs,
 	MetaFunction,
 } from 'react-router';
-import { data, redirect, useLoaderData } from 'react-router';
+import { data, redirect, redirectDocument, useLoaderData } from 'react-router';
 import Balancer, { Provider as BalancerProvider } from 'react-wrap-balancer';
 
 import { Breadcrumbs } from '@/components/docs/Breadcrumbs';
@@ -16,7 +16,7 @@ import { cacheHeaders } from '@/utils/cache';
 import { docsClient } from '@/utils/docs/collection';
 import type { Breadcrumb, Pager as PagerData } from '@/utils/docs/navigation';
 import { getBreadcrumbs, getPager } from '@/utils/docs/navigation';
-import { source } from '@/utils/docs/source.server';
+import { apiGuideRedirects, source } from '@/utils/docs/source.server';
 import { mdxComponents } from '@/utils/mdx/getMdxComponent';
 import { ogMeta } from '@/utils/meta';
 
@@ -56,7 +56,9 @@ const getContent = (path: string) => {
 };
 
 const editUrl = (path: string) =>
-	`https://github.com/fontsource/fontsource/edit/main/website/docs/${path}`;
+	path.startsWith('api/reference/')
+		? 'https://github.com/fontsource/fontsource/tree/main/api/worker/src/routes'
+		: `https://github.com/fontsource/fontsource/edit/main/website/docs/${path}`;
 
 export const loader = async ({ params }: LoaderFunctionArgs) => {
 	const route = params['*']?.replace(/\/$/, '');
@@ -64,7 +66,8 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 		throw new Response('Not found', { status: 404 });
 	}
 
-	const permanentRedirectTo = permanentRedirects[route];
+	const permanentRedirectTo =
+		apiGuideRedirects.get(route) ?? permanentRedirects[route];
 	if (permanentRedirectTo) {
 		return redirect(permanentRedirectTo, {
 			status: 301,
@@ -95,6 +98,9 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 	}
 
 	const { toc } = await getContent(page.path).load();
+	// Fumadocs renders these headings after MDX extracts the table of contents.
+	const isOperation =
+		page.path.startsWith('api/reference/') && !page.path.endsWith('/index.mdx');
 
 	return data<LoaderData>(
 		{
@@ -105,7 +111,13 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 				title: page.data.title,
 				description: page.data.description,
 			},
-			toc,
+			toc: isOperation
+				? [
+						...toc,
+						{ title: 'Response Body', url: '#response-body', depth: 2 },
+						{ title: 'Examples', url: '#examples', depth: 2 },
+					]
+				: toc,
 			pager: getPager(source.pageTree, page.url),
 			breadcrumbs: getBreadcrumbs(source.pageTree, page.url),
 		},
@@ -116,10 +128,37 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 };
 
 export const clientLoader = async ({
+	params,
+	request,
 	serverLoader,
 }: ClientLoaderFunctionArgs) => {
+	// Start the MDX import alongside route data, but let the server resolve
+	// redirects, missing pages and any nonstandard file names.
+	const route = params['*']?.replace(/\/$/, '');
+	const page =
+		docsClient.getPage(`${route}.mdx`) ??
+		docsClient.getPage(`${route}/index.mdx`);
+	// Fumadocs shares the import promise. Only surface a failure when
+	// the server confirms this is the page we actually need.
+	void page?.preload().catch(() => undefined);
 	const loaderData = await serverLoader<LoaderData>();
-	await getContent(loaderData.path).preload();
+	try {
+		await getContent(loaderData.path).preload();
+	} catch (error) {
+		// A stale tab may reference JS or CSS from a previous build.
+		// Fetch fresh HTML once, never during initial hydration.
+		const chunkFailed =
+			error instanceof TypeError ||
+			(error instanceof Error &&
+				error.message.startsWith('Unable to preload CSS'));
+		if (
+			chunkFailed &&
+			new URL(request.url).pathname !== window.location.pathname
+		) {
+			throw redirectDocument(request.url);
+		}
+		throw error;
+	}
 	return loaderData;
 };
 
