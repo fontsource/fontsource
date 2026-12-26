@@ -1,0 +1,34 @@
+{
+	"name": "@fontsource-utils/catalog",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Published font discovery, API snapshots and search.",
+	"scripts": {
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"plan": "node scripts/plan.ts",
+		"check-current": "node scripts/check-current.ts",
+		"search": "node scripts/search.ts preview",
+		"stage-views": "node scripts/search.ts stage",
+		"publish-search": "node scripts/search.ts publish"
+	},
+	"dependencies": {
+		"@fontsource-utils/api": "workspace:*",
+		"@fontsource-utils/formats": "workspace:*",
+		"@fontsource-utils/git": "workspace:*",
+		"@fontsource-utils/pipeline": "workspace:*",
+		"@fontsource-utils/registry": "workspace:*",
+		"@fontsource-utils/registry-client": "workspace:*",
+		"@fontsource-utils/telemetry": "workspace:*",
+		"@ayuhito/unicode-set": "catalog:",
+		"algoliasearch": "^5.68.0",
+		"fastq": "^1.20.5",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

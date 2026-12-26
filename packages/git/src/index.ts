@@ -1,8 +1,11 @@
 import { execFileSync } from 'node:child_process';
 
-import type { GitSnapshot } from '@fontsource-utils/providers/candidate';
-
-import { compareStrings } from './shared.ts';
+export interface GitSnapshot {
+	revision: string;
+	paths: readonly string[];
+	read: (path: string) => Buffer;
+	lastChanged: (path: string) => { revision: string; date: string };
+}
 
 const MAX_GIT_OUTPUT = 512 * 1024 * 1024;
 
@@ -67,7 +70,7 @@ export const openGitSnapshot = (
 	])
 		.split('\n')
 		.filter(Boolean)
-		.toSorted(compareStrings);
+		.sort();
 
 	return {
 		revision,
@@ -95,21 +98,53 @@ export const openGitSnapshot = (
 	};
 };
 
-export const readPinnedSource = async (
-	path: string,
+// Compare commit trees, including both ends of a rename. Neither a checkout
+// of the files nor their history is needed in sparse CI clones.
+export function changedPaths(
 	repository: string,
-	revision: string,
-): Promise<Uint8Array> => {
-	// Some source fonts exceed jsDelivr's per-file limit, so read the pinned
-	// GitHub object directly and let the registry hash verify the response.
-	const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-	const response = await fetch(
-		`https://raw.githubusercontent.com/${repository}/${revision}/${encodedPath}`,
-	);
-	if (!response.ok) {
-		throw new Error(
-			`Unable to fetch ${path}: ${response.status} ${response.statusText}`,
-		);
+	from: string,
+	to: string,
+	paths: readonly string[],
+) {
+	return runGitBuffer(repository, [
+		'diff-tree',
+		'-r',
+		'--name-only',
+		'--no-renames',
+		'-z',
+		from,
+		to,
+		'--',
+		...paths,
+	])
+		.toString('utf8')
+		.split('\0')
+		.filter(Boolean);
+}
+
+export function fetchMain(repository: string) {
+	runGitText(repository, [
+		'fetch',
+		'--depth=1',
+		'--filter=blob:none',
+		'origin',
+		'refs/heads/main',
+	]);
+	return runGitText(repository, ['rev-parse', 'FETCH_HEAD']);
+}
+
+// A pinned commit can be absent from actions/checkout's depth-one clone.
+export function fetchRevision(repository: string, revision: string) {
+	if (!/^[0-9a-f]{40}$/.test(revision)) {
+		throw new Error('Invalid pinned revision');
 	}
-	return response.bytes();
-};
+	if (getGitRevision(repository) !== revision) {
+		runGitText(repository, [
+			'fetch',
+			'--depth=1',
+			'--filter=blob:none',
+			'origin',
+			revision,
+		]);
+	}
+}

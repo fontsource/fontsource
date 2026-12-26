@@ -1,8 +1,10 @@
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
+import {
+	changedPaths,
+	getGitRevision,
+	runGitText,
+} from '@fontsource-utils/git';
 import { z } from 'zod';
-
-import { repositoryRoot } from '../data.ts';
-import { getGitRevision, runGitText } from '../git.ts';
 
 const planSchema = z.object({
 	code: RevisionSchema,
@@ -13,7 +15,7 @@ const planSchema = z.object({
 });
 
 // Packager changes wake publication but don't change the registry snapshot.
-const inputs = [
+const snapshotInputs = [
 	'.node-version',
 	'mise.toml',
 	'pnpm-lock.yaml',
@@ -28,23 +30,22 @@ const inputs = [
 	':(exclude,glob)packages/*/tests/**',
 ];
 
-function catalogChanged(repository: string, from: string, to: string) {
-	return Boolean(
-		runGitText(repository, [
-			'diff',
-			'--name-only',
-			'--no-renames',
-			from,
-			to,
-			'--',
-			...inputs,
-		]),
+export function catalogChanged(repository: string, from: string, to: string) {
+	// Search code can change without a new immutable registry revision.
+	return (
+		changedPaths(repository, from, to, [
+			...snapshotInputs,
+			'packages/catalog',
+			'packages/pipeline',
+			'packages/git',
+			'.github/workflows/catalog.yml',
+		]).length > 0
 	);
 }
 
-export function fontFilesHead() {
+export function fontFilesHead(repository: string) {
 	return RevisionSchema.parse(
-		runGitText(repositoryRoot, [
+		runGitText(repository, [
 			'ls-remote',
 			'--exit-code',
 			'https://github.com/fontsource/font-files.git',
@@ -60,14 +61,14 @@ export function planUpdate(
 	full: boolean,
 ) {
 	const code = getGitRevision(repository);
-	const revision = full || catalogChanged(repository, base, code) ? code : base;
+	const revision =
+		full || changedPaths(repository, base, code, snapshotInputs).length
+			? code
+			: base;
 	return planSchema.parse({ code, base, files, revision, full });
 }
 
-export function readPlan(
-	input: string | undefined,
-	checkout = getGitRevision(repositoryRoot),
-) {
+export function readPlan(input: string | undefined, checkout: string) {
 	const plan = planSchema.parse(JSON.parse(input ?? 'null'));
 	const snapshot = plan.revision === plan.code;
 	if (
@@ -77,16 +78,4 @@ export function readPlan(
 		throw new Error('Catalog plan does not match the checkout');
 	}
 	return plan;
-}
-
-export function checkRetryInputs(code: string) {
-	runGitText(repositoryRoot, [
-		'fetch',
-		'--depth=1',
-		'origin',
-		'refs/heads/main',
-	]);
-	if (catalogChanged(repositoryRoot, code, 'FETCH_HEAD')) {
-		throw new Error('Catalog inputs changed. Start a new catalog update.');
-	}
 }

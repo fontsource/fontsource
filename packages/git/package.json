@@ -1,0 +1,20 @@
+{
+	"name": "@fontsource-utils/git",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Git tree comparisons and immutable source snapshots.",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

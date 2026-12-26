@@ -337,6 +337,52 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  packages/catalog:
+    dependencies:
+      '@ayuhito/unicode-set':
+        specifier: 'catalog:'
+        version: 0.1.0
+      '@fontsource-utils/api':
+        specifier: workspace:*
+        version: link:../api
+      '@fontsource-utils/formats':
+        specifier: workspace:*
+        version: link:../formats
+      '@fontsource-utils/git':
+        specifier: workspace:*
+        version: link:../git
+      '@fontsource-utils/pipeline':
+        specifier: workspace:*
+        version: link:../pipeline
+      '@fontsource-utils/registry':
+        specifier: workspace:*
+        version: link:../registry
+      '@fontsource-utils/registry-client':
+        specifier: workspace:*
+        version: link:../registry-client
+      '@fontsource-utils/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
+      algoliasearch:
+        specifier: ^5.68.0
+        version: 5.68.0
+      fastq:
+        specifier: ^1.20.5
+        version: 1.20.5
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: catalog:node26
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+
   packages/cli:
     dependencies:
       '@ayuhito/unicode-set':
@@ -445,6 +491,18 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  packages/git:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:node26
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+
   packages/packager:
     dependencies:
       '@fontsource-utils/api':
@@ -476,6 +534,28 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  packages/pipeline:
+    dependencies:
+      '@fontsource-utils/formats':
+        specifier: workspace:*
+        version: link:../formats
+      '@fontsource-utils/git':
+        specifier: workspace:*
+        version: link:../git
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: catalog:node26
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+
   packages/providers:
     dependencies:
       '@ayuhito/unicode-set':
@@ -487,6 +567,9 @@ importers:
       '@fontsource-utils/formats':
         specifier: workspace:*
         version: link:../formats
+      '@fontsource-utils/git':
+        specifier: workspace:*
+        version: link:../git
       csv-parse:
         specifier: ^7.0.3
         version: 7.0.3
@@ -518,6 +601,9 @@ importers:
       '@fontsource-utils/packager':
         specifier: workspace:*
         version: link:../packager
+      '@fontsource-utils/pipeline':
+        specifier: workspace:*
+        version: link:../pipeline
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
@@ -546,9 +632,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2)
-      esbuild:
+      tsdown:
         specifier: 'catalog:'
-        version: 0.28.2
+        version: 0.23.10(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -601,6 +687,12 @@ importers:
       '@fontsource-utils/formats':
         specifier: workspace:*
         version: link:../formats
+      '@fontsource-utils/git':
+        specifier: workspace:*
+        version: link:../git
+      '@fontsource-utils/pipeline':
+        specifier: workspace:*
+        version: link:../pipeline
       '@fontsource-utils/providers':
         specifier: workspace:*
         version: link:../providers
@@ -610,9 +702,6 @@ importers:
       '@fontsource-utils/telemetry':
         specifier: workspace:*
         version: link:../telemetry
-      algoliasearch:
-        specifier: ^5.68.0
-        version: 5.68.0
       esbuild:
         specifier: 'catalog:'
         version: 0.28.2

@@ -5,12 +5,7 @@ import type {
 	familyIconsSchema,
 } from '@fontsource-utils/formats/family';
 
-export interface GitSnapshot {
-	revision: string;
-	paths: readonly string[];
-	read: (path: string) => Buffer;
-	lastChanged: (path: string) => { revision: string; date: string };
-}
+export type { GitSnapshot } from '@fontsource-utils/git';
 
 // Inspect only selected families, one at a time, to bound WASM memory.
 export interface FamilyInput {

@@ -10,6 +10,7 @@ import {
 	FONT_STYLES,
 	FONT_TYPES,
 } from '@fontsource-utils/formats/catalog';
+import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 import {
 	familyTagsSchema,
 	languageCatalogSchema,
@@ -32,16 +33,19 @@ import {
 	RegistryAxesSchema,
 	Sha256Schema,
 } from '@fontsource-utils/formats/views';
+import {
+	listFamilyKeys,
+	readJson,
+	registryData,
+	writeJson,
+} from '@fontsource-utils/registry/data';
+import { packageView } from '@fontsource-utils/registry/prepared-output';
+import { readPublishedOutput } from '@fontsource-utils/registry/published';
 import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { algoliasearch } from 'algoliasearch';
 import fastq from 'fastq';
 import { z } from 'zod';
-
-import { packageView } from './build/prepared-output.ts';
-import { listFamilyKeys, registryData } from './data.ts';
-import { readPublishedOutput } from './published.ts';
-import { compareStrings, readJson, sha256, writeJson } from './shared.ts';
 
 // V5 search fields differ from the public API projection (e.g. slab-serif).
 const legacyMetadataSchema = z.object({
@@ -298,7 +302,7 @@ async function publishedOrigin(output: Output) {
 			fontsource: Sha256Schema,
 		})
 		.parse(await response.json());
-	const { readArtifact } = await import('./r2.ts');
+	const { readArtifact } = await import('@fontsource-utils/registry/storage');
 	const { artifact } = z
 		.object({ artifact: Sha256Schema })
 		.parse(await readArtifact(packageViewKey(fontsource), fontsource));
@@ -547,7 +551,7 @@ export async function stageViews(input: string) {
 	if (!catalog) {
 		throw new Error('Missing API catalog');
 	}
-	const { putObject } = await import('./r2.ts');
+	const { putObject } = await import('@fontsource-utils/registry/storage');
 	const body = Buffer.from(JSON.stringify(catalog));
 	const hash = sha256(body);
 	await putObject({

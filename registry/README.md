@@ -46,7 +46,7 @@ not advance the recorded source revision.
 
 The workflow pins the tooling commit, live base, target revision and font-files
 commit. To inspect an incremental plan without writing to storage, run
-`pnpm --silent --dir packages/registry run plan /absolute/path/to/font-files`
+`pnpm --silent --dir packages/catalog run plan /absolute/path/to/font-files`
 with the live registry commit available locally. Omit the checkout to use
 font-files main. A packager-only change refreshes publication without rebuilding
 registry data.
@@ -109,7 +109,7 @@ Keep the API METADATA key `catalog` frozen. To recover it, extract the exact
 bytes with `git show a28051ce770906e5d1db643df31be8782c883c78:metadata/fontsource.json > legacy.json`
 in font-files, check the SHA-256 against catalog.yml and restore those bytes.
 For a read-only search comparison, place that file beside `published.json` and
-run `pnpm --silent --dir packages/registry run search /path/to/directory > records.json`.
+run `pnpm --silent --dir packages/catalog run search /path/to/directory > records.json`.
 
 Catalog Update runs `stage-views` before promotion. It writes the immutable
 catalog to registry R2 and saves the validated records for `publish-search`.
@@ -127,8 +127,10 @@ when they change. `fonts.json` includes the v5 ranges used by detail requests,
 the v1 compatibility values. No download counts, ranking or run timestamps are
 stored. Compare any two commits with `git diff <before> <after> -- metadata/api`.
 These files are outputs only: they do not trigger a sync. Confirmation still
-owns `metadata/published.json` and `FONTLIST.json`. If the push loses a race,
-run a new update against current main rather than forcing the snapshot.
+owns `metadata/published.json` and `FONTLIST.json`. A newer publication
+supersedes the projection. Snapshot commits can replay over unrelated changes
+but never overwrite concurrent snapshot edits. New sources wait for their own
+community sync; they block publication, not discovery.
 
 ## Web package behavior
 
@@ -165,7 +167,8 @@ Conflicting stored bytes are never overwritten.
 
 ## Publish font packages
 
-After a successful refresh, Catalog Update sends the promoted revision to
+After a successful refresh with synchronized sources, Catalog Update sends the
+promoted revision and pinned font-files commit to
 [Font Release](https://github.com/fontsource/font-files/blob/main/.github/workflows/font-release.yml).
 **Once enabled, this includes weekly and manual runs.** The publisher prepares
 changed packages itself and records only confirmed replacements. That commit

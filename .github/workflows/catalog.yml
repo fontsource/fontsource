@@ -4,8 +4,12 @@ on:
   push:
     branches: [main]
     paths:
+      - '.github/workflows/catalog.yml'
       - 'registry/data/**'
       - 'packages/core/**'
+      - 'packages/git/**'
+      - 'packages/pipeline/**'
+      - 'packages/catalog/**'
       - 'packages/formats/**'
       - 'packages/providers/**'
       - 'packages/registry-client/**'
@@ -165,15 +169,15 @@ jobs:
           ref: ${{ needs.record.outputs.code || needs.generate.outputs.code }}
           persist-credentials: false
       - *mise
-      - &registry
-        name: Install registry tools
+      - &catalog
+        name: Install catalog tools
         run: |
-          pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile --ignore-scripts
+          pnpm --filter '@fontsource-utils/catalog...' install --frozen-lockfile --ignore-scripts
           pnpm --filter '@fontsource-utils/core' build
       - id: snapshot
         env:
           FONT_FILES_REVISION: ${{ needs.generate.outputs.files }}
-        run: pnpm --dir packages/registry run plan
+        run: pnpm --dir packages/catalog run plan
 
   archive:
     name: Archive immutable inputs
@@ -193,7 +197,11 @@ jobs:
           ref: ${{ fromJSON(needs.sync.outputs.plan).code }}
           persist-credentials: false
       - *mise
-      - *registry
+      - &registry
+        name: Install registry tools
+        run: |
+          pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile --ignore-scripts
+          pnpm --filter '@fontsource-utils/core' build
 
       - name: Stage snapshot and select affected families
         id: stage
@@ -248,6 +256,7 @@ jobs:
     environment: catalog
     outputs:
       snapshots: ${{ steps.export.outputs.artifact-id }}
+      notify: ${{ steps.refresh.outputs.notify }}
     timeout-minutes: 60
     needs: [sync, archive, build]
     if: >-
@@ -276,11 +285,7 @@ jobs:
           persist-credentials: false
 
       - *mise
-      - *registry
-
-      - name: Reject stale retries
-        if: ${{ github.run_attempt > 1 }}
-        run: pnpm --dir packages/registry run check-current retry
+      - *catalog
 
       # This is the last v5 catalog, not a moving input. See registry/README.md for recovery.
       - name: Read the frozen v5 compatibility catalog
@@ -296,7 +301,7 @@ jobs:
 
       - name: Verify confirmed versions and stage API and search views
         env: *registry-storage
-        run: pnpm --dir packages/registry run stage-views "$GITHUB_WORKSPACE/font-files/metadata" "$RUNNER_TEMP/records.json"
+        run: pnpm --dir packages/catalog run stage-views "$GITHUB_WORKSPACE/font-files/metadata" "$RUNNER_TEMP/records.json"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: ${{ needs.build.result != 'skipped' }}
@@ -305,16 +310,23 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/pointers
 
+      - name: Check the confirmed versions before promotion
+        id: promote
+        run: pnpm --dir packages/catalog run check-current promote
+
       # Only a validated search projection may advance the live registry.
       - name: Promote the completed snapshot
-        if: ${{ needs.archive.result == 'success' }}
+        if: ${{ steps.promote.outputs.current == 'true' && needs.archive.result == 'success' }}
         env: *registry-storage
         run: pnpm --dir packages/registry run promote "$RUNNER_TEMP/pointers"
 
       - name: Check the live revision and font-files before refreshing readers
-        run: pnpm --dir packages/registry run check-current
+        id: refresh
+        if: ${{ steps.promote.outputs.current == 'true' }}
+        run: pnpm --dir packages/catalog run check-current refresh
 
       - name: Select confirmed versions and their catalog in one KV write
+        if: ${{ steps.refresh.outputs.current == 'true' }}
         env: *kv
         run: |
           curl --fail --silent --show-error --max-time 120 --request PUT --header @- \
@@ -324,11 +336,13 @@ jobs:
             <<< "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -e '.success == true'
 
       - name: Replace search records
+        if: ${{ steps.refresh.outputs.current == 'true' }}
         env:
           ALGOLIA_ADMIN_KEY: ${{ secrets.ALGOLIA_ADMIN_KEY }}
-        run: pnpm --dir packages/registry run publish-search "$RUNNER_TEMP/records.json"
+        run: pnpm --dir packages/catalog run publish-search "$RUNNER_TEMP/records.json"
 
       - name: Invalidate cached search results
+        if: ${{ steps.refresh.outputs.current == 'true' }}
         env: *kv
         run: |
           namespace=1705b67984ae42a29a2c7cb8102ff730 # Website ALGOLIA
@@ -338,6 +352,7 @@ jobs:
             <<< "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -e '.success == true'
 
       - name: Save the three generated API snapshots
+        if: ${{ steps.refresh.outputs.current == 'true' }}
         id: export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -349,7 +364,7 @@ jobs:
           if-no-files-found: error
 
   snapshots:
-    name: Record API snapshots
+    name: Record API snapshots and request reconciliation
     needs: [sync, promote-and-refresh]
     if: >-
       ${{ !cancelled() && !failure() && needs.promote-and-refresh.result == 'success' &&
@@ -358,16 +373,20 @@ jobs:
     timeout-minutes: 10
     environment: release
     steps:
-      - &reject-stale
-        name: Reject a superseded catalog on retry
+      # Retries consume already verified snapshots, not the current tooling.
+      # Check the live selection and protect the generated files below.
+      - name: Check the live registry on retry
+        id: live
         if: ${{ github.run_attempt > 1 }}
         env:
           REVISION: ${{ fromJSON(needs.sync.outputs.plan).revision }}
-          CODE: ${{ fromJSON(needs.sync.outputs.plan).code }}
         run: |
-          curl --fail --silent --show-error --max-time 60 https://api.fontsource.org/v1/registry/revision |
-            jq -e --arg revision "$REVISION" '.revision == $revision'
-          test "$(git ls-remote --exit-code https://github.com/fontsource/fontsource.git refs/heads/main | cut -f1)" = "$CODE"
+          live=$(curl --fail --silent --show-error --max-time 60 https://api.fontsource.org/v1/registry/revision |
+            jq -er '.revision | select(test("^[0-9a-f]{40}$"))')
+          if [[ "$live" != "$REVISION" ]]; then
+            echo "Skipping snapshots superseded by a newer registry."
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: fontsource/font-files
@@ -381,18 +400,15 @@ jobs:
           path: ${{ runner.temp }}/snapshots
 
       - name: Commit changed API snapshots
-        id: commit
         run: |
-          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
           cp "$RUNNER_TEMP"/snapshots/{fonts,variable,axis-registry}.json metadata/api/
           git add -- metadata/api/{fonts,variable,axis-registry}.json
           if ! git diff --cached --quiet; then
             git commit -m 'chore(metadata): refresh published api snapshots'
-            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - &font-files-token
-        name: Create font-files token
+      - name: Create font-files token
+        if: ${{ steps.live.outputs.stale != 'true' }}
         id: snapshot-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -402,25 +418,36 @@ jobs:
           repositories: font-files
           permission-contents: write
 
-      - name: Push snapshots only if the baseline still matches
-        if: ${{ steps.commit.outputs.changed == 'true' }}
+      - name: Record snapshots without overwriting newer publications
+        if: ${{ steps.live.outputs.stale != 'true' }}
+        id: push
         env:
           GH_TOKEN: ${{ steps.snapshot-token.outputs.token }}
-        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:main
+          BASE: ${{ fromJSON(needs.sync.outputs.plan).files }}
+        run: |
+          for attempt in 1 2 3; do
+            git fetch --depth=1 --filter=blob:none origin refs/heads/main
+            published=$(git diff-tree -r --name-only --no-renames "$BASE" FETCH_HEAD -- metadata/published.json)
+            if [[ -n "$published" ]]; then
+              echo "Skipping snapshots superseded by a newer publication."
+              exit 0
+            fi
+            # A retry may already have pushed exactly these snapshots.
+            if git diff-tree -r --quiet --no-renames HEAD FETCH_HEAD -- metadata/api/; then break; fi
+            git diff-tree -r --quiet --no-renames "$BASE" FETCH_HEAD -- metadata/api/
+            git rebase --onto FETCH_HEAD HEAD^
+            if git -c credential.helper='!gh auth git-credential' push origin HEAD:main; then break; fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+          done
+          echo "current=true" >> "$GITHUB_OUTPUT"
 
-  notify:
-    name: Request font reconciliation
-    needs: [sync, snapshots]
-    if: ${{ !cancelled() && !failure() && needs.snapshots.result == 'success' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    environment: release
-    steps:
-      - *reject-stale
-      - *font-files-token
       # A wakeup only. The publisher never takes packages or code from the event.
       - name: Request font reconciliation
+        if: ${{ steps.push.outputs.current == 'true' && needs.promote-and-refresh.outputs.notify == 'true' }}
         env:
           GH_TOKEN: ${{ steps.snapshot-token.outputs.token }}
           REVISION: ${{ fromJSON(needs.sync.outputs.plan).revision }}
-        run: gh api repos/fontsource/font-files/dispatches -f event_type=catalog-ready -f "client_payload[revision]=$REVISION"
+          FILES: ${{ fromJSON(needs.sync.outputs.plan).files }}
+        run: |
+          gh api repos/fontsource/font-files/dispatches -f event_type=catalog-ready \
+            -f "client_payload[revision]=$REVISION" -f "client_payload[files]=$FILES"

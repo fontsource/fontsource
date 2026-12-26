@@ -6,10 +6,10 @@ import {
 	languageCatalogSchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
+import { assertGitPathClean, getGitRevision } from '@fontsource-utils/git';
 import { parseGoogleLanguage } from '@fontsource-utils/providers/google/metadata';
 
 import { listFamilyKeys, registryData, repositoryRoot } from '../src/data.ts';
-import { assertGitPathClean, getGitRevision } from '../src/git.ts';
 import { readJson, writeJson } from '../src/shared.ts';
 import { fableSample, googleParagraph } from '../src/specimens.ts';
 

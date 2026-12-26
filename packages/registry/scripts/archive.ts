@@ -1,16 +1,21 @@
 import { appendFile } from 'node:fs/promises';
 
+import { getGitRevision } from '@fontsource-utils/git';
+import { readPlan } from '@fontsource-utils/pipeline/plan';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { archiveRegistry } from '../src/archive.ts';
-import { readPlan } from '../src/catalog/update.ts';
+import { repositoryRoot } from '../src/data.ts';
 import { uploads } from '../src/r2.ts';
 
 const [operation, directory] = process.argv.slice(2);
 if (operation !== 'stage' && !(operation === 'promote' && directory)) {
 	throw new Error('Specify stage or promote <shard-directory>');
 }
-const { base, full, code, revision } = readPlan(process.env.CATALOG_PLAN);
+const { base, full, code, revision } = readPlan(
+	process.env.CATALOG_PLAN,
+	getGitRevision(repositoryRoot),
+);
 if (code !== revision) {
 	throw new Error('No registry snapshot to archive');
 }

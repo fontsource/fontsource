@@ -9,6 +9,12 @@ import {
 	replacementRegistrySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
+import {
+	assertGitPathClean,
+	changedPaths,
+	getGitRevision,
+	openGitSnapshot,
+} from '@fontsource-utils/git';
 import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 import { planOwnership } from '@fontsource-utils/providers/lifecycle';
 import { logger } from '@fontsource-utils/telemetry/logger';
@@ -16,7 +22,6 @@ import { logger } from '@fontsource-utils/telemetry/logger';
 import { listFamilyKeys, readOwnership, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { applyFamilyOverrides, applyReplacements } from './generate.ts';
-import { assertGitPathClean, getGitRevision, openGitSnapshot } from './git.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { readJson, writeJson } from './shared.ts';
 
@@ -34,13 +39,13 @@ export async function checkFontFiles(
 	// Compare both ends of renames so the previous family can be deprecated.
 	const changed = new Set<string>();
 	if (write) {
-		const range = `${upstreams.fontFiles.revision}..${revision}`;
-		const paths = execFileSync(
-			'git',
-			['diff', '--name-only', '--no-renames', '-z', range, '--', 'sources/'],
-			{ cwd: repository, encoding: 'utf8' },
+		const paths = changedPaths(
+			repository,
+			upstreams.fontFiles.revision,
+			revision,
+			['sources/'],
 		);
-		for (const path of paths.split('\0')) {
+		for (const path of paths) {
 			const directory = path.match(/^(sources\/[^/]+)\//)?.[1];
 			if (directory) {
 				changed.add(directory);

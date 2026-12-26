@@ -1,9 +1,10 @@
 import { appendFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+import { getGitRevision, runGitText } from '@fontsource-utils/git';
+
 import { checkFontFiles } from '../src/check-font-files.ts';
 import { generateRegistry } from '../src/generate.ts';
-import { getGitRevision, runGitText } from '../src/git.ts';
 
 const [scope, directory] = process.argv.slice(2);
 if (!directory || (scope !== 'all' && scope !== 'community')) {

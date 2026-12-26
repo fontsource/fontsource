@@ -1,9 +1,13 @@
 import { appendFile } from 'node:fs/promises';
 
-import { liveRevision } from '../src/artifact-catalog.ts';
-import { fontFilesHead, planUpdate } from '../src/catalog/update.ts';
-import { repositoryRoot } from '../src/data.ts';
-import { getGitRevision, runGitText } from '../src/git.ts';
+import {
+	fetchRevision,
+	getGitRevision,
+	runGitText,
+} from '@fontsource-utils/git';
+import { fontFilesHead, planUpdate } from '@fontsource-utils/pipeline/plan';
+import { liveRevision } from '@fontsource-utils/registry/catalog';
+import { repositoryRoot } from '@fontsource-utils/registry/data';
 
 const checkout = process.argv[2] ?? process.env.FONT_FILES;
 const { GITHUB_EVENT_NAME, FONT_FILES_REVISION } = process.env;
@@ -22,11 +26,11 @@ if (
 	runGitText(repositoryRoot, ['rev-parse', '--is-shallow-repository']) ===
 		'true'
 ) {
-	runGitText(repositoryRoot, ['fetch', '--depth=1', 'origin', base]);
+	fetchRevision(repositoryRoot, base);
 }
 const files = checkout
 	? getGitRevision(checkout)
-	: FONT_FILES_REVISION || fontFilesHead();
+	: FONT_FILES_REVISION || fontFilesHead(repositoryRoot);
 const plan = planUpdate(repositoryRoot, base, files, full);
 console.log(JSON.stringify(plan));
 if (process.env.GITHUB_OUTPUT) {
