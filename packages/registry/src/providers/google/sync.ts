@@ -2,7 +2,7 @@ import { rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
-import { consola } from 'consola';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import TurndownService from 'turndown';
 
 import {
@@ -35,8 +35,6 @@ import {
 	readGoogleLanguages,
 } from './metadata.ts';
 import { normalizeGoogleClassifications, readGoogleTags } from './taxonomy.ts';
-
-const logger = consola.withTag('registry');
 
 const LICENSES: Record<
 	string,
@@ -311,9 +309,10 @@ export const generateGoogle = async (
 		.filter((language) => !languageCatalog[language])
 		.toSorted(compareStrings);
 	if (unknownLanguages.length > 0) {
-		logger.warn(
-			`Ignoring ${unknownLanguages.length} stale Google language references: ${unknownLanguages.join(', ')}`,
-		);
+		logger.warn('Ignoring stale Google language references', {
+			operation: 'registry.sync',
+			languages: unknownLanguages.join(', '),
+		});
 	}
 	await writeJson(join(root, 'languages.json'), languageCatalog);
 
@@ -347,10 +346,13 @@ export const generateGoogle = async (
 				heldMigrations.push(id);
 			}
 			const processed = index + 1;
-			if (processed % 100 === 0 && processed < sortedFamilies.length) {
-				logger.info(
-					`Processed ${processed}/${sortedFamilies.length} font families`,
-				);
+			if (processed % 100 === 0) {
+				logger.info('Processed Google font families', {
+					operation: 'registry.sync',
+					provider: 'google',
+					processed,
+					total: sortedFamilies.length,
+				});
 			}
 		}
 	});
@@ -363,7 +365,11 @@ export const generateGoogle = async (
 			continue;
 		}
 		const report = `${title}:\n${messages.map((message) => `- ${message}`).join('\n')}\n\n`;
-		logger.warn(report);
+		logger.warn(title, {
+			operation: 'registry.reconcile',
+			count: messages.length,
+			details: onWarning ? undefined : messages.join('\n'),
+		});
 		await onWarning?.(report);
 	}
 

@@ -456,6 +456,9 @@ importers:
       '@fontsource-utils/registry-client':
         specifier: workspace:*
         version: link:../registry-client
+      '@fontsource-utils/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
       compare-versions:
         specifier: ^6.1.1
         version: 6.1.1
@@ -502,15 +505,15 @@ importers:
       '@fontsource-utils/registry-client':
         specifier: workspace:*
         version: link:../registry-client
+      '@fontsource-utils/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
       algoliasearch:
         specifier: ^5.68.0
         version: 5.68.0
       compare-versions:
         specifier: ^6.1.1
         version: 6.1.1
-      consola:
-        specifier: ^3.1.0
-        version: 3.4.2
       csv-parse:
         specifier: ^7.0.3
         version: 7.0.3
@@ -3476,10 +3479,6 @@ packages:
 
   confbox@0.2.4:
     resolution: {integrity: sha512-ysOGlgTFbN2/Y6Cg3Iye8YKulHw+R2fNXHrgSmXISQdMnomY6eNDprVdW9R5xBguEqI954+S6709UyiO7B+6OQ==}
-
-  consola@3.4.2:
-    resolution: {integrity: sha512-5IKcdX0nnYavi6G7TtOhwkYzyjfJlatbjMjuLSfE2kYT5pMDOilZ4OvMhi637CcDICTmz3wARPoyhqyX1Y+XvA==}
-    engines: {node: ^14.18.0 || >=16.10.0}
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
@@ -7590,8 +7589,6 @@ snapshots:
   compute-scroll-into-view@3.2.2: {}
 
   confbox@0.2.4: {}
-
-  consola@3.4.2: {}
 
   convert-source-map@2.0.0: {}
 

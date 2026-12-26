@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { withFontContext } from '@fontsource-utils/core';
-import { consola } from 'consola';
+import { logger } from '@fontsource-utils/telemetry/logger';
 
 import {
 	changedArtifacts,
@@ -26,8 +26,6 @@ import { canonicalJson, readJson } from './shared.ts';
 
 // Keep concurrent retries within the S3 client's shared retry budget.
 const CONCURRENCY = 8;
-
-const logger = consola.withTag('registry');
 
 // Recompute the required handoff from immutable data, even if CI lost a matrix output.
 export async function promoteArchive(
@@ -56,32 +54,38 @@ export const publishArchive = async (
 	registryRevision: string,
 	baseline: { previous?: Manifest; pointers?: Pointers } = {},
 ) => {
-	logger.start(`Planning snapshot ${registryRevision}`);
 	const plan = await createArchivePlan(root, registryRevision, baseline);
 	const { objects, previewSources: previews } = plan;
-	logger.start(`Processing ${objects.length} archive objects`);
-	let processed = 0;
+	const summary = {
+		operation: 'registry.archive',
+		revision: registryRevision,
+		objects: objects.length,
+		previews: previews.length,
+	};
+	logger.info('Archiving snapshot', summary);
+	let uploaded = 0;
 	await forEachConcurrent(
 		objects,
 		async (object) => {
 			await putObject(object);
-			processed += 1;
-			if (processed % 500 === 0 && processed < objects.length) {
-				logger.info(`Processed ${processed}/${objects.length} archive objects`);
+			uploaded++;
+			if (uploaded % 500 === 0) {
+				logger.info('Uploaded archive objects', { ...summary, uploaded });
 			}
 		},
 		CONCURRENCY,
 	);
-	logger.success(`Processed ${objects.length} archive objects`);
 
 	if (previews.length) {
-		logger.start(`Archiving ${previews.length} full-source WOFF2 previews`);
 		await withFontContext(async (ctx) => {
 			// Compress one source at a time to bound WASM memory for large CJK fonts.
 			for (const [index, source] of previews.entries()) {
 				await putSourcePreview(ctx, source);
 				if ((index + 1) % 500 === 0) {
-					logger.info(`Processed ${index + 1}/${previews.length} previews`);
+					logger.info('Uploaded archive previews', {
+						...summary,
+						uploaded: index + 1,
+					});
 				}
 			}
 		});
@@ -89,7 +93,7 @@ export const publishArchive = async (
 	// A snapshot becomes readable only after its objects and index are complete.
 	await putObject(plan.index);
 	await putObject(plan.manifest);
-	logger.success(`Archived snapshot ${registryRevision}`);
+	logger.info('Archived snapshot', summary);
 	return {
 		matrix: plan.matrix,
 		eligible: plan.eligible,

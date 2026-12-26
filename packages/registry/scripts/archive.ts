@@ -1,5 +1,7 @@
 import { appendFile } from 'node:fs/promises';
 
+import { logger } from '@fontsource-utils/telemetry/logger';
+
 import { archiveRegistry } from '../src/archive.ts';
 import { readPlan } from '../src/catalog/update.ts';
 import { uploads } from '../src/r2.ts';
@@ -33,7 +35,11 @@ ${objects} archive objects processed · ${previews} previews checked
 
 **Archive uploads:** ${uploads.objects} objects · ${uploads.bytes.toLocaleString('en-US')} bytes
 `,
-	).catch(console.warn);
+	).catch(() =>
+		logger.warn('Could not write job summary', {
+			operation: 'registry.archive',
+		}),
+	);
 }
 if (plan?.matrix.include.length && process.env.GITHUB_OUTPUT) {
 	await appendFile(

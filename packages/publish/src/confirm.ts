@@ -15,6 +15,8 @@ import {
 	PublishedPackagesSchema,
 } from '@fontsource-utils/registry/published-packages';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
+import { safeErrorType } from '@fontsource-utils/telemetry';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
 import { loadBaseline, packagePaths } from './baseline.ts';
@@ -47,8 +49,11 @@ async function writeList(out: string, dates: Record<string, string>) {
 async function checkPublication(entry: Candidate, sealed: string) {
 	const { name, id, kind, version } = entry;
 	const pkg = await npmPackage(name, 'latest');
-	if (pkg?.version !== version || pkg.dist?.integrity !== entry.integrity) {
-		throw new Error('Sealed release is not the verified latest package');
+	if (pkg?.version !== version) {
+		return 'npm-version';
+	}
+	if (pkg.dist?.integrity !== entry.integrity) {
+		return 'npm-integrity';
 	}
 	const output = await readPublishedOutput(id, kind, version);
 	const { metadata, manifest } = z
@@ -60,7 +65,7 @@ async function checkPublication(entry: Candidate, sealed: string) {
 		!isDeepStrictEqual(output.manifest, manifest) ||
 		!isDeepStrictEqual(output.metadata, metadata)
 	) {
-		throw new Error('API output differs from the sealed package');
+		return 'api-output';
 	}
 	return output;
 }
@@ -158,10 +163,14 @@ async function confirmTree(
 	const verified: Candidate[] = [];
 	await forEachConcurrent(entries, async (entry) => {
 		const { id, kind, name, version, destination } = entry;
-		const output = await checkPublication(entry, sealed).catch((error) => {
-			console.warn(`Retained previous publication: ${name}: ${error}`);
-		});
-		if (!output) {
+		const output = await checkPublication(entry, sealed).catch(safeErrorType);
+		if (typeof output === 'string') {
+			logger.warn('Retained previous publication', {
+				operation: 'release.confirm',
+				packageName: name,
+				version,
+				reason: output,
+			});
 			return;
 		}
 		if (destination !== base.destination(id, kind, output.metadata.provider)) {
@@ -190,8 +199,13 @@ async function confirmTree(
 		join(out, 'metadata/published.json'),
 		json(PublishedPackagesSchema.parse(Object.fromEntries(sorted))),
 	);
-	console.log(`Verified ${verified.length}/${total} package replacements`);
-	return { verified, partial: verified.length !== total };
+	const partial = verified.length !== total;
+	logger[partial ? 'warn' : 'info']('Package replacement summary', {
+		operation: 'release.confirm',
+		verified: verified.length,
+		total,
+	});
+	return { verified, partial };
 }
 
 export async function packageTree(

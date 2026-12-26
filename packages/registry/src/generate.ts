@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { consola } from 'consola';
+import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { listFamilyKeys, registryData } from './data.ts';
 import { selectPreviewSubset } from './families/distribution.ts';
@@ -29,8 +29,6 @@ import {
 	readJsonIfExists,
 	writeJson,
 } from './shared.ts';
-
-const logger = consola.withTag('registry');
 
 export const applyFamilyOverrides = async (
 	root: string,
@@ -147,15 +145,17 @@ export const generateRegistry = async (
 	);
 	await writeJson(join(root, 'taxonomy.json'), taxonomy);
 
-	logger.start(`Generating subsets from googlefonts/nam-files@${nam.revision}`);
 	const subsets = await generateNam(
 		nam,
 		root,
 		await readEmojiDefinitions(join(root, 'google-web')),
 	);
-	logger.success(`Generated ${subsets.length} subsets`);
 
-	logger.start(`Generating families from google/fonts@${google.revision}`);
+	logger.info('Generating Google font families', {
+		operation: 'registry.generate',
+		provider: 'google',
+		revision: google.revision,
+	});
 	const {
 		ids: googleFamilies,
 		heldMigrations,
@@ -168,26 +168,31 @@ export const generateRegistry = async (
 		new Set(subsets),
 		inputs.report,
 	);
-	logger.success(`Generated ${googleFamilies.length} Google font families`);
 	for (const id of previousFontsourceIds) {
 		if (!googleFamilies.includes(id)) {
 			continue;
 		}
 		await rm(join(root, 'families', 'fontsource', id), { recursive: true });
-		logger.info(`Migrated ${id} from Fontsource to Google`);
+		logger.info('Migrated family from Fontsource to Google', {
+			operation: 'registry.migrate',
+			fontId: id,
+		});
 	}
-	logger.start(
-		`Generating families from google/material-design-icons@${googleIcons.revision}`,
-	);
+	logger.info('Generating Google icon families', {
+		operation: 'registry.generate',
+		provider: 'google-icons',
+		revision: googleIcons.revision,
+	});
 	const googleIconFamilies = await generateGoogleIcons(
 		googleIcons,
 		root,
 		previousGoogleIconIds,
 	);
-	logger.success(`Generated ${googleIconFamilies.length} Google icon families`);
-	logger.start(
-		`Generating families from fontsource/font-files@${fontFiles.revision}`,
-	);
+	logger.info('Generating Fontsource font families', {
+		operation: 'registry.generate',
+		provider: 'fontsource',
+		revision: fontFiles.revision,
+	});
 	const fontsourceFamilies = await generateFontFiles(
 		fontFiles,
 		root,
@@ -195,9 +200,6 @@ export const generateRegistry = async (
 		matchLanguages,
 		// An unsuccessful takeover must not refresh or deprecate the old record.
 		[...googleFamilies, ...heldMigrations],
-	);
-	logger.success(
-		`Generated ${fontsourceFamilies.length} Fontsource font families`,
 	);
 
 	const families = [
@@ -234,7 +236,10 @@ export const generateRegistry = async (
 	await writeJson(join(root, 'family-overrides.json'), familyOverrides);
 	await applyFamilyOverrides(root, families, familyOverrides);
 	await applyReplacements(root, families, replacements);
-	logger.start('Validating registry');
 	await validateRegistry(root);
-	logger.success('Registry is valid');
+	logger.info('Validated registry', {
+		operation: 'registry.validate',
+		families: families.length,
+		subsets: subsets.length,
+	});
 };

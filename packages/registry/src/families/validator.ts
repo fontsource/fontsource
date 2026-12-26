@@ -296,8 +296,6 @@ const validateSubset = async (
 };
 
 export const validateRegistry = async (root = registryData) => {
-	const { consola } = await import('consola');
-	const logger = consola.withTag('registry');
 	await validateCanonicalJson(join(root, 'upstreams.json'), upstreamsSchema);
 	const familyKeys = await listFamilyKeys(root);
 	const subsetIds = await listSubsetIds(root);
@@ -348,24 +346,10 @@ export const validateRegistry = async (root = registryData) => {
 		);
 	}
 
-	let validated = 0;
 	const families = await Promise.all(
-		familyKeys.map(async (family) => {
-			const validatedFamily = await validateFamily(
-				root,
-				family,
-				subsets,
-				taxonomy,
-				languages,
-			);
-			validated += 1;
-			if (validated % 250 === 0 && validated < familyKeys.length) {
-				logger.info(
-					`Validated ${validated}/${familyKeys.length} font families`,
-				);
-			}
-			return validatedFamily;
-		}),
+		familyKeys.map((family) =>
+			validateFamily(root, family, subsets, taxonomy, languages),
+		),
 	);
 	const familiesById = new Map(families.map((family) => [family.id, family]));
 	for (const [tag, ids] of Object.entries(familyTags)) {

@@ -63,8 +63,12 @@ export async function syncDistribution(
 		if (onHold) {
 			onHold(message);
 		} else {
-			const { consola } = await import('consola');
-			consola.warn(message);
+			const { logger } = await import('@fontsource-utils/telemetry/logger');
+			logger.warn('Retaining previous distribution', {
+				operation: 'registry.sync',
+				fontId: id,
+				reason: error.message,
+			});
 		}
 		return undefined;
 	}
