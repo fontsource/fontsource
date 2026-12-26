@@ -531,7 +531,7 @@ describe('registry ingestion', () => {
 			generateGoogle(
 				openGitSnapshot(google.repository, revision),
 				registry,
-				[],
+				new Set(),
 				taxonomy,
 				new Set(),
 			),
@@ -548,15 +548,15 @@ describe('registry ingestion', () => {
 			await readJson(join(registryData, 'taxonomy.json')),
 		);
 		const definitions = new Set(['latin', 'japanese', 'japanese-web']);
-		const sync = (revision: string, ids: string[]) =>
+		const sync = (revision: string) =>
 			generateGoogle(
 				openGitSnapshot(google.repository, revision),
 				registry,
-				ids,
+				new Set(),
 				taxonomy,
 				definitions,
 			);
-		const { ids } = await sync(google.revision, []);
+		await sync(google.revision);
 		const family = join(registry, 'families/google/recursive-sans');
 		await writeFile(
 			join(family, 'distribution.json'),
@@ -574,7 +574,7 @@ describe('registry ingestion', () => {
 			google.repository,
 			'replace variable font and repertoire',
 		);
-		await sync(dropped, ids);
+		await sync(dropped);
 		expect(await readJson(join(family, 'family.json'))).toMatchObject({
 			provenance: { revision: google.revision },
 		});
@@ -582,7 +582,7 @@ describe('registry ingestion', () => {
 			join(family, 'distribution.json'),
 			canonicalJson({ ...RECURSIVE_DISTRIBUTION, omitExtra: ['static'] }),
 		);
-		await sync(dropped, ids);
+		await sync(dropped);
 		expect(await readJson(join(family, 'family.json'))).toMatchObject({
 			provenance: { revision: dropped },
 		});
@@ -596,7 +596,7 @@ describe('registry ingestion', () => {
 			},
 		});
 		definitions.delete('japanese-web');
-		await expect(sync(dropped, ids)).rejects.toThrow(
+		await expect(sync(dropped)).rejects.toThrow(
 			'recursive-sans: missing subset definition for japanese',
 		);
 		definitions.add('recursive-sans-emoji');
@@ -605,16 +605,13 @@ describe('registry ingestion', () => {
 			metadata,
 			original.replace('subsets: "latin"', 'subsets: "emoji"'),
 		);
-		await sync(commitAll(google.repository, 'declare only emoji'), ids);
+		await sync(commitAll(google.repository, 'declare only emoji'));
 		expect(await readJson(join(family, 'distribution.json'))).toMatchObject({
 			characters: 'all',
 		});
 		await copyFont(google.repository, 'recursive-latin-full-normal.ttf', path);
 		await writeFile(metadata, original);
-		await sync(
-			commitAll(google.repository, 'restore variable font and Latin'),
-			ids,
-		);
+		await sync(commitAll(google.repository, 'restore variable font and Latin'));
 		expect(await readJson(join(family, 'distribution.json'))).toEqual({
 			...RECURSIVE_DISTRIBUTION,
 			omitExtra: ['static'],
@@ -696,7 +693,13 @@ describe('registry ingestion', () => {
 		const snapshot = openGitSnapshot(source.repository, source.revision);
 
 		await expect(
-			generateFontFiles(snapshot, registry, [], matchLanguages, []),
+			generateFontFiles(
+				snapshot,
+				registry,
+				new Set(),
+				matchLanguages,
+				new Set(),
+			),
 		).resolves.toEqual(['example', 'symbols']);
 		for (const id of ['example', 'symbols']) {
 			expect(
@@ -720,9 +723,9 @@ describe('registry ingestion', () => {
 		await generateFontFiles(
 			snapshot,
 			registry,
-			['example', 'symbols'],
+			new Set(['example', 'symbols']),
 			matchLanguages,
-			[],
+			new Set(),
 		);
 		expect(await readJson(join(registry, curatedPath))).toEqual(curated);
 		expect(
@@ -774,9 +777,9 @@ describe('registry ingestion', () => {
 			generateFontFiles(
 				openGitSnapshot(source.repository, revision),
 				registry,
-				ids,
+				new Set(ids),
 				matchLanguages,
-				[],
+				new Set(),
 			);
 		const ids = await sync(source.revision, []);
 		const output = join(registry, 'families/fontsource/example');

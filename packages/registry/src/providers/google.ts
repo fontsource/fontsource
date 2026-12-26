@@ -1,19 +1,18 @@
 import { join } from 'node:path';
 
 import { withFontContext } from '@fontsource-utils/core';
-import { compareStrings } from '@fontsource-utils/formats/content';
 import type { Taxonomy } from '@fontsource-utils/formats/family';
 import type { GitSnapshot } from '@fontsource-utils/providers/candidate';
 import { readGoogle } from '@fontsource-utils/providers/google';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
-import { acceptFamily, deprecateMissing } from '../families/sync.ts';
-import { pathExists, writeJson } from '../shared.ts';
+import { acceptFamily } from '../families/sync.ts';
+import { writeJson } from '../shared.ts';
 
 export const generateGoogle = async (
 	snapshot: GitSnapshot,
 	root: string,
-	previousFamilyIds: readonly string[],
+	community: ReadonlySet<string>,
 	taxonomy: Taxonomy,
 	definitions: ReadonlySet<string>,
 	onWarning?: (report: string) => Promise<void>,
@@ -34,22 +33,21 @@ export const generateGoogle = async (
 	}
 	await writeJson(join(root, 'languages.json'), languageCatalog);
 
-	const familyIds = new Set(previousFamilyIds);
+	const familyIds = new Set<string>();
 	const heldMigrations: string[] = [];
 	await withFontContext(async (ctx) => {
 		for (const [index, { id, inspect }] of families.entries()) {
-			const isNew = !familyIds.has(id);
-			const previous = join(root, 'families', 'fontsource', id);
-			const migrating =
-				isNew && (await pathExists(join(previous, 'family.json')));
+			const migrating = community.has(id);
 			const accepted = await acceptFamily(root, 'google', await inspect(ctx), {
-				previous: migrating ? previous : undefined,
+				previous: migrating
+					? join(root, 'families', 'fontsource', id)
+					: undefined,
 				onHold: (message) => warnings.variants.push(message),
 			});
-			if (accepted) {
-				familyIds.add(id);
-			} else if (isNew) {
+			if (!accepted && migrating) {
 				heldMigrations.push(id);
+			} else {
+				familyIds.add(id);
 			}
 			const processed = index + 1;
 			if (processed % 100 === 0) {
@@ -79,15 +77,9 @@ export const generateGoogle = async (
 		await onWarning?.(report);
 	}
 
-	await deprecateMissing(
-		root,
-		'google',
-		previousFamilyIds,
-		new Set(families.map(({ id }) => id)),
-	);
 	await writeJson(join(root, 'axes.json'), axes);
 	return {
-		ids: Array.from(familyIds).toSorted(compareStrings),
+		ids: familyIds,
 		heldMigrations,
 		matchLanguages,
 	};

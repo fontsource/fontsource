@@ -10,9 +10,10 @@ import {
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
 import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
+import { planOwnership } from '@fontsource-utils/providers/lifecycle';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
-import { listFamilyKeys, registryData } from './data.ts';
+import { listFamilyKeys, readOwnership, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { applyFamilyOverrides, applyReplacements } from './generate.ts';
 import { assertGitPathClean, getGitRevision, openGitSnapshot } from './git.ts';
@@ -88,15 +89,15 @@ export async function checkFontFiles(
 			await readJson(join(root, 'family-overrides.json')),
 		);
 
-		const familyKeys = await listFamilyKeys(root);
-		const previousFamilyIds = familyKeys
-			.filter((family) => family.startsWith('fontsource/'))
-			.map((family) => family.slice('fontsource/'.length))
-			// Include deletions, but never deprecate an unselected family.
-			.filter((id) => !write || changed.has(`sources/${id}`));
-		const googleFamilyIds = familyKeys
-			.filter((family) => family.startsWith('google/'))
-			.map((family) => family.slice('google/'.length));
+		const plan = planOwnership(await readOwnership(root), {
+			type: 'community',
+		});
+		// Include deletions but never deprecate an unselected family.
+		const selected = write
+			? new Set(
+					[...plan.community].filter((id) => changed.has(`sources/${id}`)),
+				)
+			: plan.community;
 
 		logger.info('Checking fontsource/font-files', {
 			operation: 'registry.check',
@@ -105,9 +106,9 @@ export async function checkFontFiles(
 		const familyIds = await generateFontFiles(
 			snapshot,
 			root,
-			previousFamilyIds,
+			selected,
 			createLanguageMatcher(languages),
-			googleFamilyIds,
+			plan.reserved,
 			(message) => {
 				throw new Error(message);
 			},
