@@ -35,6 +35,14 @@ export function packagePaths({ destination, kind, id }: Edition) {
 	return [destination, `metadata/artifacts/${kind}/${id}.json`];
 }
 
+// Adding a provider never implicitly authorizes moving existing npm packages.
+function canMovePackage(from: string, to: string) {
+	return (
+		(from === 'google' && to === 'fontsource') ||
+		(from === 'fontsource' && to === 'google')
+	);
+}
+
 export function checkProviderPath(
 	path: string,
 	id: string,
@@ -187,7 +195,7 @@ export async function loadBaseline(repository: string) {
 		exclude: new Set(config.exclude),
 		fingerprint,
 		stampedPackage,
-		// Changing upstream provider must not silently move an existing package.
+		// Only verified replacements may remove the old provider directory.
 		destination(id: string, kind: Kind, provider: string) {
 			const name = packageName(id, kind === 'variable');
 			const existing = editions.get(name);
@@ -195,8 +203,10 @@ export async function loadBaseline(repository: string) {
 			if (!nested.has(root)) {
 				throw new Error(`Unsupported provider ${provider}`);
 			}
-			// Only migrate flat v5 paths. A subsequent provider change requires review.
-			if (existing) {
+			if (
+				existing &&
+				!canMovePackage(existing.destination.split('/')[1], provider)
+			) {
 				checkProviderPath(existing.destination, id, kind, provider);
 			}
 			return join(root, id);

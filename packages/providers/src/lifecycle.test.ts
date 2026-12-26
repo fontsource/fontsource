@@ -16,14 +16,27 @@ it('reserves held takeovers without promoting them', () => {
 	});
 	expect(plan.promoted).toEqual(new Set(['promoted']));
 	expect(plan.withdrawn).toEqual(new Set(['withdrawn']));
-	expect(plan.community).toEqual(new Set(['community']));
+	expect(plan.community).toEqual(new Set(['community', 'withdrawn']));
 	expect(plan.reserved).toEqual(
-		new Set(['retained', 'new', 'held', 'promoted', 'withdrawn']),
+		new Set(['retained', 'new', 'held', 'promoted']),
 	);
 });
 
 it('never infers a Google withdrawal from community inputs', () => {
-	const plan = planOwnership(previous, { type: 'community' });
+	const plan = planOwnership(previous, {
+		type: 'community',
+		heldMigrations: ['held'],
+	});
 	expect(plan.withdrawn.size).toBe(0);
-	expect(plan.reserved).toEqual(previous.google);
+	expect(plan.reserved).toEqual(new Set(['retained', 'withdrawn', 'held']));
+});
+
+it('rejects an empty Google snapshot instead of withdrawing the catalog', () => {
+	expect(() =>
+		planOwnership(previous, {
+			type: 'full',
+			google: new Set(),
+			heldMigrations: [],
+		}),
+	).toThrow('No Google font families found');
 });

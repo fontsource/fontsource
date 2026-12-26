@@ -1,4 +1,4 @@
-import { rm, writeFile } from 'node:fs/promises';
+import { copyFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { withFontContext } from '@fontsource-utils/core';
@@ -17,6 +17,7 @@ import {
 	DistributionSourceError,
 	resolveDistributionSources,
 } from '@fontsource-utils/providers/distribution';
+import { isGoogleSource } from '@fontsource-utils/providers/lifecycle';
 import { sourceVariants } from '@fontsource-utils/providers/variants';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
@@ -83,29 +84,27 @@ export async function acceptFamily(
 ): Promise<boolean> {
 	const { id, family, license, icons, description, article } = candidate;
 	const output = join(root, 'families', provider, id);
+	const baseline = previous ?? output;
+	const fallbackLicense = join(baseline, 'license.txt');
 	if (license === undefined) {
-		if (
-			provider !== 'google' ||
-			!(await pathExists(join(output, 'license.txt')))
-		) {
+		if (provider !== 'google' || !(await pathExists(fallbackLicense))) {
 			throw new Error(
 				`${id} has no license file in google/fonts or reviewed registry fallback`,
 			);
 		}
 		const prior = familySchema.parse(
-			await readJson(join(output, 'family.json')),
+			await readJson(join(baseline, 'family.json')),
 		);
+		if (!isGoogleSource(prior)) {
+			throw new Error(`${id}: no reviewed Google license fallback`);
+		}
 		if (prior.license.id !== family.license.id) {
 			throw new Error(
 				`${id} license changed from ${prior.license.id} to ${family.license.id}; review its fallback`,
 			);
 		}
 	}
-	const distribution = await syncDistribution(
-		previous ?? output,
-		candidate,
-		onHold,
-	);
+	const distribution = await syncDistribution(baseline, candidate, onHold);
 	if (!distribution) {
 		return false;
 	}
@@ -113,6 +112,8 @@ export async function acceptFamily(
 	await writeJson(join(output, 'family.json'), family);
 	if (license !== undefined) {
 		await writeFile(join(output, 'license.txt'), license);
+	} else if (previous) {
+		await copyFile(fallbackLicense, join(output, 'license.txt'));
 	}
 	if (icons) {
 		await writeJson(join(output, 'icons.json'), icons);
@@ -153,7 +154,7 @@ export async function syncFamilies(
 }
 
 // Keep historical records addressable when a provider withdraws a family.
-export async function deprecateFamilies(
+async function deprecateFamilies(
 	root: string,
 	provider: FamilyProvider,
 	ids: Iterable<string>,
@@ -161,6 +162,10 @@ export async function deprecateFamilies(
 	for (const id of ids) {
 		const path = join(root, 'families', provider, id, 'family.json');
 		const family = familySchema.parse(await readJson(path));
+		// A pinned Google snapshot is not a withdrawn community submission.
+		if (provider === 'fontsource' && isGoogleSource(family)) {
+			continue;
+		}
 		if (family.status !== 'deprecated') {
 			await writeJson(path, { ...family, status: 'deprecated' });
 		}

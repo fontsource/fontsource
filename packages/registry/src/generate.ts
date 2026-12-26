@@ -1,4 +1,3 @@
-import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import {
@@ -18,7 +17,8 @@ import { planOwnership } from '@fontsource-utils/providers/lifecycle';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { listFamilyKeys, readOwnership, registryData } from './data.ts';
-import { deprecateFamilies, syncFamilies } from './families/sync.ts';
+import { applyOwnership } from './families/reconcile.ts';
+import { syncFamilies } from './families/sync.ts';
 import { validateRegistry } from './families/validator.ts';
 import { openGitSnapshot } from './git.ts';
 import { generateFontFiles } from './providers/font-files.ts';
@@ -161,14 +161,7 @@ export const generateRegistry = async (
 		google: googleFamilies,
 		heldMigrations,
 	});
-	await deprecateFamilies(root, 'google', plan.withdrawn);
-	for (const id of plan.promoted) {
-		await rm(join(root, 'families', 'fontsource', id), { recursive: true });
-		logger.info('Migrated family from Fontsource to Google', {
-			operation: 'registry.migrate',
-			fontId: id,
-		});
-	}
+	await applyOwnership(root, plan);
 	logger.info('Generating Google icon families', {
 		operation: 'registry.generate',
 		provider: 'google-icons',
@@ -201,6 +194,7 @@ export const generateRegistry = async (
 			googleFonts: {
 				repository: 'google/fonts',
 				revision: google.revision,
+				...(heldMigrations.length && { heldMigrations }),
 			},
 			googleIcons: {
 				repository: 'google/material-design-icons',
