@@ -1,0 +1,1 @@
+Beamseree redrew Inter with a lower x-height and heavier joins where arches meet stems. In Matte, the flat tops of f and t contrast with the angled cuts at the ends of C, G and S. The variable font includes the designer’s preferred text weight of 430 between Regular and Medium.

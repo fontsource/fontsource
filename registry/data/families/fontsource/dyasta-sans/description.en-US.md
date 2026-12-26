@@ -1,0 +1,1 @@
+PT Bintang Dyasta Indonesia designed Dyasta Sans for reading names, prices and quantities together on small screens. The digits keep the same width in Regular and Bold, so a total can stand out without shifting the decimal places above it.
