@@ -1,0 +1,1 @@
+Walrus Manga uses two drawings of each capital letter, one on the uppercase key and another on the lowercase key. Repeated letters alternate between the two, giving a long shout like “NOOOO!” the uneven rhythm of hand lettering.

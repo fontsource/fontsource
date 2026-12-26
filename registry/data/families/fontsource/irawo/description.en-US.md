@@ -1,0 +1,1 @@
+Irawo takes its name from the Yoruba word for star, ìràwọ̀. Gideon Awolesi squared off the curves and gave the lowercase a, d, l, t and u a matching tail. The tail makes the lowercase l easy to distinguish from a capital I in a headline.
