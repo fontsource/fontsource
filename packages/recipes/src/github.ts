@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { sha256 as digest } from '@fontsource-utils/formats/content';
 import { z } from 'zod';
 
+import { normalizeNotice, noticeLimit } from './archive.ts';
 import { lockSchema, type Recipe, type ReleaseLock } from './recipe.ts';
 
 const releaseSchema = z.object({
@@ -19,12 +20,27 @@ const releaseSchema = z.object({
 	),
 });
 
-async function get(url: string, accept = 'application/vnd.github+json') {
-	const response = await fetch(url, {
-		headers: { Accept: accept },
-		// Release downloads redirect to storage. Do not follow repository transfers.
-		redirect: url.startsWith('https://github.com/') ? 'follow' : 'error',
-		signal: AbortSignal.timeout(60_000),
+const connectTimeout = z.object({
+	cause: z.object({ code: z.literal('UND_ERR_CONNECT_TIMEOUT') }),
+});
+
+async function get(url: string, accept: string, token?: string) {
+	const headers: Record<string, string> = { Accept: accept };
+	// Asset downloads redirect to storage. Authenticate only GitHub REST calls.
+	if (token && new URL(url).origin === 'https://api.github.com') {
+		headers.Authorization = `Bearer ${token}`;
+	}
+	const asset = url.startsWith('https://github.com/');
+	// ZIPs can be 128 MiB. Retry only connection timeouts, within the same
+	// deadline; never retry a rejected redirect, HTTP response or invalid bytes.
+	const signal = AbortSignal.timeout(asset ? 180_000 : 60_000);
+	const request = () =>
+		fetch(url, { headers, redirect: asset ? 'follow' : 'error', signal });
+	const response = await request().catch((error: unknown) => {
+		if (!connectTimeout.safeParse(error).success) {
+			throw error;
+		}
+		return request();
 	});
 	if (!response.ok) {
 		throw new Error(`${url}: HTTP ${response.status}`);
@@ -46,26 +62,38 @@ async function download(url: string, limit: number) {
 	return Buffer.concat(chunks);
 }
 
-export async function resolveRelease(
-	{ repository, asset }: Recipe,
-	previous: ReleaseLock | undefined,
-	pinned: string | undefined,
+export async function releaseInfo(
+	repository: string,
+	pinned?: string,
+	token?: string,
 ) {
 	const api = `https://api.github.com/repos/${repository}`;
 	const ref = pinned ? `tags/${encodeURIComponent(pinned)}` : 'latest';
-	const response = await get(`${api}/releases/${ref}`);
-	const {
-		url: releaseUrl,
+	const response = await get(
+		`${api}/releases/${ref}`,
+		'application/vnd.github+json',
+		token,
+	);
+	const release = releaseSchema.parse(await response.json());
+	if (!release.url.toLowerCase().startsWith(`${api}/releases/`.toLowerCase())) {
+		throw new Error(`Release repository differs from ${repository}`);
+	}
+	if (pinned && release.tag_name !== pinned) {
+		throw new Error(`Expected tag ${pinned}, got ${release.tag_name}`);
+	}
+	return release;
+}
+
+export async function resolveRelease(
+	{ repository, asset }: Recipe,
+	previous: ReleaseLock | undefined,
+	{
 		tag_name: tag,
 		published_at: published,
 		assets,
-	} = releaseSchema.parse(await response.json());
-	if (!releaseUrl.toLowerCase().startsWith(`${api}/releases/`.toLowerCase())) {
-		throw new Error(`Release repository differs from ${repository}`);
-	}
-	if (pinned && tag !== pinned) {
-		throw new Error(`Expected tag ${pinned}, got ${tag}`);
-	}
+	}: Awaited<ReturnType<typeof releaseInfo>>,
+	token?: string,
+) {
 	// Tags need not be semver. Order different releases by publication time.
 	if (
 		previous &&
@@ -91,8 +119,9 @@ export async function resolveRelease(
 
 	// target_commitish can be a moving branch. Resolve the actual release tag.
 	const commit = await get(
-		`${api}/commits/${encodeURIComponent(`refs/tags/${tag}`)}`,
+		`https://api.github.com/repos/${repository}/commits/${encodeURIComponent(`refs/tags/${tag}`)}`,
 		'application/vnd.github.sha',
+		token,
 	);
 	const revision = lockSchema.shape.revision.parse(
 		(await commit.text()).trim(),
@@ -129,8 +158,8 @@ export function noticeUrl({ repository, license }: Recipe, revision: string) {
 	return `https://raw.githubusercontent.com/${repository}/${revision}/${license}`;
 }
 
-export async function verifyNotice(url: string, license: Uint8Array) {
-	if (!(await download(url, 1024 * 1024)).equals(license)) {
+export async function verifyNotice(url: string, notice: string) {
+	if (normalizeNotice(await download(url, noticeLimit)) !== notice) {
 		throw new Error(`Bundled license differs from ${url}`);
 	}
 }

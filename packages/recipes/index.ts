@@ -5,7 +5,12 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { unpack } from './src/archive.ts';
 import { type AcceptedFamily, readFamily, stageFamily } from './src/family.ts';
-import { noticeUrl, resolveRelease, verifyNotice } from './src/github.ts';
+import {
+	noticeUrl,
+	releaseInfo,
+	resolveRelease,
+	verifyNotice,
+} from './src/github.ts';
 import {
 	type ReleaseLock,
 	type ReleaseOptions,
@@ -13,16 +18,70 @@ import {
 	writeLock,
 } from './src/recipe.ts';
 
-// Private entry point for font-files. Only its reviewed checkout supplies the
-// sanitizer, never the upstream repository or downloaded archive.
+type CheckFamily = (directory: string) => void | Promise<void>;
+
+type ReleaseInfo = Awaited<ReturnType<typeof releaseInfo>>;
+
 export async function stageRelease(
 	root: string,
 	key: string,
 	options: ReleaseOptions,
-	checkFamily: (directory: string) => void | Promise<void>,
+	checkFamily: CheckFamily,
 ) {
-	const { recipe, lock, pinned } = await readRecipe(root, key, options);
-	const { release, bytes } = await resolveRelease(recipe, lock, pinned);
+	const input = await readRecipe(root, key, options);
+	const { recipe, lock, pinned } = input;
+	const info = await releaseInfo(recipe.repository, pinned, options.token);
+	const target = await resolveRelease(recipe, lock, info, options.token);
+	if (lock && target.release.tag !== lock.tag) {
+		// A newer release must not hide a moved tag or replaced asset.
+		const accepted = await releaseInfo(
+			recipe.repository,
+			lock.tag,
+			options.token,
+		);
+		await resolveRelease(recipe, lock, accepted, options.token);
+	}
+	return stage(root, key, input, target, checkFamily, options.update);
+}
+
+// Rebuild the accepted pin even when an ordinary update would short-circuit.
+// Reuse that verification only when latest describes the very same release.
+export async function checkRelease(
+	root: string,
+	key: string,
+	checkFamily: CheckFamily,
+	token?: string,
+) {
+	const input = await readRecipe(root, key, {});
+	const { recipe, lock } = input;
+	if (!lock) {
+		throw new Error('Missing accepted lock');
+	}
+	async function check(info: ReleaseInfo, update: boolean) {
+		const target = await resolveRelease(recipe, lock, info, token);
+		const result = await stage(root, key, input, target, checkFamily, update);
+		if (result.directory) {
+			await rm(result.directory, { recursive: true, force: true });
+			return result.lock.tag;
+		}
+	}
+	const pinned = await releaseInfo(recipe.repository, lock.tag, token);
+	await check(pinned, false);
+	const latest = await releaseInfo(recipe.repository, undefined, token);
+	if (isDeepStrictEqual(latest, pinned)) {
+		return;
+	}
+	return check(latest, true);
+}
+
+async function stage(
+	root: string,
+	key: string,
+	{ recipe, lock }: Awaited<ReturnType<typeof readRecipe>>,
+	{ release, bytes }: Awaited<ReturnType<typeof resolveRelease>>,
+	checkFamily: CheckFamily,
+	update = false,
+) {
 	const accepted = lock?.revision ?? release.revision;
 	const originals: ReleaseLock['originals'] = {};
 	const selected = new Set<string>();
@@ -41,13 +100,9 @@ export async function stageRelease(
 			'Accepted originals differ from the lock; review the family selection and files',
 		);
 	}
-	if (lock && release.tag !== lock.tag) {
-		// A new release must not hide a moved tag or replaced asset on the old one.
-		await resolveRelease(recipe, lock, lock.tag);
-	}
 	// A reissued tag with identical inputs needs no review directory.
 	if (
-		options.update &&
+		update &&
 		release.revision === lock?.revision &&
 		release.sha256 === lock.sha256
 	) {
@@ -56,7 +111,7 @@ export async function stageRelease(
 	const bundle = unpack(bytes, recipe.license, selected);
 	const { revision } = release;
 	const url = noticeUrl(recipe, revision);
-	await verifyNotice(url, bundle.licenseText);
+	await verifyNotice(url, bundle.notice);
 	const directory = await mkdtemp(join(tmpdir(), 'fontsource-update-'));
 	try {
 		const families: { id: string; changed: string[] }[] = [];

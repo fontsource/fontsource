@@ -2,8 +2,19 @@ import { posix } from 'node:path';
 
 import { Unzip, UnzipInflate, unzipSync } from 'fflate';
 
-export function normalizeNotice(text: string) {
-	return text.replaceAll('\r\n', '\n').trimEnd();
+export const noticeLimit = 1024 * 1024;
+
+export function normalizeNotice(bytes: Uint8Array) {
+	const text = new TextDecoder('utf-8', {
+		fatal: true,
+		ignoreBOM: true,
+	}).decode(bytes);
+	// Limit trimming to ASCII spaces, tabs and final line breaks. Match each
+	// run only once, even on long untrusted lines.
+	return text
+		.replaceAll('\r\n', '\n')
+		.replace(/(?<![ \t\n])[ \t\n]+$/, '')
+		.replaceAll(/(?<![ \t])[ \t]+\n/g, '\n');
 }
 
 // unzipSync alone can truncate a deflated entry to its declared length.
@@ -84,6 +95,9 @@ export function unpack(
 			// The Google Fonts template may wrap its bundle in <repository>-<tag>/.
 			const bundledLicense = filename === license && parts.length <= 2;
 			if (bundledLicense) {
+				if (originalSize > noticeLimit) {
+					throw new Error('License notice exceeds size limit');
+				}
 				licenses.push(name);
 			} else if (
 				filename === license ||
@@ -139,11 +153,9 @@ export function unpack(
 	if (!licenseText) {
 		throw new Error(`Missing ${license}`);
 	}
-	const notice = normalizeNotice(
-		new TextDecoder('utf-8', { fatal: true }).decode(licenseText),
-	);
+	const notice = normalizeNotice(licenseText);
 	if (!/SIL OPEN FONT LICENSE,?\s+Version\s+1\.1\b(?!\.\d)/i.test(notice)) {
 		throw new Error('Expected an OFL 1.1 notice in the release bundle');
 	}
-	return { fonts, licenseText, notice };
+	return { fonts, notice };
 }
