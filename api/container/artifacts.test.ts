@@ -1,10 +1,9 @@
 import { loadFontFixture } from '@fontsource-utils/font-fixtures';
 import { gzipSync, unzipSync } from 'fflate';
 import { packTar } from 'modern-tar';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BuildVersionRequest } from '../shared/build.ts';
-import { logger } from '../shared/logger.ts';
 import { toResponseBody } from '../shared/response.ts';
 import { publishedFiles } from '../tests/fixtures/published-files.ts';
 import { buildArtifacts } from './src/artifacts.ts';
@@ -81,10 +80,6 @@ describe('container artifact builder', () => {
 				return tarballStream(await createPackageTarball(id, isVariable));
 			},
 		);
-	});
-
-	afterEach(() => {
-		vi.restoreAllMocks();
 	});
 
 	it('builds every published static artifact in package mode', async () => {
@@ -295,7 +290,6 @@ describe('container artifact builder', () => {
 	});
 
 	it('keeps the download available when an individual warm upload fails', async () => {
-		vi.spyOn(logger, 'error').mockImplementation(() => {});
 		putObject
 			.mockResolvedValueOnce(undefined)
 			.mockRejectedValueOnce(new Error('artifact upload failed'));

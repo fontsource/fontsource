@@ -8,11 +8,11 @@ import {
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
 } from '@fontsource-utils/registry/views';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import type { Context } from 'hono';
 import wasmModule, { init as initWasm, Renderer } from 'takumi-js/wasm';
 
 import logoSvg from '../../../../../website/public/logo.svg?raw';
-import { logger } from '../../../../shared/logger.ts';
 import { toResponseBody } from '../../../../shared/response.ts';
 import {
 	fetchPackageAssetBytes,
@@ -199,11 +199,9 @@ export const getFontOpenGraphImage = async (
 		'Not Found. Registry family does not exist.',
 	);
 
-	const failed = (error: unknown) => {
-		logger.error(
-			{ err: error, fontId: id },
-			'Cannot read Open Graph package manifest',
-		);
+	let missingManifests = 0;
+	const failed = () => {
+		missingManifests++;
 		return null;
 	};
 	const [staticOutput, variableOutput] = await Promise.all([
@@ -217,6 +215,7 @@ export const getFontOpenGraphImage = async (
 		staticOutput,
 		variableOutput,
 	);
+	let fallback = false;
 	let image: Uint8Array<ArrayBufferLike>;
 	try {
 		image = await renderImage(
@@ -224,14 +223,19 @@ export const getFontOpenGraphImage = async (
 			registry,
 			await loadPreviewFont(c, registry, versions, preview),
 		);
-	} catch (error) {
-		logger.error(
-			{ err: error, fontId: id },
-			'Falling back while rendering a font Open Graph image',
-		);
+	} catch {
+		fallback = true;
 		image = await renderImage(metadata, registry, undefined);
 	}
 
+	if (missingManifests || fallback) {
+		logger.warn('Rendered degraded Open Graph image', {
+			operation: 'og.render',
+			fontId: id,
+			missingManifests,
+			fallback,
+		});
+	}
 	const headers = new Headers({
 		'Content-Type': 'image/png',
 	});

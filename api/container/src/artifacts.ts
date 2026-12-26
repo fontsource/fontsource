@@ -1,4 +1,5 @@
 import { decodeDesktopFont, withFontContext } from '@fontsource-utils/core';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { zipSync } from 'fflate';
 import limitConcur from 'limit-concur';
 import { unpackTar } from 'modern-tar';
@@ -13,7 +14,6 @@ import {
 	BINARY_CONTENT_TYPES,
 	IMMUTABLE_ASSET_CACHE_CONTROL,
 } from '../../shared/http-metadata.ts';
-import { logger } from '../../shared/logger.ts';
 import {
 	getDownloadKey,
 	getStaticAssetKey,
@@ -76,10 +76,6 @@ const buildStaticArtifacts = async (
 		filename.endsWith('.woff2'),
 	);
 
-	console.log(
-		`[artifacts] static build plan: copy=${copyPlan.length}, convert=${convertPlan.length}`,
-	);
-
 	const copied = copyPlan.map(([filename, bytes]) =>
 		createArtifact(
 			getStaticAssetKey(tag.id, tag.version, filename),
@@ -125,7 +121,6 @@ const buildWebArtifacts = (
 	const sources = [...packageFiles].filter(([filename]) =>
 		filename.endsWith('.woff2'),
 	);
-	console.log(`[artifacts] web build plan: files=${sources.length}`);
 
 	return sources.map(([filename, bytes]) =>
 		createArtifact(
@@ -203,10 +198,6 @@ const buildPackageArtifacts = async (
 	const built = await packageAssets(request, packageFiles);
 	await Promise.all(uploadArtifacts(built));
 
-	console.log(
-		`[artifacts] built ${built.length} ${request.mode} package artifacts for ${request.tag.id}@${request.tag.version}`,
-	);
-
 	return built.length;
 };
 
@@ -278,19 +269,13 @@ const buildDownloadArtifacts = async (
 	);
 	if (warmFailures.length > 0) {
 		const version = request.staticVersion ?? `vf@${request.variableVersion}`;
-		logger.error(
-			{
-				failedCount: warmFailures.length,
-				artifactCount: artifacts.length,
-				fontId: id,
-				version,
-				err: new AggregateError(
-					warmFailures.map((result) => result.reason),
-					'Artifact warm uploads failed',
-				),
-			},
-			'[artifacts] failed to warm individual artifacts',
-		);
+		logger.warn('Failed to warm individual artifacts', {
+			failedCount: warmFailures.length,
+			artifactCount: artifacts.length,
+			fontId: id,
+			version,
+			operation: 'artifact.warm',
+		});
 	}
 
 	return artifacts.length + 1;

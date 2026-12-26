@@ -1,4 +1,5 @@
 import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { HTTPException } from 'hono/http-exception';
 
 import {
@@ -44,10 +45,11 @@ const ensurePublishedPinnedAsset = async (
 			throw error;
 		}
 
-		console.warn(
-			`[cdn] published-file preflight skipped for ${tag.id}${tag.isVariable ? ':vf' : ''}@${tag.version}/${file}`,
-			error,
-		);
+		logger.warn('Skipped published-file preflight', {
+			operation: 'cdn.preflight',
+			variable: tag.isVariable,
+			status: error instanceof HTTPException ? error.status : undefined,
+		});
 	}
 };
 

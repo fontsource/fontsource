@@ -1,6 +1,8 @@
 import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
 import { RegistryFamiliesSchema } from '@fontsource-utils/registry/views';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import type { Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import limitConcur from 'limit-concur';
 import type { z } from 'zod';
 
@@ -34,6 +36,8 @@ export const resolveFontPackages = async (
 	const summaries = new Map(families.map((family) => [family.id, family]));
 	let legacy: ReturnType<typeof legacyCatalog> | undefined;
 	const ids = [...new Set(requestedIds)];
+	let unexpectedFailures = 0;
+	let lastError: unknown;
 	const resolve = limitConcur(6, async (id: string) => {
 		const versions = published[id];
 		const version = versions?.variable ?? versions?.static;
@@ -44,7 +48,13 @@ export const resolveFontPackages = async (
 		let family: string | undefined;
 		if (hasPackageManifest(version)) {
 			family = (
-				await readSummary(c, id, version, variable).catch(() => undefined)
+				await readSummary(c, id, version, variable).catch((error: unknown) => {
+					if (!(error instanceof HTTPException && error.status === 404)) {
+						unexpectedFailures++;
+						lastError = error;
+					}
+					return undefined;
+				})
 			)?.metadata.family;
 		} else {
 			legacy ??= legacyCatalog(c.env);
@@ -66,5 +76,18 @@ export const resolveFontPackages = async (
 	const items: z.infer<typeof FontPackageResponseSchema>['items'] =
 		results.filter((item) => item !== undefined);
 	const failedIds = ids.filter((_, index) => !results[index]);
+	if (unexpectedFailures && !c.req.raw.signal.aborted) {
+		const fields = {
+			operation: 'packages.resolve',
+			requested: ids.length,
+			resolved: items.length,
+			unexpectedFailures,
+		};
+		if (items.length) {
+			logger.warn('Some package metadata unavailable', fields);
+		} else {
+			logger.error(lastError, fields);
+		}
+	}
 	return { items, failedIds };
 };

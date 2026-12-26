@@ -1,4 +1,5 @@
-import { Container, type StopParams } from '@cloudflare/containers';
+import { Container } from '@cloudflare/containers';
+import { logger } from '@fontsource-utils/telemetry/logger';
 
 import type {
 	BuildVersionFailure,
@@ -8,7 +9,6 @@ import type {
 	BuildVersionStatus,
 } from '../../../shared/build.ts';
 import { getBuildKey } from '../../../shared/build.ts';
-import { logger } from '../../../shared/logger.ts';
 import { getBuilderStartupEnv } from '../env.ts';
 
 const BUILD_TIMEOUT_MS = 10 * 60_000;
@@ -46,10 +46,6 @@ export class ArtifactBuilder extends Container<Env> {
 	private activeBuild?: Promise<BuildVersionResult>;
 	private failedBuild?: BuildVersionFailure;
 
-	override onStop({ exitCode, reason }: StopParams): void {
-		console.log('[container] stopped', { exitCode, reason });
-	}
-
 	override async onActivityExpired(): Promise<void> {
 		if (this.activeBuild === undefined) {
 			await this.destroy();
@@ -68,6 +64,7 @@ export class ArtifactBuilder extends Container<Env> {
 				},
 			});
 
+			const startedAt = Date.now();
 			const response = await this.containerFetch(
 				`http://localhost:${this.defaultPort}/build-version`,
 				{
@@ -81,17 +78,33 @@ export class ArtifactBuilder extends Container<Env> {
 			);
 
 			if (!response.ok) {
+				const error = await readBuildErrorMessage(response);
+				if (response.status >= 500) {
+					logger.error(new Error('Artifact build failed'), {
+						operation: 'artifact.build',
+						mode: request.mode,
+						status: response.status,
+						durationMs: Date.now() - startedAt,
+						uploadStatus:
+							Number(response.headers.get('X-Upload-Status')) || undefined,
+					});
+				}
 				return {
 					state: 'failed',
 					buildKey: getBuildKey(request),
 					status: response.status,
-					error: await readBuildErrorMessage(response),
+					error,
 				};
 			}
 
 			return (await response.json()) as BuildVersionResponse;
 		} catch (error) {
 			const buildKey = getBuildKey(request);
+			logger.error(error, {
+				operation: 'container.execute',
+				mode: request.mode,
+				status: 502,
+			});
 			const message = error instanceof Error ? error.message : String(error);
 			return {
 				state: 'failed',
@@ -104,11 +117,11 @@ export class ArtifactBuilder extends Container<Env> {
 			// destroy() avoids waiting through the SIGTERM grace period used by stop().
 			try {
 				await this.destroy();
-			} catch (error) {
-				logger.error(
-					{ err: error },
-					'[container] failed to destroy completed instance',
-				);
+			} catch {
+				logger.warn('Failed to destroy completed container', {
+					operation: 'container.destroy',
+					mode: request.mode,
+				});
 			}
 		}
 	}

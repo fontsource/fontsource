@@ -1,11 +1,13 @@
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { fromHono } from 'chanfana';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { etag, RETAINED_304_HEADERS } from 'hono/etag';
 import { HTTPException } from 'hono/http-exception';
+import { routePath } from 'hono/route';
 
-import { logger } from '../../shared/logger.ts';
 import { CACHE_POLICIES } from './constants.ts';
+import { ReportedBuildFailure } from './container/client.ts';
 import type { AppEnv } from './env.ts';
 import {
 	GetFontRoute,
@@ -49,7 +51,11 @@ import {
 	ListRegistryLanguagesRoute,
 	ListRegistrySubsetsRoute,
 } from './routes/registry.ts';
-import { DEFAULT_NOT_FOUND_MESSAGE, toErrorResponse } from './utils/errors.ts';
+import {
+	DEFAULT_NOT_FOUND_MESSAGE,
+	GatewayError,
+	toErrorResponse,
+} from './utils/errors.ts';
 
 const app = new Hono<AppEnv>();
 
@@ -247,9 +253,20 @@ app.notFound((c) =>
 	),
 );
 
-app.onError(async (error, c) => {
-	if (!(error instanceof HTTPException) || error.status >= 500) {
-		logger.error({ err: error }, 'Request failed');
+app.onError((error, c) => {
+	const status = error instanceof HTTPException ? error.status : 500;
+	if (
+		status >= 500 &&
+		!c.req.raw.signal.aborted &&
+		!(error instanceof ReportedBuildFailure)
+	) {
+		logger.error(error, {
+			operation: 'http.request',
+			method: c.req.method,
+			route: routePath(c, -1),
+			status,
+			reason: error instanceof GatewayError ? error.message : undefined,
+		});
 	}
 	return toErrorResponse(c, error);
 });

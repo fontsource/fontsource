@@ -10,8 +10,11 @@ export const badRequest = (message: string): HTTPException =>
 export const notFound = (message: string): HTTPException =>
 	new HTTPException(404, { message });
 
+// Distinguish our own gateway diagnostics from arbitrary upstream response text.
+export class GatewayError extends HTTPException {}
+
 export const badGateway = (message: string): HTTPException =>
-	new HTTPException(502, { message });
+	new GatewayError(502, { message });
 
 /**
  * Normalizes thrown errors into the { status, error } JSON envelope.

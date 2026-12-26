@@ -11,6 +11,7 @@ COPY packages/core/package.json ./packages/core/package.json
 COPY packages/font-fixtures/package.json ./packages/font-fixtures/package.json
 COPY packages/registry-client/package.json ./packages/registry-client/package.json
 COPY packages/registry/package.json ./packages/registry/package.json
+COPY packages/telemetry/package.json ./packages/telemetry/package.json
 COPY packages/api/package.json ./packages/api/package.json
 
 RUN pnpm --filter 'api...' install --frozen-lockfile --ignore-scripts
@@ -21,6 +22,7 @@ RUN pnpm --filter '@fontsource-utils/core' build
 RUN pnpm --filter 'api' --prod deploy /app/deploy
 
 COPY api ./api
+COPY packages/telemetry/src ./packages/telemetry/src
 COPY packages/registry/src/formats ./packages/registry/src/formats
 COPY packages/registry/src/content.ts ./packages/registry/src/content.ts
 

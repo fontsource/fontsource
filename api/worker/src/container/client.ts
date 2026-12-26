@@ -41,8 +41,11 @@ const buildVersion = async (
 	return result;
 };
 
+// The builder already reported this job, including when a later poll reads it.
+export class ReportedBuildFailure extends HTTPException {}
+
 const throwBuildFailure = (failure: BuildVersionFailure): never => {
-	throw new HTTPException(failure.status as ContentfulStatusCode, {
+	throw new ReportedBuildFailure(failure.status as ContentfulStatusCode, {
 		message: failure.error,
 	});
 };

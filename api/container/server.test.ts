@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { BuildVersionRequest } from '../shared/build.ts';
+import { type BuildVersionRequest, UploadError } from '../shared/build.ts';
 import { createContainerApp } from './server.ts';
 
 describe('container server', () => {
@@ -19,6 +19,21 @@ describe('container server', () => {
 			status: 404,
 			error: 'Not Found.',
 		});
+	});
+
+	it('forwards only the upload status to the Worker diagnostics header', async () => {
+		const app = createContainerApp(async () => {
+			throw new UploadError(403, 'private upstream response');
+		});
+		const response = await app.request('/build-version', {
+			method: 'POST',
+			body: JSON.stringify({
+				mode: 'static',
+				tag: { id: 'inter', version: '5.2.8' },
+			}),
+		});
+		expect(response.status).toBe(500);
+		expect(response.headers.get('X-Upload-Status')).toBe('403');
 	});
 
 	it('runs one artifact build per container instance', async () => {

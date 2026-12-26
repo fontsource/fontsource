@@ -2,9 +2,8 @@ import {
 	packageManifest,
 	packageMetadata,
 } from '@fontsource-utils/registry/testing/publication';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logger } from '../shared/logger.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { openGraphMetadata } from '../worker/src/features/open-graph/handler.ts';
 import { staticWoff2Bytes, variableWoff2Bytes } from './fixtures/fonts.ts';
@@ -111,10 +110,6 @@ describe('font Open Graph route', () => {
 		]);
 	});
 
-	afterEach(() => {
-		vi.restoreAllMocks();
-	});
-
 	it('renders a cacheable 1200×630 PNG with conditional request support', async () => {
 		const first = await dispatch('https://fontsource.test/og/fonts/abel');
 		const bytes = new Uint8Array(await first.response.arrayBuffer());
@@ -213,19 +208,16 @@ describe('font Open Graph route', () => {
 			JSON.stringify({ 'new-math': { static: '6.0.0' } }),
 		);
 		const base = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0`;
+		const font = vi.fn(() => toResponse(staticWoff2Bytes));
 		mockUpstreamResponses({
 			...(await seedView('new-math', '6.0.0', false, packageManifest)),
-			[`${base}/files/new-math-full-400-normal.woff2`]:
-				toResponse(staticWoff2Bytes),
+			[`${base}/files/new-math-full-400-normal.woff2`]: font,
 		});
-		const errors = vi
-			.spyOn(logger, 'error')
-			.mockImplementation(() => undefined);
 		const result = await dispatch('https://fontsource.test/og/fonts/new-math');
 		expect(result.response.status).toBe(200);
 		await result.response.arrayBuffer();
 		await result.settle();
-		expect(errors).not.toHaveBeenCalled();
+		expect(font).toHaveBeenCalledOnce();
 	});
 
 	it('loads the promoted variable package when there is no static sibling', async () => {
@@ -253,7 +245,6 @@ describe('font Open Graph route', () => {
 		mockUpstreamResponses({
 			[fontUrl]: new Response('missing', { status: 404 }),
 		});
-		vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 
 		const result = await dispatch('https://fontsource.test/og/fonts/abel');
 		const bytes = new Uint8Array(await result.response.arrayBuffer());
@@ -280,17 +271,15 @@ describe('font Open Graph route', () => {
 			{ id, family: metadata.family },
 		]);
 		const base = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/${id}@5.0.0/files/${id}`;
+		const font = vi.fn(() => toResponse(staticWoff2Bytes));
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/${id}@5.0.0?structure=flat`]:
 				Response.json({
 					files: [{ name: `/files/${id}-latin-700-normal.woff2` }],
 				}),
 			[`${base}-latin-400-normal.woff2`]: new Response(null, { status: 404 }),
-			[`${base}-latin-700-normal.woff2`]: toResponse(staticWoff2Bytes),
+			[`${base}-latin-700-normal.woff2`]: font,
 		});
-		const errorSpy = vi
-			.spyOn(logger, 'error')
-			.mockImplementation(() => undefined);
 
 		const result = await dispatch(`https://fontsource.test/og/fonts/${id}`);
 		const bytes = new Uint8Array(await result.response.arrayBuffer());
@@ -298,7 +287,7 @@ describe('font Open Graph route', () => {
 
 		expect(result.response.status).toBe(200);
 		expect(Array.from(bytes.subarray(0, 8))).toEqual(PNG_SIGNATURE);
-		expect(errorSpy).not.toHaveBeenCalled();
+		expect(font).toHaveBeenCalledOnce();
 	});
 
 	it('isolates concurrent font renders', async () => {
