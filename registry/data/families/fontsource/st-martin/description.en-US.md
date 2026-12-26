@@ -1,0 +1,1 @@
+Carl J. Kurtz spotted an unusual corner where curved strokes meet upright stems in Jean-Alexis Rouchon’s nineteenth-century Parisian posters. He drew that corner into the lowercase letters of St. Martin, a reworking of Mirat-Masson’s Amiamie. Type “St.” to see the t raised above the period.
