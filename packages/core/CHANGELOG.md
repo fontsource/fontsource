@@ -1,5 +1,12 @@
 # @fontsource-utils/core
 
+## [0.9.1](https://github.com/fontsource/fontsource/compare/core-v0.9.0...core-v0.9.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **fonts:** keep slanted normal variants distinct from italic ([#1977](https://github.com/fontsource/fontsource/issues/1977)) ([97c95a5](https://github.com/fontsource/fontsource/commit/97c95a5f848d194bb9f53ff8a55559bd5d829e7f))
+
 ## [0.9.0](https://github.com/fontsource/fontsource/compare/core-v0.8.0...core-v0.9.0) (2026-12-25)
 
 
