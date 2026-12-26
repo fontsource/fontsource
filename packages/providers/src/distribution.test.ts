@@ -4,7 +4,7 @@ import type {
 } from '@fontsource-utils/formats/family';
 import { describe, expect, it } from 'vitest';
 
-import { resolveDistributionSources } from './families/distribution.ts';
+import { resolveDistributionSources } from './distribution.ts';
 
 const sourceCapabilities = {
 	glyphs: 1,

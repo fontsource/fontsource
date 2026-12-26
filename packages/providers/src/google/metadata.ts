@@ -8,7 +8,7 @@ import {
 	languageCatalogSchema,
 } from '@fontsource-utils/formats/family';
 
-import type { GitSnapshot } from '../../git.ts';
+import type { GitSnapshot } from '../candidate.ts';
 import { loadProtoType, parseProto } from '../protobuf.ts';
 export interface GoogleFont {
 	filename: string;

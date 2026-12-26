@@ -9,13 +9,13 @@ import {
 	replacementRegistrySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
+import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { listFamilyKeys, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { applyFamilyOverrides, applyReplacements } from './generate.ts';
 import { assertGitPathClean, getGitRevision, openGitSnapshot } from './git.ts';
-import { createLanguageMatcher } from './languages.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { readJson, writeJson } from './shared.ts';
 

@@ -18,6 +18,7 @@ import {
 	taxonomySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
+import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { planUpdate, readPlan } from './catalog/update.ts';
@@ -25,9 +26,8 @@ import { listFamilyKeys, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { generateRegistry } from './generate.ts';
 import { assertGitPathClean, openGitSnapshot } from './git.ts';
-import { createLanguageMatcher } from './languages.ts';
 import { generateFontFiles } from './providers/font-files.ts';
-import { generateGoogle } from './providers/google/sync.ts';
+import { generateGoogle } from './providers/google.ts';
 import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
 
 const ABEL_DISTRIBUTION = {
@@ -136,6 +136,9 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 	await writeFixture(repo, 'packages/formats/src/example.ts', 'changed');
 	const formats = commitAll(repo, 'change formats');
 	expect(planUpdate(repo, revision, code, false).revision).toBe(formats);
+	await writeFixture(repo, 'packages/providers/src/example.ts', 'changed');
+	const providers = commitAll(repo, 'change providers');
+	expect(planUpdate(repo, formats, code, false).revision).toBe(providers);
 	expect(() => planUpdate(repo, '0'.repeat(40), code, false)).toThrow();
 });
 

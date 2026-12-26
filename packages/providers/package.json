@@ -1,0 +1,37 @@
+{
+	"name": "@fontsource-utils/providers",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./google-icons": "./src/google-icons.ts",
+		"./font-files": "./src/font-files.ts",
+		"./languages": "./src/languages.ts",
+		"./distribution": "./src/distribution.ts",
+		"./variants": "./src/variants.ts",
+		"./coverage": "./src/coverage.ts",
+		"./submissions": "./src/submissions.ts",
+		"./candidate": "./src/candidate.ts",
+		"./nam": "./src/nam.ts",
+		"./google": "./src/google/index.ts",
+		"./google/metadata": "./src/google/metadata.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@ayuhito/unicode-set": "catalog:",
+		"@fontsource-utils/core": "workspace:*",
+		"@fontsource-utils/formats": "workspace:*",
+		"turndown": "7.2.5",
+		"protobufjs": "8.8.1",
+		"csv-parse": "^7.0.3"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:",
+		"@types/turndown": "5.0.6",
+		"vitest": "catalog:"
+	}
+}

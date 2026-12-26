@@ -8,7 +8,6 @@
 		"./catalog": "./src/artifact-catalog.ts",
 		"./published": "./src/published.ts",
 		"./submission-data": "./src/submission-data.ts",
-		"./submissions": "./src/families/submissions.ts",
 		"./artifacts": "./src/build-artifacts.ts",
 		"./family": "./src/build/family.ts",
 		"./inputs": "./src/build/inputs.ts",
@@ -44,19 +43,16 @@
 		"@fontsource-utils/registry-client": "workspace:*",
 		"@fontsource-utils/telemetry": "workspace:*",
 		"algoliasearch": "^5.68.0",
-		"csv-parse": "^7.0.3",
 		"esbuild": "catalog:",
 		"fastq": "^1.20.5",
-		"protobufjs": "8.8.1",
-		"turndown": "7.2.5",
 		"@ayuhito/unicode-set": "catalog:",
 		"zod": "4.6.7",
-		"@fontsource-utils/formats": "workspace:*"
+		"@fontsource-utils/formats": "workspace:*",
+		"@fontsource-utils/providers": "workspace:*"
 	},
 	"devDependencies": {
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@types/node": "catalog:node26",
-		"@types/turndown": "5.0.6",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}

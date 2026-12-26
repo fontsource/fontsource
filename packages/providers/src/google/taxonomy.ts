@@ -2,7 +2,7 @@ import { compareStrings } from '@fontsource-utils/formats/content';
 import type { Family, Taxonomy } from '@fontsource-utils/formats/family';
 import { parse } from 'csv-parse/sync';
 
-import type { GitSnapshot } from '../../git.ts';
+import type { GitSnapshot } from '../candidate.ts';
 import type { GoogleFamily } from './metadata.ts';
 
 type FontClassification = Family['classifications'][number];

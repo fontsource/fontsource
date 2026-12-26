@@ -7,10 +7,10 @@ import {
 	type SubsetDefinition,
 	sliceIdSchema,
 } from '@fontsource-utils/formats/family';
+import { assertScalars } from '@fontsource-utils/providers/coverage';
+import { parseGoogleFamily } from '@fontsource-utils/providers/google/metadata';
 
-import { assertScalars } from '../families/coverage.ts';
 import { pathExists, sha256 } from '../shared.ts';
-import { parseGoogleFamily } from './google/metadata.ts';
 
 const cssUrl = (family: string) =>
 	`https://fonts.googleapis.com/css2?${new URLSearchParams({ family: `${family}:wght@400`, display: 'swap' })}`;

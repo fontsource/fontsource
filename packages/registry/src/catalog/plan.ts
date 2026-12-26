@@ -22,6 +22,7 @@ import {
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
 } from '@fontsource-utils/formats/views';
+import type { resolveDistributionSources } from '@fontsource-utils/providers/distribution';
 import type { z } from 'zod';
 
 import { isDefaultArtifact } from '../artifact-catalog.ts';
@@ -30,7 +31,6 @@ import {
 	processorIdentities,
 } from '../artifacts/identity.ts';
 import { requiredDefinitions } from '../build/inputs.ts';
-import type { resolveDistributionSources } from '../families/distribution.ts';
 import { validateRegistry } from '../families/validator.ts';
 import { readPinnedSource } from '../git.ts';
 import { canonicalJson, compareStrings, sha256 } from '../shared.ts';

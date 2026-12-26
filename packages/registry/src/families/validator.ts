@@ -23,6 +23,16 @@ import {
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
 import { IdSchema } from '@fontsource-utils/formats/views';
+import { normalizeText } from '@fontsource-utils/providers/candidate';
+import {
+	assertSampleCoverage,
+	assertScalars,
+	sampleCodepoints,
+} from '@fontsource-utils/providers/coverage';
+import {
+	resolveDistributionSources,
+	selectPreviewSubset,
+} from '@fontsource-utils/providers/distribution';
 import type { z } from 'zod';
 
 import {
@@ -31,16 +41,7 @@ import {
 	listSubsetIds,
 	registryData,
 } from '../data.ts';
-import { canonicalJson, normalizeText, pathExists, sha256 } from '../shared.ts';
-import {
-	assertSampleCoverage,
-	assertScalars,
-	sampleCodepoints,
-} from './coverage.ts';
-import {
-	resolveDistributionSources,
-	selectPreviewSubset,
-} from './distribution.ts';
+import { canonicalJson, pathExists, sha256 } from '../shared.ts';
 
 const parseFamilyKey = (
 	key: string,

@@ -5,10 +5,10 @@ import {
 	languageCatalogSchema,
 	subsetDefinitionSchema,
 } from '@fontsource-utils/formats/family';
+import { languageRequirements } from '@fontsource-utils/providers/languages';
 
 import { automaticScripts, languageScript } from './build/family.ts';
 import { registryData } from './data.ts';
-import { languageRequirements } from './languages.ts';
 import { readJson } from './shared.ts';
 
 // The CLI embeds the exact inputs needed for local automatic subsetting.

@@ -45,9 +45,6 @@ export const writeJson = async (
 	await writeFile(path, canonicalJson(value));
 };
 
-export const normalizeText = (value: string): string =>
-	`${value.replaceAll('\r\n', '\n').trimEnd()}\n`;
-
 export const pathExists = async (path: string): Promise<boolean> => {
 	try {
 		await access(path);

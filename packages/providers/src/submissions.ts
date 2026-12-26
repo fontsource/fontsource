@@ -15,8 +15,8 @@ import { parseIcons } from './icons.ts';
 import { inspectSource } from './source.ts';
 import { sourceVariants } from './variants.ts';
 
-export { createLanguageMatcher } from '../languages.ts';
-export { normalizeText } from '../shared.ts';
+export { normalizeText } from './candidate.ts';
+export { createLanguageMatcher } from './languages.ts';
 
 export function parseSubmission(id: string, data: unknown) {
 	const metadata = sourceFamilySchema.parse(data);
