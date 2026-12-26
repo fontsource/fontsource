@@ -63,7 +63,11 @@ const findManifestSource = (
 	const source = tag.isVariable ? file : file.replace(/\.(ttf|otf)$/, '.woff2');
 	const filename = `${tag.id}-${source}`;
 	return manifest.faces.some((face) =>
-		face.sources.some((item) => item.filename === filename),
+		face.sources.some(
+			(item) =>
+				item.filename === filename &&
+				(source === file || item.tech !== 'color-SVG'),
+		),
 	)
 		? source
 		: undefined;

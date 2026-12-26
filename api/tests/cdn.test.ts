@@ -179,6 +179,34 @@ describe('cdn routes', () => {
 		await absent.settle();
 	});
 
+	it('serves both color sources but only the primary desktop face', async () => {
+		const manifest = structuredClone(packageManifest);
+		manifest.faces[0].sources = [
+			{
+				filename: 'new-math-full-400-normal.woff2',
+				format: 'woff2',
+				tech: 'color-COLRv1',
+			},
+			{
+				filename: 'new-math-full-400-normal-svg.woff2',
+				format: 'woff2',
+				tech: 'color-SVG',
+			},
+		];
+		mockUpstreamResponses(await seedView('new-math', '6.0.0', false, manifest));
+		const css = await textSnapshot(
+			'https://fontsource.test/css/new-math@6.0.0/index.css',
+		);
+		expect(css.body).toMatch(
+			/normal\.woff2\) format\(woff2\) tech\(color-COLRv1\), url\(.*normal-svg\.woff2\) format\(woff2\) tech\(color-SVG\)/,
+		);
+		const file = 'new-math@6.0.0/full-400-normal-svg';
+		await testEnv.FONTS.put(`${file}.woff2`, staticWoff2Bytes);
+		const url = `https://fontsource.test/fonts/${file}`;
+		expect((await textSnapshot(`${url}.woff2`)).status).toBe(200);
+		expect((await textSnapshot(`${url}.ttf`)).status).toBe(404);
+	});
+
 	it('preserves the published variable index and numbered slices', async () => {
 		const manifest: PackageOutputManifest = {
 			schemaVersion: 1,
