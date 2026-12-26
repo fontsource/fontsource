@@ -8,6 +8,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY api/package.json ./api/package.json
 COPY packages/core/package.json ./packages/core/package.json
 COPY packages/font-fixtures/package.json ./packages/font-fixtures/package.json
+COPY packages/registry-client/package.json ./packages/registry-client/package.json
 COPY packages/registry/package.json ./packages/registry/package.json
 COPY packages/api/package.json ./packages/api/package.json
 

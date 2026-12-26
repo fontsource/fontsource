@@ -6,24 +6,25 @@ import {
 	getRegistryFamily,
 	getRegistrySubset,
 } from '@fontsource-utils/api';
+import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
+import { registryRevision } from '../artifact-catalog.ts';
 import { sha256 } from '../content.ts';
-import { revisionSchema } from '../families/schema.ts';
+import { RevisionSchema } from '../formats/registry.ts';
 import {
 	IdSchema,
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
 	StoredSubsetSchema,
 } from '../formats/views.ts';
-import { fetchRegistryInput, registryRevision } from '../registry-client.ts';
 import { automaticSubsets } from './family.ts';
 
 type Subset = ReturnType<typeof StoredSubsetSchema.parse>;
 export type SubsetCache = Map<string, Promise<Subset>>;
 
 const SnapshotSchema = z.object({
-	revision: revisionSchema,
+	revision: RevisionSchema,
 	families: z.array(RegistryFamilyDetailSchema),
 	subsets: z.record(z.string(), StoredSubsetSchema),
 });

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import { listStats } from '@fontsource-utils/api';
+import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 import { algoliasearch } from 'algoliasearch';
 import fastq from 'fastq';
 import { z } from 'zod';
@@ -38,7 +39,6 @@ import {
 	Sha256Schema,
 } from './formats/views.ts';
 import { readPublishedOutput } from './published.ts';
-import { fetchRegistryInput } from './registry-client.ts';
 import { compareStrings, readJson, writeJson } from './shared.ts';
 
 // V5 search fields differ from the public API projection (e.g. slab-serif).

@@ -10,7 +10,7 @@ import {
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-import { fetchRegistryInput } from '@fontsource-utils/registry/client';
+import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 
 import { digest } from './render/package.ts';
 

@@ -3,18 +3,6 @@ import timers from 'node:timers/promises';
 import { ApiError } from '@fontsource-utils/api';
 import ky, { isNetworkError, isTimeoutError } from 'ky';
 
-import { revisionSchema } from './families/schema.ts';
-
-export function registryRevision(response: Response, expected?: string) {
-	const revision = revisionSchema.safeParse(
-		response.headers.get('X-Registry-Revision'),
-	);
-	if (!revision.success || (expected && revision.data !== expected)) {
-		throw new Error('Missing or mismatched registry revision');
-	}
-	return revision.data;
-}
-
 const retryStatuses = [429, 500, 502, 503, 504];
 
 export function isTransientRegistryError(error: unknown) {

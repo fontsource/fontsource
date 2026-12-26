@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'registry/data/**'
+      - 'packages/registry-client/src/**'
+      - 'packages/registry-client/package.json'
       - 'packages/registry/src/**'
       - 'packages/registry/scripts/**'
       - 'packages/registry/package.json'

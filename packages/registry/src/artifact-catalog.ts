@@ -2,11 +2,21 @@ import {
 	getRegistryRevision,
 	listRegistryFamilies,
 } from '@fontsource-utils/api';
+import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
-import { revisionSchema } from './families/schema.ts';
+import { RevisionSchema } from './formats/registry.ts';
 import { IdSchema } from './formats/views.ts';
-import { fetchRegistryInput, registryRevision } from './registry-client.ts';
+
+export function registryRevision(response: Response, expected?: string) {
+	const revision = RevisionSchema.safeParse(
+		response.headers.get('X-Registry-Revision'),
+	);
+	if (!revision.success || (expected && revision.data !== expected)) {
+		throw new Error('Missing or mismatched registry revision');
+	}
+	return revision.data;
+}
 
 // UnifontEX's BASE table fails subsetting. It has no live artifact to repair.
 export const isDefaultArtifact = (id: string) => id !== 'unifontex';
@@ -16,7 +26,7 @@ export async function liveRevision(baseUrl = 'https://api.fontsource.org') {
 		baseUrl,
 		fetch: (input) => fetchRegistryInput(new Request(input)),
 	});
-	const parsed = z.object({ revision: revisionSchema }).safeParse(snapshot);
+	const parsed = z.object({ revision: RevisionSchema }).safeParse(snapshot);
 	if (!parsed.success) {
 		throw new Error('Invalid registry revision');
 	}

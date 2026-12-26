@@ -22,6 +22,8 @@ const inputs = [
 	'pnpm-lock.yaml',
 	'pnpm-workspace.yaml',
 	'registry/data',
+	'packages/registry-client/src',
+	'packages/registry-client/package.json',
 	'packages/registry/src',
 	'packages/registry/scripts',
 	'packages/registry/package.json',
