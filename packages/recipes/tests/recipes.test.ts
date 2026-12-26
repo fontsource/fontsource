@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { hash } from 'node:crypto';
 import {
 	copyFile,
 	mkdir,
@@ -20,6 +20,7 @@ import { parse } from 'smol-toml';
 import { assert, expect, it, onTestFinished, vi } from 'vitest';
 
 import { stageRelease } from '../index.ts';
+import type { ReleaseOptions } from '../src/recipe.ts';
 
 const revision = 'a'.repeat(40);
 const licenseUrl = `https://raw.githubusercontent.com/example/recursive/${revision}/OFL.txt`;
@@ -32,14 +33,21 @@ const license = await readFile(
 
 const font = loadStaticFontFixture();
 const filename = 'Example-Regular.ttf';
+const fontPath = `files/${filename}`;
+const zipPath = `release/fonts/ttf/${filename}`;
 const entries = {
 	'release/OFL.txt': license,
-	[`release/fonts/ttf/${filename}`]: font,
+	[zipPath]: font,
 	'release/fonts/variable/Example[wght].ttf': loadVariableFontFixture(),
 	'release/fonts/variable/OFL.txt': Buffer.from('Unselected edition'),
 };
 
+const archive = zipSync(entries);
 const routes = new Map<string, () => Response>();
+
+async function readLock(path: string) {
+	return parse(await readFile(path, 'utf8'));
+}
 
 async function setup() {
 	vi.stubGlobal('fetch', async (url: string) => {
@@ -74,16 +82,16 @@ async function setup() {
 			attribution: 'Example contributors',
 		},
 		sourceFiles: [
-			{ path: `files/${filename}`, variant: { weight: 400, style: 'normal' } },
+			{ path: fontPath, variant: { weight: 400, style: 'normal' } },
 		],
 	};
 	await writeFile(join(family, 'metadata.json'), JSON.stringify(metadata));
 	await writeFile(join(family, 'license.txt'), license);
 	await writeFile(join(family, 'description.en-US.md'), 'Editorial text.');
-	await writeFile(join(family, 'files', filename), font);
+	await writeFile(join(family, fontPath), font);
 	const lock = join(root, 'recipes/recursive.lock');
 	async function run(
-		options: { tag?: string; update?: boolean } = {},
+		options: ReleaseOptions = {},
 		check: (directory: string) => void | Promise<void> = () => {},
 	) {
 		const result = await stageRelease(root, 'recursive', options, check);
@@ -93,7 +101,14 @@ async function setup() {
 		}
 		return result;
 	}
-	return { family, metadata, lock, run };
+	async function adopt() {
+		release(archive);
+		const initial = await run();
+		assert.isDefined(initial.directory);
+		await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
+		return initial.lock;
+	}
+	return { family, metadata, lock, run, adopt };
 }
 
 function release(
@@ -107,7 +122,7 @@ function release(
 		repository = 'example/recursive',
 	} = {},
 ) {
-	const sha256 = createHash('sha256').update(archive).digest('hex');
+	const sha256 = hash('sha256', archive);
 	const api = 'https://api.github.com/repos/example/recursive';
 	const metadata = () =>
 		Response.json({
@@ -135,7 +150,6 @@ function release(
 
 it('pins the selected originals and replays the release without changing the checkout', async () => {
 	const { lock, run, family } = await setup();
-	const archive = zipSync(entries);
 	const sha256 = release(archive, { pinned: true });
 	const initial = await run({ tag: 'v1.0' });
 	expect(initial.lock).toMatchObject({
@@ -143,11 +157,7 @@ it('pins the selected originals and replays the release without changing the che
 		tag: 'v1.0',
 		sha256,
 		asset: 'recursive-1.0.zip',
-		originals: {
-			recursive: {
-				[`files/${filename}`]: createHash('sha256').update(font).digest('hex'),
-			},
-		},
+		originals: { recursive: { [fontPath]: hash('sha256', font) } },
 	});
 	await expect(readFile(lock)).rejects.toMatchObject({ code: 'ENOENT' });
 	assert.isDefined(initial.directory);
@@ -158,7 +168,7 @@ it('pins the selected originals and replays the release without changing the che
 	const candidate = join(replay.directory, 'sources/recursive');
 	expect(await readdir(join(candidate, 'files'))).toEqual([filename]);
 	for (const path of [
-		`files/${filename}`,
+		fontPath,
 		'metadata.json',
 		'description.en-US.md',
 		'license.txt',
@@ -172,26 +182,17 @@ it('pins the selected originals and replays the release without changing the che
 	await expect(run()).rejects.toThrow(/changed/);
 	release(zipSync({ ...entries, README: license }), { pinned: true });
 	await expect(run()).rejects.toThrow(/changed/);
-	expect(parse(await readFile(lock, 'utf8'))).toEqual(initial.lock);
+	expect(await readLock(lock)).toEqual(initial.lock);
 });
 
 it('rejects moved or older releases and skips unchanged inputs', async () => {
-	const { run, lock } = await setup();
+	const { run, lock, adopt } = await setup();
 	await expect(run({ update: true })).rejects.toThrow(/accepted lock/);
-	const archive = zipSync(entries);
-	release(archive);
-	const initial = await run();
-	assert.isDefined(initial.directory);
-	await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
-	expect(await run({ update: true })).toEqual({
-		unchanged: true,
-		lock: initial.lock,
-	});
+	const accepted = await adopt();
+	const unchanged = { unchanged: true, lock: accepted };
+	await expect(run({ update: true })).resolves.toEqual(unchanged);
 	release(archive, { tag: 'v1.0-reissued', published: '2026-02-01T00:00:00Z' });
-	expect(await run({ update: true })).toEqual({
-		unchanged: true,
-		lock: initial.lock,
-	});
+	await expect(run({ update: true })).resolves.toEqual(unchanged);
 	// Even a newer release with identical contents must not hide a moved pin.
 	release(archive, { pinned: true, commit: 'b'.repeat(40) });
 	await expect(run({ update: true })).rejects.toThrow(/v1\.0 changed/);
@@ -199,23 +200,20 @@ it('rejects moved or older releases and skips unchanged inputs', async () => {
 	await expect(run({ update: true })).rejects.toThrow(/changed/);
 	release(archive, { tag: 'old', published: '2025-01-01T00:00:00Z' });
 	await expect(run({ update: true })).rejects.toThrow(/older/);
-	expect(parse(await readFile(lock, 'utf8'))).toEqual(initial.lock);
+	expect(await readLock(lock)).toEqual(accepted);
 });
 
 it('stages only the new original and provenance, preserving curated metadata and the accepted lock', async () => {
-	const { run, lock, metadata, family } = await setup();
-	release(zipSync(entries));
-	const initial = await run();
-	assert.isDefined(initial.directory);
-	await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
+	const { run, lock, metadata, family, adopt } = await setup();
+	const accepted = await adopt();
 	const commit = 'c'.repeat(40);
 	const updated = Buffer.concat([font, Buffer.alloc(4)]);
-	release(zipSync({ ...entries, [`release/fonts/ttf/${filename}`]: updated }), {
+	release(zipSync({ ...entries, [zipPath]: updated }), {
 		tag: '2026-r2',
 		commit,
 		published: '2026-03-01T00:00:00Z',
 	});
-	const original = join(family, 'files', filename);
+	const original = join(family, fontPath);
 	await writeFile(original, updated);
 	await expect(run({ update: true })).rejects.toThrow(
 		/Accepted originals differ/,
@@ -223,12 +221,10 @@ it('stages only the new original and provenance, preserving curated metadata and
 	await writeFile(original, font);
 	const result = await run({ update: true });
 	assert.isDefined(result.directory);
-	expect(result.families).toEqual([
-		{ id: 'recursive', changed: [`files/${filename}`] },
-	]);
+	expect(result.families).toEqual([{ id: 'recursive', changed: [fontPath] }]);
 	const candidate = join(result.directory, 'sources/recursive');
 	expect(await readdir(join(candidate, 'files'))).toEqual([filename]);
-	expect(await readFile(join(candidate, 'files', filename))).toEqual(updated);
+	expect(await readFile(join(candidate, fontPath))).toEqual(updated);
 	expect(await readFile(join(candidate, 'description.en-US.md'), 'utf8')).toBe(
 		'Editorial text.',
 	);
@@ -239,68 +235,52 @@ it('stages only the new original and provenance, preserving curated metadata and
 		project: { ...metadata.project, revision: commit },
 		license: { ...metadata.license, url: licenseUrl.replace(revision, commit) },
 	});
-	expect(
-		parse(
-			await readFile(join(result.directory, 'recipes/recursive.lock'), 'utf8'),
-		),
-	).toMatchObject({
+	const proposed = await readLock(
+		join(result.directory, 'recipes/recursive.lock'),
+	);
+	expect(proposed).toMatchObject({
 		tag: '2026-r2',
 		revision: commit,
-		originals: {
-			recursive: {
-				[`files/${filename}`]: createHash('sha256')
-					.update(updated)
-					.digest('hex'),
-			},
-		},
+		originals: { recursive: { [fontPath]: hash('sha256', updated) } },
 	});
-	expect(parse(await readFile(lock, 'utf8'))).toEqual(initial.lock);
-	expect(await readFile(join(family, 'files', filename))).toEqual(
-		Buffer.from(font),
-	);
+	expect(await readLock(lock)).toEqual(accepted);
+	expect(await readFile(original)).toEqual(Buffer.from(font));
 });
 
-it('refuses to adopt ambiguous, unsafe or different sources and incomplete notices', async () => {
-	const { run, lock, family } = await setup();
-	release(zipSync(entries), { repository: 'other/recursive' });
+it('rejects repository transfers and ambiguous assets', async () => {
+	const { run } = await setup();
+	release(archive, { repository: 'other/recursive' });
 	await expect(run()).rejects.toThrow(/Release repository differs/);
-	release(zipSync(entries), { names: ['first.zip', 'second.zip'] });
+	release(archive, { names: ['first.zip', 'second.zip'] });
 	await expect(run()).rejects.toThrow(/one ZIP/);
-	release(zipSync({ ...entries, '../outside.ttf': font }));
-	await expect(run()).rejects.toThrow(/Unsafe/);
-	release(zipSync({ ...entries, [`release/more/${filename}`]: font }));
-	await expect(run()).rejects.toThrow(/Ambiguous filename/);
-	release(
-		zipSync({
-			...entries,
-			'release/fonts/ttf/OFL.txt': Buffer.from('Other credits'),
-		}),
-	);
-	await expect(run()).rejects.toThrow(/Nested license/);
-	for (const path of ['release/NOTICE', 'COPYRIGHT']) {
-		release(zipSync({ ...entries, [path]: Buffer.from('Additional credits') }));
-		await expect(run()).rejects.toThrow(/Additional license notice/);
-	}
-	release(zipSync({ ...entries, 'release/./NOTICE': license }));
-	await expect(run()).rejects.toThrow(/Unsafe/);
-	release(
-		zipSync({
-			...entries,
-			[`release/fonts/ttf/${filename}`]: Buffer.from('different'),
-		}),
-	);
-	await expect(run()).rejects.toThrow(/differs at the accepted revision/);
-	release(
-		zipSync({
-			...entries,
-			'release/OFL.txt': Buffer.concat([
-				Buffer.from('Other credits\n'),
-				license,
-			]),
-		}),
-	);
-	await expect(run()).rejects.toThrow(/Bundled license differs/);
-	release(zipSync(entries));
+});
+
+it.each([
+	['../outside.ttf', font, /Unsafe/],
+	['release/./NOTICE', license, /Unsafe/],
+	[`release/more/${filename}`, font, /Ambiguous filename/],
+	['release/fonts/ttf/OFL.txt', Buffer.from('Other credits'), /Nested license/],
+	['release/NOTICE', Buffer.from('Extra credits'), /Additional license notice/],
+	['COPYRIGHT', license, /Additional license notice/],
+	[zipPath, Buffer.from('different'), /differs at the accepted revision/],
+	[
+		'release/OFL.txt',
+		Buffer.concat([Buffer.from('Other credits\n'), license]),
+		/Bundled license differs/,
+	],
+] as const)(
+	'rejects an invalid release entry: %s',
+	async (path, bytes, error) => {
+		const { run, lock } = await setup();
+		release(zipSync({ ...entries, [path]: bytes }));
+		await expect(run()).rejects.toThrow(error);
+		await expect(readFile(lock)).rejects.toMatchObject({ code: 'ENOENT' });
+	},
+);
+
+it('refuses to drop attribution from an accepted notice', async () => {
+	const { run, lock, family } = await setup();
+	release(archive);
 	await writeFile(
 		join(family, 'license.txt'),
 		Buffer.concat([Buffer.from('Additional copyright\n'), license]),
@@ -311,22 +291,22 @@ it('refuses to adopt ambiguous, unsafe or different sources and incomplete notic
 
 it('rejects an entry that would truncate a bundled notice to the accepted text', async () => {
 	const { run } = await setup();
-	const archive = Buffer.from(
+	const truncated = Buffer.from(
 		zipSync({
 			...entries,
 			'release/OFL.txt': Buffer.concat([license, Buffer.from('More credits')]),
 		}),
 	);
 	// The first central directory entry describes the license.
-	const directory = archive.readUInt32LE(archive.length - 6);
-	archive.writeUInt32LE(license.length, directory + 24);
-	release(archive);
+	const directory = truncated.readUInt32LE(truncated.length - 6);
+	truncated.writeUInt32LE(license.length, directory + 24);
+	release(truncated);
 	await expect(run()).rejects.toThrow(/Incorrect ZIP entry size/);
 });
 
 it('discards the staged sources and lock if the family check fails', async () => {
 	const { run, lock } = await setup();
-	release(zipSync(entries));
+	release(archive);
 	let source = '';
 	await expect(
 		run({}, async (directory) => {

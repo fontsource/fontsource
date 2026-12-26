@@ -4,61 +4,58 @@ import { join, posix } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { unpack } from './src/archive.ts';
-import { readFamily, stageFamily } from './src/family.ts';
+import { type AcceptedFamily, readFamily, stageFamily } from './src/family.ts';
 import { noticeUrl, resolveRelease, verifyNotice } from './src/github.ts';
-import { type ReleaseLock, readRecipe, writeLock } from './src/recipe.ts';
+import {
+	type ReleaseLock,
+	type ReleaseOptions,
+	readRecipe,
+	writeLock,
+} from './src/recipe.ts';
 
 // Private entry point for font-files. Only its reviewed checkout supplies the
 // sanitizer, never the upstream repository or downloaded archive.
 export async function stageRelease(
 	root: string,
 	key: string,
-	options: { tag?: string; update?: boolean },
+	options: ReleaseOptions,
 	checkFamily: (directory: string) => void | Promise<void>,
 ) {
-	const {
-		recipe,
-		lock: previous,
-		pinned,
-	} = await readRecipe(root, key, options);
-	const { lock, bytes } = await resolveRelease(recipe, previous, pinned);
-	const accepted = previous?.revision ?? lock.revision;
+	const { recipe, lock, pinned } = await readRecipe(root, key, options);
+	const { release, bytes } = await resolveRelease(recipe, lock, pinned);
+	const accepted = lock?.revision ?? release.revision;
 	const originals: ReleaseLock['originals'] = {};
-	const sources: Awaited<ReturnType<typeof readFamily>>[] = [];
+	const selected = new Set<string>();
+	const sources: AcceptedFamily[] = [];
 	for (const id of recipe.families) {
-		const family = await readFamily(
-			join(root, 'sources', id),
-			recipe,
-			accepted,
-		);
-		originals[id] = family.originals;
+		const source = join(root, 'sources', id);
+		const family = await readFamily(source, recipe, accepted);
 		sources.push(family);
+		originals[id] = family.originals;
+		for (const path of Object.keys(family.originals)) {
+			selected.add(posix.basename(path));
+		}
 	}
-	if (previous && !isDeepStrictEqual(previous.originals, originals)) {
+	if (lock && !isDeepStrictEqual(lock.originals, originals)) {
 		throw new Error(
 			'Accepted originals differ from the lock; review the family selection and files',
 		);
 	}
-	if (previous && lock.tag !== previous.tag) {
+	if (lock && release.tag !== lock.tag) {
 		// A new release must not hide a moved tag or replaced asset on the old one.
-		await resolveRelease(recipe, previous, previous.tag);
+		await resolveRelease(recipe, lock, lock.tag);
 	}
 	// A reissued tag with identical inputs needs no review directory.
 	if (
 		options.update &&
-		lock.revision === previous?.revision &&
-		lock.sha256 === previous.sha256
+		release.revision === lock?.revision &&
+		release.sha256 === lock.sha256
 	) {
-		return { lock: previous, unchanged: true };
+		return { lock, unchanged: true };
 	}
-	const selected = new Set(
-		sources.flatMap(({ originals }) =>
-			Object.keys(originals).map((path) => posix.basename(path)),
-		),
-	);
 	const bundle = unpack(bytes, recipe.license, selected);
-	const { repository, revision } = lock;
-	const url = noticeUrl(repository, revision, recipe.license);
+	const { revision } = release;
+	const url = noticeUrl(recipe, revision);
 	await verifyNotice(url, bundle.licenseText);
 	const directory = await mkdtemp(join(tmpdir(), 'fontsource-update-'));
 	try {
@@ -77,7 +74,7 @@ export async function stageRelease(
 			originals[id] = checksums;
 			families.push({ id, changed });
 		}
-		const candidate = { ...lock, originals };
+		const candidate = { ...release, originals };
 		await writeLock(directory, key, candidate);
 		return { lock: candidate, directory, families };
 	} catch (error) {

@@ -11,25 +11,20 @@ import type { Recipe } from './recipe.ts';
 
 export async function readFamily(
 	source: string,
-	{ repository, license }: Recipe,
+	recipe: Recipe,
 	accepted: string,
 ) {
 	// Validate the submission but retain its original field order and optional fields.
 	const data: z.input<typeof sourceFamilySchema> = JSON.parse(
 		await readFile(join(source, 'metadata.json'), 'utf8'),
 	);
-	const {
-		id,
-		project,
-		sourceFiles,
-		license: current,
-	} = sourceFamilySchema.parse(data);
+	const { id, project, sourceFiles, license } = sourceFamilySchema.parse(data);
 	if (
 		id !== basename(source) ||
-		project?.repository !== `https://github.com/${repository}` ||
+		project?.repository !== `https://github.com/${recipe.repository}` ||
 		project.revision !== accepted ||
-		current.id !== 'OFL-1.1' ||
-		current.url !== noticeUrl(repository, accepted, license)
+		license.id !== 'OFL-1.1' ||
+		license.url !== noticeUrl(recipe, accepted)
 	) {
 		throw new Error(
 			`${source}: expected the accepted project revision and pinned OFL URL`,
@@ -45,8 +40,10 @@ export async function readFamily(
 	return { id, source, data, originals };
 }
 
+export type AcceptedFamily = Awaited<ReturnType<typeof readFamily>>;
+
 export async function stageFamily(
-	{ source, data, originals }: Awaited<ReturnType<typeof readFamily>>,
+	{ source, data, originals }: AcceptedFamily,
 	destination: string,
 	{ fonts, notice }: ReturnType<typeof unpack>,
 	revision: string,
@@ -73,14 +70,14 @@ export async function stageFamily(
 	});
 	const changed: string[] = [];
 	const updating = data.project?.revision !== revision;
-	const checksums = { ...originals };
-	for (const path of Object.keys(originals)) {
+	const checksums: Record<string, string> = {};
+	for (const [path, accepted] of Object.entries(originals)) {
 		const font = fonts.get(posix.basename(path));
 		if (!font) {
 			throw new Error(`${source}: missing ${path}`);
 		}
 		checksums[path] = digest(font);
-		if (checksums[path] !== originals[path]) {
+		if (checksums[path] !== accepted) {
 			if (!updating) {
 				throw new Error(`${source}: ${path} differs at the accepted revision`);
 			}

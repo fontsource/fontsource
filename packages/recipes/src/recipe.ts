@@ -34,11 +34,12 @@ export const lockSchema = z.strictObject({
 });
 export type Recipe = z.infer<typeof recipeSchema>;
 export type ReleaseLock = z.infer<typeof lockSchema>;
+export type ReleaseOptions = { tag?: string; update?: boolean };
 
 export async function readRecipe(
 	root: string,
 	key: string,
-	{ tag, update }: { tag?: string; update?: boolean },
+	{ tag, update }: ReleaseOptions,
 ) {
 	const base = join(root, 'recipes', IdSchema.parse(key));
 	const recipe = recipeSchema.parse(
