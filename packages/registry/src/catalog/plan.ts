@@ -128,17 +128,14 @@ const resolvePublicCharacterDistribution = (
 		return { type: 'all' } as const;
 	}
 
-	const slicing = characters.slicing;
-	if (!slicing) {
-		return { type: 'subsets', ...characters } as const;
-	}
-
+	const { slicing, ...selection } = characters;
 	return {
 		type: 'subsets',
-		defaultSubset: characters.defaultSubset,
-		subsets: characters.subsets,
-		slicing: slicing.definition,
-		slicingSubset: slicing.subset,
+		...selection,
+		...(slicing && {
+			slicing: slicing.definition,
+			slicingSubset: slicing.subset,
+		}),
 	} as const;
 };
 

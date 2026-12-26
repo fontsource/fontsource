@@ -7,6 +7,11 @@ import {
 import type { FontInspectionAxis } from '@fontsource-utils/core/inspection';
 
 import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
+import {
+	includeRemainingCharacters,
+	isIconFamily,
+} from '@fontsource-utils/providers/policy';
+
 import type { BuildInputs } from './inputs.ts';
 import { historicalSubsets, replacementSubset } from './v5-imports.ts';
 
@@ -21,11 +26,7 @@ function indivisibleSubset({
 	RegistryFamilyDetail,
 	'id' | 'provider' | 'classifications' | 'symbols'
 >) {
-	if (
-		provider === 'google-icons' ||
-		symbols?.inputModes.includes('name-ligature')
-	)
-		return 'icons';
+	if (isIconFamily({ provider, symbols })) return 'icons';
 	if (
 		['noto-color-emoji', 'noto-emoji', 'noto-color-emoji-compat-test'].includes(
 			id,
@@ -92,7 +93,7 @@ export function automaticSubsets(
 	for (const [script, name] of Object.entries(scriptSubsets)) {
 		if (scripts.has(script)) names.add(name);
 	}
-	if (!Object.values(cjkSubsets).some(name => names.has(name))) {
+	if (!Object.values(cjkSubsets).some((name) => names.has(name))) {
 		const selected = Object.entries(cjkSubsets).find(([script]) =>
 			scripts.has(script),
 		);
@@ -210,9 +211,7 @@ export function planFamily(
 		family: family.family,
 		targets,
 		characters,
-		includeRemainingCharacters:
-			(family.provider === 'google' || distribution.characters.type === 'all') &&
-			!distribution.omitExtra?.includes(kind),
+		includeRemainingCharacters: includeRemainingCharacters(family, kind),
 		formats: ['woff2'] satisfies WebFontFormat[],
 		// Retain CSS numeral alternates without enabling them in stylesheets.
 		featureSettings: {

@@ -3399,6 +3399,12 @@
                                     "subsets"
                                   ]
                                 },
+                                "includeExtra": {
+                                  "type": "boolean",
+                                  "enum": [
+                                    true
+                                  ]
+                                },
                                 "defaultSubset": {
                                   "type": "string",
                                   "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
@@ -4306,6 +4312,12 @@
                                       "type": "string",
                                       "enum": [
                                         "subsets"
+                                      ]
+                                    },
+                                    "includeExtra": {
+                                      "type": "boolean",
+                                      "enum": [
+                                        true
                                       ]
                                     },
                                     "defaultSubset": {
