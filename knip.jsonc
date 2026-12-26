@@ -2,6 +2,8 @@
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"treatConfigHintsAsErrors": true,
 	"workspaces": {
+		// The pnpm ci compatibility alias invokes the system task runner.
+		".": { "ignoreBinaries": ["mise"] },
 		"api": {
 			// The Docker build resolves this server and isolated tests at runtime.
 			"entry": [

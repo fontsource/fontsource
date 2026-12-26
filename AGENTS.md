@@ -27,7 +27,7 @@ Use pnpm as the package manager and Node.js as the runtime. `mise.toml` and the 
 - Root tests: `pnpm test`.
 - Root coverage: `pnpm test:coverage`.
 - Run `pnpm check` for formatting and linting; warnings and errors both fail. Use `pnpm fix` to apply safe fixes, then rerun `pnpm check`.
-- Complete local validation: `pnpm ci`.
+- Use `mise run check` for complete local validation. For a focused CI job, use `mise run check-lint`, `check-packages`, `check-api`, `check-website`, `check-registry`, or `lint-workflows`. Reuse these tasks instead of writing ad hoc check scripts.
 
 Useful focused commands:
 

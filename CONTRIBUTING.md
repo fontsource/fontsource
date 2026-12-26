@@ -64,10 +64,15 @@ Fontsource is a Node.js and TypeScript monorepo. The pinned Node.js and pnpm ver
 
 ```shell
 mise install
-pnpm install
+pnpm install --frozen-lockfile
+mise run check
 ```
 
 The project uses pnpm workspaces, so package tooling, the API, and the website install together.
+
+### Checks
+
+`mise run check` runs the CI checks in sequence so builds can safely share one checkout. For a focused run, use `mise run` with `check-lint`, `check-packages`, `check-api`, `check-website`, `check-registry`, or `lint-workflows`. The API check regenerates the SDK and reports differences; review any existing SDK edits first.
 
 ### Useful Scripts
 
@@ -75,7 +80,7 @@ The project uses pnpm workspaces, so package tooling, the API, and the website i
 -   `pnpm typecheck` - Typechecks every workspace.
 -   `pnpm test` - Runs tests.
 -   `pnpm build` - Builds every workspace that defines a build.
--   `pnpm ci` - Runs the complete local validation sequence.
+-   `pnpm ci` - Alias for `mise run check`.
 
 ### Website Development
 

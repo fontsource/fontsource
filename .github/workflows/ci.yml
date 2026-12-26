@@ -16,117 +16,36 @@ concurrency:
   queue: ${{ github.event_name == 'push' && 'max' || 'single' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  NODE_VERSION: 26.15.0
-  PNPM_VERSION: 12.29.0
-
 jobs:
-  lint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  checks:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { check: lint, timeout: 10 }
+          - { check: packages, timeout: 20 }
+          - { check: api, timeout: 30 }
+          - { check: website, timeout: 20 }
+          - { check: registry, timeout: 20 }
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-ci
 
-      - name: Check formatting and lint rules
-        run: pnpm check
-
-      - name: Check unused files, exports, and dependencies
-        run: pnpm knip
-
-  packages:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-ci
-
-      - name: Build packages
-        run: pnpm build:packages
-
-      - name: Typecheck packages
-        run: pnpm typecheck:packages
-
-      - name: Test packages
-        run: pnpm test:packages
-
-      - name: Verify package tarballs
-        run: pnpm pack:check
-
-  api:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-ci
-
-      - name: Check generated SDK
-        run: |
-          pnpm --filter api generate:client
-          test -z "$(git status --porcelain -- packages/api/src/generated packages/api/openapi.json)"
-
-      - name: Typecheck API
-        run: pnpm --filter api typecheck
-
-      - name: Test API
-        run: pnpm --filter api test
-
-      - name: Build API
-        run: pnpm --filter api build
-
-  website:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-ci
-
-      - name: Build core dependency
-        run: pnpm --filter '@fontsource-utils/core' build
-
-      - name: Typecheck website
-        run: pnpm --filter website typecheck
-
-      - name: Test website
-        run: pnpm --filter website test
-
-      - name: Build website
-        run: pnpm --filter website build
-
-  registry:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-ci
-
-      - name: Typecheck registry tooling
-        run: pnpm --filter '@fontsource-utils/registry' typecheck
-
-      - name: Test registry tooling
-        run: pnpm --filter '@fontsource-utils/registry' test
-
-      - name: Validate registry data
-        run: pnpm --dir packages/registry run validate
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Lint GitHub Actions
+        if: matrix.check == 'lint'
+        run: mise run lint-workflows-ci
+      - run: pnpm install --frozen-lockfile
+      - run: mise run check-${{ matrix.check }}
 
   release-please:
     if: github.event_name == 'push' && github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main'
-    needs: [lint, packages, api, website, registry]
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
