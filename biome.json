@@ -134,12 +134,9 @@
 	"overrides": [
 		{
 			"includes": [
-				"packages/*/src/**/*.ts",
-				"api/worker/src/**/*.ts",
-				"api/shared/**/*.ts",
-				"website/app/**/*.{ts,tsx}",
-				"!**/*.test.*",
-				"!**/fixtures/**"
+				"packages/**/*.ts",
+				"api/**/*.ts",
+				"website/app/**/*.{ts,tsx}"
 			],
 			"linter": {
 				"rules": {
@@ -152,7 +149,9 @@
 										"group": [
 											"**/api/shared/**",
 											"**/packages/*/src/**",
-											"**/registry/src/**"
+											"**/../../*/src/**",
+											"**/../../*/tests/**",
+											"**/packages/*/tests/**"
 										],
 										"message": "Use a workspace export instead of importing another workspace's source files."
 									}
@@ -183,7 +182,9 @@
 										"group": [
 											"**/api/shared/**",
 											"**/packages/*/src/**",
-											"**/registry/src/**"
+											"**/../../*/src/**",
+											"**/../../*/tests/**",
+											"**/packages/*/tests/**"
 										],
 										"message": "Use a workspace export instead of importing another workspace's source files."
 									}

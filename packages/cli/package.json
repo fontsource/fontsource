@@ -27,8 +27,10 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
+		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@fontsource-utils/packager": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
+		"@fontsource-utils/scss": "workspace:*",
 		"@types/node": "catalog:node24",
 		"@vitest/coverage-v8": "catalog:",
 		"commander": "^15.1.0",

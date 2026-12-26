@@ -13,13 +13,13 @@ import {
 } from '@aws-sdk/client-s3';
 import { createFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
+import { loadStaticFontFixture } from '@fontsource-utils/font-fixtures';
 import { expect, it, vi } from 'vitest';
 
-import { packageMetadata } from '../../../api/tests/fixtures/publication.ts';
-import { loadStaticFontFixture } from '../../core/tests/font-fixture.ts';
 import * as identity from './artifacts/identity.ts';
 import { automaticSubsets, planFamily } from './build/family.ts';
 import { buildArtifacts, buildStats } from './build-artifacts.ts';
+import { packageMetadata } from './fixtures/publication.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
 import {
 	RegistryFamilyDetailSchema,

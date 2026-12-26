@@ -9,8 +9,9 @@ import {
 	writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
+import { loadFontFixture } from '@fontsource-utils/font-fixtures';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { planUpdate } from './catalog/update.ts';
@@ -135,10 +136,7 @@ const copyFont = async (
 ): Promise<void> => {
 	const output = join(repository, path);
 	await mkdir(dirname(output), { recursive: true });
-	await cp(
-		resolve(import.meta.dirname, '../../core/tests/fixtures/fonts', fixture),
-		output,
-	);
+	await writeFile(output, loadFontFixture(fixture));
 };
 
 const treeHashes = async (root: string): Promise<Record<string, string>> => {

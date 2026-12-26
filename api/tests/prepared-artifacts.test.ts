@@ -1,7 +1,10 @@
 import { PreparedArtifactSchema } from '@fontsource-utils/registry/prepared-artifacts';
+import {
+	packageManifest,
+	packageMetadata,
+} from '@fontsource-utils/registry/testing/publication';
 import { beforeEach, expect, it } from 'vitest';
 
-import { packageManifest, packageMetadata } from './fixtures/publication.ts';
 import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
 
 const artifact = 'a'.repeat(64);

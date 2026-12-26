@@ -1,9 +1,8 @@
 import { sha256 } from '@fontsource-utils/registry/content';
-
 import {
 	publishedFamilies,
 	publishedPackages,
-} from './fixtures/publication.ts';
+} from '@fontsource-utils/registry/testing/publication';
 import './network.ts';
 import {
 	applyD1Migrations,

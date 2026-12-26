@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-
+import { loadFontFixture } from '@fontsource-utils/font-fixtures';
 import { gzipSync, unzipSync } from 'fflate';
 import { packTar } from 'modern-tar';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,35 +9,10 @@ import { toResponseBody } from '../shared/response.ts';
 import { publishedFiles } from '../tests/fixtures/published-files.ts';
 import { buildArtifacts } from './src/artifacts.ts';
 
-const staticWoff2Bytes = new Uint8Array(
-	readFileSync(
-		new URL(
-			'../tests/fixtures/fonts/abel-latin-400-normal.woff2',
-			import.meta.url,
-		),
-	),
-);
-const staticWoffBytes = new Uint8Array(
-	readFileSync(
-		new URL(
-			'../tests/fixtures/fonts/abel-latin-400-normal.woff',
-			import.meta.url,
-		),
-	),
-);
-const variableWoff2Bytes = new Uint8Array(
-	readFileSync(
-		new URL(
-			'../tests/fixtures/fonts/recursive-latin-full-normal.woff2',
-			import.meta.url,
-		),
-	),
-);
-const cffWoff2Bytes = new Uint8Array(
-	readFileSync(
-		new URL('../tests/fixtures/fonts/synthetic-cff.woff2', import.meta.url),
-	),
-);
+const staticWoff2Bytes = loadFontFixture('abel-latin-400-normal.woff2');
+const staticWoffBytes = loadFontFixture('abel-latin-400-normal.woff');
+const variableWoff2Bytes = loadFontFixture('recursive-latin-full-normal.woff2');
+const cffWoff2Bytes = loadFontFixture('synthetic-cff.woff2');
 
 const { putObject, fetchPackageTarball } = vi.hoisted(() => ({
 	putObject: vi.fn(),

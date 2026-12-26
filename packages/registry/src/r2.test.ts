@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-
 import type { PutObjectCommandInput } from '@aws-sdk/client-s3';
 import {
 	GetObjectCommand,
@@ -8,6 +6,7 @@ import {
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
 import { createFontContext } from '@fontsource-utils/core';
+import { loadStaticFontFixture } from '@fontsource-utils/font-fixtures';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sha256 } from './shared.ts';
@@ -46,12 +45,7 @@ describe('R2 source archive', () => {
 	});
 
 	it('backfills a full-source preview, retries failed uploads, and reuses stored bytes', async () => {
-		const original = await readFile(
-			new URL(
-				'../../core/tests/fixtures/fonts/abel-latin-400-normal.ttf',
-				import.meta.url,
-			),
-		);
+		const original = loadStaticFontFixture();
 		const source = { sha256: sha256(original), size: original.byteLength };
 		const sourceKey = `sources/sha256/${source.sha256}`;
 		const previewKey = `${sourceKey}/preview-1.woff2`;

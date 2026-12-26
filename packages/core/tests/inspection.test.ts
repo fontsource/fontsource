@@ -1,12 +1,12 @@
-import { afterAll, describe, expect, it } from 'vitest';
-
-import { createFontContext } from '../src';
-import { inspectFont } from '../src/inspection/index';
 import {
 	loadStaticFontFixture,
 	loadStaticWoff2Fixture,
 	loadVariableFontFixture,
-} from './font-fixture';
+} from '@fontsource-utils/font-fixtures';
+import { afterAll, describe, expect, it } from 'vitest';
+
+import { createFontContext } from '../src';
+import { inspectFont } from '../src/inspection/index';
 
 const ctx = createFontContext();
 
