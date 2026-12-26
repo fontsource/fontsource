@@ -1,0 +1,1 @@
+Torrens Serif takes the softest setting of Fraunces and fixes its optical size at the 72-point cut for headlines. The stems of J, j and f run straight into rounded hooks, and the upright h, m and n stand straight even at the heaviest weights.

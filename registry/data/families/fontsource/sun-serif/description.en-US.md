@@ -1,0 +1,1 @@
+Yipeng Sun adapted Amstelvar for reading on screens. Sun Serif’s text cut gives lowercase letters more room, while its display cut narrows the spacing and thins the hairlines. A tapered tail with a sharply cut tip marks the capital Q in both.
