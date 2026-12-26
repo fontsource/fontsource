@@ -49,19 +49,12 @@ run = [
 ]
 
 [tasks.check-sdk]
-run = '''
-set -eu
-check_generated() {
-  changes=$(git status --porcelain -- packages/api/src/generated packages/api/openapi.json)
-  if [ -n "$changes" ]; then
-    printf 'Review generated SDK changes before continuing:\n%s\n' "$changes" >&2
-    exit 1
-  fi
-}
-check_generated
-pnpm --filter api generate:client
-check_generated
-'''
+description = "Compare the SDK and OpenAPI document without writing to the checkout"
+run = "pnpm --filter api generate:client --check"
+
+[tasks.generate-sdk]
+description = "Regenerate the OpenAPI document and SDK from local routes"
+run = "pnpm --filter api generate:client"
 
 [tasks.check-website]
 # A local check must never upload source maps.

@@ -1,6 +1,7 @@
 {
 	"extends": "../tsconfig.json",
 	"compilerOptions": {
+		"module": "preserve",
 		"lib": ["es2022"],
 		"types": ["@cloudflare/vitest-plugin", "vite/client"]
 	},

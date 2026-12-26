@@ -72,7 +72,7 @@ The project uses pnpm workspaces, so package tooling, the API, and the website i
 
 ### Checks
 
-`mise run check` runs the CI checks in sequence so builds can safely share one checkout. For a focused run, use `mise run` with `check-lint`, `check-packages`, `check-api`, `check-website`, `check-registry`, or `lint-workflows`. The API check regenerates the SDK and reports differences; review any existing SDK edits first.
+`mise run check` runs the CI checks in sequence so builds can safely share one checkout. For a focused run, use `mise run` with `check-lint`, `check-packages`, `check-api`, `check-website`, `check-registry`, or `lint-workflows`. The API check includes `mise run check-sdk`, which compares the checked-in document and client with fresh output in a temporary directory. Use `mise run generate-sdk` only to intentionally update them.
 
 ### Useful Scripts
 
