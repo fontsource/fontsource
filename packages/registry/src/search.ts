@@ -23,8 +23,8 @@ import {
 } from '@fontsource-utils/formats/prepared-artifacts';
 import {
 	hasPackageManifest,
+	PublicationIndexSchema,
 	type PublishedPackages,
-	PublishedPackagesSchema,
 	packageAxes,
 } from '@fontsource-utils/formats/published-packages';
 import {
@@ -280,21 +280,6 @@ function publishedFields(
 	};
 }
 
-// Old static packages overwrote the variable axes of nine community families.
-async function legacyAxes(id: string, version: string) {
-	const response = await fetchRegistryInput(
-		new URL(
-			`https://cdn.jsdelivr.net/npm/@fontsource-variable/${id}@${version}/metadata.json`,
-		),
-	);
-	if (!response.ok) {
-		throw new Error(`Missing variable metadata for ${id}@${version}`);
-	}
-	return z
-		.object({ id: z.literal(id), variable: z.record(z.string(), axis) })
-		.parse(await response.json()).variable;
-}
-
 // Exact output responses (including cached ones) deliberately omit the
 // original license URL and source version. Follow the same immutable npm pin.
 async function publishedOrigin(output: Output) {
@@ -399,13 +384,10 @@ export async function projectPublishedRecord(
 		const origin = primary ? await publishedOrigin(primary) : legacy;
 		const variable = outputs.find((output) => output.kind === 'variable');
 		const name = primary?.manifest.family ?? legacy.family;
-		const variableFamily = variable?.manifest.family ?? legacy?.family;
-		let axes: typeof legacy.variable = false;
-		if (variable) {
-			axes = packageAxes(variable.manifest, registry.axes);
-		} else if (versions.variable) {
-			axes = legacy.variable || (await legacyAxes(id, versions.variable));
-		}
+		const variableFamily = variable?.manifest.family;
+		const axes = variable
+			? packageAxes(variable.manifest, registry.axes)
+			: false;
 		if (axes && !Object.keys(axes).length) {
 			throw new Error(`Missing axes for ${id}`);
 		}
@@ -461,7 +443,7 @@ export async function searchRecords(
 	directory = registryData,
 ) {
 	const registry = await readRegistry(metadata, directory);
-	const published = PublishedPackagesSchema.parse(
+	const published = PublicationIndexSchema.parse(
 		await readJson(join(metadata, 'published.json')),
 	);
 	const ids = Object.keys(published);
