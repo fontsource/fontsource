@@ -28,7 +28,8 @@
 		"@fontsource-utils/formats": "workspace:*",
 		"turndown": "7.2.5",
 		"protobufjs": "8.8.1",
-		"csv-parse": "^7.0.3"
+		"csv-parse": "^7.0.3",
+		"@fontsource-utils/git": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:node26",

@@ -11,6 +11,7 @@ import {
 	taxonomySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
+import { openGitSnapshot } from '@fontsource-utils/git';
 import { selectPreviewSubset } from '@fontsource-utils/providers/distribution';
 import { readGoogleIcons } from '@fontsource-utils/providers/google-icons';
 import { planOwnership } from '@fontsource-utils/providers/lifecycle';
@@ -20,7 +21,6 @@ import { listFamilyKeys, readOwnership, registryData } from './data.ts';
 import { applyOwnership } from './families/reconcile.ts';
 import { syncFamilies } from './families/sync.ts';
 import { validateRegistry } from './families/validator.ts';
-import { openGitSnapshot } from './git.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { generateGoogle } from './providers/google.ts';
 import { readEmojiDefinitions } from './providers/google-emoji.ts';

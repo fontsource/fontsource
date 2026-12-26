@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
 import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
+import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import {
 	digest,
 	json,
@@ -12,6 +13,10 @@ import {
 import { registryUrl } from '@fontsource-utils/packager/download';
 import { preparedPackageHash } from '@fontsource-utils/packager/identity';
 import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
+import {
+	checkReleaseInputs,
+	revisionStatus,
+} from '@fontsource-utils/pipeline/freshness';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
@@ -57,15 +62,10 @@ async function availableVersion(name: string, version: string, hash: string) {
 export async function prepareRelease(
 	fontFiles: string,
 	out: string,
-	expectedRevision?: string,
+	catalog?: Awaited<ReturnType<typeof loadArtifactCatalog>>,
 ) {
 	const base = await loadBaseline(fontFiles);
-	const { revision, ids } = await loadArtifactCatalog(registryUrl);
-	if (expectedRevision && revision !== expectedRevision) {
-		throw new Error(
-			`Expected registry revision ${expectedRevision}, got ${revision}`,
-		);
-	}
+	const { revision, ids } = catalog ?? (await loadArtifactCatalog(registryUrl));
 	ids.sort();
 	const result = await stage(out, async (root) => {
 		const scopes: Release['scopes'] = [];
@@ -160,7 +160,7 @@ export async function prepareRelease(
 				releaseDigest: digest(manifest),
 				selectionDigest: selection,
 			},
-			expectedRevision ? undefined : join(root, 'generated'),
+			catalog ? undefined : join(root, 'generated'),
 		);
 		return { ...verified, selection, base };
 	});
@@ -174,17 +174,28 @@ export async function prepareRelease(
 
 // Only the repository-dispatch job can hand a release to its own publish job.
 if (import.meta.main) {
-	const { GITHUB_OUTPUT, RUNNER_TEMP, REVISION } = process.env;
-	if (!GITHUB_OUTPUT || !RUNNER_TEMP || !REVISION) {
+	const { GITHUB_OUTPUT, RUNNER_TEMP, REVISION, CATALOG_FILES } = process.env;
+	if (!GITHUB_OUTPUT || !RUNNER_TEMP || !REVISION || !CATALOG_FILES) {
 		throw new Error('Missing catalog job context');
 	}
-	const { selection, releaseDigest, changed } = await prepareRelease(
-		process.cwd(),
-		join(RUNNER_TEMP, 'release'),
-		REVISION,
-	);
-	await appendFile(
-		GITHUB_OUTPUT,
-		`selection=${selection}\nrelease=${releaseDigest}\nchanged=${changed.length}\n`,
-	);
+	const repository = process.cwd();
+	const catalog = await loadArtifactCatalog(registryUrl);
+	const live = revisionStatus(RevisionSchema.parse(REVISION), catalog.revision);
+	const result =
+		live.status === 'current'
+			? checkReleaseInputs(repository, CATALOG_FILES)
+			: live;
+	if (result.status === 'superseded') {
+		console.log('Skipping superseded release:', result.reason);
+	} else {
+		const { selection, releaseDigest, changed } = await prepareRelease(
+			repository,
+			join(RUNNER_TEMP, 'release'),
+			catalog,
+		);
+		await appendFile(
+			GITHUB_OUTPUT,
+			`selection=${selection}\nrelease=${releaseDigest}\nchanged=${changed.length}\n`,
+		);
+	}
 }

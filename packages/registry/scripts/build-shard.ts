@@ -2,15 +2,17 @@ import { appendFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { IdSchema } from '@fontsource-utils/formats/views';
+import { getGitRevision } from '@fontsource-utils/git';
+import { readPlan } from '@fontsource-utils/pipeline/plan';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
 import { liveRevision } from '../src/artifact-catalog.ts';
 import { buildArtifacts, buildStats } from '../src/build-artifacts.ts';
-import { readPlan } from '../src/catalog/update.ts';
+import { repositoryRoot } from '../src/data.ts';
 import { uploads } from '../src/r2.ts';
 
-const plan = readPlan(process.env.CATALOG_PLAN);
+const plan = readPlan(process.env.CATALOG_PLAN, getGitRevision(repositoryRoot));
 const { shard, fonts } = z
 	.object({
 		shard: z.number().int().positive(),

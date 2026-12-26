@@ -90,3 +90,5 @@ export const listSubsetIds = async (root: string): Promise<string[]> => {
 		.map((filename) => filename.slice(0, -5))
 		.toSorted(compareStrings);
 };
+
+export { readJson, writeJson } from './shared.ts';

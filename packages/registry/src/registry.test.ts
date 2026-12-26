@@ -18,15 +18,14 @@ import {
 	taxonomySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
+import { assertGitPathClean, openGitSnapshot } from '@fontsource-utils/git';
 import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
-import { planUpdate, readPlan } from './catalog/update.ts';
 import { checkFontFiles } from './check-font-files.ts';
 import { listFamilyKeys, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { generateRegistry } from './generate.ts';
-import { assertGitPathClean, openGitSnapshot } from './git.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { generateGoogle } from './providers/google.ts';
 import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
@@ -102,46 +101,6 @@ const createGitRepository = async (name: string): Promise<string> => {
 	runGit(repository, ['config', 'user.email', 'registry@example.com']);
 	return repository;
 };
-
-it('pins package-only refreshes to the live registry but rebuilds changed inputs and weekly snapshots', async () => {
-	const repo = await createGitRepository('catalog-update');
-	await writeFile(join(repo, 'README.md'), 'base');
-	const base = commitAll(repo, 'initial snapshot');
-	await writeFixture(repo, 'packages/packager/src/text.ts', 'changed');
-	await writeFixture(repo, 'packages/core/tests/fonts/example.ttf', 'fixture');
-	await writeFixture(repo, 'packages/registry-client/README.md', 'docs');
-	const code = commitAll(repo, 'change package rendering');
-	const plan = planUpdate(repo, base, code, false);
-	expect(plan).toEqual({
-		base,
-		code,
-		files: code,
-		revision: base,
-		full: false,
-	});
-	expect(readPlan(JSON.stringify(plan), code)).toEqual(plan);
-	expect(() => readPlan(JSON.stringify(plan), base)).toThrow('checkout');
-	expect(() => readPlan(JSON.stringify({ ...plan, full: true }), code)).toThrow(
-		'checkout',
-	);
-	expect(planUpdate(repo, base, code, true).revision).toBe(code);
-	await writeFile(join(repo, 'pnpm-lock.yaml'), 'dependencies');
-	const revision = commitAll(repo, 'change dependencies');
-	expect(planUpdate(repo, base, code, false)).toEqual({
-		base,
-		code: revision,
-		files: code,
-		revision,
-		full: false,
-	});
-	await writeFixture(repo, 'packages/formats/src/example.ts', 'changed');
-	const formats = commitAll(repo, 'change formats');
-	expect(planUpdate(repo, revision, code, false).revision).toBe(formats);
-	await writeFixture(repo, 'packages/providers/src/example.ts', 'changed');
-	const providers = commitAll(repo, 'change providers');
-	expect(planUpdate(repo, formats, code, false).revision).toBe(providers);
-	expect(() => planUpdate(repo, '0'.repeat(40), code, false)).toThrow();
-});
 
 const copyFont = async (
 	repository: string,

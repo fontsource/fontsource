@@ -6,11 +6,13 @@ import { sha256 } from '@fontsource-utils/formats/content';
 import type { Family } from '@fontsource-utils/formats/family';
 import { describePackage } from '@fontsource-utils/formats/package-metadata';
 import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
+import { packageView } from '@fontsource-utils/registry/prepared-output';
+import {
+	mockPreparedRegistry,
+	recursiveFixture,
+} from '@fontsource-utils/registry/testing';
 import { expect, it, vi } from 'vitest';
 
-import { packageView } from './build/prepared-output.ts';
-import { mockPreparedRegistry } from './fixtures/prepared.ts';
-import { recursiveFixture } from './fixtures/recursive.ts';
 import { legacyCatalogSchema, projectPublishedRecord } from './search.ts';
 
 const roboto = {
@@ -319,7 +321,7 @@ it('projects the pinned package rather than a newer discovery name or license', 
 		const metadata = describePackage(output.metadata, manifest);
 		const version = '6.0.0';
 		const pin = packageView(metadata, manifest, artifact).hash;
-		vi.doMock('./r2.ts', () => ({
+		vi.doMock('@fontsource-utils/registry/storage', () => ({
 			readArtifact: async (key: string, expected?: string) => {
 				const body = await readFile(join(root, key));
 				if (expected && sha256(body) !== expected) {
@@ -354,7 +356,7 @@ it('projects the pinned package rather than a newer discovery name or license', 
 		});
 	} finally {
 		vi.unstubAllGlobals();
-		vi.doUnmock('./r2.ts');
+		vi.doUnmock('@fontsource-utils/registry/storage');
 		await rm(root, { force: true, recursive: true });
 	}
 });

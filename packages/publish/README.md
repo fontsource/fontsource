@@ -37,7 +37,16 @@ Use the [CLI](../cli/README.md) for custom local builds.
 
 [Catalog Update](../../registry/README.md#publish-font-packages) notifies
 fontsource/font-files of the promoted revision. An isolated tooling job bundles
-the release commands from Fontsource main without reading the font inputs.
+the release commands and their private dependencies with tsdown from Fontsource
+main without reading the font inputs. Before preparation and again before npm,
+the runner skips superseded revisions, sources, confirmed versions and publication
+policy. It compares both the catalog pin and the dispatch checkout to avoid
+missing changes while a job was queued.
+
+When introducing the pinned dispatch, pause Font Release and let existing jobs
+finish. Update both workflows and the tooling together, then re-enable Font
+Release and request a fresh Catalog Update. Do not replay unpinned dispatches.
+
 The prepare job uses that exact tooling commit. It checks
 the live snapshot, skips confirmed hashes and exclusions, and seals all changes
 in one release. It packs 24 families at a time to bound temporary storage.

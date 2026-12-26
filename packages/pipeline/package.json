@@ -1,0 +1,25 @@
+{
+	"name": "@fontsource-utils/pipeline",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Catalog planning and release input checks.",
+	"exports": {
+		"./plan": "./src/plan.ts",
+		"./freshness": "./src/freshness.ts"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@fontsource-utils/formats": "workspace:*",
+		"@fontsource-utils/git": "workspace:*",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}
