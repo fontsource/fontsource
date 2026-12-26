@@ -19,9 +19,9 @@ The Fontsource CDN serves generated CSS stylesheets and direct font files.
 
 ### Choosing a Version
 
-Use an exact version such as `@5.2.7` in production. Exact versions are immutable and receive long-lived caching, making deployments reproducible without query-string cache busters. Update the version in the URL when you want to upgrade the font.
+In production, replace `@latest` in the examples below with the [exact published version](/docs/api/reference/listPublishedPackages) of your package. Exact versions are immutable and receive long-lived caching, making deployments reproducible without query-string cache busters. Update the version in the URL when you want to upgrade the font.
 
-Floating versions such as `@latest`, `@5`, or `@5.2` automatically resolve to a matching release. They use shorter caches and may not update immediately, so use them only when automatic upgrades are intentional. A floating stylesheet still contains exact-version font file URLs, keeping all files in that stylesheet on the same release.
+Floating versions such as `@latest` automatically resolve to a matching release. They use shorter caches and may not update immediately, so use them only when automatic upgrades are intentional. A floating stylesheet still contains exact-version font file URLs, keeping all files in that stylesheet on the same release.
 
 ### CSS Stylesheets
 
@@ -33,19 +33,19 @@ Generated stylesheets include the matching `@font-face` declarations and font fi
 For example, load the default Open Sans stylesheet:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/open-sans@5.2.7/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/open-sans@latest/index.css" />
 ```
 
 Load only the minified Latin subset:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/open-sans@5.2.7/latin.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/open-sans@latest/latin.min.css" />
 ```
 
 Variable font stylesheets use the same `.min.css` suffix:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/roboto-flex:vf@5.0.8/index.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/roboto-flex:vf@latest/index.min.css" />
 ```
 
 ### Static Font URLs
@@ -62,12 +62,7 @@ Variable fonts URLs have the format:
 
 ## Example URLs
 
-Here are some example URLs that demonstrate how to use Fontsource's CDN with different fonts and configurations:
+Use the [package manifest](/docs/api/font-id) to check that the subset, weight and style exist together before requesting a file.
 
-- Floating variable URL for the latest version of Roboto Flex with Latin subset, wght axis, and normal style: `https://cdn.jsdelivr.net/fontsource/fonts/roboto-flex:vf@latest/latin-wght-normal.woff2`
-
-- Variable URL for Roboto Flex version 5.0.8 with Cyrillic Extended subset, normal weight, and normal style: `https://cdn.jsdelivr.net/fontsource/fonts/roboto-flex:vf@5.0.8/cyrillic-ext-wdth-normal.woff2`
-
-- Static URL for Inter version 5.0 with Vietnamese subset, 500 weight, and normal style: `https://cdn.jsdelivr.net/fontsource/fonts/inter@5.0/vietnamese-500-normal.woff2`
-
-- Static URL for Inter version 5 with Greek Extended subset, 400 weight, and italic style: `https://cdn.jsdelivr.net/fontsource/fonts/inter@5/greek-ext-400-italic.woff2`
+- Roboto Flex, Latin, variable weight: `https://cdn.jsdelivr.net/fontsource/fonts/roboto-flex:vf@latest/latin-wght-normal.woff2`
+- Inter, Vietnamese, weight 500: `https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/vietnamese-500-normal.woff2`

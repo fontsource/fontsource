@@ -15,7 +15,7 @@ export class GetBinaryAssetRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['CDN'],
 		operationId: 'getBinaryAsset',
-		summary: 'Get binary font asset',
+		summary: 'Get a Font File',
 		description:
 			'Serves binary font files (woff2, woff, ttf, otf) from the CDN. ' +
 			'Supports pinned and floating version tags. Latest download aliases redirect to the download endpoint.',
@@ -83,12 +83,16 @@ export class GetCssFileRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['CDN'],
 		operationId: 'getCssFile',
-		summary: 'Get generated CSS stylesheet',
+		summary: 'Get a CSS Stylesheet',
 		description:
 			'Serves dynamically generated CSS stylesheets for font face declarations. ' +
 			'Supports static and variable font tags, with .min.css aliases for minified output.',
 		request: {
-			params: TagFileParamSchema,
+			params: TagFileParamSchema.extend({
+				file: TagFileParamSchema.shape.file
+					.describe('Stylesheet filename (e.g. "index.css" or "400.min.css")')
+					.meta({ examples: ['index.css'] }),
+			}),
 		},
 		responses: {
 			'200': {

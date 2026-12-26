@@ -14,6 +14,14 @@
 	}
 }
 
+/* The article title immediately below already names the current page. */
+@media (--lt-sm) {
+	.breadcrumbs:has(a) > span:last-child,
+	.breadcrumbs > span:nth-last-child(2) > svg {
+		display: none;
+	}
+}
+
 .breadcrumbs span {
 	display: inline-flex;
 	align-items: center;

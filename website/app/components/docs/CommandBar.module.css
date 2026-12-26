@@ -36,10 +36,38 @@
 	}
 }
 
-.identity {
+.identity,
+.menu {
 	font-size: 16px;
 	font-weight: 700;
 	color: light-dark(#101a2f, var(--mantine-color-text-0));
+}
+
+.menu {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: var(--fs-target-size);
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+	}
+}
+
+.drawer {
+	display: flex;
+	flex-direction: column;
+}
+
+.drawerHeader {
+	padding: 8px 16px 8px 24px;
+	border-bottom: 1px solid var(--fs-line);
+}
+
+.drawerBody {
+	display: flex;
+	min-height: 0;
+	padding-top: 8px;
 }
 
 .actions {
