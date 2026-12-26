@@ -1,0 +1,56 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "manpo",
+	"family": "Ask Yi Brush",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright 2026 manpo (askyi.app)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/manpoai/ask-yi-hexagram-icons/e6570a69174561db14d8af53ebd97c7001e9367c/font/OFL.txt"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/manpoai/ask-yi-hexagram-icons",
+		"revision": "e6570a69174561db14d8af53ebd97c7001e9367c"
+	},
+	"provenance": {
+		"directory": "sources/ask-yi-brush",
+		"repository": "fontsource/font-files",
+		"revision": "2fa607c8509bc0efb13d0e547e13fecb586bb397",
+		"type": "github"
+	},
+	"sampleText": {
+		"short": "☰ ⚊ ䷀ ䷿"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 78,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 79,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+2630-2637, U+268A-268F, U+4DC0-4DFF",
+				"weight": 400
+			},
+			"path": "sources/ask-yi-brush/files/AskYiBrush-Regular.ttf",
+			"sha256": "419444f1400731304a47b1f7f8c01910d0b801596937dda96fd23a01662bc6c3",
+			"size": 132216,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

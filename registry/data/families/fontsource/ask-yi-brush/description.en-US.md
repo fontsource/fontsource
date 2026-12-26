@@ -1,0 +1,1 @@
+Ask Yi Brush gives the I Ching symbols a dry-brush texture. In the hexagrams, thinner strokes and wider gaps keep all six lines distinct at text sizes. The shorter trigrams, monograms, and digrams sit at cap height, so they can run alongside regular text.
