@@ -147,11 +147,14 @@ jobs:
           done
           exit 1
 
+  # A skipped optional job propagates through needs, even past a successful job.
+  # Use explicit status checks from here on instead of the implicit success().
   sync:
     name: Pin catalog inputs
     needs: [generate, record]
     if: >-
-      ${{ !cancelled() && !failure() && needs.generate.result == 'success' }}
+      ${{ !cancelled() && !failure() && needs.generate.result == 'success' &&
+      (needs.generate.outputs.patch == '' || needs.record.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -179,7 +182,9 @@ jobs:
     timeout-minutes: 90
     needs: sync
     runs-on: ubuntu-24.04
-    if: ${{ needs.sync.outputs.archive == 'true' }}
+    if: >-
+      ${{ !cancelled() && !failure() && needs.sync.result == 'success' &&
+      needs.sync.outputs.archive == 'true' }}
     outputs:
       matrix: ${{ steps.stage.outputs.matrix }}
 
@@ -205,7 +210,9 @@ jobs:
     timeout-minutes: 120
     name: Build shard ${{ matrix.shard }}
     needs: [sync, archive]
-    if: ${{ needs.archive.outputs.matrix != '' }}
+    if: >-
+      ${{ !cancelled() && !failure() && needs.archive.result == 'success' &&
+      needs.archive.outputs.matrix != '' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.archive.outputs.matrix) }}
@@ -245,7 +252,9 @@ jobs:
     timeout-minutes: 60
     needs: [sync, archive, build]
     if: >-
-      ${{ !cancelled() && !failure() && needs.sync.result == 'success' }}
+      ${{ !cancelled() && !failure() && needs.sync.result == 'success' &&
+      (needs.sync.outputs.archive == 'false' || needs.archive.result == 'success') &&
+      (needs.archive.outputs.matrix == '' || needs.build.result == 'success') }}
     runs-on: ubuntu-24.04
     env:
       CATALOG_PLAN: ${{ needs.sync.outputs.plan }}
@@ -343,7 +352,9 @@ jobs:
   snapshots:
     name: Record API snapshots
     needs: [sync, promote-and-refresh]
-    if: ${{ needs.promote-and-refresh.outputs.snapshots != '' }}
+    if: >-
+      ${{ !cancelled() && !failure() && needs.promote-and-refresh.result == 'success' &&
+      needs.promote-and-refresh.outputs.snapshots != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: release
@@ -401,6 +412,7 @@ jobs:
   notify:
     name: Request font reconciliation
     needs: [sync, snapshots]
+    if: ${{ !cancelled() && !failure() && needs.snapshots.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: release
