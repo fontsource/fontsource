@@ -1,0 +1,1 @@
+Ertekin Erdin designed Organize for posters and banners. The tall lowercase fills much of the space between the baseline and the tops of the capitals, keeping words prominent even when the narrow letters are packed into a long headline.

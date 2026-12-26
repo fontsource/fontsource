@@ -1,0 +1,1 @@
+Halibut pairs long, pointed serifs with generous curves. Matteo Maggi lets the letters go from very narrow to very wide, changing the space inside each letter while keeping the diagonal stress of the strokes.

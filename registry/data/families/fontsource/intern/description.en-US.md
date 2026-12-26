@@ -1,0 +1,1 @@
+Intern rounds the corners of Inter across its full weight range. A separate optical size control lets the spacing and shapes adjust as the type grows from a small interface label to a display heading.

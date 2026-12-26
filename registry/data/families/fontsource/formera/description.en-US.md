@@ -1,0 +1,1 @@
+Formera began with impressions of metal Futura type at La Cambre in Brussels. Tracing the prints preserved small irregularities in the outlines, alongside unusual details like the straight sides of m and n and the detached dot on the r.

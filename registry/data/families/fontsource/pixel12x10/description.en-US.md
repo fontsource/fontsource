@@ -1,0 +1,1 @@
+Pixel12x10 was Corne2Plum3’s first experiment with drawing letters one square at a time. Its twelve-by-ten grid gives the diagonals a staircase outline, with room left over for accents above the letters.

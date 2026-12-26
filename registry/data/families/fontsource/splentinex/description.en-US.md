@@ -1,0 +1,1 @@
+Splentinex traces its roots to Splentino, a revival of Plantin made for musical scores in Dorico. The sturdy serifs and dark, rounded lowercase give a line of lyrics enough weight to sit beside the notes.

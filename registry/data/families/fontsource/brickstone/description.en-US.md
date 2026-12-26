@@ -1,0 +1,1 @@
+Brickstone takes the movement of its strokes from calligraphy and the sharpness of its edges from stone carving. The contrast between flowing lines and crisp cuts carries through from thin to extra bold.

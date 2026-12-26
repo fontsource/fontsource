@@ -1,0 +1,1 @@
+Geist Rounded is an independent adaptation of Geist. Stroke endings become semicircles and dots become circles, but the inner corners stay sharp. The rounding follows the weight of the strokes, making it most visible in Black.

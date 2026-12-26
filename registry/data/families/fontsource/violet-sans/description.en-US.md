@@ -1,0 +1,1 @@
+Violet Sans began as an alphabet of display capitals with long crossbars and generous spaces inside the letters. Calvin Waterman extended those details to the lowercase, setting sharp turns against smooth geometric curves.

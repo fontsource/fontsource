@@ -1,0 +1,1 @@
+Readout turns a number or fraction into a small bar gauge that sits on the line with the surrounding words. The value underneath stays selectable, so copying a progress bar can give you back the percentage that drew it.

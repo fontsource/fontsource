@@ -1,0 +1,1 @@
+Sajad Kazemi drew the Persian and Arabic letters and numerals of Parsi Matn. The accompanying Latin alphabet, punctuation and Arabic marks come from Scheherazade New, bringing the two scripts together for bilingual text.

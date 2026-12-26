@@ -1,0 +1,1 @@
+Camunda’s CMMN font puts the symbols of Case Management Model and Notation into a text editor. Tasks, events and milestones can sit alongside their labels without a separate image for each diagram element.

@@ -1,0 +1,1 @@
+Haley Wakamatsu drew the first samples of Spritulo with a fine felt pen on lined paper. What began as handwriting for Ancient Greek grew to include Latin and Cyrillic, where cursive shapes slip into the otherwise separate, carefully printed letters.

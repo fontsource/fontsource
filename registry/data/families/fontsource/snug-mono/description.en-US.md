@@ -1,0 +1,1 @@
+Snug Mono fits more text on a terminal line without squeezing the letters themselves. It keeps the outlines of Atkinson Hyperlegible Mono and reduces the space around them, narrowing each cell from 632 to 575 units.

@@ -1,0 +1,1 @@
+Sprat grew from a piece of lettering by Eric Gill. Ethan Nakache set long, pointed serifs against round curves, then let the letters widen and gain weight independently. The thinnest settings bring the sharp tips into especially clear relief.

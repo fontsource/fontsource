@@ -1,0 +1,1 @@
+Chess Mono FEN draws a chessboard from a position written in Forsyth–Edwards Notation. Contextual substitutions arrange the pieces on their squares while the underlying position stays selectable as text. Ordinary prose appears in Geist Mono.

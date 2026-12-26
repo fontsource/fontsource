@@ -1,0 +1,1 @@
+Christina Chen grew salt crystals on physical letters and traced the shapes they produced. Crystal Traced turns the irregular outlines into a variable alphabet, letting the crystalline edges grow heavier without losing their contours.

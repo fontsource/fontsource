@@ -1,0 +1,1 @@
+Nemoy builds its display letters from simple geometric shapes. Moving the weight from light to heavy changes how much space is left inside those shapes, giving the same headline a much denser silhouette.

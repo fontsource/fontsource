@@ -1,0 +1,1 @@
+Reiya Watanabe drew Kreadon for StudioGnu, a community of Vocaloid creators. The letters play with where a stroke starts and stops: the capital R runs together in one gesture while the lowercase m splits in two.

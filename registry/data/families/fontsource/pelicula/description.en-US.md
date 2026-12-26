@@ -1,0 +1,1 @@
+Jack Kershaw found the model for Pelicula in Poster-Film Collective prints at the May Day Rooms archive. The lowercase keys hold a second set of capitals, so switching case introduces the small variations of hand lettering.

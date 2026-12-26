@@ -1,0 +1,1 @@
+Avara follows a strict rule: no curves, only points on a square grid twenty units high. Chris Swithinbank added a thin cut and connected the weights, letting the angular outlines swell continuously into black.

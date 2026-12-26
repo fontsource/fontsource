@@ -1,0 +1,458 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Brad Neil",
+	"family": "Quixotic Seven",
+	"languages": [
+		"aii_Latn",
+		"ain_Latn",
+		"amc_Latn",
+		"ami_Latn",
+		"amr_Latn",
+		"arp_Latn",
+		"art_Latn",
+		"asa_Latn",
+		"awo_Latn",
+		"bbc_Latn",
+		"bbp_Latn",
+		"bcq_Latn",
+		"bej_Latn",
+		"bem_Latn",
+		"bew_Latn",
+		"bez_Latn",
+		"bi_Latn",
+		"bik_Latn",
+		"bjn_Latn",
+		"bng_Latn",
+		"brx_Latn",
+		"bsj_Latn",
+		"bto_Latn",
+		"bus_Latn",
+		"cbu_Latn",
+		"ceb_Latn",
+		"cfa_Latn",
+		"cgg_Latn",
+		"cjk_Latn",
+		"cnh_Latn",
+		"cni_Latn",
+		"cof_Latn",
+		"cot_Latn",
+		"crs_Latn",
+		"ctd_Latn",
+		"cwe_Latn",
+		"cyo_Latn",
+		"dav_Latn",
+		"dri_Latn",
+		"dtp_Latn",
+		"dug_Latn",
+		"duu_Latn",
+		"dwr_Latn",
+		"en_Latn",
+		"en_Shaw",
+		"fbl_Latn",
+		"fj_Latn",
+		"flr_Latn",
+		"gah_Latn",
+		"gil_Latn",
+		"giw_Latn",
+		"gmh_Latn",
+		"gmv_Latn",
+		"gof_Latn",
+		"guz_Latn",
+		"gwd_Latn",
+		"gyi_Latn",
+		"hdy_Latn",
+		"hea_Latn",
+		"hil_Latn",
+		"hlt_Latn",
+		"hmn_Latn",
+		"hms_Latn",
+		"hni_Latn",
+		"hnj_Latn",
+		"hus_Latn",
+		"ia_Latn",
+		"id_Latn",
+		"io_Latn",
+		"jam_Latn",
+		"jbo_Latn",
+		"jmc_Latn",
+		"kad_Latn",
+		"kck_Latn",
+		"kdc_Latn",
+		"kde_Latn",
+		"kek_Latn",
+		"kg_Latn",
+		"kj_Latn",
+		"kln_Latn",
+		"koo_Latn",
+		"kqn_Latn",
+		"ksb_Latn",
+		"ktu_Latn",
+		"kw_Latn",
+		"la_Latn",
+		"lad_Latn",
+		"lfn_Latn",
+		"lln_Latn",
+		"lot_Latn",
+		"lua_Latn",
+		"lue_Latn",
+		"luo_Latn",
+		"luy_Latn",
+		"mfe_Latn",
+		"mgh_Latn",
+		"min_Latn",
+		"mrw_Latn",
+		"mui_Latn",
+		"mxc_Latn",
+		"mxi_Latn",
+		"myx_Latn",
+		"mzi_Latn",
+		"nat_Latn",
+		"nba_Latn",
+		"nd_Latn",
+		"ndc_Latn",
+		"ndj_Latn",
+		"ng_Latn",
+		"ngl_Latn",
+		"ngp_Latn",
+		"nnq_Latn",
+		"nov_Latn",
+		"nr_Latn",
+		"nrb_Latn",
+		"nui_Latn",
+		"nup_Latn",
+		"nyn_Latn",
+		"nyo_Latn",
+		"oki_Latn",
+		"om_Latn",
+		"owl_Latn",
+		"pam_Latn",
+		"pck_Latn",
+		"piu_Latn",
+		"pko_Latn",
+		"pon_Latn",
+		"poy_Latn",
+		"ppl_Latn",
+		"pro_Latn",
+		"quc_Latn",
+		"quh_Latn",
+		"quy_Latn",
+		"quz_Latn",
+		"qvc_Latn",
+		"qvn_Latn",
+		"qxn_Latn",
+		"qxu_Latn",
+		"ray_Latn",
+		"rel_Latn",
+		"rn_Latn",
+		"rof_Latn",
+		"ruf_Latn",
+		"rw_Latn",
+		"rwk_Latn",
+		"saq_Latn",
+		"sas_Latn",
+		"sbp_Latn",
+		"sco_Latn",
+		"sga_Latn",
+		"shp_Latn",
+		"shu_Latn",
+		"sid_Latn",
+		"sn_Latn",
+		"so_Latn",
+		"ss_Latn",
+		"sw_Latn",
+		"swc_Latn",
+		"sxb_Latn",
+		"tiw_Latn",
+		"tjs_Latn",
+		"tke_Latn",
+		"tlh_Latn",
+		"tlj_Latn",
+		"toi_Latn",
+		"top_Latn",
+		"tpi_Latn",
+		"ts_Latn",
+		"tsb_Latn",
+		"ttj_Latn",
+		"tul_Latn",
+		"tzh_Latn",
+		"tzo_Latn",
+		"vid_Latn",
+		"vun_Latn",
+		"wal_Latn",
+		"wbp_Latn",
+		"xh_Latn",
+		"xog_Latn",
+		"yko_Latn",
+		"za_Latn",
+		"zam_Latn",
+		"zay_Latn",
+		"zdj_Latn",
+		"ziw_Latn",
+		"zlm_Latn",
+		"zne_Latn",
+		"zu_Latn"
+	],
+	"license": {
+		"attribution": "Copyright 2023 Brad Neil (https://github.com/FriedOrange/Quixotic-font)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/FriedOrange/Quixotic-font/c5364c3c3cf4758c5eb1175afe409c9ea1bc5c02/OFL.txt"
+	},
+	"primaryScript": "Shaw",
+	"project": {
+		"repository": "https://github.com/FriedOrange/Quixotic-font",
+		"revision": "c5364c3c3cf4758c5eb1175afe409c9ea1bc5c02"
+	},
+	"provenance": {
+		"directory": "sources/quixotic-seven",
+		"repository": "fontsource/font-files",
+		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 700
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-Bold.ttf",
+			"sha256": "380e936a7bbd30caff2b8025e2de9168c6dc8c7a18761e8fd6a617f44865b6c3",
+			"size": 21144,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 700
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-BoldItalic.ttf",
+			"sha256": "68a5a265eb180b6fad1cf70d74ece351800733d15b9c877ce9986ea037cb53fc",
+			"size": 21532,
+			"variant": {
+				"style": "italic",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 400
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-Italic.ttf",
+			"sha256": "ee8a361550ef62b84de31d391de8ade5e388b593652ebaf58e91f45b3807e6ac",
+			"size": 21832,
+			"variant": {
+				"style": "italic",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 300
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-Light.ttf",
+			"sha256": "a80b4fbe1f20ae826e3b39a895d45d644e4df8525844bf2eab615cc58689f834",
+			"size": 21524,
+			"variant": {
+				"style": "normal",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 300
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-LightItalic.ttf",
+			"sha256": "516a7b9a2c9c444dada787be4b37ce9ec929ef08432edfee0af44336c488574c",
+			"size": 21952,
+			"variant": {
+				"style": "italic",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 500
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-Medium.ttf",
+			"sha256": "4847b6d9881553b1b19e6a389bbbb25401a8f7ea26221ca4dead2c77e50d67b1",
+			"size": 21196,
+			"variant": {
+				"style": "normal",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 500
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-MediumItalic.ttf",
+			"sha256": "69f1726264b364501a2b902bace168af655453090d3ad496378705f39f3e52d5",
+			"size": 21624,
+			"variant": {
+				"style": "italic",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 400
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-Regular.ttf",
+			"sha256": "cb8a6cecf1447ffa22b8a25f532ac2f5d9c63d0e8af42764f82291fcf21ff9ad",
+			"size": 21504,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 600
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-Semibold.ttf",
+			"sha256": "bdc62d56e2c4325294f8c6c186682c34a9cdecae9e93c825a21eff43887b27dc",
+			"size": 21212,
+			"variant": {
+				"style": "normal",
+				"weight": 600
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.001; ttfautohint (v1.8.4.7-5d5b-dirty)",
+				"glyphs": 215,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0, U+00A3, U+00A6-00A7, U+00AC, U+00B0-00B1, U+00B6-00B7, U+00D7, U+00F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2020-2022, U+2026, U+2032-2033, U+20AC, U+E000, U+E650-E66C, U+E66E-E67E, U+10450-1047F",
+				"weight": 600
+			},
+			"path": "sources/quixotic-seven/files/QuixoticSeven-SemiboldItalic.ttf",
+			"sha256": "93172f58d3a9f5fa6490494c7410f87a262fe9cffd77753b2b8afde68f6a68ce",
+			"size": 21644,
+			"variant": {
+				"style": "italic",
+				"weight": 600
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}
