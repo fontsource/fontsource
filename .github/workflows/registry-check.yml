@@ -6,8 +6,13 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   check:
+    name: Verify source history
     runs-on: ubuntu-24.04
     timeout-minutes: 30
 
@@ -29,9 +34,13 @@ jobs:
 
       - name: Setup
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: '2026.12.16'
+          sha256: 18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5
+          cache: false
 
       - name: Install
-        run: pnpm install --frozen-lockfile
+        run: pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile --ignore-scripts
 
       - name: Check
         run: mise run check-font-files "$GITHUB_WORKSPACE/font-files"
