@@ -17,9 +17,6 @@ export function registryRevision(response: Response, expected?: string) {
 	return revision.data;
 }
 
-// UnifontEX's BASE table fails subsetting. It has no live artifact to repair.
-export const isDefaultArtifact = (id: string) => id !== 'unifontex';
-
 export async function liveRevision(baseUrl = 'https://api.fontsource.org') {
 	const snapshot: unknown = await getRegistryRevision({
 		baseUrl,
@@ -59,9 +56,5 @@ export async function loadArtifactCatalog(origin: string) {
 		}
 		catalog.add(id);
 	}
-	return {
-		revision,
-		catalog,
-		eligible: [...catalog].filter(isDefaultArtifact),
-	};
+	return { revision, ids: [...catalog] };
 }

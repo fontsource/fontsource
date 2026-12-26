@@ -60,14 +60,11 @@ export async function prepareRelease(
 	expectedRevision?: string,
 ) {
 	const base = await loadBaseline(fontFiles);
-	const { revision, eligible: ids } = await loadArtifactCatalog(registryUrl);
+	const { revision, ids } = await loadArtifactCatalog(registryUrl);
 	if (expectedRevision && revision !== expectedRevision) {
 		throw new Error(
 			`Expected registry revision ${expectedRevision}, got ${revision}`,
 		);
-	}
-	if (!ids.length) {
-		throw new Error('No eligible candidates');
 	}
 	ids.sort();
 	const result = await stage(out, async (root) => {

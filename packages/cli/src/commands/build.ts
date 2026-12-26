@@ -45,7 +45,7 @@ export async function build(
 		return { families: 1, directory: out };
 	}
 	const ids = all
-		? (await loadArtifactCatalog(registryUrl)).eligible
+		? (await loadArtifactCatalog(registryUrl)).ids
 		: z.array(IdSchema).parse([...new Set(requested)]);
 	if (!ids.length) {
 		throw new Error('Empty selection');

@@ -22,7 +22,7 @@ export async function cli(...args: string[]) {
 		.description(
 			'Build packages from registry IDs, a local source directory or a pinned tree',
 		)
-		.option('--all', 'select the eligible catalog instead of family IDs')
+		.option('--all', 'select the entire catalog instead of family IDs')
 		.option(
 			'--from <directory>',
 			'rebuild from a package tree and its inventories',
