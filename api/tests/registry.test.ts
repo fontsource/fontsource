@@ -1,4 +1,4 @@
-import { viewIndexKey } from '@fontsource-utils/registry/snapshot';
+import { viewIndexKey } from '@fontsource-utils/formats/registry';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
@@ -10,7 +10,7 @@ import {
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
 	RegistryTaxonomySchema,
-} from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/views';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';

@@ -67,7 +67,6 @@
 	},
 	"devDependencies": {
 		"@fontsource-utils/font-fixtures": "workspace:*",
-		"@fontsource-utils/registry": "workspace:*",
 		"@fontsource-utils/telemetry": "workspace:*",
 		"@babel/core": "^8.1.8",
 		"@cloudflare/vite-plugin": "catalog:",
@@ -95,6 +94,7 @@
 		"tailwindcss": "^4.3.5",
 		"typescript": "catalog:",
 		"vite": "catalog:",
-		"vitest": "catalog:"
+		"vitest": "catalog:",
+		"@fontsource-utils/formats": "workspace:*"
 	}
 }

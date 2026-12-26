@@ -1,0 +1,34 @@
+{
+	"characters": {
+		"defaultSubset": "latin",
+		"includeExtra": true,
+		"subsets": [
+			{
+				"definition": "latin",
+				"id": "latin"
+			},
+			{
+				"definition": "latin-ext",
+				"id": "latin-ext"
+			},
+			{
+				"definition": "math",
+				"id": "math"
+			},
+			{
+				"definition": "phags-pa",
+				"id": "phags-pa"
+			},
+			{
+				"definition": "symbols",
+				"id": "symbols"
+			}
+		]
+	},
+	"static": [
+		{
+			"style": "normal",
+			"weight": 400
+		}
+	]
+}

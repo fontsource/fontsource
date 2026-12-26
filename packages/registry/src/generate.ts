@@ -1,10 +1,5 @@
-import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { logger } from '@fontsource-utils/telemetry/logger';
-
-import { listFamilyKeys, registryData } from './data.ts';
-import { selectPreviewSubset } from './families/distribution.ts';
 import {
 	type FamilyOverrides,
 	familyDistributionSchema,
@@ -15,20 +10,22 @@ import {
 	replacementRegistrySchema,
 	taxonomySchema,
 	upstreamsSchema,
-} from './families/schema.ts';
+} from '@fontsource-utils/formats/family';
+import { selectPreviewSubset } from '@fontsource-utils/providers/distribution';
+import { readGoogleIcons } from '@fontsource-utils/providers/google-icons';
+import { planOwnership } from '@fontsource-utils/providers/lifecycle';
+import { logger } from '@fontsource-utils/telemetry/logger';
+
+import { listFamilyKeys, readOwnership, registryData } from './data.ts';
+import { applyOwnership } from './families/reconcile.ts';
+import { syncFamilies } from './families/sync.ts';
 import { validateRegistry } from './families/validator.ts';
 import { openGitSnapshot } from './git.ts';
 import { generateFontFiles } from './providers/font-files.ts';
-import { generateGoogle } from './providers/google/sync.ts';
+import { generateGoogle } from './providers/google.ts';
 import { readEmojiDefinitions } from './providers/google-emoji.ts';
-import { generateGoogleIcons } from './providers/google-icons.ts';
 import { generateNam } from './providers/nam.ts';
-import {
-	compareStrings,
-	readJson,
-	readJsonIfExists,
-	writeJson,
-} from './shared.ts';
+import { readJson, readJsonIfExists, writeJson } from './shared.ts';
 
 export const applyFamilyOverrides = async (
 	root: string,
@@ -120,7 +117,7 @@ export const generateRegistry = async (
 		inputs.fontFiles.revision,
 		['sources'],
 	);
-	const previousFamilies = await listFamilyKeys(root);
+	const previous = await readOwnership(root);
 	const replacementsValue = await readJsonIfExists(
 		join(root, 'replacements.json'),
 	);
@@ -131,15 +128,6 @@ export const generateRegistry = async (
 	const familyOverrides = familyOverridesSchema.parse(
 		(await readJsonIfExists(join(root, 'family-overrides.json'))) ?? {},
 	);
-	const previousGoogleIds = previousFamilies
-		.filter((family) => family.startsWith('google/'))
-		.map((family) => family.slice('google/'.length));
-	const previousGoogleIconIds = previousFamilies
-		.filter((family) => family.startsWith('google-icons/'))
-		.map((family) => family.slice('google-icons/'.length));
-	const previousFontsourceIds = previousFamilies
-		.filter((family) => family.startsWith('fontsource/'))
-		.map((family) => family.slice('fontsource/'.length));
 	const taxonomy = taxonomySchema.parse(
 		await readJson(join(registryData, 'taxonomy.json')),
 	);
@@ -163,52 +151,42 @@ export const generateRegistry = async (
 	} = await generateGoogle(
 		google,
 		root,
-		previousGoogleIds,
+		previous.fontsource,
 		taxonomy,
 		new Set(subsets),
 		inputs.report,
 	);
-	for (const id of previousFontsourceIds) {
-		if (!googleFamilies.includes(id)) {
-			continue;
-		}
-		await rm(join(root, 'families', 'fontsource', id), { recursive: true });
-		logger.info('Migrated family from Fontsource to Google', {
-			operation: 'registry.migrate',
-			fontId: id,
-		});
-	}
+	const plan = planOwnership(previous, {
+		type: 'full',
+		google: googleFamilies,
+		heldMigrations,
+	});
+	await applyOwnership(root, plan);
 	logger.info('Generating Google icon families', {
 		operation: 'registry.generate',
 		provider: 'google-icons',
 		revision: googleIcons.revision,
 	});
-	const googleIconFamilies = await generateGoogleIcons(
-		googleIcons,
+	await syncFamilies(
 		root,
-		previousGoogleIconIds,
+		'google-icons',
+		previous['google-icons'],
+		readGoogleIcons(googleIcons),
 	);
 	logger.info('Generating Fontsource font families', {
 		operation: 'registry.generate',
 		provider: 'fontsource',
 		revision: fontFiles.revision,
 	});
-	const fontsourceFamilies = await generateFontFiles(
+	await generateFontFiles(
 		fontFiles,
 		root,
-		previousFontsourceIds,
+		plan.community,
 		matchLanguages,
-		// An unsuccessful takeover must not refresh or deprecate the old record.
-		[...googleFamilies, ...heldMigrations],
+		plan.reserved,
 	);
 
-	const families = [
-		...googleFamilies.map((family) => `google/${family}`),
-		...googleIconFamilies.map((family) => `google-icons/${family}`),
-		...[...fontsourceFamilies, ...heldMigrations].map(
-			(family) => `fontsource/${family}`,
-		),
-	].toSorted(compareStrings);
+	const families = await listFamilyKeys(root);
 
 	await writeJson(
 		join(root, 'upstreams.json'),
@@ -216,6 +194,7 @@ export const generateRegistry = async (
 			googleFonts: {
 				repository: 'google/fonts',
 				revision: google.revision,
+				...(heldMigrations.length && { heldMigrations }),
 			},
 			googleIcons: {
 				repository: 'google/material-design-icons',

@@ -1,6 +1,8 @@
 import { appendFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { compareStrings } from '@fontsource-utils/formats/content';
+import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
 import {
 	digest,
 	json,
@@ -11,8 +13,6 @@ import { registryUrl } from '@fontsource-utils/packager/download';
 import { preparedPackageHash } from '@fontsource-utils/packager/identity';
 import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
-import { compareStrings } from '@fontsource-utils/registry/content';
-import { hasPackageManifest } from '@fontsource-utils/registry/published-packages';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
 
@@ -60,14 +60,11 @@ export async function prepareRelease(
 	expectedRevision?: string,
 ) {
 	const base = await loadBaseline(fontFiles);
-	const { revision, eligible: ids } = await loadArtifactCatalog(registryUrl);
+	const { revision, ids } = await loadArtifactCatalog(registryUrl);
 	if (expectedRevision && revision !== expectedRevision) {
 		throw new Error(
 			`Expected registry revision ${expectedRevision}, got ${revision}`,
 		);
-	}
-	if (!ids.length) {
-		throw new Error('No eligible candidates');
 	}
 	ids.sort();
 	const result = await stage(out, async (root) => {
@@ -78,14 +75,24 @@ export async function prepareRelease(
 			for (const output of await frozen.resolve(id)) {
 				const { kind, artifact, metadata: family } = output;
 				const name = packageName(id, kind === 'variable');
-				const hash = preparedPackageHash(family, output);
-				const scope = { id, kind, artifact, hash };
-				if (base.exclude.has(name)) {
-					scopes.push({ ...scope, status: 'excluded' });
+				const excluded = base.exclude.has(name);
+				// Compare all current output with the confirmed artifact reference.
+				// A rebuild alone must not cause a new version.
+				const published = excluded
+					? undefined
+					: await base.publishedArtifact(id, kind);
+				if (
+					published &&
+					preparedPackageHash(output, published.artifact) === published.hash
+				) {
+					scopes.push({ id, kind, ...published, status: 'unchanged' });
 					continue;
 				}
-				if (base.stampedPackage(id, kind)?.metadata.publishHash === hash) {
-					scopes.push({ ...scope, status: 'unchanged' });
+
+				const hash = preparedPackageHash(output);
+				const scope = { id, kind, artifact, hash };
+				if (excluded) {
+					scopes.push({ ...scope, status: 'excluded' });
 					continue;
 				}
 				const destination = base.destination(id, kind, family.provider);

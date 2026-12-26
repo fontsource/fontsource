@@ -2,15 +2,15 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { sha256 } from '@fontsource-utils/formats/content';
+import type { Family } from '@fontsource-utils/formats/family';
+import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
 import { expect, it, vi } from 'vitest';
 
 import { packageView } from './build/prepared-output.ts';
-import { sha256 } from './content.ts';
-import type { Family } from './families/schema.ts';
 import { mockPreparedRegistry } from './fixtures/prepared.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
-import { describePackage } from './formats/package-metadata.ts';
-import type { PublishedPackages } from './formats/published-packages.ts';
 import { legacyCatalogSchema, projectPublishedRecord } from './search.ts';
 
 const roboto = {
@@ -69,7 +69,7 @@ const registry = {
 	},
 };
 
-const legacy = { static: '5.2.0', variable: '5.2.1' };
+const legacy = { static: '5.2.0' };
 
 it('adds registry facets and curated tags without changing V5 fields', async () => {
 	const { record } = await projectPublishedRecord(
@@ -83,7 +83,7 @@ it('adds registry facets and curated tags without changing V5 fields', async () 
 	expect(record).toEqual({
 		...roboto,
 		objectID: 'roboto',
-		variable: true,
+		variable: false,
 		lastModified: 1771459200,
 		downloadMonth: 123,
 		randomIndex: 7,
@@ -295,15 +295,11 @@ it('projects published package outputs with frozen defaults and current registry
 			weights: roboto.weights,
 			lastModified: 1771459200,
 		});
-		const mixedStatic = await project({ static: '6.0.0', variable: '5.2.1' }, [
-			'sans-serif',
-		]);
 		expect({
 			staticOnly,
 			variableOnly,
 			both,
 			mixed,
-			mixedStatic,
 		}).toMatchSnapshot();
 		// A valid artifact for a different version cannot authorize a search refresh.
 		await expect(project({ variable: '6.0.2' }, [])).rejects.toThrow(

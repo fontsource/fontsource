@@ -13,6 +13,10 @@ import {
 import { createFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
 import { loadStaticFontFixture } from '@fontsource-utils/font-fixtures';
+import {
+	RegistryFamilyDetailSchema,
+	RegistrySubsetSchema,
+} from '@fontsource-utils/formats/views';
 import { expect, it, vi } from 'vitest';
 
 import * as identity from './artifacts/identity.ts';
@@ -20,10 +24,6 @@ import { automaticSubsets, planFamily } from './build/family.ts';
 import { buildArtifacts, buildStats } from './build-artifacts.ts';
 import { packageMetadata } from './fixtures/publication.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
-import {
-	RegistryFamilyDetailSchema,
-	RegistrySubsetSchema,
-} from './formats/views.ts';
 import { writeJson } from './shared.ts';
 
 it('selects named definitions for new text families without v5 imports', () => {
@@ -393,6 +393,17 @@ it('omits remaining characters only for explicitly selected packages', () => {
 	});
 	const subsets = { latin: RegistrySubsetSchema.parse(snapshot.subsets.latin) };
 	const kinds = ['static', 'variable'] as const;
+	const preserved = RegistryFamilyDetailSchema.parse({
+		...family,
+		provider: 'fontsource',
+		distribution: {
+			...family.distribution,
+			characters: { ...family.distribution.characters, includeExtra: true },
+		},
+	});
+	expect(planFamily(preserved, subsets, 'static')).toEqual(
+		planFamily(family, subsets, 'static'),
+	);
 	for (const omitExtra of [undefined, ['static'], ['variable'], [...kinds]]) {
 		const current = RegistryFamilyDetailSchema.parse({
 			...family,

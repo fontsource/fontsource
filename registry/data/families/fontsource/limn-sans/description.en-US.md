@@ -1,0 +1,1 @@
+Limn Sans is a rounded face for English text and symbols. Pin-shaped dots and a lowercase n without the usual shoulder give short labels a distinctive silhouette. The digits take equal space by default, so prices line up in columns.

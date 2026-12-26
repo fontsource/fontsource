@@ -1,4 +1,4 @@
-import { StoredSubsetSchema } from '@fontsource-utils/registry/views';
+import { StoredSubsetSchema } from '@fontsource-utils/formats/views';
 import type { Context } from 'hono';
 
 import { CACHE_POLICIES } from '../../constants.ts';

@@ -4,7 +4,7 @@ import type {
 	VariableAxisKey,
 	WebFontFormat,
 } from '../types';
-import { generateStaticFilename, generateVariableFilename } from './filename';
+import { generateFontFilename } from './filename';
 import { findClosestWeight, formatAxisValue } from './style';
 import { normalizeKebabCase } from './text';
 import {
@@ -72,7 +72,7 @@ export const resolveFontFaces = (
 							unicodeRange: faceRange,
 							sources: variableFormats.map((format) => ({
 								format,
-								filename: generateVariableFilename(
+								filename: generateFontFilename(
 									familyId,
 									subset,
 									axisKey,
@@ -106,7 +106,7 @@ export const resolveFontFaces = (
 							unicodeRange: faceRange,
 							sources: formats.map((format) => ({
 								format,
-								filename: generateStaticFilename(
+								filename: generateFontFilename(
 									familyId,
 									subset,
 									weight,

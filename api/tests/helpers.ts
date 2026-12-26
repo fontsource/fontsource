@@ -1,4 +1,4 @@
-import { sha256 } from '@fontsource-utils/registry/content';
+import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	publishedFamilies,
 	publishedPackages,

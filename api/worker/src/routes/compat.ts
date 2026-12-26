@@ -1,4 +1,4 @@
-import { PackageVersionSchema } from '@fontsource-utils/registry/published-packages';
+import { PackageVersionSchema } from '@fontsource-utils/formats/published-packages';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';

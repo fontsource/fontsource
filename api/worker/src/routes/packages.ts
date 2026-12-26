@@ -3,7 +3,7 @@ import {
 	PackageVersionSchema,
 	PublishedPackageOutputSchema,
 	PublishedPackagesSchema,
-} from '@fontsource-utils/registry/published-packages';
+} from '@fontsource-utils/formats/published-packages';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 

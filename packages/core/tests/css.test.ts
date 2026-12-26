@@ -4,6 +4,7 @@ import {
 	type CSSFontFace,
 	generateCSS,
 	generateCSSAssets,
+	planCSSEntrypoints,
 	renderFontFaceRule,
 	resolveFontFaces,
 } from '../src/css';
@@ -117,6 +118,15 @@ it('publishes sparse static imports and selects the closest upright face before 
 	await expect(stylesheets('Oblique', [oblique])).toMatchFileSnapshot(
 		'./__snapshots__/css/grouped-static-oblique-only.css',
 	);
+});
+
+it('chooses index.css from bundled faces, not standalone subset imports', () => {
+	const entries = planCSSEntrypoints([
+		{ ...latin, style: 'oblique 10deg', variantStyle: 'normal' },
+		{ ...latin, style: 'italic', sliceIndex: 1 },
+	]);
+	expect(entries['latin.css']).toEqual([0]);
+	expect(entries['index.css']).toEqual([1]);
 });
 
 it('uses numbered slices in aggregate imports and keeps direct static imports', async () => {

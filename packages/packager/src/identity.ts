@@ -1,8 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
-import { describePackage } from '@fontsource-utils/registry/package-metadata';
-import type { PreparedArtifact } from '@fontsource-utils/registry/prepared-artifacts';
-import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
+import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import type { PreparedArtifact } from '@fontsource-utils/formats/prepared-artifacts';
 
 import { packageContentHash } from './render/content.ts';
 import { digest, packageText } from './render/package.ts';
@@ -13,7 +12,7 @@ export async function packagerIdentity() {
 		'./render/package.ts',
 		'./render/sass.ts',
 		'./render/content.ts',
-		import.meta.resolve('@fontsource-utils/registry/package-metadata'),
+		import.meta.resolve('@fontsource-utils/formats/package-metadata'),
 		import.meta.resolve('@fontsource-utils/registry/prepared-output'),
 	];
 	const sources = await Promise.all(
@@ -25,14 +24,15 @@ export async function packagerIdentity() {
 // Compute the expected content independently of the candidate on disk. Replay
 // must match this hash, including the CSS bytes from the prepared artifact.
 export function preparedPackageHash(
-	family: RegistryFamilyDetail,
 	output: PreparedArtifact,
+	artifact = output.artifact,
 ) {
+	const family = output.metadata;
 	const text = packageText({
 		metadata: describePackage(family, output.manifest),
 		manifest: output.manifest,
 		license: family.license.id,
-		artifact: output.artifact,
+		artifact,
 	});
 	return packageContentHash(
 		[

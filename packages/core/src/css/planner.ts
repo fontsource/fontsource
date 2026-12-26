@@ -1,36 +1,36 @@
-import type { FontCharacterSet, FontFace, VariableAxisConfig } from '../types';
+import type { FontFace, VariableAxisConfig } from '../types';
 import { findClosestWeight, formatStyle } from '../utils/style';
+import { getSlicedSubsets, isBundled } from '../utils/subsets';
 import { determineAxisKey } from '../utils/variable';
 
-type StaticFace = FontFace & { isVariable: false; weight: number };
+type VariantStyle = 'normal' | 'italic';
 
-const isStaticFace = (face: FontFace): face is StaticFace =>
-	!face.isVariable && typeof face.weight === 'number';
+const variantStyle = (face: FontFace) =>
+	formatStyle(face.variantStyle ?? face.style);
 
-// Packages prefer a 400 weight normal face for `index.css`, but there are fonts
-// which do not have weight 400, or are only italic.
-const pickStaticIndexCSS = (faces: readonly FontFace[]): string | undefined => {
-	const findClosestFace = (candidates: readonly StaticFace[]) => {
-		if (candidates.length === 0) {
-			return undefined;
+const cssFilename = (name: string | number, style: VariantStyle) =>
+	style === 'normal' ? `${name}.css` : `${name}-italic.css`;
+
+// Prefer the normal bundle closest to 400, falling back to italic-only families.
+const pickStaticIndexCSS = (
+	faces: readonly FontFace[],
+	slicedSubsets: ReadonlySet<string>,
+): string | undefined => {
+	const weights: Record<VariantStyle, number[]> = { normal: [], italic: [] };
+	for (const face of faces) {
+		if (
+			!face.isVariable &&
+			typeof face.weight === 'number' &&
+			isBundled(face, slicedSubsets)
+		) {
+			weights[variantStyle(face)].push(face.weight);
 		}
-
-		const weight = findClosestWeight(candidates.map((face) => face.weight));
-		return candidates.find((face) => face.weight === weight);
-	};
-
-	const staticFaces = faces.filter(isStaticFace);
-	const normalFaces = staticFaces.filter((face) => face.style === 'normal');
-
-	const index = findClosestFace(normalFaces) ?? findClosestFace(staticFaces);
-
-	if (!index) {
+	}
+	const style = weights.normal.length ? 'normal' : 'italic';
+	if (!weights[style].length) {
 		return undefined;
 	}
-
-	return index.style === 'normal'
-		? `${index.weight}.css`
-		: `${index.weight}-${formatStyle(index.style)}.css`;
+	return cssFilename(findClosestWeight(weights[style]), style);
 };
 
 const pickVariableIndexCSS = (
@@ -44,7 +44,10 @@ const pickVariableIndexCSS = (
 		'opsz',
 		determineAxisKey(variable).toLowerCase(),
 	]) {
-		for (const filename of [`${key}.css`, `${key}-italic.css`]) {
+		for (const filename of [
+			cssFilename(key, 'normal'),
+			cssFilename(key, 'italic'),
+		]) {
 			if (entrypoints.has(filename)) {
 				return filename;
 			}
@@ -61,21 +64,6 @@ const pickVariableIndexCSS = (
 		),
 	) ?? available[0])?.[0];
 };
-
-type Selection = Pick<FontCharacterSet, 'subset' | 'sliceIndex'>;
-
-export const getSlicedSubsets = (selections: readonly Selection[]) =>
-	new Set(
-		selections
-			.filter((face) => (face.sliceIndex ?? 0) > 0)
-			.map((face) => face.subset),
-	);
-
-// Numbered slices replace only their own standalone subset in aggregate CSS.
-export const isBundled = (
-	face: Selection,
-	slicedSubsets: ReadonlySet<string>,
-) => (face.sliceIndex ?? 0) > 0 || !slicedSubsets.has(face.subset);
 
 // One resolved face can feed multiple published CSS files, for example a static
 // italic face contributes to both `400-italic.css` and `latin-italic.css`.
@@ -99,12 +87,15 @@ const groupFacesByCSSFile = (
 
 	// Keep the base import usable for a subset that has no upright face.
 	for (const face of faces) {
-		if (face.isVariable || face.sliceIndex || face.style === 'normal') {
+		if (face.isVariable || face.sliceIndex) {
 			continue;
 		}
-		const base = `${face.subset}.css`;
-		const italic = facesByCSSFile.get(`${face.subset}-italic.css`);
-		if (italic && !facesByCSSFile.has(base)) {
+		const base = cssFilename(face.subset, 'normal');
+		if (facesByCSSFile.has(base)) {
+			continue;
+		}
+		const italic = facesByCSSFile.get(cssFilename(face.subset, 'italic'));
+		if (italic) {
 			facesByCSSFile.set(base, italic);
 		}
 	}
@@ -112,7 +103,7 @@ const groupFacesByCSSFile = (
 };
 
 const getCSSFiles = (face: FontFace, isAggregateFace: boolean): string[] => {
-	const style = formatStyle(face.variantStyle ?? face.style);
+	const style = variantStyle(face);
 	const isSlice = face.sliceIndex > 0;
 
 	if (face.isVariable) {
@@ -121,17 +112,18 @@ const getCSSFiles = (face: FontFace, isAggregateFace: boolean): string[] => {
 		}
 
 		const axisKey = (face.axisKey ?? 'wght').toLowerCase();
-		return [style === 'normal' ? `${axisKey}.css` : `${axisKey}-${style}.css`];
+		return [cssFilename(axisKey, style)];
 	}
 
-	const suffix = style === 'normal' ? '' : `-${style}`;
-	const assetFilenames = isAggregateFace ? [`${face.weight}${suffix}.css`] : [];
+	const assetFilenames = isAggregateFace
+		? [cssFilename(face.weight, style)]
+		: [];
 
 	// Named subsets and full-repertoire builds keep their direct entrypoints.
 	if (!isSlice) {
 		assetFilenames.push(
-			`${face.subset}${suffix}.css`,
-			`${face.subset}-${face.weight}${suffix}.css`,
+			cssFilename(face.subset, style),
+			cssFilename(`${face.subset}-${face.weight}`, style),
 		);
 	}
 
@@ -147,7 +139,7 @@ export const planCSSEntrypoints = (
 	const facesByFile = groupFacesByCSSFile(faces, slicedSubsets);
 	const indexCSSFile = variable
 		? pickVariableIndexCSS(variable, faces, facesByFile)
-		: pickStaticIndexCSS(faces);
+		: pickStaticIndexCSS(faces, slicedSubsets);
 	const indexFaces = indexCSSFile ? facesByFile.get(indexCSSFile) : undefined;
 	if (indexFaces) {
 		facesByFile.set('index.css', indexFaces);

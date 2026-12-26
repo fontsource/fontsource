@@ -42,6 +42,10 @@ The prepare job uses that exact tooling commit. It checks
 the live snapshot, skips confirmed hashes and exclusions, and seals all changes
 in one release. It packs 24 families at a time to bound temporary storage.
 
+To check whether a package changed, preparation hashes the new output using
+the published artifact ID from `metadata/artifacts/`. A rebuild alone does not
+require a new version. Changed packages always pin the new artifact.
+
 The publish job downloads the commands by artifact ID from the tooling job and
 takes the package artifact ID and both digests from its own prepare job.
 Neither publication nor confirmation installs dependencies. Only publication

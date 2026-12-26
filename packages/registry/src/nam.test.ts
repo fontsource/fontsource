@@ -2,11 +2,11 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import * as css from '@ayuhito/unicode-set/css';
+import { parseNam, parseSlices } from '@fontsource-utils/providers/nam';
 import { describe, expect, it } from 'vitest';
 
 import { registryData } from './data.ts';
 import { readEmojiDefinitions } from './providers/google-emoji.ts';
-import { parseNam, parseSlices } from './providers/nam.ts';
 
 const fixture = (directory: string, filename: string): Promise<string> =>
 	readFile(

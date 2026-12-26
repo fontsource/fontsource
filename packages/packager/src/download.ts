@@ -5,7 +5,7 @@ import type { FontBuildResult } from '@fontsource-utils/core';
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
-} from '@fontsource-utils/registry/prepared-artifacts';
+} from '@fontsource-utils/formats/prepared-artifacts';
 import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 
 import { writeAssets, writePackage } from './render/package.ts';

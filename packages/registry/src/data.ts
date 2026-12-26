@@ -2,6 +2,12 @@ import { ok as assert } from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
+import {
+	type FamilyProvider,
+	familyProviderSchema,
+} from '@fontsource-utils/formats/family';
+import { IdSchema } from '@fontsource-utils/formats/views';
+
 import { compareStrings, pathExists } from './shared.ts';
 
 export const repositoryRoot = resolve(import.meta.dirname, '../../..');
@@ -25,8 +31,31 @@ export const listFiles = async (root: string): Promise<string[]> => {
 	return files.toSorted(compareStrings);
 };
 
+export const parseFamilyKey = (
+	key: string,
+): { provider: FamilyProvider; id: string } => {
+	const [provider, id, extra] = key.split('/');
+	assert(provider && id && !extra, `Invalid family directory ${key}`);
+	assert(IdSchema.safeParse(id).success, `Invalid family directory ${key}`);
+	return { provider: familyProviderSchema.parse(provider), id };
+};
+
+export async function readOwnership(root: string) {
+	const owners: Record<FamilyProvider, Set<string>> = {
+		google: new Set(),
+		fontsource: new Set(),
+		'google-icons': new Set(),
+	};
+	for (const key of await listFamilyKeys(root)) {
+		const { provider, id } = parseFamilyKey(key);
+		owners[provider].add(id);
+	}
+	return owners;
+}
+
 export const listFamilyKeys = async (root: string): Promise<string[]> => {
 	const keys: string[] = [];
+	const ids = new Set<string>();
 	const familiesRoot = join(root, 'families');
 	if (!(await pathExists(familiesRoot))) {
 		return keys;
@@ -41,7 +70,10 @@ export const listFamilyKeys = async (root: string): Promise<string[]> => {
 			withFileTypes: true,
 		})) {
 			if (family.isDirectory()) {
-				keys.push(`${provider.name}/${family.name}`);
+				const id = family.name;
+				assert(!ids.has(id), `Duplicate registry family ID ${id}`);
+				ids.add(id);
+				keys.push(`${provider.name}/${id}`);
 			}
 		}
 	}

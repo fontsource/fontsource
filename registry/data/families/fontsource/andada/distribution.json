@@ -1,0 +1,22 @@
+{
+	"characters": {
+		"defaultSubset": "latin",
+		"includeExtra": true,
+		"subsets": [
+			{
+				"definition": "latin",
+				"id": "latin"
+			},
+			{
+				"definition": "latin-ext",
+				"id": "latin-ext"
+			}
+		]
+	},
+	"static": [
+		{
+			"style": "normal",
+			"weight": 400
+		}
+	]
+}

@@ -1,4 +1,4 @@
-import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
+import { RegistryIdParamSchema } from '@fontsource-utils/formats/registry';
 import { z } from 'zod';
 
 /** Shared error envelope matching the legacy JSON error response shape. */

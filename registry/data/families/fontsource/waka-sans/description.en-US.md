@@ -1,0 +1,1 @@
+Waka Sans fits more text into a line by tightening the spacing of DM Sans and narrowing the W and w. The diagonals keep the same stroke weight as the V even at large display sizes. Upright and italic styles run from Thin to Ultra.

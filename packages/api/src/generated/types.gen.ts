@@ -1543,6 +1543,7 @@ export type GetRegistryFamilyResponses = {
                 type: 'all';
             } | {
                 type: 'subsets';
+                includeExtra?: true;
                 defaultSubset: string;
                 subsets: Array<{
                     id: string;
@@ -1840,6 +1841,7 @@ export type GetPreparedArtifactResponses = {
                     type: 'all';
                 } | {
                     type: 'subsets';
+                    includeExtra?: true;
                     defaultSubset: string;
                     subsets: Array<{
                         id: string;

@@ -2,8 +2,8 @@ import {
 	FONT_CATEGORIES,
 	FONT_STYLES,
 	FONT_TYPES,
-} from '@fontsource-utils/registry/legacy-catalog';
-import { RegistryFamiliesSchema } from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/catalog';
+import { RegistryFamiliesSchema } from '@fontsource-utils/formats/views';
 import { z } from 'zod';
 
 const AxisValueSchema = z.object({

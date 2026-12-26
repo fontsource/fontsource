@@ -1,10 +1,10 @@
-import { sha256 } from '@fontsource-utils/registry/content';
+import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	PreparedArtifactIdSchema,
 	PreparedArtifactSchema,
 	preparedArtifactPrefix,
-} from '@fontsource-utils/registry/prepared-artifacts';
-import { PreparedCatalogSchema } from '@fontsource-utils/registry/snapshot';
+} from '@fontsource-utils/formats/prepared-artifacts';
+import { PreparedCatalogSchema } from '@fontsource-utils/formats/registry';
 import type { Context } from 'hono';
 
 import { CACHE_POLICIES } from '../../constants.ts';

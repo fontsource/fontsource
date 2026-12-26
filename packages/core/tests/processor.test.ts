@@ -135,6 +135,31 @@ describe('buildFont integration with real fixtures', () => {
 			ctx.destroy();
 		}
 	});
+	it('keeps static variants distinct when even the normal face is slanted', async () => {
+		const source = Buffer.from(loadVariableFontFixture());
+		// Restrict Recursive's fvar slnt axis to -15…-5, default -10 (16.16 fixed point).
+		const fvar = source.readUInt32BE(source.indexOf('fvar') + 8);
+		const slnt = source.indexOf('slnt', fvar);
+		expect(slnt).toBeGreaterThan(fvar);
+		source.writeInt32BE(-10 * 65536, slnt + 8);
+		source.writeInt32BE(-5 * 65536, slnt + 12);
+
+		const result = await build({
+			family: 'Recursive',
+			characters: [{ subset: 'latin', codepoints: UnicodeSet.range(32, 34) }],
+			targets: [
+				{ type: 'static', source, weight: 400, style: 'italic' },
+				{ type: 'static', source, weight: 400, style: 'normal' },
+			],
+		});
+		const css = Object.fromEntries(
+			result.css.map(({ filename, content }) => [filename, content]),
+		);
+		expect(css['400-italic.css']).toContain('recursive-latin-400-italic.woff2');
+		expect(css['400.css']).toContain('recursive-latin-400-normal.woff2');
+		expect(css['index.css']).toBe(css['400.css']);
+		expect(css['index.css']).toContain('font-style: oblique 10deg;');
+	});
 	it('keeps named subset imports separate from numbered aggregate slices', async () => {
 		const source = loadStaticFontFixture();
 		const result = await build({
