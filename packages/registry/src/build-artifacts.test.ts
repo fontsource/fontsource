@@ -11,7 +11,7 @@ import {
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
 import { createFontContext, withFontContext } from '@fontsource-utils/core';
-import { inspectFont } from '@fontsource-utils/core/inspection';
+import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
 import {
 	loadFontFixture,
 	loadStaticFontFixture,
@@ -79,10 +79,8 @@ it('builds Noto Color Emoji as one face with separate COLRv1 and SVG sources', a
 		const [primary, fallback] = await Promise.all(
 			fonts.map(({ content }) => inspectFont(context, content)),
 		);
-		expect(primary.tables).toEqual(expect.arrayContaining(['COLR', 'CPAL']));
-		expect(primary.tables).not.toContain('SVG ');
-		expect(fallback.tables).toContain('SVG ');
-		expect(fallback.tables).not.toContain('COLR');
+		expect(summarizeFont(primary).colorTables).toEqual(['COLR', 'CPAL']);
+		expect(summarizeFont(fallback).colorTables).toEqual(['SVG ']);
 		expect(fallback.coverage.equals(primary.coverage)).toBe(true);
 	});
 });

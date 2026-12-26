@@ -11,7 +11,7 @@ import type { FontRef, StyleValues } from '@glypht/core';
 import type { FontContext } from './context';
 import { type CSSOptions, renderCSSAssets } from './css/assets';
 import { getSlicedSubsets, isBundled, planCSSEntrypoints } from './css/planner';
-import { readSfntTables } from './inspection';
+import { checkColorFont } from './inspection';
 import { inspectFontAxes } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
 import type {
@@ -19,7 +19,6 @@ import type {
 	FontBuildConfig,
 	FontBuildResult,
 	FontFace,
-	FontSource,
 	FontStyle,
 	VariableAxisConfig,
 } from './types';
@@ -120,6 +119,13 @@ function inspectSource(fonts: FontRef[]) {
 	return { font, sourceAxes, fixedOutline: sourceAxes.length === 0 };
 }
 
+const svgSettings = {
+	dropTables: ['COLR', 'CPAL'],
+	passthroughTables: ['SVG '],
+	// Keep glyf nonempty after pruning the COLR layer outlines.
+	retainNotdefOutline: true,
+};
+
 function targetSettings(
 	{ font, sourceAxes, fixedOutline }: ReturnType<typeof inspectSource>,
 	target: FontBuildConfig['targets'][number],
@@ -216,14 +222,7 @@ function targetSettings(
 		// Each target binds exactly one face; no family grouping or shared style inference.
 		fonts: [{ font }],
 		enableSubsetting: true,
-		...(target.type === 'static' && target.tech === 'color-SVG'
-			? {
-					dropTables: ['COLR', 'CPAL'],
-					passthroughTables: ['SVG '],
-					// Keep glyf nonempty after pruning the COLR layer outlines.
-					retainNotdefOutline: true,
-				}
-			: {}),
+		...(target.type === 'static' && target.tech === 'color-SVG' && svgSettings),
 		styleValues,
 		axes,
 		// Glypht/HarfBuzz defaults retain shaping features and drop discretionary
@@ -231,27 +230,6 @@ function targetSettings(
 		features,
 		includeCharacters,
 	};
-}
-
-// A missing paint table can produce blank glyphs instead of browser fallback.
-function checkColorFont(
-	bytes: Uint8Array,
-	tech: NonNullable<FontSource['tech']>,
-) {
-	const { records, data } = readSfntTables(bytes);
-	const colr = records.get('COLR');
-	const svg = records.has('SVG ');
-	const valid =
-		tech === 'color-SVG'
-			? svg && !colr && !records.has('CPAL')
-			: !svg &&
-				colr &&
-				colr.length >= 2 &&
-				data.getUint16(colr.offset) === 1 &&
-				records.has('CPAL');
-	if (!valid) {
-		throw new Error(`Invalid ${tech} output`);
-	}
 }
 
 interface BuildOptions {
@@ -334,12 +312,11 @@ export async function compileFont(
 			const axisKey = isVariableFont ? target.axisKey : undefined;
 			const tech = isVariableFont ? undefined : target.tech;
 			if (tech) {
+				const coverage = new UnicodeSet(source.font.unicodeRanges);
 				const whole =
 					keepAllCharacters ||
 					(characterSets.length === 1 &&
-						characterSets[0]?.codepoints.isSupersetOf(
-							new UnicodeSet(source.font.unicodeRanges),
-						));
+						characterSets[0]?.codepoints.isSupersetOf(coverage));
 				if (!source.fixedOutline || !whole) {
 					throw new Error('Color alternatives require a whole static font');
 				}
@@ -432,6 +409,7 @@ export async function compileFont(
 									tech,
 								);
 
+					const fontSource = { format, filename, ...(tech && { tech }) };
 					const assetFilename = `files/${filename}`;
 					const existingAsset = fontAssets.get(assetFilename);
 					if (existingAsset && !buffersEqual(existingAsset.content, content)) {
@@ -440,13 +418,11 @@ export async function compileFont(
 						);
 					}
 					if (!existingAsset) {
-						const asset = {
+						fontAssets.set(assetFilename, {
+							...fontSource,
 							filename: assetFilename,
-							format,
 							content,
-							...(tech && { tech }),
-						};
-						fontAssets.set(assetFilename, asset);
+						});
 					}
 
 					const faceWeight = isVariableFont
@@ -486,7 +462,7 @@ export async function compileFont(
 								source.format === format && source.filename === filename,
 						)
 					) {
-						face.sources.push({ format, filename, ...(tech && { tech }) });
+						face.sources.push(fontSource);
 					}
 					faceMap.set(faceKey, face);
 				}

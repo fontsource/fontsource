@@ -8,6 +8,7 @@ import {
 	inspectFontAxes,
 } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
+import type { FontSource } from './types';
 
 export type { FontInspectionAxis } from './inspection/axes';
 
@@ -217,7 +218,7 @@ const readLayoutFeatures = (
 	return Array.from(featureTags).sort();
 };
 
-export const readSfntTables = (buffer: Uint8Array) => {
+const readSfntTables = (buffer: Uint8Array) => {
 	if (buffer.byteLength < 12) {
 		throw new Error('Invalid SFNT file');
 	}
@@ -250,6 +251,25 @@ export const readSfntTables = (buffer: Uint8Array) => {
 	}
 	return { data, records };
 };
+
+// A missing paint table can produce blank glyphs instead of browser fallback.
+export function checkColorFont(
+	bytes: Uint8Array,
+	tech: NonNullable<FontSource['tech']>,
+) {
+	const { records, data } = readSfntTables(bytes);
+	const colr = records.get('COLR');
+	const palette = records.has('CPAL');
+	const svg = records.has('SVG ');
+	const version = colr && data.getUint16(tableRange(colr, 0, 2, 'COLR'));
+	const valid =
+		tech === 'color-SVG'
+			? svg && !colr && !palette
+			: version === 1 && palette && !svg;
+	if (!valid) {
+		throw new Error(`Invalid ${tech} output`);
+	}
+}
 
 const readSfntFace = (buffer: Uint8Array): SfntFace => {
 	const { data, records } = readSfntTables(buffer);
