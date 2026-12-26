@@ -1,0 +1,1 @@
+Orlo Sans is a sans-serif for tables, dashboards, forms and app interfaces. Its letters come from Geist, with Greek, Cyrillic and math signs from Inter. An optical-size axis opens up the letters below 14 px, so small labels stay clear. Tabular figures keep columns of numbers aligned as values change.
