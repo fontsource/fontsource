@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
+import { PreparedArtifactIdSchema } from '@fontsource-utils/formats/prepared-artifacts';
 import {
 	hasPackageManifest,
 	PublicationIndexSchema,
@@ -19,6 +20,8 @@ export const PackageSchema = z.object({
 	version: z.string().regex(/^\d+\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?$/),
 	publishHash: z.string().optional(),
 });
+
+const Inventory = z.object({ artifact: PreparedArtifactIdSchema });
 
 interface LocalPackage {
 	path: string;
@@ -149,7 +152,7 @@ export async function loadBaseline(repository: string) {
 			pkg?.metadata.publishHash &&
 			pkg.metadata.version === published[id]?.[kind]
 		) {
-			return pkg;
+			return { version: pkg.metadata.version, hash: pkg.metadata.publishHash };
 		}
 	}
 	for (const [id, versions] of Object.entries(published)) {
@@ -195,6 +198,18 @@ export async function loadBaseline(repository: string) {
 		exclude: new Set(config.exclude),
 		fingerprint,
 		stampedPackage,
+		async publishedArtifact(id: string, kind: Kind) {
+			const pkg = stampedPackage(id, kind);
+			if (!pkg || !hasPackageManifest(pkg.version)) {
+				return;
+			}
+			const { artifact } = Inventory.parse(
+				await readJson(
+					join(repository, 'metadata/artifacts', kind, `${id}.json`),
+				),
+			);
+			return { artifact, hash: pkg.hash };
+		},
 		// Only verified replacements may remove the old provider directory.
 		destination(id: string, kind: Kind, provider: string) {
 			const name = packageName(id, kind === 'variable');

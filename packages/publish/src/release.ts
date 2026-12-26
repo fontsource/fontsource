@@ -75,14 +75,24 @@ export async function prepareRelease(
 			for (const output of await frozen.resolve(id)) {
 				const { kind, artifact, metadata: family } = output;
 				const name = packageName(id, kind === 'variable');
-				const hash = preparedPackageHash(family, output);
-				const scope = { id, kind, artifact, hash };
-				if (base.exclude.has(name)) {
-					scopes.push({ ...scope, status: 'excluded' });
+				const excluded = base.exclude.has(name);
+				// Compare all current output with the confirmed artifact reference.
+				// A rebuild alone must not cause a new version.
+				const published = excluded
+					? undefined
+					: await base.publishedArtifact(id, kind);
+				if (
+					published &&
+					preparedPackageHash(output, published.artifact) === published.hash
+				) {
+					scopes.push({ id, kind, ...published, status: 'unchanged' });
 					continue;
 				}
-				if (base.stampedPackage(id, kind)?.metadata.publishHash === hash) {
-					scopes.push({ ...scope, status: 'unchanged' });
+
+				const hash = preparedPackageHash(output);
+				const scope = { id, kind, artifact, hash };
+				if (excluded) {
+					scopes.push({ ...scope, status: 'excluded' });
 					continue;
 				}
 				const destination = base.destination(id, kind, family.provider);
