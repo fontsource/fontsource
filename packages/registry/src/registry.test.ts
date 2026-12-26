@@ -22,6 +22,7 @@ import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { planUpdate, readPlan } from './catalog/update.ts';
+import { checkFontFiles } from './check-font-files.ts';
 import { listFamilyKeys, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { generateRegistry } from './generate.ts';
@@ -832,7 +833,7 @@ describe('registry ingestion', () => {
 		).toBe(false);
 	});
 
-	it('adopts the current Google distribution on migration without restoring the old provider', async () => {
+	it('switches providers in both directions using the current distribution', async () => {
 		const google = await createGoogleRepository();
 		const googleIcons = await createGoogleIconsRepository();
 		const nam = await createNamRepository();
@@ -861,10 +862,30 @@ describe('registry ingestion', () => {
 				.replaceAll('name: "Abel"', 'name: "Example"')
 				.replace('weight: 400', 'weight: 700'),
 		);
+		// Abel needs its reviewed license even after withdrawal and return.
+		await rm(join(google.repository, 'ofl/abel/OFL.txt'));
 		const migrationRevision = commitAll(
 			google.repository,
 			'offer only bold for Example',
 		);
+		// An ambiguous takeover must also stay on hold during incremental sync.
+		const community = join(registry, 'families/fontsource/example');
+		const original = await treeHashes(community);
+		for (const file of ['Regular', 'Duplicate']) {
+			await copyFont(
+				google.repository,
+				'abel-latin-400-normal.ttf',
+				`ofl/example/static/${file}.ttf`,
+			);
+		}
+		await generate(commitAll(google.repository, 'ambiguous regular sources'));
+		await rm(join(fontFiles.repository, 'sources/example'), {
+			recursive: true,
+		});
+		commitAll(fontFiles.repository, 'withdraw community submission');
+		await checkFontFiles(fontFiles.repository, { write: true }, registry);
+		expect(await treeHashes(community)).toEqual(original);
+
 		await generate(migrationRevision);
 		const distribution = canonicalJson({
 			static: [{ weight: 700, style: 'normal' }],
@@ -888,19 +909,29 @@ describe('registry ingestion', () => {
 			},
 		});
 		const hashes = await treeHashes(registry);
+
+		const abel = await readJson(
+			join(registry, 'families/google/abel/family.json'),
+		);
+		await rm(join(google.repository, 'ofl/abel'), { recursive: true });
+		await rm(join(google.repository, 'ofl/example'), { recursive: true });
+		const removed = commitAll(google.repository, 'withdraw Abel and Example');
+		await generate(removed);
+		// With no community source, preserve the active record byte for byte.
+		expect(
+			await readJson(join(registry, 'families/fontsource/abel/family.json')),
+		).toEqual(abel);
+		expect(await listFamilyKeys(registry)).not.toContain('google/example');
+		expect(await readJson(join(community, 'family.json'))).toMatchObject({
+			status: 'active',
+			provenance: { repository: 'fontsource/font-files' },
+		});
+		expect(await readJson(join(community, 'distribution.json'))).toMatchObject({
+			characters: { includeExtra: true, defaultSubset: 'latin' },
+			static: [{ weight: 400, style: 'normal' }],
+		});
 		await generate(migrationRevision);
 		expect(await treeHashes(registry)).toEqual(hashes);
-
-		await rm(join(google.repository, 'ofl/example'), { recursive: true });
-		await generate(commitAll(google.repository, 'remove Example from Google'));
-		expect(await listFamilyKeys(registry)).not.toContain('fontsource/example');
-		expect(await readJson(join(output, 'family.json'))).toMatchObject({
-			status: 'deprecated',
-			provenance: { repository: 'google/fonts' },
-		});
-		expect(await readFile(join(output, 'distribution.json'), 'utf8')).toBe(
-			distribution,
-		);
 	}, 45_000);
 
 	it('regenerates deterministically, applies replacements, and retains missing families', async () => {
@@ -1169,7 +1200,7 @@ describe('registry ingestion', () => {
 			root: registry,
 		});
 		const metadata = await readJson(
-			join(registry, 'families/google/abel/family.json'),
+			join(registry, 'families/fontsource/abel/family.json'),
 		);
 		expect(metadata).toMatchObject({
 			status: 'deprecated',

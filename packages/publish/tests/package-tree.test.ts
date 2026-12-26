@@ -334,7 +334,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	).toEqual([]);
 });
 
-it('migrates each flat scope once and rejects duplicate or relocated packages', async () => {
+it('allows text provider moves but rejects duplicate packages and icon takeovers', async () => {
 	const repo = await mkdtemp(join(tmpdir(), 'layout-'));
 	onTestFinished(() => rm(repo, { recursive: true, force: true }));
 	await writeJson(join(repo, 'font-publish.json'), {
@@ -364,9 +364,15 @@ it('migrates each flat scope once and rejects duplicate or relocated packages', 
 	expect(base.destination('icons', 'variable', 'google-icons')).toBe(
 		'fonts/google-icons/variable/icons',
 	);
-	expect(() => base.destination('recursive', 'variable', 'fontsource')).toThrow(
-		'Provider changed',
+	expect(base.destination('recursive', 'variable', 'fontsource')).toBe(
+		'fonts/fontsource/variable/recursive',
 	);
+	expect(
+		base.replacedPaths([{ name: '@fontsource-variable/recursive' }]),
+	).toEqual(['fonts/google/variable/recursive']);
+	expect(() =>
+		base.destination('recursive', 'variable', 'google-icons'),
+	).toThrow('Provider changed');
 	expect(() => base.destination('unknown', 'static', '..')).toThrow(
 		'Unsupported provider',
 	);

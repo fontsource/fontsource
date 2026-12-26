@@ -66,6 +66,7 @@ export const upstreamsSchema = z.strictObject({
 	googleFonts: z.strictObject({
 		repository: z.literal('google/fonts'),
 		revision: revisionSchema,
+		heldMigrations: z.array(idSchema).min(1).optional(),
 	}),
 	googleIcons: z.strictObject({
 		repository: z.literal('google/material-design-icons'),

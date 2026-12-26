@@ -1,3 +1,4 @@
+import type { FamilyDistribution } from '@fontsource-utils/formats/family';
 import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
 
 // Google named subsets implicitly include the remaining glyphs. Older
@@ -28,4 +29,15 @@ export function includeRemainingCharacters(
 		!omitExtra?.includes(kind) &&
 		(characters.type === 'all' || includesExtra(provider, characters))
 	);
+}
+
+// Preserve Google's implicit coverage when moving a family to Fontsource.
+export function preserveGoogleCoverage(
+	distribution: FamilyDistribution,
+): FamilyDistribution {
+	const { characters } = distribution;
+	if (characters === 'all' || characters.includeExtra) {
+		return distribution;
+	}
+	return { ...distribution, characters: { ...characters, includeExtra: true } };
 }

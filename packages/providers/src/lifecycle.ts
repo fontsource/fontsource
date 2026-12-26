@@ -1,4 +1,4 @@
-import type { FamilyProvider } from '@fontsource-utils/formats/family';
+import type { Family, FamilyProvider } from '@fontsource-utils/formats/family';
 
 export type Ownership = Record<FamilyProvider, ReadonlySet<string>>;
 
@@ -8,20 +8,33 @@ type Sync =
 			google: ReadonlySet<string>;
 			heldMigrations: readonly string[];
 	  }
-	| { type: 'community' };
+	| { type: 'community'; heldMigrations?: readonly string[] };
 
 // Absence is evidence of withdrawal only after a full Google snapshot.
 // A rejected takeover reserves its ID without displacing the existing family.
 export function planOwnership(previous: Ownership, sync: Sync) {
+	if (
+		sync.type === 'full' &&
+		!sync.google.size &&
+		!sync.heldMigrations.length
+	) {
+		throw new Error('No Google font families found');
+	}
 	const google = sync.type === 'full' ? sync.google : previous.google;
-	const held = new Set(sync.type === 'full' ? sync.heldMigrations : []);
+	const held = new Set(sync.heldMigrations);
 	const promoted = previous.fontsource.intersection(google);
 	const withdrawn = previous.google.difference(google);
-	const reserved = google.union(held).union(withdrawn);
+	const reserved = google.union(held);
 	return {
 		promoted,
 		withdrawn,
 		reserved,
-		community: previous.fontsource.difference(reserved),
+		community: previous.fontsource.union(withdrawn).difference(reserved),
 	};
+}
+
+export function isGoogleSource({ provenance }: Family) {
+	return (
+		provenance.type === 'github' && provenance.repository === 'google/fonts'
+	);
 }

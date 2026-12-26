@@ -91,6 +91,7 @@ export async function checkFontFiles(
 
 		const plan = planOwnership(await readOwnership(root), {
 			type: 'community',
+			heldMigrations: upstreams.googleFonts.heldMigrations,
 		});
 		// Include deletions but never deprecate an unselected family.
 		const selected = write
