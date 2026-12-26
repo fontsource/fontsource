@@ -393,6 +393,27 @@ it('omits remaining characters only for explicitly selected packages', () => {
 	});
 	const subsets = { latin: RegistrySubsetSchema.parse(snapshot.subsets.latin) };
 	const kinds = ['static', 'variable'] as const;
+	const preserved = RegistryFamilyDetailSchema.parse({
+		...family,
+		provider: 'fontsource',
+		distribution: {
+			...family.distribution,
+			characters: { ...family.distribution.characters, includeExtra: true },
+		},
+	});
+	expect(planFamily(preserved, subsets, 'static')).toEqual(
+		planFamily(family, subsets, 'static'),
+	);
+	// Only snapshots readable before includeExtra can reuse earlier artifacts.
+	const tooling = { compiler: 'a', processor: 'b' };
+	const key = (detail: typeof family, artifactProcessor: string) =>
+		identity.artifactIdentity(
+			{ ...tooling, artifactProcessor },
+			{ families: [detail], subsets },
+		);
+	expect(key(family, 'c')).not.toBe(key(family, 'd'));
+	expect(key(preserved, 'c')).toBe(key(preserved, 'd'));
+
 	for (const omitExtra of [undefined, ['static'], ['variable'], [...kinds]]) {
 		const current = RegistryFamilyDetailSchema.parse({
 			...family,

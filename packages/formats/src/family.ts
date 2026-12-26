@@ -260,6 +260,7 @@ const variableDistributionSchema = z.strictObject({
 });
 
 const subsetDistributionSchema = z.strictObject({
+	includeExtra: z.literal(true).optional(),
 	defaultSubset: idSchema,
 	subsets: z
 		.array(z.strictObject({ id: idSchema, definition: idSchema }))

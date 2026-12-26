@@ -62,6 +62,7 @@ const CharacterDistributionSchema = z.discriminatedUnion('type', [
 	z.strictObject({ type: z.literal('all') }),
 	z.strictObject({
 		type: z.literal('subsets'),
+		includeExtra: z.literal(true).optional(),
 		defaultSubset: IdSchema,
 		subsets: z
 			.array(z.strictObject({ id: IdSchema, definition: IdSchema }))

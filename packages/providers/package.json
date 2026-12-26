@@ -15,7 +15,8 @@
 		"./nam": "./src/nam.ts",
 		"./google": "./src/google/index.ts",
 		"./google/metadata": "./src/google/metadata.ts",
-		"./lifecycle": "./src/lifecycle.ts"
+		"./lifecycle": "./src/lifecycle.ts",
+		"./policy": "./src/policy.ts"
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit",
