@@ -15,7 +15,6 @@ import { IconStack2 } from '@tabler/icons-react';
 import { useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 
-import { LeftSidebar } from '@/components/docs/LeftSidebar';
 import { LogoText } from '@/components/logo/LogoText';
 import { IconLink } from '@/design-system/controls/IconAction';
 import { useCurrentProjectStore } from '@/features/projects/CurrentProjectProvider';
@@ -81,47 +80,38 @@ const MobileHeader = ({
 	onEscape,
 }: MobileHeaderProps) => {
 	useHotkeys([['Escape', onEscape]]);
-	const isDocs = useLocation().pathname.startsWith('/docs');
 
 	return (
 		<ScrollArea.Autosize mah="95vh" className={classes['mobile-links']}>
-			<Stack>
-				<Stack px={12} py={4}>
-					<HeaderNavLink label="Fonts" to="/" toggle={toggle} />
-					<HeaderNavLink label="Documentation" to="/docs" toggle={toggle} />
-					<HeaderNavLink label="Tools" to="/tools" toggle={toggle} />
-					<HeaderNavLink label="Privacy Policy" to="/privacy" toggle={toggle} />
-					<Divider mx={12} />
-					<NavLink
-						to="/selected-fonts"
-						prefetch="intent"
+			<Stack px={12} py={4}>
+				<HeaderNavLink label="Fonts" to="/" toggle={toggle} />
+				<HeaderNavLink label="Documentation" to="/docs" toggle={toggle} />
+				<HeaderNavLink label="Tools" to="/tools" toggle={toggle} />
+				<HeaderNavLink label="Privacy Policy" to="/privacy" toggle={toggle} />
+				<Divider mx={12} />
+				<NavLink
+					to="/selected-fonts"
+					prefetch="intent"
+					className={classes.link}
+					onClick={toggle}
+				>
+					<IconStack2 aria-hidden size={20} stroke={1.8} />
+					{selectedLabel}
+				</NavLink>
+				<ThemeButton mobileClassName={classes.link} />
+				{communityLinks.map(({ label, href, icon }) => (
+					<UnstyledButton
+						key={href}
+						component="a"
 						className={classes.link}
-						onClick={toggle}
+						href={href}
+						target="_blank"
+						rel="noreferrer"
 					>
-						<IconStack2 aria-hidden size={20} stroke={1.8} />
-						{selectedLabel}
-					</NavLink>
-					<ThemeButton mobileClassName={classes.link} />
-					{communityLinks.map(({ label, href, icon }) => (
-						<UnstyledButton
-							key={href}
-							component="a"
-							className={classes.link}
-							href={href}
-							target="_blank"
-							rel="noreferrer"
-						>
-							{icon}
-							{label}
-						</UnstyledButton>
-					))}
-				</Stack>
-				{isDocs && (
-					<>
-						<Divider mx={24} />
-						<LeftSidebar toggle={toggle} />
-					</>
-				)}
+						{icon}
+						{label}
+					</UnstyledButton>
+				))}
 			</Stack>
 		</ScrollArea.Autosize>
 	);

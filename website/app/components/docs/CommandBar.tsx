@@ -1,9 +1,10 @@
-import { Group, UnstyledButton } from '@mantine/core';
+import { Drawer, Group, UnstyledButton } from '@mantine/core';
 import { useHotkeys } from '@mantine/hooks';
-import { IconBook2, IconSearch } from '@tabler/icons-react';
-import { lazy, Suspense, useState } from 'react';
+import { IconBook2, IconLayoutSidebar, IconSearch } from '@tabler/icons-react';
+import { lazy, Suspense, useRef, useState } from 'react';
 
 import classes from './CommandBar.module.css';
+import { LeftSidebar } from './LeftSidebar';
 
 type SearchDialogComponent = typeof import('./SearchDialog')['SearchDialog'];
 
@@ -21,7 +22,9 @@ const loadSearchDialog = () => {
 const SearchDialog = lazy(loadSearchDialog);
 
 export const CommandBar = () => {
-	const [searchOpen, setSearchOpen] = useState(false);
+	const [panel, setPanel] = useState<'navigation' | 'search' | null>(null);
+	const searchButton = useRef<HTMLButtonElement>(null);
+	const close = () => setPanel(null);
 
 	const warmSearchDialog = () => {
 		void loadSearchDialog();
@@ -29,7 +32,7 @@ export const CommandBar = () => {
 
 	const openSearchDialog = () => {
 		warmSearchDialog();
-		setSearchOpen(true);
+		setPanel('search');
 	};
 
 	useHotkeys([['mod+K', openSearchDialog]]);
@@ -37,15 +40,34 @@ export const CommandBar = () => {
 	return (
 		<div className={classes.bar}>
 			<div className={classes.inner}>
-				<Group className={classes.identity} gap={12} wrap="nowrap">
+				<Group
+					visibleFrom="sm"
+					className={classes.identity}
+					gap={12}
+					wrap="nowrap"
+				>
 					<IconBook2 size={22} stroke={1.8} aria-hidden="true" />
 					<span>Documentation</span>
 				</Group>
+				<UnstyledButton
+					hiddenFrom="sm"
+					type="button"
+					className={classes.menu}
+					aria-label="Browse documentation"
+					aria-haspopup="dialog"
+					aria-expanded={panel === 'navigation'}
+					onClick={() => setPanel('navigation')}
+				>
+					<IconLayoutSidebar size={22} stroke={1.8} aria-hidden="true" />
+					Documentation
+				</UnstyledButton>
 				<Group className={classes.actions} justify="flex-end" wrap="nowrap">
 					<UnstyledButton
 						type="button"
+						ref={searchButton}
 						className={classes.search}
 						aria-label="Search documentation"
+						aria-haspopup="dialog"
 						aria-keyshortcuts="Control+K Meta+K"
 						onFocus={warmSearchDialog}
 						onPointerEnter={warmSearchDialog}
@@ -57,12 +79,28 @@ export const CommandBar = () => {
 					</UnstyledButton>
 				</Group>
 			</div>
-			{searchOpen && (
+			<Drawer
+				opened={panel === 'navigation'}
+				onClose={close}
+				title="Documentation"
+				size="min(22rem, 92vw)"
+				padding={0}
+				classNames={{
+					content: classes.drawer,
+					body: classes.drawerBody,
+					header: classes.drawerHeader,
+				}}
+				closeButtonProps={{ 'aria-label': 'Close documentation navigation' }}
+			>
+				<LeftSidebar toggle={close} />
+			</Drawer>
+			{panel === 'search' && (
 				<Suspense fallback={null}>
 					<SearchDialog
-						open={searchOpen}
+						open
 						onClose={() => {
-							setSearchOpen(false);
+							close();
+							searchButton.current?.focus({ preventScroll: true });
 						}}
 					/>
 				</Suspense>

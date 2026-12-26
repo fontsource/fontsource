@@ -35,17 +35,36 @@ export const docsRedirects = new Map([
 	['api/assets', '/docs/api/font-id'],
 ]);
 
-const docsSearch = createFromSource(source);
+const docsSearch = createFromSource(source, {
+	async buildIndex({ url, data }) {
+		const { title, description, method } = data;
+		return {
+			id: url,
+			url,
+			title,
+			description,
+			// Each directory row already has its own searchable page.
+			structuredData:
+				url === '/docs/api/reference'
+					? { headings: [], contents: [] }
+					: await data.structuredData(),
+			// Operation descriptions are generated as "METHOD /path".
+			breadcrumbs: method
+				? [description.slice(method.length + 1)]
+				: url === '/docs/api/reference'
+					? ['API Reference']
+					: undefined,
+		};
+	},
+});
 const cacheDocsData = import.meta.env.PROD;
 let docsLLMsIndex: string | undefined;
 
 export const getSerializedPageTree = () =>
 	source.serializePageTree(source.pageTree);
 
-export const searchDocs = (
-	query: string,
-	limit: number,
-): Promise<SortedResult[]> => docsSearch.search(query, { limit });
+export const searchDocs = (query: string): Promise<SortedResult[]> =>
+	docsSearch.search(query);
 
 const docsLLMs = llms(source);
 

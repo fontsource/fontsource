@@ -72,7 +72,7 @@ export const ApiResults: Story = {
 				method: 'GET',
 				url: '/docs/api/reference/listPublishedPackages',
 				content: 'List Published <mark>Packages</mark>',
-				breadcrumbs: ['API', 'API Reference'],
+				breadcrumbs: ['/v1/packages'],
 			},
 			{
 				id: 'resolve',
@@ -80,7 +80,7 @@ export const ApiResults: Story = {
 				method: 'POST',
 				url: '/docs/api/reference/resolveFontPackages',
 				content: 'Resolve Font <mark>Packages</mark>',
-				breadcrumbs: ['API', 'API Reference'],
+				breadcrumbs: ['/v1/font-packages'],
 			},
 		],
 	},

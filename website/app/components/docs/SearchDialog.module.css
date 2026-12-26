@@ -35,13 +35,15 @@
 }
 
 .results {
-	max-height: min(540px, calc(100vh - 220px));
+	max-height: min(540px, calc(80dvh - 72px));
 	overflow: auto;
 	padding: 0 8px 8px;
 }
 
 .list {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	overflow-wrap: anywhere;
 	gap: 4px;
 	margin: 0;
 	padding: 0;

@@ -10,13 +10,25 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 		return Response.json([], { headers: cacheHeaders.short });
 	}
 
-	const results = await searchDocs(query, 8);
+	const results = await searchDocs(query);
 
 	return Response.json(
-		results.map((result) => ({
-			...result,
-			method: endpoints[result.url.split('#')[0]]?.method,
-		})),
+		// Search schemas and guide cards, but don't display raw JSON or MDX.
+		results
+			.filter(({ type, url }) => {
+				if (type === 'page') {
+					return true;
+				}
+				if (url.startsWith('/docs/api/')) {
+					return false;
+				}
+				return type !== 'text' || url.split('#')[0] !== '/docs/guides';
+			})
+			.slice(0, 8)
+			.map((result) => ({
+				...result,
+				method: endpoints[result.url]?.method,
+			})),
 		{ headers: cacheHeaders.short },
 	);
 };

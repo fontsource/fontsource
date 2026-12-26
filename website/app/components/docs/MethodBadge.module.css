@@ -35,6 +35,11 @@
 		font-size: 0.8125rem;
 		font-weight: 400;
 		overflow-wrap: anywhere;
+
+		span {
+			display: inline-block;
+			max-width: 100%;
+		}
 	}
 
 	@media (--gt-md) {

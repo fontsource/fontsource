@@ -93,6 +93,19 @@
 	}
 }
 
+@container (max-width: 21rem) {
+	.api-examples div:has(> .truncate + label [role='switch']) {
+		height: auto;
+		flex-wrap: wrap;
+		padding-block: 6px;
+
+		> .truncate {
+			width: 100%;
+			margin-bottom: 4px;
+		}
+	}
+}
+
 .api-examples > figure {
 	margin-bottom: 1.5rem;
 }
@@ -127,6 +140,46 @@
 
 		> button {
 			grid-column: 1 / -1;
+			min-height: var(--fs-target-size);
+		}
+	}
+}
+
+/* The playground renders outside the article. Let the host and editable
+   path wrap instead of hiding them in a horizontal scroller. */
+[data-base-ui-portal] [role='dialog'] form:has(.font-mono > button[aria-haspopup='dialog']) {
+	> div > div:has(> .font-mono) {
+		height: auto;
+		min-height: 2.5rem;
+		padding-block: 4px;
+	}
+
+	.font-mono:has(> button[aria-haspopup='dialog']) {
+		flex-wrap: wrap;
+		overflow: visible;
+		row-gap: 4px;
+
+		> div {
+			min-width: 0;
+			max-width: 100%;
+			flex-wrap: wrap;
+			white-space: normal;
+			overflow-wrap: anywhere;
+			row-gap: 4px;
+		}
+
+		:is(input, select) {
+			max-width: 100%;
+		}
+	}
+
+	@media (max-width: 47.99em) {
+		> div {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		button[type='submit'] {
 			min-height: var(--fs-target-size);
 		}
 	}

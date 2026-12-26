@@ -212,8 +212,14 @@ const LeftSidebar = ({ tree, toggle, endpoints }: LeftSidebarProps) => {
 	const nav = useRef<HTMLElement>(null);
 	useEffect(() => {
 		const container = nav.current;
-		const active = container?.querySelector('[aria-current="page"]');
-		if (!container || !active || !location.pathname.startsWith('/docs/api/')) {
+		const active = container?.querySelector<HTMLAnchorElement>(
+			'a[aria-current="page"]',
+		);
+		if (
+			!container ||
+			!active ||
+			active.pathname !== normalizePathname(location.pathname)
+		) {
 			return;
 		}
 		const bounds = container.getBoundingClientRect();

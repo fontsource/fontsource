@@ -180,7 +180,7 @@ export function SearchDialogView({
 			withCloseButton={false}
 			closeOnClickOutside
 			size="min(720px, calc(100vw - 48px))"
-			yOffset="120px"
+			yOffset="min(120px, 10dvh)"
 			padding={0}
 			radius={8}
 			overlayProps={{

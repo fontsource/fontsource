@@ -30,7 +30,11 @@ export function EndpointLink({
 		<Link to={href} className={classes.endpoint} prefetch="intent">
 			<MethodBadge method={method} />
 			<span>{title}</span>
-			<code>{path}</code>
+			<code>
+				{Array.from(path.matchAll(/\/[^/]+/g), (segment) => (
+					<span key={segment.index}>{segment[0]}</span>
+				))}
+			</code>
 		</Link>
 	);
 }
