@@ -226,7 +226,35 @@ it('reconciles occupied versions and skips confirmed or excluded scopes', {
 	await writeJson(join(repository, 'metadata/published.json'), {
 		recursive: { static: first.version },
 	});
+	await writeJson(
+		join(repository, 'metadata/artifacts/static/recursive.json'),
+		{ artifact: first.artifact },
+	);
 	expect((await retry('unchanged')).changed).toEqual([]);
+
+	// A catalog-only edit changes the artifact, but not the published package.
+	const { source, snapshot } = recursiveFixture();
+	const [family] = snapshot.families;
+	family.provider = 'google';
+	family.status = 'deprecated';
+	const [rebuilt] = await mockPreparedRegistry(root, source, snapshot);
+	expect(rebuilt.artifact).not.toBe(first.artifact);
+	const same = await retry('rebuilt');
+	expect(same.changed).toEqual([]);
+	expect(same.scopes).toContainEqual(
+		expect.objectContaining({
+			status: 'unchanged',
+			artifact: first.artifact,
+			hash: first.hash,
+		}),
+	);
+
+	family.sourceModified = '2026-02-01';
+	const [updated] = await mockPreparedRegistry(root, source, snapshot);
+	const next = await retry('updated');
+	expect(next.changed).toMatchObject([
+		{ version: '6.0.1', artifact: updated.artifact },
+	]);
 });
 
 it('rejects superseded registry and checkout pins before publication', async () => {

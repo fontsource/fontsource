@@ -68,28 +68,7 @@ export async function processorIdentities() {
 		JSON.stringify([process.versions.node, dependencies, binary]),
 	);
 	const processor = sha256(JSON.stringify([compiler, output, ...serializers]));
-
-	// The formats move changed serializer imports, and the coverage refactor
-	// left all pre-includeExtra plans unchanged. Match only those exact two
-	// components to their 97c95a5f84 equivalents. Keep the runtime, compiler
-	// and other serializers live. Retire on the next intentional rebuild.
-	const [prepared, ...rest] = serializers;
-	const compatible =
-		output ===
-			'4556e135a0d02389b7ba0a2f5e70ca43606f51baee3b703d8a55a95485cf26b1' &&
-		prepared ===
-			'efecd841d9b3556176356bcbb31ae6a6d44b5ea8bd4201ff336fe01684f7dac7';
-	const artifactProcessor = compatible
-		? sha256(
-				JSON.stringify([
-					compiler,
-					'8cea34828c15c2e870eea9eacb5a4319a720690f3815b5164910b4b156813782',
-					'2d3b3210df32669ca16470c14d97578f70f9e0bc51d981907e07271fbd8bb0af',
-					...rest,
-				]),
-			)
-		: processor;
-	return { compiler, processor, artifactProcessor };
+	return { compiler, processor };
 }
 
 // Include the ordered selections and targets, not catalog metadata or the
@@ -102,13 +81,8 @@ export function compilationIdentity(
 }
 
 export function artifactIdentity(
-	tooling: Awaited<ReturnType<typeof processorIdentities>>,
+	processor: string,
 	{ families: [family], subsets }: Pick<BuildInputs, 'families' | 'subsets'>,
 ) {
-	const { characters } = family.distribution;
-	const processor =
-		characters.type === 'subsets' && characters.includeExtra
-			? tooling.processor
-			: tooling.artifactProcessor;
 	return sha256(JSON.stringify({ processor, family, subsets }));
 }

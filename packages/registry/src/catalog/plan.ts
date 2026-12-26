@@ -253,7 +253,7 @@ export const createArchivePlan = async (
 	const previousViews = new Map(
 		previous?.views.map((file) => [file.path, file.sha256]),
 	);
-	const tooling = await processorIdentities();
+	const { processor } = await processorIdentities();
 	const pointers: Record<string, string> = {};
 	const sourceMap = new Map<string, SourceFile>();
 	const previewHashes = new Set<string>();
@@ -408,7 +408,7 @@ export const createArchivePlan = async (
 
 		// Select and verify builds using the builder's actual inputs, not a list of paths.
 		const required = [...requiredDefinitions(detail)];
-		pointers[id] = artifactIdentity(tooling, {
+		pointers[id] = artifactIdentity(processor, {
 			families: [detail],
 			subsets: Object.fromEntries(
 				required.map((key) => [key, definitions[key]]),

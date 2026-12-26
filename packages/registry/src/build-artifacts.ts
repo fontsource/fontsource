@@ -87,7 +87,7 @@ export async function buildArtifacts(
 		throw new Error('Repair requires live family IDs');
 	}
 	let revision = options.revision;
-	const tooling = await processorIdentities();
+	const { compiler, processor } = await processorIdentities();
 	const definitions: SubsetCache = new Map();
 	const completed: PreparedArtifact[] = [];
 	const pointers: Record<string, string> = {};
@@ -108,7 +108,7 @@ export async function buildArtifacts(
 				);
 				revision ??= snapshot.revision;
 				const [family] = snapshot.families;
-				const artifact = artifactIdentity(tooling, snapshot);
+				const artifact = artifactIdentity(processor, snapshot);
 				if (repair && previous?.[id] !== artifact) {
 					throw new Error(`${id}: cannot repair a different live artifact`);
 				}
@@ -126,7 +126,7 @@ export async function buildArtifacts(
 						continue;
 					}
 					const plan = planFamily(family, snapshot.subsets, kind);
-					const compilation = compilationIdentity(tooling.compiler, plan);
+					const compilation = compilationIdentity(compiler, plan);
 					// Concurrent misses in a single package share one source build.
 					let compiled: ReturnType<typeof compileFamily> | undefined;
 					const compile = () => {
