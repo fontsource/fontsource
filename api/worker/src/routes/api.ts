@@ -1,4 +1,3 @@
-import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
@@ -21,7 +20,11 @@ import {
 	listVariableFonts,
 } from '../features/metadata/variable/handler.ts';
 import { getFontVersions } from '../features/metadata/versions/handler.ts';
-import { ErrorResponseSchema, IdParamSchema } from '../schemas/common.ts';
+import {
+	ErrorResponseSchema,
+	FamilyParamSchema,
+	IdParamSchema,
+} from '../schemas/common.ts';
 import {
 	AxisRegistryCatalogSchema,
 	AxisRegistryQuerySchema,
@@ -47,10 +50,9 @@ export class ListFontValuesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listFontValues',
-		summary: 'List projected font field values',
+		summary: 'List Font Attributes',
 		description:
-			'Returns a map of font IDs to one projected field from the catalog. ' +
-			'Only one query parameter may be used at a time; defaults to "type" when none is supplied.',
+			'Returns one attribute for every font, keyed by font ID. For example, `/fontlist?family` returns the family names. If you omit the query, the response contains the `type` of each font.',
 		request: {
 			query: FontlistQuerySchema,
 		},
@@ -76,10 +78,9 @@ export class ListFontsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listFonts',
-		summary: 'List fonts with optional filtering',
+		summary: 'List Fonts',
 		description:
-			'Returns an array of font summaries from the catalog. ' +
-			'Multiple filter query parameters may be combined; repeated params are applied sequentially.',
+			'Returns an array of font families that match the specified queries. Use a comma to match either value (`weights=400,700`) or repeat the query to require both (`weights=400&weights=700`). Filters apply to the family, not to individual files.',
 		request: {
 			query: FontFilterQuerySchema,
 		},
@@ -104,15 +105,17 @@ export class GetFontRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getFont',
-		summary: 'Get font detail',
+		summary: 'Get a Font by ID',
 		description:
-			'Returns legacy V5 family metadata and download URLs pinned to a compatible V5 package. Use package outputs for V6.',
+			'Returns metadata for a font family and links to its static V5 files. Use `variants[weight][style][subset]` to check whether a file exists. For example, Cardo has a 400 italic face and a 700 normal face, but no 700 italic face. For V6 files, use the package manifest.',
 		request: {
-			params: IdParamSchema,
+			params: IdParamSchema.extend({
+				id: IdParamSchema.shape.id.meta({ examples: ['abel'] }),
+			}),
 		},
 		responses: {
 			'200': {
-				description: 'Font detail with variants and unicode ranges',
+				description: 'Font metadata, available variants and Unicode ranges',
 				...contentJson(FontDetailSchema),
 			},
 			'404': {
@@ -132,9 +135,9 @@ export class ResolveFontPackagesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'resolveFontPackages',
-		summary: 'Resolve standard font packages',
+		summary: 'Resolve Font Packages',
 		description:
-			'Returns the current standard package identity and version for multiple font families.',
+			'Returns package names and versions for up to 100 font IDs. Set `includeRegistry` to `true` to include family summaries. If an ID cannot be resolved, it appears in `failedIds` even when the request succeeds.',
 		request: {
 			body: contentJson(FontPackageRequestSchema),
 		},
@@ -156,7 +159,7 @@ export class ListVariableFontsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listVariableFonts',
-		summary: 'List variable fonts',
+		summary: 'List Variable Fonts',
 		description:
 			'Returns a map of font IDs to variable font metadata for all families that support variable axes.',
 		responses: {
@@ -176,7 +179,7 @@ export class GetVariableFontRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getVariableFont',
-		summary: 'Get variable font detail',
+		summary: 'Get Variable Font Axes',
 		description: 'Returns the variable-axis metadata for a single font family.',
 		request: {
 			params: IdParamSchema,
@@ -208,11 +211,9 @@ export class ListAxisRegistryRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listAxisRegistry',
-		summary: 'List axis registry',
+		summary: 'Get the Axis Registry',
 		description:
-			'Returns the axis registry. Optionally filter by axis tag(s) or name(s). ' +
-			'Supports repeated query params and comma-separated values. ' +
-			'Tag and name filters are unioned (not intersected).',
+			'Returns axis definitions keyed by tag. Filter by `tag` or `name` using repeated queries or comma-separated values. If you specify both, the response includes axes that match either query.',
 		request: {
 			query: AxisRegistryQuerySchema,
 		},
@@ -241,7 +242,7 @@ export class ListStatsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listStats',
-		summary: 'List download statistics',
+		summary: 'List Download Statistics',
 		description:
 			'Returns aggregated download statistics for all font families.',
 		responses: {
@@ -261,7 +262,7 @@ export class GetStatsBadgeRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getStatsBadge',
-		summary: 'Get an aggregate download badge',
+		summary: 'Get a Download Badge',
 		description:
 			'Returns aggregate download statistics formatted for a Shields endpoint badge.',
 		request: {
@@ -289,7 +290,7 @@ export class GetFontStatsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getFontStats',
-		summary: 'Get font download statistics',
+		summary: 'Get Font Download Statistics',
 		description:
 			'Returns download statistics for a single font family, split by static and variable packages.',
 		request: {
@@ -317,11 +318,11 @@ export class GetFontVersionsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getFontVersions',
-		summary: 'Get font versions',
+		summary: 'Get Package Versions',
 		description:
 			'Returns the published version list for a font family, including both static and variable package versions when available.',
 		request: {
-			params: RegistryIdParamSchema,
+			params: FamilyParamSchema,
 		},
 		responses: {
 			'200': {

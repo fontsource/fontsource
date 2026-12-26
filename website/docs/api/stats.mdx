@@ -1,76 +1,34 @@
 ---
 title: Download Statistics
-description: Retrieve npm download and jsDelivr usage statistics for a Fontsource font.
+description: Retrieve npm download counts and jsDelivr requests for Fontsource packages.
 ---
 
-# Stats
+# Download Statistics
 
-The Stats endpoint provides download statistics for each font.
+The Stats endpoint returns download statistics for an individual family or the entire font catalog.
 
 ## HTTP Request
 
-- `GET https://api.fontsource.org/v1/stats/{id}`
+- [`GET https://api.fontsource.org/v1/stats/{id}`](/docs/api/reference/getFontStats)
+- [`GET https://api.fontsource.org/v1/stats`](/docs/api/reference/listStats)
 
 ## Response
 
-The API response for the Stats endpoint is a JSON object that provides download statistics for each font.
+For a single family, `total` combines the counts for the `static` and `variable` packages. If you omit the ID, the response is an object keyed by font ID.
 
 ### Attributes
 
-Returns an object with:
+| Attribute | Description |
+| --- | --- |
+| `npmDownloadTotal` | Total npm downloads |
+| `npmDownloadMonthly` | Monthly npm downloads |
+| `jsDelivrHitsTotal` | Total requests to jsDelivr |
+| `jsDelivrHitsMonthly` | Monthly requests to jsDelivr |
 
-| Attribute | Type                          | Description              |
-| --------- | ----------------------------- | ------------------------ |
-| total     | DownloadStats                 | Total download counts    |
-| static    | DownloadStats                 | Static download counts   |
-| variable  | Optional&lt;DownloadStats&gt; | Variable download counts |
+For example, `total.npmDownloadMonthly` in [`/v1/stats/inter`](https://api.fontsource.org/v1/stats/inter) includes both Inter packages. These counts do not represent unique users.
 
-<br />
+## Aggregate Badges
 
-#### DownloadStats
+The [Download Badge endpoint](/docs/api/reference/getStatsBadge) returns JSON for a Shields endpoint badge, not an image. The available metrics are `npm-monthly`, `npm-total`, `jsdelivr-monthly` and `jsdelivr-total`.
 
-| Attribute           | Type   | Description                |
-| ------------------- | ------ | -------------------------- |
-| npmDownloadTotal    | number | Total NPM download count   |
-| npmDownloadMonthly  | number | Monthly NPM download count |
-| jsDelivrHitsTotal   | number | Total jsDelivr hits        |
-| jsDelivrHitsMonthly | number | Monthly jsDelivr hits      |
-
-### Response example
-
-```json
-{
-  "total":{
-    "npmDownloadTotal":8566215,
-    "npmDownloadMonthly":731202,
-    "jsDelivrHitsTotal":46488758,
-    "jsDelivrHitsMonthly":8210654
-  },
-  "static":{
-    "npmDownloadTotal":8288204,
-    "npmDownloadMonthly":637495,
-    "jsDelivrHitsTotal":46483427,
-    "jsDelivrHitsMonthly":8207141
-  },
-  "variable":{
-    "npmDownloadTotal":278011,
-    "npmDownloadMonthly":93707,
-    "jsDelivrHitsTotal":5331,
-    "jsDelivrHitsMonthly":3513
-  }
-}
-```
-
-### Example
-
-- `GET https://api.fontsource.org/v1/stats/abel`
-- `GET https://api.fontsource.org/v1/stats/open-sans`
-
-## Aggregate badges
-
-Shields-compatible badges are available for totals across all active font packages:
-
-- `GET https://api.fontsource.org/v1/stats/badge/npm-monthly`
-- `GET https://api.fontsource.org/v1/stats/badge/npm-total`
-- `GET https://api.fontsource.org/v1/stats/badge/jsdelivr-monthly`
-- `GET https://api.fontsource.org/v1/stats/badge/jsdelivr-total`
+For example, [`/v1/stats/badge/npm-monthly`](https://api.fontsource.org/v1/stats/badge/npm-monthly) returns the monthly npm download count for all families.

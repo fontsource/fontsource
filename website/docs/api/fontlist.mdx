@@ -1,62 +1,40 @@
 ---
 title: Font List
-description: Retrieve a compact Fontsource font list and selected properties for every family.
+description: Retrieve a single attribute for every font in the Fontsource catalog.
 ---
 
-# Fontlist
+# Font List
 
-The Fontlist endpoint provides an object that contains a list of fonts and their associated properties.
+The Font List endpoint returns one attribute for each font. For example, you can retrieve all family names without downloading the full [Fonts](/docs/api/fonts) response.
 
 ## HTTP Request
 
-- `GET https://api.fontsource.org/fontlist`
-- `GET https://api.fontsource.org/fontlist?{query}`
+[`GET https://api.fontsource.org/fontlist`](/docs/api/reference/listFontValues)
 
 ## Response
 
-The API response for the Fontlist endpoint is a JSON object that represents the available fonts and their corresponding types.
+The response is an object keyed by font ID. The value of each entry depends on the requested attribute.
 
-### Attributes
+### Response Example
 
-Returns an object of:
-
-| Attribute | Type                             | Description   |
-| --------- | -------------------------------- | ------------- |
-| [id]      | string                           | The font ID   |
-| type      | google &#124; icons &#124; other | The font type |
-
-### Response example
+[`/fontlist?family`](https://api.fontsource.org/fontlist?family) returns family names. The following is an excerpt:
 
 ```json
 {
-  ...
-  "abeezee": "google",
-  "material-icons": "icons",
-  "yakuhanjp": "other"
-  ...
+  "abel": "Abel",
+  "cardo": "Cardo",
+  "open-sans": "Open Sans"
 }
 ```
 
 ## Queries
 
-The Fontlist API supports the following queries without values:
+Specify a single attribute without a value. If you omit the query, the API returns `type`. Specifying more than one attribute returns `400`.
 
-| Query        | Returns ID Property | Property Type |
-| ------------ | ------------------- | ------------- |
-| family       | Family names        | string        |
-| subsets      | Supported subsets   | string[]      |
-| weights      | Supported weights   | number[]      |
-| styles       | Supported styles    | string[]      |
-| variable     | If font is variable | boolean       |
-| category     | Font category       | string        |
-| lastModified | Last modified date  | string        |
-| version      | Font version        | string        |
-| type         | Font type           | string        |
+| Example | Response |
+| --- | --- |
+| [`/fontlist?subsets`](https://api.fontsource.org/fontlist?subsets) | An array of subsets per family |
+| [`/fontlist?weights`](https://api.fontsource.org/fontlist?weights) | An array of weights per family |
+| [`/fontlist?variable`](https://api.fontsource.org/fontlist?variable) | Whether each family has a variable font |
 
-### Example
-
-- `GET https://api.fontsource.org/fontlist?family`
-- `GET https://api.fontsource.org/fontlist?subsets`
-- `GET https://api.fontsource.org/fontlist?lastModified`
-
-> **Note:** You cannot query for multiple properties at once.
+See [List Font Attributes](/docs/api/reference/listFontValues) for all available attributes.

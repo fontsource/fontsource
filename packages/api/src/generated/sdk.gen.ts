@@ -19,7 +19,9 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 /**
- * List verified published packages
+ * List Published Packages
+ *
+ * Returns the current published versions of the static and variable packages for each font ID. A family only lists the packages available for it.
  */
 export const listPublishedPackages = <ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<ListPublishedPackagesResponses, unknown, ThrowOnError, 'data'> => (options?.client ?? client).get<ListPublishedPackagesResponses, unknown, ThrowOnError, 'data'>({
     responseStyle: 'data',
@@ -28,7 +30,9 @@ export const listPublishedPackages = <ThrowOnError extends boolean = true>(optio
 });
 
 /**
- * Read exact published V6 package output
+ * Get a Package Manifest
+ *
+ * Returns the metadata and manifest for an exact V6 package version. Each CSS filename in `manifest.entrypoints` maps to an ordered list of indices in `manifest.faces`. The `sources` of each face list the files included in the package.
  */
 export const getPackageOutput = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -49,9 +53,9 @@ export const getPackageOutput = <ThrowOnError extends boolean = true>(parameters
 };
 
 /**
- * List projected font field values
+ * List Font Attributes
  *
- * Returns a map of font IDs to one projected field from the catalog. Only one query parameter may be used at a time; defaults to "type" when none is supplied.
+ * Returns one attribute for every font, keyed by font ID. For example, `/fontlist?family` returns the family names. If you omit the query, the response contains the `type` of each font.
  */
 export const listFontValues = <ThrowOnError extends boolean = true>(parameters?: {
     family?: string;
@@ -84,9 +88,9 @@ export const listFontValues = <ThrowOnError extends boolean = true>(parameters?:
 };
 
 /**
- * List fonts with optional filtering
+ * List Fonts
  *
- * Returns an array of font summaries from the catalog. Multiple filter query parameters may be combined; repeated params are applied sequentially.
+ * Returns an array of font families that match the specified queries. Use a comma to match either value (`weights=400,700`) or repeat the query to require both (`weights=400&weights=700`). Filters apply to the family, not to individual files.
  */
 export const listFonts = <ThrowOnError extends boolean = true>(parameters?: {
     id?: string;
@@ -123,9 +127,9 @@ export const listFonts = <ThrowOnError extends boolean = true>(parameters?: {
 };
 
 /**
- * Get font detail
+ * Get a Font by ID
  *
- * Returns legacy V5 family metadata and download URLs pinned to a compatible V5 package. Use package outputs for V6.
+ * Returns metadata for a font family and links to its static V5 files. Use `variants[weight][style][subset]` to check whether a file exists. For example, Cardo has a 400 italic face and a 700 normal face, but no 700 italic face. For V6 files, use the package manifest.
  */
 export const getFont = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -140,9 +144,9 @@ export const getFont = <ThrowOnError extends boolean = true>(parameters: {
 };
 
 /**
- * Resolve standard font packages
+ * Resolve Font Packages
  *
- * Returns the current standard package identity and version for multiple font families.
+ * Returns package names and versions for up to 100 font IDs. Set `includeRegistry` to `true` to include family summaries. If an ID cannot be resolved, it appears in `failedIds` even when the request succeeds.
  */
 export const resolveFontPackages = <ThrowOnError extends boolean = true>(parameters: {
     ids: Array<string>;
@@ -163,7 +167,7 @@ export const resolveFontPackages = <ThrowOnError extends boolean = true>(paramet
 };
 
 /**
- * List variable fonts
+ * List Variable Fonts
  *
  * Returns a map of font IDs to variable font metadata for all families that support variable axes.
  */
@@ -174,7 +178,7 @@ export const listVariableFonts = <ThrowOnError extends boolean = true>(options?:
 });
 
 /**
- * Get variable font detail
+ * Get Variable Font Axes
  *
  * Returns the variable-axis metadata for a single font family.
  */
@@ -191,9 +195,9 @@ export const getVariableFont = <ThrowOnError extends boolean = true>(parameters:
 };
 
 /**
- * List axis registry
+ * Get the Axis Registry
  *
- * Returns the axis registry. Optionally filter by axis tag(s) or name(s). Supports repeated query params and comma-separated values. Tag and name filters are unioned (not intersected).
+ * Returns axis definitions keyed by tag. Filter by `tag` or `name` using repeated queries or comma-separated values. If you specify both, the response includes axes that match either query.
  */
 export const listAxisRegistry = <ThrowOnError extends boolean = true>(parameters?: {
     tag?: string | Array<string>;
@@ -209,7 +213,7 @@ export const listAxisRegistry = <ThrowOnError extends boolean = true>(parameters
 };
 
 /**
- * List download statistics
+ * List Download Statistics
  *
  * Returns aggregated download statistics for all font families.
  */
@@ -220,7 +224,7 @@ export const listStats = <ThrowOnError extends boolean = true>(options?: Options
 });
 
 /**
- * Get an aggregate download badge
+ * Get a Download Badge
  *
  * Returns aggregate download statistics formatted for a Shields endpoint badge.
  */
@@ -237,7 +241,7 @@ export const getStatsBadge = <ThrowOnError extends boolean = true>(parameters: {
 };
 
 /**
- * Get font download statistics
+ * Get Font Download Statistics
  *
  * Returns download statistics for a single font family, split by static and variable packages.
  */
@@ -254,7 +258,7 @@ export const getFontStats = <ThrowOnError extends boolean = true>(parameters: {
 };
 
 /**
- * Get font versions
+ * Get Package Versions
  *
  * Returns the published version list for a font family, including both static and variable package versions when available.
  */
@@ -271,9 +275,9 @@ export const getFontVersions = <ThrowOnError extends boolean = true>(parameters:
 };
 
 /**
- * Render a font Open Graph image
+ * Get an Open Graph Image
  *
- * Renders a 1200×630 PNG social card from the current font metadata and a published font face.
+ * Returns a 1200 × 630 PNG image for sharing a font family page.
  */
 export const getFontOpenGraphImage = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -288,7 +292,9 @@ export const getFontOpenGraphImage = <ThrowOnError extends boolean = true>(param
 };
 
 /**
- * Read the current completed registry revision
+ * Get the Registry Revision
+ *
+ * Returns the current registry revision. Pass it as the `revision` query parameter on subsequent requests to read related data from the same snapshot.
  */
 export const getRegistryRevision = <ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<GetRegistryRevisionResponses, GetRegistryRevisionErrors, ThrowOnError, 'data'> => (options?.client ?? client).get<GetRegistryRevisionResponses, GetRegistryRevisionErrors, ThrowOnError, 'data'>({
     responseStyle: 'data',
@@ -297,7 +303,9 @@ export const getRegistryRevision = <ThrowOnError extends boolean = true>(options
 });
 
 /**
- * Get registry classifications and tags
+ * Get Classifications and Tags
+ *
+ * Returns the classifications and tags used by the font families in the selected registry revision.
  */
 export const getRegistryTaxonomy = <ThrowOnError extends boolean = true>(parameters?: {
     revision?: string;
@@ -312,7 +320,9 @@ export const getRegistryTaxonomy = <ThrowOnError extends boolean = true>(paramet
 };
 
 /**
- * List registry font families
+ * List Font Families
+ *
+ * Returns an array of font family summaries. Use the family ID to retrieve its sources and distribution settings. Some families do not yet have a published npm package.
  */
 export const listRegistryFamilies = <ThrowOnError extends boolean = true>(parameters?: {
     revision?: string;
@@ -327,7 +337,9 @@ export const listRegistryFamilies = <ThrowOnError extends boolean = true>(parame
 };
 
 /**
- * Get a registry font family
+ * Get a Font Family
+ *
+ * Returns the family’s license, provenance, source files and distribution settings. For the files included in an npm release, use the package manifest.
  */
 export const getRegistryFamily = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -343,7 +355,9 @@ export const getRegistryFamily = <ThrowOnError extends boolean = true>(parameter
 };
 
 /**
- * Get completed standard web assets before or after npm publication
+ * Get Web Assets
+ *
+ * Returns the stylesheets and WOFF2 files for a completed build, even before publication on npm. Use the URLs in `files` to download the assets. Specify `artifact` to retrieve an earlier build.
  */
 export const getPreparedArtifact = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -364,7 +378,9 @@ export const getPreparedArtifact = <ThrowOnError extends boolean = true>(paramet
 };
 
 /**
- * Get a completed stylesheet
+ * Get a Web Stylesheet
+ *
+ * Returns a CSS stylesheet from a completed build. Use the stylesheet URL in `files` to request the same build as the web fonts.
  */
 export const getPreparedArtifactFile = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -387,7 +403,9 @@ export const getPreparedArtifactFile = <ThrowOnError extends boolean = true>(par
 };
 
 /**
- * Get a completed web font
+ * Get a Web Font
+ *
+ * Returns a WOFF2 file from a completed build. Use the URL in `files` to select the correct artifact ID and filename.
  */
 export const getPreparedArtifactFont = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -410,7 +428,9 @@ export const getPreparedArtifactFont = <ThrowOnError extends boolean = true>(par
 };
 
 /**
- * Get a registry family symbol catalog
+ * Get Family Symbols
+ *
+ * Returns the symbols in a font family. If the family has no symbol catalog, the request returns `404`.
  */
 export const getRegistryFamilySymbols = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -426,7 +446,9 @@ export const getRegistryFamilySymbols = <ThrowOnError extends boolean = true>(pa
 };
 
 /**
- * List registry languages
+ * List Languages
+ *
+ * Returns the languages supported by families in the registry. A language can span multiple Unicode subsets.
  */
 export const listRegistryLanguages = <ThrowOnError extends boolean = true>(parameters?: {
     revision?: string;
@@ -441,7 +463,9 @@ export const listRegistryLanguages = <ThrowOnError extends boolean = true>(param
 };
 
 /**
- * List registry Unicode subsets
+ * List Unicode Subsets
+ *
+ * Returns the Unicode subsets defined in the registry. For the subsets included in a font package, see its manifest.
  */
 export const listRegistrySubsets = <ThrowOnError extends boolean = true>(parameters?: {
     revision?: string;
@@ -456,7 +480,9 @@ export const listRegistrySubsets = <ThrowOnError extends boolean = true>(paramet
 };
 
 /**
- * Get a registry Unicode subset
+ * Get a Unicode Subset
+ *
+ * Returns the Unicode range and slices for a subset in the selected registry revision.
  */
 export const getRegistrySubset = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -472,7 +498,9 @@ export const getRegistrySubset = <ThrowOnError extends boolean = true>(parameter
 };
 
 /**
- * List registry variable axes
+ * List Variable Axes
+ *
+ * Returns the axis definitions for a registry revision. To find the ranges supported by a particular family, request its variable font axes.
  */
 export const listRegistryAxes = <ThrowOnError extends boolean = true>(parameters?: {
     revision?: string;
@@ -487,7 +515,9 @@ export const listRegistryAxes = <ThrowOnError extends boolean = true>(parameters
 };
 
 /**
- * Get an archived source font
+ * Get a Source Font
+ *
+ * Returns the original TTF or OTF file identified by its SHA-256 digest. Use the WOFF2 preview to display the font in a browser.
  */
 export const getRegistrySource = <ThrowOnError extends boolean = true>(parameters: {
     sha256: string;
@@ -502,7 +532,9 @@ export const getRegistrySource = <ThrowOnError extends boolean = true>(parameter
 };
 
 /**
- * Get a full-coverage WOFF2 source font preview
+ * Get a Source Font Preview
+ *
+ * Returns a WOFF2 preview of the full source font. Use the versioned filename in the source’s `previewUrl`.
  */
 export const getRegistrySourcePreview = <ThrowOnError extends boolean = true>(parameters: {
     sha256: string;
@@ -518,7 +550,9 @@ export const getRegistrySourcePreview = <ThrowOnError extends boolean = true>(pa
 };
 
 /**
- * Get archived source font capabilities
+ * Get Source Font Capabilities
+ *
+ * Returns the Unicode coverage, OpenType features and outline format of a single source file.
  */
 export const getRegistrySourceCapabilities = <ThrowOnError extends boolean = true>(parameters: {
     sha256: string;
@@ -534,7 +568,7 @@ export const getRegistrySourceCapabilities = <ThrowOnError extends boolean = tru
 };
 
 /**
- * Get binary font asset
+ * Get a Font File
  *
  * Serves binary font files (woff2, woff, ttf, otf) from the CDN. Supports pinned and floating version tags. Latest download aliases redirect to the download endpoint.
  */
@@ -552,7 +586,7 @@ export const getBinaryAsset = <ThrowOnError extends boolean = true>(parameters: 
 };
 
 /**
- * Get generated CSS stylesheet
+ * Get a CSS Stylesheet
  *
  * Serves dynamically generated CSS stylesheets for font face declarations. Supports static and variable font tags, with .min.css aliases for minified output.
  */
@@ -570,9 +604,9 @@ export const getCssFile = <ThrowOnError extends boolean = true>(parameters: {
 };
 
 /**
- * Download latest font family
+ * Download a Font Family
  *
- * Serves a zip archive containing the latest available static and variable packages for a font family.
+ * Returns a ZIP archive of the current font packages. To request a specific archive, specify all the package versions you need. Only the current selection can start a new build. If the response is `202`, wait for the interval in `Retry-After` before repeating the request.
  */
 export const downloadFont = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -593,7 +627,7 @@ export const downloadFont = <ThrowOnError extends boolean = true>(parameters: {
 };
 
 /**
- * Legacy font file redirect
+ * Legacy Font File Redirect
  *
  * Backward-compatible redirect from the old `/v1/fonts/:id/:file` layout to the public jsDelivr CDN.
  */

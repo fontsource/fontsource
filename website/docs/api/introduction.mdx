@@ -3,28 +3,57 @@ title: Getting Started with the API
 description: Get started with the public, read-only Fontsource API and its request limits.
 ---
 
-# Introduction
+# Getting Started with the API
 
-The Fontsource API provides developers with access to information about the fonts supported by the Fontsource repository.
-
-> **Note:** Please [sponsor](https://github.com/sponsors/ayuhito) the project if you use the API to support its development!
+The Fontsource API provides information about the fonts available on Fontsource. You can use it to search for families, check which files are available and download fonts for self-hosting.
 
 ## Usage
 
-The Fontsource API is a read-only API that can be accessed by any HTTP client. An example URL that accepts a GET request is [`api.fontsource.org/v1/fonts`](https://api.fontsource.org/v1/fonts).
+The API is read-only and can be accessed with any HTTP client. For example, the following request retrieves the [Fonts](/docs/api/fonts) entry for Cardo:
 
-## Errors
+```sh
+curl 'https://api.fontsource.org/v1/fonts?id=cardo'
+```
 
-| Code | Description                          |
-| ---- | ------------------------------------ |
-| 200  | The request was successful           |
-| 400  | The request was malformed            |
-| 404  | The requested resource was not found |
-| 422  | The request was unprocessable        |
-| 429  | The request was rate limited         |
-| 500  | An internal server error occurred    |
+Use the `id` from the response to look up [font files](/docs/api/font-id), [package versions](/docs/api/version) or [download statistics](/docs/api/stats).
+
+## API Reference
+
+[Browse all endpoints](/docs/api/reference) to view the HTTP request, parameters, response and examples for each endpoint. Select **Try in Playground** to send a request to the public API.
+
+| Guide | Description |
+| --- | --- |
+| [Font List](/docs/api/fontlist) | Retrieve one attribute for every family |
+| [Fonts](/docs/api/fonts) | Filter families by weight, style, subset and more |
+| [Font ID](/docs/api/font-id) | Find the files available for a particular family |
+| [Variable Font Axes](/docs/api/variable) | Check the ranges supported by a variable font |
+| [Axis Registry](/docs/api/axis-registry) | Look up axis names and descriptions |
+| [Package Versions](/docs/api/version) | Find the static and variable versions of a package |
+| [Font Downloads](/docs/api/assets) | Request a stylesheet, font file or ZIP archive |
+| [Font Registry](/docs/api/registry) | Inspect sources and preview builds before publication |
+| [Download Statistics](/docs/api/stats) | Compare npm downloads and jsDelivr requests |
+
+You can also [download the OpenAPI 3.1 document](https://api.fontsource.org/openapi.json) to generate a client.
+
+## HTTP Status Codes
+
+| Code | Description |
+| --- | --- |
+| `200` | The request was successful. |
+| `202` | The archive is being built. Retry after the interval in `Retry-After`. |
+| `304` | The resource has not changed. Reuse the cached response. |
+| `400` | The request was malformed. |
+| `404` | The requested resource was not found. |
+| `422` | The request could not be processed. |
+| `429` | The request was rate limited. |
+| `500` | An internal server error occurred. |
+| `502` | The API could not retrieve or build the requested resource. |
+
+If the response includes an `ETag`, send it in the `If-None-Match` header on your next request to check for changes.
 
 ## Limits
 
 - We reserve the right to add more properties to objects, but will never change or remove them.
 - While the intention is not to throttle the API, we reserve the right to do so if necessary under fair use. The current hard limit is 2500 requests per 10 seconds but constant usage at this rate can result in a temporary ban.
+
+If you rely on the API, please consider [sponsoring Fontsource](https://github.com/sponsors/ayuhito).

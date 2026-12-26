@@ -1,54 +1,27 @@
 ---
 title: Axis Registry
-description: Look up Fontsource variable font axis tags, names, ranges, defaults, and descriptions.
+description: Look up variable font axes by tag or name.
 ---
 
 # Axis Registry
 
-The Axis Registry endpoint gives detailed descriptions of variable axis tags and their corresponding values.
+The Axis Registry endpoint provides names, descriptions and ranges for variable font axes. A font may support a narrower range than the registry defines. See [Variable Font Axes](/docs/api/variable) for the values supported by a particular family.
 
 ## HTTP Request
 
-- `GET https://api.fontsource.org/v1/axis-registry`
+[`GET https://api.fontsource.org/v1/axis-registry`](/docs/api/reference/listAxisRegistry)
 
 ## Response
 
-The API response for the Fontlist endpoint is a JSON object.
+The response is an object keyed by axis tag. Each entry contains the axis name, description, minimum, maximum, default value and precision.
 
-### Attributes:
+## Queries
 
-Returns an object of:
+Use `tag` or `name` to filter the registry. You can repeat a parameter or separate values with commas. If you specify both parameters, the response includes axes that match either query. If no axes match, the API returns `404`.
 
-| Attribute | Type                                   | Description     |
-| --------- | -------------------------------------- | --------------- |
-| [tag]     | Record&lt;string, AxisRegistryItem&gt; | Axis tag object |
+### Examples
 
-<br />
+- [`/v1/axis-registry?tag=wght`](https://api.fontsource.org/v1/axis-registry?tag=wght) returns the weight axis.
+- [`/v1/axis-registry?tag=wght,wdth`](https://api.fontsource.org/v1/axis-registry?tag=wght,wdth) returns the weight and width axes.
 
-#### AxisRegistryItem:
-
-| Attribute   | Type   | Description                     |
-| ----------- | ------ | ------------------------------- |
-| name        | string | Axis name                       |
-| description | string | Axis description                |
-| min         | number | Minimum value possible for axis |
-| max         | number | Maximum value possible for axis |
-| default     | number | Default value for axis          |
-| precision   | number | Precision                       |
-
-### Response example:
-
-```json
-{
-  ...
-  "ARRR":{
-    "name":"AR Retinal Resolution",
-    "description":"Resolution-specific enhancements in AR/VR typefaces to optimize rendering across the different resolutions of the headsets making designs accessible and easy to read.",
-    "min":10,
-    "max":60,
-    "default":10,
-    "precision":0
-  },
-  ...
-}
-```
+For definitions from a specific registry revision, use [List Variable Axes](/docs/api/reference/listRegistryAxes).

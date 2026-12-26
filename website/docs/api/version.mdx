@@ -1,65 +1,39 @@
 ---
 title: Package Versions
-description: Retrieve current npm package version information for a Fontsource font.
+description: Retrieve the published static and variable package versions for a font family.
 ---
 
-# Version
+# Package Versions
 
-This endpoint lists published versions, including prereleases. `latest` and `latestVariable` are the highest listed versions, not npm dist-tags. For installation and downloads, use the verified stable versions in `GET /v1/packages`.
+The Version endpoint returns the published versions of a font family’s static and variable packages.
 
 ## HTTP Request
 
-- `GET https://api.fontsource.org/v1/version/{id}`
+[`GET https://api.fontsource.org/v1/version/{id}`](/docs/api/reference/getFontVersions)
 
 ## Response
 
-The API response for the Version endpoint is a JSON object that provides NPM version information for each package.
+The response contains the version history for each package. For example, see [`/v1/version/inter`](https://api.fontsource.org/v1/version/inter).
 
-### Attributes
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `latest` | string | Latest static package version |
+| `static` | string[] | Published static versions |
+| `latestVariable` | string | Latest variable package version, if available |
+| `variable` | string[] | Published variable versions, if available |
 
-Returns an object with:
+## Current Packages
 
-| Attribute      | Type                     | Description                                   |
-| -------------- | ------------------------ | --------------------------------------------- |
-| latest         | string                   | Highest listed static version                     |
-| static         | string[]                 | Static NPM versions sorted newest to oldest   |
-| latestVariable | Optional&lt;string&gt;   | Highest listed variable version                   |
-| variable       | Optional&lt;string[]&gt; | Variable NPM versions sorted newest to oldest |
+[`GET /v1/packages`](/docs/api/reference/listPublishedPackages) returns the current versions by font ID. Static and variable versions can differ. Use the exact version and package type to [retrieve a V6 package manifest](/docs/api/reference/getPackageOutput).
 
-### Response example
+## Multiple Families
 
-```json
-{
-  "latest": "5.0.4",
-  "static": [
-    "5.0.4",
-    "5.0.3",
-    "5.0.2",
-    "5.0.1",
-    "5.0.0",
-    "4.2.2",
-    "4.2.1",
-    "4.2.0",
-    "4.1.1",
-    "4.1.0",
-    "4.0.1",
-    "4.0.0"
-  ],
-  "latestVariable": "5.0.7",
-  "variable": [
-    "5.0.7",
-    "5.0.6",
-    "5.0.5",
-    "5.0.4",
-    "5.0.3",
-    "5.0.2",
-    "5.0.1",
-    "5.0.0"
-  ]
-}
+[`POST /v1/font-packages`](/docs/api/reference/resolveFontPackages) accepts up to 100 font IDs. Set `includeRegistry` to `true` to include family summaries.
+
+```sh
+curl https://api.fontsource.org/v1/font-packages \
+  -H 'Content-Type: application/json' \
+  -d '{"ids":["cardo","inter"],"includeRegistry":true}'
 ```
 
-### Example
-
-- `GET https://api.fontsource.org/v1/version/abel`
-- `GET https://api.fontsource.org/v1/version/open-sans`
+Read `items` for the resolved packages and check `failedIds` even on a successful response. Match results by ID rather than array position.

@@ -15,6 +15,10 @@ import {
 } from '../features/registry/artifacts.ts';
 import { ErrorResponseSchema } from '../schemas/common.ts';
 
+const artifactParams = PreparedArtifactParamsSchema.extend({
+	id: PreparedArtifactParamsSchema.shape.id.meta({ examples: ['cardo'] }),
+});
+
 const errors = {
 	'304': { description: 'Not modified' },
 	'400': {
@@ -35,10 +39,11 @@ export class GetPreparedArtifactRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getPreparedArtifact',
-		summary:
-			'Get completed standard web assets before or after npm publication',
+		summary: 'Get Web Assets',
+		description:
+			'Returns the stylesheets and WOFF2 files for a completed build, even before publication on npm. Use the URLs in `files` to download the assets. Specify `artifact` to retrieve an earlier build.',
 		request: {
-			params: PreparedArtifactParamsSchema,
+			params: artifactParams,
 			query: z.object({ artifact: PreparedArtifactIdSchema.optional() }),
 		},
 		responses: {
@@ -59,11 +64,18 @@ export class GetPreparedArtifactFileRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['CDN'],
 		operationId: 'getPreparedArtifactFile',
-		summary: 'Get a completed stylesheet',
+		summary: 'Get a Web Stylesheet',
+		description:
+			'Returns a CSS stylesheet from a completed build. Use the stylesheet URL in `files` to request the same build as the web fonts.',
 		request: {
-			params: PreparedArtifactParamsSchema.extend({
-				artifact: PreparedArtifactIdSchema,
-				file: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.css$/),
+			params: artifactParams.extend({
+				artifact: PreparedArtifactIdSchema.describe(
+					'Use the artifact digest from the completed build response',
+				).meta({ examples: ['ARTIFACT_ID'] }),
+				file: z
+					.string()
+					.regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.css$/)
+					.meta({ examples: ['index.css'] }),
 			}),
 		},
 		responses: {
@@ -100,7 +112,9 @@ export class GetPreparedArtifactFontRoute extends GetPreparedArtifactFileRoute {
 		this.schema = {
 			...this.schema,
 			operationId: 'getPreparedArtifactFont',
-			summary: 'Get a completed web font',
+			summary: 'Get a Web Font',
+			description:
+				'Returns a WOFF2 file from a completed build. Use the URL in `files` to select the correct artifact ID and filename.',
 			responses: {
 				...errors,
 				'200': {
@@ -112,7 +126,11 @@ export class GetPreparedArtifactFontRoute extends GetPreparedArtifactFileRoute {
 			},
 			request: {
 				params: this.schema.request.params.extend({
-					file: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.woff2$/),
+					file: z
+						.string()
+						.regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.woff2$/)
+						.describe('Use the WOFF2 filename from the same build')
+						.meta({ examples: ['FONT_FILE.woff2'] }),
 				}),
 			},
 		};

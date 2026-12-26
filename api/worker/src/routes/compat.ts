@@ -1,5 +1,4 @@
 import { PackageVersionSchema } from '@fontsource-utils/registry/published-packages';
-import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
 import { contentJson, OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
@@ -12,6 +11,7 @@ import { resolveVersionTag } from '../features/font-tag.ts';
 import { getPublishedVersions } from '../features/metadata/store.ts';
 import {
 	ErrorResponseSchema,
+	FamilyParamSchema,
 	FileRedirectParamSchema,
 } from '../schemas/common.ts';
 import { notFound } from '../utils/errors.ts';
@@ -27,11 +27,11 @@ export class DownloadFontRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Downloads'],
 		operationId: 'downloadFont',
-		summary: 'Download latest font family',
+		summary: 'Download a Font Family',
 		description:
-			'Serves a zip archive containing the latest available static and variable packages for a font family.',
+			'Returns a ZIP archive of the current font packages. To request a specific archive, specify all the package versions you need. Only the current selection can start a new build. If the response is `202`, wait for the interval in `Retry-After` before repeating the request.',
 		request: {
-			params: RegistryIdParamSchema,
+			params: FamilyParamSchema,
 			query: z.object({
 				static: PackageVersionSchema.optional(),
 				variable: PackageVersionSchema.optional(),
@@ -75,14 +75,12 @@ export class LegacyFontFileRedirectRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Compatibility'],
 		operationId: 'legacyFontFileRedirect',
-		summary: 'Legacy font file redirect',
+		summary: 'Legacy Font File Redirect',
 		description:
 			'Backward-compatible redirect from the old `/v1/fonts/:id/:file` layout ' +
 			'to the public jsDelivr CDN.',
 		request: {
-			params: FileRedirectParamSchema.extend({
-				id: RegistryIdParamSchema.shape.id,
-			}),
+			params: FileRedirectParamSchema,
 		},
 		responses: {
 			'301': {

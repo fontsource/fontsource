@@ -3,62 +3,46 @@ title: Variable Font Axes
 description: Retrieve variable font axes and supported ranges for a Fontsource family.
 ---
 
-# Variable
+# Variable Font Axes
 
-The Variable endpoint allows you get specific axis data for a variable font.
+The Variable endpoint returns the axes supported by a variable font. Use these values to set the range and initial value of each axis control.
 
 ## HTTP Request
 
-- `GET https://api.fontsource.org/v1/variable/{id}`
+- [`GET https://api.fontsource.org/v1/variable/{id}`](/docs/api/reference/getVariableFont)
+- [`GET https://api.fontsource.org/v1/variable`](/docs/api/reference/listVariableFonts)
 
 ## Response
 
-The API response for the Variable endpoint is a JSON object that provides axis data for a variable font.
+For a single font, the response contains the family name and an `axes` object keyed by axis tag. Without an ID, the endpoint returns an object keyed by font ID.
 
 ### Attributes
 
-Returns an object with:
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `min` | string | Minimum value supported by the family |
+| `max` | string | Maximum value supported by the family |
+| `default` | string | Initial value of the axis |
+| `step` | string | Increment between values |
 
-| Attribute | Type                           | Description |
-| --------- | ------------------------------ | ----------- |
-| family    | string                         | Font family |
-| axes      | Record&lt;string, AxesData&gt; | Axis data   |
+Convert these strings to numbers before using them in calculations. See the [Axis Registry](/docs/api/axis-registry) for axis names and descriptions.
 
-<br />
+### Response Example
 
-#### AxesData
-
-| Attribute | Type   | Description   |
-| --------- | ------ | ------------- |
-| default   | number | Default value |
-| min       | number | Minimum value |
-| max       | number | Maximum value |
-| step      | number | Step value    |
-
-### Response example
+The following excerpt from [`/v1/variable/recursive`](https://api.fontsource.org/v1/variable/recursive) shows the `MONO` axis:
 
 ```json
 {
+  "family": "Recursive",
   "axes": {
-    "slnt": {
+    "MONO": {
+      "min": "0",
+      "max": "1",
       "default": "0",
-      "min": "-10",
-      "max": "0",
-      "step": "1"
-    },
-    "wght": {
-      "default": "400",
-      "min": "100",
-      "max": "900",
       "step": "1"
     }
-  },
-  "family": "Inter"
+  }
 }
 ```
 
-### Example
-
-- `GET https://api.fontsource.org/v1/variable/inter`
-- `GET https://api.fontsource.org/v1/variable/roboto-flex`
-- `GET https://api.fontsource.org/v1/variable/wavefont`
+To see which axes and styles are included in a particular package version, check its [manifest](/docs/api/font-id).

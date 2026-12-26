@@ -1,0 +1,55 @@
+---
+title: Font Registry
+description: Read consistent family metadata, inspect original sources and preview completed web builds.
+---
+
+# Font Registry
+
+Use the registry for source metadata and previews. A family can appear here before a package is published. To reproduce an npm installation, use the [published manifest](/docs/api/font-id) instead.
+
+## Registry Revisions
+
+Read [the current revision](https://api.fontsource.org/v1/registry/revision) once and pass its `revision` value to each registry operation that accepts it. Otherwise the current snapshot can change between requests.
+
+```sh
+base=https://api.fontsource.org/v1/registry
+revision=$(curl -fsS "$base/revision" | jq -r .revision)
+curl -fsS "$base/families/cardo?revision=$revision"
+curl -fsS "$base/taxonomy?revision=$revision"
+```
+
+Use the family list for discovery and taxonomy for classification and tag labels. Family detail includes licensing, provenance and source files. For symbol families, follow `symbols.catalogUrl` when present.
+
+Use languages for linguistic coverage, subsets for Unicode ranges and axes for variable font definitions. These describe the registry, not the files in a specific package.
+
+## Source Files
+
+Match `previewSource` to a `sha256` in `sources` to find the default preview. Resolve relative URLs against `https://api.fontsource.org`.
+
+- `previewUrl` points to a full-coverage WOFF2 preview.
+- `downloadUrl` retrieves the original TTF or OTF.
+- `capabilitiesUrl` describes that source's coverage and OpenType features. Pass the same `revision` when reading capabilities.
+
+## Web Previews
+
+Request `/v1/registry/families/{id}/artifacts/{kind}` with `static` or `variable`. Follow each `files` item's `url` for the stylesheet or WOFF2 file. These URLs include the build's artifact ID.
+
+To reopen the same build, pass its ID as `?artifact=` on the build lookup. This ID selects a completed build independently of the registry revision and npm version.
+
+## API Reference
+
+- [`GET /v1/registry/revision`](/docs/api/reference/getRegistryRevision)
+- [`GET /v1/registry/taxonomy`](/docs/api/reference/getRegistryTaxonomy)
+- [`GET /v1/registry/families`](/docs/api/reference/listRegistryFamilies)
+- [`GET /v1/registry/families/{id}`](/docs/api/reference/getRegistryFamily)
+- [`GET /v1/registry/families/{id}/artifacts/{kind}`](/docs/api/reference/getPreparedArtifact)
+- [`GET /v1/registry/families/{id}/artifacts/{kind}/{artifact}/{file}`](/docs/api/reference/getPreparedArtifactFile)
+- [`GET /v1/registry/families/{id}/artifacts/{kind}/{artifact}/files/{file}`](/docs/api/reference/getPreparedArtifactFont)
+- [`GET /v1/registry/families/{id}/symbols`](/docs/api/reference/getRegistryFamilySymbols)
+- [`GET /v1/registry/languages`](/docs/api/reference/listRegistryLanguages)
+- [`GET /v1/registry/subsets`](/docs/api/reference/listRegistrySubsets)
+- [`GET /v1/registry/subsets/{id}`](/docs/api/reference/getRegistrySubset)
+- [`GET /v1/registry/axes`](/docs/api/reference/listRegistryAxes)
+- [`GET /v1/registry/sources/{sha256}`](/docs/api/reference/getRegistrySource)
+- [`GET /v1/registry/sources/{sha256}/preview/{file}`](/docs/api/reference/getRegistrySourcePreview)
+- [`GET /v1/registry/sources/{sha256}/capabilities`](/docs/api/reference/getRegistrySourceCapabilities)

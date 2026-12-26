@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { Skeleton } from '@/components/Skeleton';
 import { SearchField } from '@/design-system/controls/SearchField';
 import { Feedback } from '@/design-system/patterns/Feedback';
+import { MethodBadge } from './MethodBadge';
 import classes from './SearchDialog.module.css';
 
 interface SearchResult {
@@ -13,6 +14,7 @@ interface SearchResult {
 	type: 'page' | 'heading' | 'text';
 	content: string;
 	breadcrumbs?: string[];
+	method?: string;
 }
 
 interface SearchDialogProps {
@@ -254,6 +256,7 @@ export function SearchDialogView({
 									onClick={onClose}
 								>
 									<span className={classes.breadcrumbs}>
+										{result.method && <MethodBadge method={result.method} />}
 										{result.breadcrumbs?.join(' / ') ?? result.type}
 									</span>
 									<span className={classes.content}>

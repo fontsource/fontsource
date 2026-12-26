@@ -56,7 +56,9 @@ const getContent = (path: string) => {
 };
 
 const editUrl = (path: string) =>
-	`https://github.com/fontsource/fontsource/edit/main/website/docs/${path}`;
+	path.startsWith('api/reference/')
+		? 'https://github.com/fontsource/fontsource/tree/main/api/worker/src/routes'
+		: `https://github.com/fontsource/fontsource/edit/main/website/docs/${path}`;
 
 export const loader = async ({ params }: LoaderFunctionArgs) => {
 	const route = params['*']?.replace(/\/$/, '');
@@ -95,6 +97,9 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 	}
 
 	const { toc } = await getContent(page.path).load();
+	// Fumadocs renders these headings after MDX extracts the table of contents.
+	const isOperation =
+		page.path.startsWith('api/reference/') && !page.path.endsWith('/index.mdx');
 
 	return data<LoaderData>(
 		{
@@ -105,7 +110,13 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 				title: page.data.title,
 				description: page.data.description,
 			},
-			toc,
+			toc: isOperation
+				? [
+						...toc,
+						{ title: 'Response Body', url: '#response-body', depth: 2 },
+						{ title: 'Examples', url: '#examples', depth: 2 },
+					]
+				: toc,
 			pager: getPager(source.pageTree, page.url),
 			breadcrumbs: getBreadcrumbs(source.pageTree, page.url),
 		},

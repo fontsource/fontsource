@@ -99,6 +99,12 @@
 	color: light-dark(#69748a, #aeb7cd);
 }
 
+.page:has([data-method]) {
+	justify-content: flex-start;
+	padding: 6px 8px;
+	font-size: 0.84375rem;
+}
+
 .page {
 	display: flex;
 	align-items: center;
