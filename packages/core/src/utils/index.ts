@@ -1,5 +1,5 @@
 export { resolveFontFaces } from './faces';
-export { generateStaticFilename, generateVariableFilename } from './filename';
+export { generateFontFilename } from './filename';
 export {
 	extractStyleValue,
 	findClosestWeight,

@@ -1,35 +1,20 @@
-import type {
-	FontFileFormat,
-	FontStyle,
-	VariableAxisKey,
-	WebFontFormat,
-} from '../types';
+import type { FontFileFormat, FontStyle, VariableAxisKey } from '../types';
 import { formatStyle } from './style';
 
-export const generateStaticFilename = (
+/** Name a published asset by its requested variant, not its CSS descriptor. */
+export const generateFontFilename = (
 	familyId: string,
 	subset: string,
-	weight: number,
-	style: FontStyle,
+	weightOrAxis: number | VariableAxisKey,
+	variantStyle: FontStyle,
 	sliceIndex: number,
 	format: FontFileFormat,
 ): string => {
-	const filenameStyle = formatStyle(style);
+	const variant =
+		typeof weightOrAxis === 'number'
+			? weightOrAxis
+			: weightOrAxis.toLowerCase();
 	const sliceSuffix = sliceIndex > 0 ? `-${sliceIndex}` : '';
 
-	return `${familyId}-${subset}-${weight}-${filenameStyle}${sliceSuffix}.${format}`;
-};
-
-export const generateVariableFilename = (
-	familyId: string,
-	subset: string,
-	axisKey: VariableAxisKey,
-	style: FontStyle,
-	sliceIndex: number,
-	format: WebFontFormat,
-): string => {
-	const filenameStyle = formatStyle(style);
-	const sliceSuffix = sliceIndex > 0 ? `-${sliceIndex}` : '';
-
-	return `${familyId}-${subset}-${axisKey.toLowerCase()}-${filenameStyle}${sliceSuffix}.${format}`;
+	return `${familyId}-${subset}-${variant}-${formatStyle(variantStyle)}${sliceSuffix}.${format}`;
 };
