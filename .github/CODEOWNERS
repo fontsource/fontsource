@@ -1,0 +1,10 @@
+/.github/ @ayuhito
+/mise.toml @ayuhito
+/package.json @ayuhito
+/pnpm-lock.yaml @ayuhito
+/pnpm-workspace.yaml @ayuhito
+/.node-version @ayuhito
+/packages/*/package.json @ayuhito
+/packages/publish/ @ayuhito
+/packages/registry/scripts/ @ayuhito
+/api/container/Dockerfile @ayuhito
