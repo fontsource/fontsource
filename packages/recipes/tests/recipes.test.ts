@@ -182,13 +182,12 @@ it('refuses to adopt ambiguous, unsafe or different sources and incomplete notic
 		}),
 	);
 	await expect(run()).rejects.toThrow(/Nested license/);
-	release(
-		zipSync({
-			...entries,
-			'release/NOTICE': Buffer.from('Additional credits'),
-		}),
-	);
-	await expect(run()).rejects.toThrow(/Additional license notice/);
+	for (const path of ['release/NOTICE', 'COPYRIGHT']) {
+		release(zipSync({ ...entries, [path]: Buffer.from('Additional credits') }));
+		await expect(run()).rejects.toThrow(/Additional license notice/);
+	}
+	release(zipSync({ ...entries, 'release/./NOTICE': license }));
+	await expect(run()).rejects.toThrow(/Unsafe/);
 	release(
 		zipSync({
 			...entries,

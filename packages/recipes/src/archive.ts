@@ -57,6 +57,7 @@ export function unpack(
 	selected: Set<string>,
 ) {
 	const seen = new Set<string>();
+	const licenses: string[] = [];
 	const notices = new Set<string>();
 	let total = 0;
 	const sizes = new Map<string, number>();
@@ -70,7 +71,7 @@ export function unpack(
 				/[\\:\p{Cc}]/u.test(name) ||
 				name.startsWith('/') ||
 				name.includes('//') ||
-				name.split('/').includes('..') ||
+				name.split('/').some((part) => part === '.' || part === '..') ||
 				attrs >>> 28 === 10
 			) {
 				throw new Error(
@@ -79,15 +80,19 @@ export function unpack(
 			}
 			seen.add(name);
 			const filename = posix.basename(name);
-			if (
-				(filename === license && name.split('/').length > 2) ||
-				(filename !== license &&
-					/^(ofl|licen[cs]e|copyright|notice)([._ -]|$)/i.test(filename))
-			) {
-				notices.add(posix.dirname(name));
-			}
-			if (filename !== license && !selected.has(filename)) {
-				return false;
+			// The Google Fonts template may wrap its bundle in <repository>-<tag>/.
+			if (filename === license && name.split('/').length <= 2) {
+				licenses.push(name);
+			} else {
+				if (
+					filename === license ||
+					/^(ofl|licen[cs]e|copyright|notice)([._ -]|$)/i.test(filename)
+				) {
+					notices.add(posix.dirname(name));
+				}
+				if (!selected.has(filename)) {
+					return false;
+				}
 			}
 			total += Math.max(size, originalSize);
 			if (total > 256 * 1024 * 1024) {
@@ -97,16 +102,12 @@ export function unpack(
 			return false;
 		},
 	});
-	// The Google Fonts project template wraps the bundle in <repository>-<tag>/.
-	const licenses = [...sizes.keys()].filter(
-		(name) => posix.basename(name) === license && name.split('/').length <= 2,
-	);
 	if (licenses.length !== 1) {
 		throw new Error(`Expected one ${license} in the release bundle`);
 	}
 	const root = licenses[0].slice(0, -license.length);
 	const parent = posix.dirname(licenses[0]);
-	if (notices.has(parent)) {
+	if (notices.has('.') || notices.has(parent)) {
 		throw new Error(
 			'Additional license notice in release bundle; review manually',
 		);
