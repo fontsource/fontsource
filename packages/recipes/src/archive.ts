@@ -66,12 +66,13 @@ export function unpack(
 			if (seen.size >= 10000) {
 				throw new Error('Too many ZIP entries');
 			}
+			const parts = name.split('/');
 			if (
 				seen.has(name) ||
 				/[\\:\p{Cc}]/u.test(name) ||
 				name.startsWith('/') ||
 				name.includes('//') ||
-				name.split('/').some((part) => part === '.' || part === '..') ||
+				parts.some((part) => part === '.' || part === '..') ||
 				attrs >>> 28 === 10
 			) {
 				throw new Error(
@@ -81,18 +82,17 @@ export function unpack(
 			seen.add(name);
 			const filename = posix.basename(name);
 			// The Google Fonts template may wrap its bundle in <repository>-<tag>/.
-			if (filename === license && name.split('/').length <= 2) {
+			const bundledLicense = filename === license && parts.length <= 2;
+			if (bundledLicense) {
 				licenses.push(name);
-			} else {
-				if (
-					filename === license ||
-					/^(ofl|licen[cs]e|copyright|notice)([._ -]|$)/i.test(filename)
-				) {
-					notices.add(posix.dirname(name));
-				}
-				if (!selected.has(filename)) {
-					return false;
-				}
+			} else if (
+				filename === license ||
+				/^(ofl|licen[cs]e|copyright|notice)([._ -]|$)/i.test(filename)
+			) {
+				notices.add(posix.dirname(name));
+			}
+			if (!bundledLicense && !selected.has(filename)) {
+				return false;
 			}
 			total += Math.max(size, originalSize);
 			if (total > 256 * 1024 * 1024) {
@@ -105,8 +105,9 @@ export function unpack(
 	if (licenses.length !== 1) {
 		throw new Error(`Expected one ${license} in the release bundle`);
 	}
-	const root = licenses[0].slice(0, -license.length);
-	const parent = posix.dirname(licenses[0]);
+	const [licensePath] = licenses;
+	const root = licensePath.slice(0, -license.length);
+	const parent = posix.dirname(licensePath);
 	if (notices.has('.') || notices.has(parent)) {
 		throw new Error(
 			'Additional license notice in release bundle; review manually',
@@ -134,7 +135,7 @@ export function unpack(
 		}
 		fonts.set(filename, data);
 	}
-	const licenseText = files.get(licenses[0]);
+	const licenseText = files.get(licensePath);
 	if (!licenseText) {
 		throw new Error(`Missing ${license}`);
 	}

@@ -2,7 +2,6 @@ import { posix } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { sha256 as digest } from '@fontsource-utils/formats/content';
-import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { z } from 'zod';
 
 import { lockSchema, type Recipe, type ReleaseLock } from './recipe.ts';
@@ -67,6 +66,14 @@ export async function resolveRelease(
 	if (pinned && tag !== pinned) {
 		throw new Error(`Expected tag ${pinned}, got ${tag}`);
 	}
+	// Tags need not be semver. Order different releases by publication time.
+	if (
+		previous &&
+		tag !== previous.tag &&
+		Date.parse(published) <= Date.parse(previous.published)
+	) {
+		throw new Error(`Refusing an older or simultaneous release: ${tag}`);
+	}
 	const matches = assets.filter(
 		({ name }) =>
 			lockSchema.shape.asset.safeParse(name).success &&
@@ -87,7 +94,9 @@ export async function resolveRelease(
 		`${api}/commits/${encodeURIComponent(`refs/tags/${tag}`)}`,
 		'application/vnd.github.sha',
 	);
-	const revision = RevisionSchema.parse((await commit.text()).trim());
+	const revision = lockSchema.shape.revision.parse(
+		(await commit.text()).trim(),
+	);
 	const url = `https://github.com/${repository}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(zip.name)}`;
 	const bytes = await download(url, zip.size);
 	const sha256 = digest(bytes);
@@ -97,7 +106,7 @@ export async function resolveRelease(
 	) {
 		throw new Error('Release ZIP integrity mismatch');
 	}
-	const lock = {
+	const release = {
 		repository,
 		tag,
 		published,
@@ -106,21 +115,17 @@ export async function resolveRelease(
 		sha256,
 	};
 	if (
-		previous &&
-		!isDeepStrictEqual(previous, { ...lock, originals: previous.originals })
+		previous?.tag === tag &&
+		!isDeepStrictEqual(previous, { ...release, originals: previous.originals })
 	) {
 		throw new Error(
 			`Locked release ${repository}@${tag} changed; check the tag and ZIP before proceeding`,
 		);
 	}
-	return { bytes, lock };
+	return { bytes, release };
 }
 
-export function noticeUrl(
-	repository: string,
-	revision: string,
-	license: string,
-) {
+export function noticeUrl({ repository, license }: Recipe, revision: string) {
 	return `https://raw.githubusercontent.com/${repository}/${revision}/${license}`;
 }
 

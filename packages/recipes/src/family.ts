@@ -3,6 +3,7 @@ import { basename, join, posix } from 'node:path';
 
 import { sha256 as digest } from '@fontsource-utils/formats/content';
 import { sourceFamilySchema } from '@fontsource-utils/formats/family';
+import type { z } from 'zod';
 
 import { normalizeNotice, type unpack } from './archive.ts';
 import { noticeUrl } from './github.ts';
@@ -10,24 +11,20 @@ import type { Recipe } from './recipe.ts';
 
 export async function readFamily(
 	source: string,
-	{ repository, license }: Recipe,
+	recipe: Recipe,
 	accepted: string,
 ) {
-	const data: unknown = JSON.parse(
+	// Validate the submission but retain its original field order and optional fields.
+	const data: z.input<typeof sourceFamilySchema> = JSON.parse(
 		await readFile(join(source, 'metadata.json'), 'utf8'),
 	);
-	const {
-		id,
-		project,
-		sourceFiles,
-		license: current,
-	} = sourceFamilySchema.parse(data);
+	const { id, project, sourceFiles, license } = sourceFamilySchema.parse(data);
 	if (
 		id !== basename(source) ||
-		project?.repository !== `https://github.com/${repository}` ||
+		project?.repository !== `https://github.com/${recipe.repository}` ||
 		project.revision !== accepted ||
-		current.id !== 'OFL-1.1' ||
-		current.url !== noticeUrl(repository, accepted, license)
+		license.id !== 'OFL-1.1' ||
+		license.url !== noticeUrl(recipe, accepted)
 	) {
 		throw new Error(
 			`${source}: expected the accepted project revision and pinned OFL URL`,
@@ -40,13 +37,17 @@ export async function readFamily(
 		}
 		originals[path] = digest(await readFile(join(source, path)));
 	}
-	return { id, source, originals };
+	return { id, source, data, originals };
 }
 
+export type AcceptedFamily = Awaited<ReturnType<typeof readFamily>>;
+
 export async function stageFamily(
-	{ source, originals }: Awaited<ReturnType<typeof readFamily>>,
+	{ source, data, originals }: AcceptedFamily,
 	destination: string,
 	{ fonts, notice }: ReturnType<typeof unpack>,
+	revision: string,
+	url: string,
 ) {
 	// A curated submission can carry notices absent from the release ZIP.
 	const existing = await readFile(join(source, 'license.txt'), 'utf8');
@@ -67,14 +68,33 @@ export async function stageFamily(
 			return true;
 		},
 	});
-	for (const path of Object.keys(originals)) {
+	const changed: string[] = [];
+	const updating = data.project?.revision !== revision;
+	const checksums: Record<string, string> = {};
+	for (const [path, accepted] of Object.entries(originals)) {
 		const font = fonts.get(posix.basename(path));
 		if (!font) {
 			throw new Error(`${source}: missing ${path}`);
 		}
-		if (digest(font) !== originals[path]) {
-			throw new Error(`${source}: ${path} differs at the accepted revision`);
+		checksums[path] = digest(font);
+		if (checksums[path] !== accepted) {
+			if (!updating) {
+				throw new Error(`${source}: ${path} differs at the accepted revision`);
+			}
+			changed.push(path);
 		}
 		await writeFile(join(destination, path), font);
 	}
+	if (updating) {
+		const metadata = {
+			...data,
+			project: { ...data.project, revision },
+			license: { ...data.license, url },
+		};
+		await writeFile(
+			join(destination, 'metadata.json'),
+			`${JSON.stringify(metadata, null, '\t')}\n`,
+		);
+	}
+	return { changed, checksums };
 }
