@@ -3,6 +3,7 @@
 	"compilerOptions": {
 		"module": "preserve",
 		"lib": ["es2022"],
+		"customConditions": ["workerd"],
 		"types": ["@cloudflare/vitest-plugin", "vite/client"]
 	},
 	"include": [

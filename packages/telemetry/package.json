@@ -1,0 +1,20 @@
+{
+	"name": "@fontsource-utils/telemetry",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./posthog": "./src/posthog.ts",
+		"./logger": {
+			"workerd": "./src/worker.ts",
+			"default": "./src/node.ts"
+		}
+	},
+	"dependencies": {
+		"@logtape/logtape": "2.4.3",
+		"posthog-node": "6.10.0"
+	},
+	"scripts": {
+		"test": "node --test tests/*.test.ts"
+	}
+}

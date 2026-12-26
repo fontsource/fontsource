@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 
 import { getBinaryKey, getDownloadKey } from '../../../../shared/storage.ts';
 import { CACHE_POLICIES, CONTENT_TYPES } from '../../constants.ts';
@@ -8,7 +9,7 @@ import {
 } from '../../container/client.ts';
 import type { AppEnv } from '../../env.ts';
 import { respondWithObject } from '../../utils/cache.ts';
-import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
+import { badRequest, notFound } from '../../utils/errors.ts';
 import { isPinnedVersion, parseFontTag } from '../font-tag.ts';
 import { getPublishedPackages } from '../metadata/store.ts';
 import { requireAsset } from './assets.ts';
@@ -104,9 +105,9 @@ export const getDownloadAsset = async (
 
 	const built = await readDownload();
 	if (!built) {
-		throw badGateway(
-			`Bad Gateway. Artifact build completed without persisting "${downloadKey}".`,
-		);
+		throw new HTTPException(502, {
+			message: `Bad Gateway. Artifact build completed without persisting "${downloadKey}".`,
+		});
 	}
 
 	return respond(built);

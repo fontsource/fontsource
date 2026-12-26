@@ -1,3 +1,4 @@
+import { workerObservability } from '@fontsource-utils/telemetry';
 import {
 	bindings,
 	defineConfig,
@@ -21,19 +22,12 @@ export default defineConfig({
 		compatibilityDate: '2026-05-10',
 		compatibilityFlags: ['nodejs_compat'],
 		entrypoint: 'worker/src/index.ts',
+		observability: workerObservability,
 		placement: {
 			mode: 'smart',
 		},
 		cache: {
 			enabled: true,
-		},
-		observability: {
-			enabled: true,
-			headSamplingRate: 1,
-			logs: {
-				enabled: true,
-				invocationLogs: false,
-			},
 		},
 		triggers: [
 			triggers.scheduled({

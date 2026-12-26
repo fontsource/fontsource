@@ -196,11 +196,9 @@ export const seedStatsPackages = async (
 	await env.STATS.batch(statements);
 };
 
-export const getStatsPackageNamesToRefresh = async (
-	env: Env,
-): Promise<string[]> => {
+export const getStatsRefreshPlan = async (env: Env) => {
 	const packages = await env.STATS.prepare(
-		`SELECT package_name
+		`SELECT package_name, last_error IS NOT NULL AS failed
 		FROM stats_packages
 		WHERE active = 1 AND (
 			last_success_at IS NULL OR NOT EXISTS (
@@ -209,9 +207,11 @@ export const getStatsPackageNamesToRefresh = async (
 			)
 		)
 		ORDER BY package_name`,
-	).all<{ package_name: string }>();
-
-	return packages.results.map(({ package_name }) => package_name);
+	).all<{ package_name: string; failed: number }>();
+	return {
+		packageNames: packages.results.map(({ package_name }) => package_name),
+		previousFailures: packages.results.filter((row) => row.failed).length,
+	};
 };
 
 export const getStatsPackage = (

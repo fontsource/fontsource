@@ -1,5 +1,7 @@
 import { AwsClient } from 'aws4fetch';
 
+import { UploadError } from '../../shared/build.ts';
+
 const requireEnv = (key: string): string => {
 	const value = process.env[key];
 	if (!value) {
@@ -60,10 +62,9 @@ export const putObject = async (
 
 	if (!response.ok) {
 		const text = await response.text();
-		throw new Error(
+		throw new UploadError(
+			response.status,
 			`Failed to upload ${key}: ${response.status} ${text || response.statusText}`,
 		);
 	}
-
-	console.log(`[r2] PUT ${key} (${body.byteLength} bytes)`);
 };

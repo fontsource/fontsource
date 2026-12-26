@@ -30,14 +30,13 @@
 		"hono": "^5.0.3",
 		"limit-concur": "^4.0.0",
 		"modern-tar": "0.8.7",
-		"pino": "10.4.0",
-		"pino-std-serializers": "7.1.0",
 		"takumi-js": "2.23.2",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
+		"@fontsource-utils/telemetry": "workspace:*",
 		"@cloudflare/vite-plugin": "catalog:",
 		"@cloudflare/vitest-plugin": "^1.12.1",
 		"@hey-api/openapi-ts": "0.99.0",

@@ -50,3 +50,12 @@ export const getBuildKey = (request: BuildVersionRequest): string =>
 				? `build:${request.id}@${request.staticVersion}${request.variableVersion && request.variableVersion !== request.staticVersion ? `+vf@${request.variableVersion}` : ''}:download`
 				: `build:${request.id}:vf@${request.variableVersion}:download`
 			: `build:${request.tag.id}@${request.tag.version}:${request.mode}`;
+
+export class UploadError extends Error {
+	readonly status: number;
+	constructor(status: number, message: string) {
+		super(message);
+		this.status = status;
+		this.name = 'UploadError';
+	}
+}

@@ -72,14 +72,6 @@ const fetchJson = async (
 
 		const delayMs =
 			retryAfterMs(response.headers.get('Retry-After')) ?? retryDelay;
-		console.warn({
-			event: 'stats_upstream_retry',
-			provider: 'npm',
-			status: response.status,
-			attempt: attempt + 1,
-			delayMs,
-			url,
-		});
 		await scheduler.wait(delayMs);
 	}
 };

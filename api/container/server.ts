@@ -1,10 +1,14 @@
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
-import { type BuildVersionRequest, getBuildKey } from '../shared/build.ts';
-import { logger } from '../shared/logger.ts';
+import {
+	type BuildVersionRequest,
+	getBuildKey,
+	UploadError,
+} from '../shared/build.ts';
 import { UpstreamNotFoundError } from '../shared/upstream.ts';
 
 const PORT = 3000;
@@ -32,6 +36,7 @@ export const createContainerApp = (
 	app.get('/health', (c) => c.json({ status: 200 }));
 
 	app.post('/build-version', async (c) => {
+		const startedAt = Date.now();
 		let payload: BuildVersionRequest | undefined;
 
 		try {
@@ -48,22 +53,21 @@ export const createContainerApp = (
 			}
 
 			const buildKey = getBuildKey(payload);
-			const startedAt = Date.now();
-			console.log(`[container] starting ${payload.mode} build ${buildKey}`);
 			const artifactCount = await buildArtifacts(payload);
-			const durationMs = Date.now() - startedAt;
 
-			console.log(
-				`[container] finished ${payload.mode} build ${buildKey} - ${artifactCount} artifacts in ${durationMs}ms`,
-			);
+			logger.info('Artifacts ready', {
+				operation: 'artifact.build',
+				buildKey,
+				artifactCount,
+				durationMs: Date.now() - startedAt,
+			});
 
 			return c.json({ state: 'ready', buildKey });
 		} catch (error) {
-			logger.error(
-				{ err: error, buildKey: payload ? getBuildKey(payload) : undefined },
-				'[container] build failed',
-			);
-
+			// The Worker owns failure reporting, including failures before the container starts.
+			if (error instanceof UploadError) {
+				c.header('X-Upload-Status', String(error.status));
+			}
 			return c.json(
 				{
 					state: 'failed',
@@ -76,10 +80,6 @@ export const createContainerApp = (
 	});
 
 	app.notFound((c) => {
-		const url = new URL(c.req.url);
-		console.warn(
-			`[container] unmatched request ${c.req.method} ${url.pathname}${url.search}`,
-		);
 		return c.json({ status: 404, error: 'Not Found.' }, 404);
 	});
 
@@ -87,7 +87,5 @@ export const createContainerApp = (
 };
 
 if (import.meta.main) {
-	serve({ fetch: createContainerApp().fetch, port: PORT }, () => {
-		console.log(`[container] listening on port ${PORT}`);
-	});
+	serve({ fetch: createContainerApp().fetch, port: PORT });
 }

@@ -1,4 +1,5 @@
-import { logger } from '../../../../../shared/logger.ts';
+import { logger } from '@fontsource-utils/telemetry/logger';
+
 import { readPublication } from '../store.ts';
 import {
 	fetchJsDelivrDownloads,
@@ -11,7 +12,7 @@ import {
 import {
 	commitStatsPackage,
 	getStatsPackage,
-	getStatsPackageNamesToRefresh,
+	getStatsRefreshPlan,
 	markStatsPackageInactive,
 	prepareStatsBackfill,
 	recordStatsFailure,
@@ -138,7 +139,7 @@ const processStatsPackage = async (
 export const scheduleStatsRefresh = async (env: Env): Promise<void> => {
 	const { packages } = await readPublication(env);
 	await seedStatsPackages(env, packages);
-	const packageNames = await getStatsPackageNamesToRefresh(env);
+	const { packageNames, previousFailures } = await getStatsRefreshPlan(env);
 
 	for (let index = 0; index < packageNames.length; index += QUEUE_BATCH_SIZE) {
 		await env.STATS_QUEUE.sendBatch(
@@ -149,6 +150,11 @@ export const scheduleStatsRefresh = async (env: Env): Promise<void> => {
 				})),
 		);
 	}
+	logger[previousFailures ? 'warn' : 'info']('Scheduled stats refresh', {
+		operation: 'stats.schedule',
+		packagesQueued: packageNames.length,
+		previousFailures,
+	});
 };
 
 const isStatsQueueMessage = (value: unknown): value is StatsQueueMessage =>
@@ -163,7 +169,10 @@ export const consumeStatsQueue = async (
 ): Promise<void> => {
 	for (const message of batch.messages) {
 		if (!isStatsQueueMessage(message.body)) {
-			logger.error('Discarding invalid stats queue message');
+			logger.error(new TypeError('Invalid stats message'), {
+				operation: 'stats.consume',
+				reason: 'invalid-message',
+			});
 			message.ack();
 			continue;
 		}
