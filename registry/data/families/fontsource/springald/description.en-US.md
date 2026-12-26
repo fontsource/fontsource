@@ -1,0 +1,1 @@
+Springald adapts the humanist forms of Cabin to the spacing of Trebuchet MS. Its designers matched the character widths and line height to help existing pages keep their line breaks when the typeface changes.

@@ -1,0 +1,1016 @@
+{
+	"classifications": [
+		"display",
+		"serif"
+	],
+	"designer": "The Instrument Serif Project Authors and the Nin Project Authors",
+	"family": "Nin",
+	"languages": [
+		"aa_Latn",
+		"ace_Latn",
+		"acf_Latn",
+		"af_Latn",
+		"aii_Latn",
+		"ain_Latn",
+		"ala_Latn",
+		"aln_Latn",
+		"amc_Latn",
+		"ame_Latn",
+		"ami_Latn",
+		"amr_Latn",
+		"an_Latn",
+		"anw_Latn",
+		"aoz_Latn",
+		"arn_Latn",
+		"arp_Latn",
+		"art_Latn",
+		"asa_Latn",
+		"awo_Latn",
+		"ay_Latn",
+		"ban_Latn",
+		"bbc_Latn",
+		"bbp_Latn",
+		"bcq_Latn",
+		"bej_Latn",
+		"bem_Latn",
+		"bew_Latn",
+		"bez_Latn",
+		"bi_Latn",
+		"bik_Latn",
+		"bjn_Latn",
+		"bng_Latn",
+		"bnm_Latn",
+		"brx_Latn",
+		"bsj_Latn",
+		"bto_Latn",
+		"bus_Latn",
+		"byn_Latn",
+		"ca_Latn",
+		"cab_Latn",
+		"cbi_Latn",
+		"cbk_Latn",
+		"cbr_Latn",
+		"cbu_Latn",
+		"ceb_Latn",
+		"cfa_Latn",
+		"cgg_Latn",
+		"ch_Latn",
+		"chj_Latn",
+		"chk_Latn",
+		"cjk_Latn",
+		"cnh_Latn",
+		"cni_Latn",
+		"co_Latn",
+		"cof_Latn",
+		"con_Latn",
+		"cot_Latn",
+		"cpu_Latn",
+		"cri_Latn",
+		"crs_Latn",
+		"ctd_Latn",
+		"cwe_Latn",
+		"cyo_Latn",
+		"da_Latn",
+		"dav_Latn",
+		"de_Latn",
+		"dri_Latn",
+		"dtp_Latn",
+		"dug_Latn",
+		"duu_Latn",
+		"dwr_Latn",
+		"en_Latn",
+		"es_Latn",
+		"ese_Latn",
+		"eu_Latn",
+		"ext_Latn",
+		"fbl_Latn",
+		"fil_Latn",
+		"fj_Latn",
+		"fkv_Latn",
+		"flr_Latn",
+		"fo_Latn",
+		"fr-gallo_Latn",
+		"fro_Latn",
+		"frp_Latn",
+		"frr_Latn",
+		"fur_Latn",
+		"fy_Latn",
+		"ga_Latn",
+		"gah_Latn",
+		"gcf_Latn",
+		"gcr_Latn",
+		"gd_Latn",
+		"gil_Latn",
+		"giw_Latn",
+		"gl_Latn",
+		"gmh_Latn",
+		"gmv_Latn",
+		"gof_Latn",
+		"gsw_Latn",
+		"guc_Latn",
+		"guz_Latn",
+		"gv_Latn",
+		"gwd_Latn",
+		"gyi_Latn",
+		"gyr_Latn",
+		"har_Latn",
+		"hdy_Latn",
+		"hea_Latn",
+		"hil_Latn",
+		"hlt_Latn",
+		"hmn_Latn",
+		"hms_Latn",
+		"hni_Latn",
+		"hnj_Latn",
+		"hns_Latn",
+		"hop_Latn",
+		"ht_Latn",
+		"hus_Latn",
+		"hy_Armn",
+		"hyw_Armn",
+		"ia_Latn",
+		"id_Latn",
+		"ie_Latn",
+		"ilo_Latn",
+		"io_Latn",
+		"irk_Latn",
+		"is_Latn",
+		"it_Latn",
+		"izr_Latn",
+		"jam_Latn",
+		"jbo_Latn",
+		"jmc_Latn",
+		"jv_Latn",
+		"kad_Latn",
+		"kck_Latn",
+		"kdc_Latn",
+		"kde_Latn",
+		"kea_Latn",
+		"kek_Latn",
+		"kg_Latn",
+		"kha_Latn",
+		"kj_Latn",
+		"kl_Latn",
+		"kln_Latn",
+		"kmb_Latn",
+		"koo_Latn",
+		"kqn_Latn",
+		"ksb_Latn",
+		"ktu_Latn",
+		"kw_Latn",
+		"la_Latn",
+		"lad_Latn",
+		"lb_Latn",
+		"lfn_Latn",
+		"lij_Latn",
+		"lln_Latn",
+		"lmo_Latn",
+		"lot_Latn",
+		"lua_Latn",
+		"lue_Latn",
+		"lun_Latn",
+		"luo_Latn",
+		"luy_Latn",
+		"lwo_Latn",
+		"mcf_Latn",
+		"mer_Latn",
+		"mfe_Latn",
+		"mgh_Latn",
+		"min_Latn",
+		"miq_Latn",
+		"moe_Latn",
+		"moh_Latn",
+		"mrw_Latn",
+		"mto_Latn",
+		"mui_Latn",
+		"mxc_Latn",
+		"mxi_Latn",
+		"myx_Latn",
+		"mzi_Latn",
+		"mzk_Latn",
+		"nap_Latn",
+		"nat_Latn",
+		"nb_Latn",
+		"nba_Latn",
+		"nd_Latn",
+		"ndc_Latn",
+		"ndj_Latn",
+		"ng_Latn",
+		"ngl_Latn",
+		"ngp_Latn",
+		"njo_Latn",
+		"nl_Latn",
+		"nn_Latn",
+		"nnq_Latn",
+		"no_Latn",
+		"not_Latn",
+		"nov_Latn",
+		"nr_Latn",
+		"nrb_Latn",
+		"nrf_Latn",
+		"nui_Latn",
+		"nup_Latn",
+		"nyn_Latn",
+		"nyo_Latn",
+		"oc_Latn",
+		"ogc_Latn",
+		"oki_Latn",
+		"om_Latn",
+		"orh_Latn",
+		"ote_Latn",
+		"otn_Latn",
+		"owl_Latn",
+		"pam_Latn",
+		"pap_Latn",
+		"pck_Latn",
+		"pis_Latn",
+		"piu_Latn",
+		"pko_Latn",
+		"pms_Latn",
+		"pon_Latn",
+		"pov_Latn",
+		"poy_Latn",
+		"ppl_Latn",
+		"pro_Latn",
+		"prq_Latn",
+		"pt_Latn",
+		"puu_Latn",
+		"quc_Latn",
+		"qud_Latn",
+		"qug_Latn",
+		"quh_Latn",
+		"quy_Latn",
+		"quz_Latn",
+		"qva_Latn",
+		"qvc_Latn",
+		"qvh_Latn",
+		"qvm_Latn",
+		"qvn_Latn",
+		"qwh_Latn",
+		"qxn_Latn",
+		"qxu_Latn",
+		"ray_Latn",
+		"rej_Latn",
+		"rel_Latn",
+		"res_Latn",
+		"rgn_Latn",
+		"rhg_Latn",
+		"rm_Latn",
+		"rn_Latn",
+		"rng_Latn",
+		"rof_Latn",
+		"ruf_Latn",
+		"rw_Latn",
+		"rwk_Latn",
+		"saq_Latn",
+		"sas_Latn",
+		"sbp_Latn",
+		"sc_Latn",
+		"sco_Latn",
+		"sdc_Latn",
+		"seh_Latn",
+		"sei_Latn",
+		"sey_Latn",
+		"sg_Latn",
+		"sga_Latn",
+		"shk_Latn",
+		"shp_Latn",
+		"shu_Latn",
+		"sid_Latn",
+		"slr_Latn",
+		"sma_Latn",
+		"sn_Latn",
+		"so_Latn",
+		"sq_Latn",
+		"srn_Latn",
+		"ss_Latn",
+		"ssy_Latn",
+		"stq_Latn",
+		"su_Latn",
+		"sv_Latn",
+		"sw_Latn",
+		"swc_Latn",
+		"sxb_Latn",
+		"tdt_Latn",
+		"tet_Latn",
+		"tg_Latn",
+		"tiv_Latn",
+		"tiw_Latn",
+		"tjs_Latn",
+		"tke_Latn",
+		"tlh_Latn",
+		"tlj_Latn",
+		"toi_Latn",
+		"top_Latn",
+		"tpi_Latn",
+		"ts_Latn",
+		"tsb_Latn",
+		"tsz_Latn",
+		"ttj_Latn",
+		"tul_Latn",
+		"tvd_Latn",
+		"tzh_Latn",
+		"tzo_Latn",
+		"ug_Latn",
+		"vid_Latn",
+		"vmw_Latn",
+		"vo_Latn",
+		"vun_Latn",
+		"wa_Latn",
+		"wal_Latn",
+		"war_Latn",
+		"wbp_Latn",
+		"wdt_Latn",
+		"xh_Latn",
+		"xog_Latn",
+		"yap_Latn",
+		"yko_Latn",
+		"yua_Latn",
+		"za_Latn",
+		"zag_Latn",
+		"zam_Latn",
+		"zay_Latn",
+		"zdj_Latn",
+		"ziw_Latn",
+		"zlm_Latn",
+		"zne_Latn",
+		"zro_Latn",
+		"ztu_Latn",
+		"zu_Latn"
+	],
+	"license": {
+		"attribution": "Copyright 2026 The Nin Project Authors (https://github.com/b4rb13/nin) (Armenian additions). Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/b4rb13/nin/f7946941c1518b88f72af946858607ad13db189a/OFL.txt"
+	},
+	"primaryScript": "Armn",
+	"project": {
+		"repository": "https://github.com/b4rb13/nin",
+		"revision": "f7946941c1518b88f72af946858607ad13db189a"
+	},
+	"provenance": {
+		"directory": "sources/nin",
+		"repository": "fontsource/font-files",
+		"revision": "5289a18cb1b9dc74fe17cb33b020a29b5c6172f8",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 900
+			},
+			"path": "sources/nin/files/Nin-Black.ttf",
+			"sha256": "6cd850abc79c684a302fcaa6d9874c2554d487f98bdc76adb8f29d07cb71ddf8",
+			"size": 80508,
+			"variant": {
+				"style": "normal",
+				"weight": 900
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 900
+			},
+			"path": "sources/nin/files/Nin-BlackItalic.ttf",
+			"sha256": "bcf153dc34444fc4708526d84c1f8f81981621c5ca35e559c0a78c126b1deceb",
+			"size": 96564,
+			"variant": {
+				"style": "italic",
+				"weight": 900
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 700
+			},
+			"path": "sources/nin/files/Nin-Bold.ttf",
+			"sha256": "999fdb4b200270cc7aba0da894a1d9998d3aaf57ff1d9a356336d67b6129bf17",
+			"size": 78260,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 700
+			},
+			"path": "sources/nin/files/Nin-BoldItalic.ttf",
+			"sha256": "ade01fdfbde489c6bfecdbd65d423c1eb5d76e997c966b7528725f4b2f6f8601",
+			"size": 94360,
+			"variant": {
+				"style": "italic",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 800
+			},
+			"path": "sources/nin/files/Nin-ExtraBold.ttf",
+			"sha256": "ea29090ecfe178278059471f4ff33a132b53a633b509c3c613872249b0b2750e",
+			"size": 81044,
+			"variant": {
+				"style": "normal",
+				"weight": 800
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 800
+			},
+			"path": "sources/nin/files/Nin-ExtraBoldItalic.ttf",
+			"sha256": "623ee1c9a0bd32257417abbc613cd7c6fba28a12c74c6c89004606a6423cb04f",
+			"size": 97912,
+			"variant": {
+				"style": "italic",
+				"weight": 800
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 200
+			},
+			"path": "sources/nin/files/Nin-ExtraLight.ttf",
+			"sha256": "a96b8d90540f4d14a90be88f2fe64fa1d0aea5b4f70c14e5e62d3ee8bc20fd6e",
+			"size": 79844,
+			"variant": {
+				"style": "normal",
+				"weight": 200
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 200
+			},
+			"path": "sources/nin/files/Nin-ExtraLightItalic.ttf",
+			"sha256": "42293ffd9b6536d25ccc6e50d99b65cfe91744192bf223dd67707fbec94b2633",
+			"size": 98304,
+			"variant": {
+				"style": "italic",
+				"weight": 200
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 400
+			},
+			"path": "sources/nin/files/Nin-Italic.ttf",
+			"sha256": "a1d1645181d256ddca7126099034a26f14cd8cbc30805b8d50971c34dda6377c",
+			"size": 72444,
+			"variant": {
+				"style": "italic",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 300
+			},
+			"path": "sources/nin/files/Nin-Light.ttf",
+			"sha256": "7e99bbc26688ca07d80bc8a3aeacbbc16a6fbb52ed65285fb408586c569cc85e",
+			"size": 80080,
+			"variant": {
+				"style": "normal",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 300
+			},
+			"path": "sources/nin/files/Nin-LightItalic.ttf",
+			"sha256": "0087e87977dadbdcef4a940c6da33e5c7b7e0f7b57325b919c96109f1e778869",
+			"size": 98036,
+			"variant": {
+				"style": "italic",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 500
+			},
+			"path": "sources/nin/files/Nin-Medium.ttf",
+			"sha256": "0632df8228b264fd80ca4a13930f1d9a7d19fbf981e2eef8cf77793597fea1aa",
+			"size": 79652,
+			"variant": {
+				"style": "normal",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 500
+			},
+			"path": "sources/nin/files/Nin-MediumItalic.ttf",
+			"sha256": "99bfd2eaa97b0246c88166c0523736151f913b379c3ad230a5ffe206924a6d00",
+			"size": 96648,
+			"variant": {
+				"style": "italic",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 400
+			},
+			"path": "sources/nin/files/Nin-Regular.ttf",
+			"sha256": "2b2e859c83879bd200ef969c6984044357fe77a48c46e1016396e6d20ce6b4d3",
+			"size": 66976,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 600
+			},
+			"path": "sources/nin/files/Nin-SemiBold.ttf",
+			"sha256": "d65061645815cdb12d3890ebe3237d743d3ab10b469ead6b71f9c8674ce861fb",
+			"size": 80280,
+			"variant": {
+				"style": "normal",
+				"weight": 600
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 600
+			},
+			"path": "sources/nin/files/Nin-SemiBoldItalic.ttf",
+			"sha256": "1c25c6b68076fa846bef2d58762c7572a323440b8afbb25e56232858191a91de",
+			"size": 97372,
+			"variant": {
+				"style": "italic",
+				"weight": 600
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 100
+			},
+			"path": "sources/nin/files/Nin-Thin.ttf",
+			"sha256": "38437113e353b16b1f57aac809bcddabdc3101d9dd5347b2e76d302ffd018134",
+			"size": 71012,
+			"variant": {
+				"style": "normal",
+				"weight": 100
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": 100
+			},
+			"path": "sources/nin/files/Nin-ThinItalic.ttf",
+			"sha256": "129d2de427ca7a890d1bd5d7ce78116e6ffc0102f1547e4e9e00375b38dec4d7",
+			"size": 77820,
+			"variant": {
+				"style": "italic",
+				"weight": 100
+			}
+		},
+		{
+			"inspection": {
+				"axes": [
+					{
+						"default": 400,
+						"max": 900,
+						"min": 100,
+						"tag": "wght"
+					}
+				],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": {
+					"default": 400,
+					"max": 900,
+					"min": 100
+				}
+			},
+			"path": "sources/nin/files/Nin-Variable.ttf",
+			"sha256": "8b2b2abdc263fe3d1af78182ebb00298d8ffb744258153689af31c899c6be101",
+			"size": 215320
+		},
+		{
+			"inspection": {
+				"axes": [
+					{
+						"default": 400,
+						"max": 900,
+						"min": 100,
+						"tag": "wght"
+					}
+				],
+				"codepoints": 292,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"ccmp",
+						"liga",
+						"locl"
+					]
+				},
+				"fontVersion": "Version 0.400",
+				"glyphs": 306,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+0531-0556, U+055A-055F, U+0561-0587, U+0589-058A, U+058F, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212",
+				"weight": {
+					"default": 400,
+					"max": 900,
+					"min": 100
+				}
+			},
+			"path": "sources/nin/files/Nin-VariableItalic.ttf",
+			"sha256": "76f51b73c725a4938447e33afedf5d1e81baaeab3499cef3d9e9d514c02352a1",
+			"size": 247832
+		}
+	],
+	"status": "active",
+	"tags": []
+}
