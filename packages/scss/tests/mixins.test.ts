@@ -6,26 +6,6 @@ import { describe, expect, it } from 'vitest';
 const mixins = "@use 'mixins' as *;";
 const loadPaths = [path.join(import.meta.dirname, '../src')];
 
-it('keeps technology hints and source order on a single color face', () => {
-	const { css } = compileString(
-		`${mixins}
-		@include faces((
-			id: emoji, family: 'Emoji', defaults: (weight: 400, style: normal),
-			subsets: (emoji,), weights: (400,), styles: (normal,),
-			entrypoints: ('index.css': (0,)),
-			faces: ((subset: emoji, weight: 400, style: normal, sources: (
-				(filename: 'emoji.woff2', tech: 'color-COLRv1'),
-				(filename: 'emoji-svg.woff2', tech: 'color-SVG'),
-			)),),
-		), $directory: 'fonts');
-	`,
-		{ loadPaths },
-	);
-	expect(css).toContain(
-		'src: url("fonts/emoji.woff2") format("woff2") tech(color-COLRv1), url("fonts/emoji-svg.woff2") format("woff2") tech(color-SVG);',
-	);
-});
-
 const variableMetadata = (
 	id: string,
 	axes: string,
@@ -90,6 +70,26 @@ const compileMetadataSass = (metadata: string, axes: string) =>
 	).css.toString();
 
 describe('sass mixins', () => {
+	it('keeps technology hints and source order on a single color face', () => {
+		const { css } = compileString(
+			`${mixins}
+			@include faces((
+				id: emoji, family: 'Emoji', defaults: (weight: 400, style: normal),
+				subsets: (emoji,), weights: (400,), styles: (normal,),
+				entrypoints: ('index.css': (0,)),
+				faces: ((subset: emoji, weight: 400, style: normal, sources: (
+					(filename: 'emoji.woff2', tech: 'color-COLRv1'),
+					(filename: 'emoji-svg.woff2', tech: 'color-SVG'),
+				)),),
+			), $directory: 'fonts');
+		`,
+			{ loadPaths },
+		);
+		expect(css).toContain(
+			'src: url("fonts/emoji.woff2") format("woff2") tech(color-COLRv1), url("fonts/emoji-svg.woff2") format("woff2") tech(color-SVG);',
+		);
+	});
+
 	it('adds the content block to each selected face', () => {
 		const { css } = compileString(
 			`${mixins}
