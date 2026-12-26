@@ -1,0 +1,26 @@
+{
+	"name": "@fontsource-utils/recipes",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Stage verified GitHub font releases for maintainer review.",
+	"exports": {
+		".": "./index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@fontsource-utils/formats": "workspace:*",
+		"fflate": "^0.8.4",
+		"smol-toml": "^1.9.1",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@fontsource-utils/font-fixtures": "workspace:*",
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}
