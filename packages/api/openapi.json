@@ -67,6 +67,15 @@
             "description": "Promoted versions keyed by family ID",
             "content": {
               "application/json": {
+                "example": {
+                  "abel": {
+                    "static": "6.0.0"
+                  },
+                  "recursive": {
+                    "static": "6.0.0",
+                    "variable": "6.0.0"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "additionalProperties": {
@@ -105,7 +114,7 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
               "description": "Registry family or subset identifier",
               "examples": [
-                "cardo"
+                "abel"
               ]
             },
             "required": true,
@@ -119,6 +128,9 @@
               "enum": [
                 "static",
                 "variable"
+              ],
+              "examples": [
+                "static"
               ]
             },
             "required": true,
@@ -128,11 +140,14 @@
           {
             "schema": {
               "type": "string",
+              "format": "semver",
+              "description": "Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.",
               "examples": [
                 "6.0.0"
               ]
             },
             "required": true,
+            "description": "Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.",
             "name": "version",
             "in": "path"
           }
@@ -142,6 +157,58 @@
             "description": "Built faces, entrypoints and frozen build metadata",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "abel",
+                  "kind": "static",
+                  "version": "6.0.0",
+                  "manifest": {
+                    "schemaVersion": 1,
+                    "family": "Abel",
+                    "sourceModified": "2026-09-04",
+                    "entrypoints": {
+                      "index.css": [
+                        0
+                      ],
+                      "400.css": [
+                        0
+                      ]
+                    },
+                    "faces": [
+                      {
+                        "isVariable": false,
+                        "sliceIndex": 0,
+                        "style": "normal",
+                        "weight": 400,
+                        "subset": "latin",
+                        "unicodeRange": "U+0000-00FF",
+                        "sources": [
+                          {
+                            "filename": "abel-latin-400-normal.woff2",
+                            "format": "woff2"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "metadata": {
+                    "schemaVersion": 1,
+                    "id": "abel",
+                    "family": "Abel",
+                    "provider": "google",
+                    "category": "sans-serif",
+                    "variable": false,
+                    "weights": [
+                      400
+                    ],
+                    "styles": [
+                      "normal"
+                    ],
+                    "subsets": [
+                      "latin"
+                    ],
+                    "defaultSubset": "latin"
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -433,10 +500,42 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid family ID, package kind or exact version",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. params.version: Expected an exact package version."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "404": {
             "description": "Package version unavailable",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Unable to resolve version \"6.9.9\""
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -461,6 +560,10 @@
             "description": "Published package output unavailable or invalid",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Package output manifest is unavailable."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -589,6 +692,10 @@
             "description": "Projected font field values keyed by font ID",
             "content": {
               "application/json": {
+                "example": {
+                  "abel": "google",
+                  "recursive": "google"
+                },
                 "schema": {
                   "type": "object",
                   "additionalProperties": {
@@ -621,6 +728,10 @@
             "description": "Invalid query parameter or more than one query parameter was supplied",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. You can only use one query parameter."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -686,7 +797,10 @@
           {
             "schema": {
               "type": "string",
-              "description": "Comma-separated weight values to filter by"
+              "description": "Comma-separated weight values to filter by",
+              "examples": [
+                "400,700"
+              ]
             },
             "required": false,
             "description": "Comma-separated weight values to filter by",
@@ -696,7 +810,11 @@
           {
             "schema": {
               "type": "string",
-              "description": "Comma-separated style values to filter by"
+              "description": "Comma-separated style values to filter by",
+              "examples": [
+                "normal",
+                "italic"
+              ]
             },
             "required": false,
             "description": "Comma-separated style values to filter by",
@@ -769,6 +887,27 @@
             "description": "Array of font summary objects",
             "content": {
               "application/json": {
+                "example": [
+                  {
+                    "id": "abel",
+                    "family": "Abel",
+                    "subsets": [
+                      "latin"
+                    ],
+                    "weights": [
+                      400
+                    ],
+                    "styles": [
+                      "normal"
+                    ],
+                    "defSubset": "latin",
+                    "variable": false,
+                    "lastModified": "2024-01-01",
+                    "category": "sans-serif",
+                    "license": "OFL-1.1",
+                    "type": "google"
+                  }
+                ],
                 "schema": {
                   "type": "array",
                   "items": {
@@ -859,27 +998,6 @@
                       "category",
                       "license",
                       "type"
-                    ],
-                    "examples": [
-                      {
-                        "id": "abel",
-                        "family": "Abel",
-                        "subsets": [
-                          "latin"
-                        ],
-                        "weights": [
-                          400
-                        ],
-                        "styles": [
-                          "normal"
-                        ],
-                        "defSubset": "latin",
-                        "variable": false,
-                        "lastModified": "2024-01-01",
-                        "category": "sans-serif",
-                        "license": "OFL-1.1",
-                        "type": "google"
-                      }
                     ]
                   }
                 }
@@ -890,6 +1008,10 @@
             "description": "Invalid query parameter",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid query parameter."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -942,6 +1064,32 @@
             "description": "Font metadata and Unicode ranges",
             "content": {
               "application/json": {
+                "example": {
+                  "id": "abel",
+                  "family": "Abel",
+                  "subsets": [
+                    "latin"
+                  ],
+                  "weights": [
+                    400
+                  ],
+                  "styles": [
+                    "normal"
+                  ],
+                  "defSubset": "latin",
+                  "variable": false,
+                  "lastModified": "2024-01-01",
+                  "category": "sans-serif",
+                  "license": "OFL-1.1",
+                  "type": "google",
+                  "version": "v12",
+                  "source": "https://fonts.google.com/specimen/Abel",
+                  "npmVersion": "6.0.0",
+                  "unicodeRange": {
+                    "latin": "U+0000-00FF"
+                  },
+                  "variants": {}
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1049,13 +1197,16 @@
                                 "type": "object",
                                 "properties": {
                                   "woff2": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "format": "uri"
                                   },
                                   "woff": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "format": "uri"
                                   },
                                   "ttf": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "format": "uri"
                                   }
                                 },
                                 "required": [
@@ -1090,33 +1241,6 @@
                     "source",
                     "unicodeRange",
                     "variants"
-                  ],
-                  "examples": [
-                    {
-                      "id": "abel",
-                      "family": "Abel",
-                      "subsets": [
-                        "latin"
-                      ],
-                      "weights": [
-                        400
-                      ],
-                      "styles": [
-                        "normal"
-                      ],
-                      "defSubset": "latin",
-                      "variable": false,
-                      "lastModified": "2024-01-01",
-                      "category": "sans-serif",
-                      "license": "OFL-1.1",
-                      "type": "google",
-                      "version": "v12",
-                      "source": "https://fonts.google.com/specimen/Abel",
-                      "unicodeRange": {
-                        "latin": "U+0000-00FF"
-                      },
-                      "variants": {}
-                    }
                   ]
                 }
               }
@@ -1126,6 +1250,10 @@
             "description": "Font not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Font does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1160,6 +1288,12 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "example": {
+                "ids": [
+                  "abel",
+                  "recursive"
+                ]
+              },
               "schema": {
                 "type": "object",
                 "properties": {
@@ -1170,10 +1304,11 @@
                       "minLength": 1
                     },
                     "maxItems": 100,
+                    "description": "Up to 100 IDs. Repeated IDs are resolved once. An empty array returns no items.",
                     "examples": [
                       [
-                        "cardo",
-                        "inter"
+                        "abel",
+                        "recursive"
                       ]
                     ]
                   },
@@ -1194,6 +1329,54 @@
             "description": "Resolved package projections and unresolved family IDs",
             "content": {
               "application/json": {
+                "examples": {
+                  "resolved": {
+                    "summary": "All IDs resolved",
+                    "value": {
+                      "items": [
+                        {
+                          "id": "abel",
+                          "packageName": "@fontsource/abel",
+                          "packageVersion": "6.0.0",
+                          "fontFamily": "Abel",
+                          "versions": {
+                            "static": "6.0.0"
+                          }
+                        },
+                        {
+                          "id": "recursive",
+                          "packageName": "@fontsource-variable/recursive",
+                          "packageVersion": "6.0.0",
+                          "fontFamily": "Recursive Variable",
+                          "versions": {
+                            "static": "6.0.0",
+                            "variable": "6.0.0"
+                          }
+                        }
+                      ],
+                      "failedIds": []
+                    }
+                  },
+                  "partial": {
+                    "summary": "One unknown ID",
+                    "value": {
+                      "items": [
+                        {
+                          "id": "abel",
+                          "packageName": "@fontsource/abel",
+                          "packageVersion": "6.0.0",
+                          "fontFamily": "Abel",
+                          "versions": {
+                            "static": "6.0.0"
+                          }
+                        }
+                      ],
+                      "failedIds": [
+                        "missing"
+                      ]
+                    }
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1392,12 +1575,41 @@
                       "type": "array",
                       "items": {
                         "type": "string"
-                      }
+                      },
+                      "description": "Unresolved IDs, in request order. Other items can still succeed."
                     }
                   },
                   "required": [
                     "items",
                     "failedIds"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body, such as an empty ID or more than 100 IDs",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. body.ids.0: Too small: expected string to have >=1 characters."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
                   ]
                 }
               }
@@ -1419,6 +1631,43 @@
             "description": "Variable font catalog keyed by font ID",
             "content": {
               "application/json": {
+                "example": {
+                  "recursive": {
+                    "family": "Recursive",
+                    "axes": {
+                      "CASL": {
+                        "default": "0",
+                        "min": "0",
+                        "max": "1",
+                        "step": "0.01"
+                      },
+                      "CRSV": {
+                        "default": "0.5",
+                        "min": "0",
+                        "max": "1",
+                        "step": "0.1"
+                      },
+                      "MONO": {
+                        "default": "0",
+                        "min": "0",
+                        "max": "1",
+                        "step": "0.01"
+                      },
+                      "slnt": {
+                        "default": "0",
+                        "min": "-15",
+                        "max": "0",
+                        "step": "1"
+                      },
+                      "wght": {
+                        "default": "300",
+                        "min": "300",
+                        "max": "1000",
+                        "step": "1"
+                      }
+                    }
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "additionalProperties": {
@@ -1487,7 +1736,7 @@
               "minLength": 1,
               "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
               "examples": [
-                "inter"
+                "recursive"
               ]
             },
             "required": true,
@@ -1501,6 +1750,41 @@
             "description": "Variable font axes metadata",
             "content": {
               "application/json": {
+                "example": {
+                  "family": "Recursive",
+                  "axes": {
+                    "CASL": {
+                      "default": "0",
+                      "min": "0",
+                      "max": "1",
+                      "step": "0.01"
+                    },
+                    "CRSV": {
+                      "default": "0.5",
+                      "min": "0",
+                      "max": "1",
+                      "step": "0.1"
+                    },
+                    "MONO": {
+                      "default": "0",
+                      "min": "0",
+                      "max": "1",
+                      "step": "0.01"
+                    },
+                    "slnt": {
+                      "default": "0",
+                      "min": "-15",
+                      "max": "0",
+                      "step": "1"
+                    },
+                    "wght": {
+                      "default": "300",
+                      "min": "300",
+                      "max": "1000",
+                      "step": "1"
+                    }
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1552,6 +1836,10 @@
             "description": "Variable metadata not found for this font",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Variable metadata for abel not found."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1576,6 +1864,10 @@
             "description": "Published variable package manifest unavailable or invalid",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Invalid variable package metadata."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1654,6 +1946,16 @@
             "description": "Axis registry keyed by axis tag",
             "content": {
               "application/json": {
+                "example": {
+                  "wght": {
+                    "name": "Weight",
+                    "description": "Weight axis",
+                    "min": 1,
+                    "max": 1000,
+                    "default": 400,
+                    "precision": 0
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "additionalProperties": {
@@ -1695,6 +1997,10 @@
             "description": "Invalid query parameter",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid query parameter."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1719,6 +2025,10 @@
             "description": "No matching axes found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. No matching axis found."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1755,6 +2065,28 @@
             "description": "Download statistics keyed by font ID",
             "content": {
               "application/json": {
+                "example": {
+                  "recursive": {
+                    "static": {
+                      "npmDownloadMonthly": 5,
+                      "npmDownloadTotal": 50,
+                      "jsDelivrHitsMonthly": 10,
+                      "jsDelivrHitsTotal": 100
+                    },
+                    "variable": {
+                      "npmDownloadMonthly": 10,
+                      "npmDownloadTotal": 100,
+                      "jsDelivrHitsMonthly": 20,
+                      "jsDelivrHitsTotal": 200
+                    },
+                    "total": {
+                      "npmDownloadMonthly": 15,
+                      "npmDownloadTotal": 150,
+                      "jsDelivrHitsMonthly": 30,
+                      "jsDelivrHitsTotal": 300
+                    }
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "additionalProperties": {
@@ -1765,18 +2097,22 @@
                         "properties": {
                           "npmDownloadTotal": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Total npm downloads."
                           },
                           "npmDownloadMonthly": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Monthly npm downloads."
                           },
                           "jsDelivrHitsTotal": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Total requests to jsDelivr."
                           },
                           "jsDelivrHitsMonthly": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Monthly requests to jsDelivr."
                           }
                         },
@@ -1793,18 +2129,22 @@
                         "properties": {
                           "npmDownloadTotal": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Total npm downloads."
                           },
                           "npmDownloadMonthly": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Monthly npm downloads."
                           },
                           "jsDelivrHitsTotal": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Total requests to jsDelivr."
                           },
                           "jsDelivrHitsMonthly": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Monthly requests to jsDelivr."
                           }
                         },
@@ -1821,18 +2161,22 @@
                         "properties": {
                           "npmDownloadTotal": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Total npm downloads."
                           },
                           "npmDownloadMonthly": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Monthly npm downloads."
                           },
                           "jsDelivrHitsTotal": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Total requests to jsDelivr."
                           },
                           "jsDelivrHitsMonthly": {
                             "type": "integer",
+                            "minimum": 0,
                             "description": "Monthly requests to jsDelivr."
                           }
                         },
@@ -1886,6 +2230,12 @@
             "description": "Shields endpoint badge data",
             "content": {
               "application/json": {
+                "example": {
+                  "schemaVersion": 1,
+                  "label": "downloads",
+                  "message": "1.25M/month",
+                  "color": "brightgreen"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1919,6 +2269,10 @@
             "description": "Invalid badge metric",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. params.metric: Invalid option: expected one of \"npm-monthly\"|\"npm-total\"|\"jsdelivr-monthly\"|\"jsdelivr-total\"."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1957,7 +2311,7 @@
               "minLength": 1,
               "description": "Font family identifier (e.g. \"roboto\", \"open-sans\")",
               "examples": [
-                "inter"
+                "recursive"
               ]
             },
             "required": true,
@@ -1971,6 +2325,26 @@
             "description": "Font download statistics",
             "content": {
               "application/json": {
+                "example": {
+                  "static": {
+                    "npmDownloadMonthly": 5,
+                    "npmDownloadTotal": 50,
+                    "jsDelivrHitsMonthly": 10,
+                    "jsDelivrHitsTotal": 100
+                  },
+                  "variable": {
+                    "npmDownloadMonthly": 10,
+                    "npmDownloadTotal": 100,
+                    "jsDelivrHitsMonthly": 20,
+                    "jsDelivrHitsTotal": 200
+                  },
+                  "total": {
+                    "npmDownloadMonthly": 15,
+                    "npmDownloadTotal": 150,
+                    "jsDelivrHitsMonthly": 30,
+                    "jsDelivrHitsTotal": 300
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -1979,18 +2353,22 @@
                       "properties": {
                         "npmDownloadTotal": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Total npm downloads."
                         },
                         "npmDownloadMonthly": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Monthly npm downloads."
                         },
                         "jsDelivrHitsTotal": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Total requests to jsDelivr."
                         },
                         "jsDelivrHitsMonthly": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Monthly requests to jsDelivr."
                         }
                       },
@@ -2007,18 +2385,22 @@
                       "properties": {
                         "npmDownloadTotal": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Total npm downloads."
                         },
                         "npmDownloadMonthly": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Monthly npm downloads."
                         },
                         "jsDelivrHitsTotal": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Total requests to jsDelivr."
                         },
                         "jsDelivrHitsMonthly": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Monthly requests to jsDelivr."
                         }
                       },
@@ -2035,18 +2417,22 @@
                       "properties": {
                         "npmDownloadTotal": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Total npm downloads."
                         },
                         "npmDownloadMonthly": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Monthly npm downloads."
                         },
                         "jsDelivrHitsTotal": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Total requests to jsDelivr."
                         },
                         "jsDelivrHitsMonthly": {
                           "type": "integer",
+                          "minimum": 0,
                           "description": "Monthly requests to jsDelivr."
                         }
                       },
@@ -2071,6 +2457,10 @@
             "description": "Font not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Font does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2109,7 +2499,7 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
               "description": "Registry family or subset identifier",
               "examples": [
-                "cardo"
+                "recursive"
               ]
             },
             "required": true,
@@ -2123,6 +2513,17 @@
             "description": "Version information",
             "content": {
               "application/json": {
+                "example": {
+                  "latest": "6.0.1",
+                  "static": [
+                    "6.0.1",
+                    "6.0.0"
+                  ],
+                  "latestVariable": "6.0.0",
+                  "variable": [
+                    "6.0.0"
+                  ]
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2161,6 +2562,10 @@
             "description": "Font not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Font does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2227,6 +2632,10 @@
             "description": "Font not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Font \"missing\" does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2263,6 +2672,9 @@
             "description": "Current revision for pinned registry requests",
             "content": {
               "application/json": {
+                "example": {
+                  "revision": "c42536aaf1067705b1b37fa2c9af2c5992ae1e1c"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2282,6 +2694,10 @@
             "description": "Registry pointer is unavailable or invalid",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is unavailable."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2330,9 +2746,18 @@
           "200": {
             "description": "Registry data from the selected snapshot",
             "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              },
               "X-Registry-Revision": {
                 "schema": {
                   "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
                   "description": "Resolved registry snapshot revision"
                 },
                 "required": true,
@@ -2341,6 +2766,41 @@
             },
             "content": {
               "application/json": {
+                "example": {
+                  "classifications": {
+                    "display": {
+                      "label": "Display"
+                    },
+                    "handwriting": {
+                      "label": "Handwriting"
+                    },
+                    "monospace": {
+                      "label": "Monospace"
+                    },
+                    "sans-serif": {
+                      "label": "Sans Serif"
+                    },
+                    "serif": {
+                      "label": "Serif"
+                    },
+                    "slab-serif": {
+                      "label": "Slab Serif"
+                    },
+                    "symbols": {
+                      "label": "Symbols"
+                    }
+                  },
+                  "tagGroups": {
+                    "expressive": {
+                      "label": "Expressive"
+                    }
+                  },
+                  "tags": {
+                    "expressive/calm": {
+                      "label": "Calm"
+                    }
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2490,6 +2950,10 @@
             "description": "Invalid registry revision",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid registry revision."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2514,6 +2978,10 @@
             "description": "Registry snapshot not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry snapshot does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2538,6 +3006,10 @@
             "description": "The selected registry snapshot is unavailable or incomplete",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2586,9 +3058,18 @@
           "200": {
             "description": "Registry data from the selected snapshot",
             "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              },
               "X-Registry-Revision": {
                 "schema": {
                   "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
                   "description": "Resolved registry snapshot revision"
                 },
                 "required": true,
@@ -2597,6 +3078,26 @@
             },
             "content": {
               "application/json": {
+                "example": [
+                  {
+                    "id": "abel",
+                    "family": "Abel",
+                    "provider": "google",
+                    "status": "active",
+                    "classifications": [
+                      "sans-serif"
+                    ],
+                    "tags": [
+                      "expressive/calm"
+                    ],
+                    "sourceModified": "2026-09-04",
+                    "axes": [],
+                    "license": {
+                      "id": "OFL-1.1",
+                      "url": "https://openfontlicense.org/open-font-license-official-text/"
+                    }
+                  }
+                ],
                 "schema": {
                   "type": "array",
                   "items": {
@@ -2763,6 +3264,10 @@
             "description": "Invalid registry revision",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid registry revision."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2787,6 +3292,10 @@
             "description": "Registry snapshot not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry snapshot does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2811,6 +3320,10 @@
             "description": "The selected registry snapshot is unavailable or incomplete",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -2849,7 +3362,7 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
               "description": "Registry family or subset identifier",
               "examples": [
-                "cardo"
+                "abel"
               ]
             },
             "required": true,
@@ -2873,9 +3386,18 @@
           "200": {
             "description": "Registry data from the selected snapshot",
             "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              },
               "X-Registry-Revision": {
                 "schema": {
                   "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
                   "description": "Resolved registry snapshot revision"
                 },
                 "required": true,
@@ -2884,6 +3406,74 @@
             },
             "content": {
               "application/json": {
+                "example": {
+                  "id": "abel",
+                  "family": "Abel",
+                  "provider": "google",
+                  "status": "active",
+                  "classifications": [
+                    "sans-serif"
+                  ],
+                  "tags": [
+                    "expressive/calm"
+                  ],
+                  "sourceModified": "2026-09-04",
+                  "axes": [],
+                  "license": {
+                    "id": "OFL-1.1",
+                    "url": "https://openfontlicense.org/open-font-license-official-text/",
+                    "text": "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n…"
+                  },
+                  "provenance": {
+                    "type": "github",
+                    "repository": "https://github.com/google/fonts",
+                    "revision": "9437b806936896fa1a8c812e561067a5f30f5933"
+                  },
+                  "languages": [
+                    "en_Latn"
+                  ],
+                  "primaryLanguage": "en_Latn",
+                  "primaryScript": "Latn",
+                  "previewSubset": "latin",
+                  "previewSource": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                  "distribution": {
+                    "static": [
+                      {
+                        "weight": 400,
+                        "style": "normal",
+                        "source": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
+                      }
+                    ],
+                    "characters": {
+                      "type": "subsets",
+                      "defaultSubset": "latin",
+                      "subsets": [
+                        {
+                          "id": "latin",
+                          "definition": "latin"
+                        }
+                      ]
+                    }
+                  },
+                  "sources": [
+                    {
+                      "sha256": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                      "filename": "Abel-Regular.ttf",
+                      "path": "ofl/abel/Abel-Regular.ttf",
+                      "format": "ttf",
+                      "size": 35220,
+                      "downloadUrl": "/v1/registry/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                      "previewUrl": "/v1/registry/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4/preview/1.woff2",
+                      "capabilitiesUrl": "/v1/registry/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4/capabilities",
+                      "type": "static",
+                      "fontVersion": "Version 1.003",
+                      "glyphCount": 259,
+                      "codepointCount": 248,
+                      "weight": 400,
+                      "style": "normal"
+                    }
+                  ]
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3653,6 +4243,10 @@
             "description": "Invalid registry revision",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid registry revision."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3677,6 +4271,10 @@
             "description": "Registry family not found or snapshot not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry family does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3701,6 +4299,10 @@
             "description": "The selected registry snapshot is unavailable or incomplete",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -3739,7 +4341,7 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
               "description": "Registry family or subset identifier",
               "examples": [
-                "cardo"
+                "abel"
               ]
             },
             "required": true,
@@ -3753,6 +4355,9 @@
               "enum": [
                 "static",
                 "variable"
+              ],
+              "examples": [
+                "static"
               ]
             },
             "required": true,
@@ -3774,6 +4379,130 @@
             "description": "Frozen metadata and downloadable web assets",
             "content": {
               "application/json": {
+                "example": {
+                  "schemaVersion": 1,
+                  "id": "abel",
+                  "kind": "static",
+                  "artifact": "af658892bbda801283d3b49508bc9fcf16d9a1c70f231c8097409d731f2082e7",
+                  "profile": "web-1",
+                  "metadata": {
+                    "id": "abel",
+                    "family": "Abel",
+                    "provider": "google",
+                    "status": "active",
+                    "classifications": [
+                      "sans-serif"
+                    ],
+                    "tags": [
+                      "expressive/calm"
+                    ],
+                    "sourceModified": "2026-09-04",
+                    "axes": [],
+                    "license": {
+                      "id": "OFL-1.1",
+                      "url": "https://openfontlicense.org/open-font-license-official-text/",
+                      "text": "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n…"
+                    },
+                    "provenance": {
+                      "type": "github",
+                      "repository": "https://github.com/google/fonts",
+                      "revision": "9437b806936896fa1a8c812e561067a5f30f5933"
+                    },
+                    "languages": [
+                      "en_Latn"
+                    ],
+                    "primaryLanguage": "en_Latn",
+                    "primaryScript": "Latn",
+                    "previewSubset": "latin",
+                    "previewSource": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                    "distribution": {
+                      "static": [
+                        {
+                          "weight": 400,
+                          "style": "normal",
+                          "source": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
+                        }
+                      ],
+                      "characters": {
+                        "type": "subsets",
+                        "defaultSubset": "latin",
+                        "subsets": [
+                          {
+                            "id": "latin",
+                            "definition": "latin"
+                          }
+                        ]
+                      }
+                    },
+                    "sources": [
+                      {
+                        "sha256": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                        "filename": "Abel-Regular.ttf",
+                        "path": "ofl/abel/Abel-Regular.ttf",
+                        "format": "ttf",
+                        "size": 35220,
+                        "downloadUrl": "/v1/registry/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                        "previewUrl": "/v1/registry/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4/preview/1.woff2",
+                        "capabilitiesUrl": "/v1/registry/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4/capabilities",
+                        "type": "static",
+                        "fontVersion": "Version 1.003",
+                        "glyphCount": 259,
+                        "codepointCount": 248,
+                        "weight": 400,
+                        "style": "normal"
+                      }
+                    ]
+                  },
+                  "manifest": {
+                    "schemaVersion": 1,
+                    "family": "Abel",
+                    "sourceModified": "2026-09-04",
+                    "entrypoints": {
+                      "index.css": [
+                        0
+                      ],
+                      "400.css": [
+                        0
+                      ]
+                    },
+                    "faces": [
+                      {
+                        "isVariable": false,
+                        "sliceIndex": 0,
+                        "style": "normal",
+                        "weight": 400,
+                        "subset": "latin",
+                        "unicodeRange": "U+0000-00FF",
+                        "sources": [
+                          {
+                            "filename": "abel-latin-400-normal.woff2",
+                            "format": "woff2"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "files": [
+                    {
+                      "path": "index.css",
+                      "size": 157,
+                      "sha256": "268e224a36224098361a01946e23db5ce7c507b29d976a46c63227833e7ca5a7",
+                      "url": "/v1/registry/families/abel/artifacts/static/af658892bbda801283d3b49508bc9fcf16d9a1c70f231c8097409d731f2082e7/index.css"
+                    },
+                    {
+                      "path": "400.css",
+                      "size": 157,
+                      "sha256": "268e224a36224098361a01946e23db5ce7c507b29d976a46c63227833e7ca5a7",
+                      "url": "/v1/registry/families/abel/artifacts/static/af658892bbda801283d3b49508bc9fcf16d9a1c70f231c8097409d731f2082e7/400.css"
+                    },
+                    {
+                      "path": "files/abel-latin-400-normal.woff2",
+                      "size": 9588,
+                      "sha256": "8bea498aed7cc1366e8b966e467b98219c803107d728eab8a6c4c9b045def699",
+                      "url": "/v1/registry/families/abel/artifacts/static/af658892bbda801283d3b49508bc9fcf16d9a1c70f231c8097409d731f2082e7/files/abel-latin-400-normal.woff2"
+                    }
+                  ]
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4792,6 +5521,10 @@
             "description": "Invalid artifact selection",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. params.kind: Invalid option: expected one of \"static\"|\"variable\"."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4816,6 +5549,10 @@
             "description": "Completed artifact not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Completed font artifacts do not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4840,6 +5577,10 @@
             "description": "Artifact is incomplete or invalid",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Font artifact manifest is invalid."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4878,7 +5619,7 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
               "description": "Registry family or subset identifier",
               "examples": [
-                "cardo"
+                "abel"
               ]
             },
             "required": true,
@@ -4892,6 +5633,9 @@
               "enum": [
                 "static",
                 "variable"
+              ],
+              "examples": [
+                "static"
               ]
             },
             "required": true,
@@ -4902,13 +5646,13 @@
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{64}$",
-              "description": "Use the artifact digest from the completed build response",
+              "description": "Copy artifact from Get Web Assets for this family and kind; the example is snapshot-specific",
               "examples": [
-                "ARTIFACT_ID"
+                "af658892bbda801283d3b49508bc9fcf16d9a1c70f231c8097409d731f2082e7"
               ]
             },
             "required": true,
-            "description": "Use the artifact digest from the completed build response",
+            "description": "Copy artifact from Get Web Assets for this family and kind; the example is snapshot-specific",
             "name": "artifact",
             "in": "path"
           },
@@ -4930,6 +5674,7 @@
             "description": "Stylesheet",
             "content": {
               "text/css": {
+                "example": "@font-face { font-family: \"Abel\"; font-style: normal; font-weight: 400; font-display: swap; src: url(./files/abel-latin-400-normal.woff2) format(\"woff2\"); }\n",
                 "schema": {
                   "type": "string"
                 }
@@ -4943,6 +5688,10 @@
             "description": "Invalid artifact selection",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. params.kind: Invalid option: expected one of \"static\"|\"variable\"."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4967,6 +5716,10 @@
             "description": "Completed artifact not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Completed font artifacts do not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -4991,6 +5744,10 @@
             "description": "Artifact is incomplete or invalid",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Font artifact manifest is invalid."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5029,7 +5786,7 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
               "description": "Registry family or subset identifier",
               "examples": [
-                "cardo"
+                "abel"
               ]
             },
             "required": true,
@@ -5043,6 +5800,9 @@
               "enum": [
                 "static",
                 "variable"
+              ],
+              "examples": [
+                "static"
               ]
             },
             "required": true,
@@ -5053,13 +5813,13 @@
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{64}$",
-              "description": "Use the artifact digest from the completed build response",
+              "description": "Copy artifact from Get Web Assets for this family and kind; the example is snapshot-specific",
               "examples": [
-                "ARTIFACT_ID"
+                "af658892bbda801283d3b49508bc9fcf16d9a1c70f231c8097409d731f2082e7"
               ]
             },
             "required": true,
-            "description": "Use the artifact digest from the completed build response",
+            "description": "Copy artifact from Get Web Assets for this family and kind; the example is snapshot-specific",
             "name": "artifact",
             "in": "path"
           },
@@ -5069,7 +5829,7 @@
               "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.woff2$",
               "description": "Use the WOFF2 filename from the same build",
               "examples": [
-                "FONT_FILE.woff2"
+                "abel-latin-400-normal.woff2"
               ]
             },
             "required": true,
@@ -5097,6 +5857,10 @@
             "description": "Invalid artifact selection",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. params.kind: Invalid option: expected one of \"static\"|\"variable\"."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5121,6 +5885,10 @@
             "description": "Completed artifact not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Completed font artifacts do not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5145,6 +5913,10 @@
             "description": "Artifact is incomplete or invalid",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Font artifact manifest is invalid."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5207,9 +5979,18 @@
           "200": {
             "description": "Registry data from the selected snapshot",
             "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              },
               "X-Registry-Revision": {
                 "schema": {
                   "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
                   "description": "Resolved registry snapshot revision"
                 },
                 "required": true,
@@ -5218,6 +5999,15 @@
             },
             "content": {
               "application/json": {
+                "example": [
+                  {
+                    "name": "home",
+                    "codepoint": 59530,
+                    "categories": [
+                      "action"
+                    ]
+                  }
+                ],
                 "schema": {
                   "type": "array",
                   "items": {
@@ -5260,6 +6050,10 @@
             "description": "Invalid registry revision",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid registry revision."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5284,6 +6078,10 @@
             "description": "Registry family symbol catalog not found or snapshot not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry family does not have a symbol catalog."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5308,6 +6106,10 @@
             "description": "The selected registry snapshot is unavailable or incomplete",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5356,9 +6158,18 @@
           "200": {
             "description": "Registry data from the selected snapshot",
             "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              },
               "X-Registry-Revision": {
                 "schema": {
                   "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
                   "description": "Resolved registry snapshot revision"
                 },
                 "required": true,
@@ -5367,6 +6178,20 @@
             },
             "content": {
               "application/json": {
+                "example": [
+                  {
+                    "id": "en_Latn",
+                    "language": "en",
+                    "script": "Latn",
+                    "direction": "ltr",
+                    "name": "English",
+                    "autonym": "English",
+                    "sampleText": {
+                      "short": "All people are born free",
+                      "long": "All people are born free and equal"
+                    }
+                  }
+                ],
                 "schema": {
                   "type": "array",
                   "items": {
@@ -5444,6 +6269,10 @@
             "description": "Invalid registry revision",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid registry revision."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5468,6 +6297,10 @@
             "description": "Registry snapshot not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry snapshot does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5492,6 +6325,10 @@
             "description": "The selected registry snapshot is unavailable or incomplete",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5540,9 +6377,18 @@
           "200": {
             "description": "Registry data from the selected snapshot",
             "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              },
               "X-Registry-Revision": {
                 "schema": {
                   "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
                   "description": "Resolved registry snapshot revision"
                 },
                 "required": true,
@@ -5551,6 +6397,12 @@
             },
             "content": {
               "application/json": {
+                "example": [
+                  "cyrillic",
+                  "greek",
+                  "latin",
+                  "latin-ext"
+                ],
                 "schema": {
                   "type": "array",
                   "items": {
@@ -5568,6 +6420,10 @@
             "description": "Invalid registry revision",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid registry revision."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5592,6 +6448,10 @@
             "description": "Registry snapshot not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry snapshot does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5616,6 +6476,10 @@
             "description": "The selected registry snapshot is unavailable or incomplete",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5678,9 +6542,18 @@
           "200": {
             "description": "Registry data from the selected snapshot",
             "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              },
               "X-Registry-Revision": {
                 "schema": {
                   "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
                   "description": "Resolved registry snapshot revision"
                 },
                 "required": true,
@@ -5689,6 +6562,10 @@
             },
             "content": {
               "application/json": {
+                "example": {
+                  "id": "latin",
+                  "unicodeRange": "U+0000-00FF"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5737,6 +6614,10 @@
             "description": "Invalid registry revision",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid registry revision."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5761,6 +6642,10 @@
             "description": "Registry subset not found or snapshot not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry subset does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5785,6 +6670,10 @@
             "description": "The selected registry snapshot is unavailable or incomplete",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5833,9 +6722,18 @@
           "200": {
             "description": "Registry data from the selected snapshot",
             "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              },
               "X-Registry-Revision": {
                 "schema": {
                   "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
                   "description": "Resolved registry snapshot revision"
                 },
                 "required": true,
@@ -5844,6 +6742,16 @@
             },
             "content": {
               "application/json": {
+                "example": {
+                  "wght": {
+                    "name": "Weight",
+                    "description": "Weight axis",
+                    "min": 1,
+                    "max": 1000,
+                    "default": 400,
+                    "precision": 0
+                  }
+                },
                 "schema": {
                   "type": "object",
                   "additionalProperties": {
@@ -5889,6 +6797,10 @@
             "description": "Invalid registry revision",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid registry revision."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5913,6 +6825,10 @@
             "description": "Registry snapshot not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry snapshot does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5937,6 +6853,10 @@
             "description": "The selected registry snapshot is unavailable or incomplete",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -5975,7 +6895,7 @@
               "pattern": "^[0-9a-f]{64}$",
               "description": "Archived source font SHA-256 digest",
               "examples": [
-                "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261"
+                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
               ]
             },
             "required": true,
@@ -6009,6 +6929,10 @@
             "description": "Registry source not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry source does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6033,6 +6957,10 @@
             "description": "The archived source metadata is invalid",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry source metadata is invalid."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6071,7 +6999,7 @@
               "pattern": "^[0-9a-f]{64}$",
               "description": "Archived source font SHA-256 digest",
               "examples": [
-                "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261"
+                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
               ]
             },
             "required": true,
@@ -6113,6 +7041,10 @@
             "description": "Registry source preview not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry source preview does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6137,6 +7069,10 @@
             "description": "The archived source preview metadata is invalid",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry source preview metadata is invalid."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6175,7 +7111,7 @@
               "pattern": "^[0-9a-f]{64}$",
               "description": "Archived source font SHA-256 digest",
               "examples": [
-                "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261"
+                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
               ]
             },
             "required": true,
@@ -6199,9 +7135,18 @@
           "200": {
             "description": "Registry data from the selected snapshot",
             "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              },
               "X-Registry-Revision": {
                 "schema": {
                   "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
                   "description": "Resolved registry snapshot revision"
                 },
                 "required": true,
@@ -6210,6 +7155,17 @@
             },
             "content": {
               "application/json": {
+                "example": {
+                  "glyphCount": 259,
+                  "codepointCount": 248,
+                  "unicodeRange": "U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0127-0129, U+0131-0135, U+0137-0138, U+013F-0144, U+0152-0154, U+0156-0159, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D8-02DD, U+0307, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+F6BE, U+F6C3",
+                  "features": {
+                    "gpos": [],
+                    "gsub": []
+                  },
+                  "outline": "glyf",
+                  "colorTables": []
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6290,6 +7246,10 @@
             "description": "Invalid registry revision",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid registry revision."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6314,6 +7274,10 @@
             "description": "Registry source capabilities not found or snapshot not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Registry source capabilities do not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6338,6 +7302,10 @@
             "description": "The selected registry snapshot is unavailable or incomplete",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6374,9 +7342,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "pattern": "^[^:@]+(?::vf)?@[^@]+$",
               "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\"",
               "examples": [
-                "cardo@latest"
+                "cardo@latest",
+                "inter:vf@latest"
               ]
             },
             "required": true,
@@ -6388,6 +7358,7 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "pattern": "\\.(woff2?|ttf|otf|zip)$",
               "description": "Binary asset filename (e.g. \"latin-400-normal.woff2\")",
               "examples": [
                 "latin-400-normal.woff2"
@@ -6430,7 +7401,20 @@
             }
           },
           "302": {
-            "description": "Redirect a latest download alias to the download endpoint"
+            "description": "Redirect a latest download alias to the download endpoint",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "description": "Download endpoint for this family",
+                  "examples": [
+                    "/v1/download/cardo"
+                  ]
+                },
+                "required": true,
+                "description": "Download endpoint for this family"
+              }
+            }
           },
           "304": {
             "description": "Not modified (conditional request)"
@@ -6439,6 +7423,10 @@
             "description": "Invalid file extension or font tag",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid file extension."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6463,6 +7451,10 @@
             "description": "Font or file not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. File does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6487,6 +7479,10 @@
             "description": "Artifact build did not persist the requested file",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Artifact build failed"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6523,9 +7519,10 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "pattern": "^[^:@]+(?::vf)?@[^@]+$",
               "description": "Font tag in the format \"{id}@{version}\" or \"{id}:vf@{version}\"",
               "examples": [
-                "cardo@latest"
+                "abel@latest"
               ]
             },
             "required": true,
@@ -6537,6 +7534,7 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "pattern": "\\.css$",
               "description": "Stylesheet filename (e.g. \"index.css\" or \"400.min.css\")",
               "examples": [
                 "index.css"
@@ -6553,6 +7551,7 @@
             "description": "CSS stylesheet with @font-face declarations",
             "content": {
               "text/css; charset=utf-8": {
+                "example": "@font-face { font-family: 'Abel'; font-style: normal; font-display: swap; font-weight: 400; src: url(https://cdn.jsdelivr.net/fontsource/fonts/abel@6.0.0/latin-400-normal.woff2) format(woff2); }",
                 "schema": {
                   "type": "string"
                 }
@@ -6563,6 +7562,10 @@
             "description": "Invalid file extension",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid file extension."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6587,6 +7590,10 @@
             "description": "Font or CSS file not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. File does not exist."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6625,7 +7632,7 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
               "description": "Registry family or subset identifier",
               "examples": [
-                "cardo"
+                "recursive"
               ]
             },
             "required": true,
@@ -6635,17 +7642,29 @@
           },
           {
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "semver",
+              "description": "Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.",
+              "examples": [
+                "6.0.0"
+              ]
             },
             "required": false,
+            "description": "Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.",
             "name": "static",
             "in": "query"
           },
           {
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "semver",
+              "description": "Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.",
+              "examples": [
+                "6.0.0"
+              ]
             },
             "required": false,
+            "description": "Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.",
             "name": "variable",
             "in": "query"
           }
@@ -6656,15 +7675,33 @@
             "content": {
               "application/zip": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
           },
           "202": {
             "description": "Archive build accepted and still in progress",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait before retrying the same request",
+                  "examples": [
+                    "3"
+                  ]
+                },
+                "required": true,
+                "description": "Seconds to wait before retrying the same request"
+              }
+            },
             "content": {
               "application/json": {
+                "example": {
+                  "state": "building",
+                  "version": "6.0.0"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6689,10 +7726,42 @@
           "304": {
             "description": "Not modified (conditional request)"
           },
+          "400": {
+            "description": "Invalid family ID or package version",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. query.static: Expected an exact package version."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "404": {
             "description": "Font not found",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Download selection is not available."
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6717,6 +7786,10 @@
             "description": "Build failed to produce the archive",
             "content": {
               "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Artifact build failed"
+                },
                 "schema": {
                   "type": "object",
                   "properties": {
@@ -6780,7 +7853,18 @@
         ],
         "responses": {
           "301": {
-            "description": "Permanent redirect to the public jsDelivr font asset URL"
+            "description": "Permanent redirect to the public jsDelivr font asset URL",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Permanent URL of the requested file"
+                },
+                "required": true,
+                "description": "Permanent URL of the requested file"
+              }
+            }
           }
         }
       }

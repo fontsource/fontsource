@@ -1,4 +1,4 @@
-import { contentJson, OpenAPIRoute } from 'chanfana';
+import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
@@ -21,9 +21,10 @@ import {
 } from '../features/metadata/variable/handler.ts';
 import { getFontVersions } from '../features/metadata/versions/handler.ts';
 import {
-	ErrorResponseSchema,
+	errorExample,
 	FamilyParamSchema,
 	IdParamSchema,
+	jsonExample,
 } from '../schemas/common.ts';
 import {
 	AxisRegistryCatalogSchema,
@@ -43,6 +44,14 @@ import {
 	VariableFontDetailSchema,
 	VersionResponseSchema,
 } from '../schemas/metadata.ts';
+import {
+	abel,
+	abelDetail,
+	recursive,
+	recursiveStats,
+	resolvedPackages,
+	weightAxis,
+} from '../schemas/metadata-examples.ts';
 
 type AppContext = Context<AppEnv>;
 
@@ -59,12 +68,18 @@ export class ListFontValuesRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Projected font field values keyed by font ID',
-				...contentJson(FontlistResponseSchema),
+				...jsonExample(FontlistResponseSchema, {
+					abel: 'google',
+					recursive: 'google',
+				}),
 			},
 			'400': {
 				description:
 					'Invalid query parameter or more than one query parameter was supplied',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					400,
+					'Bad Request. You can only use one query parameter.',
+				),
 			},
 		},
 	};
@@ -87,11 +102,11 @@ export class ListFontsRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Array of font summary objects',
-				...contentJson(z.array(FontListItemSchema)),
+				...jsonExample(z.array(FontListItemSchema), [abel]),
 			},
 			'400': {
 				description: 'Invalid query parameter',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(400, 'Bad Request. Invalid query parameter.'),
 			},
 		},
 	};
@@ -116,11 +131,11 @@ export class GetFontRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Font metadata and Unicode ranges',
-				...contentJson(FontDetailSchema),
+				...jsonExample(FontDetailSchema, abelDetail),
 			},
 			'404': {
 				description: 'Font not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Font does not exist.'),
 			},
 		},
 	};
@@ -139,12 +154,36 @@ export class ResolveFontPackagesRoute extends OpenAPIRoute {
 		description:
 			'Returns package names and versions for up to 100 font IDs. Set `includeRegistry` to `true` to include family summaries. If an ID cannot be resolved, it appears in `failedIds` even when the request succeeds.',
 		request: {
-			body: contentJson(FontPackageRequestSchema),
+			body: jsonExample(FontPackageRequestSchema, {
+				ids: ['abel', 'recursive'],
+			}),
 		},
 		responses: {
 			'200': {
 				description: 'Resolved package projections and unresolved family IDs',
-				...contentJson(FontPackageResponseSchema),
+				content: {
+					'application/json': {
+						schema: FontPackageResponseSchema,
+						examples: {
+							resolved: {
+								summary: 'All IDs resolved',
+								value: { items: resolvedPackages, failedIds: [] },
+							},
+							partial: {
+								summary: 'One unknown ID',
+								value: { items: [resolvedPackages[0]], failedIds: ['missing'] },
+							},
+						},
+					},
+				},
+			},
+			'400': {
+				description:
+					'Invalid request body, such as an empty ID or more than 100 IDs',
+				...errorExample(
+					400,
+					'Bad Request. body.ids.0: Too small: expected string to have >=1 characters.',
+				),
 			},
 		},
 	};
@@ -165,7 +204,7 @@ export class ListVariableFontsRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Variable font catalog keyed by font ID',
-				...contentJson(VariableCatalogSchema),
+				...jsonExample(VariableCatalogSchema, { recursive }),
 			},
 		},
 	};
@@ -183,21 +222,26 @@ export class GetVariableFontRoute extends OpenAPIRoute {
 		description:
 			'Returns the axes supported by a family, keyed by tag. A family can support a narrower range than the axis registry defines. Convert `min`, `max`, `default` and `step` from strings to numbers before using them in calculations.',
 		request: {
-			params: IdParamSchema,
+			params: IdParamSchema.extend({
+				id: IdParamSchema.shape.id.meta({ examples: ['recursive'] }),
+			}),
 		},
 		responses: {
 			'200': {
 				description: 'Variable font axes metadata',
-				...contentJson(VariableFontDetailSchema),
+				...jsonExample(VariableFontDetailSchema, recursive),
 			},
 			'404': {
 				description: 'Variable metadata not found for this font',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					404,
+					'Not Found. Variable metadata for abel not found.',
+				),
 			},
 			'502': {
 				description:
 					'Published variable package manifest unavailable or invalid',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(502, 'Bad Gateway. Invalid variable package metadata.'),
 			},
 		},
 	};
@@ -221,15 +265,15 @@ export class ListAxisRegistryRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Axis registry keyed by axis tag',
-				...contentJson(AxisRegistryCatalogSchema),
+				...jsonExample(AxisRegistryCatalogSchema, weightAxis),
 			},
 			'404': {
 				description: 'No matching axes found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. No matching axis found.'),
 			},
 			'400': {
 				description: 'Invalid query parameter',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(400, 'Bad Request. Invalid query parameter.'),
 			},
 		},
 	};
@@ -249,7 +293,7 @@ export class ListStatsRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Download statistics keyed by font ID',
-				...contentJson(StatsMapSchema),
+				...jsonExample(StatsMapSchema, { recursive: recursiveStats }),
 			},
 		},
 	};
@@ -272,11 +316,19 @@ export class GetStatsBadgeRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Shields endpoint badge data',
-				...contentJson(StatsBadgeSchema),
+				...jsonExample(StatsBadgeSchema, {
+					schemaVersion: 1,
+					label: 'downloads',
+					message: '1.25M/month',
+					color: 'brightgreen',
+				}),
 			},
 			'400': {
 				description: 'Invalid badge metric',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					400,
+					'Bad Request. params.metric: Invalid option: expected one of "npm-monthly"|"npm-total"|"jsdelivr-monthly"|"jsdelivr-total".',
+				),
 			},
 		},
 	};
@@ -295,16 +347,18 @@ export class GetFontStatsRoute extends OpenAPIRoute {
 		description:
 			'Returns npm downloads and jsDelivr requests for the static and variable packages of one family. For example, `total.npmDownloadMonthly` combines monthly npm downloads for both packages. These counts do not represent unique users.',
 		request: {
-			params: IdParamSchema,
+			params: IdParamSchema.extend({
+				id: IdParamSchema.shape.id.meta({ examples: ['recursive'] }),
+			}),
 		},
 		responses: {
 			'200': {
 				description: 'Font download statistics',
-				...contentJson(StatsResponseSchema),
+				...jsonExample(StatsResponseSchema, recursiveStats),
 			},
 			'404': {
 				description: 'Font not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Font does not exist.'),
 			},
 		},
 	};
@@ -323,16 +377,23 @@ export class GetFontVersionsRoute extends OpenAPIRoute {
 		description:
 			'Returns the published version list for a font family, including both static and variable package versions when available.',
 		request: {
-			params: FamilyParamSchema,
+			params: FamilyParamSchema.extend({
+				id: FamilyParamSchema.shape.id.meta({ examples: ['recursive'] }),
+			}),
 		},
 		responses: {
 			'200': {
 				description: 'Version information',
-				...contentJson(VersionResponseSchema),
+				...jsonExample(VersionResponseSchema, {
+					latest: '6.0.1',
+					static: ['6.0.1', '6.0.0'],
+					latestVariable: '6.0.0',
+					variable: ['6.0.0'],
+				}),
 			},
 			'404': {
 				description: 'Font not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Font does not exist.'),
 			},
 		},
 	};
