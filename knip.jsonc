@@ -46,6 +46,8 @@
 				"workers/app.ts",
 				"vite.config.ts",
 				"docs/**/*.mdx",
+				// The generated API directory imports EndpointLink after lint runs.
+				"app/components/docs/MethodBadge.tsx",
 				"app/**/*.test.{ts,tsx}",
 				// Routes are registered dynamically by React Router's flatRoutes helper.
 				"app/routes/**/*.{ts,tsx}"
