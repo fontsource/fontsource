@@ -136,6 +136,8 @@ community sync; they block publication, not discovery.
 
 For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Curated custom selections stay limited to the requested characters.
 
+When an unsliced Google family uses the standard Latin and Vietnamese subsets with Latin as the default, browsers can choose Latin for both a vowel and its tone mark. The build includes their precomposed Vietnamese glyphs and canonical intermediates in Latin so stacked accents use the font's own positioning. Combining marks needed for decomposed text move from `extra` to Latin or Vietnamese when present in the source. The registry's upstream definitions stay unchanged.
+
 For an oversized package, set `"omitExtra": ["static"]` in its `distribution.json` (or select `"variable"` or both). This is a reviewed coverage reduction, never an automatic size fallback. The selected web build, including its preview and npm package, loses the remaining characters. Named subsets, numbered slices and desktop originals are unchanged. Compare the packed archives and character coverage before changing a publication exclusion.
 
 The Chiron Sung HK static trial reduced the npm archive from 196,661,989 to 110,835,734 bytes but removed 27,953 codepoints per face. Its 1,904 named and numbered WOFF2 files were byte-identical. The variable package retains the full repertoire (46,276,029 bytes packed). Keep static publication excluded until registry acceptance is established.

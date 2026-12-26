@@ -19,6 +19,7 @@ import {
 	StoredSubsetSchema,
 } from '@fontsource-utils/formats/views';
 import { automaticSubsets } from './family.ts';
+import { effectiveSubsets } from './subsets.ts';
 
 type Subset = ReturnType<typeof StoredSubsetSchema.parse>;
 export type SubsetCache = Map<string, Promise<Subset>>;
@@ -203,5 +204,6 @@ export async function loadBuildSnapshot(
 		}
 		return sources;
 	};
-	return { ...snapshot, loadSources };
+	// Freeze the upstream definitions, not the coverage derived by this build.
+	return { ...snapshot, subsets: effectiveSubsets(family, subsets), loadSources };
 }

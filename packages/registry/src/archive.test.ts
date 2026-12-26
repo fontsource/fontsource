@@ -2,6 +2,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import * as css from '@ayuhito/unicode-set/css';
 import { viewIndexKey } from '@fontsource-utils/formats/registry';
 import {
 	RegistryFamilyDetailSchema,
@@ -40,6 +41,8 @@ import {
 } from '@fontsource-utils/formats/family';
 
 import { promoteArchive, publishArchive } from './archive.ts';
+import { artifactIdentity, processorIdentities } from './artifacts/identity.ts';
+import { loadBuildSnapshot, requiredDefinitions } from './build/inputs.ts';
 import { readJson, writeJson } from './shared.ts';
 
 const REGISTRY_ROOT = registryData;
@@ -225,6 +228,35 @@ describe('registry source archive', () => {
 		r2.readPreparedCatalog.mockResolvedValue({ pointers, hash: index.sha256 });
 		const directory = await mkdtemp(join(tmpdir(), 'pointers-'));
 		try {
+			// The archive serves upstream definitions, but its pointer must match
+			// the builder's effective coverage when replaying those same inputs.
+			const family = RegistryFamilyDetailSchema.parse(
+				views.get('families/alegreya-sans.json'),
+			);
+			const subsets = Object.fromEntries(
+				Array.from(requiredDefinitions(family), (id) => [
+					id,
+					views.get(`subsets/${id}.json`),
+				]),
+			);
+			await writeJson(join(directory, 'snapshot.json'), {
+				revision: REVISION,
+				families: [family],
+				subsets,
+			});
+			const snapshot = await loadBuildSnapshot(
+				family.id,
+				directory,
+				'https://registry.test',
+				{ definitions: new Map() },
+			);
+			expect(css.parse(snapshot.subsets.latin.unicodeRange).has(0x1ebf)).toBe(
+				true,
+			);
+			expect(subsets.latin).not.toEqual(snapshot.subsets.latin);
+			const { processor } = await processorIdentities();
+			expect(artifactIdentity(processor, snapshot)).toBe(pointers[family.id]);
+
 			const promote = () =>
 				promoteArchive(REVISION, directory, { etag: 'base' });
 			await expect(promote()).rejects.toThrow('shard-1.json');
