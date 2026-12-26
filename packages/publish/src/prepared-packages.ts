@@ -30,7 +30,7 @@ import { PROFILE } from '@fontsource-utils/registry/prepared-output';
 // Resolve every declared scope against one snapshot. A current preview pointer may
 // still describe yesterday's processor or a family whose latest refresh failed.
 export async function releaseRegistry(revision: string) {
-	const tooling = await processorIdentities();
+	const { processor } = await processorIdentities();
 	const packager = await packagerIdentity();
 	const definitions: SubsetCache = new Map();
 	async function resolve(id: string) {
@@ -39,7 +39,7 @@ export async function releaseRegistry(revision: string) {
 			definitions,
 		});
 		const [family] = snapshot.families;
-		const artifact = artifactIdentity(tooling, snapshot);
+		const artifact = artifactIdentity(processor, snapshot);
 		const outputs = await resolveFamily(id, artifact);
 		for (const output of outputs) {
 			if (
@@ -57,7 +57,7 @@ export async function releaseRegistry(revision: string) {
 		resolve,
 		registry: {
 			registryRevision: revision,
-			processor: tooling.processor,
+			processor,
 			packager,
 			profile: PROFILE,
 		} as const,
