@@ -4,7 +4,7 @@ import type {
 	LoaderFunctionArgs,
 	MetaFunction,
 } from 'react-router';
-import { data, redirect, redirectDocument, useLoaderData } from 'react-router';
+import { data, redirectDocument, useLoaderData } from 'react-router';
 import Balancer, { Provider as BalancerProvider } from 'react-wrap-balancer';
 
 import { Breadcrumbs } from '@/components/docs/Breadcrumbs';
@@ -16,7 +16,9 @@ import { cacheHeaders } from '@/utils/cache';
 import { docsClient } from '@/utils/docs/collection';
 import type { Breadcrumb, Pager as PagerData } from '@/utils/docs/navigation';
 import { getBreadcrumbs, getPager } from '@/utils/docs/navigation';
-import { docsRedirects, source } from '@/utils/docs/source.server';
+import { editUrl } from '@/utils/docs/paths';
+import { docsRedirect } from '@/utils/docs/redirects.server';
+import { source } from '@/utils/docs/source.server';
 import { mdxComponents } from '@/utils/mdx/getMdxComponent';
 import { ogMeta } from '@/utils/meta';
 
@@ -35,18 +37,6 @@ interface LoaderData {
 	breadcrumbs: Breadcrumb[];
 }
 
-const sectionRedirects: Record<string, string> = {
-	'getting-started': '/docs/getting-started/introduction',
-	api: '/docs/api/introduction',
-};
-
-const permanentRedirects: Record<string, string> = {
-	'guides/laravel': 'https://laravel.com/docs/13.x/vite#font-providers',
-	'guides/nuxt': 'https://fonts.nuxt.com/get-started/providers#npm',
-	'guides/vuetify':
-		'https://vuetifyjs.com/en/getting-started/installation/#fonts',
-};
-
 const getContent = (path: string) => {
 	const page = docsClient.getPage(path);
 	if (!page) {
@@ -55,32 +45,15 @@ const getContent = (path: string) => {
 	return page;
 };
 
-const editUrl = (path: string) =>
-	path.startsWith('api/reference/')
-		? 'https://github.com/fontsource/fontsource/tree/main/api/worker/src/routes'
-		: `https://github.com/fontsource/fontsource/edit/main/website/docs/${path}`;
-
 export const loader = async ({ params }: LoaderFunctionArgs) => {
 	const route = params['*']?.replace(/\/$/, '');
 	if (!route) {
 		throw new Response('Not found', { status: 404 });
 	}
 
-	const permanentRedirectTo =
-		docsRedirects.get(route) ?? permanentRedirects[route];
-	if (permanentRedirectTo) {
-		return redirect(permanentRedirectTo, {
-			status: 301,
-			headers: cacheHeaders.stable,
-		});
-	}
-
-	const redirectTo = sectionRedirects[route];
-	if (redirectTo) {
-		return redirect(redirectTo, {
-			status: 302,
-			headers: cacheHeaders.stable,
-		});
+	const response = docsRedirect(route, 'html');
+	if (response) {
+		return response;
 	}
 
 	let page: ReturnType<typeof source.getPage>;
@@ -98,10 +71,6 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 	}
 
 	const { toc } = await getContent(page.path).load();
-	// Fumadocs renders these headings after MDX extracts the table of contents.
-	const isOperation =
-		page.path.startsWith('api/reference/') && !page.path.endsWith('/index.mdx');
-
 	return data<LoaderData>(
 		{
 			path: page.path,
@@ -111,7 +80,8 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 				title: page.data.title,
 				description: page.data.description,
 			},
-			toc: isOperation
+			// Fumadocs renders these headings after MDX extracts the table of contents.
+			toc: page.data.endpoint
 				? [
 						...toc,
 						{ title: 'Response Body', url: '#response-body', depth: 2 },
