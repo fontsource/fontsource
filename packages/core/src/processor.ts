@@ -1,11 +1,16 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
-import { exportFonts, formatUnicodeRanges } from '@glypht/bundler-utils';
+import {
+	type ExportedFont,
+	exportFonts,
+	type FamilySettings,
+	formatUnicodeRanges,
+} from '@glypht/bundler-utils';
 import type { FontRef } from '@glypht/core';
 
 import type { FontContext } from './context';
 import { type CSSOptions, renderCSSAssets } from './css/assets';
 import { planCSSEntrypoints } from './css/planner';
-import { inspectColorTechnology } from './inspection';
+import { hasEmptyOutlines, inspectColorTechnology } from './inspection';
 import { inspectFontAxes } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
 import { extractFontStyle, inspectSource, targetSettings } from './targets';
@@ -24,6 +29,8 @@ import { normalizeKebabCase } from './utils/text';
 import { getFaceStretch, getFaceStyle } from './utils/variable';
 
 export { UnicodeSet };
+
+const woff2Compression = 11; // Max
 
 const buffersEqual = (left: Uint8Array, right: Uint8Array): boolean => {
 	if (left.byteLength !== right.byteLength) {
@@ -77,6 +84,61 @@ function coversWholeFont([first, second]: FontCharacterSet[], font: FontRef) {
 	return (
 		!second && first.codepoints.isSupersetOf(new UnicodeSet(font.unicodeRanges))
 	);
+}
+
+async function subsetWoff2(
+	compression: FontContext['compressionContext'],
+	settings: FamilySettings,
+	{ font, data, charsetNameOrIndex }: ExportedFont,
+) {
+	if (
+		!data.woff2 ||
+		!settings.enableSubsetting ||
+		settings.retainNotdefOutline ||
+		font.format !== 'truetype' ||
+		!hasEmptyOutlines(font.data)
+	) {
+		return data.woff2;
+	}
+
+	// WOFF2 normalization removes padding from an otherwise empty glyf table.
+	// Retain the source's .notdef only for this subset, leaving WOFF1 untouched.
+	// Replay the requested range, not just the reported coverage. HarfBuzz
+	// can retain additional characters through bidi mirroring.
+	const ranges = settings.includeCharacters;
+	const requested = Array.isArray(ranges)
+		? typeof charsetNameOrIndex !== 'string' && ranges[charsetNameOrIndex ?? 0]
+		: ranges;
+	if (!requested) {
+		throw new Error('Missing subset character selection');
+	}
+	const [retained] = await exportFonts(
+		compression,
+		[
+			{
+				...settings,
+				includeCharacters: requested,
+				retainNotdefOutline: true,
+			},
+		],
+		{ formats: { woff2: true }, woff2Compression },
+	);
+	if (!retained?.data.woff2) {
+		throw new Error('Missing WOFF2 subset');
+	}
+	if (hasEmptyOutlines(retained.font.data)) {
+		// The source has no .notdef outline either. Leave rejection to OTS.
+		return data.woff2;
+	}
+
+	// For these tiny fonts Brotli quality 10 can beat 11.
+	const alternative = await compression.compressFromTTF(retained.font.data, {
+		algorithm: 'woff2',
+		level: 10,
+	});
+	return alternative.length < retained.data.woff2.length
+		? alternative
+		: retained.data.woff2;
 }
 
 interface BuildOptions {
@@ -179,7 +241,7 @@ export async function compileFont(
 				[familySettings],
 				{
 					formats: exportFormats,
-					woff2Compression: 11, // Max
+					woff2Compression,
 					woffCompression: 15, // Max
 					onProgress: (progress) =>
 						options.onProgress?.(
@@ -228,7 +290,10 @@ export async function compileFont(
 					: style;
 
 				for (const format of assetFormats) {
-					const content = exported.data[format];
+					const content =
+						format === 'woff2' && !tech
+							? await subsetWoff2(compressionContext, familySettings, exported)
+							: exported.data[format];
 					if (!content) {
 						continue;
 					}

@@ -251,6 +251,19 @@ const readSfntTables = (buffer: Uint8Array) => {
 	return { data, records };
 };
 
+export const hasEmptyOutlines = (buffer: Uint8Array): boolean => {
+	const { records } = readSfntTables(buffer);
+	const loca = records.get('loca');
+	if (!records.has('glyf') || !loca?.length) {
+		return false;
+	}
+
+	// Both short and long loca offsets are all zero when no glyph has data.
+	return buffer
+		.subarray(loca.offset, loca.offset + loca.length)
+		.every((byte) => byte === 0);
+};
+
 /** Identify a single color source, not a combined or incomplete font. */
 export function inspectColorTechnology(bytes: Uint8Array) {
 	const { records, data } = readSfntTables(bytes);

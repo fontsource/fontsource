@@ -9,9 +9,11 @@ import { describe, expect, it } from 'vitest';
 import {
 	buildFont,
 	createFontContext,
+	decodeDesktopFont,
 	type FontBuildConfig,
 	type FontBuildResult,
 	UnicodeSet,
+	withFontContext,
 } from '../src';
 import { inspectFont } from '../src/inspection/index';
 
@@ -96,6 +98,52 @@ describe('buildFont integration with real fixtures', () => {
 		}
 		expect(packageOutput(result)).toMatchSnapshot();
 	});
+	it.each([
+		['Recursive', loadVariableFontFixture, 300, true],
+		['Abel', loadStaticFontFixture, 471, false],
+	] as const)(
+		'retains the original .notdef only for outline-free WOFF2 subsets of %s',
+		async (family, load, advance, hasOutline) => {
+			await withFontContext(async (ctx) => {
+				const { fonts } = await buildFont(ctx, {
+					family,
+					characters: [
+						{ subset: 'space', codepoints: new UnicodeSet(' ') },
+						{ subset: 'latin', codepoints: new UnicodeSet('AB') },
+					],
+					targets: [
+						{ type: 'static', source: load(), weight: 400, style: 'normal' },
+					],
+					formats: ['woff2', 'woff'],
+				});
+				const hasNotdef: Record<string, boolean> = {};
+				const spaceAdvances: number[] = [];
+				for (const { filename, content } of fonts) {
+					const { bytes } = await decodeDesktopFont(ctx, content);
+					const font = Buffer.from(bytes);
+					const table = (tag: string) =>
+						font.readUInt32BE(font.indexOf(tag) + 8);
+					// Glyph zero is .notdef. Its end is the second short loca offset.
+					hasNotdef[filename] = font.readUInt16BE(table('loca') + 2) > 0;
+					const space = filename.includes('-space-');
+					const { coverage } = await inspectFont(ctx, bytes);
+					expect([...coverage]).toEqual(space ? [32] : [65, 66]);
+					if (space) {
+						// The space glyph follows .notdef in hmtx.
+						spaceAdvances.push(font.readUInt16BE(table('hmtx') + 4));
+					}
+				}
+				expect(spaceAdvances).toEqual([advance, advance]);
+				const prefix = `files/${family.toLowerCase()}`;
+				expect(hasNotdef).toEqual({
+					[`${prefix}-space-400-normal.woff2`]: hasOutline,
+					[`${prefix}-space-400-normal.woff`]: false,
+					[`${prefix}-latin-400-normal.woff2`]: false,
+					[`${prefix}-latin-400-normal.woff`]: false,
+				});
+			});
+		},
+	);
 	it('labels a fixed outline with its declared distribution variant', async () => {
 		const result = await build({
 			family: 'Fixed',
