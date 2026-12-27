@@ -209,7 +209,7 @@ export function packageText({
 	}
 	readme.push(
 		'## Other Notes',
-		'Found a problem? [Open an issue](https://github.com/fontsource/font-files/issues) on GitHub.',
+		'[Report an issue](https://github.com/fontsource/font-files/issues) · [Support Fontsource](https://fontsource.org/support)',
 	);
 	// Share one empty declaration, but never claim a missing stylesheet exists.
 	const styles: Record<string, { types: string; default: string }> = {};
