@@ -20,7 +20,6 @@ export const sections: Record<string, [id: string, label?: string][]> = {
 		['getCssFile', 'CSS Stylesheet'],
 		['getBinaryAsset', 'Font File'],
 		['downloadFont'],
-		['getFontOpenGraphImage', 'Open Graph Image'],
 	],
 	Statistics: [
 		['listStats', 'Download Statistics'],
@@ -41,13 +40,9 @@ export const sections: Record<string, [id: string, label?: string][]> = {
 		['listRegistryAxes', 'Variable Axes'],
 	],
 	'Source Fonts': [
-		['getRegistrySource', 'Source Font'],
-		['getRegistrySourcePreview', 'Source Font Preview'],
+		['listRegistryFamilySources', 'Family Sources'],
 		['getRegistrySourceCapabilities', 'Source Font Capabilities'],
-	],
-	'Web Assets': [
-		['getPreparedArtifact', 'Web Assets'],
-		['getPreparedArtifactFile', 'Web Stylesheet'],
-		['getPreparedArtifactFont', 'Web Font'],
+		['getRegistrySource', 'Source Font'],
+		['downloadRegistrySource', 'Download Source Font'],
 	],
 };

@@ -94,10 +94,11 @@ export class LegacyFontFileRedirectRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Compatibility'],
 		operationId: 'legacyFontFileRedirect',
+		'x-fontsource-visibility': 'unlisted',
+		deprecated: true,
 		summary: 'Legacy Font File Redirect',
 		description:
-			'Backward-compatible redirect from the old `/v1/fonts/:id/:file` layout ' +
-			'to the public jsDelivr CDN.',
+			'Existing URLs still redirect to jsDelivr. For new integrations, use `GET /fonts/{tag}/{file}` for individual font files or `GET /v1/download/{id}` for a ZIP archive. Check the package manifest for filenames available in the selected version.',
 		request: {
 			params: FileRedirectParamSchema,
 		},

@@ -259,7 +259,14 @@ describe('registry routes', () => {
 		);
 		expect(await pointer.response.json()).toEqual({ revision: nextRevision });
 		await pointer.settle();
-		for (const { route, body } of VIEWS) {
+		// The source list is projected from the family, not stored separately.
+		const { id, family, license, previewSource, sources, symbols } =
+			VIEWS[1].body;
+		const originals = {
+			route: '/v1/registry/families/abel/sources',
+			body: { id, family, license, previewSource, sources, symbols },
+		};
+		for (const { route, body } of [...VIEWS, originals]) {
 			const result = await dispatch(
 				`https://fontsource.test${route}?revision=${REVISION}`,
 			);
@@ -384,30 +391,46 @@ describe('registry routes', () => {
 		expect(cached.response.status).toBe(304);
 	});
 
-	it('revalidates cached registry views with their ETag', async () => {
-		const url = 'https://fontsource.test/v1/registry/languages';
-		const first = await dispatch(url);
-		await first.response.text();
-		await first.settle();
-		const etag = first.response.headers.get('ETag');
-		expect(etag).toBeTruthy();
-		const second = await dispatch(
-			new Request(url, {
-				headers: { 'If-None-Match': etag ?? '' },
-			}),
-		);
-		await second.settle();
-		expect(second.response.status).toBe(304);
-		expect(second.response.headers.get('X-Registry-Revision')).toBe(REVISION);
-		expect(second.response.headers.get('ETag')).toBe(etag);
-	});
+	it.each(['languages', `families/abel/sources?revision=${REVISION}`])(
+		'revalidates %s with its ETag',
+		async (path) => {
+			const url = `https://fontsource.test/v1/registry/${path}`;
+			const first = await dispatch(url);
+			expect(first.response.status).toBe(200);
+			await first.response.text();
+			await first.settle();
+			const etag = first.response.headers.get('ETag');
+			expect(etag).toBeTruthy();
+			// A pinned 304 must not report the new current revision.
+			if (path.includes('?revision=')) {
+				await putJson('current.json', {
+					schemaVersion: 1,
+					registryRevision: '3'.repeat(40),
+				});
+			}
+			const second = await dispatch(
+				new Request(url, {
+					headers: { 'If-None-Match': etag ?? '' },
+				}),
+			);
+			await second.settle();
+			expect(second.response.status).toBe(304);
+			expect(second.response.headers.get('X-Registry-Revision')).toBe(REVISION);
+			expect(second.response.headers.get('ETag')).toBe(etag);
+		},
+	);
 
 	it.each([
 		{ path: `/v1/registry/sources/${SOURCE_SHA256}`, contentType: 'font/ttf' },
+		{
+			path: `/v1/registry/sources/${SOURCE_SHA256}/download`,
+			contentType: 'font/ttf',
+			disposition: `attachment; filename="${SOURCE_SHA256}.ttf"`,
+		},
 		{ path: PREVIEW_PATH, contentType: 'font/woff2' },
 	])(
-		'streams immutable $contentType fonts and supports conditional requests',
-		async ({ path, contentType }) => {
+		'streams immutable $path and supports conditional requests',
+		async ({ path, contentType, disposition = null }) => {
 			const url = `https://fontsource.test${path}`;
 			const first = await dispatch(url);
 			const body = new Uint8Array(await first.response.arrayBuffer());
@@ -416,6 +439,9 @@ describe('registry routes', () => {
 			expect(first.response.status).toBe(200);
 			expect(body).toEqual(SOURCE_BYTES);
 			expect(first.response.headers.get('Content-Type')).toBe(contentType);
+			expect(first.response.headers.get('Content-Disposition')).toBe(
+				disposition,
+			);
 			expect(first.response.headers.get('Cache-Control')).toBe(
 				'public, max-age=31536000, immutable',
 			);
@@ -458,6 +484,17 @@ describe('registry routes', () => {
 			);
 			await result.settle();
 		}
+	});
+
+	it('rejects malformed source digests before download', async () => {
+		const response = await jsonSnapshot(
+			'https://fontsource.test/v1/registry/sources/invalid/download',
+		);
+		expect(response.status).toBe(400);
+		expect(response.body).toMatchObject({
+			status: 400,
+			error: expect.stringContaining('params.sha256'),
+		});
 	});
 
 	it('rejects invalid preview filenames', async () => {

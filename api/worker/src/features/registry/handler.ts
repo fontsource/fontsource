@@ -3,7 +3,10 @@ import type { Context } from 'hono';
 
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
-import { RegistryQuerySchema } from '../../schemas/registry.ts';
+import {
+	RegistryFamilySourcesSchema,
+	RegistryQuerySchema,
+} from '../../schemas/registry.ts';
 import { respondWithObject } from '../../utils/cache.ts';
 import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
 import { loadRegistryView } from './views.ts';
@@ -60,9 +63,32 @@ export const getRegistryView = async (
 	return response;
 };
 
+export const listRegistryFamilySources = async (
+	c: Context<AppEnv>,
+	id: string,
+	revision?: string,
+): Promise<Response> => {
+	// Project the existing family object so even pinned, pre-cutover snapshots work.
+	const view = await loadRegistryView(c.env.REGISTRY, `families/${id}.json`, {
+		revision,
+		notFoundMessage: 'Not Found. Registry family does not exist.',
+	});
+	const result = RegistryFamilySourcesSchema.safeParse(
+		'body' in view.object ? await view.object.json().catch(() => null) : null,
+	);
+	if (!result.success || result.data.id !== id) {
+		throw badGateway('Bad Gateway. Registry family sources are invalid.');
+	}
+	return c.json(result.data, 200, {
+		...CACHE_POLICIES.metadata,
+		'X-Registry-Revision': view.revision,
+	});
+};
+
 export const getRegistrySource = async (
 	c: Context<AppEnv>,
 	sha256: string,
+	attachment = false,
 ): Promise<Response> => {
 	const object = await c.env.REGISTRY.get(`sources/sha256/${sha256}`, {
 		onlyIf: c.req.raw.headers,
@@ -76,7 +102,13 @@ export const getRegistrySource = async (
 		throw badGateway('Bad Gateway. Registry source metadata is invalid.');
 	}
 
-	return respondWithObject(object, contentType, CACHE_POLICIES.immutable);
+	const format = contentType === 'font/ttf' ? 'ttf' : 'otf';
+	return respondWithObject(
+		object,
+		contentType,
+		CACHE_POLICIES.immutable,
+		attachment ? `${sha256}.${format}` : undefined,
+	);
 };
 
 export const getRegistrySourcePreview = async (

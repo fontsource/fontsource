@@ -49,6 +49,7 @@ export class GetPreparedArtifactRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getPreparedArtifact',
+		'x-fontsource-visibility': 'unlisted',
 		summary: 'Get Web Assets',
 		description:
 			'Returns the stylesheets and WOFF2 files for a completed build, even before publication on npm. Use the URLs in `files` to download the assets. Specify `artifact` to retrieve an earlier build.',
@@ -74,6 +75,7 @@ export class GetPreparedArtifactFileRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['CDN'],
 		operationId: 'getPreparedArtifactFile',
+		'x-fontsource-visibility': 'unlisted',
 		summary: 'Get a Web Stylesheet',
 		description:
 			'Returns a CSS stylesheet from a completed build. Use the stylesheet URL in `files` to request the same build as the web fonts.',

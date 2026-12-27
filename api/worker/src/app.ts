@@ -38,6 +38,7 @@ import {
 	ListPublishedPackagesRoute,
 } from './routes/packages.ts';
 import {
+	DownloadRegistrySourceRoute,
 	GetRegistryFamilyRoute,
 	GetRegistryFamilySymbolsRoute,
 	GetRegistryRevisionRoute,
@@ -48,6 +49,7 @@ import {
 	GetRegistryTaxonomyRoute,
 	ListRegistryAxesRoute,
 	ListRegistryFamiliesRoute,
+	ListRegistryFamilySourcesRoute,
 	ListRegistryLanguagesRoute,
 	ListRegistrySubsetsRoute,
 } from './routes/registry.ts';
@@ -96,6 +98,7 @@ const apiEtag = etag({
 		'cloudflare-cdn-cache-control',
 		'content-type',
 		'last-modified',
+		'x-registry-revision',
 		...RETAINED_304_HEADERS,
 	],
 });
@@ -126,6 +129,7 @@ app.use('/css/*', apiEtag);
 app.use('/v1/packages', apiEtag);
 app.use('/v1/packages/*', apiEtag);
 app.use('/v1/registry/families/:id/artifacts/:kind', apiEtag);
+app.use('/v1/registry/families/:id/sources', apiEtag);
 app.use('/og/fonts/*', apiEtag);
 
 const openapi = fromHono(app, {
@@ -223,12 +227,20 @@ openapi.get(
 	'/v1/registry/families/:id/artifacts/:kind/:artifact/files/:file',
 	GetPreparedArtifactFontRoute,
 );
+openapi.get(
+	'/v1/registry/families/:id/sources',
+	ListRegistryFamilySourcesRoute,
+);
 openapi.get('/v1/registry/families/:id/symbols', GetRegistryFamilySymbolsRoute);
 openapi.get('/v1/registry/languages', ListRegistryLanguagesRoute);
 openapi.get('/v1/registry/subsets', ListRegistrySubsetsRoute);
 openapi.get('/v1/registry/subsets/:id', GetRegistrySubsetRoute);
 openapi.get('/v1/registry/axes', ListRegistryAxesRoute);
 openapi.get('/v1/registry/sources/:sha256', GetRegistrySourceRoute);
+openapi.get(
+	'/v1/registry/sources/:sha256/download',
+	DownloadRegistrySourceRoute,
+);
 openapi.get(
 	'/v1/registry/sources/:sha256/preview/:file',
 	GetRegistrySourcePreviewRoute,

@@ -1,11 +1,11 @@
 ---
 title: Working with the Registry
-description: Read consistent family metadata, inspect original sources and preview completed web builds.
+description: Read family metadata and inspect original fonts from a single registry revision.
 ---
 
 # Working with the Registry
 
-Use the registry for source metadata and previews. A family can appear here before a package is published. To reproduce an npm installation, use the [published manifest](/docs/api/font-id) instead.
+Use the registry to explore font families, licensing and original source files. A family can appear here before a package is published. <span id="web-previews" className="docs-bookmark" />To use a font on the web, [find its published files](/docs/api/font-id) instead.
 
 ## Registry Revisions
 
@@ -24,14 +24,14 @@ Use languages for linguistic coverage, subsets for Unicode ranges and axes for v
 
 ## Source Files
 
-Match `previewSource` to a `sha256` in `sources` to find the default preview. Resolve relative URLs against `https://api.fontsource.org`.
+[List a family's sources](/docs/api/reference/listRegistryFamilySources) to get its original files and license without the full family record. The [full family record](/docs/api/reference/getRegistryFamily) includes the same `sources` and `license`. Use it directly if you already have it or if an older API deployment returns `404` for the source list.
 
-- `previewUrl` points to a full-coverage WOFF2 preview.
-- `downloadUrl` retrieves the original TTF or OTF.
-- `capabilitiesUrl` describes that source's coverage and OpenType features. Pass the same `revision` when reading capabilities.
+```sh
+curl -fsS "$base/families/cardo/sources?revision=$revision" |
+  jq '.sources[] | {filename, weight, style, downloadUrl}'
+```
 
-## Web Previews
+Choose a weight and style from the same source. For example, Cardo has a 700 normal font but no 700 italic font. Resolve relative URLs against `https://api.fontsource.org`.
 
-Request [web assets](/docs/api/reference/getPreparedArtifact) with `static` or `variable`. Follow each `files` item's `url` for the stylesheet or WOFF2 file. These URLs include the build's artifact ID.
-
-To reopen the same build, pass its ID as `?artifact=` on the build lookup. This ID selects a completed build independently of the registry revision and npm version.
+- Follow `capabilitiesUrl` to [inspect Unicode coverage and OpenType features](/docs/api/reference/getRegistrySourceCapabilities). Pass the same `revision` you used for the family.
+- Follow `downloadUrl` to [read the original TTF or OTF](/docs/api/reference/getRegistrySource), or use [Download a Source Font](/docs/api/reference/downloadRegistrySource) for a browser attachment. Check the family's license before redistributing it.

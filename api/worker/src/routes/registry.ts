@@ -24,6 +24,7 @@ import {
 	getRegistrySource,
 	getRegistrySourcePreview,
 	getRegistryView,
+	listRegistryFamilySources,
 } from '../features/registry/handler.ts';
 import { getCurrentSnapshot } from '../features/registry/snapshot.ts';
 import {
@@ -32,7 +33,10 @@ import {
 	jsonExample,
 } from '../schemas/common.ts';
 import { weightAxis } from '../schemas/metadata-examples.ts';
-import { RegistryQuerySchema } from '../schemas/registry.ts';
+import {
+	RegistryFamilySourcesSchema,
+	RegistryQuerySchema,
+} from '../schemas/registry.ts';
 import {
 	capabilities,
 	family,
@@ -152,6 +156,19 @@ export class GetRegistryTaxonomyRoute extends OpenAPIRoute {
 	}
 }
 
+const familyRequest = {
+	query: RegistryQuerySchema,
+	params: FamilyParamSchema.extend({
+		id: FamilyParamSchema.shape.id.meta({ examples: ['abel'] }),
+	}),
+};
+
+const familySources = RegistryFamilySourcesSchema.parse(familyDetail);
+const familyNotFound = {
+	description: 'Registry family not found or snapshot not found',
+	...errorExample(404, 'Not Found. Registry family does not exist.'),
+};
+
 export class GetRegistryFamilyRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
@@ -159,18 +176,10 @@ export class GetRegistryFamilyRoute extends OpenAPIRoute {
 		summary: 'Get a Font Family',
 		description:
 			'Returns the family’s license, provenance, source files and distribution settings. For the files included in an npm release, use the package manifest.',
-		request: {
-			query: RegistryQuerySchema,
-			params: FamilyParamSchema.extend({
-				id: FamilyParamSchema.shape.id.meta({ examples: ['abel'] }),
-			}),
-		},
+		request: familyRequest,
 		responses: {
 			...registryResponses(RegistryFamilyDetailSchema, familyDetail),
-			'404': {
-				description: 'Registry family not found or snapshot not found',
-				...errorExample(404, 'Not Found. Registry family does not exist.'),
-			},
+			'404': familyNotFound,
 		},
 	};
 
@@ -181,6 +190,26 @@ export class GetRegistryFamilyRoute extends OpenAPIRoute {
 			`families/${data.params.id}.json`,
 			'Not Found. Registry family does not exist.',
 		);
+	}
+}
+
+export class ListRegistryFamilySourcesRoute extends OpenAPIRoute {
+	schema = {
+		tags: ['Registry'],
+		operationId: 'listRegistryFamilySources',
+		summary: 'List Family Sources',
+		description:
+			'Returns the original font files and license for a family. Each source describes one static face or variable font, not a published package. Follow `downloadUrl` for the original bytes and `capabilitiesUrl` for Unicode coverage and OpenType features. Pass the same `revision` to read capabilities from this snapshot.',
+		request: familyRequest,
+		responses: {
+			...registryResponses(RegistryFamilySourcesSchema, familySources),
+			'404': familyNotFound,
+		},
+	};
+
+	async handle(c: AppContext) {
+		const { params, query } = await this.getValidatedData<typeof this.schema>();
+		return listRegistryFamilySources(c, params.id, query.revision);
 	}
 }
 
@@ -325,44 +354,65 @@ export class ListRegistryAxesRoute extends OpenAPIRoute {
 	}
 }
 
+const sourceFile = {
+	tags: ['Registry'],
+	request: { params: sourceParams },
+	responses: {
+		'200': {
+			description: 'Original TTF or OTF source font',
+			content: {
+				'font/ttf': { schema: z.string().meta({ format: 'binary' }) },
+				'font/otf': { schema: z.string().meta({ format: 'binary' }) },
+			},
+		},
+		'304': {
+			description: 'Not modified (conditional request)',
+		},
+		'400': {
+			description: 'Invalid source digest',
+			...errorExample(
+				400,
+				'Bad Request. params.sha256: Invalid string: must match pattern /^[0-9a-f]{64}$/.',
+			),
+		},
+		'404': {
+			description: 'Registry source not found',
+			...errorExample(404, 'Not Found. Registry source does not exist.'),
+		},
+		'502': {
+			description: 'The archived source metadata is invalid',
+			...errorExample(502, 'Bad Gateway. Registry source metadata is invalid.'),
+		},
+	},
+};
+
 export class GetRegistrySourceRoute extends OpenAPIRoute {
 	schema = {
-		tags: ['Registry'],
+		...sourceFile,
 		operationId: 'getRegistrySource',
 		summary: 'Get a Source Font',
 		description:
-			'Returns the original TTF or OTF file identified by its SHA-256 digest. Use the WOFF2 preview to display the font in a browser.',
-		request: {
-			params: sourceParams,
-		},
-		responses: {
-			'200': {
-				description: 'Original TTF or OTF source font',
-				content: {
-					'font/ttf': { schema: z.string().meta({ format: 'binary' }) },
-					'font/otf': { schema: z.string().meta({ format: 'binary' }) },
-				},
-			},
-			'304': {
-				description: 'Not modified (conditional request)',
-			},
-			'404': {
-				description: 'Registry source not found',
-				...errorExample(404, 'Not Found. Registry source does not exist.'),
-			},
-			'502': {
-				description: 'The archived source metadata is invalid',
-				...errorExample(
-					502,
-					'Bad Gateway. Registry source metadata is invalid.',
-				),
-			},
-		},
+			'Returns the original TTF or OTF file identified by its SHA-256 digest. For web use, look up the files in the published package manifest.',
 	};
 
 	async handle(c: AppContext) {
-		const data = await this.getValidatedData<typeof this.schema>();
-		return getRegistrySource(c, data.params.sha256);
+		const { params } = await this.getValidatedData<typeof this.schema>();
+		return getRegistrySource(c, params.sha256);
+	}
+}
+
+export class DownloadRegistrySourceRoute extends OpenAPIRoute {
+	schema = {
+		...sourceFile,
+		operationId: 'downloadRegistrySource',
+		summary: 'Download a Source Font',
+		description:
+			'Returns the original TTF or OTF as an attachment named after its SHA-256 digest. For the original filename and license, list the family’s sources.',
+	};
+
+	async handle(c: AppContext) {
+		const { params } = await this.getValidatedData<typeof this.schema>();
+		return getRegistrySource(c, params.sha256, true);
 	}
 }
 
@@ -370,6 +420,7 @@ export class GetRegistrySourcePreviewRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
 		operationId: 'getRegistrySourcePreview',
+		'x-fontsource-visibility': 'unlisted',
 		summary: 'Get a Source Font Preview',
 		description:
 			'Returns a WOFF2 preview of the full source font. Use the versioned filename in the source’s `previewUrl`.',

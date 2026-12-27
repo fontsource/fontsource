@@ -2080,6 +2080,199 @@ export type GetPreparedArtifactFontResponses = {
 
 export type GetPreparedArtifactFontResponse = GetPreparedArtifactFontResponses[keyof GetPreparedArtifactFontResponses];
 
+export type ListRegistryFamilySourcesData = {
+    body?: never;
+    path: {
+        /**
+         * Registry family or subset identifier
+         */
+        id: string;
+    };
+    query?: {
+        /**
+         * Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.
+         */
+        revision?: string;
+    };
+    url: '/v1/registry/families/{id}/sources';
+};
+
+export type ListRegistryFamilySourcesErrors = {
+    /**
+     * Invalid registry revision
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+    /**
+     * Registry family not found or snapshot not found
+     */
+    404: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+    /**
+     * The selected registry snapshot is unavailable or incomplete
+     */
+    502: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+};
+
+export type ListRegistryFamilySourcesError = ListRegistryFamilySourcesErrors[keyof ListRegistryFamilySourcesErrors];
+
+export type ListRegistryFamilySourcesResponses = {
+    /**
+     * Registry data from the selected snapshot
+     */
+    200: {
+        id: string;
+        family: string;
+        license: {
+            id: string;
+            url: string;
+            attribution?: string;
+            /**
+             * Complete license text
+             */
+            text: string;
+        };
+        /**
+         * Distributed source selected for default previews and source-scoped capability inspection
+         */
+        previewSource: string;
+        sources: Array<{
+            sha256: string;
+            filename: string;
+            /**
+             * Provider-relative path within the provenance snapshot
+             */
+            path: string;
+            format: 'ttf' | 'otf';
+            size: number;
+            /**
+             * Relative source download URL
+             */
+            downloadUrl: string;
+            /**
+             * Relative full-coverage WOFF2 preview URL
+             */
+            previewUrl?: string;
+            /**
+             * Relative source capabilities URL
+             */
+            capabilitiesUrl: string;
+            fontVersion: string | null;
+            /**
+             * Total source glyphs
+             */
+            glyphCount: number;
+            /**
+             * Mapped Unicode codepoints in the source
+             */
+            codepointCount: number;
+            /**
+             * Inspected font style
+             */
+            style: 'normal' | 'italic' | 'oblique';
+            /**
+             * Provider-declared weight and style
+             */
+            declaredVariant?: {
+                weight: number;
+                style: 'normal' | 'italic';
+            };
+            type: 'static';
+            /**
+             * Inspected font weight
+             */
+            weight: number;
+        } | {
+            sha256: string;
+            filename: string;
+            /**
+             * Provider-relative path within the provenance snapshot
+             */
+            path: string;
+            format: 'ttf' | 'otf';
+            size: number;
+            /**
+             * Relative source download URL
+             */
+            downloadUrl: string;
+            /**
+             * Relative full-coverage WOFF2 preview URL
+             */
+            previewUrl?: string;
+            /**
+             * Relative source capabilities URL
+             */
+            capabilitiesUrl: string;
+            fontVersion: string | null;
+            /**
+             * Total source glyphs
+             */
+            glyphCount: number;
+            /**
+             * Mapped Unicode codepoints in the source
+             */
+            codepointCount: number;
+            /**
+             * Inspected font style
+             */
+            style: 'normal' | 'italic' | 'oblique';
+            /**
+             * Provider-declared weight and style
+             */
+            declaredVariant?: {
+                weight: number;
+                style: 'normal' | 'italic';
+            };
+            type: 'variable';
+            /**
+             * Inspected font weight or range
+             */
+            weight: number | {
+                min: number;
+                max: number;
+                default: number;
+            };
+            axes: Array<{
+                tag: string;
+                min: number;
+                max: number;
+                default: number;
+            }>;
+        }>;
+        symbols?: {
+            catalogUrl: string;
+            inputModes: Array<'codepoint' | 'name-ligature'>;
+        };
+    };
+};
+
+export type ListRegistryFamilySourcesResponse = ListRegistryFamilySourcesResponses[keyof ListRegistryFamilySourcesResponses];
+
 export type GetRegistryFamilySymbolsData = {
     body?: never;
     path: {
@@ -2473,6 +2666,19 @@ export type GetRegistrySourceData = {
 
 export type GetRegistrySourceErrors = {
     /**
+     * Invalid source digest
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+    /**
      * Registry source not found
      */
     404: {
@@ -2510,6 +2716,71 @@ export type GetRegistrySourceResponses = {
 };
 
 export type GetRegistrySourceResponse = GetRegistrySourceResponses[keyof GetRegistrySourceResponses];
+
+export type DownloadRegistrySourceData = {
+    body?: never;
+    path: {
+        /**
+         * Archived source font SHA-256 digest
+         */
+        sha256: string;
+    };
+    query?: never;
+    url: '/v1/registry/sources/{sha256}/download';
+};
+
+export type DownloadRegistrySourceErrors = {
+    /**
+     * Invalid source digest
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+    /**
+     * Registry source not found
+     */
+    404: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+    /**
+     * The archived source metadata is invalid
+     */
+    502: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+};
+
+export type DownloadRegistrySourceError = DownloadRegistrySourceErrors[keyof DownloadRegistrySourceErrors];
+
+export type DownloadRegistrySourceResponses = {
+    /**
+     * Original TTF or OTF source font
+     */
+    200: Blob | File;
+};
+
+export type DownloadRegistrySourceResponse = DownloadRegistrySourceResponses[keyof DownloadRegistrySourceResponses];
 
 export type GetRegistrySourcePreviewData = {
     body?: never;
