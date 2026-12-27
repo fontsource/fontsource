@@ -1,6 +1,7 @@
 import { hash } from 'node:crypto';
 import {
 	copyFile,
+	cp,
 	mkdir,
 	mkdtemp,
 	readdir,
@@ -15,6 +16,7 @@ import {
 	loadStaticFontFixture,
 	loadVariableFontFixture,
 } from '@fontsource-utils/font-fixtures';
+import * as registryData from '@fontsource-utils/registry/data';
 import { zipSync } from 'fflate';
 import { parse } from 'smol-toml';
 import { assert, expect, it, onTestFinished, vi } from 'vitest';
@@ -29,12 +31,26 @@ import type { ReleaseOptions } from '../src/recipe.ts';
 
 const revision = 'a'.repeat(40);
 const licenseUrl = `https://raw.githubusercontent.com/example/recursive/${revision}/OFL.txt`;
-const license = await readFile(
-	new URL(
-		'../../../registry/data/families/google/abel/license.txt',
-		import.meta.url,
-	),
+const fixture = new URL(
+	'../../../registry/data/families/google/abel/',
+	import.meta.url,
 );
+const license = await readFile(new URL('license.txt', fixture));
+
+async function registerCommunityFamily(
+	registry: string,
+	status: 'active' | 'deprecated',
+) {
+	const community = join(registry, 'families/fontsource/recursive');
+	await mkdir(community);
+	const record = JSON.parse(
+		await readFile(new URL('family.json', fixture), 'utf8'),
+	);
+	await writeFile(
+		join(community, 'family.json'),
+		JSON.stringify({ ...record, status }),
+	);
+}
 
 const font = loadStaticFontFixture();
 const filename = 'Example-Regular.ttf';
@@ -68,6 +84,18 @@ async function setup() {
 	});
 	const root = await mkdtemp(join(tmpdir(), 'fontsource-recipe-'));
 	onTestFinished(() => rm(root, { recursive: true, force: true }));
+	const registry = join(root, 'registry');
+	await mkdir(join(registry, 'families/google'), { recursive: true });
+	await mkdir(join(registry, 'families/fontsource'), { recursive: true });
+	await copyFile(
+		new URL('../../../registry/data/upstreams.json', import.meta.url),
+		join(registry, 'upstreams.json'),
+	);
+	const { readCommunityUpdates } = registryData;
+	const lookup = vi
+		.spyOn(registryData, 'readCommunityUpdates')
+		.mockImplementation((ids) => readCommunityUpdates(ids, registry));
+	onTestFinished(() => lookup.mockRestore());
 	const family = join(root, 'sources/recursive');
 	await mkdir(join(family, 'files'), { recursive: true });
 	await mkdir(join(root, 'recipes'));
@@ -113,7 +141,7 @@ async function setup() {
 		await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
 		return initial.lock;
 	}
-	return { root, family, metadata, lock, run, adopt };
+	return { root, family, metadata, lock, run, adopt, registry };
 }
 
 function release(
@@ -320,6 +348,107 @@ it.each([429, 403])(
 		).rejects.toBeInstanceOf(ScanError);
 	},
 );
+
+it('skips Google and deprecated families without contacting GitHub or reading removed sources', async () => {
+	const { root, family, registry, adopt, run } = await setup();
+	const lock = await adopt();
+	await rm(family, { recursive: true });
+	routes.clear();
+	const google = join(registry, 'families/google/recursive');
+	await mkdir(google);
+	const check = () => checkRelease(root, 'recursive', () => {});
+	await expect(check()).resolves.toBeUndefined();
+	expect(await discoverUnchanged(root, ['recursive'], 'token')).toEqual(
+		new Set(),
+	);
+	await rm(google, { recursive: true });
+	const upstreamsPath = join(registry, 'upstreams.json');
+	const upstreams = JSON.parse(await readFile(upstreamsPath, 'utf8'));
+	await writeFile(
+		upstreamsPath,
+		JSON.stringify({
+			...upstreams,
+			googleFonts: { ...upstreams.googleFonts, heldMigrations: ['recursive'] },
+		}),
+	);
+	await expect(check()).resolves.toBeUndefined();
+	await writeFile(upstreamsPath, JSON.stringify(upstreams));
+	await registerCommunityFamily(registry, 'deprecated');
+	await expect(check()).resolves.toBeUndefined();
+	expect(await run({ update: true })).toEqual({ lock, unchanged: true });
+});
+
+it('advances an active sibling alone and replays the older pin when Google withdraws', async () => {
+	const { root, family, metadata, registry, adopt, lock } = await setup();
+	const sibling = join(root, 'sources/sibling');
+	await cp(family, sibling, { recursive: true });
+	await writeFile(
+		join(sibling, 'metadata.json'),
+		JSON.stringify({ ...metadata, id: 'sibling' }),
+	);
+	await writeFile(
+		join(root, 'recipes/recursive.toml'),
+		'repository = "example/recursive"\nfamilies = ["recursive","sibling"]\n',
+	);
+	const original = await adopt();
+	const google = join(registry, 'families/google/recursive');
+	await mkdir(google);
+	const commit = 'b'.repeat(40);
+	release(archive, { tag: 'next', commit, published: '2026-02-01T00:00:00Z' });
+	async function accept(expected: string[]) {
+		return checkRelease(
+			root,
+			'recursive',
+			() => {},
+			undefined,
+			async (directory, _, proposed) => {
+				expect(Object.keys(proposed.originals)).toEqual(expected);
+				expect((await readdir(join(directory, 'sources'))).sort()).toEqual(
+					expected,
+				);
+				await cp(join(directory, 'sources'), join(root, 'sources'), {
+					recursive: true,
+				});
+				await copyFile(join(directory, 'recipes/recursive.lock'), lock);
+			},
+		);
+	}
+	expect(await accept(['sibling'])).toBe('next');
+	expect(await readLock(lock)).toMatchObject({
+		retained: [
+			{ ...original, originals: { recursive: original.originals.recursive } },
+		],
+	});
+	expect(
+		JSON.parse(await readFile(join(family, 'metadata.json'), 'utf8')).project
+			.revision,
+	).toBe(revision);
+	await rm(google, { recursive: true });
+	await expect(accept([])).resolves.toBeUndefined();
+	await registerCommunityFamily(registry, 'active');
+	const acceptedLock = await readFile(lock, 'utf8');
+	await writeFile(
+		lock,
+		acceptedLock.replace(original.published, '2027-01-01T00:00:00Z'),
+	);
+	await expect(accept([])).rejects.toThrow(/Retained release/);
+	await writeFile(lock, acceptedLock);
+	expect(await discoverUnchanged(root, ['recursive'], 'token')).toEqual(
+		new Set(),
+	);
+	release(archive, { pinned: true, commit: 'c'.repeat(40) });
+	await expect(accept([])).rejects.toThrow(/v1.0 changed/);
+	release(archive, { pinned: true });
+	expect(await accept(['recursive', 'sibling'])).toBe('next');
+	expect(await readLock(lock)).not.toHaveProperty('retained');
+	expect(
+		JSON.parse(await readFile(join(family, 'metadata.json'), 'utf8')).project
+			.revision,
+	).toBe(commit);
+	await expect(
+		checkRelease(root, 'recursive', () => {}),
+	).resolves.toBeUndefined();
+});
 
 it('only skips complete matching GitHub releases during discovery', async () => {
 	const { root, adopt } = await setup();
