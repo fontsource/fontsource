@@ -1,0 +1,1 @@
+For GenYoMin2 TC, But Ko chose printed forms close to those of traditional Chinese lead type. The diagonal strokes inside the 丹 form of the flesh radical are a subtle point of contrast with the TW edition.

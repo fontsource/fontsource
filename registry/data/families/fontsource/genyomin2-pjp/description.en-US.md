@@ -1,0 +1,1 @@
+But Ko designed the proportional Japanese edition of GenYoMin2 with screen captions in mind. In horizontal lines, kana and quotation marks take their own widths, tightening the spaces between the slender Mincho strokes.

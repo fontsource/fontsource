@@ -1,0 +1,1 @@
+GenYoMin2 TW combines the contrasting strokes of a Ming face with Chinese punctuation centered in a full square. The modern 月 shape in the flesh radical distinguishes this Taiwanese cut from the older forms in GenYoMin2 TC.

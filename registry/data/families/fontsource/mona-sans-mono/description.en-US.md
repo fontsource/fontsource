@@ -1,0 +1,1 @@
+Mona Sans Mono brings the shapes of GitHub’s Mona Sans to a fixed grid. A narrow i and a broad W take the same space, so columns of code stay aligned beside interface text set in the proportional family.
