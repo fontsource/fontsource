@@ -7,4 +7,6 @@
 /packages/*/package.json @ayuhito
 /packages/publish/ @ayuhito
 /packages/registry/scripts/ @ayuhito
+/packages/registry/src/font-check* @ayuhito
+/packages/sanitizer/ @ayuhito
 /api/container/Dockerfile @ayuhito

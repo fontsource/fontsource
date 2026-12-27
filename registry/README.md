@@ -4,6 +4,20 @@ Fontsource’s registry records which source fonts, variants, and subsets each f
 
 Subset definitions and their numbered slices use the same CSS `unicodeRange` string as source capabilities, for example `"U+0041-005A, U+0061-007A"`. The API returns this format even for pinned revisions. Older offline snapshots with hexadecimal `ranges` pairs are converted in memory, without rewriting the snapshot.
 
+## Font validation
+
+Run `mise run check-ots <directory>` on originals and generated webfonts.
+Warnings are reported. OTS can exit successfully after dropping a broken
+table, so the check also reads its diagnostics. We ship the original bytes,
+not the repaired output.
+
+The [baseline](../packages/registry/src/font-check.json) lists existing binaries
+by SHA-256 and their exact OTS errors. It never exempts a failed scan or a
+rejected font. Don’t add new submissions or updates to it. When upstream
+fixes a font, remove the obsolete entries after checking for shared files.
+A known security issue takes precedence: withdraw the exception and hold
+the affected release for review.
+
 ## Reproduce a snapshot
 
 Use the four repositories and exact commits in
