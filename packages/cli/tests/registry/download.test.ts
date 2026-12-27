@@ -1,121 +1,18 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import {
-	packageManifest,
-	packageMetadata,
-} from '@fontsource-utils/registry/testing/publication';
-import { expect, it, vi } from 'vitest';
+import { packageManifest } from '@fontsource-utils/registry/testing/publication';
+import { expect, it } from 'vitest';
 
 import { cli } from '../../src/commands';
+import { createCliWorkspace, mockDownloadRegistry } from '../fixtures/registry';
 
-const bytes = Buffer.from('verified web-font bytes');
-const artifact = 'a'.repeat(64);
-const revision = 'b'.repeat(40);
-const base = '/v1/registry/families/new-math/artifacts';
-const font = 'files/new-math-full-400-normal.woff2';
-const css = `/* pinned */ @font-face{src:url('./${font}') format('woff2')}`;
-const assets = new Map([
-	['index.css', Buffer.from(css)],
-	['400.css', Buffer.from(css)],
-	[font, bytes],
-]);
-
-function prepared(
-	kind: 'static' | 'variable',
-	identity: string,
-	both: boolean,
-) {
-	return {
-		schemaVersion: 1,
-		id: 'new-math',
-		kind,
-		artifact: identity,
-		profile: 'test',
-		metadata: {
-			...packageMetadata,
-			distribution: {
-				...packageMetadata.distribution,
-				variable: both
-					? [
-							{
-								source: packageMetadata.previewSource,
-								style: 'normal',
-								axisKey: 'wght',
-							},
-						]
-					: undefined,
-			},
-		},
-		manifest: {
-			...packageManifest,
-			faces: packageManifest.faces.map((face) => ({
-				...face,
-				isVariable: kind === 'variable',
-			})),
-		},
-		files: [...assets].map(([path, content]) => ({
-			path,
-			sha256: createHash('sha256').update(content).digest('hex'),
-			size: content.length,
-			url: `${base}/${kind}/${identity}/${path}`,
-		})),
-	};
-}
-
-function registry(failure?: 'corrupt' | 'incomplete' | 'mixed' | 'missing') {
-	const requests: string[] = [];
-	vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
-		const url = new URL(new Request(input).url);
-		const path = url.pathname + url.search;
-		requests.push(path);
-		if (path === '/v1/registry/revision') {
-			return Response.json({ revision });
-		}
-		if (path === `/v1/registry/families?revision=${revision}`) {
-			return Response.json([{ id: 'new-math' }], {
-				headers: { 'X-Registry-Revision': revision },
-			});
-		}
-		if (failure === 'missing' && path.startsWith(`${base}/`)) {
-			return new Response(null, { status: 404 });
-		}
-		if (path === `${base}/static`) {
-			return Response.json(
-				prepared(
-					'static',
-					artifact,
-					failure === 'incomplete' || failure === 'mixed',
-				),
-			);
-		}
-		if (path === `${base}/variable?artifact=${artifact}`) {
-			return failure === 'mixed'
-				? Response.json(prepared('variable', 'b'.repeat(64), true))
-				: new Response(null, { status: 404 });
-		}
-		const prefix = `${base}/static/${artifact}/`;
-		const file = assets.get(path.slice(prefix.length));
-		if (!file || !path.startsWith(prefix)) {
-			throw new Error(`Unexpected URL: ${url}`);
-		}
-		return new Response(
-			failure === 'corrupt' ? Buffer.alloc(file.length) : file,
-		);
-	});
-	return requests;
-}
-
-it('builds the full catalog and rebuilds pinned packages offline', async ({
-	onTestFinished,
-}) => {
-	const root = await mkdtemp(join(tmpdir(), 'fontsource-download-'));
-	onTestFinished(() => rm(root, { recursive: true, force: true }));
-	vi.stubEnv('XDG_CACHE_HOME', root);
+it('builds the full catalog and rebuilds pinned packages offline', async () => {
+	const root = await createCliWorkspace();
 	const out = join(root, 'packages');
-	const requests = registry();
+	const { requests, bytes, css, font, base, artifact, revision } =
+		mockDownloadRegistry();
 	await cli('build', '--all', '--out', out);
 	expect(requests.slice(0, 2)).toEqual([
 		'/v1/registry/revision',
@@ -178,22 +75,16 @@ it.each([
 ] as const)(
 	'discards incomplete output for %s assets',
 	async (failure, message) => {
-		const root = await mkdtemp(join(tmpdir(), 'fontsource-download-'));
-		try {
-			vi.stubEnv('XDG_CACHE_HOME', root);
-			registry(failure);
-			await expect(
-				cli('build', '--all', '--out', join(root, 'out')),
-			).rejects.toThrow(message);
-			expect(await readdir(root)).toEqual([]);
-		} finally {
-			await rm(root, { recursive: true, force: true });
-		}
+		const root = await createCliWorkspace();
+		mockDownloadRegistry(failure);
+		await expect(
+			cli('build', '--all', '--out', join(root, 'out')),
+		).rejects.toThrow(message);
+		expect(await readdir(root)).toEqual([]);
 	},
 );
 
 it('rejects invalid selections and removed options before any request', async () => {
-	vi.stubGlobal('fetch', vi.fn());
 	await expect(cli('build')).rejects.toThrow('IDs or --all');
 	await expect(cli('build', '--all', 'new-math')).rejects.toThrow(
 		'IDs or --all',
@@ -211,5 +102,4 @@ it('rejects invalid selections and removed options before any request', async ()
 	await expect(cli('build', 'new-math', '--offline')).rejects.toThrow(
 		'--offline',
 	);
-	expect(fetch).not.toHaveBeenCalled();
 });

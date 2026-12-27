@@ -7,6 +7,5 @@ export default defineConfig({
 			include: ['src/**/*.ts', '../packager/src/**/*.ts'],
 		},
 		unstubEnvs: true,
-		unstubGlobals: true,
 	},
 });

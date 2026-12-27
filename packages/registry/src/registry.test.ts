@@ -1,18 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import {
-	cp,
-	mkdir,
-	mkdtemp,
-	readdir,
-	readFile,
-	rm,
-	writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { cp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { join, relative } from 'node:path';
 
-import { loadFontFixture } from '@fontsource-utils/font-fixtures';
 import {
+	familyIconsSchema,
 	familySchema,
 	sourceFamilySchema,
 	taxonomySchema,
@@ -20,27 +11,32 @@ import {
 } from '@fontsource-utils/formats/family';
 import { assertGitPathClean, openGitSnapshot } from '@fontsource-utils/git';
 import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import {
+	temporaryDirectory,
+	writeFixture,
+} from '@fontsource-utils/testing/files';
+import { commitAll, createGitRepository } from '@fontsource-utils/testing/git';
+import { describe, expect, it } from 'vitest';
 
 import { checkFontFiles } from './check-font-files.ts';
 import { listFamilyKeys, readCommunityUpdates, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
+import {
+	copyFont,
+	createFontFilesRepository,
+	createGoogleRepository,
+	createUpstreams,
+} from './fixtures/upstreams.ts';
 import { generateRegistry } from './generate.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { generateGoogle } from './providers/google.ts';
-import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
-
-const ABEL_DISTRIBUTION = {
-	static: [{ weight: 400, style: 'normal' }],
-	characters: {
-		defaultSubset: 'latin',
-		subsets: [
-			{ id: 'japanese', definition: 'japanese' },
-			{ id: 'latin', definition: 'latin' },
-		],
-		slicing: { definition: 'japanese-web', subset: 'japanese' },
-	},
-} as const;
+import {
+	canonicalJson,
+	compareStrings,
+	readJson,
+	sha256,
+	writeJson,
+} from './shared.ts';
 
 const RECURSIVE_DISTRIBUTION = {
 	static: [300, 400, 500, 600, 700, 800, 900, 1000].map((weight) => ({
@@ -61,57 +57,6 @@ const matchLanguages = createLanguageMatcher({
 	zz_Latn: { requiredCodepoints: [0x10ffff] },
 });
 
-const temporaryDirectory = async (name: string): Promise<string> => {
-	const path = await mkdtemp(join(tmpdir(), `${name}-`));
-	onTestFinished(() => rm(path, { recursive: true, force: true }));
-	return path;
-};
-
-const writeFixture = async (
-	root: string,
-	path: string,
-	contents: string,
-): Promise<void> => {
-	const output = join(root, path);
-	await mkdir(dirname(output), { recursive: true });
-	await writeFile(output, contents);
-};
-
-const runGit = (repository: string, args: string[]): string =>
-	execFileSync('git', ['-C', repository, ...args], {
-		env: {
-			...process.env,
-			GIT_AUTHOR_DATE: '2026-01-02T00:00:00Z',
-			GIT_COMMITTER_DATE: '2026-01-02T00:00:00Z',
-		},
-	})
-		.toString('utf8')
-		.trim();
-
-const commitAll = (repository: string, message: string): string => {
-	runGit(repository, ['add', '.']);
-	runGit(repository, ['commit', '-q', '-m', message]);
-	return runGit(repository, ['rev-parse', 'HEAD']);
-};
-
-const createGitRepository = async (name: string): Promise<string> => {
-	const repository = await temporaryDirectory(name);
-	runGit(repository, ['init', '-q', '--initial-branch=main']);
-	runGit(repository, ['config', 'user.name', 'Registry Tests']);
-	runGit(repository, ['config', 'user.email', 'registry@example.com']);
-	return repository;
-};
-
-const copyFont = async (
-	repository: string,
-	fixture: string,
-	path: string,
-): Promise<void> => {
-	const output = join(repository, path);
-	await mkdir(dirname(output), { recursive: true });
-	await writeFile(output, loadFontFixture(fixture));
-};
-
 const treeHashes = async (root: string): Promise<Record<string, string>> => {
 	const entries = await readdir(root, { recursive: true, withFileTypes: true });
 	const hashes = await Promise.all(
@@ -127,349 +72,11 @@ const treeHashes = async (root: string): Promise<Record<string, string>> => {
 	);
 };
 
-const createGoogleRepository = async (): Promise<{
-	repository: string;
-	revision: string;
-}> => {
-	const repository = await createGitRepository('google-fonts');
-	await copyFont(
-		repository,
-		'abel-latin-400-normal.ttf',
-		'ofl/abel/Abel-Regular.ttf',
-	);
-	await copyFont(
-		repository,
-		'recursive-latin-full-normal.ttf',
-		'ofl/recursive/Recursive.ttf',
-	);
-	await copyFont(
-		repository,
-		'abel-latin-400-normal.ttf',
-		'ofl/stalesans/StaleSans-Regular.ttf',
-	);
-	await writeFixture(
-		repository,
-		'ofl/abel/METADATA.pb',
-		`name: "Abel"
-designer: "MADType"
-license: "OFL"
-category: "SANS_SERIF"
-date_added: "2011-08-03"
-fonts {
-  name: "Abel"
-  style: "normal"
-  weight: 400
-  filename: "Abel-Regular.ttf"
-  post_script_name: "Abel-Regular"
-  full_name: "Abel Regular"
-  copyright: "Copyright Abel"
-}
-subsets: "symbols2"
-subsets: "latin"
-subsets: "menu"
-primary_script: "Latn"
-primary_language: "en_Latn"
-sample_text {
-  styles: "All people are born free"
-  tester: "All people are born free and equal"
-}
-`,
-	);
-	await writeFixture(
-		repository,
-		'ofl/recursive/METADATA.pb',
-		`name: "Recursive Sans"
-designer: "Arrow Type"
-license: "OFL"
-category: "SANS_SERIF"
-date_added: "2020-01-01"
-stroke: "SANS_SERIF"
-classifications: "DISPLAY"
-fonts {
-  name: "Recursive"
-  style: "normal"
-  weight: 400
-  filename: "Recursive.ttf"
-  post_script_name: "Recursive"
-  full_name: "Recursive"
-  copyright: "Copyright Recursive"
-}
-subsets: "latin"
-subsets: "menu"
-`,
-	);
-	await writeFixture(
-		repository,
-		'ofl/stalesans/METADATA.pb',
-		`name: "Stale Sans"
-designer: "Registry Tests"
-license: "OFL"
-category: "SANS_SERIF"
-date_added: "2026-01-01"
-fonts {
-  name: "Stale Sans"
-  style: "normal"
-  weight: 400
-  filename: "StaleSans-Regular.ttf"
-  post_script_name: "StaleSans-Regular"
-  full_name: "Stale Sans Regular"
-}
-subsets: "latin"
-`,
-	);
-	for (const id of ['abel', 'recursive', 'stalesans']) {
-		await writeFixture(repository, `ofl/${id}/OFL.txt`, `License for ${id}\n`);
-	}
-	await writeFixture(
-		repository,
-		'tags/all/families.csv',
-		`Abel,,/Expressive/Active,10
-Abel,,/Expressive/Business,75
-Abel,,/Quality/Drawing,90
-Abel,"wdth,wght@75,400",/Theme/Stencil,100
-Recursive Sans,,/Sans/Humanist,50
-`,
-	);
-	await writeFixture(
-		repository,
-		'ofl/abel/DESCRIPTION.en_us.html',
-		'<h1>Abel</h1><script>alert(1)</script><a href="javascript:alert(1)">bad</a><a href="https://example.com/info">safe</a>',
-	);
-	await writeFixture(
-		repository,
-		'axisregistry/Lib/axisregistry/data/weight.textproto',
-		`tag: "wght"
-display_name: "Weight"
-min_value: 1
-default_value: 400
-max_value: 1000
-precision: 0
-description: "Weight " "axis"
-fallback { name: "Regular" value: 400 }
-fallback_only: false
-`,
-	);
-	await writeFixture(
-		repository,
-		'lang/Lib/gflanguages/data/languages/en_Latn.textproto',
-		`id: "en_Latn"
-language: "en"
-script: "Latn"
-name: "English"
-autonym: "English"
-exemplar_chars {
-  base: "A {BC} 𐌀"
-  not_required: "𐌀"
-}
-sample_text {
-  styles: "All people are born free"
-  tester: "All people are born free and equal"
-}
-`,
-	);
-	await writeFixture(
-		repository,
-		'lang/Lib/gflanguages/data/languages/zy_Latn.textproto',
-		`id: "zy_Latn"
-language: "zy"
-script: "Latn"
-name: "Sample-only test language"
-sample_text {
-  styles: "A 🫠."
-}
-`,
-	);
-	await writeFixture(
-		repository,
-		'lang/Lib/gflanguages/data/languages/zz_Latn.textproto',
-		`id: "zz_Latn"
-language: "zz"
-script: "Latn"
-name: "Normalization test language"
-exemplar_chars {
-  base: "{Å} 🫠"
-}
-`,
-	);
-	return {
-		repository,
-		revision: commitAll(repository, 'initial Google snapshot'),
-	};
-};
-
-const createNamRepository = async (): Promise<{
-	repository: string;
-	revision: string;
-}> => {
-	const repository = await createGitRepository('nam-files');
-	await writeFixture(
-		repository,
-		'Lib/gfsubsets/data/latin_unique-glyphs.nam',
-		'0x0020 SPACE\n0x0021 EXCLAMATION\n0x0022 QUOTATION MARK\n',
-	);
-	await writeFixture(
-		repository,
-		'Lib/gfsubsets/data/japanese_unique-glyphs.nam',
-		'0x3042 HIRAGANA LETTER A\n',
-	);
-	await writeFixture(
-		repository,
-		'slices/japanese_default.txt',
-		'subsets { codepoints: 66 }\nsubsets { codepoints: 65 }\n',
-	);
-	return {
-		repository,
-		revision: commitAll(repository, 'initial NAM snapshot'),
-	};
-};
-
-const createGoogleIconsRepository = async (): Promise<{
-	repository: string;
-	revision: string;
-}> => {
-	const repository = await createGitRepository('google-icons');
-	const staticFonts = [
-		'MaterialIcons-Regular.ttf',
-		'MaterialIconsOutlined-Regular.otf',
-		'MaterialIconsRound-Regular.otf',
-		'MaterialIconsSharp-Regular.otf',
-		'MaterialIconsTwoTone-Regular.otf',
-	];
-	const variableFonts = [
-		'MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].ttf',
-		'MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf',
-		'MaterialSymbolsSharp[FILL,GRAD,opsz,wght].ttf',
-	];
-	for (const filename of staticFonts) {
-		await copyFont(repository, 'abel-latin-400-normal.ttf', `font/${filename}`);
-		await writeFixture(
-			repository,
-			`font/${filename.replace(/\.(?:otf|ttf)$/, '.codepoints')}`,
-			filename === 'MaterialIcons-Regular.ttf'
-				? 'flourescent 41\nflourescent 42\n'
-				: 'home 41\n',
-		);
-	}
-	for (const filename of variableFonts) {
-		await copyFont(
-			repository,
-			'recursive-latin-full-normal.ttf',
-			`variablefont/${filename}`,
-		);
-		await writeFixture(
-			repository,
-			`variablefont/${filename.replace(/\.ttf$/, '.codepoints')}`,
-			'home 41\nsettings 42\n',
-		);
-	}
-	await writeFixture(
-		repository,
-		'update/current_versions.json',
-		canonicalJson({
-			'action::flourescent': 1,
-			'action::home': 1,
-			'action::settings': 1,
-			'symbols::home': 1,
-		}),
-	);
-	await writeFixture(repository, 'LICENSE', 'Apache License\n');
-	return {
-		repository,
-		revision: commitAll(repository, 'initial Google icons snapshot'),
-	};
-};
-
-const createFontFilesRepository = async (): Promise<{
-	repository: string;
-	revision: string;
-}> => {
-	const repository = await createGitRepository('font-files');
-	await copyFont(
-		repository,
-		'abel-latin-400-normal.ttf',
-		'sources/example/files/Example-Regular.ttf',
-	);
-	await copyFont(
-		repository,
-		'abel-latin-400-normal.ttf',
-		'sources/symbols/files/Symbols-Regular.ttf',
-	);
-	await writeFixture(
-		repository,
-		'sources/example/metadata.json',
-		canonicalJson({
-			id: 'example',
-			family: 'Example',
-			classifications: ['display', 'sans-serif'],
-			tags: ['theme/stencil'],
-			primaryLanguage: 'zz_Latn',
-			primaryScript: 'Latn',
-			designer: 'Registry Tests',
-			dateAdded: '2026-01-02',
-			license: {
-				id: 'OFL-1.1',
-				url: 'https://openfontlicense.org/open-font-license-official-text/',
-			},
-			sourceFiles: [
-				{
-					path: 'files/Example-Regular.ttf',
-					variant: { weight: 400, style: 'normal' },
-				},
-			],
-		}),
-	);
-	await writeFixture(
-		repository,
-		'sources/example/license.txt',
-		'Example license\n',
-	);
-	await writeFixture(
-		repository,
-		'sources/example/description.en-US.md',
-		'# Example\n',
-	);
-	await writeFixture(
-		repository,
-		'sources/symbols/metadata.json',
-		canonicalJson({
-			id: 'symbols',
-			family: 'Symbols',
-			classifications: ['symbols'],
-			languages: [],
-			primaryLanguage: 'en_Latn',
-			primaryScript: 'Latn',
-			license: {
-				id: 'OFL-1.1',
-				url: 'https://openfontlicense.org/open-font-license-official-text/',
-			},
-			sourceFiles: [{ path: 'files/Symbols-Regular.ttf' }],
-		}),
-	);
-	await writeFixture(repository, 'sources/symbols/icons.codepoints', 'a 61\n');
-	await writeFixture(
-		repository,
-		'sources/symbols/license.txt',
-		'Symbols license\n',
-	);
-	return {
-		repository,
-		revision: commitAll(repository, 'initial Fontsource snapshot'),
-	};
-};
-
-const seedRegistryRequirements = async (root: string): Promise<void> => {
-	await writeFixture(
-		root,
-		'family-overrides.json',
-		canonicalJson({
-			abel: { previewSubset: 'symbols2' },
-			example: {
-				languages: [],
-				sampleText: { short: 'ABC' },
-			},
-		}),
-	);
-};
+const seedRegistryRequirements = (root: string) =>
+	writeJson(join(root, 'family-overrides.json'), {
+		abel: { previewSubset: 'symbols2' },
+		example: { languages: [], sampleText: { short: 'ABC' } },
+	});
 
 describe('registry ingestion', () => {
 	it('identifies the upstream revision and path for invalid Google metadata', async () => {
@@ -793,18 +400,14 @@ describe('registry ingestion', () => {
 	});
 
 	it('switches providers in both directions using the current distribution', async () => {
-		const google = await createGoogleRepository();
-		const googleIcons = await createGoogleIconsRepository();
-		const nam = await createNamRepository();
-		const fontFiles = await createFontFilesRepository();
+		const upstreams = await createUpstreams();
+		const { google, fontFiles } = upstreams;
 		const registry = await temporaryDirectory('registry-migration');
 		await seedRegistryRequirements(registry);
 		const generate = (revision: string) =>
 			generateRegistry({
-				google: { ...google, revision: revision },
-				googleIcons,
-				nam,
-				fontFiles,
+				...upstreams,
+				google: { ...google, revision },
 				root: registry,
 			});
 		await generate(google.revision);
@@ -894,26 +497,19 @@ describe('registry ingestion', () => {
 	}, 45_000);
 
 	it('regenerates deterministically, applies replacements, and retains missing families', async () => {
-		const google = await createGoogleRepository();
-		const googleIcons = await createGoogleIconsRepository();
-		const nam = await createNamRepository();
-		const fontFiles = await createFontFilesRepository();
-		const registry = await temporaryDirectory('registry');
-		await seedRegistryRequirements(registry);
+		const upstreams = await createUpstreams();
+		const { google, googleIcons, nam, fontFiles } = upstreams;
+		async function initialRegistry() {
+			const root = await temporaryDirectory('registry');
+			await seedRegistryRequirements(root);
+			await generateRegistry({ ...upstreams, root });
+			await writeJson(join(root, 'replacements.json'), {
+				abel: 'recursive-sans',
+			});
+			return root;
+		}
 
-		await generateRegistry({
-			google,
-			googleIcons,
-			nam,
-			fontFiles,
-			root: registry,
-		});
-		await writeFixture(
-			registry,
-			'replacements.json',
-			canonicalJson({ abel: 'recursive-sans' }),
-		);
-
+		const registry = await initialRegistry();
 		expect(
 			await readJson(join(registry, 'families/google/abel/family.json')),
 		).not.toHaveProperty('previewSubset');
@@ -934,107 +530,51 @@ describe('registry ingestion', () => {
 			google.repository,
 			'update stale sans subsets and license',
 		);
-		await generateRegistry({
+		const updated = {
+			...upstreams,
 			google: { ...google, revision: updatedRevision },
-			googleIcons,
 			nam: { ...nam, revision: updatedNam },
-			fontFiles,
-			root: registry,
-		});
-		const freshRegistry = await temporaryDirectory('fresh-registry');
-		await seedRegistryRequirements(freshRegistry);
-		await generateRegistry({
-			google,
-			googleIcons,
-			nam,
-			fontFiles,
-			root: freshRegistry,
-		});
-		await writeFixture(
-			freshRegistry,
-			'replacements.json',
-			canonicalJson({ abel: 'recursive-sans' }),
-		);
-		await generateRegistry({
-			google: { ...google, revision: updatedRevision },
-			googleIcons,
-			nam: { ...nam, revision: updatedNam },
-			fontFiles,
-			root: freshRegistry,
-		});
+		};
+		await generateRegistry({ ...updated, root: registry });
+		const freshRegistry = await initialRegistry();
+		await generateRegistry({ ...updated, root: freshRegistry });
 		expect(await treeHashes(registry)).toEqual(await treeHashes(freshRegistry));
+		const read = (path: string) => readJson(join(registry, path));
+		const {
+			provenance,
+			sources: _sources,
+			...abel
+		} = familySchema.parse(await read('families/google/abel/family.json'));
+		expect(provenance).toMatchObject({ revision: google.revision });
+		expect(abel).toMatchSnapshot('replaced family');
+		await expect(
+			await readFile(join(registry, 'languages.json'), 'utf8'),
+		).toMatchFileSnapshot('./__snapshots__/languages.json');
 		expect(
-			await readJson(join(registry, 'families/google/abel/family.json')),
-		).toMatchObject({
-			classifications: ['sans-serif'],
-			tags: ['expressive/business'],
-			languages: ['en_Latn'],
-			primaryLanguage: 'en_Latn',
-			primaryScript: 'Latn',
-			previewSubset: 'symbols2',
-			sampleText: {
-				short: 'All people are born free',
-				long: 'All people are born free and equal',
-			},
-			provenance: { revision: google.revision },
-			status: 'deprecated',
-		});
-		expect(await readJson(join(registry, 'languages.json'))).toMatchObject({
-			en_Latn: {
-				language: 'en',
-				script: 'Latn',
-				name: 'English',
-				autonym: 'English',
-				requiredCodepoints: [65, 66, 67],
-			},
-			zy_Latn: {
-				requiredCodepoints: [65, 129_760],
-			},
-			zz_Latn: {
-				requiredCodepoints: [65, 197, 778, 129_760],
-			},
-		});
-		expect(
-			await readJson(
-				join(registry, 'families/google/recursive-sans/family.json'),
-			),
+			await read('families/google/recursive-sans/family.json'),
 		).toMatchObject({
 			classifications: ['display', 'sans-serif'],
 			tags: ['sans/humanist'],
 		});
-		const overriddenFamily = await readJson(
-			join(registry, 'families/fontsource/example/family.json'),
+		const overriddenFamily = await read(
+			'families/fontsource/example/family.json',
 		);
 		expect(overriddenFamily).toMatchObject({
+			status: 'active',
 			languages: [],
 			sampleText: { short: 'ABC' },
 		});
 		expect(overriddenFamily).not.toHaveProperty('primaryLanguage');
-		expect(await readJson(join(registry, 'subsets/latin.json'))).toMatchObject({
+		expect(await read('subsets/latin.json')).toMatchObject({
 			source: { revision: nam.revision },
 		});
 		expect(
-			await readJson(join(registry, 'families/google/abel/distribution.json')),
-		).toEqual({
-			...ABEL_DISTRIBUTION,
-			characters: {
-				defaultSubset: 'latin',
-				subsets: [
-					{ id: 'latin', definition: 'latin' },
-					{ id: 'symbols2', definition: 'symbols2' },
-				],
-			},
-		});
-		expect(
-			await readJson(
-				join(registry, 'families/google/recursive-sans/distribution.json'),
-			),
+			await read('families/google/recursive-sans/distribution.json'),
 		).toEqual(RECURSIVE_DISTRIBUTION);
-		expect(
-			await readJson(
-				join(registry, 'families/google/stale-sans/distribution.json'),
-			),
-		).toEqual(ABEL_DISTRIBUTION);
+		expect({
+			abel: await read('families/google/abel/distribution.json'),
+			retained: await read('families/google/stale-sans/distribution.json'),
+		}).toMatchSnapshot('distributions');
 		expect(
 			await readFile(
 				join(registry, 'families/google/stale-sans/license.txt'),
@@ -1047,16 +587,12 @@ describe('registry ingestion', () => {
 		await seedRegistryRequirements(missingFallbackRegistry);
 		await expect(
 			generateRegistry({
-				google: { ...google, revision: updatedRevision },
-				googleIcons,
-				nam,
-				fontFiles,
+				...upstreams,
+				google: updated.google,
 				root: missingFallbackRegistry,
 			}),
 		).rejects.toThrow('stale-sans has no license file');
-		expect(
-			await readJson(join(registry, 'families/fontsource/example/family.json')),
-		).toMatchObject({ status: 'active' });
+
 		expect(
 			upstreamsSchema.parse(await readJson(join(registry, 'upstreams.json'))),
 		).toMatchObject({
@@ -1064,68 +600,37 @@ describe('registry ingestion', () => {
 			fontFiles: { revision: fontFiles.revision },
 		});
 		const familyKeys = await listFamilyKeys(registry);
-		expect(
-			familyKeys.filter((family) => family.startsWith('google-icons/')),
-		).toEqual([
-			'google-icons/material-icons',
-			'google-icons/material-icons-outlined',
-			'google-icons/material-icons-round',
-			'google-icons/material-icons-sharp',
-			'google-icons/material-icons-two-tone',
-			'google-icons/material-symbols-outlined',
-			'google-icons/material-symbols-rounded',
-			'google-icons/material-symbols-sharp',
-		]);
-		expect(
-			await readJson(
-				join(registry, 'families/google-icons/material-icons/family.json'),
-			),
-		).toMatchObject({
-			classifications: ['symbols'],
-			tags: ['special-use/icons'],
-			languages: [],
-			license: { id: 'Apache-2.0' },
-			sources: [
-				{
-					path: 'font/MaterialIcons-Regular.ttf',
-					variant: { weight: 400, style: 'normal' },
+		const icons = familyIconsSchema.parse(
+			await read('families/google-icons/material-icons/icons.json'),
+		);
+		const material = familySchema.parse(
+			await read('families/google-icons/material-icons/family.json'),
+		);
+		expect({
+			families: familyKeys.filter((key) => key.startsWith('google-icons/')),
+			classifications: material.classifications,
+			tags: material.tags,
+			languages: material.languages,
+			license: material.license.id,
+			sources: material.sources.map(({ path, variant }) => ({ path, variant })),
+			inputModes: icons.inputModes,
+			icons: icons.icons,
+			categories: icons.categoriesSource?.path,
+			codepoints: icons.source.path,
+		}).toMatchSnapshot('icon catalog');
+		const symbols = familySchema.parse(
+			await read('families/google-icons/material-symbols-outlined/family.json'),
+		);
+		expect(symbols.sources).toMatchObject([
+			{
+				path: 'variablefont/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].ttf',
+				inspection: {
+					axes: expect.arrayContaining([
+						expect.objectContaining({ tag: 'wght' }),
+					]),
 				},
-			],
-		});
-		expect(
-			await readJson(
-				join(registry, 'families/google-icons/material-icons/icons.json'),
-			),
-		).toMatchObject({
-			inputModes: ['codepoint', 'name-ligature'],
-			icons: [
-				{ name: 'flourescent', codepoint: 65, categories: ['action'] },
-				{ name: 'flourescent', codepoint: 66, categories: ['action'] },
-			],
-			categoriesSource: { path: 'update/current_versions.json' },
-			source: {
-				path: 'font/MaterialIcons-Regular.codepoints',
 			},
-		});
-		expect(
-			await readJson(
-				join(
-					registry,
-					'families/google-icons/material-symbols-outlined/family.json',
-				),
-			),
-		).toMatchObject({
-			sources: [
-				{
-					path: 'variablefont/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].ttf',
-					inspection: {
-						axes: expect.arrayContaining([
-							expect.objectContaining({ tag: 'wght' }),
-						]),
-					},
-				},
-			],
-		});
+		]);
 		const description = await readFile(
 			join(registry, 'families/google/abel/description.en-US.md'),
 			'utf8',
@@ -1210,10 +715,7 @@ describe('registry ingestion', () => {
 		);
 		await seedRegistryRequirements(changedLicenseRegistry);
 		await generateRegistry({
-			google,
-			googleIcons,
-			nam,
-			fontFiles,
+			...upstreams,
 			root: changedLicenseRegistry,
 		});
 		await expect(

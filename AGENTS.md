@@ -39,7 +39,7 @@ Use pnpm as the package manager and Node.js as the runtime. `mise.toml` and the 
 
 Useful focused commands:
 
-- Core package: `cd packages/core && pnpm typecheck`, `pnpm test:unit`, or `pnpm test:integration`.
+- Core package: `cd packages/core && pnpm typecheck` or `pnpm test`.
 - Website: `cd website && pnpm dev`, `pnpm build`, or `pnpm typecheck`.
 - Existing API workers: `cd api/<worker> && pnpm dev`, `pnpm test`, or `pnpm test:coverage` when the package defines them.
 - Combined worker API: `cd api && pnpm dev`, `pnpm test`, `pnpm typecheck`, or `pnpm cf-typegen`.
@@ -61,15 +61,24 @@ Publish, deploy, release, upload, and version operations exist for CI and mainta
 - Keep the testing pipeline lightweight. Choose the cheapest test that reliably detects the failure; weigh CI runtime, flakiness, brittleness, and maintenance against the protection gained.
 - Favor small input/output unit tests and externally meaningful output contracts: API responses, headers, generated CSS, fonts, and archives. Do not add frontend interaction, reactive-store, internal orchestration, or cache-mechanics tests by default. Zero new tests is valid; prefer extending existing output coverage over testing each internal layer.
 - Prefer real functions, stores, local font/archive fixtures, and runtime bindings. Mock external, expensive, nondeterministic, or controlled-failure boundaries. Never reimplement production algorithms or state machines in test doubles.
-- Assert observable results. Assert calls, order, or counts only when they protect a meaningful protocol, cost, retry, or side-effect contract. Do not calculate expected results with the same production helper being tested.
-- Prefer small, readable snapshots for stable CSS, JSON, and artifact manifests. Review snapshot changes; normalize only genuinely unstable values. Keep explicit assertions for security, conditional requests, and public failure responses.
+- Use MSW for external HTTP in Vitest: import `http` and `server` from `@fontsource-utils/testing/http` in Node or use `api/tests/network.ts` in Workers. Exercise the real client. Do not replace global fetch. Register only the requests each scenario needs.
+- Assert observable results. Leave retry scheduling and other dependency mechanics to their owners. Assert calls, order, or counts only to protect a meaningful protocol, cost, or side-effect contract (such as never repeating an upload). Do not calculate expected results with the same production helper being tested.
+- Prefer small, readable snapshots of stable outputs. Use file snapshots for emitted CSS or JSON and named snapshots for distinct cases in a single test. Review diffs; normalize only genuinely unstable values. Do not repeat the same check in both a snapshot and field assertions. Keep explicit assertions for security, integrity, conditional requests, and public failure responses.
 - Delete redundant tests and incidental implementation assertions while preserving meaningful public API, generated-output, security, and compatibility protection. Do not add tests merely to raise coverage percentages.
 - Run Worker tests through `@cloudflare/vitest-plugin` with local KV/R2/D1 bindings; use Istanbul coverage. Run container tests in the Node configuration with V8 coverage. Keep Vitest and provider versions compatible with their runtime plugins.
 - Keep the website suite in Node. Adding browser or end-to-end infrastructure requires a concrete, agreed output gap; distinct UI state coverage alone does not justify it. Accept reduced internal coverage rather than rebuilding removed tests at another layer.
 - Tests must run independently. Reset modified storage and network handlers between scenarios; Cloudflare storage isolation is per file. Prefer controlled promises over sleeps and polling loops.
-- Reuse small fixtures and setup helpers where actual consumers share the same contract. Keep fixture data independent of runtime setup; avoid a generic test framework or production seams introduced solely for tests.
 - Keep tests near the owning feature. Start with targeted checks; use broader root checks for cross-workspace changes. Coverage reports should include unimported owned source files and exclude generated code and test infrastructure.
 - If local validation cannot run, explain why and give the next-best command.
+
+### Test building blocks
+
+Check these before writing a mock. Put reusable mock behavior and cleanup in the owning helper, not in individual tests. Keep fixture data independent of runtime setup. Keep scenario inputs, one-off failures and assertions in the test. Compose only what the scenario needs; avoid a shared mutable default, a universal setup function or production seams for tests.
+
+- **Node:** Use `@fontsource-utils/testing/files` for `temporaryDirectory` and `writeFixture`, `@fontsource-utils/testing/git` for `createGitRepository` and `commitAll`, and `@fontsource-utils/testing/npm` for `mockNpmRegistry`, `serveTarball` and `mockNpmClock`. Use `@fontsource-utils/font-fixtures` for real font bytes.
+- **Registry:** Pass a fresh `abelFixture()`, `recursiveFixture()` or `slicedRecursiveFixture()` to `mockPreparedRegistry(root, fixture)` from `@fontsource-utils/registry/testing`. Use `@fontsource-utils/registry/testing/publication` for data without a build. For storage, call `setupRegistryR2()` before importing the client; compose handlers from `packages/registry/src/fixtures/r2.ts` inside the registry. Only archive tests should replace R2 with `fixtures/archive-storage.ts`.
+- **CLI, recipes and publishing:** Use `packages/cli/tests/fixtures/registry.ts` for an isolated workspace or download failures. For recipes, use `packages/recipes/tests/github.ts` for releases and `packages/recipes/tests/registry.ts` for local family status. Keep the command guard in `packages/publish/tests/npm.ts`: only offline, script-free packing may run for real. Configure its `upload` spy instead of spawning npm.
+- **API and website:** In Workers, use `api/tests/helpers.ts` for `setupWorkerTest`, `dispatch`, `mockBuiltFiles` and `mockBuildFailure`; use `network.ts` for upstream responses and `package-view.ts` for publication data. Use `api/container/tests/` for Node container builds, tarballs and upload capture. For website SDK calls, use `serveApi` from `website/test/api.ts`.
 
 ## Website
 

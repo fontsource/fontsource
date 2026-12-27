@@ -21,9 +21,10 @@
 	},
 	"scripts": {
 		"test": "node --test tests/*.test.ts",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit && tsc -p tsconfig.tests.json"
 	},
 	"devDependencies": {
+		"@types/node": "catalog:node24",
 		"typescript": "catalog:"
 	}
 }

@@ -37,6 +37,7 @@
 	"devDependencies": {
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
+		"@fontsource-utils/testing": "workspace:*",
 		"@fontsource-utils/telemetry": "workspace:*",
 		"@cloudflare/vite-plugin": "catalog:",
 		"@cloudflare/vitest-plugin": "^1.12.1",
@@ -47,7 +48,7 @@
 		"@vitest/coverage-v8": "catalog:",
 		"cf": "catalog:",
 		"esbuild": "catalog:",
-		"msw": "3.0.11",
+		"msw": "catalog:",
 		"typescript": "6.0.3",
 		"vite": "catalog:",
 		"vitest": "catalog:"

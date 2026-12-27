@@ -9,7 +9,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
 	buildFont,
-	createFontContext,
 	decodeDesktopFont,
 	type FontBuildConfig,
 	type FontBuildResult,
@@ -18,57 +17,22 @@ import {
 } from '../src';
 import { inspectFont } from '../src/inspection/index';
 
-const build = async (
+const build = (
 	config: FontBuildConfig,
 	options?: Parameters<typeof buildFont>[2],
-) => {
-	const ctx = createFontContext();
-	try {
-		return await buildFont(ctx, config, options);
-	} finally {
-		ctx.destroy();
-	}
-};
+) => withFontContext((ctx) => buildFont(ctx, config, options));
 // Snapshot public output without embedding compressed binary bytes.
 const packageOutput = (result: FontBuildResult) => ({
-	css: result.css,
+	css: [...Map.groupBy(result.css, (file) => file.content)].map(
+		([content, files]) => ({
+			filenames: files.map((file) => file.filename),
+			content,
+		}),
+	),
 	faces: result.faces,
 	entrypoints: result.entrypoints,
 	files: result.fonts.map(({ filename, format }) => ({ filename, format })),
 });
-const changeFontRevision = (font: Uint8Array): Uint8Array => {
-	const changed = font.slice();
-	const view = new DataView(
-		changed.buffer,
-		changed.byteOffset,
-		changed.byteLength,
-	);
-	const tableCount = view.getUint16(4, false);
-
-	for (let index = 0; index < tableCount; index++) {
-		const recordOffset = 12 + index * 16;
-		const tag = String.fromCharCode(
-			changed[recordOffset] ?? 0,
-			changed[recordOffset + 1] ?? 0,
-			changed[recordOffset + 2] ?? 0,
-			changed[recordOffset + 3] ?? 0,
-		);
-		if (tag !== 'head') {
-			continue;
-		}
-
-		const tableOffset = view.getUint32(recordOffset + 8, false);
-		const revisionOffset = tableOffset + 4;
-		view.setUint32(
-			revisionOffset,
-			view.getUint32(revisionOffset, false) + 1,
-			false,
-		);
-		return changed;
-	}
-
-	throw new Error('Font fixture does not contain a head table');
-};
 
 describe('buildFont integration with real fixtures', () => {
 	it('preserves full coverage for compressed inputs and groups formats', async () => {
@@ -87,16 +51,13 @@ describe('buildFont integration with real fixtures', () => {
 				},
 			},
 		);
-		const ctx = createFontContext();
-		try {
+		await withFontContext(async (ctx) => {
 			const original = await inspectFont(ctx, source);
 			for (const font of result.fonts) {
 				const { coverage } = await inspectFont(ctx, font.content);
 				expect(coverage.equals(original.coverage)).toBe(true);
 			}
-		} finally {
-			ctx.destroy();
-		}
+		});
 		expect(packageOutput(result)).toMatchSnapshot();
 	});
 	it.each([
@@ -232,14 +193,11 @@ describe('buildFont integration with real fixtures', () => {
 			],
 		});
 		expect(packageOutput(result)).toMatchSnapshot();
-		const ctx = createFontContext();
-		try {
+		await withFontContext(async (ctx) => {
 			for (const font of result.fonts) {
 				expect((await inspectFont(ctx, font.content)).axes).toEqual([]);
 			}
-		} finally {
-			ctx.destroy();
-		}
+		});
 	});
 	it('keeps static variants distinct when even the normal face is slanted', async () => {
 		const source = Buffer.from(loadVariableFontFixture());
@@ -325,13 +283,10 @@ describe('buildFont integration with real fixtures', () => {
 			asset.filename.includes('-extra-'),
 		);
 		expect(extra).toHaveLength(1);
-		const ctx = createFontContext();
-		try {
+		await withFontContext(async (ctx) => {
 			const { coverage } = await inspectFont(ctx, extra[0].content);
 			expect([...coverage]).toEqual([66]);
-		} finally {
-			ctx.destroy();
-		}
+		});
 	});
 	it('pins excluded axes and respects variable style selection', async () => {
 		const source = loadVariableFontFixture();
@@ -349,8 +304,7 @@ describe('buildFont integration with real fixtures', () => {
 			],
 		});
 		expect(packageOutput(result)).toMatchSnapshot();
-		const ctx = createFontContext();
-		try {
+		await withFontContext(async (ctx) => {
 			expect(
 				(await inspectFont(ctx, result.fonts[0].content)).axes.map(
 					(axis) => axis.tag,
@@ -361,9 +315,7 @@ describe('buildFont integration with real fixtures', () => {
 					(await inspectFont(ctx, font.content)).axes,
 				);
 			}
-		} finally {
-			ctx.destroy();
-		}
+		});
 	});
 	it('keeps shaping defaults but requires an override for discretionary ligatures', async () => {
 		const source = loadVariableFontFixture();
@@ -379,8 +331,7 @@ describe('buildFont integration with real fixtures', () => {
 		};
 		const standard = await build(config);
 		const custom = await build({ ...config, featureSettings: { dlig: true } });
-		const ctx = createFontContext();
-		try {
+		await withFontContext(async (ctx) => {
 			expect((await inspectFont(ctx, source)).features.gsub).toContain('dlig');
 			const web = await inspectFont(ctx, standard.fonts[0].content);
 			expect(web.features.gsub).not.toContain('dlig');
@@ -391,9 +342,7 @@ describe('buildFont integration with real fixtures', () => {
 			expect(
 				(await inspectFont(ctx, custom.fonts[0].content)).features.gsub,
 			).toContain('dlig');
-		} finally {
-			ctx.destroy();
-		}
+		});
 	});
 	it('rejects unavailable ranges and reports narrowed defaults correctly', async () => {
 		const config: FontBuildConfig = {
@@ -443,15 +392,12 @@ describe('buildFont integration with real fixtures', () => {
 		});
 		expect(result.fonts).toHaveLength(1);
 		expect(result.fonts[0].format).toBe('woff2');
-		const ctx = createFontContext();
-		try {
+		await withFontContext(async (ctx) => {
 			const output = await inspectFont(ctx, result.fonts[0].content);
 			expect(output.tables).toContain('CFF ');
 			expect([...output.coverage]).toEqual([65]);
 			expect(result.faces[0].unicodeRange).toBe('U+41');
-		} finally {
-			ctx.destroy();
-		}
+		});
 	});
 	it('deduplicates identical files and rejects distinct outputs at the same filename', async () => {
 		const source = loadStaticFontFixture();
@@ -467,10 +413,15 @@ describe('buildFont integration with real fixtures', () => {
 			targets: [target, target],
 		};
 		expect(packageOutput(await build(config))).toMatchSnapshot();
+
+		// Change only the head table's fontRevision, keeping the variant and filename.
+		const revised = Buffer.from(source);
+		const head = revised.readUInt32BE(revised.indexOf('head') + 8);
+		revised.writeUInt32BE(revised.readUInt32BE(head + 4) + 1, head + 4);
 		await expect(
 			build({
 				...config,
-				targets: [target, { ...target, source: changeFontRevision(source) }],
+				targets: [target, { ...target, source: revised }],
 			}),
 		).rejects.toThrow('Multiple distinct fonts would be written');
 	});

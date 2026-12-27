@@ -1,0 +1,62 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`builds verified web artifacts offline, repairs cached bytes and rejects corrupt sources > automatic subsets 1`] = `
+{
+  "entrypoints": {
+    "400.css": [
+      0,
+      1,
+    ],
+    "extra-400.css": [
+      1,
+    ],
+    "extra.css": [
+      1,
+    ],
+    "index.css": [
+      0,
+      1,
+    ],
+    "latin-400.css": [
+      0,
+    ],
+    "latin.css": [
+      0,
+    ],
+  },
+  "subsets": [
+    "latin",
+    "extra",
+  ],
+}
+`;
+
+exports[`builds verified web artifacts offline, repairs cached bytes and rejects corrupt sources > prepared static output 1`] = `
+{
+  "faces": [
+    {
+      "axisKey": undefined,
+      "isVariable": false,
+      "sliceIndex": 0,
+      "sources": [
+        {
+          "filename": "abel-latin-400-normal.woff2",
+          "format": "woff2",
+        },
+      ],
+      "stretch": null,
+      "style": "normal",
+      "subset": "latin",
+      "unicodeRange": "U+41-42",
+      "weight": 400,
+    },
+  ],
+  "files": [
+    "400.css",
+    "files/abel-latin-400-normal.woff2",
+    "index.css",
+    "latin-400.css",
+    "latin.css",
+  ],
+}
+`;

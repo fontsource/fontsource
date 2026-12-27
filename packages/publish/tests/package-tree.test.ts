@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import {
 	cp,
-	mkdtemp,
+	mkdtempDisposable,
 	readdir,
 	readFile,
 	rm,
@@ -14,10 +14,12 @@ import { sha256 } from '@fontsource-utils/formats/content';
 import { readJson } from '@fontsource-utils/packager/storage';
 import {
 	mockPreparedRegistry,
-	recursiveFixture,
+	slicedRecursiveFixture,
 	writeJson,
 } from '@fontsource-utils/registry/testing';
-import { expect, it, onTestFinished, vi } from 'vitest';
+import { http, server } from '@fontsource-utils/testing/http';
+import { mockNpmRegistry } from '@fontsource-utils/testing/npm';
+import { expect, it } from 'vitest';
 
 import { loadBaseline } from '../src/baseline.ts';
 import { packageTree } from '../src/confirm.ts';
@@ -26,44 +28,12 @@ import { prepareRelease } from '../src/release.ts';
 import { stagePackages } from '../src/stage.ts';
 import { verifyCheckout } from '../src/verify.ts';
 
-// Use a small real variable font with the named and sliced layout of CJK families.
-function slicedRecursive() {
-	const { source, snapshot } = recursiveFixture();
-	const [family] = snapshot.families;
-	family.provider = 'google';
-	family.license = {
-		...family.license,
-		attribution: 'Original authors, with Reserved Font Name “Example”.',
-	};
-	const characters = {
-		...family.distribution.characters,
-		slicing: 'digits',
-		slicingSubset: 'latin',
-	};
-	family.distribution.characters = characters;
-	const digits = {
-		id: 'digits',
-		ranges: [],
-		slices: [
-			{ id: '7', ranges: [['30', '34']] },
-			{ id: '12', ranges: [['35', '39']] },
-		],
-	};
-	return {
-		source,
-		family,
-		snapshot: { ...snapshot, subsets: { ...snapshot.subsets, digits } },
-	};
-}
-
 it('stages and verifies only independently confirmed scopes from the sealed release', {
 	timeout: 20_000,
 }, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'package-tree-'));
-	onTestFinished(() => {
-		vi.unstubAllGlobals();
-		return rm(root, { recursive: true, force: true });
-	});
+	await using temp = await mkdtempDisposable(join(tmpdir(), 'package-tree-'));
+	const root = temp.path;
+	const npm = mockNpmRegistry();
 	const repository = join(root, 'font-files');
 	const published = 'metadata/published.json';
 	const baseline = {
@@ -96,8 +66,12 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 		name: '@fontsource/untouched',
 		version: '5.1.0',
 	});
-	const { source, family, snapshot } = slicedRecursive();
-	await mockPreparedRegistry(root, source, snapshot);
+	const fixture = slicedRecursiveFixture();
+	const [family] = fixture.snapshot.families;
+	family.provider = 'google';
+	family.license.attribution =
+		'Original authors, with Reserved Font Name “Example”.';
+	await mockPreparedRegistry(root, fixture);
 	const out = join(root, 'release');
 	const {
 		changed: entries,
@@ -113,7 +87,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 		archives: (await readdir(join(out, 'tarballs'), { recursive: true }))
 			.map((path) => path.replaceAll('\\', '/'))
 			.sort(),
-	}).toMatchSnapshot();
+	}).toMatchSnapshot('release');
 	const report = join(out, 'publication.json');
 	const text = join(out, 'generated');
 	expect(await readdir(text)).toEqual(['fonts', 'metadata']);
@@ -122,10 +96,9 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	await verifyCheckout(repository);
 	const variable = join(text, 'fonts/google/variable/recursive');
 	expect(await readdir(variable)).not.toContain('files');
-	const css = await readFile(join(variable, 'index.css'), 'utf8');
-	expect(css).toContain('recursive-latin-wght-normal-7.woff2');
-	expect(css).toContain('recursive-latin-wght-normal-12.woff2');
-	expect(css).not.toContain('recursive-latin-wght-normal.woff2');
+	await expect(
+		await readFile(join(variable, 'index.css'), 'utf8'),
+	).toMatchFileSnapshot('./__snapshots__/sliced-variable.css');
 	expect(
 		await readJson(join(text, 'metadata/artifacts/variable/recursive.json')),
 	).toMatchObject({
@@ -202,37 +175,39 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 
 	// Simulate an accepted static upload that is not yet the verified latest tarball.
 	let apiReady = false;
-	let staticReady = false;
-	vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
-		const { pathname } = new URL(new Request(input).url);
-		for (const { id, kind, name, version, integrity } of entries) {
-			if (pathname === `/${name}/latest`) {
-				return Response.json({
-					name,
-					version,
-					dist: {
-						integrity:
-							kind === 'static' && !staticReady
-								? `sha512-${'A'.repeat(86)}==`
-								: integrity,
-					},
-				});
-			}
-			if (pathname === `/v1/packages/${id}/${kind}/${version}`) {
-				if (!apiReady) {
-					return new Response(null, { status: 503 });
-				}
-				const { metadata, manifest } = JSON.parse(
-					await readFile(
-						join(text, 'metadata/artifacts', kind, `${id}.json`),
-						'utf8',
-					),
-				);
-				return Response.json({ id, kind, version, metadata, manifest });
-			}
-		}
-		throw new Error(`Unexpected request ${input}`);
-	});
+	const setLatest = (
+		entry: (typeof entries)[number],
+		integrity = entry.integrity,
+	) =>
+		npm.set(`/${entry.name}/latest`, {
+			name: entry.name,
+			version: entry.version,
+			dist: { integrity },
+		});
+	for (const entry of entries) {
+		const { id, kind, version } = entry;
+		setLatest(
+			entry,
+			kind === 'static' ? `sha512-${'A'.repeat(86)}==` : entry.integrity,
+		);
+		server.use(
+			http.get(
+				`https://api.fontsource.org/v1/packages/${id}/${kind}/${version}`,
+				async () => {
+					if (!apiReady) {
+						return new Response(null, { status: 503 });
+					}
+					const { metadata, manifest } = JSON.parse(
+						await readFile(
+							join(text, 'metadata/artifacts', kind, `${id}.json`),
+							'utf8',
+						),
+					);
+					return Response.json({ id, kind, version, metadata, manifest });
+				},
+			),
+		);
+	}
 	await expect(confirmTree()).rejects.toThrow('No confirmed packages to stage');
 	apiReady = true;
 	const changes = await confirmTree();
@@ -249,10 +224,12 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 		(await readdir(overlay, { recursive: true }))
 			.map((path) => path.replaceAll('\\', '/'))
 			.sort(),
-	).toMatchSnapshot();
+	).toMatchSnapshot('confirmed overlay');
 	expect(await readJson(join(repository, published))).toEqual(baseline);
 	// Before adopting, retry from the same frozen checkout with the same seals.
-	staticReady = true;
+	const staticEntry = entries.find((entry) => entry.kind === 'static');
+	expect.assert(staticEntry);
+	setLatest(staticEntry);
 	const complete = join(root, 'complete');
 	await packageTree(repository, complete, release);
 	expect(await readJson(join(complete, published))).toEqual({
@@ -338,8 +315,8 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 });
 
 it('allows text provider moves but rejects duplicate packages and icon takeovers', async () => {
-	const repo = await mkdtemp(join(tmpdir(), 'layout-'));
-	onTestFinished(() => rm(repo, { recursive: true, force: true }));
+	await using temp = await mkdtempDisposable(join(tmpdir(), 'layout-'));
+	const repo = temp.path;
 	await writeJson(join(repo, 'font-publish.json'), {
 		packages: ['fonts/google', 'fonts/variable', 'fonts/other'],
 	});

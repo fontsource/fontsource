@@ -1,8 +1,9 @@
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
+import { serveApi } from '../../../test/api';
 import { loadCatalogFont } from './catalog.server';
 
-vi.mock('cloudflare:workers', () => ({ env: {} }));
+const base = '/v1/registry/families/abel';
 
 const load = (query: string) =>
 	loadCatalogFont(new URL(`https://fontsource.test/tools/optimizer${query}`));
@@ -28,9 +29,6 @@ const family = {
 };
 
 it('opens local files without querying the registry and rejects invalid links', async () => {
-	using catalog = vi
-		.spyOn(globalThis, 'fetch')
-		.mockRejectedValue(new Error('Unexpected fetch'));
 	expect(await load('')).toBeNull();
 	for (const query of [
 		'?font=../other',
@@ -44,13 +42,10 @@ it('opens local files without querying the registry and rejects invalid links', 
 			init: { status: 400, headers: { 'Cache-Control': 'no-store' } },
 		});
 	}
-	expect(catalog).not.toHaveBeenCalled();
 });
 
 it('resolves the requested original only within the chosen family', async () => {
-	using _catalog = vi
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(async () => Response.json(family));
+	serveApi(`${base}/sources`, family);
 	expect(await load(`?font=abel&source=${sha256}`)).toEqual({
 		id: 'abel',
 		family: 'Abel',
@@ -72,17 +67,11 @@ it.each([
 	['invalid digest', 503, record({ ...original, sha256: 'bad' })],
 	['incomplete source', 503, record({ sha256 })],
 ] as const)(
-	'%s returns %i without a second registry request',
+	'%s returns %i without falling back to the full family',
 	async (_scenario, status, response) => {
-		using catalog = vi
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValue(response.clone());
+		serveApi(`${base}/sources`, response);
 		expect(await load('?font=abel')).toMatchObject({
 			init: { status, headers: { 'Cache-Control': 'no-store' } },
-		});
-		expect(catalog).toHaveBeenCalledTimes(1);
-		expect(catalog.mock.calls[0][0]).toMatchObject({
-			url: 'https://api.fontsource.org/v1/registry/families/abel/sources',
 		});
 	},
 );

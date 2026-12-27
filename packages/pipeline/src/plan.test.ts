@@ -1,9 +1,7 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-
-import { getGitRevision, runGitText } from '@fontsource-utils/git';
-import { expect, it, onTestFinished } from 'vitest';
+import { runGitText } from '@fontsource-utils/git';
+import { writeFixture } from '@fontsource-utils/testing/files';
+import { commitAll, createGitRepository } from '@fontsource-utils/testing/git';
+import { expect, it } from 'vitest';
 
 import {
 	checkSnapshotInputs,
@@ -12,33 +10,9 @@ import {
 } from './freshness.ts';
 import { catalogChanged, planUpdate, readPlan } from './plan.ts';
 
-async function createGitRepository(name: string) {
-	const repo = await mkdtemp(join(tmpdir(), name));
-	onTestFinished(() => rm(repo, { recursive: true, force: true }));
-	runGitText(repo, ['init', '-q']);
-	return repo;
-}
-async function writeFixture(repo: string, path: string, content: string) {
-	await mkdir(dirname(join(repo, path)), { recursive: true });
-	await writeFile(join(repo, path), content);
-}
-function commitAll(repo: string, message: string) {
-	runGitText(repo, ['add', '.']);
-	runGitText(repo, [
-		'-c',
-		'user.name=Test',
-		'-c',
-		'user.email=test@example.com',
-		'commit',
-		'-qm',
-		message,
-	]);
-	return getGitRevision(repo);
-}
-
 it('pins package-only refreshes to the live registry but rebuilds changed inputs and weekly snapshots', async () => {
 	const repo = await createGitRepository('catalog-update');
-	await writeFile(join(repo, 'README.md'), 'base');
+	await writeFixture(repo, 'README.md', 'base');
 	const base = commitAll(repo, 'initial snapshot');
 	await writeFixture(repo, 'packages/packager/src/text.ts', 'changed');
 	await writeFixture(repo, 'packages/core/tests/fonts/example.ttf', 'fixture');
@@ -65,7 +39,7 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 		readPlan(JSON.stringify({ ...plan, full: true }), search),
 	).toThrow('checkout');
 	expect(planUpdate(repo, base, code, true).revision).toBe(search);
-	await writeFile(join(repo, 'pnpm-lock.yaml'), 'dependencies');
+	await writeFixture(repo, 'pnpm-lock.yaml', 'dependencies');
 	const revision = commitAll(repo, 'change dependencies');
 	expect(checkSnapshotInputs(repo, base).status).toBe('superseded');
 	expect(checkSnapshotInputs(repo, revision).status).toBe('current');

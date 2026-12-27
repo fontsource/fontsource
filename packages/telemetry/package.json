@@ -14,7 +14,12 @@
 		"@logtape/logtape": "2.4.3",
 		"posthog-node": "6.10.0"
 	},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:"
+	},
 	"scripts": {
+		"typecheck": "tsc --noEmit",
 		"test": "node --test tests/*.test.ts"
 	}
 }

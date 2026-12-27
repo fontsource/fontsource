@@ -12,29 +12,12 @@ exports[`buildFont integration with real fixtures > builds only explicit sparse 
   src: url(./files/recursive-latin-400-normal.woff2) format(woff2);
   unicode-range: U+20-22;
 }",
-      "filename": "400.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Recursive';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/recursive-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+20-22;
-}",
-      "filename": "latin.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Recursive';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/recursive-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+20-22;
-}",
-      "filename": "latin-400.css",
+      "filenames": [
+        "400.css",
+        "latin.css",
+        "latin-400.css",
+        "index.css",
+      ],
     },
     {
       "content": "@font-face {
@@ -45,40 +28,11 @@ exports[`buildFont integration with real fixtures > builds only explicit sparse 
   src: url(./files/recursive-latin-700-italic.woff2) format(woff2);
   unicode-range: U+20-22;
 }",
-      "filename": "700-italic.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Recursive';
-  font-style: oblique 15deg;
-  font-display: swap;
-  font-weight: 700;
-  src: url(./files/recursive-latin-700-italic.woff2) format(woff2);
-  unicode-range: U+20-22;
-}",
-      "filename": "latin-italic.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Recursive';
-  font-style: oblique 15deg;
-  font-display: swap;
-  font-weight: 700;
-  src: url(./files/recursive-latin-700-italic.woff2) format(woff2);
-  unicode-range: U+20-22;
-}",
-      "filename": "latin-700-italic.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Recursive';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/recursive-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+20-22;
-}",
-      "filename": "index.css",
+      "filenames": [
+        "700-italic.css",
+        "latin-italic.css",
+        "latin-700-italic.css",
+      ],
     },
   ],
   "entrypoints": {
@@ -163,37 +117,12 @@ exports[`buildFont integration with real fixtures > deduplicates identical files
   font-weight: 400;
   src: url(./files/abel-full-400-normal.woff2) format(woff2);
 }",
-      "filename": "400.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-full-400-normal.woff2) format(woff2);
-}",
-      "filename": "full.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-full-400-normal.woff2) format(woff2);
-}",
-      "filename": "full-400.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-full-400-normal.woff2) format(woff2);
-}",
-      "filename": "index.css",
+      "filenames": [
+        "400.css",
+        "full.css",
+        "full-400.css",
+        "index.css",
+      ],
     },
   ],
   "entrypoints": {
@@ -267,7 +196,10 @@ exports[`buildFont integration with real fixtures > keeps named subset imports s
   src: url(./files/abel-japanese-400-normal-2.woff2) format(woff2);
   unicode-range: U+42;
 }",
-      "filename": "400.css",
+      "filenames": [
+        "400.css",
+        "index.css",
+      ],
     },
     {
       "content": "@font-face {
@@ -278,18 +210,10 @@ exports[`buildFont integration with real fixtures > keeps named subset imports s
   src: url(./files/abel-latin-400-normal.woff2) format(woff2);
   unicode-range: U+20-22;
 }",
-      "filename": "latin.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+20-22;
-}",
-      "filename": "latin-400.css",
+      "filenames": [
+        "latin.css",
+        "latin-400.css",
+      ],
     },
     {
       "content": "@font-face {
@@ -300,47 +224,10 @@ exports[`buildFont integration with real fixtures > keeps named subset imports s
   src: url(./files/abel-japanese-400-normal.woff2) format(woff2);
   unicode-range: U+41-42;
 }",
-      "filename": "japanese.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-japanese-400-normal.woff2) format(woff2);
-  unicode-range: U+41-42;
-}",
-      "filename": "japanese-400.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+20-22;
-}
-
-@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-japanese-400-normal-1.woff2) format(woff2);
-  unicode-range: U+41;
-}
-
-@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(./files/abel-japanese-400-normal-2.woff2) format(woff2);
-  unicode-range: U+42;
-}",
-      "filename": "index.css",
+      "filenames": [
+        "japanese.css",
+        "japanese-400.css",
+      ],
     },
   ],
   "entrypoints": {
@@ -466,7 +353,10 @@ exports[`buildFont integration with real fixtures > pins excluded axes and respe
   src: url(./files/recursive-latin-wght-italic.woff2) format('woff2-variations');
   unicode-range: U+20-22;
 }",
-      "filename": "wght-italic.css",
+      "filenames": [
+        "wght-italic.css",
+        "index.css",
+      ],
     },
     {
       "content": "@font-face {
@@ -477,18 +367,9 @@ exports[`buildFont integration with real fixtures > pins excluded axes and respe
   src: url(./files/recursive-latin-full-normal.woff2) format('woff2-variations');
   unicode-range: U+20-22;
 }",
-      "filename": "full.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Recursive Variable';
-  font-style: oblique 15deg;
-  font-display: swap;
-  font-weight: 300 1000;
-  src: url(./files/recursive-latin-wght-italic.woff2) format('woff2-variations');
-  unicode-range: U+20-22;
-}",
-      "filename": "index.css",
+      "filenames": [
+        "full.css",
+      ],
     },
   ],
   "entrypoints": {
@@ -590,37 +471,12 @@ exports[`buildFont integration with real fixtures > preserves full coverage for 
   font-weight: 400;
   src: url(/fonts/abel-full-400-normal.woff2) format(woff2), url(/fonts/abel-full-400-normal.woff) format(woff);
 }",
-      "filename": "400.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: block;
-  font-weight: 400;
-  src: url(/fonts/abel-full-400-normal.woff2) format(woff2), url(/fonts/abel-full-400-normal.woff) format(woff);
-}",
-      "filename": "full.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: block;
-  font-weight: 400;
-  src: url(/fonts/abel-full-400-normal.woff2) format(woff2), url(/fonts/abel-full-400-normal.woff) format(woff);
-}",
-      "filename": "full-400.css",
-    },
-    {
-      "content": "@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: block;
-  font-weight: 400;
-  src: url(/fonts/abel-full-400-normal.woff2) format(woff2), url(/fonts/abel-full-400-normal.woff) format(woff);
-}",
-      "filename": "index.css",
+      "filenames": [
+        "400.css",
+        "full.css",
+        "full-400.css",
+        "index.css",
+      ],
     },
   ],
   "entrypoints": {

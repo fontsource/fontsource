@@ -11,7 +11,7 @@ import {
 	waitOnExecutionContext,
 } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { afterEach, vi } from 'vitest';
+import { afterEach, onTestFinished, vi } from 'vitest';
 
 import {
 	type BuildVersionRequest,
@@ -29,38 +29,33 @@ afterEach(() => {
 	testEnv.ARTIFACT_BUILDER = artifactBuilder;
 });
 
-export const dispatch = async (
-	input: string | Request,
-): Promise<{ response: Response; settle: () => Promise<void> }> => {
-	const request = typeof input === 'string' ? new Request(input) : input;
+export async function dispatch(path: string, init?: RequestInit) {
+	const request = new Request(new URL(path, 'https://fontsource.test'), init);
 	const ctx = createExecutionContext();
 	const response = await worker.fetch(request, testEnv, ctx);
+	await waitOnExecutionContext(ctx);
+	return response;
+}
 
-	return {
-		response,
-		settle: async () => {
-			await waitOnExecutionContext(ctx);
-		},
-	};
-};
-
-export const jsonSnapshot = async (input: string | Request) => {
-	const { response, settle } = await dispatch(input);
+export const jsonSnapshot = async (path: string) => {
+	const response = await dispatch(path);
 	const body = await response.json();
-	await settle();
 	return { status: response.status, headers: serializeHeaders(response), body };
 };
 
-export const textSnapshot = async (input: string | Request) => {
-	const { response, settle } = await dispatch(input);
+export const textSnapshot = async (path: string) => {
+	const response = await dispatch(path);
 	const body = await response.text();
-	await settle();
 	return { status: response.status, headers: serializeHeaders(response), body };
 };
 
 export const setupWorkerTest = async (): Promise<void> => {
 	await reset();
-	installArtifactBuilderMock(testEnv);
+	builder.buildVersion.mockReset();
+	builder.startBuild.mockReset();
+	testEnv.ARTIFACT_BUILDER = {
+		getByName: () => builder,
+	} as unknown as Env['ARTIFACT_BUILDER'];
 	await applyD1Migrations(
 		testEnv.STATS,
 		(
@@ -71,6 +66,16 @@ export const setupWorkerTest = async (): Promise<void> => {
 	);
 	await seedMetadata(testEnv);
 };
+
+// Pin dates without sleeping through provider rate limits.
+export function mockWorkerClock(now: Date) {
+	vi.useFakeTimers({ now, toFake: ['Date'] });
+	const wait = vi.spyOn(scheduler, 'wait').mockResolvedValue();
+	onTestFinished(() => {
+		wait.mockRestore();
+		vi.useRealTimers();
+	});
+}
 
 const serializeHeaders = (response: Response): Record<string, string> => {
 	const result: Record<string, string> = {};
@@ -170,21 +175,35 @@ export const seedStats = async (env: Env): Promise<void> => {
 	]);
 };
 
-export const installArtifactBuilderMock = (env: Env) => {
-	const buildVersion = vi.fn(
+export function mockBuiltFiles(files: Record<string, Uint8Array>) {
+	builder.buildVersion.mockImplementation(async (request) => {
+		for (const [key, bytes] of Object.entries(files)) {
+			await testEnv.FONTS.put(key, bytes);
+		}
+		return { state: 'ready', buildKey: getBuildKey(request) };
+	});
+}
+
+export function mockBuildFailure(method: 'startBuild' | 'buildVersion') {
+	builder[method].mockImplementation(async (request: BuildVersionRequest) => ({
+		state: 'failed' as const,
+		buildKey: getBuildKey(request),
+		status: 502,
+		error: 'Artifact build failed',
+	}));
+}
+
+export const builder = {
+	buildVersion: vi.fn(
 		async (request: BuildVersionRequest): Promise<BuildVersionResult> => ({
 			state: 'ready',
 			buildKey: getBuildKey(request),
 		}),
-	);
-	const startBuild = vi.fn(
+	),
+	startBuild: vi.fn(
 		async (request: BuildVersionRequest): Promise<BuildVersionStatus> => ({
 			state: 'building',
 			buildKey: getBuildKey(request),
 		}),
-	);
-	env.ARTIFACT_BUILDER = {
-		getByName: () => ({ buildVersion, startBuild }),
-	} as unknown as Env['ARTIFACT_BUILDER'];
-	return { buildVersion, startBuild };
+	),
 };

@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { type BuildVersionRequest, UploadError } from '../shared/build.ts';
 import { createContainerApp } from './server.ts';
+import { mockContainerBuild } from './tests/server.ts';
 
 describe('container server', () => {
 	it('serves the health endpoint', async () => {
@@ -22,9 +23,10 @@ describe('container server', () => {
 	});
 
 	it('forwards only the upload status to the Worker diagnostics header', async () => {
-		const app = createContainerApp(async () => {
-			throw new UploadError(403, 'private upstream response');
-		});
+		const { app, buildArtifacts } = mockContainerBuild();
+		buildArtifacts.mockRejectedValue(
+			new UploadError(403, 'private upstream response'),
+		);
 		const response = await app.request('/build-version', {
 			method: 'POST',
 			body: JSON.stringify({
@@ -37,8 +39,7 @@ describe('container server', () => {
 	});
 
 	it('runs one artifact build per container instance', async () => {
-		const buildArtifacts = vi.fn(async () => 3);
-		const app = createContainerApp(buildArtifacts);
+		const { app, buildArtifacts } = mockContainerBuild();
 		const payload = {
 			mode: 'static',
 			tag: { id: 'inter', version: '5.2.8' },

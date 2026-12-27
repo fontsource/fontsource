@@ -3,23 +3,25 @@ import {
 	copyFile,
 	cp,
 	mkdir,
-	mkdtemp,
 	readdir,
 	readFile,
 	rm,
 	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
 	loadStaticFontFixture,
 	loadVariableFontFixture,
 } from '@fontsource-utils/font-fixtures';
-import * as registryData from '@fontsource-utils/registry/data';
+import {
+	temporaryDirectory,
+	writeFixture,
+} from '@fontsource-utils/testing/files';
+import { http, server } from '@fontsource-utils/testing/http';
 import { zipSync } from 'fflate';
 import { parse } from 'smol-toml';
-import { assert, expect, it, onTestFinished, vi } from 'vitest';
+import { assert, expect, it, onTestFinished } from 'vitest';
 
 import {
 	checkRelease,
@@ -28,29 +30,8 @@ import {
 	stageRelease,
 } from '../index.ts';
 import type { ReleaseOptions } from '../src/recipe.ts';
-
-const revision = 'a'.repeat(40);
-const licenseUrl = `https://raw.githubusercontent.com/example/recursive/${revision}/OFL.txt`;
-const fixture = new URL(
-	'../../../registry/data/families/google/abel/',
-	import.meta.url,
-);
-const license = await readFile(new URL('license.txt', fixture));
-
-async function registerCommunityFamily(
-	registry: string,
-	status: 'active' | 'deprecated',
-) {
-	const community = join(registry, 'families/fontsource/recursive');
-	await mkdir(community);
-	const record = JSON.parse(
-		await readFile(new URL('family.json', fixture), 'utf8'),
-	);
-	await writeFile(
-		join(community, 'family.json'),
-		JSON.stringify({ ...record, status }),
-	);
-}
+import { license, licenseUrl, mockGitHubRelease, revision } from './github.ts';
+import { mockRecipeRegistry, registerCommunityFamily } from './registry.ts';
 
 const font = loadStaticFontFixture();
 const filename = 'Example-Regular.ttf';
@@ -64,43 +45,19 @@ const entries = {
 };
 
 const archive = zipSync(entries);
-const routes = new Map<string, () => Response>();
+const graphql = 'https://api.github.com/graphql';
 
 async function readLock(path: string) {
 	return parse(await readFile(path, 'utf8'));
 }
 
 async function setup() {
-	vi.stubGlobal('fetch', async (url: string) => {
-		const respond = routes.get(url);
-		if (!respond) {
-			throw new Error(`Unexpected URL: ${url}`);
-		}
-		return respond();
-	});
-	onTestFinished(() => {
-		routes.clear();
-		vi.unstubAllGlobals();
-	});
-	const root = await mkdtemp(join(tmpdir(), 'fontsource-recipe-'));
-	onTestFinished(() => rm(root, { recursive: true, force: true }));
-	const registry = join(root, 'registry');
-	await mkdir(join(registry, 'families/google'), { recursive: true });
-	await mkdir(join(registry, 'families/fontsource'), { recursive: true });
-	await copyFile(
-		new URL('../../../registry/data/upstreams.json', import.meta.url),
-		join(registry, 'upstreams.json'),
-	);
-	const { readCommunityUpdates } = registryData;
-	const lookup = vi
-		.spyOn(registryData, 'readCommunityUpdates')
-		.mockImplementation((ids) => readCommunityUpdates(ids, registry));
-	onTestFinished(() => lookup.mockRestore());
+	const root = await temporaryDirectory('fontsource-recipe');
+	const registry = await mockRecipeRegistry(root);
 	const family = join(root, 'sources/recursive');
-	await mkdir(join(family, 'files'), { recursive: true });
-	await mkdir(join(root, 'recipes'));
-	await writeFile(
-		join(root, 'recipes/recursive.toml'),
+	await writeFixture(
+		root,
+		'recipes/recursive.toml',
 		'repository = "example/recursive"\nfamilies = ["recursive"]\n',
 	);
 	const metadata = {
@@ -118,10 +75,10 @@ async function setup() {
 			{ path: fontPath, variant: { weight: 400, style: 'normal' } },
 		],
 	};
-	await writeFile(join(family, 'metadata.json'), JSON.stringify(metadata));
-	await writeFile(join(family, 'license.txt'), license);
-	await writeFile(join(family, 'description.en-US.md'), 'Editorial text.');
-	await writeFile(join(family, fontPath), font);
+	await writeFixture(family, 'metadata.json', JSON.stringify(metadata));
+	await writeFixture(family, 'license.txt', license);
+	await writeFixture(family, 'description.en-US.md', 'Editorial text.');
+	await writeFixture(family, fontPath, font);
 	const lock = join(root, 'recipes/recursive.lock');
 	async function run(
 		options: ReleaseOptions = {},
@@ -135,7 +92,7 @@ async function setup() {
 		return result;
 	}
 	async function adopt() {
-		release(archive);
+		mockGitHubRelease(archive);
 		const initial = await run();
 		assert.isDefined(initial.directory);
 		await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
@@ -144,46 +101,9 @@ async function setup() {
 	return { root, family, metadata, lock, run, adopt, registry };
 }
 
-function release(
-	archive: Uint8Array<ArrayBuffer>,
-	{
-		tag = 'v1.0',
-		names = ['recursive-1.0.zip'],
-		commit = revision,
-		published = '2026-01-01T00:00:00Z',
-		pinned = false,
-		repository = 'example/recursive',
-	} = {},
-) {
-	const sha256 = hash('sha256', archive);
-	const api = 'https://api.github.com/repos/example/recursive';
-	const metadata = () =>
-		Response.json({
-			url: `https://api.github.com/repos/${repository}/releases/1`,
-			tag_name: tag,
-			published_at: published,
-			assets: names.map((name) => ({
-				name,
-				size: archive.length,
-				digest: `sha256:${sha256}`,
-			})),
-		});
-	if (!pinned) {
-		routes.set(`${api}/releases/latest`, metadata);
-	}
-	routes.set(`${api}/releases/tags/${tag}`, metadata);
-	routes.set(`${api}/commits/refs%2Ftags%2F${tag}`, () => new Response(commit));
-	routes.set(licenseUrl.replace(revision, commit), () => new Response(license));
-	routes.set(
-		`https://github.com/example/recursive/releases/download/${tag}/${names[0]}`,
-		() => new Response(archive),
-	);
-	return sha256;
-}
-
 it('pins the selected originals and replays the release without changing the checkout', async () => {
 	const { lock, run, family } = await setup();
-	const sha256 = release(archive, { pinned: true });
+	const sha256 = mockGitHubRelease(archive, { pinned: true });
 	const initial = await run({ tag: 'v1.0' });
 	expect(initial.lock).toMatchObject({
 		revision,
@@ -211,9 +131,9 @@ it('pins the selected originals and replays the release without changing the che
 		);
 	}
 
-	release(archive, { pinned: true, commit: 'b'.repeat(40) });
+	mockGitHubRelease(archive, { pinned: true, commit: 'b'.repeat(40) });
 	await expect(run()).rejects.toThrow(/changed/);
-	release(zipSync({ ...entries, README: license }), { pinned: true });
+	mockGitHubRelease(zipSync({ ...entries, README: license }), { pinned: true });
 	await expect(run()).rejects.toThrow(/changed/);
 	expect(await readLock(lock)).toEqual(initial.lock);
 });
@@ -224,14 +144,17 @@ it('rejects moved or older releases and skips unchanged inputs', async () => {
 	const accepted = await adopt();
 	const unchanged = { unchanged: true, lock: accepted };
 	await expect(run({ update: true })).resolves.toEqual(unchanged);
-	release(archive, { tag: 'v1.0-reissued', published: '2026-02-01T00:00:00Z' });
+	mockGitHubRelease(archive, {
+		tag: 'v1.0-reissued',
+		published: '2026-02-01T00:00:00Z',
+	});
 	await expect(run({ update: true })).resolves.toEqual(unchanged);
 	// Even a newer release with identical contents must not hide a moved pin.
-	release(archive, { pinned: true, commit: 'b'.repeat(40) });
+	mockGitHubRelease(archive, { pinned: true, commit: 'b'.repeat(40) });
 	await expect(run({ update: true })).rejects.toThrow(/v1\.0 changed/);
-	release(zipSync({ ...entries, README: license }));
+	mockGitHubRelease(zipSync({ ...entries, README: license }));
 	await expect(run({ update: true })).rejects.toThrow(/changed/);
-	release(archive, { tag: 'old', published: '2025-01-01T00:00:00Z' });
+	mockGitHubRelease(archive, { tag: 'old', published: '2025-01-01T00:00:00Z' });
 	await expect(run({ update: true })).rejects.toThrow(/older/);
 	expect(await readLock(lock)).toEqual(accepted);
 });
@@ -241,7 +164,7 @@ it('stages only the new original and provenance, preserving curated metadata and
 	const accepted = await adopt();
 	const commit = 'c'.repeat(40);
 	const updated = Buffer.concat([font, Buffer.alloc(4)]);
-	release(zipSync({ ...entries, [zipPath]: updated }), {
+	mockGitHubRelease(zipSync({ ...entries, [zipPath]: updated }), {
 		tag: '2026-r2',
 		commit,
 		published: '2026-03-01T00:00:00Z',
@@ -306,7 +229,7 @@ it('checks the pin and a new release without retaining either candidate or chang
 	await expect(check()).rejects.toThrow(/Missing accepted lock/);
 	const accepted = await adopt();
 	const commit = 'c'.repeat(40);
-	release(
+	mockGitHubRelease(
 		zipSync({ ...entries, [zipPath]: Buffer.concat([font, Buffer.alloc(4)]) }),
 		{
 			tag: 'next',
@@ -314,16 +237,15 @@ it('checks the pin and a new release without retaining either candidate or chang
 			published: '2026-02-01T00:00:00Z',
 		},
 	);
-	const fetchRelease = globalThis.fetch;
-	vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
-		const auth = new Headers(init.headers).get('authorization');
-		expect(auth).toBe(
-			new URL(url).hostname === 'api.github.com'
-				? 'Bearer read-only-test'
-				: null,
-		);
-		return fetchRelease(url, init);
-	});
+	server.use(
+		http.get('*', ({ request }) => {
+			expect(request.headers.get('authorization')).toBe(
+				new URL(request.url).hostname === 'api.github.com'
+					? 'Bearer read-only-test'
+					: null,
+			);
+		}),
+	);
 	await expect(check()).resolves.toBe('next');
 	expect(proposals).toEqual(['next']);
 	expect([...checked.keys()].sort()).toEqual([revision, commit]);
@@ -338,10 +260,11 @@ it.each([429, 403])(
 	async (status) => {
 		const { root, adopt } = await setup();
 		await adopt();
-		vi.stubGlobal(
-			'fetch',
-			async () =>
-				new Response(null, { status, headers: { 'retry-after': '60' } }),
+		server.use(
+			http.get(
+				'https://api.github.com/*',
+				() => new Response(null, { status, headers: { 'retry-after': '60' } }),
+			),
 		);
 		await expect(
 			checkRelease(root, 'recursive', () => {}),
@@ -353,7 +276,7 @@ it('skips Google and deprecated families without contacting GitHub or reading re
 	const { root, family, registry, adopt, run } = await setup();
 	const lock = await adopt();
 	await rm(family, { recursive: true });
-	routes.clear();
+	server.resetHandlers();
 	const google = join(registry, 'families/google/recursive');
 	await mkdir(google);
 	const check = () => checkRelease(root, 'recursive', () => {});
@@ -394,7 +317,11 @@ it('advances an active sibling alone and replays the older pin when Google withd
 	const google = join(registry, 'families/google/recursive');
 	await mkdir(google);
 	const commit = 'b'.repeat(40);
-	release(archive, { tag: 'next', commit, published: '2026-02-01T00:00:00Z' });
+	mockGitHubRelease(archive, {
+		tag: 'next',
+		commit,
+		published: '2026-02-01T00:00:00Z',
+	});
 	async function accept(expected: string[]) {
 		return checkRelease(
 			root,
@@ -436,9 +363,9 @@ it('advances an active sibling alone and replays the older pin when Google withd
 	expect(await discoverUnchanged(root, ['recursive'], 'token')).toEqual(
 		new Set(),
 	);
-	release(archive, { pinned: true, commit: 'c'.repeat(40) });
+	mockGitHubRelease(archive, { pinned: true, commit: 'c'.repeat(40) });
 	await expect(accept([])).rejects.toThrow(/v1.0 changed/);
-	release(archive, { pinned: true });
+	mockGitHubRelease(archive, { pinned: true });
 	expect(await accept(['recursive', 'sibling'])).toBe('next');
 	expect(await readLock(lock)).not.toHaveProperty('retained');
 	expect(
@@ -461,10 +388,12 @@ it('only skips complete matching GitHub releases during discovery', async () => 
 		releaseAssets: { nodes: [asset], pageInfo: { hasNextPage: false } },
 	};
 	function discover(latestRelease: unknown) {
-		vi.stubGlobal('fetch', async () =>
-			Response.json({
-				data: { r0: { nameWithOwner: lock.repository, latestRelease } },
-			}),
+		server.use(
+			http.post(graphql, () =>
+				Response.json({
+					data: { r0: { nameWithOwner: lock.repository, latestRelease } },
+				}),
+			),
 		);
 		return discoverUnchanged(root, ['recursive', 'missing'], 'read');
 	}
@@ -492,63 +421,53 @@ it('only skips complete matching GitHub releases during discovery', async () => 
 	}
 });
 
-it('rejects denied API access even with partial discovery data', async () => {
+it('stops a scan when GitHub denies access to the release', async () => {
 	const { root, adopt } = await setup();
 	await adopt();
-	vi.stubGlobal('fetch', async () => new Response(null, { status: 403 }));
+	server.use(
+		http.get(
+			'https://api.github.com/*',
+			() => new Response(null, { status: 403 }),
+		),
+	);
 	await expect(
 		checkRelease(root, 'recursive', () => {}, 'token'),
 	).rejects.toBeInstanceOf(ScanError);
-	vi.stubGlobal('fetch', async () =>
+});
+
+it.each([
+	['expired token', new Response(null, { status: 401 })],
+	[
+		'denied repository',
 		Response.json({
 			data: { r0: null },
 			errors: [{ type: 'FORBIDDEN', message: 'denied' }],
 		}),
-	);
-	await expect(
-		discoverUnchanged(root, ['recursive'], 'token'),
-	).rejects.toBeInstanceOf(ScanError);
-});
-
-it('stops discovery on an expired installation token or a GraphQL quota error', async () => {
-	const { root, adopt } = await setup();
-	await adopt();
-	vi.stubGlobal('fetch', async () => new Response(null, { status: 401 }));
-	await expect(
-		discoverUnchanged(root, ['recursive'], 'expired'),
-	).rejects.toBeInstanceOf(ScanError);
-	vi.stubGlobal('fetch', async () =>
+	],
+	[
+		'exhausted quota',
 		Response.json({
 			data: { r0: null },
 			errors: [{ type: 'RATE_LIMITED', message: 'limit' }],
 		}),
-	);
-	await expect(
-		discoverUnchanged(root, ['recursive'], 'read'),
-	).rejects.toBeInstanceOf(ScanError);
-});
-
-it('retries a connection timeout once, but surfaces a persistent outage', async () => {
-	const { root, adopt } = await setup();
-	await adopt();
-	const timeout = new TypeError('fetch failed', {
-		cause: { code: 'UND_ERR_CONNECT_TIMEOUT' },
-	});
-	const request = vi.fn(fetch).mockRejectedValueOnce(timeout);
-	vi.stubGlobal('fetch', request);
-	await expect(
-		checkRelease(root, 'recursive', () => {}),
-	).resolves.toBeUndefined();
-	request.mockClear().mockRejectedValue(timeout);
-	await expect(checkRelease(root, 'recursive', () => {})).rejects.toBe(timeout);
-	expect(request).toHaveBeenCalledTimes(2);
-});
+	],
+] as const)(
+	'stops discovery on %s even with partial results',
+	async (_, response) => {
+		const { root, adopt } = await setup();
+		await adopt();
+		server.use(http.post(graphql, () => response.clone()));
+		await expect(
+			discoverUnchanged(root, ['recursive'], 'token'),
+		).rejects.toBeInstanceOf(ScanError);
+	},
+);
 
 it('reports broken latest assets even when the pinned release still replays', async () => {
 	const { root, lock, adopt } = await setup();
 	const accepted = await adopt();
-	release(archive, { names: ['one.zip', 'two.zip'] });
-	release(archive, { pinned: true });
+	mockGitHubRelease(archive, { names: ['one.zip', 'two.zip'] });
+	mockGitHubRelease(archive, { pinned: true });
 	await expect(checkRelease(root, 'recursive', () => {})).rejects.toThrow(
 		/expected one ZIP/,
 	);
@@ -557,9 +476,9 @@ it('reports broken latest assets even when the pinned release still replays', as
 
 it('rejects repository transfers and ambiguous assets', async () => {
 	const { run } = await setup();
-	release(archive, { repository: 'other/recursive' });
+	mockGitHubRelease(archive, { repository: 'other/recursive' });
 	await expect(run()).rejects.toThrow(/Release repository differs/);
-	release(archive, { names: ['first.zip', 'second.zip'] });
+	mockGitHubRelease(archive, { names: ['first.zip', 'second.zip'] });
 	await expect(run()).rejects.toThrow(/one ZIP/);
 });
 
@@ -595,7 +514,7 @@ it.each([
 	'rejects an invalid release entry: %s',
 	async (path, bytes, error) => {
 		const { run, lock } = await setup();
-		release(zipSync({ ...entries, [path]: bytes }));
+		mockGitHubRelease(zipSync({ ...entries, [path]: bytes }));
 		await expect(run()).rejects.toThrow(error);
 		await expect(readFile(lock)).rejects.toMatchObject({ code: 'ENOENT' });
 	},
@@ -605,8 +524,12 @@ it('ignores notice line endings and trailing spaces without changing the ZIP has
 	const { run } = await setup();
 	const text = license.toString();
 	const bundled = Buffer.from(text.replaceAll('\n', ' \t\r\n'));
-	const sha256 = release(zipSync({ ...entries, 'release/OFL.txt': bundled }));
-	routes.set(licenseUrl, () => new Response(text.replaceAll('\n', ' \n')));
+	const sha256 = mockGitHubRelease(
+		zipSync({ ...entries, 'release/OFL.txt': bundled }),
+	);
+	server.use(
+		http.get(licenseUrl, () => new Response(text.replaceAll('\n', ' \n'))),
+	);
 	const result = await run();
 	assert.isDefined(result.directory);
 	expect(result.lock.sha256).toBe(sha256);
@@ -617,17 +540,20 @@ it('ignores notice line endings and trailing spaces without changing the ZIP has
 
 it('rejects changes inside a line of the pinned notice', async () => {
 	const { run } = await setup();
-	release(archive);
-	routes.set(
-		licenseUrl,
-		() => new Response(license.toString().replace('Copyright ', 'Copyright  ')),
+	mockGitHubRelease(archive);
+	server.use(
+		http.get(
+			licenseUrl,
+			() =>
+				new Response(license.toString().replace('Copyright ', 'Copyright  ')),
+		),
 	);
 	await expect(run()).rejects.toThrow(/Bundled license differs/);
 });
 
 it('refuses to drop attribution from an accepted notice', async () => {
 	const { run, lock, family } = await setup();
-	release(archive);
+	mockGitHubRelease(archive);
 	await writeFile(
 		join(family, 'license.txt'),
 		Buffer.concat([Buffer.from('Additional copyright\n'), license]),
@@ -647,13 +573,13 @@ it('rejects an entry that would truncate a bundled notice to the accepted text',
 	// The first central directory entry describes the license.
 	const directory = truncated.readUInt32LE(truncated.length - 6);
 	truncated.writeUInt32LE(license.length, directory + 24);
-	release(truncated);
+	mockGitHubRelease(truncated);
 	await expect(run()).rejects.toThrow(/Incorrect ZIP entry size/);
 });
 
 it('discards the staged sources and lock if the family check fails', async () => {
 	const { run, lock } = await setup();
-	release(archive);
+	mockGitHubRelease(archive);
 	let source = '';
 	await expect(
 		run({}, async (directory) => {

@@ -16,6 +16,7 @@
 		"@fontsource/carlito": "5.3.1",
 		"@fontsource/noto-sans-jp": "5.3.2",
 		"@vitest/coverage-v8": "catalog:",
+		"@types/node": "catalog:node24",
 		"sass": "^1.109.0",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
@@ -33,6 +34,7 @@
 		"access": "public"
 	},
 	"scripts": {
+		"typecheck": "tsc --noEmit",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"test:watch": "vitest"

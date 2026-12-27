@@ -1,0 +1,137 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`registry ingestion > regenerates deterministically, applies replacements, and retains missing families > distributions 1`] = `
+{
+  "abel": {
+    "characters": {
+      "defaultSubset": "latin",
+      "subsets": [
+        {
+          "definition": "latin",
+          "id": "latin",
+        },
+        {
+          "definition": "symbols2",
+          "id": "symbols2",
+        },
+      ],
+    },
+    "static": [
+      {
+        "style": "normal",
+        "weight": 400,
+      },
+    ],
+  },
+  "retained": {
+    "characters": {
+      "defaultSubset": "latin",
+      "slicing": {
+        "definition": "japanese-web",
+        "subset": "japanese",
+      },
+      "subsets": [
+        {
+          "definition": "japanese",
+          "id": "japanese",
+        },
+        {
+          "definition": "latin",
+          "id": "latin",
+        },
+      ],
+    },
+    "static": [
+      {
+        "style": "normal",
+        "weight": 400,
+      },
+    ],
+  },
+}
+`;
+
+exports[`registry ingestion > regenerates deterministically, applies replacements, and retains missing families > icon catalog 1`] = `
+{
+  "categories": "update/current_versions.json",
+  "classifications": [
+    "symbols",
+  ],
+  "codepoints": "font/MaterialIcons-Regular.codepoints",
+  "families": [
+    "google-icons/material-icons",
+    "google-icons/material-icons-outlined",
+    "google-icons/material-icons-round",
+    "google-icons/material-icons-sharp",
+    "google-icons/material-icons-two-tone",
+    "google-icons/material-symbols-outlined",
+    "google-icons/material-symbols-rounded",
+    "google-icons/material-symbols-sharp",
+  ],
+  "icons": [
+    {
+      "categories": [
+        "action",
+      ],
+      "codepoint": 65,
+      "name": "flourescent",
+    },
+    {
+      "categories": [
+        "action",
+      ],
+      "codepoint": 66,
+      "name": "flourescent",
+    },
+  ],
+  "inputModes": [
+    "codepoint",
+    "name-ligature",
+  ],
+  "languages": [],
+  "license": "Apache-2.0",
+  "sources": [
+    {
+      "path": "font/MaterialIcons-Regular.ttf",
+      "variant": {
+        "style": "normal",
+        "weight": 400,
+      },
+    },
+  ],
+  "tags": [
+    "special-use/icons",
+  ],
+}
+`;
+
+exports[`registry ingestion > regenerates deterministically, applies replacements, and retains missing families > replaced family 1`] = `
+{
+  "classifications": [
+    "sans-serif",
+  ],
+  "dateAdded": "2011-08-03",
+  "designer": "MADType",
+  "family": "Abel",
+  "languages": [
+    "en_Latn",
+  ],
+  "license": {
+    "attribution": "Copyright Abel",
+    "id": "OFL-1.1",
+    "url": "https://openfontlicense.org/open-font-license-official-text/",
+  },
+  "previewSubset": "symbols2",
+  "primaryLanguage": "en_Latn",
+  "primaryScript": "Latn",
+  "sampleText": {
+    "long": "All people are born free and equal",
+    "short": "All people are born free",
+  },
+  "sourceModified": "2026-01-02",
+  "status": "deprecated",
+  "tags": [
+    "expressive/business",
+  ],
+}
+`;

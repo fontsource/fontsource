@@ -1,0 +1,22 @@
+{
+	"name": "@fontsource-utils/testing",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"description": "Isolated filesystem, Git and HTTP fixtures for Node tests.",
+	"exports": {
+		"./files": "./files.ts",
+		"./git": "./git.ts",
+		"./http": "./http.ts",
+		"./npm": "./npm.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"msw": "catalog:",
+		"vitest": "catalog:",
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:"
+	}
+}

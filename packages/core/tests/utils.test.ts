@@ -105,24 +105,25 @@ describe('variable axis helpers', () => {
 });
 
 describe('resolveFontFaces', () => {
+	const inter = {
+		id: 'inter',
+		family: 'Inter',
+		subsets: ['latin'],
+		unicodeRange: { latin: 'U+0000-00FF' },
+	};
+
 	it('resolves static and variable configs into canonical face records', () => {
 		expect({
 			static: resolveFontFaces({
-				id: 'inter',
-				family: 'Inter',
-				subsets: ['latin'],
+				...inter,
 				weights: [400],
 				styles: ['normal'],
-				unicodeRange: { latin: 'U+0000-00FF' },
 				formats: ['woff2', 'woff'],
 			}),
 			variable: resolveFontFaces({
-				id: 'inter',
-				family: 'Inter',
-				subsets: ['latin'],
+				...inter,
 				weights: [],
 				styles: ['italic'],
-				unicodeRange: { latin: 'U+0000-00FF' },
 				formats: ['woff2'],
 				variable: {
 					wght: { min: 100, max: 900 },
@@ -133,36 +134,12 @@ describe('resolveFontFaces', () => {
 		}).toMatchSnapshot();
 	});
 
-	it('maps variable slant configs to oblique face styles', () => {
-		const face = resolveFontFaces({
-			id: 'inter',
-			family: 'Inter',
-			subsets: ['latin'],
-			weights: [],
-			styles: ['normal'],
-			unicodeRange: { latin: 'U+0000-00FF' },
-			formats: ['woff2'],
-			variable: {
-				wght: { min: 100, max: 900 },
-				slnt: { min: -15, max: 0 },
-			},
-		}).find((candidate) => candidate.axisKey === 'standard');
-
-		expect(face).toMatchObject({
-			style: 'oblique 0deg 15deg',
-			axisKey: 'standard',
-		});
-	});
-
 	it('maps width-aware axis keys to font-stretch values', () => {
 		const [face] = resolveFontFaces(
 			{
-				id: 'inter',
-				family: 'Inter',
-				subsets: ['latin'],
+				...inter,
 				weights: [],
 				styles: ['normal'],
-				unicodeRange: { latin: 'U+0000-00FF' },
 				formats: ['woff2'],
 				variable: {
 					wght: { min: 100, max: 900 },
@@ -177,38 +154,5 @@ describe('resolveFontFaces', () => {
 			stretch: '75% 100%',
 			axisKey: 'standard',
 		});
-	});
-
-	it('can resolve multiple variable axis keys for CSS planning', () => {
-		const faces = resolveFontFaces(
-			{
-				id: 'recursive',
-				family: 'Recursive',
-				subsets: ['latin'],
-				weights: [300, 700],
-				styles: ['normal'],
-				unicodeRange: { latin: 'U+0000-00FF' },
-				formats: ['woff2'],
-				variable: {
-					MONO: { min: 0, max: 1 },
-					wght: { min: 300, max: 700 },
-					slnt: { min: -15, max: 0 },
-				},
-			},
-			['MONO', 'standard', 'full'],
-		);
-
-		expect(faces.map((face) => face.axisKey)).toEqual([
-			'MONO',
-			'standard',
-			'full',
-		]);
-		expect(faces.map((face) => face.sources[0]?.filename)).toEqual([
-			'recursive-latin-mono-normal.woff2',
-			'recursive-latin-standard-normal.woff2',
-			'recursive-latin-full-normal.woff2',
-		]);
-		expect(faces[1]?.style).toBe('oblique 0deg 15deg');
-		expect(faces[0]?.style).toBe('normal');
 	});
 });

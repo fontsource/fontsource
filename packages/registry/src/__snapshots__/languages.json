@@ -1,0 +1,40 @@
+{
+	"en_Latn": {
+		"autonym": "English",
+		"language": "en",
+		"name": "English",
+		"requiredCodepoints": [
+			65,
+			66,
+			67
+		],
+		"sampleText": {
+			"long": "All people are born free and equal",
+			"short": "All people are born free"
+		},
+		"script": "Latn"
+	},
+	"zy_Latn": {
+		"language": "zy",
+		"name": "Sample-only test language",
+		"requiredCodepoints": [
+			65,
+			129760
+		],
+		"sampleText": {
+			"short": "A 🫠."
+		},
+		"script": "Latn"
+	},
+	"zz_Latn": {
+		"language": "zz",
+		"name": "Normalization test language",
+		"requiredCodepoints": [
+			65,
+			197,
+			778,
+			129760
+		],
+		"script": "Latn"
+	}
+}

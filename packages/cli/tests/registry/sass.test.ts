@@ -1,11 +1,4 @@
-import {
-	cp,
-	mkdtemp,
-	readdir,
-	readFile,
-	rm,
-	writeFile,
-} from 'node:fs/promises';
+import { cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import {
@@ -14,19 +7,15 @@ import {
 } from '@fontsource-utils/registry/testing';
 import { compileString, NodePackageImporter } from 'sass';
 import { build } from 'vite';
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
 import { cli } from '../../src/commands';
+import { createCliWorkspace } from '../fixtures/registry';
 
-it('compiles the generated static and variable Sass entrypoints from a real offline build', async ({
-	onTestFinished,
-}) => {
+it('compiles the generated static and variable Sass entrypoints from a real offline build', async () => {
 	// Let Sass resolve the installed workspace mixins from the temporary app.
-	const root = await mkdtemp(join(import.meta.dirname, 'fontsource-sass-'));
-	onTestFinished(() => rm(root, { recursive: true, force: true }));
-	vi.stubEnv('XDG_CACHE_HOME', root);
-	const { source, snapshot } = recursiveFixture();
-	await mockPreparedRegistry(root, source, snapshot);
+	const root = await createCliWorkspace(import.meta.dirname);
+	await mockPreparedRegistry(root, recursiveFixture());
 	const out = join(root, 'out');
 	await cli('build', 'recursive', '--out', out);
 

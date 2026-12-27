@@ -32,8 +32,7 @@
 			// Sass resolves these test fixtures from runtime pkg: specifiers.
 			"ignoreDependencies": [
 				"@fontsource-variable/recursive",
-				"@fontsource/carlito",
-				"@fontsource/noto-sans-jp"
+				"@fontsource/carlito"
 			]
 		},
 		"website": {

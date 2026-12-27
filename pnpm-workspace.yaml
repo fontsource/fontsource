@@ -20,6 +20,7 @@ catalog:
   cf: 1.1.0
   esbuild: 0.28.2
   knip: 6.56.0
+  msw: 3.0.11
   tsdown: 0.23.10
   typescript: 7.0.2
   '@ayuhito/unicode-set': 0.1.0

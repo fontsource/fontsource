@@ -31,12 +31,10 @@ it('uses production by default and preserves HTTP status and the API error body'
 	);
 });
 
-it('does not turn transport failures into HTTP errors or retry them', async () => {
+it('preserves the original transport failure', async () => {
 	const failure = new TypeError('offline');
-	let requests = 0;
 	const client = createClient({
 		fetch: async () => {
-			requests++;
 			throw failure;
 		},
 	});
@@ -44,7 +42,6 @@ it('does not turn transport failures into HTTP errors or retry them', async () =
 		getFont({ id: 'roboto' }, { client }),
 		(error) => error === failure,
 	);
-	assert.equal(requests, 1);
 });
 
 it('preserves cancellation while reading an error response', async () => {

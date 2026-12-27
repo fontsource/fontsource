@@ -34,6 +34,7 @@
 	},
 	"devDependencies": {
 		"@fontsource-utils/font-fixtures": "workspace:*",
+		"@types/node": "catalog:node24",
 		"@vitest/coverage-v8": "catalog:",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
@@ -45,10 +46,8 @@
 		"prepack": "pnpm run build",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
-		"test:integration": "vitest run tests/integration",
-		"test:unit": "vitest run tests --exclude tests/integration",
 		"test:watch": "vitest",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit && tsc -p tsconfig.tests.json"
 	},
 	"publishConfig": {
 		"access": "public"

@@ -6,17 +6,11 @@ import {
 } from '@fontsource-utils/font-fixtures';
 import { describe, expect, it } from 'vitest';
 
-import {
-	convertFont,
-	createFontContext,
-	UnsupportedCffToTtfError,
-} from '../src';
+import { convertFont, UnsupportedCffToTtfError, withFontContext } from '../src';
 import { inspectFont } from '../src/inspection/index';
 
-const getHeader = (bytes: Uint8Array, length = 4): string =>
-	Array.from(bytes.slice(0, length))
-		.map((byte) => byte.toString(16).padStart(2, '0'))
-		.join('');
+const getHeader = (bytes: Uint8Array) =>
+	Buffer.from(bytes.subarray(0, 4)).toString('hex');
 
 describe('convertFont smoke tests', () => {
 	it.each([
@@ -26,8 +20,7 @@ describe('convertFont smoke tests', () => {
 		'preserves full %s font coverage, features, and axes in WOFF2',
 		async (_name, loadFixture) => {
 			const source = loadFixture();
-			const ctx = createFontContext();
-			try {
+			await withFontContext(async (ctx) => {
 				const before = await inspectFont(ctx, source);
 				const [compressed] = await convertFont(
 					ctx,
@@ -39,9 +32,7 @@ describe('convertFont smoke tests', () => {
 				expect(after.coverage.equals(before.coverage)).toBe(true);
 				expect(after).toEqual(before);
 				expect(compressed.data.byteLength).toBeLessThan(source.byteLength);
-			} finally {
-				ctx.destroy();
-			}
+			});
 		},
 		30_000,
 	);
@@ -49,9 +40,7 @@ describe('convertFont smoke tests', () => {
 	it('converts a TTF fixture into multiple output formats', async () => {
 		const buffer = loadStaticFontFixture();
 
-		const ctx = createFontContext();
-
-		try {
+		await withFontContext(async (ctx) => {
 			const results = await convertFont(
 				ctx,
 				buffer,
@@ -68,29 +57,14 @@ describe('convertFont smoke tests', () => {
 				})),
 			).toMatchSnapshot();
 
-			expect(
-				results.find((result) => result.format === 'woff2')?.data,
-			).toBeTruthy();
-			expect(
-				results.find((result) => result.format === 'woff')?.data,
-			).toBeTruthy();
-			expect(
-				results.find((result) => result.format === 'ttf')?.data,
-			).toBeTruthy();
-			expect(
-				Buffer.compare(
-					Buffer.from(results.find((result) => result.format === 'ttf')?.data),
-					Buffer.from(buffer),
-				),
-			).toBe(0);
-		} finally {
-			ctx.destroy();
-		}
+			expect(results.find((result) => result.format === 'ttf')?.data).toEqual(
+				buffer,
+			);
+		});
 	});
 
 	it('keeps the basename of a compressed input with multiple extensions', async () => {
-		const ctx = createFontContext();
-		try {
+		await withFontContext(async (ctx) => {
 			const [result] = await convertFont(
 				ctx,
 				loadStaticWoff2Fixture(),
@@ -99,14 +73,11 @@ describe('convertFont smoke tests', () => {
 			);
 			expect(result.filename).toBe('Display.Bold.woff2');
 			expect(getHeader(result.data)).toBe('774f4632');
-		} finally {
-			ctx.destroy();
-		}
+		});
 	});
 
 	it('preserves CFF outlines in WOFF and rejects TTF output', async () => {
-		const ctx = createFontContext();
-		try {
+		await withFontContext(async (ctx) => {
 			const source = loadCffFontFixture();
 			await expect(
 				convertFont(ctx, source, ['ttf'], 'synthetic-cff.otf'),
@@ -118,8 +89,6 @@ describe('convertFont smoke tests', () => {
 				'synthetic-cff.otf',
 			);
 			expect((await inspectFont(ctx, woff.data)).tables).toContain('CFF ');
-		} finally {
-			ctx.destroy();
-		}
+		});
 	});
 });

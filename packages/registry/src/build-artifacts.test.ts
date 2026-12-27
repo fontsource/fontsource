@@ -1,33 +1,46 @@
-import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { hash } from 'node:crypto';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import {
-	GetObjectCommand,
-	HeadObjectCommand,
-	PutObjectCommand,
-	S3Client,
-	S3ServiceException,
-} from '@aws-sdk/client-s3';
-import { createFontContext, withFontContext } from '@fontsource-utils/core';
+import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
-import {
-	loadFontFixture,
-	loadStaticFontFixture,
-} from '@fontsource-utils/font-fixtures';
+import { loadFontFixture } from '@fontsource-utils/font-fixtures';
 import {
 	RegistryFamilyDetailSchema,
 	RegistrySubsetSchema,
 } from '@fontsource-utils/formats/views';
-import { expect, it, vi } from 'vitest';
+import { temporaryDirectory } from '@fontsource-utils/testing/files';
+import { http, server } from '@fontsource-utils/testing/http';
+import { beforeAll, expect, it } from 'vitest';
 
 import * as identity from './artifacts/identity.ts';
 import { automaticSubsets, compileFamily, planFamily } from './build/family.ts';
 import { buildArtifacts, buildStats } from './build-artifacts.ts';
+import { abelFixture } from './fixtures/abel.ts';
+import {
+	pinProcessorIdentities,
+	serveAbel,
+	writeBuildInputs,
+} from './fixtures/prepared.ts';
 import { packageMetadata } from './fixtures/publication.ts';
+import {
+	mockArtifactBucket,
+	serveLiveCatalog,
+	setupRegistryR2,
+	skipR2Retries,
+} from './fixtures/r2.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
 import { writeJson } from './shared.ts';
+
+const { artifacts } = setupRegistryR2();
+const api = 'https://api.fontsource.org/v1/registry';
+const unavailable = () =>
+	new Response(null, {
+		status: 503,
+		headers: { 'Retry-After': '120' },
+	});
+
+beforeAll(pinProcessorIdentities);
 
 it('selects named definitions for new text families without v5 imports', () => {
 	const family = {
@@ -79,341 +92,283 @@ it('builds Noto Color Emoji as one face with separate COLRv1 and SVG sources', a
 	});
 });
 
-it('builds verified web artifacts offline, reuses them, and rejects corrupted cached bytes', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'fontsource-artifacts-'));
-	const source = loadStaticFontFixture();
-	const sha256 = createHash('sha256').update(source).digest('hex');
-	const family = {
-		...packageMetadata,
-		id: 'abel',
-		family: 'Abel',
-		previewSource: sha256,
-		sources: [
-			{ ...packageMetadata.sources[0], sha256, size: source.byteLength },
-		],
-		distribution: {
-			static: [{ weight: 400, style: 'normal', source: sha256 }],
-			characters: {
-				type: 'subsets',
-				defaultSubset: 'latin',
-				subsets: [{ id: 'latin', definition: 'latin' }],
-			},
-		},
-	};
-	const inputs = join(directory, 'inputs');
+it('builds verified web artifacts offline, repairs cached bytes and rejects corrupt sources', async () => {
+	const directory = await temporaryDirectory('fontsource-artifacts');
+	const fixture = abelFixture();
+	const { snapshot } = fixture;
+	const [family] = snapshot.families;
+	const { inputs, sourcePath, snapshotPath } = await writeBuildInputs(
+		directory,
+		fixture,
+	);
 	const out = join(directory, 'out');
-	const sourcePath = join(inputs, 'abel/sources', sha256);
-	const snapshot = {
-		revision: 'a'.repeat(40),
-		families: [family],
-		subsets: { latin: { id: 'latin', ranges: [['41', '42']] } },
-	};
 
-	try {
-		await mkdir(join(inputs, 'abel/sources'), { recursive: true });
-		await writeFile(sourcePath, source);
-		await writeJson(join(inputs, 'abel/snapshot.json'), snapshot);
-		const shard = join(directory, 'shard-1.json');
-		const stage = { revision: snapshot.revision, stage: shard };
-		const repair = { revision: snapshot.revision, repair: true as const };
-		// All retries use the same tooling. Run pnpm and fingerprint the bundles once.
-		const tooling = await identity.processorIdentities();
-		vi.spyOn(identity, 'processorIdentities').mockResolvedValue(tooling);
-		const auto = {
-			...snapshot,
-			families: [
-				{
-					...family,
-					languages: ['en_Latn'],
-					provider: 'fontsource',
-					distribution: { ...family.distribution, characters: { type: 'all' } },
-				},
-			],
-		};
-		const path = join(inputs, 'abel/snapshot.json');
-		await writeJson(path, { ...auto, subsets: {} });
-		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
-			'new --inputs directory',
-		);
-		await writeJson(path, auto);
-		const [split] = await buildArtifacts(['abel'], { inputs, out });
-		expect(split.manifest.faces.map((face) => face.subset)).toEqual([
-			'latin',
-			'extra',
-		]);
-		expect(split.manifest.entrypoints['latin.css']).toEqual([0]);
-		expect(split.manifest.entrypoints['400.css']).toEqual([0, 1]);
-		expect(split.manifest.entrypoints['full.css']).toBeUndefined();
-		await writeJson(path, snapshot);
-		const [first] = await buildArtifacts(['abel'], { inputs, out });
-		expect(first.files.some((file) => file.path.endsWith('.woff2'))).toBe(true);
-		expect(first.manifest.faces).toMatchObject([
-			{ weight: 400, style: 'normal', unicodeRange: 'U+41-42' },
-		]);
-		const prefix = join(out, `prepared/abel/static/${first.artifact}`);
-		for (const file of first.files) {
-			const bytes = await readFile(join(prefix, file.path));
-			expect(bytes.byteLength).toBe(file.size);
-			expect(createHash('sha256').update(bytes).digest('hex')).toBe(
-				file.sha256,
-			);
-		}
-		await writeFile(join(prefix, first.files[0].path), 'stale');
-		expect(await buildArtifacts(['abel'], { inputs, out })).toEqual([first]);
-		expect(await readFile(join(prefix, first.files[0].path), 'utf8')).not.toBe(
-			'stale',
-		);
-		await writeFile(sourcePath, 'changed');
-		await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
-			'source integrity mismatch',
-		);
-		vi.stubEnv('REGISTRY_R2_ENDPOINT', 'https://r2.test');
-		vi.stubEnv('REGISTRY_R2_ACCESS_KEY_ID', 'test');
-		vi.stubEnv('REGISTRY_R2_SECRET_ACCESS_KEY', 'test');
-		let revision = snapshot.revision;
-		let unavailableSubset = false;
-		let readFailure: { key: string; status: number } | undefined;
-		let downloads = 0;
-		const timeout = new DOMException('Request timed out', 'TimeoutError');
-		vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-			const url = new URL(input instanceof Request ? input.url : String(input));
-			const headers = { 'X-Registry-Revision': revision };
-			if (url.pathname.endsWith('/subsets/latin')) {
-				if (unavailableSubset) {
-					unavailableSubset = false;
-					return new Response(null, {
-						status: 503,
-						headers: { 'Retry-After': '120' },
-					});
-				}
-				return Response.json(snapshot.subsets.latin, { headers });
-			}
-			if (url.pathname.includes('/families/')) {
-				const id = url.pathname.split('/').at(-1);
-				return Response.json(
-					{
-						...family,
-						id,
-						family: revision === snapshot.revision ? family.family : 'New Abel',
-					},
-					{ headers },
-				);
-			}
-			if (revision !== snapshot.revision) {
-				downloads++;
-			}
-			return new Response(new Uint8Array(source));
-		});
-		const uploaded: string[] = [];
-		const bodies = new Map<string, Uint8Array>();
-		const objects = new Map<
-			string,
-			{ ContentLength: number; Metadata?: Record<string, string> }
-		>();
-		const catalog = JSON.stringify({ abel: first.artifact });
-		const catalogHash = createHash('sha256').update(catalog).digest('hex');
-		let interrupted = true;
-		vi.spyOn(S3Client.prototype, 'send').mockImplementation(
-			async (command: unknown) => {
-				if (command instanceof GetObjectCommand) {
-					const key = command.input.Key ?? '';
-					if (readFailure?.key === key) {
-						throw new S3ServiceException({
-							name: 'R2 error',
-							$fault: readFailure.status === 403 ? 'client' : 'server',
-							$metadata: { httpStatusCode: readFailure.status, attempts: 10 },
-						});
-					}
-					if (key === 'current.json') {
-						return {
-							Body: {
-								transformToString: async () =>
-									JSON.stringify({
-										schemaVersion: 1,
-										registryRevision: snapshot.revision,
-									}),
-							},
-							ETag: 'live',
-							Metadata: { artifacts: catalogHash },
-						};
-					}
-					if (key === `snapshots/${snapshot.revision}/artifacts.json`) {
-						return {
-							Body: { transformToString: async () => catalog },
-							Metadata: { sha256: catalogHash },
-						};
-					}
-					return {
-						Body: { transformToByteArray: async () => bodies.get(key) },
-					};
-				}
-				if (command instanceof HeadObjectCommand) {
-					const object = objects.get(command.input.Key ?? '');
-					if (object) {
-						return object;
-					}
-					throw new S3ServiceException({
-						name: 'NotFound',
-						$fault: 'client',
-						$metadata: { httpStatusCode: 404 },
-					});
-				}
-				if (!(command instanceof PutObjectCommand)) {
-					throw new Error('Unexpected storage operation');
-				}
-				const key = command.input.Key ?? '';
-				expect(command.input.IfNoneMatch).toBe('*');
-				if (interrupted && key.endsWith('.woff2')) {
-					throw new Error('Upload interrupted');
-				}
-				if (!(command.input.Body instanceof Uint8Array)) {
-					throw new Error('Expected bytes');
-				}
-				bodies.set(key, command.input.Body);
-				objects.set(key, {
-					ContentLength: command.input.Body.byteLength,
-					Metadata: command.input.Metadata,
-				});
-				uploaded.push(key);
-				return {};
+	const auto = {
+		...snapshot,
+		families: [
+			{
+				...family,
+				languages: ['en_Latn'],
+				provider: 'fontsource',
+				distribution: { ...family.distribution, characters: { type: 'all' } },
 			},
-		);
-		await expect(buildArtifacts(['abel'], stage)).rejects.toThrow(
-			'Unable to upload prepared/abel/',
-		);
-		expect(uploaded.some((key) => key.endsWith('.json'))).toBe(false);
-		interrupted = false;
-		const stats = buildStats();
-		await buildArtifacts(['abel'], stage, stats);
-		expect(uploaded).not.toContain('prepared/abel/current.json');
-		const marker = `prepared/abel/static/${first.artifact}/manifest.json`;
-		expect(uploaded.at(-1)).toBe(marker);
-		const staged = await readFile(shard, 'utf8');
-		expect(JSON.parse(staged)).toEqual({ abel: first.artifact });
-		await rm(shard);
-		uploaded.length = 0;
-		expect(await buildArtifacts(['abel'], stage, stats)).toEqual([]);
-		expect(uploaded).toEqual([]);
-		expect(await readFile(shard, 'utf8')).toBe(staged);
-		await expect(buildArtifacts([], repair)).rejects.toThrow(
-			'at least one family',
-		);
-		await expect(buildArtifacts(['absent'], repair)).rejects.toThrow(
-			'live family IDs',
-		);
-		const font = first.files.find((file) => file.path.endsWith('.woff2'));
-		if (!font) {
-			throw new Error('Missing fixture font');
-		}
-		const key = `prepared/abel/static/${first.artifact}/${font.path}`;
-		const original = bodies.get(key);
-		if (!original) {
-			throw new Error('Missing uploaded font');
-		}
-		family.family = 'Changed';
-		await expect(buildArtifacts(['abel'], repair)).rejects.toThrow(
-			'cannot repair a different live artifact',
-		);
-		expect(uploaded).toEqual([]);
-		family.family = 'Abel';
-		objects.delete(key);
-		bodies.delete(key);
-		await buildArtifacts(['abel'], repair);
-		expect(uploaded).toEqual([key]);
-		expect(bodies.get(key)).toEqual(original);
-		expect(objects.has(marker)).toBe(true);
-		revision = 'b'.repeat(40);
-		const incremental = {
-			base: snapshot.revision,
-			revision,
-			stage: join(directory, 'new-shard'),
-		};
-		bodies.set(key, Buffer.from('corrupt'));
-		await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
-			'artifact integrity mismatch',
-		);
-		await expect(readFile(incremental.stage)).rejects.toMatchObject({
-			code: 'ENOENT',
-		});
-		bodies.set(key, original);
-		readFailure = { key, status: 403 };
-		await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
-			`Unable to read ${key}`,
-		);
-		expect(downloads).toBe(0);
-		readFailure = undefined;
-		const [updated] = await buildArtifacts(['abel'], incremental, stats);
-		expect(stats).toEqual({ compiled: 1, complete: 1, reused: 1, failed: 0 });
-		expect(updated.artifact).not.toBe(first.artifact);
-		expect(updated.files.find((file) => file.path === font.path)?.sha256).toBe(
-			font.sha256,
-		);
-		expect(
-			updated.files.find((file) => file.path === 'index.css')?.sha256,
-		).not.toBe(first.files.find((file) => file.path === 'index.css')?.sha256);
-		expect(downloads).toBe(0);
-		const destination = `prepared/abel/static/${updated.artifact}`;
-		const target = `${destination}/${font.path}`;
-		for (const failedKey of [key, marker]) {
-			objects.delete(`${destination}/manifest.json`);
-			objects.delete(target);
-			bodies.delete(target);
-			await rm(incremental.stage);
-			readFailure = { key: failedKey, status: 500 };
-			const recovered = buildStats();
-			const [rebuilt] = await buildArtifacts(['abel'], incremental, recovered);
-			expect(rebuilt).toEqual(updated);
-			expect(bodies.get(target)).toEqual(original);
-			expect(uploaded.at(-1)).toBe(`${destination}/manifest.json`);
-			expect(recovered.compiled).toBe(1);
-			expect(JSON.parse(await readFile(incremental.stage, 'utf8'))).toEqual({
-				abel: updated.artifact,
-			});
-		}
-		expect(downloads).toBe(2);
-		readFailure = undefined;
-		revision = snapshot.revision;
-		const [file] = first.files;
-		objects.set(`prepared/abel/static/${first.artifact}/${file.path}`, {
-			ContentLength: file.size,
-			Metadata: { sha256: '0'.repeat(64) },
-		});
-		await expect(buildArtifacts(['abel'], repair)).rejects.toThrow(
-			'Existing R2 object does not match',
-		);
-		// A conflicting immutable object holds back only its own family.
-		objects.delete(marker);
-		uploaded.length = 0;
-		await expect(buildArtifacts(['abel', 'sibling'], stage)).rejects.toThrow(
-			'Failed artifact families: abel',
-		);
-		expect(uploaded).not.toContain('prepared/abel/current.json');
-		expect(uploaded).not.toContain('prepared/sibling/current.json');
-		expect(uploaded.at(-1)).toMatch(
-			/^prepared\/sibling\/static\/\w+\/manifest.json$/,
-		);
-
-		await rm(shard);
-		unavailableSubset = true;
-		await expect(buildArtifacts(['first', 'second'], stage)).rejects.toThrow(
-			'Failed artifact families: first',
-		);
-		expect(uploaded.at(-1)).toMatch(
-			/^prepared\/second\/static\/\w+\/manifest.json$/,
-		);
-		await expect(readFile(shard)).rejects.toMatchObject({ code: 'ENOENT' });
-		const request = vi.mocked(fetch).mockClear().mockRejectedValue(timeout);
-		await expect(
-			buildArtifacts(['a', 'a', 'b', 'c', 'd', 'e', 'f'], stage, stats),
-		).rejects.toThrow('Failed artifact families: a, b, c, d, e');
-		expect(stats.failed).toBe(5);
-		expect(request).toHaveBeenCalledTimes(5);
-		await expect(readFile(shard)).rejects.toMatchObject({ code: 'ENOENT' });
-	} finally {
-		vi.restoreAllMocks();
-		vi.unstubAllEnvs();
-		await rm(directory, { recursive: true, force: true });
+		],
+	};
+	await writeJson(snapshotPath, { ...auto, subsets: {} });
+	await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
+		'new --inputs directory',
+	);
+	await writeJson(snapshotPath, auto);
+	const [split] = await buildArtifacts(['abel'], { inputs, out });
+	expect({
+		subsets: split.manifest.faces.map((face) => face.subset),
+		entrypoints: split.manifest.entrypoints,
+	}).toMatchSnapshot('automatic subsets');
+	await writeJson(snapshotPath, snapshot);
+	const [first] = await buildArtifacts(['abel'], { inputs, out });
+	expect({
+		files: first.files.map(({ path }) => path),
+		faces: first.manifest.faces,
+	}).toMatchSnapshot('prepared static output');
+	const prefix = join(out, `prepared/abel/static/${first.artifact}`);
+	for (const file of first.files) {
+		const bytes = await readFile(join(prefix, file.path));
+		expect(bytes.byteLength).toBe(file.size);
+		expect(hash('sha256', bytes)).toBe(file.sha256);
 	}
+
+	const cached = join(prefix, first.files[0].path);
+	await writeFile(cached, 'stale');
+	expect(await buildArtifacts(['abel'], { inputs, out })).toEqual([first]);
+	expect(hash('sha256', await readFile(cached))).toBe(first.files[0].sha256);
+	await writeFile(sourcePath, 'changed');
+	await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
+		'source integrity mismatch',
+	);
+
+	// Keep the registry unreachable until all offline checks have finished.
+	const { options } = await staging();
+	expect(await buildArtifacts(['abel'], options)).toEqual([first]);
+});
+
+async function staging() {
+	const directory = await temporaryDirectory('fontsource-stage');
+	const options = {
+		revision: 'a'.repeat(40),
+		stage: join(directory, 'shard.json'),
+	};
+	serveAbel(options.revision);
+	return { options, ...mockArtifactBucket() };
+}
+
+// Seed the live index from a real completed stage, never a fabricated manifest.
+async function liveAbel() {
+	const { options, objects, uploaded } = await staging();
+	const [first] = await buildArtifacts(['abel'], options);
+	const catalog = await readFile(options.stage, 'utf8');
+	await rm(options.stage);
+	uploaded.length = 0;
+	serveLiveCatalog(options.revision, catalog);
+	const prefix = `prepared/abel/static/${first.artifact}`;
+	const font = first.files.find((file) => file.path.endsWith('.woff2'));
+	expect.assert(font);
+	return {
+		options,
+		objects,
+		uploaded,
+		first,
+		font,
+		key: `${prefix}/${font.path}`,
+		marker: `${prefix}/manifest.json`,
+	};
+}
+
+it('publishes the completion marker last and resumes a stage without uploading twice', async () => {
+	const { options, uploaded } = await staging();
+	server.use(
+		http.put(
+			`${artifacts}/*.woff2`,
+			() => new Response(null, { status: 403 }),
+			{ once: true },
+		),
+	);
+	await expect(buildArtifacts(['abel'], options)).rejects.toThrow(
+		'Unable to upload prepared/abel/',
+	);
+	expect(uploaded.some((key) => key.endsWith('.json'))).toBe(false);
+	const stats = buildStats();
+	const [first] = await buildArtifacts(['abel'], options, stats);
+	expect(uploaded).not.toContain('prepared/abel/current.json');
+	expect(uploaded.at(-1)).toBe(
+		`prepared/abel/static/${first.artifact}/manifest.json`,
+	);
+	const staged = await readFile(options.stage, 'utf8');
+	expect(JSON.parse(staged)).toEqual({ abel: first.artifact });
+	await rm(options.stage);
+	uploaded.length = 0;
+	expect(await buildArtifacts(['abel'], options, stats)).toEqual([]);
+	expect(uploaded).toEqual([]);
+	expect(await readFile(options.stage, 'utf8')).toBe(staged);
+	expect(stats).toEqual({ compiled: 1, complete: 1, reused: 0, failed: 0 });
+});
+
+it('only repairs missing files for the exact live artifact', async () => {
+	const { options, objects, uploaded, key, marker } = await liveAbel();
+	const repair = { revision: options.revision, repair: true as const };
+	await expect(buildArtifacts([], repair)).rejects.toThrow(
+		'at least one family',
+	);
+	await expect(buildArtifacts(['absent'], repair)).rejects.toThrow(
+		'live family IDs',
+	);
+	serveAbel(options.revision, 'Changed');
+	await expect(buildArtifacts(['abel'], repair)).rejects.toThrow(
+		'cannot repair a different live artifact',
+	);
+	expect(uploaded).toEqual([]);
+	serveAbel(options.revision);
+	const original = objects.get(key);
+	expect.assert(original);
+	objects.delete(key);
+	await buildArtifacts(['abel'], repair);
+	expect(uploaded).toEqual([key]);
+	expect(await objects.get(key)?.bytes()).toEqual(await original.bytes());
+	expect(objects.has(marker)).toBe(true);
+});
+
+it('does not recompile or publish after corrupt or forbidden reads', async () => {
+	const { options, key } = await liveAbel();
+	const incremental = {
+		...options,
+		base: options.revision,
+		revision: 'b'.repeat(40),
+	};
+	const download = serveAbel(incremental.revision, 'New Abel');
+	server.use(
+		http.get(`${artifacts}/${key}`, () => new Response('corrupt'), {
+			once: true,
+		}),
+	);
+	await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
+		'artifact integrity mismatch',
+	);
+	await expect(readFile(options.stage)).rejects.toMatchObject({
+		code: 'ENOENT',
+	});
+	server.use(
+		http.get(`${artifacts}/${key}`, () => new Response(null, { status: 403 }), {
+			once: true,
+		}),
+	);
+	await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
+		`Unable to read ${key}`,
+	);
+	await expect(readFile(options.stage)).rejects.toMatchObject({
+		code: 'ENOENT',
+	});
+	expect(download).not.toHaveBeenCalled();
+});
+
+it('produces the same updated package from reused files or pinned originals after a read outage', async () => {
+	const { options, objects, uploaded, key, marker, first, font } =
+		await liveAbel();
+	const incremental = {
+		...options,
+		base: options.revision,
+		revision: 'b'.repeat(40),
+	};
+	const download = serveAbel(incremental.revision, 'New Abel');
+	const stats = buildStats();
+	const [updated] = await buildArtifacts(['abel'], incremental, stats);
+	expect(stats).toEqual({ compiled: 0, complete: 0, reused: 1, failed: 0 });
+	expect(updated.artifact).not.toBe(first.artifact);
+	expect(updated.files.find((file) => file.path === font.path)?.sha256).toBe(
+		font.sha256,
+	);
+	expect(
+		updated.files.find((file) => file.path === 'index.css')?.sha256,
+	).not.toBe(first.files.find((file) => file.path === 'index.css')?.sha256);
+	expect(download).not.toHaveBeenCalled();
+
+	await skipR2Retries();
+
+	const prefix = `prepared/abel/static/${updated.artifact}`;
+	const target = `${prefix}/${font.path}`;
+	const original = objects.get(key);
+	expect.assert(original);
+	for (const failedKey of [key, marker]) {
+		objects.delete(`${prefix}/manifest.json`);
+		objects.delete(target);
+		await rm(options.stage);
+		uploaded.length = 0;
+		server.use(
+			http.get(
+				`${artifacts}/${failedKey}`,
+				() => new Response(null, { status: 500 }),
+				{ once: true },
+			),
+		);
+		const recovered = buildStats();
+		expect(await buildArtifacts(['abel'], incremental, recovered)).toEqual([
+			updated,
+		]);
+		expect(await objects.get(target)?.bytes()).toEqual(
+			await original.clone().bytes(),
+		);
+		expect(uploaded.at(-1)).toBe(`${prefix}/manifest.json`);
+		expect(recovered.compiled).toBe(1);
+		expect(JSON.parse(await readFile(options.stage, 'utf8'))).toEqual({
+			abel: updated.artifact,
+		});
+	}
+	expect(download).toHaveBeenCalledTimes(2);
+});
+
+it('holds back only the conflicting family when immutable bytes disagree', async () => {
+	const { options, objects, uploaded, key, marker } = await liveAbel();
+	objects.get(key)?.headers.set('x-amz-meta-sha256', '0'.repeat(64));
+	await expect(
+		buildArtifacts(['abel'], { revision: options.revision, repair: true }),
+	).rejects.toThrow('Existing R2 object does not match');
+	objects.delete(marker);
+	await expect(buildArtifacts(['abel', 'sibling'], options)).rejects.toThrow(
+		'Failed artifact families: abel',
+	);
+	expect(uploaded).not.toContain('prepared/abel/current.json');
+	expect(uploaded).not.toContain('prepared/sibling/current.json');
+	expect(uploaded.at(-1)).toMatch(
+		/^prepared\/sibling\/static\/\w+\/manifest.json$/,
+	);
+	await expect(readFile(options.stage)).rejects.toMatchObject({
+		code: 'ENOENT',
+	});
+});
+
+it('recovers a missing subset for the next family without publishing a partial shard', async () => {
+	const { options, uploaded } = await staging();
+	server.use(http.get(`${api}/subsets/latin`, unavailable, { once: true }));
+	await expect(buildArtifacts(['first', 'second'], options)).rejects.toThrow(
+		'Failed artifact families: first',
+	);
+	expect(uploaded.at(-1)).toMatch(
+		/^prepared\/second\/static\/\w+\/manifest.json$/,
+	);
+	await expect(readFile(options.stage)).rejects.toMatchObject({
+		code: 'ENOENT',
+	});
+});
+
+it('stops a shard after five distinct family failures', async () => {
+	const { options } = await staging();
+	server.use(http.get(`${api}/families/:id`, unavailable));
+	const stats = buildStats();
+	await expect(
+		buildArtifacts(['a', 'a', 'b', 'c', 'd', 'e', 'f'], options, stats),
+	).rejects.toThrow('Failed artifact families: a, b, c, d, e');
+	expect(stats.failed).toBe(5);
+	await expect(readFile(options.stage)).rejects.toMatchObject({
+		code: 'ENOENT',
+	});
 });
 
 it('omits remaining characters only for explicitly selected packages', () => {
@@ -485,52 +440,40 @@ it('invalidates only the affected compilation unless coverage or the engine chan
 });
 
 it('pins both package kinds to one identity and rejects an invalid second kind', async () => {
-	const directory = await mkdtemp(
-		join(tmpdir(), 'fontsource-family-artifacts-'),
-	);
-	const { source, sha256, snapshot } = recursiveFixture();
+	const directory = await temporaryDirectory('fontsource-family-artifacts');
+	const fixture = recursiveFixture();
+	const { snapshot } = fixture;
 	const [family] = snapshot.families;
-	const inputs = join(directory, 'inputs');
+	const { inputs, snapshotPath } = await writeBuildInputs(directory, fixture);
 	const out = join(directory, 'out');
-	const snapshotPath = join(inputs, 'recursive/snapshot.json');
-	try {
-		await mkdir(join(inputs, 'recursive/sources'), { recursive: true });
-		await writeFile(join(inputs, 'recursive/sources', sha256), source);
-		await writeJson(snapshotPath, snapshot);
-		const first = await buildArtifacts(['recursive'], { inputs, out });
-		expect(first.map((item) => item.kind)).toEqual(['static', 'variable']);
-		expect(first[0].artifact).toBe(first[1].artifact);
-		const digits = await readFile(
-			join(
-				out,
-				'prepared/recursive/static',
-				first[0].artifact,
-				'files/recursive-latin-400-normal.woff2',
-			),
+	const first = await buildArtifacts(['recursive'], { inputs, out });
+	expect(first.map((item) => item.kind)).toEqual(['static', 'variable']);
+	expect(first[0].artifact).toBe(first[1].artifact);
+	const digits = await readFile(
+		join(
+			out,
+			'prepared/recursive/static',
+			first[0].artifact,
+			'files/recursive-latin-400-normal.woff2',
+		),
+	);
+	await withFontContext(async (context) => {
+		expect((await inspectFont(context, digits)).features.gsub).toContain(
+			'pnum',
 		);
-		const context = createFontContext();
-		try {
-			expect((await inspectFont(context, digits)).features.gsub).toContain(
-				'pnum',
-			);
-		} finally {
-			context.destroy();
-		}
-		family.sources[0].axes[0].max = 2000;
-		await writeJson(snapshotPath, snapshot);
-		await expect(
-			buildArtifacts(['recursive'], { inputs, out }),
-		).rejects.toThrow();
-		family.sources[0].axes[0].max = 1000;
-		const { static: _removed, ...variableOnly } = family.distribution;
-		await writeJson(snapshotPath, {
-			...snapshot,
-			families: [{ ...family, distribution: variableOnly }],
-		});
-		const [latest] = await buildArtifacts(['recursive'], { inputs, out });
-		expect(latest.kind).toBe('variable');
-		expect(latest.artifact).not.toBe(first[0].artifact);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
+	family.sources[0].axes[0].max = 2000;
+	await writeJson(snapshotPath, snapshot);
+	await expect(
+		buildArtifacts(['recursive'], { inputs, out }),
+	).rejects.toThrow();
+	family.sources[0].axes[0].max = 1000;
+	const { static: _removed, ...variableOnly } = family.distribution;
+	await writeJson(snapshotPath, {
+		...snapshot,
+		families: [{ ...family, distribution: variableOnly }],
+	});
+	const [latest] = await buildArtifacts(['recursive'], { inputs, out });
+	expect(latest.kind).toBe('variable');
+	expect(latest.artifact).not.toBe(first[0].artifact);
 });

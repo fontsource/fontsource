@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import {
 	mkdir,
-	mkdtemp,
+	mkdtempDisposable,
 	readFile,
-	rm,
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
@@ -37,9 +36,9 @@ it('distinguishes a discarded table from a warning and a rejected font', async (
 	);
 });
 
-it('checks every original and nested webfont without rewriting either', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'ots-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+it('checks every original and nested webfont without rewriting either', async () => {
+	await using temp = await mkdtempDisposable(join(tmpdir(), 'ots-'));
+	const root = temp.path;
 	const original = join(root, 'Regular.ttf');
 	const files = join(root, 'files');
 	const webfont = join(files, '.Regular.WOFF2');
@@ -60,9 +59,9 @@ it('checks every original and nested webfont without rewriting either', async (t
 	await assert.rejects(checkDirectory(root), /ots-sanitize/);
 });
 
-it('rejects empty directories and links instead of skipping them', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'ots-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+it('rejects empty directories and links instead of skipping them', async () => {
+	await using temp = await mkdtempDisposable(join(tmpdir(), 'ots-'));
+	const root = temp.path;
 	await assert.rejects(checkDirectory(root), /No TTF/);
 	const link = join(root, 'linked');
 	await symlink(root, link, 'dir');
