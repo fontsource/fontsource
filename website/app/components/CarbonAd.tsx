@@ -4,6 +4,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import clsx from 'clsx';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
+import Balancer from 'react-wrap-balancer';
 
 import classes from './CarbonAd.module.css';
 
@@ -85,7 +86,13 @@ export const CarbonAd = ({
 			className={clsx(classes.wrapper, className)}
 			data-layout={layout}
 		>
-			<span ref={mountRef} />
+			{layout === 'vertical' ? (
+				<Balancer>
+					<span ref={mountRef} />
+				</Balancer>
+			) : (
+				<span ref={mountRef} />
+			)}
 		</Box>
 	);
 

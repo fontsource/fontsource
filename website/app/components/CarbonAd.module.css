@@ -48,10 +48,6 @@
 	}
 }
 
-.wrapper[data-layout='vertical'] {
-	text-wrap: balance;
-}
-
 .wrapper[data-layout='horizontal'] {
 	margin: 0;
 	justify-content: flex-start;
