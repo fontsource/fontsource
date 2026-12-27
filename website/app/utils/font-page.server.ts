@@ -31,6 +31,7 @@ import {
 	loadRequiredRegistryData,
 } from '@/utils/registry-request.server';
 import axisRegistry from '../../../registry/data/axes.json';
+import { withColorPreview } from './font-preview';
 import { loadPreparedPreview } from './prepared-preview.server';
 
 const presentOutput = (
@@ -212,7 +213,11 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 	return {
 		metadata,
 		variable,
-		registry: prepared.output.metadata,
+		registry: withColorPreview(
+			prepared.output.metadata,
+			prepared.output.manifest.faces,
+			prepared.href,
+		),
 		previewStylesheet: prepared.href,
 	};
 };
