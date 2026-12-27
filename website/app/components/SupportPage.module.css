@@ -40,7 +40,7 @@
 	text-wrap: pretty;
 }
 
-.page a:not(:global(.mantine-Button-root)) {
+.details a {
 	color: var(--fs-action);
 	text-underline-offset: 3px;
 
@@ -92,13 +92,14 @@
 }
 
 .intro .sponsor {
+	display: inline-grid;
 	margin-top: 28px;
+	padding: 0.5em 1.25em;
 	min-height: var(--fs-target-size);
 	height: auto;
 	font-weight: 600;
 
 	& .buttonLabel {
-		padding-block: 0.5em;
 		white-space: normal;
 		line-height: 1.2;
 	}
@@ -108,9 +109,6 @@
 	--cell: max(24px, 1ch + 0.24em);
 
 	position: relative;
-	margin: 0;
-	padding: 0;
-	border: 0;
 	color: var(--fs-action);
 	font-family: var(--mantine-font-family-monospace);
 	font-size: clamp(24px, 2.5vw, 32px);
@@ -131,39 +129,27 @@
 		font-weight: 850;
 	}
 
-	& label {
+	& span {
 		display: inline-block;
 		width: var(--cell);
 		border-radius: var(--mantine-radius-sm);
-		cursor: pointer;
-		user-select: text;
+	}
 
-		&:hover {
+	@media (hover: hover) {
+		& span:hover {
 			background: var(--fs-selection);
 		}
 
-		&:has(:focus-visible) {
-			outline: var(--fs-focus-ring);
+		& span:hover::after {
+			content: attr(data-unicode);
+			position: absolute;
+			inset: calc(100% + 12px) 0 auto;
+			color: var(--fs-ink-soft);
+			font-size: 0.875rem;
+			font-weight: 500;
+			word-spacing: normal;
+			pointer-events: none;
 		}
-
-		&:has(:checked), &:active {
-			background: var(--fs-action-fill);
-			color: white;
-		}
-	}
-
-	& input {
-		position: absolute;
-		opacity: 0;
-		pointer-events: none;
-	}
-
-	& output {
-		position: absolute;
-		inset: calc(100% + 12px) 0 auto;
-		color: var(--fs-ink-soft);
-		font-size: 0.875rem;
-		font-weight: 500;
 	}
 }
 
@@ -195,16 +181,11 @@
 	}
 }
 
-.contact {
-	& p {
-		margin-block: 16px 6px;
-	}
-
-	& a {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		min-height: var(--fs-target-size);
-		font-weight: 600;
-	}
+.contact a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: var(--fs-target-size);
+	margin-top: 1rem;
+	font-weight: 600;
 }

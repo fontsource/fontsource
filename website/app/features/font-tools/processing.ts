@@ -11,8 +11,8 @@ import {
 import { generateCSS, type UrlResolver } from '@fontsource-utils/core/css';
 import { inspectFont } from '@fontsource-utils/core/inspection';
 
+import { formatCodepoint } from '@/utils/font-labels';
 import { processWithConcurrency } from '@/utils/processWithConcurrency';
-import { formatCodepoint } from '@/utils/registry';
 import { createZip } from '@/utils/zip';
 import { resolveConversionArtifacts } from './artifacts';
 import {

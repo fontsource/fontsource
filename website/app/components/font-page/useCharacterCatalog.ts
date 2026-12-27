@@ -1,10 +1,9 @@
 import type { GetRegistryFamilySymbolsResponse } from '@fontsource-utils/api';
 import { useDeferredValue, useMemo, useState } from 'react';
 
-import { formatFontLabel } from '@/utils/font-labels';
+import { formatCodepoint, formatFontLabel } from '@/utils/font-labels';
 import {
 	type CharacterCoverage,
-	formatCodepoint,
 	getCharacterCoverage,
 	getRegistryCharacterGroups,
 	getUnicodeCharacter,

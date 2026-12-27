@@ -24,6 +24,9 @@ const fontWeightNames: Readonly<Record<number, string>> = {
 	900: 'Black',
 };
 
+const formatCodepoint = (point: number) =>
+	`U+${point.toString(16).toUpperCase().padStart(4, '0')}`;
+
 const formatFontLabel = (value: string) =>
 	value
 		.split(/[-_/]/)
@@ -33,4 +36,4 @@ const formatFontLabel = (value: string) =>
 
 const getAxisLabel = (axis: string) => axisLabels[axis] ?? axis.toUpperCase();
 
-export { fontWeightNames, formatFontLabel, getAxisLabel };
+export { fontWeightNames, formatCodepoint, formatFontLabel, getAxisLabel };
