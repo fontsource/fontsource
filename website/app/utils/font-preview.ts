@@ -4,7 +4,7 @@ import {
 	renderFontFaceRule,
 } from '@fontsource-utils/core/css';
 
-import type { FontPageMetadata } from './font-package';
+import type { FontManifest, FontPageMetadata } from './font-package';
 import type { RegistryFamily, RegistrySource } from './registry';
 
 type FontPreviewIdentity = Pick<GetFontResponse, 'family' | 'id' | 'variable'>;
@@ -47,8 +47,45 @@ export const getFamilyWeightLabel = (
 	return `${weights.length} ${weights.length === 1 ? 'weight' : 'weights'}`;
 };
 
+type PreviewSource = RegistrySource & {
+	previewSources?: CSSFontFace['sources'];
+};
+
+// A whole-font color face can replace the generic preview without losing coverage.
+export function withColorPreview(
+	registry: RegistryFamily,
+	faces: Pick<FontManifest['faces'][number], 'sources'>[],
+	stylesheet: string,
+) {
+	const [face] = faces;
+	const targets = registry.distribution.static;
+	if (
+		targets?.length !== 1 ||
+		registry.distribution.characters.type !== 'all' ||
+		faces.length !== 1 ||
+		!face?.sources.some((source) => source.tech)
+	) {
+		return registry;
+	}
+	const previewSources = face.sources.map(({ filename, tech }) => ({
+		url: new URL(`files/${filename}`, stylesheet).href,
+		format: 'woff2' as const,
+		tech,
+	}));
+	return {
+		...registry,
+		// Don't preload the unqualified WOFF2 before the browser chooses a source.
+		sources: registry.sources.map(
+			(source): PreviewSource =>
+				source.sha256 === targets[0]?.source
+					? { ...source, previewUrl: undefined, previewSources }
+					: source,
+		),
+	};
+}
+
 export const getRegistrySourcePreviewCSS = (
-	source: RegistrySource,
+	source: PreviewSource,
 	fontFamily = registrySourcePreviewFamily,
 ) => {
 	const files: CSSFontFace['sources'][number][] = [
@@ -71,10 +108,12 @@ export const getRegistrySourcePreviewCSS = (
 			style: source.declaredVariant?.style ?? source.style,
 			weight,
 			unicodeRange: null,
-			sources: files.map(({ url, format }) => ({
-				url: new URL(url, 'https://api.fontsource.org').toString(),
-				format,
-			})),
+			sources:
+				source.previewSources ??
+				files.map(({ url, format }) => ({
+					url: new URL(url, 'https://api.fontsource.org').toString(),
+					format,
+				})),
 		});
 	} catch {
 		return '';

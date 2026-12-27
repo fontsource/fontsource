@@ -6,6 +6,7 @@ import {
 	getRegistrySourcePreviewCSS,
 	selectRegistryPreviewSource,
 	specimenSettings,
+	withColorPreview,
 } from './font-preview';
 import type { RegistryFamily, RegistrySource } from './registry';
 
@@ -123,6 +124,36 @@ describe('getRegistrySourcePreviewCSS', () => {
 			  src: url(https://api.fontsource.org/v1/registry/sources/static-400) format(truetype);
 			}"
 		`);
+	});
+
+	it('lets the browser choose a color source without preloading the original preview', () => {
+		const preview = withColorPreview(
+			{
+				...registry,
+				sources: [{ ...staticSource, previewUrl: '/preview.woff2' }],
+				distribution: {
+					characters: { type: 'all' },
+					static: [
+						{ style: 'normal', weight: 400, source: staticSource.sha256 },
+					],
+				},
+			},
+			[
+				{
+					sources: [
+						{ filename: 'emoji.woff2', format: 'woff2', tech: 'color-COLRv1' },
+						{ filename: 'emoji-svg.woff2', format: 'woff2', tech: 'color-SVG' },
+					],
+				},
+			],
+			'https://example.com/build/index.css',
+		);
+		const source = preview.sources[0];
+		expect.assert(source);
+		expect(source.previewUrl).toBeUndefined();
+		expect(getRegistrySourcePreviewCSS(source)).toContain(
+			'src: url(https://example.com/build/files/emoji.woff2) format(woff2) tech(color-COLRv1), url(https://example.com/build/files/emoji-svg.woff2) format(woff2) tech(color-SVG);',
+		);
 	});
 
 	it('preserves a variable source weight range', () => {
