@@ -30,6 +30,10 @@ const snapshotInputs = [
 	':(exclude,glob)packages/*/tests/**',
 ];
 
+export function snapshotChanged(repository: string, from: string, to: string) {
+	return changedPaths(repository, from, to, snapshotInputs).length > 0;
+}
+
 export function catalogChanged(repository: string, from: string, to: string) {
 	// Search code can change without a new immutable registry revision.
 	return (
@@ -62,9 +66,7 @@ export function planUpdate(
 ) {
 	const code = getGitRevision(repository);
 	const revision =
-		full || changedPaths(repository, base, code, snapshotInputs).length
-			? code
-			: base;
+		full || snapshotChanged(repository, base, code) ? code : base;
 	return planSchema.parse({ code, base, files, revision, full });
 }
 
