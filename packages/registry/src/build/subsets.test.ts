@@ -46,11 +46,14 @@ it('keeps stacked Vietnamese vowels and their canonical intermediates in Latin',
 
 it('only adds vowels that the default face can already compose', () => {
 	const result = effectiveSubsets(family, {
-		// ê + acute can form ế, but Latin lacks the grave accent for ề.
-		latin: { id: 'latin', unicodeRange: 'U+00EA, U+0301' },
+		// ê + acute (U+0341 ≡ U+0301) forms ế, but è + circumflex
+		// puts the marks in the wrong order for ề.
+		latin: { id: 'latin', unicodeRange: 'U+00E8, U+00EA, U+0302, U+0341' },
 		vietnamese: { id: 'vietnamese', unicodeRange: 'U+1EBF, U+1EC1' },
 	});
-	expect(result.latin.unicodeRange).toBe('U+00EA, U+0301-0302, U+1EBF');
+	expect(result.latin.unicodeRange).toBe(
+		'U+00E8, U+00EA, U+0301-0302, U+0341, U+1EBF',
+	);
 	expect(result.vietnamese.unicodeRange).toBe('U+0300, U+1EBF, U+1EC1');
 });
 
