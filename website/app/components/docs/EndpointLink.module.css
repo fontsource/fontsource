@@ -1,0 +1,42 @@
+.endpoint {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 3px 12px;
+	padding: 12px 8px;
+	border-bottom: 1px solid var(--fs-line);
+	color: var(--fs-ink);
+	font-weight: 600;
+	text-decoration: none;
+
+	code {
+		grid-column: 2;
+		color: var(--fs-muted);
+		font-size: 0.8125rem;
+		font-weight: 400;
+		overflow-wrap: anywhere;
+
+		span {
+			display: inline-block;
+			max-width: 100%;
+		}
+	}
+
+	@media (--gt-md) {
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 52%);
+
+		code {
+			grid-column: 3;
+			text-align: right;
+		}
+	}
+
+	&:hover, &:focus-visible {
+		color: var(--fs-action);
+		background: var(--fs-selection);
+	}
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+	}
+}

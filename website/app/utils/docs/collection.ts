@@ -7,7 +7,13 @@ export const docs = defineDocs({
 	docs: {
 		schema: pageSchema.extend({
 			description: z.string(),
-			method: z.string().optional(),
+			endpoint: z
+				.object({
+					method: z.string(),
+					path: z.string(),
+					label: z.string(),
+				})
+				.optional(),
 		}),
 	},
 });

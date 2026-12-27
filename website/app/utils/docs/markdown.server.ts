@@ -3,7 +3,8 @@ import { asMarkdown } from 'fumadocs-core/server';
 import { cacheHeaders } from '../cache';
 import { getCanonicalUrl } from '../meta';
 import { getPackageManagerCommandBlock } from './packageManagers';
-import { docsRedirects, source } from './source.server';
+import { docsRedirect } from './redirects.server';
+import { source } from './source.server';
 
 const docsPrefix = '/docs/';
 const markdownSuffix = '.md';
@@ -81,12 +82,9 @@ export const getDocsMarkdownResponse = async (pathname: string) => {
 		if (!route) {
 			return null;
 		}
-		const target = docsRedirects.get(route);
-		if (target) {
-			return new Response(null, {
-				status: 301,
-				headers: { ...cacheHeaders.stable, Location: target + markdownSuffix },
-			});
+		const response = docsRedirect(route, 'markdown');
+		if (response) {
+			return response;
 		}
 		page = source.getPage(route.split('/').filter(Boolean));
 	} catch (error) {
