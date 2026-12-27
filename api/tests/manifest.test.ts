@@ -1,7 +1,7 @@
 import type {
 	SourceFontMetadata,
 	VariableAxes,
-} from '@fontsource-utils/registry/legacy-catalog';
+} from '@fontsource-utils/formats/catalog';
 import { expect, it } from 'vitest';
 
 import { resolveFontPackageManifest } from '../shared/font-package-manifest.ts';

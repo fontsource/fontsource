@@ -1,0 +1,1 @@
+Merlin Alexander drew LavenderWaffles as a single-case alphabet inspired by turn-of-the-millennium graphics. Capitals and lowercase letters share the same shapes, joined by digits and a small set of keyboard symbols.

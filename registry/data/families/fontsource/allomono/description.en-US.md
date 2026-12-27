@@ -1,0 +1,1 @@
+Seb Insua adapted Josh Puckett’s Allo for editors and terminals. The letters keep the friendly shapes of the original but now occupy equal cells, so indented code lines up in both the upright and italic cuts.

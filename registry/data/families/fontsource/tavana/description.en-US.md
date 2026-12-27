@@ -1,0 +1,1 @@
+Tavana brings the informal strokes of a handwritten Persian note to Arabic-script text. Alongside the connected letters, it includes Latin characters and numerals for names, dates and short bilingual messages.

@@ -1,0 +1,1 @@
+Sara Lavazza starts Coconat with flared strokes and balanced proportions. As the letters grow heavier and wider, their diagonal stress becomes so pronounced that the bold feels like a different voice drawn over the same skeleton.

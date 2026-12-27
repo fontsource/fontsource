@@ -1,0 +1,1 @@
+Matteo Bertin wanted a page of writing to resemble a labyrinth. The Square Pixel cut of Borges turns letters into paths on a grid, making the pattern across the page as conspicuous as the words themselves.

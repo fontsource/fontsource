@@ -1,0 +1,15 @@
+{
+	"characters": "all",
+	"static": [
+		{
+			"style": "normal",
+			"weight": 400
+		}
+	],
+	"variable": [
+		{
+			"axisKey": "opsz",
+			"style": "normal"
+		}
+	]
+}

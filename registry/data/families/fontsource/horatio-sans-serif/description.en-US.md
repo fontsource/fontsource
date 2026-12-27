@@ -1,0 +1,1 @@
+Binh Nguyen collected letters from the index cards pinned to the Saturday Night Live announcement board. Horatio Sans Serif carries the black marker strokes of those handwritten names and dates into a full line of type.

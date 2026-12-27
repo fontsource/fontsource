@@ -1,0 +1,1 @@
+Donald Knuth’s original Punk drew a new shape each time it printed a letter. Punk Nova stores 32 versions of each lowercase letter so typesetters that support randomized alternates can recreate that restless line.

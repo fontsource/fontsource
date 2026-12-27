@@ -1,0 +1,1 @@
+Punctum sets its capitals on a five-by-seven grid, with two extra rows below the baseline for the tails of g, j, p, q and y. Each character takes the same width. Weight changes the size of the dots, while a separate axis turns circles into square pixels.

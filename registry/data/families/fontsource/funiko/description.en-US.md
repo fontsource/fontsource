@@ -1,0 +1,1 @@
+Polah Type left small irregularities in Funiko so that even a line of capitals has the rhythm of a handwritten note. David Welch expanded the alphabet to carry that hand through a wider range of accented Latin letters.

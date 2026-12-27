@@ -1,0 +1,1 @@
+Ternive sets upright oval bowls beneath broad shoulders. In Connor Love’s italic, the two-storey a and g become single-storey letters and the f drops below the baseline. Optical sizing adjusts the drawing from small interface text to headlines.

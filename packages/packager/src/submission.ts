@@ -3,19 +3,19 @@ import { basename, join, relative, resolve } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
 import {
-	automaticSubsets,
-	compileFamily,
-	planFamily,
-	withLegacyImports,
-} from '@fontsource-utils/registry/family';
-import {
 	createLanguageMatcher,
 	inspectSources,
 	normalizeText,
 	parseSubmission,
 	submissionIcons,
 	submissionVariants,
-} from '@fontsource-utils/registry/submissions';
+} from '@fontsource-utils/providers/submissions';
+import {
+	automaticSubsets,
+	compileFamily,
+	planFamily,
+	withLegacyImports,
+} from '@fontsource-utils/registry/family';
 
 import {
 	assertPackageLicense,

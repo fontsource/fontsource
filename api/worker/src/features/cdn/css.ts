@@ -9,7 +9,7 @@ import {
 import type {
 	SourceFontMetadata,
 	VariableAxes,
-} from '@fontsource-utils/registry/legacy-catalog';
+} from '@fontsource-utils/formats/catalog';
 import type { Context } from 'hono';
 
 import {

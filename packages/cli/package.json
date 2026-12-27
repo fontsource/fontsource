@@ -38,7 +38,8 @@
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vite": "catalog:",
-		"vitest": "catalog:"
+		"vitest": "catalog:",
+		"@fontsource-utils/formats": "workspace:*"
 	},
 	"files": [
 		"dist/*"

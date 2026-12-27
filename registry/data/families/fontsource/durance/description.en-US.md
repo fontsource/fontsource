@@ -1,0 +1,1 @@
+Ivan Tsanko drew Durance for titles and posters. Its narrow letters pair heavy vertical strokes with fine hairlines, leaving room for long headlines. Both the upright and italic include Ukrainian Cyrillic alongside Latin.

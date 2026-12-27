@@ -1,0 +1,1 @@
+GenRyuMin2 JP gives Source Han Serif the look of metal type. But Ko strengthened the beginnings of vertical and sweeping strokes and rounded the small triangles at the ends of horizontals. This Japanese edition keeps kana on a full-width grid.

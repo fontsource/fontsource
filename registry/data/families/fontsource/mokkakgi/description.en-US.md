@@ -1,0 +1,1 @@
+Mokkakgi borrows the segmented strokes of a digital clock for Korean lettering. Each Hangul block takes shape first, then 45-degree cuts separate the parts at the corners, keeping the gaps even from letter to letter.

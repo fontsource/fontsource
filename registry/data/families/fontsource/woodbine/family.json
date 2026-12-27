@@ -1,0 +1,66 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Eli Heuer",
+	"family": "Woodbine",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright 2018 The Woodbine Project Authors (elih@protonmail.com)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/eliheuer/woodbine/6aa2d70772330bbf86c9eda9e4e4def823d688b4/OFL.txt"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://github.com/eliheuer/woodbine",
+		"revision": "6aa2d70772330bbf86c9eda9e4e4def823d688b4"
+	},
+	"provenance": {
+		"directory": "sources/woodbine",
+		"repository": "fontsource/font-files",
+		"revision": "7df09230be73b6d31fc75f8509ec46856a5aa384",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [
+					{
+						"default": 400,
+						"max": 900,
+						"min": 400,
+						"tag": "wght"
+					}
+				],
+				"codepoints": 101,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 102,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0021-0024, U+0027-002A, U+002C-003B, U+003F, U+0041-0054, U+0056-005F, U+0061-0063, U+0066-0067, U+0069-006B, U+006D-007B, U+007D, U+00A1-00A5, U+00AB, U+00B7, U+00BB, U+00BF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC",
+				"weight": {
+					"default": 400,
+					"max": 900,
+					"min": 400
+				}
+			},
+			"path": "sources/woodbine/files/Woodbine-VF.ttf",
+			"sha256": "4107ea381c576f9dc39e3b9d7b6946044b218ba204ae1148bca9e301139a985f",
+			"size": 8440,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

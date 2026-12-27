@@ -1,0 +1,19 @@
+{
+	"characters": "all",
+	"static": [
+		{
+			"style": "normal",
+			"weight": 300
+		},
+		{
+			"style": "normal",
+			"weight": 400
+		}
+	],
+	"variable": [
+		{
+			"axisKey": "wght",
+			"style": "normal"
+		}
+	]
+}

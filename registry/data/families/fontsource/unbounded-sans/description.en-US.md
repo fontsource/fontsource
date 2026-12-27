@@ -1,0 +1,1 @@
+Unbounded Sans (无界黑) extends the heavy Japanese lettering of Dela Gothic One to simplified Chinese. Its broad strokes cover all 6,763 Han characters in GB 2312 as well as the Chinese names of the elements in the periodic table.

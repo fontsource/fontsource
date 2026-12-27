@@ -1,0 +1,1 @@
+Zihan Huang wrote each character of Wiggle Wiggle three times with an unsteady marker. Alternating the drawings gives repeated letters small changes of outline, like a fresh pass over the same piece of graffiti.

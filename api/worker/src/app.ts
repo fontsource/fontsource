@@ -139,7 +139,8 @@ const openapi = fromHono(app, {
 		info: {
 			title: 'Fontsource API',
 			version: '1.0.0',
-			description: 'Public API for Fontsource self-hosted font distribution.',
+			description:
+				'The Fontsource API provides font metadata, package versions, stylesheets and font files. See the [API documentation](https://fontsource.org/docs/api/introduction) for guides and examples.',
 			contact: {
 				name: 'Fontsource',
 				url: 'https://fontsource.org',

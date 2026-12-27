@@ -12,22 +12,22 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { loadFontFixture } from '@fontsource-utils/font-fixtures';
-import { describe, expect, it, onTestFinished } from 'vitest';
-
-import { planUpdate, readPlan } from './catalog/update.ts';
-import { listFamilyKeys, registryData } from './data.ts';
 import {
 	familySchema,
 	sourceFamilySchema,
 	taxonomySchema,
 	upstreamsSchema,
-} from './families/schema.ts';
+} from '@fontsource-utils/formats/family';
+import { assertGitPathClean, openGitSnapshot } from '@fontsource-utils/git';
+import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
+import { describe, expect, it, onTestFinished } from 'vitest';
+
+import { checkFontFiles } from './check-font-files.ts';
+import { listFamilyKeys, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { generateRegistry } from './generate.ts';
-import { assertGitPathClean, openGitSnapshot } from './git.ts';
-import { createLanguageMatcher } from './languages.ts';
 import { generateFontFiles } from './providers/font-files.ts';
-import { generateGoogle } from './providers/google/sync.ts';
+import { generateGoogle } from './providers/google.ts';
 import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
 
 const ABEL_DISTRIBUTION = {
@@ -101,39 +101,6 @@ const createGitRepository = async (name: string): Promise<string> => {
 	runGit(repository, ['config', 'user.email', 'registry@example.com']);
 	return repository;
 };
-
-it('pins package-only refreshes to the live registry but rebuilds changed inputs and weekly snapshots', async () => {
-	const repo = await createGitRepository('catalog-update');
-	await writeFile(join(repo, 'README.md'), 'base');
-	const base = commitAll(repo, 'initial snapshot');
-	await mkdir(join(repo, 'packages/packager/src'), { recursive: true });
-	await writeFile(join(repo, 'packages/packager/src/text.ts'), 'changed');
-	const code = commitAll(repo, 'change package rendering');
-	const plan = planUpdate(repo, base, code, false);
-	expect(plan).toEqual({
-		base,
-		code,
-		files: code,
-		revision: base,
-		full: false,
-	});
-	expect(readPlan(JSON.stringify(plan), code)).toEqual(plan);
-	expect(() => readPlan(JSON.stringify(plan), base)).toThrow('checkout');
-	expect(() => readPlan(JSON.stringify({ ...plan, full: true }), code)).toThrow(
-		'checkout',
-	);
-	expect(planUpdate(repo, base, code, true).revision).toBe(code);
-	await writeFile(join(repo, 'pnpm-lock.yaml'), 'dependencies');
-	const revision = commitAll(repo, 'change dependencies');
-	expect(planUpdate(repo, base, code, false)).toEqual({
-		base,
-		code: revision,
-		files: code,
-		revision,
-		full: false,
-	});
-	expect(() => planUpdate(repo, '0'.repeat(40), code, false)).toThrow();
-});
 
 const copyFont = async (
 	repository: string,
@@ -524,7 +491,7 @@ describe('registry ingestion', () => {
 			generateGoogle(
 				openGitSnapshot(google.repository, revision),
 				registry,
-				[],
+				new Set(),
 				taxonomy,
 				new Set(),
 			),
@@ -541,15 +508,15 @@ describe('registry ingestion', () => {
 			await readJson(join(registryData, 'taxonomy.json')),
 		);
 		const definitions = new Set(['latin', 'japanese', 'japanese-web']);
-		const sync = (revision: string, ids: string[]) =>
+		const sync = (revision: string) =>
 			generateGoogle(
 				openGitSnapshot(google.repository, revision),
 				registry,
-				ids,
+				new Set(),
 				taxonomy,
 				definitions,
 			);
-		const { ids } = await sync(google.revision, []);
+		await sync(google.revision);
 		const family = join(registry, 'families/google/recursive-sans');
 		await writeFile(
 			join(family, 'distribution.json'),
@@ -567,7 +534,7 @@ describe('registry ingestion', () => {
 			google.repository,
 			'replace variable font and repertoire',
 		);
-		await sync(dropped, ids);
+		await sync(dropped);
 		expect(await readJson(join(family, 'family.json'))).toMatchObject({
 			provenance: { revision: google.revision },
 		});
@@ -575,7 +542,7 @@ describe('registry ingestion', () => {
 			join(family, 'distribution.json'),
 			canonicalJson({ ...RECURSIVE_DISTRIBUTION, omitExtra: ['static'] }),
 		);
-		await sync(dropped, ids);
+		await sync(dropped);
 		expect(await readJson(join(family, 'family.json'))).toMatchObject({
 			provenance: { revision: dropped },
 		});
@@ -589,7 +556,7 @@ describe('registry ingestion', () => {
 			},
 		});
 		definitions.delete('japanese-web');
-		await expect(sync(dropped, ids)).rejects.toThrow(
+		await expect(sync(dropped)).rejects.toThrow(
 			'recursive-sans: missing subset definition for japanese',
 		);
 		definitions.add('recursive-sans-emoji');
@@ -598,16 +565,13 @@ describe('registry ingestion', () => {
 			metadata,
 			original.replace('subsets: "latin"', 'subsets: "emoji"'),
 		);
-		await sync(commitAll(google.repository, 'declare only emoji'), ids);
+		await sync(commitAll(google.repository, 'declare only emoji'));
 		expect(await readJson(join(family, 'distribution.json'))).toMatchObject({
 			characters: 'all',
 		});
 		await copyFont(google.repository, 'recursive-latin-full-normal.ttf', path);
 		await writeFile(metadata, original);
-		await sync(
-			commitAll(google.repository, 'restore variable font and Latin'),
-			ids,
-		);
+		await sync(commitAll(google.repository, 'restore variable font and Latin'));
 		expect(await readJson(join(family, 'distribution.json'))).toEqual({
 			...RECURSIVE_DISTRIBUTION,
 			omitExtra: ['static'],
@@ -689,7 +653,13 @@ describe('registry ingestion', () => {
 		const snapshot = openGitSnapshot(source.repository, source.revision);
 
 		await expect(
-			generateFontFiles(snapshot, registry, [], matchLanguages, []),
+			generateFontFiles(
+				snapshot,
+				registry,
+				new Set(),
+				matchLanguages,
+				new Set(),
+			),
 		).resolves.toEqual(['example', 'symbols']);
 		for (const id of ['example', 'symbols']) {
 			expect(
@@ -713,9 +683,9 @@ describe('registry ingestion', () => {
 		await generateFontFiles(
 			snapshot,
 			registry,
-			['example', 'symbols'],
+			new Set(['example', 'symbols']),
 			matchLanguages,
-			[],
+			new Set(),
 		);
 		expect(await readJson(join(registry, curatedPath))).toEqual(curated);
 		expect(
@@ -767,9 +737,9 @@ describe('registry ingestion', () => {
 			generateFontFiles(
 				openGitSnapshot(source.repository, revision),
 				registry,
-				ids,
+				new Set(ids),
 				matchLanguages,
-				[],
+				new Set(),
 			);
 		const ids = await sync(source.revision, []);
 		const output = join(registry, 'families/fontsource/example');
@@ -822,7 +792,7 @@ describe('registry ingestion', () => {
 		).toBe(false);
 	});
 
-	it('adopts the current Google distribution on migration without restoring the old provider', async () => {
+	it('switches providers in both directions using the current distribution', async () => {
 		const google = await createGoogleRepository();
 		const googleIcons = await createGoogleIconsRepository();
 		const nam = await createNamRepository();
@@ -851,10 +821,30 @@ describe('registry ingestion', () => {
 				.replaceAll('name: "Abel"', 'name: "Example"')
 				.replace('weight: 400', 'weight: 700'),
 		);
+		// Abel needs its reviewed license even after withdrawal and return.
+		await rm(join(google.repository, 'ofl/abel/OFL.txt'));
 		const migrationRevision = commitAll(
 			google.repository,
 			'offer only bold for Example',
 		);
+		// An ambiguous takeover must also stay on hold during incremental sync.
+		const community = join(registry, 'families/fontsource/example');
+		const original = await treeHashes(community);
+		for (const file of ['Regular', 'Duplicate']) {
+			await copyFont(
+				google.repository,
+				'abel-latin-400-normal.ttf',
+				`ofl/example/static/${file}.ttf`,
+			);
+		}
+		await generate(commitAll(google.repository, 'ambiguous regular sources'));
+		await rm(join(fontFiles.repository, 'sources/example'), {
+			recursive: true,
+		});
+		commitAll(fontFiles.repository, 'withdraw community submission');
+		await checkFontFiles(fontFiles.repository, { write: true }, registry);
+		expect(await treeHashes(community)).toEqual(original);
+
 		await generate(migrationRevision);
 		const distribution = canonicalJson({
 			static: [{ weight: 700, style: 'normal' }],
@@ -878,19 +868,29 @@ describe('registry ingestion', () => {
 			},
 		});
 		const hashes = await treeHashes(registry);
+
+		const abel = await readJson(
+			join(registry, 'families/google/abel/family.json'),
+		);
+		await rm(join(google.repository, 'ofl/abel'), { recursive: true });
+		await rm(join(google.repository, 'ofl/example'), { recursive: true });
+		const removed = commitAll(google.repository, 'withdraw Abel and Example');
+		await generate(removed);
+		// With no community source, preserve the active record byte for byte.
+		expect(
+			await readJson(join(registry, 'families/fontsource/abel/family.json')),
+		).toEqual(abel);
+		expect(await listFamilyKeys(registry)).not.toContain('google/example');
+		expect(await readJson(join(community, 'family.json'))).toMatchObject({
+			status: 'active',
+			provenance: { repository: 'fontsource/font-files' },
+		});
+		expect(await readJson(join(community, 'distribution.json'))).toMatchObject({
+			characters: { includeExtra: true, defaultSubset: 'latin' },
+			static: [{ weight: 400, style: 'normal' }],
+		});
 		await generate(migrationRevision);
 		expect(await treeHashes(registry)).toEqual(hashes);
-
-		await rm(join(google.repository, 'ofl/example'), { recursive: true });
-		await generate(commitAll(google.repository, 'remove Example from Google'));
-		expect(await listFamilyKeys(registry)).not.toContain('fontsource/example');
-		expect(await readJson(join(output, 'family.json'))).toMatchObject({
-			status: 'deprecated',
-			provenance: { repository: 'google/fonts' },
-		});
-		expect(await readFile(join(output, 'distribution.json'), 'utf8')).toBe(
-			distribution,
-		);
 	}, 45_000);
 
 	it('regenerates deterministically, applies replacements, and retains missing families', async () => {
@@ -1159,7 +1159,7 @@ describe('registry ingestion', () => {
 			root: registry,
 		});
 		const metadata = await readJson(
-			join(registry, 'families/google/abel/family.json'),
+			join(registry, 'families/fontsource/abel/family.json'),
 		);
 		expect(metadata).toMatchObject({
 			status: 'deprecated',

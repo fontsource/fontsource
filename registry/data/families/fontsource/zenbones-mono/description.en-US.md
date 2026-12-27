@@ -1,0 +1,1 @@
+Zenbones Mono starts with Iosevka’s Pragmata Pro variant and gives the regular strokes a little more weight. Michael Chris Lopez chose individual letter shapes from Iosevka’s alternatives for a semi-condensed coding face.

@@ -1,4 +1,4 @@
-import { PreparedArtifactSchema } from '@fontsource-utils/registry/prepared-artifacts';
+import { PreparedArtifactSchema } from '@fontsource-utils/formats/prepared-artifacts';
 import {
 	packageManifest,
 	packageMetadata,

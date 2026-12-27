@@ -1,0 +1,1 @@
+Chomsky imagines the rest of the alphabet behind the masthead of The New York Times. Fredrick R. Brennan extended its blackletter rhythm of heavy uprights and fine connecting strokes to letters that never appear in the newspaper’s name.

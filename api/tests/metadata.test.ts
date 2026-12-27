@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { testAxisRegistry, testCatalog } from './fixtures/metadata.ts';
@@ -498,6 +499,55 @@ describe('metadata routes', () => {
 		expect(
 			document.paths['/v1/fonts/{id}/{file}']?.get.responses,
 		).toHaveProperty('301');
+	});
+
+	it('publishes JSON examples matching their schemas and response status', async () => {
+		const { response, settle } = await dispatch(
+			'https://fontsource.test/openapi.json',
+		);
+		interface Payload {
+			content?: {
+				'application/json'?: {
+					schema: z.core.JSONSchema.JSONSchema;
+					example?: unknown;
+					examples?: Record<string, { value: unknown }>;
+				};
+			};
+		}
+		interface Operation {
+			requestBody?: Payload;
+			responses: Record<string, Payload>;
+		}
+		const { paths } = await response.json<{
+			paths: Record<string, Record<string, Operation>>;
+		}>();
+		await settle();
+
+		for (const [path, methods] of Object.entries(paths)) {
+			for (const { requestBody, responses } of Object.values(methods)) {
+				for (const [status, payload] of Object.entries({
+					request: requestBody,
+					...responses,
+				})) {
+					const json = payload?.content?.['application/json'];
+					if (!json) {
+						continue;
+					}
+					const values = json.examples
+						? Object.values(json.examples).map(({ value }) => value)
+						: [json.example];
+					const schema = z.fromJSONSchema(json.schema);
+					expect(values.length).toBeGreaterThan(0);
+					for (const value of values) {
+						expect(schema.parse(value), `${path} ${status}`).toEqual(value);
+						if (status === 'request' || Number(status) < 400) {
+							continue;
+						}
+						expect(value).toHaveProperty('status', Number(status));
+					}
+				}
+			}
+		}
 	});
 
 	it('serves docs that load the generated openapi document', async () => {

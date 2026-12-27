@@ -16,6 +16,10 @@ import {
 	loadFontFixture,
 	loadStaticFontFixture,
 } from '@fontsource-utils/font-fixtures';
+import {
+	RegistryFamilyDetailSchema,
+	RegistrySubsetSchema,
+} from '@fontsource-utils/formats/views';
 import { expect, it, vi } from 'vitest';
 
 import * as identity from './artifacts/identity.ts';
@@ -23,10 +27,6 @@ import { automaticSubsets, compileFamily, planFamily } from './build/family.ts';
 import { buildArtifacts, buildStats } from './build-artifacts.ts';
 import { packageMetadata } from './fixtures/publication.ts';
 import { recursiveFixture } from './fixtures/recursive.ts';
-import {
-	RegistryFamilyDetailSchema,
-	RegistrySubsetSchema,
-} from './formats/views.ts';
 import { writeJson } from './shared.ts';
 
 it('selects named definitions for new text families without v5 imports', () => {
@@ -52,32 +52,26 @@ it('selects named definitions for new text families without v5 imports', () => {
 });
 
 it('builds Noto Color Emoji as one face with separate COLRv1 and SVG sources', async () => {
-	const family = {
-		...packageMetadata,
-		id: 'noto-color-emoji',
-		family: 'Noto Color Emoji',
-	};
+	const family = { ...packageMetadata, id: 'noto-color-emoji' };
 	const plan = planFamily(family, {}, 'static');
-	const sources = new Map([
-		[family.previewSource, loadFontFixture('color-square.ttf')],
-	]);
+	const source = loadFontFixture('color-square.ttf');
+	const sources = new Map([[family.previewSource, source]]);
 	await withFontContext(async (context) => {
 		const { faces, fonts } = await compileFamily(context, plan, sources);
+		const base = 'noto-color-emoji-emoji-400-normal';
 		expect(faces).toHaveLength(1);
 		expect(faces[0].sources).toEqual([
-			{
-				filename: 'noto-color-emoji-emoji-400-normal.woff2',
-				format: 'woff2',
-				tech: 'color-COLRv1',
-			},
-			{
-				filename: 'noto-color-emoji-emoji-400-normal-svg.woff2',
-				format: 'woff2',
-				tech: 'color-SVG',
-			},
+			{ filename: `${base}.woff2`, format: 'woff2', tech: 'color-COLRv1' },
+			{ filename: `${base}-svg.woff2`, format: 'woff2', tech: 'color-SVG' },
 		]);
+
+		const files = Object.fromEntries(
+			fonts.map(({ filename, content }) => [filename, content]),
+		);
 		const [primary, fallback] = await Promise.all(
-			fonts.map(({ content }) => inspectFont(context, content)),
+			faces[0].sources.map(({ filename }) =>
+				inspectFont(context, files[`files/${filename}`]),
+			),
 		);
 		expect(summarizeFont(primary).colorTables).toEqual(['COLR', 'CPAL']);
 		expect(summarizeFont(fallback).colorTables).toEqual(['SVG ']);
@@ -430,6 +424,17 @@ it('omits remaining characters only for explicitly selected packages', () => {
 	});
 	const subsets = { latin: RegistrySubsetSchema.parse(snapshot.subsets.latin) };
 	const kinds = ['static', 'variable'] as const;
+	const preserved = RegistryFamilyDetailSchema.parse({
+		...family,
+		provider: 'fontsource',
+		distribution: {
+			...family.distribution,
+			characters: { ...family.distribution.characters, includeExtra: true },
+		},
+	});
+	expect(planFamily(preserved, subsets, 'static')).toEqual(
+		planFamily(family, subsets, 'static'),
+	);
 	for (const omitExtra of [undefined, ['static'], ['variable'], [...kinds]]) {
 		const current = RegistryFamilyDetailSchema.parse({
 			...family,

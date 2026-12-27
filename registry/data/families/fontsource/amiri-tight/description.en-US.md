@@ -1,0 +1,1 @@
+Amiri Tight moves Arabic vowel marks closer to the letters they belong to. Above low letters such as ب and ت, the marks follow the local height of the stroke, leaving more room between lines of fully vocalized text.

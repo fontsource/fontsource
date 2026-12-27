@@ -1,0 +1,1 @@
+Woodbine brings the angled cuts of broad-pen lettering to a sans serif. Eli Heuer’s letters recall Warren Chappell’s Lydian, with a calligraphic change of stroke thickness that grows more pronounced in the heavier settings.

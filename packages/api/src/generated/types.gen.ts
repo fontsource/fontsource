@@ -33,6 +33,9 @@ export type GetPackageOutputData = {
          */
         id: string;
         kind: 'static' | 'variable';
+        /**
+         * Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.
+         */
         version: string;
     };
     query?: never;
@@ -40,6 +43,19 @@ export type GetPackageOutputData = {
 };
 
 export type GetPackageOutputErrors = {
+    /**
+     * Invalid family ID, package kind or exact version
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
     /**
      * Package version unavailable
      */
@@ -134,39 +150,39 @@ export type ListFontValuesData = {
     path?: never;
     query?: {
         /**
-         * Project by family name
+         * Return family names
          */
         family?: string;
         /**
-         * Project by subset
+         * Return available subsets
          */
         subsets?: string;
         /**
-         * Project by weight
+         * Return available weights
          */
         weights?: string;
         /**
-         * Project by style
+         * Return available styles
          */
         styles?: string;
         /**
-         * Project by variable flag
+         * Return whether each family has a variable font
          */
         variable?: string;
         /**
-         * Project by last modified date
+         * Return last modified dates
          */
         lastModified?: string;
         /**
-         * Project by category
+         * Return font categories
          */
         category?: string;
         /**
-         * Project by version
+         * Return upstream font versions
          */
         version?: string;
         /**
-         * Project by type (default)
+         * Return font sources (default)
          */
         type?: string;
     };
@@ -207,7 +223,7 @@ export type ListFontsData = {
     path?: never;
     query?: {
         /**
-         * Filter by font id
+         * Filter by font ID
          */
         id?: string;
         /**
@@ -277,16 +293,49 @@ export type ListFontsResponses = {
      * Array of font summary objects
      */
     200: Array<{
+        /**
+         * Font ID used in API requests and package names.
+         */
         id: string;
+        /**
+         * Font family name.
+         */
         family: string;
+        /**
+         * Unicode subsets available for this family.
+         */
         subsets: Array<string>;
+        /**
+         * Available font weights. A weight may not be available in every style.
+         */
         weights: Array<number>;
+        /**
+         * Available font styles.
+         */
         styles: Array<'normal' | 'italic'>;
+        /**
+         * Default subset for the family.
+         */
         defSubset: string;
+        /**
+         * Whether the family has a variable font.
+         */
         variable: boolean;
+        /**
+         * Date the font was last modified.
+         */
         lastModified: string;
+        /**
+         * Font category.
+         */
         category: 'sans-serif' | 'serif' | 'display' | 'handwriting' | 'monospace' | 'icons' | 'other';
+        /**
+         * License identifier.
+         */
         license: string;
+        /**
+         * Font source.
+         */
         type: 'google' | 'league' | 'icons' | 'other';
     }>;
 };
@@ -325,26 +374,74 @@ export type GetFontError = GetFontErrors[keyof GetFontErrors];
 
 export type GetFontResponses = {
     /**
-     * Font detail with variants and unicode ranges
+     * Font metadata and Unicode ranges
      */
     200: {
+        /**
+         * Font ID used in API requests and package names.
+         */
         id: string;
+        /**
+         * Font family name.
+         */
         family: string;
+        /**
+         * Unicode subsets available for this family.
+         */
         subsets: Array<string>;
+        /**
+         * Available font weights. A weight may not be available in every style.
+         */
         weights: Array<number>;
+        /**
+         * Available font styles.
+         */
         styles: Array<'normal' | 'italic'>;
+        /**
+         * Default subset for the family.
+         */
         defSubset: string;
+        /**
+         * Whether the family has a variable font.
+         */
         variable: boolean;
+        /**
+         * Date the font was last modified.
+         */
         lastModified: string;
+        /**
+         * Font category.
+         */
         category: 'sans-serif' | 'serif' | 'display' | 'handwriting' | 'monospace' | 'icons' | 'other';
+        /**
+         * License identifier.
+         */
         license: string;
+        /**
+         * Font source.
+         */
         type: 'google' | 'league' | 'icons' | 'other';
+        /**
+         * Upstream font version, not the npm package version.
+         */
         version: string;
+        /**
+         * URL of the font source.
+         */
         source: string;
+        /**
+         * npm package version, when available.
+         */
         npmVersion?: string;
+        /**
+         * CSS Unicode ranges keyed by subset.
+         */
         unicodeRange: {
             [key: string]: string;
         };
+        /**
+         * Static file links, when available. Use the package manifest for the files included in a specific release.
+         */
         variants: {
             [key: string]: {
                 [key: string]: {
@@ -365,6 +462,9 @@ export type GetFontResponse = GetFontResponses[keyof GetFontResponses];
 
 export type ResolveFontPackagesData = {
     body?: {
+        /**
+         * Up to 100 IDs. Repeated IDs are resolved once. An empty array returns no items.
+         */
         ids: Array<string>;
         /**
          * Include each available registry family summary
@@ -375,6 +475,24 @@ export type ResolveFontPackagesData = {
     query?: never;
     url: '/v1/font-packages';
 };
+
+export type ResolveFontPackagesErrors = {
+    /**
+     * Invalid request body, such as an empty ID or more than 100 IDs
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+};
+
+export type ResolveFontPackagesError = ResolveFontPackagesErrors[keyof ResolveFontPackagesErrors];
 
 export type ResolveFontPackagesResponses = {
     /**
@@ -431,6 +549,9 @@ export type ResolveFontPackagesResponses = {
             };
             fontFamily: string;
         }>;
+        /**
+         * Unresolved IDs, in request order. Other items can still succeed.
+         */
         failedIds: Array<string>;
     };
 };
@@ -450,12 +571,30 @@ export type ListVariableFontsResponses = {
      */
     200: {
         [key: string]: {
+            /**
+             * Font family name.
+             */
             family: string;
+            /**
+             * Axis values keyed by tag, such as `wght` for weight. Values are returned as strings.
+             */
             axes: {
                 [key: string]: {
+                    /**
+                     * Default value of the axis.
+                     */
                     default: string;
+                    /**
+                     * Minimum value supported by this family.
+                     */
                     min: string;
+                    /**
+                     * Maximum value supported by this family.
+                     */
                     max: string;
+                    /**
+                     * Increment between values on this axis.
+                     */
                     step: string;
                 };
             };
@@ -513,12 +652,30 @@ export type GetVariableFontResponses = {
      * Variable font axes metadata
      */
     200: {
+        /**
+         * Font family name.
+         */
         family: string;
+        /**
+         * Axis values keyed by tag, such as `wght` for weight. Values are returned as strings.
+         */
         axes: {
             [key: string]: {
+                /**
+                 * Default value of the axis.
+                 */
                 default: string;
+                /**
+                 * Minimum value supported by this family.
+                 */
                 min: string;
+                /**
+                 * Maximum value supported by this family.
+                 */
                 max: string;
+                /**
+                 * Increment between values on this axis.
+                 */
                 step: string;
             };
         };
@@ -605,22 +762,67 @@ export type ListStatsResponses = {
      */
     200: {
         [key: string]: {
+            /**
+             * Combined counts for both package types.
+             */
             total: {
+                /**
+                 * Total npm downloads.
+                 */
                 npmDownloadTotal: number;
+                /**
+                 * Monthly npm downloads.
+                 */
                 npmDownloadMonthly: number;
+                /**
+                 * Total requests to jsDelivr.
+                 */
                 jsDelivrHitsTotal: number;
+                /**
+                 * Monthly requests to jsDelivr.
+                 */
                 jsDelivrHitsMonthly: number;
             };
+            /**
+             * Counts for the static package.
+             */
             static: {
+                /**
+                 * Total npm downloads.
+                 */
                 npmDownloadTotal: number;
+                /**
+                 * Monthly npm downloads.
+                 */
                 npmDownloadMonthly: number;
+                /**
+                 * Total requests to jsDelivr.
+                 */
                 jsDelivrHitsTotal: number;
+                /**
+                 * Monthly requests to jsDelivr.
+                 */
                 jsDelivrHitsMonthly: number;
             };
+            /**
+             * Counts for the variable package, if available.
+             */
             variable?: {
+                /**
+                 * Total npm downloads.
+                 */
                 npmDownloadTotal: number;
+                /**
+                 * Monthly npm downloads.
+                 */
                 npmDownloadMonthly: number;
+                /**
+                 * Total requests to jsDelivr.
+                 */
                 jsDelivrHitsTotal: number;
+                /**
+                 * Monthly requests to jsDelivr.
+                 */
                 jsDelivrHitsMonthly: number;
             };
         };
@@ -705,22 +907,67 @@ export type GetFontStatsResponses = {
      * Font download statistics
      */
     200: {
+        /**
+         * Combined counts for both package types.
+         */
         total: {
+            /**
+             * Total npm downloads.
+             */
             npmDownloadTotal: number;
+            /**
+             * Monthly npm downloads.
+             */
             npmDownloadMonthly: number;
+            /**
+             * Total requests to jsDelivr.
+             */
             jsDelivrHitsTotal: number;
+            /**
+             * Monthly requests to jsDelivr.
+             */
             jsDelivrHitsMonthly: number;
         };
+        /**
+         * Counts for the static package.
+         */
         static: {
+            /**
+             * Total npm downloads.
+             */
             npmDownloadTotal: number;
+            /**
+             * Monthly npm downloads.
+             */
             npmDownloadMonthly: number;
+            /**
+             * Total requests to jsDelivr.
+             */
             jsDelivrHitsTotal: number;
+            /**
+             * Monthly requests to jsDelivr.
+             */
             jsDelivrHitsMonthly: number;
         };
+        /**
+         * Counts for the variable package, if available.
+         */
         variable?: {
+            /**
+             * Total npm downloads.
+             */
             npmDownloadTotal: number;
+            /**
+             * Monthly npm downloads.
+             */
             npmDownloadMonthly: number;
+            /**
+             * Total requests to jsDelivr.
+             */
             jsDelivrHitsTotal: number;
+            /**
+             * Monthly requests to jsDelivr.
+             */
             jsDelivrHitsMonthly: number;
         };
     };
@@ -763,9 +1010,21 @@ export type GetFontVersionsResponses = {
      * Version information
      */
     200: {
+        /**
+         * Latest static package version.
+         */
         latest: string;
+        /**
+         * Published static package versions.
+         */
         static: Array<string>;
+        /**
+         * Latest variable package version, if available.
+         */
         latestVariable?: string;
+        /**
+         * Published variable package versions, if available.
+         */
         variable?: Array<string>;
     };
 };
@@ -1325,6 +1584,7 @@ export type GetRegistryFamilyResponses = {
                 type: 'all';
             } | {
                 type: 'subsets';
+                includeExtra?: true;
                 defaultSubset: string;
                 subsets: Array<{
                     id: string;
@@ -1622,6 +1882,7 @@ export type GetPreparedArtifactResponses = {
                     type: 'all';
                 } | {
                     type: 'subsets';
+                    includeExtra?: true;
                     defaultSubset: string;
                     subsets: Array<{
                         id: string;
@@ -1682,6 +1943,9 @@ export type GetPreparedArtifactFileData = {
          */
         id: string;
         kind: 'static' | 'variable';
+        /**
+         * Copy artifact from Get Web Assets for this family and kind; the example is snapshot-specific
+         */
         artifact: string;
         file: string;
     };
@@ -1750,7 +2014,13 @@ export type GetPreparedArtifactFontData = {
          */
         id: string;
         kind: 'static' | 'variable';
+        /**
+         * Copy artifact from Get Web Assets for this family and kind; the example is snapshot-specific
+         */
         artifact: string;
+        /**
+         * Use the WOFF2 filename from the same build
+         */
         file: string;
     };
     query?: never;
@@ -2454,7 +2724,7 @@ export type GetCssFileData = {
          */
         tag: string;
         /**
-         * Binary asset filename (e.g. "latin-400-normal.woff2")
+         * Stylesheet filename (e.g. "index.css" or "400.min.css")
          */
         file: string;
     };
@@ -2511,13 +2781,32 @@ export type DownloadFontData = {
         id: string;
     };
     query?: {
+        /**
+         * Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.
+         */
         static?: string;
+        /**
+         * Exact semantic version, including any prerelease or build suffix. Tags and ranges are not accepted.
+         */
         variable?: string;
     };
     url: '/v1/download/{id}';
 };
 
 export type DownloadFontErrors = {
+    /**
+     * Invalid family ID or package version
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
     /**
      * Font not found
      */

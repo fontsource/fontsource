@@ -1,0 +1,1 @@
+Tridecaseg Drop takes its thirteen segments from the liquid crystal display of a blood glucose and ketone meter. They form a full set of capitals and lowercase letters as well as the digits the display was built to show.

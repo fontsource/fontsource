@@ -1,0 +1,1 @@
+XITS takes the Times-like proportions of STIX into scientific publishing. Its compact serif letters keep prose dense enough for narrow journal columns, with a matching italic for emphasis and technical terms.

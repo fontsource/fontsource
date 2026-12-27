@@ -1,0 +1,1 @@
+Gothic Gumdrop softens the angular strokes of blackletter into swollen, rounded shapes. The close rhythm of the uprights still reads as Gothic, but the edges look more like candy than the cuts of a broad pen.

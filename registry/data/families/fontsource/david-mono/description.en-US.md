@@ -1,0 +1,1 @@
+David Mono sets code in the fixed-width Latin, Greek and Cyrillic of JetBrains Mono. Hebrew comments use the natural spacing of Noto Sans Hebrew, with vowel points and upright letters even in the italic faces.

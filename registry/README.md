@@ -29,7 +29,11 @@ NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji fa
 
 Sync generates `data/families/<provider>/<id>/distribution.json` from current source files, including weights, styles and axis bundles. Google’s current subset declarations and available definitions determine its named imports and slicing. A still-available default subset keeps its priority. Custom families may specify a character selection; otherwise they use the full font.
 
-Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](../packages/registry/src/families/schema.ts) and [validator](../packages/registry/src/families/validator.ts).
+A full sync gives Google Fonts priority over community submissions with the same family ID. When Google withdraws a family, Fontsource keeps the last accepted record, including the pinned source revision, distribution and license. A valid community submission can take over that record. Community-only syncs never displace Google families. Google Icons are managed separately.
+
+Provider changes do not by themselves deprecate a Google family. Existing deprecations are preserved on withdrawal; use `replacements.json` to recommend a successor. Preserved Google sources use the same immutable source archive as other families. For named subsets, sync records `characters.includeExtra` so the remaining glyphs stay available even after a community submission takes over. Explicit `omitExtra` exclusions still win.
+
+Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](../packages/formats/src/family.ts) and [validator](../packages/registry/src/families/validator.ts).
 
 ## Catalog updates
 
@@ -42,7 +46,7 @@ not advance the recorded source revision.
 
 The workflow pins the tooling commit, live base, target revision and font-files
 commit. To inspect an incremental plan without writing to storage, run
-`pnpm --silent --dir packages/registry run plan /absolute/path/to/font-files`
+`pnpm --silent --dir packages/catalog run plan /absolute/path/to/font-files`
 with the live registry commit available locally. Omit the checkout to use
 font-files main. A packager-only change refreshes publication without rebuilding
 registry data.
@@ -53,7 +57,7 @@ immutable sources, views, previews and a complete family → artifact index befo
 the snapshot manifest. The manifest makes pinned reads possible, not live.
 Only changed identities need builds. An identity covers the processor, family
 and its referenced subset definitions. The first migration and weekly runs check
-all eligible families. UnifontEX has no live artifact to repair. Before the completion marker, the builder writes an immutable
+all families. Before the completion marker, the builder writes an immutable
 `package-views/<sha256>.json` summary in the same bucket. Its digest is pinned
 by the npm descriptor. Retain both the summary and prepared manifest across
 catalog changes: exact package reads do not consult the live pointer.
@@ -105,7 +109,7 @@ Keep the API METADATA key `catalog` frozen. To recover it, extract the exact
 bytes with `git show a28051ce770906e5d1db643df31be8782c883c78:metadata/fontsource.json > legacy.json`
 in font-files, check the SHA-256 against catalog.yml and restore those bytes.
 For a read-only search comparison, place that file beside `published.json` and
-run `pnpm --silent --dir packages/registry run search /path/to/directory > records.json`.
+run `pnpm --silent --dir packages/catalog run search /path/to/directory > records.json`.
 
 Catalog Update runs `stage-views` before promotion. It writes the immutable
 catalog to registry R2 and saves the validated records for `publish-search`.
@@ -123,8 +127,10 @@ when they change. `fonts.json` includes the v5 ranges used by detail requests,
 the v1 compatibility values. No download counts, ranking or run timestamps are
 stored. Compare any two commits with `git diff <before> <after> -- metadata/api`.
 These files are outputs only: they do not trigger a sync. Confirmation still
-owns `metadata/published.json` and `FONTLIST.json`. If the push loses a race,
-run a new update against current main rather than forcing the snapshot.
+owns `metadata/published.json` and `FONTLIST.json`. A newer publication
+supersedes the projection. Snapshot commits can replay over unrelated changes
+but never overwrite concurrent snapshot edits. New sources wait for their own
+community sync; they block publication, not discovery.
 
 ## Web package behavior
 
@@ -161,7 +167,8 @@ Conflicting stored bytes are never overwritten.
 
 ## Publish font packages
 
-After a successful refresh, Catalog Update sends the promoted revision to
+After a successful refresh with synchronized sources, Catalog Update sends the
+promoted revision and pinned font-files commit to
 [Font Release](https://github.com/fontsource/font-files/blob/main/.github/workflows/font-release.yml).
 **Once enabled, this includes weekly and manual runs.** The publisher prepares
 changed packages itself and records only confirmed replacements. That commit

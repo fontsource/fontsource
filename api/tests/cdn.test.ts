@@ -1,5 +1,5 @@
-import type { SourceFontMetadata } from '@fontsource-utils/registry/legacy-catalog';
-import type { PackageOutputManifest } from '@fontsource-utils/registry/package-output';
+import type { SourceFontMetadata } from '@fontsource-utils/formats/catalog';
+import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
 import {
 	packageManifest,
 	publishedPackages,
@@ -198,10 +198,9 @@ describe('cdn routes', () => {
 			`src: url(${cdn}.woff2) format(woff2) tech(color-COLRv1), url(${cdn}-svg.woff2) format(woff2) tech(color-SVG);`,
 		);
 
-		const file = `${base}-svg`;
-		await testEnv.FONTS.put(`${file}.woff2`, staticWoff2Bytes);
-		const url = `https://fontsource.test/fonts/${file}`;
-		expect((await textSnapshot(`${url}.woff2`)).status).toBe(200);
+		await testEnv.FONTS.put(`${base}-svg.woff2`, 'svg');
+		const url = `https://fontsource.test/fonts/${base}-svg`;
+		expect((await textSnapshot(`${url}.woff2`)).body).toBe('svg');
 		expect((await textSnapshot(`${url}.ttf`)).status).toBe(404);
 	});
 

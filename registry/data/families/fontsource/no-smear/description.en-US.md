@@ -1,0 +1,1 @@
+Brandon T. Kowalski gave each character of No Smear five different marker drawings. Contextual alternates cycle through them as you type, so even the two o’s in a word like book come out a little differently.

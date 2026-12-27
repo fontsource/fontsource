@@ -1,0 +1,1 @@
+Dominik Scholz drew the two weights of Baukunst Wien from different lines on the cover of Otto Wagner’s 1914 book *Die Baukunst unserer Zeit*. Regular follows the lettering of the title, while Light takes its finer strokes from the author’s name. Both set text in capitals.

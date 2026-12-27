@@ -1,0 +1,1 @@
+Limen Mono pairs the compact letters of Iosevka with the arrows and punctuation of JetBrains Mono. In an editor, familiar sequences such as -> and => become different arrow shapes without moving the columns around them.

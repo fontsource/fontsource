@@ -1,10 +1,10 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { preparedArtifactPrefix } from '@fontsource-utils/formats/prepared-artifacts';
 import { vi } from 'vitest';
 
 import { buildArtifacts } from '../build-artifacts.ts';
-import { preparedArtifactPrefix } from '../formats/prepared-artifacts.ts';
 import { sha256 } from '../shared.ts';
 
 // Build one family from its original font. Only HTTP is simulated.

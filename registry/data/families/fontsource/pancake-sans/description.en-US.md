@@ -1,0 +1,1 @@
+Pancake Sans takes the rounded Japanese and Latin letters of Pancake Mono off the coding grid. It tightens pairs such as AV and ディ, then adds a little space where Japanese text meets a Latin word or number.

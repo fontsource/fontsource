@@ -1,4 +1,4 @@
-import { CurrentSnapshotSchema } from '@fontsource-utils/registry/snapshot';
+import { CurrentSnapshotSchema } from '@fontsource-utils/formats/registry';
 
 import { badGateway, notFound } from '../../utils/errors.ts';
 

@@ -1,0 +1,1 @@
+Barry Mieny spotted the lettering that became Art Disco on a manhole cover in France. The first tracing looked too stiff, so he rounded some corners to imitate the wear on the metal and redrew the K and R.

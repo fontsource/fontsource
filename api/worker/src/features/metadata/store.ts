@@ -1,14 +1,14 @@
-import { sha256 } from '@fontsource-utils/registry/content';
 import {
 	buildVariableIndex,
 	type FontCatalog,
 	type SourceFontMetadata,
-} from '@fontsource-utils/registry/legacy-catalog';
+} from '@fontsource-utils/formats/catalog';
+import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	type PublishedPackages,
 	PublishedPackagesSchema,
-} from '@fontsource-utils/registry/published-packages';
-import { Sha256Schema } from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/published-packages';
+import { Sha256Schema } from '@fontsource-utils/formats/views';
 import type { Context } from 'hono';
 
 import { fetchPackageVersions } from '../../../../shared/upstream.ts';

@@ -1,0 +1,1 @@
+Little Wonder puts three-pixel capitals and four-pixel kana on a shared baseline. The ten-pixel grid makes room for details that can easily disappear at game-screen sizes, including the long vowel mark in ゲーム.

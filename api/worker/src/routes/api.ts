@@ -1,5 +1,4 @@
-import { RegistryIdParamSchema } from '@fontsource-utils/registry/snapshot';
-import { contentJson, OpenAPIRoute } from 'chanfana';
+import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
@@ -21,7 +20,12 @@ import {
 	listVariableFonts,
 } from '../features/metadata/variable/handler.ts';
 import { getFontVersions } from '../features/metadata/versions/handler.ts';
-import { ErrorResponseSchema, IdParamSchema } from '../schemas/common.ts';
+import {
+	errorExample,
+	FamilyParamSchema,
+	IdParamSchema,
+	jsonExample,
+} from '../schemas/common.ts';
 import {
 	AxisRegistryCatalogSchema,
 	AxisRegistryQuerySchema,
@@ -40,6 +44,14 @@ import {
 	VariableFontDetailSchema,
 	VersionResponseSchema,
 } from '../schemas/metadata.ts';
+import {
+	abel,
+	abelDetail,
+	recursive,
+	recursiveStats,
+	resolvedPackages,
+	weightAxis,
+} from '../schemas/metadata-examples.ts';
 
 type AppContext = Context<AppEnv>;
 
@@ -47,22 +59,27 @@ export class ListFontValuesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listFontValues',
-		summary: 'List projected font field values',
+		summary: 'List Font Attributes',
 		description:
-			'Returns a map of font IDs to one projected field from the catalog. ' +
-			'Only one query parameter may be used at a time; defaults to "type" when none is supplied.',
+			'Returns one attribute for every font, keyed by font ID. For example, `/fontlist?family` returns the family names. If you omit the query, the response contains the `type` of each font. Requesting multiple attributes returns `400`.',
 		request: {
 			query: FontlistQuerySchema,
 		},
 		responses: {
 			'200': {
 				description: 'Projected font field values keyed by font ID',
-				...contentJson(FontlistResponseSchema),
+				...jsonExample(FontlistResponseSchema, {
+					abel: 'google',
+					recursive: 'google',
+				}),
 			},
 			'400': {
 				description:
 					'Invalid query parameter or more than one query parameter was supplied',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					400,
+					'Bad Request. You can only use one query parameter.',
+				),
 			},
 		},
 	};
@@ -76,21 +93,20 @@ export class ListFontsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listFonts',
-		summary: 'List fonts with optional filtering',
+		summary: 'List Fonts',
 		description:
-			'Returns an array of font summaries from the catalog. ' +
-			'Multiple filter query parameters may be combined; repeated params are applied sequentially.',
+			'Returns an array of font families that match the specified queries. Use a comma to match either value (`weights=400,700`) or repeat the query to require both (`weights=400&weights=700`). Filters apply to the family, not to individual files.',
 		request: {
 			query: FontFilterQuerySchema,
 		},
 		responses: {
 			'200': {
 				description: 'Array of font summary objects',
-				...contentJson(z.array(FontListItemSchema)),
+				...jsonExample(z.array(FontListItemSchema), [abel]),
 			},
 			'400': {
 				description: 'Invalid query parameter',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(400, 'Bad Request. Invalid query parameter.'),
 			},
 		},
 	};
@@ -104,20 +120,22 @@ export class GetFontRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getFont',
-		summary: 'Get font detail',
+		summary: 'Get a Font by ID',
 		description:
-			'Returns legacy V5 family metadata and download URLs pinned to a compatible V5 package. Use package outputs for V6.',
+			'Returns family metadata, including weights, styles and Unicode ranges. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.',
 		request: {
-			params: IdParamSchema,
+			params: IdParamSchema.extend({
+				id: IdParamSchema.shape.id.meta({ examples: ['abel'] }),
+			}),
 		},
 		responses: {
 			'200': {
-				description: 'Font detail with variants and unicode ranges',
-				...contentJson(FontDetailSchema),
+				description: 'Font metadata and Unicode ranges',
+				...jsonExample(FontDetailSchema, abelDetail),
 			},
 			'404': {
 				description: 'Font not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Font does not exist.'),
 			},
 		},
 	};
@@ -132,16 +150,40 @@ export class ResolveFontPackagesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'resolveFontPackages',
-		summary: 'Resolve standard font packages',
+		summary: 'Resolve Font Packages',
 		description:
-			'Returns the current standard package identity and version for multiple font families.',
+			'Returns package names and versions for up to 100 font IDs. Set `includeRegistry` to `true` to include family summaries. If an ID cannot be resolved, it appears in `failedIds` even when the request succeeds.',
 		request: {
-			body: contentJson(FontPackageRequestSchema),
+			body: jsonExample(FontPackageRequestSchema, {
+				ids: ['abel', 'recursive'],
+			}),
 		},
 		responses: {
 			'200': {
 				description: 'Resolved package projections and unresolved family IDs',
-				...contentJson(FontPackageResponseSchema),
+				content: {
+					'application/json': {
+						schema: FontPackageResponseSchema,
+						examples: {
+							resolved: {
+								summary: 'All IDs resolved',
+								value: { items: resolvedPackages, failedIds: [] },
+							},
+							partial: {
+								summary: 'One unknown ID',
+								value: { items: [resolvedPackages[0]], failedIds: ['missing'] },
+							},
+						},
+					},
+				},
+			},
+			'400': {
+				description:
+					'Invalid request body, such as an empty ID or more than 100 IDs',
+				...errorExample(
+					400,
+					'Bad Request. body.ids.0: Too small: expected string to have >=1 characters.',
+				),
 			},
 		},
 	};
@@ -156,13 +198,13 @@ export class ListVariableFontsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listVariableFonts',
-		summary: 'List variable fonts',
+		summary: 'List Variable Fonts',
 		description:
 			'Returns a map of font IDs to variable font metadata for all families that support variable axes.',
 		responses: {
 			'200': {
 				description: 'Variable font catalog keyed by font ID',
-				...contentJson(VariableCatalogSchema),
+				...jsonExample(VariableCatalogSchema, { recursive }),
 			},
 		},
 	};
@@ -176,24 +218,30 @@ export class GetVariableFontRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getVariableFont',
-		summary: 'Get variable font detail',
-		description: 'Returns the variable-axis metadata for a single font family.',
+		summary: 'Get Variable Font Axes',
+		description:
+			'Returns the axes supported by a family, keyed by tag. A family can support a narrower range than the axis registry defines. Convert `min`, `max`, `default` and `step` from strings to numbers before using them in calculations.',
 		request: {
-			params: IdParamSchema,
+			params: IdParamSchema.extend({
+				id: IdParamSchema.shape.id.meta({ examples: ['recursive'] }),
+			}),
 		},
 		responses: {
 			'200': {
 				description: 'Variable font axes metadata',
-				...contentJson(VariableFontDetailSchema),
+				...jsonExample(VariableFontDetailSchema, recursive),
 			},
 			'404': {
 				description: 'Variable metadata not found for this font',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					404,
+					'Not Found. Variable metadata for abel not found.',
+				),
 			},
 			'502': {
 				description:
 					'Published variable package manifest unavailable or invalid',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(502, 'Bad Gateway. Invalid variable package metadata.'),
 			},
 		},
 	};
@@ -208,26 +256,24 @@ export class ListAxisRegistryRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listAxisRegistry',
-		summary: 'List axis registry',
+		summary: 'Get the Axis Registry',
 		description:
-			'Returns the axis registry. Optionally filter by axis tag(s) or name(s). ' +
-			'Supports repeated query params and comma-separated values. ' +
-			'Tag and name filters are unioned (not intersected).',
+			'Returns axis definitions keyed by tag. Filter by `tag` or `name` using repeated queries or comma-separated values. If you specify both, the response includes axes that match either query.',
 		request: {
 			query: AxisRegistryQuerySchema,
 		},
 		responses: {
 			'200': {
 				description: 'Axis registry keyed by axis tag',
-				...contentJson(AxisRegistryCatalogSchema),
+				...jsonExample(AxisRegistryCatalogSchema, weightAxis),
 			},
 			'404': {
 				description: 'No matching axes found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. No matching axis found.'),
 			},
 			'400': {
 				description: 'Invalid query parameter',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(400, 'Bad Request. Invalid query parameter.'),
 			},
 		},
 	};
@@ -241,13 +287,13 @@ export class ListStatsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'listStats',
-		summary: 'List download statistics',
+		summary: 'List Download Statistics',
 		description:
-			'Returns aggregated download statistics for all font families.',
+			'Returns npm downloads and jsDelivr requests keyed by font ID. These counts do not represent unique users.',
 		responses: {
 			'200': {
 				description: 'Download statistics keyed by font ID',
-				...contentJson(StatsMapSchema),
+				...jsonExample(StatsMapSchema, { recursive: recursiveStats }),
 			},
 		},
 	};
@@ -261,20 +307,28 @@ export class GetStatsBadgeRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getStatsBadge',
-		summary: 'Get an aggregate download badge',
+		summary: 'Get a Download Badge',
 		description:
-			'Returns aggregate download statistics formatted for a Shields endpoint badge.',
+			'Returns JSON for a Shields endpoint badge, not an image. For example, `npm-monthly` gives the monthly npm downloads across all families.',
 		request: {
 			params: z.object({ metric: StatsBadgeMetricSchema }),
 		},
 		responses: {
 			'200': {
 				description: 'Shields endpoint badge data',
-				...contentJson(StatsBadgeSchema),
+				...jsonExample(StatsBadgeSchema, {
+					schemaVersion: 1,
+					label: 'downloads',
+					message: '1.25M/month',
+					color: 'brightgreen',
+				}),
 			},
 			'400': {
 				description: 'Invalid badge metric',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(
+					400,
+					'Bad Request. params.metric: Invalid option: expected one of "npm-monthly"|"npm-total"|"jsdelivr-monthly"|"jsdelivr-total".',
+				),
 			},
 		},
 	};
@@ -289,20 +343,22 @@ export class GetFontStatsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getFontStats',
-		summary: 'Get font download statistics',
+		summary: 'Get Font Download Statistics',
 		description:
-			'Returns download statistics for a single font family, split by static and variable packages.',
+			'Returns npm downloads and jsDelivr requests for the static and variable packages of one family. For example, `total.npmDownloadMonthly` combines monthly npm downloads for both packages. These counts do not represent unique users.',
 		request: {
-			params: IdParamSchema,
+			params: IdParamSchema.extend({
+				id: IdParamSchema.shape.id.meta({ examples: ['recursive'] }),
+			}),
 		},
 		responses: {
 			'200': {
 				description: 'Font download statistics',
-				...contentJson(StatsResponseSchema),
+				...jsonExample(StatsResponseSchema, recursiveStats),
 			},
 			'404': {
 				description: 'Font not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Font does not exist.'),
 			},
 		},
 	};
@@ -317,20 +373,27 @@ export class GetFontVersionsRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Metadata'],
 		operationId: 'getFontVersions',
-		summary: 'Get font versions',
+		summary: 'Get Package Versions',
 		description:
 			'Returns the published version list for a font family, including both static and variable package versions when available.',
 		request: {
-			params: RegistryIdParamSchema,
+			params: FamilyParamSchema.extend({
+				id: FamilyParamSchema.shape.id.meta({ examples: ['recursive'] }),
+			}),
 		},
 		responses: {
 			'200': {
 				description: 'Version information',
-				...contentJson(VersionResponseSchema),
+				...jsonExample(VersionResponseSchema, {
+					latest: '6.0.1',
+					static: ['6.0.1', '6.0.0'],
+					latestVariable: '6.0.0',
+					variable: ['6.0.0'],
+				}),
 			},
 			'404': {
 				description: 'Font not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Font does not exist.'),
 			},
 		},
 	};

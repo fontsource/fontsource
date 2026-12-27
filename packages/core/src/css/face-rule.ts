@@ -60,7 +60,8 @@ export const renderFontFaceRule = (
 		// Legacy hints such as 'woff2-variations' require string syntax.
 		const sourceFormat =
 			format === 'woff2-variations' ? "'woff2-variations'" : format;
-		return `url(${url}) format(${sourceFormat})${tech ? ` tech(${tech})` : ''}`;
+		const source = `url(${url}) format(${sourceFormat})`;
+		return tech ? `${source} tech(${tech})` : source;
 	});
 	declarations.push(`src:${space}${sources.join(`,${space}`)};`);
 	if (face.unicodeRange) {

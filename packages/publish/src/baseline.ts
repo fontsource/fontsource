@@ -1,15 +1,16 @@
 import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
-import { digest, json, packageName } from '@fontsource-utils/packager';
-import { exists, readJson } from '@fontsource-utils/packager/storage';
-import { compareStrings } from '@fontsource-utils/registry/content';
+import { compareStrings } from '@fontsource-utils/formats/content';
+import { PreparedArtifactIdSchema } from '@fontsource-utils/formats/prepared-artifacts';
 import {
 	hasPackageManifest,
+	PublicationIndexSchema,
 	type PublishedPackages,
-	PublishedPackagesSchema,
-} from '@fontsource-utils/registry/published-packages';
-import { Sha256Schema } from '@fontsource-utils/registry/views';
+} from '@fontsource-utils/formats/published-packages';
+import { Sha256Schema } from '@fontsource-utils/formats/views';
+import { digest, json, packageName } from '@fontsource-utils/packager';
+import { exists, readJson } from '@fontsource-utils/packager/storage';
 import { z } from 'zod';
 
 type Kind = keyof PublishedPackages[string];
@@ -19,6 +20,8 @@ export const PackageSchema = z.object({
 	version: z.string().regex(/^\d+\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?$/),
 	publishHash: z.string().optional(),
 });
+
+const Inventory = z.object({ artifact: PreparedArtifactIdSchema });
 
 interface LocalPackage {
 	path: string;
@@ -33,6 +36,14 @@ interface Edition {
 
 export function packagePaths({ destination, kind, id }: Edition) {
 	return [destination, `metadata/artifacts/${kind}/${id}.json`];
+}
+
+// Adding a provider never implicitly authorizes moving existing npm packages.
+function canMovePackage(from: string, to: string) {
+	return (
+		(from === 'google' && to === 'fontsource') ||
+		(from === 'fontsource' && to === 'google')
+	);
 }
 
 export function checkProviderPath(
@@ -77,7 +88,7 @@ export async function loadBaseline(repository: string) {
 		}
 	}
 	const path = join(repository, 'metadata/published.json');
-	const published = PublishedPackagesSchema.parse(await readJson(path));
+	const published = PublicationIndexSchema.parse(await readJson(path));
 	const packages = new Map<string, LocalPackage>();
 	const editions = new Map<string, Edition & { preview: boolean }>();
 	for (const root of roots) {
@@ -141,7 +152,7 @@ export async function loadBaseline(repository: string) {
 			pkg?.metadata.publishHash &&
 			pkg.metadata.version === published[id]?.[kind]
 		) {
-			return pkg;
+			return { version: pkg.metadata.version, hash: pkg.metadata.publishHash };
 		}
 	}
 	for (const [id, versions] of Object.entries(published)) {
@@ -187,7 +198,19 @@ export async function loadBaseline(repository: string) {
 		exclude: new Set(config.exclude),
 		fingerprint,
 		stampedPackage,
-		// Changing upstream provider must not silently move an existing package.
+		async publishedArtifact(id: string, kind: Kind) {
+			const pkg = stampedPackage(id, kind);
+			if (!pkg || !hasPackageManifest(pkg.version)) {
+				return;
+			}
+			const { artifact } = Inventory.parse(
+				await readJson(
+					join(repository, 'metadata/artifacts', kind, `${id}.json`),
+				),
+			);
+			return { artifact, hash: pkg.hash };
+		},
+		// Only verified replacements may remove the old provider directory.
 		destination(id: string, kind: Kind, provider: string) {
 			const name = packageName(id, kind === 'variable');
 			const existing = editions.get(name);
@@ -195,8 +218,10 @@ export async function loadBaseline(repository: string) {
 			if (!nested.has(root)) {
 				throw new Error(`Unsupported provider ${provider}`);
 			}
-			// Only migrate flat v5 paths. A subsequent provider change requires review.
-			if (existing) {
+			if (
+				existing &&
+				!canMovePackage(existing.destination.split('/')[1], provider)
+			) {
 				checkProviderPath(existing.destination, id, kind, provider);
 			}
 			return join(root, id);

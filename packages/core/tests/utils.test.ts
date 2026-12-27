@@ -1,17 +1,19 @@
 import type { StyleValue } from '@glypht/core';
 import { describe, expect, it } from 'vitest';
 
+import { resolveFontFaces } from '../src/utils/faces';
 import {
-	determineAxisKey,
 	extractStyleValue,
 	findClosestWeight,
 	formatAxisValue,
 	formatSlantValue,
 	formatStretchValue,
+} from '../src/utils/style';
+import {
+	determineAxisKey,
 	getVariableAxisKeys,
-	resolveFontFaces,
 	selectVariableAxisKey,
-} from '../src/utils';
+} from '../src/utils/variable';
 
 describe('extractStyleValue', () => {
 	it('should return the number directly if the input is a number', () => {

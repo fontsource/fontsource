@@ -1,0 +1,1 @@
+The traditional Chinese cut of Ark Pixel 12px Prop combines square Han forms with variable letter widths in Latin text. A capital I needs only four pixels, leaving the wider W ten pixels to spread out.

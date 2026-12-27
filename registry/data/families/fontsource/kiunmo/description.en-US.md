@@ -1,0 +1,1 @@
+Kiunmo is a Korean pixel italic drawn on a sloping grid. Each pair of rows shifts one cell to the right, so the stepped diagonals belong to the original drawing rather than a slanted copy of an upright face.

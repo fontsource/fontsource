@@ -2,7 +2,7 @@ import type {
 	FontCatalog,
 	SourceFontMetadata,
 	VariableAxes,
-} from '@fontsource-utils/registry/legacy-catalog';
+} from '@fontsource-utils/formats/catalog';
 
 export const testCatalog: FontCatalog = {
 	abel: {

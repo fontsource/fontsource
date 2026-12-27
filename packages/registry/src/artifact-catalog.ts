@@ -2,11 +2,10 @@ import {
 	getRegistryRevision,
 	listRegistryFamilies,
 } from '@fontsource-utils/api';
+import { RevisionSchema } from '@fontsource-utils/formats/registry';
+import { IdSchema } from '@fontsource-utils/formats/views';
 import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 import { z } from 'zod';
-
-import { RevisionSchema } from './formats/registry.ts';
-import { IdSchema } from './formats/views.ts';
 
 export function registryRevision(response: Response, expected?: string) {
 	const revision = RevisionSchema.safeParse(
@@ -17,9 +16,6 @@ export function registryRevision(response: Response, expected?: string) {
 	}
 	return revision.data;
 }
-
-// UnifontEX's BASE table fails subsetting. It has no live artifact to repair.
-export const isDefaultArtifact = (id: string) => id !== 'unifontex';
 
 export async function liveRevision(baseUrl = 'https://api.fontsource.org') {
 	const snapshot: unknown = await getRegistryRevision({
@@ -60,9 +56,5 @@ export async function loadArtifactCatalog(origin: string) {
 		}
 		catalog.add(id);
 	}
-	return {
-		revision,
-		catalog,
-		eligible: [...catalog].filter(isDefaultArtifact),
-	};
+	return { revision, ids: [...catalog] };
 }

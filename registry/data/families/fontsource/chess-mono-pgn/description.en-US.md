@@ -1,0 +1,1 @@
+Chess Mono PGN follows a sequence of moves from the opening position and draws the resulting board. The score stays in Portable Game Notation, so removing the last move from the line takes the diagram back a turn.
