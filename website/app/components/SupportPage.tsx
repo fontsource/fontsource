@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import classes from './SupportPage.module.css';
 
-export function SupportPage({ koFiUrl }: { koFiUrl?: string }) {
+export function SupportPage() {
 	return (
 		<div className={classes.page}>
 			<header className={classes.intro}>
@@ -15,18 +15,16 @@ export function SupportPage({ koFiUrl }: { koFiUrl?: string }) {
 						for your designs and host them on your own website. Your support
 						keeps the project free and up to date.
 					</p>
-					<div className={classes.actions}>
-						<Button
-							component="a"
-							href="https://github.com/sponsors/ayuhito"
-							size="md"
-							classNames={{ label: classes.buttonLabel }}
-							leftSection={<IconBrandGithub aria-hidden size={20} />}
-						>
-							Sponsor on GitHub
-						</Button>
-						{koFiUrl && <a href={koFiUrl}>Support on Ko-fi</a>}
-					</div>
+					<Button
+						component="a"
+						className={classes.sponsor}
+						href="https://github.com/sponsors/ayuhito"
+						size="md"
+						classNames={{ label: classes.buttonLabel }}
+						leftSection={<IconBrandGithub aria-hidden size={20} />}
+					>
+						Sponsor on GitHub
+					</Button>
 					<p className={classes.frequency}>
 						Choose a one-time or monthly contribution on GitHub.
 					</p>

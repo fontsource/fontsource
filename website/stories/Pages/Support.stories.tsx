@@ -9,7 +9,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const GitHub: Story = {};
-export const WithKoFi: Story = {
-	args: { koFiUrl: '#ko-fi' },
-};
+export const Default: Story = {};

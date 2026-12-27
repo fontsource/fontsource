@@ -87,20 +87,11 @@
 	}
 }
 
-.actions {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 8px 24px;
+.intro .sponsor {
 	margin-top: 28px;
-
-	& a {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--fs-target-size);
-		height: auto;
-		font-weight: 600;
-	}
+	min-height: var(--fs-target-size);
+	height: auto;
+	font-weight: 600;
 
 	& .buttonLabel {
 		padding-block: 0.5em;
@@ -138,7 +129,7 @@
 	}
 }
 
-.intro:has(.actions a:is(:hover, :focus-visible)) .specimen span {
+.intro:has(.sponsor:is(:hover, :focus-visible)) .specimen span {
 	font-weight: 900;
 }
 
