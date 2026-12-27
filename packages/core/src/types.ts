@@ -53,6 +53,8 @@ export type FontStyle =
 	| `oblique ${number}deg ${number}deg`;
 
 export interface FontSource {
+	/** CSS font technology required to use this source. */
+	tech?: 'color-COLRv1' | 'color-SVG';
 	format: FontFileFormat;
 	filename: string;
 }

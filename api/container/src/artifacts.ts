@@ -4,11 +4,12 @@ import { zipSync } from 'fflate';
 import limitConcur from 'limit-concur';
 import { unpackTar } from 'modern-tar';
 
-import type {
-	BuildDownloadRequest,
-	BuildPackageRequest,
-	BuildVersionRequest,
-	BuildVersionTag,
+import {
+	type BuildDownloadRequest,
+	type BuildPackageRequest,
+	type BuildVersionRequest,
+	type BuildVersionTag,
+	isDesktopSource,
 } from '../../shared/build.ts';
 import {
 	BINARY_CONTENT_TYPES,
@@ -73,7 +74,7 @@ const buildStaticArtifacts = async (
 		([filename]) => filename.endsWith('.woff2') || filename.endsWith('.woff'),
 	);
 	const convertPlan = copyPlan.filter(([filename]) =>
-		filename.endsWith('.woff2'),
+		isDesktopSource(filename),
 	);
 
 	const copied = copyPlan.map(([filename, bytes]) =>

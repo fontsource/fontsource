@@ -179,6 +179,31 @@ describe('cdn routes', () => {
 		await absent.settle();
 	});
 
+	it('serves both color sources but only the primary desktop face', async () => {
+		const manifest = structuredClone(packageManifest);
+		const sources = manifest.faces[0].sources;
+		sources[0].tech = 'color-COLRv1';
+		sources.push({
+			filename: 'new-math-full-400-normal-svg.woff2',
+			format: 'woff2',
+			tech: 'color-SVG',
+		});
+		mockUpstreamResponses(await seedView('new-math', '6.0.0', false, manifest));
+		const css = await textSnapshot(
+			'https://fontsource.test/css/new-math@6.0.0/index.css',
+		);
+		const base = 'new-math@6.0.0/full-400-normal';
+		const cdn = `${UPSTREAM_URLS.publicCdn}/fonts/${base}`;
+		expect(css.body).toContain(
+			`src: url(${cdn}.woff2) format(woff2) tech(color-COLRv1), url(${cdn}-svg.woff2) format(woff2) tech(color-SVG);`,
+		);
+
+		await testEnv.FONTS.put(`${base}-svg.woff2`, 'svg');
+		const url = `https://fontsource.test/fonts/${base}-svg`;
+		expect((await textSnapshot(`${url}.woff2`)).body).toBe('svg');
+		expect((await textSnapshot(`${url}.ttf`)).status).toBe(404);
+	});
+
 	it('preserves the published variable index and numbered slices', async () => {
 		const manifest: PackageOutputManifest = {
 			schemaVersion: 1,

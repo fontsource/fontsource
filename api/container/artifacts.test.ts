@@ -87,6 +87,7 @@ describe('container artifact builder', () => {
 			tarballStream(
 				await createPackageTarball('familypack', false, [
 					'latin-400-normal.woff2',
+					'latin-400-normal-svg.woff2',
 					'latin-400-normal.woff',
 				]),
 			),
@@ -99,9 +100,10 @@ describe('container artifact builder', () => {
 			},
 		};
 
-		await expect(buildArtifacts(request)).resolves.toBe(3);
+		await expect(buildArtifacts(request)).resolves.toBe(4);
 
 		expect(putObject.mock.calls.map(([key]) => key).sort()).toEqual([
+			'familypack@1.0.0/latin-400-normal-svg.woff2',
 			'familypack@1.0.0/latin-400-normal.ttf',
 			'familypack@1.0.0/latin-400-normal.woff',
 			'familypack@1.0.0/latin-400-normal.woff2',

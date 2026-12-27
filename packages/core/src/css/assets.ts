@@ -31,6 +31,7 @@ const renderFontFace = (
 			stretch: face.stretch,
 			unicodeRange: face.unicodeRange === '' ? null : face.unicodeRange,
 			sources: face.sources.map((source) => ({
+				tech: source.tech,
 				url: options.resolver
 					? options.resolver({ face, source })
 					: `./files/${source.filename}`,

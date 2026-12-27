@@ -37,6 +37,7 @@ const FaceSchema = z.object({
 					.string()
 					.regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.(woff2|woff|ttf)$/),
 				format: z.enum(['woff2', 'woff', 'ttf']),
+				tech: z.enum(['color-COLRv1', 'color-SVG']).optional(),
 			}),
 		)
 		.min(1),

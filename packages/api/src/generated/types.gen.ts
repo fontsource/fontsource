@@ -120,6 +120,7 @@ export type GetPackageOutputResponses = {
                 sources: Array<{
                     filename: string;
                     format: 'woff2' | 'woff' | 'ttf';
+                    tech?: 'color-COLRv1' | 'color-SVG';
                 }>;
             }>;
             entrypoints: {
@@ -1916,6 +1917,7 @@ export type GetPreparedArtifactResponses = {
                 sources: Array<{
                     filename: string;
                     format: 'woff2' | 'woff' | 'ttf';
+                    tech?: 'color-COLRv1' | 'color-SVG';
                 }>;
             }>;
             entrypoints: {
