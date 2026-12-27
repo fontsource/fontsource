@@ -41,6 +41,8 @@ export async function inspectFont(bytes: Uint8Array) {
 	return { errors, warnings };
 }
 
+const woff2Signature = Buffer.from('wOF2');
+
 type AllowErrors = (bytes: Uint8Array, errors: string[]) => boolean;
 
 export async function checkFont(
@@ -48,6 +50,10 @@ export async function checkFont(
 	label: string,
 	allowErrors?: AllowErrors,
 ) {
+	// OTS accepts raw OpenType even when the URL promises a webfont.
+	if (/\.woff2$/i.test(label) && !woff2Signature.equals(bytes.subarray(0, 4))) {
+		throw new Error(`${label}: expected a WOFF2 file`);
+	}
 	const { errors, warnings } = await inspectFont(bytes).catch((cause) => {
 		throw new Error(`${label}: ots-sanitize failed`, { cause });
 	});
