@@ -1,0 +1,1 @@
+Tangba Mono 24 draws on the Batang bitmaps for the varying thickness of its strokes. Twelve-pixel Latin cells divide the larger grid into equal halves beside the serifs of a Hangul or Hanja character.

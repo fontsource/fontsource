@@ -1,0 +1,1 @@
+GenYoGothic2 TC brings older Chinese printing conventions into a Gothic sans serif. Look at the way the flesh radical is drawn in characters for parts of the body: the interior strokes follow the traditional 丹 form.

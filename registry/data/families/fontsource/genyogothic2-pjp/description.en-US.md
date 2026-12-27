@@ -1,0 +1,1 @@
+In GenYoGothic2 PJP, But Ko gives Japanese kana room according to their shape. Narrow characters and quotation marks draw closer together in horizontal captions, while the kanji keep their square proportions.

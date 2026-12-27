@@ -1,0 +1,1 @@
+GenSekiGothic2 TC takes its cue from early phototypesetting. Subtle variations in the thickness and ends of the strokes temper the uniform lines of Source Han Sans in this traditional Chinese edition.

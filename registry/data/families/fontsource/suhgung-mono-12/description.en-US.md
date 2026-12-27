@@ -1,0 +1,1 @@
+Suhgung Mono 12 gives an even rhythm to the Latin letters beside its brush-inspired Korean forms. Two six-pixel cells fit the width of one syllable, and Hanja sit on the same twelve-pixel grid as Hangul.

@@ -1,0 +1,1 @@
+Umdot 18 builds modern Hangul from the upright, unadorned lines of Dotum. The eighteen-pixel edition skips Hanja and gives Latin letters their own widths, with five times as much space for W as for i.

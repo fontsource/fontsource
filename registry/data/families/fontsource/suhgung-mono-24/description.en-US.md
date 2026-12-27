@@ -1,0 +1,1 @@
+Suhgung Mono 24 sets off the sweeping shapes of Korean brush lettering against a regular grid of Latin characters. Its twenty-four-pixel blocks include Hanja, with two ASCII letters to each block at regular weight.

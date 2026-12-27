@@ -1,0 +1,1 @@
+Suhgung 11 translates the brush movements of Korean Gungsuh into eleven rows of pixels. The Latin letters stay unusually close in size, with just two pixels separating the widths of i and W in the regular cut.

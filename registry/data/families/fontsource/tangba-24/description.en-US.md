@@ -1,0 +1,1 @@
+Tangba 24 gives the little wedges of Batang room to taper in pixel steps. The twenty-four-pixel grid accommodates thousands of Hanja, while a narrow Latin I takes only seven pixels in the regular weight.

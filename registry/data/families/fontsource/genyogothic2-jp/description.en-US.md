@@ -1,0 +1,1 @@
+GenYoGothic2 JP pairs the even strokes of Source Han Sans with fixed-width Japanese kana. A line of hiragana keeps the same rhythm as the kanji around it, even where the shapes inside the squares are quite narrow.

@@ -1,0 +1,1 @@
+GenKiMin2 TW sets sharp, triangular terminals against fine horizontal strokes. Where the brush would turn, But Ko sometimes leaves a break. The Taiwanese edition pairs these details with the modern 月 form of the flesh radical.

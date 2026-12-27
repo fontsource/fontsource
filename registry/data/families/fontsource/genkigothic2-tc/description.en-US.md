@@ -1,0 +1,1 @@
+Small gaps mark changes of direction in GenKiGothic2 TC. But Ko separates strokes that a calligrapher might join, bringing the shapes of traditional Chinese metal type to a sans serif with little contrast.

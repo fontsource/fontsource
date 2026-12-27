@@ -1,0 +1,1 @@
+At regular weight, a pair of Latin letters fits a single Hangul block in Umdot Mono 12. The straight lines of this Dotum-inspired face stay on the same twelve-pixel grid for Hanja, including characters with many short strokes.

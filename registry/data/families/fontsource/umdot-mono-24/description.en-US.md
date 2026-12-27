@@ -1,0 +1,1 @@
+At its native size, Umdot Mono 24 sets Korean text in twenty-four-pixel blocks. In the regular cut, fixed-width Latin capitals line up beneath them in pairs, and Hanja share the larger grid with Hangul.

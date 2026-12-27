@@ -1,0 +1,1 @@
+But Ko drew on the Korean glyphs of Source Han Sans for the printed forms in GenYoGothic2 TW. Centered punctuation and the modern 月 form of the flesh radical place this edition in the tradition of contemporary Taiwanese typesetting.

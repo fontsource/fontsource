@@ -1,0 +1,1 @@
+Umdot Mono 14 keeps the right angles of Korean Dotum and evens out the spacing of its Latin companion. Seven pixels separate the starts of successive digits, even when a line mixes numbers and punctuation.

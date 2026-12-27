@@ -1,0 +1,1 @@
+GenKiMin2 TC revisits the construction of characters in traditional Chinese printing. A stroke can stop just short of a corner and start again in a new direction, a small cut that stands out in the heavier weights.
