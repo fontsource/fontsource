@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { sha256 } from '@fontsource-utils/formats/content';
+import { preparedArtifactPrefix } from '@fontsource-utils/formats/prepared-artifacts';
 import { readJson } from '@fontsource-utils/packager/storage';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
 import {
@@ -248,6 +249,36 @@ async function dryRun(displayName?: string) {
 		});
 	return { send, prepared, npm, ...release };
 }
+
+it('does not seal a release for an invalid font even if its digest matches', async () => {
+	mockNpmRegistry();
+	await writeJson(join(repository, 'metadata/published.json'), {
+		abel: { static: '5.2.0' },
+	});
+	const fixture = recursiveFixture();
+	fixture.snapshot.families[0].provider = 'google';
+	const [output] = await mockPreparedRegistry(root, fixture);
+	const file = output.files.find(({ path }) => path.endsWith('.woff2'));
+	if (!file) {
+		throw new Error('Missing fixture webfont');
+	}
+	const body = Buffer.from('wOF2 invalid');
+	const prefix = preparedArtifactPrefix(
+		output.id,
+		output.kind,
+		output.artifact,
+	);
+	await writeFile(join(root, prefix, file.path), body);
+	file.size = body.length;
+	file.sha256 = sha256(body);
+
+	await expect(prepareRelease(repository, out)).rejects.toThrow(
+		'ots-sanitize failed',
+	);
+	await expect(readFile(join(out, 'manifest.json'))).rejects.toMatchObject({
+		code: 'ENOENT',
+	});
+});
 
 it('reconciles occupied versions and skips confirmed or excluded scopes', {
 	timeout: 30000,

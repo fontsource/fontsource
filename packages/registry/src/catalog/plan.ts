@@ -145,6 +145,7 @@ const createJsonFile = (path: string, value: unknown): ArchiveFile => {
 };
 
 const fileObject = (key: string, { bytes, size, sha256 }: ArchiveFile) => ({
+	kind: 'metadata' as const,
 	key,
 	size,
 	sha256,
@@ -582,6 +583,7 @@ export const createArchivePlan = async (
 			.filter((source) => knownSources.get(source.sha256) !== source.size)
 			.map((source) => ({
 				...source,
+				kind: 'font' as const,
 				key: `sources/sha256/${source.sha256}`,
 			})),
 	];

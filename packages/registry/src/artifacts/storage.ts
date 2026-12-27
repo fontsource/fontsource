@@ -125,27 +125,17 @@ export async function upload(
 			}
 			fileStats.skipped--;
 			fileStats.savedBytes -= ref.size;
-			await putArtifact(
-				ref.key,
-				bytes,
-				file.path.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2',
-				file.sha256,
-			);
+			await putArtifact(ref.key, bytes, file.sha256, { path: file.path });
 		},
 		8,
 	);
 	await putArtifact(
 		packageViewKey(view.hash),
 		Buffer.from(view.body),
-		'application/json',
 		view.hash,
 	);
 	const body = Buffer.from(artifactJson(manifest));
-	await putArtifact(
-		`${prefix}/manifest.json`,
-		body,
-		'application/json',
-		sha256(body),
+	await putArtifact(`${prefix}/manifest.json`, body, sha256(body), {
 		compilation,
-	);
+	});
 }

@@ -26,6 +26,7 @@ const snapshotInputs = [
 	'packages/providers',
 	'packages/registry-client',
 	'packages/registry',
+	'packages/sanitizer',
 	':(exclude,glob)packages/*/*.md',
 	':(exclude,glob)packages/*/tests/**',
 	':(exclude,glob)packages/*/src/**/*.test.ts',

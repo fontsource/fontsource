@@ -16,6 +16,7 @@ import {
 	processorIdentities,
 } from '@fontsource-utils/registry/artifacts';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
+import { checkFont } from '@fontsource-utils/registry/font-check';
 import {
 	loadBuildSnapshot,
 	type SubsetCache,
@@ -90,6 +91,7 @@ export async function writeCandidate(
 		output.files.filter((file) => file.path.endsWith('.woff2')),
 		async (file) => {
 			const content = await readObject(file, new URL(file.url, registryOrigin));
+			await checkFont(content, file.path);
 			await writeAssets(directory, [{ filename: file.path, content }]);
 		},
 	);

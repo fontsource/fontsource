@@ -17,6 +17,7 @@ on:
       - 'packages/providers/**'
       - 'packages/registry-client/**'
       - 'packages/registry/**'
+      - 'packages/sanitizer/**'
       - 'packages/packager/src/**'
       - '!packages/core/scripts/check-pack.mjs'
       - '!packages/core/scripts/consumer.mts'

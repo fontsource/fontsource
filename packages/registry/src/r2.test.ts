@@ -8,6 +8,7 @@ import { sha256 } from './shared.ts';
 
 const { registry: bucket } = setupRegistryR2();
 const {
+	putArtifact,
 	putCurrentObject,
 	putObject,
 	putSourcePreview,
@@ -83,9 +84,34 @@ it('backfills a full-source WOFF2 preview and reuses stored bytes', async () => 
 	});
 });
 
+it('rejects invalid originals and shared webfonts before upload', async () => {
+	const body = Buffer.from('wOF2 invalid');
+	const hash = sha256(body);
+	const key = `sources/sha256/${hash}`;
+	server.use(http.head(`${bucket}/${key}`, missing));
+	await expect(
+		putObject({
+			kind: 'font',
+			key,
+			sha256: hash,
+			size: body.length,
+			contentType: 'font/otf',
+			read: async () => body,
+		}),
+	).rejects.toThrow('ots-sanitize failed');
+	await expect(
+		putArtifact(`blobs/sha256/${hash}`, body, hash, {
+			path: 'files/test.woff2',
+		}),
+	).rejects.toThrow('ots-sanitize failed');
+	expect(uploads.attempts).toBe(0);
+});
+
 it('only uploads verified sources and repairs a missing content type', async () => {
-	const body = new TextEncoder().encode('font');
+	const body = loadStaticFontFixture();
 	const object = {
+		kind: 'font' as const,
+		contentType: 'font/ttf' as const,
 		key: 'sources/font',
 		size: body.byteLength,
 		sha256: sha256(body),
@@ -99,7 +125,7 @@ it('only uploads verified sources and repairs a missing content type', async () 
 		putObject({ ...object, read: async () => new Uint8Array([0]) }),
 	).rejects.toThrow('Object body does not match sources/font');
 
-	const source = { ...object, contentType: 'font/ttf', read: async () => body };
+	const source = { ...object, read: async () => body };
 	const headers = {
 		'content-length': String(body.byteLength),
 		'x-amz-meta-sha256': object.sha256,
@@ -115,7 +141,11 @@ it('only uploads verified sources and repairs a missing content type', async () 
 	await putObject(source);
 	server.use(http.head(url, () => new Response(null, { headers })));
 	await putObject(source);
-	expect(uploads).toEqual({ objects: 2, bytes: 8, attempts: 2 });
+	expect(uploads).toEqual({
+		objects: 2,
+		bytes: body.byteLength * 2,
+		attempts: 2,
+	});
 
 	server.resetHandlers();
 	server.use(
@@ -127,7 +157,7 @@ it('only uploads verified sources and repairs a missing content type', async () 
 				}),
 		),
 	);
-	await putObject({ ...object, contentType: 'font/ttf' });
+	await putObject(object);
 });
 
 it('accepts a matching concurrent snapshot write without overwriting it', async () => {
@@ -149,6 +179,7 @@ it('accepts a matching concurrent snapshot write without overwriting it', async 
 		),
 	);
 	await putObject({
+		kind: 'metadata',
 		key,
 		size: body.byteLength,
 		sha256: hash,

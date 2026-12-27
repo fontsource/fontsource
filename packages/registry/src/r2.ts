@@ -18,6 +18,7 @@ import {
 	Sha256Schema,
 } from '@fontsource-utils/formats/views';
 
+import { checkFont } from './font-check.ts';
 import { sha256 } from './shared.ts';
 
 const BUCKET = 'fontsource-registry';
@@ -157,7 +158,12 @@ export async function readBaseline(
 }
 
 export const objectMatches = async (
-	{ key, size, sha256, contentType }: ImmutableObject,
+	{
+		key,
+		size,
+		sha256,
+		contentType,
+	}: Pick<ImmutableObject, 'key' | 'size' | 'sha256' | 'contentType'>,
 	bucket = BUCKET,
 ) => {
 	const object = await headObject(key, bucket);
@@ -172,14 +178,24 @@ export const objectMatches = async (
 	);
 };
 
-interface ImmutableObject {
+type ObjectContent =
+	| {
+			kind: 'font';
+			path?: string;
+			contentType: 'font/ttf' | 'font/otf' | 'font/woff2';
+	  }
+	| {
+			kind: 'metadata';
+			contentType?: 'application/json' | 'text/css; charset=utf-8';
+	  };
+
+type ImmutableObject = ObjectContent & {
 	key: string;
 	size: number;
 	sha256: string;
-	contentType?: string;
 	metadata?: Record<string, string>;
 	read?: () => Promise<Uint8Array>;
-}
+};
 
 export const putObject = async (object: ImmutableObject): Promise<void> => {
 	// Snapshot keys are new on the common path. Create them atomically instead
@@ -200,19 +216,31 @@ export const putObject = async (object: ImmutableObject): Promise<void> => {
 	await writeImmutable(BUCKET, object, body, snapshot);
 };
 
+function artifactContent(path: string): ObjectContent {
+	if (path.endsWith('.woff2')) {
+		return { kind: 'font', path, contentType: 'font/woff2' };
+	}
+	if (path.endsWith('.css')) {
+		return { kind: 'metadata', contentType: 'text/css; charset=utf-8' };
+	}
+	if (path.endsWith('.json')) {
+		return { kind: 'metadata', contentType: 'application/json' };
+	}
+	throw new Error(`Unsupported artifact: ${path}`);
+}
+
 // Create only. On collision, writeImmutable verifies the existing bytes' size and checksum.
 export async function putArtifact(
 	key: string,
 	body: Uint8Array,
-	contentType: string,
 	checksum: string,
-	compilation?: string,
+	{ path = key, compilation }: { path?: string; compilation?: string } = {},
 ) {
 	const object = {
 		key,
 		size: body.byteLength,
 		sha256: checksum,
-		contentType,
+		...artifactContent(path),
 		metadata: compilation ? { compilation } : undefined,
 	};
 	await writeImmutable(ARTIFACTS, object, body, true);
@@ -227,6 +255,9 @@ async function writeImmutable(
 	body: Uint8Array,
 	createOnly: boolean,
 ) {
+	if (object.kind === 'font') {
+		await checkFont(body, object.path ?? object.key);
+	}
 	uploads.attempts++;
 	try {
 		await client.send(
@@ -294,7 +325,8 @@ export const putSourcePreview = async (
 			throw new Error(`Object body does not match ${sourceKey}`);
 		}
 		const [preview] = await convertFont(ctx, bytes, ['woff2'], source.sha256);
-		const object = {
+		const object: ImmutableObject = {
+			kind: 'font',
 			key,
 			size: preview.data.byteLength,
 			sha256: sha256(preview.data),

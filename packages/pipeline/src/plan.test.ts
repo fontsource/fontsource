@@ -71,7 +71,13 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 		full: false,
 	});
 	let previous = revision;
-	for (const name of ['artifacts', 'formats', 'providers', 'distribution']) {
+	for (const name of [
+		'artifacts',
+		'formats',
+		'providers',
+		'distribution',
+		'sanitizer',
+	]) {
 		await writeFixture(repo, `packages/${name}/src/example.ts`, 'changed');
 		const current = commitAll(repo, `change ${name}`);
 		expect(planUpdate(repo, previous, code, false).revision).toBe(current);
