@@ -62,28 +62,10 @@ it('resolves the requested original only within the chosen family', async () => 
 	});
 });
 
-it('retries the full family on older Workers and preserves a missing family', async () => {
-	const missing = () => new Response(null, { status: 404 });
-	using catalog = vi
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(missing())
-		.mockResolvedValueOnce(Response.json(family))
-		.mockImplementation(async () => missing());
-	expect(await load(`?font=abel&source=${sha256}`)).toMatchObject({
-		license: 'Open license',
-		source,
-	});
-	const base = 'https://api.fontsource.org/v1/registry/families/abel';
-	expect(catalog.mock.calls.map(([request]) => request)).toMatchObject([
-		{ url: `${base}/sources` },
-		{ url: base },
-	]);
-	expect(await load('?font=abel')).toMatchObject({ init: { status: 404 } });
-});
-
 const record = (file: unknown) => Response.json({ ...family, sources: [file] });
 
 it.each([
+	['missing family', 404, new Response(null, { status: 404 })],
 	['gateway failure', 503, new Response(null, { status: 502 })],
 	['empty response', 503, new Response(null, { status: 204 })],
 	['null record', 503, Response.json(null)],

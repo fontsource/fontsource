@@ -61,26 +61,17 @@ Legacy catalog listing endpoints retain their V5 response shapes. Unpinned ZIPs,
 saved sets and CDN `@latest` use verified promotions. A v6 range must match the
 current promotion; `@5` and `@5.x` still use stable v5 inventory.
 
-### Registry source cutover
+### Registry sources
 
-Deploy the API before the website so the new reference pages work immediately.
 `GET /v1/registry/families/:id/sources` reads the existing family record, including
 pinned snapshots. No registry rewrite or catalog promotion is required.
 `GET /v1/registry/sources/:sha256/download` serves the original as an attachment.
 The immutable binary URL in `downloadUrl` must keep returning font bytes, not JSON:
 cached pages, old snapshots and published builds still reference it.
 
-The website falls back to the full family record on a source-list 404 so
-either Worker can roll back independently. Before removing that fallback:
-
-- Check the source list for a current and pinned family. Verify a family ZIP
-  includes the originals and license, and open an optimizer link with an
-  explicit source digest. Check a family preview and its coverage.
-- Compare registry 404 and 5xx rates with the pre-cutover baseline. Investigate
-  any `registry.sources.fallback` events in website logs: these indicate the
-  full family succeeded after a source-list 404.
-- Confirm the source-list route is available on every active API deployment
-  and every API rollback target. If not, leave the fallback in place.
+The website requires the source-list route for downloads and the optimizer.
+To restore an API version without this route, roll the website back to a
+compatible version first.
 
 ### Prepared previews
 
