@@ -8,7 +8,6 @@ import {
 	inspectFontAxes,
 } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
-import type { FontSource } from './types';
 
 export type { FontInspectionAxis } from './inspection/axes';
 
@@ -252,22 +251,16 @@ const readSfntTables = (buffer: Uint8Array) => {
 	return { data, records };
 };
 
-// A missing paint table can produce blank glyphs instead of browser fallback.
-export function checkColorFont(
-	bytes: Uint8Array,
-	tech: NonNullable<FontSource['tech']>,
-) {
+/** Identify a single color source, not a combined or incomplete font. */
+export function inspectColorTechnology(bytes: Uint8Array) {
 	const { records, data } = readSfntTables(bytes);
 	const colr = records.get('COLR');
 	const palette = records.has('CPAL');
-	const svg = records.has('SVG ');
-	const version = colr && data.getUint16(tableRange(colr, 0, 2, 'COLR'));
-	const valid =
-		tech === 'color-SVG'
-			? svg && !colr && !palette
-			: version === 1 && palette && !svg;
-	if (!valid) {
-		throw new Error(`Invalid ${tech} output`);
+	if (records.has('SVG ')) {
+		return !colr && !palette ? 'color-SVG' : undefined;
+	}
+	if (colr && palette && data.getUint16(tableRange(colr, 0, 2, 'COLR')) === 1) {
+		return 'color-COLRv1';
 	}
 }
 

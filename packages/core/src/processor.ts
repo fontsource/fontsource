@@ -5,7 +5,7 @@ import type { FontRef } from '@glypht/core';
 import type { FontContext } from './context';
 import { type CSSOptions, renderCSSAssets } from './css/assets';
 import { planCSSEntrypoints } from './css/planner';
-import { checkColorFont } from './inspection';
+import { inspectColorTechnology } from './inspection';
 import { inspectFontAxes } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
 import { extractFontStyle, inspectSource, targetSettings } from './targets';
@@ -13,6 +13,7 @@ import type {
 	FontAsset,
 	FontBuildConfig,
 	FontBuildResult,
+	FontCharacterSet,
 	FontFace,
 	VariableAxisConfig,
 } from './types';
@@ -66,6 +67,16 @@ function planCharacters(config: FontBuildConfig) {
 		includeUnicodeRanges: [...codepoints.ranges()],
 	}));
 	return { characterSets, slicedSubsets, includeCharacters, keepAllCharacters };
+}
+
+// An empty plan means 'all'; SVG passthrough also accepts a single full-coverage set.
+function coversWholeFont([first, second]: FontCharacterSet[], font: FontRef) {
+	if (!first) {
+		return true;
+	}
+	return (
+		!second && first.codepoints.isSupersetOf(new UnicodeSet(font.unicodeRanges))
+	);
 }
 
 interface BuildOptions {
@@ -147,16 +158,11 @@ export async function compileFont(
 			const isVariableFont = target.type === 'variable';
 			const axisKey = isVariableFont ? target.axisKey : undefined;
 			const tech = isVariableFont ? undefined : target.tech;
-			if (tech) {
-				const whole =
-					keepAllCharacters ||
-					(characterSets.length === 1 &&
-						characterSets[0]?.codepoints.isSupersetOf(
-							new UnicodeSet(source.font.unicodeRanges),
-						));
-				if (!source.fixedOutline || !whole) {
-					throw new Error('Color alternatives require a whole static font');
-				}
+			if (
+				tech &&
+				(!source.fixedOutline || !coversWholeFont(characterSets, source.font))
+			) {
+				throw new Error('Color alternatives require a whole static font');
 			}
 			if (isVariableFont) {
 				variable ??= {};
@@ -183,8 +189,9 @@ export async function compileFont(
 			);
 
 			for (const exported of exportedFonts) {
-				if (tech) {
-					checkColorFont(exported.font.data, tech);
+				// Missing paint tables can produce blank glyphs instead of browser fallback.
+				if (tech && inspectColorTechnology(exported.font.data) !== tech) {
+					throw new Error(`Invalid ${tech} output`);
 				}
 				// Fixed outlines have no coordinates to select: the distribution names
 				// the CSS face, even when OS/2 uses a different weight or style.
