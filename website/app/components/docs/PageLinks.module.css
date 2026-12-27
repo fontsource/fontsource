@@ -1,0 +1,96 @@
+.breadcrumbs a,
+.action {
+	color: inherit;
+	text-decoration: none;
+	border-radius: var(--mantine-radius-sm);
+	transition: color var(--fs-control-motion) ease;
+
+	@media (hover: hover) {
+		&:hover:not(:disabled) {
+			color: var(--fs-action);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+	}
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+	}
+}
+
+.breadcrumbs a {
+	outline-offset: 2px;
+}
+
+.breadcrumbs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 22px;
+	color: light-dark(#667086, #a9b3ca);
+	font-size: 14px;
+	letter-spacing: normal;
+	text-transform: none;
+
+	@media (--lt-sm) {
+		margin-bottom: 10px;
+	}
+}
+
+/* The article title immediately below already names the current page. */
+@media (--lt-sm) {
+	.breadcrumbs:has(a) > span:last-child,
+	.breadcrumbs > span:nth-last-child(2) > svg {
+		display: none;
+	}
+}
+
+.breadcrumbs span {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+@media (--lt-sm), (pointer: coarse) {
+	.breadcrumbs a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--fs-target-size);
+	}
+}
+
+.actions {
+	--action-padding: 8px;
+
+	margin: -8px calc(-1 * var(--action-padding)) 18px;
+	color: light-dark(#59657c, #a9b3ca);
+	font-size: 14px;
+	line-height: 1;
+
+	/* Keep the longer copy feedback beside View Markdown on small phones. */
+	@media (max-width: 22em) {
+		font-size: 13px;
+	}
+}
+
+.action {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 40px;
+	padding: 4px var(--action-padding);
+	border: 0;
+	background: transparent;
+	font: inherit;
+	cursor: pointer;
+
+	&:disabled {
+		color: light-dark(#8b96aa, #6f7788);
+		cursor: default;
+	}
+
+	@media (--lt-sm), (pointer: coarse) {
+		min-height: var(--fs-target-size);
+	}
+}

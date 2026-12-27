@@ -13,7 +13,7 @@
 	max-height: calc(100dvh - 144px);
 	padding: 22px 16px 32px 0;
 	overflow-y: auto;
-	border-right: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
+	border-right: 1px solid var(--fs-line);
 
 	@media (max-width: 47.99em) {
 		top: 0;
@@ -28,43 +28,44 @@
 .rootSections {
 	margin: 0 0 14px;
 	padding-bottom: 12px;
-	border-bottom: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
+	border-bottom: 1px solid var(--fs-line);
 }
 
-.rootSection {
+.rootSection,
+.page {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	min-height: 30px;
-	padding: 5px 10px;
-	border-radius: 4px;
-	color: light-dark(#3a465c, #cfd7e9);
-	font-size: 13px;
-	font-weight: 800;
-	line-height: 1.2;
+	border-radius: var(--mantine-radius-sm);
 	text-decoration: none;
+	transition: background-color var(--fs-control-motion) ease;
 
-	&:hover,
-	&:focus-visible {
-		color: var(--docs-accent-on-tint);
-		background: var(--mantine-color-purpleHover-0);
+	@media (hover: hover) {
+		&:hover {
+			background-color: var(--fs-hover-surface);
+		}
 	}
 
 	&:focus-visible {
 		outline: var(--fs-focus-ring);
-		outline-offset: 2px;
+		outline-offset: -2px;
 	}
 
 	&[aria-current] {
-		background: var(--mantine-color-purpleHover-0);
+		background-color: var(--fs-selection);
 		color: var(--docs-accent-on-tint);
-		box-shadow: inset 2px 0 0 var(--docs-accent-on-tint);
+		box-shadow: inset 2px 0 0 currentColor;
 	}
+}
 
-	@media (max-width: 47.99em) {
-		min-height: var(--fs-target-size);
-	}
+.rootSection {
+	min-height: 30px;
+	padding: 5px 10px;
+	color: light-dark(#3a465c, #cfd7e9);
+	font-size: 13px;
+	font-weight: 800;
+	line-height: 1.2;
 }
 
 .rootSectionIcon {
@@ -133,36 +134,19 @@
 }
 
 .page {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
 	padding: 7px 12px;
-	border-radius: 4px;
-	text-decoration: none;
 	color: light-dark(#27344c, #d4dcf0);
 	font-size: 14.5px;
 	line-height: 1.35;
 
-	&:hover,
-	&:focus-visible {
-		color: var(--docs-accent-on-tint);
-		background-color: var(--mantine-color-purpleHover-0);
-	}
-
-	&:focus-visible {
-		outline: var(--fs-focus-ring);
-		outline-offset: 2px;
-	}
-
 	&[aria-current] {
-		background: var(--mantine-color-purpleHover-0);
-		box-shadow: inset 2px 0 0 var(--docs-accent-on-tint);
-		color: var(--docs-accent-on-tint);
 		font-weight: 700;
 	}
+}
 
-	@media (max-width: 47.99em) {
+@media (--lt-sm), (pointer: coarse) {
+	.rootSection,
+	.page {
 		min-height: var(--fs-target-size);
 	}
 }

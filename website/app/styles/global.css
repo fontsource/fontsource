@@ -12,6 +12,7 @@ html {
 	--fs-ink: light-dark(#07152f, #f4f6fb);
 	--fs-ink-soft: light-dark(#1f2c43, #e6eaf2);
 	--fs-muted: light-dark(#52617a, #9ca8bd);
+	--fs-hover-surface: color-mix(in srgb, var(--fs-ink) 5%, transparent);
 	--fs-selection: light-dark(#efeeff, #1a2240);
 	--fs-track: light-dark(#858fa3, #687793);
 	--fs-line: light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));

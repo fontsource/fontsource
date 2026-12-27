@@ -2,7 +2,7 @@ import { Group, UnstyledButton } from '@mantine/core';
 import { IconCopy, IconFileText } from '@tabler/icons-react';
 
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
-import classes from './PageActions.module.css';
+import classes from './PageLinks.module.css';
 
 export const PageActions = ({ markdownUrl }: { markdownUrl: string }) => {
 	const { copy, copied, error } = useCopyFeedback();
@@ -17,7 +17,7 @@ export const PageActions = ({ markdownUrl }: { markdownUrl: string }) => {
 		<Group
 			component="nav"
 			className={classes.actions}
-			gap={0}
+			gap={8}
 			aria-label="Page actions"
 		>
 			<UnstyledButton
