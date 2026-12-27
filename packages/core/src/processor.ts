@@ -5,6 +5,7 @@ import type { FontRef } from '@glypht/core';
 import type { FontContext } from './context';
 import { type CSSOptions, renderCSSAssets } from './css/assets';
 import { planCSSEntrypoints } from './css/planner';
+import { inspectColorTechnology } from './inspection';
 import { inspectFontAxes } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
 import { extractFontStyle, inspectSource, targetSettings } from './targets';
@@ -12,6 +13,7 @@ import type {
 	FontAsset,
 	FontBuildConfig,
 	FontBuildResult,
+	FontCharacterSet,
 	FontFace,
 	VariableAxisConfig,
 } from './types';
@@ -65,6 +67,16 @@ function planCharacters(config: FontBuildConfig) {
 		includeUnicodeRanges: [...codepoints.ranges()],
 	}));
 	return { characterSets, slicedSubsets, includeCharacters, keepAllCharacters };
+}
+
+// An empty plan means 'all'; SVG passthrough also accepts a single full-coverage set.
+function coversWholeFont([first, second]: FontCharacterSet[], font: FontRef) {
+	if (!first) {
+		return true;
+	}
+	return (
+		!second && first.codepoints.isSupersetOf(new UnicodeSet(font.unicodeRanges))
+	);
 }
 
 interface BuildOptions {
@@ -145,6 +157,13 @@ export async function compileFont(
 
 			const isVariableFont = target.type === 'variable';
 			const axisKey = isVariableFont ? target.axisKey : undefined;
+			const tech = isVariableFont ? undefined : target.tech;
+			if (
+				tech &&
+				(!source.fixedOutline || !coversWholeFont(characterSets, source.font))
+			) {
+				throw new Error('Color alternatives require a whole static font');
+			}
 			if (isVariableFont) {
 				variable ??= {};
 				Object.assign(variable, target.axes);
@@ -170,6 +189,10 @@ export async function compileFont(
 			);
 
 			for (const exported of exportedFonts) {
+				// Missing paint tables can produce blank glyphs instead of browser fallback.
+				if (tech && inspectColorTechnology(exported.font.data) !== tech) {
+					throw new Error(`Invalid ${tech} output`);
+				}
 				// Fixed outlines have no coordinates to select: the distribution names
 				// the CSS face, even when OS/2 uses a different weight or style.
 				const { weight, style } =
@@ -217,8 +240,10 @@ export async function compileFont(
 						target.style,
 						sliceIndex,
 						format,
+						tech,
 					);
 
+					const fontSource = { format, filename, ...(tech && { tech }) };
 					const assetFilename = `files/${filename}`;
 					const existingAsset = fontAssets.get(assetFilename);
 					if (existingAsset && !buffersEqual(existingAsset.content, content)) {
@@ -227,8 +252,11 @@ export async function compileFont(
 						);
 					}
 					if (!existingAsset) {
-						const asset = { filename: assetFilename, format, content };
-						fontAssets.set(assetFilename, asset);
+						fontAssets.set(assetFilename, {
+							...fontSource,
+							filename: assetFilename,
+							content,
+						});
 					}
 
 					const faceWeight = isVariableFont
@@ -268,7 +296,7 @@ export async function compileFont(
 								source.format === format && source.filename === filename,
 						)
 					) {
-						face.sources.push({ format, filename });
+						face.sources.push(fontSource);
 					}
 					faceMap.set(faceKey, face);
 				}

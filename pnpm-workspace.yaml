@@ -14,6 +14,8 @@ allowBuilds:
 catalog:
   '@biomejs/biome': 2.6.11
   '@cloudflare/vite-plugin': 2.1.1
+  '@glypht/bundler-utils': 1.1.0
+  '@glypht/core': 1.1.0
   '@vitest/coverage-v8': 5.1.2
   cf: 1.1.0
   esbuild: 0.28.2
@@ -35,6 +37,8 @@ engineStrict: true
 injectWorkspacePackages: true
 minimumReleaseAgeExclude:
   - '@ayuhito/unicode-set@0.1.0'
+  - '@glypht/bundler-utils@1.1.0'
+  - '@glypht/core@1.1.0'
 strictPeerDependencies: true
 syncInjectedDepsAfterScripts:
   - build

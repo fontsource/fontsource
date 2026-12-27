@@ -193,6 +193,12 @@ catalogs:
     '@cloudflare/vite-plugin':
       specifier: 2.1.1
       version: 2.1.1
+    '@glypht/bundler-utils':
+      specifier: 1.1.0
+      version: 1.1.0
+    '@glypht/core':
+      specifier: 1.1.0
+      version: 1.1.0
     '@vitest/coverage-v8':
       specifier: 5.1.2
       version: 5.1.2
@@ -441,11 +447,11 @@ importers:
         specifier: 'catalog:'
         version: 0.1.0
       '@glypht/bundler-utils':
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 'catalog:'
+        version: 1.1.0
       '@glypht/core':
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 'catalog:'
+        version: 1.1.0
     devDependencies:
       '@fontsource-utils/font-fixtures':
         specifier: workspace:*
@@ -810,8 +816,8 @@ importers:
         specifier: ^5.3.2
         version: 5.3.2
       '@glypht/bundler-utils':
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 'catalog:'
+        version: 1.1.0
       '@legendapp/state':
         specifier: 3.0.0-beta.48
         version: 3.0.0-beta.48(react@19.3.1)
@@ -1713,11 +1719,11 @@ packages:
       '@types/react':
         optional: true
 
-  '@glypht/bundler-utils@1.0.0':
-    resolution: {integrity: sha512-CmuEsvAzsuuHRD4EzD/D7Z7WXRu78ST2/ycBz62fVgO/v63HMuN+8PT97kMsNJDfd5TjzYSai04w5MppN75ubw==}
+  '@glypht/bundler-utils@1.1.0':
+    resolution: {integrity: sha512-71Hpt/KXInD2eYken2HfMuhtoam3Sw/S9kxdLNtUJUkF031hZVKrxAg9ZBlekw7J4gstE4FX5kIUdP/W+aZWzw==}
 
-  '@glypht/core@1.0.0':
-    resolution: {integrity: sha512-R3lgAYkQYJYV2tgrdM7lW+FmXOfMEWinOMMMXNKgAZHokLDzZLXT4XwIYrz+CzMelcX+6+Zg25FP11P4vhnd2g==}
+  '@glypht/core@1.1.0':
+    resolution: {integrity: sha512-rUA4L6PF+MOwuRtZ0rGK9CEfc5ffIuPARzNGOFBc+O7Xu/HC7GnIG0QopKLzGudgz2YR5RykK+3FJUm3v+5w9A==}
 
   '@glypht/web-worker@1.7.1':
     resolution: {integrity: sha512-YBtQBbkUgfo6S2280jPn5O8iJpZ6UeogV8TxiLxgzXe1sQfg4Yam0eQeZZiYvFbZE755ym6c4Et+Mk87ViZS1w==}
@@ -6496,11 +6502,11 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@glypht/bundler-utils@1.0.0':
+  '@glypht/bundler-utils@1.1.0':
     dependencies:
-      '@glypht/core': 1.0.0
+      '@glypht/core': 1.1.0
 
-  '@glypht/core@1.0.0':
+  '@glypht/core@1.1.0':
     dependencies:
       '@glypht/web-worker': 1.7.1
       '@smol-range/decompress': 0.1.0

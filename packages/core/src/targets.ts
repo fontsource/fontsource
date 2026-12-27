@@ -146,7 +146,7 @@ export function targetSettings(
 			axes[tag] = setting;
 		}
 	}
-	return {
+	const settings: FamilySettings = {
 		// Each target binds exactly one face; no family grouping or shared style inference.
 		fonts: [{ font }],
 		enableSubsetting: true,
@@ -157,4 +157,11 @@ export function targetSettings(
 		features,
 		includeCharacters,
 	};
+	if (target.type === 'static' && target.tech === 'color-SVG') {
+		settings.dropTables = ['COLR', 'CPAL'];
+		settings.passthroughTables = ['SVG '];
+		// Keep glyf nonempty after pruning the COLR layer outlines.
+		settings.retainNotdefOutline = true;
+	}
+	return settings;
 }
