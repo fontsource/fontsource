@@ -56,7 +56,7 @@
 
 .intro, .details {
 	display: grid;
-	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	grid-template-columns: minmax(0, 2fr) 1fr;
 	gap: clamp(2rem, 7vw, 6rem);
 
 	@media (--lt-sm) {
@@ -82,6 +82,10 @@
 		font-size: 0.875rem;
 	}
 
+	@media (--lt-md) {
+		column-gap: 24px;
+	}
+
 	@media (--lt-sm) {
 		padding-block: 40px;
 	}
@@ -101,36 +105,66 @@
 }
 
 .specimen {
+	--cell: max(24px, 1ch + 0.24em);
+
+	position: relative;
+	margin: 0;
+	padding: 0;
+	border: 0;
 	color: var(--fs-action);
 	font-family: var(--mantine-font-family-monospace);
-	font-size: min(2.5vw, 32px);
+	font-size: clamp(24px, 2.5vw, 32px);
+	font-weight: 650;
 	line-height: 1;
 	text-align: center;
-	letter-spacing: 0.24em;
-	white-space: pre;
-	user-select: none;
 
-	& span {
-		display: block;
-		font-weight: 650;
-		transition: font-weight var(--fs-control-motion) ease;
+	& div {
+		white-space: pre;
+		word-spacing: calc(var(--cell) - 1ch);
 	}
 
-	& span:nth-child(-n + 2) {
+	& div:nth-child(-n + 2) {
 		font-weight: 400;
 	}
 
-	& span:nth-child(n + 6) {
+	& div:nth-child(n + 6) {
 		font-weight: 850;
 	}
 
-	@media (--lt-sm) {
-		font-size: 18px;
-	}
-}
+	& label {
+		display: inline-block;
+		width: var(--cell);
+		border-radius: var(--mantine-radius-sm);
+		cursor: pointer;
+		user-select: text;
 
-.intro:has(.sponsor:is(:hover, :focus-visible)) .specimen span {
-	font-weight: 900;
+		&:hover {
+			background: var(--fs-selection);
+		}
+
+		&:has(:focus-visible) {
+			outline: var(--fs-focus-ring);
+		}
+
+		&:has(:checked), &:active {
+			background: var(--fs-action-fill);
+			color: white;
+		}
+	}
+
+	& input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	& output {
+		position: absolute;
+		inset: calc(100% + 12px) 0 auto;
+		color: var(--fs-ink-soft);
+		font-size: 0.875rem;
+		font-weight: 500;
+	}
 }
 
 .details {
