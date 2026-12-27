@@ -1,0 +1,55 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "Camunda Services GmbH",
+	"family": "cmmn",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright (c) 2016, camunda Services GmbH",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/bpmn-io/cmmn-font/61481e99bfe0e68e1baeddfad7f727d1ae03b38c/LICENSE"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/bpmn-io/cmmn-font",
+		"revision": "61481e99bfe0e68e1baeddfad7f727d1ae03b38c"
+	},
+	"provenance": {
+		"directory": "sources/cmmn",
+		"repository": "fontsource/font-files",
+		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-26",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 40,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"liga"
+					]
+				},
+				"fontVersion": "Version 1.0",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+E800-E827",
+				"weight": 400
+			},
+			"path": "sources/cmmn/files/cmmn.ttf",
+			"sha256": "8a007c644b4ba592a75fb4f58996ab796f05b33dc24ee55bdf3d6e8ab9191f13",
+			"size": 20004,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

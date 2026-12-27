@@ -1,0 +1,1 @@
+Lete Sans Math brings the curves of Lato into mathematical notation. A full regular face sets formulas alongside sans-serif text, while a smaller collection of bold symbols gives individual expressions extra emphasis.

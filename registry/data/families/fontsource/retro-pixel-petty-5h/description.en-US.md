@@ -1,0 +1,1 @@
+Retro Pixel Petty 5H fits its letters into a height of five pixels while letting their widths vary. A capital I needs only two pixels of horizontal space, leaving more room for wide letters in a tiny label.

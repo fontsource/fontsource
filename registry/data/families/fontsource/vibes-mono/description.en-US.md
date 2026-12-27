@@ -1,0 +1,1 @@
+Vibes Mono gives punctuation a distinctive rhythm in source code. The exclamation mark has a short, round-tipped stem and a raised dot. With kerning enabled, repeated exclamation marks draw together without displacing the next character.

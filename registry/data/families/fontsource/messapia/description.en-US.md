@@ -1,0 +1,1 @@
+Messapia pairs two deliberately unlike designs. Luca Marsano based the regular on a nineteenth-century typeface, then gave it a bold companion with wide, heavy humanist shapes that change the whole texture of a line.

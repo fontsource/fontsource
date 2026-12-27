@@ -1,0 +1,34 @@
+{
+	"characters": {
+		"defaultSubset": "latin",
+		"includeExtra": true,
+		"subsets": [
+			{
+				"definition": "canadian-aboriginal",
+				"id": "canadian-aboriginal"
+			},
+			{
+				"definition": "latin",
+				"id": "latin"
+			}
+		]
+	},
+	"static": [
+		{
+			"style": "normal",
+			"weight": 400
+		},
+		{
+			"style": "normal",
+			"weight": 500
+		},
+		{
+			"style": "normal",
+			"weight": 600
+		},
+		{
+			"style": "normal",
+			"weight": 700
+		}
+	]
+}

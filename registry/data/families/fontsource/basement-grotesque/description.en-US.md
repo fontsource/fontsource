@@ -1,0 +1,1 @@
+For its first typeface, basement.studio went straight to Black. The broad strokes draw on early nineteenth-century grotesques, packing enough dark shapes into a short headline to give it the weight of a poster.

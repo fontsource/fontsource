@@ -1,0 +1,1 @@
+Dancing Peoples gives a line of Korean lettering a way to move. Its dance axis takes the letters from a low, wide crouch through a rounded middle position to a tall stretch, with their feet planted on the line.

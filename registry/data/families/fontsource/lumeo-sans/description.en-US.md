@@ -1,0 +1,1 @@
+Lumeo Sans adapts Inter for interface labels that have to fit in narrow columns. It tightens the spacing around the Latin and Cyrillic letters while keeping the openings in the letters themselves clear.

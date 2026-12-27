@@ -2,19 +2,19 @@ import { appendFile, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
+import { compareStrings } from '@fontsource-utils/formats/content';
+import {
+	hasPackageManifest,
+	PublicationIndexSchema,
+} from '@fontsource-utils/formats/published-packages';
+import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import { json } from '@fontsource-utils/packager';
 import {
 	forEachConcurrent,
 	readJson,
 	stage,
 } from '@fontsource-utils/packager/storage';
-import { compareStrings } from '@fontsource-utils/registry/content';
 import { readPublishedOutput } from '@fontsource-utils/registry/published';
-import {
-	hasPackageManifest,
-	PublishedPackagesSchema,
-} from '@fontsource-utils/registry/published-packages';
-import { IdSchema, Sha256Schema } from '@fontsource-utils/registry/views';
 import { safeErrorType } from '@fontsource-utils/telemetry';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
@@ -197,7 +197,7 @@ async function confirmTree(
 	);
 	await writeFile(
 		join(out, 'metadata/published.json'),
-		json(PublishedPackagesSchema.parse(Object.fromEntries(sorted))),
+		json(PublicationIndexSchema.parse(Object.fromEntries(sorted))),
 	);
 	const partial = verified.length !== total;
 	logger[partial ? 'warn' : 'info']('Package replacement summary', {

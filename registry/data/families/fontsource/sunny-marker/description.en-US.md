@@ -1,0 +1,1 @@
+Sunny Marker lets the same hand write a small label or a broad heading. Separate controls for width, weight, slant and optical size change the shape of the marker strokes without ironing out their irregularities.

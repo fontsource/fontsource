@@ -1,0 +1,1 @@
+Quixotic Seven asks how much writing can fit on a seven-segment display. Brad Neil assembled not just Latin letters and digits but the Shavian and Quikscript alphabets from the same small set of strokes.

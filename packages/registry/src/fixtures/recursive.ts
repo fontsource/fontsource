@@ -1,6 +1,6 @@
 import { loadVariableFontFixture } from '@fontsource-utils/font-fixtures';
+import { sha256 as digest } from '@fontsource-utils/formats/content';
 
-import { sha256 as digest } from '../content.ts';
 import { packageMetadata } from './publication.ts';
 
 // One real variable source, a static instance and a variable bundle over the same digits.

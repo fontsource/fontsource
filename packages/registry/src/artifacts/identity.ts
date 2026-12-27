@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { sha256 } from '@fontsource-utils/formats/content';
 import { build } from 'esbuild';
 
 import type { planFamily } from '../build/family.ts';
 import type { BuildInputs } from '../build/inputs.ts';
-import { sha256 } from '../content.ts';
 import { repositoryRoot } from '../data.ts';
 
 // Fingerprint the reachable implementation, not unrelated inspection exports
@@ -56,27 +56,20 @@ export async function processorIdentities() {
 		// Keep schema serializers, but don't bundle every catalog validator
 		// reachable from the prepared manifest (e.g. taxonomy validation).
 		...[
-			'build/prepared-output.ts',
-			'build/v5-imports.ts',
-			'formats/prepared-artifacts.ts',
-			'formats/package-output.ts',
-			'formats/package-metadata.ts',
-			'content.ts',
-		].map(async (path) =>
-			sha256(await readFile(join(import.meta.dirname, '..', path))),
-		),
+			import.meta.resolve('../build/prepared-output.ts'),
+			import.meta.resolve('../build/v5-imports.ts'),
+			import.meta.resolve('@fontsource-utils/formats/prepared-artifacts'),
+			import.meta.resolve('@fontsource-utils/formats/package-output'),
+			import.meta.resolve('@fontsource-utils/formats/package-metadata'),
+			import.meta.resolve('@fontsource-utils/formats/content'),
+		].map(async (path) => sha256(await readFile(new URL(path)))),
 	]);
 	const compiler = sha256(
 		JSON.stringify([process.versions.node, dependencies, binary]),
 	);
-	return {
-		compiler,
-		processor: sha256(JSON.stringify([compiler, output, ...serializers])),
-	};
+	const processor = sha256(JSON.stringify([compiler, output, ...serializers]));
+	return { compiler, processor };
 }
-
-export const processorIdentity = async () =>
-	(await processorIdentities()).processor;
 
 // Include the ordered selections and targets, not catalog metadata or the
 // display family (the explicit id, not that label, determines filenames).
@@ -87,7 +80,9 @@ export function compilationIdentity(
 	return sha256(JSON.stringify({ compiler, plan }));
 }
 
-export const artifactIdentity = (
+export function artifactIdentity(
 	processor: string,
 	{ families: [family], subsets }: Pick<BuildInputs, 'families' | 'subsets'>,
-) => sha256(JSON.stringify({ processor, family, subsets }));
+) {
+	return sha256(JSON.stringify({ processor, family, subsets }));
+}

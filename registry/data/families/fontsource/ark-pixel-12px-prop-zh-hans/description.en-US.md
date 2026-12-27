@@ -1,0 +1,1 @@
+Ark Pixel 12px Prop draws simplified Chinese glyphs and punctuation on a twelve-pixel grid. Proportional Latin letters give short names and abbreviations more room than the six-pixel cells of the monospaced cut.

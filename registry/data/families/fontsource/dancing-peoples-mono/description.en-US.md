@@ -1,0 +1,1 @@
+Dancing Peoples Mono lets the letters stretch and squat without pushing their neighbors aside. Each Latin character stays within a half-width cell and each Hangul syllable within a full one, keeping a table or a line of code in place.

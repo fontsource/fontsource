@@ -12,7 +12,7 @@ fontsource build --from dist --offline --out rebuilt
 ## Build packages
 
 Pass family IDs to download verified CSS and WOFF2 files from the registry.
-Use `--all` for the eligible catalog (excluding UnifontEX). This pins catalog
+Use `--all` for the entire catalog. This pins catalog
 membership, not a single build of every family. Static and variable packages
 for each family come from the same artifact.
 

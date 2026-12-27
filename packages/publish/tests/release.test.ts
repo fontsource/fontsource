@@ -11,8 +11,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import timers from 'node:timers/promises';
 
+import { sha256 } from '@fontsource-utils/formats/content';
 import { readJson } from '@fontsource-utils/packager/storage';
-import { sha256 } from '@fontsource-utils/registry/content';
+import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
 import {
 	mockPreparedRegistry,
 	recursiveFixture,
@@ -82,6 +83,10 @@ it('requires a stable, complete index and matching stamps for each v6 scope befo
 	const run = () => prepareRelease(repository, out);
 	const index = join(repository, 'metadata/published.json');
 	await expect(run()).rejects.toThrow('published.json');
+	await writeJson(index, { abel: { variable: '5.2.1' } });
+	await expect(run()).rejects.toThrow(
+		'Variable packages require a v6 or newer manifest',
+	);
 	for (const invalid of [
 		{},
 		{ abel: { static: '6.0.0-rc.1' } },
@@ -159,7 +164,11 @@ async function dryRun() {
 	const { source, snapshot } = recursiveFixture();
 	snapshot.families[0].provider = 'google';
 	const prepared = await mockPreparedRegistry(root, source, snapshot);
-	const release = await prepareRelease(repository, out, snapshot.revision);
+	const release = await prepareRelease(
+		repository,
+		out,
+		await loadArtifactCatalog('https://api.fontsource.org'),
+	);
 	expect(upload).not.toHaveBeenCalled();
 	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs', 'views']);
 
@@ -222,28 +231,58 @@ it('reconciles occupied versions and skips confirmed or excluded scopes', {
 	await writeJson(join(repository, 'metadata/published.json'), {
 		recursive: { static: first.version },
 	});
+	await writeJson(
+		join(repository, 'metadata/artifacts/static/recursive.json'),
+		{ artifact: first.artifact },
+	);
 	expect((await retry('unchanged')).changed).toEqual([]);
+
+	// A catalog-only edit changes the artifact, but not the published package.
+	const { source, snapshot } = recursiveFixture();
+	const [family] = snapshot.families;
+	family.provider = 'google';
+	family.status = 'deprecated';
+	const [rebuilt] = await mockPreparedRegistry(root, source, snapshot);
+	expect(rebuilt.artifact).not.toBe(first.artifact);
+	const same = await retry('rebuilt');
+	expect(same.changed).toEqual([]);
+	expect(same.scopes).toContainEqual(
+		expect.objectContaining({
+			status: 'unchanged',
+			artifact: first.artifact,
+			hash: first.hash,
+		}),
+	);
+
+	family.sourceModified = '2026-02-01';
+	const [updated] = await mockPreparedRegistry(root, source, snapshot);
+	const next = await retry('updated');
+	expect(next.changed).toMatchObject([
+		{ version: '6.0.1', artifact: updated.artifact },
+	]);
 });
 
-it('rejects superseded registry and checkout pins before publication', async () => {
+it('skips a newer live registry but rejects mismatched seals and checkout pins', async () => {
 	const { registry: origin } = await dryRun();
 	const revision = origin?.registryRevision ?? '';
-	await checkReleaseBaseline(repository, out, revision);
+	expect(await checkReleaseBaseline(repository, out, revision)).toEqual({
+		status: 'current',
+	});
 	await expect(
 		checkReleaseBaseline(repository, out, 'b'.repeat(40)),
-	).rejects.toThrow('Registry revision changed');
+	).rejects.toThrow('dispatched registry revision');
+	vi.stubGlobal('fetch', async () =>
+		Response.json({ revision: 'b'.repeat(40) }),
+	);
+	expect(await checkReleaseBaseline(repository, out, revision)).toMatchObject({
+		status: 'superseded',
+	});
 	await writeJson(join(repository, 'font-publish.json'), {
 		packages: ['fonts/google'],
 		exclude: ['@fontsource/recursive'],
 	});
 	await expect(checkReleaseBaseline(repository, out, revision)).rejects.toThrow(
 		'Package baseline changed',
-	);
-	vi.stubGlobal('fetch', async () =>
-		Response.json({ revision: 'b'.repeat(40) }),
-	);
-	await expect(checkReleaseBaseline(repository, out, revision)).rejects.toThrow(
-		'Registry revision changed',
 	);
 	expect(upload).not.toHaveBeenCalled();
 });
@@ -264,10 +303,6 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 }, async () => {
 	const { send, prepared, changed } = await dryRun();
 	const stale = join(root, 'stale');
-	await expect(
-		prepareRelease(repository, stale, 'b'.repeat(40)),
-	).rejects.toThrow('Expected registry revision');
-	await expect(readdir(stale)).rejects.toMatchObject({ code: 'ENOENT' });
 	prepared[0].profile = 'stale';
 	await expect(prepareRelease(repository, stale)).rejects.toThrow(
 		'does not match the registry snapshot',

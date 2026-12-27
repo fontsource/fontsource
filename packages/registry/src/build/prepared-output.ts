@@ -1,20 +1,20 @@
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { renderCSSAssets } from '@fontsource-utils/core/css';
 
-import { compareStrings, sha256 } from '../content.ts';
+import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 import {
 	describePackage,
 	type PackageMetadata,
-} from '../formats/package-metadata.ts';
+} from '@fontsource-utils/formats/package-metadata';
 import {
 	type PackageOutputManifest,
 	packageOutput,
-} from '../formats/package-output.ts';
+} from '@fontsource-utils/formats/package-output';
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
 	preparedArtifactUrl,
-} from '../formats/prepared-artifacts.ts';
+} from '@fontsource-utils/formats/prepared-artifacts';
 import type { BuildInputs } from './inputs.ts';
 import { withLegacyImports } from './v5-imports.ts';
 

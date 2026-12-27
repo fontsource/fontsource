@@ -1,5 +1,5 @@
-import type { SourceFontMetadata } from '@fontsource-utils/registry/legacy-catalog';
-import type { RegistryFamilyDetail } from '@fontsource-utils/registry/views';
+import type { SourceFontMetadata } from '@fontsource-utils/formats/catalog';
+import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
 
 export type OpenGraphMetadata = Pick<
 	SourceFontMetadata,

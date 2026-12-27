@@ -1,0 +1,1 @@
+ChangBanDianSong 12 (长坂点宋) fits a bold Song face into twelve pixels. Starting from the Dogenzaka bitmap alphabet, yzdnn added simplified Chinese and a selection of traditional forms for small game screens and signs.

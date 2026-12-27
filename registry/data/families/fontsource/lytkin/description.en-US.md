@@ -1,0 +1,1 @@
+Lytkin brings several generations of Komi writing into one sans serif. It pairs Old Permic characters with the Cyrillic and Latin letters used in later orthographies, so texts from different periods can share a line.

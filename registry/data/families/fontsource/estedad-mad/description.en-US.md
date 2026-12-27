@@ -1,0 +1,1 @@
+Estedad Mad (استعداد مَد) takes the Persian forms of Estedad into heavier territory. Thick strokes turn short titles into dark bands of lettering, with the dots and open spaces carrying much of the detail.

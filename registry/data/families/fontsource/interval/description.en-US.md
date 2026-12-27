@@ -1,0 +1,1 @@
+Interval packs its geometric capitals into less space than Nicholas Corin’s companion design, Aperture. Three separate bars form the E, the top bar of the F floats above the stem, and the R has a gap at the top of its stem.

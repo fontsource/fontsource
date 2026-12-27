@@ -1,0 +1,1 @@
+Jelly Pixel’s Japanese edition pairs rounded kana with Latin letters half their width. The ellipsis occupies a full twelve-pixel cell alongside the kana. With fewer than 400 Han characters, this cut suits short, kana-heavy labels.

@@ -1,0 +1,1 @@
+Ans Mono takes its five-by-seven grid from the TI-84 Plus calculator. Letters like g and y tuck their tails inside the grid. At larger optical sizes the gaps between the dots open up, revealing the individual cells of the display.

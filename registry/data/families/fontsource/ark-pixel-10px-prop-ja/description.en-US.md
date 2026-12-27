@@ -1,0 +1,1 @@
+The proportional Japanese edition of Ark Pixel 10px gives Latin words a more natural rhythm beside kana. The narrow grid favors short messages with a small kanji vocabulary over long passages of Japanese text.

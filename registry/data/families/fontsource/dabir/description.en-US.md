@@ -1,0 +1,1 @@
+Dabir began as a Latin italic to accompany Persian calligraphy. The letters lean even at the most upright setting, and an optical size axis adjusts the contrast and space between them for everything from text to large titles.

@@ -1,0 +1,1 @@
+Hada Round keeps the proportions of Hada Sans but rounds the corners and stroke endings. The designers joined overlapping strokes before softening their edges, avoiding small notches where two strokes meet.

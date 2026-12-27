@@ -3,19 +3,25 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { logger } from '@fontsource-utils/telemetry/logger';
-
-import { listFamilyKeys, registryData } from './data.ts';
 import {
 	familyOverridesSchema,
 	languageCatalogSchema,
 	replacementRegistrySchema,
 	upstreamsSchema,
-} from './families/schema.ts';
+} from '@fontsource-utils/formats/family';
+import {
+	assertGitPathClean,
+	changedPaths,
+	getGitRevision,
+	openGitSnapshot,
+} from '@fontsource-utils/git';
+import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
+import { planOwnership } from '@fontsource-utils/providers/lifecycle';
+import { logger } from '@fontsource-utils/telemetry/logger';
+
+import { listFamilyKeys, readOwnership, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { applyFamilyOverrides, applyReplacements } from './generate.ts';
-import { assertGitPathClean, getGitRevision, openGitSnapshot } from './git.ts';
-import { createLanguageMatcher } from './languages.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { readJson, writeJson } from './shared.ts';
 
@@ -33,13 +39,13 @@ export async function checkFontFiles(
 	// Compare both ends of renames so the previous family can be deprecated.
 	const changed = new Set<string>();
 	if (write) {
-		const range = `${upstreams.fontFiles.revision}..${revision}`;
-		const paths = execFileSync(
-			'git',
-			['diff', '--name-only', '--no-renames', '-z', range, '--', 'sources/'],
-			{ cwd: repository, encoding: 'utf8' },
+		const paths = changedPaths(
+			repository,
+			upstreams.fontFiles.revision,
+			revision,
+			['sources/'],
 		);
-		for (const path of paths.split('\0')) {
+		for (const path of paths) {
 			const directory = path.match(/^(sources\/[^/]+)\//)?.[1];
 			if (directory) {
 				changed.add(directory);
@@ -88,15 +94,16 @@ export async function checkFontFiles(
 			await readJson(join(root, 'family-overrides.json')),
 		);
 
-		const familyKeys = await listFamilyKeys(root);
-		const previousFamilyIds = familyKeys
-			.filter((family) => family.startsWith('fontsource/'))
-			.map((family) => family.slice('fontsource/'.length))
-			// Include deletions, but never deprecate an unselected family.
-			.filter((id) => !write || changed.has(`sources/${id}`));
-		const googleFamilyIds = familyKeys
-			.filter((family) => family.startsWith('google/'))
-			.map((family) => family.slice('google/'.length));
+		const plan = planOwnership(await readOwnership(root), {
+			type: 'community',
+			heldMigrations: upstreams.googleFonts.heldMigrations,
+		});
+		// Include deletions but never deprecate an unselected family.
+		const selected = write
+			? new Set(
+					[...plan.community].filter((id) => changed.has(`sources/${id}`)),
+				)
+			: plan.community;
 
 		logger.info('Checking fontsource/font-files', {
 			operation: 'registry.check',
@@ -105,9 +112,9 @@ export async function checkFontFiles(
 		const familyIds = await generateFontFiles(
 			snapshot,
 			root,
-			previousFamilyIds,
+			selected,
 			createLanguageMatcher(languages),
-			googleFamilyIds,
+			plan.reserved,
 			(message) => {
 				throw new Error(message);
 			},

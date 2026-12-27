@@ -1,0 +1,1 @@
+Adire takes its name from àdìrẹ, the Yoruba indigo-dyed cloth. It shares Irawo’s square dots and single-storey a and g, but pairs thick downstrokes with hairline crossbars. Its italic leans 11 degrees.

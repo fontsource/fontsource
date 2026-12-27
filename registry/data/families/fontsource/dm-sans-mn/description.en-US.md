@@ -1,0 +1,1 @@
+L’Atelier Gege extended DM Sans for Mongolian, building Cyrillic letters from the stems and curves of the Latin alphabet. The family includes Ө and Ү alongside the tugrik sign ₮. The Cyrillic italics slant the upright forms.

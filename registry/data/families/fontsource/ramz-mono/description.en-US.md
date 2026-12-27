@@ -1,0 +1,1 @@
+Ramz Mono combines the programming ligatures of Fira Code with Arabic forms from Cascadia Code. Mohamed Elshiekh stretched the lam-alef ligature across two cells, so typing لا keeps the cursor in the same column as the two underlying letters.

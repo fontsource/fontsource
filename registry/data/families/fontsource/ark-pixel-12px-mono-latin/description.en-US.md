@@ -1,0 +1,1 @@
+TakWolf designed Ark Pixel’s monospaced letters to stay inside their cells. This Latin cut gives each printable ASCII character six pixels of width at twelve pixels high, so text can line up with a tile map.

@@ -2,6 +2,7 @@ node_modules
 
 /.react-router
 /.source
+/docs/api/reference/
 /.wrangler
 /.cache
 /build

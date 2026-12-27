@@ -1,0 +1,1 @@
+Tangba 12 takes its stepped serifs from the bitmap version of Batang. Alongside all modern Hangul syllables, Monad ABXY’s twelve-pixel cut includes thousands of Hanja for Korean text that mixes the two scripts.

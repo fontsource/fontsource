@@ -1,0 +1,1 @@
+Sahl Naskh gives vowel marks more space above and below the Arabic letters of Droid Arabic Naskh. Khaled Hosny also redrew small Quranic annotations so the zero and sukun remain distinct at reading sizes.

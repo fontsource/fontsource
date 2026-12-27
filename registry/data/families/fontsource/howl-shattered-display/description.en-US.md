@@ -1,0 +1,1 @@
+Howl Shattered Display cuts cracks into the heavy strokes of Unbounded Sans. The broad shapes leave enough ink on either side of each fracture to keep even a densely drawn Chinese character recognizable.

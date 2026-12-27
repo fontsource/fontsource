@@ -41,6 +41,7 @@ jobs:
           sparse-checkout: |
             /font-publish.json
             /metadata/published.json
+            /metadata/artifacts/
             /fonts/*/*/package.json
             /fonts/*/*/*/package.json
 

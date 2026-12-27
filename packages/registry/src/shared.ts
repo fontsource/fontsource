@@ -1,9 +1,9 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
-import { compareStrings } from './content.ts';
+import { compareStrings } from '@fontsource-utils/formats/content';
 
-export { compareStrings, sha256 } from './content.ts';
+export { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 
 const sortJsonKeys = (value: unknown): unknown => {
 	if (Array.isArray(value)) {
@@ -44,9 +44,6 @@ export const writeJson = async (
 	await mkdir(dirname(path), { recursive: true });
 	await writeFile(path, canonicalJson(value));
 };
-
-export const normalizeText = (value: string): string =>
-	`${value.replaceAll('\r\n', '\n').trimEnd()}\n`;
 
 export const pathExists = async (path: string): Promise<boolean> => {
 	try {

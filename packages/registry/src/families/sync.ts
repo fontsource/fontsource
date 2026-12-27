@@ -1,34 +1,34 @@
+import { copyFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { pathExists, readJson, writeJson } from '../shared.ts';
+import { withFontContext } from '@fontsource-utils/core';
+import { compareStrings } from '@fontsource-utils/formats/content';
 import {
-	DistributionSourceError,
-	resolveDistributionSources,
-} from './distribution.ts';
-import {
-	type Family,
 	type FamilyDistribution,
 	type FamilyProvider,
 	familyDistributionSchema,
 	familySchema,
-} from './schema.ts';
-import { sourceVariants } from './variants.ts';
+} from '@fontsource-utils/formats/family';
+import type {
+	FamilyCandidate,
+	FamilyInput,
+} from '@fontsource-utils/providers/candidate';
+import {
+	DistributionSourceError,
+	resolveDistributionSources,
+} from '@fontsource-utils/providers/distribution';
+import { isGoogleSource } from '@fontsource-utils/providers/lifecycle';
+import { sourceVariants } from '@fontsource-utils/providers/variants';
+import { logger } from '@fontsource-utils/telemetry/logger';
 
-type Characters = FamilyDistribution['characters'];
+import { pathExists, readJson, writeJson } from '../shared.ts';
 
 // The provider owns the current variants. Keep character policy separate: a
 // custom family can have a curated repertoire, Google declares its own.
-export async function syncDistribution(
+async function syncDistribution(
 	directory: string,
-	id: string,
-	family: Family,
-	{
-		selectCharacters,
-		onHold,
-	}: {
-		selectCharacters?: (previous: Characters) => Characters;
-		onHold?: (message: string) => void;
-	} = {},
+	{ id, family, selectCharacters }: FamilyCandidate,
+	onHold?: (message: string) => void,
 ): Promise<FamilyDistribution | undefined> {
 	const path = join(directory, 'distribution.json');
 	const existing = await pathExists(join(directory, 'family.json'));
@@ -63,7 +63,6 @@ export async function syncDistribution(
 		if (onHold) {
 			onHold(message);
 		} else {
-			const { logger } = await import('@fontsource-utils/telemetry/logger');
 			logger.warn('Retaining previous distribution', {
 				operation: 'registry.sync',
 				fontId: id,
@@ -74,28 +73,99 @@ export async function syncDistribution(
 	}
 }
 
-export async function writeFamilyRecord(
-	output: string,
-	family: Family,
-	distribution: FamilyDistribution,
-) {
+export async function acceptFamily(
+	root: string,
+	provider: FamilyProvider,
+	candidate: FamilyCandidate,
+	{
+		previous,
+		onHold,
+	}: { previous?: string; onHold?: (message: string) => void } = {},
+): Promise<boolean> {
+	const { id, family, license, icons, description, article } = candidate;
+	const output = join(root, 'families', provider, id);
+	const baseline = previous ?? output;
+	const fallbackLicense = join(baseline, 'license.txt');
+	if (license === undefined) {
+		if (provider !== 'google' || !(await pathExists(fallbackLicense))) {
+			throw new Error(
+				`${id} has no license file in google/fonts or reviewed registry fallback`,
+			);
+		}
+		const prior = familySchema.parse(
+			await readJson(join(baseline, 'family.json')),
+		);
+		if (!isGoogleSource(prior)) {
+			throw new Error(`${id}: no reviewed Google license fallback`);
+		}
+		if (prior.license.id !== family.license.id) {
+			throw new Error(
+				`${id} license changed from ${prior.license.id} to ${family.license.id}; review its fallback`,
+			);
+		}
+	}
+	const distribution = await syncDistribution(baseline, candidate, onHold);
+	if (!distribution) {
+		return false;
+	}
 	await writeJson(join(output, 'distribution.json'), distribution);
 	await writeJson(join(output, 'family.json'), family);
+	if (license !== undefined) {
+		await writeFile(join(output, 'license.txt'), license);
+	} else if (previous) {
+		await copyFile(fallbackLicense, join(output, 'license.txt'));
+	}
+	if (icons) {
+		await writeJson(join(output, 'icons.json'), icons);
+	} else {
+		await rm(join(output, 'icons.json'), { force: true });
+	}
+	for (const [filename, text] of [
+		['description.en-US.md', description],
+		['article.en-US.md', article],
+	] as const) {
+		const path = join(output, filename);
+		if (text === undefined) {
+			await rm(path, { force: true });
+		} else {
+			await writeFile(path, text);
+		}
+	}
+	return true;
+}
+
+// Unlike Google Fonts, absent community and icon families stay with their provider.
+export async function syncFamilies(
+	root: string,
+	provider: 'fontsource' | 'google-icons',
+	previous: ReadonlySet<string>,
+	families: readonly FamilyInput[],
+	onHold?: (message: string) => void,
+) {
+	const current = new Set<string>();
+	await withFontContext(async (ctx) => {
+		for (const family of families) {
+			await acceptFamily(root, provider, await family.inspect(ctx), { onHold });
+			current.add(family.id);
+		}
+	});
+	await deprecateFamilies(root, provider, previous.difference(current));
+	return [...previous.union(current)].sort(compareStrings);
 }
 
 // Keep historical records addressable when a provider withdraws a family.
-export async function deprecateMissing(
+async function deprecateFamilies(
 	root: string,
 	provider: FamilyProvider,
-	previous: readonly string[],
-	current: Pick<ReadonlySet<string>, 'has'>,
+	ids: Iterable<string>,
 ) {
-	for (const id of previous) {
-		if (current.has(id)) {
-			continue;
-		}
+	for (const id of ids) {
 		const path = join(root, 'families', provider, id, 'family.json');
 		const family = familySchema.parse(await readJson(path));
+		// A pinned Google snapshot is not a withdrawn community submission.
+		if (provider === 'fontsource' && isGoogleSource(family)) {
+			continue;
+		}
 		if (family.status !== 'deprecated') {
 			await writeJson(path, { ...family, status: 'deprecated' });
 		}

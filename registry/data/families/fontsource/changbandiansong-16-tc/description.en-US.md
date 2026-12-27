@@ -1,0 +1,1 @@
+ChangBanDianSong 16 TC gives traditional Chinese text the bold, stepped look of a vintage game title. Its 16-pixel grid keeps the thin horizontal lines of Song lettering distinct from the heavier verticals.

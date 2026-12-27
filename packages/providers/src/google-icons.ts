@@ -1,0 +1,228 @@
+import { dirname, extname } from 'node:path';
+
+import type { FontContext } from '@fontsource-utils/core';
+import { sha256 } from '@fontsource-utils/formats/content';
+import {
+	type FamilySource,
+	familyIconsSchema,
+	familySchema,
+} from '@fontsource-utils/formats/family';
+
+import {
+	type FamilyCandidate,
+	type FamilyInput,
+	type GitSnapshot,
+	normalizeText,
+} from './candidate.ts';
+import { parseIcons } from './icons.ts';
+import { inspectSource } from './source.ts';
+
+const REPOSITORY = 'google/material-design-icons';
+const PROJECT_URL = `https://github.com/${REPOSITORY}`;
+const LICENSE = {
+	id: 'Apache-2.0',
+	url: 'https://www.apache.org/licenses/LICENSE-2.0',
+} as const;
+const TAGS = ['special-use/icons'] as const;
+const CATEGORIES_PATH = 'update/current_versions.json';
+
+interface FamilyDefinition {
+	id: string;
+	family: string;
+	fontPath: string;
+	set: 'icons' | 'symbols';
+}
+
+const FAMILIES: readonly FamilyDefinition[] = [
+	{
+		id: 'material-icons',
+		family: 'Material Icons',
+		fontPath: 'font/MaterialIcons-Regular.ttf',
+		set: 'icons',
+	},
+	{
+		id: 'material-icons-outlined',
+		family: 'Material Icons Outlined',
+		fontPath: 'font/MaterialIconsOutlined-Regular.otf',
+		set: 'icons',
+	},
+	{
+		id: 'material-icons-round',
+		family: 'Material Icons Round',
+		fontPath: 'font/MaterialIconsRound-Regular.otf',
+		set: 'icons',
+	},
+	{
+		id: 'material-icons-sharp',
+		family: 'Material Icons Sharp',
+		fontPath: 'font/MaterialIconsSharp-Regular.otf',
+		set: 'icons',
+	},
+	{
+		id: 'material-icons-two-tone',
+		family: 'Material Icons Two Tone',
+		fontPath: 'font/MaterialIconsTwoTone-Regular.otf',
+		set: 'icons',
+	},
+	{
+		id: 'material-symbols-outlined',
+		family: 'Material Symbols Outlined',
+		fontPath: 'variablefont/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].ttf',
+		set: 'symbols',
+	},
+	{
+		id: 'material-symbols-rounded',
+		family: 'Material Symbols Rounded',
+		fontPath: 'variablefont/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf',
+		set: 'symbols',
+	},
+	{
+		id: 'material-symbols-sharp',
+		family: 'Material Symbols Sharp',
+		fontPath: 'variablefont/MaterialSymbolsSharp[FILL,GRAD,opsz,wght].ttf',
+		set: 'symbols',
+	},
+];
+
+const codepointsPath = (fontPath: string): string =>
+	`${fontPath.slice(0, -extname(fontPath).length)}.codepoints`;
+
+const readIconCategories = (snapshot: GitSnapshot) => {
+	const contents = snapshot.read(CATEGORIES_PATH);
+	const value: unknown = JSON.parse(contents.toString('utf8'));
+	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		throw new Error(`${CATEGORIES_PATH} is not an object`);
+	}
+
+	const categories = new Map<string, string[]>();
+	for (const key of Object.keys(value)) {
+		const [category, name, ...rest] = key.split('::');
+		if (!category || !name || rest.length > 0) {
+			throw new Error(`${CATEGORIES_PATH} has an invalid key: ${key}`);
+		}
+		const current = categories.get(name) ?? [];
+		current.push(category);
+		categories.set(name, current);
+	}
+
+	const changed = snapshot.lastChanged(CATEGORIES_PATH);
+	return {
+		categories,
+		source: {
+			revision: changed.revision,
+			path: CATEGORIES_PATH,
+			sha256: sha256(contents),
+		},
+	};
+};
+
+const readIcons = (
+	snapshot: GitSnapshot,
+	path: string,
+	source: FamilySource,
+) => {
+	const categoryCatalog = readIconCategories(snapshot);
+	const contents = snapshot.read(path);
+	const changed = snapshot.lastChanged(path);
+	return {
+		manifest: familyIconsSchema.parse({
+			...parseIcons(
+				path,
+				contents.toString('utf8'),
+				[source],
+				categoryCatalog.categories,
+			),
+			categoriesSource: categoryCatalog.source,
+			source: {
+				revision: changed.revision,
+				path,
+				sha256: sha256(contents),
+			},
+		}),
+		modified: changed.date,
+	};
+};
+
+const description = ({ family, set }: FamilyDefinition): string =>
+	set === 'symbols'
+		? `${family} is part of Google's current Material Symbols collection. It is a variable icon font with fill, weight, grade, and optical size axes.`
+		: `${family} is part of Google's classic Material Icons collection. It is a static icon font at Regular weight; Google recommends Material Symbols for current icons.`;
+
+const readIconFamily = async (
+	snapshot: GitSnapshot,
+	ctx: FontContext,
+	definition: FamilyDefinition,
+): Promise<FamilyCandidate> => {
+	const source = await inspectSource(
+		ctx,
+		definition.fontPath,
+		snapshot.read(definition.fontPath),
+		{ weight: 400, style: 'normal' },
+	);
+	const { manifest: icons, modified: iconsModified } = readIcons(
+		snapshot,
+		codepointsPath(definition.fontPath),
+		source,
+	);
+	const changed = snapshot.lastChanged(definition.fontPath);
+	const family = familySchema.parse({
+		family: definition.family,
+		status: 'active',
+		provenance: {
+			type: 'github',
+			repository: REPOSITORY,
+			revision: changed.revision,
+			directory: dirname(definition.fontPath),
+		},
+		classifications: ['symbols'],
+		tags: TAGS,
+		languages: [],
+		// biome-ignore lint/complexity/useMathMinMax: ISO dates compare lexically; Math.max would coerce these strings to NaN.
+		sourceModified: changed.date > iconsModified ? changed.date : iconsModified,
+		license: LICENSE,
+		project: { repository: PROJECT_URL },
+		sources: [source],
+	});
+	return {
+		id: definition.id,
+		family,
+		icons,
+		description: normalizeText(description(definition)),
+		license: normalizeText(snapshot.read('LICENSE').toString('utf8')),
+	};
+};
+const currentFamilies = (
+	snapshot: GitSnapshot,
+): readonly FamilyDefinition[] => {
+	const paths = new Set(snapshot.paths);
+	const declaredPaths = new Set(
+		FAMILIES.flatMap((family) => [
+			family.fontPath,
+			codepointsPath(family.fontPath),
+		]),
+	);
+	const unknown = snapshot.paths.filter(
+		(path) =>
+			/^(?:font|variablefont)\/.+\.(?:codepoints|otf|ttf)$/.test(path) &&
+			!declaredPaths.has(path),
+	);
+	if (unknown.length > 0) {
+		throw new Error(`Unknown Google icon sources: ${unknown.join(', ')}`);
+	}
+
+	return FAMILIES.filter((family) => {
+		const hasFont = paths.has(family.fontPath);
+		const hasCodepoints = paths.has(codepointsPath(family.fontPath));
+		if (hasFont !== hasCodepoints) {
+			throw new Error(`${family.id} has an incomplete source pair`);
+		}
+		return hasFont;
+	});
+};
+
+export function readGoogleIcons(snapshot: GitSnapshot): FamilyInput[] {
+	return currentFamilies(snapshot).map((definition) => ({
+		id: definition.id,
+		inspect: (ctx) => readIconFamily(snapshot, ctx, definition),
+	}));
+}

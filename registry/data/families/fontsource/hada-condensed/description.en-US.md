@@ -1,0 +1,1 @@
+Hada Condensed fits Korean text into tight spaces such as timetable columns and small badges. The letters become narrower without thinning the vertical strokes, so a long destination name keeps its weight.

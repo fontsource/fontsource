@@ -1,0 +1,26 @@
+{
+	"characters": {
+		"defaultSubset": "latin",
+		"includeExtra": true,
+		"subsets": [
+			{
+				"definition": "arabic",
+				"id": "arabic"
+			},
+			{
+				"definition": "latin",
+				"id": "latin"
+			}
+		]
+	},
+	"static": [
+		{
+			"style": "normal",
+			"weight": 400
+		},
+		{
+			"style": "normal",
+			"weight": 700
+		}
+	]
+}

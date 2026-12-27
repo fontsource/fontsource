@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { withFontContext } from '@fontsource-utils/core';
+import { assertGitPathClean, getGitRevision } from '@fontsource-utils/git';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
 import {
@@ -12,7 +13,6 @@ import {
 } from './catalog/plan.ts';
 import { forEachConcurrent } from './concurrency.ts';
 import { registryData, repositoryRoot } from './data.ts';
-import { assertGitPathClean, getGitRevision } from './git.ts';
 import {
 	putCurrentObject,
 	putObject,

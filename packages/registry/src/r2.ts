@@ -7,13 +7,13 @@ import {
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
 import { convertFont, type FontContext } from '@fontsource-utils/core';
-
-import { archiveManifestSchema } from './families/schema.ts';
+import { archiveManifestSchema } from '@fontsource-utils/formats/family';
 import {
 	CurrentSnapshotSchema,
 	PreparedCatalogSchema,
-} from './formats/registry.ts';
-import { REGISTRY_PREVIEW_VERSION } from './formats/views.ts';
+} from '@fontsource-utils/formats/registry';
+import { REGISTRY_PREVIEW_VERSION } from '@fontsource-utils/formats/views';
+
 import { sha256 } from './shared.ts';
 
 const BUCKET = 'fontsource-registry';

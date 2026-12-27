@@ -1,0 +1,1 @@
+ElamParithi Arul scanned samples of his printed handwriting and traced each stroke with a round pen of even width. In Parithi Earth, repeated letters such as the o in “moon” and the t in “letter” switch between different handwritten forms.

@@ -1,0 +1,1 @@
+The numbers on Tokyo’s subway gave Fervojo its starting point. The geometric shapes of those digits carry through to the alphabet, turning a design for a quick glance at a sign into a face for continuous text.

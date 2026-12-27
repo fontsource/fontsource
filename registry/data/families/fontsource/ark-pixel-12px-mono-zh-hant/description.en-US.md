@@ -1,0 +1,1 @@
+Ark Pixel 12px Mono uses traditional Chinese forms for shared characters and a fixed step for Latin text. At its native size, each full-width cell has twelve rows to distinguish the strokes of a dense character.

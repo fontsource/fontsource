@@ -1,9 +1,9 @@
-import { contentJson, OpenAPIRoute } from 'chanfana';
+import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
 import type { AppEnv } from '../env.ts';
-import { ErrorResponseSchema, IdParamSchema } from '../schemas/common.ts';
+import { errorExample, IdParamSchema } from '../schemas/common.ts';
 
 type AppContext = Context<AppEnv>;
 
@@ -11,9 +11,9 @@ export class GetFontOpenGraphRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Open Graph'],
 		operationId: 'getFontOpenGraphImage',
-		summary: 'Render a font Open Graph image',
+		summary: 'Get an Open Graph Image',
 		description:
-			'Renders a 1200×630 PNG social card from the current font metadata and a published font face.',
+			'Returns a 1200 × 630 PNG image for sharing a font family page.',
 		request: {
 			params: IdParamSchema,
 		},
@@ -31,7 +31,7 @@ export class GetFontOpenGraphRoute extends OpenAPIRoute {
 			},
 			'404': {
 				description: 'Font not found',
-				...contentJson(ErrorResponseSchema),
+				...errorExample(404, 'Not Found. Font "missing" does not exist.'),
 			},
 		},
 	};

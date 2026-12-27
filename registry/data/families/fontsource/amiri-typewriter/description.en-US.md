@@ -1,0 +1,1 @@
+Khaled Hosny looked to mechanical Arabic typewriters for this companion to Amiri. Many letters share forms across joining positions. Wide letters can extend beyond the fixed advance of a key, just as they did in typewritten Arabic.

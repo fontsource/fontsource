@@ -1,0 +1,1 @@
+Oraksil builds Korean letters out of dots like the lights on an arcade machine. The dots almost touch at the top of each syllable and shrink toward the bottom, where the solid strokes dissolve into points.
