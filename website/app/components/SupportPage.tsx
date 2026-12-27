@@ -1,8 +1,57 @@
 import { Button } from '@mantine/core';
 import { IconBrandGithub, IconMail } from '@tabler/icons-react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router';
 
+import { formatCodepoint } from '@/utils/registry';
 import classes from './SupportPage.module.css';
+
+const heart = [
+	'ABC   DEF',
+	'GHIJK LMNOP',
+	'QRSTUVWXYZ&',
+	'abcdefghijk',
+	'lmnopqrst',
+	'uvwxyz0',
+	'12345',
+	'678',
+	'9',
+];
+
+function CharacterHeart() {
+	const name = useId();
+	const [selected, setSelected] = useState('');
+
+	return (
+		<fieldset
+			className={classes.specimen}
+			aria-label="Select a character to see its Unicode value"
+		>
+			{heart.map((row) => (
+				<div key={row}>
+					{Array.from(row, (character) =>
+						character === ' ' ? (
+							' '
+						) : (
+							<label key={character}>
+								<input
+									type="radio"
+									name={name}
+									value={character}
+									onChange={() => setSelected(character)}
+								/>
+								{character}
+							</label>
+						),
+					)}
+				</div>
+			))}
+			<output>
+				{selected && `${selected} · ${formatCodepoint(selected.charCodeAt(0))}`}
+			</output>
+		</fieldset>
+	);
+}
 
 export function SupportPage() {
 	return (
@@ -29,17 +78,7 @@ export function SupportPage() {
 						Choose a one-time or monthly contribution on GitHub.
 					</p>
 				</div>
-				<div className={classes.specimen} aria-hidden="true">
-					<span>ABC&nbsp;&nbsp;&nbsp;DEF</span>
-					<span>GHIJK LMNOP</span>
-					<span>QRSTUVWXYZ&amp;</span>
-					<span>abcdefghijk</span>
-					<span>lmnopqrst</span>
-					<span>uvwxyz0</span>
-					<span>12345</span>
-					<span>678</span>
-					<span>9</span>
-				</div>
+				<CharacterHeart />
 			</header>
 
 			<div className={classes.details}>
