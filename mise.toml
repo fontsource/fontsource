@@ -126,4 +126,4 @@ run = "pnpm --dir packages/registry run refresh-emoji"
 
 [tasks.check-ots]
 description = "Check a directory of fonts with OpenType Sanitizer"
-run = "node packages/sanitizer/check.ts"
+run = "node packages/registry/scripts/check-ots.ts"

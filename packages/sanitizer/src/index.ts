@@ -1,8 +1,70 @@
-import { execFileSync } from 'node:child_process';
-import { lstat, readdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { execFile } from 'node:child_process';
+import {
+	lstat,
+	mkdtempDisposable,
+	readdir,
+	readFile,
+	writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
 
-export async function checkDirectory(input: string) {
+const run = promisify(execFile);
+
+export async function inspectFont(bytes: Uint8Array) {
+	await using dir = await mkdtempDisposable(join(tmpdir(), 'ots-'));
+	const path = join(dir.path, 'font');
+	await writeFile(path, bytes);
+	// Never request sanitized output. A failed process is not a recoverable diagnostic.
+	const { stderr, stdout } = await run('ots-sanitize', [path], {
+		env: { PATH: process.env.PATH },
+		timeout: 60_000,
+		maxBuffer: 8 * 1024 * 1024,
+	});
+	if (stdout.trim() !== 'File sanitized successfully!') {
+		throw new Error(`Unexpected ots-sanitize output: ${stdout}`);
+	}
+	const errors: string[] = [];
+	const warnings: string[] = [];
+	for (const line of stderr.split(/\r?\n/)) {
+		// OTS also prints "ERROR at ... (function)" source locations for warnings.
+		if (!line || line.startsWith('ERROR at ')) {
+			continue;
+		}
+		if (line.startsWith('WARNING: ')) {
+			warnings.push(line);
+		} else {
+			errors.push(line);
+		}
+	}
+	return { errors, warnings };
+}
+
+type AllowErrors = (bytes: Uint8Array, errors: string[]) => boolean;
+
+export async function checkFont(
+	bytes: Uint8Array,
+	label: string,
+	allowErrors?: AllowErrors,
+) {
+	const { errors, warnings } = await inspectFont(bytes).catch((cause) => {
+		throw new Error(`${label}: ots-sanitize failed`, { cause });
+	});
+	if (warnings.length) {
+		console.warn(`${label}: ${[...new Set(warnings)].join('\n')}`);
+	}
+	if (!errors.length) {
+		return;
+	}
+	const message = `${label}: ${errors.join('; ')}`;
+	if (!allowErrors?.(bytes, errors)) {
+		throw new Error(message);
+	}
+	console.warn(`Known OTS errors: ${message}`);
+}
+
+export async function checkDirectory(input: string, allowErrors?: AllowErrors) {
 	// A trailing slash would make lstat follow a directory symlink.
 	const directory = resolve(input);
 	if (!(await lstat(directory)).isDirectory()) {
@@ -27,8 +89,7 @@ export async function checkDirectory(input: string) {
 		}
 
 		console.log(`Checking ${path}`);
-		// OTS treats a second path as an output file, not another input.
-		execFileSync('ots-sanitize', [path], { stdio: 'inherit' });
+		await checkFont(await readFile(path), path, allowErrors);
 		checked++;
 	}
 	if (!checked) {

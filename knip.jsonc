@@ -28,8 +28,6 @@
 			// Package verification and the previous font-files confirmation adapter.
 			"entry": ["src/verify.ts", "src/package-tree.ts"]
 		},
-		// OpenType Sanitizer is installed by mise.
-		"packages/sanitizer": { "ignoreBinaries": ["ots-sanitize"] },
 		"packages/scss": {
 			// Sass resolves these test fixtures from runtime pkg: specifiers.
 			"ignoreDependencies": [

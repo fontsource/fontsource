@@ -705,6 +705,9 @@ importers:
       '@fontsource-utils/registry-client':
         specifier: workspace:*
         version: link:../registry-client
+      '@fontsource-utils/sanitizer':
+        specifier: workspace:*
+        version: link:../sanitizer
       '@fontsource-utils/telemetry':
         specifier: workspace:*
         version: link:../telemetry

@@ -12,10 +12,30 @@ import { join } from 'node:path';
 import { test as it } from 'node:test';
 
 import {
+	loadBrokenStatFixture,
 	loadStaticFontFixture,
 	loadStaticWoff2Fixture,
 } from '@fontsource-utils/font-fixtures';
-import { checkDirectory } from '@fontsource-utils/sanitizer';
+import {
+	checkDirectory,
+	checkFont,
+	inspectFont,
+} from '@fontsource-utils/sanitizer';
+
+it('distinguishes a discarded table from a warning and a rejected font', async () => {
+	const font = loadBrokenStatFixture();
+	const result = await inspectFont(font);
+	assert.deepEqual(result.errors, [
+		'ERROR: STAT: Invalid nameID: 32767',
+		'ERROR: Table discarded',
+	]);
+	assert.match(result.warnings[0], /glyf/);
+	await assert.rejects(checkFont(font, 'Recursive'), /Recursive: ERROR: STAT/);
+	await assert.rejects(
+		checkFont(Buffer.from('broken'), 'broken', () => true),
+		/ots-sanitize failed/,
+	);
+});
 
 it('checks every original and nested webfont without rewriting either', async (t) => {
 	const root = await mkdtemp(join(tmpdir(), 'ots-'));

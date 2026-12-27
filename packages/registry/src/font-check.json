@@ -1,0 +1,256 @@
+[
+	{
+		"family": "alisia",
+		"errors": ["ERROR: STAT: Invalid nameID: 259", "ERROR: Table discarded"],
+		"sha256": [
+			"1e3f5849b9485051c7feb83408c6c7121222b3d333b639f5a60daff10f57f869",
+			"55af0871f6877627d7fde86bd8c28a9bf88a5abfa89a28844dc77a4ae50648c9",
+			"64fdcd2045cc6a68032c1ee5f93530b8fc22b11c156706b34ac7337dca1685ac",
+			"75ac94b1c260dd3412778edc1a0343eb76a8446d8f36c53e235c2312705911de",
+			"895d3197e40438cff00f930998f53d89e11b7988f496a4c44358dab748650034",
+			"ac0fd72e4dcbf7e825bf4ad73d3451a6ed8978d8e5ca077f8476d3e1505f8f3b",
+			"ac9b43a28aa5015780c5250cc7552e5f66c6456fd7ae5d66aafaf2e5001fc34e",
+			"b8c8fdb64eafcbb85b497a272ed1e5e1e361e704aee9ead41b125837feb10af7",
+			"daeed7f9193888822a14e714f2fc52566ad2d727d3e7f1e12d2bd16c3cc9829e"
+		]
+	},
+	{
+		"family": "andika-new-basic",
+		"errors": [
+			"ERROR: Silf: SILSub: passOffset check failed",
+			"ERROR: Silf: Failed to read tables[0]",
+			"ERROR: Dropping all Graphite tables",
+			"ERROR: Feat: Discarding Graphite table",
+			"ERROR: Table discarded",
+			"ERROR: Glat: Discarding Graphite table",
+			"ERROR: Table discarded",
+			"ERROR: Gloc: Discarding Graphite table",
+			"ERROR: Table discarded",
+			"ERROR: Silf: Discarding Graphite table",
+			"ERROR: Table discarded",
+			"ERROR: Sill: FeatureDefn: Required Feat table is missing",
+			"ERROR: Sill: Failed to read a LangFeatureSetting",
+			"ERROR: Table discarded"
+		],
+		"sha256": [
+			"34cd2bb48d20309bf511e19b55620068bce2fc6142d787665cd782f7707c0cac",
+			"4fb1f3659cc6e95fa754b5e65691ff3d15cb69156a9c072fe25e26b63429d54d",
+			"76769ddad1bb87a93dbc1cbc3fdf2cada8fcf9167b5668efcec38a90cbeca60b",
+			"d962ddb879ab9fdae51145f7c4f69a01baa63feb6d092c38775f023f2b58a410"
+		]
+	},
+	{
+		"family": "clear-sans",
+		"errors": ["ERROR: kern: Too large subtable", "ERROR: Table discarded"],
+		"sha256": [
+			"06ffba2360a5268ef58996e3dd7994a49dcd1c167ffbc874edacedeee71b9b21",
+			"3b63de2164268eda08d67dfd4a08175a3eeb2d2e8e401722ab68a62dbff02b12",
+			"7f914503fc95bc24f1dc7a5bd9c46257e50edb349905b1ae87e2ab8f89c1e80e",
+			"89531e842c8b61efad634b6210a725a38fa3f2ac1a736d48a14af89b47361a70",
+			"93677acbadea77e254b491589812f1e218a97adcd10a4957622b8c7a86e14181",
+			"ac2f34c28ea1f755f0660033f50f615c0a30b0f80763b73363cc142113136c43",
+			"bb811af889b6a3984944678f04b033a4805c49a66f06cde62ef29902e8f0f06f",
+			"e95b1274e575a12d4f9ed0293c359f92a2a1b73bda862b2432ecc567b330bfeb"
+		]
+	},
+	{
+		"family": "coda",
+		"errors": [
+			"ERROR: kern: Unsupported table version: 1",
+			"ERROR: Table discarded"
+		],
+		"sha256": [
+			"f5d32ae9d5c78cdab7e75a52bd1da07ae22644597232d085a5ce7cd1af341e17"
+		]
+	},
+	{
+		"family": "curto-serif",
+		"errors": [
+			"ERROR: avar: A required mapping (for -1, 0 or 1) is missing",
+			"ERROR: Table discarded"
+		],
+		"sha256": [
+			"7b9c0226a46aa1bdaf58241026cbed1e0685805cb72df6f3ecd074a482e83799",
+			"7bf1688ff4ddfb534cad17079f47c49e77a6a5f71b1095ae501e3eec1d53e51f",
+			"7f27d29b74b80086c5d88cd3c768ca989266fca9bc303655685e623170c30a07",
+			"9505c95ad5c0f732d05633d08d1739f35da29140833ecaaab3e07c13ad997f88",
+			"bec977e7cd187fbee4f4615b6006de4847a91f26d65353f8f33a6a47b3e29a75",
+			"cab0bbdc50d500c1815c96180b1cdf79f9af8c9c96f225f881d014b6bf1d6d74"
+		]
+	},
+	{
+		"family": "federo",
+		"errors": ["ERROR: kern: Too large subtable", "ERROR: Table discarded"],
+		"sha256": [
+			"5284628c38309ec5046a6bf231e038eaf84c46df03602690607af56cac2b9bc7"
+		]
+	},
+	{
+		"family": "ia-writer-duo",
+		"errors": ["ERROR: STAT: Invalid nameID: 278", "ERROR: Table discarded"],
+		"sha256": [
+			"00dba4a19f34191ef7e499a6ca05739e11c56f41567d8a283e7ae9dd504c9b38",
+			"7d1814195cb352a055ba473baa01c7ac0be2804dcedaf92ec366524fd48a2a00",
+			"d755f821be21dc1f0b36dd26113fbb88ed0f131e1475917059ede9493f63950f",
+			"e8fa023ba9ead77c5db3e3130dc6af599cbbb947cdbe8f171caccb9337453061"
+		]
+	},
+	{
+		"family": "ia-writer-duo",
+		"errors": ["ERROR: STAT: Invalid nameID: 281", "ERROR: Table discarded"],
+		"sha256": [
+			"130bdfe12d8be2fd6cfd62dd68d6badc2890724001858c6d90374ae4b2a1df37",
+			"57193cb424142767b1170e5120f0f1a05007d54b19fb4ef2b3d81a33c25f478f",
+			"5a313fb9ffa4c744602ecc1678c35ab10c856a6016fd94cacdb518cf5b1ae3a8",
+			"5b38359964c1a18292a2d7f640b13a063aaa30a7ff9d838e277d480f2738deda",
+			"6a2b3ce4e948097878738301eb08e40337d0d25cad88f83f4740ccc5c83084ed",
+			"78bf5784366c2653ec014ac750c98838cc24c1c650988f93e7cbb2d8f4c39c1c",
+			"79a021d6dd213e7e9fb73fb0a9947954df0d197400981bb201cb6fe155a731a8",
+			"80e68a0f846944eda12ac4dabe80ef06b8acd088e70b48ad30a42a43c38e237d",
+			"ccb1173d1e313ea78aed719bbd81d5cc981a920d552f53af73472479a3b75bbb",
+			"ea5159ee17944fe77faae485630c764b68de07f5948d91db43de35e6c0a4b4e8"
+		]
+	},
+	{
+		"family": "ia-writer-duo",
+		"errors": ["ERROR: STAT: Invalid nameID: 284", "ERROR: Table discarded"],
+		"sha256": [
+			"8ec22a9800ac1db6222d0ac997a1368be0c9b9fe8c3cbb402c5ac9bc873eccd7",
+			"a757fed2ccf79f5690d31c766a1f84f1073573fb5a35bc3212403016b3b1572d",
+			"efe6389b6f1199454dd6739581a3429b0c0b9e97c33f732327191ee608b7255e"
+		]
+	},
+	{
+		"family": "legible-sans",
+		"errors": ["ERROR: STAT: Invalid nameID: 293", "ERROR: Table discarded"],
+		"sha256": [
+			"0b3286ba78a8a72c4ccd8a8983215f310c7acbf3b415d60f2ecfc4fb984b38bc",
+			"15601bea95454adce55b536ae4eb38b8a81f033c40a47397e6965bc92889543b",
+			"1bfeb0f4deabab95d5371c458a84cf197b5c5d3393219becbe83d5167994159d",
+			"1c661f6a50a263e17f73337c44d28c0eb562df3afccc36705529ee2d02798951",
+			"22ab54593aa6a3f02dfbad0ff7c3ba86793c069b7f33eb05b66736d0fc5887c0",
+			"261a16a5e601d71ab03e462fd6620c0a61a3481de276a940db64de84cb9f3799",
+			"2e8b0c7e5782d286c2d96a123ce9cea5475bfc32c76c2b8527e8ca6fef057860",
+			"33f6df0ec08d7095a7eeba33f8ac6d9652c076a8c0d5ae74447c975926f5f9c0",
+			"3962384cb1010c64098482efd5ad45f96a8e9581d8b960ea940e7252aedafdb1",
+			"4b29466115f700ce67b466559ed95a576ee5d216bc801b48f13e21699fbddda6",
+			"5ae14b7c1ff6acca444f6f8a6eb04ca253786e8768928cb449d24f06105afbce",
+			"5cbef6dede22a0f23144bd4ab583fe5206658d1bae958cc36b4768122b70b848",
+			"6f95dfb18af2dabbcdab26d68ddf9e93b5db4cc0c48335199efdbf07300971f5",
+			"7d43fbb535cfda86542982bba00cc86dd36588cb4aacd96624bcdec2cd5535b9",
+			"830f2d833ade536a49a4f2520ee8c270d6418f94d067d8ac909a12486e64be15",
+			"93e4cfe0af36387cbe9d1f3201ee00eb6be93fc32effc2dde55be93d350d7b03",
+			"a783adf274c0ad517a22583c4516d6ea6f151090edb06571c84e5238897f93b2",
+			"b0a462d4f5bd97b7f0c723463422f838ee96b38e729005beaf9878b1d0cf78fc",
+			"b10416d4a29f5b51317452e8bde1bf951b4932a739a9084120b865af254a39ca",
+			"b60278050918bd0e6ea6cf76cb270a23f3f36c61469539fa69355489bd229403",
+			"b92d8c48c98ad3e14ad5657756b2548204121e0fa6e34c163d3b649723b9251f",
+			"baa3568e3edb7a08b3349c1ccd090142bdd82b999655cf2902c9b6896ff7b024",
+			"bc4882a3964bd036597de769ba7e5a025f68dde98a4f69d89cf50fb300eb0dfc",
+			"bf82bf2238eeadb5578e62246b7f03ec9f7049123ede7738d4a84324b7f370aa",
+			"c28d3398ce50947c2ec1978b6d96f41a2ee661f1244b56d5d18f8da1c4f5d2d3",
+			"cc0a2fd68f951ed8b9b5982b7581c2b35ef614716e3eea0335697b29eff48493",
+			"d675a921bea65cf6a7334c2e5fe8c395d3c762a091ff2a7bb45099335d0b7a6a",
+			"d76516451df1d1fa2be884c8125eb744df5106482120753cc15d646944c8ed3b",
+			"d985ccb5183134a8a0c66c17092bb7651f73d9b63884713f0a35c1bb353b08a4",
+			"de1a542df08196a1e3d55254158e193fb02b98eed2635a5f1d9efe4129c6a957",
+			"e54edae8ff1f414fa35efa065f8dd19a1d2f0a2e1513bb2261be9167bf33216f",
+			"ebbba4c73d45fb77d375c29e873e6422f9ae6d962b897e619431223491999906",
+			"f43b6bf94811ee9fd283b757b11a78438b83dbf5cec988b22a307b9a04d7c2bf",
+			"f843c3821e82a935c6f4f79cdf209a78d3ecc591f6a05c653aab2f8fe5198c41",
+			"fa2d039cd72c2577d231bd5a69e6f462883901a9e6ef19510044d5c8228705b4"
+		]
+	},
+	{
+		"family": "open-sans-condensed",
+		"errors": ["ERROR: kern: Too large subtable", "ERROR: Table discarded"],
+		"sha256": [
+			"8ae2a4d772519a12130bd844dab9916a575ac5ef8e371a643d6f67e15c7f8566",
+			"aceec8387bad177ceb240bf628efe32c9b61f3c971d86a3cf00e4199142b81de"
+		]
+	},
+	{
+		"family": "pt-sans",
+		"errors": ["ERROR: kern: Too large subtable", "ERROR: Table discarded"],
+		"sha256": [
+			"3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05",
+			"5a90fe2d0cd798700935240580bdcc12c0ffc9102c0c7163b3418e13bc21debd",
+			"81ac221cdd02bccfa679c74adb122478e9d092e65a722e31ca11469961483785",
+			"9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a"
+		]
+	},
+	{
+		"family": "pt-sans-caption",
+		"errors": ["ERROR: kern: Too large subtable", "ERROR: Table discarded"],
+		"sha256": [
+			"91d763dd9e8284938be814b76919b0bd97510ec342434e7ec7a56f9fc58b36c4",
+			"f49309c204cc6282831b545d68fb8c58c5e9889e93dd2fc45fc5fbdde1648bd5"
+		]
+	},
+	{
+		"family": "pt-sans-narrow",
+		"errors": ["ERROR: kern: Too large subtable", "ERROR: Table discarded"],
+		"sha256": [
+			"4102edda03059163771869d258df54ac8563c408fa6e9ef75b2ddc85eabea6f4",
+			"e69d83bcf5bd647892b4e2b22f5098dabd55c989413513197722fc156fb9f00e"
+		]
+	},
+	{
+		"family": "pt-serif",
+		"errors": ["ERROR: kern: Too large subtable", "ERROR: Table discarded"],
+		"sha256": [
+			"038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e",
+			"a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a",
+			"f003788ba08981eb0988b3557a6f224a53dab49c20e283e8b74d5af3c466f8be",
+			"f57e95ff9dc85691a3b2e193f2028db36f6663939a46c0fc4f286d618b80b7ce"
+		]
+	},
+	{
+		"family": "pt-serif-caption",
+		"errors": ["ERROR: kern: Too large subtable", "ERROR: Table discarded"],
+		"sha256": [
+			"afe69233498676c418383b9defda8aace407eca0e86f4499d9ba4e9f494f9da5",
+			"d17d47f44e840eee017f839b27dff3c94c7afe7743eff308d4bd11f7018b69af"
+		]
+	},
+	{
+		"family": "turkelton-two",
+		"errors": [
+			"ERROR: avar: Axis value map out of order",
+			"ERROR: Table discarded"
+		],
+		"sha256": [
+			"08c989c86dd021532e334098cbb19c21bb90aa47d7e51377decc31731fb329d5",
+			"407790285a57effd385f0c8329dd642bd0bb817b989609eaba0849da3fc58654",
+			"4325d3fd19ee0dca9bd22d7ef199ef08a513a0d842c174161865416559909d65",
+			"70d7ba2766349726d740979959307614e79fc2e0484257ea1dd45d30ecb96187",
+			"a4a685025620521a02900c0fa1736c809b4ce22166cb39118daf87eb0bcebd1a"
+		]
+	},
+	{
+		"family": "ubuntu",
+		"errors": ["ERROR: LTSH: Bad numGlyphs: 1263", "ERROR: Table discarded"],
+		"sha256": [
+			"3cd952b8b52581e48a8fa95b31c8829c2baa41b635042a69587d57f98092961e"
+		]
+	},
+	{
+		"family": "ubuntu",
+		"errors": ["ERROR: LTSH: Bad numGlyphs: 1268", "ERROR: Table discarded"],
+		"sha256": [
+			"54f65387b462fef9b4fb45f4e84344d5a9cfa660e281189e8d5e0ddcfccf5e8c",
+			"875d776e7f33c50b1d1b594791da0eba9865648f232f08bcba00bba9dfa01d96",
+			"8fc50d6238be2076f602578d846c81a680f3c1ad58c372cc272b4dee6e68ff90"
+		]
+	},
+	{
+		"family": "wu3-segments",
+		"errors": [
+			"ERROR: kern: Zero length subtable is found",
+			"ERROR: Table discarded"
+		],
+		"sha256": [
+			"1aeed8cd5b2f811c8a76cd7b98cde9d8e57764f24b7003227b7f63ae9a16e22d"
+		]
+	}
+]

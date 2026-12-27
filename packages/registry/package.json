@@ -15,7 +15,8 @@
 		"./testing": "./src/fixtures/testing.ts",
 		"./testing/publication": "./src/fixtures/publication.ts",
 		"./data": "./src/data.ts",
-		"./storage": "./src/catalog/storage.ts"
+		"./storage": "./src/catalog/storage.ts",
+		"./font-check": "./src/font-check.ts"
 	},
 	"scripts": {
 		"sync": "node scripts/sync.ts all",
@@ -24,6 +25,7 @@
 		"promote": "node scripts/archive.ts promote",
 		"build-shard": "node scripts/build-shard.ts",
 		"build-artifacts": "node scripts/build-artifacts.ts",
+		"check-ots": "node scripts/check-ots.ts",
 		"check-font-files": "node scripts/check-font-files.ts",
 		"compare-google-web": "node scripts/compare-google-web.ts",
 		"generate": "node scripts/generate.ts",
@@ -38,6 +40,7 @@
 		"@fontsource-utils/api": "workspace:*",
 		"@fontsource-utils/core": "workspace:*",
 		"@fontsource-utils/registry-client": "workspace:*",
+		"@fontsource-utils/sanitizer": "workspace:*",
 		"@fontsource-utils/telemetry": "workspace:*",
 		"esbuild": "catalog:",
 		"fastq": "^1.20.5",
