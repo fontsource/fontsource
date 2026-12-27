@@ -467,11 +467,13 @@ describe('metadata routes', () => {
 			'/v1/registry/families/{id}/artifacts/{kind}',
 			'/v1/registry/families/{id}/artifacts/{kind}/{artifact}/files/{file}',
 			'/v1/registry/families/{id}/artifacts/{kind}/{artifact}/{file}',
+			'/v1/registry/families/{id}/sources',
 			'/v1/registry/families/{id}/symbols',
 			'/v1/registry/languages',
 			'/v1/registry/revision',
 			'/v1/registry/sources/{sha256}',
 			'/v1/registry/sources/{sha256}/capabilities',
+			'/v1/registry/sources/{sha256}/download',
 			'/v1/registry/sources/{sha256}/preview/{file}',
 			'/v1/registry/subsets',
 			'/v1/registry/subsets/{id}',
@@ -496,9 +498,10 @@ describe('metadata routes', () => {
 		expect(document.paths['/v1/axis-registry']?.get.responses).toHaveProperty(
 			'400',
 		);
-		expect(
-			document.paths['/v1/fonts/{id}/{file}']?.get.responses,
-		).toHaveProperty('301');
+		expect(document.paths['/v1/fonts/{id}/{file}']?.get).toMatchObject({
+			deprecated: true,
+			responses: { '301': expect.any(Object) },
+		});
 	});
 
 	it('publishes JSON examples matching their schemas and response status', async () => {

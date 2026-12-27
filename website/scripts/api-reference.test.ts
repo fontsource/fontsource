@@ -21,12 +21,15 @@ it('lists each public operation once, in sidebar order, with searchable endpoint
 		pages.slice(1).filter((page) => !page.startsWith('---')),
 	);
 	const ids = Object.values(spec.paths)
-		.flatMap((methods) =>
-			Object.values(methods).map(({ operationId }) => operationId),
+		.flatMap((methods) => Object.values(methods))
+		.filter(
+			(operation) =>
+				!('x-fontsource-visibility' in operation) ||
+				operation['x-fontsource-visibility'] !== 'unlisted',
 		)
-		.filter((id) => id !== 'legacyFontFileRedirect');
+		.map(({ operationId }) => operationId);
 	expect(links.sort()).toEqual(ids.sort());
-	expect(read('getFont.mdx')).toContain(
-		'endpoint: {"method":"GET","path":"/v1/fonts/{id}","label":"Font by ID"}',
+	expect(read('listRegistryFamilySources.mdx')).toContain(
+		'endpoint: {"method":"GET","path":"/v1/registry/families/{id}/sources","label":"Family Sources"}',
 	);
 });

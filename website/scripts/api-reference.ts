@@ -24,8 +24,11 @@ function collectOperations() {
 	for (const [path, methods] of Object.entries(spec.paths)) {
 		for (const [method, operation] of Object.entries(methods)) {
 			const { operationId, summary, description } = operation;
-			// Existing clients still need this redirect in the SDK.
-			if (operationId === 'legacyFontFileRedirect') {
+			// Unlisted operations remain available in Swagger and the SDK.
+			if (
+				'x-fontsource-visibility' in operation &&
+				operation['x-fontsource-visibility'] === 'unlisted'
+			) {
 				continue;
 			}
 			if (operations.has(operationId)) {
@@ -79,6 +82,10 @@ function referenceFiles() {
 	];
 	for (const [group, entries] of Object.entries(sections)) {
 		pages.push(`---${group}---`);
+		// Keep old Web Assets bookmarks near the public file routes.
+		if (group === 'Files and Downloads') {
+			index.push('', '<span id="web-assets" className="docs-bookmark" />');
+		}
 		index.push('', `## ${group}`, '');
 		for (const [id, label] of entries) {
 			const operation = operations.get(id);

@@ -61,6 +61,15 @@ Legacy catalog listing endpoints retain their V5 response shapes. Unpinned ZIPs,
 saved sets and CDN `@latest` use verified promotions. A v6 range must match the
 current promotion; `@5` and `@5.x` still use stable v5 inventory.
 
+### Registry source cutover
+
+Deploy the API before the website so the new reference pages work immediately.
+`GET /v1/registry/families/:id/sources` reads the existing family record, including
+pinned snapshots. No registry rewrite or catalog promotion is required.
+`GET /v1/registry/sources/:sha256/download` serves the original as an attachment.
+The immutable binary URL in `downloadUrl` must keep returning font bytes, not JSON:
+cached pages, old snapshots and published builds still reference it.
+
 ### Prepared previews
 
 `REGISTRY/current.json` selects a registry revision. Its `artifacts` object

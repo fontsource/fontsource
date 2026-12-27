@@ -47,6 +47,10 @@
 	}
 }
 
+.article :global(.docs-bookmark) {
+	scroll-margin-top: 9rem;
+}
+
 .article :global(.docs-guide-directory) {
 	display: grid;
 	gap: 40px;
