@@ -24,7 +24,7 @@ Use languages for linguistic coverage, subsets for Unicode ranges and axes for v
 
 ## Source Files
 
-[List a family's sources](/docs/api/reference/listRegistryFamilySources) to get its original files and license without the full family record. The [full family record](/docs/api/reference/getRegistryFamily) includes the same `sources` and `license`. Use it directly if you already have it or if an older API deployment returns `404` for the source list.
+[List a family's sources](/docs/api/reference/listRegistryFamilySources) to get its original files and license without the full family record. If you already have the [family record](/docs/api/reference/getRegistryFamily), use its `sources` and `license` directly.
 
 ```sh
 curl -fsS "$base/families/cardo/sources?revision=$revision" |
