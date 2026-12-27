@@ -70,6 +70,18 @@ pinned snapshots. No registry rewrite or catalog promotion is required.
 The immutable binary URL in `downloadUrl` must keep returning font bytes, not JSON:
 cached pages, old snapshots and published builds still reference it.
 
+The website falls back to the full family record on a source-list 404 so
+either Worker can roll back independently. Before removing that fallback:
+
+- Check the source list for a current and pinned family. Verify a family ZIP
+  includes the originals and license, and open an optimizer link with an
+  explicit source digest. Check a family preview and its coverage.
+- Compare registry 404 and 5xx rates with the pre-cutover baseline. Investigate
+  any `registry.sources.fallback` events in website logs: these indicate the
+  full family succeeded after a source-list 404.
+- Confirm the source-list route is available on every active API deployment
+  and every API rollback target. If not, leave the fallback in place.
+
 ### Prepared previews
 
 `REGISTRY/current.json` selects a registry revision. Its `artifacts` object

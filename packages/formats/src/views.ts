@@ -261,6 +261,27 @@ export const RegistryFamilyDetailSchema = FamilySummarySchema.extend({
 
 export type RegistryFamilyDetail = z.infer<typeof RegistryFamilyDetailSchema>;
 
+// Downloads accept both the source list and the full family during rollouts.
+// Check only the required fields; new metadata must not invalidate old readers.
+const { id, family, license, previewSource } = RegistryFamilyDetailSchema.shape;
+const { sha256, filename, path, size, downloadUrl } = SourceCommonShape;
+const DownloadSourceSchema = z.object({
+	sha256,
+	filename,
+	path,
+	size,
+	downloadUrl,
+	declaredVariant: z.object(DeclaredVariantSchema.shape).optional(),
+});
+
+export const RegistryFamilyDownloadsSchema = z.object({
+	id,
+	family,
+	previewSource,
+	license: z.object({ text: license.shape.text }),
+	sources: z.array(DownloadSourceSchema).min(1),
+});
+
 export const RegistryFamilySymbolsSchema = z
 	.array(
 		z.strictObject({

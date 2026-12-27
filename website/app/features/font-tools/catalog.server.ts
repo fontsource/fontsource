@@ -1,10 +1,12 @@
-import { getRegistryFamily } from '@fontsource-utils/api';
+import type { ListRegistryFamilySourcesResponse } from '@fontsource-utils/api';
+import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import { data } from 'react-router';
 
-import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
-import { loadRequiredRegistryData } from '@/utils/registry-request.server';
+import { loadFamilySources } from '@/utils/family-sources.server';
 import { type CatalogFont, MAX_PROJECT_BYTES } from './model';
+
+const CatalogIdSchema = IdSchema.max(96);
 
 const problem = (message: string, status: number) =>
 	data({ problem: message }, { status, headers: cacheHeaders.noStore });
@@ -18,36 +20,32 @@ export async function loadCatalogFont(
 	if (pathname.replace(/\/$/, '') !== '/tools/optimizer') {
 		return null;
 	}
-	const id = params.get('font');
-	const sha = params.get('source');
-	if (id === null && sha === null) {
+	const ids = params.getAll('font');
+	const sources = params.getAll('source');
+	if (!ids.length && !sources.length) {
 		return null;
 	}
+	const [id] = ids;
+	const [sha] = sources;
 	if (
-		!id ||
-		id.length > 96 ||
-		!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) ||
-		(sha !== null && !/^[a-f0-9]{64}$/.test(sha)) ||
-		params.getAll('font').length !== 1 ||
-		params.getAll('source').length > 1
+		ids.length !== 1 ||
+		sources.length > 1 ||
+		!CatalogIdSchema.safeParse(id).success ||
+		(sha !== undefined && !Sha256Schema.safeParse(sha).success)
 	) {
 		return problem(
 			'This font link is invalid. Choose a font from the catalog or open a file.',
 			400,
 		);
 	}
-	const registry = await loadRequiredRegistryData(
-		getRegistryFamily({ id }, apiOptions(signal)),
-		signal,
-		'Font family',
-	).catch((error: unknown) => {
+	let registry: ListRegistryFamilySourcesResponse;
+	try {
+		registry = await loadFamilySources(id, signal);
+	} catch (error) {
 		if (signal?.aborted || !(error instanceof Response)) {
 			throw error;
 		}
-		return error;
-	});
-	if (registry instanceof Response) {
-		return registry.status === 404
+		return error.status === 404
 			? problem(
 					'This family is no longer available. Choose a different font.',
 					404,
