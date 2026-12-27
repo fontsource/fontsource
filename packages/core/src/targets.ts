@@ -54,12 +54,14 @@ export function inspectSource(fonts: FontRef[]) {
 	return { font, sourceAxes, fixedOutline: sourceAxes.length === 0 };
 }
 
+export type TargetSettings = FamilySettings & { enableSubsetting: true };
+
 export function targetSettings(
 	{ font, sourceAxes, fixedOutline }: ReturnType<typeof inspectSource>,
 	target: FontBuildTarget,
 	includeCharacters: CharacterSetSettings[] | 'all',
 	features: Record<string, boolean> = {},
-): FamilySettings {
+): TargetSettings {
 	const sourceWeight = font.styleValues.weight;
 
 	if (target.type === 'static') {
@@ -146,7 +148,7 @@ export function targetSettings(
 			axes[tag] = setting;
 		}
 	}
-	const settings: FamilySettings = {
+	const settings: TargetSettings = {
 		// Each target binds exactly one face; no family grouping or shared style inference.
 		fonts: [{ font }],
 		enableSubsetting: true,

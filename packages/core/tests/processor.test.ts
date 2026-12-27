@@ -1,5 +1,6 @@
 import {
 	loadCffFontFixture,
+	loadFontFixture,
 	loadStaticFontFixture,
 	loadStaticWoff2Fixture,
 	loadVariableFontFixture,
@@ -9,9 +10,11 @@ import { describe, expect, it } from 'vitest';
 import {
 	buildFont,
 	createFontContext,
+	decodeDesktopFont,
 	type FontBuildConfig,
 	type FontBuildResult,
 	UnicodeSet,
+	withFontContext,
 } from '../src';
 import { inspectFont } from '../src/inspection/index';
 
@@ -95,6 +98,109 @@ describe('buildFont integration with real fixtures', () => {
 			ctx.destroy();
 		}
 		expect(packageOutput(result)).toMatchSnapshot();
+	});
+	it.each([
+		['Recursive', loadVariableFontFixture, 300, true],
+		['Abel', loadStaticFontFixture, 471, false],
+	] as const)(
+		'retains the original .notdef only for outline-free WOFF2 subsets of %s',
+		async (family, load, advance, hasOutline) => {
+			await withFontContext(async (ctx) => {
+				const { fonts } = await buildFont(ctx, {
+					family,
+					characters: [
+						{ subset: 'space', codepoints: new UnicodeSet(' ') },
+						{ subset: 'latin', codepoints: new UnicodeSet('AB') },
+					],
+					targets: [
+						{ type: 'static', source: load(), weight: 400, style: 'normal' },
+					],
+					formats: ['woff2', 'woff'],
+				});
+				const hasNotdef: Record<string, boolean> = {};
+				const spaceAdvances: number[] = [];
+				for (const { filename, content } of fonts) {
+					const { bytes } = await decodeDesktopFont(ctx, content);
+					const font = Buffer.from(bytes);
+					const table = (tag: string) =>
+						font.readUInt32BE(font.indexOf(tag) + 8);
+					// Glyph zero is .notdef. Its end is the second short loca offset.
+					hasNotdef[filename] = font.readUInt16BE(table('loca') + 2) > 0;
+					const space = filename.includes('-space-');
+					const { coverage } = await inspectFont(ctx, bytes);
+					expect([...coverage]).toEqual(space ? [32] : [65, 66]);
+					if (space) {
+						// The space glyph follows .notdef in hmtx.
+						spaceAdvances.push(font.readUInt16BE(table('hmtx') + 4));
+					}
+				}
+				expect(spaceAdvances).toEqual([advance, advance]);
+				const prefix = `files/${family.toLowerCase()}`;
+				expect(hasNotdef).toEqual({
+					[`${prefix}-space-400-normal.woff2`]: hasOutline,
+					[`${prefix}-space-400-normal.woff`]: false,
+					[`${prefix}-latin-400-normal.woff2`]: false,
+					[`${prefix}-latin-400-normal.woff`]: false,
+				});
+			});
+		},
+	);
+	it('omits empty color tables only from the monochrome subset', async () => {
+		const source = Buffer.from(loadFontFixture('color-square.ttf'));
+		// Extend the format 4 segment for A (glyph 2) to map @ to its
+		// monochrome layer (glyph 1) without adding another fixture.
+		const cmap = source.readUInt32BE(source.indexOf('cmap') + 8);
+		const segment = cmap + source.readUInt32BE(cmap + 8);
+		source.writeUInt16BE(0x40, segment + 20);
+
+		await withFontContext(async (ctx) => {
+			const config: FontBuildConfig = {
+				family: 'Square',
+				characters: [
+					{ subset: 'color', codepoints: new UnicodeSet('A') },
+					{ subset: 'mono', codepoints: new UnicodeSet('@') },
+				],
+				targets: [{ type: 'static', source, weight: 400, style: 'normal' }],
+			};
+			const { fonts } = await buildFont(ctx, {
+				...config,
+				formats: ['woff2', 'woff'],
+			});
+			expect(fonts).toHaveLength(4);
+			for (const { filename, content } of fonts) {
+				const { tables, coverage } = await inspectFont(ctx, content);
+				const color = filename.includes('-color-');
+				expect([...coverage]).toEqual(color ? [65] : [64]);
+				expect(
+					tables.filter((tag) => tag === 'COLR' || tag === 'CPAL'),
+				).toEqual(color ? ['COLR', 'CPAL'] : []);
+			}
+
+			// Empty the layer as well. Only WOFF2 should retain .notdef.
+			const loca = source.readUInt32BE(source.indexOf('loca') + 8);
+			const end = source.readUInt16BE(loca + 2);
+			source.writeUInt16BE(end, loca + 4);
+			source.writeUInt16BE(end, loca + 6);
+			const both = await buildFont(ctx, {
+				...config,
+				formats: ['woff', 'woff2'],
+			});
+			const legacy = await buildFont(ctx, { ...config, formats: ['woff'] });
+			expect(both.fonts.filter((font) => font.format === 'woff')).toEqual(
+				legacy.fonts,
+			);
+			const mono = both.fonts.find((font) =>
+				font.filename.endsWith('-mono-400-normal.woff2'),
+			);
+			if (!mono) {
+				throw new Error('Missing monochrome WOFF2');
+			}
+			const { bytes } = await decodeDesktopFont(ctx, mono.content);
+			const decoded = Buffer.from(bytes);
+			const offsets = decoded.readUInt32BE(decoded.indexOf('loca') + 8);
+			expect(decoded.readUInt16BE(offsets + 2)).toBeGreaterThan(0);
+			expect((await inspectFont(ctx, bytes)).tables).not.toContain('COLR');
+		});
 	});
 	it('labels a fixed outline with its declared distribution variant', async () => {
 		const result = await build({
