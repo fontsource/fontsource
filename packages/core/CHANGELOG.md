@@ -5,13 +5,13 @@
 
 ### Features
 
-* **fonts:** support alternate color sources for one font face ([#1969](https://github.com/fontsource/fontsource/issues/1969)) ([5d7f7d1](https://github.com/fontsource/fontsource/commit/5d7f7d10aeeafed35122a2fe28ceab3b16a93532))
+* **fonts:** let browsers choose a compatible color font from one CSS rule ([#1969](https://github.com/fontsource/fontsource/issues/1969)) ([5d7f7d1](https://github.com/fontsource/fontsource/commit/5d7f7d10aeeafed35122a2fe28ceab3b16a93532))
 
 
 ### Bug Fixes
 
 * **fonts:** keep slanted normal variants distinct from italic ([#1977](https://github.com/fontsource/fontsource/issues/1977)) ([97c95a5](https://github.com/fontsource/fontsource/commit/97c95a5f848d194bb9f53ff8a55559bd5d829e7f))
-* **registry:** restore the svg fallback for noto color emoji ([#1970](https://github.com/fontsource/fontsource/issues/1970)) ([7029ac9](https://github.com/fontsource/fontsource/commit/7029ac9e28f0dd69b75b4cc1ccadbccaf112a7eb))
+* **fonts:** fix Noto Color Emoji appearing as blocks in Safari ([#1970](https://github.com/fontsource/fontsource/issues/1970)) ([7029ac9](https://github.com/fontsource/fontsource/commit/7029ac9e28f0dd69b75b4cc1ccadbccaf112a7eb))
 
 ## [0.9.0](https://github.com/fontsource/fontsource/compare/core-v0.8.0...core-v0.9.0) (2026-12-25)
 
