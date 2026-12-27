@@ -1,5 +1,6 @@
 import {
 	loadCffFontFixture,
+	loadFontFixture,
 	loadStaticFontFixture,
 	loadStaticWoff2Fixture,
 	loadVariableFontFixture,
@@ -144,6 +145,49 @@ describe('buildFont integration with real fixtures', () => {
 			});
 		},
 	);
+	it('omits empty color tables only from the monochrome subset', async () => {
+		const source = Buffer.from(loadFontFixture('color-square.ttf'));
+		// Extend the format 4 segment for A (glyph 2) to map @ to its
+		// monochrome layer (glyph 1) without adding another fixture.
+		const cmap = source.readUInt32BE(source.indexOf('cmap') + 8);
+		const segment = cmap + source.readUInt32BE(cmap + 8);
+		source.writeUInt16BE(0x40, segment + 20);
+
+		await withFontContext(async (ctx) => {
+			const config: FontBuildConfig = {
+				family: 'Square',
+				characters: [
+					{ subset: 'color', codepoints: new UnicodeSet('A') },
+					{ subset: 'mono', codepoints: new UnicodeSet('@') },
+				],
+				targets: [{ type: 'static', source, weight: 400, style: 'normal' }],
+			};
+			const { fonts } = await buildFont(ctx, {
+				...config,
+				formats: ['woff2', 'woff'],
+			});
+			expect(fonts).toHaveLength(4);
+			for (const { filename, content } of fonts) {
+				const { tables, coverage } = await inspectFont(ctx, content);
+				const color = filename.includes('-color-');
+				expect([...coverage]).toEqual(color ? [65] : [64]);
+				expect(
+					tables.filter((tag) => tag === 'COLR' || tag === 'CPAL'),
+				).toEqual(color ? ['COLR', 'CPAL'] : []);
+			}
+
+			// Empty the layer as well. Only WOFF2 should retain .notdef.
+			const loca = source.readUInt32BE(source.indexOf('loca') + 8);
+			const end = source.readUInt16BE(loca + 2);
+			source.writeUInt16BE(end, loca + 4);
+			source.writeUInt16BE(end, loca + 6);
+			const woff = async (formats: FontBuildConfig['formats']) => {
+				const result = await buildFont(ctx, { ...config, formats });
+				return result.fonts.filter((font) => font.format === 'woff');
+			};
+			expect(await woff(['woff', 'woff2'])).toEqual(await woff(['woff']));
+		});
+	});
 	it('labels a fixed outline with its declared distribution variant', async () => {
 		const result = await build({
 			family: 'Fixed',

@@ -251,18 +251,21 @@ const readSfntTables = (buffer: Uint8Array) => {
 	return { data, records };
 };
 
-export const hasEmptyOutlines = (buffer: Uint8Array): boolean => {
+export function inspectSubsetTables(buffer: Uint8Array) {
 	const { records } = readSfntTables(buffer);
+	const allZero = ({ offset, length }: SfntTable) =>
+		buffer.subarray(offset, offset + length).every((byte) => byte === 0);
 	const loca = records.get('loca');
-	if (!records.has('glyf') || !loca?.length) {
-		return false;
-	}
+	const colr = records.get('COLR');
 
-	// Both short and long loca offsets are all zero when no glyph has data.
-	return buffer
-		.subarray(loca.offset, loca.offset + loca.length)
-		.every((byte) => byte === 0);
-};
+	return {
+		// Both short and long loca offsets are all zero when no glyph has data.
+		emptyOutlines: records.has('glyf') && !!loca?.length && allZero(loca),
+		// HarfBuzz may leave just a zeroed COLR v0 header after removing
+		// the last color glyph and its palette. Never discard paint records.
+		emptyColor: !records.has('CPAL') && colr?.length === 14 && allZero(colr),
+	};
+}
 
 /** Identify a single color source, not a combined or incomplete font. */
 export function inspectColorTechnology(bytes: Uint8Array) {
