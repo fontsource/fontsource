@@ -1,7 +1,6 @@
 import { mkdtempDisposable, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import timers from 'node:timers/promises';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
 import { json } from '@fontsource-utils/packager';
@@ -20,7 +19,16 @@ import {
 	verifyRelease,
 } from './tarball.ts';
 
-async function upload(archive: string) {
+async function publishMissing(root: string, entry: Candidate, temp: string) {
+	const { name, version } = entry;
+	const latest = await npmPackage(name, 'latest');
+	if (latest && compareVersions(latest.version, version) >= 0) {
+		throw new Error(
+			`Refusing to replace npm latest ${latest.version} with ${version}`,
+		);
+	}
+	const archive = join(temp, `${entry.kind}-${entry.id}.tgz`);
+	await writeFile(archive, await readTarball(root, entry), { flag: 'wx' });
 	await npmCooldown.wait();
 	const args = [
 		'publish',
@@ -40,7 +48,9 @@ async function upload(archive: string) {
 	try {
 		result = await x('npm', args, { nodePath: false });
 	} catch {
-		return 'spawn error';
+		throw new Error('npm publish failed (spawn error)');
+	} finally {
+		await rm(archive, { force: true });
 	}
 	if (result.exitCode === 0) {
 		return;
@@ -53,37 +63,7 @@ async function upload(archive: string) {
 		// The CLI does not expose response headers.
 		npmCooldown.pause(60_000);
 	}
-	return code ?? 'unknown';
-}
-
-async function publishMissing(root: string, entry: Candidate, temp: string) {
-	const { name, version } = entry;
-	const latest = await npmPackage(name, 'latest');
-	if (latest && compareVersions(latest.version, version) >= 0) {
-		throw new Error(
-			`Refusing to replace npm latest ${latest.version} with ${version}`,
-		);
-	}
-	const archive = join(temp, `${entry.kind}-${entry.id}.tgz`);
-	await writeFile(archive, await readTarball(root, entry), { flag: 'wx' });
-	const failure = await upload(archive);
-	await rm(archive, { force: true });
-
-	// Even a failed command may have published. Retry reads, never the upload.
-	for (const wait of [0, 2000, 5000, 10000]) {
-		if (wait) {
-			await timers.setTimeout(wait);
-		}
-		const remote = await npmPackage(name, version);
-		if (remote) {
-			return remote;
-		}
-	}
-	throw new Error(
-		failure
-			? `npm publish failed (${failure})`
-			: 'Not yet visible on npm; recheck before retrying',
-	);
+	throw new Error(`npm publish failed (${code ?? 'unknown'})`);
 }
 
 export async function publishJob() {
@@ -97,7 +77,8 @@ if (import.meta.main) {
 
 export async function publishRelease(root: string, seals: Seals) {
 	const { changed, releaseDigest } = await verifyRelease(root, seals);
-	await rm(join(root, 'publication.json'), { force: true });
+	const receipt = join(root, 'publication.json');
+	await rm(receipt, { force: true });
 	await using temp = await mkdtempDisposable(
 		join(tmpdir(), 'fontsource-publish-'),
 	);
@@ -106,14 +87,14 @@ export async function publishRelease(root: string, seals: Seals) {
 	async function publish(entry: Candidate) {
 		const { name, version } = entry;
 		try {
-			const remote =
-				(await npmPackage(name, version)) ??
-				(await publishMissing(root, entry, temp.path));
-			if (remote.dist?.integrity !== entry.integrity) {
+			const remote = await npmPackage(name, version);
+			if (!remote) {
+				await publishMissing(root, entry, temp.path);
+			} else if (remote.dist?.integrity !== entry.integrity) {
 				throw new Error('Registry integrity does not match the sealed tarball');
 			}
 			verified.push(name);
-			logger.info('Verified publication', {
+			logger.info(remote ? 'Verified existing package' : 'Published package', {
 				operation: 'release.publish',
 				packageName: name,
 				version,
@@ -128,12 +109,12 @@ export async function publishRelease(root: string, seals: Seals) {
 	await forEachConcurrent(changed, publish, 8);
 	verified.sort();
 	failed.sort((a, b) => compareStrings(a.name, b.name));
-	const receipt = join(root, `.publication-${crypto.randomUUID()}.json`);
-	await writeFile(receipt, json({ releaseDigest, verified, failed }), {
+	const pending = join(root, `.publication-${crypto.randomUUID()}.json`);
+	await writeFile(pending, json({ releaseDigest, verified, failed }), {
 		flag: 'wx',
 		flush: true,
 	});
-	await rename(receipt, join(root, 'publication.json'));
+	await rename(pending, receipt);
 	if (failed.length) {
 		throw new Error(
 			failed.map((row) => `${row.name}: ${row.message}`).join('\n'),

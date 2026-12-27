@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import {
 	mkdir,
 	mkdtemp,
@@ -9,7 +8,6 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import timers from 'node:timers/promises';
 
 import { sha256 } from '@fontsource-utils/formats/content';
 import { readJson } from '@fontsource-utils/packager/storage';
@@ -19,6 +17,7 @@ import {
 	recursiveFixture,
 	writeJson,
 } from '@fontsource-utils/registry/testing';
+import { npmCooldown } from '@fontsource-utils/registry-client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { checkReleaseBaseline } from '../src/check-release.ts';
@@ -74,7 +73,6 @@ beforeEach(async () => {
 
 afterEach(async () => {
 	vi.restoreAllMocks();
-	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	await rm(root, { recursive: true, force: true });
 });
@@ -344,58 +342,41 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 	expect(upload).not.toHaveBeenCalled();
 });
 
-it('publishes reviewed bytes to latest, recovers lost acknowledgements and retries only failed siblings', {
+it('accepts successful uploads before npm lists them and retries only missing siblings', {
 	timeout: 20000,
 }, async () => {
 	const { send, changed, releaseDigest } = await dryRun();
 	vi.stubGlobal('fetch', vi.fn(registry));
 	const [first, second] = changed;
-	const accepted = (entry: typeof first) =>
-		npm.set(`/${entry.name}/${entry.version}`, {
-			name: entry.name,
-			version: entry.version,
-			dist: { integrity: entry.integrity },
-		});
-	vi.useFakeTimers({ toFake: ['Date'] });
-	const sleep = vi
-		.spyOn(timers, 'setTimeout')
-		.mockImplementation(async (ms) => {
-			vi.setSystemTime(Date.now() + (ms ?? 0));
-			if (ms === 2000) {
-				accepted(second);
-			}
-		});
-	// Hold the first command until its sibling starts, then lose one acknowledgement.
-	const both = Promise.withResolvers<void>();
-	upload.mockImplementation(async (_, argv: string[]) => {
-		if (upload.mock.calls.length === 2) {
-			both.resolve();
-		}
-		await both.promise;
-		const code = argv[1].endsWith('variable-recursive.tgz') ? 'E429' : 'E403';
-		return { exitCode: 1, stderr: `npm error code ${code}\nprivate detail` };
-	});
-	await expect(send()).rejects.toThrow('E403');
-	expect(sleep.mock.calls.some(([ms]) => ms === 60_000)).toBe(true);
+	const accepted = ({ name, version, integrity }: typeof first) =>
+		npm.set(`/${name}/${version}`, { name, version, dist: { integrity } });
+	const pause = vi.spyOn(npmCooldown, 'pause').mockImplementation(() => {});
+	upload.mockImplementation((_, argv: string[]) =>
+		argv[1].endsWith('variable-recursive.tgz')
+			? { exitCode: 0 }
+			: { exitCode: 1, stderr: 'npm error code E429\nprivate detail' },
+	);
+	await expect(send()).rejects.toThrow('E429');
+	expect(pause).toHaveBeenCalledWith(60_000);
+	// Only the version and latest preflight for each package.
+	expect(fetch).toHaveBeenCalledTimes(4);
 	const receipt = join(out, 'publication.json');
 	expect(await readJson(receipt)).toMatchObject({
 		releaseDigest,
 		verified: [second.name],
 	});
 	expect(await readFile(receipt, 'utf8')).not.toContain('private detail');
+	accepted(second);
 	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.10' });
 	await expect(send()).rejects.toThrow('Refusing to replace npm latest');
 	expect(upload).toHaveBeenCalledTimes(2);
 	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.0-rc.1' });
 	const bytes = await readFile(tarball(out, first));
-	let sent: Buffer | undefined;
-	upload.mockImplementationOnce((_, argv: string[]) => {
-		sent = readFileSync(argv[1]);
-		accepted(first);
+	upload.mockImplementationOnce(async (_, argv: string[]) => {
+		expect(await readFile(argv[1])).toEqual(bytes);
 		return { exitCode: 0 };
 	});
 	await send();
-	expect(sent).toEqual(bytes);
 	expect(upload).toHaveBeenCalledTimes(3);
 	expect(upload.mock.calls[2][1]).toEqual([
 		'publish',
