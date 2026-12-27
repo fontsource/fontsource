@@ -24,24 +24,72 @@ const connectTimeout = z.object({
 	cause: z.object({ code: z.literal('UND_ERR_CONNECT_TIMEOUT') }),
 });
 
-async function get(url: string, accept: string, token?: string) {
+// An individual recipe can fail independently. A scan-wide failure must
+// leave the existing review untouched.
+export class ScanError extends Error {}
+
+export async function request(
+	url: string,
+	accept: string,
+	token?: string,
+	query?: string,
+) {
 	const headers: Record<string, string> = { Accept: accept };
-	// Asset downloads redirect to storage. Authenticate only GitHub REST calls.
+	// Asset downloads redirect to storage. Authenticate only GitHub API calls.
 	if (token && new URL(url).origin === 'https://api.github.com') {
 		headers.Authorization = `Bearer ${token}`;
+	}
+	if (query) {
+		headers['Content-Type'] = 'application/json';
 	}
 	const asset = url.startsWith('https://github.com/');
 	// ZIPs can be 128 MiB. Retry only connection timeouts, within the same
 	// deadline; never retry a rejected redirect, HTTP response or invalid bytes.
 	const signal = AbortSignal.timeout(asset ? 180_000 : 60_000);
-	const request = () =>
-		fetch(url, { headers, redirect: asset ? 'follow' : 'error', signal });
-	const response = await request().catch((error: unknown) => {
+	const send = () =>
+		fetch(url, {
+			headers,
+			method: query ? 'POST' : 'GET',
+			body: query ? JSON.stringify({ query }) : undefined,
+			redirect: asset ? 'follow' : 'error',
+			signal,
+		});
+	const response = await send().catch((error: unknown) => {
 		if (!connectTimeout.safeParse(error).success) {
 			throw error;
 		}
-		return request();
+		return send();
 	});
+	if (response.status === 401 && headers.Authorization) {
+		throw new ScanError(
+			'GitHub token rejected or expired; restart the scan with a fresh token',
+		);
+	}
+	// Stop the whole scan rather than sending more requests against an exhausted quota.
+	if (
+		response.status === 429 ||
+		(response.status === 403 &&
+			new URL(url).origin === 'https://api.github.com' &&
+			(response.headers.has('retry-after') ||
+				response.headers.get('x-ratelimit-remaining') === '0' ||
+				(await response.clone().text()).includes('secondary rate limit')))
+	) {
+		const retry = response.headers.get('retry-after');
+		const reset = response.headers.get('x-ratelimit-reset');
+		throw new ScanError(
+			`GitHub rate limit reached: ${url}. ` +
+				(retry
+					? `Retry after ${retry}s.`
+					: reset
+						? `Quota resets at Unix time ${reset}.`
+						: 'Retry later.'),
+		);
+	}
+	if (response.status === 403 && headers.Authorization) {
+		throw new ScanError(
+			'GitHub API access denied; check the installation permissions',
+		);
+	}
 	if (!response.ok) {
 		throw new Error(`${url}: HTTP ${response.status}`);
 	}
@@ -49,7 +97,7 @@ async function get(url: string, accept: string, token?: string) {
 }
 
 async function download(url: string, limit: number) {
-	const response = await get(url, 'application/octet-stream');
+	const response = await request(url, 'application/octet-stream');
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	for await (const chunk of response.body ?? []) {
@@ -69,7 +117,7 @@ export async function releaseInfo(
 ) {
 	const api = `https://api.github.com/repos/${repository}`;
 	const ref = pinned ? `tags/${encodeURIComponent(pinned)}` : 'latest';
-	const response = await get(
+	const response = await request(
 		`${api}/releases/${ref}`,
 		'application/vnd.github+json',
 		token,
@@ -82,6 +130,17 @@ export async function releaseInfo(
 		throw new Error(`Expected tag ${pinned}, got ${release.tag_name}`);
 	}
 	return release;
+}
+
+export function matchingAssets<T extends { name: string }>(
+	assets: T[],
+	pattern: string,
+) {
+	return assets.filter(
+		({ name }) =>
+			lockSchema.shape.asset.safeParse(name).success &&
+			posix.matchesGlob(name, pattern),
+	);
 }
 
 export async function resolveRelease(
@@ -102,11 +161,7 @@ export async function resolveRelease(
 	) {
 		throw new Error(`Refusing an older or simultaneous release: ${tag}`);
 	}
-	const matches = assets.filter(
-		({ name }) =>
-			lockSchema.shape.asset.safeParse(name).success &&
-			posix.matchesGlob(name, asset),
-	);
+	const matches = matchingAssets(assets, asset);
 	if (matches.length !== 1) {
 		throw new Error(
 			`${repository}@${tag}: expected one ZIP matching ${asset}, found ${matches.length}`,
@@ -118,7 +173,7 @@ export async function resolveRelease(
 	}
 
 	// target_commitish can be a moving branch. Resolve the actual release tag.
-	const commit = await get(
+	const commit = await request(
 		`https://api.github.com/repos/${repository}/commits/${encodeURIComponent(`refs/tags/${tag}`)}`,
 		'application/vnd.github.sha',
 		token,
