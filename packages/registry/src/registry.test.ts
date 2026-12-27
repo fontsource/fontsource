@@ -23,7 +23,7 @@ import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { checkFontFiles } from './check-font-files.ts';
-import { listFamilyKeys, registryData } from './data.ts';
+import { listFamilyKeys, readCommunityUpdates, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { generateRegistry } from './generate.ts';
 import { generateFontFiles } from './providers/font-files.ts';
@@ -1178,6 +1178,16 @@ describe('registry ingestion', () => {
 		).toMatchObject({
 			status: 'deprecated',
 			provenance: { revision: googleIcons.revision },
+		});
+
+		expect(
+			await readCommunityUpdates(
+				['example', 'abel', 'recursive-sans', 'unregistered'],
+				registry,
+			),
+		).toEqual({
+			active: new Set(['example']),
+			paused: new Set(['abel', 'recursive-sans']),
 		});
 
 		const staleMetadataPath = join(

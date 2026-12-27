@@ -10,6 +10,32 @@ type Sync =
 	  }
 	| { type: 'community'; heldMigrations?: readonly string[] };
 
+function reservedIds(
+	google: ReadonlySet<string>,
+	heldMigrations?: readonly string[],
+) {
+	return google.union(new Set(heldMigrations));
+}
+
+// Community sync can restore a deprecated family. Automated updates, unlike
+// a reviewed submission, must wait until the registry marks it active.
+export function planCommunityUpdates(
+	google: ReadonlySet<string>,
+	community: ReadonlyMap<string, Family['status']>,
+	heldMigrations?: readonly string[],
+) {
+	const paused = reservedIds(google, heldMigrations);
+	const active = new Set<string>();
+	for (const [id, status] of community) {
+		if (status === 'active' && !paused.has(id)) {
+			active.add(id);
+		} else {
+			paused.add(id);
+		}
+	}
+	return { active, paused };
+}
+
 // Absence is evidence of withdrawal only after a full Google snapshot.
 // A rejected takeover reserves its ID without displacing the existing family.
 export function planOwnership(previous: Ownership, sync: Sync) {
@@ -21,10 +47,9 @@ export function planOwnership(previous: Ownership, sync: Sync) {
 		throw new Error('No Google font families found');
 	}
 	const google = sync.type === 'full' ? sync.google : previous.google;
-	const held = new Set(sync.heldMigrations);
 	const promoted = previous.fontsource.intersection(google);
 	const withdrawn = previous.google.difference(google);
-	const reserved = google.union(held);
+	const reserved = reservedIds(google, sync.heldMigrations);
 	return {
 		promoted,
 		withdrawn,
