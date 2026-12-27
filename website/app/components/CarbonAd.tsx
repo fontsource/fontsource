@@ -4,7 +4,6 @@ import { useMediaQuery } from '@mantine/hooks';
 import clsx from 'clsx';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
-import Balancer from 'react-wrap-balancer';
 
 import classes from './CarbonAd.module.css';
 
@@ -20,10 +19,12 @@ function createCarbonHost() {
 	const host = document.createElement('span');
 	// Carbon's refresh removes #carbonads but can't cancel a pending response.
 	// Overlapping responses add numbered siblings that survive later refreshes.
-	new MutationObserver(() => {
-		for (const child of Array.from(host.children)) {
-			if (/^carbonads_\d+$/.test(child.id)) {
-				child.remove();
+	new MutationObserver((records) => {
+		for (const { addedNodes } of records) {
+			for (const node of addedNodes) {
+				if (node instanceof Element && /^carbonads_\d+$/.test(node.id)) {
+					node.remove();
+				}
 			}
 		}
 	}).observe(host, { childList: true });
@@ -84,13 +85,7 @@ export const CarbonAd = ({
 			className={clsx(classes.wrapper, className)}
 			data-layout={layout}
 		>
-			{layout === 'vertical' ? (
-				<Balancer>
-					<span ref={mountRef} />
-				</Balancer>
-			) : (
-				<span ref={mountRef} />
-			)}
+			<span ref={mountRef} />
 		</Box>
 	);
 
