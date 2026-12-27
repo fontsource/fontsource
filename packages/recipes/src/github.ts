@@ -200,7 +200,7 @@ export async function resolveRelease(
 	};
 	if (
 		previous?.tag === tag &&
-		!isDeepStrictEqual(previous, { ...release, originals: previous.originals })
+		!isDeepStrictEqual(previous, { ...previous, ...release })
 	) {
 		throw new Error(
 			`Locked release ${repository}@${tag} changed; check the tag and ZIP before proceeding`,

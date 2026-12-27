@@ -653,6 +653,9 @@ importers:
       '@fontsource-utils/formats':
         specifier: workspace:*
         version: link:../formats
+      '@fontsource-utils/registry':
+        specifier: workspace:*
+        version: link:../registry
       fflate:
         specifier: ^0.8.4
         version: 0.8.4

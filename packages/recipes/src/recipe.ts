@@ -4,8 +4,11 @@ import { join } from 'node:path';
 
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
+import { readCommunityUpdates } from '@fontsource-utils/registry/data';
 import { parse, stringify } from 'smol-toml';
 import { z } from 'zod';
+
+import { planRelease } from './lifecycle.ts';
 
 const recipeSchema = z.strictObject({
 	repository: z.string().regex(/^[\w-]+\/[\w-][\w.-]*$/),
@@ -20,7 +23,7 @@ const recipeSchema = z.strictObject({
 		.refine((ids) => new Set(ids).size === ids.length),
 });
 
-export const lockSchema = z.strictObject({
+const pinSchema = z.strictObject({
 	repository: recipeSchema.shape.repository,
 	tag: z
 		.string()
@@ -31,6 +34,10 @@ export const lockSchema = z.strictObject({
 	asset: z.string().regex(/^[^/\\]+\.zip$/i),
 	sha256: Sha256Schema,
 	originals: z.record(IdSchema, z.record(z.string(), Sha256Schema)),
+});
+export type ReleasePin = z.infer<typeof pinSchema>;
+export const lockSchema = pinSchema.extend({
+	retained: z.array(pinSchema).min(1).optional(),
 });
 export type Recipe = z.infer<typeof recipeSchema>;
 export type ReleaseLock = z.infer<typeof lockSchema>;
@@ -61,9 +68,13 @@ export async function readRecipe(
 	if (lock && lock.repository !== recipe.repository) {
 		throw new Error('Recipe repository differs from the locked repository');
 	}
+	const updates = lock
+		? await readCommunityUpdates(recipe.families)
+		: undefined;
 	return {
 		recipe,
 		lock,
+		plan: planRelease(recipe.families, lock, updates),
 		pinned: update
 			? undefined
 			: (lock?.tag ?? lockSchema.shape.tag.optional().parse(tag)),

@@ -32,9 +32,27 @@ update, before cleanup, with the temporary directory, accepted lock and
 proposed lock. Copy files needed for review before returning. Batch callers
 should stop on `ScanError` if GitHub rejects the token or limits requests.
 
+## Provider changes
+
+After adoption, checks and updates use the registry in the tooling checkout.
+The [provider lifecycle rules](../providers/src/lifecycle.ts) decide which
+families can update; the recipe only manages their release pins.
+Google-owned families, held Google migrations and deprecated community
+families are paused. A new submission need not be in the registry yet.
+A fully paused recipe keeps its lock and makes no upstream requests.
+
+For a shared recipe, only active families appear in the proposed sources
+and top-level `originals`. The lock keeps paused families' previous release
+details and checksums in `retained`. When a family returns to active community
+ownership, the next check verifies its old pin and proposes catching up even
+if the latest tag hasn't changed. No recipe edits are needed.
+
+## Discovery
+
 `discoverUnchanged` queries up to 25 repositories per GraphQL request. It
 returns keys whose release metadata matches the lock, not an integrity
-verdict. Fully replay all other keys and periodically audit every lock.
+verdict. Pass all other keys to `checkRelease` and periodically audit all
+active recipes without discovery.
 Tokens only go to GitHub API requests, never ZIP or notice downloads.
 
 Run `pnpm --dir packages/recipes test` from a workspace with dependencies installed.
