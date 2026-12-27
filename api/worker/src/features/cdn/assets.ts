@@ -2,6 +2,7 @@ import type { PackageOutputManifest } from '@fontsource-utils/formats/package-ou
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { HTTPException } from 'hono/http-exception';
 
+import { isDesktopSource } from '../../../../shared/build.ts';
 import {
 	findFontPackageEntry,
 	resolveFontPackageManifest,
@@ -61,13 +62,12 @@ const findManifestSource = (
 	// Validated package manifests contain only WOFF2 sources. Desktop
 	// downloads are decoded from the matching static source.
 	const source = tag.isVariable ? file : file.replace(/\.(ttf|otf)$/, '.woff2');
-	const desktop = source !== file;
+	if (source !== file && !isDesktopSource(source)) {
+		return undefined;
+	}
 	const filename = `${tag.id}-${source}`;
 	return manifest.faces.some((face) =>
-		face.sources.some(
-			(item) =>
-				item.filename === filename && (!desktop || item.tech !== 'color-SVG'),
-		),
+		face.sources.some((item) => item.filename === filename),
 	)
 		? source
 		: undefined;

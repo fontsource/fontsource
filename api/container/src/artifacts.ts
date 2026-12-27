@@ -4,11 +4,12 @@ import { zipSync } from 'fflate';
 import limitConcur from 'limit-concur';
 import { unpackTar } from 'modern-tar';
 
-import type {
-	BuildDownloadRequest,
-	BuildPackageRequest,
-	BuildVersionRequest,
-	BuildVersionTag,
+import {
+	type BuildDownloadRequest,
+	type BuildPackageRequest,
+	type BuildVersionRequest,
+	type BuildVersionTag,
+	isDesktopSource,
 } from '../../shared/build.ts';
 import {
 	BINARY_CONTENT_TYPES,
@@ -72,10 +73,8 @@ const buildStaticArtifacts = async (
 	const copyPlan = [...packageFiles].filter(
 		([filename]) => filename.endsWith('.woff2') || filename.endsWith('.woff'),
 	);
-	// SVG is an alternate web source, not a second desktop face.
-	const convertPlan = copyPlan.filter(
-		([filename]) =>
-			filename.endsWith('.woff2') && !filename.endsWith('-svg.woff2'),
+	const convertPlan = copyPlan.filter(([filename]) =>
+		isDesktopSource(filename),
 	);
 
 	const copied = copyPlan.map(([filename, bytes]) =>
