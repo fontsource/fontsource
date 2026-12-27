@@ -2,7 +2,7 @@
 	position: sticky;
 	top: 0;
 	z-index: 20;
-	border-bottom: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
+	border-bottom: 1px solid var(--fs-line);
 	background: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
 }
 
@@ -43,14 +43,29 @@
 	color: light-dark(#101a2f, var(--mantine-color-text-0));
 }
 
-.menu {
+.menu,
+.search {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	min-height: var(--fs-target-size);
+	border-radius: var(--mantine-radius-sm);
 
 	&:focus-visible {
 		outline: var(--fs-focus-ring);
+		outline-offset: 2px;
+	}
+}
+
+.menu {
+	gap: 10px;
+	min-height: var(--fs-target-size);
+	margin-inline-start: -10px;
+	padding-inline: 10px;
+	transition: background-color var(--fs-control-motion) ease;
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--fs-selection);
+		}
 	}
 }
 
@@ -80,27 +95,26 @@
 }
 
 .search {
-	display: flex;
-	align-items: center;
 	width: min(var(--docs-toc-width), 38vw);
 	margin-left: auto;
-	justify-content: flex-start;
+	justify-content: center;
 	gap: 9px;
 	padding: 9px 10px;
-	border: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
-	border-radius: 5px;
+	border: 1px solid var(--fs-line);
 	background: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-5));
-	color: light-dark(#667086, #a9b3ca);
-	text-decoration: none;
+	color: var(--fs-muted);
 	font: inherit;
 	font-size: 14px;
 	line-height: 1;
+	transition:
+		border-color var(--fs-control-motion) ease,
+		color var(--fs-control-motion) ease;
 
-	&:hover,
-	&:focus-visible {
-		background: var(--mantine-color-purpleHover-0);
-		outline: var(--fs-focus-ring);
-		outline-offset: 1px;
+	@media (hover: hover) {
+		&:hover {
+			border-color: var(--fs-strong-line);
+			color: var(--fs-ink-soft);
+		}
 	}
 
 	span {
@@ -110,11 +124,10 @@
 
 	kbd {
 		padding: 2px 5px;
-		border: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
+		border: 1px solid var(--fs-line);
 		border-radius: 4px;
 		font-family: var(--mantine-font-family-monospace);
 		font-size: 11px;
-		color: light-dark(#667086, #a9b3ca);
 	}
 
 	@media (--lt-sm) {

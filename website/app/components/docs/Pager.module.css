@@ -4,7 +4,7 @@
 	gap: 16px;
 	margin-top: 32px;
 	padding-top: 24px;
-	border-top: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
+	border-top: 1px solid var(--fs-line);
 
 	@media (--lt-sm) {
 		grid-template-columns: 1fr;
@@ -17,27 +17,29 @@
 	gap: 14px;
 	min-height: 74px;
 	padding: 16px;
-	border: 1px solid light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
+	border: 1px solid var(--fs-line);
 	border-radius: 6px;
 	text-decoration: none;
 	color: light-dark(#33405a, #d3dbec);
 	transition:
-		background-color 100ms ease,
-		border-color 100ms ease,
-		color 100ms ease;
+		background-color var(--fs-control-motion) ease,
+		border-color var(--fs-control-motion) ease;
 
 	&[data-align="end"] {
 		justify-content: flex-end;
 		text-align: right;
 	}
 
-	&:hover,
+	@media (hover: hover) {
+		&:hover {
+			background-color: var(--fs-hover-surface);
+			border-color: var(--fs-strong-line);
+		}
+	}
+
 	&:focus-visible {
-		background: var(--mantine-color-purpleHover-0);
 		outline: var(--fs-focus-ring);
 		outline-offset: 2px;
-		color: var(--docs-accent-on-tint);
-		border-color: var(--mantine-color-purple);
 	}
 }
 
