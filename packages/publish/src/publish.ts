@@ -77,7 +77,8 @@ if (import.meta.main) {
 
 export async function publishRelease(root: string, seals: Seals) {
 	const { changed, releaseDigest } = await verifyRelease(root, seals);
-	await rm(join(root, 'publication.json'), { force: true });
+	const receipt = join(root, 'publication.json');
+	await rm(receipt, { force: true });
 	await using temp = await mkdtempDisposable(
 		join(tmpdir(), 'fontsource-publish-'),
 	);
@@ -108,12 +109,12 @@ export async function publishRelease(root: string, seals: Seals) {
 	await forEachConcurrent(changed, publish, 8);
 	verified.sort();
 	failed.sort((a, b) => compareStrings(a.name, b.name));
-	const receipt = join(root, `.publication-${crypto.randomUUID()}.json`);
-	await writeFile(receipt, json({ releaseDigest, verified, failed }), {
+	const pending = join(root, `.publication-${crypto.randomUUID()}.json`);
+	await writeFile(pending, json({ releaseDigest, verified, failed }), {
 		flag: 'wx',
 		flush: true,
 	});
-	await rename(receipt, join(root, 'publication.json'));
+	await rename(pending, receipt);
 	if (failed.length) {
 		throw new Error(
 			failed.map((row) => `${row.name}: ${row.message}`).join('\n'),

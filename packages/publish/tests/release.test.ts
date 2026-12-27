@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import {
 	mkdir,
 	mkdtemp,
@@ -349,12 +348,8 @@ it('accepts successful uploads before npm lists them and retries only missing si
 	const { send, changed, releaseDigest } = await dryRun();
 	vi.stubGlobal('fetch', vi.fn(registry));
 	const [first, second] = changed;
-	const accepted = (entry: typeof first) =>
-		npm.set(`/${entry.name}/${entry.version}`, {
-			name: entry.name,
-			version: entry.version,
-			dist: { integrity: entry.integrity },
-		});
+	const accepted = ({ name, version, integrity }: typeof first) =>
+		npm.set(`/${name}/${version}`, { name, version, dist: { integrity } });
 	const pause = vi.spyOn(npmCooldown, 'pause').mockImplementation(() => {});
 	upload.mockImplementation((_, argv: string[]) =>
 		argv[1].endsWith('variable-recursive.tgz')
@@ -377,13 +372,11 @@ it('accepts successful uploads before npm lists them and retries only missing si
 	expect(upload).toHaveBeenCalledTimes(2);
 	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.0-rc.1' });
 	const bytes = await readFile(tarball(out, first));
-	let sent: Buffer | undefined;
-	upload.mockImplementationOnce((_, argv: string[]) => {
-		sent = readFileSync(argv[1]);
+	upload.mockImplementationOnce(async (_, argv: string[]) => {
+		expect(await readFile(argv[1])).toEqual(bytes);
 		return { exitCode: 0 };
 	});
 	await send();
-	expect(sent).toEqual(bytes);
 	expect(upload).toHaveBeenCalledTimes(3);
 	expect(upload.mock.calls[2][1]).toEqual([
 		'publish',

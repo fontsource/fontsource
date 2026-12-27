@@ -66,9 +66,8 @@ establishes provenance. Historical channel-bearing manifests are audit-only.
 Up to eight uploads run concurrently. If the npm CLI reports E429, all workers
 pause new uploads for a minute. Each upload immediately moves npm `latest`.
 
-The publisher verifies existing versions against the sealed tarballs instead
-of uploading them again. For new uploads it records the npm CLI result without
-waiting for the version to appear in the registry.
+The publisher checks existing versions against the sealed tarballs.
+For new uploads it records the npm CLI result without polling the registry.
 
 ## Recording confirmed packages
 
