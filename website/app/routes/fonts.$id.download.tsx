@@ -1,7 +1,4 @@
-import {
-	getRegistryFamily,
-	listPublishedPackages,
-} from '@fontsource-utils/api';
+import { listPublishedPackages } from '@fontsource-utils/api';
 import { Button, Center, Flex, Loader, Text, Title } from '@mantine/core';
 import { IconCircleCheck } from '@tabler/icons-react';
 import { validateStrict } from 'compare-versions';
@@ -21,7 +18,7 @@ import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import { publishedDownloadQuery } from '@/utils/download';
 import { logger } from '@/utils/errors.client';
-import { loadRequiredRegistryData } from '@/utils/registry-request.server';
+import { loadFamilySources } from '@/utils/family-sources.server';
 
 export const meta: MetaFunction = () => [
 	{ title: 'Preparing Download | Fontsource' },
@@ -52,11 +49,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 			throw new Response('Invalid package version', { status: 400 });
 		}
 	}
-	const family = await loadRequiredRegistryData(
-		getRegistryFamily({ id }, apiOptions(request.signal)),
-		request.signal,
-		'Font registry record',
-	);
+	const family = await loadFamilySources(id, request.signal);
 	return { family, versions };
 };
 
