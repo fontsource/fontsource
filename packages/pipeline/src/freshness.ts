@@ -6,6 +6,8 @@ import {
 	getGitRevision,
 } from '@fontsource-utils/git';
 
+import { snapshotChanged } from './plan.ts';
+
 export type Freshness =
 	{ status: 'current' } | { status: 'superseded'; reason: string };
 
@@ -74,6 +76,18 @@ export function releaseStatus(
 
 export function revisionStatus(expected: string, live: string): Freshness {
 	return expected === live ? current : superseded('A newer registry is live');
+}
+
+// The publisher runs current tooling, which can be ahead of the live catalog.
+// Only defer for inputs that already trigger a replacement snapshot.
+export function checkSnapshotInputs(
+	tooling: string,
+	revision: string,
+): Freshness {
+	fetchRevision(tooling, revision);
+	return snapshotChanged(tooling, revision, getGitRevision(tooling))
+		? superseded('Tooling inputs changed; waiting for the next catalog build')
+		: current;
 }
 
 // Check both gaps: from catalog selection to dispatch, and from dispatch to

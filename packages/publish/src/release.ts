@@ -15,9 +15,11 @@ import { preparedPackageHash } from '@fontsource-utils/packager/identity';
 import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
 import {
 	checkReleaseInputs,
+	checkSnapshotInputs,
 	revisionStatus,
 } from '@fontsource-utils/pipeline/freshness';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
+import { repositoryRoot } from '@fontsource-utils/registry/data';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
 
@@ -180,11 +182,13 @@ if (import.meta.main) {
 	}
 	const repository = process.cwd();
 	const catalog = await loadArtifactCatalog(registryUrl);
-	const live = revisionStatus(RevisionSchema.parse(REVISION), catalog.revision);
-	const result =
-		live.status === 'current'
-			? checkReleaseInputs(repository, CATALOG_FILES)
-			: live;
+	let result = revisionStatus(RevisionSchema.parse(REVISION), catalog.revision);
+	if (result.status === 'current') {
+		result = checkReleaseInputs(repository, CATALOG_FILES);
+	}
+	if (result.status === 'current') {
+		result = checkSnapshotInputs(repositoryRoot, catalog.revision);
+	}
 	if (result.status === 'superseded') {
 		console.log('Skipping superseded release:', result.reason);
 	} else {

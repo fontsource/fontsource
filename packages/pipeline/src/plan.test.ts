@@ -5,7 +5,11 @@ import { dirname, join } from 'node:path';
 import { getGitRevision, runGitText } from '@fontsource-utils/git';
 import { expect, it, onTestFinished } from 'vitest';
 
-import { discoveryStatus, releaseStatus } from './freshness.ts';
+import {
+	checkSnapshotInputs,
+	discoveryStatus,
+	releaseStatus,
+} from './freshness.ts';
 import { catalogChanged, planUpdate, readPlan } from './plan.ts';
 
 async function createGitRepository(name: string) {
@@ -40,6 +44,8 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 	await writeFixture(repo, 'packages/core/tests/fonts/example.ttf', 'fixture');
 	await writeFixture(repo, 'packages/registry-client/README.md', 'docs');
 	const code = commitAll(repo, 'change package rendering');
+	runGitText(repo, ['remote', 'add', 'origin', repo]);
+	expect(checkSnapshotInputs(repo, base).status).toBe('current');
 	expect(catalogChanged(repo, base, code)).toBe(false);
 	await writeFixture(repo, 'packages/catalog/src/search.ts', 'changed');
 	const search = commitAll(repo, 'update search');
@@ -61,6 +67,8 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 	expect(planUpdate(repo, base, code, true).revision).toBe(search);
 	await writeFile(join(repo, 'pnpm-lock.yaml'), 'dependencies');
 	const revision = commitAll(repo, 'change dependencies');
+	expect(checkSnapshotInputs(repo, base).status).toBe('superseded');
+	expect(checkSnapshotInputs(repo, revision).status).toBe('current');
 	expect(planUpdate(repo, base, code, false)).toEqual({
 		base,
 		code: revision,
