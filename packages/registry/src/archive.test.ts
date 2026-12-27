@@ -42,7 +42,7 @@ import {
 
 import { promoteArchive, publishArchive } from './archive.ts';
 import { artifactIdentity, processorIdentities } from './artifacts/identity.ts';
-import { loadBuildSnapshot, requiredDefinitions } from './build/inputs.ts';
+import { loadBuildSnapshot } from './build/inputs.ts';
 import { readJson, writeJson } from './shared.ts';
 
 const REGISTRY_ROOT = registryData;
@@ -228,34 +228,36 @@ describe('registry source archive', () => {
 		r2.readPreparedCatalog.mockResolvedValue({ pointers, hash: index.sha256 });
 		const directory = await mkdtemp(join(tmpdir(), 'pointers-'));
 		try {
-			// The archive serves upstream definitions, but its pointer must match
-			// the builder's effective coverage when replaying those same inputs.
-			const family = RegistryFamilyDetailSchema.parse(
-				views.get('families/alegreya-sans.json'),
-			);
-			const subsets = Object.fromEntries(
-				Array.from(requiredDefinitions(family), (id) => [
-					id,
-					views.get(`subsets/${id}.json`),
-				]),
-			);
-			await writeJson(join(directory, 'snapshot.json'), {
-				revision: REVISION,
-				families: [family],
-				subsets,
-			});
-			const snapshot = await loadBuildSnapshot(
-				family.id,
-				directory,
-				'https://registry.test',
-				{ definitions: new Map() },
-			);
-			expect(css.parse(snapshot.subsets.latin.unicodeRange).has(0x1ebf)).toBe(
-				true,
-			);
-			expect(subsets.latin).not.toEqual(snapshot.subsets.latin);
-			const { processor } = await processorIdentities();
-			expect(artifactIdentity(processor, snapshot)).toBe(pointers[family.id]);
+			// Replay the published views without originals: the builder must
+			// derive the same coverage and identity as the archive.
+			const fetch = vi
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation((input) => {
+					const url = new URL(new Request(input).url);
+					expect(url.searchParams.get('revision')).toBe(REVISION);
+					const path = url.pathname.replace('/v1/registry/', '');
+					const headers = { 'X-Registry-Revision': REVISION };
+					return Promise.resolve(
+						Response.json(views.get(`${path}.json`), { headers }),
+					);
+				});
+			try {
+				const snapshot = await loadBuildSnapshot(
+					'alegreya-sans',
+					undefined,
+					'https://registry.test',
+					{ revision: REVISION, definitions: new Map() },
+				);
+				const latin = css.parse(snapshot.subsets.latin.unicodeRange);
+				expect(latin.has(0x1ebf)).toBe(true); // ế
+				expect(latin.has(0x01d8)).toBe(true); // ǘ
+				const { processor } = await processorIdentities();
+				expect(artifactIdentity(processor, snapshot)).toBe(
+					pointers['alegreya-sans'],
+				);
+			} finally {
+				fetch.mockRestore();
+			}
 
 			const promote = () =>
 				promoteArchive(REVISION, directory, { etag: 'base' });

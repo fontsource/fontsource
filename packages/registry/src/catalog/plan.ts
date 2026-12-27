@@ -432,7 +432,11 @@ export const createArchivePlan = async (
 		);
 		pointers[id] = artifactIdentity(processor, {
 			families: [detail],
-			subsets: effectiveSubsets(detail, selected),
+			subsets: await effectiveSubsets(detail, selected, () =>
+				family.sources
+					.filter(({ sha256 }) => distributedSources.has(sha256))
+					.map(({ inspection }) => inspection.unicodeRange),
+			),
 		});
 		if (previousViews.get(view.path) !== view.sha256) {
 			for (const hash of distributedSources) {
