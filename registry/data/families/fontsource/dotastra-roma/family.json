@@ -1,0 +1,446 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "John Morris",
+	"family": "Dotastra Roma",
+	"languages": [
+		"aii_Latn",
+		"ain_Latn",
+		"amc_Latn",
+		"ami_Latn",
+		"arp_Latn",
+		"art_Latn",
+		"asa_Latn",
+		"awo_Latn",
+		"bbc_Latn",
+		"bbp_Latn",
+		"bcq_Latn",
+		"bej_Latn",
+		"bem_Latn",
+		"bew_Latn",
+		"bez_Latn",
+		"bi_Latn",
+		"bik_Latn",
+		"bjn_Latn",
+		"bng_Latn",
+		"brx_Latn",
+		"bsj_Latn",
+		"bto_Latn",
+		"bus_Latn",
+		"ceb_Latn",
+		"cfa_Latn",
+		"cgg_Latn",
+		"cjk_Latn",
+		"cnh_Latn",
+		"cni_Latn",
+		"cof_Latn",
+		"cot_Latn",
+		"crs_Latn",
+		"ctd_Latn",
+		"cwe_Latn",
+		"cyo_Latn",
+		"dav_Latn",
+		"dri_Latn",
+		"dtp_Latn",
+		"dug_Latn",
+		"duu_Latn",
+		"dwr_Latn",
+		"en_Latn",
+		"fbl_Latn",
+		"fj_Latn",
+		"flr_Latn",
+		"gah_Latn",
+		"gil_Latn",
+		"giw_Latn",
+		"gmh_Latn",
+		"gmv_Latn",
+		"gof_Latn",
+		"guz_Latn",
+		"gyi_Latn",
+		"hil_Latn",
+		"hlt_Latn",
+		"hni_Latn",
+		"hnj_Latn",
+		"ia_Latn",
+		"id_Latn",
+		"io_Latn",
+		"jam_Latn",
+		"jmc_Latn",
+		"kad_Latn",
+		"kdc_Latn",
+		"kde_Latn",
+		"kg_Latn",
+		"kj_Latn",
+		"kln_Latn",
+		"koo_Latn",
+		"kqn_Latn",
+		"ksb_Latn",
+		"ktu_Latn",
+		"kw_Latn",
+		"la_Latn",
+		"lad_Latn",
+		"lfn_Latn",
+		"lln_Latn",
+		"lot_Latn",
+		"lua_Latn",
+		"lue_Latn",
+		"luo_Latn",
+		"luy_Latn",
+		"mfe_Latn",
+		"mgh_Latn",
+		"min_Latn",
+		"mrw_Latn",
+		"mui_Latn",
+		"mxi_Latn",
+		"myx_Latn",
+		"nat_Latn",
+		"nba_Latn",
+		"nd_Latn",
+		"ndj_Latn",
+		"ng_Latn",
+		"ngl_Latn",
+		"ngp_Latn",
+		"nnq_Latn",
+		"nov_Latn",
+		"nr_Latn",
+		"nrb_Latn",
+		"nui_Latn",
+		"nup_Latn",
+		"nyn_Latn",
+		"nyo_Latn",
+		"oki_Latn",
+		"owl_Latn",
+		"pam_Latn",
+		"pck_Latn",
+		"piu_Latn",
+		"pko_Latn",
+		"pon_Latn",
+		"poy_Latn",
+		"ppl_Latn",
+		"pro_Latn",
+		"quh_Latn",
+		"quy_Latn",
+		"quz_Latn",
+		"qvc_Latn",
+		"qvn_Latn",
+		"qxn_Latn",
+		"qxu_Latn",
+		"ray_Latn",
+		"rel_Latn",
+		"rn_Latn",
+		"rof_Latn",
+		"ruf_Latn",
+		"rw_Latn",
+		"rwk_Latn",
+		"saq_Latn",
+		"sas_Latn",
+		"sbp_Latn",
+		"sco_Latn",
+		"sga_Latn",
+		"shp_Latn",
+		"sn_Latn",
+		"so_Latn",
+		"ss_Latn",
+		"sw_Latn",
+		"swc_Latn",
+		"sxb_Latn",
+		"tiw_Latn",
+		"tjs_Latn",
+		"tke_Latn",
+		"tlj_Latn",
+		"toi_Latn",
+		"tpi_Latn",
+		"ts_Latn",
+		"ttj_Latn",
+		"tul_Latn",
+		"vid_Latn",
+		"vun_Latn",
+		"wal_Latn",
+		"wbp_Latn",
+		"xh_Latn",
+		"xog_Latn",
+		"yko_Latn",
+		"za_Latn",
+		"zam_Latn",
+		"zay_Latn",
+		"zdj_Latn",
+		"ziw_Latn",
+		"zlm_Latn",
+		"zne_Latn",
+		"zu_Latn"
+	],
+	"license": {
+		"attribution": "Copyright 2026 The Dotastra Project Authors",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/johnmorrisdotca/dotastra/7a2f757caddcd0ad779e823feb8feae3dd44515e/OFL.txt"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://github.com/johnmorrisdotca/dotastra",
+		"revision": "7a2f757caddcd0ad779e823feb8feae3dd44515e"
+	},
+	"provenance": {
+		"directory": "sources/dotastra-roma",
+		"repository": "fontsource/font-files",
+		"revision": "3ffcebf9ffbc8b91957ca3842a1d8310c2c39b1e",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-27",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 64,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"ss01"
+					]
+				},
+				"fontVersion": "Version 0.200",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"weight": 900
+			},
+			"path": "sources/dotastra-roma/files/DotastraRoma-Black.ttf",
+			"sha256": "633b01333e72a1114f6054bde76d731bd5dc3017a61d62a40541bd7660463257",
+			"size": 6448,
+			"variant": {
+				"style": "normal",
+				"weight": 900
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 64,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"ss01"
+					]
+				},
+				"fontVersion": "Version 0.200",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"weight": 700
+			},
+			"path": "sources/dotastra-roma/files/DotastraRoma-Bold.ttf",
+			"sha256": "3d11bc7a338eea9f36793148b10d739f346e000273577588b3643da987e6c77e",
+			"size": 6276,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 64,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"ss01"
+					]
+				},
+				"fontVersion": "Version 0.200",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"weight": 800
+			},
+			"path": "sources/dotastra-roma/files/DotastraRoma-ExtraBold.ttf",
+			"sha256": "bcef46fe215cd6e21d0dcdcec9df36237a5f46f5c0655aad6cdf5ca2a9407d64",
+			"size": 6344,
+			"variant": {
+				"style": "normal",
+				"weight": 800
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 64,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"ss01"
+					]
+				},
+				"fontVersion": "Version 0.200",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"weight": 200
+			},
+			"path": "sources/dotastra-roma/files/DotastraRoma-ExtraLight.ttf",
+			"sha256": "eb9b45b0d60f274d969253853404a95a572ceba982926a1dad1116ac8d4ac491",
+			"size": 5852,
+			"variant": {
+				"style": "normal",
+				"weight": 200
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 64,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"ss01"
+					]
+				},
+				"fontVersion": "Version 0.200",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"weight": 300
+			},
+			"path": "sources/dotastra-roma/files/DotastraRoma-Light.ttf",
+			"sha256": "b6561f281e894654f2449119c0bd3a421815cd3599df8a401ea9374b13634f34",
+			"size": 5792,
+			"variant": {
+				"style": "normal",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 64,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"ss01"
+					]
+				},
+				"fontVersion": "Version 0.200",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"weight": 500
+			},
+			"path": "sources/dotastra-roma/files/DotastraRoma-Medium.ttf",
+			"sha256": "672224f71220a1c99a9ee1d42a293058d3e75612dc5afc997a2a769be1a781c9",
+			"size": 6364,
+			"variant": {
+				"style": "normal",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 64,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"ss01"
+					]
+				},
+				"fontVersion": "Version 0.200",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"weight": 400
+			},
+			"path": "sources/dotastra-roma/files/DotastraRoma-Regular.ttf",
+			"sha256": "732679abff8417fdb2b3af2da813d8993046e1095cc556ccb6771847f13d4251",
+			"size": 6208,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 64,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"ss01"
+					]
+				},
+				"fontVersion": "Version 0.200",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"weight": 600
+			},
+			"path": "sources/dotastra-roma/files/DotastraRoma-SemiBold.ttf",
+			"sha256": "8123da1d7c7af384ca7426a49d8dbc3094fe9867c0993b0461eb8e4233db20bf",
+			"size": 6380,
+			"variant": {
+				"style": "normal",
+				"weight": 600
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 64,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"ss01"
+					]
+				},
+				"fontVersion": "Version 0.200",
+				"glyphs": 41,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"weight": 100
+			},
+			"path": "sources/dotastra-roma/files/DotastraRoma-Thin.ttf",
+			"sha256": "a54252a5c8721696aae797cabac5ea5453769e59d3ae0212ee68ec993b7765e8",
+			"size": 5788,
+			"variant": {
+				"style": "normal",
+				"weight": 100
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}
