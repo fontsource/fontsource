@@ -1,6 +1,6 @@
 import { listPublishedPackages } from '@fontsource-utils/api';
 import { Button, Center, Flex, Loader, Text, Title } from '@mantine/core';
-import { IconCircleCheck } from '@tabler/icons-react';
+import { IconCircleCheck, IconHeart } from '@tabler/icons-react';
 import { validateStrict } from 'compare-versions';
 import { useEffect, useRef, useState } from 'react';
 import type {
@@ -8,7 +8,7 @@ import type {
 	LoaderFunctionArgs,
 	MetaFunction,
 } from 'react-router';
-import { redirect, useLoaderData } from 'react-router';
+import { Link, redirect, useLoaderData } from 'react-router';
 import invariant from 'tiny-invariant';
 
 import { CarbonAd } from '@/components/CarbonAd';
@@ -138,7 +138,7 @@ export default function Download() {
 					{!failed && (
 						<Text className={styles.description}>
 							{isReady
-								? 'Your download should start automatically.'
+								? `${family.family} should download automatically.`
 								: 'Keep this tab open while we create your ZIP.'}
 						</Text>
 					)}
@@ -147,17 +147,25 @@ export default function Download() {
 					<Button onClick={() => window.location.reload()}>Try again</Button>
 				)}
 				{url && (
-					<Button
-						component="a"
-						ref={link}
-						href={url}
-						download={`${family.id}.zip`}
-					>
-						Download ZIP
-					</Button>
-				)}
-				{isReady && (
-					<CarbonAd layout="horizontal" slotClassName={classes.sponsor} />
+					<>
+						<Button
+							component="a"
+							size="md"
+							ref={link}
+							href={url}
+							download={`${family.id}.zip`}
+						>
+							Download ZIP
+						</Button>
+						<p className={classes.support}>
+							Help keep Fontsource free and open source.
+							<Link to="/support">
+								<IconHeart aria-hidden size={18} />
+								Support Fontsource
+							</Link>
+						</p>
+						<CarbonAd layout="horizontal" slotClassName={classes.sponsor} />
+					</>
 				)}
 			</Flex>
 		</Center>

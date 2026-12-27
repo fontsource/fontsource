@@ -1,10 +1,50 @@
 .content {
 	gap: 24px;
+
+	& > a[download] {
+		min-height: var(--fs-target-size);
+		padding-inline: 22px;
+	}
+}
+
+.support {
+	display: grid;
+	justify-items: center;
+	gap: 4px;
+	margin: 8px 0 0;
+	color: var(--fs-ink-soft);
+	text-wrap: balance;
+
+	& a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: var(--fs-target-size);
+		color: var(--fs-action);
+		font-weight: 600;
+		text-decoration: none;
+
+		&:is(:hover, :focus-visible) {
+			text-decoration: underline;
+			text-underline-offset: 4px;
+		}
+
+		&:focus-visible {
+			outline: var(--fs-focus-ring);
+			outline-offset: 3px;
+		}
+	}
 }
 
 .sponsor {
 	display: flex;
 	justify-content: center;
-	width: 100%;
-	margin-top: 40px;
+	width: min(100%, 360px);
+	box-sizing: content-box;
+	padding-top: 28px;
+	border-top: 1px solid transparent;
+
+	&:has(:global(#carbonads)) {
+		border-color: var(--fs-line);
+	}
 }

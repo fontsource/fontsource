@@ -20,9 +20,6 @@ const FooterNavLink = ({ label, to }: FooterNavLinkProps) => {
 };
 
 export const Footer = ({ ...other }: ContainerProps) => {
-	// TODO: Sponsors
-	// <FooterNavLink label="Sponsors" to="/sponsors" />
-
 	return (
 		<Box component="footer" className={classes.header} {...other}>
 			<Container className={classes.inner}>
@@ -39,6 +36,7 @@ export const Footer = ({ ...other }: ContainerProps) => {
 						<FooterNavLink label="Fonts" to="/" />
 						<FooterNavLink label="Categories" to="/browse" />
 						<FooterNavLink label="Documentation" to="/docs" />
+						<FooterNavLink label="Support" to="/support" />
 						<FooterNavLink label="Privacy Policy" to="/privacy" />
 						<IconBar />
 					</Group>
