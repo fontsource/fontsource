@@ -4,7 +4,6 @@ import { useMediaQuery } from '@mantine/hooks';
 import clsx from 'clsx';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
-import Balancer from 'react-wrap-balancer';
 
 import classes from './CarbonAd.module.css';
 
@@ -15,6 +14,22 @@ type CarbonWindow = typeof window & {
 // Carbon inserts ads beside its script asynchronously. Keep the host connected
 // across route changes so pending responses always have an insertion point.
 let carbonHost: HTMLSpanElement | undefined;
+
+function createCarbonHost() {
+	const host = document.createElement('span');
+	// Carbon's refresh removes #carbonads but can't cancel a pending response.
+	// Overlapping responses add numbered siblings that survive later refreshes.
+	new MutationObserver((records) => {
+		for (const { addedNodes } of records) {
+			for (const node of addedNodes) {
+				if (node instanceof Element && /^carbonads_\d+$/.test(node.id)) {
+					node.remove();
+				}
+			}
+		}
+	}).observe(host, { childList: true });
+	return host;
+}
 
 interface CarbonAdProps extends BoxProps {
 	layout?: 'vertical' | 'horizontal';
@@ -40,7 +55,7 @@ export const CarbonAd = ({
 		if (!shouldLoad) {
 			return;
 		}
-		carbonHost ??= document.createElement('span');
+		carbonHost ??= createCarbonHost();
 		const host = carbonHost;
 		host.hidden = false;
 		mountRef.current?.appendChild(host);
@@ -70,13 +85,7 @@ export const CarbonAd = ({
 			className={clsx(classes.wrapper, className)}
 			data-layout={layout}
 		>
-			{layout === 'vertical' ? (
-				<Balancer>
-					<span ref={mountRef} />
-				</Balancer>
-			) : (
-				<span ref={mountRef} />
-			)}
+			<span ref={mountRef} />
 		</Box>
 	);
 
