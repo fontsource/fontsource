@@ -28,6 +28,7 @@ import { validateRegistry } from './families/validator.ts';
 import { generateRegistry } from './generate.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { generateGoogle } from './providers/google.ts';
+import { auditRfn, auditSubmission, readGrants } from './rfn.ts';
 import { canonicalJson, compareStrings, readJson, sha256 } from './shared.ts';
 
 const ABEL_DISTRIBUTION = {
@@ -470,6 +471,121 @@ const seedRegistryRequirements = async (root: string): Promise<void> => {
 		}),
 	);
 };
+
+describe('Reserved Font Name permissions', () => {
+	const metadata = {
+		family: 'Example',
+		license: { id: 'OFL-1.1', url: 'https://example.com/license' },
+	};
+	const notice =
+		'Copyright Example Foundry, with Reserved Font\nName "Example".';
+	const grant = `id = "RFN-0042"
+holder = "Example Foundry"
+granted = "2026-06-01"
+reservedNames = ["Example"]
+
+[families]
+`;
+	const file = 'rfn/example.toml';
+
+	it('finds notices outside the OFL boilerplate and keeps past provider keys separate', async () => {
+		const root = await temporaryDirectory('rfn');
+		const directory = 'families/google/example';
+		const license =
+			'PREAMBLE\n"Reserved Font Name" refers to ...\nOTHER DEALINGS IN THE FONT SOFTWARE.';
+		await writeFixture(
+			root,
+			`${directory}/family.json`,
+			canonicalJson(metadata),
+		);
+		await writeFixture(root, `${directory}/license.txt`, license);
+		const grants = readGrants(
+			['rfn/_example.toml', file],
+			() => `${grant}"fontsource/example" = "${'a'.repeat(64)}"`,
+		);
+		const past = {
+			key: 'fontsource/example',
+			status: 'unlisted',
+			grants: ['RFN-0042'],
+		};
+		expect(await auditRfn(root, grants, [])).toEqual([past]);
+		await writeFixture(
+			root,
+			`${directory}/license.txt`,
+			`${license}\n${notice}`,
+		);
+		expect(await auditRfn(root, grants, [])).toMatchObject([
+			past,
+			{ key: 'google/example', status: 'candidate', grants: [] },
+		]);
+	});
+
+	it('keeps a submission grant through a release but flags changed attribution', async () => {
+		const root = await temporaryDirectory('rfn');
+		await writeFixture(
+			root,
+			'sources/example/metadata.json',
+			canonicalJson({ ...metadata, id: 'example' }),
+		);
+		await writeFixture(root, 'sources/example/license.txt', notice);
+		const submission = await auditSubmission(root, new Map(), 'example');
+		expect(submission.status).toBe('candidate');
+		const grants = readGrants(
+			[file],
+			() =>
+				`${grant}"fontsource/example" = "${submission.fingerprint}"\n"google/another" = "${'b'.repeat(64)}"`,
+		);
+		const directory = 'families/fontsource/example';
+		await writeFixture(root, `${directory}/license.txt`, notice);
+		const updated = {
+			...metadata,
+			license: { ...metadata.license, url: 'https://example.com/v2/license' },
+			sourceModified: '2026-10-01',
+		};
+		await writeFixture(
+			root,
+			`${directory}/family.json`,
+			canonicalJson(updated),
+		);
+		expect(await auditRfn(root, grants, [])).toMatchObject([
+			{ key: 'fontsource/example', status: 'recorded', grants: ['RFN-0042'] },
+			{ key: 'google/another', status: 'unlisted', grants: ['RFN-0042'] },
+		]);
+		await writeFixture(
+			root,
+			`${directory}/family.json`,
+			canonicalJson({
+				...updated,
+				license: { ...updated.license, attribution: 'Another holder' },
+			}),
+		);
+		expect(await auditRfn(root, grants, ['fontsource/example'])).toMatchObject([
+			{ status: 'recheck', grants: ['RFN-0042'] },
+		]);
+	});
+
+	it('rejects unexpected committed grant files even when Git quotes their names', async () => {
+		const repository = await createGitRepository('rfn');
+		await writeFixture(repository, 'rfn/café.toml', 'unexpected');
+		commitAll(repository, 'add unexpected grant file');
+		await expect(checkFontFiles(repository)).rejects.toThrow(
+			'Unexpected RFN file',
+		);
+	});
+
+	it('rejects ambiguous references, unsupported fields and invalid provider keys', () => {
+		const text = `${grant}"google/example" = "${'a'.repeat(64)}"`;
+		expect(() => readGrants([file, 'rfn/other.toml'], () => text)).toThrow();
+		expect(() =>
+			readGrants([file], () => `futureReleases = false\n${text}`),
+		).toThrow();
+		expect(() =>
+			readGrants([file], () =>
+				text.replace('google/example', 'google/example/'),
+			),
+		).toThrow();
+	});
+});
 
 describe('registry ingestion', () => {
 	it('identifies the upstream revision and path for invalid Google metadata', async () => {

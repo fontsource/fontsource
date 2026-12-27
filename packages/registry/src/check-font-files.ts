@@ -23,6 +23,7 @@ import { listFamilyKeys, readOwnership, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import { applyFamilyOverrides, applyReplacements } from './generate.ts';
 import { generateFontFiles } from './providers/font-files.ts';
+import { readGrants, rfnDirectory } from './rfn.ts';
 import { readJson, writeJson } from './shared.ts';
 
 export async function checkFontFiles(
@@ -66,6 +67,12 @@ export async function checkFontFiles(
 				stdio: 'inherit',
 			});
 		}
+	}
+
+	// Validate every committed entry, including paths Git quotes in ls-tree.
+	if (!write) {
+		const grants = openGitSnapshot(repository, revision, [rfnDirectory]);
+		readGrants(grants.paths, (path) => grants.read(path).toString('utf8'));
 	}
 
 	// PR checks scan all families in a disposable copy.

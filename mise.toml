@@ -127,3 +127,7 @@ run = "pnpm --dir packages/registry run refresh-emoji"
 [tasks.check-ots]
 description = "Check a directory of fonts with OpenType Sanitizer"
 run = "node packages/registry/scripts/check-ots.ts"
+
+[tasks.audit-rfn]
+description = "Compare RFN permissions in font-files with registry license notices"
+run = "node packages/registry/scripts/audit-rfn.ts"
