@@ -35,6 +35,8 @@ engineStrict: true
 injectWorkspacePackages: true
 minimumReleaseAgeExclude:
   - '@ayuhito/unicode-set@0.1.0'
+  - '@glypht/bundler-utils@1.1.0'
+  - '@glypht/core@1.1.0'
 strictPeerDependencies: true
 syncInjectedDepsAfterScripts:
   - build
