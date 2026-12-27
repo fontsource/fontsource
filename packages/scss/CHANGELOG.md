@@ -1,5 +1,17 @@
 # @fontsource-utils/scss
 
+## [0.5.0](https://github.com/fontsource/fontsource/compare/scss-v0.4.0...scss-v0.5.0) (2026-12-27)
+
+
+### Features
+
+* **fonts:** support alternate color sources for one font face ([#1969](https://github.com/fontsource/fontsource/issues/1969)) ([5d7f7d1](https://github.com/fontsource/fontsource/commit/5d7f7d10aeeafed35122a2fe28ceab3b16a93532))
+
+
+### Bug Fixes
+
+* **registry:** restore the svg fallback for noto color emoji ([#1970](https://github.com/fontsource/fontsource/issues/1970)) ([7029ac9](https://github.com/fontsource/fontsource/commit/7029ac9e28f0dd69b75b4cc1ccadbccaf112a7eb))
+
 ## [0.4.0](https://github.com/fontsource/fontsource/compare/scss-v0.3.0...scss-v0.4.0) (2026-12-25)
 
 
