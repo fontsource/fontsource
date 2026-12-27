@@ -28,8 +28,8 @@
 		"./package.json": "./package.json"
 	},
 	"dependencies": {
-		"@glypht/bundler-utils": "1.0.0",
-		"@glypht/core": "1.0.0",
+		"@glypht/bundler-utils": "1.1.0",
+		"@glypht/core": "1.1.0",
 		"@ayuhito/unicode-set": "catalog:"
 	},
 	"devDependencies": {
