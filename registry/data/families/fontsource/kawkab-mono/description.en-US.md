@@ -1,0 +1,1 @@
+Kawkab Mono (كوكب مونو) fits connected Arabic writing to the fixed grid of a text editor. Abdullah Arif designed it for source code and tables, where a column of numbers needs to stay aligned beside Arabic and Latin text.

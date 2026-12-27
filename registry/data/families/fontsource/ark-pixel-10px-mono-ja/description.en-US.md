@@ -1,0 +1,1 @@
+Ark Pixel’s ten-pixel Japanese cut fits two Latin letters into the width of one full-width character. It pairs kana with a limited set of just over a thousand common Han characters for short, tightly spaced labels.

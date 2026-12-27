@@ -1,0 +1,1 @@
+To turn Source Han Sans into a rounded Japanese Gothic, But Ko softened more than the ends of the strokes. The insides of enclosed shapes have rounded corners too, and many of the short feet at the bottom of verticals disappear.

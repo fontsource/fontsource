@@ -1,0 +1,1 @@
+XiuZhenXiangSuTi (袖珍像素体) squeezes Chinese characters into six by eight pixels, spacing included. At that scale many strokes have to merge, so context helps distinguish characters in the tightest labels.

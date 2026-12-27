@@ -1,0 +1,1 @@
+Jelly Pixel softens the corners of TakWolf’s pixel lettering. Its Latin monospaced cut keeps the rounded forms inside six-pixel cells at the native twelve-pixel size, giving changing readouts a stable width.

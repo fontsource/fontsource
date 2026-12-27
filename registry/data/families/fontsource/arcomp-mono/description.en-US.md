@@ -1,0 +1,1 @@
+Arcomp Mono builds its proportions around the height of a lowercase x. Capitals rise another half of that distance, and most letters are as wide as the x is tall. Its spacing follows Courier New so lines can break in the same places.

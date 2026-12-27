@@ -1,0 +1,1 @@
+Newsreader Math is the text-size companion to Hugues Gentile’s Newsreader. It keeps Greek and Latin variables in proportion with surrounding prose, with smaller drawings for the letters that appear in subscripts and exponents.

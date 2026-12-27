@@ -1,0 +1,1 @@
+Khar Bokhar softens the corners of Lalezar and rounds the dots in its Persian and Arabic lettering. Its weight range runs from Light to Regular, a lighter take on a design known for bold poster lettering.

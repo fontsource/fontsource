@@ -1,0 +1,1 @@
+Tiny5 Code draws programming ligatures on the same five-pixel grid as Tiny5 Mono. Sequences such as != and === join into single signs, while variable controls can round the pixels or make them bleed into one another.

@@ -1,0 +1,1 @@
+Umdot 12 revisits the straight strokes and compact counters of Dotum on a twelve-pixel grid. The Latin letters keep their individual widths, so a narrow I takes just three columns beside a twelve-column Hangul syllable.

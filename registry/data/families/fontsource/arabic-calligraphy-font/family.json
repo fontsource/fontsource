@@ -1,0 +1,69 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Arabic Calligraphy",
+	"family": "Arabic Calligraphy Font",
+	"languages": [
+		"ar_Arab",
+		"arb_Arab",
+		"arz_Arab",
+		"azb_Arab",
+		"mis_Arab"
+	],
+	"license": {
+		"attribution": "Copyright 2026 Arabic Calligraphy",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/Designerasik/arabic-calligraphy-font/416de935fcb4b0f6b03173f4d05d8597197042b4/OFL.txt"
+	},
+	"primaryScript": "Arab",
+	"project": {
+		"repository": "https://github.com/Designerasik/arabic-calligraphy-font",
+		"revision": "416de935fcb4b0f6b03173f4d05d8597197042b4"
+	},
+	"provenance": {
+		"directory": "sources/arabic-calligraphy-font",
+		"repository": "fontsource/font-files",
+		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-27",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 194,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"fina",
+						"init",
+						"medi",
+						"rlig",
+						"ss01",
+						"swsh"
+					]
+				},
+				"fontVersion": "Version 1.000",
+				"glyphs": 160,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002D-002E, U+003A, U+00A0, U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-0669, U+0670, U+200C-200D, U+FE80-FEFC",
+				"weight": 400
+			},
+			"path": "sources/arabic-calligraphy-font/files/ArabicCalligraphyFont-Regular.ttf",
+			"sha256": "89eacf728e31da15cece177f0edfa4f4f500da58ec1961740c01919cf21eef09",
+			"size": 116328,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

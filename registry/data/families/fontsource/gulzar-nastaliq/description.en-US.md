@@ -1,0 +1,1 @@
+This adaptation of Gulzar gives Urdu words a gentler slope so lines of Nastaliq can sit closer together. Shorter verticals on kaf and gaf leave room for neighboring dots, and common honorifics form ligatures from ordinary typed phrases.

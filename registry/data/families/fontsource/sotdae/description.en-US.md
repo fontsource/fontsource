@@ -1,0 +1,1 @@
+Sotdae stands tall and narrow like the poles at the entrance to a Korean village. Its low waist gives the top of each syllable extra room, and the Latin letters meet the Hangul at the same horizontal line.

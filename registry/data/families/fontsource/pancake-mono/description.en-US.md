@@ -1,0 +1,1 @@
+Pancake Mono combines Maple Mono with the rounded Japanese forms of Kiwi Maru. In code, a shorter vowel mark distinguishes ー from the numeral 一, while a dotted frame makes an otherwise invisible full-width space easy to spot.
