@@ -1,72 +1,45 @@
-import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { loadStaticFontFixture } from '@fontsource-utils/font-fixtures';
-import { mockPreparedRegistry } from '@fontsource-utils/registry/testing';
-import { packageMetadata } from '@fontsource-utils/registry/testing/publication';
-import { expect, it, vi } from 'vitest';
+import {
+	abelFixture,
+	mockPreparedRegistry,
+} from '@fontsource-utils/registry/testing';
+import { expect, it } from 'vitest';
 
 import { cli } from '../../src/commands';
+import { createCliWorkspace } from '../fixtures/registry';
 
-it('builds a complete package from prepared artifacts', async ({
-	onTestFinished,
-}) => {
-	const root = await mkdtemp(join(tmpdir(), 'fontsource-build-'));
-	onTestFinished(() => rm(root, { recursive: true, force: true }));
-	vi.stubEnv('XDG_CACHE_HOME', root);
-	const source = Buffer.from(loadStaticFontFixture());
-	const sha256 = createHash('sha256').update(source).digest('hex');
-	const family = {
-		...packageMetadata,
-		id: 'abel',
-		family: 'Abel',
-		provider: 'google',
-		license: {
-			id: 'OFL-1.1',
-			url: 'https://openfontlicense.org',
-			// As in historical Libertinus snapshots, not a credit to display.
-			attribution: '???.',
-			text: await readFile(
-				new URL(
-					'../../../../registry/data/families/google/abel/license.txt',
-					import.meta.url,
-				),
-				'utf8',
+it('builds a complete package from prepared artifacts', async () => {
+	const root = await createCliWorkspace();
+	const { source, snapshot } = abelFixture();
+	const [family] = snapshot.families;
+	family.provider = 'google';
+	family.license = {
+		id: 'OFL-1.1',
+		url: 'https://openfontlicense.org',
+		// As in historical Libertinus snapshots, not a credit to display.
+		attribution: '???.',
+		text: await readFile(
+			new URL(
+				'../../../../registry/data/families/google/abel/license.txt',
+				import.meta.url,
 			),
-		},
-		classifications: ['sans-serif'],
-		previewSource: sha256,
-		sources: [
-			{
-				...packageMetadata.sources[0],
-				sha256,
-				size: source.byteLength,
-				filename: 'Abel.ttf',
-				path: 'Abel.ttf',
-				downloadUrl: `/v1/registry/sources/${sha256}`,
-				capabilitiesUrl: `/v1/registry/sources/${sha256}/capabilities`,
-			},
-		],
-		distribution: {
-			static: [{ source: sha256, weight: 400, style: 'normal' }],
-			characters: {
-				type: 'subsets',
-				defaultSubset: 'latin',
-				subsets: [
-					{ id: 'latin', definition: 'latin' },
-					{ id: 'symbols', definition: 'symbols' },
-				],
-			},
-		},
+			'utf8',
+		),
 	};
-	const [prepared] = await mockPreparedRegistry(root, source, {
-		revision: 'a'.repeat(40),
-		families: [family],
-		subsets: {
-			latin: { id: 'latin', ranges: [['41', '41']] },
-			symbols: { id: 'symbols', ranges: [['42', '42']] },
+	family.distribution.characters.subsets.push({
+		id: 'symbols',
+		definition: 'symbols',
+	});
+	const [prepared] = await mockPreparedRegistry(root, {
+		source,
+		snapshot: {
+			...snapshot,
+			subsets: {
+				latin: { id: 'latin', ranges: [['41', '41']] },
+				symbols: { id: 'symbols', ranges: [['42', '42']] },
+			},
 		},
 	});
 	const out = join(root, 'packages');

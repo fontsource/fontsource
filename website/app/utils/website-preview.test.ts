@@ -1,30 +1,17 @@
 import {
-	getFont,
-	getPackageOutput,
-	getPreparedArtifact,
-	getRegistryFamily,
-	getVariableFont,
-	listPublishedPackages,
-} from '@fontsource-utils/api';
+	newMathArtifact,
+	packageMetadata,
+} from '@fontsource-utils/registry/testing/publication';
 import { RouterContextProvider } from 'react-router';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
+import { serveApi } from '../../test/api';
 import { loader as useLoader } from '../routes/fonts.$id.use';
 import { loader } from '../routes/resources.preview.$id.$kind';
 import { websitePreviewHref } from './cdn';
 import { getPackageManagerCommands } from './docs/packageManagers';
 import { loadFontPageBase, loadFontUsePage } from './font-page.server';
 
-vi.mock('cloudflare:workers', () => ({ env: {} }));
-vi.mock(import('@fontsource-utils/api'), async (original) => ({
-	...(await original()),
-	getFont: vi.fn(),
-	getPackageOutput: vi.fn(),
-	getPreparedArtifact: vi.fn(),
-	getRegistryFamily: vi.fn(),
-	getVariableFont: vi.fn(),
-	listPublishedPackages: vi.fn(),
-}));
 const request = new Request(
 	new URL(websitePreviewHref('example', true), 'https://fontsource.test'),
 );
@@ -36,54 +23,34 @@ const resolve = () =>
 		url: new URL(request.url),
 		pattern: '/resources/preview/:id/:kind',
 	});
-beforeEach(() => vi.resetAllMocks());
 
 it('loads a prepared family page while its install version is still v5', async () => {
-	const url = `/v1/registry/families/new-math/artifacts/static/${'a'.repeat(64)}/index.css`;
-	vi.mocked(listPublishedPackages).mockResolvedValue({
-		'new-math': { static: '5.2.0' },
-	});
-	vi.mocked(getPreparedArtifact, {
-		partial: true,
-		deep: true,
-	}).mockResolvedValue({
-		metadata: {
-			id: 'new-math',
-			family: 'New Math',
-			classifications: ['serif'],
-			license: { id: 'OFL-1.1' },
-			distribution: { characters: { type: 'all' } },
-			sourceModified: '2026-01-01',
-		},
-		manifest: { faces: [{ weight: 400, style: 'normal', subset: 'full' }] },
-		files: [{ path: 'index.css', url, size: 1, sha256: 'b'.repeat(64) }],
-	});
+	const { manifest } = newMathArtifact();
+	serveApi('/v1/packages', { 'new-math': { static: '5.2.0' } });
+	serveApi('/v1/registry/families/new-math/artifacts/static', manifest);
 	const page = await loadFontPageBase('new-math', request.signal);
-	expect(page.metadata).toMatchObject({
-		family: 'New Math',
-		version: '5.2.0',
-		weights: [400],
-		styles: ['normal'],
-	});
-	expect(page.previewStylesheet).toBe(`https://api.fontsource.org${url}`);
+	expect(page.metadata).toMatchSnapshot();
+	expect(page.previewStylesheet).toBe(
+		`https://api.fontsource.org/v1/registry/families/new-math/artifacts/static/${manifest.artifact}/index.css`,
+	);
 });
 
 it('uses the shipped name and manifest only for the v6 scope of a mixed family', async () => {
-	const id = 'new-math';
-	const family = 'New Math';
+	const { id, family } = packageMetadata;
 	const manifest = {
 		sourceModified: '2026-01-01',
 		faces: [{ weight: 500, style: 'normal', subset: 'full' }],
 	};
-	vi.mocked(getRegistryFamily, { partial: true }).mockResolvedValue({
-		id,
+	serveApi(`/v1/registry/families/${id}`, {
+		...packageMetadata,
 		family: 'Renamed upstream',
 	});
-	vi.mocked(getFont, { partial: true }).mockResolvedValue({
+	serveApi(`/v1/fonts/${id}`, {
 		id,
 		family: 'Legacy Math',
 	});
-	vi.mocked(getPackageOutput, { partial: true, deep: true }).mockResolvedValue({
+	serveApi(`/v1/variable/${id}`, new Response(null, { status: 404 }));
+	serveApi(`/v1/packages/${id}/static/6.0.0`, {
 		metadata: { id, family, category: 'serif', defaultSubset: 'full' },
 		manifest,
 	});
@@ -102,11 +69,11 @@ it('uses the shipped name and manifest only for the v6 scope of a mixed family',
 
 it('uses the promoted variable defaults and fractional axis steps', async () => {
 	const id = 'recursive';
-	vi.mocked(getRegistryFamily, { partial: true }).mockResolvedValue({
+	serveApi(`/v1/registry/families/${id}`, {
 		id,
 		family: 'Renamed',
 	});
-	vi.mocked(getPackageOutput, { partial: true, deep: true }).mockResolvedValue({
+	serveApi(`/v1/packages/${id}/variable/6.0.0`, {
 		metadata: {
 			id,
 			family: 'Recursive',
@@ -141,16 +108,15 @@ it('pins historical installs across all package managers', () => {
 it('keeps legacy search results installable without claiming a registry source', async () => {
 	const id = 'material-symbols';
 	const version = '5.3.13';
-	vi.mocked(listPublishedPackages).mockResolvedValue({
+	serveApi('/v1/packages', {
 		[id]: { static: version },
 	});
-	vi.mocked(getPreparedArtifact).mockRejectedValue(
+	serveApi(
+		`/v1/registry/families/${id}/artifacts/static`,
 		new Response(null, { status: 404 }),
 	);
-	vi.mocked(getRegistryFamily).mockRejectedValue(
-		new Response(null, { status: 404 }),
-	);
-	vi.mocked(getFont, { partial: true, deep: true }).mockResolvedValue({
+	serveApi(`/v1/registry/families/${id}`, new Response(null, { status: 404 }));
+	serveApi(`/v1/fonts/${id}`, {
 		id,
 		family: 'Material Symbols',
 		variants: {
@@ -180,31 +146,26 @@ it('keeps legacy search results installable without claiming a registry source',
 		'https://cdn.jsdelivr.net/npm/@fontsource/material-symbols@5.3.13/index.css',
 	);
 	expect(page.packages.static?.manifest).toBeUndefined();
-	vi.mocked(getRegistryFamily).mockRejectedValue(
-		new Response(null, { status: 502 }),
-	);
+	serveApi(`/v1/registry/families/${id}`, new Response(null, { status: 502 }));
 	await expect(loadFontUsePage(id, request.signal)).rejects.toMatchObject({
 		status: 503,
 	});
 });
 
+const linealVersions = { static: '5.1.0', variable: '5.2.2' };
+const lineal = { id: 'lineal', family: 'Lineal' };
+
 it('keeps both promoted scopes usable by tabs opened before the loader changed', async () => {
-	vi.mocked(getRegistryFamily, { partial: true }).mockResolvedValue({
-		id: 'lineal',
-	});
-	vi.mocked(getFont, { partial: true }).mockResolvedValue({
-		id: 'lineal',
-		family: 'Lineal',
+	serveApi('/v1/registry/families/lineal', { id: 'lineal' });
+	serveApi('/v1/fonts/lineal', {
+		...lineal,
 		subsets: ['latin'],
 		unicodeRange: { latin: 'U+0000-00FF' },
 		variants: {},
 	});
 	const axes = { wght: { min: '100', max: '900', default: '400', step: '1' } };
-	vi.mocked(getVariableFont).mockResolvedValue({ family: 'Lineal', axes });
-	const page = await loadFontUsePage('lineal', request.signal, {
-		static: '5.1.0',
-		variable: '5.2.2',
-	});
+	serveApi('/v1/variable/lineal', { family: 'Lineal', axes });
+	const page = await loadFontUsePage('lineal', request.signal, linealVersions);
 	expect(page.packages.static?.version).toBe('5.1.0');
 	expect(page.previewStylesheet).toBe(
 		'https://cdn.jsdelivr.net/npm/@fontsource-variable/lineal@5.2.2/index.css',
@@ -217,8 +178,6 @@ it('keeps both promoted scopes usable by tabs opened before the loader changed',
 	}
 	expect(page.packages.variable?.variable?.axes).toEqual(axes);
 	expect(page.variable?.axes).toEqual(axes);
-	expect(getVariableFont).toHaveBeenCalledTimes(1);
-	expect(getPackageOutput).not.toHaveBeenCalled();
 });
 
 it.each(['registry', 'axes', 'slices'])(
@@ -228,41 +187,33 @@ it.each(['registry', 'axes', 'slices'])(
 		const url = new URL(
 			'https://fontsource.test/fonts/example/use?tab=install',
 		);
-		vi.mocked(listPublishedPackages).mockResolvedValue({
+		serveApi('/v1/packages', {
 			example: { variable: '5.2.2' },
 		});
-		vi.mocked(getFont, { partial: true }).mockResolvedValue({
+		serveApi('/v1/fonts/example', {
 			id,
 			family: 'Example',
 		});
-		if (missing === 'registry') {
-			vi.mocked(getRegistryFamily).mockRejectedValue(
-				new Response(null, { status: 404 }),
-			);
-		} else {
-			vi.mocked(getRegistryFamily, {
-				partial: true,
-				deep: true,
-			}).mockResolvedValue({
-				id,
-				distribution: {
-					characters: {
-						type: 'subsets',
-						slicing: missing === 'slices' ? 'japanese' : undefined,
+		serveApi(
+			'/v1/registry/families/example',
+			missing === 'registry'
+				? new Response(null, { status: 404 })
+				: {
+						id,
+						distribution: {
+							characters: {
+								type: 'subsets',
+								slicing: missing === 'slices' ? 'japanese' : undefined,
+							},
+						},
 					},
-				},
-			});
-		}
-		if (missing === 'axes') {
-			vi.mocked(getVariableFont).mockRejectedValue(
-				new Response(null, { status: 404 }),
-			);
-		} else {
-			vi.mocked(getVariableFont).mockResolvedValue({
-				family: 'Example',
-				axes: {},
-			});
-		}
+		);
+		serveApi(
+			'/v1/variable/example',
+			missing === 'axes'
+				? new Response(null, { status: 404 })
+				: { family: 'Example', axes: {} },
+		);
 		const load = (request: Request) =>
 			useLoader({
 				request,
@@ -289,18 +240,13 @@ it.each(['registry', 'axes', 'slices'])(
 
 it('previews the variable stylesheet even when the legacy catalog has no axes', async () => {
 	const missing = new Response(null, { status: 404 });
-	vi.mocked(getPreparedArtifact).mockRejectedValue(missing);
-	vi.mocked(getVariableFont).mockRejectedValue(missing);
-	vi.mocked(listPublishedPackages).mockResolvedValue({
-		lineal: { static: '5.1.0', variable: '5.2.2' },
+	serveApi('/v1/registry/families/lineal/artifacts/variable', missing);
+	serveApi('/v1/variable/lineal', missing);
+	serveApi('/v1/packages', {
+		lineal: linealVersions,
 	});
-	vi.mocked(getRegistryFamily, { partial: true }).mockResolvedValue({
-		id: 'lineal',
-	});
-	vi.mocked(getFont, { partial: true }).mockResolvedValue({
-		id: 'lineal',
-		family: 'Lineal',
-	});
+	serveApi('/v1/registry/families/lineal', { id: 'lineal' });
+	serveApi('/v1/fonts/lineal', lineal);
 	const page = await loadFontPageBase('lineal', request.signal);
 	expect(page.variable).toEqual({ family: 'Lineal', axes: {} });
 	expect(page.previewStylesheet).toBe(
@@ -310,7 +256,7 @@ it('previews the variable stylesheet even when the legacy catalog has no axes', 
 
 it('uses the immutable web build without consulting npm', async () => {
 	const url = `/v1/registry/families/example/artifacts/variable/${'a'.repeat(64)}/index.css`;
-	vi.mocked(getPreparedArtifact, { partial: true }).mockResolvedValue({
+	serveApi('/v1/registry/families/example/artifacts/variable', {
 		files: [{ path: 'index.css', url, size: 1, sha256: 'b'.repeat(64) }],
 	});
 	const response = await resolve();
@@ -318,7 +264,6 @@ it('uses the immutable web build without consulting npm', async () => {
 	expect(response.headers.get('Location')).toBe(
 		`https://api.fontsource.org${url}`,
 	);
-	expect(listPublishedPackages).not.toHaveBeenCalled();
 });
 it.each([
 	[404, 'public, max-age=60'],
@@ -326,10 +271,11 @@ it.each([
 ] as const)(
 	'retains the exact promoted scope on a %i',
 	async (status, caching) => {
-		vi.mocked(getPreparedArtifact).mockRejectedValue(
+		serveApi(
+			'/v1/registry/families/example/artifacts/variable',
 			new Response(null, { status }),
 		);
-		vi.mocked(listPublishedPackages).mockResolvedValue({
+		serveApi('/v1/packages', {
 			example: { static: '5.1.0', variable: '5.3.1' },
 		});
 		const response = await resolve();

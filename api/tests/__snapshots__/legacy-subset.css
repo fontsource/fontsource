@@ -1,0 +1,26 @@
+@font-face {
+  font-family: 'Family Pack';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-normal.woff2) format(woff2), url(https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-normal.woff) format(woff);
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: 'Family Pack';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-italic.woff2) format(woff2), url(https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-italic.woff) format(woff);
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: 'Family Pack';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-700-normal.woff2) format(woff2), url(https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-700-normal.woff) format(woff);
+  unicode-range: U+0000-00FF;
+}

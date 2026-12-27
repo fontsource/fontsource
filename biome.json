@@ -20,6 +20,17 @@
 			"!website/public/**/*.svg"
 		]
 	},
+	"plugins": [
+		{
+			"path": "./lint/no-fetch-mocks.grit",
+			"includes": [
+				"**/*.{test,spec}.{ts,tsx,js,jsx}",
+				"**/{test,tests}/**/*.{ts,tsx,js,jsx}",
+				"packages/testing/**/*.ts",
+				"packages/registry/src/fixtures/**/*.ts"
+			]
+		}
+	],
 	"assist": {
 		"actions": {
 			"source": {

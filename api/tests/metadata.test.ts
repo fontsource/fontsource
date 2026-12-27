@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
@@ -39,10 +39,6 @@ describe('metadata routes', () => {
 		await seedStats(testEnv);
 	});
 
-	afterEach(() => {
-		vi.restoreAllMocks();
-	});
-
 	it('only advertises published WOFF2 variants, without empty styles or weights', async () => {
 		await seedCatalog({
 			familypack: {
@@ -51,9 +47,7 @@ describe('metadata routes', () => {
 				styles: ['normal', 'italic'],
 			},
 		});
-		const { status, body } = await jsonSnapshot(
-			'https://fontsource.test/v1/fonts/familypack',
-		);
+		const { status, body } = await jsonSnapshot('/v1/fonts/familypack');
 		expect(status).toBe(200);
 		expect(body).toMatchSnapshot();
 	});
@@ -69,14 +63,11 @@ describe('metadata routes', () => {
 					],
 				}),
 		});
-		const detail = await jsonSnapshot('https://fontsource.test/v1/fonts/abel');
+		const detail = await jsonSnapshot('/v1/fonts/abel');
 		expect(detail.status).toBe(200);
 		expect(detail.body).toHaveProperty('variants', {});
-		const { response, settle } = await dispatch(
-			'https://fontsource.test/css/abel@5.0.0/index.css',
-		);
+		const response = await dispatch('/css/abel@5.0.0/index.css');
 		const css = await response.text();
-		await settle();
 		expect(response.status).toBe(200);
 		expect(css).toContain('latin-400-normal.woff2');
 		expect(css).not.toMatch(/\.woff\b/);
@@ -93,7 +84,7 @@ describe('metadata routes', () => {
 			},
 		});
 		await testEnv.METADATA.delete(KV_KEYS.catalog);
-		const path = 'https://fontsource.test/v1/variable';
+		const path = '/v1/variable';
 		expect((await jsonSnapshot(path)).body).toMatchObject({
 			recursive: { family: 'Released', axes },
 		});
@@ -120,9 +111,7 @@ describe('metadata routes', () => {
 		'/v1/version/recursive',
 		'/v1/stats/recursive',
 	])('matches public metadata response for %s', async (path) => {
-		expect(
-			await jsonSnapshot(`https://fontsource.test${path}`),
-		).toMatchSnapshot();
+		expect(await jsonSnapshot(path)).toMatchSnapshot();
 	});
 
 	it.each([['6.0.0', '5.0.0'], []])(
@@ -133,9 +122,7 @@ describe('metadata routes', () => {
 					versions: versions.map((version) => ({ version })),
 				}),
 			});
-			const result = await jsonSnapshot(
-				'https://fontsource.test/v1/fonts/abel',
-			);
+			const result = await jsonSnapshot('/v1/fonts/abel');
 			expect(result).toMatchSnapshot();
 		},
 	);
@@ -146,9 +133,7 @@ describe('metadata routes', () => {
 				versions: [{ version: '6.0.0' }],
 			}),
 		});
-		const { status, body } = await jsonSnapshot(
-			'https://fontsource.test/v1/fonts/abel',
-		);
+		const { status, body } = await jsonSnapshot('/v1/fonts/abel');
 		expect(status).toBe(200);
 		expect(body).toHaveProperty('variants', {});
 	});
@@ -174,31 +159,23 @@ describe('metadata routes', () => {
 					],
 				}),
 			});
-			const detail = await jsonSnapshot(
-				'https://fontsource.test/v1/fonts/abel',
-			);
+			const detail = await jsonSnapshot('/v1/fonts/abel');
 			expect(detail.body).toHaveProperty('variants.400.normal.latin.url.woff2');
 			for (const [filename, expected] of [
 				['index.css', 200],
 				['missing.css', 404],
 			] as const) {
-				const css = await dispatch(
-					`https://fontsource.test/css/abel@5.0.0/${filename}`,
-				);
-				expect(css.response.status).toBe(expected);
-				await css.response.text();
-				await css.settle();
+				const css = await dispatch(`/css/abel@5.0.0/${filename}`);
+				expect(css.status).toBe(expected);
+				await css.text();
 			}
 		},
 	);
 
 	it('never redirects an absent WOFF2 variant or fabricates a file list during an outage', async () => {
-		const absent = await dispatch(
-			'https://fontsource.test/v1/fonts/abel/latin-700-italic.woff2',
-		);
-		expect(absent.response.status).toBe(404);
-		await absent.response.text();
-		await absent.settle();
+		const absent = await dispatch('/v1/fonts/abel/latin-700-italic.woff2');
+		expect(absent.status).toBe(404);
+		await absent.text();
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
 				new Response(null, { status: 503 }),
@@ -207,57 +184,44 @@ describe('metadata routes', () => {
 				{ status: 503 },
 			),
 		});
-		expect(
-			(await jsonSnapshot('https://fontsource.test/v1/fonts/abel')).status,
-		).toBe(502);
+		expect((await jsonSnapshot('/v1/fonts/abel')).status).toBe(502);
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
 				Response.json({ files: [{ name: '/files/abel-bogus.woff2' }] }),
 		});
-		expect(
-			(await jsonSnapshot('https://fontsource.test/v1/fonts/abel')).status,
-		).toBe(502);
+		expect((await jsonSnapshot('/v1/fonts/abel')).status).toBe(502);
 	});
 
 	it('keeps API cache headers on conditional metadata responses', async () => {
-		const first = await dispatch('https://fontsource.test/v1/fonts/abel');
-		await first.settle();
-		const etag = first.response.headers.get('ETag');
+		const first = await dispatch('/v1/fonts/abel');
+		const etag = first.headers.get('ETag');
 
 		expect(etag).toBeTruthy();
-		expect(first.response.headers.get('Last-Modified')).toBe(
+		expect(first.headers.get('Last-Modified')).toBe(
 			'Mon, 01 Jan 2024 00:00:00 GMT',
 		);
 
-		const second = await dispatch(
-			new Request('https://fontsource.test/v1/fonts/abel', {
-				headers: {
-					'If-None-Match': etag ?? '',
-				},
-			}),
-		);
-		await second.settle();
+		const second = await dispatch('/v1/fonts/abel', {
+			headers: {
+				'If-None-Match': etag ?? '',
+			},
+		});
 
-		expect(second.response.status).toBe(304);
-		expect(second.response.headers.get('Cache-Control')).toBe(
-			'public, max-age=300',
-		);
-		expect(second.response.headers.get('CDN-Cache-Control')).toBe(
+		expect(second.status).toBe(304);
+		expect(second.headers.get('Cache-Control')).toBe('public, max-age=300');
+		expect(second.headers.get('CDN-Cache-Control')).toBe(
 			'public, max-age=86400',
 		);
-		expect(second.response.headers.get('Cloudflare-CDN-Cache-Control')).toBe(
+		expect(second.headers.get('Cloudflare-CDN-Cache-Control')).toBe(
 			'public, max-age=10800, stale-while-revalidate=86400, stale-if-error=86400',
 		);
 	});
 
 	it('accepts cold canonical download requests without redirecting', async () => {
-		const { response, settle } = await dispatch(
-			new Request('https://fontsource.test/v1/download/abel', {
-				redirect: 'manual',
-			}),
-		);
+		const response = await dispatch('/v1/download/abel', {
+			redirect: 'manual',
+		});
 		const body = await response.json();
-		await settle();
 
 		expect(response.status).toBe(202);
 		expect(response.headers.get('Location')).toBeNull();
@@ -293,24 +257,21 @@ describe('metadata routes', () => {
 				defaultSubset: 'full',
 			})),
 		});
-		const { response, settle } = await dispatch(
-			new Request('https://fontsource.test/v1/font-packages', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					ids: [
-						'abel',
-						'recursive',
-						'new-math',
-						'variable-only',
-						'missing',
-						'abel',
-					],
-				}),
+		const response = await dispatch('/v1/font-packages', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				ids: [
+					'abel',
+					'recursive',
+					'new-math',
+					'variable-only',
+					'missing',
+					'abel',
+				],
 			}),
-		);
+		});
 		const body = await response.json();
-		await settle();
 
 		expect(response.status).toBe(200);
 		expect(body).toEqual({
@@ -349,16 +310,14 @@ describe('metadata routes', () => {
 	});
 
 	it('includes only requested registry summaries when opted in', async () => {
-		const { response, settle } = await dispatch(
-			new Request('https://fontsource.test/v1/font-packages', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					ids: ['recursive', 'missing'],
-					includeRegistry: true,
-				}),
+		const response = await dispatch('/v1/font-packages', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				ids: ['recursive', 'missing'],
+				includeRegistry: true,
 			}),
-		);
+		});
 		expect(await response.json()).toMatchObject({
 			items: [
 				{
@@ -372,16 +331,12 @@ describe('metadata routes', () => {
 			],
 			failedIds: ['missing'],
 		});
-		await settle();
 	});
 
 	it('redirects legacy font download aliases to jsDelivr like the public API', async () => {
-		const { response, settle } = await dispatch(
-			new Request('https://fontsource.test/v1/fonts/abel/download.zip', {
-				redirect: 'manual',
-			}),
-		);
-		await settle();
+		const response = await dispatch('/v1/fonts/abel/download.zip', {
+			redirect: 'manual',
+		});
 
 		expect(response.status).toBe(301);
 		expect(response.headers.get('Location')).toBe(
@@ -397,15 +352,9 @@ describe('metadata routes', () => {
 	});
 
 	it('redirects legacy font file aliases to the CDN', async () => {
-		const { response, settle } = await dispatch(
-			new Request(
-				'https://fontsource.test/v1/fonts/abel/latin-400-normal.woff2',
-				{
-					redirect: 'manual',
-				},
-			),
-		);
-		await settle();
+		const response = await dispatch('/v1/fonts/abel/latin-400-normal.woff2', {
+			redirect: 'manual',
+		});
 
 		expect(response.status).toBe(301);
 		expect(response.headers.get('Location')).toBe(
@@ -414,13 +363,10 @@ describe('metadata routes', () => {
 	});
 
 	it('describes the current deployment and production servers in openapi', async () => {
-		const { response, settle } = await dispatch(
-			'https://fontsource.test/openapi.json',
-		);
+		const response = await dispatch('/openapi.json');
 		const document = (await response.json()) as {
 			servers: Array<{ url: string; description: string }>;
 		};
-		await settle();
 
 		expect(response.status).toBe(200);
 		expect(document.servers).toEqual([
@@ -436,16 +382,13 @@ describe('metadata routes', () => {
 	});
 
 	it('documents every public route in openapi', async () => {
-		const { response, settle } = await dispatch(
-			'https://fontsource.test/openapi.json',
-		);
+		const response = await dispatch('/openapi.json');
 		const document = (await response.json()) as {
 			paths: Record<
 				string,
 				Record<string, { responses: Record<string, unknown> }>
 			>;
 		};
-		await settle();
 
 		expect(response.status).toBe(200);
 		expect(Object.keys(document.paths).sort()).toEqual([
@@ -505,9 +448,7 @@ describe('metadata routes', () => {
 	});
 
 	it('publishes JSON examples matching their schemas and response status', async () => {
-		const { response, settle } = await dispatch(
-			'https://fontsource.test/openapi.json',
-		);
+		const response = await dispatch('/openapi.json');
 		interface Payload {
 			content?: {
 				'application/json'?: {
@@ -524,7 +465,6 @@ describe('metadata routes', () => {
 		const { paths } = await response.json<{
 			paths: Record<string, Record<string, Operation>>;
 		}>();
-		await settle();
 
 		for (const [path, methods] of Object.entries(paths)) {
 			for (const { requestBody, responses } of Object.values(methods)) {
@@ -554,9 +494,8 @@ describe('metadata routes', () => {
 	});
 
 	it('serves docs that load the generated openapi document', async () => {
-		const { response, settle } = await dispatch('https://fontsource.test/docs');
+		const response = await dispatch('/docs');
 		const body = await response.text();
-		await settle();
 
 		expect(response.status).toBe(200);
 		expect(response.headers.get('Content-Type')).toContain('text/html');
@@ -564,12 +503,9 @@ describe('metadata routes', () => {
 	});
 
 	it('redirects API catalog discovery to the canonical publisher catalog', async () => {
-		const { response, settle } = await dispatch(
-			new Request('https://fontsource.test/.well-known/api-catalog', {
-				redirect: 'manual',
-			}),
-		);
-		await settle();
+		const response = await dispatch('/.well-known/api-catalog', {
+			redirect: 'manual',
+		});
 
 		expect(response.status).toBe(308);
 		expect(response.headers.get('Location')).toBe(
@@ -592,11 +528,7 @@ describe('metadata routes', () => {
 			}),
 		);
 		expect(
-			(
-				await jsonSnapshot(
-					'https://fontsource.test/v1/axis-registry?name=On&tag=opsz,ctrs',
-				)
-			).body,
+			(await jsonSnapshot('/v1/axis-registry?name=On&tag=opsz,ctrs')).body,
 		).toEqual({
 			CTRS: axis,
 			CRSV: { ...axis, name: 'On' },
@@ -605,15 +537,11 @@ describe('metadata routes', () => {
 	});
 
 	it('lists all variable fonts', async () => {
-		expect(
-			await jsonSnapshot('https://fontsource.test/v1/variable'),
-		).toMatchSnapshot();
+		expect(await jsonSnapshot('/v1/variable')).toMatchSnapshot();
 	});
 
 	it('lists all stats', async () => {
-		expect(
-			await jsonSnapshot('https://fontsource.test/v1/stats'),
-		).toMatchSnapshot();
+		expect(await jsonSnapshot('/v1/stats')).toMatchSnapshot();
 	});
 
 	it.each([
@@ -624,11 +552,8 @@ describe('metadata routes', () => {
 	] as const)(
 		'serves the %s stats badge',
 		async (metric, label, message, color) => {
-			const { response, settle } = await dispatch(
-				`https://fontsource.test/v1/stats/badge/${metric}`,
-			);
+			const response = await dispatch(`/v1/stats/badge/${metric}`);
 			const body = await response.json();
-			await settle();
 
 			expect(response.status).toBe(200);
 			expect(body).toEqual({ schemaVersion: 1, label, message, color });
@@ -639,30 +564,20 @@ describe('metadata routes', () => {
 	);
 
 	it.each([
-		[
-			'/fontlist rejects unknown query parameters',
-			'https://fontsource.test/fontlist?unknown',
-		],
+		['/fontlist rejects unknown query parameters', '/fontlist?unknown'],
 		[
 			'/fontlist rejects unknown query parameters even with a valid key',
-			'https://fontsource.test/fontlist?unknown&family',
+			'/fontlist?unknown&family',
 		],
-		[
-			'/fontlist rejects multiple query parameters',
-			'https://fontsource.test/fontlist?family&subsets',
-		],
-		[
-			'/v1/fonts rejects unknown query parameters',
-			'https://fontsource.test/v1/fonts?unknown=abel',
-		],
+		['/fontlist rejects multiple query parameters', '/fontlist?family&subsets'],
+		['/v1/fonts rejects unknown query parameters', '/v1/fonts?unknown=abel'],
 		[
 			'/v1/fonts rejects unknown query parameters even with a valid filter',
-			'https://fontsource.test/v1/fonts?unknown=abel&id=abel',
+			'/v1/fonts?unknown=abel&id=abel',
 		],
 	] as const)('%s', async (_label, url) => {
-		const { response, settle } = await dispatch(url);
+		const response = await dispatch(url);
 		const body = (await response.json()) as { status: number; error: string };
-		await settle();
 
 		expect(response.status).toBe(400);
 		expect(body.status).toBe(400);
@@ -739,11 +654,8 @@ describe('metadata routes', () => {
 			if (needsExpanded) {
 				await seedAxisRegistry();
 			}
-			const { response, settle } = await dispatch(
-				`https://fontsource.test/v1/axis-registry${query}`,
-			);
+			const response = await dispatch(`/v1/axis-registry${query}`);
 			const body = await response.json();
-			await settle();
 			expect(response.status).toBe(expectedStatus);
 			expect(body).toEqual(expectedBody);
 		},
@@ -752,11 +664,8 @@ describe('metadata routes', () => {
 	it.each([
 		['applies repeated filters sequentially', '?id=abel&id=recursive', 200, []],
 	])('font filters: %s', async (_label, query, expectedStatus, expectedIds) => {
-		const { response, settle } = await dispatch(
-			`https://fontsource.test/v1/fonts${query}`,
-		);
+		const response = await dispatch(`/v1/fonts${query}`);
 		const body = (await response.json()) as { id: string }[];
-		await settle();
 		expect(response.status).toBe(expectedStatus);
 		expect(body.map((f) => f.id).sort()).toEqual(expectedIds.sort());
 	});
@@ -780,11 +689,8 @@ describe('metadata routes', () => {
 	] as const)(
 		'fontlist: %s',
 		async (_label, query, expectedStatus, expectedBody) => {
-			const { response, settle } = await dispatch(
-				`https://fontsource.test/fontlist${query}`,
-			);
+			const response = await dispatch(`/fontlist${query}`);
 			const body = await response.json();
-			await settle();
 			expect(response.status).toBe(expectedStatus);
 			expect(body).toEqual(expectedBody);
 		},

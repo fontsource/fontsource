@@ -1,6 +1,6 @@
 import { setupNetwork } from '@msw/cloudflare';
 import { HttpResponse, http, passthrough } from 'msw';
-import { afterAll, afterEach, beforeAll, expect } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest';
 
 import { toResponseBody } from '../shared/response.ts';
 import { UPSTREAM_URLS } from '../worker/src/constants.ts';
@@ -73,6 +73,7 @@ const versionPayloads: Record<string, string[]> = {
 
 const unexpectedRequests: string[] = [];
 const handlerErrors: Error[] = [];
+const guards: ReturnType<typeof http.get>[] = [];
 
 const handlers = [
 	http.get(`${UPSTREAM_URLS.npmRegistry}/*`, ({ request }) => {
@@ -172,7 +173,7 @@ const handlers = [
 	}),
 ];
 
-export const network = setupNetwork();
+const network = setupNetwork();
 network.events.on('unhandledException', ({ error }) => {
 	handlerErrors.push(error);
 });
@@ -182,6 +183,7 @@ beforeAll(() => {
 	network.use(...handlers);
 });
 afterEach(() => {
+	guards.length = 0;
 	network.resetHandlers(...handlers);
 	const requests = unexpectedRequests.splice(0);
 	const errors = handlerErrors.splice(0);
@@ -190,11 +192,25 @@ afterEach(() => {
 });
 afterAll(() => network.disable());
 
+export function forbidUpstream(url: string) {
+	const guard = http.get(url, ({ request }) => {
+		unexpectedRequests.push(request.url);
+		return HttpResponse.error();
+	});
+	guards.push(guard);
+	network.use(guard);
+}
+
+export const trackFontResponse = (bytes: Uint8Array) =>
+	vi.fn(() => toResponse(bytes));
+
 export const mockUpstreamResponses = (
 	responses: Record<string, Response | (() => Response | Promise<Response>)>,
 ) => {
+	// Replacing responses must not lift request restrictions set earlier in the test.
 	network.resetHandlers(...handlers);
 	network.use(
+		...guards,
 		...Object.entries(responses).map(([url, response]) =>
 			http.get(
 				new URL(url).origin + new URL(url).pathname,

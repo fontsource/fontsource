@@ -84,6 +84,14 @@ it('keeps custom axis imports lowercase and distinguishes standard from all axes
 		},
 	};
 	const faces = resolveFontFaces(recursive, ['MONO', 'standard', 'full']);
+	expect(faces.map((face) => face.axisKey)).toEqual([
+		'MONO',
+		'MONO',
+		'standard',
+		'standard',
+		'full',
+		'full',
+	]);
 	await expect(
 		stylesheets('Recursive', faces, recursive.variable),
 	).toMatchFileSnapshot('./__snapshots__/css/config-variable-axis-keys.css');

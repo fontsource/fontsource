@@ -1,12 +1,10 @@
-import type { SourceFontMetadata } from '@fontsource-utils/formats/catalog';
 import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
 import {
 	packageManifest,
 	publishedPackages,
 } from '@fontsource-utils/registry/testing/publication';
 import { zipSync } from 'fflate';
-import { HttpResponse, http } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { getBuildKey } from '../shared/build.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
@@ -15,98 +13,36 @@ import {
 	staticWoff2Bytes,
 	variableWoff2Bytes,
 } from './fixtures/fonts.ts';
-import { testCatalog } from './fixtures/metadata.ts';
+import { slantedMetadata, testCatalog } from './fixtures/metadata.ts';
 import {
+	builder,
 	dispatch,
-	installArtifactBuilderMock,
 	jsonSnapshot,
+	mockBuildFailure,
+	mockBuiltFiles,
 	setupWorkerTest,
 	testEnv,
 	textSnapshot,
 } from './helpers.ts';
-import { mockUpstreamResponses, network } from './network.ts';
+import { forbidUpstream, mockUpstreamResponses } from './network.ts';
 import { seedView } from './package-view.ts';
 
-const slantedMetadata: SourceFontMetadata = {
-	id: 'slanted',
-	family: 'Slanted',
-	subsets: ['latin'],
-	weights: [400],
-	styles: ['normal'],
-	defSubset: 'latin',
-	variable: {
-		MONO: {
-			default: '0',
-			min: '0',
-			max: '1',
-			step: '0.01',
-		},
-		slnt: {
-			default: '0',
-			min: '-15',
-			max: '0',
-			step: '1',
-		},
-		wght: {
-			default: '400',
-			min: '300',
-			max: '900',
-			step: '1',
-		},
-	},
-	lastModified: '2024-01-04',
-	version: 'v1',
-	category: 'sans-serif',
-	license: {
-		type: 'OFL-1.1',
-		url: 'https://example.com/ofl',
-		attribution: 'Example',
-	},
-	source: 'https://example.com',
-	type: 'google',
-	unicodeRange: {
-		latin: 'U+0000-00FF',
-	},
-};
-
 describe('cdn routes', () => {
-	beforeEach(async () => {
-		await setupWorkerTest();
-	});
-
-	afterEach(() => {
-		vi.restoreAllMocks();
-	});
+	beforeEach(setupWorkerTest);
 
 	it('pins candidates explicitly without advancing floating selectors or the download pair', async () => {
 		const rc = '6.0.0-rc.0';
-		const manifest = {
-			...packageManifest,
-			faces: [
-				{
-					...packageManifest.faces[0],
-					sources: [
-						{ filename: 'abel-full-400-normal.woff2', format: 'woff2' },
-					],
-				},
-			],
-		};
+		const manifest = structuredClone(packageManifest);
+		manifest.faces[0].sources[0].filename = 'abel-full-400-normal.woff2';
 		mockUpstreamResponses({
 			...(await seedView('abel', rc, false, manifest)),
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel`]: Response.json({
 				versions: [{ version: '6.0.0' }, { version: rc }, { version: '5.0.0' }],
 			}),
 		});
-		const exact = await textSnapshot(
-			`https://fontsource.test/css/abel@${rc}/index.css`,
-		);
-		const floating = await textSnapshot(
-			'https://fontsource.test/css/abel@latest/index.css',
-		);
-		const download = await jsonSnapshot(
-			'https://fontsource.test/v1/download/abel',
-		);
-		expect(exact.body).toContain(`abel@${rc}/full-400-normal.woff2`);
+		const exact = await textSnapshot(`/css/abel@${rc}/index.css`);
+		const floating = await textSnapshot('/css/abel@latest/index.css');
+		const download = await jsonSnapshot('/v1/download/abel');
 		expect({
 			candidate: exact.body,
 			latest: floating.body,
@@ -114,69 +50,41 @@ describe('cdn routes', () => {
 		}).toMatchSnapshot();
 		await testEnv.FONTS.put(`abel@${rc}/full-400-normal.woff2`, 'candidate');
 		expect(
-			(
-				await textSnapshot(
-					`https://fontsource.test/fonts/abel@${rc}/full-400-normal.woff2`,
-				)
-			).body,
-		).toBe('candidate');
-		expect(floating.body).toContain('abel@5.0.0/');
+			await (await dispatch(`/fonts/abel@${rc}/full-400-normal.woff2`)).bytes(),
+		).toEqual(new TextEncoder().encode('candidate'));
 		for (const selector of ['6', '6.0']) {
 			expect(
-				(
-					await textSnapshot(
-						`https://fontsource.test/css/abel@${selector}/index.css`,
-					)
-				).status,
+				(await textSnapshot(`/css/abel@${selector}/index.css`)).status,
 			).toBe(404);
 		}
-		expect(download.body).toMatchObject({ version: '5.0.0' });
 	});
 
 	it('renders exact manifest entrypoints without legacy catalog coverage or formats', async () => {
-		mockUpstreamResponses({
-			...(await seedView('new-math', '6.0.0', false, packageManifest)),
-		});
-		expect({
-			pinned: await textSnapshot(
-				'https://fontsource.test/css/new-math@6.0.0/index.css',
-			),
-			floating: await textSnapshot(
-				'https://fontsource.test/css/new-math@latest/400.min.css',
-			),
-		}).toMatchSnapshot();
-		const missing = await dispatch(
-			'https://fontsource.test/css/new-math@6.0.0/latin.css',
+		mockUpstreamResponses(
+			await seedView('new-math', '6.0.0', false, packageManifest),
 		);
-		expect(missing.response.status).toBe(404);
-		await missing.response.text();
-		await missing.settle();
+		expect({
+			pinned: await textSnapshot('/css/new-math@6.0.0/index.css'),
+			floating: await textSnapshot('/css/new-math@latest/400.min.css'),
+		}).toMatchSnapshot();
+		const missing = await dispatch('/css/new-math@6.0.0/latin.css');
+		expect(missing.status).toBe(404);
+		await missing.text();
 
-		const builder = installArtifactBuilderMock(testEnv);
-		builder.buildVersion.mockImplementation(async () => {
-			await testEnv.FONTS.put(
-				'new-math@6.0.0/full-400-normal.woff2',
-				staticWoff2Bytes,
-			);
-			return { state: 'ready', buildKey: 'build:new-math@6.0.0:static-web' };
+		mockBuiltFiles({
+			'new-math@6.0.0/full-400-normal.woff2': staticWoff2Bytes,
 		});
 		const binary = await dispatch(
-			'https://fontsource.test/fonts/new-math@6.0.0/full-400-normal.woff2',
+			'/fonts/new-math@6.0.0/full-400-normal.woff2',
 		);
-		expect(binary.response.status).toBe(200);
-		expect(new Uint8Array(await binary.response.arrayBuffer())).toEqual(
-			staticWoff2Bytes,
-		);
-		await binary.settle();
+		expect(binary.status).toBe(200);
+		expect(await binary.bytes()).toEqual(staticWoff2Bytes);
 		expect(builder.buildVersion).toHaveBeenCalledWith(
 			expect.objectContaining({ mode: 'static-web' }),
 		);
-		const absent = await dispatch(
-			'https://fontsource.test/fonts/new-math@6.0.0/full-400-normal.woff',
-		);
-		expect(absent.response.status).toBe(404);
-		await absent.response.text();
-		await absent.settle();
+		const absent = await dispatch('/fonts/new-math@6.0.0/full-400-normal.woff');
+		expect(absent.status).toBe(404);
+		await absent.text();
 	});
 
 	it('serves both color sources but only the primary desktop face', async () => {
@@ -189,18 +97,18 @@ describe('cdn routes', () => {
 			tech: 'color-SVG',
 		});
 		mockUpstreamResponses(await seedView('new-math', '6.0.0', false, manifest));
-		const css = await textSnapshot(
-			'https://fontsource.test/css/new-math@6.0.0/index.css',
-		);
+		const css = await textSnapshot('/css/new-math@6.0.0/index.css');
 		const base = 'new-math@6.0.0/full-400-normal';
-		const cdn = `${UPSTREAM_URLS.publicCdn}/fonts/${base}`;
-		expect(css.body).toContain(
-			`src: url(${cdn}.woff2) format(woff2) tech(color-COLRv1), url(${cdn}-svg.woff2) format(woff2) tech(color-SVG);`,
+		expect(css.status).toBe(200);
+		await expect(css.body).toMatchFileSnapshot(
+			'./__snapshots__/color-sources.css',
 		);
 
 		await testEnv.FONTS.put(`${base}-svg.woff2`, 'svg');
-		const url = `https://fontsource.test/fonts/${base}-svg`;
-		expect((await textSnapshot(`${url}.woff2`)).body).toBe('svg');
+		const url = `/fonts/${base}-svg`;
+		expect(await (await dispatch(`${url}.woff2`)).bytes()).toEqual(
+			new TextEncoder().encode('svg'),
+		);
 		expect((await textSnapshot(`${url}.ttf`)).status).toBe(404);
 	});
 
@@ -244,9 +152,7 @@ describe('cdn routes', () => {
 			...(await seedView('new-variable', '6.0.0-rc.0', true, slicesOnly)),
 		});
 		expect(
-			await textSnapshot(
-				'https://fontsource.test/css/new-variable:vf@6.0.0/index.css',
-			),
+			await textSnapshot('/css/new-variable:vf@6.0.0/index.css'),
 		).toMatchSnapshot();
 		await testEnv.METADATA.put(
 			KV_KEYS.publishedPackages,
@@ -254,9 +160,8 @@ describe('cdn routes', () => {
 				'new-variable': { variable: '6.0.0' },
 			}),
 		);
-		const builder = installArtifactBuilderMock(testEnv);
-		const base =
-			'https://fontsource.test/fonts/new-variable:vf@latest/japanese-wght-normal';
+		builder.buildVersion.mockClear();
+		const base = '/fonts/new-variable:vf@latest/japanese-wght-normal';
 		expect((await textSnapshot(`${base}-8.woff2`)).status).toBe(404);
 		expect(
 			(await textSnapshot(`${base.replace('@latest', '@6.0.0-rc.0')}.woff2`))
@@ -264,10 +169,9 @@ describe('cdn routes', () => {
 		).toBe(404);
 		expect(builder.buildVersion).not.toHaveBeenCalled();
 		const key = 'new-variable@6.0.0/variable/japanese-wght-normal';
-		builder.buildVersion.mockImplementation(async () => {
-			await testEnv.FONTS.put(`${key}.woff2`, variableWoff2Bytes);
-			await testEnv.FONTS.put(`${key}-7.woff2`, staticWoff2Bytes);
-			return { state: 'ready', buildKey: 'build:new-variable@6.0.0:variable' };
+		mockBuiltFiles({
+			[`${key}.woff2`]: variableWoff2Bytes,
+			[`${key}-7.woff2`]: staticWoff2Bytes,
 		});
 		for (const [suffix, bytes] of [
 			['', variableWoff2Bytes],
@@ -275,10 +179,9 @@ describe('cdn routes', () => {
 		] as const) {
 			await testEnv.FONTS.delete(`${key}${suffix}.woff2`);
 			builder.buildVersion.mockClear();
-			const { response, settle } = await dispatch(`${base}${suffix}.woff2`);
+			const response = await dispatch(`${base}${suffix}.woff2`);
 			expect(response.status).toBe(200);
-			expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
-			await settle();
+			expect(await response.bytes()).toEqual(bytes);
 			expect(builder.buildVersion).toHaveBeenCalledExactlyOnceWith({
 				mode: 'variable',
 				tag: { id: 'new-variable', version: '6.0.0' },
@@ -316,12 +219,9 @@ describe('cdn routes', () => {
 			} else {
 				await testEnv.FONTS.delete(key);
 			}
-			const result = await dispatch(
-				'https://fontsource.test/css/new-math@6.0.0/index.css',
-			);
-			expect(result.response.status).toBe(502);
-			await result.response.text();
-			await result.settle();
+			const result = await dispatch('/css/new-math@6.0.0/index.css');
+			expect(result.status).toBe(502);
+			await result.text();
 		},
 	);
 	it.each([
@@ -342,108 +242,53 @@ describe('cdn routes', () => {
 	] as const)(
 		'resolves floating %s assets without querying the other package',
 		async (_kind, path, key, unusedPackage, bytes) => {
-			const unusedLookup = vi.fn(() => HttpResponse.error());
-			network.use(
-				http.get(
-					`${UPSTREAM_URLS.jsdelivrPackage}/${unusedPackage}`,
-					unusedLookup,
-				),
-			);
+			forbidUpstream(`${UPSTREAM_URLS.jsdelivrPackage}/${unusedPackage}`);
 			await testEnv.FONTS.put(key, bytes);
-			const result = await dispatch(`https://fontsource.test/fonts/${path}`);
-			expect(result.response.status).toBe(200);
-			expect(new Uint8Array(await result.response.arrayBuffer())).toEqual(
-				bytes,
-			);
-			await result.settle();
-			expect(unusedLookup).not.toHaveBeenCalled();
+			const result = await dispatch(`/fonts/${path}`);
+			expect(result.status).toBe(200);
+			expect(await result.bytes()).toEqual(bytes);
 		},
 	);
 
 	it('serves 304 responses for If-Modified-Since through R2 preconditions', async () => {
-		const url =
-			'https://fontsource.test/fonts/abel@5.0.0/latin-400-normal.woff2';
+		const url = '/fonts/abel@5.0.0/latin-400-normal.woff2';
 		await testEnv.FONTS.put(
 			'abel@5.0.0/latin-400-normal.woff2',
 			staticWoff2Bytes,
 		);
 
 		const warm = await dispatch(url);
-		await warm.response.arrayBuffer();
-		await warm.settle();
+		await warm.arrayBuffer();
 
-		const lastModified = warm.response.headers.get('Last-Modified');
+		const lastModified = warm.headers.get('Last-Modified');
 		expect(lastModified).toBeTruthy();
 
-		const notModified = await dispatch(
-			new Request(url, {
-				headers: {
-					'If-Modified-Since': lastModified ?? '',
-				},
-			}),
-		);
-		await notModified.settle();
+		const notModified = await dispatch(url, {
+			headers: {
+				'If-Modified-Since': lastModified ?? '',
+			},
+		});
 
-		expect(notModified.response.status).toBe(304);
-		expect(notModified.response.headers.get('Last-Modified')).toBe(
-			lastModified,
-		);
-		expect(notModified.response.headers.get('ETag')).toBeTruthy();
+		expect(notModified.status).toBe(304);
+		expect(notModified.headers.get('Last-Modified')).toBe(lastModified);
+		expect(notModified.headers.get('ETag')).toBeTruthy();
 	});
 
 	it('skips upstream version resolution for pinned assets', async () => {
-		const lookup = vi.fn(() => HttpResponse.error());
-		network.use(http.get(`${UPSTREAM_URLS.jsdelivrPackage}/*`, lookup));
+		forbidUpstream(`${UPSTREAM_URLS.jsdelivrPackage}/*`);
 		await testEnv.FONTS.put(
 			'abel@5.0.0/latin-400-normal.woff2',
 			staticWoff2Bytes,
 		);
-		const result = await dispatch(
-			'https://fontsource.test/fonts/abel@5.0.0/latin-400-normal.woff2',
-		);
-		expect(result.response.status).toBe(200);
-		expect(new Uint8Array(await result.response.arrayBuffer())).toEqual(
-			staticWoff2Bytes,
-		);
-		await result.settle();
-		expect(lookup).not.toHaveBeenCalled();
+		const result = await dispatch('/fonts/abel@5.0.0/latin-400-normal.woff2');
+		expect(result.status).toBe(200);
+		expect(await result.bytes()).toEqual(staticWoff2Bytes);
 	});
 
 	describe('public asset outputs', () => {
-		beforeEach(async () => {
-			await testEnv.FONTS.put(
-				'abel@5.0.0/latin-400-normal.woff2',
-				staticWoff2Bytes,
-			);
-			await testEnv.FONTS.put(
-				'recursive@5.0.0/variable/latin-full-normal.woff2',
-				variableWoff2Bytes,
-			);
-			await testEnv.FONTS.put(
-				'downloads/recursive/static-5.0.0/variable-5.0.0.zip',
-				zipSync({
-					'static/recursive-latin-400-normal.woff2': staticWoff2Bytes,
-					'static/recursive-latin-400-normal.woff': new Uint8Array([1]),
-					'static/recursive-latin-400-normal.ttf': new Uint8Array([2]),
-					'variable/recursive-latin-mono-normal.woff2': variableWoff2Bytes,
-					'variable/recursive-latin-full-normal.woff2': variableWoff2Bytes,
-					LICENSE: new TextEncoder().encode('Example License'),
-				}),
-			);
-			await testEnv.FONTS.put(
-				'downloads/abel/static-5.0.0/variable-none.zip',
-				zipSync({
-					'static/abel-latin-400-normal.woff2': staticWoff2Bytes,
-					'static/abel-latin-400-normal.woff': new Uint8Array([1]),
-					'static/abel-latin-400-normal.ttf': new Uint8Array([2]),
-					LICENSE: new TextEncoder().encode('Example License'),
-				}),
-			);
-		});
-
 		it('generates correct CSS output', async () => {
 			expect(
-				await textSnapshot('https://fontsource.test/css/abel@latest/index.css'),
+				await textSnapshot('/css/abel@latest/index.css'),
 			).toMatchSnapshot();
 		});
 
@@ -466,14 +311,11 @@ describe('cdn routes', () => {
 						})),
 					}),
 			});
-			const css = await textSnapshot(
-				'https://fontsource.test/css/abel@5.0.0/100.css',
-			);
+			const css = await textSnapshot('/css/abel@5.0.0/100.css');
 			expect(css.status).toBe(200);
-			expect(css.body.match(/@font-face/g)).toHaveLength(2);
-			expect(css.body).toContain('100-100-normal.woff2');
-			expect(css.body).toContain('latin-100-normal.woff2');
-			expect(css.body).not.toContain('100-400-normal.woff2');
+			await expect(css.body).toMatchFileSnapshot(
+				'./__snapshots__/legacy-weight.css',
+			);
 		});
 
 		it('preserves both styles at pinned legacy subset URLs', async () => {
@@ -487,16 +329,11 @@ describe('cdn routes', () => {
 					},
 				}),
 			);
-			const { response, settle } = await dispatch(
-				'https://fontsource.test/css/familypack@5.0.0/latin.css',
+			const css = await textSnapshot('/css/familypack@5.0.0/latin.css');
+			expect(css.status).toBe(200);
+			await expect(css.body).toMatchFileSnapshot(
+				'./__snapshots__/legacy-subset.css',
 			);
-			const css = await response.text();
-			await settle();
-			expect(response.status).toBe(200);
-			expect(css).toContain('latin-400-normal.woff2');
-			expect(css).toContain('latin-400-italic.woff2');
-			expect(css).not.toContain('latin-700-italic');
-			expect(css).not.toContain('latin-ext');
 		});
 
 		it('serves minified CSS aliases', async () => {
@@ -504,25 +341,16 @@ describe('cdn routes', () => {
 				KV_KEYS.publishedPackages,
 				JSON.stringify({ familypack: { static: '5.0.0' } }),
 			);
-			const { response, settle } = await dispatch(
-				'https://fontsource.test/css/familypack@5/latin.min.css',
-			);
+			const response = await dispatch('/css/familypack@5/latin.min.css');
 			const css = await response.text();
-			await settle();
 
 			expect(response.status).toBe(200);
-			expect(css).not.toContain('\n');
-			expect(css).not.toContain('/*');
-			expect(css.match(/@font-face{/g)).toHaveLength(2);
 			expect(css).toMatchSnapshot();
 		});
 
 		it('generates variable CSS output', async () => {
-			const { response, settle } = await dispatch(
-				'https://fontsource.test/css/recursive:vf@latest/index.css',
-			);
+			const response = await dispatch('/css/recursive:vf@latest/index.css');
 			const css = await response.text();
-			await settle();
 
 			expect(response.status).toBe(200);
 			expect(response.headers.get('Content-Type')).toBe(
@@ -561,34 +389,19 @@ describe('cdn routes', () => {
 						Response.json({ files: [{ name: `/files/${id}-${file}` }] }),
 				});
 				const tag = `${id}:vf@${version}`;
-				const css = await textSnapshot(
-					`https://fontsource.test/css/${tag}/index.css`,
-				);
+				const css = await textSnapshot(`/css/${tag}/index.css`);
 				expect(css.status).toBe(200);
 				expect(css.body).toContain(`/fonts/${tag}/${file}`);
 				expect(css.body.match(/@font-face/g)).toHaveLength(1);
 				expect(css.body).not.toContain('unicode-range:');
-				const builder = installArtifactBuilderMock(testEnv);
-				builder.buildVersion.mockImplementation(async () => {
-					await testEnv.FONTS.put(
-						`${id}@${version}/variable/${file}`,
-						variableWoff2Bytes,
-					);
-					return {
-						state: 'ready',
-						buildKey: `build:${id}@${version}:variable`,
-					};
+				mockBuiltFiles({
+					[`${id}@${version}/variable/${file}`]: variableWoff2Bytes,
 				});
-				const asset = await dispatch(
-					`https://fontsource.test/fonts/${tag}/${file}`,
-				);
-				expect(asset.response.status).toBe(200);
-				expect(new Uint8Array(await asset.response.arrayBuffer())).toEqual(
-					variableWoff2Bytes,
-				);
-				await asset.settle();
+				const asset = await dispatch(`/fonts/${tag}/${file}`);
+				expect(asset.status).toBe(200);
+				expect(await asset.bytes()).toEqual(variableWoff2Bytes);
 				const absent = await textSnapshot(
-					`https://fontsource.test/fonts/${tag}/fallback-wght-italic.woff2`,
+					`/fonts/${tag}/fallback-wght-italic.woff2`,
 				);
 				expect(absent.status).toBe(404);
 				expect(builder.buildVersion).toHaveBeenCalledTimes(1);
@@ -612,9 +425,7 @@ describe('cdn routes', () => {
 						files: [{ name: `/files/lineal-${file}` }],
 					}),
 			});
-			const css = await textSnapshot(
-				'https://fontsource.test/css/lineal:vf@5.2.2/index.css',
-			);
+			const css = await textSnapshot('/css/lineal:vf@5.2.2/index.css');
 			expect(css.status).toBe(200);
 			expect(css.body).toContain('font-weight: 1 1000;');
 			expect(css.body).toContain(`lineal:vf@5.2.2/${file}`);
@@ -629,85 +440,61 @@ describe('cdn routes', () => {
 				}),
 			);
 
-			const { response, settle } = await dispatch(
-				'https://fontsource.test/css/slanted:vf@5.0.0/index.css',
-			);
-			const css = await response.text();
-			await settle();
-
-			expect(response.status).toBe(200);
-			expect(css).toContain('font-style: oblique 0deg 15deg;');
-			expect(css).toContain('slanted:vf@5.0.0/latin-full-normal.woff2');
-			expect(css).not.toContain('oblique%200deg%2015deg');
+			const css = await textSnapshot('/css/slanted:vf@5.0.0/index.css');
+			expect(css.status).toBe(200);
+			await expect(css.body).toMatchFileSnapshot('./__snapshots__/slanted.css');
 
 			for (const filename of ['mono.css', 'MONO.css']) {
-				const customAxis = await dispatch(
-					`https://fontsource.test/css/slanted:vf@5.0.0/${filename}`,
-				);
-				const customAxisCss = await customAxis.response.text();
-				await customAxis.settle();
-				expect(customAxis.response.status).toBe(200);
+				const customAxis = await dispatch(`/css/slanted:vf@5.0.0/${filename}`);
+				const customAxisCss = await customAxis.text();
+				expect(customAxis.status).toBe(200);
 				expect(customAxisCss).toContain(
 					'slanted:vf@5.0.0/latin-mono-normal.woff2',
 				);
 			}
 		});
 
-		it('serves static font assets with immutable caching', async () => {
-			const url =
-				'https://fontsource.test/fonts/abel@5.0.0/latin-400-normal.woff2';
-
+		it('serves immutable static fonts and honors conditional requests', async () => {
+			const key = 'abel@5.0.0/latin-400-normal.woff2';
+			await testEnv.FONTS.put(key, staticWoff2Bytes);
+			const url = `/fonts/${key}`;
 			const cold = await dispatch(url);
-			const coldBytes = await cold.response.arrayBuffer();
-			await cold.settle();
-			expect(cold.response.status).toBe(200);
-			expect(coldBytes.byteLength).toBe(staticWoff2Bytes.byteLength);
-			expect(cold.response.headers.get('Content-Type')).toBe('font/woff2');
-			expect(cold.response.headers.get('Cache-Control')).toBe(
-				'public, max-age=31536000, immutable',
-			);
-			expect(cold.response.headers.get('CDN-Cache-Control')).toBe(
-				'public, max-age=31536000, immutable',
-			);
-			expect(cold.response.headers.get('Cloudflare-CDN-Cache-Control')).toBe(
-				'public, max-age=31536000, immutable',
-			);
+			expect(cold.status).toBe(200);
+			expect(await cold.bytes()).toEqual(staticWoff2Bytes);
+			expect(cold.headers.get('Content-Type')).toBe('font/woff2');
+			for (const header of [
+				'Cache-Control',
+				'CDN-Cache-Control',
+				'Cloudflare-CDN-Cache-Control',
+			]) {
+				expect(cold.headers.get(header), header).toBe(
+					'public, max-age=31536000, immutable',
+				);
+			}
 
-			// Warm request returns identical result
 			const warm = await dispatch(url);
-			const warmBytes = await warm.response.arrayBuffer();
-			await warm.settle();
-			expect(warm.response.status).toBe(200);
-			expect(warmBytes.byteLength).toBe(staticWoff2Bytes.byteLength);
-		});
-
-		it('handles conditional requests with ETag', async () => {
-			const url =
-				'https://fontsource.test/fonts/abel@5.0.0/latin-400-normal.woff2';
-			const warm = await dispatch(url);
-			await warm.response.arrayBuffer();
-			await warm.settle();
-
-			const etag = warm.response.headers.get('ETag');
+			expect(warm.status).toBe(200);
+			expect(await warm.bytes()).toEqual(staticWoff2Bytes);
+			const etag = warm.headers.get('ETag');
 			expect(etag).toBeTruthy();
 
-			const result = await dispatch(
-				new Request(url, { headers: { 'If-None-Match': etag ?? '' } }),
-			);
-			await result.settle();
-			expect(result.response.status).toBe(304);
+			const result = await dispatch(url, {
+				headers: { 'If-None-Match': etag ?? '' },
+			});
+			expect(result.status).toBe(304);
 		});
 
 		it('serves variable font assets with floating version resolution', async () => {
-			const result = await dispatch(
-				'https://fontsource.test/fonts/recursive:vf@latest/latin-full-normal.woff2',
+			await testEnv.FONTS.put(
+				'recursive@5.0.0/variable/latin-full-normal.woff2',
+				variableWoff2Bytes,
 			);
-			const bytes = await result.response.arrayBuffer();
-			await result.settle();
-
-			expect(result.response.status).toBe(200);
-			expect(bytes.byteLength).toBe(variableWoff2Bytes.byteLength);
-			expect(result.response.headers.get('Content-Type')).toBe('font/woff2');
+			const result = await dispatch(
+				'/fonts/recursive:vf@latest/latin-full-normal.woff2',
+			);
+			expect(result.status).toBe(200);
+			expect(await result.bytes()).toEqual(variableWoff2Bytes);
+			expect(result.headers.get('Content-Type')).toBe('font/woff2');
 		});
 	});
 
@@ -729,9 +516,7 @@ describe('cdn routes', () => {
 							: undefined,
 				}),
 			);
-			expect(
-				await jsonSnapshot('https://fontsource.test/v1/download/new-math'),
-			).toMatchSnapshot();
+			expect(await jsonSnapshot('/v1/download/new-math')).toMatchSnapshot();
 		},
 	);
 
@@ -753,12 +538,14 @@ describe('cdn routes', () => {
 	});
 
 	it('does not reuse the static-only ZIP when the same version of the variable package becomes available', async () => {
-		const url = 'https://fontsource.test/v1/download/new-math';
+		const url = '/v1/download/new-math';
 		await testEnv.FONTS.put(
 			'downloads/new-math/static-6.0.0/variable-none.zip',
 			'static only',
 		);
-		expect((await textSnapshot(url)).body).toBe('static only');
+		expect(await (await dispatch(url)).bytes()).toEqual(
+			new TextEncoder().encode('static only'),
+		);
 		await testEnv.METADATA.put(
 			KV_KEYS.publishedPackages,
 			JSON.stringify({ 'new-math': { static: '6.0.0', variable: '6.0.0' } }),
@@ -768,33 +555,31 @@ describe('cdn routes', () => {
 			'downloads/new-math/static-6.0.0/variable-6.0.0.zip',
 			'both',
 		);
-		expect((await textSnapshot(url)).body).toBe('both');
+		expect(await (await dispatch(url)).bytes()).toEqual(
+			new TextEncoder().encode('both'),
+		);
 	});
 
 	it('rejects unsafe family identifiers before resolving download packages', async () => {
-		const result = await dispatch(
-			'https://fontsource.test/v1/download/abel%40latest',
-		);
-		expect(result.response.status).toBe(400);
-		await result.response.text();
-		await result.settle();
+		const result = await dispatch('/v1/download/abel%40latest');
+		expect(result.status).toBe(400);
+		await result.text();
 	});
 
 	it('returns accepted while building, then serves the stored download with conditional caching', async () => {
-		const url = 'https://fontsource.test/v1/download/recursive';
+		const url = '/v1/download/recursive';
 		await testEnv.FONTS.put(
 			'recursive@5.0.0/download.zip',
 			'old static-only zip',
 		);
 		const accepted = await dispatch(url);
-		expect(accepted.response.status).toBe(202);
-		expect(await accepted.response.json()).toEqual({
+		expect(accepted.status).toBe(202);
+		expect(await accepted.json()).toEqual({
 			state: 'building',
 			version: '5.0.0',
 		});
-		expect(accepted.response.headers.get('Retry-After')).toBe('3');
-		expect(accepted.response.headers.get('Cache-Control')).toBe('no-store');
-		await accepted.settle();
+		expect(accepted.headers.get('Retry-After')).toBe('3');
+		expect(accepted.headers.get('Cache-Control')).toBe('no-store');
 
 		const archive = zipSync({
 			LICENSE: new TextEncoder().encode('Example License'),
@@ -804,39 +589,30 @@ describe('cdn routes', () => {
 			archive,
 		);
 		const ready = await dispatch(url);
-		expect(ready.response.status).toBe(200);
-		expect(ready.response.headers.get('Content-Disposition')).toBe(
+		expect(ready.status).toBe(200);
+		expect(ready.headers.get('Content-Disposition')).toBe(
 			'attachment; filename="recursive.zip"',
 		);
-		expect(ready.response.headers.get('Cache-Control')).toBe(
-			'public, no-cache',
-		);
-		expect(new Uint8Array(await ready.response.arrayBuffer())).toEqual(archive);
-		await ready.settle();
+		expect(ready.headers.get('Cache-Control')).toBe('public, no-cache');
+		expect(await ready.bytes()).toEqual(archive);
 
-		const etag = ready.response.headers.get('ETag');
+		const etag = ready.headers.get('ETag');
 		expect(etag).toBeTruthy();
-		const conditional = await dispatch(
-			new Request(url, { headers: { 'If-None-Match': etag ?? '' } }),
-		);
-		await conditional.settle();
-		expect(conditional.response.status).toBe(304);
-		expect(conditional.response.headers.get('Cache-Control')).toBe(
-			'public, no-cache',
-		);
+		const conditional = await dispatch(url, {
+			headers: { 'If-None-Match': etag ?? '' },
+		});
+		expect(conditional.status).toBe(304);
+		expect(conditional.headers.get('Cache-Control')).toBe('public, no-cache');
 	});
 
 	it('builds only the verified version pair and preserves an already prepared exact archive', async () => {
-		const url =
-			'https://fontsource.test/v1/download/recursive?static=5.0.0&variable=5.0.0';
+		const url = '/v1/download/recursive?static=5.0.0&variable=5.0.0';
 		const wrong = await dispatch(
 			url.replace('variable=5.0.0', 'variable=5.0.1'),
 		);
-		expect(wrong.response.status).toBe(404);
-		await wrong.settle();
+		expect(wrong.status).toBe(404);
 		const first = await dispatch(url);
-		expect(first.response.status).toBe(202);
-		await first.settle();
+		expect(first.status).toBe(202);
 		await testEnv.FONTS.put(
 			'downloads/recursive/static-5.0.0/variable-5.0.0.zip',
 			'verified pair',
@@ -846,78 +622,48 @@ describe('cdn routes', () => {
 			JSON.stringify({ recursive: { static: '6.0.0' } }),
 		);
 		const ready = await dispatch(url);
-		expect(ready.response.status).toBe(200);
-		expect(await ready.response.text()).toBe('verified pair');
-		await ready.settle();
+		expect(ready.status).toBe(200);
+		expect(await ready.bytes()).toEqual(
+			new TextEncoder().encode('verified pair'),
+		);
 	});
 	it('does not expose exact-version download aliases', async () => {
-		const builder = installArtifactBuilderMock(testEnv);
 		const [staticZipResult, variableZipResult] = await Promise.all([
-			dispatch('https://fontsource.test/fonts/recursive@5.0.0/download.zip'),
-			dispatch('https://fontsource.test/fonts/recursive:vf@5.0.0/download.zip'),
+			dispatch('/fonts/recursive@5.0.0/download.zip'),
+			dispatch('/fonts/recursive:vf@5.0.0/download.zip'),
 		]);
-		await Promise.all([staticZipResult.settle(), variableZipResult.settle()]);
 
-		expect(staticZipResult.response.status).toBe(404);
-		expect(variableZipResult.response.status).toBe(404);
+		expect(staticZipResult.status).toBe(404);
+		expect(variableZipResult.status).toBe(404);
 		expect(builder.buildVersion).not.toHaveBeenCalled();
 	});
 
 	it('combines independent latest package versions in the canonical download', async () => {
-		installArtifactBuilderMock(testEnv);
 		await testEnv.METADATA.put(
 			KV_KEYS.publishedPackages,
 			JSON.stringify({ recursive: { static: '5.0.0', variable: '1.1.0' } }),
 		);
 
-		const accepted = await dispatch(
-			'https://fontsource.test/v1/download/recursive',
-		);
-		expect(accepted.response.status).toBe(202);
-		await accepted.response.json();
-		await accepted.settle();
+		const accepted = await dispatch('/v1/download/recursive');
+		expect(accepted.status).toBe(202);
+		await accepted.json();
 
 		await testEnv.FONTS.put(
 			'downloads/recursive/static-5.0.0/variable-1.1.0.zip',
 			zipSync({ LICENSE: new TextEncoder().encode('Example License') }),
 		);
 
-		const download = await dispatch(
-			'https://fontsource.test/v1/download/recursive',
-		);
-		await download.response.arrayBuffer();
-		await download.settle();
+		const download = await dispatch('/v1/download/recursive');
+		await download.arrayBuffer();
 
-		const variableLatest = await dispatch(
-			new Request(
-				'https://fontsource.test/fonts/recursive:vf@latest/download.zip',
-				{ redirect: 'manual' },
-			),
-		);
-		const variableLatestResponse = variableLatest.response;
-		await variableLatest.settle();
-
-		expect(download.response.status).toBe(200);
-		expect(download.response.headers.get('Content-Type')).toBe(
-			'application/zip',
-		);
-		expect(download.response.headers.get('Content-Disposition')).toBe(
+		expect(download.status).toBe(200);
+		expect(download.headers.get('Content-Type')).toBe('application/zip');
+		expect(download.headers.get('Content-Disposition')).toBe(
 			'attachment; filename="recursive.zip"',
-		);
-		expect(
-			await testEnv.FONTS.head(
-				'downloads/recursive/static-5.0.0/variable-1.1.0.zip',
-			),
-		).not.toBeNull();
-
-		expect(variableLatestResponse.status).toBe(302);
-		expect(variableLatestResponse.headers.get('Location')).toBe(
-			'/v1/download/recursive',
 		);
 	});
 
 	it('serves version metadata and downloads for variable-only packages', async () => {
-		installArtifactBuilderMock(testEnv);
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/recursive`]: new Response(
 				'not found',
@@ -931,119 +677,81 @@ describe('cdn routes', () => {
 			KV_KEYS.publishedPackages,
 			JSON.stringify({ recursive: { variable: '1.1.0' } }),
 		);
-		const versionResult = await dispatch(
-			'https://fontsource.test/v1/version/recursive',
-		);
-		expect(await versionResult.response.json()).toEqual({
+		const versionResult = await dispatch('/v1/version/recursive');
+		expect(await versionResult.json()).toEqual({
 			latest: '',
 			static: [],
 			latestVariable: '1.1.0',
 			variable: ['1.1.0'],
 		});
-		await versionResult.settle();
 
-		const accepted = await dispatch(
-			'https://fontsource.test/v1/download/recursive',
-		);
-		expect(accepted.response.status).toBe(202);
-		expect(await accepted.response.json()).toEqual({
+		const accepted = await dispatch('/v1/download/recursive');
+		expect(accepted.status).toBe(202);
+		expect(await accepted.json()).toEqual({
 			state: 'building',
 			version: '1.1.0',
 		});
-		await accepted.settle();
 
 		await testEnv.FONTS.put(
 			'downloads/recursive/static-none/variable-1.1.0.zip',
 			zipSync({ LICENSE: new TextEncoder().encode('Example License') }),
 		);
 
-		const download = await dispatch(
-			'https://fontsource.test/v1/download/recursive',
-		);
-		await download.response.arrayBuffer();
-		await download.settle();
+		const download = await dispatch('/v1/download/recursive');
+		await download.arrayBuffer();
 
-		expect(download.response.status).toBe(200);
+		expect(download.status).toBe(200);
 	});
 
 	it('reports a failed asynchronous download build', async () => {
-		const builder = installArtifactBuilderMock(testEnv);
-		builder.startBuild.mockResolvedValue({
-			state: 'failed',
-			buildKey: 'build:abel@5.0.0:download',
-			status: 502,
-			error: 'Artifact build failed',
-		});
-		expect(
-			await jsonSnapshot('https://fontsource.test/v1/download/abel'),
-		).toMatchSnapshot();
+		mockBuildFailure('startBuild');
+		expect(await jsonSnapshot('/v1/download/abel')).toMatchSnapshot();
 	});
 
-	it('redirects variable latest CDN zip aliases to the canonical download endpoint', async () => {
-		const { response, settle } = await dispatch(
-			new Request(
-				'https://fontsource.test/fonts/recursive:vf@latest/download.zip',
-				{ redirect: 'manual' },
-			),
-		);
-		await settle();
-
-		expect(response.status).toBe(302);
-		expect(response.headers.get('Location')).toBe('/v1/download/recursive');
-		expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
-	});
-
-	it('redirects static latest CDN zip aliases to the canonical download endpoint', async () => {
-		const { response, settle } = await dispatch(
-			new Request('https://fontsource.test/fonts/abel@latest/download.zip', {
+	it.each([
+		['recursive:vf', 'recursive'],
+		['abel', 'abel'],
+	])(
+		'redirects the latest %s ZIP to its canonical download',
+		async (tag, id) => {
+			const response = await dispatch(`/fonts/${tag}@latest/download.zip`, {
 				redirect: 'manual',
-			}),
-		);
-		await settle();
-
-		expect(response.status).toBe(302);
-		expect(response.headers.get('Location')).toBe('/v1/download/abel');
-		expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
-	});
+			});
+			expect(response.status).toBe(302);
+			expect(response.headers.get('Location')).toBe(`/v1/download/${id}`);
+			expect(response.headers.get('Cache-Control')).toBe(
+				'public, max-age=3600',
+			);
+		},
+	);
 
 	it('builds a cold file once and serves it from R2 afterwards', async () => {
-		const builder = installArtifactBuilderMock(testEnv);
-		builder.buildVersion.mockImplementation(async () => {
-			await testEnv.FONTS.put(
-				'abel@5.0.0/latin-400-normal.ttf',
-				staticTtfBytes,
-			);
-			return { state: 'ready', buildKey: 'build:abel@5.0.0:static' };
-		});
-		const ttfUrl =
-			'https://fontsource.test/fonts/abel@5.0.0/latin-400-normal.ttf';
+		mockBuiltFiles({ 'abel@5.0.0/latin-400-normal.ttf': staticTtfBytes });
+		const ttfUrl = '/fonts/abel@5.0.0/latin-400-normal.ttf';
 
 		// Cold miss triggers build
 		const cold = await dispatch(ttfUrl);
-		const coldBytes = await cold.response.arrayBuffer();
-		await cold.settle();
-		expect(cold.response.status).toBe(200);
+		const coldBytes = await cold.arrayBuffer();
+		expect(cold.status).toBe(200);
 		expect(coldBytes.byteLength).toBe(staticTtfBytes.byteLength);
-		expect(cold.response.headers.get('Content-Type')).toBe('font/ttf');
-		expect(cold.response.headers.get('Cache-Control')).toBe(
+		expect(cold.headers.get('Content-Type')).toBe('font/ttf');
+		expect(cold.headers.get('Cache-Control')).toBe(
 			'public, max-age=31536000, immutable',
 		);
 
 		// Warm hit serves from R2
 		const warm = await dispatch(ttfUrl);
-		const warmBytes = await warm.response.arrayBuffer();
-		await warm.settle();
-		expect(warm.response.status).toBe(200);
+		const warmBytes = await warm.arrayBuffer();
+		expect(warm.status).toBe(200);
 		expect(warmBytes.byteLength).toBe(staticTtfBytes.byteLength);
 
 		// Conditional request returns 304
-		const etag = warm.response.headers.get('ETag');
+		const etag = warm.headers.get('ETag');
 		expect(etag).toBeTruthy();
-		const notModified = await dispatch(
-			new Request(ttfUrl, { headers: { 'If-None-Match': etag ?? '' } }),
-		);
-		await notModified.settle();
-		expect(notModified.response.status).toBe(304);
+		const notModified = await dispatch(ttfUrl, {
+			headers: { 'If-None-Match': etag ?? '' },
+		});
+		expect(notModified.status).toBe(304);
 
 		expect(builder.buildVersion).toHaveBeenCalledTimes(1);
 		expect(builder.buildVersion).toHaveBeenCalledWith(
@@ -1052,22 +760,13 @@ describe('cdn routes', () => {
 	});
 
 	it('returns 502 when the artifact builder fails', async () => {
-		const builder = installArtifactBuilderMock(testEnv);
-		builder.buildVersion.mockResolvedValue({
-			state: 'failed',
-			buildKey: 'build:abel@5.0.0:static',
-			status: 502,
-			error: 'Artifact build failed',
-		});
+		mockBuildFailure('buildVersion');
 		expect(
-			await jsonSnapshot(
-				'https://fontsource.test/fonts/abel@5.0.0/latin-400-normal.ttf',
-			),
+			await jsonSnapshot('/fonts/abel@5.0.0/latin-400-normal.ttf'),
 		).toMatchSnapshot();
 	});
 
 	it('short-circuits unpublished exact-version files before the builder runs', async () => {
-		const builder = installArtifactBuilderMock(testEnv);
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
 				new Response(
@@ -1078,16 +777,13 @@ describe('cdn routes', () => {
 				),
 		});
 
-		const result = await dispatch(
-			'https://fontsource.test/fonts/abel@5.0.0/latin-400-normal.woff2',
-		);
-		const payload = (await result.response.json()) as {
+		const result = await dispatch('/fonts/abel@5.0.0/latin-400-normal.woff2');
+		const payload = (await result.json()) as {
 			status: number;
 			error: string;
 		};
-		await result.settle();
 
-		expect(result.response.status).toBe(404);
+		expect(result.status).toBe(404);
 		expect(payload.error).toBe(
 			'Requested file latin-400-normal.woff2 not found for abel@5.0.0',
 		);
@@ -1095,7 +791,6 @@ describe('cdn routes', () => {
 	});
 
 	it('rejects missing exact package versions before the builder runs', async () => {
-		const builder = installArtifactBuilderMock(testEnv);
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.npmRegistry}/@fontsource/abel/9.9.9`]: new Response(
 				'not found',
@@ -1103,29 +798,19 @@ describe('cdn routes', () => {
 			),
 		});
 
-		const result = await dispatch(
-			'https://fontsource.test/fonts/abel@9.9.9/latin-400-normal.woff2',
-		);
-		const payload = (await result.response.json()) as {
+		const result = await dispatch('/fonts/abel@9.9.9/latin-400-normal.woff2');
+		const payload = (await result.json()) as {
 			status: number;
 			error: string;
 		};
-		await result.settle();
 
-		expect(result.response.status).toBe(404);
+		expect(result.status).toBe(404);
 		expect(payload.error).toBe('Unable to resolve version "9.9.9"');
 		expect(builder.buildVersion).not.toHaveBeenCalled();
 	});
 
 	it('falls back to the builder while jsdelivr is behind npm', async () => {
-		const builder = installArtifactBuilderMock(testEnv);
-		builder.buildVersion.mockImplementation(async () => {
-			await testEnv.FONTS.put(
-				'abel@5.0.0/latin-400-normal.woff2',
-				staticWoff2Bytes,
-			);
-			return { state: 'ready', buildKey: 'build:abel@5.0.0:static' };
-		});
+		mockBuiltFiles({ 'abel@5.0.0/latin-400-normal.woff2': staticWoff2Bytes });
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
 				new Response('not found', { status: 404 }),
@@ -1134,13 +819,10 @@ describe('cdn routes', () => {
 			),
 		});
 
-		const result = await dispatch(
-			'https://fontsource.test/fonts/abel@5.0.0/latin-400-normal.woff2',
-		);
-		const bytes = await result.response.arrayBuffer();
-		await result.settle();
+		const result = await dispatch('/fonts/abel@5.0.0/latin-400-normal.woff2');
+		const bytes = await result.arrayBuffer();
 
-		expect(result.response.status).toBe(200);
+		expect(result.status).toBe(200);
 		expect(bytes.byteLength).toBe(staticWoff2Bytes.byteLength);
 	});
 
@@ -1153,18 +835,13 @@ describe('cdn routes', () => {
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource-variable/recursive`]:
 				new Response('boom', { status: 500 }),
 		});
-		expect(
-			await jsonSnapshot('https://fontsource.test/v1/version/recursive'),
-		).toMatchSnapshot();
+		expect(await jsonSnapshot('/v1/version/recursive')).toMatchSnapshot();
 
-		const conditional = await dispatch(
-			new Request('https://fontsource.test/v1/version/recursive', {
-				headers: { 'If-None-Match': '*' },
-			}),
-		);
-		expect(conditional.response.status).toBe(502);
-		expect(conditional.response.headers.has('ETag')).toBe(false);
-		await conditional.response.arrayBuffer();
-		await conditional.settle();
+		const conditional = await dispatch('/v1/version/recursive', {
+			headers: { 'If-None-Match': '*' },
+		});
+		expect(conditional.status).toBe(502);
+		expect(conditional.headers.has('ETag')).toBe(false);
+		await conditional.arrayBuffer();
 	});
 });

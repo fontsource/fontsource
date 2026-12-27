@@ -1,5 +1,40 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`registry source archive > archives family metadata, distribution, and source capabilities 1`] = `
+{
+  "defaultSubset": "latin",
+  "subsets": [
+    {
+      "definition": "latin",
+      "id": "latin",
+    },
+  ],
+  "type": "subsets",
+}
+`;
+
+exports[`registry source archive > preserves family-specific overrides, icons, and replacements 1`] = `
+{
+  "classifications": [
+    "symbols",
+  ],
+  "id": "material-icons",
+  "languages": [],
+  "provider": "google-icons",
+  "sample": "photo_camera thumb_up assignment create_new_folder insert_invitation drafts credit_card timer check_box close",
+  "symbols": {
+    "catalogUrl": "/v1/registry/families/material-icons/symbols",
+    "inputModes": [
+      "codepoint",
+      "name-ligature",
+    ],
+  },
+  "tags": [
+    "special-use/icons",
+  ],
+}
+`;
+
 exports[`registry source archive > publishes archive objects before the manifest and current pointer 1`] = `
 {
   "include": [
@@ -26,4 +61,57 @@ exports[`registry source archive > publishes archive objects before the manifest
     },
   ],
 }
+`;
+
+exports[`registry source archive > publishes special-use tags, samples and language availability 1`] = `
+[
+  {
+    "hasLanguages": false,
+    "id": "dejavu-math",
+    "sample": "∑ ∫ √ π ≈ ∞",
+    "tags": [
+      "special-use/math",
+    ],
+  },
+  {
+    "hasLanguages": false,
+    "id": "bravura",
+    "sample": "♩♪♫♬♭♮♯",
+    "tags": [
+      "special-use/music-symbols",
+    ],
+  },
+  {
+    "hasLanguages": true,
+    "id": "dseg7-classic",
+    "sample": "0123456789 ABCDEF",
+    "tags": [
+      "special-use/digital-display",
+    ],
+  },
+  {
+    "hasLanguages": false,
+    "id": "jsmath-cmr10",
+    "sample": "ABC xyz 123",
+    "tags": [
+      "special-use/math",
+    ],
+  },
+  {
+    "hasLanguages": false,
+    "id": "yakuhanjp",
+    "sample": "、。！？〈〉《》「」『』【】〔〕・（）：；［］｛｝",
+    "tags": [
+      "special-use/punctuation",
+    ],
+  },
+  {
+    "hasLanguages": false,
+    "id": "noto-color-emoji-compat-test",
+    "sample": "🥰💀✌️🌴🐢🐐🍄⚽🍻👑📸😬👀🚨🏡🕊️🏆😻🌟🧿🍀🎨🍜",
+    "tags": [
+      "special-use/emoji",
+    ],
+  },
+]
 `;

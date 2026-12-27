@@ -5,7 +5,7 @@ import {
 	getQueueResult,
 } from 'cloudflare:test';
 import { publishedPackages } from '@fontsource-utils/registry/testing/publication';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import legacyFontIds from '../shared/legacy-fonts.json';
 import { STATS_CRON } from '../worker/src/constants.ts';
@@ -13,7 +13,12 @@ import type { StatsQueueMessage } from '../worker/src/features/metadata/stats/in
 import { fetchNpmDownloads } from '../worker/src/features/metadata/stats/providers.ts';
 import { seedStatsPackages } from '../worker/src/features/metadata/stats/repository.ts';
 import worker from '../worker/src/index.ts';
-import { dispatch, setupWorkerTest, testEnv } from './helpers.ts';
+import {
+	dispatch,
+	mockWorkerClock,
+	setupWorkerTest,
+	testEnv,
+} from './helpers.ts';
 import { mockUpstreamResponses } from './network.ts';
 
 const processQueueMessage = async (packageName = '@fontsource/abel') => {
@@ -32,13 +37,8 @@ const processQueueMessage = async (packageName = '@fontsource/abel') => {
 
 describe('download stats ingestion', () => {
 	beforeEach(async () => {
-		vi.useFakeTimers({ toFake: ['Date'] });
-		vi.setSystemTime(new Date('2026-07-12T00:00:00.000Z'));
+		mockWorkerClock(new Date('2026-07-12T00:00:00.000Z'));
 		await setupWorkerTest();
-	});
-	afterEach(() => {
-		vi.restoreAllMocks();
-		vi.useRealTimers();
 	});
 
 	it('seeds the complete package set from the daily cron', async () => {
@@ -66,14 +66,10 @@ describe('download stats ingestion', () => {
 
 	it('stores a complete package refresh idempotently', async () => {
 		await seedStatsPackages(testEnv, publishedPackages);
-		vi.spyOn(scheduler, 'wait').mockResolvedValue();
 		const firstResult = await processQueueMessage();
 		const secondResult = await processQueueMessage();
 
-		const { response, settle } = await dispatch(
-			'https://fontsource.test/v1/stats/abel',
-		);
-		await settle();
+		const response = await dispatch('/v1/stats/abel');
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual({
 			static: {
@@ -97,7 +93,6 @@ describe('download stats ingestion', () => {
 
 	it('retries the package message after an upstream failure', async () => {
 		await seedStatsPackages(testEnv, publishedPackages);
-		vi.spyOn(scheduler, 'wait').mockResolvedValue();
 		mockUpstreamResponses({
 			'https://api.npmjs.org/downloads/point/last-month/%40fontsource%2Fabel':
 				new Response('{}', { status: 500 }),

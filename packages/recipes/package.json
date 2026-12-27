@@ -19,6 +19,7 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
+		"@fontsource-utils/testing": "workspace:*",
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@types/node": "catalog:node26",
 		"typescript": "catalog:",

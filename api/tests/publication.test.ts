@@ -36,7 +36,7 @@ it('serves promoted versions and exact outputs independently of catalog membersh
 			packageMetadata,
 		),
 	);
-	const url = 'https://fontsource.test/v1/packages/new-math/static/6.0.0';
+	const url = '/v1/packages/new-math/static/6.0.0';
 	const summary = (await testEnv.FONTS.list({ prefix: 'package-views/' }))
 		.objects[0].key;
 	const body = await (await testEnv.FONTS.get(summary))?.text();
@@ -48,7 +48,7 @@ it('serves promoted versions and exact outputs independently of catalog membersh
 	await testEnv.FONTS.put(summary, body);
 	const output = await jsonSnapshot(url);
 	expect({
-		packages: await jsonSnapshot('https://fontsource.test/v1/packages'),
+		packages: await jsonSnapshot('/v1/packages'),
 		output,
 	}).toMatchSnapshot();
 });
@@ -57,7 +57,7 @@ it('reads explicitly exported historical v6 documents but never falls back from 
 	const name = '@fontsource/new-math';
 	const version = '6.0.0-rc.1';
 	const base = `${UPSTREAM_URLS.jsdelivrNpm}/${name}@${version}`;
-	const url = `https://fontsource.test/v1/packages/new-math/static/${version}`;
+	const url = `/v1/packages/new-math/static/${version}`;
 	function mock(pin: Record<string, string>) {
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.npmRegistry}/${name}/${version}`]: Response.json({
@@ -99,23 +99,20 @@ it('verifies an exact candidate without promoting it', async () => {
 	mockUpstreamResponses(
 		await seedView('new-math', '6.0.0-rc.0', false, packageManifest, metadata),
 	);
-	const { response, settle } = await dispatch(
-		'https://fontsource.test/v1/packages/new-math/static/6.0.0-rc.0',
-	);
+	const response = await dispatch('/v1/packages/new-math/static/6.0.0-rc.0');
 	expect(response.status).toBe(200);
 	expect(await response.json()).toMatchObject({
 		version: '6.0.0-rc.0',
 		metadata,
 		manifest: packageManifest,
 	});
-	await settle();
 	expect(await testEnv.METADATA.get(KV_KEYS.publishedPackages, 'json')).toEqual(
 		previous,
 	);
 });
 
 it('pins the catalog alongside promoted versions and rejects broken selections', async () => {
-	const url = 'https://fontsource.test/v1/packages';
+	const url = '/v1/packages';
 	await testEnv.METADATA.delete(KV_KEYS.publishedPackages);
 	expect((await jsonSnapshot(url)).status).toBe(502);
 	for (const version of ['latest', '6.0.0-rc.0']) {
@@ -129,9 +126,7 @@ it('pins the catalog alongside promoted versions and rejects broken selections',
 		KV_KEYS.publishedPackages,
 		JSON.stringify(publishedPackages),
 	);
-	expect((await jsonSnapshot('https://fontsource.test/v1/fonts')).status).toBe(
-		502,
-	);
+	expect((await jsonSnapshot('/v1/fonts')).status).toBe(502);
 	const body = JSON.stringify({ abel: testCatalog.abel });
 	const catalog = sha256(body);
 	await testEnv.METADATA.put(
@@ -139,7 +134,7 @@ it('pins the catalog alongside promoted versions and rejects broken selections',
 		JSON.stringify({ abel: publishedPackages.abel }),
 		{ metadata: { catalog } },
 	);
-	const list = 'https://fontsource.test/fontlist?family';
+	const list = '/fontlist?family';
 	expect((await jsonSnapshot(list)).status).toBe(502);
 	await testEnv.REGISTRY.put(`views/sha256/${catalog}`, `${body} `);
 	expect((await jsonSnapshot(list)).status).toBe(502);
@@ -157,10 +152,7 @@ it.each([
 	mockUpstreamResponses(
 		await seedView('new-math', '6.0.0', false, packageManifest, metadata),
 	);
-	const { response, settle } = await dispatch(
-		'https://fontsource.test/v1/packages/new-math/static/6.0.0',
-	);
+	const response = await dispatch('/v1/packages/new-math/static/6.0.0');
 	expect(response.status).toBe(502);
 	await response.text();
-	await settle();
 });

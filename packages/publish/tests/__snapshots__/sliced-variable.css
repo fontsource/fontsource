@@ -1,0 +1,26 @@
+@font-face {
+  font-family: 'Recursive Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 1000;
+  src: url(./files/recursive-latin-wght-normal-7.woff2) format('woff2-variations');
+  unicode-range: U+30-34;
+}
+
+@font-face {
+  font-family: 'Recursive Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 1000;
+  src: url(./files/recursive-latin-wght-normal-12.woff2) format('woff2-variations');
+  unicode-range: U+35-39;
+}
+
+@font-face {
+  font-family: 'Recursive Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 1000;
+  src: url(./files/recursive-extra-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+D, U+20-2F, U+3A-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2007, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}

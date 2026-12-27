@@ -1,0 +1,8 @@
+@font-face {
+  font-family: 'Slanted Variable';
+  font-style: oblique 0deg 15deg;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/slanted:vf@5.0.0/latin-full-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF;
+}

@@ -1,8 +1,3 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-
-import { sha256 } from '@fontsource-utils/formats/content';
 import type { Family } from '@fontsource-utils/formats/family';
 import { describePackage } from '@fontsource-utils/formats/package-metadata';
 import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
@@ -10,10 +5,16 @@ import { packageView } from '@fontsource-utils/registry/prepared-output';
 import {
 	mockPreparedRegistry,
 	recursiveFixture,
+	serveLocalArtifacts,
+	setupRegistryR2,
 } from '@fontsource-utils/registry/testing';
-import { expect, it, vi } from 'vitest';
+import { temporaryDirectory } from '@fontsource-utils/testing/files';
+import { http, server } from '@fontsource-utils/testing/http';
+import { expect, it } from 'vitest';
 
 import { legacyCatalogSchema, projectPublishedRecord } from './search.ts';
+
+setupRegistryR2();
 
 const roboto = {
 	family: 'Roboto',
@@ -177,51 +178,56 @@ it('validates legacy API fields without adding them to search records', () => {
 });
 
 it('projects published package outputs with frozen defaults and current registry facets', async () => {
-	const fetchMock = vi
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(async (input) => {
-			const variable = new Request(input).url.includes('/variable/');
-			const subset = variable ? 'greek' : 'full';
-			const style = variable ? 'oblique -10deg' : 'normal';
-			const weight = variable ? '300 700' : 400;
-			return Response.json({
-				id: 'roboto',
-				kind: variable ? 'variable' : 'static',
-				version: variable ? '6.0.1' : '6.0.0',
-				manifest: {
-					schemaVersion: 1,
-					family: 'Build-time family',
-					sourceModified: '2026-01-01',
-					faces: [
-						{
-							subset,
-							weight,
-							style,
-							isVariable: variable,
-							sliceIndex: 0,
-							unicodeRange: 'U+0020',
-							axes: variable
-								? [{ tag: 'wght', min: 300, max: 700, default: 400 }]
-								: undefined,
-							sources: [{ filename: 'roboto-example.woff2', format: 'woff2' }],
-						},
-					],
-					entrypoints: { 'index.css': [0] },
-				},
-				metadata: {
-					schemaVersion: 1,
+	server.use(
+		http.get(
+			'https://api.fontsource.org/v1/packages/roboto/:kind/:version',
+			({ params }) => {
+				const variable = params.kind === 'variable';
+				const subset = variable ? 'greek' : 'full';
+				const style = variable ? 'oblique -10deg' : 'normal';
+				const weight = variable ? '300 700' : 400;
+				return Response.json({
 					id: 'roboto',
-					family: 'Build-time family',
-					provider: 'google',
-					category: variable ? 'icons' : 'serif',
-					defaultSubset: subset,
-					variable,
-					weights: [weight],
-					styles: [style],
-					subsets: [subset],
-				},
-			});
-		});
+					kind: variable ? 'variable' : 'static',
+					version: variable ? '6.0.1' : '6.0.0',
+					manifest: {
+						schemaVersion: 1,
+						family: 'Build-time family',
+						sourceModified: '2026-01-01',
+						faces: [
+							{
+								subset,
+								weight,
+								style,
+								isVariable: variable,
+								sliceIndex: 0,
+								unicodeRange: 'U+0020',
+								axes: variable
+									? [{ tag: 'wght', min: 300, max: 700, default: 400 }]
+									: undefined,
+								sources: [
+									{ filename: 'roboto-example.woff2', format: 'woff2' },
+								],
+							},
+						],
+						entrypoints: { 'index.css': [0] },
+					},
+					metadata: {
+						schemaVersion: 1,
+						id: 'roboto',
+						family: 'Build-time family',
+						provider: 'google',
+						category: variable ? 'icons' : 'serif',
+						defaultSubset: subset,
+						variable,
+						weights: [weight],
+						styles: [style],
+						subsets: [subset],
+					},
+				});
+			},
+		),
+	);
 
 	const project = (
 		versions: PublishedPackages[string],
@@ -239,124 +245,71 @@ it('projects published package outputs with frozen defaults and current registry
 		).then((row) => row.record);
 	};
 
-	try {
-		const staticOnly = await project({ static: '6.0.0' }, ['slab-serif']);
-		expect(staticOnly).toMatchObject({
-			family: 'Roboto',
-			category: 'serif',
-			classificationLabels: ['Slab Serif'],
-			variable: false,
-			defSubset: 'full',
-			subsets: ['full'],
-			styles: ['normal'],
-			weights: [400],
-			lastModified: 1767225600,
-		});
-
-		const variableOnly = await project({ variable: '6.0.1' }, []);
-		expect(variableOnly).toMatchObject({
-			category: 'icons',
-			variable: true,
-			defSubset: 'greek',
-			subsets: ['greek'],
-			styles: ['italic'],
-			weights: [300, 400, 500, 600, 700],
-		});
-
-		const both = await project({ static: '6.0.0', variable: '6.0.1' }, [
-			'sans-serif',
-		]);
-		expect(both).toMatchObject({
-			category: 'sans-serif',
-			variable: true,
-			defSubset: 'full',
-			subsets: ['full', 'greek'],
-			styles: ['italic', 'normal'],
-			weights: [300, 400, 500, 600, 700],
-		});
-
-		const { record: mixed, catalogEntry } = await projectPublishedRecord(
-			'roboto',
-			{ static: '5.2.0', variable: '6.0.1' },
-			registry,
-			12,
-			0,
-		);
-		expect(await catalogEntry()).toMatchObject({
-			family: 'Roboto',
-			variableFamily: 'Build-time family',
-			variable: { wght: { min: '300', max: '700', default: '400', step: '1' } },
-		});
-		expect(mixed).toMatchObject({
-			family: 'Roboto',
-			category: 'sans-serif',
-			variable: true,
-			styles: ['italic', 'normal'],
-			defSubset: 'latin',
-			subsets: roboto.subsets,
-			weights: roboto.weights,
-			lastModified: 1771459200,
-		});
-		expect({
-			staticOnly,
-			variableOnly,
-			both,
-			mixed,
-		}).toMatchSnapshot();
-		// A valid artifact for a different version cannot authorize a search refresh.
-		await expect(project({ variable: '6.0.2' }, [])).rejects.toThrow(
-			'Unverified package output roboto/variable@6.0.2',
-		);
-	} finally {
-		fetchMock.mockRestore();
-	}
+	const staticOnly = await project({ static: '6.0.0' }, ['slab-serif']);
+	const variableOnly = await project({ variable: '6.0.1' }, []);
+	const both = await project({ static: '6.0.0', variable: '6.0.1' }, [
+		'sans-serif',
+	]);
+	const { record: mixed, catalogEntry } = await projectPublishedRecord(
+		'roboto',
+		{ static: '5.2.0', variable: '6.0.1' },
+		registry,
+		12,
+		0,
+	);
+	expect(await catalogEntry()).toMatchObject({
+		family: 'Roboto',
+		variableFamily: 'Build-time family',
+		variable: { wght: { min: '300', max: '700', default: '400', step: '1' } },
+	});
+	expect({
+		staticOnly,
+		variableOnly,
+		both,
+		mixed,
+	}).toMatchSnapshot();
+	// A valid artifact for a different version cannot authorize a search refresh.
+	await expect(project({ variable: '6.0.2' }, [])).rejects.toThrow(
+		'Unverified package output roboto/variable@6.0.2',
+	);
 });
 
 it('projects the pinned package rather than a newer discovery name or license', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'published-'));
-	try {
-		const { source, snapshot } = recursiveFixture();
-		const [output] = await mockPreparedRegistry(root, source, snapshot);
-		const { id, kind, manifest, artifact } = output;
-		const metadata = describePackage(output.metadata, manifest);
-		const version = '6.0.0';
-		const pin = packageView(metadata, manifest, artifact).hash;
-		vi.doMock('@fontsource-utils/registry/storage', () => ({
-			readArtifact: async (key: string, expected?: string) => {
-				const body = await readFile(join(root, key));
-				if (expected && sha256(body) !== expected) {
-					throw new Error('Wrong view');
-				}
-				return JSON.parse(body.toString());
-			},
-		}));
-		vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>
-			new Request(input).url.includes('registry.npmjs.org')
-				? Response.json({
-						name: '@fontsource/recursive',
-						version,
-						fontsource: pin,
-					})
-				: Response.json({ id, kind, version, manifest, metadata }),
-		);
-		const row = await projectPublishedRecord(
-			id,
-			{ static: version },
-			{ ...registry, families: new Map([[id, familyRecord]]) },
-			0,
-			0,
-		);
-		expect(row.record.family).toBe('Roboto');
-		expect(await row.catalogEntry()).toMatchObject({
-			id,
-			family: 'Recursive',
-			license: { type: output.metadata.license.id },
-			npmVersion: version,
-			unicodeRange: { latin: 'U+0030-0039' },
-		});
-	} finally {
-		vi.unstubAllGlobals();
-		vi.doUnmock('@fontsource-utils/registry/storage');
-		await rm(root, { force: true, recursive: true });
-	}
+	const root = await temporaryDirectory('published');
+	const [output] = await mockPreparedRegistry(root, recursiveFixture());
+	const { id, kind, manifest, artifact } = output;
+	const metadata = describePackage(output.metadata, manifest);
+	const version = '6.0.0';
+	const pin = packageView(metadata, manifest, artifact).hash;
+	serveLocalArtifacts(root);
+	server.use(
+		http.get(
+			`https://registry.npmjs.org/@fontsource/recursive/${version}`,
+			() =>
+				Response.json({
+					name: '@fontsource/recursive',
+					version,
+					fontsource: pin,
+				}),
+		),
+		http.get(
+			`https://api.fontsource.org/v1/packages/${id}/${kind}/${version}`,
+			() => Response.json({ id, kind, version, manifest, metadata }),
+		),
+	);
+	const row = await projectPublishedRecord(
+		id,
+		{ static: version },
+		{ ...registry, families: new Map([[id, familyRecord]]) },
+		0,
+		0,
+	);
+	expect(row.record.family).toBe('Roboto');
+	expect(await row.catalogEntry()).toMatchObject({
+		id,
+		family: 'Recursive',
+		license: { type: output.metadata.license.id },
+		npmVersion: version,
+		unicodeRange: { latin: 'U+0030-0039' },
+	});
 });

@@ -1,0 +1,17 @@
+@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/100-100-normal.woff2) format(woff2);
+  unicode-range: U+3000;
+}
+
+@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-100-normal.woff2) format(woff2);
+  unicode-range: U+0041;
+}

@@ -1,12 +1,4 @@
-import {
-	mkdir,
-	mkdtemp,
-	readdir,
-	readFile,
-	rm,
-	writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { sha256 } from '@fontsource-utils/formats/content';
@@ -17,44 +9,26 @@ import {
 	recursiveFixture,
 	writeJson,
 } from '@fontsource-utils/registry/testing';
-import { npmCooldown } from '@fontsource-utils/registry-client';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { temporaryDirectory } from '@fontsource-utils/testing/files';
+import { http, server } from '@fontsource-utils/testing/http';
+import { mockNpmRegistry } from '@fontsource-utils/testing/npm';
+import { beforeEach, expect, it, vi } from 'vitest';
 
+// Load the command guard before release code even without the package Vitest config.
+import './npm.ts';
 import { checkReleaseBaseline } from '../src/check-release.ts';
 import { publish } from '../src/cli.ts';
 import { publishRelease } from '../src/publish.ts';
 import { prepareRelease } from '../src/release.ts';
 import { jobRelease, tarball, verifyRelease } from '../src/tarball.ts';
-
-// Only npm pack runs for real, always offline. Never give a test access to npm publish.
-const upload = vi.hoisted(() => vi.fn());
-vi.mock('tinyexec', async (original) => {
-	const { x } = await original<typeof import('tinyexec')>();
-	return {
-		x: (command: string, args: string[], options: Parameters<typeof x>[2]) =>
-			command === 'npm' && args[0] === 'pack' && args.includes('--offline')
-				? x(command, args, options)
-				: upload(command, args, options),
-	};
-});
+import { mockPublishWaits, upload } from './npm.ts';
 
 let root: string;
 let repository: string;
 let out: string;
-const npm = new Map<string, unknown>();
-function registry(input: RequestInfo | URL) {
-	const url = new URL(new Request(input).url);
-	if (url.hostname !== 'registry.npmjs.org') {
-		throw new Error(`Unexpected URL ${url}`);
-	}
-	const value = npm.get(url.pathname);
-	return Promise.resolve(
-		value ? Response.json(value) : new Response(null, { status: 404 }),
-	);
-}
 
 beforeEach(async () => {
-	root = await mkdtemp(join(tmpdir(), 'release-proof-'));
+	root = await temporaryDirectory('release-proof');
 	repository = join(root, 'font-files');
 	out = join(root, 'release');
 	await writeJson(join(repository, 'font-publish.json'), {
@@ -66,15 +40,6 @@ beforeEach(async () => {
 		version: '5.2.0',
 		publishHash: 'old',
 	});
-	npm.clear();
-	upload.mockReset();
-	vi.stubGlobal('fetch', vi.fn(registry));
-});
-
-afterEach(async () => {
-	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
-	await rm(root, { recursive: true, force: true });
 });
 
 it('requires a stable, complete index and matching stamps for each v6 scope before contacting the registry', async () => {
@@ -115,7 +80,6 @@ it('requires a stable, complete index and matching stamps for each v6 scope befo
 	await expect(run()).rejects.toThrow(
 		'Unconfirmed descriptor: @fontsource-variable/abel',
 	);
-	expect(fetch).not.toHaveBeenCalled();
 });
 
 it('keeps the publication and confirmation job identities separate', () => {
@@ -149,19 +113,19 @@ it('rejects manual publishing and retired flags before any I/O', async () => {
 			await expect(publish(args)).rejects.toThrow('Usage');
 		}
 		expect(upload).not.toHaveBeenCalled();
-		expect(fetch).not.toHaveBeenCalled();
 	} finally {
 		vi.unstubAllEnvs();
 	}
 });
 
 async function dryRun() {
+	const npm = mockNpmRegistry();
 	await writeJson(join(repository, 'metadata/published.json'), {
 		abel: { static: '5.2.0' },
 	});
-	const { source, snapshot } = recursiveFixture();
-	snapshot.families[0].provider = 'google';
-	const prepared = await mockPreparedRegistry(root, source, snapshot);
+	const fixture = recursiveFixture();
+	fixture.snapshot.families[0].provider = 'google';
+	const prepared = await mockPreparedRegistry(root, fixture);
 	const release = await prepareRelease(
 		repository,
 		out,
@@ -177,7 +141,7 @@ async function dryRun() {
 			selectionDigest: release.selection,
 			releaseDigest: digest,
 		});
-	return { send, prepared, ...release };
+	return { send, prepared, npm, ...release };
 }
 
 it('reconciles occupied versions and skips confirmed or excluded scopes', {
@@ -185,13 +149,8 @@ it('reconciles occupied versions and skips confirmed or excluded scopes', {
 }, async () => {
 	const {
 		changed: [first],
+		npm,
 	} = await dryRun();
-	const inputs = fetch;
-	vi.stubGlobal('fetch', (input: RequestInfo | URL) =>
-		new URL(new Request(input).url).hostname === 'registry.npmjs.org'
-			? registry(input)
-			: inputs(input),
-	);
 	const path = `/${first.name}/${first.version}`;
 	const pkg = {
 		name: first.name,
@@ -236,11 +195,11 @@ it('reconciles occupied versions and skips confirmed or excluded scopes', {
 	expect((await retry('unchanged')).changed).toEqual([]);
 
 	// A catalog-only edit changes the artifact, but not the published package.
-	const { source, snapshot } = recursiveFixture();
-	const [family] = snapshot.families;
+	const fixture = recursiveFixture();
+	const [family] = fixture.snapshot.families;
 	family.provider = 'google';
 	family.status = 'deprecated';
-	const [rebuilt] = await mockPreparedRegistry(root, source, snapshot);
+	const [rebuilt] = await mockPreparedRegistry(root, fixture);
 	expect(rebuilt.artifact).not.toBe(first.artifact);
 	const same = await retry('rebuilt');
 	expect(same.changed).toEqual([]);
@@ -253,7 +212,7 @@ it('reconciles occupied versions and skips confirmed or excluded scopes', {
 	);
 
 	family.sourceModified = '2026-02-01';
-	const [updated] = await mockPreparedRegistry(root, source, snapshot);
+	const [updated] = await mockPreparedRegistry(root, fixture);
 	const next = await retry('updated');
 	expect(next.changed).toMatchObject([
 		{ version: '6.0.1', artifact: updated.artifact },
@@ -269,8 +228,10 @@ it('skips a newer live registry but rejects mismatched seals and checkout pins',
 	await expect(
 		checkReleaseBaseline(repository, out, 'b'.repeat(40)),
 	).rejects.toThrow('dispatched registry revision');
-	vi.stubGlobal('fetch', async () =>
-		Response.json({ revision: 'b'.repeat(40) }),
+	server.use(
+		http.get('https://api.fontsource.org/v1/registry/revision', () =>
+			Response.json({ revision: 'b'.repeat(40) }),
+		),
 	);
 	expect(await checkReleaseBaseline(repository, out, revision)).toMatchObject({
 		status: 'superseded',
@@ -305,7 +266,7 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 	await expect(prepareRelease(repository, stale)).rejects.toThrow(
 		'does not match the registry snapshot',
 	);
-	vi.stubGlobal('fetch', vi.fn(registry));
+	server.resetHandlers();
 	await verifyRelease(out);
 	await expect(send('0'.repeat(64))).rejects.toThrow('Release does not match');
 	const path = join(out, 'manifest.json');
@@ -338,28 +299,32 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 	await writeFile(path, bytes);
 	await writeFile(tarball(out, changed[1]), 'broken');
 	await expect(send()).rejects.toThrow('Integrity mismatch');
-	expect(fetch).not.toHaveBeenCalled();
 	expect(upload).not.toHaveBeenCalled();
 });
 
 it('accepts successful uploads before npm lists them and retries only missing siblings', {
 	timeout: 20000,
 }, async () => {
-	const { send, changed, releaseDigest } = await dryRun();
-	vi.stubGlobal('fetch', vi.fn(registry));
+	const { send, changed, releaseDigest, npm } = await dryRun();
 	const [first, second] = changed;
 	const accepted = ({ name, version, integrity }: typeof first) =>
 		npm.set(`/${name}/${version}`, { name, version, dist: { integrity } });
-	const pause = vi.spyOn(npmCooldown, 'pause').mockImplementation(() => {});
-	upload.mockImplementation((_, argv: string[]) =>
+	mockPublishWaits();
+	const lookups: number[] = [];
+	server.use(
+		http.get('https://registry.npmjs.org/*', () => {
+			lookups.push(Date.now());
+		}),
+	);
+	const resumeAt = Date.now() + 60_000;
+	upload.mockImplementation((argv) =>
 		argv[1].endsWith('variable-recursive.tgz')
 			? { exitCode: 0 }
 			: { exitCode: 1, stderr: 'npm error code E429\nprivate detail' },
 	);
 	await expect(send()).rejects.toThrow('E429');
-	expect(pause).toHaveBeenCalledWith(60_000);
-	// Only the version and latest preflight for each package.
-	expect(fetch).toHaveBeenCalledTimes(4);
+	// Only the version and latest preflight for each package, no polling.
+	expect(lookups).toHaveLength(4);
 	const receipt = join(out, 'publication.json');
 	expect(await readJson(receipt)).toMatchObject({
 		releaseDigest,
@@ -369,16 +334,18 @@ it('accepts successful uploads before npm lists them and retries only missing si
 	accepted(second);
 	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.10' });
 	await expect(send()).rejects.toThrow('Refusing to replace npm latest');
+	// E429 pauses registry traffic before the first retry.
+	expect(lookups[4]).toBeGreaterThanOrEqual(resumeAt);
 	expect(upload).toHaveBeenCalledTimes(2);
 	npm.set(`/${first.name}/latest`, { name: first.name, version: '6.0.0-rc.1' });
 	const bytes = await readFile(tarball(out, first));
-	upload.mockImplementationOnce(async (_, argv: string[]) => {
+	upload.mockImplementationOnce(async (argv) => {
 		expect(await readFile(argv[1])).toEqual(bytes);
 		return { exitCode: 0 };
 	});
 	await send();
 	expect(upload).toHaveBeenCalledTimes(3);
-	expect(upload.mock.calls[2][1]).toEqual([
+	expect(upload).toHaveBeenLastCalledWith([
 		'publish',
 		expect.any(String),
 		'--ignore-scripts',
@@ -399,7 +366,12 @@ it('accepts successful uploads before npm lists them and retries only missing si
 	});
 	accepted({ ...first, integrity: 'sha512-different' });
 	await expect(send()).rejects.toThrow('Registry integrity');
-	vi.stubGlobal('fetch', async () => new Response(null, { status: 403 }));
+	server.use(
+		http.get(
+			'https://registry.npmjs.org/*',
+			() => new Response(null, { status: 403 }),
+		),
+	);
 	await expect(send()).rejects.toThrow('npm returned 403');
 	expect(upload).toHaveBeenCalledTimes(3);
 });

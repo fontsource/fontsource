@@ -22,6 +22,7 @@
 		"@fontsource-utils/pipeline": "workspace:*"
 	},
 	"devDependencies": {
+		"@fontsource-utils/testing": "workspace:*",
 		"@types/node": "catalog:node26",
 		"@vitest/coverage-v8": "catalog:",
 		"typescript": "catalog:",

@@ -1,9 +1,8 @@
 import {
 	copyFile,
 	mkdir,
-	mkdtemp,
+	mkdtempDisposable,
 	readFile,
-	rm,
 	writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -13,15 +12,16 @@ import {
 	loadStaticFontFixture,
 	loadVariableFontFixture,
 } from '@fontsource-utils/font-fixtures';
-import { expect, it, vi } from 'vitest';
+import '@fontsource-utils/testing/http';
+import { expect, it } from 'vitest';
 
 import { cli } from '../../src/commands';
 
-it('inspects an original before submission metadata exists', async ({
-	onTestFinished,
-}) => {
-	const root = await mkdtemp(join(tmpdir(), 'fontsource-inspect-'));
-	onTestFinished(() => rm(root, { recursive: true, force: true }));
+it('inspects an original before submission metadata exists', async () => {
+	await using temp = await mkdtempDisposable(
+		join(tmpdir(), 'fontsource-inspect-'),
+	);
+	const root = temp.path;
 	const path = join(root, 'recursive.ttf');
 	await writeFile(path, loadVariableFontFixture());
 	const inspection = await cli('inspect', path, '--json');
@@ -30,12 +30,11 @@ it('inspects an original before submission metadata exists', async ({
 	});
 });
 
-it('verifies local originals, license and unambiguous variants without a registry', async ({
-	onTestFinished,
-}) => {
-	vi.stubGlobal('fetch', vi.fn());
-	const root = await mkdtemp(join(tmpdir(), 'fontsource-verify-'));
-	onTestFinished(() => rm(root, { recursive: true, force: true }));
+it('verifies local originals, license and unambiguous variants without a registry', async () => {
+	await using temp = await mkdtempDisposable(
+		join(tmpdir(), 'fontsource-verify-'),
+	);
+	const root = temp.path;
 	const dir = join(root, 'abel');
 	await mkdir(join(dir, 'files'), { recursive: true });
 	const original = 'files/regular.ttf';
@@ -97,5 +96,4 @@ it('verifies local originals, license and unambiguous variants without a registr
 	metadata.sourceFiles.push({ path: extra });
 	await save();
 	await expect(cli('verify', dir)).rejects.toThrow('ambiguous');
-	expect(fetch).not.toHaveBeenCalled();
 });

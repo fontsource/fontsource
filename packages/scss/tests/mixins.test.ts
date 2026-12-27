@@ -1,5 +1,8 @@
 import path from 'node:path';
 
+import unicode from '@fontsource/noto-sans-jp/unicode.json' with {
+	type: 'json',
+};
 import { compileString, NodePackageImporter } from 'sass';
 import { describe, expect, it } from 'vitest';
 
@@ -59,7 +62,7 @@ const compileSass = (family: string, params?: string[]) => {
 		importers: [new NodePackageImporter(import.meta.dirname)],
 	});
 
-	return res.css.toString();
+	return res.css;
 };
 
 const compileMetadataSass = (metadata: string, axes: string) =>
@@ -67,7 +70,7 @@ const compileMetadataSass = (metadata: string, axes: string) =>
 		`${mixins}$fixture-metadata: ${metadata};
 		@include faces($metadata: $fixture-metadata, $axes: ${axes}, $weights: all)`,
 		{ loadPaths },
-	).css.toString();
+	).css;
 
 describe('sass mixins', () => {
 	it('keeps technology hints and source order on a single color face', () => {
@@ -121,25 +124,38 @@ describe('sass mixins', () => {
 		);
 	});
 
-	it('should compile sass for non unicode range font successfully', async () => {
+	it('should compile sass for non unicode range font successfully', () => {
 		expect(compileSass('@fontsource/carlito')).toMatchSnapshot();
 	});
 
 	it('selects the numbered Japanese slices and the named Latin face from the complete stylesheet', () => {
 		const id = '@fontsource/noto-sans-jp';
 		const css = compileSass(id);
-		expect(css).toMatchSnapshot();
 		const japanese = compileSass(id, ['$subsets: japanese']);
 		const latin = compileSass(id, ['$subsets: latin']);
-		expect(japanese).toContain('noto-sans-jp-0-400-normal.woff2');
-		expect(japanese).toContain('noto-sans-jp-119-400-normal.woff2');
 		expect(japanese.match(/@font-face/g)).toHaveLength(120);
-		expect(latin).toContain('noto-sans-jp-latin-400-normal.woff2');
-		expect(latin.match(/@font-face/g)).toHaveLength(1);
+		expect(latin).toMatchSnapshot();
 		expect(css).toContain(`${japanese}\n${latin}`);
+
+		// Check every slice against the package's own ranges, not a copy of the entire font map.
+		const slices = Array.from({ length: 120 }, (_, index) => index);
+		const subsets = ['cyrillic', ...slices, 'latin', 'latin-ext', 'vietnamese'];
+		const ranges: Record<string, string> = unicode;
+		const rules = css.match(/@font-face\s*\{[^}]+\}/g) ?? [];
+		expect(rules).toHaveLength(subsets.length);
+		for (const [index, subset] of subsets.entries()) {
+			const key = typeof subset === 'number' ? `[${subset}]` : subset;
+			const file = `@fontsource/noto-sans-jp/files/noto-sans-jp-${subset}-400-normal`;
+			expect(rules[index]).toContain(
+				`unicode-range: ${ranges[key].replaceAll(',', ', ')};`,
+			);
+			expect(rules[index]).toContain(
+				`src: url("${file}.woff2") format("woff2"), url("${file}.woff") format("woff");`,
+			);
+		}
 	});
 
-	it('should compile sass for variable font successfully', async () => {
+	it('should compile sass for variable font successfully', () => {
 		expect(
 			compileSass('@fontsource-variable/recursive', ['$subsets: latin']),
 		).toMatchSnapshot();

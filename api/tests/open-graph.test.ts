@@ -2,14 +2,18 @@ import {
 	packageManifest,
 	packageMetadata,
 } from '@fontsource-utils/registry/testing/publication';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { openGraphMetadata } from '../worker/src/features/open-graph/handler.ts';
 import { staticWoff2Bytes, variableWoff2Bytes } from './fixtures/fonts.ts';
 import { staticMetadata, testCatalog } from './fixtures/metadata.ts';
 import { dispatch, setupWorkerTest, testEnv } from './helpers.ts';
-import { mockUpstreamResponses, toResponse } from './network.ts';
+import {
+	mockUpstreamResponses,
+	toResponse,
+	trackFontResponse,
+} from './network.ts';
 import { seedView } from './package-view.ts';
 
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -111,37 +115,29 @@ describe('font Open Graph route', () => {
 	});
 
 	it('renders a cacheable 1200×630 PNG with conditional request support', async () => {
-		const first = await dispatch('https://fontsource.test/og/fonts/abel');
-		const bytes = new Uint8Array(await first.response.arrayBuffer());
-		await first.settle();
+		const first = await dispatch('/og/fonts/abel');
+		const bytes = await first.bytes();
 
-		expect(first.response.status).toBe(200);
-		expect(first.response.headers.get('Content-Type')).toBe('image/png');
-		expect(first.response.headers.has('X-Robots-Tag')).toBe(false);
-		expect(first.response.headers.get('Cache-Control')).toBe(
-			'public, max-age=300',
-		);
-		expect(first.response.headers.get('Last-Modified')).toBe(
+		expect(first.status).toBe(200);
+		expect(first.headers.get('Content-Type')).toBe('image/png');
+		expect(first.headers.has('X-Robots-Tag')).toBe(false);
+		expect(first.headers.get('Cache-Control')).toBe('public, max-age=300');
+		expect(first.headers.get('Last-Modified')).toBe(
 			'Mon, 01 Jan 2024 00:00:00 GMT',
 		);
 		expect(Array.from(bytes.subarray(0, 8))).toEqual(PNG_SIGNATURE);
 		expect(readUint32(bytes, 16)).toBe(1200);
 		expect(readUint32(bytes, 20)).toBe(630);
 
-		const etag = first.response.headers.get('ETag');
+		const etag = first.headers.get('ETag');
 		expect(etag).toBeTruthy();
 
-		const second = await dispatch(
-			new Request('https://fontsource.test/og/fonts/abel', {
-				headers: { 'If-None-Match': etag ?? '' },
-			}),
-		);
-		await second.settle();
+		const second = await dispatch('/og/fonts/abel', {
+			headers: { 'If-None-Match': etag ?? '' },
+		});
 
-		expect(second.response.status).toBe(304);
-		expect(second.response.headers.get('Cache-Control')).toBe(
-			'public, max-age=300',
-		);
+		expect(second.status).toBe(304);
+		expect(second.headers.get('Cache-Control')).toBe('public, max-age=300');
 	});
 
 	it('labels promoted packages independently of a newer registry revision', () => {
@@ -208,15 +204,14 @@ describe('font Open Graph route', () => {
 			JSON.stringify({ 'new-math': { static: '6.0.0' } }),
 		);
 		const base = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/new-math@6.0.0`;
-		const font = vi.fn(() => toResponse(staticWoff2Bytes));
+		const font = trackFontResponse(staticWoff2Bytes);
 		mockUpstreamResponses({
 			...(await seedView('new-math', '6.0.0', false, packageManifest)),
 			[`${base}/files/new-math-full-400-normal.woff2`]: font,
 		});
-		const result = await dispatch('https://fontsource.test/og/fonts/new-math');
-		expect(result.response.status).toBe(200);
-		await result.response.arrayBuffer();
-		await result.settle();
+		const result = await dispatch('/og/fonts/new-math');
+		expect(result.status).toBe(200);
+		await result.arrayBuffer();
 		expect(font).toHaveBeenCalledOnce();
 	});
 
@@ -227,16 +222,15 @@ describe('font Open Graph route', () => {
 		);
 		const name = '@fontsource-variable/abel@5.2.0';
 		const file = '/files/abel-latin-wght-normal.woff2';
-		const font = vi.fn(() => toResponse(variableWoff2Bytes));
+		const font = trackFontResponse(variableWoff2Bytes);
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/${name}?structure=flat`]:
 				Response.json({ files: [{ name: file }] }),
 			[`${UPSTREAM_URLS.jsdelivrNpm}/${name}${file}`]: font,
 		});
-		const result = await dispatch('https://fontsource.test/og/fonts/abel');
-		await result.response.arrayBuffer();
-		await result.settle();
-		expect(result.response.status).toBe(200);
+		const result = await dispatch('/og/fonts/abel');
+		await result.arrayBuffer();
+		expect(result.status).toBe(200);
 		expect(font).toHaveBeenCalledOnce();
 	});
 
@@ -246,11 +240,10 @@ describe('font Open Graph route', () => {
 			[fontUrl]: new Response('missing', { status: 404 }),
 		});
 
-		const result = await dispatch('https://fontsource.test/og/fonts/abel');
-		const bytes = new Uint8Array(await result.response.arrayBuffer());
-		await result.settle();
+		const result = await dispatch('/og/fonts/abel');
+		const bytes = await result.bytes();
 
-		expect(result.response.status).toBe(200);
+		expect(result.status).toBe(200);
 		expect(Array.from(bytes.subarray(0, 8))).toEqual(PNG_SIGNATURE);
 	});
 
@@ -271,7 +264,7 @@ describe('font Open Graph route', () => {
 			{ id, family: metadata.family },
 		]);
 		const base = `${UPSTREAM_URLS.jsdelivrNpm}/@fontsource/${id}@5.0.0/files/${id}`;
-		const font = vi.fn(() => toResponse(staticWoff2Bytes));
+		const font = trackFontResponse(staticWoff2Bytes);
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/${id}@5.0.0?structure=flat`]:
 				Response.json({
@@ -281,11 +274,10 @@ describe('font Open Graph route', () => {
 			[`${base}-latin-700-normal.woff2`]: font,
 		});
 
-		const result = await dispatch(`https://fontsource.test/og/fonts/${id}`);
-		const bytes = new Uint8Array(await result.response.arrayBuffer());
-		await result.settle();
+		const result = await dispatch(`/og/fonts/${id}`);
+		const bytes = await result.bytes();
 
-		expect(result.response.status).toBe(200);
+		expect(result.status).toBe(200);
 		expect(Array.from(bytes.subarray(0, 8))).toEqual(PNG_SIGNATURE);
 		expect(font).toHaveBeenCalledOnce();
 	});
@@ -326,29 +318,25 @@ describe('font Open Graph route', () => {
 		});
 
 		const [first, second] = await Promise.all([
-			dispatch(`https://fontsource.test/og/fonts/${firstId}`),
-			dispatch(`https://fontsource.test/og/fonts/${secondId}`),
+			dispatch(`/og/fonts/${firstId}`),
+			dispatch(`/og/fonts/${secondId}`),
 		]);
 		const [firstBytes, secondBytes] = await Promise.all([
-			first.response.arrayBuffer().then((bytes) => new Uint8Array(bytes)),
-			second.response.arrayBuffer().then((bytes) => new Uint8Array(bytes)),
+			first.bytes(),
+			second.bytes(),
 		]);
-		await Promise.all([first.settle(), second.settle()]);
 
-		expect(first.response.status).toBe(200);
-		expect(second.response.status).toBe(200);
+		expect(first.status).toBe(200);
+		expect(second.status).toBe(200);
 		expect(firstBytes).not.toEqual(secondBytes);
 	});
 
 	it('returns 404 for an unknown font', async () => {
-		const result = await dispatch('https://fontsource.test/og/fonts/missing');
-		const body = await result.response.json();
-		await result.settle();
+		const result = await dispatch('/og/fonts/missing');
+		const body = await result.json();
 
-		expect(result.response.status).toBe(404);
-		expect(result.response.headers.get('Cache-Control')).toBe(
-			'public, max-age=60',
-		);
+		expect(result.status).toBe(404);
+		expect(result.headers.get('Cache-Control')).toBe('public, max-age=60');
 		expect(body).toEqual({
 			status: 404,
 			error: 'Not Found. Font "missing" does not exist.',

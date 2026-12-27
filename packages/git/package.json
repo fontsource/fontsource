@@ -13,6 +13,7 @@
 	},
 	"dependencies": {},
 	"devDependencies": {
+		"@fontsource-utils/testing": "workspace:*",
 		"@types/node": "catalog:node26",
 		"typescript": "catalog:",
 		"vitest": "catalog:"

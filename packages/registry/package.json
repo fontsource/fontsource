@@ -52,6 +52,7 @@
 		"@fontsource-utils/pipeline": "workspace:*"
 	},
 	"devDependencies": {
+		"@fontsource-utils/testing": "workspace:*",
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@types/node": "catalog:node26",
 		"typescript": "catalog:",

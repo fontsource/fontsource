@@ -16,6 +16,7 @@
 		"ky": "2.3.0"
 	},
 	"devDependencies": {
+		"@fontsource-utils/testing": "workspace:*",
 		"@types/node": "catalog:node24",
 		"typescript": "catalog:",
 		"vitest": "catalog:"

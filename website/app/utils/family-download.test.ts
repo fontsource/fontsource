@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 
+import { serveTarball } from '@fontsource-utils/testing/npm';
 import { gzipSync, strFromU8, unzipSync } from 'fflate';
 import { packTar } from 'modern-tar';
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
 import { createFamilyArchive } from './family-download';
 
@@ -41,15 +42,7 @@ it('keeps desktop originals and self-hostable web packages in one ZIP', async ()
 			body: bytes,
 		},
 	]);
-	const fetchSource = globalThis.fetch;
-	using _mock = vi
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation((url, options) =>
-			String(url) ===
-			'https://registry.npmjs.org/@fontsource/example/-/example-5.3.1.tgz'
-				? Promise.resolve(new Response(gzipSync(tar) as BodyInit))
-				: fetchSource(url, options),
-		);
+	serveTarball('@fontsource/example/-/example-5.3.1.tgz', gzipSync(tar));
 	const zip = await createFamilyArchive(family, { static: '5.3.1' });
 	const archive = unzipSync(new Uint8Array(await zip.arrayBuffer()));
 	expect(archive['desktop/Regular.ttf']).toEqual(bytes);

@@ -40,7 +40,7 @@ You can file issues by filling out an [issue form](https://github.com/fontsource
     git checkout -b my-pr-branch main
     ```
 
-4. Create your patch or feature addition, **including appropriate test cases in the tests directory**.
+4. Create your patch or feature addition and update the relevant [tests](#testing).
 5. Use a [Conventional Commit](https://www.conventionalcommits.org/) pull request title.
 6. Ensure all tests and checks pass.
 7. On GitHub, open a pull request against `fontsource/fontsource`'s `main` branch.
@@ -75,6 +75,24 @@ The project uses pnpm workspaces, so package tooling, the API, and the website i
 `mise run check` runs the CI checks in sequence so builds can safely share one checkout. For a focused run, use `mise run` with `check-lint`, `check-packages`, `check-api`, `check-website`, `check-registry`, or `lint-workflows`. The API check includes `mise run check-sdk`, which compares the checked-in document and client with fresh output in a temporary directory. Use `mise run generate-sdk` only to intentionally update them.
 
 Run `mise tasks` to list operations. Use `mise run dev` for the website, `mise run build` for a local build without source-map uploads, `mise run test` for tests and `mise run fix` for safe Biome fixes.
+
+### Testing
+
+Test the result a caller sees, such as a generated file, response or failure. Prefer real inputs from `@fontsource-utils/font-fixtures`, temporary directories and local Worker bindings. Leave retry timing and other dependency internals to their own suites.
+
+For offline font builds, start with `abelFixture()`, `recursiveFixture()` or `slicedRecursiveFixture()` from `@fontsource-utils/registry/testing`. Each returns a fresh source and registry snapshot. Pass the fixture to `mockPreparedRegistry(root, fixture)` to build and serve its artifacts. Use `@fontsource-utils/registry/testing/publication` for published data without a build.
+
+Snapshot small, stable outputs once. Prefer a file snapshot for generated CSS or JSON, and a named snapshot for a short inventory or API response. Review the diff before accepting it. Keep explicit checks for errors, integrity, permissions, conditional requests and side effects.
+
+For temporary files, `temporaryDirectory(name)` from `@fontsource-utils/testing/files` cleans up when the test finishes. Use `createGitRepository(name)` and `commitAll(repo, message)` from `@fontsource-utils/testing/git` when a test needs real history.
+
+For HTTP in Node Vitest suites, import `http` and `server` from `@fontsource-utils/testing/http` and register handlers in the test:
+
+```ts
+server.use(http.get('https://example.org/font', () => new Response(null, { status: 404 })));
+```
+
+Worker tests use [their own MSW setup](api/tests/network.ts). Both setups reset handlers between tests and fail unexpected outbound HTTP requests. Keep the real API client in the test instead of mocking SDK methods or replacing `fetch`.
 
 ### Package scripts
 

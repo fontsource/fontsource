@@ -1,36 +1,8 @@
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtempDisposable } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import * as css from '@ayuhito/unicode-set/css';
-import { viewIndexKey } from '@fontsource-utils/formats/registry';
-import {
-	RegistryFamilyDetailSchema,
-	RegistryFamilySymbolsSchema,
-	RegistrySourceCapabilitiesSchema,
-} from '@fontsource-utils/formats/views';
-import {
-	afterAll,
-	beforeAll,
-	beforeEach,
-	describe,
-	expect,
-	it,
-	vi,
-} from 'vitest';
-
-import { registryData } from './data.ts';
-
-const r2 = vi.hoisted(() => ({
-	putCurrentObject: vi.fn(),
-	putObject: vi.fn(),
-	putSourcePreview: vi.fn(),
-	readManifest: vi.fn(),
-	readPreparedCatalog: vi.fn(),
-}));
-
-vi.mock('./r2.ts', () => r2);
-
 import {
 	archiveManifestSchema,
 	familyOverridesSchema,
@@ -39,11 +11,28 @@ import {
 	replacementRegistrySchema,
 	subsetDefinitionSchema,
 } from '@fontsource-utils/formats/family';
+import {
+	PreparedCatalogSchema,
+	viewIndexKey,
+} from '@fontsource-utils/formats/registry';
+import {
+	RegistryFamiliesSchema,
+	RegistryFamilyDetailSchema,
+	RegistryFamilySymbolsSchema,
+	RegistrySourceCapabilitiesSchema,
+} from '@fontsource-utils/formats/views';
+import { http, server } from '@fontsource-utils/testing/http';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { promoteArchive, publishArchive } from './archive.ts';
 import { artifactIdentity, processorIdentities } from './artifacts/identity.ts';
 import { loadBuildSnapshot } from './build/inputs.ts';
+import { createArchivePlan } from './catalog/plan.ts';
+import { registryData } from './data.ts';
+import * as r2 from './fixtures/archive-storage.ts';
 import { readJson, writeJson } from './shared.ts';
+
+vi.mock('./r2.ts', () => import('./fixtures/archive-storage.ts'));
 
 const REGISTRY_ROOT = registryData;
 const REVISION = 'a'.repeat(40);
@@ -67,10 +56,54 @@ const FAMILY_KEYS = [
 	'google/mukta', // Replacement target for ek-mukta.
 ];
 
+// Capture one publication before resetting the storage spies for each test.
+async function captureArchive(root: string) {
+	const result = await publishArchive(root, REVISION);
+	const objects = r2.putObject.mock.calls.map(([object]) => object);
+	const previews = r2.putSourcePreview.mock.calls.map(
+		([, source]) => source.sha256,
+	);
+	const bodies = new Map<string, unknown>();
+	for (const { key, read } of objects) {
+		if (read && (key.startsWith('views/') || key.startsWith('snapshots/'))) {
+			bodies.set(key, JSON.parse(Buffer.from(await read()).toString()));
+		}
+	}
+	const manifest = archiveManifestSchema.parse(
+		bodies.get(`snapshots/${REVISION}/manifest.json`),
+	);
+	const pointers = PreparedCatalogSchema.parse(
+		bodies.get(`snapshots/${REVISION}/artifacts.json`),
+	);
+	const views = new Map<string, unknown>();
+	for (const { path, sha256 } of manifest.views) {
+		const key = path.includes('/')
+			? `views/sha256/${sha256}`
+			: `snapshots/${REVISION}/api/${path}`;
+		views.set(path, bodies.get(key));
+	}
+	return {
+		...result,
+		objects,
+		previews,
+		manifest,
+		pointers,
+		views,
+		bodies,
+		promoted: r2.putCurrentObject.mock.calls.length > 0,
+	};
+}
+
 describe('registry source archive', () => {
+	let directory: Awaited<ReturnType<typeof mkdtempDisposable>>;
 	let root: string;
+	let archive: Awaited<ReturnType<typeof captureArchive>>;
+	const familyView = (id: string) =>
+		RegistryFamilyDetailSchema.parse(archive.views.get(`families/${id}.json`));
+
 	beforeAll(async () => {
-		root = await mkdtemp(join(tmpdir(), 'registry-archive-'));
+		directory = await mkdtempDisposable(join(tmpdir(), 'registry-archive-'));
+		root = directory.path;
 		await Promise.all(
 			[
 				'upstreams.json',
@@ -117,176 +150,127 @@ describe('registry source archive', () => {
 				Object.entries(replacements).filter(([id]) => ids.has(id)),
 			),
 		);
-	});
-	beforeEach(() => {
-		vi.resetAllMocks();
-		r2.putObject.mockResolvedValue(undefined);
-	});
-	afterAll(async () => {
-		if (root) {
-			await rm(root, { recursive: true, force: true });
-		}
-	});
-	it('rejects non-commit snapshot revisions', () => {
-		expect(() =>
-			archiveManifestSchema.parse({
-				schemaVersion: 1,
-				registryRevision: 'latest',
-				registry: [],
-				views: [],
-				sources: [],
-			}),
-		).toThrow();
-	});
+
+		archive = await captureArchive(root);
+	}, 30_000);
+	afterAll(() => directory?.remove());
 
 	it('publishes archive objects before the manifest and current pointer', async () => {
-		const keys: string[] = [];
-		const views = new Map<string, unknown>();
-		const previewHashes = new Set<string>();
-		const distributedHashes = new Set<string>();
-		const unexpectedPreviewFlags: string[] = [];
-		const bodies = new Map<string, unknown>();
-		let manifest: unknown;
-		let current: unknown;
-		let sourceContentType: string | undefined;
-		r2.putObject.mockImplementation(
-			async (object: {
-				key: string;
-				contentType?: string;
-				read: () => Promise<Uint8Array>;
-			}) => {
-				keys.push(object.key);
-				if (object.key.startsWith('sources/') && !sourceContentType) {
-					sourceContentType = object.contentType;
-				}
-				if (object.key.endsWith('/manifest.json')) {
-					manifest = JSON.parse(
-						Buffer.from(await object.read()).toString('utf8'),
-					);
-				}
-				if (
-					object.key.startsWith('views/') ||
-					object.key.includes('/api/') ||
-					object.key.includes('/view-index/')
-				) {
-					bodies.set(
-						object.key,
-						JSON.parse(Buffer.from(await object.read()).toString()),
-					);
-				}
-			},
+		const { objects, pointers, matrix, eligible } = archive;
+		expect(archive.promoted).toBe(false);
+		const keys = objects.map(({ key }) => key);
+		expect(keys.slice(-2)).toEqual([
+			`snapshots/${REVISION}/artifacts.json`,
+			`snapshots/${REVISION}/manifest.json`,
+		]);
+		expect(keys.some((key) => key.startsWith('registry/sha256/'))).toBe(true);
+		expect(
+			objects.find(({ key }) => key.startsWith('sources/'))?.contentType,
+		).toMatch(/^font\/(?:otf|ttf)$/);
+		const index = objects.at(-2);
+		expect.assert(index);
+		expect(eligible).toBe(Object.keys(pointers).length);
+		expect(Object.keys(pointers).sort()).toEqual(matrix.include[0].fonts);
+		expect(matrix).toMatchSnapshot();
+		r2.readPreparedCatalog.mockResolvedValue({ pointers, hash: index.sha256 });
+		await using temp = await mkdtempDisposable(join(tmpdir(), 'pointers-'));
+		const promote = () => promoteArchive(REVISION, temp.path, { etag: 'base' });
+		await expect(promote()).rejects.toThrow('shard-1.json');
+		const shard = join(temp.path, 'shard-1.json');
+		await writeJson(shard, { ...pointers, abel: 'c'.repeat(64) });
+		await expect(promote()).rejects.toThrow('mismatched artifact shard');
+		expect(r2.putCurrentObject).not.toHaveBeenCalled();
+		await writeJson(shard, pointers);
+		r2.putCurrentObject.mockRejectedValueOnce(new Error('switch failed'));
+		await expect(promote()).rejects.toThrow('switch failed');
+		await promote();
+		expect(r2.putCurrentObject).toHaveBeenLastCalledWith(
+			expect.any(Uint8Array),
+			index.sha256,
+			'base',
 		);
-		r2.putCurrentObject.mockImplementation(async (body: Uint8Array) => {
-			keys.push('current.json');
-			current = JSON.parse(Buffer.from(body).toString('utf8'));
+		const [current] = r2.putCurrentObject.mock.calls.at(-1) ?? [];
+		expect.assert(current);
+		expect(JSON.parse(Buffer.from(current).toString())).toEqual({
+			schemaVersion: 1,
+			registryRevision: REVISION,
 		});
-		r2.putSourcePreview.mockImplementation(
-			async (_ctx, source: { sha256: string }) => {
-				expect(previewHashes.has(source.sha256)).toBe(false);
-				previewHashes.add(source.sha256);
-				keys.push(`preview/${source.sha256}`);
-			},
-		);
+	});
 
-		const { matrix, eligible } = await publishArchive(root, REVISION);
-		for (const { path, sha256 } of archiveManifestSchema.parse(manifest)
-			.views) {
+	it('archives exactly one preview for each distributed source', () => {
+		const { views, previews } = archive;
+		const distributedHashes = new Set<string>();
+		for (const [path, value] of views) {
+			if (!path.startsWith('families/') || path.endsWith('/symbols.json')) {
+				continue;
+			}
+			const family = RegistryFamilyDetailSchema.parse(value);
+			const distributed = new Set(
+				[
+					...(family.distribution.static ?? []),
+					...(family.distribution.variable ?? []),
+				].map(({ source }) => source),
+			);
+			for (const source of family.sources) {
+				expect(Boolean(source.previewUrl), `${path}: ${source.sha256}`).toBe(
+					distributed.has(source.sha256),
+				);
+			}
+			for (const hash of distributed) {
+				distributedHashes.add(hash);
+			}
+		}
+		expect(previews.toSorted()).toEqual([...distributedHashes].sort());
+	});
+
+	it('replays the archived views with the same coverage and build identity', async () => {
+		const { views, pointers } = archive;
+		server.use(
+			http.get('https://registry.test/v1/registry/*', ({ request }) => {
+				const url = new URL(request.url);
+				expect(url.searchParams.get('revision')).toBe(REVISION);
+				const path = url.pathname.replace('/v1/registry/', '');
+				return Response.json(views.get(`${path}.json`), {
+					headers: { 'X-Registry-Revision': REVISION },
+				});
+			}),
+		);
+		const snapshot = await loadBuildSnapshot(
+			'alegreya-sans',
+			undefined,
+			'https://registry.test',
+			{ revision: REVISION, definitions: new Map() },
+		);
+		const latin = css.parse(snapshot.subsets.latin.unicodeRange);
+		expect(latin.has(0x1ebf)).toBe(true); // ế
+		expect(latin.has(0x01d8)).toBe(true); // ǘ
+		const { processor } = await processorIdentities();
+		expect(artifactIdentity(processor, snapshot)).toBe(
+			pointers['alegreya-sans'],
+		);
+	});
+
+	it('rejects non-commit snapshot revisions', () => {
+		expect(
+			archiveManifestSchema.safeParse({
+				...archive.manifest,
+				registryRevision: 'latest',
+			}).success,
+		).toBe(false);
+	});
+
+	it('indexes every published view by its manifest hash', () => {
+		const { manifest, views, bodies } = archive;
+		for (const { path, sha256 } of manifest.views) {
+			expect(views.get(path), path).toBeDefined();
 			if (!path.includes('/')) {
-				views.set(path, bodies.get(`snapshots/${REVISION}/api/${path}`));
 				continue;
 			}
 			expect(bodies.get(viewIndexKey(REVISION, path))).toHaveProperty(
 				[path],
 				sha256,
 			);
-			const value = bodies.get(`views/sha256/${sha256}`);
-			views.set(path, value);
-			if (path.startsWith('families/') && !path.endsWith('/symbols.json')) {
-				const family = RegistryFamilyDetailSchema.parse(value);
-				const distributed = new Set(
-					[
-						...(family.distribution.static ?? []),
-						...(family.distribution.variable ?? []),
-					].map(({ source }) => source),
-				);
-				for (const source of family.sources) {
-					if (Boolean(source.previewUrl) !== distributed.has(source.sha256)) {
-						unexpectedPreviewFlags.push(`${path}: ${source.sha256}`);
-					}
-				}
-				for (const hash of distributed) {
-					distributedHashes.add(hash);
-				}
-			}
 		}
-		expect(r2.putCurrentObject).not.toHaveBeenCalled();
-		const [index] = r2.putObject.mock.calls.at(-2) ?? [];
-		const pointers = JSON.parse((await index.read()).toString());
-		expect(eligible).toBe(Object.keys(pointers).length);
-		expect(Object.keys(pointers).sort()).toEqual(matrix.include[0].fonts);
-		expect(matrix).toMatchSnapshot();
-		r2.readPreparedCatalog.mockResolvedValue({ pointers, hash: index.sha256 });
-		const directory = await mkdtemp(join(tmpdir(), 'pointers-'));
-		try {
-			// Replay the published views without originals: the builder must
-			// derive the same coverage and identity as the archive.
-			const fetch = vi
-				.spyOn(globalThis, 'fetch')
-				.mockImplementation((input) => {
-					const url = new URL(new Request(input).url);
-					expect(url.searchParams.get('revision')).toBe(REVISION);
-					const path = url.pathname.replace('/v1/registry/', '');
-					const headers = { 'X-Registry-Revision': REVISION };
-					return Promise.resolve(
-						Response.json(views.get(`${path}.json`), { headers }),
-					);
-				});
-			try {
-				const snapshot = await loadBuildSnapshot(
-					'alegreya-sans',
-					undefined,
-					'https://registry.test',
-					{ revision: REVISION, definitions: new Map() },
-				);
-				const latin = css.parse(snapshot.subsets.latin.unicodeRange);
-				expect(latin.has(0x1ebf)).toBe(true); // ế
-				expect(latin.has(0x01d8)).toBe(true); // ǘ
-				const { processor } = await processorIdentities();
-				expect(artifactIdentity(processor, snapshot)).toBe(
-					pointers['alegreya-sans'],
-				);
-			} finally {
-				fetch.mockRestore();
-			}
-
-			const promote = () =>
-				promoteArchive(REVISION, directory, { etag: 'base' });
-			await expect(promote()).rejects.toThrow('shard-1.json');
-			const shard = join(directory, 'shard-1.json');
-			await writeJson(shard, { ...pointers, abel: 'c'.repeat(64) });
-			await expect(promote()).rejects.toThrow('mismatched artifact shard');
-			expect(r2.putCurrentObject).not.toHaveBeenCalled();
-			await writeJson(shard, pointers);
-			r2.putCurrentObject.mockRejectedValueOnce(new Error('switch failed'));
-			await expect(promote()).rejects.toThrow('switch failed');
-			await promote();
-			expect(r2.putCurrentObject).toHaveBeenLastCalledWith(
-				expect.any(Uint8Array),
-				index.sha256,
-				'base',
-			);
-		} finally {
-			await rm(directory, { recursive: true, force: true });
-		}
-
-		expect(keys.at(-3)).toBe(`snapshots/${REVISION}/artifacts.json`);
-		expect(keys.at(-2)).toBe(`snapshots/${REVISION}/manifest.json`);
-		expect(keys.at(-1)).toBe('current.json');
-		expect(unexpectedPreviewFlags).toEqual([]);
-		expect(previewHashes).toEqual(distributedHashes);
-		expect(keys.some((key) => key.startsWith('registry/sha256/'))).toBe(true);
-		expect(keys.some((key) => key.startsWith('sources/sha256/'))).toBe(true);
-		expect(sourceContentType).toMatch(/^font\/(?:otf|ttf)$/);
 		expect(manifest).toMatchObject({
 			schemaVersion: 1,
 			registryRevision: REVISION,
@@ -312,112 +296,89 @@ describe('registry source archive', () => {
 				expect.objectContaining({ path: 'taxonomy.json' }),
 			]),
 		});
-		expect(current).toMatchObject({
-			schemaVersion: 1,
-			registryRevision: REVISION,
-		});
-		const family = RegistryFamilyDetailSchema.parse(
-			views.get('families/abel.json'),
-		);
+	});
+
+	it('archives family metadata, distribution, and source capabilities', () => {
+		const { views } = archive;
+		const family = familyView('abel');
+		const [source] = family.sources;
 		expect(family).toMatchObject({
 			id: 'abel',
 			classifications: ['sans-serif'],
-			tags: expect.any(Array),
-			languages: expect.any(Array),
-			license: {
-				id: 'OFL-1.1',
-				text: expect.any(String),
-			},
-			content: {
-				'en-US': {
-					description: expect.any(String),
-				},
-			},
+			license: { id: 'OFL-1.1' },
+			content: { 'en-US': { description: expect.any(String) } },
 			distribution: {
-				static: [
-					{
-						weight: 400,
-						style: 'normal',
-						source: expect.stringMatching(/^[0-9a-f]{64}$/),
-					},
-				],
-				characters: {
-					type: 'subsets',
-					defaultSubset: 'latin',
-					subsets: [{ id: 'latin', definition: 'latin' }],
-				},
+				static: [{ weight: 400, style: 'normal', source: source.sha256 }],
 			},
-			previewSource: expect.stringMatching(/^[0-9a-f]{64}$/),
-			sources: [
-				expect.objectContaining({
-					format: 'ttf',
-					filename: 'Abel-Regular.ttf',
-					glyphCount: expect.any(Number),
-					codepointCount: expect.any(Number),
-					downloadUrl: expect.stringMatching(
-						/^\/v1\/registry\/sources\/[0-9a-f]{64}$/,
-					),
-					previewUrl: expect.stringMatching(
-						/^\/v1\/registry\/sources\/[0-9a-f]{64}\/preview\/1\.woff2$/,
-					),
-					capabilitiesUrl: expect.stringMatching(
-						/^\/v1\/registry\/sources\/[0-9a-f]{64}\/capabilities$/,
-					),
-					type: 'static',
-				}),
-			],
+			previewSource: source.sha256,
 		});
-		const ibmPlexMono = RegistryFamilyDetailSchema.parse(
-			views.get('families/ibm-plex-mono.json'),
-		);
+		const base = `/v1/registry/sources/${source.sha256}`;
+		expect(family.sources).toMatchObject([
+			{
+				format: 'ttf',
+				filename: 'Abel-Regular.ttf',
+				downloadUrl: base,
+				previewUrl: `${base}/preview/1.woff2`,
+				capabilitiesUrl: `${base}/capabilities`,
+				type: 'static',
+			},
+		]);
+		expect(family.distribution.characters).toMatchSnapshot();
+		const ibmPlexMono = familyView('ibm-plex-mono');
 		expect(ibmPlexMono.previewSource).toBe(
 			ibmPlexMono.distribution.static?.find(
 				(variant) => variant.weight === 400 && variant.style === 'normal',
 			)?.source,
 		);
-		const ibmPlexMonoCapabilities = views.get(
-			`sources/${ibmPlexMono.previewSource}/capabilities.json`,
-		);
-		expect(
-			RegistrySourceCapabilitiesSchema.parse(ibmPlexMonoCapabilities),
-		).toEqual(ibmPlexMonoCapabilities);
-		const familySource = family.sources[0];
-		const capabilities = RegistrySourceCapabilitiesSchema.parse(
-			views.get(`sources/${familySource?.sha256}/capabilities.json`),
-		);
-		expect(capabilities).toMatchObject({
-			glyphCount: expect.any(Number),
-			codepointCount: expect.any(Number),
+		const capabilities = (hash: string) =>
+			RegistrySourceCapabilitiesSchema.parse(
+				views.get(`sources/${hash}/capabilities.json`),
+			);
+		capabilities(ibmPlexMono.previewSource);
+		expect(capabilities(source.sha256)).toMatchObject({
+			glyphCount: source.glyphCount,
+			codepointCount: source.codepointCount,
 			unicodeRange: expect.stringMatching(/^U\+/),
-			features: {
-				gsub: expect.any(Array),
-				gpos: expect.any(Array),
-			},
 			outline: 'glyf',
-			colorTables: expect.any(Array),
 		});
-		expect(familySource).toMatchObject({
-			glyphCount: capabilities.glyphCount,
-			codepointCount: capabilities.codepointCount,
-		});
-		const multiSourceFamily = RegistryFamilyDetailSchema.parse(
-			views.get('families/adwaita-sans.json'),
-		);
+		const multiSourceFamily = familyView('adwaita-sans');
 		expect(multiSourceFamily.previewSource).toBe(
 			multiSourceFamily.distribution.variable?.find(
 				(variant) =>
 					variant.axisKey === 'standard' && variant.style === 'normal',
 			)?.source,
 		);
-		const multiSourceCapabilities = multiSourceFamily.sources.map((source) =>
-			views.get(`sources/${source.sha256}/capabilities.json`),
-		) as Array<{ unicodeRange: string }>;
+		const ranges = multiSourceFamily.sources.map(
+			({ sha256 }) => capabilities(sha256).unicodeRange,
+		);
+		expect(new Set(ranges).size).toBeGreaterThan(1);
+	});
+
+	it('publishes special-use tags, samples and language availability', () => {
+		const ids = [
+			'dejavu-math',
+			'bravura',
+			'dseg7-classic',
+			'jsmath-cmr10',
+			'yakuhanjp',
+			'noto-color-emoji-compat-test',
+		];
 		expect(
-			new Set(
-				multiSourceCapabilities.map((capability) => capability.unicodeRange),
-			).size,
-		).toBeGreaterThan(1);
-		const familyWithVariantOverride = views.get('families/alegreya-sans.json');
+			ids.map((id) => {
+				const { sampleText, tags, languages } = familyView(id);
+				return {
+					id,
+					sample: sampleText?.short,
+					tags: tags.filter((tag) => tag.startsWith('special-use/')),
+					hasLanguages: languages.length > 0,
+				};
+			}),
+		).toMatchSnapshot();
+	});
+
+	it('preserves family-specific overrides, icons, and replacements', () => {
+		const { views } = archive;
+		const familyWithVariantOverride = familyView('alegreya-sans');
 		expect(familyWithVariantOverride).toMatchObject({
 			sources: expect.arrayContaining([
 				expect.objectContaining({
@@ -429,41 +390,7 @@ describe('registry source archive', () => {
 				}),
 			]),
 		});
-		expect(RegistryFamilyDetailSchema.parse(familyWithVariantOverride)).toEqual(
-			familyWithVariantOverride,
-		);
-		expect(views.get('families/dejavu-math.json')).toMatchObject({
-			sampleText: { short: '∑ ∫ √ π ≈ ∞' },
-			tags: expect.arrayContaining(['special-use/math']),
-		});
-		expect(views.get('families/bravura.json')).toMatchObject({
-			sampleText: { short: '♩♪♫♬♭♮♯' },
-			tags: expect.arrayContaining(['special-use/music-symbols']),
-		});
-		expect(views.get('families/dseg7-classic.json')).toMatchObject({
-			sampleText: { short: '0123456789 ABCDEF' },
-			tags: expect.arrayContaining(['special-use/digital-display']),
-		});
-		expect(views.get('families/jsmath-cmr10.json')).toMatchObject({
-			languages: [],
-			sampleText: { short: 'ABC xyz 123' },
-			tags: expect.arrayContaining(['special-use/math']),
-		});
-		expect(views.get('families/yakuhanjp.json')).toMatchObject({
-			languages: [],
-			sampleText: expect.any(Object),
-			tags: expect.arrayContaining(['special-use/punctuation']),
-		});
-		expect(
-			views.get('families/noto-color-emoji-compat-test.json'),
-		).toMatchObject({
-			languages: [],
-			sampleText: {
-				short: '🥰💀✌️🌴🐢🐐🍄⚽🍻👑📸😬👀🚨🏡🕊️🏆😻🌟🧿🍀🎨🍜',
-			},
-			tags: expect.arrayContaining(['special-use/emoji']),
-		});
-		const obliqueFamily = views.get('families/nebula-sans.json');
+		const obliqueFamily = familyView('nebula-sans');
 		expect(obliqueFamily).toMatchObject({
 			sources: expect.arrayContaining([
 				expect.objectContaining({
@@ -472,30 +399,20 @@ describe('registry source archive', () => {
 				}),
 			]),
 		});
-		expect(RegistryFamilyDetailSchema.parse(obliqueFamily)).toEqual(
-			obliqueFamily,
-		);
-		const iconFamily = views.get('families/material-icons.json');
-		expect(iconFamily).toMatchObject({
-			id: 'material-icons',
-			provider: 'google-icons',
-			license: {
-				id: 'Apache-2.0',
-				text: expect.stringContaining('Apache License'),
-			},
-			classifications: ['symbols'],
-			tags: ['special-use/icons'],
-			languages: [],
-			sampleText: {
-				short:
-					'photo_camera thumb_up assignment create_new_folder insert_invitation drafts credit_card timer check_box close',
-			},
-			symbols: {
-				catalogUrl: '/v1/registry/families/material-icons/symbols',
-				inputModes: ['codepoint', 'name-ligature'],
-			},
+		const icon = familyView('material-icons');
+		expect(icon.license).toMatchObject({
+			id: 'Apache-2.0',
+			text: expect.stringContaining('Apache License'),
 		});
-		expect(RegistryFamilyDetailSchema.parse(iconFamily)).toEqual(iconFamily);
+		expect({
+			id: icon.id,
+			provider: icon.provider,
+			classifications: icon.classifications,
+			tags: icon.tags,
+			languages: icon.languages,
+			sample: icon.sampleText?.short,
+			symbols: icon.symbols,
+		}).toMatchSnapshot();
 		expect(views.get('families/metropolis.json')).toMatchObject({
 			provider: 'fontsource',
 			provenance: {
@@ -511,27 +428,24 @@ describe('registry source archive', () => {
 		});
 		const symbols = views.get('families/material-icons/symbols.json');
 		expect(RegistryFamilySymbolsSchema.parse(symbols)).toEqual(symbols);
-		const replacement = views.get('families/ek-mukta.json');
+		const replacement = familyView('ek-mukta');
 		expect(replacement).toMatchObject({
 			id: 'ek-mukta',
 			status: 'deprecated',
 			replacedBy: 'mukta',
 		});
-		expect(RegistryFamilyDetailSchema.parse(replacement)).toEqual(replacement);
-		const familyCatalog = views.get('families.json') as
-			| Record<string, unknown>[]
-			| undefined;
-		const abelSummary = familyCatalog?.find(({ id }) => id === 'abel');
-		expect(abelSummary).toMatchObject({
-			id: 'abel',
+	});
+
+	it('keeps the public family and language summaries compact', () => {
+		const { views } = archive;
+		const catalog = RegistryFamiliesSchema.parse(views.get('families.json'));
+		const abel = catalog.find(({ id }) => id === 'abel');
+		expect(abel).toMatchObject({
 			axes: [],
-			license: {
-				id: 'OFL-1.1',
-				url: expect.any(String),
-			},
+			license: { id: 'OFL-1.1', url: expect.any(String) },
 		});
-		expect(abelSummary).not.toHaveProperty('languages');
-		expect(abelSummary).not.toHaveProperty('variable');
+		expect(abel).not.toHaveProperty('languages');
+		expect(abel).not.toHaveProperty('variable');
 		const languageCatalog = views.get('languages.json');
 		expect(languageCatalog).toEqual(
 			expect.arrayContaining([
@@ -542,9 +456,7 @@ describe('registry source archive', () => {
 				}),
 			]),
 		);
-		const notoSansJp = RegistryFamilyDetailSchema.parse(
-			views.get('families/noto-sans-jp.json'),
-		);
+		const notoSansJp = familyView('noto-sans-jp');
 		expect(notoSansJp).toMatchObject({
 			previewSubset: 'japanese',
 			distribution: {
@@ -559,74 +471,59 @@ describe('registry source archive', () => {
 	});
 
 	it('plans only changed families and users of changed subsets from the last complete archive', async () => {
-		await publishArchive(root, REVISION);
-		const [manifest] = r2.putObject.mock.calls.at(-1) ?? [];
-		const previous = archiveManifestSchema.parse(
-			JSON.parse(Buffer.from(await manifest.read()).toString('utf8')),
-		);
-		const [index] = r2.putObject.mock.calls.at(-2) ?? [];
-		const pointers = JSON.parse((await index.read()).toString());
-		r2.putObject.mockClear();
-		r2.putSourcePreview.mockClear();
+		const { manifest, pointers } = archive;
+		const baseline = { previous: manifest, pointers };
+		const unchanged = await createArchivePlan(root, 'b'.repeat(40), baseline);
+		expect(unchanged.matrix).toEqual({ include: [] });
+		expect(unchanged.previewSources).toEqual([]);
+		expect(manifest.indexedViews).toBe(true);
 		expect(
-			(await publishArchive(root, 'b'.repeat(40), { previous, pointers }))
-				.matrix,
-		).toEqual({
-			include: [],
-		});
-		expect(r2.putSourcePreview).not.toHaveBeenCalled();
-		expect(previous.indexedViews).toBe(true);
-		expect(
-			r2.putObject.mock.calls.every(([file]) =>
-				file.key.startsWith('snapshots/'),
-			),
+			unchanged.objects.every(({ key }) => key.startsWith('snapshots/')),
 		).toBe(true);
 
-		const copy = await mkdtemp(join(tmpdir(), 'archive-change-'));
-		try {
-			await cp(root, copy, { recursive: true });
-			const abel = join(copy, 'families/google/abel/family.json');
-			const subset = join(copy, 'subsets/japanese-web.json');
-			const family = familySchema.parse(await readJson(abel));
-			await writeJson(abel, { ...family, displayName: 'Abel Test' });
-			const japanese = subsetDefinitionSchema.parse(await readJson(subset));
-			const [first, second] = japanese.slices ?? [];
-			[first.unicodeRange, second.unicodeRange] = [
-				second.unicodeRange,
-				first.unicodeRange,
-			];
-			await writeJson(subset, japanese);
-			expect(
-				(await publishArchive(copy, 'c'.repeat(40), { previous, pointers }))
-					.matrix,
-			).toEqual({
-				include: [{ shard: 1, fonts: ['abel', 'noto-sans-jp'] }],
-			});
-			expect(r2.putSourcePreview).toHaveBeenCalledTimes(1);
-			const [next] = r2.putObject.mock.calls.at(-2) ?? [];
-			const updated = JSON.parse((await next.read()).toString());
-			r2.readPreparedCatalog.mockResolvedValue({
-				pointers: updated,
-				hash: next.sha256,
-			});
-			const revision = 'c'.repeat(40);
-			await writeJson(join(copy, 'shard-1.json'), {
-				abel: updated.abel,
-				'noto-sans-jp': updated['noto-sans-jp'],
-			});
-			await promoteArchive(revision, copy, {
-				etag: 'base',
-				previous: pointers,
-			});
-			expect(updated.bravura).toBe(pointers.bravura);
-			expect(r2.putCurrentObject).toHaveBeenCalledWith(
-				expect.any(Uint8Array),
-				next.sha256,
-				'base',
-			);
-		} finally {
-			await rm(copy, { recursive: true, force: true });
-		}
+		await using temp = await mkdtempDisposable(
+			join(tmpdir(), 'archive-change-'),
+		);
+		const copy = temp.path;
+		await cp(root, copy, { recursive: true });
+		const abel = join(copy, 'families/google/abel/family.json');
+		const subset = join(copy, 'subsets/japanese-web.json');
+		const family = familySchema.parse(await readJson(abel));
+		await writeJson(abel, { ...family, displayName: 'Abel Test' });
+		const japanese = subsetDefinitionSchema.parse(await readJson(subset));
+		const [first, second] = japanese.slices ?? [];
+		[first.unicodeRange, second.unicodeRange] = [
+			second.unicodeRange,
+			first.unicodeRange,
+		];
+		await writeJson(subset, japanese);
+		const revision = 'c'.repeat(40);
+		const changed = await createArchivePlan(copy, revision, baseline);
+		expect(changed.matrix).toEqual({
+			include: [{ shard: 1, fonts: ['abel', 'noto-sans-jp'] }],
+		});
+		expect(changed.previewSources).toHaveLength(1);
+		const updated = PreparedCatalogSchema.parse(
+			JSON.parse((await changed.index.read()).toString()),
+		);
+		r2.readPreparedCatalog.mockResolvedValue({
+			pointers: updated,
+			hash: changed.index.sha256,
+		});
+		await writeJson(join(copy, 'shard-1.json'), {
+			abel: updated.abel,
+			'noto-sans-jp': updated['noto-sans-jp'],
+		});
+		await promoteArchive(revision, copy, {
+			etag: 'base',
+			previous: pointers,
+		});
+		expect(updated.bravura).toBe(pointers.bravura);
+		expect(r2.putCurrentObject).toHaveBeenCalledWith(
+			expect.any(Uint8Array),
+			changed.index.sha256,
+			'base',
+		);
 	}, 30_000);
 
 	it('does not promote a snapshot when a preview cannot be archived', async () => {

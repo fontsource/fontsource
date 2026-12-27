@@ -219,7 +219,7 @@ describe('registry routes', () => {
 
 	it('serves the current registry views', async () => {
 		const responses = await Promise.all(
-			VIEWS.map(({ route }) => jsonSnapshot(`https://fontsource.test${route}`)),
+			VIEWS.map(({ route }) => jsonSnapshot(route)),
 		);
 
 		expect(responses.map(({ body }) => body)).toEqual(
@@ -233,32 +233,26 @@ describe('registry routes', () => {
 	});
 
 	it('pins every metadata view after the current snapshot changes', async () => {
-		const initial = await dispatch(
-			'https://fontsource.test/v1/registry/families',
+		const initial = await dispatch('/v1/registry/families');
+		expect(initial.headers.get('X-Robots-Tag')).toBe('noindex');
+		expect(initial.headers.get('X-Registry-Revision')).toBe(REVISION);
+		expect(initial.headers.get('Access-Control-Expose-Headers')).toContain(
+			'X-Registry-Revision',
 		);
-		expect(initial.response.headers.get('X-Robots-Tag')).toBe('noindex');
-		expect(initial.response.headers.get('X-Registry-Revision')).toBe(REVISION);
-		expect(
-			initial.response.headers.get('Access-Control-Expose-Headers'),
-		).toContain('X-Registry-Revision');
-		await initial.response.text();
-		await initial.settle();
+		await initial.text();
 		const nextRevision = '3'.repeat(40);
 		await putJson('current.json', {
 			schemaVersion: 1,
 			registryRevision: nextRevision,
 		});
 		await putJson(`snapshots/${nextRevision}/api/families.json`, []);
-		const pointer = await dispatch(
-			'https://fontsource.test/v1/registry/revision',
-		);
-		expect(pointer.response.status).toBe(200);
-		expect(pointer.response.headers.get('Cache-Control')).toBe('no-store');
-		expect(pointer.response.headers.get('Cloudflare-CDN-Cache-Control')).toBe(
+		const pointer = await dispatch('/v1/registry/revision');
+		expect(pointer.status).toBe(200);
+		expect(pointer.headers.get('Cache-Control')).toBe('no-store');
+		expect(pointer.headers.get('Cloudflare-CDN-Cache-Control')).toBe(
 			'no-store',
 		);
-		expect(await pointer.response.json()).toEqual({ revision: nextRevision });
-		await pointer.settle();
+		expect(await pointer.json()).toEqual({ revision: nextRevision });
 		// The source list is projected from the family, not stored separately.
 		const { id, family, license, previewSource, sources, symbols } =
 			VIEWS[1].body;
@@ -267,22 +261,14 @@ describe('registry routes', () => {
 			body: { id, family, license, previewSource, sources, symbols },
 		};
 		for (const { route, body } of [...VIEWS, originals]) {
-			const result = await dispatch(
-				`https://fontsource.test${route}?revision=${REVISION}`,
-			);
-			expect(result.response.status).toBe(200);
-			expect(result.response.headers.get('X-Registry-Revision')).toBe(REVISION);
-			expect(await result.response.json()).toEqual(body);
-			await result.settle();
+			const result = await dispatch(`${route}?revision=${REVISION}`);
+			expect(result.status).toBe(200);
+			expect(result.headers.get('X-Registry-Revision')).toBe(REVISION);
+			expect(await result.json()).toEqual(body);
 		}
-		const current = await dispatch(
-			'https://fontsource.test/v1/registry/families',
-		);
-		expect(current.response.headers.get('X-Registry-Revision')).toBe(
-			nextRevision,
-		);
-		expect(await current.response.json()).toEqual([]);
-		await current.settle();
+		const current = await dispatch('/v1/registry/families');
+		expect(current.headers.get('X-Registry-Revision')).toBe(nextRevision);
+		expect(await current.json()).toEqual([]);
 	});
 
 	it('serves indexed views from the selected revision without falling back to stale paths', async () => {
@@ -303,14 +289,9 @@ describe('registry routes', () => {
 		await putJson(`views/sha256/${digest}`, body);
 		await testEnv.REGISTRY.delete(`snapshots/${REVISION}/api/${path}`);
 		for (const query of ['', `?revision=${REVISION}`]) {
-			const response = await dispatch(
-				`https://fontsource.test${route}${query}`,
-			);
-			expect(response.response.headers.get('X-Registry-Revision')).toBe(
-				REVISION,
-			);
-			expect(await response.response.json()).toEqual(body);
-			await response.settle();
+			const response = await dispatch(`${route}${query}`);
+			expect(response.headers.get('X-Registry-Revision')).toBe(REVISION);
+			expect(await response.json()).toEqual(body);
 		}
 		const nextRevision = '3'.repeat(40);
 		const nextDigest = 'b'.repeat(64);
@@ -322,28 +303,21 @@ describe('registry routes', () => {
 			JSON.stringify({ schemaVersion: 1, registryRevision: nextRevision }),
 			{ customMetadata: { views: 'indexed' } },
 		);
-		const current = await dispatch(`https://fontsource.test${route}`);
-		expect(await current.response.json()).toEqual(updated);
-		await current.settle();
+		const current = await dispatch(route);
+		expect(await current.json()).toEqual(updated);
 
 		const absent = 'families/absent.json';
 		await putJson(viewIndexKey(nextRevision, absent), {});
 		await putJson(`snapshots/${nextRevision}/api/${absent}`, body);
-		const missing = await dispatch(
-			'https://fontsource.test/v1/registry/families/absent',
-		);
-		expect(missing.response.status).toBe(404);
-		await missing.settle();
+		const missing = await dispatch('/v1/registry/families/absent');
+		expect(missing.status).toBe(404);
 	});
 
 	it('does not substitute a revision when the pointer is missing', async () => {
 		await testEnv.REGISTRY.delete('current.json');
-		const pointer = await dispatch(
-			'https://fontsource.test/v1/registry/revision',
-		);
-		expect(pointer.response.status).toBe(502);
-		expect(pointer.response.headers.get('Cache-Control')).toBe('no-store');
-		await pointer.settle();
+		const pointer = await dispatch('/v1/registry/revision');
+		expect(pointer.status).toBe(502);
+		expect(pointer.headers.get('Cache-Control')).toBe('no-store');
 	});
 
 	it('rejects invalid and unfinished pinned snapshots without falling back', async () => {
@@ -355,7 +329,7 @@ describe('registry routes', () => {
 			[unfinishedRevision, 404],
 		] as const) {
 			const response = await jsonSnapshot(
-				`https://fontsource.test/v1/registry/families?revision=${revision}`,
+				`/v1/registry/families?revision=${revision}`,
 			);
 			expect(response.status).toBe(status);
 		}
@@ -368,38 +342,33 @@ describe('registry routes', () => {
 			ranges: [['41', '42']],
 			slices: [{ id: '1', ranges: [['41', '41']] }],
 		});
-		const url = `https://fontsource.test/v1/registry/subsets/latin?revision=${REVISION}`;
+		const url = `/v1/registry/subsets/latin?revision=${REVISION}`;
 		const previous = await testEnv.REGISTRY.head(path);
-		const { response } = await dispatch(
-			new Request(url, {
-				headers: { 'If-None-Match': `"css-abcdef", ${previous?.httpEtag}` },
-			}),
-		);
+		const response = await dispatch(url, {
+			headers: { 'If-None-Match': `"css-abcdef", ${previous?.httpEtag}` },
+		});
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual({
 			id: 'latin',
 			unicodeRange: 'U+0041-0042',
 			slices: [{ id: '1', unicodeRange: 'U+0041' }],
 		});
-		const cached = await dispatch(
-			new Request(url, {
-				headers: {
-					'If-None-Match': `"css-abcdef", W/${response.headers.get('ETag')}`,
-				},
-			}),
-		);
-		expect(cached.response.status).toBe(304);
+		const cached = await dispatch(url, {
+			headers: {
+				'If-None-Match': `"css-abcdef", W/${response.headers.get('ETag')}`,
+			},
+		});
+		expect(cached.status).toBe(304);
 	});
 
 	it.each(['languages', `families/abel/sources?revision=${REVISION}`])(
 		'revalidates %s with its ETag',
 		async (path) => {
-			const url = `https://fontsource.test/v1/registry/${path}`;
+			const url = `/v1/registry/${path}`;
 			const first = await dispatch(url);
-			expect(first.response.status).toBe(200);
-			await first.response.text();
-			await first.settle();
-			const etag = first.response.headers.get('ETag');
+			expect(first.status).toBe(200);
+			await first.text();
+			const etag = first.headers.get('ETag');
 			expect(etag).toBeTruthy();
 			// A pinned 304 must not report the new current revision.
 			if (path.includes('?revision=')) {
@@ -408,15 +377,12 @@ describe('registry routes', () => {
 					registryRevision: '3'.repeat(40),
 				});
 			}
-			const second = await dispatch(
-				new Request(url, {
-					headers: { 'If-None-Match': etag ?? '' },
-				}),
-			);
-			await second.settle();
-			expect(second.response.status).toBe(304);
-			expect(second.response.headers.get('X-Registry-Revision')).toBe(REVISION);
-			expect(second.response.headers.get('ETag')).toBe(etag);
+			const second = await dispatch(url, {
+				headers: { 'If-None-Match': etag ?? '' },
+			});
+			expect(second.status).toBe(304);
+			expect(second.headers.get('X-Registry-Revision')).toBe(REVISION);
+			expect(second.headers.get('ETag')).toBe(etag);
 		},
 	);
 
@@ -431,34 +397,26 @@ describe('registry routes', () => {
 	])(
 		'streams immutable $path and supports conditional requests',
 		async ({ path, contentType, disposition = null }) => {
-			const url = `https://fontsource.test${path}`;
+			const url = path;
 			const first = await dispatch(url);
-			const body = new Uint8Array(await first.response.arrayBuffer());
-			await first.settle();
+			const body = await first.bytes();
 
-			expect(first.response.status).toBe(200);
+			expect(first.status).toBe(200);
 			expect(body).toEqual(SOURCE_BYTES);
-			expect(first.response.headers.get('Content-Type')).toBe(contentType);
-			expect(first.response.headers.get('Content-Disposition')).toBe(
-				disposition,
-			);
-			expect(first.response.headers.get('Cache-Control')).toBe(
+			expect(first.headers.get('Content-Type')).toBe(contentType);
+			expect(first.headers.get('Content-Disposition')).toBe(disposition);
+			expect(first.headers.get('Cache-Control')).toBe(
 				'public, max-age=31536000, immutable',
 			);
 
-			const second = await dispatch(
-				new Request(url, {
-					headers: {
-						'If-None-Match': first.response.headers.get('ETag') ?? '',
-					},
-				}),
-			);
-			await second.settle();
+			const second = await dispatch(url, {
+				headers: {
+					'If-None-Match': first.headers.get('ETag') ?? '',
+				},
+			});
 
-			expect(second.response.status).toBe(304);
-			expect(second.response.headers.get('ETag')).toBe(
-				first.response.headers.get('ETag'),
-			);
+			expect(second.status).toBe(304);
+			expect(second.headers.get('ETag')).toBe(first.headers.get('ETag'));
 		},
 	);
 
@@ -476,19 +434,16 @@ describe('registry routes', () => {
 			[2, secondVersion],
 		] as const) {
 			const result = await dispatch(
-				`https://fontsource.test/v1/registry/sources/${SOURCE_SHA256}/preview/${version}.woff2`,
+				`/v1/registry/sources/${SOURCE_SHA256}/preview/${version}.woff2`,
 			);
-			expect(result.response.status).toBe(200);
-			expect(new Uint8Array(await result.response.arrayBuffer())).toEqual(
-				bytes,
-			);
-			await result.settle();
+			expect(result.status).toBe(200);
+			expect(await result.bytes()).toEqual(bytes);
 		}
 	});
 
 	it('rejects malformed source digests before download', async () => {
 		const response = await jsonSnapshot(
-			'https://fontsource.test/v1/registry/sources/invalid/download',
+			'/v1/registry/sources/invalid/download',
 		);
 		expect(response.status).toBe(400);
 		expect(response.body).toMatchObject({
@@ -500,7 +455,7 @@ describe('registry routes', () => {
 	it('rejects invalid preview filenames', async () => {
 		for (const filename of ['0.woff2', '1.ttf', 'preview-1.woff2']) {
 			const response = await jsonSnapshot(
-				`https://fontsource.test/v1/registry/sources/${SOURCE_SHA256}/preview/${filename}`,
+				`/v1/registry/sources/${SOURCE_SHA256}/preview/${filename}`,
 			);
 			expect(response.status).toBe(400);
 		}
@@ -510,9 +465,7 @@ describe('registry routes', () => {
 		await testEnv.REGISTRY.put(PREVIEW_KEY, SOURCE_BYTES, {
 			httpMetadata: { contentType: 'font/ttf' },
 		});
-		const response = await jsonSnapshot(
-			`https://fontsource.test${PREVIEW_PATH}`,
-		);
+		const response = await jsonSnapshot(PREVIEW_PATH);
 		expect(response.status).toBe(502);
 		expect(response.headers.cacheControl).toBe('no-store');
 	});
@@ -525,7 +478,7 @@ describe('registry routes', () => {
 				`/v1/registry/sources/${'8'.repeat(64)}`,
 				`/v1/registry/sources/${'8'.repeat(64)}/capabilities`,
 				`/v1/registry/sources/${'8'.repeat(64)}/preview/${REGISTRY_PREVIEW_VERSION}.woff2`,
-			].map((path) => jsonSnapshot(`https://fontsource.test${path}`)),
+			].map((path) => jsonSnapshot(path)),
 		);
 
 		for (const response of responses) {
