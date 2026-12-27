@@ -1,0 +1,1 @@
+Compact line spacing and Persian forms for the ASCII digits distinguish Vazirmatn Soft UI FD NL. The rounded shapes of the Persian letters fit into short interface rows, with Latin text supplied by a separate face.

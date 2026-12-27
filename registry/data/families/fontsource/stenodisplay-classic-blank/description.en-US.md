@@ -1,0 +1,1 @@
+Stenodisplay Classic Blank draws a stenotype chord without letter labels. The nearly uniform key widths keep the keyboard familiar while the pattern of pressed keys becomes the focus of a practice card.

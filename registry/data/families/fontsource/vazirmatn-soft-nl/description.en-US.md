@@ -1,0 +1,1 @@
+Vazirmatn Soft NL rounds the sharp corners and stroke endings of Saber Rastikerdar’s Persian typeface. This edition leaves out Latin letters so the Arabic script can be paired with a separate Latin family.

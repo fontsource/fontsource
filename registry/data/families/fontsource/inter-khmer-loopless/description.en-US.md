@@ -1,0 +1,1 @@
+Inter Khmer Loopless simplifies the turns in Khmer lettering to echo the open shapes of Inter. The reduced loops give a different silhouette to the same clusters of consonants and marks found in the Looped edition.

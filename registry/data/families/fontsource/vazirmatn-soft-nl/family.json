@@ -1,0 +1,451 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Saber Rastikerdar, Matthew",
+	"family": "Vazirmatn Soft NL",
+	"languages": [
+		"ar_Arab",
+		"arb_Arab",
+		"arz_Arab",
+		"azb_Arab",
+		"ckb_Arab",
+		"fa_Arab",
+		"gbz_Arab",
+		"khw_Arab",
+		"kk_Arab",
+		"lah_Arab",
+		"lrc_Arab",
+		"min_Arab",
+		"mis_Arab",
+		"mrw_Arab",
+		"mzn_Arab",
+		"ota_Arab",
+		"pa_Arab",
+		"prs_Arab",
+		"ps_Arab",
+		"tg_Arab",
+		"tt_Arab",
+		"ug_Arab",
+		"ur_Arab",
+		"uz_Arab",
+		"zlm_Arab"
+	],
+	"license": {
+		"attribution": "Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn) Copyright 2026 The Vazirmatn Soft Project Authors (https://github.com/truthofmatthew/vazirmatn-soft)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/truthofmatthew/vazirmatn-soft/6f940013e9a57f21217a95ef1308b1199bd5c9d9/OFL.txt"
+	},
+	"primaryScript": "Arab",
+	"project": {
+		"repository": "https://github.com/truthofmatthew/vazirmatn-soft",
+		"revision": "6f940013e9a57f21217a95ef1308b1199bd5c9d9"
+	},
+	"provenance": {
+		"directory": "sources/vazirmatn-soft-nl",
+		"repository": "fontsource/font-files",
+		"revision": "4859a12cb879db97a1b9ecc3c655ec5ab05f570c",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-27",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 395,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk",
+						"ss03"
+					],
+					"gsub": [
+						"calt",
+						"ccmp",
+						"fina",
+						"frac",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"rlig",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss04",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 1.120; based on Vazirmatn 33.003",
+				"glyphs": 569,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002D-002F, U+003A, U+003D, U+005B, U+005D, U+00A0, U+00AB, U+00BB, U+00D7, U+00F7, U+060C-060D, U+0610-0612, U+0615, U+061B, U+061F, U+0621-063A, U+063D, U+0640-0658, U+065A-065B, U+0660-0671, U+0674, U+0679, U+067C, U+067E, U+0681, U+0685-0686, U+0688-0689, U+0691, U+0693, U+0695-0696, U+0698, U+069A, U+06A0-06A1, U+06A4, U+06A9-06AD, U+06AF, U+06B5, U+06BA, U+06BC-06BE, U+06C0-06C3, U+06C6-06D0, U+06D2-06D5, U+06DC-06DE, U+06E9, U+06F0-06F9, U+0762-0763, U+200B-200F, U+2012-2014, U+202A-202F, U+220E, U+2212, U+2215, U+25CC, U+E000-E003, U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5, U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC",
+				"weight": 900
+			},
+			"path": "sources/vazirmatn-soft-nl/files/VazirmatnSoft-NL-Black.ttf",
+			"sha256": "9ab7683d86a0b821c818ae74ee564fa7275c3aec9fa23c05aaeb59593368f69d",
+			"size": 63172,
+			"variant": {
+				"style": "normal",
+				"weight": 900
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 395,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk",
+						"ss03"
+					],
+					"gsub": [
+						"calt",
+						"ccmp",
+						"fina",
+						"frac",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"rlig",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss04",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 1.120; based on Vazirmatn 33.003",
+				"glyphs": 569,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002D-002F, U+003A, U+003D, U+005B, U+005D, U+00A0, U+00AB, U+00BB, U+00D7, U+00F7, U+060C-060D, U+0610-0612, U+0615, U+061B, U+061F, U+0621-063A, U+063D, U+0640-0658, U+065A-065B, U+0660-0671, U+0674, U+0679, U+067C, U+067E, U+0681, U+0685-0686, U+0688-0689, U+0691, U+0693, U+0695-0696, U+0698, U+069A, U+06A0-06A1, U+06A4, U+06A9-06AD, U+06AF, U+06B5, U+06BA, U+06BC-06BE, U+06C0-06C3, U+06C6-06D0, U+06D2-06D5, U+06DC-06DE, U+06E9, U+06F0-06F9, U+0762-0763, U+200B-200F, U+2012-2014, U+202A-202F, U+220E, U+2212, U+2215, U+25CC, U+E000-E003, U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5, U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC",
+				"weight": 700
+			},
+			"path": "sources/vazirmatn-soft-nl/files/VazirmatnSoft-NL-Bold.ttf",
+			"sha256": "a6437a75ed48da03b7d6ab42e2dd6ba783e747e651734a437fd9c540b4549517",
+			"size": 63212,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 395,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk",
+						"ss03"
+					],
+					"gsub": [
+						"calt",
+						"ccmp",
+						"fina",
+						"frac",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"rlig",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss04",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 1.120; based on Vazirmatn 33.003",
+				"glyphs": 569,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002D-002F, U+003A, U+003D, U+005B, U+005D, U+00A0, U+00AB, U+00BB, U+00D7, U+00F7, U+060C-060D, U+0610-0612, U+0615, U+061B, U+061F, U+0621-063A, U+063D, U+0640-0658, U+065A-065B, U+0660-0671, U+0674, U+0679, U+067C, U+067E, U+0681, U+0685-0686, U+0688-0689, U+0691, U+0693, U+0695-0696, U+0698, U+069A, U+06A0-06A1, U+06A4, U+06A9-06AD, U+06AF, U+06B5, U+06BA, U+06BC-06BE, U+06C0-06C3, U+06C6-06D0, U+06D2-06D5, U+06DC-06DE, U+06E9, U+06F0-06F9, U+0762-0763, U+200B-200F, U+2012-2014, U+202A-202F, U+220E, U+2212, U+2215, U+25CC, U+E000-E003, U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5, U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC",
+				"weight": 800
+			},
+			"path": "sources/vazirmatn-soft-nl/files/VazirmatnSoft-NL-ExtraBold.ttf",
+			"sha256": "3edb34ce4fda6c5bbef649af2b3e2ab94644b02cef2e104eab98dbd49b3a02b6",
+			"size": 63372,
+			"variant": {
+				"style": "normal",
+				"weight": 800
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 395,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk",
+						"ss03"
+					],
+					"gsub": [
+						"calt",
+						"ccmp",
+						"fina",
+						"frac",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"rlig",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss04",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 1.120; based on Vazirmatn 33.003",
+				"glyphs": 569,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002D-002F, U+003A, U+003D, U+005B, U+005D, U+00A0, U+00AB, U+00BB, U+00D7, U+00F7, U+060C-060D, U+0610-0612, U+0615, U+061B, U+061F, U+0621-063A, U+063D, U+0640-0658, U+065A-065B, U+0660-0671, U+0674, U+0679, U+067C, U+067E, U+0681, U+0685-0686, U+0688-0689, U+0691, U+0693, U+0695-0696, U+0698, U+069A, U+06A0-06A1, U+06A4, U+06A9-06AD, U+06AF, U+06B5, U+06BA, U+06BC-06BE, U+06C0-06C3, U+06C6-06D0, U+06D2-06D5, U+06DC-06DE, U+06E9, U+06F0-06F9, U+0762-0763, U+200B-200F, U+2012-2014, U+202A-202F, U+220E, U+2212, U+2215, U+25CC, U+E000-E003, U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5, U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC",
+				"weight": 200
+			},
+			"path": "sources/vazirmatn-soft-nl/files/VazirmatnSoft-NL-ExtraLight.ttf",
+			"sha256": "399b6682b0f81b31018d94dc90dce3ac650cd5e3ef9eccc9b5ef495dbfb05358",
+			"size": 62820,
+			"variant": {
+				"style": "normal",
+				"weight": 200
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 395,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk",
+						"ss03"
+					],
+					"gsub": [
+						"calt",
+						"ccmp",
+						"fina",
+						"frac",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"rlig",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss04",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 1.120; based on Vazirmatn 33.003",
+				"glyphs": 569,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002D-002F, U+003A, U+003D, U+005B, U+005D, U+00A0, U+00AB, U+00BB, U+00D7, U+00F7, U+060C-060D, U+0610-0612, U+0615, U+061B, U+061F, U+0621-063A, U+063D, U+0640-0658, U+065A-065B, U+0660-0671, U+0674, U+0679, U+067C, U+067E, U+0681, U+0685-0686, U+0688-0689, U+0691, U+0693, U+0695-0696, U+0698, U+069A, U+06A0-06A1, U+06A4, U+06A9-06AD, U+06AF, U+06B5, U+06BA, U+06BC-06BE, U+06C0-06C3, U+06C6-06D0, U+06D2-06D5, U+06DC-06DE, U+06E9, U+06F0-06F9, U+0762-0763, U+200B-200F, U+2012-2014, U+202A-202F, U+220E, U+2212, U+2215, U+25CC, U+E000-E003, U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5, U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC",
+				"weight": 300
+			},
+			"path": "sources/vazirmatn-soft-nl/files/VazirmatnSoft-NL-Light.ttf",
+			"sha256": "a55e20143485bbc233637282d1cfe85993cb5cc0b4b8ff73adeb31924c279e25",
+			"size": 62724,
+			"variant": {
+				"style": "normal",
+				"weight": 300
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 395,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk",
+						"ss03"
+					],
+					"gsub": [
+						"calt",
+						"ccmp",
+						"fina",
+						"frac",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"rlig",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss04",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 1.120; based on Vazirmatn 33.003",
+				"glyphs": 569,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002D-002F, U+003A, U+003D, U+005B, U+005D, U+00A0, U+00AB, U+00BB, U+00D7, U+00F7, U+060C-060D, U+0610-0612, U+0615, U+061B, U+061F, U+0621-063A, U+063D, U+0640-0658, U+065A-065B, U+0660-0671, U+0674, U+0679, U+067C, U+067E, U+0681, U+0685-0686, U+0688-0689, U+0691, U+0693, U+0695-0696, U+0698, U+069A, U+06A0-06A1, U+06A4, U+06A9-06AD, U+06AF, U+06B5, U+06BA, U+06BC-06BE, U+06C0-06C3, U+06C6-06D0, U+06D2-06D5, U+06DC-06DE, U+06E9, U+06F0-06F9, U+0762-0763, U+200B-200F, U+2012-2014, U+202A-202F, U+220E, U+2212, U+2215, U+25CC, U+E000-E003, U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5, U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC",
+				"weight": 500
+			},
+			"path": "sources/vazirmatn-soft-nl/files/VazirmatnSoft-NL-Medium.ttf",
+			"sha256": "dd3206c0b6fa0e0de57712116c05084aee980cd167db42a94190190949f0f602",
+			"size": 62880,
+			"variant": {
+				"style": "normal",
+				"weight": 500
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 395,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk",
+						"ss03"
+					],
+					"gsub": [
+						"calt",
+						"ccmp",
+						"fina",
+						"frac",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"rlig",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss04",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 1.120; based on Vazirmatn 33.003",
+				"glyphs": 569,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002D-002F, U+003A, U+003D, U+005B, U+005D, U+00A0, U+00AB, U+00BB, U+00D7, U+00F7, U+060C-060D, U+0610-0612, U+0615, U+061B, U+061F, U+0621-063A, U+063D, U+0640-0658, U+065A-065B, U+0660-0671, U+0674, U+0679, U+067C, U+067E, U+0681, U+0685-0686, U+0688-0689, U+0691, U+0693, U+0695-0696, U+0698, U+069A, U+06A0-06A1, U+06A4, U+06A9-06AD, U+06AF, U+06B5, U+06BA, U+06BC-06BE, U+06C0-06C3, U+06C6-06D0, U+06D2-06D5, U+06DC-06DE, U+06E9, U+06F0-06F9, U+0762-0763, U+200B-200F, U+2012-2014, U+202A-202F, U+220E, U+2212, U+2215, U+25CC, U+E000-E003, U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5, U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC",
+				"weight": 400
+			},
+			"path": "sources/vazirmatn-soft-nl/files/VazirmatnSoft-NL-Regular.ttf",
+			"sha256": "62178e170db2f7de54d25a7c969f673b30e8a13c71cd12a21bd50cd1e3143624",
+			"size": 62656,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 395,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk",
+						"ss03"
+					],
+					"gsub": [
+						"calt",
+						"ccmp",
+						"fina",
+						"frac",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"rlig",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss04",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 1.120; based on Vazirmatn 33.003",
+				"glyphs": 569,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002D-002F, U+003A, U+003D, U+005B, U+005D, U+00A0, U+00AB, U+00BB, U+00D7, U+00F7, U+060C-060D, U+0610-0612, U+0615, U+061B, U+061F, U+0621-063A, U+063D, U+0640-0658, U+065A-065B, U+0660-0671, U+0674, U+0679, U+067C, U+067E, U+0681, U+0685-0686, U+0688-0689, U+0691, U+0693, U+0695-0696, U+0698, U+069A, U+06A0-06A1, U+06A4, U+06A9-06AD, U+06AF, U+06B5, U+06BA, U+06BC-06BE, U+06C0-06C3, U+06C6-06D0, U+06D2-06D5, U+06DC-06DE, U+06E9, U+06F0-06F9, U+0762-0763, U+200B-200F, U+2012-2014, U+202A-202F, U+220E, U+2212, U+2215, U+25CC, U+E000-E003, U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5, U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC",
+				"weight": 600
+			},
+			"path": "sources/vazirmatn-soft-nl/files/VazirmatnSoft-NL-SemiBold.ttf",
+			"sha256": "63f9dc3135b9d4a04167a7738a23654d413b49e5440fe3eada2f5e9f87a39ca0",
+			"size": 63016,
+			"variant": {
+				"style": "normal",
+				"weight": 600
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 395,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk",
+						"ss03"
+					],
+					"gsub": [
+						"calt",
+						"ccmp",
+						"fina",
+						"frac",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"rlig",
+						"salt",
+						"ss01",
+						"ss02",
+						"ss04",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 1.120; based on Vazirmatn 33.003",
+				"glyphs": 569,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002B, U+002D-002F, U+003A, U+003D, U+005B, U+005D, U+00A0, U+00AB, U+00BB, U+00D7, U+00F7, U+060C-060D, U+0610-0612, U+0615, U+061B, U+061F, U+0621-063A, U+063D, U+0640-0658, U+065A-065B, U+0660-0671, U+0674, U+0679, U+067C, U+067E, U+0681, U+0685-0686, U+0688-0689, U+0691, U+0693, U+0695-0696, U+0698, U+069A, U+06A0-06A1, U+06A4, U+06A9-06AD, U+06AF, U+06B5, U+06BA, U+06BC-06BE, U+06C0-06C3, U+06C6-06D0, U+06D2-06D5, U+06DC-06DE, U+06E9, U+06F0-06F9, U+0762-0763, U+200B-200F, U+2012-2014, U+202A-202F, U+220E, U+2212, U+2215, U+25CC, U+E000-E003, U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5, U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC",
+				"weight": 100
+			},
+			"path": "sources/vazirmatn-soft-nl/files/VazirmatnSoft-NL-Thin.ttf",
+			"sha256": "67a298dbb2a8949f7fa8895468dbb66f868d9152e5c9c2ecab4c02755f68ee5f",
+			"size": 61256,
+			"variant": {
+				"style": "normal",
+				"weight": 100
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

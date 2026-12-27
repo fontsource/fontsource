@@ -1,0 +1,1 @@
+Kierkegaard SC sets small capitals alongside the full-height capitals of Jörg Drees’s Renaissance-inspired serif. The smaller letters share the curved stems of the larger ones, and both respond to changes in optical size.

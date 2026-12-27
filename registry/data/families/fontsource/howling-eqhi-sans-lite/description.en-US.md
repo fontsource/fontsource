@@ -1,0 +1,1 @@
+Howling EqHi Sans Lite was made for packaging labels where Chinese characters, Latin capitals and digits need to stand at the same height. Its width axis lets a designer shorten a line without reducing the type size.

@@ -1,0 +1,1 @@
+Commissioned by Grab, Inter Myanmar pairs the round bowls of Myanmar letters with Inter’s Latin alphabet. The typeface keeps space above and below the circular forms for vowel signs and stacked letters.

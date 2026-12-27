@@ -1,0 +1,1 @@
+Palandisplay turns a shorthand stroke into a diagram of the Palantype keyboard used in British stenography. Its arrangement of keys lets a learner read the chord as a hand position rather than a string of letters.

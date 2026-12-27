@@ -1,0 +1,1 @@
+Jörg Drees drew Kierkegaard with the broad nib of Renaissance lettering in mind. The vertical stems bend slightly, and an optical size axis lets the details change as the letters move from book text to display sizes.
