@@ -2,6 +2,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import * as css from '@ayuhito/unicode-set/css';
 import { viewIndexKey } from '@fontsource-utils/formats/registry';
 import {
 	RegistryFamilyDetailSchema,
@@ -40,6 +41,8 @@ import {
 } from '@fontsource-utils/formats/family';
 
 import { promoteArchive, publishArchive } from './archive.ts';
+import { artifactIdentity, processorIdentities } from './artifacts/identity.ts';
+import { loadBuildSnapshot } from './build/inputs.ts';
 import { readJson, writeJson } from './shared.ts';
 
 const REGISTRY_ROOT = registryData;
@@ -225,6 +228,37 @@ describe('registry source archive', () => {
 		r2.readPreparedCatalog.mockResolvedValue({ pointers, hash: index.sha256 });
 		const directory = await mkdtemp(join(tmpdir(), 'pointers-'));
 		try {
+			// Replay the published views without originals: the builder must
+			// derive the same coverage and identity as the archive.
+			const fetch = vi
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation((input) => {
+					const url = new URL(new Request(input).url);
+					expect(url.searchParams.get('revision')).toBe(REVISION);
+					const path = url.pathname.replace('/v1/registry/', '');
+					const headers = { 'X-Registry-Revision': REVISION };
+					return Promise.resolve(
+						Response.json(views.get(`${path}.json`), { headers }),
+					);
+				});
+			try {
+				const snapshot = await loadBuildSnapshot(
+					'alegreya-sans',
+					undefined,
+					'https://registry.test',
+					{ revision: REVISION, definitions: new Map() },
+				);
+				const latin = css.parse(snapshot.subsets.latin.unicodeRange);
+				expect(latin.has(0x1ebf)).toBe(true); // ế
+				expect(latin.has(0x01d8)).toBe(true); // ǘ
+				const { processor } = await processorIdentities();
+				expect(artifactIdentity(processor, snapshot)).toBe(
+					pointers['alegreya-sans'],
+				);
+			} finally {
+				fetch.mockRestore();
+			}
+
 			const promote = () =>
 				promoteArchive(REVISION, directory, { etag: 'base' });
 			await expect(promote()).rejects.toThrow('shard-1.json');

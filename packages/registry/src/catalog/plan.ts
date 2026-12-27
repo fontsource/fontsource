@@ -30,6 +30,7 @@ import {
 	processorIdentities,
 } from '../artifacts/identity.ts';
 import { requiredDefinitions } from '../build/inputs.ts';
+import { effectiveSubsets } from '../build/subsets.ts';
 import { validateRegistry } from '../families/validator.ts';
 import { canonicalJson, compareStrings, sha256 } from '../shared.ts';
 
@@ -426,10 +427,15 @@ export const createArchivePlan = async (
 
 		// Select and verify builds using the builder's actual inputs, not a list of paths.
 		const required = [...requiredDefinitions(detail)];
+		const selected = Object.fromEntries(
+			required.map((key) => [key, definitions[key]]),
+		);
 		pointers[id] = artifactIdentity(processor, {
 			families: [detail],
-			subsets: Object.fromEntries(
-				required.map((key) => [key, definitions[key]]),
+			subsets: await effectiveSubsets(detail, selected, () =>
+				family.sources
+					.filter(({ sha256 }) => distributedSources.has(sha256))
+					.map(({ inspection }) => inspection.unicodeRange),
 			),
 		});
 		if (previousViews.get(view.path) !== view.sha256) {

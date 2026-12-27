@@ -1,24 +1,31 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import * as css from '@ayuhito/unicode-set/css';
 import {
 	ApiError,
 	getRegistryFamily,
+	getRegistrySourceCapabilities,
 	getRegistrySubset,
 } from '@fontsource-utils/api';
-import { fetchRegistryInput } from '@fontsource-utils/registry-client';
-import { z } from 'zod';
-
-import { registryRevision } from '../artifact-catalog.ts';
+import { createFontContext } from '@fontsource-utils/core';
+import { inspectFont } from '@fontsource-utils/core/inspection';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import {
 	IdSchema,
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
+	RegistrySourceCapabilitiesSchema,
 	StoredSubsetSchema,
 } from '@fontsource-utils/formats/views';
+import { fetchRegistryInput } from '@fontsource-utils/registry-client';
+import { z } from 'zod';
+
+import { registryRevision } from '../artifact-catalog.ts';
+import { forEachConcurrent } from '../concurrency.ts';
 import { automaticSubsets } from './family.ts';
+import { effectiveSubsets } from './subsets.ts';
 
 type Subset = ReturnType<typeof StoredSubsetSchema.parse>;
 export type SubsetCache = Map<string, Promise<Subset>>;
@@ -150,6 +157,10 @@ export async function loadBuildSnapshot(
 	}
 
 	const snapshot = { revision, families: [family], subsets };
+	const distributed = [
+		...(family.distribution.static ?? []),
+		...(family.distribution.variable ?? []),
+	];
 	// Metadata includes the source digests; defer downloading fonts until a build is needed.
 	// Local reproduction freezes all originals together. Shards only need
 	// the targets for cache misses and retain shared sources in memory.
@@ -162,12 +173,7 @@ export async function loadBuildSnapshot(
 		if (save) {
 			await mkdir(join(directory, 'sources'), { recursive: true });
 		}
-		const selected = directory
-			? [
-					...(family.distribution.static ?? []),
-					...(family.distribution.variable ?? []),
-				]
-			: targets;
+		const selected = directory ? distributed : targets;
 		for (const { source: hash } of selected) {
 			if (sources.has(hash)) {
 				continue;
@@ -203,5 +209,38 @@ export async function loadBuildSnapshot(
 		}
 		return sources;
 	};
-	return { ...snapshot, loadSources };
+	const loadCoverage = async () => {
+		const ranges: string[] = [];
+		if (frozen) {
+			// Frozen snapshots contain the original fonts, not capability views.
+			const originals = await loadSources(distributed);
+			const context = createFontContext();
+			try {
+				for (const bytes of originals.values()) {
+					const { coverage } = await inspectFont(context, bytes);
+					ranges.push(css.format(coverage));
+				}
+			} finally {
+				context.destroy();
+			}
+		} else {
+			// Cache hits need metadata, never a download of the original font.
+			const hashes = new Set(distributed.map(({ source }) => source));
+			await forEachConcurrent([...hashes], async (sha256) => {
+				const data = await getRegistrySourceCapabilities(
+					{ sha256, revision },
+					options,
+				);
+				ranges.push(RegistrySourceCapabilitiesSchema.parse(data).unicodeRange);
+			});
+		}
+		return ranges;
+	};
+
+	// Freeze the upstream definitions, not the coverage derived by this build.
+	return {
+		...snapshot,
+		subsets: await effectiveSubsets(family, subsets, loadCoverage),
+		loadSources,
+	};
 }
