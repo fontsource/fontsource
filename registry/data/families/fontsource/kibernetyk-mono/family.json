@@ -10,6 +10,7 @@
 		"ace_Latn",
 		"acf_Latn",
 		"af_Latn",
+		"agr_Latn",
 		"aht_Latn",
 		"aii_Latn",
 		"ain_Latn",
@@ -26,6 +27,7 @@
 		"arp_Latn",
 		"art_Latn",
 		"asa_Latn",
+		"auc_Latn",
 		"awo_Latn",
 		"ay_Latn",
 		"ba_Latn",
@@ -41,6 +43,7 @@
 		"bg_Cyrl",
 		"bi_Latn",
 		"bik_Latn",
+		"bin_Latn",
 		"bjn_Latn",
 		"bla_Latn",
 		"bng_Latn",
@@ -60,6 +63,7 @@
 		"cbi_Latn",
 		"cbk_Latn",
 		"cbr_Latn",
+		"cbs_Latn",
 		"cbu_Latn",
 		"ceb_Latn",
 		"cfa_Latn",
@@ -97,12 +101,15 @@
 		"dug_Latn",
 		"duu_Latn",
 		"dwr_Latn",
+		"ebu_Latn",
+		"efi_Latn",
 		"en_Latn",
 		"es_Latn",
 		"ese_Latn",
 		"et_Latn",
 		"eu_Latn",
 		"ext_Latn",
+		"eza_Latn",
 		"fbl_Latn",
 		"fi_Latn",
 		"fil_Latn",
@@ -128,6 +135,7 @@
 		"gl_Latn",
 		"gmh_Latn",
 		"gmv_Latn",
+		"gn_Latn",
 		"gof_Latn",
 		"gsw_Latn",
 		"guc_Latn",
@@ -155,26 +163,33 @@
 		"ia_Latn",
 		"id_Latn",
 		"ie_Latn",
+		"ige_Latn",
 		"ilo_Latn",
 		"io_Latn",
+		"iqw_Latn",
 		"iri_Latn",
 		"irk_Latn",
 		"is_Latn",
+		"ish_Latn",
 		"it_Latn",
 		"izr_Latn",
 		"jam_Latn",
 		"jbo_Latn",
+		"jiv_Latn",
 		"jmc_Latn",
 		"jv_Latn",
 		"kaa_Cyrl",
 		"kad_Latn",
+		"kam_Latn",
 		"kck_Latn",
 		"kdc_Latn",
 		"kde_Latn",
 		"kea_Latn",
 		"kek_Latn",
 		"kg_Latn",
+		"kgp_Latn",
 		"kha_Latn",
+		"ki_Latn",
 		"kj_Latn",
 		"kk_Cyrl",
 		"kk_Latn",
@@ -220,6 +235,7 @@
 		"mfe_Latn",
 		"mg_Latn",
 		"mgh_Latn",
+		"mhi_Latn",
 		"min_Latn",
 		"miq_Latn",
 		"mn_Cyrl",
@@ -230,6 +246,7 @@
 		"mto_Latn",
 		"mui_Latn",
 		"mus_Latn",
+		"mwl_Latn",
 		"mxc_Latn",
 		"mxi_Latn",
 		"myv_Cyrl",
@@ -275,8 +292,10 @@
 		"pam_Latn",
 		"pap_Latn",
 		"pau_Latn",
+		"pbb_Latn",
 		"pcd_Latn",
 		"pck_Latn",
+		"pcm_Latn",
 		"pis_Latn",
 		"piu_Latn",
 		"pko_Latn",
@@ -324,6 +343,7 @@
 		"rup_Latn",
 		"rw_Latn",
 		"rwk_Latn",
+		"sad_Latn",
 		"saq_Latn",
 		"sas_Latn",
 		"sbp_Latn",
@@ -373,6 +393,7 @@
 		"tlh_Latn",
 		"tlj_Latn",
 		"tn_Latn",
+		"tob_Latn",
 		"tog_Latn",
 		"toi_Latn",
 		"top_Latn",
@@ -393,24 +414,30 @@
 		"ug_Cyrl",
 		"ug_Latn",
 		"uk_Cyrl",
+		"umb_Latn",
 		"uz_Cyrl",
 		"vec_Latn",
 		"vep_Latn",
+		"vi_Latn",
 		"vid_Latn",
 		"vmw_Latn",
 		"vo_Latn",
 		"vro_Latn",
 		"vun_Latn",
 		"wa_Latn",
+		"wae_Latn",
 		"wal_Latn",
 		"war_Latn",
 		"wbp_Latn",
 		"wdt_Latn",
+		"wmw_Latn",
 		"xal_Cyrl",
+		"xav_Latn",
 		"xh_Latn",
 		"xog_Latn",
 		"yao_Latn",
 		"yap_Latn",
+		"yaz_Latn",
 		"yko_Latn",
 		"yua_Latn",
 		"za_Latn",
@@ -429,25 +456,25 @@
 	"license": {
 		"attribution": "The Kibernetyk Mono Project Authors",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/PavloKilko/KibernetykMono/66cf2555ffc754e2e4fa1212afe9fcfad4804e73/OFL.txt"
+		"url": "https://raw.githubusercontent.com/PavloKilko/KibernetykMono/72f29f34a38c0c669b2c346d83e8152925dc4623/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"repository": "https://github.com/PavloKilko/KibernetykMono",
-		"revision": "66cf2555ffc754e2e4fa1212afe9fcfad4804e73"
+		"revision": "72f29f34a38c0c669b2c346d83e8152925dc4623"
 	},
 	"provenance": {
 		"directory": "sources/kibernetyk-mono",
 		"repository": "fontsource/font-files",
-		"revision": "d1e32a6db44adad46310df22f3a3f7896008921f",
+		"revision": "ce928d4299ddbe1886334a16cba31ed605a09359",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-14",
+	"sourceModified": "2026-12-27",
 	"sources": [
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 595,
+				"codepoints": 695,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -458,16 +485,16 @@
 						"locl"
 					]
 				},
-				"fontVersion": "Version 1.003",
-				"glyphs": 600,
+				"fontVersion": "Version 1.101",
+				"glyphs": 700,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-0127, U+012A-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+016A-016B, U+016E-017E, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2122, U+2212, U+2500-259F",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+0168-016B, U+016E-017E, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+031B, U+0323, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AB-20AC, U+2116, U+2122, U+2212, U+2500-259F",
 				"weight": 700
 			},
 			"path": "sources/kibernetyk-mono/files/KibernetykMono-Bold.ttf",
-			"sha256": "756815d751ace51af541d6e0d33c99ab0fe3208bfe088d59910a96c0db3a9173",
-			"size": 42232,
+			"sha256": "6f8d2c1ceeb3b88f6298377afe8ac3bc2ad1760328132d6c7e00434e59ad673a",
+			"size": 56932,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -476,7 +503,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 595,
+				"codepoints": 695,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -487,16 +514,16 @@
 						"locl"
 					]
 				},
-				"fontVersion": "Version 1.003",
-				"glyphs": 600,
+				"fontVersion": "Version 1.101",
+				"glyphs": 700,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-0127, U+012A-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+016A-016B, U+016E-017E, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2122, U+2212, U+2500-259F",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+0168-016B, U+016E-017E, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+031B, U+0323, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AB-20AC, U+2116, U+2122, U+2212, U+2500-259F",
 				"weight": 200
 			},
 			"path": "sources/kibernetyk-mono/files/KibernetykMono-ExtraLight.ttf",
-			"sha256": "11d9ecbc7de9195b1cbac32bf0afd9071907deedb56405a46cece8435350bc45",
-			"size": 42656,
+			"sha256": "6a3d5758d5d73883d1269eb5f3fe2dea369f83f31e09a2810ab07e1d86c8e99e",
+			"size": 57360,
 			"variant": {
 				"style": "normal",
 				"weight": 200
@@ -505,7 +532,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 595,
+				"codepoints": 695,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -516,16 +543,16 @@
 						"locl"
 					]
 				},
-				"fontVersion": "Version 1.003",
-				"glyphs": 600,
+				"fontVersion": "Version 1.101",
+				"glyphs": 700,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-0127, U+012A-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+016A-016B, U+016E-017E, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2122, U+2212, U+2500-259F",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+0168-016B, U+016E-017E, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+031B, U+0323, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AB-20AC, U+2116, U+2122, U+2212, U+2500-259F",
 				"weight": 300
 			},
 			"path": "sources/kibernetyk-mono/files/KibernetykMono-Light.ttf",
-			"sha256": "32d5d9c36fc6df9b811f88a3a6945bc5e8d1e56ccf3095a71a494cbe4733a7b5",
-			"size": 42544,
+			"sha256": "dc71c0d08e8706485c304bf4b6cc5c24d1fc85eed9d4787b0210ff4d4ab6d0f2",
+			"size": 57252,
 			"variant": {
 				"style": "normal",
 				"weight": 300
@@ -534,7 +561,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 595,
+				"codepoints": 695,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -545,16 +572,16 @@
 						"locl"
 					]
 				},
-				"fontVersion": "Version 1.003",
-				"glyphs": 600,
+				"fontVersion": "Version 1.101",
+				"glyphs": 700,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-0127, U+012A-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+016A-016B, U+016E-017E, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2122, U+2212, U+2500-259F",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+0168-016B, U+016E-017E, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+031B, U+0323, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AB-20AC, U+2116, U+2122, U+2212, U+2500-259F",
 				"weight": 500
 			},
 			"path": "sources/kibernetyk-mono/files/KibernetykMono-Medium.ttf",
-			"sha256": "c7c4022cf2767f11127f569bab5082b1ec21a1e30cb7f6d2e6496972c79c62d0",
-			"size": 42376,
+			"sha256": "935fa7f9abe8c81b8929cfd9a823fa9bf54a65de7d8239fc362f8a5e12207076",
+			"size": 57084,
 			"variant": {
 				"style": "normal",
 				"weight": 500
@@ -563,7 +590,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 595,
+				"codepoints": 695,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -574,16 +601,16 @@
 						"locl"
 					]
 				},
-				"fontVersion": "Version 1.003",
-				"glyphs": 600,
+				"fontVersion": "Version 1.101",
+				"glyphs": 700,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-0127, U+012A-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+016A-016B, U+016E-017E, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2122, U+2212, U+2500-259F",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+0168-016B, U+016E-017E, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+031B, U+0323, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AB-20AC, U+2116, U+2122, U+2212, U+2500-259F",
 				"weight": 400
 			},
 			"path": "sources/kibernetyk-mono/files/KibernetykMono-Regular.ttf",
-			"sha256": "053127bb516e2b7680bdc31ee03abb820d26947030fb39d5f34eb8b1a15c1b0c",
-			"size": 42372,
+			"sha256": "8e82f90b1c11b7cbc200a61f6db136cf17b654411df7562be70450c99d051ed4",
+			"size": 57068,
 			"variant": {
 				"style": "normal",
 				"weight": 400
@@ -592,7 +619,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 595,
+				"codepoints": 695,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -603,16 +630,16 @@
 						"locl"
 					]
 				},
-				"fontVersion": "Version 1.003",
-				"glyphs": 600,
+				"fontVersion": "Version 1.101",
+				"glyphs": 700,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-0127, U+012A-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+016A-016B, U+016E-017E, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2122, U+2212, U+2500-259F",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+0168-016B, U+016E-017E, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+031B, U+0323, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AB-20AC, U+2116, U+2122, U+2212, U+2500-259F",
 				"weight": 600
 			},
 			"path": "sources/kibernetyk-mono/files/KibernetykMono-SemiBold.ttf",
-			"sha256": "e3e29d3ba0075524ea977314144df4006145ec381cd7b3301ee56adcf75ffc22",
-			"size": 42360,
+			"sha256": "261bd781c76e6344fd8784230f76698ece676a66d7c9f740c270b800da4fc069",
+			"size": 57044,
 			"variant": {
 				"style": "normal",
 				"weight": 600
@@ -621,7 +648,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 595,
+				"codepoints": 695,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -632,16 +659,16 @@
 						"locl"
 					]
 				},
-				"fontVersion": "Version 1.003",
-				"glyphs": 600,
+				"fontVersion": "Version 1.101",
+				"glyphs": 700,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-0127, U+012A-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+016A-016B, U+016E-017E, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2122, U+2212, U+2500-259F",
+				"unicodeRange": "U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+0168-016B, U+016E-017E, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+0237, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+031B, U+0323, U+0326-0328, U+0401-0402, U+0404, U+0406-040B, U+040E-044F, U+0451-0452, U+0454, U+0456-045B, U+045E-045F, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B3, U+04B6-04B7, U+04BA-04BB, U+04D8-04D9, U+04E2-04E3, U+04E8-04E9, U+04EE-04EF, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AB-20AC, U+2116, U+2122, U+2212, U+2500-259F",
 				"weight": 100
 			},
 			"path": "sources/kibernetyk-mono/files/KibernetykMono-Thin.ttf",
-			"sha256": "69c2dc114132671e78167644d6560f51addc5a081142536a4bd9033f17affb63",
-			"size": 42620,
+			"sha256": "973eb8cbcd0f81d6596e39e73f2ffbd8b19f6b7e4464081db28ba5ab31db39e1",
+			"size": 57320,
 			"variant": {
 				"style": "normal",
 				"weight": 100

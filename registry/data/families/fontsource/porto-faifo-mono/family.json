@@ -445,20 +445,20 @@
 	"license": {
 		"attribution": "Copyright 2026 The Porto Faifo Project Authors (https://github.com/ketvietlab/porto-faifo)",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/ketvietlab/porto-faifo/5633a73cbfcbd5f80d134e72f53bf00a05ba72e6/OFL.txt"
+		"url": "https://raw.githubusercontent.com/ketvietlab/porto-faifo/1b3c7053da23aa925aa92a256930c0b48ece86b8/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"repository": "https://github.com/ketvietlab/porto-faifo",
-		"revision": "5633a73cbfcbd5f80d134e72f53bf00a05ba72e6"
+		"revision": "1b3c7053da23aa925aa92a256930c0b48ece86b8"
 	},
 	"provenance": {
 		"directory": "sources/porto-faifo-mono",
 		"repository": "fontsource/font-files",
-		"revision": "0ec59e85dc909b5af2f803b17b79de754cb38819",
+		"revision": "ce928d4299ddbe1886334a16cba31ed605a09359",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-27",
 	"sources": [
 		{
 			"inspection": {
@@ -479,7 +479,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.102",
+				"fontVersion": "Version 1.300",
 				"glyphs": 590,
 				"outline": "glyf",
 				"style": "normal",
@@ -487,8 +487,8 @@
 				"weight": 500
 			},
 			"path": "sources/porto-faifo-mono/files/PortoFaifoMono-Medium.ttf",
-			"sha256": "84a6687b78f4e635e5408d3547d5a7edf04e2ef9f3cfd2b654aed6bc59a9fdb3",
-			"size": 70944,
+			"sha256": "82824c02574727e3aa00cda412cb4028a332bd439dba8946279dd9bf2dd8c12f",
+			"size": 71060,
 			"variant": {
 				"style": "normal",
 				"weight": 500
@@ -513,7 +513,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.102",
+				"fontVersion": "Version 1.300",
 				"glyphs": 590,
 				"outline": "glyf",
 				"style": "normal",
@@ -521,8 +521,8 @@
 				"weight": 400
 			},
 			"path": "sources/porto-faifo-mono/files/PortoFaifoMono-Regular.ttf",
-			"sha256": "ea33089738e5decde541467cb509d89b8738ec500e6d7bb7273577d82c1a525a",
-			"size": 70144,
+			"sha256": "f8e7041d2eee1f9ce99537e0e6cf441978175a6f62a2598bbf429e5e521180cb",
+			"size": 70108,
 			"variant": {
 				"style": "normal",
 				"weight": 400

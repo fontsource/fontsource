@@ -445,20 +445,20 @@
 	"license": {
 		"attribution": "Copyright 2026 The Porto Faifo Project Authors (https://github.com/ketvietlab/porto-faifo)",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/ketvietlab/porto-faifo/cf0e21a2f93fc87f24c934d31729a545069f4387/OFL.txt"
+		"url": "https://raw.githubusercontent.com/ketvietlab/porto-faifo/1b3c7053da23aa925aa92a256930c0b48ece86b8/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"repository": "https://github.com/ketvietlab/porto-faifo",
-		"revision": "cf0e21a2f93fc87f24c934d31729a545069f4387"
+		"revision": "1b3c7053da23aa925aa92a256930c0b48ece86b8"
 	},
 	"provenance": {
 		"directory": "sources/porto-faifo-sans",
 		"repository": "fontsource/font-files",
-		"revision": "0ec59e85dc909b5af2f803b17b79de754cb38819",
+		"revision": "ce928d4299ddbe1886334a16cba31ed605a09359",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-27",
 	"sources": [
 		{
 			"inspection": {
@@ -494,7 +494,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.101",
+				"fontVersion": "Version 1.300",
 				"glyphs": 601,
 				"outline": "glyf",
 				"style": "normal",
@@ -506,8 +506,8 @@
 				}
 			},
 			"path": "sources/porto-faifo-sans/files/PortoFaifoSans[opsz,wght].ttf",
-			"sha256": "d9a2529baaac4f4ca9e48533e222e8cb872de95e63c3cf0be39baf8bf84c2151",
-			"size": 255700
+			"sha256": "076794c3b6db6d89ff9744840f7eb58499c4951f0fd6af89b7685fb8183f50a3",
+			"size": 256640
 		}
 	],
 	"status": "active",

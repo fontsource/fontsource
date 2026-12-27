@@ -450,20 +450,20 @@
 	"license": {
 		"attribution": "Copyright 2026 The Asanova Project Authors",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/johnmorrisdotca/asanova/434a88d8ef23ce8658a19202ade31a09734fe4ce/OFL.txt"
+		"url": "https://raw.githubusercontent.com/johnmorrisdotca/asanova/8c48ac1b6792a7ec141622179efb11c4f380fdfe/OFL.txt"
 	},
 	"primaryScript": "Jpan",
 	"project": {
 		"repository": "https://github.com/johnmorrisdotca/asanova",
-		"revision": "434a88d8ef23ce8658a19202ade31a09734fe4ce"
+		"revision": "8c48ac1b6792a7ec141622179efb11c4f380fdfe"
 	},
 	"provenance": {
 		"directory": "sources/asanova",
 		"repository": "fontsource/font-files",
-		"revision": "cc7f79e9e240d03947efdce2918141ab09f0fa8e",
+		"revision": "ce928d4299ddbe1886334a16cba31ed605a09359",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-27",
 	"sources": [
 		{
 			"inspection": {
@@ -479,7 +479,7 @@
 						"ccmp"
 					]
 				},
-				"fontVersion": "Version 1.1.0",
+				"fontVersion": "Version 1.2.0",
 				"glyphs": 541,
 				"outline": "glyf",
 				"style": "normal",
@@ -487,8 +487,8 @@
 				"weight": 700
 			},
 			"path": "sources/asanova/files/Asanova-Bold.ttf",
-			"sha256": "e977117996e42b34c2858637efeaf79b717a3a951fb0c17ff9112d77ecdf9403",
-			"size": 110340,
+			"sha256": "5acd16608736fd4a3e6304c9d228882bf3f2adcde2c9b8f83ee9e47dbc8c42f2",
+			"size": 109716,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -508,7 +508,7 @@
 						"ccmp"
 					]
 				},
-				"fontVersion": "Version 1.1.0",
+				"fontVersion": "Version 1.2.0",
 				"glyphs": 541,
 				"outline": "glyf",
 				"style": "normal",
@@ -516,8 +516,8 @@
 				"weight": 400
 			},
 			"path": "sources/asanova/files/Asanova-Regular.ttf",
-			"sha256": "9f28fec781dc00652ef8ad186e9bd1b8e2fc6117a27645e60a7aad0bf7f686f6",
-			"size": 109460,
+			"sha256": "be2d8ccfde922ebc6820d258eaafcee6f72743c4b65233237da0543dcb67b20a",
+			"size": 108860,
 			"variant": {
 				"style": "normal",
 				"weight": 400
