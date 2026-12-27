@@ -1,7 +1,8 @@
 import { IconAlertTriangle } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
-import { formatCodepoint, visibleCharacter } from '@/utils/registry';
+import { formatCodepoint } from '@/utils/font-labels';
+import { visibleCharacter } from '@/utils/registry';
 import classes from './CharacterCoverage.module.css';
 
 function truncateName(value: string) {

@@ -20,7 +20,7 @@ import { DropdownSimple } from '@/components/Dropdown';
 import { IconCopy } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import { SearchField } from '@/design-system/controls/SearchField';
-import { formatFontLabel } from '@/utils/font-labels';
+import { formatCodepoint, formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
 	getRegistrySourcePreviewCSS,
@@ -28,7 +28,6 @@ import {
 } from '@/utils/font-preview';
 import {
 	type CharacterCoverage,
-	formatCodepoint,
 	getRegistrySourcePreviewStyle,
 	type RegistryFamily,
 	type RegistrySource,

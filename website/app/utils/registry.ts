@@ -11,9 +11,6 @@ type RegistryFamily = GetRegistryFamilyResponse;
 type RegistrySource = RegistryFamily['sources'][number];
 type RegistryFamilyKind = 'text' | 'symbols';
 
-export const formatCodepoint = (point: number) =>
-	`U+${point.toString(16).toUpperCase().padStart(4, '0')}`;
-
 const maxUnicodeCodepoint = 0x10ffff;
 const isUnicodeScalarValue = (value: number) =>
 	Number.isInteger(value) &&

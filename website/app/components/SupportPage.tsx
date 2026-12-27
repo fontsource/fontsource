@@ -1,9 +1,8 @@
 import { Button } from '@mantine/core';
 import { IconBrandGithub, IconMail } from '@tabler/icons-react';
-import { useId, useState } from 'react';
 import { Link } from 'react-router';
 
-import { formatCodepoint } from '@/utils/registry';
+import { formatCodepoint } from '@/utils/font-labels';
 import classes from './SupportPage.module.css';
 
 const heart = [
@@ -19,37 +18,25 @@ const heart = [
 ];
 
 function CharacterHeart() {
-	const name = useId();
-	const [selected, setSelected] = useState('');
-
 	return (
-		<fieldset
-			className={classes.specimen}
-			aria-label="Select a character to see its Unicode value"
-		>
+		<div className={classes.specimen} aria-hidden="true">
 			{heart.map((row) => (
 				<div key={row}>
 					{Array.from(row, (character) =>
 						character === ' ' ? (
 							' '
 						) : (
-							<label key={character}>
-								<input
-									type="radio"
-									name={name}
-									value={character}
-									onChange={() => setSelected(character)}
-								/>
+							<span
+								key={character}
+								data-unicode={`${character} · ${formatCodepoint(character.charCodeAt(0))}`}
+							>
 								{character}
-							</label>
+							</span>
 						),
 					)}
 				</div>
 			))}
-			<output>
-				{selected && `${selected} · ${formatCodepoint(selected.charCodeAt(0))}`}
-			</output>
-		</fieldset>
+		</div>
 	);
 }
 
@@ -60,9 +47,9 @@ export function SupportPage() {
 				<div>
 					<h1>Support Fontsource</h1>
 					<p>
-						Fontsource makes it easy to find open-source fonts, download them
-						for your designs and host them on your own website. Your support
-						keeps the project free and up to date.
+						Your support keeps Fontsource free and up to date so anyone can
+						download open-source fonts for design work or host them on their own
+						website.
 					</p>
 					<Button
 						component="a"
@@ -75,7 +62,7 @@ export function SupportPage() {
 						Sponsor on GitHub
 					</Button>
 					<p className={classes.frequency}>
-						Choose a one-time or monthly contribution on GitHub.
+						Choose a one-time or monthly contribution.
 					</p>
 				</div>
 				<CharacterHeart />
@@ -88,13 +75,13 @@ export function SupportPage() {
 						<dt>Hosting and storage</dt>
 						<dd>
 							Our <Link to="/docs/api/introduction">public API</Link> serves
-							font files and metadata to this site and other apps. We keep older
-							releases available so you can use the version you need.
+							fonts and metadata. We keep older releases available so you can
+							use the version you need.
 						</dd>
 						<dt>Font updates</dt>
 						<dd>
-							When designers release new versions, we check the files, generate
-							the CSS and publish updated packages on npm.
+							We check new font releases, generate CSS and publish updated
+							packages on npm.
 						</dd>
 						<dt>Tools and maintenance</dt>
 						<dd>
@@ -106,7 +93,6 @@ export function SupportPage() {
 				</section>
 				<section className={classes.contact}>
 					<h2>Contact us</h2>
-					<p>Let us know if you need any help.</p>
 					<a href="mailto:hello@ayuhito.com">
 						<IconMail aria-hidden size={18} />
 						<span>
