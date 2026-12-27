@@ -18,6 +18,9 @@ import {
 	writeLock,
 } from './src/recipe.ts';
 
+export { discoverUnchanged } from './src/discovery.ts';
+export { ScanError } from './src/github.ts';
+
 type CheckFamily = (directory: string) => void | Promise<void>;
 
 type ReleaseInfo = Awaited<ReturnType<typeof releaseInfo>>;
@@ -51,18 +54,30 @@ export async function checkRelease(
 	key: string,
 	checkFamily: CheckFamily,
 	token?: string,
+	onUpdate?: (
+		directory: string,
+		accepted: ReleaseLock,
+		proposed: ReleaseLock,
+	) => Promise<void>,
 ) {
 	const input = await readRecipe(root, key, {});
 	const { recipe, lock } = input;
 	if (!lock) {
 		throw new Error('Missing accepted lock');
 	}
+	const accepted = lock;
 	async function check(info: ReleaseInfo, update: boolean) {
 		const target = await resolveRelease(recipe, lock, info, token);
 		const result = await stage(root, key, input, target, checkFamily, update);
 		if (result.directory) {
-			await rm(result.directory, { recursive: true, force: true });
-			return result.lock.tag;
+			try {
+				if (update) {
+					await onUpdate?.(result.directory, accepted, result.lock);
+				}
+				return result.lock.tag;
+			} finally {
+				await rm(result.directory, { recursive: true, force: true });
+			}
 		}
 	}
 	const pinned = await releaseInfo(recipe.repository, lock.tag, token);

@@ -27,7 +27,14 @@ are never overwritten.
 
 `checkRelease` requires a lock. It rebuilds the accepted release and checks
 the latest release, returning a newer tag only if it can be staged. It
-removes both candidates. Its optional GitHub token is used only for REST
-requests, never for ZIP or notice downloads.
+removes both candidates. Its optional fifth argument runs once for a verified
+update, before cleanup, with the temporary directory, accepted lock and
+proposed lock. Copy files needed for review before returning. Batch callers
+should stop on `ScanError` if GitHub rejects the token or limits requests.
+
+`discoverUnchanged` queries up to 25 repositories per GraphQL request. It
+returns keys whose release metadata matches the lock, not an integrity
+verdict. Fully replay all other keys and periodically audit every lock.
+Tokens only go to GitHub API requests, never ZIP or notice downloads.
 
 Run `pnpm --dir packages/recipes test` from a workspace with dependencies installed.

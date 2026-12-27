@@ -19,7 +19,12 @@ import { zipSync } from 'fflate';
 import { parse } from 'smol-toml';
 import { assert, expect, it, onTestFinished, vi } from 'vitest';
 
-import { checkRelease, stageRelease } from '../index.ts';
+import {
+	checkRelease,
+	discoverUnchanged,
+	ScanError,
+	stageRelease,
+} from '../index.ts';
 import type { ReleaseOptions } from '../src/recipe.ts';
 
 const revision = 'a'.repeat(40);
@@ -250,6 +255,7 @@ it('stages only the new original and provenance, preserving curated metadata and
 it('checks the pin and a new release without retaining either candidate or changing the lock', async () => {
 	const { root, lock, adopt } = await setup();
 	const checked = new Map<string, string>();
+	const proposals: string[] = [];
 	const check = () =>
 		checkRelease(
 			root,
@@ -261,6 +267,13 @@ it('checks the pin and a new release without retaining either candidate or chang
 				checked.set(data.project.revision, directory);
 			},
 			'read-only-test',
+			async (directory, previous, proposed) => {
+				expect(previous.tag).toBe('v1.0');
+				proposals.push(proposed.tag);
+				expect(
+					await readLock(join(directory, 'recipes/recursive.lock')),
+				).toEqual(proposed);
+			},
 		);
 	await expect(check()).rejects.toThrow(/Missing accepted lock/);
 	const accepted = await adopt();
@@ -284,11 +297,106 @@ it('checks the pin and a new release without retaining either candidate or chang
 		return fetchRelease(url, init);
 	});
 	await expect(check()).resolves.toBe('next');
+	expect(proposals).toEqual(['next']);
 	expect([...checked.keys()].sort()).toEqual([revision, commit]);
 	for (const source of checked.values()) {
 		await expect(readdir(source)).rejects.toMatchObject({ code: 'ENOENT' });
 	}
 	expect(await readLock(lock)).toEqual(accepted);
+});
+
+it.each([429, 403])(
+	'distinguishes rate limits from a broken recipe (HTTP %i)',
+	async (status) => {
+		const { root, adopt } = await setup();
+		await adopt();
+		vi.stubGlobal(
+			'fetch',
+			async () =>
+				new Response(null, { status, headers: { 'retry-after': '60' } }),
+		);
+		await expect(
+			checkRelease(root, 'recursive', () => {}),
+		).rejects.toBeInstanceOf(ScanError);
+	},
+);
+
+it('only skips complete matching GitHub releases during discovery', async () => {
+	const { root, adopt } = await setup();
+	const lock = await adopt();
+	const asset = { name: lock.asset, digest: `sha256:${lock.sha256}` };
+	const release = {
+		tagName: lock.tag,
+		tagCommit: { oid: lock.revision },
+		publishedAt: lock.published,
+		releaseAssets: { nodes: [asset], pageInfo: { hasNextPage: false } },
+	};
+	function discover(latestRelease: unknown) {
+		vi.stubGlobal('fetch', async () =>
+			Response.json({
+				data: { r0: { nameWithOwner: lock.repository, latestRelease } },
+			}),
+		);
+		return discoverUnchanged(root, ['recursive', 'missing'], 'read');
+	}
+	expect(await discover(release)).toEqual(new Set(['recursive']));
+	for (const changed of [
+		null,
+		{ ...release, tagName: 'next' },
+		{ ...release, tagCommit: { oid: 'moved' } },
+		{
+			...release,
+			releaseAssets: {
+				...release.releaseAssets,
+				nodes: [{ ...asset, digest: null }],
+			},
+		},
+		{
+			...release,
+			releaseAssets: {
+				...release.releaseAssets,
+				pageInfo: { hasNextPage: true },
+			},
+		},
+	]) {
+		expect(await discover(changed)).toEqual(new Set());
+	}
+});
+
+it('rejects denied API access even with partial discovery data', async () => {
+	const { root, adopt } = await setup();
+	await adopt();
+	vi.stubGlobal('fetch', async () => new Response(null, { status: 403 }));
+	await expect(
+		checkRelease(root, 'recursive', () => {}, 'token'),
+	).rejects.toBeInstanceOf(ScanError);
+	vi.stubGlobal('fetch', async () =>
+		Response.json({
+			data: { r0: null },
+			errors: [{ type: 'FORBIDDEN', message: 'denied' }],
+		}),
+	);
+	await expect(
+		discoverUnchanged(root, ['recursive'], 'token'),
+	).rejects.toBeInstanceOf(ScanError);
+});
+
+it('stops discovery on an expired installation token or a GraphQL quota error', async () => {
+	const { root, adopt } = await setup();
+	await adopt();
+	vi.stubGlobal('fetch', async () => new Response(null, { status: 401 }));
+	await expect(
+		discoverUnchanged(root, ['recursive'], 'expired'),
+	).rejects.toBeInstanceOf(ScanError);
+	vi.stubGlobal('fetch', async () =>
+		Response.json({
+			data: { r0: null },
+			errors: [{ type: 'RATE_LIMITED', message: 'limit' }],
+		}),
+	);
+	await expect(
+		discoverUnchanged(root, ['recursive'], 'read'),
+	).rejects.toBeInstanceOf(ScanError);
 });
 
 it('retries a connection timeout once, but surfaces a persistent outage', async () => {
