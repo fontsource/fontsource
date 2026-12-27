@@ -16,6 +16,20 @@ type CarbonWindow = typeof window & {
 // across route changes so pending responses always have an insertion point.
 let carbonHost: HTMLSpanElement | undefined;
 
+function createCarbonHost() {
+	const host = document.createElement('span');
+	// Carbon's refresh removes #carbonads but can't cancel a pending response.
+	// Overlapping responses add numbered siblings that survive later refreshes.
+	new MutationObserver(() => {
+		for (const child of Array.from(host.children)) {
+			if (/^carbonads_\d+$/.test(child.id)) {
+				child.remove();
+			}
+		}
+	}).observe(host, { childList: true });
+	return host;
+}
+
 interface CarbonAdProps extends BoxProps {
 	layout?: 'vertical' | 'horizontal';
 	slotClassName?: string;
@@ -40,7 +54,7 @@ export const CarbonAd = ({
 		if (!shouldLoad) {
 			return;
 		}
-		carbonHost ??= document.createElement('span');
+		carbonHost ??= createCarbonHost();
 		const host = carbonHost;
 		host.hidden = false;
 		mountRef.current?.appendChild(host);
