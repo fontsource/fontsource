@@ -6,6 +6,7 @@ export {
 	type FontInspection,
 	type FontInspectionAxis,
 	inspectFont,
+	readSfntTables,
 } from '../inspection';
 
 const COLOR_TABLES = new Set([

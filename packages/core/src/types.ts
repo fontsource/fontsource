@@ -113,23 +113,26 @@ export interface FontCharacterSet {
 
 export type FontBuildCharacters = 'all' | FontCharacterSet[];
 
+interface BuildSource {
+	source: Uint8Array;
+	style: FontStyle;
+	/** Omit invalid optional metadata from the generated subset. */
+	dropTables?: ('STAT' | 'avar')[];
+}
+
 export type FontBuildTarget =
-	| {
+	| (BuildSource & {
 			type: 'static';
-			source: Uint8Array;
 			weight: number;
-			style: FontStyle;
 			/** Export one color technology from a whole, static font. */
 			tech?: FontSource['tech'];
-	  }
+	  })
 	// Axes describe the available bundle; omitted axes are pinned to source defaults.
-	| {
+	| (BuildSource & {
 			type: 'variable';
-			source: Uint8Array;
-			style: FontStyle;
 			axisKey: VariableAxisKey;
 			axes: VariableAxisConfig;
-	  };
+	  });
 
 export interface FontBuildConfig extends FontIdentity {
 	targets: FontBuildTarget[];

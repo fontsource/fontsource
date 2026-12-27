@@ -158,9 +158,10 @@ export function targetSettings(
 		// alternates. An empty override is intentional, not "keep all features".
 		features,
 		includeCharacters,
+		dropTables: target.dropTables,
 	};
 	if (target.type === 'static' && target.tech === 'color-SVG') {
-		settings.dropTables = ['COLR', 'CPAL'];
+		settings.dropTables = [...(target.dropTables ?? []), 'COLR', 'CPAL'];
 		settings.passthroughTables = ['SVG '];
 		// Keep glyf nonempty after pruning the COLR layer outlines.
 		settings.retainNotdefOutline = true;

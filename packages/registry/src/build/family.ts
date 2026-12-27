@@ -13,6 +13,7 @@ import {
 } from '@fontsource-utils/providers/policy';
 
 import type { BuildInputs } from './inputs.ts';
+import { prepareTarget } from './source-repairs.ts';
 import { historicalSubsets, replacementSubset } from './v5-imports.ts';
 
 // Splitting name ligatures, emoji sequences or math layout across faces
@@ -244,7 +245,7 @@ export function compileFamily(
 			if (!source) {
 				throw new Error(`${plan.id}: missing source ${target.source}`);
 			}
-			return { ...target, source };
+			return prepareTarget(plan.id, target.source, { ...target, source });
 		}),
 	});
 }

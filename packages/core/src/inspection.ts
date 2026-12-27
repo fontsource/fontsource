@@ -28,6 +28,7 @@ export type FontInspection = {
 };
 
 type SfntTable = {
+	recordOffset: number;
 	offset: number;
 	length: number;
 };
@@ -217,7 +218,8 @@ const readLayoutFeatures = (
 	return Array.from(featureTags).sort();
 };
 
-const readSfntTables = (buffer: Uint8Array) => {
+/** Read the directory of a single, uncompressed OpenType face. */
+export const readSfntTables = (buffer: Uint8Array) => {
 	if (buffer.byteLength < 12) {
 		throw new Error('Invalid SFNT file');
 	}
@@ -246,7 +248,11 @@ const readSfntTables = (buffer: Uint8Array) => {
 		if (tableOffset + tableLength > buffer.byteLength) {
 			throw new Error(`Invalid SFNT table range for ${tag}`);
 		}
-		records.set(tag, { offset: tableOffset, length: tableLength });
+		records.set(tag, {
+			recordOffset,
+			offset: tableOffset,
+			length: tableLength,
+		});
 	}
 	return { data, records };
 };

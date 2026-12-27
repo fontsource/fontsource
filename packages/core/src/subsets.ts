@@ -159,7 +159,7 @@ async function subsetFormats(
 	const retry = async (format: WebFontFormat) => {
 		const subset = { ...settings, includeCharacters: requested };
 		if (emptyColor) {
-			subset.dropTables = ['COLR'];
+			subset.dropTables = [...(settings.dropTables ?? []), 'COLR'];
 		}
 		// WOFF2 normalization removes padding from an otherwise empty glyf
 		// table. WOFF1 must not inherit this change when both are requested.
