@@ -2,12 +2,19 @@ import { hash } from 'node:crypto';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { decodeDesktopFont, withFontContext } from '@fontsource-utils/core';
+import {
+	decodeDesktopFont,
+	type FontAsset,
+	withFontContext,
+} from '@fontsource-utils/core';
 import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
 import {
+	fontBytes,
 	loadAxisFixture,
 	loadFontFixture,
 	loadStaticFontFixture,
+	subsetAdvance,
+	svgDocumentRecords,
 } from '@fontsource-utils/font-fixtures';
 import {
 	RegistryFamilyDetailSchema,
@@ -101,12 +108,9 @@ it.each([
 				{ filename: `${base}-svg.woff2`, format: 'woff2', tech: 'color-SVG' },
 			]);
 
-			const files = Object.fromEntries(
-				fonts.map(({ filename, content }) => [filename, content]),
-			);
 			const [primary, fallback] = await Promise.all(
 				faces[0].sources.map(({ filename }) =>
-					inspectFont(context, files[`files/${filename}`]),
+					inspectFont(context, fontBytes(fonts, filename)),
 				),
 			);
 			expect(summarizeFont(primary).colorTables).toEqual(['COLR', 'CPAL']);
@@ -175,12 +179,10 @@ it('keeps standalone SVG and its palette in one unqualified whole font', async (
 			planFamily(family, {}, 'static'),
 			new Map([[family.previewSource, source]]),
 		);
-		expect(faces[0].sources).toEqual([
-			{ filename: 'new-tallies-symbols-400-normal.woff2', format: 'woff2' },
-		]);
-		expect(
-			summarizeFont(await inspectFont(context, fonts[0].content)).colorTables,
-		).toEqual(['CPAL', 'SVG ']);
+		const filename = 'new-tallies-symbols-400-normal.woff2';
+		expect(faces[0].sources).toEqual([{ filename, format: 'woff2' }]);
+		const font = await inspectFont(context, fontBytes(fonts, filename));
+		expect(summarizeFont(font).colorTables).toEqual(['CPAL', 'SVG ']);
 	});
 });
 
@@ -211,11 +213,7 @@ it('restores missing artwork without adding stylistic sets to painted subsets', 
 				{ filename: `${base}-mono.woff2`, format: 'woff2' },
 			]);
 			for (const { filename, tech } of face.sources) {
-				const file = fonts.find(
-					(font) => font.filename === `files/${filename}`,
-				);
-				expect.assert(file);
-				const font = await inspectFont(context, file.content);
+				const font = await inspectFont(context, fontBytes(fonts, filename));
 				expect(summarizeFont(font).colorTables).toEqual(
 					tech ? ['COLR', 'CPAL'] : [],
 				);
@@ -255,29 +253,32 @@ it('subsets native SVG with its palette instead of adding an outline file', asyn
 			new Map([[family.previewSource, loadFontFixture('svg-squares.ttf')]]),
 		);
 		expect(outlinePreviews).toBeUndefined();
-		expect(fonts.map((f) => f.filename)).toEqual([
-			'files/mixed-latin-400-normal.woff2',
-			'files/mixed-latin-400-normal-svg.woff2',
+		const primary = 'mixed-latin-400-normal.woff2';
+		const svg = 'mixed-latin-400-normal-svg.woff2';
+		expect(fonts.map((f) => f.filename).sort()).toEqual([
+			`files/${svg}`,
+			`files/${primary}`,
 		]);
-		expect(faces[0].sources.map(({ tech }) => tech)).toEqual([
-			'color-COLRv1',
-			undefined, // The SVG file also has outlines for browsers without color support.
+		expect(faces[0].sources).toEqual([
+			{ filename: primary, format: 'woff2', tech: 'color-COLRv1' },
+			// The SVG file also has outlines for browsers without color support.
+			{ filename: svg, format: 'woff2' },
 		]);
-		const fallback = await inspectFont(context, fonts[1].content);
+		const content = fontBytes(fonts, svg);
+		const fallback = await inspectFont(context, content);
 		expect(summarizeFont(fallback).colorTables).toEqual(['CPAL', 'SVG ']);
 		expect([...fallback.coverage]).toEqual([65, 67]);
-		const bytes = Buffer.from(
-			await context.compressionContext.decompressToTTF(fonts[1].content),
-		);
-		const svg = bytes.readUInt32BE(bytes.indexOf('SVG ') + 8);
-		const index = svg + bytes.readUInt32BE(svg + 2);
-		expect(bytes.readUInt16BE(index)).toBe(2);
-		expect(bytes.readUInt16BE(index + 2)).toBe(2);
-		expect(bytes.readUInt16BE(index + 4)).toBe(2);
-		expect(bytes.readUInt16BE(index + 14)).toBe(4);
-		expect(bytes.readUInt16BE(index + 16)).toBe(4);
-		expect(bytes.readUInt32BE(index + 6)).toBe(bytes.readUInt32BE(index + 18));
-		expect(bytes.includes('glyph5')).toBe(false);
+		const { bytes } = await decodeDesktopFont(context, content);
+		const records = svgDocumentRecords(bytes);
+		expect(
+			records.map((record) => [record.readUInt16BE(0), record.readUInt16BE(2)]),
+		).toEqual([
+			[2, 2],
+			[4, 4],
+		]);
+		// The two glyph ranges still point to the same SVG document.
+		expect(records[0].readUInt32BE(4)).toBe(records[1].readUInt32BE(4));
+		expect(Buffer.from(bytes).includes('glyph5')).toBe(false);
 	});
 });
 
@@ -326,10 +327,12 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 		expect(hash('sha256', bytes)).toBe(file.sha256);
 	}
 
-	const cached = join(prefix, first.files[0].path);
+	const css = first.files.find(({ path }) => path === '400.css');
+	expect.assert(css);
+	const cached = join(prefix, css.path);
 	await writeFile(cached, 'stale');
 	expect(await buildArtifacts(['abel'], { inputs, out })).toEqual([first]);
-	expect(hash('sha256', await readFile(cached))).toBe(first.files[0].sha256);
+	expect(hash('sha256', await readFile(cached))).toBe(css.sha256);
 	await writeFile(sourcePath, 'changed');
 	await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
 		'source integrity mismatch',
@@ -585,12 +588,13 @@ it.each([
 		await withFontContext(async (context) => {
 			const compile = (kind: 'static' | 'variable') =>
 				compileFamily(context, planFamily(family, subsets, kind), sources);
-			const advance = async (content: Uint8Array) => {
+			const advance = async (fonts: FontAsset[], variant: string) => {
+				const content = fontBytes(
+					fonts,
+					`recursive-latin-${variant}-normal.woff2`,
+				);
 				const { bytes } = await decodeDesktopFont(context, content);
-				const font = Buffer.from(bytes);
-				const hmtx = font.readUInt32BE(font.indexOf('hmtx') + 8);
-				// The only character, r, follows .notdef.
-				return font.readUInt16BE(hmtx + 4);
+				return subsetAdvance(bytes);
 			};
 			const fixed = await compile('static');
 			const variable = await compile('variable');
@@ -601,10 +605,11 @@ it.each([
 				fixed,
 			);
 			expect(manifest.metadata.distribution).not.toHaveProperty('axisDefaults');
-			expect(await advance(fixed.fonts[0].content)).toBe(525);
-			expect(await advance(variable.fonts[0].content)).toBe(525);
-			expect(await advance(variable.fonts[1].content)).toBe(450);
-			expect(variable.faces[1].axes).toContainEqual({
+			expect(await advance(fixed.fonts, '400')).toBe(525);
+			expect(await advance(variable.fonts, 'wght')).toBe(525);
+			expect(await advance(variable.fonts, tag)).toBe(450);
+			const face = variable.faces.find((face) => face.axisKey === tag);
+			expect(face?.axes).toContainEqual({
 				tag,
 				min,
 				default: min,

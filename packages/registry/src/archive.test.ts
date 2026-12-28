@@ -1,3 +1,4 @@
+import { hash } from 'node:crypto';
 import { cp, mkdtempDisposable, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,7 +31,7 @@ import { loadBuildSnapshot } from './build/inputs.ts';
 import { createArchivePlan } from './catalog/plan.ts';
 import { registryData } from './data.ts';
 import * as r2 from './fixtures/archive-storage.ts';
-import { canonicalJson, readJson, sha256, writeJson } from './shared.ts';
+import { readJson, writeJson } from './shared.ts';
 
 vi.mock('./r2.ts', () => import('./fixtures/archive-storage.ts'));
 
@@ -523,13 +524,21 @@ describe('registry source archive', () => {
 			include: [{ shard: 1, fonts: ['abel', 'noto-sans-jp'] }],
 		});
 		expect(changed.previewSources).toHaveLength(1);
-		const metropolis = {
+		const { views } = archiveManifestSchema.parse(
+			JSON.parse((await changed.manifest.read()).toString()),
+		);
+		const view = views.find(({ path }) => path === 'families/metropolis.json');
+		expect.assert(view);
+		const object = changed.objects.find(
+			({ key }) => key === `views/sha256/${view.sha256}`,
+		);
+		expect.assert(object?.read);
+		const bytes = await object.read();
+		expect(hash('sha256', bytes)).toBe(view.sha256);
+		expect(JSON.parse(Buffer.from(bytes).toString())).toEqual({
 			...familyView('metropolis'),
 			content: { 'en-US': { description: 'New catalog copy.' } },
-		};
-		expect(changed.objects.map(({ key }) => key)).toContain(
-			`views/sha256/${sha256(canonicalJson(metropolis))}`,
-		);
+		});
 		const updated = PreparedCatalogSchema.parse(
 			JSON.parse((await changed.index.read()).toString()),
 		);

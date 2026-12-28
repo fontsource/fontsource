@@ -159,7 +159,7 @@ describe('getRegistrySourcePreviewCSS', () => {
 		);
 	});
 
-	it('uses all-axis outlines and ordinary subsets together when COLRv1 cannot paint', () => {
+	it('uses all-axis outlines and ordinary subsets together when COLRv1 cannot paint', async () => {
 		const colorFace = (axisKey: 'MORF' | 'full') => ({
 			axisKey,
 			style: 'normal' as const,
@@ -208,13 +208,9 @@ describe('getRegistrySourcePreviewCSS', () => {
 		const [source] = preview.sources;
 		expect.assert(source);
 		expect(source.previewUrl).toBeUndefined();
-		const css = getRegistrySourcePreviewCSS(source);
-		expect(css).toContain('https://api.fontsource.org/preview.woff2');
-		expect(css).toContain('@supports not font-tech(color-COLRv1)');
-		expect(css).toContain('https://example.com/build/files/full-mono.woff2');
-		expect(css).toContain('unicode-range: U+20, U+41;');
-		expect(css).toContain('https://example.com/build/files/plain.woff2');
-		expect(css).not.toContain('MORF-mono');
+		await expect(getRegistrySourcePreviewCSS(source)).toMatchFileSnapshot(
+			'./__snapshots__/color-preview-fallback.css.snap',
+		);
 	});
 
 	it('preserves a variable source weight range', () => {
