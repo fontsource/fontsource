@@ -159,6 +159,7 @@ export async function compileFont(
 				tech,
 				alternative,
 				unsupported,
+				previewOutlines,
 				subset: subsetName,
 				sliceIndex,
 				unicodeRange,
@@ -167,7 +168,7 @@ export async function compileFont(
 				if (unsupported) {
 					unsupportedColor.add(subsetName);
 				}
-				if (alternative === 'mono' && source.color?.previewOutlines) {
+				if (previewOutlines) {
 					outlineTargets.add(targetIndex);
 				}
 				// Fixed outlines have no coordinates to select: the distribution names

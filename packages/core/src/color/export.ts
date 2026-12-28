@@ -9,8 +9,14 @@ import type { FontRef } from '@glypht/core';
 
 import type { FontContext } from '../context';
 import type { TargetSettings } from '../targets';
-import { inspectSubsetTables, subsetSvg } from './inspect';
-import type { ColorFallback } from './policy';
+import { inspectSubsetTables } from './inspect';
+import {
+	type Alternative,
+	alternativeSource,
+	type Primary,
+	type SourceHints,
+} from './policy';
+import { subsetSvg } from './svg';
 
 type Compression = FontContext['compressionContext'];
 export const compressionLevels = { woff2Compression: 11, woffCompression: 15 };
@@ -22,11 +28,33 @@ export interface Subset {
 	exported: ExportedFont;
 	tables: ReturnType<typeof inspectSubsetTables>;
 	settings: TargetSettings;
-	fallback?: {
-		alternative: 'svg' | 'mono';
-		tech?: 'color-SVG';
-		data: ExportedFont['data'];
-	};
+	fallback?: SourceHints & { data: ExportedFont['data'] };
+}
+
+function alternativeTables(alternative: Alternative) {
+	const outlines = { dropTables: ['COLR', 'CPAL'] };
+	const svg = { passthroughTables: ['SVG ', 'CPAL'], dropTables: ['COLR'] };
+	switch (alternative.kind) {
+		case 'mono':
+			return outlines;
+		case 'subset-svg':
+			return svg;
+		case 'whole-svg':
+			return {
+				...(alternative.keepPalette
+					? svg
+					: { ...outlines, passthroughTables: ['SVG '] }),
+				// Keep glyf nonempty after pruning the COLR layer outlines.
+				retainNotdefOutline: true,
+			};
+	}
+}
+
+export function primarySettings(settings: TargetSettings, primary?: Primary) {
+	if (primary === 'original') {
+		return { fonts: settings.fonts, enableSubsetting: false as const };
+	}
+	return primary ? { ...settings, ...alternativeTables(primary) } : settings;
 }
 
 async function restoreArtwork(
@@ -78,23 +106,25 @@ export async function exportColor(
 	subsets: Subset[],
 	font: FontRef,
 	formats: ExportFontsSettings['formats'],
-	{ tech: required, tables, svg }: ColorFallback,
+	alternative: Alternative,
 ) {
-	const split = required === 'color-SVG';
-	if (!split) {
+	if (alternative.kind !== 'whole-svg') {
 		await restoreArtwork(compression, subsets, font, formats);
 	}
-	const painted = split
-		? subsets
-		: subsets.filter(({ tables }) => tables.canUseOutlines);
+	const painted = subsets.flatMap((subset) => {
+		const source = alternativeSource(alternative, subset.tables);
+		return source ? [{ subset, source }] : [];
+	});
 	if (!painted.length) {
 		return;
 	}
 
+	const tables = alternativeTables(alternative);
+	const svg = alternative.kind === 'subset-svg' ? alternative.svg : undefined;
 	// Replay the requested selection: bidi mirroring can add characters.
 	const alternatives = await exportFonts(
 		compression,
-		painted.map(({ settings, requested }) => ({
+		painted.map(({ subset: { settings, requested } }) => ({
 			...settings,
 			...tables,
 			includeCharacters: requested,
@@ -102,7 +132,7 @@ export async function exportColor(
 		{ formats: svg ? { ttf: true } : formats, ...compressionLevels },
 	);
 	await Promise.all(
-		painted.map(async (subset, index) => {
+		painted.map(async ({ subset, source }, index) => {
 			const output = alternatives[index];
 			if (
 				!output ||
@@ -113,8 +143,8 @@ export async function exportColor(
 				throw new Error(`Invalid fallback coverage for ${subset.subset}`);
 			}
 			const bytes = svg ? subsetSvg(svg, output.font.data) : output.font.data;
-			const { emptyOutlines, tech } = inspectSubsetTables(bytes);
-			if (emptyOutlines || ((svg || split) && tech !== 'color-SVG')) {
+			const { emptyOutlines, svgOnly } = inspectSubsetTables(bytes);
+			if (emptyOutlines || (alternative.kind !== 'mono' && !svgOnly)) {
 				throw new Error(`Invalid fallback for ${subset.subset}`);
 			}
 			const { data } = output;
@@ -130,12 +160,7 @@ export async function exportColor(
 					level: compressionLevels.woffCompression,
 				});
 			}
-			subset.fallback = {
-				alternative: svg || split ? 'svg' : 'mono',
-				// Only outline-less fonts require SVG support to be readable.
-				tech: required,
-				data,
-			};
+			subset.fallback = { ...source, data };
 		}),
 	);
 }

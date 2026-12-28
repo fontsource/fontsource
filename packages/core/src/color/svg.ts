@@ -1,6 +1,17 @@
-import { type SfntTable, type Tables, tableRange } from '../inspection';
+import {
+	readSfntTables,
+	type SfntTable,
+	type Tables,
+	tableRange,
+} from '../inspection';
+import { outlineReader } from '../inspection/glyf';
 
-export interface SvgDocument {
+export interface NativeSvg {
+	buffer: Uint8Array;
+	documents: SvgDocument[];
+}
+
+interface SvgDocument {
 	first: number;
 	last: number;
 	start: number;
@@ -65,20 +76,23 @@ export function needsPalette(buffer: Uint8Array, documents: SvgDocument[]) {
 	});
 }
 
-// Keep glyph IDs and document bytes intact. Removing a glyph inside a
-// shared document splits its index range, not its XML or references.
-export function writeSvgSubset(
-	original: Uint8Array,
-	documents: SvgDocument[],
+// Glypht retains glyph IDs for passthrough tables. Restrict the index to
+// retained outlines without rewriting shared XML, references or gzip data.
+export function subsetSvg(
+	{ buffer, documents }: NativeSvg,
 	subset: Uint8Array,
-	records: Map<string, SfntTable>,
-	keep: (id: number) => boolean,
 ) {
+	const tables = readSfntTables(subset);
+	const { data, records } = tables;
 	const svg = records.get('SVG ');
 	const head = records.get('head');
-	if (!svg || !head) {
-		throw new Error('Invalid SVG subset');
+	const maxp = records.get('maxp');
+	const outline = outlineReader(tables);
+	if (!svg || !head || !maxp || !outline || !records.has('CPAL')) {
+		throw new Error('Missing SVG subset tables');
 	}
+	const glyphs = data.getUint16(tableRange(maxp, 4, 2, 'maxp'));
+	const keep = (id: number) => id < glyphs && outline(id) === 'ink';
 	const retained = new Map<number, { offset: number; bytes: Uint8Array }>();
 	const ranges: SvgDocument[] = [];
 	let size = 0;
@@ -95,7 +109,7 @@ export function writeSvgSubset(
 			if (!document) {
 				document = {
 					offset: size,
-					bytes: original.subarray(start, start + length),
+					bytes: buffer.subarray(start, start + length),
 				};
 				retained.set(start, document);
 				size += length;
