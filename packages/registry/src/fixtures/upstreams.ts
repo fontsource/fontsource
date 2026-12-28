@@ -59,6 +59,7 @@ sample_text {
 		'ofl/recursive/METADATA.pb',
 		`name: "Recursive Sans"
 designer: "Arrow Type"
+minisite_url: "https://example.org/recursive"
 source {
   repository_url: "https://github.com/arrowtype/recursive"
   commit: "abc123"

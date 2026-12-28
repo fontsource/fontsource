@@ -43,7 +43,7 @@ NAM supplies named repertoires and CJK slice strategies. For mixed text/emoji fa
 
 Sync generates `data/families/<provider>/<id>/distribution.json` from current source files, including weights, styles and axis bundles. Google’s current subset declarations and available definitions determine its named imports and slicing. A still-available default subset keeps its priority. Custom families may specify a character selection; otherwise they use the full font.
 
-For community fonts, set `project.homepage` in the family’s `font-files` source metadata. For Google Fonts and Google Icons, record a reviewed HTTPS `homepage` in [family overrides](./data/family-overrides.json). Check that the destination describes the family: Google’s `minisite_url` and repository website links can point to unrelated or retired pages. Sync adds the link to the existing project without changing its repository or revision.
+For community fonts, set `project.homepage` in the family’s `font-files` source metadata. For Google Fonts, sync uses the HTTPS `minisite_url` from `METADATA.pb` when the family has a project repository. It skips malformed URLs, embedded credentials and the repository itself. Sync doesn’t visit external sites. A reviewed `homepage` in [family overrides](./data/family-overrides.json) takes precedence and can also supply a website for Google Icons.
 
 A full sync gives Google Fonts priority over community submissions with the same family ID. When Google withdraws a family, Fontsource keeps the last accepted record, including the pinned source revision, distribution and license. A valid community submission can take over that record. Community-only syncs never displace Google families. Google Icons are managed separately.
 

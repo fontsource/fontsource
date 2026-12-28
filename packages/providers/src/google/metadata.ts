@@ -50,7 +50,7 @@ export interface GoogleFamily {
 	stroke?: string;
 	classifications: string[];
 	displayName?: string;
-	project?: { repository: string; revision?: string };
+	project?: Family['project'];
 	languages: string[];
 	primaryLanguage?: string;
 	primaryScript?: string;
@@ -74,6 +74,7 @@ interface GoogleFamilyProto {
 	stroke?: string;
 	classifications: string[];
 	display_name?: string;
+	minisite_url?: string;
 	source?: { repository_url?: string; commit?: string };
 	languages: string[];
 	primary_language?: string;
@@ -130,9 +131,10 @@ const normalizeSampleText = (
 };
 
 const normalizeProject = (
-	repository: string | undefined,
-	revision: string | undefined,
+	family: GoogleFamilyProto,
 ): GoogleFamily['project'] => {
+	const repository = family.source?.repository_url;
+	const revision = family.source?.commit?.trim();
 	if (!repository) {
 		return undefined;
 	}
@@ -140,10 +142,22 @@ const normalizeProject = (
 	if (url.protocol !== 'https:') {
 		throw new Error(`Unsupported project URL ${repository}`);
 	}
-	return {
-		repository: url.toString().replace(/\/$/, ''),
-		...(revision?.trim() ? { revision: revision.trim() } : {}),
+	const project: NonNullable<Family['project']> = {
+		repository: url.href.replace(/\/$/, ''),
+		...(revision ? { revision } : {}),
 	};
+	const minisite = family.minisite_url?.trim();
+	if (!minisite || !/^https:\/\/[^/\\\s]/i.test(minisite)) {
+		return project;
+	}
+	const site = URL.parse(minisite);
+	if (site && !site.username && !site.password) {
+		const destination = (site.origin + site.pathname).replace(/\/$/, '');
+		if (destination !== project.repository) {
+			project.homepage = site.href;
+		}
+	}
+	return project;
 };
 
 export const parseGoogleFamily = (source: string): GoogleFamily => {
@@ -170,9 +184,7 @@ export const parseGoogleFamily = (source: string): GoogleFamily => {
 		throw new Error('Google family has no declared fonts');
 	}
 
-	const project = family.source
-		? normalizeProject(family.source.repository_url, family.source.commit)
-		: undefined;
+	const project = normalizeProject(family);
 
 	return {
 		name: family.name,
