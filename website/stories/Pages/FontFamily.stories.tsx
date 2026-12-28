@@ -32,14 +32,22 @@ export const Preview: Story = {
 		</PreviewProvider>
 	),
 };
-export const About: Story = {
-	render: () => (
+export const About: StoryObj<{ showWebsite: boolean }> = {
+	args: { showWebsite: true },
+	render: ({ showWebsite }) => (
 		<>
 			<VisuallyHidden component="h1">
 				About {family.metadata.family}
 			</VisuallyHidden>
 			<FamilyAbout
 				{...family}
+				registry={{
+					...family.registry,
+					project: {
+						repository: family.metadata.source,
+						homepage: showWebsite ? 'https://www.ibm.com/plex/' : undefined,
+					},
+				}}
 				axisRegistry={{}}
 				scriptLabels={{ Latn: 'Latin' }}
 				taxonomy={{

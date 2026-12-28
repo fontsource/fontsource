@@ -247,6 +247,9 @@ export const FamilyAbout = ({
 		new Set(sources.map((source) => source.format.toUpperCase())),
 	);
 	const repository = registry.project?.repository ?? metadata.source;
+	const homepage = registry.project?.homepage
+		? new URL(registry.project.homepage)
+		: undefined;
 	const provenanceRepository =
 		registry.provenance.type === 'github'
 			? registry.provenance.repository
@@ -314,6 +317,16 @@ export const FamilyAbout = ({
 						<div>
 							<dt>Designer</dt>
 							<dd>{registry.designer}</dd>
+						</div>
+					)}
+					{homepage && (
+						<div>
+							<dt>Website</dt>
+							<dd>
+								<a href={homepage.href} target="_blank" rel="noreferrer">
+									{homepage.hostname} <span aria-hidden="true">↗</span>
+								</a>
+							</dd>
 						</div>
 					)}
 					<div>

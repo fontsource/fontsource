@@ -20,6 +20,8 @@ curl -fsS "$base/taxonomy?revision=$revision"
 
 Use the [family list](/docs/api/reference/listRegistryFamilies) for discovery and [taxonomy](/docs/api/reference/getRegistryTaxonomy) for classification and tag labels. [Family details](/docs/api/reference/getRegistryFamily) include licensing, provenance and source files. For symbol families, follow `symbols.catalogUrl` when present.
 
+When present, `project.homepage` links to the family's website or specimen. Use `project.repository` for the upstream source code instead.
+
 Use languages for linguistic coverage, subsets for Unicode ranges and axes for variable font definitions. These describe the registry, not the files in a specific package.
 
 ## Source Files
