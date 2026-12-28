@@ -92,6 +92,17 @@
 	}
 }
 
+.externalLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+
+	svg {
+		flex-shrink: 0;
+	}
+}
+
 .facts {
 	min-width: 0;
 	margin: 0;
@@ -595,6 +606,7 @@
 
 	.sourceFileDetails {
 		min-width: 0;
+		max-width: 100%;
 	}
 
 	.sourceFileDetails > strong,
@@ -603,8 +615,11 @@
 	}
 
 	.sourceFileDetails > strong {
-		overflow: hidden;
 		font-size: 13px;
+	}
+
+	.sourceFileDetails a span {
+		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
 	}
