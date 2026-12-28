@@ -1,0 +1,1 @@
+Geist Serif KR pairs the original Latin letters of Geist Serif with Hangul drawn from Hahmlet and Noto Serif KR. Thicker verticals and finer horizontal strokes bring the contrast of the two scripts closer together.

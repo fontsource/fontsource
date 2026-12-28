@@ -1,0 +1,39 @@
+{
+	"characters": "all",
+	"static": [
+		{
+			"style": "italic",
+			"weight": 100
+		},
+		{
+			"style": "normal",
+			"weight": 100
+		},
+		{
+			"style": "italic",
+			"weight": 200
+		},
+		{
+			"style": "normal",
+			"weight": 200
+		},
+		{
+			"style": "italic",
+			"weight": 300
+		},
+		{
+			"style": "normal",
+			"weight": 300
+		}
+	],
+	"variable": [
+		{
+			"axisKey": "wght",
+			"style": "italic"
+		},
+		{
+			"axisKey": "wght",
+			"style": "normal"
+		}
+	]
+}

@@ -1,0 +1,1 @@
+Bantul Sans takes its name and a detail of its lettering from the south coast of Yogyakarta. The legs of R and K and the tail of Q dip and level out like the sand dunes at Parangtritis, a gesture repeated in the lowercase l and t.

@@ -1,0 +1,1 @@
+GPF Goldstein Schweizer VF brings the plain shapes of a Swiss grotesque to English, Hebrew and Yiddish. The Hebrew and Latin letters were drawn together so neither script looks heavier in a mixed line.

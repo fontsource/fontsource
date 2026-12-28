@@ -1,0 +1,1 @@
+Sero Serif narrows the curves of Gowun Batang to sit alongside the tall Latin letters of Instrument Serif. Thin horizontal strokes contrast with heavier verticals in mixed Korean and English headlines.

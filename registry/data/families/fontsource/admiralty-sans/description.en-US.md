@@ -1,0 +1,1 @@
+Admiralty Sans is a humanist face for controls and user messages in a conversational interface. Its letters share their widths and kerning with Admiralty Serif so a reply can change voice without changing line breaks.

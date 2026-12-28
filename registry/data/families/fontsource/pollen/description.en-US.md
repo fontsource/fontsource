@@ -1,0 +1,1 @@
+Nidheesh Vakharia’s Pollen lets the corners move from sharp to soft without changing the stroke weight. The treatment extends across Latin, Greek and Cyrillic, including Vietnamese and polytonic Greek.

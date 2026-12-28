@@ -1,0 +1,1 @@
+Admiralty Serif Fullrange combines the low contrast of the text serif with adjustable width and corner rounding. The default setting revisits the earlier Regular design, including new drawings of æ and the Turkish lira sign.

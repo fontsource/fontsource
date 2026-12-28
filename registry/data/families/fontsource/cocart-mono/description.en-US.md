@@ -1,0 +1,1 @@
+CoCart Mono uses the same fixed spacing for cart totals and command lines. An optional stylistic set replaces visible characters with dots for displaying sensitive values without changing the underlying text.

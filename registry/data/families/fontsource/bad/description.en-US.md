@@ -1,0 +1,1 @@
+Michael Wallner’s Bad interprets the geometry of Metropolis across a wide range of proportions. The same letters can run from half to one and a half times the default width, with optical size controlled separately.

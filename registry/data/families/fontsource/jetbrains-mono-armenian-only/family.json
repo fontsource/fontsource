@@ -1,0 +1,100 @@
+{
+	"classifications": [
+		"monospace"
+	],
+	"designer": "Philipp Nurullin, Konstantin Bulenkov; Armenian: Daniil Hayrapetyan",
+	"family": "JetBrains Mono Armenian Only",
+	"languages": [
+		"hy_Armn",
+		"hyw_Armn"
+	],
+	"license": {
+		"attribution": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) Copyright 2026 Daniil Hayrapetyan (https://github.com/oldnaari/JetBrains-Mono-Armenian)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/oldnaari/JetBrains-Mono-Armenian/4d61c472f999f1b799c2c46c544cb16740d598d4/OFL.txt"
+	},
+	"primaryScript": "Armn",
+	"project": {
+		"repository": "https://github.com/oldnaari/JetBrains-Mono-Armenian",
+		"revision": "4d61c472f999f1b799c2c46c544cb16740d598d4"
+	},
+	"provenance": {
+		"directory": "sources/jetbrains-mono-armenian-only",
+		"repository": "fontsource/font-files",
+		"revision": "6dd967345acbf529f4e7f01ff5609d254235eac7",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-28",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [
+					{
+						"default": 400,
+						"max": 800,
+						"min": 100,
+						"tag": "wght"
+					}
+				],
+				"codepoints": 83,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"aalt",
+						"calt"
+					]
+				},
+				"fontVersion": "Version 2.305; Armenian 0.3",
+				"glyphs": 102,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0531-0556, U+055A-055E, U+0561-0587, U+0589",
+				"weight": {
+					"default": 400,
+					"max": 800,
+					"min": 100
+				}
+			},
+			"path": "sources/jetbrains-mono-armenian-only/files/JetBrainsMonoArmenianOnly-Italic[wght].ttf",
+			"sha256": "eff6958c0e8a01753193aaa557c7f2f007675a1999f25bdc9c60f880ea3d325d",
+			"size": 25364
+		},
+		{
+			"inspection": {
+				"axes": [
+					{
+						"default": 400,
+						"max": 800,
+						"min": 100,
+						"tag": "wght"
+					}
+				],
+				"codepoints": 83,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"aalt",
+						"calt"
+					]
+				},
+				"fontVersion": "Version 2.305; Armenian 0.3",
+				"glyphs": 102,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0531-0556, U+055A-055E, U+0561-0587, U+0589",
+				"weight": {
+					"default": 400,
+					"max": 800,
+					"min": 100
+				}
+			},
+			"path": "sources/jetbrains-mono-armenian-only/files/JetBrainsMonoArmenianOnly[wght].ttf",
+			"sha256": "18bc5ea73579b6358edaa7057ec0b4c72bbd415b43a1b535d0e0bf20469abffc",
+			"size": 24176
+		}
+	],
+	"status": "active",
+	"tags": []
+}

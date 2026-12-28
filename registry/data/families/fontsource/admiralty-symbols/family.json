@@ -1,0 +1,63 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Lei Yutian",
+	"family": "Admiralty Symbols",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright 2026 The Admiralty Project Authors (https://github.com/cosmoluei/admiralty-fonts)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/cosmoluei/admiralty-fonts/38b351a626c98d7b89c457b835d6005f3e6e8693/OFL.txt"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/cosmoluei/admiralty-fonts",
+		"revision": "38b351a626c98d7b89c457b835d6005f3e6e8693"
+	},
+	"provenance": {
+		"directory": "sources/admiralty-symbols",
+		"repository": "fontsource/font-files",
+		"revision": "eca76e8b0c078fe74427af8558964f7988f0e222",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-28",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [
+					{
+						"default": 400,
+						"max": 700,
+						"min": 400,
+						"tag": "wght"
+					}
+				],
+				"codepoints": 312,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"rtlm",
+						"rvrn"
+					]
+				},
+				"fontVersion": "Version 0.601",
+				"glyphs": 390,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+E000-E136",
+				"weight": {
+					"default": 400,
+					"max": 700,
+					"min": 400
+				}
+			},
+			"path": "sources/admiralty-symbols/files/AdmiraltySymbols[wght].ttf",
+			"sha256": "e8950a6f588756ebcc44f7c873d6ad34df4d59314a692167f74f88781dce0ecf",
+			"size": 365300
+		}
+	],
+	"status": "active",
+	"tags": []
+}
