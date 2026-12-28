@@ -87,6 +87,8 @@ export async function compileFont(
 	options: Pick<BuildOptions, 'onProgress'> = {},
 ): Promise<
 	Omit<FontBuildResult, 'css'> & {
+		/** Target indexes with prepared outlines and no equivalent original SVG. */
+		outlineTargets?: number[];
 		/** Subsets for which no compatible color or outline alternative was found. */
 		unsupportedColor?: string[];
 	}
@@ -124,6 +126,7 @@ export async function compileFont(
 	// Export fonts for each axis combination and build corresponding CSS faces.
 	const fontAssets = new Map<string, FontAsset>();
 	const faceMap = new Map<string, FontFace>();
+	const outlineTargets = new Set<number>();
 	const unsupportedColor = new Set<string>();
 
 	try {
@@ -163,6 +166,9 @@ export async function compileFont(
 			} of subsets) {
 				if (unsupported) {
 					unsupportedColor.add(subsetName);
+				}
+				if (alternative === 'mono' && source.color?.previewOutlines) {
+					outlineTargets.add(targetIndex);
 				}
 				// Fixed outlines have no coordinates to select: the distribution names
 				// the CSS face, even when OS/2 uses a different weight or style.
@@ -259,6 +265,7 @@ export async function compileFont(
 		fonts: [...fontAssets.values()],
 		faces,
 		entrypoints,
+		...(outlineTargets.size && { outlineTargets: [...outlineTargets] }),
 		...(unsupportedColor.size && { unsupportedColor: [...unsupportedColor] }),
 	};
 }

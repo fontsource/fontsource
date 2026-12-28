@@ -217,6 +217,7 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 			prepared.output.metadata,
 			prepared.output.manifest.faces,
 			prepared.href,
+			prepared.output.outlinePreviews,
 		),
 		previewStylesheet: prepared.href,
 	};

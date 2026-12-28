@@ -1894,6 +1894,7 @@ export type GetPreparedArtifactResponses = {
                 omitExtra?: Array<'static' | 'variable'>;
             };
         };
+        outlinePreviews?: Array<string>;
         manifest: {
             schemaVersion: 1;
             family: string;

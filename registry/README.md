@@ -164,7 +164,7 @@ Web packages use the pinned subsetter’s shaping defaults and retain lining, ol
 
 Use the CSS entrypoints for color fonts. Browsers select the COLRv1 file or one alternative. When the author's outlines cover the painted glyphs, we offer those outlines without requiring color support. For static instances at the source's default coordinates, we also keep the original SVG artwork and palette when coverage is complete. Shared SVG documents stay intact, but only retained glyphs reference them. Variable faces use outlines because SVG paths cannot interpolate.
 
-Standalone static SVG fonts keep their original glyph order when a single selection covers the whole font. Color artwork never changes the requested subsets or imports. Whole static COLRv1 fonts without usable outlines can offer a separate SVG source when its coverage is complete. If neither alternative is safe, the build reports the affected subsets and keeps the original distribution.
+Whole source previews keep their SVG artwork when it covers the painted glyphs. Standalone static SVG fonts keep their original glyph order when a single selection covers the whole font. Color artwork never changes the requested subsets or imports. Whole static COLRv1 fonts without usable outlines can offer a separate SVG source when its coverage is complete. If neither alternative is safe, the build reports the affected subsets and keeps the original distribution.
 
 When normal subsetting removes all COLR artwork, the builder retries with the source's stylistic sets and keeps them only if they restore artwork. This retains alternate designs without enabling them by default. These decisions use the font tables, not family names or source-specific repairs.
 

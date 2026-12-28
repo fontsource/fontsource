@@ -167,7 +167,7 @@ export async function buildArtifacts(
 					} else if (local) {
 						await writeLocal(options.out, output);
 					}
-					stats[compiled ? 'compiled' : 'reused']++;
+					stats[compiled !== undefined ? 'compiled' : 'reused']++;
 					completed.push(output.manifest);
 				}
 				pointers[id] = artifact;

@@ -195,11 +195,12 @@ it('restores missing artwork without adding stylistic sets to painted subsets', 
 		'static',
 	);
 	await withFontContext(async (context) => {
-		const { faces, fonts } = await compileFamily(
+		const { faces, fonts, outlinePreviews } = await compileFamily(
 			context,
 			plan,
 			new Map([[family.previewSource, source]]),
 		);
+		expect(outlinePreviews).toEqual([family.previewSource]);
 		expect(faces).toHaveLength(2);
 		for (const face of faces) {
 			const base = `painted-${face.subset}-400-normal`;
@@ -246,11 +247,12 @@ it('subsets native SVG with its palette instead of adding an outline file', asyn
 		'static',
 	);
 	await withFontContext(async (context) => {
-		const { fonts, faces } = await compileFamily(
+		const { fonts, faces, outlinePreviews } = await compileFamily(
 			context,
 			plan,
 			new Map([[family.previewSource, loadFontFixture('svg-squares.ttf')]]),
 		);
+		expect(outlinePreviews).toBeUndefined();
 		expect(fonts.map((f) => f.filename)).toEqual([
 			'files/mixed-latin-400-normal.woff2',
 			'files/mixed-latin-400-normal-svg.woff2',

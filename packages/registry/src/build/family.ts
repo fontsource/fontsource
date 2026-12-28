@@ -223,12 +223,12 @@ export function planFamily(
 	};
 }
 
-export function compileFamily(
+export async function compileFamily(
 	context: FontContext,
 	plan: ReturnType<typeof planFamily>,
 	sources: BuildInputs['sources'],
 ) {
-	return compileFont(context, {
+	const { outlineTargets, ...result } = await compileFont(context, {
 		...plan,
 		characters: plan.characters.map(({ unicodeRange, ...selection }) => ({
 			...selection,
@@ -242,6 +242,11 @@ export function compileFamily(
 			return { ...target, source };
 		}),
 	});
+	const outlinePreviews = outlineTargets?.map((i) => plan.targets[i].source);
+	return {
+		...result,
+		...(outlinePreviews && { outlinePreviews: [...new Set(outlinePreviews)] }),
+	};
 }
 
 export { withLegacyImports } from './v5-imports.ts';

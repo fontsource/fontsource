@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { matchesPackageScope, PackageOutputSchema } from './package-output.ts';
 import { RegistryIdParamSchema } from './registry.ts';
-import { RegistryFamilyDetailSchema } from './views.ts';
+import { RegistryFamilyDetailSchema, Sha256Schema } from './views.ts';
 
 export const packageViewKey = (hash: string) => `package-views/${hash}.json`;
 export const PreparedArtifactIdSchema = z.string().regex(/^[0-9a-f]{64}$/);
@@ -23,6 +23,8 @@ export const PreparedArtifactSchema = z
 		artifact: PreparedArtifactIdSchema,
 		profile: z.string().min(1),
 		metadata: RegistryFamilyDetailSchema,
+		// Whole originals without equivalent SVG artwork can use prepared outlines.
+		outlinePreviews: z.array(Sha256Schema).optional(),
 		manifest: PackageOutputSchema,
 		files: z
 			.array(
@@ -41,6 +43,7 @@ export const PreparedArtifactSchema = z
 			value.metadata.sources.map((source) => source.sha256),
 		);
 		if (
+			value.outlinePreviews?.some((source) => !sources.has(source)) ||
 			value.metadata.id !== value.id ||
 			!value.metadata.distribution[value.kind] ||
 			value.metadata.distribution[value.kind]?.some(

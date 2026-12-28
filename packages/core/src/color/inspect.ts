@@ -212,7 +212,7 @@ export function inspectColorSource(buffer: Uint8Array) {
 	const svg = records.get('SVG ');
 	if (!svg) {
 		// Only emitted COLRv1 subsets need an outline check.
-		return colr ? { split: false } : undefined;
+		return colr ? { previewOutlines: true } : undefined;
 	}
 	if (!colr) {
 		return { svgOnly: true };
@@ -223,7 +223,7 @@ export function inspectColorSource(buffer: Uint8Array) {
 	} catch {
 		// Optional artwork can be unusable even when COLR and the outlines
 		// are valid. SVG that we actually emit is always checked below.
-		return { split: false };
+		return { previewOutlines: true };
 	}
 	const covered = new Uint8Array(65536);
 	for (const { first, last } of documents) {
@@ -238,7 +238,7 @@ export function inspectColorSource(buffer: Uint8Array) {
 			return { split: true, keepPalette: needsPalette(buffer, documents) };
 		}
 	}
-	return { split: false };
+	return { previewOutlines: bases && !bases.covered };
 }
 
 export function inspectSubsetTables(buffer: Uint8Array) {
