@@ -17,7 +17,7 @@ export const meta: MetaFunction = () => [
 	...ogMeta({
 		title: 'Fontsource Digest',
 		description:
-			'A typography newsletter for designers and developers. Get a roundup of open-source fonts, tools, news, and articles every two weeks.',
+			'A typography newsletter for designers and developers. Get a roundup of open-source fonts, tools, news, and articles every other Thursday.',
 	}),
 	{ name: 'robots', content: 'noindex' },
 ];
