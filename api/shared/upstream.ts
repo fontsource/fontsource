@@ -8,6 +8,8 @@ interface JsDelivrFlatResponse {
 	files?: Array<{ name: string }>;
 }
 
+export class PackageIdentityError extends Error {}
+
 export class UpstreamNotFoundError extends Error {
 	constructor(url: string) {
 		super(`Upstream resource not found: ${url}`);
@@ -53,6 +55,7 @@ const fetchWithCache = async (
 
 		throw new HTTPException(502, {
 			message: `Bad Gateway. Failed to fetch ${url}: ${response.status}`,
+			cause: response.status,
 		});
 	}
 
@@ -263,8 +266,12 @@ export const fetchPackageDescriptor = async (
 		fontsource?: unknown;
 		exports?: Record<string, unknown>;
 	};
-	if (descriptor.name !== name || descriptor.version !== version) {
-		throw new Error('Package identity mismatch');
+	if (
+		!descriptor ||
+		descriptor.name !== name ||
+		descriptor.version !== version
+	) {
+		throw new PackageIdentityError('Package identity mismatch');
 	}
 	return descriptor;
 };

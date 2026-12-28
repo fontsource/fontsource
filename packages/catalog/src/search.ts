@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
-import { listStats } from '@fontsource-utils/api';
+import { ApiError, listStats } from '@fontsource-utils/api';
 import {
 	buildVariableIndex,
 	FONT_CATEGORIES,
@@ -40,8 +40,14 @@ import {
 	writeJson,
 } from '@fontsource-utils/registry/data';
 import { packageView } from '@fontsource-utils/registry/prepared-output';
-import { readPublishedOutput } from '@fontsource-utils/registry/published';
-import { fetchRegistryInput } from '@fontsource-utils/registry-client';
+import {
+	readPublishedOutput,
+	verifyPublishedOutput,
+} from '@fontsource-utils/registry/published';
+import {
+	fetchRegistryInput,
+	isTransientRegistryError,
+} from '@fontsource-utils/registry-client';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { algoliasearch } from 'algoliasearch';
 import fastq from 'fastq';
@@ -286,8 +292,12 @@ function publishedFields(
 
 // Exact output responses (including cached ones) deliberately omit the
 // original license URL and source version. Follow the same immutable npm pin.
-async function publishedOrigin(output: Output) {
-	const { id, kind, version, metadata, manifest } = output;
+async function pinnedPackage(
+	id: string,
+	kind: Output['kind'],
+	version: string,
+	expected?: Output,
+) {
 	const name = `@fontsource${kind === 'variable' ? '-variable' : ''}/${id}`;
 	const response = await fetchRegistryInput(
 		new URL(`https://registry.npmjs.org/${name}/${version}`),
@@ -303,10 +313,14 @@ async function publishedOrigin(output: Output) {
 		})
 		.parse(await response.json());
 	const { readArtifact } = await import('@fontsource-utils/registry/storage');
-	const { artifact } = z
-		.object({ artifact: Sha256Schema })
+	const { artifact, metadata } = z
+		.object({ artifact: Sha256Schema, metadata: z.unknown() })
 		.parse(await readArtifact(packageViewKey(fontsource), fontsource));
-	if (packageView(metadata, manifest, artifact).hash !== fontsource) {
+	if (
+		expected &&
+		packageView(expected.metadata, expected.manifest, artifact).hash !==
+			fontsource
+	) {
 		throw new Error(`Package pin mismatch: ${name}@${version}`);
 	}
 	const prepared = PreparedArtifactSchema.parse(
@@ -314,30 +328,45 @@ async function publishedOrigin(output: Output) {
 			`${preparedArtifactPrefix(id, kind, artifact)}/manifest.json`,
 		),
 	);
+	const output =
+		expected ??
+		verifyPublishedOutput(id, kind, version, {
+			id,
+			kind,
+			version,
+			metadata,
+			manifest: prepared.manifest,
+		});
 	const family = prepared.metadata;
 	if (
 		prepared.id !== id ||
 		prepared.kind !== kind ||
 		prepared.artifact !== artifact ||
 		prepared.profile !== 'web-1' ||
-		family.provider !== metadata.provider ||
-		packageView(metadata, prepared.manifest, artifact).hash !== fontsource
+		family.provider !== output.metadata.provider ||
+		packageView(output.metadata, prepared.manifest, artifact).hash !==
+			fontsource
 	) {
 		throw new Error(`Wrong prepared origin: ${name}@${version}`);
 	}
 	return {
-		source:
-			family.project?.repository ??
-			(family.provenance.type === 'github' ? family.provenance.repository : ''),
-		version:
-			family.sources.find((source) => source.sha256 === family.previewSource)
-				?.fontVersion ?? '',
-		license: {
-			type: family.license.id,
-			url: family.license.url,
-			attribution: metadata.attribution ?? '',
+		output,
+		origin: {
+			source:
+				family.project?.repository ??
+				(family.provenance.type === 'github'
+					? family.provenance.repository
+					: ''),
+			version:
+				family.sources.find((source) => source.sha256 === family.previewSource)
+					?.fontVersion ?? '',
+			license: {
+				type: family.license.id,
+				url: family.license.url,
+				attribution: output.metadata.attribution ?? '',
+			},
+			type: output.metadata.provider === 'fontsource' ? 'other' : 'google',
 		},
-		type: metadata.provider === 'fontsource' ? 'other' : 'google',
 	};
 }
 
@@ -365,27 +394,59 @@ export async function projectPublishedRecord(
 	registry: Registry,
 	downloadMonth: number,
 	randomIndex: number,
+	staging = false,
 ) {
 	const family = registry.families.get(id);
 	const legacy = registry.legacy[id];
 	const kinds = (['static', 'variable'] as const).filter(
 		(kind) => versions[kind],
 	);
-	const scopes = await Promise.all(
-		kinds.map((kind) => {
+	const packages = await Promise.all(
+		kinds.map(async (kind) => {
 			const version = versions[kind];
-			if (version && hasPackageManifest(version)) {
-				return readPublishedOutput(id, kind, version);
+			if (!version || !hasPackageManifest(version)) {
+				return;
 			}
-			return undefined;
+			try {
+				return {
+					output: await readPublishedOutput(id, kind, version),
+					origin: undefined,
+				};
+			} catch (error) {
+				if (!staging || !isTransientRegistryError(error)) {
+					throw error;
+				}
+				// Older Workers return the same 502 for corrupt data and outages.
+				if (
+					error instanceof ApiError &&
+					error.status === 502 &&
+					error.response.headers.get('X-Fontsource-Package-Error') !==
+						'unavailable'
+				) {
+					throw error;
+				}
+				const recovered = await pinnedPackage(id, kind, version);
+				logger.warn('Recovered published output from the npm pin', {
+					operation: 'registry.search',
+					fontId: id,
+					kind,
+					version,
+				});
+				return recovered;
+			}
 		}),
 	);
+	const scopes = packages.map((pkg) => pkg?.output);
 	const outputs = scopes.filter((output) => output !== undefined);
 	const { lastModified, ...metadata } = publishedFields(legacy, family, scopes);
 	// Read private artifacts only when staging, never for a search-only comparison.
 	async function catalogEntry() {
 		const primary = scopes[0];
-		const origin = primary ? await publishedOrigin(primary) : legacy;
+		const origin = primary
+			? (packages[0]?.origin ??
+				(await pinnedPackage(id, primary.kind, primary.version, primary))
+					.origin)
+			: legacy;
 		const variable = outputs.find((output) => output.kind === 'variable');
 		const name = primary?.manifest.family ?? legacy.family;
 		const variableFamily = variable?.manifest.family;
@@ -486,6 +547,7 @@ export async function searchRecords(
 			registry,
 			downloads,
 			index,
+			exportDirectory !== undefined,
 		);
 		return { record, font: exportDirectory ? await catalogEntry() : undefined };
 	}, 8);

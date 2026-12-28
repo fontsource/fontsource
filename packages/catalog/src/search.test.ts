@@ -245,6 +245,15 @@ it('projects published package outputs with frozen defaults and current registry
 		).then((row) => row.record);
 	};
 
+	// An unavailable upstream should not lose the entire search projection.
+	server.use(
+		http.get(
+			'https://api.fontsource.org/v1/packages/roboto/static/6.0.0',
+			() =>
+				new Response(null, { status: 502, headers: { 'Retry-After': '0' } }),
+			{ once: true },
+		),
+	);
 	const staticOnly = await project({ static: '6.0.0' }, ['slab-serif']);
 	const variableOnly = await project({ variable: '6.0.1' }, []);
 	const both = await project({ static: '6.0.0', variable: '6.0.1' }, [
@@ -280,7 +289,7 @@ it('projects the pinned package rather than a newer discovery name or license', 
 	const { id, kind, manifest, artifact } = output;
 	const metadata = describePackage(output.metadata, manifest);
 	const version = '6.0.0';
-	const pin = packageView(metadata, manifest, artifact).hash;
+	let pin = packageView(metadata, manifest, artifact).hash;
 	serveLocalArtifacts(root);
 	server.use(
 		http.get(
@@ -297,13 +306,16 @@ it('projects the pinned package rather than a newer discovery name or license', 
 			() => Response.json({ id, kind, version, manifest, metadata }),
 		),
 	);
-	const row = await projectPublishedRecord(
-		id,
-		{ static: version },
-		{ ...registry, families: new Map([[id, familyRecord]]) },
-		0,
-		0,
-	);
+	const project = (stage = false) =>
+		projectPublishedRecord(
+			id,
+			{ static: version },
+			{ ...registry, families: new Map([[id, familyRecord]]) },
+			0,
+			0,
+			stage,
+		);
+	const row = await project();
 	expect(row.record.family).toBe('Roboto');
 	expect(await row.catalogEntry()).toMatchObject({
 		id,
@@ -312,4 +324,52 @@ it('projects the pinned package rather than a newer discovery name or license', 
 		npmVersion: version,
 		unicodeRange: { latin: 'U+0030-0039' },
 	});
+
+	const url = `https://api.fontsource.org/v1/packages/${id}/${kind}/${version}`;
+	// A delay beyond the retry budget forces the staged read to use the npm pin.
+	server.use(
+		http.get(
+			url,
+			() =>
+				new Response(null, {
+					status: 502,
+					headers: {
+						'Retry-After': '120',
+						'X-Fontsource-Package-Error': 'unavailable',
+					},
+				}),
+		),
+	);
+	await expect(project()).rejects.toMatchObject({ status: 502 });
+	server.use(
+		http.get(
+			url,
+			() =>
+				new Response(null, {
+					status: 502,
+					headers: { 'X-Fontsource-Package-Error': 'invalid' },
+				}),
+			{ once: true },
+		),
+	);
+	await expect(project(true)).rejects.toMatchObject({ status: 502 });
+	const recovered = await project(true);
+	expect(recovered.record).toEqual(row.record);
+	expect(await recovered.catalogEntry()).toEqual(await row.catalogEntry());
+
+	pin = 'invalid';
+	await expect(project(true)).rejects.toThrow(/fontsource/);
+
+	server.use(
+		http.get(url, () =>
+			Response.json({
+				id,
+				kind,
+				version: '6.0.1',
+				manifest,
+				metadata,
+			}),
+		),
+	);
+	await expect(project(true)).rejects.toThrow('Unverified package output');
 });

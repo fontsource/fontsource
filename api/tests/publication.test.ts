@@ -43,14 +43,37 @@ it('serves promoted versions and exact outputs independently of catalog membersh
 	if (!body) {
 		throw new Error('Missing test summary');
 	}
-	await testEnv.FONTS.put(summary, `${body} `);
-	expect((await jsonSnapshot(url)).status).toBe(502);
+	for (const corrupt of ['', `${body} `]) {
+		await testEnv.FONTS.put(summary, corrupt);
+		const invalid = await dispatch(url);
+		expect(invalid.status).toBe(502);
+		expect(invalid.headers.get('X-Fontsource-Package-Error')).toBe('invalid');
+	}
 	await testEnv.FONTS.put(summary, body);
 	const output = await jsonSnapshot(url);
 	expect({
 		packages: await jsonSnapshot('/v1/packages'),
 		output,
 	}).toMatchSnapshot();
+});
+
+it('distinguishes a missing manifest from a malformed descriptor', async () => {
+	const url = '/v1/packages/new-math/static/6.0.0';
+	const responses = await seedView(
+		'new-math',
+		'6.0.0',
+		false,
+		undefined,
+		packageMetadata,
+	);
+	mockUpstreamResponses(responses);
+	const missing = await dispatch(url);
+	expect(missing.status).toBe(502);
+	expect(missing.headers.get('X-Fontsource-Package-Error')).toBe('unavailable');
+	mockUpstreamResponses({ [Object.keys(responses)[0]]: Response.json(null) });
+	const malformed = await dispatch(url);
+	expect(malformed.status).toBe(502);
+	expect(malformed.headers.get('X-Fontsource-Package-Error')).toBe('invalid');
 });
 
 it('reads explicitly exported historical v6 documents but never falls back from a broken pin', async () => {
