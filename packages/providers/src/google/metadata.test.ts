@@ -30,6 +30,7 @@ sample_text {
   styles: "All people are born free"
   tester: "All people are born free and equal"
 }
+minisite_url: "https://example.org/fonts/abel#styles"
 source {
   repository_url: "https://github.com/librefonts/abel"
   commit: "abc123"
@@ -53,7 +54,26 @@ describe('Google provider schema', () => {
 			project: {
 				repository: 'https://github.com/librefonts/abel',
 				revision: 'abc123',
+				homepage: 'https://example.org/fonts/abel#styles',
 			},
+		});
+	});
+
+	it.each([
+		'not a URL',
+		'https:/example.org',
+		'http://example.org/abel',
+		'https://user:password@example.org/',
+		'https://github.com/librefonts/abel/',
+		'https://fonts.google.com/icons',
+	])('keeps the source without an unsuitable minisite: %s', (url) => {
+		const metadata = ABEL_METADATA.replace(
+			'https://example.org/fonts/abel#styles',
+			url,
+		);
+		expect(parseGoogleFamily(metadata).project).toEqual({
+			repository: 'https://github.com/librefonts/abel',
+			revision: 'abc123',
 		});
 	});
 
