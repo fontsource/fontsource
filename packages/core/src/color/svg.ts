@@ -64,3 +64,105 @@ export function needsPalette(buffer: Uint8Array, documents: SvgDocument[]) {
 		return false;
 	});
 }
+
+// Keep glyph IDs and document bytes intact. Removing a glyph inside a
+// shared document splits its index range, not its XML or references.
+export function writeSvgSubset(
+	original: Uint8Array,
+	documents: SvgDocument[],
+	subset: Uint8Array,
+	records: Map<string, SfntTable>,
+	keep: (id: number) => boolean,
+) {
+	const svg = records.get('SVG ');
+	const head = records.get('head');
+	if (!svg || !head) {
+		throw new Error('Invalid SVG subset');
+	}
+	const retained = new Map<number, { offset: number; bytes: Uint8Array }>();
+	const ranges: SvgDocument[] = [];
+	let size = 0;
+	for (const { first, last, start, length } of documents) {
+		for (let id = first; id <= last; id++) {
+			if (!keep(id)) {
+				continue;
+			}
+			const from = id;
+			while (id < last && keep(id + 1)) {
+				id++;
+			}
+			let document = retained.get(start);
+			if (!document) {
+				document = {
+					offset: size,
+					bytes: original.subarray(start, start + length),
+				};
+				retained.set(start, document);
+				size += length;
+			} else if (document.bytes.length !== length) {
+				throw new Error('Inconsistent shared SVG document length');
+			}
+			ranges.push({ first: from, last: id, start: document.offset, length });
+		}
+	}
+	if (!ranges.length || size > svg.length) {
+		throw new Error('Invalid SVG document data');
+	}
+
+	const index = 10;
+	const base = 2 + ranges.length * 12;
+	const length = index + base + size;
+	const table = new Uint8Array((length + 3) & ~3);
+	const view = new DataView(table.buffer);
+	view.setUint32(2, index);
+	view.setUint16(index, ranges.length);
+	for (const [i, range] of ranges.entries()) {
+		const record = index + 2 + i * 12;
+		view.setUint16(record, range.first);
+		view.setUint16(record + 2, range.last);
+		view.setUint32(record + 4, base + range.start);
+		view.setUint32(record + 8, range.length);
+	}
+	for (const { offset, bytes } of retained.values()) {
+		table.set(bytes, index + base + offset);
+	}
+	return replaceSvg(subset, records, svg, head, table, length);
+}
+
+function replaceSvg(
+	font: Uint8Array,
+	records: Map<string, SfntTable>,
+	svg: SfntTable,
+	head: SfntTable,
+	table: Uint8Array,
+	length: number,
+) {
+	const end = svg.offset + ((svg.length + 3) & ~3);
+	const delta = table.length - (end - svg.offset);
+	const result = new Uint8Array(font.length + delta);
+	result.set(font.subarray(0, svg.offset));
+	result.set(table, svg.offset);
+	result.set(font.subarray(end), end + delta);
+	const out = new DataView(result.buffer);
+	for (const { record, offset } of records.values()) {
+		if (offset > svg.offset) {
+			out.setUint32(record + 8, offset + delta);
+		}
+	}
+	const checksum = (start: number, end: number) => {
+		let sum = 0;
+		for (let i = start; i < end; i += 4) {
+			sum += out.getUint32(i);
+		}
+		return sum;
+	};
+	out.setUint32(svg.record + 12, length);
+	out.setUint32(
+		svg.record + 4,
+		checksum(svg.offset, svg.offset + table.length),
+	);
+	const adjustment = out.getUint32(head.record + 8) + 8;
+	out.setUint32(adjustment, 0);
+	out.setUint32(adjustment, 0xb1b0afba - checksum(0, result.length));
+	return result;
+}

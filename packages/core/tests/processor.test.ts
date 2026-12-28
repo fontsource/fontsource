@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
 	buildFont,
+	compileFont,
 	decodeDesktopFont,
 	type FontBuildConfig,
 	type FontBuildResult,
@@ -161,6 +162,69 @@ describe('buildFont integration with real fixtures', () => {
 			const offsets = decoded.readUInt32BE(decoded.indexOf('loca') + 8);
 			expect(decoded.readUInt16BE(offsets + 2)).toBeGreaterThan(0);
 			expect((await inspectFont(ctx, bytes)).tables).not.toContain('COLR');
+		});
+	});
+	it('reports uncovered color subsets without inventing a fallback', async () => {
+		const source = Buffer.from(loadFontFixture('color-square.ttf'));
+		source.write('NONE', source.indexOf('SVG '));
+		await withFontContext(async (ctx) => {
+			const { faces, unsupportedColor } = await compileFont(ctx, {
+				family: 'Square',
+				characters: 'all',
+				targets: [{ type: 'static', source, weight: 400, style: 'normal' }],
+			});
+			expect(unsupportedColor).toEqual(['full']);
+			expect(faces[0]?.sources).toEqual([
+				{ format: 'woff2', filename: 'square-full-400-normal.woff2' },
+			]);
+		});
+	});
+	it('uses the outlines when an optional SVG document references a missing glyph', async () => {
+		const source = Buffer.from(loadFontFixture('svg-squares.ttf'));
+		const svg = source.readUInt32BE(source.indexOf('SVG ') + 8);
+		const index = svg + source.readUInt32BE(svg + 2);
+		source.writeUInt16BE(0xffff, index + 4);
+
+		const { faces } = await build({
+			family: 'Squares',
+			characters: 'all',
+			targets: [{ type: 'static', source, weight: 400, style: 'normal' }],
+		});
+		expect(faces[0]?.sources.map(({ filename }) => filename)).toEqual([
+			'squares-full-400-normal.woff2',
+			'squares-full-400-normal-mono.woff2',
+		]);
+	});
+	it('keeps variable outlines instead of freezing SVG at the default weight', async () => {
+		const source = loadFontFixture('svg-squares.ttf');
+		const result = await build({
+			family: 'Squares',
+			characters: [{ subset: 'latin', codepoints: new UnicodeSet('AC') }],
+			targets: [
+				{ type: 'static', source, weight: 400, style: 'normal' },
+				{ type: 'static', source, weight: 700, style: 'normal' },
+				{
+					type: 'variable',
+					source,
+					style: 'normal',
+					axisKey: 'wght',
+					axes: { wght: { min: 400, max: 700 } },
+				},
+			],
+		});
+		expect(result.faces.map((face) => face.sources[1]?.filename)).toEqual([
+			'squares-latin-400-normal-svg.woff2',
+			'squares-latin-700-normal-mono.woff2',
+			'squares-latin-wght-normal-mono.woff2',
+		]);
+		const variable = result.fonts.find(({ filename }) =>
+			filename.endsWith('-wght-normal-mono.woff2'),
+		);
+		expect.assert(variable);
+		await withFontContext(async (context) => {
+			const font = await inspectFont(context, variable.content);
+			expect(font.weight).toEqual({ min: 400, max: 700, default: 400 });
+			expect(font.tables).not.toContain('SVG ');
 		});
 	});
 	it('labels a fixed outline with its declared distribution variant', async () => {

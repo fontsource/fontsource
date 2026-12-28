@@ -62,6 +62,18 @@ export function inspectSource(fonts: FontRef[], data: Uint8Array) {
 
 export type TargetSettings = FamilySettings & { enableSubsetting: true };
 
+// Static targets pin all axes. Only their original defaults match fixed SVG paths.
+export function atDefaultAxes(
+	source: ReturnType<typeof inspectSource>,
+	settings: TargetSettings,
+) {
+	return source.sourceAxes.every(({ tag, default: value }) => {
+		const key = VARIABLE_STYLE_AXIS_MAP[tag];
+		const axis = key ? settings.styleValues?.[key] : settings.axes?.[tag];
+		return axis?.type === 'single' && axis.value === value;
+	});
+}
+
 export function targetSettings(
 	{ font, sourceAxes, fixedOutline }: ReturnType<typeof inspectSource>,
 	target: FontBuildTarget,

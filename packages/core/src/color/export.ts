@@ -9,7 +9,7 @@ import type { FontRef } from '@glypht/core';
 
 import type { FontContext } from '../context';
 import type { TargetSettings } from '../targets';
-import { inspectSubsetTables } from './inspect';
+import { inspectSubsetTables, subsetSvg } from './inspect';
 import type { ColorFallback } from './policy';
 
 type Compression = FontContext['compressionContext'];
@@ -23,7 +23,8 @@ export interface Subset {
 	tables: ReturnType<typeof inspectSubsetTables>;
 	settings: TargetSettings;
 	fallback?: {
-		tech: 'color-SVG';
+		alternative: 'svg' | 'mono';
+		tech?: 'color-SVG';
 		data: ExportedFont['data'];
 	};
 }
@@ -77,35 +78,64 @@ export async function exportColor(
 	subsets: Subset[],
 	font: FontRef,
 	formats: ExportFontsSettings['formats'],
-	fallback?: ColorFallback,
+	{ tech: required, tables, svg }: ColorFallback,
 ) {
-	if (!fallback) {
-		return restoreArtwork(compression, subsets, font, formats);
+	const split = required === 'color-SVG';
+	if (!split) {
+		await restoreArtwork(compression, subsets, font, formats);
 	}
+	const painted = split
+		? subsets
+		: subsets.filter(({ tables }) => tables.canUseOutlines);
+	if (!painted.length) {
+		return;
+	}
+
 	// Replay the requested selection: bidi mirroring can add characters.
 	const alternatives = await exportFonts(
 		compression,
-		subsets.map(({ settings, requested }) => ({
+		painted.map(({ settings, requested }) => ({
 			...settings,
-			...fallback.tables,
+			...tables,
 			includeCharacters: requested,
 		})),
-		{ formats, ...compressionLevels },
+		{ formats: svg ? { ttf: true } : formats, ...compressionLevels },
 	);
-	for (const [index, subset] of subsets.entries()) {
-		const output = alternatives[index];
-		if (
-			!output ||
-			!new UnicodeSet(subset.exported.font.unicodeRanges).equals(
-				new UnicodeSet(output.font.unicodeRanges),
-			)
-		) {
-			throw new Error(`Invalid fallback coverage for ${subset.subset}`);
-		}
-		const { emptyOutlines, tech } = inspectSubsetTables(output.font.data);
-		if (emptyOutlines || tech !== fallback.tech) {
-			throw new Error(`Invalid fallback for ${subset.subset}`);
-		}
-		subset.fallback = { tech, data: output.data };
-	}
+	await Promise.all(
+		painted.map(async (subset, index) => {
+			const output = alternatives[index];
+			if (
+				!output ||
+				!new UnicodeSet(subset.exported.font.unicodeRanges).equals(
+					new UnicodeSet(output.font.unicodeRanges),
+				)
+			) {
+				throw new Error(`Invalid fallback coverage for ${subset.subset}`);
+			}
+			const bytes = svg ? subsetSvg(svg, output.font.data) : output.font.data;
+			const { emptyOutlines, tech } = inspectSubsetTables(bytes);
+			if (emptyOutlines || ((svg || split) && tech !== 'color-SVG')) {
+				throw new Error(`Invalid fallback for ${subset.subset}`);
+			}
+			const { data } = output;
+			if (svg && formats.woff2) {
+				data.woff2 = await compression.compressFromTTF(bytes, {
+					algorithm: 'woff2',
+					level: compressionLevels.woff2Compression,
+				});
+			}
+			if (svg && formats.woff) {
+				data.woff = await compression.compressFromTTF(bytes, {
+					algorithm: 'woff',
+					level: compressionLevels.woffCompression,
+				});
+			}
+			subset.fallback = {
+				alternative: svg || split ? 'svg' : 'mono',
+				// Only outline-less fonts require SVG support to be readable.
+				tech: required,
+				data,
+			};
+		}),
+	);
 }

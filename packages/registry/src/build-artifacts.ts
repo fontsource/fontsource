@@ -148,6 +148,14 @@ export async function buildArtifacts(
 								compile,
 							);
 					const result = reused?.prior ?? (await compile());
+					if ('unsupportedColor' in result && result.unsupportedColor) {
+						logger.warn('No safe color font alternative for these subsets', {
+							operation: 'registry.build',
+							fontId: id,
+							kind,
+							subsets: result.unsupportedColor.join(', '),
+						});
+					}
 					let output: ReturnType<typeof preparedOutput>;
 					try {
 						output = preparedOutput(family, kind, artifact, result);

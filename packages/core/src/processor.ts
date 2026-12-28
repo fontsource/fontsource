@@ -12,6 +12,7 @@ import type {
 	FontBuildConfig,
 	FontBuildResult,
 	FontFace,
+	FontSource,
 	VariableAxisConfig,
 } from './types';
 import { generateFontFilename } from './utils/filename';
@@ -28,6 +29,37 @@ const buffersEqual = (left: Uint8Array, right: Uint8Array): boolean => {
 	return left.every((value, index) => value === right[index]);
 };
 
+function registerFontAsset(
+	assets: Map<string, FontAsset>,
+	source: FontSource,
+	content: Uint8Array,
+	shareOutline: boolean,
+): FontSource {
+	const { filename, format } = source;
+	const existing = assets.get(filename);
+	// Standard and single-axis bundles can retain identical outlines.
+	// Only share alternatives: primary filenames are public.
+	if (shareOutline) {
+		for (const [name, asset] of assets) {
+			if (
+				name.endsWith(`-mono.${format}`) &&
+				buffersEqual(asset.content, content)
+			) {
+				return { ...source, filename: name };
+			}
+		}
+	} else if (existing && buffersEqual(existing.content, content)) {
+		return source;
+	}
+
+	const path = `files/${filename}`;
+	if (existing) {
+		throw new Error(`Multiple distinct fonts would be written to ${path}`);
+	}
+	assets.set(filename, { ...source, filename: path, content });
+	return source;
+}
+
 interface BuildOptions {
 	css?: Pick<CSSOptions, 'display' | 'resolver'>;
 	onProgress?: (progress: number) => unknown;
@@ -39,15 +71,12 @@ export async function buildFont(
 	config: FontBuildConfig,
 	options: BuildOptions = {},
 ): Promise<FontBuildResult> {
-	const result = await compileFont(ctx, config, options);
+	const { fonts, faces, entrypoints } = await compileFont(ctx, config, options);
 	return {
-		css: renderCSSAssets(
-			config.family,
-			result.faces,
-			result.entrypoints,
-			options.css,
-		),
-		...result,
+		css: renderCSSAssets(config.family, faces, entrypoints, options.css),
+		fonts,
+		faces,
+		entrypoints,
 	};
 }
 
@@ -56,7 +85,12 @@ export async function compileFont(
 	ctx: FontContext,
 	config: FontBuildConfig,
 	options: Pick<BuildOptions, 'onProgress'> = {},
-): Promise<Omit<FontBuildResult, 'css'>> {
+): Promise<
+	Omit<FontBuildResult, 'css'> & {
+		/** Subsets for which no compatible color or outline alternative was found. */
+		unsupportedColor?: string[];
+	}
+> {
 	const { glyphtContext, compressionContext } = ctx;
 
 	const loaded = new Map<Uint8Array, ReturnType<typeof inspectSource>>();
@@ -90,6 +124,7 @@ export async function compileFont(
 	// Export fonts for each axis combination and build corresponding CSS faces.
 	const fontAssets = new Map<string, FontAsset>();
 	const faceMap = new Map<string, FontFace>();
+	const unsupportedColor = new Set<string>();
 
 	try {
 		for (const [targetIndex, target] of config.targets.entries()) {
@@ -119,11 +154,16 @@ export async function compileFont(
 			for await (const {
 				font,
 				tech,
+				alternative,
+				unsupported,
 				subset: subsetName,
 				sliceIndex,
 				unicodeRange,
 				data,
 			} of subsets) {
+				if (unsupported) {
+					unsupportedColor.add(subsetName);
+				}
 				// Fixed outlines have no coordinates to select: the distribution names
 				// the CSS face, even when OS/2 uses a different weight or style.
 				const { weight, style } =
@@ -153,24 +193,15 @@ export async function compileFont(
 						target.style,
 						sliceIndex,
 						format,
-						tech,
+						alternative,
 					);
 
-					const fontSource = { format, filename, ...(tech && { tech }) };
-					const assetFilename = `files/${filename}`;
-					const existingAsset = fontAssets.get(assetFilename);
-					if (existingAsset && !buffersEqual(existingAsset.content, content)) {
-						throw new Error(
-							`Multiple distinct fonts would be written to ${assetFilename}`,
-						);
-					}
-					if (!existingAsset) {
-						fontAssets.set(assetFilename, {
-							...fontSource,
-							filename: assetFilename,
-							content,
-						});
-					}
+					const fontSource = registerFontAsset(
+						fontAssets,
+						{ format, filename, ...(tech && { tech }) },
+						content,
+						alternative === 'mono',
+					);
 
 					const faceWeight = isVariableFont
 						? outputAxes.wght
@@ -206,7 +237,8 @@ export async function compileFont(
 					if (
 						!face.sources.some(
 							(source) =>
-								source.format === format && source.filename === filename,
+								source.format === format &&
+								source.filename === fontSource.filename,
 						)
 					) {
 						face.sources.push(fontSource);
@@ -227,5 +259,6 @@ export async function compileFont(
 		fonts: [...fontAssets.values()],
 		faces,
 		entrypoints,
+		...(unsupportedColor.size && { unsupportedColor: [...unsupportedColor] }),
 	};
 }

@@ -1,7 +1,12 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
 
-import type { inspectSource, TargetSettings } from '../targets';
+import {
+	atDefaultAxes,
+	type inspectSource,
+	type TargetSettings,
+} from '../targets';
 import type { FontBuildTarget, FontCharacterSet } from '../types';
+import type { NativeSvg } from './inspect';
 
 const svgTables = { passthroughTables: ['SVG ', 'CPAL'], dropTables: ['COLR'] };
 const outlines = { dropTables: ['COLR', 'CPAL'] };
@@ -11,7 +16,8 @@ export interface ColorFallback {
 		TargetSettings,
 		'dropTables' | 'passthroughTables' | 'retainNotdefOutline'
 	>;
-	tech: 'color-SVG';
+	svg?: NativeSvg;
+	tech?: 'color-SVG';
 }
 
 // Never change a distribution to fit the artwork. An automatic "extra" set
@@ -72,4 +78,17 @@ export function planColor<T extends FontCharacterSet>(
 			};
 		}
 	}
+	if (!color) {
+		return;
+	}
+	// SVG paths cannot interpolate. Use the author's outlines for a range
+	// or a static instance pinned away from the original coordinates.
+	if (
+		target.type === 'static' &&
+		color.nativeSvg &&
+		atDefaultAxes(source, settings)
+	) {
+		return { fallback: { svg: color.nativeSvg, tables: svgTables } };
+	}
+	return { fallback: { tables: outlines } };
 }

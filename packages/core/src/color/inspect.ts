@@ -5,7 +5,12 @@ import {
 	tableRange,
 } from '../inspection';
 import type { FontSource } from '../types';
-import { needsPalette, type SvgDocument, svgDocuments } from './svg';
+import {
+	needsPalette,
+	type SvgDocument,
+	svgDocuments,
+	writeSvgSubset,
+} from './svg';
 
 // A nonempty glyf table may contain only color layers. Inspect the base
 // glyphs themselves, in the same glyph ID space as the paint records.
@@ -166,8 +171,34 @@ function colorBases(tables: Tables, svg?: Uint8Array) {
 	}
 }
 
+// Glypht retains the original glyph IDs for passthrough tables. Keep only
+// document ranges with retained base outlines. Shared XML (including gzip
+// and cross-glyph references) stays byte-for-byte intact.
+export function subsetSvg(source: NativeSvg, subset: Uint8Array) {
+	const tables = readSfntTables(subset);
+	const { data, records } = tables;
+	const maxp = records.get('maxp');
+	const hasOutline = outlineReader(tables);
+	if (!maxp || !hasOutline || !records.has('CPAL')) {
+		throw new Error('Missing SVG subset tables');
+	}
+	const glyphs = data.getUint16(tableRange(maxp, 4, 2, 'maxp'));
+	return writeSvgSubset(
+		source.buffer,
+		source.documents,
+		subset,
+		records,
+		(id) => id < glyphs && hasOutline(id),
+	);
+}
+
 function hasBitmap({ records }: Tables) {
 	return records.has('CBDT') || records.has('sbix') || records.has('EBDT');
+}
+
+export interface NativeSvg {
+	buffer: Uint8Array;
+	documents: SvgDocument[];
 }
 
 /** Inspect an original, uncompressed SFNT before glyph IDs change during subsetting. */
@@ -180,6 +211,7 @@ export function inspectColorSource(buffer: Uint8Array) {
 	const colr = records.has('COLR');
 	const svg = records.get('SVG ');
 	if (!svg) {
+		// Only emitted COLRv1 subsets need an outline check.
 		return colr ? { split: false } : undefined;
 	}
 	if (!colr) {
@@ -198,8 +230,13 @@ export function inspectColorSource(buffer: Uint8Array) {
 		covered.fill(1, first, last + 1);
 	}
 	const bases = colorBases(tables, covered);
-	if (bases?.covered && !bases.canUseOutlines && records.has('glyf')) {
-		return { split: true, keepPalette: needsPalette(buffer, documents) };
+	if (bases?.covered) {
+		if (bases.canUseOutlines) {
+			return { nativeSvg: { buffer, documents } };
+		}
+		if (records.has('glyf')) {
+			return { split: true, keepPalette: needsPalette(buffer, documents) };
+		}
 	}
 	return { split: false };
 }
@@ -226,6 +263,7 @@ export function inspectSubsetTables(buffer: Uint8Array) {
 	}
 	return {
 		tech,
+		canUseOutlines: bases?.canUseOutlines,
 		hasColor: !!(
 			colr &&
 			palette &&

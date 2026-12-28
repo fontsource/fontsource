@@ -110,13 +110,13 @@ export async function* exportSubsets(
 		}
 		subsets.push({ ...selection, exported, tables, settings });
 	}
-	if (source.color && (!expected || color?.fallback)) {
+	if (color?.fallback) {
 		await exportColor(
 			compression,
 			subsets,
 			source.font,
 			options.formats,
-			color?.fallback,
+			color.fallback,
 		);
 	}
 
@@ -134,10 +134,15 @@ export async function* exportSubsets(
 			requested === 'all'
 				? ''
 				: formatUnicodeRanges(font.unicodeRanges).join(', ').toUpperCase();
-		const face = { font, subset, sliceIndex, unicodeRange };
+		const unsupported =
+			!expected &&
+			!fallback &&
+			(tables.tech === 'color-COLRv1' || source.color?.svgOnly);
+		const face = { font, subset, sliceIndex, unicodeRange, unsupported };
 		yield {
 			...face,
 			tech: fallback ? tables.tech : tech,
+			alternative: tech === 'color-SVG' ? ('svg' as const) : undefined,
 			data:
 				expected || fallback
 					? data
