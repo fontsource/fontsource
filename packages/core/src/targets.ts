@@ -5,6 +5,7 @@ import type {
 } from '@glypht/bundler-utils';
 import type { FontRef, StyleValues } from '@glypht/core';
 
+import { inspectColorSource } from './color/inspect';
 import { inspectFontAxes } from './inspection/axes';
 import type { FontBuildTarget, FontStyle } from './types';
 import {
@@ -45,13 +46,18 @@ export const extractFontStyle = (
 	return { weight, style: 'normal' };
 };
 
-export function inspectSource(fonts: FontRef[]) {
+export function inspectSource(fonts: FontRef[], data: Uint8Array) {
 	const [font] = fonts;
 	if (!font || fonts.length !== 1) {
 		throw new Error('Expected one face per build source');
 	}
 	const sourceAxes = inspectFontAxes(font);
-	return { font, sourceAxes, fixedOutline: sourceAxes.length === 0 };
+	return {
+		font,
+		sourceAxes,
+		fixedOutline: sourceAxes.length === 0,
+		color: inspectColorSource(data),
+	};
 }
 
 export type TargetSettings = FamilySettings & { enableSubsetting: true };
@@ -148,7 +154,7 @@ export function targetSettings(
 			axes[tag] = setting;
 		}
 	}
-	const settings: TargetSettings = {
+	return {
 		// Each target binds exactly one face; no family grouping or shared style inference.
 		fonts: [{ font }],
 		enableSubsetting: true,
@@ -159,11 +165,4 @@ export function targetSettings(
 		features,
 		includeCharacters,
 	};
-	if (target.type === 'static' && target.tech === 'color-SVG') {
-		settings.dropTables = ['COLR', 'CPAL'];
-		settings.passthroughTables = ['SVG '];
-		// Keep glyf nonempty after pruning the COLR layer outlines.
-		settings.retainNotdefOutline = true;
-	}
-	return settings;
 }

@@ -95,11 +95,10 @@ export async function compileFont(
 		for (const [targetIndex, target] of config.targets.entries()) {
 			let source = loaded.get(target.source);
 			if (!source) {
-				const fonts = await glyphtContext.loadFonts([
-					await normalizeFontBuffer(ctx, target.source),
-				]);
+				const data = await normalizeFontBuffer(ctx, target.source);
+				const fonts = await glyphtContext.loadFonts([data]);
 				refs.push(...fonts);
-				source = inspectSource(fonts);
+				source = inspectSource(fonts, data);
 				loaded.set(target.source, source);
 			}
 

@@ -4,7 +4,10 @@ import { join } from 'node:path';
 
 import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
-import { loadFontFixture } from '@fontsource-utils/font-fixtures';
+import {
+	loadFontFixture,
+	loadStaticFontFixture,
+} from '@fontsource-utils/font-fixtures';
 import {
 	RegistryFamilyDetailSchema,
 	RegistrySubsetSchema,
@@ -64,31 +67,152 @@ it('selects named definitions for new text families without v5 imports', () => {
 	);
 });
 
-it('builds Noto Color Emoji as one face with separate COLRv1 and SVG sources', async () => {
-	const family = { ...packageMetadata, id: 'noto-color-emoji' };
-	const plan = planFamily(family, {}, 'static');
-	const source = loadFontFixture('color-square.ttf');
-	const sources = new Map([[family.previewSource, source]]);
-	await withFontContext(async (context) => {
-		const { faces, fonts } = await compileFamily(context, plan, sources);
-		const base = 'noto-color-emoji-emoji-400-normal';
-		expect(faces).toHaveLength(1);
-		expect(faces[0].sources).toEqual([
-			{ filename: `${base}.woff2`, format: 'woff2', tech: 'color-COLRv1' },
-			{ filename: `${base}-svg.woff2`, format: 'woff2', tech: 'color-SVG' },
-		]);
+it.each([
+	['noto-color-emoji', 'emoji', false],
+	['other-artwork', 'latin', true],
+] as const)(
+	'separates complete SVG artwork from outline-less COLRv1 in %s',
+	async (id, subset, usesPalette) => {
+		const family = { ...packageMetadata, id };
+		const plan = planFamily(
+			family,
+			{ latin: { id: 'latin', unicodeRange: 'U+0041' } },
+			'static',
+		);
+		const source = Buffer.from(loadFontFixture('color-square.ttf'));
+		// Keep the document length fixed when replacing the literal fill.
+		if (usesPalette) {
+			const start = source.indexOf('y="-700"');
+			const end = source.indexOf('/>', start);
+			source.write(
+				'width="5" height="7" fill="var(--color0)"'.padEnd(end - start),
+				start,
+			);
+		}
+		const sources = new Map([[family.previewSource, source]]);
+		await withFontContext(async (context) => {
+			const { faces, fonts } = await compileFamily(context, plan, sources);
+			const base = `${id}-${subset}-400-normal`;
+			expect(faces).toHaveLength(1);
+			expect(faces[0].sources).toEqual([
+				{ filename: `${base}.woff2`, format: 'woff2', tech: 'color-COLRv1' },
+				{ filename: `${base}-svg.woff2`, format: 'woff2', tech: 'color-SVG' },
+			]);
 
-		const files = Object.fromEntries(
-			fonts.map(({ filename, content }) => [filename, content]),
+			const files = Object.fromEntries(
+				fonts.map(({ filename, content }) => [filename, content]),
+			);
+			const [primary, fallback] = await Promise.all(
+				faces[0].sources.map(({ filename }) =>
+					inspectFont(context, files[`files/${filename}`]),
+				),
+			);
+			expect(summarizeFont(primary).colorTables).toEqual(['COLR', 'CPAL']);
+			expect(summarizeFont(fallback).colorTables).toEqual(
+				usesPalette ? ['CPAL', 'SVG '] : ['SVG '],
+			);
+			expect(fallback.coverage.equals(primary.coverage)).toBe(true);
+		});
+	},
+);
+
+it('keeps ordinary imports when another weight has whole-font artwork', async () => {
+	const bold = '3'.repeat(64);
+	const family = {
+		...packageMetadata,
+		id: 'mixed-weights',
+		distribution: {
+			...packageMetadata.distribution,
+			static: [
+				{
+					weight: 400,
+					style: 'normal' as const,
+					source: packageMetadata.previewSource,
+				},
+				{ weight: 700, style: 'normal' as const, source: bold },
+			],
+		},
+	};
+	const plan = planFamily(
+		family,
+		{ latin: { id: 'latin', unicodeRange: 'U+0000-00FF' } },
+		'static',
+	);
+	await withFontContext(async (context) => {
+		const { faces, entrypoints } = await compileFamily(
+			context,
+			plan,
+			new Map([
+				[family.previewSource, loadStaticFontFixture()],
+				[bold, loadFontFixture('color-square.ttf')],
+			]),
 		);
-		const [primary, fallback] = await Promise.all(
-			faces[0].sources.map(({ filename }) =>
-				inspectFont(context, files[`files/${filename}`]),
-			),
+		expect(entrypoints['latin.css'].map((i) => faces[i].weight)).toEqual([
+			400, 700,
+		]);
+		expect(entrypoints['latin-400.css']).toHaveLength(1);
+		expect(entrypoints['extra-400.css']).toHaveLength(1);
+		expect(
+			faces[entrypoints['latin-700.css'][0]].sources.map((file) => file.tech),
+		).toEqual(['color-COLRv1', 'color-SVG']);
+	});
+});
+
+it('keeps standalone SVG and its palette in one unqualified whole font', async () => {
+	const family = {
+		...packageMetadata,
+		id: 'new-tallies',
+		classifications: ['symbols' as const],
+	};
+	const source = Buffer.from(loadFontFixture('color-square.ttf'));
+	// Model an SVG source with a palette but no COLR table.
+	source.write('COLD', source.indexOf('COLR'));
+	await withFontContext(async (context) => {
+		const { fonts, faces } = await compileFamily(
+			context,
+			planFamily(family, {}, 'static'),
+			new Map([[family.previewSource, source]]),
 		);
-		expect(summarizeFont(primary).colorTables).toEqual(['COLR', 'CPAL']);
-		expect(summarizeFont(fallback).colorTables).toEqual(['SVG ']);
-		expect(fallback.coverage.equals(primary.coverage)).toBe(true);
+		expect(faces[0].sources).toEqual([
+			{ filename: 'new-tallies-symbols-400-normal.woff2', format: 'woff2' },
+		]);
+		expect(
+			summarizeFont(await inspectFont(context, fonts[0].content)).colorTables,
+		).toEqual(['CPAL', 'SVG ']);
+	});
+});
+
+it('restores missing artwork without adding stylistic sets to painted subsets', async () => {
+	const family = { ...packageMetadata, id: 'painted' };
+	// A and B are the same square. ss01 swaps the ordinary and painted glyphs.
+	const source = loadFontFixture('stylistic-square.ttf');
+	const plan = planFamily(
+		family,
+		{
+			first: { id: 'first', unicodeRange: 'U+0041' },
+			second: { id: 'second', unicodeRange: 'U+0042' },
+		},
+		'static',
+	);
+	await withFontContext(async (context) => {
+		const { faces, fonts } = await compileFamily(
+			context,
+			plan,
+			new Map([[family.previewSource, source]]),
+		);
+		expect(faces).toHaveLength(2);
+		for (const face of faces) {
+			const filename = `painted-${face.subset}-400-normal.woff2`;
+			expect(face.sources).toEqual([{ filename, format: 'woff2' }]);
+			const file = fonts.find((font) => font.filename === `files/${filename}`);
+			expect.assert(file);
+			const font = await inspectFont(context, file.content);
+			expect(summarizeFont(font).colorTables).toEqual(['COLR', 'CPAL']);
+			expect([...font.coverage]).toEqual([face.subset === 'first' ? 65 : 66]);
+			expect(font.features.gsub).toEqual(
+				face.subset === 'first' ? ['ss01'] : [],
+			);
+		}
 	});
 });
 

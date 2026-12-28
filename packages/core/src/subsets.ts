@@ -6,25 +6,20 @@ import {
 	exportFonts,
 	formatUnicodeRanges,
 } from '@glypht/bundler-utils';
-import type { FontRef } from '@glypht/core';
 
+import { compressionLevels, exportColor, type Subset } from './color/export';
+import { inspectSubsetTables } from './color/inspect';
+import { planColor } from './color/policy';
 import type { FontContext } from './context';
-import { inspectColorTechnology, inspectSubsetTables } from './inspection';
 import {
 	type inspectSource,
 	type TargetSettings,
 	targetSettings,
 } from './targets';
-import type {
-	FontBuildConfig,
-	FontBuildTarget,
-	FontCharacterSet,
-	WebFontFormat,
-} from './types';
+import type { FontBuildConfig, FontBuildTarget, WebFontFormat } from './types';
 import { getSlicedSubsets, isBundled } from './utils/subsets';
 
 type Compression = FontContext['compressionContext'];
-const compressionLevels = { woff2Compression: 11, woffCompression: 15 };
 
 export function planCharacters(config: FontBuildConfig) {
 	const keepAllCharacters = config.characters === 'all';
@@ -71,16 +66,6 @@ export function planCharacters(config: FontBuildConfig) {
 	};
 }
 
-// An empty plan means 'all'; SVG passthrough also accepts a single full-coverage set.
-function coversWholeFont([first, second]: FontCharacterSet[], font: FontRef) {
-	if (!first) {
-		return true;
-	}
-	return (
-		!second && first.codepoints.isSupersetOf(new UnicodeSet(font.unicodeRanges))
-	);
-}
-
 export async function* exportSubsets(
 	compression: Compression,
 	source: ReturnType<typeof inspectSource>,
@@ -89,59 +74,78 @@ export async function* exportSubsets(
 	options: Pick<ExportFontsSettings, 'formats' | 'onProgress'>,
 ) {
 	const { selections, includeCharacters } = plan;
-	const tech = target.type === 'static' ? target.tech : undefined;
-	if (
-		tech &&
-		(!source.fixedOutline || !coversWholeFont(selections, source.font))
-	) {
-		throw new Error('Color alternatives require a whole static font');
-	}
 	const settings = targetSettings(
 		source,
 		target,
 		includeCharacters,
 		plan.features,
 	);
-	const exportedFonts = await exportFonts(compression, [settings], {
-		...options,
-		...compressionLevels,
-	});
+	const color = planColor(source, target, settings, selections);
+	const tech = color?.tech;
+	const expected = color?.expected;
+	const exportedFonts = await exportFonts(
+		compression,
+		[color?.settings ?? settings],
+		{ ...options, ...compressionLevels },
+	);
+	const subsets: Subset[] = [];
 	for (const exported of exportedFonts) {
-		const { font, data, charsetNameOrIndex } = exported;
-		// Missing paint tables can produce blank glyphs instead of browser fallback.
-		if (tech && inspectColorTechnology(font.data) !== tech) {
-			throw new Error(`Invalid ${tech} output`);
-		}
+		const { font, charsetNameOrIndex } = exported;
 		// Unnamed selections use their input index, or null for a single selection.
 		const index = charsetNameOrIndex ?? 0;
 		const selection =
 			includeCharacters === 'all'
 				? { subset: 'full', sliceIndex: 0, requested: 'all' as const }
-				: typeof index === 'number' && selections[index];
+				: (color?.selection ??
+					(typeof index === 'number' && selections[index]));
 		if (!selection) {
 			throw new Error('Exported font has no matching character selection');
 		}
-		const { subset, sliceIndex = 0, requested } = selection;
+		if (selection.requested !== 'all' && !font.unicodeRanges.length) {
+			continue;
+		}
+		const tables = inspectSubsetTables(font.data);
+		if (expected && tables.tech !== expected) {
+			throw new Error(`Invalid ${expected} output`);
+		}
+		subsets.push({ ...selection, exported, tables, settings });
+	}
+	if (source.color && (!expected || color?.fallback)) {
+		await exportColor(
+			compression,
+			subsets,
+			source.font,
+			options.formats,
+			color?.fallback,
+		);
+	}
+
+	for (const {
+		exported,
+		tables,
+		subset,
+		sliceIndex = 0,
+		requested,
+		fallback,
+		settings,
+	} of subsets) {
+		const { font, data } = exported;
 		const unicodeRange =
 			requested === 'all'
 				? ''
 				: formatUnicodeRanges(font.unicodeRanges).join(', ').toUpperCase();
-		if (requested !== 'all' && !unicodeRange) {
-			continue;
-		}
-
-		// Replay the requested range, not the reported coverage. HarfBuzz can
-		// retain additional characters through bidi mirroring.
+		const face = { font, subset, sliceIndex, unicodeRange };
 		yield {
-			font,
-			tech,
-			subset,
-			sliceIndex,
-			unicodeRange,
-			data: tech
-				? data
-				: await subsetFormats(compression, settings, requested, exported),
+			...face,
+			tech: fallback ? tables.tech : tech,
+			data:
+				expected || fallback
+					? data
+					: await subsetFormats(compression, settings, requested, data, tables),
 		};
+		if (fallback) {
+			yield { ...face, ...fallback };
+		}
 	}
 }
 
@@ -149,9 +153,9 @@ async function subsetFormats(
 	compression: Compression,
 	settings: TargetSettings,
 	requested: CharacterSetSettings | 'all',
-	{ font, data }: ExportedFont,
+	data: ExportedFont['data'],
+	{ emptyOutlines, emptyColor }: ReturnType<typeof inspectSubsetTables>,
 ) {
-	const { emptyOutlines, emptyColor } = inspectSubsetTables(font.data);
 	if (!emptyColor && !(emptyOutlines && data.woff2)) {
 		return data;
 	}
