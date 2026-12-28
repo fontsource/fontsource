@@ -1,9 +1,13 @@
 import {
+	fontBytes,
+	fontTable,
 	loadCffFontFixture,
 	loadFontFixture,
 	loadStaticFontFixture,
 	loadStaticWoff2Fixture,
 	loadVariableFontFixture,
+	subsetAdvance,
+	svgDocumentRecords,
 } from '@fontsource-utils/font-fixtures';
 import { describe, expect, it } from 'vitest';
 
@@ -83,17 +87,13 @@ describe('buildFont integration with real fixtures', () => {
 				const spaceAdvances: number[] = [];
 				for (const { filename, content } of fonts) {
 					const { bytes } = await decodeDesktopFont(ctx, content);
-					const font = Buffer.from(bytes);
-					const table = (tag: string) =>
-						font.readUInt32BE(font.indexOf(tag) + 8);
 					// Glyph zero is .notdef. Its end is the second short loca offset.
-					hasNotdef[filename] = font.readUInt16BE(table('loca') + 2) > 0;
+					hasNotdef[filename] = fontTable(bytes, 'loca').readUInt16BE(2) > 0;
 					const space = filename.includes('-space-');
 					const { coverage } = await inspectFont(ctx, bytes);
 					expect([...coverage]).toEqual(space ? [32] : [65, 66]);
 					if (space) {
-						// The space glyph follows .notdef in hmtx.
-						spaceAdvances.push(font.readUInt16BE(table('hmtx') + 4));
+						spaceAdvances.push(subsetAdvance(bytes));
 					}
 				}
 				expect(spaceAdvances).toEqual([advance, advance]);
@@ -108,12 +108,12 @@ describe('buildFont integration with real fixtures', () => {
 		},
 	);
 	it('omits empty color tables only from the monochrome subset', async () => {
-		const source = Buffer.from(loadFontFixture('color-square.ttf'));
+		const source = loadFontFixture('color-square.ttf');
 		// Extend the format 4 segment for A (glyph 2) to map @ to its
 		// monochrome layer (glyph 1) without adding another fixture.
-		const cmap = source.readUInt32BE(source.indexOf('cmap') + 8);
-		const segment = cmap + source.readUInt32BE(cmap + 8);
-		source.writeUInt16BE(0x40, segment + 20);
+		const cmap = fontTable(source, 'cmap');
+		const segment = cmap.readUInt32BE(8);
+		cmap.writeUInt16BE(0x40, segment + 20);
 
 		await withFontContext(async (ctx) => {
 			const config: FontBuildConfig = {
@@ -139,10 +139,10 @@ describe('buildFont integration with real fixtures', () => {
 			}
 
 			// Empty the layer as well. Only WOFF2 should retain .notdef.
-			const loca = source.readUInt32BE(source.indexOf('loca') + 8);
-			const end = source.readUInt16BE(loca + 2);
-			source.writeUInt16BE(end, loca + 4);
-			source.writeUInt16BE(end, loca + 6);
+			const loca = fontTable(source, 'loca');
+			const end = loca.readUInt16BE(2);
+			loca.writeUInt16BE(end, 4);
+			loca.writeUInt16BE(end, 6);
 			const both = await buildFont(ctx, {
 				...config,
 				formats: ['woff', 'woff2'],
@@ -158,9 +158,7 @@ describe('buildFont integration with real fixtures', () => {
 				throw new Error('Missing monochrome WOFF2');
 			}
 			const { bytes } = await decodeDesktopFont(ctx, mono.content);
-			const decoded = Buffer.from(bytes);
-			const offsets = decoded.readUInt32BE(decoded.indexOf('loca') + 8);
-			expect(decoded.readUInt16BE(offsets + 2)).toBeGreaterThan(0);
+			expect(fontTable(bytes, 'loca').readUInt16BE(2)).toBeGreaterThan(0);
 			expect((await inspectFont(ctx, bytes)).tables).not.toContain('COLR');
 		});
 	});
@@ -180,10 +178,9 @@ describe('buildFont integration with real fixtures', () => {
 		});
 	});
 	it('uses the outlines when an optional SVG document references a missing glyph', async () => {
-		const source = Buffer.from(loadFontFixture('svg-squares.ttf'));
-		const svg = source.readUInt32BE(source.indexOf('SVG ') + 8);
-		const index = svg + source.readUInt32BE(svg + 2);
-		source.writeUInt16BE(0xffff, index + 4);
+		const source = loadFontFixture('svg-squares.ttf');
+		const [first] = svgDocumentRecords(source);
+		first.writeUInt16BE(0xffff, 2); // Invalid last glyph ID.
 
 		const { faces } = await build({
 			family: 'Squares',
@@ -215,10 +212,12 @@ describe('buildFont integration with real fixtures', () => {
 					},
 				],
 			});
-			expect(faces[0]?.sources).toEqual([
+			const sources = (subset: string) =>
+				faces.find((face) => face.subset === subset)?.sources;
+			expect(sources('letters')).toEqual([
 				{ format: 'woff2', filename: 'squares-letters-wght-normal.woff2' },
 			]);
-			expect(faces[1]?.sources[1]?.filename).toBe(
+			expect(sources('spacing')?.[1]?.filename).toBe(
 				'squares-spacing-wght-normal-mono.woff2',
 			);
 			expect(unsupportedColor).toEqual(['letters']);
@@ -246,12 +245,12 @@ describe('buildFont integration with real fixtures', () => {
 			'squares-latin-700-normal-mono.woff2',
 			'squares-latin-wght-normal-mono.woff2',
 		]);
-		const variable = result.fonts.find(({ filename }) =>
-			filename.endsWith('-wght-normal-mono.woff2'),
+		const variable = fontBytes(
+			result.fonts,
+			'squares-latin-wght-normal-mono.woff2',
 		);
-		expect.assert(variable);
 		await withFontContext(async (context) => {
-			const font = await inspectFont(context, variable.content);
+			const font = await inspectFont(context, variable);
 			expect(font.weight).toEqual({ min: 400, max: 700, default: 400 });
 			expect(font.tables).not.toContain('SVG ');
 		});
@@ -293,13 +292,13 @@ describe('buildFont integration with real fixtures', () => {
 		});
 	});
 	it('keeps static variants distinct when even the normal face is slanted', async () => {
-		const source = Buffer.from(loadVariableFontFixture());
+		const source = loadVariableFontFixture();
 		// Restrict Recursive's fvar slnt axis to -15…-5, default -10 (16.16 fixed point).
-		const fvar = source.readUInt32BE(source.indexOf('fvar') + 8);
-		const slnt = source.indexOf('slnt', fvar);
-		expect(slnt).toBeGreaterThan(fvar);
-		source.writeInt32BE(-10 * 65536, slnt + 8);
-		source.writeInt32BE(-5 * 65536, slnt + 12);
+		const fvar = fontTable(source, 'fvar');
+		const slnt = fvar.indexOf('slnt');
+		expect(slnt).toBeGreaterThan(0);
+		fvar.writeInt32BE(-10 * 65536, slnt + 8);
+		fvar.writeInt32BE(-5 * 65536, slnt + 12);
 
 		const result = await build({
 			family: 'Recursive',
@@ -398,15 +397,13 @@ describe('buildFont integration with real fixtures', () => {
 		});
 		expect(packageOutput(result)).toMatchSnapshot();
 		await withFontContext(async (ctx) => {
-			expect(
-				(await inspectFont(ctx, result.fonts[0].content)).axes.map(
-					(axis) => axis.tag,
-				),
-			).toEqual(['wght']);
-			for (const [index, font] of result.fonts.entries()) {
-				expect(result.faces[index].axes).toEqual(
-					(await inspectFont(ctx, font.content)).axes,
-				);
+			for (const face of result.faces) {
+				for (const { filename } of face.sources) {
+					const bytes = fontBytes(result.fonts, filename);
+					expect((await inspectFont(ctx, bytes)).axes, filename).toEqual(
+						face.axes,
+					);
+				}
 			}
 		});
 	});
@@ -509,8 +506,8 @@ describe('buildFont integration with real fixtures', () => {
 
 		// Change only the head table's fontRevision, keeping the variant and filename.
 		const revised = Buffer.from(source);
-		const head = revised.readUInt32BE(revised.indexOf('head') + 8);
-		revised.writeUInt32BE(revised.readUInt32BE(head + 4) + 1, head + 4);
+		const head = fontTable(revised, 'head');
+		head.writeUInt32BE(head.readUInt32BE(4) + 1, 4);
 		await expect(
 			build({
 				...config,
