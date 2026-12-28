@@ -27,7 +27,7 @@ export type FontInspection = {
 	tables: string[];
 };
 
-type SfntTable = {
+export type SfntTable = {
 	offset: number;
 	length: number;
 };
@@ -153,7 +153,7 @@ const readFontVersion = (
 	return bestValue;
 };
 
-const tableRange = (
+export const tableRange = (
 	table: SfntTable,
 	offset: number,
 	length: number,
@@ -217,7 +217,7 @@ const readLayoutFeatures = (
 	return Array.from(featureTags).sort();
 };
 
-const readSfntTables = (buffer: Uint8Array) => {
+export const readSfntTables = (buffer: Uint8Array) => {
 	if (buffer.byteLength < 12) {
 		throw new Error('Invalid SFNT file');
 	}
@@ -251,34 +251,7 @@ const readSfntTables = (buffer: Uint8Array) => {
 	return { data, records };
 };
 
-export function inspectSubsetTables(buffer: Uint8Array) {
-	const { records } = readSfntTables(buffer);
-	const allZero = ({ offset, length }: SfntTable) =>
-		buffer.subarray(offset, offset + length).every((byte) => byte === 0);
-	const loca = records.get('loca');
-	const colr = records.get('COLR');
-
-	return {
-		// Both short and long loca offsets are all zero when no glyph has data.
-		emptyOutlines: records.has('glyf') && !!loca?.length && allZero(loca),
-		// HarfBuzz may leave just a zeroed COLR v0 header after removing
-		// the last color glyph and its palette. Never discard paint records.
-		emptyColor: !records.has('CPAL') && colr?.length === 14 && allZero(colr),
-	};
-}
-
-/** Identify a single color source, not a combined or incomplete font. */
-export function inspectColorTechnology(bytes: Uint8Array) {
-	const { records, data } = readSfntTables(bytes);
-	const colr = records.get('COLR');
-	const palette = records.has('CPAL');
-	if (records.has('SVG ')) {
-		return !colr && !palette ? 'color-SVG' : undefined;
-	}
-	if (colr && palette && data.getUint16(tableRange(colr, 0, 2, 'COLR')) === 1) {
-		return 'color-COLRv1';
-	}
-}
+export type Tables = ReturnType<typeof readSfntTables>;
 
 const readSfntFace = (buffer: Uint8Array): SfntFace => {
 	const { data, records } = readSfntTables(buffer);

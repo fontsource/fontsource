@@ -160,7 +160,11 @@ The Chiron Sung HK static trial reduced the npm archive from 196,661,989 to 110,
 
 Named imports follow current declarations. Single Day, Song Myung, Stylish and Sunflower now serve Latin characters through their aggregate stylesheets rather than separate `latin.css` imports.
 
-Web packages use the pinned subsetter’s shaping defaults and retain lining, oldstyle, proportional and tabular numerals when the source provides them. Generated CSS does not turn these features on. Other discretionary alternates are not guaranteed in a web subset; original font files retain the full upstream feature set.
+Web packages use the pinned subsetter’s shaping defaults and retain lining, oldstyle, proportional and tabular numerals when the source provides them. Generated CSS does not turn these features on. Readout retains its four gauge styles and Tally Marks keeps both tally styles. Other discretionary alternates are not guaranteed in a web subset; original font files retain the full upstream feature set.
+
+Standalone static SVG fonts keep their original glyph order when a single selection covers the whole font. Color artwork never changes the requested subsets or imports. Whole static COLRv1 fonts without usable outlines can offer a separate SVG source when its coverage is complete.
+
+When normal subsetting removes all COLR artwork, the builder retries with the source's stylistic sets and keeps them only if they restore artwork. This retains alternate designs without enabling them by default. These decisions use the font tables, not family names or source-specific repairs.
 
 Akshar’s `ctrs.css` and `full.css` retain both `CTRS` and `wght`; the root and `wght.css` remain weight-only. For optical-size-only families such as Ballet, Jaro and Hedvig Letters Serif, use `opsz.css` instead of `standard.css`.
 
