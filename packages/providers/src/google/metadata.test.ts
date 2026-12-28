@@ -65,7 +65,6 @@ describe('Google provider schema', () => {
 		'http://example.org/abel',
 		'https://user:password@example.org/',
 		'https://github.com/librefonts/abel/',
-		'https://fonts.google.com/icons',
 	])('keeps the source without an unsuitable minisite: %s', (url) => {
 		const metadata = ABEL_METADATA.replace(
 			'https://example.org/fonts/abel#styles',

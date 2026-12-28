@@ -128,21 +128,6 @@ const normalizeSampleText = (
 	return { short, ...(long ? { long } : {}) };
 };
 
-// Exclude destinations, not families: a corrected upstream link can be used.
-const excludedMinisites = new Set([
-	'https://aayalolo.com/fonts/ga-maamli',
-	'https://brygada1918.eu',
-	'https://dy.github.io/wavefont/scripts',
-	'https://etceteratype.co/grandstander',
-	'https://fonts.google.com/icons',
-	'https://jenskutilek.github.io/homecomputer-fonts/documentation/demo-sixtyfour.html',
-	'https://jenskutilek.github.io/homecomputer-fonts/documentation/demo-workbench.html',
-	'https://public-sans.digital.gov',
-	'https://www.monotype.com/type-trends/peace-conflict',
-	'https://www.sankofadisplay.com',
-	'https://www.type-together.com/making-playpen-sans',
-]);
-
 const normalizeProject = (
 	family: GoogleFamilyProto,
 ): GoogleFamily['project'] => {
@@ -166,10 +151,7 @@ const normalizeProject = (
 	const site = URL.parse(minisite);
 	if (site && !site.username && !site.password) {
 		const destination = (site.origin + site.pathname).replace(/\/$/, '');
-		if (
-			destination !== project.repository &&
-			!excludedMinisites.has(destination)
-		) {
+		if (destination !== project.repository) {
 			project.homepage = site.href;
 		}
 	}
