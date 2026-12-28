@@ -471,16 +471,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://pygmalion.xyz/typefaces/hibana",
 		"repository": "https://github.com/pygmalion-y/hibana",
 		"revision": "7d77052721ae0d83eb209922bd868ff9b0b003d1"
 	},
 	"provenance": {
 		"directory": "sources/hibana-sc",
 		"repository": "fontsource/font-files",
-		"revision": "0e725fc6cb4d6a39296212a681475d5ff780257f",
+		"revision": "fa1290aab68749c0c692eaf07430e16ff910efd2",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {
