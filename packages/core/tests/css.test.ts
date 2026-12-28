@@ -471,7 +471,7 @@ it('distinguishes empty input from a face with no font file', () => {
 	);
 });
 
-it('lists the latin face after sliced faces so latin wins for characters the slices also cover', () => {
+it('lists named subsets after sliced faces so latin wins for characters the slices also cover', () => {
 	const slice = (sliceIndex: number): FontFace => ({
 		...latin,
 		subset: 'japanese',
@@ -487,6 +487,6 @@ it('lists the latin face after sliced faces so latin wins for characters the sli
 	const ext: FontFace = { ...latin, subset: 'latin-ext' };
 	const faces = [latin, ext, slice(1), slice(2)];
 	const entries = planCSSEntrypoints(faces);
-	expect(entries['index.css']).toEqual([1, 2, 3, 0]);
-	expect(entries['400.css']).toEqual([1, 2, 3, 0]);
+	expect(entries['index.css']).toEqual([2, 3, 0, 1]);
+	expect(entries['400.css']).toEqual([2, 3, 0, 1]);
 });
