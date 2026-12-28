@@ -27,7 +27,7 @@ import { pathExists, readJson, writeJson } from '../shared.ts';
 // custom family can have a curated repertoire, Google declares its own.
 async function syncDistribution(
 	directory: string,
-	{ id, family, selectCharacters, defaultOpticalSize }: FamilyCandidate,
+	{ id, family, selectCharacters, axisDefaults }: FamilyCandidate,
 	onHold?: (message: string) => void,
 ): Promise<FamilyDistribution | undefined> {
 	const path = join(directory, 'distribution.json');
@@ -50,7 +50,7 @@ async function syncDistribution(
 		const distribution = familyDistributionSchema.parse({
 			...variants,
 			characters: selectCharacters ? selectCharacters(characters) : characters,
-			defaultOpticalSize,
+			axisDefaults,
 			omitExtra: previous?.omitExtra,
 		});
 		resolveDistributionSources(distribution, family, id);

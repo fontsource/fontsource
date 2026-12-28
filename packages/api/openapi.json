@@ -4216,10 +4216,12 @@
                           "minItems": 1,
                           "maxItems": 2
                         },
-                        "defaultOpticalSize": {
-                          "type": "number",
-                          "exclusiveMinimum": 0,
-                          "description": "Optical size used instead of the source default when the package omits the opsz axis"
+                        "axisDefaults": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "number"
+                          },
+                          "description": "Positions for omitted axes, keyed by case-sensitive OpenType tag"
                         }
                       },
                       "required": [

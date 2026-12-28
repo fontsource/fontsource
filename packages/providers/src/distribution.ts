@@ -94,7 +94,7 @@ export const resolveDistributionSources = (
 	return {
 		static: staticVariants,
 		variable: variableVariants,
-		defaultOpticalSize: distribution.defaultOpticalSize,
+		axisDefaults: distribution.axisDefaults,
 		...(distribution.omitExtra && { omitExtra: distribution.omitExtra }),
 	};
 };

@@ -9,7 +9,7 @@ import {
 } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
-import { loadOpticalSizeFixture } from '@fontsource-utils/font-fixtures';
+import { loadAxisFixture } from '@fontsource-utils/font-fixtures';
 import {
 	familyIconsSchema,
 	familySchema,
@@ -116,25 +116,26 @@ describe('registry ingestion', () => {
 		});
 	});
 
-	it('uses the Google optical size unless the family overrides it', async () => {
+	it('records only Google axis defaults that differ from the source', async () => {
 		const { repository } = await createGoogleRepository();
-		const registry = await temporaryDirectory('google-optical-size');
+		const registry = await temporaryDirectory('google-axis-defaults');
 		await writeFixture(
 			repository,
 			'axisregistry/Lib/axisregistry/data/optical_size.textproto',
 			'tag: "opsz" display_name: "Optical Size" min_value: 1 default_value: 14 max_value: 1200 precision: -1 description: "Size"',
 		);
-		const font = loadOpticalSizeFixture();
+		const font = loadAxisFixture('opsz', 8, 20);
 		await writeFixture(repository, 'ofl/recursive/Recursive.ttf', font);
 		await writeFixture(repository, 'ofl/stalesans/StaleSans-Regular.ttf', font);
 		const metadata = join(repository, 'ofl/stalesans/METADATA.pb');
 		await appendFile(
 			metadata,
-			'registry_default_overrides { key: "opsz" value: 16 }\n',
+			'registry_default_overrides { key: "opsz" value: 16 }\n' +
+				'registry_default_overrides { key: "CRSV" value: 0 }\n',
 		);
 
 		await generateGoogle(
-			openGitSnapshot(repository, commitAll(repository, 'add optical sizes')),
+			openGitSnapshot(repository, commitAll(repository, 'add axis defaults')),
 			registry,
 			new Set(),
 			taxonomySchema.parse(await readJson(join(registryData, 'taxonomy.json'))),
@@ -142,11 +143,13 @@ describe('registry ingestion', () => {
 		);
 		const distribution = (id: string) =>
 			readJson(join(registry, 'families/google', id, 'distribution.json'));
-		expect(await distribution('recursive-sans')).toMatchObject({
-			defaultOpticalSize: 14,
-		});
-		expect(await distribution('stale-sans')).toMatchObject({
-			defaultOpticalSize: 16,
+		expect(await distribution('recursive-sans')).toHaveProperty(
+			'axisDefaults',
+			{ opsz: 14 },
+		);
+		expect(await distribution('stale-sans')).toHaveProperty('axisDefaults', {
+			opsz: 16,
+			CRSV: 0,
 		});
 	});
 

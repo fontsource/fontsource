@@ -71,6 +71,7 @@ const CharacterDistributionSchema = z.discriminatedUnion('type', [
 		slicingSubset: IdSchema.optional(),
 	}),
 ]);
+export const AxisDefaultsSchema = z.record(AxisSchema.shape.tag, z.number());
 export const OmitExtraSchema = z
 	.array(z.enum(['static', 'variable']))
 	.min(1)
@@ -263,13 +264,9 @@ export const PreparedFamilySchema = FamilySummarySchema.extend({
 // in the registry family view, not the v1 download manifest.
 export const RegistryFamilyDetailSchema = PreparedFamilySchema.safeExtend({
 	distribution: RegistryDistributionSchema.safeExtend({
-		defaultOpticalSize: z
-			.number()
-			.positive()
-			.optional()
-			.describe(
-				'Optical size used instead of the source default when the package omits the opsz axis',
-			),
+		axisDefaults: AxisDefaultsSchema.optional().describe(
+			'Positions for omitted axes, keyed by case-sensitive OpenType tag',
+		),
 	}),
 });
 

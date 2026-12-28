@@ -12,15 +12,15 @@ export const loadStaticWoff2Fixture = () =>
 export const loadVariableFontFixture = () =>
 	loadFontFixture('recursive-latin-full-normal.ttf');
 
-// Repurpose Recursive's MONO axis so an optical-size pin changes measurable advances.
-export const loadOpticalSizeFixture = () => {
+// Repurpose Recursive's MONO axis so a pin changes measurable advances.
+export const loadAxisFixture = (tag: string, min: number, max: number) => {
 	const font = Buffer.from(loadVariableFontFixture());
 	const fvar = font.readUInt32BE(font.indexOf('fvar') + 8);
 	const axis = font.indexOf('MONO', fvar);
-	font.write('opsz', axis);
-	font.writeInt32BE(8 * 65536, axis + 4);
-	font.writeInt32BE(8 * 65536, axis + 8);
-	font.writeInt32BE(20 * 65536, axis + 12);
+	font.write(tag, axis);
+	font.writeInt32BE(min * 65536, axis + 4);
+	font.writeInt32BE(min * 65536, axis + 8);
+	font.writeInt32BE(max * 65536, axis + 12);
 	return font;
 };
 

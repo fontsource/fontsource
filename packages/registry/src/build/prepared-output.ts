@@ -37,10 +37,10 @@ export function packageView(
 	return { body, hash: sha256(body) };
 }
 
-// The artifact identity already includes the optical size. Older CLIs
+// The artifact identity already includes axis defaults. Older CLIs
 // reject extra distribution fields in the v1 manifest.
 export function preparedMetadata(family: BuildInputs['families'][number]) {
-	const { defaultOpticalSize: _pin, ...distribution } = family.distribution;
+	const { axisDefaults: _defaults, ...distribution } = family.distribution;
 	return { ...family, distribution };
 }
 

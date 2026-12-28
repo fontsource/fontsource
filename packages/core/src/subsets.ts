@@ -68,7 +68,7 @@ export function planCharacters(config: FontBuildConfig) {
 			? ('all' as const)
 			: selections.map(({ requested }) => requested),
 		features: config.featureSettings,
-		defaultOpticalSize: config.defaultOpticalSize,
+		axisDefaults: config.axisDefaults,
 	};
 }
 

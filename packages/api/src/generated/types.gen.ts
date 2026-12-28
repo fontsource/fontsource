@@ -1595,9 +1595,11 @@ export type GetRegistryFamilyResponses = {
             };
             omitExtra?: Array<'static' | 'variable'>;
             /**
-             * Optical size used instead of the source default when the package omits the opsz axis
+             * Positions for omitted axes, keyed by case-sensitive OpenType tag
              */
-            defaultOpticalSize?: number;
+            axisDefaults?: {
+                [key: string]: number;
+            };
         };
     };
 };

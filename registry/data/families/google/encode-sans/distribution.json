@@ -1,4 +1,7 @@
 {
+	"axisDefaults": {
+		"wdth": 100
+	},
 	"characters": {
 		"defaultSubset": "latin",
 		"subsets": [

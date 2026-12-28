@@ -136,22 +136,32 @@ const inspectFamilySources = async (
 	return sources;
 };
 
-// Only record a pin if Google's default differs from a source font's origin.
-function opticalSizePin(sources: Family['sources'], value: number | undefined) {
-	let pin: number | undefined;
+// Weight and style come from the target. Only store differences from the source.
+function axisPins(
+	sources: Family['sources'],
+	axisDefault: GoogleFamilyDirectory['axisDefault'],
+) {
+	const pins: Record<string, number> = {};
 	for (const { path, inspection } of sources) {
-		const axis = inspection.axes.find(({ tag }) => tag === 'opsz');
-		if (!axis) {
-			continue;
-		}
-		if (value === undefined || !(axis.min <= value && value <= axis.max)) {
-			throw new Error(`${path}: invalid Google opsz default ${value}`);
-		}
-		if (axis.default !== value) {
-			pin = value;
+		for (const { tag, min, max, default: origin } of inspection.axes) {
+			const value = axisDefault(tag);
+			if (
+				value === undefined ||
+				tag === 'wght' ||
+				tag === 'ital' ||
+				tag === 'slnt'
+			) {
+				continue;
+			}
+			if (!(min <= value && value <= max)) {
+				throw new Error(`${path}: invalid Google ${tag} default ${value}`);
+			}
+			if (value !== origin) {
+				pins[tag] = value;
+			}
 		}
 	}
-	return pin;
+	return Object.keys(pins).length ? pins : undefined;
 }
 
 interface SyncWarnings {
@@ -237,7 +247,7 @@ const readFamily = async (
 	return {
 		id,
 		family,
-		defaultOpticalSize: opticalSizePin(sources, google.defaultOpticalSize),
+		axisDefaults: axisPins(sources, source.axisDefault),
 		license: licensePath
 			? normalizeText(snapshot.read(licensePath).toString('utf8'))
 			: undefined,
@@ -260,7 +270,7 @@ export function readGoogle(
 	definitions: ReadonlySet<string>,
 ) {
 	const axes = readGoogleAxes(snapshot);
-	const families = readGoogleFamilies(snapshot, axes.opsz?.default);
+	const families = readGoogleFamilies(snapshot, axes);
 	const tagsByFamily = readGoogleTags(snapshot, taxonomy);
 	const languageCatalog = readGoogleLanguages(snapshot);
 	const referencedLanguages = new Set(

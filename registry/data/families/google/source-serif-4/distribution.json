@@ -1,4 +1,7 @@
 {
+	"axisDefaults": {
+		"opsz": 14
+	},
 	"characters": {
 		"defaultSubset": "latin",
 		"subsets": [
@@ -28,7 +31,6 @@
 			}
 		]
 	},
-	"defaultOpticalSize": 14,
 	"static": [
 		{
 			"style": "italic",

@@ -134,8 +134,8 @@ export type FontBuildTarget =
 export interface FontBuildConfig extends FontIdentity {
 	targets: FontBuildTarget[];
 	characters: FontBuildCharacters;
-	/** Pin opsz to this position instead of the source default when not retained. */
-	defaultOpticalSize?: number;
+	/** Positions for omitted axes. Target weight, style and retained ranges take precedence. */
+	axisDefaults?: Record<string, number>;
 	/** Include source codepoints outside the bundled subsets as an extra face. */
 	includeRemainingCharacters?: boolean;
 	/** Override the subsetter's web defaults; true retains a feature, false removes it. */

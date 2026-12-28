@@ -128,16 +128,26 @@ export function targetSettings(
 			? pickAxisConfig(target.axes, target.axisKey)
 			: {};
 	const axes: Record<string, SubsetAxisSetting> = {};
-	// Glypht preserves unspecified axes, so pin only those outside the bundle.
-	for (const { tag, min, max, defaultValue } of font.axes) {
-		if (axisConfig[tag]) {
+	function setAxis(tag: string, setting: SubsetAxisSetting) {
+		const key = VARIABLE_STYLE_AXIS_MAP[tag];
+		if (key) {
+			styleValues[key] = setting;
+		} else {
+			axes[tag] = setting;
+		}
+	}
+	// Glypht preserves unspecified axes. Weight and style are already set above.
+	for (const { tag, min, max, default: origin } of sourceAxes) {
+		if (axisConfig[tag] || tag === 'wght' || tag === 'ital' || tag === 'slnt') {
 			continue;
 		}
-		const pin = tag === 'opsz' ? plan.defaultOpticalSize : undefined;
-		if (pin !== undefined && !(min <= pin && pin <= max)) {
-			throw new Error(`Source does not support requested optical size ${pin}`);
+		const value = plan.axisDefaults?.[tag] ?? origin;
+		if (!(min <= value && value <= max)) {
+			throw new Error(
+				`Source does not support requested ${tag} value ${value}`,
+			);
 		}
-		axes[tag] = { type: 'single', value: pin ?? defaultValue };
+		setAxis(tag, { type: 'single', value });
 	}
 	for (const [tag, range] of Object.entries(axisConfig)) {
 		if (!range) {
@@ -158,16 +168,7 @@ export function targetSettings(
 				`Source does not support requested ${tag} range ${min} ${max}`,
 			);
 		}
-		const setting: SubsetAxisSetting = {
-			type: 'variable',
-			value: { min, max },
-		};
-		const key = VARIABLE_STYLE_AXIS_MAP[tag];
-		if (key) {
-			styleValues[key] = setting;
-		} else {
-			axes[tag] = setting;
-		}
+		setAxis(tag, { type: 'variable', value: { min, max } });
 	}
 	return {
 		// Each target binds exactly one face; no family grouping or shared style inference.

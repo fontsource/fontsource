@@ -21,7 +21,7 @@ export interface FamilyCandidate {
 	id: string;
 	family: Family;
 	license: string | undefined;
-	defaultOpticalSize?: number;
+	axisDefaults?: FamilyDistribution['axisDefaults'];
 	icons?: ReturnType<typeof familyIconsSchema.parse>;
 	description?: string;
 	article?: string;
