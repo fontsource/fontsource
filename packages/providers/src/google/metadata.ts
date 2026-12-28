@@ -45,7 +45,7 @@ export interface GoogleFamily {
 	category: string;
 	dateAdded: string;
 	fonts: GoogleFont[];
-	opticalSizeOverride?: number;
+	defaultOpticalSize?: number;
 	subsets: string[];
 	stroke?: string;
 	classifications: string[];
@@ -181,7 +181,7 @@ export const parseGoogleFamily = (source: string): GoogleFamily => {
 		category,
 		dateAdded: family.date_added,
 		fonts,
-		opticalSizeOverride: family.registry_default_overrides?.opsz,
+		defaultOpticalSize: family.registry_default_overrides?.opsz,
 		subsets: family.subsets,
 		...(family.stroke ? { stroke: family.stroke } : {}),
 		classifications: family.classifications ?? [],
@@ -266,6 +266,7 @@ export interface GoogleFamilyDirectory {
 
 export const readGoogleFamilies = (
 	snapshot: GitSnapshot,
+	registryOpticalSize: number | undefined,
 ): Map<string, GoogleFamilyDirectory> => {
 	const filesByDirectory = new Map<string, Set<string>>();
 	for (const path of snapshot.paths) {
@@ -297,6 +298,7 @@ export const readGoogleFamilies = (
 				{ cause },
 			);
 		}
+		family.defaultOpticalSize ??= registryOpticalSize;
 		const id = family.name.toLowerCase().replace(/\s+/g, '-');
 		const previous = families.get(id);
 		if (previous && previous.directory !== directory) {

@@ -136,12 +136,8 @@ const inspectFamilySources = async (
 	return sources;
 };
 
-// Google serves the registry position (or the family override), not necessarily
-// the source font's design-space origin. Only persist a pin when it changes a face.
-function defaultOpticalSize(
-	sources: Family['sources'],
-	value: number | undefined,
-) {
+// Only record a pin if Google's default differs from a source font's origin.
+function opticalSizePin(sources: Family['sources'], value: number | undefined) {
 	let pin: number | undefined;
 	for (const { path, inspection } of sources) {
 		const axis = inspection.axes.find(({ tag }) => tag === 'opsz');
@@ -151,7 +147,7 @@ function defaultOpticalSize(
 		if (value === undefined || !(axis.min <= value && value <= axis.max)) {
 			throw new Error(`${path}: invalid Google opsz default ${value}`);
 		}
-		if (value !== axis.default) {
+		if (axis.default !== value) {
 			pin = value;
 		}
 	}
@@ -173,7 +169,6 @@ const readFamily = async (
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 	definitions: ReadonlySet<string>,
 	warnings: SyncWarnings,
-	registryOpticalSize: number | undefined,
 ): Promise<FamilyCandidate> => {
 	const { directory, family: google, files } = source;
 	const license = LICENSES[google.license];
@@ -242,10 +237,7 @@ const readFamily = async (
 	return {
 		id,
 		family,
-		defaultOpticalSize: defaultOpticalSize(
-			sources,
-			google.opticalSizeOverride ?? registryOpticalSize,
-		),
+		defaultOpticalSize: opticalSizePin(sources, google.defaultOpticalSize),
 		license: licensePath
 			? normalizeText(snapshot.read(licensePath).toString('utf8'))
 			: undefined,
@@ -268,7 +260,7 @@ export function readGoogle(
 	definitions: ReadonlySet<string>,
 ) {
 	const axes = readGoogleAxes(snapshot);
-	const families = readGoogleFamilies(snapshot);
+	const families = readGoogleFamilies(snapshot, axes.opsz?.default);
 	const tagsByFamily = readGoogleTags(snapshot, taxonomy);
 	const languageCatalog = readGoogleLanguages(snapshot);
 	const referencedLanguages = new Set(
@@ -305,7 +297,6 @@ export function readGoogle(
 					matchLanguages,
 					definitions,
 					warnings,
-					axes.opsz?.default,
 				),
 		})),
 	};

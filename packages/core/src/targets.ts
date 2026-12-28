@@ -1,12 +1,9 @@
-import type {
-	CharacterSetSettings,
-	FamilySettings,
-	SubsetAxisSetting,
-} from '@glypht/bundler-utils';
+import type { FamilySettings, SubsetAxisSetting } from '@glypht/bundler-utils';
 import type { FontRef, StyleValues } from '@glypht/core';
 
 import { inspectColorSource } from './color/inspect';
 import { inspectFontAxes } from './inspection/axes';
+import type { planCharacters } from './subsets';
 import type { FontBuildTarget, FontStyle } from './types';
 import {
 	extractStyleValue,
@@ -77,9 +74,7 @@ export function atDefaultAxes(
 export function targetSettings(
 	{ font, sourceAxes, fixedOutline }: ReturnType<typeof inspectSource>,
 	target: FontBuildTarget,
-	includeCharacters: CharacterSetSettings[] | 'all',
-	features: Record<string, boolean> = {},
-	defaultOpticalSize?: number,
+	plan: ReturnType<typeof planCharacters>,
 ): TargetSettings {
 	const sourceWeight = font.styleValues.weight;
 
@@ -131,26 +126,20 @@ export function targetSettings(
 	const axisConfig =
 		target.type === 'variable'
 			? pickAxisConfig(target.axes, target.axisKey)
-			: undefined;
+			: {};
 	const axes: Record<string, SubsetAxisSetting> = {};
-	// Glypht preserves unspecified axes. Pin defaults before retaining the requested bundle.
-	for (const axis of font.axes) {
-		let value = axis.defaultValue;
-		if (
-			axis.tag === 'opsz' &&
-			!axisConfig?.opsz &&
-			defaultOpticalSize !== undefined
-		) {
-			value = defaultOpticalSize;
-			if (!(axis.min <= value && value <= axis.max)) {
-				throw new Error(
-					`Source does not support requested optical size ${value}`,
-				);
-			}
+	// Glypht preserves unspecified axes, so pin only those outside the bundle.
+	for (const { tag, min, max, defaultValue } of font.axes) {
+		if (axisConfig[tag]) {
+			continue;
 		}
-		axes[axis.tag] = { type: 'single', value };
+		const pin = tag === 'opsz' ? plan.defaultOpticalSize : undefined;
+		if (pin !== undefined && !(min <= pin && pin <= max)) {
+			throw new Error(`Source does not support requested optical size ${pin}`);
+		}
+		axes[tag] = { type: 'single', value: pin ?? defaultValue };
 	}
-	for (const [tag, range] of Object.entries(axisConfig ?? {})) {
+	for (const [tag, range] of Object.entries(axisConfig)) {
 		if (!range) {
 			continue;
 		}
@@ -188,7 +177,7 @@ export function targetSettings(
 		axes,
 		// Glypht/HarfBuzz defaults retain shaping features and drop discretionary
 		// alternates. An empty override is intentional, not "keep all features".
-		features,
-		includeCharacters,
+		features: plan.features ?? {},
+		includeCharacters: plan.includeCharacters,
 	};
 }

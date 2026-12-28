@@ -29,16 +29,7 @@ export const resolveDistributionSources = (
 	distribution: FamilyDistribution,
 	family: Pick<Family, 'sources'>,
 	context: string,
-): {
-	defaultOpticalSize?: number;
-	omitExtra?: FamilyDistribution['omitExtra'];
-	static?: Array<
-		NonNullable<FamilyDistribution['static']>[number] & { source: string }
-	>;
-	variable?: Array<
-		NonNullable<FamilyDistribution['variable']>[number] & { source: string }
-	>;
-} => {
+) => {
 	// Every published entry must select one source without inventing a
 	// weight/style cross-product or relying on source ordering.
 	const fonts = family.sources.map((source) => ({
