@@ -1,1 +1,1 @@
-GPF Goldstein Grotesk VF takes the cut of a scribe’s pen into a sans serif. The kulmus control varies that effect apart from weight in a design for Hebrew, Yiddish, English and transliteration.
+A scribe’s quill, or kulmus, inspired the angled stroke endings of Goldstein Grotesk. The slope reverses with the script: Latin strokes rise to the right, Hebrew ones to the left. Turning down the Kulmus setting gradually squares off the ends.

@@ -1,1 +1,1 @@
-Shaidur sets Znamenny chant notation. Its signs and combining marks represent musical gestures in the Eastern Slavic chant tradition rather than notes on a five-line staff.
+Ivan Shaidur is credited with introducing the cinnabar marks used in Znamenny chant notation. The typeface named for him sets the form known as Type B, which omits the additional signs called priznaki.

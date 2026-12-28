@@ -1,1 +1,1 @@
-DSEG7 Classic recreates the familiar seven-segment display, providing numbers, a compact Latin alphabet, and symbols in three weights with matching italics.
+DSEG7 Classic reconstructs the seven bars of a digital clock. The colon takes up exactly as much room as a blank space, so it can blink on and off without moving the hours or minutes.

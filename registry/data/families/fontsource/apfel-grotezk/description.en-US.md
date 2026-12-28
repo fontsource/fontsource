@@ -1,3 +1,1 @@
-Apfel Grotezk is a round, airy sans-serif inspired by neo-grotesque and geometric typefaces. Easy curves and an exaggerated x-height give the family a friendly attitude across its four text weights.
-
-The separately designed Apfel Grotezk Brukt uses cut-outs to reduce ink consumption and is not folded into this family identity.
+Luigi Gorlero drew Apfel Grotezk where two kinds of sans serif meet. The letters have the even strokes of a neo-grotesque, but their generous curves owe more to geometric type. A tall lowercase gives the words a round, open appearance.

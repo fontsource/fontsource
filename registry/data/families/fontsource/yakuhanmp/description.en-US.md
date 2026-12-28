@@ -1,1 +1,1 @@
-YakuHanMP is a punctuation-only Mincho serif designed to set Japanese punctuation at half width when placed before a Japanese text font in a fallback stack.
+YakuHanMP trims the space around punctuation in Japanese Mincho text. Its marks come from Noto Serif JP, with different widths for the comma, full stop and several kinds of brackets.

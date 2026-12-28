@@ -1,1 +1,1 @@
-League Mono is a variable monospace inspired by forms from Fira Mono, Libertinus Mono, and Courier. Its weight and width axes span thin to extra-bold and condensed to extended, allowing one source to cover forty named combinations.
+Tyler Finck drew on Fira Mono, Libertinus Mono and Courier for League Mono. The whole grid can stretch or contract, so a line of code can grow wider without getting heavier or losing its column alignment.

@@ -1,1 +1,1 @@
-Ben Busby gave Anomaly Mono unconventional letter shapes to make pairs like the capital O and the digit zero easier to tell apart in code. The regular cut keeps the focus on letters and numbers rather than the terminal icons of the separate Powerline edition.
+Ben Busby wanted a programming face that broke with the usual shapes of monospaced type. In Anomaly Mono, the differences between letters and numerals are deliberately pronounced, especially in pairs such as O and 0.

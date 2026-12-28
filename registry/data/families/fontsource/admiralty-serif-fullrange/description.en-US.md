@@ -1,1 +1,1 @@
-Admiralty Serif Fullrange combines the low contrast of the text serif with adjustable width and corner rounding. The default setting revisits the earlier Regular design, including new drawings of æ and the Turkish lira sign.
+Admiralty Serif Fullrange expands the low-contrast serif that Lei Yutian drew for replies in a chat interface. Its proportions range from narrow to wide, and the corners can be rounded independently of the weight.

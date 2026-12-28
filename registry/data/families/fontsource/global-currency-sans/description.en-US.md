@@ -1,1 +1,1 @@
-Global Currency Sans gathers currency signs from around the world into one alphabet of symbols. It puts familiar dollars and euros alongside signs that otherwise call for a change of typeface.
+Global Currency Sans brings prices in different currencies into one neo-grotesque design. Alongside single signs such as $ and €, it includes the letters needed for local abbreviations in their own scripts, from Bulgarian лв to Amharic ብር.

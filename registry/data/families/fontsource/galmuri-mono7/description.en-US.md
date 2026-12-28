@@ -1,1 +1,1 @@
-GalmuriMono7 draws Hangul and Latin letters on a pixel grid inspired by the Nintendo DS. The monospaced cut keeps text aligned in columns at its intended size of 8px.
+At just eight pixels, GalmuriMono7 is the smallest fixed-width drawing in the Galmuri series. It keeps the blocky steps of the Nintendo DS lettering that inspired the family, with fewer Hangul syllables than the larger cuts.

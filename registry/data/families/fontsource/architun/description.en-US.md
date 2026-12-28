@@ -1,1 +1,1 @@
-Architun brings comic book lettering to more than a speech bubble. Sayhone drew the letters as a single medium weight and extended the alphabet to cover over a thousand characters.
+Sayhone based Architun on an image of comic book lettering found on GitHub. Rather than use automatic tracing, the designer drew the outlines by hand in FontForge.

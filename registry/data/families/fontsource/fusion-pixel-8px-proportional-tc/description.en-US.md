@@ -1,1 +1,1 @@
-Fusion Pixel 8px Proportional TC is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Traditional Chinese-specific build uses natural glyph widths and spacing and is optimized for a 8-pixel grid.
+BoutiqueBitmap 7×7 gives this edition of Fusion Pixel its traditional Chinese characters. The eight-pixel design allows adjustments between pairs of letters, with a baseline intended for reading across scripts.

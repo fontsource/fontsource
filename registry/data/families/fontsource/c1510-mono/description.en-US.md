@@ -1,1 +1,1 @@
-C1510 Mono began as a summer project in 2019, when Corne2Plum3 wanted a programming font of their own. The letters share a fixed width in both weights, keeping code aligned when a word turns bold.
+Corne2Plum3 spent the summer of 2019 learning to draw type in FontArk. The first goal was a monospaced font for programming, with enough accents to write in French. The bold drawing came first, and the fixed-width letters later served as the starting point for a proportional sans serif.

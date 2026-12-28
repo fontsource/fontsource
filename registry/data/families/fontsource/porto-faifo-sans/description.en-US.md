@@ -1,1 +1,1 @@
-Két Việt designed Porto Faifo Sans for interfaces in Vietnamese. The optical size axis adjusts the drawing for small labels and larger headings independently of the weight, including letters with stacked accents.
+In Porto Faifo Sans, stacked Vietnamese accents have to fit above letters at the scale of a small label as well as a heading. Két Việt drew separate optical sizes so the design can adjust to the size of the text without changing its weight.

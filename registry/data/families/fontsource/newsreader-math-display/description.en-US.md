@@ -1,1 +1,1 @@
-Newsreader Math Display is the large optical size of the family. It brings the fine detail of Newsreader to headline-sized formulas, while the text cut handles equations at ordinary book sizes.
+The designers drew Newsreader Math Display at 34 points for formulas set as large as a headline. It is the size of the letters that matters: even an equation on a line of its own in an ordinary book belongs in the text cut.

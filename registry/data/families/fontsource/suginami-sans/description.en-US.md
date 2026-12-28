@@ -1,1 +1,1 @@
-Suginami Sans stretches its bold letters horizontally. The extended proportions give a short title or sign a broad silhouette, even with only a few characters.
+In Suginami Sans, thick vertical strokes frame unusually wide spaces inside the letters. The strokes end in level cuts, emphasizing the horizontal stretch of this Extended Bold design.

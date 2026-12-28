@@ -1,1 +1,1 @@
-Roshnai takes its name from the Urdu word for ink. Its Nastaliq lettering brings the cascading forms of the script to everyday reading on screens, from regular to bold.
+Roshnai (روشنائی) means “ink” in Urdu and comes from roshni, “light.” The designers drew its cascading Nastaliq letters for everyday reading on screens.

@@ -1,1 +1,1 @@
-Fusion Pixel 8px Proportional KR is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Korean-specific build uses natural glyph widths and spacing and is optimized for a 8-pixel grid.
+In the eight-pixel Korean edition, the Hangul of Galmuri shares a line with letters drawn from other bitmap fonts. Their spacing follows the shapes of the letters rather than the four-pixel steps of the monospaced cut.

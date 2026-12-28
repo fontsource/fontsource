@@ -1,1 +1,1 @@
-CMU Sans Serif is the sans-serif text family in Computer Modern Unicode. The Medium and Bold uprights each have an oblique counterpart in the original release.
+CMU Sans Serif carries the sans serif lettering of Donald Knuth’s Computer Modern into Unicode. The sloped styles preserve the shapes of the upright alphabet, leaning the letters forward rather than giving them a cursive construction.

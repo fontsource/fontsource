@@ -1,1 +1,1 @@
-DSEG7 Modern is a streamlined seven-segment display typeface for numbers, a compact Latin alphabet, and symbols, with three weights and matching italics.
+DSEG7 Modern gives the bars of a calculator display pointed ends. The decimal point sits beside a digit without taking up a place of its own, so it can move along a row of figures without disturbing their spacing.

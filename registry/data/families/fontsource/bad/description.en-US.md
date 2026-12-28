@@ -1,1 +1,1 @@
-Michael Wallner’s Bad interprets the geometry of Metropolis across a wide range of proportions. The same letters can run from half to one and a half times the default width, with optical size controlled separately.
+Michael Wallner’s Bad is a geometric sans serif based on Metropolis. Its default drawing is for display. At text sizes the lowercase grows taller, the letters move farther apart and even the thinnest strokes gain a little weight.

@@ -1,1 +1,1 @@
-Ilmek Yeni Yil Kanavice builds each stroke of a blackletter alphabet from tiny cross stitches. The repeated X shapes recall embroidered holiday greetings and distinguish this face from its knitted companion, Ilmek Yeni Yil Orgu.
+In the cross-stitched edition of Ilmek Yeni Yil, rows of tiny Xs trace the angular strokes of Textura blackletter. Anatolian motifs such as the ram’s horn can run in a continuous embroidered border around a New Year greeting.

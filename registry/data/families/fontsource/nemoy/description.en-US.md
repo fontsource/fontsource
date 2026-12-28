@@ -1,1 +1,1 @@
-Nemoy builds its display letters from simple geometric shapes. Moving the weight from light to heavy changes how much space is left inside those shapes, giving the same headline a much denser silhouette.
+Bastien Sozeau first drew Nemoy for book covers in a student project about Philip K. Dick. The geometric letters range from a fine outline in the lighter weights to heavy shapes with only a little white space left inside.

@@ -1,1 +1,1 @@
-Bastien Sozeau’s Libertine Super first circulated under the name LS through the French studio Uplaod. Its variable design moves from fine strokes to heavy lettering across a multilingual set of more than 900 characters.
+Bastien Sozeau drew Libertine Super for the Libertine Supersport party. Decorative lines run through the lettering by default. An alternate set strips them away for a quieter version of the same alphabet.

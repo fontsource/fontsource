@@ -1,1 +1,1 @@
-Dan Reynolds drew Dasa to look like slow, careful handwriting. Gurmukhi and Latin share a measured rhythm, with most Latin letters standing apart rather than joining into a running script.
+Dan Reynolds describes Dasa’s handwriting as closer to a love letter than a hastily scribbled shopping list. The deliberate pace gives the Gurmukhi and Latin letters some of the regularity of print. Apart from a few ligatures, the Latin letters stand on their own rather than joining in a running hand.

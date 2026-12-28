@@ -1,1 +1,1 @@
-Iosevka is an open-source monospace sans-serif family designed for writing code, terminal use, and technical documents. It combines nine weights with broad Latin, Greek, Cyrillic, IPA, punctuation, and symbol coverage.
+Renzhi Li designed Iosevka around a narrow column of code. Its fixed width leaves room for long lines in a terminal, but the shape inside each cell can change considerably. Stylistic sets offer different answers to familiar questions, from how to tell zero from O to where the foot of a lowercase l should end.

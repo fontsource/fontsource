@@ -1,1 +1,1 @@
-Blackout is a loud display family inspired by filled-in sans-serif newspaper headlines. Sunrise outlines those heavy shapes for a bright, open counterpart to the solid Midnight style.
+Sunrise traces the outlines of Blackout’s solid Midnight letters, leaving the middle empty. Tyler Finck arrived at those shapes by doing the opposite on paper: filling in the holes in newspaper headlines.

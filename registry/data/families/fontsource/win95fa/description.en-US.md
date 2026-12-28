@@ -1,1 +1,1 @@
-WIN95FA recreates the pixel character of the proportional MS Sans Serif used by Windows 95 as a scalable OpenType font. Alina Sava designed it for the W95 WordPress theme and released it for personal and commercial use under the SIL Open Font License.
+Alina Sava made WIN95FA for W95, a WordPress theme modeled on Windows 95. She turned the pixels of the system’s MS Sans Serif into scalable outlines, keeping the steps in the curves and the different widths of the letters.

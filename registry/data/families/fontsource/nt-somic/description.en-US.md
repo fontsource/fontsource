@@ -1,1 +1,1 @@
-NT Somic keeps its geometric forms simple enough for small credits and longer passages. Its weight axis runs from Regular to Bold, giving headlines a heavier version of the same Latin and Cyrillic lettering.
+NT Somic carries its geometric forms from the small type of a credit line to the scale of a headline. Alongside its Latin alphabet, with an optional single-storey a, the designers drew Cyrillic letters and ligatures for Ukrainian.

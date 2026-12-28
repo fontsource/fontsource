@@ -1,1 +1,1 @@
-Microma JP pairs Michroma’s wide Latin letters with hiragana and katakana adapted from M PLUS 2. John Morris adjusted the spacing, stroke endings and voicing marks to bring the two scripts together. Both weights include small kana for Ainu but no kanji.
+John Morris designed Microma JP for the names of spacecraft and planets and the numbers of flights. To match Michroma’s wide Latin letters, he adapted hiragana and katakana from M PLUS 2, adjusting the spacing, stroke endings and voicing marks. The kana include the small forms used to write Ainu.

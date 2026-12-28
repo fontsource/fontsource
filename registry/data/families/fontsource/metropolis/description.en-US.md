@@ -1,1 +1,1 @@
-Metropolis is a modern geometric sans serif influenced by the minimalist typefaces of the early twenty-first century. It is designed to stay readable at small sizes while retaining a clean, architectural presence at display sizes.
+Chris Simpson looked to the spare geometric sans serifs of the early 2000s for Metropolis. He drew the letters to stay clear at small sizes as well as in large display settings.

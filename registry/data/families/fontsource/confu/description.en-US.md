@@ -1,1 +1,1 @@
-Irgen Salianji builds the letters of Confu like small buildings. The upright and italic designs each come in regular and bold for signs and headlines.
+Irgen Salianji builds Confu’s letters much like a set of buildings, using squares, semicircles and a common measure for the stems. The shapes are simple enough that Salianji invites readers to draw new letters and extend the alphabet to their own languages.

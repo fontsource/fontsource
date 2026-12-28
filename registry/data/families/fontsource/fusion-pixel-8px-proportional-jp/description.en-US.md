@@ -1,1 +1,1 @@
-Fusion Pixel 8px Proportional JP is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Japanese-specific build uses natural glyph widths and spacing and is optimized for a 8-pixel grid.
+The smallest Japanese cut of Fusion Pixel pairs kanji from Misaki with proportionally spaced lettering. Even on an eight-pixel grid, a narrow letter can sit closer to its neighbor than a wide one.

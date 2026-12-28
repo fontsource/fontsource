@@ -1,1 +1,1 @@
-GenKiGothic2 TW separates strokes at turns where a handwritten form might join them. These small openings bring the conventions of traditional printing to the sans serif shapes of Source Han Sans.
+GenKiGothic2 TW leaves small openings at turns where the strokes of Source Han Sans meet. The 月 shape of the flesh radical follows modern Taiwanese practice, in contrast to the older 丹 form in the TC edition.

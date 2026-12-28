@@ -1,1 +1,1 @@
-The Vyādhapura forms of Kambuja Aksara 13x14 pair long rounded strokes with small caps on the consonants. They follow the Pallava lettering in Yusin Yun’s series.
+Yusin Yun looked to the writing of Vyādhapura for this stage of Kambuja Aksara. Long, rounded strokes and the small marks at the tops of consonants recall the Pallava forms of the preceding design.

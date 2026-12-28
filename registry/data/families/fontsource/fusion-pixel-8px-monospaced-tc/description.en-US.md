@@ -1,1 +1,1 @@
-Fusion Pixel 8px Monospaced TC is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Traditional Chinese-specific build uses fixed half- and full-width metrics and is optimized for a 8-pixel grid.
+Fusion Pixel fits the traditional Chinese lettering of BoutiqueBitmap 7×7 into eight-pixel cells. Full and half widths let rows of Chinese characters line up with the Latin text beside them.

@@ -1,3 +1,3 @@
-LXGW WenKai is an open-source Chinese typeface derived from Fontworks' Klee One. Its blend of regular-script and Song-style forms gives text a handwritten, literary character suited to poetry, annotations, and medium-length reading.
+When fans of Fontworks’ Klee One filled gaps in its Chinese character set with other fonts, the change of hand could be conspicuous within a single line. In 2021, LXGW began drawing the missing simplified and traditional Chinese characters to match Klee One’s blend of regular script and Fangsong.
 
-The family expands Klee One with extensive Simplified and Traditional Chinese coverage while also supporting Japanese, Korean, Unicode variation sequences, and vertical typesetting. It is available in Light, Regular, and Medium weights.
+LXGW chose the heavier of Klee One’s two weights as the starting point for WenKai Regular. Originally conceived for body text, the design struck its maker as particularly suited to poems and annotations.

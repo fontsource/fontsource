@@ -1,1 +1,1 @@
-Tracet Pal gives beginning writers separate print letters to copy before moving on to joined handwriting. Its weights range from fine Thin strokes to broad ExtraBold ones.
+Tracet Pal models the upright, separate letters known in Catalan as lletra de pal. David Martínez drew each letter along the path a child would follow with a pencil. That path stays the same as the stroke grows thicker.

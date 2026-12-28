@@ -1,1 +1,1 @@
-Xiaolai expands Nozomi Seto’s handwritten SetoFont with additional Chinese characters. Rounded turns and uneven stroke endings retain the feel of writing with a pen.
+LXGW began filling gaps in the simplified Chinese coverage of Nozomi Seto’s handwritten SetoFont by assembling new characters from pieces of the original letters. A common typing mistake gave the project its name. So many people wrote 小赖 instead of 小濑 that LXGW dropped the water radical 氵 and made the new spelling official.

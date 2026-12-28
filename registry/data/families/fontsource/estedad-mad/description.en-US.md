@@ -1,1 +1,1 @@
-Estedad Mad (استعداد مَد) takes the Persian forms of Estedad into heavier territory. Thick strokes turn short titles into dark bands of lettering, with the dots and open spaces carrying much of the detail.
+Estedad Mad (استعداد مَد) is the playful headline companion to Estedad. The Persian letters are heavier than in the original, with alternate shapes that let a designer vary the lettering of a short title.

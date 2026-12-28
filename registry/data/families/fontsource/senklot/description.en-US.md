@@ -1,1 +1,1 @@
-A swinging plumb bob inspired Senklot. Two axes shift the visual weight of the letters up and down or from side to side, independently of the weight axis.
+Watching a plumb bob swing and come to rest on a building site gave Senklot’s designer an idea: what if a letter’s center of gravity could move? The strokes can grow heavier near the baseline, toward the top or off to one side without a change in the overall weight setting.

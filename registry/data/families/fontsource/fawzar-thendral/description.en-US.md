@@ -1,1 +1,1 @@
-Fawzar Thendral draws Tamil letters with tall ascenders and lower curves that taper to a fine point. A diamond-shaped pulli echoes the angled stroke endings. The font is intended for signs and titles and does not include a Latin alphabet.
+Thendral (தென்றல்) means “gentle breeze” in Tamil. Tall strokes rise above the letters and the lower curves taper to a point. A pair of decorative swashes can carry that movement over or under a whole word.

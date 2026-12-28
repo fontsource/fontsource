@@ -1,1 +1,1 @@
-Graticule Mono keeps each character in its own cell, even in sequences such as arrows. Four weights with slanted companions give code and terminal text a range of emphasis.
+On an oscilloscope, the fine grid against which you read a signal is called a graticule. Graticule Mono treats the columns of a code editor much the same way. Even an arrow typed with several characters keeps its separate parts. A program draws the entire alphabet with a single virtual pen, so changing the pen redraws every letter.

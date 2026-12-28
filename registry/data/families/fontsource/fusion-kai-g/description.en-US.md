@@ -1,1 +1,1 @@
-Fusion Kai G is a handwritten Simplified Chinese typeface that prioritizes mainland-standard glyph forms. It combines LXGW WenKai GB, Iansui, and LXGW WenKai Lite; this source preserves the final authoritative G release after upstream discontinued the variant.
+Fusion Kai G combines three handwritten designs descended from Klee One. Mainland Chinese forms from LXGW WenKai GB take precedence, with Iansui and LXGW WenKai Lite supplying the remaining characters.

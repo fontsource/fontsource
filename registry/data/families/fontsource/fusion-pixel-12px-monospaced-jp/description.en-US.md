@@ -1,1 +1,1 @@
-Fusion Pixel 12px Monospaced JP is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Japanese-specific build uses fixed half- and full-width metrics and is optimized for a 12-pixel grid.
+The twelve-pixel Japanese edition of Fusion Pixel builds on Ark Pixel and fills out its character set with other bitmap designs. A six-pixel step for half-width letters keeps them aligned with the larger squares of kana and kanji.

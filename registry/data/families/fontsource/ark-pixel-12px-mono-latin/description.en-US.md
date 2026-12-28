@@ -1,1 +1,1 @@
-TakWolf designed Ark Pixel’s monospaced letters to stay inside their cells. This Latin cut gives each printable ASCII character six pixels of width at twelve pixels high, so text can line up with a tile map.
+The Latin edition of Ark Pixel follows Western conventions for the position and spacing of punctuation. At twelve pixels high, each basic Latin letter occupies a six-pixel cell, exactly half the width of a full-width character.

@@ -1,1 +1,1 @@
-Fusion Pixel 12px Proportional JP is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Japanese-specific build uses natural glyph widths and spacing and is optimized for a 12-pixel grid.
+Fusion Pixel’s Japanese proportional cut allows a different balance between scripts than its monospaced companion. The twelve-pixel letters sit on a baseline chosen for mixed text, and Latin letters can move closer together in pairs.

@@ -1,1 +1,1 @@
-Swiss locomotive lettering gave Lötschberg its geometric shapes and round counters. The regular design combines a width axis from condensed to expanded with weights from Thin to Black.
+Lötschberg takes its round counters and open joins from the lettering on Swiss locomotives. The circular spaces inside the letters stand out against the mechanical construction, particularly as the strokes thicken and the letters spread out.

@@ -1,1 +1,1 @@
-Kinto Sans adjusts Japanese lettering for interface labels that mix scripts. The designers reduced the Japanese glyphs by 4.4 percent while keeping the baseline aligned with Latin letters and numbers.
+Kinto Sans takes a cue from the way iOS displays Japanese text. The Japanese characters shrink by 4.4 percent without moving off the baseline, bringing them closer in scale to the Latin letters and numbers beside them in interface labels.

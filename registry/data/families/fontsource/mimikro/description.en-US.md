@@ -1,1 +1,1 @@
-Matthias Roggo reversed the usual process of digitizing handwriting. Mimikro is a person’s interpretation of a machine trying to imitate the small variations of a handwritten line.
+Matthias Roggo had a neural network imitate human handwriting, then gave the job of putting pen to paper to a plotter. Its ballpoint left little tremors and changes in the density of the ink. Roggo scanned the sheets and traced each letter for Mimikro, turning the lighter and darker areas into thinner and thicker strokes.

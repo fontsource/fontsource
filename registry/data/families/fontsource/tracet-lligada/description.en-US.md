@@ -1,1 +1,1 @@
-Tracet Lligada models the continuous movement of a pen as children learn joined handwriting. The strokes leave one letter and meet the next, with a heavier Bold alongside Regular.
+David Martínez built Tracet Lligada around the path a child’s pencil follows in joined handwriting. The letters connect even when they carry accents, and a heavier stroke follows the same path in Bold.

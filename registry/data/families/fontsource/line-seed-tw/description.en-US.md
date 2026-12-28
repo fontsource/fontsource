@@ -1,1 +1,1 @@
-LINE Seed TW brings the rounded geometry of the LINE wordmark to Traditional Chinese. Four weights carry the same soft corners from fine strokes in Thin to the denser shapes of ExtraBold.
+LINE and DynaFont extended the Japanese edition of LINE Seed to traditional Chinese, refining the details of characters with many strokes. They also adjusted the width and spacing of the Latin letters to balance the two scripts in a mixed line.

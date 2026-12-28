@@ -1,1 +1,1 @@
-Ahmed Hatem built Ioskeley Mono on Iosevka, giving the lowercase a distinctive single-storey g. This normal-width edition pairs upright and italic faces across ten weights, including a SemiLight between Light and Regular.
+Berkeley Mono first got Ahmed Hatem thinking about how much personality could fit into a narrow column of code. Working with Iosevka, he tried more than a hundred builds in editors and terminals, refining the spacing and the shapes of letters such as the single-storey g.

@@ -1,1 +1,1 @@
-DSEG14 Modern Mini is the compact companion to DSEG14 Modern, retaining its streamlined fourteen-segment forms across three weights and matching italics.
+DSEG14 Modern Mini leaves space between the pointed ends of its fourteen segments. Even the busiest letters reveal the pattern of horizontal, vertical and diagonal bars behind the alphabet.

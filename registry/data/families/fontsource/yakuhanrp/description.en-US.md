@@ -1,1 +1,1 @@
-YakuHanRP is a punctuation-only rounded Gothic sans-serif designed to set Japanese punctuation at half width when placed before a Japanese text font in a fallback stack.
+YakuHanRP borrows the soft stroke endings of M PLUS Rounded 1c for Japanese punctuation. A middle dot takes less room than a bracket, and both fit into less than the full square of a kana character.

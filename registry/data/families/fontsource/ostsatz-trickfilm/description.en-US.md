@@ -1,1 +1,1 @@
-Ostsatz Trickfilm borrows the uneven rhythm of a children’s book cover from 1985. The letters seem to bounce even as the line of text runs straight across the page.
+The title of the 1985 edition of Stelzenbeins Suche nach dem Onkel suggested the rhythm of Ostsatz Trickfilm. As on the children’s book cover, the letters seem to bounce even as the line runs straight across the page.

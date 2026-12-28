@@ -1,1 +1,1 @@
-Sora Sagano’s Route 159 pairs a compact sans serif with a set of sloping italics. The progression starts with a fine UltraLight and runs through SemiBold and Bold, the heavier shapes familiar from the NixOS wordmark.
+Sora Sagano made Route 159 as a webfont for his own site, Dot Colon. Drawing on his experience with Vegur and Aileron, he focused on how easily readers could pick out letters and follow a line of text on screen.

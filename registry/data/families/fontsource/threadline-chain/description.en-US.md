@@ -1,1 +1,1 @@
-Threadline Chain follows each letter with a series of linked loops. The loops take the place of the short, separate marks in Threadline Running, giving the strokes a continuous chain in both Regular and Bold.
+Linked loops form the strokes of Threadline Chain. Unlike the separate dashes of a running stitch, each loop catches the next as the line turns a corner.

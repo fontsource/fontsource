@@ -1,1 +1,1 @@
-Solvik takes the familiar proportions of Inter in a more geometric direction. The family moves from ExtraLight to Black, with an italic for each of its seven upright weights.
+Solvik began as an adaptation of Inter for presentation slides, where a few large words often carry the message. The round letters come close to perfect circles, and the ends of the strokes are cut flat.

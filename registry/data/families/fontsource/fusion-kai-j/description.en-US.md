@@ -1,1 +1,1 @@
-Fusion Kai J is a handwritten Japanese typeface that prioritizes Japanese-standard glyph forms by combining Klee One with LXGW WenKai TC.
+The Japanese edition of Fusion Kai starts with Klee One, the handwritten face behind the whole series. Where Klee One lacks a character, Fusion Kai J draws on its relative LXGW WenKai TC.

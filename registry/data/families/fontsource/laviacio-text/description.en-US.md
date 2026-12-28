@@ -1,1 +1,1 @@
-Laviacio Text follows the narrow supporting lines on the same Catalan poster as Laviacio Display. Condensed capitals, figures and punctuation fit longer phrases into short measures.
+For Laviacio Text, the model was the narrow lettering around the word L’AVIACIÓ on Rafel Tona’s Spanish Civil War poster. The condensed capitals that fit “Per a aixafar el feixisme” into the design now have equally narrow figures and punctuation.

@@ -1,1 +1,1 @@
-Iosevka Curly Slab combines Iosevka’s monospace slab-serif construction with its more curved character forms, providing nine weights for code, terminals, and technical documents.
+Slab serifs anchor the letters of Iosevka Curly Slab to a fixed grid. Between them, the legs of K and R and the crossing strokes of x bow and curl.

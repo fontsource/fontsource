@@ -1,1 +1,1 @@
-Oglavie follows the decorative headings of Russian Orthodox service books printed since the late nineteenth century. Aleksandr Andreev adapted Vlad Dorosh’s original titling alphabet for Unicode.
+Oglavie takes its ornate title letters from a Russian Orthodox printing tradition dating back to the late nineteenth century. Vlad Dorosh drew the alphabet for the Irmologion project, and Aleksandr Andreev later adapted it for Unicode.

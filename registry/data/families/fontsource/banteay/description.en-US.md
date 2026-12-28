@@ -1,1 +1,1 @@
-Banteay takes its name from the Khmer word for citadel. The upright stress of its curves gives headings a formal, architectural bearing.
+Banteay means “citadel” in Khmer, as in the name of the temple Banteay Srei. Drawing on Moul and Bokor, the designers gave the thin forms of Noto a pronounced vertical stress across Khmer, Lao, Thai and Latin.

@@ -1,1 +1,1 @@
-GPF Goldstein Grotesk condensed VF fits English, Hebrew and Yiddish into narrow measures. Its adjustable stroke cuts evoke the broad edge of a kulmus, the pen used by Hebrew scribes.
+The condensed cut of Goldstein Grotesk fits the broad strokes of a Hebrew scribe’s quill into narrow letters. Even in the rounded forms, the sides are a little square. The Kulmus setting adjusts the angle of the stroke endings without changing the weight.

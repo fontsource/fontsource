@@ -1,1 +1,1 @@
-Iosevka Aile is the quasi-proportional sans-serif companion to Iosevka, retaining the family’s technical clarity and broad character repertoire while allowing more natural text spacing.
+Iosevka Aile lets the letters of a coding face settle into the less regular spacing of prose. The shapes are still those of Iosevka’s sans serif, but a narrow letter no longer has to fill a whole column.

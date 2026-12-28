@@ -1,1 +1,1 @@
-Jiva Mono fits its pixel letters into equal spaces. The stepped outlines distinguish characters within a small grid, keeping short labels and columns of numbers aligned.
+Jiva Mono gives each letter seven pixels of horizontal space. A capital I stretches its top and bottom bars across five of them, while a vertical stroke runs straight through the middle of the zero.

@@ -1,1 +1,1 @@
-Junction is a humanist sans serif created by Caroline Hadilaksono and Tyler Finck. It was the first open-source type project started by The League of Moveable Type, later expanded with light and bold weights and broader international support.
+The League of Moveable Type began its open-source work with Junction, a humanist sans serif by Caroline Hadilaksono and Tyler Finck. In 2014 the family gained lighter and heavier companions to the original design and letters for more languages.

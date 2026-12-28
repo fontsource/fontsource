@@ -1,1 +1,1 @@
-Orkun Form is an upright sans drawn for research pages and documentation. It lets a designer distinguish dense notes from prominent labels by varying the weight from light to extra bold.
+Orkun Form makes room for dense notes and labels with narrow letters and open joins. Look at the capital R: its diagonal leg starts a little way from the point where the bowl meets the stem.

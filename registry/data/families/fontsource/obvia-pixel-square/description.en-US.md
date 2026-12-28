@@ -1,1 +1,1 @@
-Obvia Pixel Square builds letters from square blocks that turn curves into a staircase of crisp right angles.
+Obvia Pixel Square turns the round forms of the Obvia family into solid blocks. Curves climb in a staircase of right angles.

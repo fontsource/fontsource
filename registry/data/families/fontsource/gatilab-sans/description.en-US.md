@@ -1,1 +1,1 @@
-Gatilab Sans pairs a separate italic with an upright that ranges from Light to Black. Both include the stacked accents of Vietnamese and the comma below Romanian ș and ț.
+Gatilab Sans changes its spacing as the letters get heavier. The lighter weights leave a little extra space for reading at text sizes. From Bold onward the letters grow wider and sit closer together, giving the strokes room to thicken without closing up the a and e.

@@ -1,1 +1,1 @@
-Admiralty Mono gives code, log entries and identifiers a fixed rhythm with a 600-unit advance. Its programming ligatures are optional, in the first stylistic set.
+Lei Yutian drew Admiralty Mono for the code, logs and identifiers that appear alongside conversation in a personal assistant app. Letters and box-drawing characters share a fixed width, so a terminal diagram lines up with the text around it.

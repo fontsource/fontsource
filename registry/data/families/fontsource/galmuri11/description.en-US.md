@@ -1,1 +1,1 @@
-Galmuri11 draws Hangul and Latin letters on a pixel grid inspired by the Nintendo DS. The stepped outlines sit on whole pixels at its intended size of 12px. A separate bold cut redraws the strokes on the same grid.
+The Nintendo DS inspired Galmuri11’s stepped Hangul, kana and Latin forms. The regular drawing fits a twelve-pixel line. For the bold, the designer redrew the letters on the same grid rather than simply thickening the outlines.

@@ -1,1 +1,1 @@
-Homebreaks 347 draws on fashion and music for a contemporary serif made with Wacana Type. Its adjustable slant lets a headline lean into the page independently of weight and optical size.
+Fashion, music and the subcultures around them informed this serif for 347 Homebreaks. Working with Wacana Type, the designers reconsidered how much contrast and space to give the letters at the scale of a paragraph and at the scale of a headline.

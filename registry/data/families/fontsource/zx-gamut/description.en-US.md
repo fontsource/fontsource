@@ -1,1 +1,1 @@
-Zx Gamut is a geometric sans from 0xType. Its compact Latin character set includes alternate letter shapes, with a continuous weight axis running from Thin to Black.
+Zx Gamut sets the round bowls of a and g against straight stems. Both lowercase letters have a single storey. In the capitals, a sharp diagonal cuts through the bottom of the Q and echoes the leg of the R.

@@ -1,1 +1,1 @@
-Leon Sans began as Jongmin Kim’s experiment in drawing letters with code. The variable typeface carries that geometric construction through a continuous change in stroke weight.
+Jongmin Kim celebrated the birth of his son Leon in 2019 by writing a program to draw letters. Leon Sans grew out of that animated alphabet. In the typeface, the geometric strokes still change continuously from fine lines to heavy shapes.

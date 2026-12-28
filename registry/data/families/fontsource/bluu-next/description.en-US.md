@@ -1,1 +1,1 @@
-Bluu Next is a bold serif typeface with a strong flavor. Its upright and italic cuts combine sturdy display proportions with sharp, expressive details.
+Bluu Next is a bold serif with sharp details set against heavy strokes. Its upright and italic are both drawn at display weight.

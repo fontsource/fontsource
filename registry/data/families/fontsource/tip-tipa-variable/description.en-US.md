@@ -1,1 +1,1 @@
-Tip Tipa plays on the Hebrew word for a drop. One control adds drips to the Latin and Hebrew letters, while another scatters detached droplets around them.
+The Hebrew expression טיפ טיפה means “a tiny bit.” Tom Bigelajzen took the last word, “drop,” literally. Ink drips from the Hebrew and Latin letters, with a separate control for the droplets that splash clear of the strokes.

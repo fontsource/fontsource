@@ -1,1 +1,1 @@
-Ostsatz Leuchtpunkt builds each character from round lights on a five-by-seven grid. The fixed cells recall the keypad and display modules of East German office equipment.
+Ostsatz Leuchtpunkt takes its cue from the 24-character display of the Robotron K9425. A matrix of five columns and seven rows gives each capital up to 35 round lights.

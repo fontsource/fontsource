@@ -1,1 +1,1 @@
-Batumi Sans brings Georgian and Latin together in a family based on FiraGO and Fira Sans. Width changes independently of weight in both the upright and the true italic.
+Batumi Sans picks up where the widths of Fira Sans leave off. The expanded cut is about fifteen percent wider than the original, while the narrower cuts pair the condensed Latin letters with Georgian drawn to match. The family builds on the multilingual designs of FiraGO and Fira Sans.

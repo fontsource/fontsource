@@ -1,1 +1,1 @@
-Yurii Tor drew Nambli with rounded corners that soften the ends and joins of the strokes. Latin and Cyrillic share that treatment across upright and italic styles.
+Under Yurii Tor’s direction, the designers of Nambli rounded the joins as well as the ends of the strokes. The curves carry through both Latin and Cyrillic, giving the letters a soft outline at headline sizes.

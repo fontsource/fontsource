@@ -1,1 +1,1 @@
-Lunar Sans VF reworks Alegreya Sans with tables in mind. Lining figures of equal width are the default, so numbers line up from one row to the next.
+Lunar Sans puts the numbers of Alegreya Sans on a regular grid. Figures and currency signs take equal space in tables, and the digits stand on the baseline. A crossbar on G and a J that stops at the baseline change the profile of the capitals too.

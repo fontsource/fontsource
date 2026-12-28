@@ -1,1 +1,1 @@
-Ilmek Yeni Yil Orgu builds festive blackletter out of rows of knitted stitches. The loops of yarn give the sharp turns of the letters a softer, patterned edge.
+Ilmek Yeni Yil Orgu turns a line of blackletter into a knitting pattern for a winter sweater. V-shaped loops form the letters as well as the snowflakes, candles and other ornaments that can repeat in bands above and below them.

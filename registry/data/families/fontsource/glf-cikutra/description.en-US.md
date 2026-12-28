@@ -1,1 +1,1 @@
-GLF Cikutra brings retro lettering into a range of display weights. Moving toward Black fills out the strokes and tightens the spaces inside the letters.
+Curved stems give GLF Cikutra’s geometric letters a sway. Sharp notches cut into the joins, leaving wedges of white that stand out as the strokes grow heavier.

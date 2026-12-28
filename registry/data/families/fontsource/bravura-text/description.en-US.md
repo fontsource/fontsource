@@ -1,1 +1,1 @@
-Bravura Text is a SMuFL-compliant music font scaled for inline use in word processors, text editors, desktop publishing, and the web. It contains the complete SMuFL symbol repertoire.
+Bravura Text lets writers put musical symbols in a sentence without setting a separate line of music. It shares Bravura’s repertoire of notation signs but scales them to sit alongside ordinary text.

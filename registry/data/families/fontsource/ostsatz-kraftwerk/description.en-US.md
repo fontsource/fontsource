@@ -1,1 +1,1 @@
-Ostsatz Kraftwerk leaves only a slit of light inside the lowercase o and capital D. Those narrow openings contrast with the broad, rounded outside edges of the heavy letters.
+An unpublished poster type study by Werner Schulze from 1985 inspired Ostsatz Kraftwerk. Inside the heavy, rounded shapes of o and D, only a slit of light remains.

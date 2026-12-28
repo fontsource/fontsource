@@ -1,1 +1,1 @@
-Fusion Kai T is a handwritten Traditional Chinese typeface that prioritizes Taiwanese education glyph forms by combining Iansui with LXGW WenKai GB Lite.
+Iansui gives Fusion Kai T the character forms taught in Taiwanese schools. LXGW WenKai GB Lite fills gaps in the repertoire, bringing together two interpretations of Klee One’s handwriting.

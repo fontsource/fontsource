@@ -1,1 +1,1 @@
-Galmuri14 draws Hangul and Latin letters on a pixel grid inspired by the Nintendo DS. The stepped outlines sit on whole pixels at its intended size of 15px.
+Galmuri14 is the largest drawing in a family modeled on Nintendo DS screen lettering. At fifteen pixels, the extra rows give the designer more room to separate the strokes of Hangul syllables and kanji.

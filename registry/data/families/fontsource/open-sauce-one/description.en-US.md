@@ -1,1 +1,1 @@
-Open Sauce One is the cleanest member of Alfredo Marco Pradil’s contemporary grotesque superfamily. Its neutral forms omit the ink traps of Open Sauce Sans, making it especially suited to editorial layouts while remaining consistent across seven weights and matching italics.
+Open Sauce One is Alfredo Marco Pradil’s editorial cut of Open Sauce. The strokes meet directly, without the small notches that mark the joins in Open Sauce Sans.

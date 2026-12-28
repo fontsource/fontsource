@@ -1,1 +1,1 @@
-BeowulfOT follows the first scribe of the Beowulf manuscript, written around the year 1000. The default letters suit modern readers; the hist or ss16 feature switches to shapes closer to the manuscript.
+BeowulfOT offers two ways to read the handwriting of the scribe who began copying *Beowulf* around the year 1000. The default letters are familiar to modern readers. The historical forms come closer to the shapes on the manuscript page.

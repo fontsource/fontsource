@@ -1,1 +1,1 @@
-26F Galaxy Hebrew brings the space theme of the Techmino Galaxy game lettering to Hebrew. Its variable strokes let a line of Hebrew text follow changes in weight in the companion sans.
+26F Galaxy Hebrew is the companion to the space-themed lettering of Techmino Galaxy, a block-stacking game. It extends the series to everyday writing in Hebrew and Yiddish.

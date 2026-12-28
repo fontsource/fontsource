@@ -1,1 +1,1 @@
-Cal Sans Flex lets a designer tune the same lettering for a product interface and a large wordmark. Taller ascenders open up a headline, while a separate control sharpens the corners.
+Peer Richelsen commissioned Cal Sans for Cal.com. What began as a single style grew into a family that changes its spacing and proportions from small interface labels to large headlines. The Flex edition also lets designers raise the ascenders or sharpen the corners independently.

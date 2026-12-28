@@ -1,1 +1,1 @@
-AllPunType turns familiar Chinese phrases into puns. The justfont team built substitutions into a version of GenRyuMin so that certain character sequences display as sound-alikes while the underlying text stays the same.
+For April Fools’ Day, justfont turned Taiwan’s fondness for zodiac puns into a typeface. AllPunType replaces characters that sound like the names of zodiac animals with the animals themselves. Even English gets caught up in the joke: “surprise!” appears as “蛇prise!”, with the character for snake. The text underneath stays the same.

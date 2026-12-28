@@ -1,1 +1,1 @@
-Bravura is the reference music font for the Standard Music Font Layout (SMuFL). Developed by Steinberg for Dorico, it contains the symbols required for conventional music notation.
+Steinberg developed Bravura for its music notation software Dorico. It became the reference typeface for Standard Music Font Layout (SMuFL), a system that gives thousands of musical symbols consistent positions so that a score can change fonts without changing notes.

@@ -1,1 +1,1 @@
-DSEG14 Classic is a fourteen-segment display typeface for Latin letters, numbers, and symbols, with light, regular, and bold weights plus matching italics.
+DSEG14 Classic adds diagonals and central uprights to the familiar bars of a digital clock. Fourteen segments give letters such as M and W their own shapes, so words and numbers can share the same display.

@@ -1,1 +1,1 @@
-DSEG14 Classic Mini is the compact companion to DSEG14 Classic, retaining its fourteen-segment construction across three weights and matching italics.
+In DSEG14 Classic Mini the gaps between bars are easier to see than in Classic. The short strokes pick out the fourteen separate parts of the display, even where several meet in the middle of a letter.

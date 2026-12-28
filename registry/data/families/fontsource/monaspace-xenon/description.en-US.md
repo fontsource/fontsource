@@ -1,3 +1,1 @@
-Monaspace Xenon is the slab serif member of Monaspace, a five-family type system created by GitHub Next and Lettermatic for displaying code. Its sturdy serif forms add a more structural voice to the system. The five families share metrics so they can be mixed while preserving the monospaced grid.
-
-Its variable font spans weight, width, and slant. OpenType features include coding ligatures, character variants, and texture healing, which substitutes neighboring letterforms to produce a more even typographic texture without changing their fixed widths.
+Broad slab serifs and a two-storey g give Monaspace Xenon the look of typewriter lettering. The serifs fill out narrow letters such as l, which must occupy the same space as an m and line up with the other four Monaspace alphabets.

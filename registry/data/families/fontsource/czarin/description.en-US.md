@@ -1,1 +1,1 @@
-Jérôme Knebusch revived Czarin from a Baltimore typeface of the late 1940s. The pen-drawn capitals trace back to Rudolf Koch’s Offenbach, while Edwin W. Shaar supplied a lowercase of his own.
+The Czarnowsky family gave Czarin its name when their Baltimore foundry issued it around 1948. The first cut, Czarin Title, reproduced the pen-drawn capitals of Rudolf Koch’s Offenbach. Edwin W. Shaar added a lowercase for Czarin. In 2025, Chad Whitacre commissioned Jérôme Knebusch to revive the face.

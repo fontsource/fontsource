@@ -1,1 +1,1 @@
-GNU Unifont is a dual-width bitmap-style typeface designed to render a meaningful glyph for every printable Unicode Basic Multilingual Plane code point, with additional coverage in higher planes. It is intended primarily as a broad-coverage fallback font.
+GNU Unifont began with a simple aim: give readers a recognizable character instead of the empty box that marks a missing glyph. Volunteers have drawn thousands of characters on a grid sixteen pixels high. Latin letters generally take eight pixels across, while a Han character fills the entire square.

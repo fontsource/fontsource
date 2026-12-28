@@ -1,1 +1,1 @@
-Korab Morph changes the shape of a word without moving the letters apart. Its BLUR axis takes the outlines from the sharp forms of Sora Sagano’s Aileron to thick, rounded strokes. The character set covers printable ASCII, curly quotation marks and dashes.
+Korab Morph lets a word swell and blur in place. Made for text that changes when a pointer passes over it, the design moves from the sharp outlines of Sora Sagano’s Aileron to the softened forms of Korab Blur while keeping the original letter widths and spacing.

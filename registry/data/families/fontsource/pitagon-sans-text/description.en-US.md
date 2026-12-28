@@ -1,1 +1,1 @@
-Pitagon Sans Text is a geometric sans designed for paragraphs, descriptions, subtitles, and interfaces. A tall x-height, open counters, balanced spacing, and low-contrast strokes preserve legibility across a wide range of sizes.
+For paragraphs and subtitles, Pitagon Sans Text draws on the geometry of Futura and Plus Jakarta Sans. The tall lowercase leaves generous openings inside the letters, even where the nearly uniform strokes meet at a point.

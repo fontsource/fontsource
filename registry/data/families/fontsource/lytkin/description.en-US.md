@@ -1,1 +1,1 @@
-Lytkin brings several generations of Komi writing into one sans serif. It pairs Old Permic characters with the Cyrillic and Latin letters used in later orthographies, so texts from different periods can share a line.
+Danilo Borovinić and Antonina Samokhina studied linguist Vasily Lytkin’s tables of Old Permic letterforms and consulted people who use the script today. Their sans serif places Old Permic alongside the Cyrillic and Latin alphabets used at different times to write the Komi languages.

@@ -1,1 +1,1 @@
-DSEG Weather is the icon companion to the DSEG family, providing weather symbols drawn in the visual language of segmented LCD displays.
+DSEG Weather recreates the little pictures on an LCD weather station. The number keys call up combinations of sun, cloud, rain and lightning in place of digits, ready to sit beside a temperature in DSEG’s segmented numerals.

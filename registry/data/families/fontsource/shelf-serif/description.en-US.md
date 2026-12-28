@@ -1,1 +1,1 @@
-Shelf Serif takes its name from the thin slabs at the feet of the letters. The bowls have straight sides and rounded corners, and the strokes stay close to a single thickness at each weight.
+The thin slabs at the feet of the letters are the shelves in Shelf Serif. The designers made the Light weight to accompany the Grok Bot Shelf wordmark, giving the bowls flat sides and gently rounded corners.

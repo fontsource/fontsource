@@ -1,1 +1,1 @@
-DSEG7 SEGG CHAN is a characterful seven-segment display face from the DSEG family, designed for numbers, a compact Latin alphabet, and symbols.
+DSEG7 SEGG CHAN bends the seven straight bars of a digital readout into the outline of an egg. The middle bar divides the rounded figure into two parts, most clearly in the 8.

@@ -1,1 +1,1 @@
-Iosevka SS09 takes its letter shapes from the Source Code Pro-inspired stylistic set. A flat top serif leads into the numeral one, and a dot marks the center of the oval zero.
+Iosevka SS09 echoes Source Code Pro in the flat top serif of the numeral one and the dot inside the oval zero. Its five-pointed asterisk sits low in the character cell.

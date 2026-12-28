@@ -1,1 +1,1 @@
-Suhgung 12 translates the brush-like forms of the Korean Gungsuh bitmap into a twelve-pixel face. The Hangul blocks keep their square proportions, while smaller Latin letters sit on a tighter rhythm alongside them.
+The twelve-pixel edition of Suhgung preserves the square Hangul blocks of the Gungsuh bitmap. Short steps suggest the turn of a brush, even in the space between neighboring strokes.

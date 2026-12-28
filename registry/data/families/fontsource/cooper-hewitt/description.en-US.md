@@ -1,3 +1,1 @@
-Cooper Hewitt is a contemporary sans serif designed by Chester Jenkins for the Cooper Hewitt, Smithsonian Design Museum. Modified geometric curves and arches give the family a distinctive institutional voice across seven upright and italic weights.
-
-The design began as an evolution of Jenkins’s Polaris Condensed, but was redrawn from scratch to serve the museum’s new identity.
+When the Cooper Hewitt, Smithsonian Design Museum needed a new typeface, Pentagram asked Chester Jenkins to adapt his Polaris Condensed. Jenkins ended up drawing the letters afresh, bending the geometric curves and arches that give the museum’s sans serif its shape.

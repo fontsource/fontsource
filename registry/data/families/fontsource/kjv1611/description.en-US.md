@@ -1,1 +1,1 @@
-KJV1611 restores the blackletter typography of the first King James Bible. Historical forms and ligatures let a typesetter move between modern spelling and the conventions of the 1611 printing.
+Fredrick R. Brennan put a reproduction of the 1611 King James Bible under a microscope and traced the printed letters. The resulting blackletter includes the historical forms and ligatures needed to set a passage as it appeared in the first edition.

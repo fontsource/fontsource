@@ -1,1 +1,1 @@
-Peter Fonseca drew Brass Mono with twentieth-century electrical equipment and mechanical lettering in mind. This edition keeps punctuation marks separate, even when two of them form a programming operator.
+Peter Fonseca had just become a software engineer when he began drawing the kind of letters he remembered from service manuals, electrical parts and markings cast in steel. As soon as he had enough characters to write code, he switched to his own font and refined it as he worked. Brass Mono keeps each punctuation mark separate, unlike its companion Brass Mono Code.

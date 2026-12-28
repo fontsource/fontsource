@@ -1,1 +1,1 @@
-Accent Mono adapts grotesque lettering to a fixed character width. Distinctive letterforms help distinguish similar characters in code while keeping columns of text aligned.
+Accent Mono brings the shapes of a grotesque sans serif to a fixed grid. Its designer wanted letters that were easy to tell apart in source code but would also feel at home in ordinary text.

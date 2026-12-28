@@ -1,1 +1,1 @@
-Irradiant looks back to the roman types Francesco Griffo cut for the Venetian printer Aldus Manutius. Peter Baker extended those early book forms into four weights with companion italics.
+Peter Baker drew on the types Francesco Griffo cut for the Venetian printer Aldus Manutius, with today’s fiction and magazines in mind. The name Irradiant comes from the opening chapter of the 1598 English translation of Hypnerotomachia Poliphili, a book Aldus first printed in 1499.

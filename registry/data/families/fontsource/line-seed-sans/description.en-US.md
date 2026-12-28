@@ -1,1 +1,1 @@
-LINE Seed Sans takes the broad curves and softened corners of the LINE logo into a Latin alphabet. The open counters keep the rounded shapes distinct even at the heaviest weight.
+LINE and Dalton Maag turned the straight strokes and rounded corners of the LINE logo into a Latin alphabet. Where an f would crowd the next letter, pairs such as fi and fj can join or change shape to even out the space between them.

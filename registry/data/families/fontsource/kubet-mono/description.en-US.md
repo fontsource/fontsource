@@ -1,1 +1,1 @@
-Kubet Mono was drawn in Python with the help of AI coding agents. Its compact letters share a fixed advance with box drawing characters and braille patterns, so text and diagrams can sit on the same terminal grid.
+Vukašin Kubet used Python and AI coding agents to draw Kubet Mono. The letters, box-drawing characters and braille patterns share one grid. Within it, a vertical bar can mark the zero and a slab serif can give the lowercase l a wider foot.

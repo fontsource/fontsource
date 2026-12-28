@@ -1,1 +1,1 @@
-Anansi flares gently at the ends of its strokes. Straight, angled cuts bring the curves to a crisp stop, giving titles a sharp edge without adding serifs.
+Anansi takes its name from the spider who keeps the world’s stories in Akan folklore. The letters have no serifs. Instead, the strokes flare gently at the ends, where straight, angled cuts bring the curves to a sharp stop.

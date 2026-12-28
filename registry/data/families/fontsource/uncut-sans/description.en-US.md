@@ -1,3 +1,1 @@
-Uncut Sans is a slightly quirky sans-serif by Kasper Nordkvist, originally designed for UNCUT.wtf. It avoids a particular historical model or deeper design manifesto, leaving it with an intentionally hard-to-place personality.
-
-The variable family covers a broad range of weights and upright-to-italic styles. Its OpenType stylistic sets provide alternate letters, figures, punctuation marks, rounded punctuation, and arrows.
+Kasper Nordkvist drew Uncut Sans for UNCUT.wtf without a historical model in mind. Much of the face’s character is up to the reader: the leg of R, the tail of Q and even the shape of the punctuation can change independently.

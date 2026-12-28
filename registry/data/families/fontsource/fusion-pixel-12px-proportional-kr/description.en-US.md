@@ -1,1 +1,1 @@
-Fusion Pixel 12px Proportional KR is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Korean-specific build uses natural glyph widths and spacing and is optimized for a 12-pixel grid.
+The twelve-pixel Korean edition takes its Hangul from Galmuri. Alongside the square syllables, Latin letters follow their own widths, breaking the regular half-cell rhythm of the fixed-width version.

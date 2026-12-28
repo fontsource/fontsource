@@ -1,1 +1,1 @@
-Doyel Joseph drew Wattreya by hand before digitizing it. Broad geometric strokes retain small variations from the original drawing, especially where curves meet stems.
+Doyel Joseph drew Wattreya by hand before digitizing it. The vertical strokes are a little heavier than the horizontals, and flat endings interrupt the round curves of the letters.

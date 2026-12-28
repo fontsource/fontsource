@@ -1,1 +1,1 @@
-Vydno HUD was drawn for the changing numbers of a game overlay. The designers tested how quickly a player can read a score and how accurately software can recover it from a screenshot.
+Vydno HUD was drawn for changing scores and timers in games. The digits all take the same space, so a countdown from 01:00 to 00:59 stays put. The designers considered two readers separately: a player glancing at the screen and software reading a screenshot.

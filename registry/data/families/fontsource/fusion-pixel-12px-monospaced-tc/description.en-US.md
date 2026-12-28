@@ -1,1 +1,1 @@
-Fusion Pixel 12px Monospaced TC is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Traditional Chinese-specific build uses fixed half- and full-width metrics and is optimized for a 12-pixel grid.
+For the twelve-pixel traditional Chinese edition, Fusion Pixel supplements Ark Pixel with characters from Cubic 11. The lettering fits a grid of full and half cells, with no extra space between particular pairs.

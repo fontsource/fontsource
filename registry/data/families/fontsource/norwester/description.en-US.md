@@ -1,1 +1,1 @@
-Norwester is a condensed geometric display sans-serif by Jamie Wilson. Its all-capitals design includes small caps, numerals, punctuation, and an assortment of symbols in a single upright weight.
+Jamie Wilson drew Norwester’s narrow capitals with heavy verticals and tight, almost rectangular curves. Lowercase letters appear as small capitals, a little shorter than the full-height letters but nearly as broad.

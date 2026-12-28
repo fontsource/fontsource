@@ -1,1 +1,1 @@
-Ostrich Sans is a modern display sans serif with an exceptionally long, narrow profile. The core family ranges from ultra-light through black, with bold double-line forms and a collection of more decorative dashed, rounded, inline, and heavy companions.
+Tyler Finck gave Ostrich Sans an exceptionally long neck. The tall, narrow letters change character in Bold, where two parallel lines follow the path of each stroke like lanes on a racetrack.

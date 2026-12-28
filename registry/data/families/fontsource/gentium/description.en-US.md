@@ -1,1 +1,1 @@
-Gentium combines calligraphic Latin, Greek and Cyrillic letters in a single text face. Its open forms leave room for the accents and tone marks used in multilingual publishing.
+Gentium’s designers set out to serve languages written in Latin, Greek and Cyrillic, including those that require several marks on a single letter. The calligraphic forms leave room for those marks, and the font adjusts their positions to suit the letter underneath.

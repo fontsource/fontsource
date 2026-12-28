@@ -1,1 +1,1 @@
-Vydno Mono puts the interface family on a fixed grid. A changing value keeps its place in a column of numbers, a useful property for live game data.
+Vydno Mono extends the regular spacing of the family’s digits to letters and punctuation. A short identifier and a series of readings can share the same grid, with a dot inside zero to distinguish it from O.

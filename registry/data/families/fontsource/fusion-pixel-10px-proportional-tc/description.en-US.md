@@ -1,1 +1,1 @@
-Fusion Pixel 10px Proportional TC is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Traditional Chinese-specific build uses natural glyph widths and spacing and is optimized for a 10-pixel grid.
+The ten-pixel edition of Fusion Pixel supplements Ark Pixel’s traditional Chinese characters with drawings from BoutiqueBitmap 9×9. In this proportional cut, the space between letters can change from one pair to the next.

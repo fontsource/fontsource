@@ -1,1 +1,1 @@
-YakuHanRPs is a punctuation-only rounded Gothic sans-serif designed to set Japanese brackets at half width when placed before a Japanese text font in a fallback stack.
+YakuHanRPs keeps just the brackets and paired marks from the rounded Gothic edition of Yaku Han JP. A phrase in corner brackets takes less space, while commas and full stops stay as the text face draws them.

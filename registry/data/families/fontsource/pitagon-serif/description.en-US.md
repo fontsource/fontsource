@@ -1,1 +1,1 @@
-Pitagon Serif is a contemporary serif designed for articles, books, magazines, and other text-heavy settings. Its asymmetric serifs, generous x-height, pronounced ascenders, and softly curved low-contrast forms support both digital and print reading.
+Pitagon Serif borrows the heavy, asymmetric serifs of Source Serif for the Pi Design System’s book and magazine face. Long ascenders rise above a tall lowercase, and the curves change little in thickness as they turn.

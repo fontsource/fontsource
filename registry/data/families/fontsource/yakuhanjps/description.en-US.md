@@ -1,1 +1,1 @@
-YakuHanJPs is a punctuation-only Gothic sans-serif designed to set Japanese brackets at half width when placed before a Japanese text font in a fallback stack.
+The smaller set of YakuHanJP punctuation narrows brackets and quotation marks such as 「」. Commas and full stops keep the spacing of the surrounding Japanese text face.

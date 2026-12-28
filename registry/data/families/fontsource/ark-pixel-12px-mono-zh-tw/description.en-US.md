@@ -1,1 +1,1 @@
-Ark Pixel’s Taiwan edition uses local forms for traditional Chinese text. Even a character as simple as 七 has a different outline from the general traditional Chinese cut, drawn on the same twelve-pixel grid.
+The Taiwan edition of Ark Pixel follows the Ministry of Education’s standard forms for common Chinese characters. Compare 七 with the traditional print edition: the same twelve-pixel grid allows for two different drawings.

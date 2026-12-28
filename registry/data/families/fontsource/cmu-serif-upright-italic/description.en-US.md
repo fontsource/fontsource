@@ -1,1 +1,1 @@
-CMU Serif Upright Italic uses italic letterforms without the usual forward slant. It is a separate single-face design in the Computer Modern Unicode collection, not a synthesized italic of CMU Serif.
+CMU Serif Upright Italic separates two ideas that usually go together in type. The letters take the shapes of an italic, but their stems stand vertical. It belongs to Andrey Panov’s Unicode adaptation of Computer Modern.

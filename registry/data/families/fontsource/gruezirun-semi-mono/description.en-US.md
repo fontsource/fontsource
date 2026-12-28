@@ -1,1 +1,1 @@
-GrüeziRun semi-mono starts with the coding letters of JetBrains Mono. Fritz Menzer’s semi-monospaced adaptation relaxes the fixed grid while keeping the family’s terminal character.
+Fritz Menzer kept the upright letters of JetBrains Mono but took away the extra space that makes a narrow i as wide as an m. The result looks like a coding face even though the spacing is proportional.

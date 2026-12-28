@@ -1,1 +1,1 @@
-Obvia Pixel Grid builds letters from a fine lattice of repeating cells, keeping the underlying grid visible even inside a thick stroke.
+Narrow gaps run through the strokes of Obvia Pixel Grid. Even the thickest parts of the letters divide into a lattice of small squares.

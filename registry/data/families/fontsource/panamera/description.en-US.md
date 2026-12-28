@@ -1,1 +1,1 @@
-Bastien Sozeau drew Panamera for both paragraphs and titles. The variable design ranges from fine strokes at the light end to dense black lettering, with intermediate weights for setting longer text.
+Bastien Sozeau drew Panamera for both paragraphs and titles. The sans serif pairs a two-storey a with a single-storey g, carrying those shapes from fine strokes in Thin to tightly filled curves in Black.

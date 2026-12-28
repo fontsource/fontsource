@@ -1,1 +1,1 @@
-The IBM Plex Mono-inspired fifteenth set gives Iosevka a tailed a and a double-storey g. Strong serifs frame the capital I, and a dot separates zero from the round letters.
+The influence of IBM Plex Mono shows in small details of Iosevka SS15. The crossbar of f lines up with the top of the lowercase letters, while the ampersand opens at the top and the braces curl at the ends.

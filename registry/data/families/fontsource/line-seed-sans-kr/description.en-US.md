@@ -1,1 +1,1 @@
-LINE Seed Sans KR carries the curves of the LINE wordmark into Hangul. Its geometric circles and gently rounded corners repeat across the components of each syllable block.
+Sandoll and LINE gave the Hangul syllables of LINE Seed KR the square proportions common in modern Korean Gothic type. The blocks widen as the strokes thicken, leaving room for the rounded shapes inside.

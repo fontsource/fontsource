@@ -1,1 +1,1 @@
-Arad pairs Persian lettering with a Latin alphabet. Alongside the weight control, a separate design axis lets you change the letterforms without making the strokes heavier.
+Arad continues the Shabnam project with a geometric design for Persian and related writing systems. The designer adapted Kanit for the Latin letters and drew four different styles of dots for the Arabic script.

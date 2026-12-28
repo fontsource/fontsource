@@ -1,1 +1,1 @@
-Tangba Mono 11 gives a small serif to the familiar bitmap forms of Batang. Fixed six-pixel letters sit beside eleven-pixel Korean blocks, an intentionally uneven division of the two scripts.
+Tangba Mono 11 reduces the serifs of Batang to a few pixels. Two six-pixel Latin letters extend one pixel beyond the width of a Hangul syllable.

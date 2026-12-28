@@ -1,1 +1,1 @@
-Fusion Pixel 8px Monospaced JP is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Japanese-specific build uses fixed half- and full-width metrics and is optimized for a 8-pixel grid.
+At eight pixels, Fusion Pixel turns to Misaki for its Japanese kanji. The smallest fixed grid in the family fits a pair of four-pixel letters beside each full-width character.

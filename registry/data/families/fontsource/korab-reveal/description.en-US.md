@@ -1,1 +1,1 @@
-Korab Reveal pairs an optical size axis with a BLUR control that softens the outlines of Sora Sagano’s Aileron. At the blurred end of the range, the stems swell and the joins narrow to fine points. The character set includes accented Latin letters such as ñ, ø and ÿ.
+Neville Brody’s FF Blur gave the designer of Korab Reveal an idea for lettering that could slip in and out of focus. Starting with Aileron, the designer blurred and retraced each letter separately, keeping the uneven way the strokes thicken. The effect can vary independently of optical size.

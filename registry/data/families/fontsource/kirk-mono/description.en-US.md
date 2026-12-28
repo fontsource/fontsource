@@ -1,1 +1,1 @@
-Kirk Mono builds on JetBrains Mono with a choice of alternate letterforms for reading code. OpenType character variants let readers change individual shapes without disturbing the fixed alignment of a line.
+Kirk Mono offers several ways to draw the same line of code. In this adaptation of JetBrains Mono, readers can raise the crossbar of f or change how equals signs join without shifting the characters that follow.

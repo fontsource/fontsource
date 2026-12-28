@@ -1,1 +1,1 @@
-Obvia Pixel Triangle builds letters from small triangular wedges, giving even the straight stems a sawtooth edge.
+Rows of small triangles give Obvia Pixel Triangle a sawtooth edge even along the straight stems of the letters.

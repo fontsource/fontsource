@@ -1,1 +1,1 @@
-Named for the celestial dancers of Angkor, Apsara gives Khmer, Lao, Thai and Latin letters the light touch of a fine pen.
+Named for the celestial dancers of Angkor, Apsara carries the movement of a fine pen across Khmer, Lao, Thai and Latin. Its designers simulated the pen strokes over the thin cuts of Noto.

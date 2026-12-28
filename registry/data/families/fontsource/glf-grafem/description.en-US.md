@@ -1,1 +1,1 @@
-GLF Grafem takes its compact, regular shapes from mid-century neo-grotesques. Paired upright and italic cuts let a heading and its supporting text share the same underlying proportions.
+GLF Grafem looks back to the industrial lettering of the mid-twentieth century. Its strokes barely vary in thickness, and their ends are cut horizontally.

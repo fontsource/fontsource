@@ -1,1 +1,1 @@
-Adire takes its name from àdìrẹ, the Yoruba indigo-dyed cloth. It shares Irawo’s square dots and single-storey a and g, but pairs thick downstrokes with hairline crossbars. Its italic leans 11 degrees.
+Àdìrẹ, the Yoruba cloth patterned with indigo dye, gives Adire its name. The square dots and single-storey forms of a and g come from its companion Irawo. What sets Adire apart is the contrast between heavy downstrokes and horizontal strokes so fine that even the slab serifs look like hairlines.

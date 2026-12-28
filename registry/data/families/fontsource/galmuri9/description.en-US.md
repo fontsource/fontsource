@@ -1,1 +1,1 @@
-Galmuri9 draws Hangul and Latin letters on a pixel grid inspired by the Nintendo DS. The stepped outlines sit on whole pixels at its intended size of 10px.
+Galmuri9 draws the curves of Hangul and kana as small flights of steps. The ten-pixel design belongs to a series inspired by Nintendo DS lettering and includes the full set of modern Hangul syllables.

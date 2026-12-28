@@ -1,1 +1,1 @@
-Iosevka Etoile is the quasi-proportional slab-serif companion to Iosevka, pairing the family’s technical character repertoire with more natural spacing for prose and documents.
+Iosevka Etoile takes the sturdy serifs of Iosevka Slab out of the strict grid of a terminal. The spacing varies with the letters, as in Aile, the family’s other design for prose.

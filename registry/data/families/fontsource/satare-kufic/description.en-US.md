@@ -1,1 +1,1 @@
-Satare KUFIC turns ordinary Arabic and Persian text into square Kufic lettering. Strokes follow a grid, changing direction at right angles where a handwritten form would curve.
+Satare KUFIC sets Arabic and Persian in square Kufic. Straight strokes turn at right angles on a common grid, and the letters change shape as they meet so that their strokes join along the baseline.

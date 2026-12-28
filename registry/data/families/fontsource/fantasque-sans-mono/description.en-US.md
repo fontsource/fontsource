@@ -1,1 +1,1 @@
-Fantasque Sans Mono brings the uneven curves of handwriting to a fixed-width coding grid. The loop on the lowercase k is a signature of this original cut.
+Fantasque Sans Mono began under the name Cosmic Sans Neue Mono. The designer thought an early drawing looked like a cross between Comic Sans and Helvetica Neue. The name changed, but the coding face kept its slightly unsteady, handwritten curves and the loop on the lowercase k.

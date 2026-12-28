@@ -1,1 +1,1 @@
-Obvia Pixel Line builds letters from short bars that break the strokes into parallel stripes.
+In Obvia Pixel Line, stacks of short horizontal bars leave stripes of white across each letter.

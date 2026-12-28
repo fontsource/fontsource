@@ -1,1 +1,1 @@
-Designed in Seattle for command-line interfaces, Server Mono keeps every character on a predictable grid. Its single weight comes with a slanted companion for emphasis without changing the length of a line.
+Tim Vanhille and Matthieu Salvaggio drew Server Mono for Seattle’s Internet Development Studio Company. Their models ranged from typewriters to Apple’s San Francisco Mono. ASCII art and the command line both depend on the same feature of the design: a grid that stays intact even when letters give way to punctuation.

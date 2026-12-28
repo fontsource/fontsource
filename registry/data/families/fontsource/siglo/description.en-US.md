@@ -1,1 +1,1 @@
-Albert Zedrick brings the rhythm of calligraphy to the restrained shapes of a neo-grotesque in Siglo. Its continuous weight range runs from Thin to Black and includes accented letters for European languages.
+Albert Zedrick describes Siglo as a Filipino reading of the International Style. Calligraphic details soften the forms of a neo-grotesque. Zedrick drew the letters for headlines but spaced them for the smaller sizes of running text.

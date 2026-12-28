@@ -1,1 +1,1 @@
-Pitagon Sans Mono is a fixed-width sans for programming and other technical uses, supporting Latin, Cyrillic, Greek, and a broad set of symbols. Its simple, restrained forms are designed to remain crisp and easy to scan at small sizes.
+Roboto Mono and Noto Sans Mono were the models for the coding face in the Pi Design System. Pitagon Sans Mono keeps the strokes nearly even in thickness as Latin, Greek and Cyrillic letters take turns in the same fixed space.

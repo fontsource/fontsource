@@ -1,1 +1,1 @@
-Lapidar-Ewallee takes the proportions of Roman inscriptional capitals into both Latin and Cyrillic. Its variable weight strengthens the strokes while keeping the letters’ monumental proportions.
+Wedge-shaped serifs and stems that narrow slightly in the middle give Lapidar-Ewallee the look of Roman capitals cut in stone. The lettering extends to Cyrillic, with a choice of triangular forms for Д and Л even in the small capitals.

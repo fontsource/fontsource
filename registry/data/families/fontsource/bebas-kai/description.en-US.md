@@ -1,1 +1,1 @@
-Ryoichi Tsunekawa revisited his original Bebas lettering for Bebas Kai. Tall, narrow capitals fit long titles into a single line while leaving room for a heavy stroke.
+Ryoichi Tsunekawa returned to his 2005 display face Bebas to draw Bebas Kai in 2014. Its tall capitals carry thick strokes but take up little space across a line, a combination intended for headlines and captions.

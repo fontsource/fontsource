@@ -1,1 +1,1 @@
-Connery Scotch draws on Scotch Roman and early Bodoni for an editorial face that moves from body text to display. An optical size axis lets the letterforms change with the size of the type independently of weight.
+Scotch Roman and early Bodoni are the starting points for Sergio Rodriguez’s Connery Scotch. The text cut aims for an even color across a paragraph. At headline sizes the slight differences between serifs and the asymmetrical ends of strokes become easier to see. Both drawings have their own italics.

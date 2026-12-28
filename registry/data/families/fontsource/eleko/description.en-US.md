@@ -1,1 +1,1 @@
-Eleko takes its spirals and sweeping strokes from marks painted on cloth, walls and skin in southern Nigeria. Each letter follows the movement of a brush, widening as it turns and thinning as it runs.
+In the Yoruba textile tradition of àdìrẹ ẹlẹ́kọ, artists paint patterns in cassava starch before dipping the cloth in indigo. Eleko draws on these textiles and on the wall painting and body decoration of southern Nigeria. Each letter follows a single brushstroke, with a dot like a seed inside the round forms.

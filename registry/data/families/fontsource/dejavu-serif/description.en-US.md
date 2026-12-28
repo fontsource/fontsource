@@ -1,1 +1,1 @@
-DejaVu Serif expands Bitstream Vera Serif with a much wider character repertoire while retaining its original look and feel, with regular and bold weights plus matching italics.
+Bitstream Vera Serif was the starting point for DejaVu Serif. The designers extended its alphabet and developed italic companions for the regular and bold faces as part of a wider effort to bring Vera to more languages.

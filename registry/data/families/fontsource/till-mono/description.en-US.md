@@ -1,1 +1,1 @@
-Thijs Vos drew Till Mono on an eight-by-twelve grid for receipts and labels. The box-drawing strokes reach the edges of each cell so rows and columns can meet without gaps.
+The till at a checkout counter gave this family its name. Thijs Vos drew the original receipt lettering as ASCII art on an eight-by-twelve grid. In Till Mono the box-drawing strokes reach the edges of the cells, so a border can run unbroken around a column of prices.

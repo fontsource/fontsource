@@ -1,3 +1,1 @@
-Clear Sans is a versatile typeface designed by Daniel Rhatigan at Monotype under the direction of Intel’s Open Source Technology Center. Slightly narrow proportions and deliberately unambiguous forms make it comfortable in interface labels, longer passages, print, and the web.
-
-The family covers Latin, Cyrillic, and Greek. Intel has discontinued the project, so this snapshot preserves its final published fonts.
+Daniel Rhatigan designed Clear Sans at Monotype with Intel’s user experience team. They wanted letters that would be easy to tell apart in a short label and comfortable to read over a whole page. The result is a slightly narrow sans serif with simple, distinct shapes across Latin, Cyrillic and Greek.

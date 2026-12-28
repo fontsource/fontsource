@@ -1,3 +1,1 @@
-Noto Mono is an archived monospaced member of the Noto family with a smaller repertoire than the main Noto Sans and Serif families. It was originally introduced from Droid Sans Mono under the Noto name and later published in a complete nine-weight family.
-
-This source preserves the final distinct Noto Mono release. It is not substituted with the separately named and currently maintained Noto Sans Mono family.
+Noto Mono began as a version of Droid Sans Mono for the Noto collection. The letters share a fixed width, and a diagonal slash separates zero from the letter O. This nine-weight design predates the separate Noto Sans Mono family.

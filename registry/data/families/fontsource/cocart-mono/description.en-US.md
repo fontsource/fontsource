@@ -1,1 +1,1 @@
-CoCart Mono uses the same fixed spacing for cart totals and command lines. An optional stylistic set replaces visible characters with dots for displaying sensitive values without changing the underlying text.
+CoCart Mono began with two places where columns matter: a shopping cart and a command line. The designers drew each character as a centerline and added weight around it. A price can turn bold without moving the decimal point.

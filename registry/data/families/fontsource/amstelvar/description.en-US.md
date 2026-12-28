@@ -1,1 +1,1 @@
-Amstelvar looks to type from the Netherlands and Belgium for its letterforms. Alongside optical size and width, separate controls for the heights of capitals, lowercase letters and ascenders let a reader compare their proportions.
+Amstelvar looks to type from the Netherlands and Belgium for its letterforms. Type Network used the design to demonstrate how much more than weight and width could vary in a single font. The capitals, lowercase letters and ascenders can each grow taller or shorter independently.

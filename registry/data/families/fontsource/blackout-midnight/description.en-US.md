@@ -1,1 +1,1 @@
-Blackout is a loud display family inspired by filled-in sans-serif newspaper headlines. Midnight is its solid cut, turning the family’s heavy shapes into dense blocks of type.
+Tyler Finck got the idea for Blackout by filling in the spaces inside the letters of sans serif newspaper headlines. He drew the typeface from scratch in 2008. Midnight is the solid version, with the holes in letters such as O and B filled all the way in.

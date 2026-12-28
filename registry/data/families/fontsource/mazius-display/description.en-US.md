@@ -1,1 +1,1 @@
-Alberto Casagrande paired the upright serifs of Mazius Display with an unusually steep companion called Extra Italic. Both Regular and Bold have their own sloping cut, letting a title change direction without changing weight.
+The broad pen strokes of chancery handwriting informed Alberto Casagrande’s Mazius Display. Its upright letters have old-style proportions and a pronounced contrast between thick and thin strokes. The Extra Italic leans steeply forward in both Regular and Bold.

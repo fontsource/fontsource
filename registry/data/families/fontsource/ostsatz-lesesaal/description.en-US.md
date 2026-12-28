@@ -1,1 +1,1 @@
-Ostsatz Lesesaal is a reading face with humanist proportions. Its strokes widen a little at their ends, and the lower loop of the two-storey g closes below the line.
+Karl-Heinz Lange’s Publica of 1983 provided a model for the contrast between thick and thin strokes in Ostsatz Lesesaal. Its humanist letters widen slightly at the ends, and a closed loop completes the two-storey g.

@@ -1,1 +1,1 @@
-Fusion Pixel 12px Proportional TC is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Traditional Chinese-specific build uses natural glyph widths and spacing and is optimized for a 12-pixel grid.
+Cubic 11 contributes traditional Chinese characters to this twelve-pixel design. Fusion Pixel combines them with Ark Pixel’s basic shapes and allows the space between letters to vary with their outlines.

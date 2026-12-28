@@ -1,1 +1,1 @@
-Quaerite Regnum Dei takes its rounded blackletter from a Spanish manuscript held by the National Library of Spain. Fredrick Brennan drew alternate lowercase forms so repeated letters need not look like identical impressions.
+Fredrick R. Brennan traced the Spanish rotunda hand of the Misal rico de Cisneros, commissioned in the early sixteenth century for Toledo Cathedral. Working from scans by the National Library of Spain, he drew at least two versions of each lowercase letter to capture the variation in the scribes’ rounded blackletter.

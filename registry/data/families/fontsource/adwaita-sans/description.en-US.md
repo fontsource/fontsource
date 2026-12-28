@@ -1,1 +1,1 @@
-Adwaita Sans is GNOME’s variation of Inter, adapted for the Adwaita desktop and application design language. Its variable upright and italic fonts cover weights from Thin through Black and include an optical-size axis.
+GNOME adapted Inter for the text of its desktop and applications. Its companion, Adwaita Mono, takes a different starting point: the designers adjusted Iosevka to match the proportions of the interface lettering.

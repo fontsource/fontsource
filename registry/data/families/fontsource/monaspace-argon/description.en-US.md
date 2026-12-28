@@ -1,3 +1,1 @@
-Monaspace Argon is the humanist sans member of Monaspace, a five-family type system created by GitHub Next and Lettermatic for displaying code. Its more organic voice brings warmth to the system. The five families share metrics so they can be mixed while preserving the monospaced grid.
-
-Its variable font spans weight, width, and slant. OpenType features include coding ligatures, character variants, and texture healing, which substitutes neighboring letterforms to produce a more even typographic texture without changing their fixed widths.
+In Monaspace Argon, a double-storey g and a lowercase l that curls to the right give the code a humanist hand. The letters can make room for one another, too. In a word like “calming,” the l can move left and let the m spread out without shifting the rest of the line.

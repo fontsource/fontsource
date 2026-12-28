@@ -1,1 +1,1 @@
-Fusion Pixel 10px Monospaced KR is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Korean-specific build uses fixed half- and full-width metrics and is optimized for a 10-pixel grid.
+The Korean cut of Fusion Pixel brings Hangul from Galmuri into the ten-pixel grid of Ark Pixel. Full-width syllables and half-width Latin letters keep mixed text aligned from row to row.

@@ -1,3 +1,1 @@
-Nebula Sans is a versatile humanist sans-serif with a neutral tone and a focus on legibility in digital interfaces and print. Developed as Nebula's brand typeface, it is based on Source Sans 3 and adapts its defaults and alternates for continuity with the service's former Whitney SSm typography.
-
-The family includes six weights from Light to Black in upright and italic styles, with tabular figures and stylistic alternates for the a, g, and l.
+Nebula wanted to replace Whitney SSm without changing the look of its streaming service. Paul D. Hunt’s Source Sans had a similar mix of American Gothic and European humanist forms, but it ran smaller and narrower. The team adjusted the scale and spacing to match Whitney while keeping the curly punctuation of Source Sans.

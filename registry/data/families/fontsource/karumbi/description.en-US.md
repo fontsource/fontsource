@@ -1,1 +1,1 @@
-Karumbi brings handwritten Malayalam to the screen. Its designers wrote the characters directly by hand, retaining the rounded movement of traditional Malayalam script.
+Kevin and Siji wrote Karumbi’s traditional Malayalam letters directly on a tablet. Even the most complex consonant combinations were written as whole shapes rather than assembled from reusable parts, preserving the flow of casual handwriting.

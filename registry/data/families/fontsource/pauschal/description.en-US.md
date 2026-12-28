@@ -1,1 +1,1 @@
-Pauschal takes inspiration from Atkinson Hyperlegible and concentrates on the printable ASCII characters. Its variable strokes move from extra light to semibold across the same small alphabet, digits and punctuation.
+Johannes Wipper took a cue from Atkinson Hyperlegible for Pauschal’s compact ASCII alphabet. Long bars frame the capital I at top and bottom, and a single-storey g hooks back beneath the line.

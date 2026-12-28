@@ -1,1 +1,1 @@
-Aspekta pairs a neutral sans serif skeleton with a collection of alternate letterforms. Its variable edition lets designers adjust the weight continuously from 100 to 900.
+Aspekta starts with a deliberately neutral sans serif. Its designer put much of the variation into alternate letterforms, so designers can mix different shapes within a wordmark as well as change the weight of the whole word.

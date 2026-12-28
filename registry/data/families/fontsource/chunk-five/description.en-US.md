@@ -1,1 +1,1 @@
-Chunk Five is an ultra-bold slab serif reminiscent of American Western woodcuts, broadsides, and newspaper headlines. Its unapologetic block lettering is made for display while remaining refined enough for contemporary work.
+Meredith Mandel drew Chunk Five in the tradition of American Western woodcuts and the heavy lettering of broadsides and newspaper headlines. The slab serifs are nearly as thick as the stems they sit on, giving the words the weight of solid blocks.

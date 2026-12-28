@@ -1,1 +1,1 @@
-Galmuri7 draws Hangul and Latin letters on a pixel grid inspired by the Nintendo DS. The stepped outlines sit on whole pixels at its intended size of 8px.
+Galmuri7 takes the pixel lettering of the Nintendo DS down to an eight-pixel line. Even at that scale the alphabet includes kana and kanji alongside Latin letters and a selection of over four thousand Hangul syllables.

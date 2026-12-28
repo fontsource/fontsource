@@ -1,1 +1,1 @@
-Ostsatz Stahlbau cuts the shoulders off its capitals. In the A, the left diagonal changes direction at the crossbar and drops vertically to the baseline.
+An unpublished study by Fritz Richter from 1985 suggested the clipped corners of Ostsatz Stahlbau. In the capital A the left diagonal changes direction at the crossbar and drops vertically to the baseline.

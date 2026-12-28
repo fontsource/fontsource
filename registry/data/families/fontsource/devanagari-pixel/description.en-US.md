@@ -1,1 +1,1 @@
-Shankar Sivarajan drew Devanagari Pixel with the compact lettering of handheld games in mind. The grid extends to vowel signs and joined consonants, with OpenType rules for half forms and reph.
+Shankar Sivarajan drew Devanagari Pixel after seeing the lettering in Pokémon games for the Game Boy Advance. The small grid leaves room for vowel signs and for the half forms that consonants take when they join.

@@ -1,1 +1,1 @@
-Uncut Plan8 pairs Kasper Nordkvist’s upright drawing with an italic at the same weight. Both cuts cover the same 463 characters, so changing the slope of a passage keeps its alphabet intact.
+In Kasper Nordkvist’s Uncut Plan8, the tail of the capital Q starts deep inside the tall oval and cuts across its lower right edge. The single-storey g ends in a broad curve that sweeps left under the bowl.

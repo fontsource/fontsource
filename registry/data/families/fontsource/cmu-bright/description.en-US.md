@@ -1,1 +1,1 @@
-CMU Bright is the sans-serif Bright branch of Computer Modern Unicode. Its upright and oblique faces include a semibold between the roman and bold weights.
+Computer Modern Bright began as a sans serif family for setting text and mathematics in TeX. CMU Bright brings its text faces into Andrey Panov’s Unicode collection, including the sloped letters and an intermediate semibold.

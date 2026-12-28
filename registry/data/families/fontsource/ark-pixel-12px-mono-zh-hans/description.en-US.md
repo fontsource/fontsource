@@ -1,1 +1,1 @@
-The simplified Chinese edition of Ark Pixel 12px Mono fits a Han character into the space of two Latin letters. This gives bilingual tables and game inventories a predictable column width.
+The simplified Chinese forms in Ark Pixel follow China’s Table of General Standard Chinese Characters. At twelve pixels, a Han character takes up the same space as two monospaced Latin letters.

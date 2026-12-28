@@ -1,1 +1,1 @@
-Fusion Pixel 10px Proportional JP is a pan-CJK pixel sans serif assembled from multiple open-source pixel fonts. This Japanese-specific build uses natural glyph widths and spacing and is optimized for a 10-pixel grid.
+In the Japanese edition of Fusion Pixel, the ten-pixel drawing comes from the same starting grid as Ark Pixel. Proportional spacing lets Latin words follow the widths of their letters rather than a succession of identical half-width cells.

@@ -1,1 +1,1 @@
-XITS Math is the equation companion to XITS. Its OpenType math data tells a typesetting engine where to place scripts and how to extend brackets around tall fractions and matrices.
+XITS Math grew out of an effort to make the mathematical symbols of STIX work in OpenType equation editors. Alongside the Times-like letters of XITS, brackets grow to enclose a matrix and superscripts sit at heights set for the symbols beneath them.

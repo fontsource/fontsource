@@ -1,1 +1,1 @@
-Quasar sets the Quikscript alphabet alongside basic Latin letters. A continuous weight range lets the same shorthand outlines run from a fine pen line to heavy strokes for emphasis.
+Quasar sets English in either the Latin alphabet or Quikscript. The Quikscript letters follow the community’s own arrangement of characters in Unicode’s private use area.

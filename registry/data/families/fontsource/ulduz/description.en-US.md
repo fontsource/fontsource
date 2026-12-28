@@ -1,1 +1,1 @@
-Ulduz is a Persian typeface drawn by Zoha Asgharzadeh and engineered by Amin Abedi. Its connected strokes and compact proportions give words a continuous horizontal rhythm.
+Zoha Asgharzadeh drew Ulduz and Amin Abedi engineered the font. Tall, slanting strokes rise above the line of Persian text, while the wide bowls of letters such as ن sweep well below it.

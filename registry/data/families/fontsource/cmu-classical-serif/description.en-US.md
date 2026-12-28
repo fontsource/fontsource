@@ -1,1 +1,1 @@
-CMU Classical Serif is the standalone classical italic in Andrey Panov’s Computer Modern Unicode collection. The release provides a single italic face rather than a roman-and-italic pair.
+CMU Classical Serif is an italic alphabet in its own right. Andrey Panov adapted this separate TeX design for Computer Modern Unicode, where it sits alongside the more familiar italic of CMU Serif.

@@ -1,1 +1,1 @@
-FRB Cistercian represents medieval numerals built around a vertical staff. The components use private-use characters listed in the project’s codepoint chart rather than the ordinary digits on a keyboard.
+A proposal by Kirk Miller inspired Fredrick R. Brennan to draw FRB Cistercian. In this medieval number system, marks in four positions around a single staff stand for units, tens, hundreds and thousands. The font supplies the parts of the signs rather than converting ordinary digits.

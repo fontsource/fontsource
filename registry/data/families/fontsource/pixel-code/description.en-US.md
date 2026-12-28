@@ -1,1 +1,1 @@
-Pixel Code gives the stepped outlines of a bitmap font to a full set of programming characters. Ten weights run from Thin to Extra Black, with a matching italic for each.
+Pixel Code uses alternate drawings of narrow letters such as i and l to close awkward gaps without making the letters themselves wider. The pixels stay on the grid, even when a string of operators joins into a single symbol in the manner of Fira Code.

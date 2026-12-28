@@ -1,1 +1,1 @@
-Batumi Sans Rounded softens the ends of the strokes in Batumi’s Georgian and Latin lettering. Its narrow and wide proportions share that rounded treatment in both roman and italic.
+The designers of Batumi Sans wanted something they had trouble finding for Georgian text: a rounded sans serif for paragraphs as well as headlines. They softened the ends of the strokes throughout the family, from the narrowest italic to the widest upright.

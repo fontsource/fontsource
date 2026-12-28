@@ -1,1 +1,1 @@
-CMU Concrete carries the Concrete Roman design into the Computer Modern Unicode collection. The release pairs its upright text faces with true italics in both regular and bold.
+Donald Knuth designed the Concrete typefaces for the book *Concrete Mathematics*. CMU Concrete brings their upright and italic text styles into Andrey Panov’s Computer Modern Unicode collection.
