@@ -13,6 +13,40 @@ pnpm dev
 
 Use `pnpm typecheck`, `pnpm test`, and `pnpm build` for local validation. Website commands build Core before consuming its package exports. When editing Core alongside the site, run `pnpm --filter @fontsource-utils/core dev` in another terminal to watch for changes.
 
+## Newsletter signup
+
+The archive works without credentials. Signup is for `https://fontsource.org`
+only. Leave previews and local development unconfigured. Run
+`pnpm test app/newsletter/signup.test.ts` for offline provider checks.
+
+1. Create a dedicated Plunk newsletter project and verify its sending domain.
+   Create a **transactional** confirmation template with a link to
+   `{{subscribeUrl}}`. Set its sender, reply-to and subject in Plunk.
+   Do not add a separate confirmation workflow or auto-subscribe contacts.
+2. Create a managed Cloudflare Turnstile widget for `fontsource.org`. The
+   website verifies the `newsletter` action and limits requests to five
+   attempts per IP per minute per Cloudflare location.
+3. Add these values as secrets on the **production website Worker** only.
+   Keep them out of the repository and client builds.
+
+   | Worker secret | Value |
+   | --- | --- |
+   | `TURNSTILE_SITE_KEY` | Public widget site key (the only value returned to the browser) |
+   | `TURNSTILE_SECRET_KEY` | Matching widget secret |
+   | `PLUNK_SECRET_KEY` | Project secret key with permission to send transactional emails |
+   | `PLUNK_CONFIRMATION_TEMPLATE` | Confirmation template ID |
+
+The website requests a [confirmation email](https://docs.useplunk.com/api-reference/public-api/sendEmail)
+with tracking disabled and a 15-minute throttle per address and template.
+Verify that tracking is off for the confirmation in your Plunk project. Plunk creates new
+contacts unsubscribed and preserves existing consent until the reader confirms.
+A successful request is not proof of delivery or subscription.
+
+Publish custom HTML from the newsletter repository as **marketing campaigns**
+in the same project with a separate API key. Include `{{unsubscribeUrl}}`,
+review the draft and audience before sending, and keep the website archive in
+`app/newsletter/` in sync separately. The website never sends campaigns.
+
 ## Refresh preview text
 
 The website uses a generated, server-only selection of [Google Fonts language

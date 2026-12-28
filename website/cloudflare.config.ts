@@ -22,6 +22,10 @@ export default defineConfig(({ isPreview }) => ({
 		env: isPreview
 			? { ASSETS: bindings.assets() }
 			: {
+					NEWSLETTER_LIMIT: bindings.rateLimit({
+						namespace: '628104',
+						simple: { limit: 5, period: 60 },
+					}),
 					ALGOLIA: bindings.kv({
 						id: '1705b67984ae42a29a2c7cb8102ff730',
 					}),

@@ -1,0 +1,356 @@
+import { Button, TextInput } from '@mantine/core';
+import { IconArrowRight, IconMail } from '@tabler/icons-react';
+import { memo, useEffect, useId, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
+
+import { SearchField } from '@/design-system/controls/SearchField';
+import type { NewsletterIssue } from '@/newsletter/issues';
+import type { SignupResult } from '@/newsletter/signup';
+import { formatCodepoint } from '@/utils/font-labels';
+import { normalizeSearchValue } from '@/utils/search';
+import classes from './NewsletterPage.module.css';
+
+function LetterStamp() {
+	const id = useId();
+	const [letter, setLetter] = useState('A');
+	const lower = letter.toLowerCase();
+
+	return (
+		<button
+			className={classes.stamp}
+			type="button"
+			title="Show next letter"
+			aria-label={`Show next letter on stamp. Currently ${letter}.`}
+			onClick={() =>
+				setLetter(
+					letter === 'Z' ? 'A' : String.fromCharCode(letter.charCodeAt(0) + 1),
+				)
+			}
+		>
+			<svg viewBox="0 0 360 300" aria-hidden="true">
+				<defs>
+					<mask id={id}>
+						<rect width="216" height="252" fill="white" />
+						<rect
+							width="216"
+							height="252"
+							fill="none"
+							stroke="black"
+							strokeWidth="8"
+							strokeLinecap="round"
+							strokeDasharray="0 12"
+						/>
+					</mask>
+					<path
+						id={`${id}-ring`}
+						d="M -40 0 A 40 40 0 1 1 40 0 A 40 40 0 1 1 -40 0"
+					/>
+				</defs>
+				<g className={classes.paper}>
+					<rect
+						width="216"
+						height="252"
+						mask={`url(#${id})`}
+						fill="currentColor"
+					/>
+					<rect
+						x="12"
+						y="12"
+						width="192"
+						height="228"
+						fill="none"
+						stroke="var(--fs-surface)"
+					/>
+					<g fill="var(--fs-surface)" textAnchor="middle">
+						<text
+							x="108"
+							y="40"
+							fontSize="13"
+							letterSpacing="2.5"
+							fontWeight="600"
+						>
+							IBM PLEX SANS
+						</text>
+						<path d="M12 56H204 M12 198H204" stroke="var(--fs-surface)" />
+						<path
+							d="M13 88H203 M13 107H203 M13 158H203"
+							stroke="var(--fs-surface)"
+							strokeDasharray="3 4"
+							opacity=".5"
+						/>
+						<text
+							x="108"
+							y="158"
+							fontSize="100"
+							letterSpacing="-4"
+							fontWeight="600"
+						>
+							{letter}
+							{lower}
+						</text>
+						<text
+							x="108"
+							y="224"
+							fontSize="15"
+							fontFamily="var(--mantine-font-family-monospace)"
+						>
+							{formatCodepoint(letter.charCodeAt(0))}{' '}
+							{formatCodepoint(lower.charCodeAt(0))}
+						</text>
+					</g>
+				</g>
+				<g color="var(--fs-ink)" transform="translate(75 199) rotate(3)">
+					<g stroke="currentColor" strokeWidth="2" fill="none">
+						<circle r="60" />
+						<circle r="34" />
+						{[-10, 0, 10].map((y) => (
+							<path
+								key={y}
+								transform={`translate(66 ${y})`}
+								d="M0 0q16 -9 32 0t32 0t32 0t32 0"
+							/>
+						))}
+					</g>
+					<text
+						fill="currentColor"
+						fontSize="14"
+						fontWeight="600"
+						letterSpacing="2.4"
+					>
+						<textPath href={`#${id}-ring`} textLength="251">
+							FONTSOURCE · BIWEEKLY ·{' '}
+						</textPath>
+					</text>
+					<IconMail x="-20" y="-20" size="40" stroke={1.5} />
+				</g>
+			</svg>
+		</button>
+	);
+}
+
+const feedback = {
+	invalid: 'Use an address like you@example.com.',
+	requested:
+		'Check your inbox for a confirmation link. If you’ve already confirmed, you’re all set.',
+	verification:
+		'We couldn’t verify your request. Check your connection and try again.',
+	limited: 'Too many attempts. Wait a minute and try again.',
+	failed: 'We couldn’t process your request. Please try again later.',
+};
+
+type Subscribe = (
+	email: string,
+	container: HTMLElement,
+	signal: AbortSignal,
+) => Promise<SignupResult>;
+
+function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
+	const [state, setState] = useState<'idle' | 'pending' | SignupResult>('idle');
+	const pending = state === 'pending';
+	const requested = state === 'requested';
+	const input = useRef<HTMLInputElement>(null);
+	const challenge = useRef<HTMLDivElement>(null);
+	const attempt = useRef<AbortController | null>(null);
+	const hint = useId();
+
+	useEffect(() => () => attempt.current?.abort(), []);
+
+	return (
+		<form
+			className={classes.signup}
+			method="post"
+			onSubmit={async (event) => {
+				event.preventDefault();
+				if (requested) {
+					setState('idle');
+					input.current?.select();
+					return;
+				}
+				if (pending || !input.current || !challenge.current) {
+					return;
+				}
+				setState('pending');
+				const controller = new AbortController();
+				attempt.current = controller;
+				const timeout = window.setTimeout(() => controller.abort(), 120000);
+				try {
+					setState(
+						await onSubscribe(
+							input.current.value,
+							challenge.current,
+							controller.signal,
+						),
+					);
+				} catch {
+					setState('failed');
+				} finally {
+					window.clearTimeout(timeout);
+				}
+			}}
+		>
+			<div className={classes.row}>
+				<TextInput
+					ref={input}
+					label="Email address"
+					type="email"
+					autoComplete="email"
+					placeholder="you@example.com"
+					spellCheck={false}
+					size="md"
+					required
+					maxLength={254}
+					withAsterisk={false}
+					readOnly={requested || pending}
+					attributes={{ input: { 'aria-describedby': hint } }}
+					error={state === 'invalid'}
+					onInvalid={(event) => {
+						event.preventDefault();
+						setState('invalid');
+						input.current?.focus();
+					}}
+					onChange={() => setState('idle')}
+					classNames={{ root: classes.field, input: classes.input }}
+				/>
+				<Button
+					type="submit"
+					size="md"
+					loading={pending}
+					rightSection={!requested && <IconArrowRight aria-hidden size={18} />}
+				>
+					{requested ? 'Change email' : 'Subscribe'}
+				</Button>
+			</div>
+			<div ref={challenge} />
+			<p id={hint} className={classes.hint} role="status">
+				{state === 'idle' ? (
+					<>
+						Confirm by email. Unsubscribe anytime.{' '}
+						<Link to="/privacy#newsletter">Privacy</Link>
+					</>
+				) : pending ? (
+					'Verifying your request…'
+				) : requested ? (
+					feedback.requested
+				) : (
+					<span>{feedback[state]}</span>
+				)}
+			</p>
+		</form>
+	);
+}
+
+type IssueSummary = Omit<NewsletterIssue, 'body'>;
+
+interface NewsletterPageProps {
+	issues: IssueSummary[];
+}
+
+const IssueRow = memo(function IssueRow({ issue }: { issue: IssueSummary }) {
+	return (
+		<li>
+			<Link to={`/newsletter/${issue.number}`}>
+				<span className={classes.number}>#{issue.number}</span>
+				<span className={classes.title}>{issue.title}</span>
+				<time dateTime={issue.date}>{issue.dateLabel}</time>
+			</Link>
+		</li>
+	);
+});
+
+// Restore the last filter on Back without sending search terms to the server.
+let previousSearch: { key: string; query: string } | undefined;
+
+function IssueArchive({ issues }: NewsletterPageProps) {
+	const { key } = useLocation();
+	const [query, setQuery] = useState(() =>
+		previousSearch?.key === key ? previousSearch.query : '',
+	);
+	useEffect(() => {
+		previousSearch = { key, query };
+	}, [key, query]);
+
+	const term = normalizeSearchValue(query);
+	const matches = term
+		? issues.filter(
+				({ number, title }) =>
+					normalizeSearchValue(title).includes(term) ||
+					term === String(number) ||
+					term === `#${number}`,
+			)
+		: issues;
+
+	// Keep the archive's newest-first order, including across year boundaries.
+	const byYear = new Map<string, typeof issues>();
+	for (const issue of matches) {
+		const year = issue.date.slice(0, 4);
+		const group = byYear.get(year);
+		if (group) {
+			group.push(issue);
+		} else {
+			byYear.set(year, [issue]);
+		}
+	}
+
+	return (
+		<section className={classes.archive} id="archive">
+			<header>
+				<h2>Issue archive</h2>
+				<SearchField
+					label="Search issues by title or number"
+					placeholder="Search by title or number"
+					value={query}
+					onChange={setQuery}
+					className={classes.search}
+				/>
+				{byYear.size > 0 && (
+					<nav aria-label="Jump to year">
+						{Array.from(byYear.keys(), (year) => (
+							<a key={year} href={`#year-${year}`}>
+								{year}
+							</a>
+						))}
+					</nav>
+				)}
+			</header>
+			<p role="status">
+				{term &&
+					(matches.length
+						? `${matches.length} matching ${matches.length === 1 ? 'issue' : 'issues'}`
+						: 'No issues found. Try another title or issue number.')}
+			</p>
+			{Array.from(byYear, ([year, entries]) => (
+				<div key={year}>
+					<h3 id={`year-${year}`}>{year}</h3>
+					<ol reversed start={entries[0].number}>
+						{entries.map((issue) => (
+							<IssueRow key={issue.number} issue={issue} />
+						))}
+					</ol>
+				</div>
+			))}
+		</section>
+	);
+}
+
+export function NewsletterPage({
+	issues,
+	onSubscribe,
+}: NewsletterPageProps & { onSubscribe: Subscribe }) {
+	return (
+		<div className={classes.page}>
+			<header className={classes.intro}>
+				<div>
+					<h1>Fontsource newsletter</h1>
+					<p className={classes.lead}>
+						Every two weeks, we pick an open-source font and show you how to use
+						it on the web. We also share news from Fontsource.
+					</p>
+					<SignupForm onSubscribe={onSubscribe} />
+				</div>
+				<LetterStamp />
+			</header>
+
+			<IssueArchive issues={issues} />
+		</div>
+	);
+}
