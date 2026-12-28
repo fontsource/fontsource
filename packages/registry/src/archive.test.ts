@@ -151,6 +151,15 @@ describe('registry source archive', () => {
 			),
 		);
 
+		const path = join(root, 'families/fontsource/metropolis/family.json');
+		const family = familySchema.parse(await readJson(path));
+		await writeJson(path, {
+			...family,
+			project: {
+				...family.project,
+				homepage: 'https://example.org/fonts/metropolis',
+			},
+		});
 		archive = await captureArchive(root);
 	}, 30_000);
 	afterAll(() => directory?.remove());
@@ -415,6 +424,10 @@ describe('registry source archive', () => {
 		}).toMatchSnapshot();
 		expect(views.get('families/metropolis.json')).toMatchObject({
 			provider: 'fontsource',
+			project: {
+				repository: 'https://github.com/dw5/Metropolis',
+				homepage: 'https://example.org/fonts/metropolis',
+			},
 			provenance: {
 				type: 'github',
 				repository: 'https://github.com/fontsource/font-files',

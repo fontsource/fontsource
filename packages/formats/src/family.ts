@@ -6,6 +6,7 @@ import {
 	IdSchema as idSchema,
 	LanguageIdSchema as languageIdSchema,
 	OmitExtraSchema,
+	ProjectHomepageSchema,
 	RegistryLanguageSchema,
 	SampleTextSchema as sampleTextSchema,
 	ScriptSchema as scriptSchema,
@@ -200,6 +201,7 @@ export const familySchema = z.strictObject({
 		.strictObject({
 			repository: z.url({ protocol: /^https$/ }),
 			revision: z.string().min(1).optional(),
+			homepage: ProjectHomepageSchema.optional(),
 		})
 		.optional(),
 	sources: z

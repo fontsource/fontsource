@@ -193,6 +193,10 @@ const LocalizedContentSchema = z.strictObject({
 	article: z.string().describe('Markdown family article').optional(),
 });
 
+export const ProjectHomepageSchema = z
+	.url({ protocol: /^https$/ })
+	.describe('HTTPS URL of the font family’s website or specimen');
+
 export const RegistryFamiliesSchema = z.array(FamilySummarySchema);
 
 export const RegistryFamilyDetailSchema = FamilySummarySchema.extend({
@@ -210,6 +214,7 @@ export const RegistryFamilyDetailSchema = FamilySummarySchema.extend({
 		.strictObject({
 			repository: z.url(),
 			revision: z.string().optional(),
+			homepage: ProjectHomepageSchema.optional(),
 		})
 		.describe('Author-maintained upstream font project')
 		.optional(),

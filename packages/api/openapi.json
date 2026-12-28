@@ -3652,6 +3652,11 @@
                         },
                         "revision": {
                           "type": "string"
+                        },
+                        "homepage": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "HTTPS URL of the font family’s website or specimen"
                         }
                       },
                       "required": [
@@ -4711,6 +4716,11 @@
                             },
                             "revision": {
                               "type": "string"
+                            },
+                            "homepage": {
+                              "type": "string",
+                              "format": "uri",
+                              "description": "HTTPS URL of the font family’s website or specimen"
                             }
                           },
                           "required": [

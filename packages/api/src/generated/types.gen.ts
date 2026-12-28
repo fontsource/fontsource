@@ -1429,6 +1429,10 @@ export type GetRegistryFamilyResponses = {
         project?: {
             repository: string;
             revision?: string;
+            /**
+             * HTTPS URL of the font family’s website or specimen
+             */
+            homepage?: string;
         };
         /**
          * Source snapshot ingested by Fontsource
@@ -1727,6 +1731,10 @@ export type GetPreparedArtifactResponses = {
             project?: {
                 repository: string;
                 revision?: string;
+                /**
+                 * HTTPS URL of the font family’s website or specimen
+                 */
+                homepage?: string;
             };
             /**
              * Source snapshot ingested by Fontsource

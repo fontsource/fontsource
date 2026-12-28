@@ -387,6 +387,15 @@ describe('registry ingestion', () => {
 		});
 	}, 30_000);
 
+	it('rejects non-HTTPS project homepages', () => {
+		expect(
+			sourceFamilySchema.shape.project.safeParse({
+				repository: 'https://github.com/example/font',
+				homepage: 'http://example.org/font',
+			}).success,
+		).toBe(false);
+	});
+
 	it('rejects packaged webfonts as sources', () => {
 		expect(
 			sourceFamilySchema.safeParse({
