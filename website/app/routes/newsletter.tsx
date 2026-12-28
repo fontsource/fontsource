@@ -15,9 +15,9 @@ export const loader = ({ context }: LoaderFunctionArgs) => ({
 
 export const meta: MetaFunction = () => [
 	...ogMeta({
-		title: 'Fontsource newsletter',
+		title: 'Fontsource Digest',
 		description:
-			'Discover an open-source font and a practical web typography tip every two weeks. Browse past issues of the Fontsource newsletter.',
+			'A typography newsletter for designers and developers. Get a roundup of open-source fonts, tools, news, and articles every two weeks.',
 	}),
 	{ name: 'robots', content: 'noindex' },
 ];

@@ -340,10 +340,11 @@ export function NewsletterPage({
 		<div className={classes.page}>
 			<header className={classes.intro}>
 				<div>
-					<h1>Fontsource newsletter</h1>
+					<h1>Fontsource Digest</h1>
 					<p className={classes.lead}>
-						Every two weeks, we pick an open-source font and show you how to use
-						it on the web. We also share news from Fontsource.
+						A typography newsletter for designers and developers. Every two
+						weeks, we round up open-source fonts, tools worth trying, and our
+						favorite reads on type design, typesetting, and the web.
 					</p>
 					<SignupForm onSubscribe={onSubscribe} />
 				</div>

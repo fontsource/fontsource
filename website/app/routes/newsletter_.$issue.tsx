@@ -16,10 +16,10 @@ export const loader = ({ params }: LoaderFunctionArgs) => {
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
 	...ogMeta({
 		title: loaderData
-			? `${loaderData.title} — Fontsource newsletter #${loaderData.number}`
+			? `${loaderData.title} — Fontsource Digest #${loaderData.number}`
 			: 'Issue not found — Fontsource',
 		description:
-			'Every two weeks, the Fontsource newsletter features an open-source font and shows you how to use it on the web.',
+			'Fontsource Digest is a roundup of open-source fonts, typography articles, news, and tools for designers and developers.',
 	}),
 	{ name: 'robots', content: 'noindex' },
 ];
