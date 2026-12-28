@@ -8,7 +8,7 @@ import type {
 import { Tooltip, VisuallyHidden } from '@mantine/core';
 import { Link } from 'react-router';
 
-import { IconCopy } from '@/components/icons';
+import { IconCopy, IconExternal } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import { fontWeightNames, formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
@@ -114,12 +114,14 @@ const SourceFileItem = ({
 			<div className={classes.sourceFileDetails}>
 				<strong>
 					<a
+						className={classes.externalLink}
 						href={snapshotUrl ?? getRegistryAssetUrl(source.downloadUrl)}
 						target="_blank"
 						rel="noreferrer"
 						aria-label={`View ${source.filename} source file`}
 					>
-						{source.filename} <span aria-hidden="true">↗</span>
+						<span>{source.filename}</span>
+						<IconExternal aria-hidden height={14} />
 					</a>
 				</strong>
 				<span className={classes.sourceFileMeta}>
@@ -323,8 +325,14 @@ export const FamilyAbout = ({
 						<div>
 							<dt>Website</dt>
 							<dd>
-								<a href={homepage.href} target="_blank" rel="noreferrer">
-									{homepage.hostname} <span aria-hidden="true">↗</span>
+								<a
+									className={classes.externalLink}
+									href={homepage.href}
+									target="_blank"
+									rel="noreferrer"
+								>
+									{homepage.hostname}
+									<IconExternal aria-hidden height={14} />
 								</a>
 							</dd>
 						</div>
@@ -527,8 +535,14 @@ export const FamilyAbout = ({
 					<div>
 						<h2 id="license-heading">License</h2>
 					</div>
-					<a href={registry.license.url} target="_blank" rel="noreferrer">
-						View license source →
+					<a
+						className={classes.externalLink}
+						href={registry.license.url}
+						target="_blank"
+						rel="noreferrer"
+					>
+						View license source
+						<IconExternal aria-hidden height={14} />
 					</a>
 				</div>
 
@@ -559,8 +573,14 @@ export const FamilyAbout = ({
 						<h2 id="provenance-heading">Provenance</h2>
 						<p>Where the files came from and what Fontsource distributes.</p>
 					</div>
-					<a href={repository} target="_blank" rel="noreferrer">
-						View upstream project →
+					<a
+						className={classes.externalLink}
+						href={repository}
+						target="_blank"
+						rel="noreferrer"
+					>
+						View upstream project
+						<IconExternal aria-hidden height={14} />
 					</a>
 				</div>
 
