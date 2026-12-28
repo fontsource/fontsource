@@ -19,6 +19,7 @@ const sections = [
 	{ href: '#browser-storage', label: 'Browser storage' },
 	{ href: '#analytics', label: 'Analytics' },
 	{ href: '#advertising', label: 'Advertising' },
+	{ href: '#newsletter', label: 'Newsletter' },
 	{ href: '#contact', label: 'Contact' },
 	{ href: '#changes', label: 'Changes' },
 ];
@@ -56,7 +57,7 @@ export default function PrivacyPage() {
 					<Box component="aside" className={classes.sidebar}>
 						<Box className={classes.updated}>
 							<Text className={classes.label}>Last updated</Text>
-							<Text className={classes.date}>September 21, 2026</Text>
+							<Text className={classes.date}>December 28, 2026</Text>
 						</Box>
 
 						<Box component="nav" aria-label="Privacy policy sections">
@@ -189,7 +190,42 @@ export default function PrivacyPage() {
 							</Text>
 						</PolicySection>
 
-						<PolicySection id="contact" number="06" title="Contact">
+						<PolicySection id="newsletter" number="06" title="Newsletter">
+							<Text>
+								When you sign up for Fontsource Digest, we use Cloudflare
+								Turnstile to block automated signups. Plunk stores your email
+								address and sends you a confirmation link. You’ll only receive
+								the newsletter after you confirm. You can unsubscribe using the
+								link in any issue.
+							</Text>
+							<Text>
+								Plunk records whether an email was delivered and when you
+								unsubscribe. It may also record when you open an issue or click
+								a link. We ask Plunk not to track opens or clicks in
+								confirmation emails.
+							</Text>
+							<Text>
+								For details, see the{' '}
+								<Anchor
+									href="https://www.useplunk.com/privacy"
+									target="_blank"
+									rel="noreferrer"
+								>
+									Plunk Privacy Policy
+								</Anchor>{' '}
+								and the{' '}
+								<Anchor
+									href="https://www.cloudflare.com/turnstile-privacy-policy/"
+									target="_blank"
+									rel="noreferrer"
+								>
+									Cloudflare Turnstile Privacy Addendum
+								</Anchor>
+								.
+							</Text>
+						</PolicySection>
+
+						<PolicySection id="contact" number="07" title="Contact">
 							<Text>
 								For privacy questions, email{' '}
 								<Anchor href="mailto:hello@ayuhito.com">
@@ -201,7 +237,7 @@ export default function PrivacyPage() {
 
 						<PolicySection
 							id="changes"
-							number="07"
+							number="08"
 							title="Changes to this policy"
 						>
 							<Text>
