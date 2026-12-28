@@ -175,15 +175,6 @@ exports[`buildFont integration with real fixtures > keeps named subset imports s
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
-  unicode-range: U+20-22;
-}
-
-@font-face {
-  font-family: 'Abel';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
   src: url(./files/abel-japanese-400-normal-1.woff2) format(woff2);
   unicode-range: U+41;
 }
@@ -195,6 +186,15 @@ exports[`buildFont integration with real fixtures > keeps named subset imports s
   font-weight: 400;
   src: url(./files/abel-japanese-400-normal-2.woff2) format(woff2);
   unicode-range: U+42;
+}
+
+@font-face {
+  font-family: 'Abel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/abel-latin-400-normal.woff2) format(woff2);
+  unicode-range: U+20-22;
 }",
       "filenames": [
         "400.css",
@@ -232,14 +232,14 @@ exports[`buildFont integration with real fixtures > keeps named subset imports s
   ],
   "entrypoints": {
     "400.css": [
-      0,
       2,
       3,
+      0,
     ],
     "index.css": [
-      0,
       2,
       3,
+      0,
     ],
     "japanese-400.css": [
       1,

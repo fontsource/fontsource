@@ -470,3 +470,22 @@ it('distinguishes empty input from a face with no font file', () => {
 		'renderFontFace requires at least one source',
 	);
 });
+
+it('lists unsliced faces after sliced faces so latin wins for characters the slices also cover', () => {
+	const slice = (sliceIndex: number): FontFace => ({
+		...latin,
+		subset: 'japanese',
+		sliceIndex,
+		unicodeRange: 'U+2019,U+3041',
+		sources: [
+			{
+				format: 'woff2',
+				filename: `noto-japanese-400-normal-${sliceIndex}.woff2`,
+			},
+		],
+	});
+	const faces = [latin, slice(1), slice(2)];
+	const entries = planCSSEntrypoints(faces);
+	expect(entries['index.css']).toEqual([1, 2, 0]);
+	expect(entries['400.css']).toEqual([1, 2, 0]);
+});

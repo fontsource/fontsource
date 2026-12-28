@@ -99,6 +99,16 @@ const groupFacesByCSSFile = (
 			facesByCSSFile.set(base, italic);
 		}
 	}
+
+	// The last matching @font-face wins, so named subsets such as latin must
+	// follow slices whose ranges overlap them.
+	for (const [file, indices] of facesByCSSFile) {
+		const isSlice = (index: number) => (faces[index]?.sliceIndex ?? 0) > 0;
+		facesByCSSFile.set(file, [
+			...indices.filter(isSlice),
+			...indices.filter((index) => !isSlice(index)),
+		]);
+	}
 	return facesByCSSFile;
 };
 
