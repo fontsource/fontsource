@@ -438,16 +438,17 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"homepage": "https://yasg1988.github.io/tishte-fonts/",
 		"repository": "https://github.com/yasg1988/tishte-fonts",
 		"revision": "f9fad4159d0ebe2a2d4666d3ded1ca6951bbe28d"
 	},
 	"provenance": {
 		"directory": "sources/tishte-serif",
 		"repository": "fontsource/font-files",
-		"revision": "d141d08197b128bb6a904bc871189ef129501857",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-14",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

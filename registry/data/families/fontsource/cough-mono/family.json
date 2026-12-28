@@ -200,16 +200,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://cough.the3ash.com/",
 		"repository": "https://github.com/the3ash/cough-mono",
 		"revision": "f9538572330e8d004149922d484013bbeec86b8c"
 	},
 	"provenance": {
 		"directory": "sources/cough-mono",
 		"repository": "fontsource/font-files",
-		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

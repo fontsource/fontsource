@@ -468,16 +468,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://gsemenenkov.github.io/lisa-la-grande/",
 		"repository": "https://github.com/GSemenenkov/lisa-la-grande",
 		"revision": "2e594995b2960f1da73b49fb89155fb654dc52ad"
 	},
 	"provenance": {
 		"directory": "sources/lisa-la-grande",
 		"repository": "fontsource/font-files",
-		"revision": "626fb9dcee0ed1fdcfab04de2821a701670b3153",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

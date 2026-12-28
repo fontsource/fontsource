@@ -191,16 +191,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://monadabxy.com/fonts/tangba/",
 		"repository": "https://github.com/MonadABXY/tangba-font",
 		"revision": "10af585a56b693d4bd7c2fb3fbb5a361f0262f5f"
 	},
 	"provenance": {
 		"directory": "sources/tangba-11",
 		"repository": "fontsource/font-files",
-		"revision": "ce99547fe4613bbbc16b317a90a4a5507df37e79",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

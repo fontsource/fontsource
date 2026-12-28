@@ -502,16 +502,17 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"homepage": "https://cktrc.com/tekitoupoem-font/",
 		"repository": "https://github.com/Hagi42/TekitouPoem-Font",
 		"revision": "3b35489449ea5625e51de75f78ca50a9ede8f4d1"
 	},
 	"provenance": {
 		"directory": "sources/tekitou-poem",
 		"repository": "fontsource/font-files",
-		"revision": "cc7f79e9e240d03947efdce2918141ab09f0fa8e",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

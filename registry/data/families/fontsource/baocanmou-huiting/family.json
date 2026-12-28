@@ -213,16 +213,17 @@
 	},
 	"primaryScript": "Hani",
 	"project": {
+		"homepage": "https://www.bcmsj.com/baocanmouhuitingti.html",
 		"repository": "https://github.com/baocanmou/baocanmou-huiting",
 		"revision": "0df0f3e7daf8a18cf8668276720a1b8c8e9fa651"
 	},
 	"provenance": {
 		"directory": "sources/baocanmou-huiting",
 		"repository": "fontsource/font-files",
-		"revision": "29bba2d6950b7f064a5385cba8be714af2db7599",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -200,16 +200,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://seed.line.me/",
 		"repository": "https://seed.line.me/src/images/fonts/LINE_Seed_Sans_EN.zip",
 		"revision": "sha256:ef6483b1a0aa60c9c1f222f18a3c0e43d3c01413a3c945a5273b908f07df33e0"
 	},
 	"provenance": {
 		"directory": "sources/line-seed-sans",
 		"repository": "fontsource/font-files",
-		"revision": "e99dc5679315a301bf2ef8f5373b391740de3ec4",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

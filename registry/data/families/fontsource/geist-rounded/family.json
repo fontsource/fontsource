@@ -526,16 +526,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://mishanaer.com/ui/geist-rounded",
 		"repository": "https://github.com/mishanaer/geist-rounded",
 		"revision": "fd2325ba659d4b4cea081c14ec5283711654a3b4"
 	},
 	"provenance": {
 		"directory": "sources/geist-rounded",
 		"repository": "fontsource/font-files",
-		"revision": "7df09230be73b6d31fc75f8509ec46856a5aa384",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

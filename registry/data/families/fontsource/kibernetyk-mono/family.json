@@ -460,16 +460,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://pavlokilko.github.io/KibernetykMono/",
 		"repository": "https://github.com/PavloKilko/KibernetykMono",
 		"revision": "72f29f34a38c0c669b2c346d83e8152925dc4623"
 	},
 	"provenance": {
 		"directory": "sources/kibernetyk-mono",
 		"repository": "fontsource/font-files",
-		"revision": "ce928d4299ddbe1886334a16cba31ed605a09359",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

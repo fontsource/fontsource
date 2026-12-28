@@ -1081,16 +1081,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://be5invis.github.io/Iosevka",
 		"repository": "https://github.com/be5invis/Iosevka",
 		"revision": "81f991a8e4bae8c973f070dc3c4e593df0b195ea"
 	},
 	"provenance": {
 		"directory": "sources/iosevka-ss04",
 		"repository": "fontsource/font-files",
-		"revision": "f6726433eac1c742c931a3fe0a317bf0e49c7f77",
+		"revision": "621cd7bb28820ca490008e8e73f178a45dca8c25",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

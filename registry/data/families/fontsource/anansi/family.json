@@ -557,16 +557,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://anansi.miinona.com",
 		"repository": "https://github.com/faisalnt9/anansi-font",
 		"revision": "1a2ff3fa10347af3d7f2e338f86af63450a34c03"
 	},
 	"provenance": {
 		"directory": "sources/anansi",
 		"repository": "fontsource/font-files",
-		"revision": "3ffcebf9ffbc8b91957ca3842a1d8310c2c39b1e",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

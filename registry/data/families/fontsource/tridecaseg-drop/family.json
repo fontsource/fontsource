@@ -180,16 +180,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://fonts.pronama.jp/posts/tridecaseg-drop",
 		"repository": "https://github.com/jz5/fonts-tridecaseg-drop",
 		"revision": "48d11b7eeca1eff48ddd491c698b2b019332cfc6"
 	},
 	"provenance": {
 		"directory": "sources/tridecaseg-drop",
 		"repository": "fontsource/font-files",
-		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

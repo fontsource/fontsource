@@ -439,16 +439,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.mattlag.com/californiagothic",
 		"repository": "https://github.com/mattlag/California-Gothic",
 		"revision": "40984c15766061d6885def84c340c82220eeae76"
 	},
 	"provenance": {
 		"directory": "sources/california-gothic",
 		"repository": "fontsource/font-files",
-		"revision": "3b4252060685aaf7441f5b85c3072bcdeba73a2a",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

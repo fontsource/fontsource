@@ -458,16 +458,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.samdunn.org/sunny-marker",
 		"repository": "https://github.com/samdunn/sunny-marker-font",
 		"revision": "16a1eb11be6872c37fcc96bb5b346f0795c01efc"
 	},
 	"provenance": {
 		"directory": "sources/sunny-marker",
 		"repository": "fontsource/font-files",
-		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

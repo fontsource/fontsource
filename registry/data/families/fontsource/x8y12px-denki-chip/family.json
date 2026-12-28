@@ -202,16 +202,17 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"homepage": "https://hicchicc.github.io/00ff/",
 		"repository": "https://github.com/hicchicc/x8y12pxDenkiChip",
 		"revision": "765df4f5eab12a46f5fab1081583775cd2113a3f"
 	},
 	"provenance": {
 		"directory": "sources/x8y12px-denki-chip",
 		"repository": "fontsource/font-files",
-		"revision": "4e413f4b402ad613271392280cc7f179c39721df",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

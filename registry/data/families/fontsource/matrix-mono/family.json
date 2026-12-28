@@ -977,16 +977,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://friedorange.github.io/MatrixSans/",
 		"repository": "https://github.com/FriedOrange/MatrixSans",
 		"revision": "8d1af25b3cf6dedbe27847c13e038550af583f40"
 	},
 	"provenance": {
 		"directory": "sources/matrix-mono",
 		"repository": "fontsource/font-files",
-		"revision": "a747767057caf15af6747900db25bea8545b423a",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

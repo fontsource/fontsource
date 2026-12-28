@@ -190,16 +190,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://monadabxy.com/fonts/suhgung/",
 		"repository": "https://github.com/MonadABXY/suhgung-font",
 		"revision": "6b2ce9aa67db354cb7eb82903ec2bdff9d182ec1"
 	},
 	"provenance": {
 		"directory": "sources/suhgung-18",
 		"repository": "fontsource/font-files",
-		"revision": "ce99547fe4613bbbc16b317a90a4a5507df37e79",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

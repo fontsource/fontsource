@@ -435,16 +435,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://madmalik.github.io/mononoki/",
 		"repository": "https://github.com/madmalik/mononoki",
 		"revision": "089d2a4c07fe805432bbe54dc097dc715f90071a"
 	},
 	"provenance": {
 		"directory": "sources/mononoki",
 		"repository": "fontsource/font-files",
-		"revision": "0a4ca74c3548ab47d03eb7e9af398b41a86a31ac",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

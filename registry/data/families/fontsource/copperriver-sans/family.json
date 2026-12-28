@@ -486,13 +486,14 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://chethankumar.github.io/copperriver-sans/",
 		"repository": "https://github.com/chethankumar/copperriver-sans",
 		"revision": "681c8c272b27f624bc3b1ae7e766e7f76c2f182f"
 	},
 	"provenance": {
 		"directory": "sources/copperriver-sans",
 		"repository": "fontsource/font-files",
-		"revision": "8719519c124e1570f19260f1ff0dcc21d12edcc2",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

@@ -189,16 +189,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://yang-yibinn.github.io/loci-font/",
 		"repository": "https://github.com/yang-yibinn/loci-font",
 		"revision": "f9cfedafa7444d5a10d9809f984616c2dc31f6ae"
 	},
 	"provenance": {
 		"directory": "sources/loci",
 		"repository": "fontsource/font-files",
-		"revision": "407ab31f0dbed82720ada472bc8d688c002d2682",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

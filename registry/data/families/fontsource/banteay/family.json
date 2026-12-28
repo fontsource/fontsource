@@ -909,16 +909,17 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
+		"homepage": "https://rcampbellbassac.github.io/Banteay/",
 		"repository": "https://github.com/rcampbellbassac/Banteay",
 		"revision": "7fa65d6f37e7e4829e8454d0e7ac40d3c48aa066"
 	},
 	"provenance": {
 		"directory": "sources/banteay",
 		"repository": "fontsource/font-files",
-		"revision": "3ffcebf9ffbc8b91957ca3842a1d8310c2c39b1e",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

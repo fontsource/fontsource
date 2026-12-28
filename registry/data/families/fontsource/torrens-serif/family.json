@@ -496,16 +496,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://bybrooklyn.dev/projects/torrens-serif/",
 		"repository": "https://github.com/bybrooklyn/torrens-serif",
 		"revision": "b63f9dfc2a6e49f3ed8e24b829094c3c0efc4780"
 	},
 	"provenance": {
 		"directory": "sources/torrens-serif",
 		"repository": "fontsource/font-files",
-		"revision": "50f603598d86e215aabc1bcf127a406b55296b82",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

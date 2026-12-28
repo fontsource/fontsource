@@ -191,13 +191,14 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://newellink.github.io/newell-typeface/",
 		"repository": "https://github.com/newellink/newell-typeface",
 		"revision": "12e50e753c7e52c4a1c1dc8d1223742849bd200f"
 	},
 	"provenance": {
 		"directory": "sources/newell",
 		"repository": "fontsource/font-files",
-		"revision": "1efdc4baad15656792630c87d63ccfcf82fa157a",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

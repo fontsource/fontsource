@@ -424,16 +424,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://notjust.co.kr/kiunmo/",
 		"repository": "https://github.com/foldedpress/kiunmo",
 		"revision": "6a0b6285ba6d768c270e027cba3c85bd6343856b"
 	},
 	"provenance": {
 		"directory": "sources/kiunmo",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

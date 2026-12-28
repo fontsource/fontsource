@@ -454,16 +454,17 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"homepage": "https://johnmorrisdotca.github.io/michroma-jp/",
 		"repository": "https://github.com/johnmorrisdotca/michroma-jp",
 		"revision": "fad6e13063d29d9d276988bce0b3620bce88b396"
 	},
 	"provenance": {
 		"directory": "sources/microma-jp",
 		"repository": "fontsource/font-files",
-		"revision": "cc7f79e9e240d03947efdce2918141ab09f0fa8e",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

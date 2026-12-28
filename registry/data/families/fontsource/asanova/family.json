@@ -454,16 +454,17 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"homepage": "https://johnmorrisdotca.github.io/asanova/",
 		"repository": "https://github.com/johnmorrisdotca/asanova",
 		"revision": "8c48ac1b6792a7ec141622179efb11c4f380fdfe"
 	},
 	"provenance": {
 		"directory": "sources/asanova",
 		"repository": "fontsource/font-files",
-		"revision": "ce928d4299ddbe1886334a16cba31ed605a09359",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

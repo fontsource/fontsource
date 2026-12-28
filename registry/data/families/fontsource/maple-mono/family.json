@@ -523,16 +523,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://font.subf.dev",
 		"repository": "https://github.com/subframe7536/maple-font",
 		"revision": "4d847729cbfc5b5d8cbae5795fd2348c70112648"
 	},
 	"provenance": {
 		"directory": "sources/maple-mono",
 		"repository": "fontsource/font-files",
-		"revision": "0a4ca74c3548ab47d03eb7e9af398b41a86a31ac",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

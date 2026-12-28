@@ -1083,13 +1083,14 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://untopic.github.io/global-currency-sans/",
 		"repository": "https://github.com/untopic/global-currency-sans",
 		"revision": "aab7e5e8cfff36db166d5dccda45997fd497e702"
 	},
 	"provenance": {
 		"directory": "sources/global-currency-sans",
 		"repository": "fontsource/font-files",
-		"revision": "8719519c124e1570f19260f1ff0dcc21d12edcc2",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

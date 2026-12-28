@@ -200,16 +200,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://thijsvos.github.io/till-fonts/",
 		"repository": "https://github.com/thijsvos/till-fonts",
 		"revision": "6aad3734c84ba7df5d88c6b19acf8272da8dcb04"
 	},
 	"provenance": {
 		"directory": "sources/till-mono",
 		"repository": "fontsource/font-files",
-		"revision": "d4a9a0708b28832acd9ea03da94a3c62ff298e4b",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

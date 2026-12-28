@@ -486,16 +486,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://allo.joshpuckett.me/",
 		"repository": "https://github.com/joshpuckett/allo",
 		"revision": "966975b4ea954dcdbb8eabd15e4fbfa313433775"
 	},
 	"provenance": {
 		"directory": "sources/allo",
 		"repository": "fontsource/font-files",
-		"revision": "ce928d4299ddbe1886334a16cba31ed605a09359",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

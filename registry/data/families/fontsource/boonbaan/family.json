@@ -506,16 +506,17 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://fontuni.com/boonbaan/",
 		"repository": "https://github.com/fontuni/boonbaan",
 		"revision": "b8916a32f45351c0835145a138632d74032a4e32"
 	},
 	"provenance": {
 		"directory": "sources/boonbaan",
 		"repository": "fontsource/font-files",
-		"revision": "caf8eb8097c70c11af8249c78796036d53a4ad15",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

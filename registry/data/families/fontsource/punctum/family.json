@@ -190,16 +190,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://sundyme.github.io/punctum/",
 		"repository": "https://github.com/sundyme/punctum",
 		"revision": "a2108e23440d49a08d9f037d80ac2e2298731ecb"
 	},
 	"provenance": {
 		"directory": "sources/punctum",
 		"repository": "fontsource/font-files",
-		"revision": "a5fddeb4aaae4d5d9adc6e7a76267af8fde30fc3",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

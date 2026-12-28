@@ -971,16 +971,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.tsankotype.com/durance-font",
 		"repository": "https://github.com/tsankotype/Durance",
 		"revision": "d2998b79257dfa68b79452be0431fee7fd0de480"
 	},
 	"provenance": {
 		"directory": "sources/durance",
 		"repository": "fontsource/font-files",
-		"revision": "c229b4705d2a6952ae392b56cb32d82b833fb353",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

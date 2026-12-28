@@ -480,16 +480,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://psb1558.github.io/Elstob-font/",
 		"repository": "https://github.com/psb1558/Elstob-font",
 		"revision": "9958a72321e3f474b5d2da4924574937f64cb696"
 	},
 	"provenance": {
 		"directory": "sources/elstob",
 		"repository": "fontsource/font-files",
-		"revision": "fff5a89bfe6093ec4c7dc614d7844d2edd94efa1",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

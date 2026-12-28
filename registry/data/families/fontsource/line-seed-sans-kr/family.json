@@ -217,16 +217,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://seed.line.me/",
 		"repository": "https://seed.line.me/src/images/fonts/LINE_Seed_Sans_KR.zip",
 		"revision": "sha256:bfc3d5f737a47be1d9fc6cc971d8f78c7b6688f327501b522071f306dcdcf3e1"
 	},
 	"provenance": {
 		"directory": "sources/line-seed-sans-kr",
 		"repository": "fontsource/font-files",
-		"revision": "e99dc5679315a301bf2ef8f5373b391740de3ec4",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -519,16 +519,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.getdot.ai/dindot/",
 		"repository": "https://github.com/Snowboard-Software/dindot",
 		"revision": "57f423e47e70022e2e1c87cb52b21fc2fbb6c37f"
 	},
 	"provenance": {
 		"directory": "sources/dindot",
 		"repository": "fontsource/font-files",
-		"revision": "87f9a238893df31f51583b6ed0d2f360639bdec5",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

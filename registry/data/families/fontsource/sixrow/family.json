@@ -434,16 +434,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.excellent.so/type",
 		"repository": "https://github.com/excellent-so/sixrow",
 		"revision": "a81534c59508b0b0ec571ad06e2b68724e0da7d8"
 	},
 	"provenance": {
 		"directory": "sources/sixrow",
 		"repository": "fontsource/font-files",
-		"revision": "479e3f77c1d0f1fc00ad820aebf9a99ded6e06c4",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -484,16 +484,17 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://fontuni.com/boontook/",
 		"repository": "https://github.com/fontuni/boontook",
 		"revision": "509c93ca7ce6726424fcd5494ce1b99e128a9e1e"
 	},
 	"provenance": {
 		"directory": "sources/boontook",
 		"repository": "fontsource/font-files",
-		"revision": "40a074a0418f963d5f6965e7a87bdf8eabe7bed4",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

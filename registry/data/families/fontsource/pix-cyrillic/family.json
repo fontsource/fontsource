@@ -416,16 +416,17 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"homepage": "https://lotva.ru/projects/pix-cyrillic/",
 		"repository": "https://github.com/lotva/pix-cyrillic",
 		"revision": "7c5bd4860a305ce4c929c63f72e5300255037c12"
 	},
 	"provenance": {
 		"directory": "sources/pix-cyrillic",
 		"repository": "fontsource/font-files",
-		"revision": "d4a9a0708b28832acd9ea03da94a3c62ff298e4b",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

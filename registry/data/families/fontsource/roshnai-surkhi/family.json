@@ -355,13 +355,14 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://sherazahmad720.github.io/roshnai/",
 		"repository": "https://github.com/sherazahmad720/roshnai",
 		"revision": "073ccf5f94217195bcb34e9de55e93535c5d6b84"
 	},
 	"provenance": {
 		"directory": "sources/roshnai-surkhi",
 		"repository": "fontsource/font-files",
-		"revision": "fa5ce96a5f95cd2b4ecea3c6f2844472b8f79085",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

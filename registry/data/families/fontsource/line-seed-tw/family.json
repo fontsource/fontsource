@@ -207,16 +207,17 @@
 	},
 	"primaryScript": "Hant",
 	"project": {
+		"homepage": "https://seed.line.me/",
 		"repository": "https://seed.line.me/src/images/fonts/LINE_Seed_TW.zip",
 		"revision": "sha256:a1992cd9e372f94a3cef52b98cee781639fe8b7f4d1a77e318a133acf857aecd"
 	},
 	"provenance": {
 		"directory": "sources/line-seed-tw",
 		"repository": "fontsource/font-files",
-		"revision": "d7f00e94406100d97857a5ce13892d4f13bc791c",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

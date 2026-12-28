@@ -411,16 +411,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://lokalcontainer.com/LCT-Iptex-Test-Area",
 		"repository": "https://github.com/LCTipografi/LCT-Iptex",
 		"revision": "d8a27f519c0eb71b6bdcd3a04c5f577b4bf3e704"
 	},
 	"provenance": {
 		"directory": "sources/lct-iptex",
 		"repository": "fontsource/font-files",
-		"revision": "7df09230be73b6d31fc75f8509ec46856a5aa384",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -200,16 +200,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://dtinth.github.io/comic-mono-font/",
 		"repository": "https://github.com/dtinth/comic-mono-font",
 		"revision": "13eb162648d01d61ece424088dbf750ec80a1a62"
 	},
 	"provenance": {
 		"directory": "sources/comic-mono",
 		"repository": "fontsource/font-files",
-		"revision": "0a4ca74c3548ab47d03eb7e9af398b41a86a31ac",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

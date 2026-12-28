@@ -431,16 +431,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://plus.excalidraw.com/virgil",
 		"repository": "https://github.com/excalidraw/virgil",
 		"revision": "3d4c829dc85b455d4646631ac52bc1517df04217"
 	},
 	"provenance": {
 		"directory": "sources/virgil",
 		"repository": "fontsource/font-files",
-		"revision": "0235bace063483ebdcf3d49ddca1ce20d7ec1a00",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

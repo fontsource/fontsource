@@ -507,16 +507,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://aredebr.github.io/arede-display/",
 		"repository": "https://github.com/aredebr/arede-display",
 		"revision": "2dddbc24e3e1a8e88b457b569e535551ded5147a"
 	},
 	"provenance": {
 		"directory": "sources/arede-display",
 		"repository": "fontsource/font-files",
-		"revision": "776eeee27e48acade2090b95af73d8b6b5211d02",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -416,16 +416,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://servermono.com",
 		"repository": "https://github.com/internet-development/www-server-mono",
 		"revision": "befed0b6c1462e7fe877f0c57c2a85a020f1a761"
 	},
 	"provenance": {
 		"directory": "sources/server-mono",
 		"repository": "fontsource/font-files",
-		"revision": "60587b16ea1cdf24c834e35774964d4c5e6bb9b1",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

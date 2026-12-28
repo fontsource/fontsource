@@ -372,16 +372,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://orijitghosh.github.io/jharokha/",
 		"repository": "https://github.com/orijitghosh/jharokha",
 		"revision": "88f7924ffc42deb888ce9f3822783c378fd04cf6"
 	},
 	"provenance": {
 		"directory": "sources/jharokha",
 		"repository": "fontsource/font-files",
-		"revision": "56fca8df75a983ab06bff0ecb1ac77a95897d6d0",
+		"revision": "621cd7bb28820ca490008e8e73f178a45dca8c25",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

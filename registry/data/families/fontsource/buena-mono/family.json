@@ -1078,16 +1078,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://buena-mono.buenalabs.io",
 		"repository": "https://github.com/buenagames/buena-mono",
 		"revision": "fe064ab033cc55407db234aa091c617d766f87b6"
 	},
 	"provenance": {
 		"directory": "sources/buena-mono",
 		"repository": "fontsource/font-files",
-		"revision": "7df09230be73b6d31fc75f8509ec46856a5aa384",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

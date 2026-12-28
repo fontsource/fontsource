@@ -476,13 +476,14 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://mmd32.github.io/badkhat/",
 		"repository": "https://github.com/Mmd32/badkhat",
 		"revision": "c66676cf30fcef692ec1ca550919b6392a5fefe1"
 	},
 	"provenance": {
 		"directory": "sources/badkhat",
 		"repository": "fontsource/font-files",
-		"revision": "fa5ce96a5f95cd2b4ecea3c6f2844472b8f79085",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

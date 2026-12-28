@@ -565,16 +565,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://qwerasd205.github.io/AnnotationMono",
 		"repository": "https://github.com/qwerasd205/AnnotationMono",
 		"revision": "0493d5c9bdf5bc65d0369b6b515998504d0f77cc"
 	},
 	"provenance": {
 		"directory": "sources/annotation-mono",
 		"repository": "fontsource/font-files",
-		"revision": "3955922bc76b65f72e38369259e0528103b00505",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

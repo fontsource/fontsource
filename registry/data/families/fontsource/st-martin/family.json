@@ -419,16 +419,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.carljkurtz.com/pages/stmartin/index.html",
 		"repository": "https://github.com/CarlJKurtz/st.martin",
 		"revision": "a950f1079e181b9ab09140c9ff4f5600a2e01f50"
 	},
 	"provenance": {
 		"directory": "sources/st-martin",
 		"repository": "fontsource/font-files",
-		"revision": "dbeee21551f6e2b94d3bbe3cb7f6ce57e5e3d90b",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

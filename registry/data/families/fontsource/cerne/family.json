@@ -354,16 +354,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://psb1558.github.io/Cerne-font/",
 		"repository": "https://github.com/psb1558/Cerne-font",
 		"revision": "f616c32b4978f1dd868f8eddf65eead638c4346a"
 	},
 	"provenance": {
 		"directory": "sources/cerne",
 		"repository": "fontsource/font-files",
-		"revision": "8f016d71b2a3c07df0a50e20a5ae94a69655e6c9",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

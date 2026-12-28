@@ -189,16 +189,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://db-pixel.club",
 		"repository": "https://github.com/daanblom/db-pixel",
 		"revision": "94d14148930b3d0960381e55cdb9023a7c6f51bf"
 	},
 	"provenance": {
 		"directory": "sources/db-pixel",
 		"repository": "fontsource/font-files",
-		"revision": "d4a9a0708b28832acd9ea03da94a3c62ff298e4b",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

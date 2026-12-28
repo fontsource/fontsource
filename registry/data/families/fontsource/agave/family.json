@@ -736,16 +736,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://b.agaric.net/page/agave",
 		"repository": "https://github.com/blobject/agave",
 		"revision": "8c34d424dfeab4aaa39d89204587214d576589a6"
 	},
 	"provenance": {
 		"directory": "sources/agave",
 		"repository": "fontsource/font-files",
-		"revision": "682d4645c04a4ab4152aeeafe3a033c8bcfdeb39",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

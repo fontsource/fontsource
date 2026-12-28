@@ -38,16 +38,17 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://truthofmatthew.com/projects/vazirmatn-soft/",
 		"repository": "https://github.com/truthofmatthew/vazirmatn-soft",
 		"revision": "6f940013e9a57f21217a95ef1308b1199bd5c9d9"
 	},
 	"provenance": {
 		"directory": "sources/vazirmatn-soft-ui-fd-nl",
 		"repository": "fontsource/font-files",
-		"revision": "4859a12cb879db97a1b9ecc3c655ec5ab05f570c",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

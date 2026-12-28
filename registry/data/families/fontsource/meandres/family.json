@@ -225,16 +225,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://orianebruant.github.io/meandres-font/",
 		"repository": "https://github.com/orianebruant/meandres-font",
 		"revision": "9854930816d03f9c9d716402df7185347db1c1ca"
 	},
 	"provenance": {
 		"directory": "sources/meandres",
 		"repository": "fontsource/font-files",
-		"revision": "d4a9a0708b28832acd9ea03da94a3c62ff298e4b",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

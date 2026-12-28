@@ -177,16 +177,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://johnmorrisdotca.github.io/dotastra/",
 		"repository": "https://github.com/johnmorrisdotca/dotastra",
 		"revision": "7a2f757caddcd0ad779e823feb8feae3dd44515e"
 	},
 	"provenance": {
 		"directory": "sources/dotastra-nova",
 		"repository": "fontsource/font-files",
-		"revision": "3ffcebf9ffbc8b91957ca3842a1d8310c2c39b1e",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -192,16 +192,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://monadabxy.com/fonts/limgul/",
 		"repository": "https://github.com/MonadABXY/limgul-font",
 		"revision": "fa7f10642637fd3b05e256d2053181c2e7f6e318"
 	},
 	"provenance": {
 		"directory": "sources/limgul-mono-11",
 		"repository": "fontsource/font-files",
-		"revision": "ce99547fe4613bbbc16b317a90a4a5507df37e79",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

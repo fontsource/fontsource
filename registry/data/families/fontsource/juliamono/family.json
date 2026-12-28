@@ -1111,16 +1111,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://juliamono.netlify.app/",
 		"repository": "https://github.com/cormullion/juliamono",
 		"revision": "0dfc749503778730d6af79183a17fcde668ae626"
 	},
 	"provenance": {
 		"directory": "sources/juliamono",
 		"repository": "fontsource/font-files",
-		"revision": "9e3120cbda695b95295270e1818180e6f4a905d5",
+		"revision": "621cd7bb28820ca490008e8e73f178a45dca8c25",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

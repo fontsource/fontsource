@@ -396,16 +396,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://q78717.github.io/font-rondel/",
 		"repository": "https://github.com/q78717/font-rondel",
 		"revision": "2f612f1568f583a571ce36a15646773af60c7cdf"
 	},
 	"provenance": {
 		"directory": "sources/rondel",
 		"repository": "fontsource/font-files",
-		"revision": "bd00f749d73b707bfa91e71a05820bf08e2aefa9",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

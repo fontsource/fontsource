@@ -1206,16 +1206,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://katagami.kevinliu.studio",
 		"repository": "https://github.com/Kevin-Liu-01/Katagami",
 		"revision": "c361d239e0756582db62d6ce5e3ba4c718251e9e"
 	},
 	"provenance": {
 		"directory": "sources/katagami-sans",
 		"repository": "fontsource/font-files",
-		"revision": "043d50e6ae8bd6f0753f2469097eddac23d405a4",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

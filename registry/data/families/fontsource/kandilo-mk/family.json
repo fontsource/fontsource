@@ -557,16 +557,17 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"homepage": "https://www.kandilo.mk",
 		"repository": "https://github.com/dragansah/kandilo-fonts",
 		"revision": "4c7f9efa2b6bf025354c9a76318e9db182e739b6"
 	},
 	"provenance": {
 		"directory": "sources/kandilo-mk",
 		"repository": "fontsource/font-files",
-		"revision": "cc7f79e9e240d03947efdce2918141ab09f0fa8e",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

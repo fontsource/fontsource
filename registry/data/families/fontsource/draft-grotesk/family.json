@@ -433,16 +433,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://yiliya.studio/draft-grotesk",
 		"repository": "https://github.com/eligibilityy/draft-grotesk",
 		"revision": "fe2df71678c67d026d5c0815b2343923def60360"
 	},
 	"provenance": {
 		"directory": "sources/draft-grotesk",
 		"repository": "fontsource/font-files",
-		"revision": "3f6575dc8cd58778a50bce01dc1b40b9eb853472",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

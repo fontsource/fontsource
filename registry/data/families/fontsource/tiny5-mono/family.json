@@ -1082,16 +1082,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://gissio.github.io/font_Tiny5Mono/",
 		"repository": "https://github.com/Gissio/font_Tiny5Mono",
 		"revision": "736d2147c4222f9d961dd62ae8f78e7bb3479419"
 	},
 	"provenance": {
 		"directory": "sources/tiny5-mono",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

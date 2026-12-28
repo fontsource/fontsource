@@ -396,16 +396,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://baturaykocatepe.github.io/Fluma-Font/",
 		"repository": "https://github.com/baturaykocatepe/Fluma-Font",
 		"revision": "5ef9b9d770564c7430081babc85040cabfe76750"
 	},
 	"provenance": {
 		"directory": "sources/fluma",
 		"repository": "fontsource/font-files",
-		"revision": "09a5e5ef2db69b27b2a5bac292807e31b4c727f9",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -484,16 +484,17 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://fontuni.com/boonjot/",
 		"repository": "https://github.com/fontuni/boonjot",
 		"revision": "2915158be8f680897207e65a42f8c91a87e13ab7"
 	},
 	"provenance": {
 		"directory": "sources/boonjot",
 		"repository": "fontsource/font-files",
-		"revision": "a5dda45bf7f2c34f3090edd15e19fdaff8c93229",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

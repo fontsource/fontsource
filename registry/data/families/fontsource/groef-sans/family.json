@@ -767,16 +767,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://jtorhoff.github.io/groef-sans/",
 		"repository": "https://github.com/jtorhoff/groef-sans",
 		"revision": "ccce1a1a570e1eee6c41fac7ef59ec9f319bbafe"
 	},
 	"provenance": {
 		"directory": "sources/groef-sans",
 		"repository": "fontsource/font-files",
-		"revision": "3f6575dc8cd58778a50bce01dc1b40b9eb853472",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

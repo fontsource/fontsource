@@ -443,16 +443,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://xcrap.github.io/waka-sans/",
 		"repository": "https://github.com/xcrap/waka-sans",
 		"revision": "49c019ae8bd2933cd55bb28762cef049b613ece9"
 	},
 	"provenance": {
 		"directory": "sources/waka-sans",
 		"repository": "fontsource/font-files",
-		"revision": "02577de14496614786050b4c61246fb8b7e54d3b",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

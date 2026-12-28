@@ -530,16 +530,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://noirblancrouge.com/fonts/libertinesuper/",
 		"repository": "https://github.com/noirblancrouge/LibertineSuper",
 		"revision": "e6d97633235e5bdb361fed1e5f3ac01f4712bafd"
 	},
 	"provenance": {
 		"directory": "sources/libertine-super",
 		"repository": "fontsource/font-files",
-		"revision": "85f49e4025fe2a21459a66de3cad31af01df4100",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

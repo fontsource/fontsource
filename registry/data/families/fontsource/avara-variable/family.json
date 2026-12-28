@@ -858,16 +858,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://delucis.github.io/avara-variable/",
 		"repository": "https://github.com/delucis/avara-variable",
 		"revision": "7148bc70bae86020b65905c9667b706574f25a96"
 	},
 	"provenance": {
 		"directory": "sources/avara-variable",
 		"repository": "fontsource/font-files",
-		"revision": "7df09230be73b6d31fc75f8509ec46856a5aa384",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

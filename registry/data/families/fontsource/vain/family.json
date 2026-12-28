@@ -983,16 +983,17 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://fontuni.com/vain/",
 		"repository": "https://github.com/fontuni/vain",
 		"revision": "7ddd7da4fa53422f837e13999a98fcc71ce3a987"
 	},
 	"provenance": {
 		"directory": "sources/vain",
 		"repository": "fontsource/font-files",
-		"revision": "0ec59e85dc909b5af2f803b17b79de754cb38819",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

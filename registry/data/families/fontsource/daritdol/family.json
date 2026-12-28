@@ -434,16 +434,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://notjust.co.kr/daritdol/",
 		"repository": "https://github.com/foldedpress/daritdol",
 		"revision": "dc5f1fc7270f38c5829c27877ab29a84b3e69a56"
 	},
 	"provenance": {
 		"directory": "sources/daritdol",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

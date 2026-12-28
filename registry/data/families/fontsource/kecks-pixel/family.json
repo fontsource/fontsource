@@ -201,16 +201,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://kecksKruemmel.github.io/kecks-pixel/",
 		"repository": "https://github.com/KecksKruemmel/kecks-pixel",
 		"revision": "06beff2729d0408cc4ee0fb90214223241c5f833"
 	},
 	"provenance": {
 		"directory": "sources/kecks-pixel",
 		"repository": "fontsource/font-files",
-		"revision": "d4a9a0708b28832acd9ea03da94a3c62ff298e4b",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

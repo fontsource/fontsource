@@ -396,16 +396,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://q78717.github.io/font-vektra/",
 		"repository": "https://github.com/q78717/font-vektra",
 		"revision": "c7f75cfcb99514d0b29bb3e6f28985c0428faa8a"
 	},
 	"provenance": {
 		"directory": "sources/vektra",
 		"repository": "fontsource/font-files",
-		"revision": "7385e96c5dffed6f23d61aff0499b477b675e94c",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

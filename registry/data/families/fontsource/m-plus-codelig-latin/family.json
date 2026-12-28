@@ -486,16 +486,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://mplusfonts.github.io",
 		"repository": "https://github.com/coz-m/MPLUS_FONTS",
 		"revision": "96fd4c09ca047395dad92a0a575ea37cc91f013e"
 	},
 	"provenance": {
 		"directory": "sources/m-plus-codelig-latin",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

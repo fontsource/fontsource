@@ -434,16 +434,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://monostain.pages.dev/",
 		"repository": "https://github.com/PlanetRenox/MonostainFont",
 		"revision": "e2a44068578c2549a32c1f1f7691f0fec3216175"
 	},
 	"provenance": {
 		"directory": "sources/monostain",
 		"repository": "fontsource/font-files",
-		"revision": "8d43b4d24a9be5cb5e958cb21cc0345df7bb542f",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-07",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

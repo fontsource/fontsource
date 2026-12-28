@@ -356,16 +356,17 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://aminabedi68.github.io/Mikhak/",
 		"repository": "https://github.com/aminabedi68/Mikhak",
 		"revision": "0b52f9249e7978a4e74c5785c1116694389e9e64"
 	},
 	"provenance": {
 		"directory": "sources/mikhak-fd",
 		"repository": "fontsource/font-files",
-		"revision": "1d08224c87cbdac08a3249272a4a139bebd7315d",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

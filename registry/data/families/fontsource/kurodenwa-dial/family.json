@@ -189,16 +189,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://fonts.pronama.jp/posts/kurodenwa-dial",
 		"repository": "https://github.com/jz5/fonts-kurodenwadial",
 		"revision": "5285c1c7404962f515957de07e43cc77cc4ee029"
 	},
 	"provenance": {
 		"directory": "sources/kurodenwa-dial",
 		"repository": "fontsource/font-files",
-		"revision": "50e9a0995471f2a1cdb25c49ee28825f102fa34c",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

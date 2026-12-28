@@ -420,16 +420,17 @@
 	},
 	"primaryScript": "Zmth",
 	"project": {
+		"homepage": "https://firamath.github.io/",
 		"repository": "https://github.com/firamath/firamath",
 		"revision": "9c566d5afa8380b83c5321d136b161d9deeef0d4"
 	},
 	"provenance": {
 		"directory": "sources/fira-math",
 		"repository": "fontsource/font-files",
-		"revision": "3005052e64ba88f669b66bc47741df87480bf8c4",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

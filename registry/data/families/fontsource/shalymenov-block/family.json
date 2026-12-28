@@ -559,16 +559,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://mediadesign.ca/fonts/shalymenov-block/",
 		"repository": "https://github.com/alexander-shalymenov/shalymenov-block",
 		"revision": "d37f965652806b095edb5fe7761a4c93d5759fc5"
 	},
 	"provenance": {
 		"directory": "sources/shalymenov-block",
 		"repository": "fontsource/font-files",
-		"revision": "626fb9dcee0ed1fdcfab04de2821a701670b3153",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

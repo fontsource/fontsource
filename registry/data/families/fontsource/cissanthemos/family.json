@@ -354,16 +354,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://psb1558.github.io/Cissanthemos-font/",
 		"repository": "https://github.com/psb1558/Cissanthemos-font",
 		"revision": "41c745eea7665897355225ace43ed675fec57816"
 	},
 	"provenance": {
 		"directory": "sources/cissanthemos",
 		"repository": "fontsource/font-files",
-		"revision": "227ac0f9df4c05e5e585aaf401465cde457eb4dc",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

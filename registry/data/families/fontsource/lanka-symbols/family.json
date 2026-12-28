@@ -177,16 +177,17 @@
 	},
 	"primaryScript": "Zsym",
 	"project": {
+		"homepage": "https://src.mooniak.com/lankasymbols/",
 		"repository": "https://github.com/mooniak/lankasymbols",
 		"revision": "f3cf9c90275c881ea2d5bd8c6c9ce39cfd821c6d"
 	},
 	"provenance": {
 		"directory": "sources/lanka-symbols",
 		"repository": "fontsource/font-files",
-		"revision": "b09ecb813a10d3d36db8d5f6944d8689ee30daf0",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-16",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

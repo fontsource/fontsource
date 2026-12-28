@@ -471,16 +471,17 @@
 	},
 	"primaryScript": "Hani",
 	"project": {
+		"homepage": "https://atelier-anchor.com/typefaces/smiley-sans/",
 		"repository": "https://github.com/atelier-anchor/smiley-sans",
 		"revision": "67e3821f4b06cbd7155fa6fa69daff4b6f311b76"
 	},
 	"provenance": {
 		"directory": "sources/smiley-sans",
 		"repository": "fontsource/font-files",
-		"revision": "64ba9b80024b0f3222c10d9d77248f20699327d1",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

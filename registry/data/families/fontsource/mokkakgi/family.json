@@ -424,16 +424,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://notjust.co.kr/mokkakgi/",
 		"repository": "https://github.com/foldedpress/mokkakgi",
 		"revision": "9aa5e08429bbadd08fa0119175d914cee3f0a708"
 	},
 	"provenance": {
 		"directory": "sources/mokkakgi",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

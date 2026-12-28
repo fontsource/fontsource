@@ -464,16 +464,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://ertekin.xyz/fonts/haskoy",
 		"repository": "https://github.com/ertekinno/haskoy",
 		"revision": "740b200bd0ba5c81686f698f560e27d5684250e2"
 	},
 	"provenance": {
 		"directory": "sources/haskoy",
 		"repository": "fontsource/font-files",
-		"revision": "6ba24c630a30a3f11e6b4c9d5a5614092c050f19",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

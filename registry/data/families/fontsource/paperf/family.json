@@ -417,16 +417,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://universalpaper.org/paperf",
 		"repository": "https://github.com/Uppercentile/paperf",
 		"revision": "034e8bab62f94a569f75a43764ce7ae39303a39e"
 	},
 	"provenance": {
 		"directory": "sources/paperf",
 		"repository": "fontsource/font-files",
-		"revision": "0e725fc6cb4d6a39296212a681475d5ff780257f",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

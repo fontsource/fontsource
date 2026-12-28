@@ -486,16 +486,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://type.hada0127.net",
 		"repository": "https://github.com/hada0127/hada-type",
 		"revision": "891071188cf3c526d6eb4fff6318e9a369779046"
 	},
 	"provenance": {
 		"directory": "sources/hada-batang",
 		"repository": "fontsource/font-files",
-		"revision": "7df09230be73b6d31fc75f8509ec46856a5aa384",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

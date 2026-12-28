@@ -466,16 +466,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://lokalcontainer.com/LCT-Mogi-Test-Area",
 		"repository": "https://github.com/LCTipografi/LCT-Mogi",
 		"revision": "7075c3c16729859f56fb16ba25ecf1130c8cd018"
 	},
 	"provenance": {
 		"directory": "sources/lct-mogi",
 		"repository": "fontsource/font-files",
-		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

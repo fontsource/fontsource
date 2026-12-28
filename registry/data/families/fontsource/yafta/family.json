@@ -438,16 +438,17 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://ahmed-abdelhamed.com/yafta-font/",
 		"repository": "https://github.com/elalmy/yafta",
 		"revision": "0dba1663e96c6c869720239ad1d82330499791df"
 	},
 	"provenance": {
 		"directory": "sources/yafta",
 		"repository": "fontsource/font-files",
-		"revision": "017d48c4acb1350b1215b29c3fe954888dd9b394",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

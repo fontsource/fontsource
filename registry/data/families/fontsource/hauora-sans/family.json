@@ -467,16 +467,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://WCYS-Co.github.io/Hauora-Sans/",
 		"repository": "https://github.com/WCYS-Co/Hauora-Sans",
 		"revision": "75131397db767f52236dde990405aad2deaf9cb6"
 	},
 	"provenance": {
 		"directory": "sources/hauora-sans",
 		"repository": "fontsource/font-files",
-		"revision": "0a4ca74c3548ab47d03eb7e9af398b41a86a31ac",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

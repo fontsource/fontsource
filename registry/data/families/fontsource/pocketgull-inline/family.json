@@ -1200,16 +1200,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://font.pocketgull.app",
 		"repository": "https://github.com/pocketgull-app/pocketgull-font",
 		"revision": "6ecf410fb1823ee682f8374a6313434283861e9c"
 	},
 	"provenance": {
 		"directory": "sources/pocketgull-inline",
 		"repository": "fontsource/font-files",
-		"revision": "b32ec108840a2948303b981b7a1e7da67ee90acf",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

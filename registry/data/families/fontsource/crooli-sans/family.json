@@ -526,16 +526,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://crooli.com/font",
 		"repository": "https://github.com/xandertaylorx/crooli-sans",
 		"revision": "4208b06efe5188950b012c546db617f081f55385"
 	},
 	"provenance": {
 		"directory": "sources/crooli-sans",
 		"repository": "fontsource/font-files",
-		"revision": "3f6575dc8cd58778a50bce01dc1b40b9eb853472",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -201,16 +201,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://theleagueofmoveabletype.com/ostrich-sans",
 		"repository": "https://github.com/theleagueof/ostrich-sans",
 		"revision": "a949d40d0576d12ba26e2a45e19c91fd0228c964"
 	},
 	"provenance": {
 		"directory": "sources/ostrich-sans",
 		"repository": "fontsource/font-files",
-		"revision": "0a4ca74c3548ab47d03eb7e9af398b41a86a31ac",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

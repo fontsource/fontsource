@@ -525,16 +525,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://jelly-pixel-font.takwolf.com/",
 		"repository": "https://github.com/TakWolf/jelly-pixel-font",
 		"revision": "2b109873cda593008a816273d1fb9fb06aaa2db6"
 	},
 	"provenance": {
 		"directory": "sources/jelly-pixel-12px-prop-latin",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "621cd7bb28820ca490008e8e73f178a45dca8c25",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

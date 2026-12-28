@@ -442,16 +442,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://qwerasd205.github.io/PixelCode",
 		"repository": "https://github.com/qwerasd205/PixelCode",
 		"revision": "c76d751bf0fe8a992f97ea2a3447b6ce25926406"
 	},
 	"provenance": {
 		"directory": "sources/pixel-code",
 		"repository": "fontsource/font-files",
-		"revision": "e9b2b51d62c647a5ffdb746d1f344b27ca86d356",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

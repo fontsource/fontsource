@@ -397,16 +397,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://q78717.github.io/font-fjellrune/",
 		"repository": "https://github.com/q78717/font-fjellrune",
 		"revision": "5bf8ff1470dadb7548c9c14a348b3ea549c4af91"
 	},
 	"provenance": {
 		"directory": "sources/fjellrune",
 		"repository": "fontsource/font-files",
-		"revision": "c5051bf4c86c2f06bf459fc17b3f5afed316d7e5",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

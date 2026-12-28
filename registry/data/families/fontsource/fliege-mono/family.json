@@ -470,16 +470,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://pavellaptev.github.io/Fliege-mono/",
 		"repository": "https://github.com/PavelLaptev/Fliege-mono",
 		"revision": "3bdcaa7e029659022060ab4ee29f8c9e3e0250d7"
 	},
 	"provenance": {
 		"directory": "sources/fliege-mono",
 		"repository": "fontsource/font-files",
-		"revision": "8133a72f54ddf9c4ccaab3961190c5b7dbc9c6ec",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

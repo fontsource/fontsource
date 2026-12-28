@@ -434,16 +434,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://notjust.co.kr/siltteugi/",
 		"repository": "https://github.com/foldedpress/siltteugi",
 		"revision": "5c107edae35503918c67fc81031153b1dedaa1e9"
 	},
 	"provenance": {
 		"directory": "sources/siltteugi",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

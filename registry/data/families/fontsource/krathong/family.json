@@ -909,16 +909,17 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://rcampbellbassac.github.io/Krathong/",
 		"repository": "https://github.com/rcampbellbassac/Krathong",
 		"revision": "1bbd589139cc4134f65dc7cf8b4dafad5362ae59"
 	},
 	"provenance": {
 		"directory": "sources/krathong",
 		"repository": "fontsource/font-files",
-		"revision": "3ffcebf9ffbc8b91957ca3842a1d8310c2c39b1e",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

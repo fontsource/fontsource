@@ -189,16 +189,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://nosmear.kowalski.io/",
 		"repository": "https://github.com/BrandonKowalski/nosmear",
 		"revision": "116b7c779bbe48b780cfddc268da6dea110b495e"
 	},
 	"provenance": {
 		"directory": "sources/no-smear",
 		"repository": "fontsource/font-files",
-		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

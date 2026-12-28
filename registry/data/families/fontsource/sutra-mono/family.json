@@ -396,16 +396,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://narennaik.github.io/sutra-mono/",
 		"repository": "https://github.com/narennaik/sutra-mono",
 		"revision": "d07033356d2f17069d39f5636fdd1b1b449e14f9"
 	},
 	"provenance": {
 		"directory": "sources/sutra-mono",
 		"repository": "fontsource/font-files",
-		"revision": "6f19e71285b020757064529c2aa5650c5bcf7d5b",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

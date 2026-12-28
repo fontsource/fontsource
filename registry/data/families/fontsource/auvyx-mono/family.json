@@ -548,13 +548,14 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://auvyx-mono.vercel.app",
 		"repository": "https://github.com/lamtanloc512/auvyx_mono",
 		"revision": "e2f94ec08b27e648c7494d0c9fc5efa5a3149d19"
 	},
 	"provenance": {
 		"directory": "sources/auvyx-mono",
 		"repository": "fontsource/font-files",
-		"revision": "6dd967345acbf529f4e7f01ff5609d254235eac7",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

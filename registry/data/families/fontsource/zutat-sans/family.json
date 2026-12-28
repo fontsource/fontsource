@@ -526,16 +526,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://simondoba.com/en/font",
 		"repository": "https://github.com/Sy-D/zutat-font",
 		"revision": "58c38e7f5a08bf740228e272e5915140d00d90eb"
 	},
 	"provenance": {
 		"directory": "sources/zutat-sans",
 		"repository": "fontsource/font-files",
-		"revision": "0e725fc6cb4d6a39296212a681475d5ff780257f",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

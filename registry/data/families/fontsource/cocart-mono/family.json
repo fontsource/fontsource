@@ -507,13 +507,14 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://cocart-headless.github.io/cocart-mono-font/",
 		"repository": "https://github.com/cocart-headless/cocart-mono-font",
 		"revision": "5be01aee6ce940552649f8694f0da8403f100d7a"
 	},
 	"provenance": {
 		"directory": "sources/cocart-mono",
 		"repository": "fontsource/font-files",
-		"revision": "6dd967345acbf529f4e7f01ff5609d254235eac7",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

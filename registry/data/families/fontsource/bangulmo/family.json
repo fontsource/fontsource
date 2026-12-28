@@ -424,16 +424,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://notjust.co.kr/bangulmo/",
 		"repository": "https://github.com/foldedpress/bangulmo",
 		"revision": "98a91d984f9f38c94e2015745706fb5754458dc1"
 	},
 	"provenance": {
 		"directory": "sources/bangulmo",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

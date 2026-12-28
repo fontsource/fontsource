@@ -540,16 +540,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.sepsi.sk/unageo",
 		"repository": "https://github.com/RichardSepsi/Unageo",
 		"revision": "91a90ed5456a5405fe57427ebe2667a9de418490"
 	},
 	"provenance": {
 		"directory": "sources/unageo",
 		"repository": "fontsource/font-files",
-		"revision": "1940f41d90b37cf040c9a76f2a082e011a47c0e0",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

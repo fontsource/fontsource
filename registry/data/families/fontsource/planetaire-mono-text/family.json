@@ -503,16 +503,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://ojoshe.com/planetaire/",
 		"repository": "https://github.com/jlevy/planetaire",
 		"revision": "28589deb5e7df5c5f77ed23d83b784a85ef8484b"
 	},
 	"provenance": {
 		"directory": "sources/planetaire-mono-text",
 		"repository": "fontsource/font-files",
-		"revision": "0889877b41adb074f9cfd5be2a11f5a79661b13f",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

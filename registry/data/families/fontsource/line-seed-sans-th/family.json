@@ -201,16 +201,17 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://seed.line.me/",
 		"repository": "https://seed.line.me/src/images/fonts/LINE_Seed_Sans_TH.zip",
 		"revision": "sha256:9ec666c8b0a325bb24c749cc17bee8dd76ab718a5ca78f8a22930d3d4a60778d"
 	},
 	"provenance": {
 		"directory": "sources/line-seed-sans-th",
 		"repository": "fontsource/font-files",
-		"revision": "e99dc5679315a301bf2ef8f5373b391740de3ec4",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -383,16 +383,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://jfilter.github.io/ostsatz/",
 		"repository": "https://github.com/jfilter/ostsatz",
 		"revision": "0190cf6874c0b2ebd5d8ecec47b022c61a83ab3d"
 	},
 	"provenance": {
 		"directory": "sources/ostsatz-wegweiser",
 		"repository": "fontsource/font-files",
-		"revision": "a41b188cb2b5e5464676ba4d9fc0d6eef5b01403",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

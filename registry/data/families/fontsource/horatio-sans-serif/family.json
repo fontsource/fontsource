@@ -347,16 +347,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://snl.rbtnguyen.com/font/",
 		"repository": "https://github.com/rbtnguyen/horatio-sans-serif",
 		"revision": "dcb6e34e79a7999303bab3455001aefbace8ffa4"
 	},
 	"provenance": {
 		"directory": "sources/horatio-sans-serif",
 		"repository": "fontsource/font-files",
-		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

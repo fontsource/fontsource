@@ -460,16 +460,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://indestructibletype.com/Drafting/",
 		"repository": "https://github.com/indestructible-type/Drafting",
 		"revision": "22d99c5c92c0a48ccb5b001b6aabb1b67d44083b"
 	},
 	"provenance": {
 		"directory": "sources/drafting-mono-sc",
 		"repository": "fontsource/font-files",
-		"revision": "40e41153450da1f421de799bc996045274d7c39a",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

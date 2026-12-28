@@ -201,16 +201,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://sun.fo/suit",
 		"repository": "https://github.com/sun-typeface/SUIT",
 		"revision": "55118d981336d8fce005eb62888c12c0568ef7b0"
 	},
 	"provenance": {
 		"directory": "sources/suit",
 		"repository": "fontsource/font-files",
-		"revision": "5f751fb2c0f005db8c768459546e0be767939703",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

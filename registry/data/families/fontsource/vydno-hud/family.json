@@ -438,13 +438,14 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://ivanmakhnyk.github.io/vydno-fonts/",
 		"repository": "https://github.com/ivanmakhnyk/vydno-fonts",
 		"revision": "282117a126762021df1216e62311924c3c942273"
 	},
 	"provenance": {
 		"directory": "sources/vydno-hud",
 		"repository": "fontsource/font-files",
-		"revision": "eca76e8b0c078fe74427af8558964f7988f0e222",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

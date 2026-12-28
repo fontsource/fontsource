@@ -794,16 +794,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.kutilek.de/sudo-font/",
 		"repository": "https://github.com/jenskutilek/sudo-font",
 		"revision": "37ea6abbd2d4273552717d45687063852b0a6fcd"
 	},
 	"provenance": {
 		"directory": "sources/sudo",
 		"repository": "fontsource/font-files",
-		"revision": "dfca23c5ba714ac4a97c196971c34096f1e5a7a9",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

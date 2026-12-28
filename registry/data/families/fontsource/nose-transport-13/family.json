@@ -433,16 +433,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://nose-design.github.io/Nose-Transport/",
 		"repository": "https://github.com/Nose-Design/Nose-Transport",
 		"revision": "f7c20b0b2626a380f2767ea1a3f38dfd1d020cf3"
 	},
 	"provenance": {
 		"directory": "sources/nose-transport-13",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

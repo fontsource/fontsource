@@ -396,16 +396,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://vetrivelcsamy.github.io/libre-cheltenham/",
 		"repository": "https://github.com/vetrivelcsamy/libre-cheltenham",
 		"revision": "eab20a12913c69fec2a65bc7aec57aec42197557"
 	},
 	"provenance": {
 		"directory": "sources/cheltenham-classic",
 		"repository": "fontsource/font-files",
-		"revision": "e3413b2519d670bce33649dc4b83821def30a8ea",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

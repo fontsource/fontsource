@@ -200,16 +200,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://christinalj.com/crystal-type",
 		"repository": "https://github.com/christinalc/crystal",
 		"revision": "2ab41bb1c5b379878d3227c15d6861781424b7b2"
 	},
 	"provenance": {
 		"directory": "sources/crystal-traced",
 		"repository": "fontsource/font-files",
-		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

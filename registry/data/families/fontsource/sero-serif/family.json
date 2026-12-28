@@ -486,13 +486,14 @@
 	},
 	"primaryScript": "Hang",
 	"project": {
+		"homepage": "https://ahnsick3k.github.io/sero-serif/",
 		"repository": "https://github.com/ahnsick3k/sero-serif",
 		"revision": "0daab06d2ed1703161479ed3243491d444e90cd8"
 	},
 	"provenance": {
 		"directory": "sources/sero-serif",
 		"repository": "fontsource/font-files",
-		"revision": "fa5ce96a5f95cd2b4ecea3c6f2844472b8f79085",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

@@ -408,16 +408,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://ertekin.xyz/fonts/nafile",
 		"repository": "https://github.com/ertekinno/nafile",
 		"revision": "991a35d44a0e5b8e4ffeb08b8e8f1a8c0905064c"
 	},
 	"provenance": {
 		"directory": "sources/nafile",
 		"repository": "fontsource/font-files",
-		"revision": "b3b516826ab06c486efd33f12c6ea5494dabce38",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

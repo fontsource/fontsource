@@ -424,16 +424,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://notjust.co.kr/semokkol/",
 		"repository": "https://github.com/foldedpress/semokkol",
 		"revision": "5f3199ac8cbc49ea04a7ff8c8b49f0f94c1a6961"
 	},
 	"provenance": {
 		"directory": "sources/semokkol",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

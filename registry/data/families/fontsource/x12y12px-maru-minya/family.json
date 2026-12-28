@@ -365,16 +365,17 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"homepage": "https://hicchicc.github.io/00ff/",
 		"repository": "https://github.com/hicchicc/x12y12pxMaruMinya",
 		"revision": "ad836b68da9ccb3c51063ca164335db556413969"
 	},
 	"provenance": {
 		"directory": "sources/x12y12px-maru-minya",
 		"repository": "fontsource/font-files",
-		"revision": "5cc5b4097aa438d0611db81aa711f8f06b3a03e0",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-16",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

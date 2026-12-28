@@ -312,16 +312,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://dadardy.github.io/cardboard-colin/",
 		"repository": "https://github.com/dadardy/cardboard-colin",
 		"revision": "dafb2ceab5b82002608d6f39cf039fae8636ec62"
 	},
 	"provenance": {
 		"directory": "sources/cardboard-colin",
 		"repository": "fontsource/font-files",
-		"revision": "d4a9a0708b28832acd9ea03da94a3c62ff298e4b",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

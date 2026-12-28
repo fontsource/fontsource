@@ -531,16 +531,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://noirblancrouge.com/fonts/lil-grotesk/",
 		"repository": "https://github.com/noirblancrouge/LilGrotesk",
 		"revision": "150b9c8405ee95185c32023c09a430972309cfde"
 	},
 	"provenance": {
 		"directory": "sources/lil-grotesk",
 		"repository": "fontsource/font-files",
-		"revision": "c2494964d93f9ee318bb036d84a15e7701501a76",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

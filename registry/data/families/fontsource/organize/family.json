@@ -489,16 +489,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://ertekin.xyz/fonts/organize",
 		"repository": "https://github.com/ertekinno/organize",
 		"revision": "b06ff994ead3745ae62dd8f57cd76c82e3974325"
 	},
 	"provenance": {
 		"directory": "sources/organize",
 		"repository": "fontsource/font-files",
-		"revision": "7df09230be73b6d31fc75f8509ec46856a5aa384",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

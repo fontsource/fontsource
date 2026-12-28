@@ -1080,16 +1080,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://protesilaos.com/emacs/aporetic-fonts-pictures",
 		"repository": "https://github.com/protesilaos/aporetic",
 		"revision": "c24b318ae52fa50bfd6684019c94875a38751fd6"
 	},
 	"provenance": {
 		"directory": "sources/aporetic-serif",
 		"repository": "fontsource/font-files",
-		"revision": "4de7c681955f21bbc3acc16d533dc6d4ae162a99",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

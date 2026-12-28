@@ -546,16 +546,17 @@
 	},
 	"primaryScript": "Zmth",
 	"project": {
+		"homepage": "https://www.ibm.com/plex/",
 		"repository": "https://github.com/IBM/plex",
 		"revision": "1da12f02587b630c07e92692d21492d722f53614"
 	},
 	"provenance": {
 		"directory": "sources/ibm-plex-math",
 		"repository": "fontsource/font-files",
-		"revision": "f17d1537c9e587f1d42c8e87ce234371bc20f5f9",
+		"revision": "621cd7bb28820ca490008e8e73f178a45dca8c25",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

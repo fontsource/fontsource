@@ -464,16 +464,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://lokalcontainer.com/LCT-BDO-Grotesk-Test-Area",
 		"repository": "https://github.com/LCTipografi/BDO-Grotesk",
 		"revision": "0551950106e1e8d769c67cdf0a68a34a6338cb12"
 	},
 	"provenance": {
 		"directory": "sources/bdo-grotesk",
 		"repository": "fontsource/font-files",
-		"revision": "e6d1a39c7b2ea0ef459c2ecadbe5967e88c7a24c",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-16",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -1026,16 +1026,17 @@
 	},
 	"primaryScript": "Hang",
 	"project": {
+		"homepage": "https://cactus.tistory.com/306",
 		"repository": "https://github.com/orioncactus/pretendard",
 		"revision": "5c41199ea0024a9e0b2cb31735265056e5472d76"
 	},
 	"provenance": {
 		"directory": "sources/pretendard-gov",
 		"repository": "fontsource/font-files",
-		"revision": "2e28c70c6661cd2c6c8bc020b3839ebf24587cd5",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

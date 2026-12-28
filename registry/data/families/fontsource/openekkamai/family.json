@@ -335,16 +335,17 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://worachetdee.github.io/OpenEkkamai/",
 		"repository": "https://github.com/worachetdee/OpenEkkamai",
 		"revision": "8f714e158583fb66c42a300164a7912a756a58a2"
 	},
 	"provenance": {
 		"directory": "sources/openekkamai",
 		"repository": "fontsource/font-files",
-		"revision": "3ffcebf9ffbc8b91957ca3842a1d8310c2c39b1e",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -240,16 +240,17 @@
 	},
 	"primaryScript": "Hant",
 	"project": {
+		"homepage": "https://www.ibm.com/plex/",
 		"repository": "https://github.com/IBM/plex",
 		"revision": "222657a016f31e6d913ede88520de7dec84dc81b"
 	},
 	"provenance": {
 		"directory": "sources/ibm-plex-sans-tc",
 		"repository": "fontsource/font-files",
-		"revision": "e697d98ebf80859d7dfbc5f26a19fbc65bfe072f",
+		"revision": "621cd7bb28820ca490008e8e73f178a45dca8c25",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

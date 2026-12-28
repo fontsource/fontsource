@@ -345,16 +345,17 @@
 	},
 	"primaryScript": "Armn",
 	"project": {
+		"homepage": "https://nin-type.vercel.app",
 		"repository": "https://github.com/b4rb13/nin",
 		"revision": "f7946941c1518b88f72af946858607ad13db189a"
 	},
 	"provenance": {
 		"directory": "sources/nin",
 		"repository": "fontsource/font-files",
-		"revision": "5289a18cb1b9dc74fe17cb33b020a29b5c6172f8",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

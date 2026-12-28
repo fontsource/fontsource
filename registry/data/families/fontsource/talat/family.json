@@ -909,16 +909,17 @@
 	},
 	"primaryScript": "Laoo",
 	"project": {
+		"homepage": "https://rcampbellbassac.github.io/Talat/",
 		"repository": "https://github.com/rcampbellbassac/Talat",
 		"revision": "ffef6f5bc78be4e6af8ac19b81c48a4f1a601b81"
 	},
 	"provenance": {
 		"directory": "sources/talat",
 		"repository": "fontsource/font-files",
-		"revision": "3ffcebf9ffbc8b91957ca3842a1d8310c2c39b1e",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

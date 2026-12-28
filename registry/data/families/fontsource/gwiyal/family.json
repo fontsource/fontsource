@@ -434,16 +434,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://notjust.co.kr/gwiyal/",
 		"repository": "https://github.com/foldedpress/gwiyal",
 		"revision": "9a15b8ff92931abfbb954660af89b5440602fd8d"
 	},
 	"provenance": {
 		"directory": "sources/gwiyal",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

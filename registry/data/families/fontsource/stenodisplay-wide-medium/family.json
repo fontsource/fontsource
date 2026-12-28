@@ -12,16 +12,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://kaoffie.github.io/steno_font/",
 		"repository": "https://github.com/Kaoffie/steno_font",
 		"revision": "bbfc2cd0d33bf32564ee4540d5441059dc0b33e0"
 	},
 	"provenance": {
 		"directory": "sources/stenodisplay-wide-medium",
 		"repository": "fontsource/font-files",
-		"revision": "4859a12cb879db97a1b9ecc3c655ec5ab05f570c",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -526,16 +526,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://shadcn-labs.com/font",
 		"repository": "https://github.com/shadcn-labs/goeist-font",
 		"revision": "1f37550b36452df06a1cdbf210f5a6a2737e4b5a"
 	},
 	"provenance": {
 		"directory": "sources/goeist",
 		"repository": "fontsource/font-files",
-		"revision": "14492f86f0b58c03550f2cdfc6e868aca341f51e",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -526,16 +526,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://obvialabs.github.io/fonts/",
 		"repository": "https://github.com/obvialabs/fonts",
 		"revision": "5094231f02c0a862bd022681b51b6540de6adafd"
 	},
 	"provenance": {
 		"directory": "sources/obvia-mono",
 		"repository": "fontsource/font-files",
-		"revision": "93beab293b65b8d4aef084c9c54de00dcb71760c",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

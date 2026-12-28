@@ -433,16 +433,17 @@
 	},
 	"primaryScript": "Mlym",
 	"project": {
+		"homepage": "https://smc.org.in/fonts/malini",
 		"repository": "https://gitlab.com/smc/fonts/Malini",
 		"revision": "7276eb21b3c763bfd8aeeb4ab561a864f583c853"
 	},
 	"provenance": {
 		"directory": "sources/malini",
 		"repository": "fontsource/font-files",
-		"revision": "0ec59e85dc909b5af2f803b17b79de754cb38819",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

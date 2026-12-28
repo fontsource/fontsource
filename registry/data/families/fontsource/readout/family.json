@@ -349,16 +349,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://tomcreighton.github.io/readout/",
 		"repository": "https://github.com/tomcreighton/readout",
 		"revision": "8d1433ef11c883070a17da346a958538783cb7e8"
 	},
 	"provenance": {
 		"directory": "sources/readout",
 		"repository": "fontsource/font-files",
-		"revision": "7ab36ff799b2fbe14aff2c5b225c3183f8abaa18",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -11,18 +11,19 @@
 		"url": "https://www.apache.org/licenses/LICENSE-2.0"
 	},
 	"project": {
+		"homepage": "https://developers.google.com/fonts/docs/material_symbols",
 		"repository": "https://github.com/google/material-design-icons"
 	},
 	"provenance": {
 		"directory": "sources/material-symbols",
 		"repository": "fontsource/font-files",
-		"revision": "2e4a05df36085fb55d39aabccc67f61f35181054",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
 	"sampleText": {
 		"short": "search settings home person add shopping_cart check_circle favorite logout trophy"
 	},
-	"sourceModified": "2026-12-18",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

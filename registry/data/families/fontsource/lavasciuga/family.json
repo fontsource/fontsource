@@ -959,16 +959,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://lucabessiaristei.github.io/Lavasciuga-Font/",
 		"repository": "https://github.com/lucabessiaristei/Lavasciuga-Font",
 		"revision": "ab3dee30d1b3a8094e2a37bae61b4f32de21457a"
 	},
 	"provenance": {
 		"directory": "sources/lavasciuga",
 		"repository": "fontsource/font-files",
-		"revision": "7335bf863b4f361fe53e1d81347e84b991afcc89",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

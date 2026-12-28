@@ -1081,16 +1081,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://gissio.github.io/font_DotMatrix/",
 		"repository": "https://github.com/Gissio/font_DotMatrix",
 		"revision": "b968c7bc8089293a2c4b0b577684ed471f0694ca"
 	},
 	"provenance": {
 		"directory": "sources/dotmatrix-mono",
 		"repository": "fontsource/font-files",
-		"revision": "7003c4fd1bfeff8fb59d3329ee5f31ace4827a86",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

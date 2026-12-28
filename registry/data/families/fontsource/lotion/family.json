@@ -319,13 +319,14 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://font.nina.coffee",
 		"repository": "https://github.com/ninabelikova/lotion",
 		"revision": "eca92f34baf5ad7535602ac640bb9d45d0a2db07"
 	},
 	"provenance": {
 		"directory": "sources/lotion",
 		"repository": "fontsource/font-files",
-		"revision": "6dd967345acbf529f4e7f01ff5609d254235eac7",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

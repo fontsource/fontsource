@@ -200,16 +200,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://xkid.org/heliopause",
 		"repository": "https://github.com/The0xArchitect/heliopause",
 		"revision": "45d904e7faa37650ce3d60b56f427e578c7e41e4"
 	},
 	"provenance": {
 		"directory": "sources/heliopause",
 		"repository": "fontsource/font-files",
-		"revision": "776eeee27e48acade2090b95af73d8b6b5211d02",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

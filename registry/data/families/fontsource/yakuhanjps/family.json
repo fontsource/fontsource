@@ -21,19 +21,20 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"homepage": "https://yakuhanjp.qranoko.jp",
 		"repository": "https://github.com/qrac/yakuhanjp",
 		"revision": "3c7c89f68f7e604bb161b1c47cb4c403a4e517bc"
 	},
 	"provenance": {
 		"directory": "sources/yakuhanjps",
 		"repository": "fontsource/font-files",
-		"revision": "f67c93c7336863d2cb6037eb86269cad5d545b7f",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
 	"sampleText": {
 		"short": "〈〉《》「」『』【】〔〕（）［］｛｝"
 	},
-	"sourceModified": "2026-07-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

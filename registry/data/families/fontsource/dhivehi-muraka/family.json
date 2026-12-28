@@ -350,16 +350,17 @@
 	},
 	"primaryScript": "Thaa",
 	"project": {
+		"homepage": "https://viennnaa.github.io/dhivehi-muraka/specimen-interactive.html",
 		"repository": "https://github.com/Viennnaa/dhivehi-muraka",
 		"revision": "73dd1b354f6645bfb995c8e8614e01014d40a64d"
 	},
 	"provenance": {
 		"directory": "sources/dhivehi-muraka",
 		"repository": "fontsource/font-files",
-		"revision": "a285cd52749ad888425f88e27f2de96122b05c29",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

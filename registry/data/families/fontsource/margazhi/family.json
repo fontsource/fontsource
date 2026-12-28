@@ -180,16 +180,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://aalok-thakkar.github.io/margazhi/",
 		"repository": "https://github.com/aalok-thakkar/margazhi",
 		"revision": "bcdd65edbc5c881cd238c8d32b875abbcbd5ee2f"
 	},
 	"provenance": {
 		"directory": "sources/margazhi",
 		"repository": "fontsource/font-files",
-		"revision": "c9df41d8a14406095d81d79a63f02ac7add36459",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

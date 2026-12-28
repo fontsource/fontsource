@@ -427,16 +427,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://cheerlights.github.io/pixel-font/",
 		"repository": "https://github.com/cheerlights/cheerlights-pixel-font",
 		"revision": "54a2dee7508c1e977262e9b0a86e5f41eb8aedfa"
 	},
 	"provenance": {
 		"directory": "sources/cheerlights-pixel",
 		"repository": "fontsource/font-files",
-		"revision": "d4a9a0708b28832acd9ea03da94a3c62ff298e4b",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

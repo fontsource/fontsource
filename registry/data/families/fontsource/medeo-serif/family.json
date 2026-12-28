@@ -931,16 +931,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://prtner.ai/font",
 		"repository": "https://github.com/DNFDEVS/medeo-font",
 		"revision": "99100fec4a63928150584de918ba2953c2cff4e8"
 	},
 	"provenance": {
 		"directory": "sources/medeo-serif",
 		"repository": "fontsource/font-files",
-		"revision": "d521d9ea845231a5b6560d716243f236a2960815",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -965,16 +965,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://sgmonda.com/sergamon/",
 		"repository": "https://github.com/sgmonda/sergamon",
 		"revision": "d2ad073fb1718287696fc679eada481984edde48"
 	},
 	"provenance": {
 		"directory": "sources/sergamon",
 		"repository": "fontsource/font-files",
-		"revision": "1628050a998abb504d4cf171ade0680ba7307cdc",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

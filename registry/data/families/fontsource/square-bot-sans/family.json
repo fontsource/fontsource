@@ -462,16 +462,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://ap.cx/fonts/squarebot/",
 		"repository": "https://github.com/thierryc/SquareBotSans",
 		"revision": "77d4d2468e56d4c73034d8734c16533713b6674d"
 	},
 	"provenance": {
 		"directory": "sources/square-bot-sans",
 		"repository": "fontsource/font-files",
-		"revision": "3f6575dc8cd58778a50bce01dc1b40b9eb853472",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

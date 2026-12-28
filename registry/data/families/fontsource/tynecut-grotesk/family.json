@@ -429,16 +429,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.lukehuitson.com/tynecut-grotesk",
 		"repository": "https://github.com/lukehuitson-commits/tynecut-grotesk",
 		"revision": "62f6f7a0acf5d440995524c29f61e3463735da91"
 	},
 	"provenance": {
 		"directory": "sources/tynecut-grotesk",
 		"repository": "fontsource/font-files",
-		"revision": "0e725fc6cb4d6a39296212a681475d5ff780257f",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

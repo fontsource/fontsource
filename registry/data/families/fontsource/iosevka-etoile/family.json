@@ -1080,16 +1080,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://be5invis.github.io/Iosevka",
 		"repository": "https://github.com/be5invis/Iosevka",
 		"revision": "ca3ad8e280e2f0b614a5a7721b047daaf023713d"
 	},
 	"provenance": {
 		"directory": "sources/iosevka-etoile",
 		"repository": "fontsource/font-files",
-		"revision": "1c49b11e0d14d2e99cc0742e69f1c59cc82616cc",
+		"revision": "621cd7bb28820ca490008e8e73f178a45dca8c25",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -1073,16 +1073,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://software.sil.org/charis/",
 		"repository": "https://github.com/silnrsi/font-charis",
 		"revision": "5382abf45c42bc51d338ac8e9c30d080bc46831a"
 	},
 	"provenance": {
 		"directory": "sources/charis",
 		"repository": "fontsource/font-files",
-		"revision": "9e6923b21442ab6c7bcebb6a00f7dfa8b5aa19e4",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

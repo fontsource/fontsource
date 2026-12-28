@@ -494,16 +494,17 @@
 	"primaryLanguage": "zh_Hans",
 	"primaryScript": "Hans",
 	"project": {
+		"homepage": "https://fusion-pixel-font.takwolf.com/",
 		"repository": "https://github.com/TakWolf/fusion-pixel-font",
 		"revision": "c29615e1f629c6bb27dac3e6dcaa4556e629d09f"
 	},
 	"provenance": {
 		"directory": "sources/fusion-pixel-12px-monospaced-sc",
 		"repository": "fontsource/font-files",
-		"revision": "967522f893ce452948be258d56f8cab2e7d17fd1",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-07-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

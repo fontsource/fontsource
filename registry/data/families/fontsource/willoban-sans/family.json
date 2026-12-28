@@ -963,13 +963,14 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://willoban-sans.cheery-luck-8544.chatgpt.site",
 		"repository": "https://github.com/WillObando/willoban-sans",
 		"revision": "9283bccded3e571dcd8980a8457fbda4e09768f2"
 	},
 	"provenance": {
 		"directory": "sources/willoban-sans",
 		"repository": "fontsource/font-files",
-		"revision": "98b42fbf1d476c1090ae71c6e36763a6ce62f5c5",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",

@@ -450,16 +450,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://taper.design/mathematical-sans",
 		"repository": "https://github.com/Taper-Design/Mathematical-Sans",
 		"revision": "3f1ea1ec7481a36263dc540d32aa942e48184809"
 	},
 	"provenance": {
 		"directory": "sources/mathematical-sans",
 		"repository": "fontsource/font-files",
-		"revision": "cc7f79e9e240d03947efdce2918141ab09f0fa8e",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

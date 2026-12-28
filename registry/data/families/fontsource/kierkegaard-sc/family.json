@@ -460,16 +460,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://jrgdrs.github.io/Kierkegaard/",
 		"repository": "https://github.com/jrgdrs/Kierkegaard",
 		"revision": "bc8add9e9d3087cbd3293294a5278ae459776da9"
 	},
 	"provenance": {
 		"directory": "sources/kierkegaard-sc",
 		"repository": "fontsource/font-files",
-		"revision": "4859a12cb879db97a1b9ecc3c655ec5ab05f570c",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

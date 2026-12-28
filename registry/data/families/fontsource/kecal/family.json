@@ -420,16 +420,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://fungitype.xyz/fonts/kecal",
 		"repository": "https://github.com/FungiType/Kecal",
 		"revision": "dc2808ae3e98c6e84bab155f5a8106854640b43e"
 	},
 	"provenance": {
 		"directory": "sources/kecal",
 		"repository": "fontsource/font-files",
-		"revision": "b71b29e1e27202730bdf3cb8737e0b2a5965a805",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

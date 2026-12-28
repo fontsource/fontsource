@@ -1080,16 +1080,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://dyriavin.github.io/limen-mono/",
 		"repository": "https://github.com/dyriavin/limen-mono",
 		"revision": "d076c6bbbc34d0ab044b2d1490766713f3b3ff28"
 	},
 	"provenance": {
 		"directory": "sources/limen-mono-cond",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -448,16 +448,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://monadabxy.com/fonts/umdot/",
 		"repository": "https://github.com/MonadABXY/umdot-font",
 		"revision": "16b4f5b8223ea32b529678b7e2e459c1bd36d2fa"
 	},
 	"provenance": {
 		"directory": "sources/umdot-16",
 		"repository": "fontsource/font-files",
-		"revision": "ce99547fe4613bbbc16b317a90a4a5507df37e79",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

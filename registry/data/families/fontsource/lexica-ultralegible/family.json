@@ -498,16 +498,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://jacobxperez.github.io/lexica-ultralegible/",
 		"repository": "https://github.com/jacobxperez/lexica-ultralegible",
 		"revision": "3acb91b42a745e712fb0cb182e6db280bba19a30"
 	},
 	"provenance": {
 		"directory": "sources/lexica-ultralegible",
 		"repository": "fontsource/font-files",
-		"revision": "0e725fc6cb4d6a39296212a681475d5ff780257f",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

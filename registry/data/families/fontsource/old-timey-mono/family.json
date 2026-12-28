@@ -494,16 +494,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://webonastick.com/fonts/old-timey-mono/",
 		"repository": "https://github.com/dse/old-timey-mono-font",
 		"revision": "6f5433341e271deb3a698ac3df2bb692598b8538"
 	},
 	"provenance": {
 		"directory": "sources/old-timey-mono",
 		"repository": "fontsource/font-files",
-		"revision": "d4a9a0708b28832acd9ea03da94a3c62ff298e4b",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

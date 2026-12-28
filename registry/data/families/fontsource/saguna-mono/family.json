@@ -434,16 +434,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://partechsystems.com/fonts/saguna-mono/",
 		"repository": "https://github.com/pravin/font-saguna-mono",
 		"revision": "134424d5b8001ddaba1535f0fc6090190de2ecdf"
 	},
 	"provenance": {
 		"directory": "sources/saguna-mono",
 		"repository": "fontsource/font-files",
-		"revision": "7d8c02e49fd024383ef6cdb914b8cc71de1137dd",
+		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

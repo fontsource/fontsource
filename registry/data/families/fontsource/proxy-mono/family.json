@@ -492,16 +492,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://www.monoproxy.studio/lab/proxymono",
 		"repository": "https://github.com/monoproxy/proxy-mono",
 		"revision": "6524861986efe8b18007ddf5e45fe8c661741d77"
 	},
 	"provenance": {
 		"directory": "sources/proxy-mono",
 		"repository": "fontsource/font-files",
-		"revision": "43d9f68848893ac53bba77bfc3b9ae3b92602feb",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-14",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -1020,16 +1020,17 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://interop.design",
 		"repository": "https://github.com/jhaemin/Interop",
 		"revision": "0e74707e9a4a1fc3378a9829addcb215bccb5fe4"
 	},
 	"provenance": {
 		"directory": "sources/interop",
 		"repository": "fontsource/font-files",
-		"revision": "930d2760df266120aadd26d17a04b089244edc37",
+		"revision": "621cd7bb28820ca490008e8e73f178a45dca8c25",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-16",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

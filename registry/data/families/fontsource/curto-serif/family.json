@@ -446,16 +446,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://devc.in/curto",
 		"repository": "https://github.com/dqev/curto",
 		"revision": "dc4119f1e8af93cec51654140023944efd668c5e"
 	},
 	"provenance": {
 		"directory": "sources/curto-serif",
 		"repository": "fontsource/font-files",
-		"revision": "253bccb22251cd3feb729d7a654104361f789ab4",
+		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-15",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {

@@ -1103,16 +1103,17 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://p-n-ai.github.io/font-pandai-junior/",
 		"repository": "https://github.com/p-n-ai/font-pandai-junior",
 		"revision": "9db1c649cd53a05a3a0f1e413b0b6c4334728475"
 	},
 	"provenance": {
 		"directory": "sources/pandai-junior",
 		"repository": "fontsource/font-files",
-		"revision": "9e7173963dd871d78efc7d71dffbf241b49fa248",
+		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-28",
 	"sources": [
 		{
 			"inspection": {
