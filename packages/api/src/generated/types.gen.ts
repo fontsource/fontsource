@@ -1598,6 +1598,12 @@ export type GetRegistryFamilyResponses = {
                 slicingSubset?: string;
             };
             omitExtra?: Array<'static' | 'variable'>;
+            /**
+             * Positions for omitted axes, keyed by case-sensitive OpenType tag
+             */
+            axisDefaults?: {
+                [key: string]: number;
+            };
         };
     };
 };

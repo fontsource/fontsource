@@ -4220,6 +4220,13 @@
                           },
                           "minItems": 1,
                           "maxItems": 2
+                        },
+                        "axisDefaults": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "number"
+                          },
+                          "description": "Positions for omitted axes, keyed by case-sensitive OpenType tag"
                         }
                       },
                       "required": [

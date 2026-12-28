@@ -25,7 +25,10 @@ import {
 	loadBuildSnapshot,
 	type SubsetCache,
 } from '@fontsource-utils/registry/inputs';
-import { PROFILE } from '@fontsource-utils/registry/prepared-output';
+import {
+	PROFILE,
+	preparedMetadata,
+} from '@fontsource-utils/registry/prepared-output';
 
 // Resolve every declared scope against one snapshot. A current preview pointer may
 // still describe yesterday's processor or a family whose latest refresh failed.
@@ -38,13 +41,13 @@ export async function releaseRegistry(revision: string) {
 			revision,
 			definitions,
 		});
-		const [family] = snapshot.families;
+		const metadata = preparedMetadata(snapshot.families[0]);
 		const artifact = artifactIdentity(processor, snapshot);
 		const outputs = await resolveFamily(id, artifact);
 		for (const output of outputs) {
 			if (
 				output.profile !== PROFILE ||
-				!isDeepStrictEqual(output.metadata, family)
+				!isDeepStrictEqual(output.metadata, metadata)
 			) {
 				throw new Error(
 					`${id}: prepared output does not match the registry snapshot`,

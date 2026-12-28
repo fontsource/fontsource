@@ -56,6 +56,8 @@ try {
 
 Reuse a context across builds, then destroy it. Variable targets specify their
 source, style, axis bundle, and axes; omitted axes are pinned to source defaults.
+Use `axisDefaults` to pin omitted axes in static and variable outputs, for example
+`{ opsz: 14, wdth: 100 }`. Target weight, style and retained axis ranges take precedence.
 Import `inspectFont`, `FontInspection` and `FontInspectionAxis` from
 `@fontsource-utils/core/inspection` instead of the package root.
 `inspectFont` now returns a `UnicodeSet` in `coverage` instead of `unicodeRanges`.

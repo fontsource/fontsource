@@ -1,4 +1,7 @@
 {
+	"axisDefaults": {
+		"SHLN": 50
+	},
 	"characters": {
 		"defaultSubset": "latin",
 		"subsets": [

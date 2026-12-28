@@ -1,7 +1,15 @@
 import { execFileSync } from 'node:child_process';
-import { cp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+	appendFile,
+	cp,
+	readdir,
+	readFile,
+	rm,
+	writeFile,
+} from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
+import { loadAxisFixture } from '@fontsource-utils/font-fixtures';
 import {
 	familyIconsSchema,
 	familySchema,
@@ -106,6 +114,43 @@ describe('registry ingestion', () => {
 		).rejects.toMatchObject({
 			message: `Failed to parse google/fonts@${revision}:${path}`,
 			cause: { message: expect.stringContaining('license') },
+		});
+	});
+
+	it('records only Google axis defaults that differ from the source', async () => {
+		const { repository } = await createGoogleRepository();
+		const registry = await temporaryDirectory('google-axis-defaults');
+		await writeFixture(
+			repository,
+			'axisregistry/Lib/axisregistry/data/optical_size.textproto',
+			'tag: "opsz" display_name: "Optical Size" min_value: 1 default_value: 14 max_value: 1200 precision: -1 description: "Size"',
+		);
+		const font = loadAxisFixture('opsz', 8, 20);
+		await writeFixture(repository, 'ofl/recursive/Recursive.ttf', font);
+		await writeFixture(repository, 'ofl/stalesans/StaleSans-Regular.ttf', font);
+		const metadata = join(repository, 'ofl/stalesans/METADATA.pb');
+		await appendFile(
+			metadata,
+			'registry_default_overrides { key: "opsz" value: 16 }\n' +
+				'registry_default_overrides { key: "CRSV" value: 0 }\n',
+		);
+
+		await generateGoogle(
+			openGitSnapshot(repository, commitAll(repository, 'add axis defaults')),
+			registry,
+			new Set(),
+			taxonomySchema.parse(await readJson(join(registryData, 'taxonomy.json'))),
+			new Set(['latin']),
+		);
+		const distribution = (id: string) =>
+			readJson(join(registry, 'families/google', id, 'distribution.json'));
+		expect(await distribution('recursive-sans')).toHaveProperty(
+			'axisDefaults',
+			{ opsz: 14 },
+		);
+		expect(await distribution('stale-sans')).toHaveProperty('axisDefaults', {
+			opsz: 16,
+			CRSV: 0,
 		});
 	});
 

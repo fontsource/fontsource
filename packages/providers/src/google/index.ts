@@ -136,6 +136,34 @@ const inspectFamilySources = async (
 	return sources;
 };
 
+// Weight and style come from the target. Only store differences from the source.
+function axisPins(
+	sources: Family['sources'],
+	axisDefault: GoogleFamilyDirectory['axisDefault'],
+) {
+	const pins: Record<string, number> = {};
+	for (const { path, inspection } of sources) {
+		for (const { tag, min, max, default: origin } of inspection.axes) {
+			const value = axisDefault(tag);
+			if (
+				value === undefined ||
+				tag === 'wght' ||
+				tag === 'ital' ||
+				tag === 'slnt'
+			) {
+				continue;
+			}
+			if (!(min <= value && value <= max)) {
+				throw new Error(`${path}: invalid Google ${tag} default ${value}`);
+			}
+			if (value !== origin) {
+				pins[tag] = value;
+			}
+		}
+	}
+	return Object.keys(pins).length ? pins : undefined;
+}
+
 interface SyncWarnings {
 	variants: string[];
 	subsets: string[];
@@ -219,6 +247,7 @@ const readFamily = async (
 	return {
 		id,
 		family,
+		axisDefaults: axisPins(sources, source.axisDefault),
 		license: licensePath
 			? normalizeText(snapshot.read(licensePath).toString('utf8'))
 			: undefined,
@@ -240,7 +269,8 @@ export function readGoogle(
 	taxonomy: Taxonomy,
 	definitions: ReadonlySet<string>,
 ) {
-	const families = readGoogleFamilies(snapshot);
+	const axes = readGoogleAxes(snapshot);
+	const families = readGoogleFamilies(snapshot, axes);
 	const tagsByFamily = readGoogleTags(snapshot, taxonomy);
 	const languageCatalog = readGoogleLanguages(snapshot);
 	const referencedLanguages = new Set(
@@ -263,7 +293,7 @@ export function readGoogle(
 		matchLanguages,
 		unknownLanguages,
 		warnings,
-		axes: readGoogleAxes(snapshot),
+		axes,
 		families: entries.map<FamilyInput>(([id, family]) => ({
 			id,
 			inspect: (ctx: FontContext) =>

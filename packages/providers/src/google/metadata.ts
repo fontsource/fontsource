@@ -45,6 +45,7 @@ export interface GoogleFamily {
 	category: string;
 	dateAdded: string;
 	fonts: GoogleFont[];
+	axisOverrides?: Record<string, number>;
 	subsets: string[];
 	stroke?: string;
 	classifications: string[];
@@ -68,6 +69,7 @@ interface GoogleFamilyProto {
 		filename: string;
 		copyright?: string;
 	}>;
+	registry_default_overrides?: Record<string, number>;
 	subsets: string[];
 	stroke?: string;
 	classifications: string[];
@@ -191,6 +193,7 @@ export const parseGoogleFamily = (source: string): GoogleFamily => {
 		category,
 		dateAdded: family.date_added,
 		fonts,
+		axisOverrides: family.registry_default_overrides,
 		subsets: family.subsets,
 		...(family.stroke ? { stroke: family.stroke } : {}),
 		classifications: family.classifications ?? [],
@@ -271,10 +274,12 @@ export interface GoogleFamilyDirectory {
 	directory: string;
 	family: GoogleFamily;
 	files: ReadonlySet<string>;
+	axisDefault: (tag: string) => number | undefined;
 }
 
 export const readGoogleFamilies = (
 	snapshot: GitSnapshot,
+	axes: ReturnType<typeof readGoogleAxes>,
 ): Map<string, GoogleFamilyDirectory> => {
 	const filesByDirectory = new Map<string, Set<string>>();
 	for (const path of snapshot.paths) {
@@ -313,7 +318,12 @@ export const readGoogleFamilies = (
 				`Duplicate normalized family ID ${id}: ${previous.directory} and ${directory}`,
 			);
 		}
-		families.set(id, { directory, family, files });
+		families.set(id, {
+			directory,
+			family,
+			files,
+			axisDefault: (tag) => family.axisOverrides?.[tag] ?? axes[tag]?.default,
+		});
 	}
 	return families;
 };
