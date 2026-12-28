@@ -399,6 +399,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://sev.dev/fonts/oxanium",
 		"repository": "https://github.com/googlefonts/oxanium",
 		"revision": "a8f39e0c71186190027a093e9001459410192d1e"
 	},

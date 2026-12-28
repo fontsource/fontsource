@@ -378,6 +378,7 @@
 	"previewSubset": "japanese",
 	"primaryScript": "Jpan",
 	"project": {
+		"homepage": "https://www.ibm.com/plex/",
 		"repository": "https://github.com/googlefonts/plex",
 		"revision": "80fcb676509354caa75c6bfc7f9db598545d466f"
 	},

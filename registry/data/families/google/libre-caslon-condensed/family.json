@@ -479,6 +479,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://ertekin.xyz/fonts/libre-caslon-condensed",
 		"repository": "https://github.com/ertekinno/libre-caslon-condensed",
 		"revision": "fe610911976af0ac73e15f9f5cdbc83fc42efdbd"
 	},

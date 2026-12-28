@@ -501,6 +501,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://rosettatype.com/services/Yrsa-and-Rasa-for-Google",
 		"repository": "https://github.com/googlefonts/yrsa-rasa",
 		"revision": "ec1d6aa68525da0859a43048228aef2c5bff3b40"
 	},

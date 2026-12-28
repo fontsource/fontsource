@@ -393,6 +393,7 @@
 	},
 	"primaryScript": "Gujr",
 	"project": {
+		"homepage": "https://jonpinhorn.github.io/shrikhand",
 		"repository": "https://github.com/jonpinhorn/shrikhand",
 		"revision": "c11c9b0720fba977fad7cb4f339ebacdba1d1394"
 	},

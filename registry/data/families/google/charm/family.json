@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/Charm",
 		"repository": "https://github.com/googlefonts/Charm",
 		"revision": "873c5516023ae978e5a9de9e67b654d9ed92fc30"
 	},

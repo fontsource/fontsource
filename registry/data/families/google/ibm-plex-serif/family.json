@@ -539,6 +539,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.ibm.com/plex/",
 		"repository": "https://github.com/googlefonts/plex",
 		"revision": "43279c151110b30d65a582261a5ddefd5c75c7be"
 	},

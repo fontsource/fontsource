@@ -395,6 +395,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://noponies.github.io/sulphur-point/",
 		"repository": "https://github.com/noponies/sulphur-point",
 		"revision": "0212c26a5510b9b5f7314b98042468556a9c0bd9"
 	},

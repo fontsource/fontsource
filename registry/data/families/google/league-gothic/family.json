@@ -454,6 +454,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://theleagueofmoveabletype.com/league-gothic",
 		"repository": "https://github.com/googlefonts/league-gothic",
 		"revision": "f1d4a1c8c1db3c4a32cc13763c5fbb1776b5d478"
 	},

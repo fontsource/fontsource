@@ -448,6 +448,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://nabla.typearture.com/",
 		"repository": "https://github.com/justvanrossum/nabla",
 		"revision": "2a06e9f735390a7988d0ef190981ce4abf4dfd28"
 	},

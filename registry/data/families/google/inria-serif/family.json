@@ -432,6 +432,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://black-foundry.com/work/inria/",
 		"repository": "https://github.com/BlackFoundryCom/InriaFonts",
 		"revision": "9b015af5d8ab574b6afeffd324443bfcbf77e300"
 	},

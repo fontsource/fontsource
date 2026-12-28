@@ -434,6 +434,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://indestructible-type.github.io/Bodoni.html",
 		"repository": "https://github.com/googlefonts/Bodoni",
 		"revision": "30ce6cdc354ef179a3b72ba0f0e71826e599348c"
 	},

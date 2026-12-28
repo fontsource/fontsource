@@ -397,6 +397,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://franktisellano.github.io/datatype",
 		"repository": "https://github.com/franktisellano/datatype",
 		"revision": "1a17d767ba7fecd54d47ec11b2f7ed644a31513d"
 	},

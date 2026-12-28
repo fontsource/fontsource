@@ -772,6 +772,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://googlefonts.github.io/ebgaramond-specimen/",
 		"repository": "https://github.com/octaviopardo/EBGaramond12",
 		"revision": "106a4a6d377987459ae5e68673a4570f13b957fb"
 	},

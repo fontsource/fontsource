@@ -452,6 +452,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://jrgdrs.github.io/Wittgenstein/",
 		"repository": "https://github.com/googlefonts/Wittgenstein",
 		"revision": "56c1cf1b4a9f5127d4621f1e167f6415b0a284e9"
 	},

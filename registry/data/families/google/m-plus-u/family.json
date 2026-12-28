@@ -490,6 +490,7 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"homepage": "https://mplusfonts.github.io",
 		"repository": "https://github.com/coz-m/MPLUS_FONTS",
 		"revision": "84c56ab8d094484cf18c555c12e9ef7708fa4fa5"
 	},

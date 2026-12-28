@@ -980,6 +980,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.plombtype.com/savate",
 		"repository": "https://github.com/googlefonts/savate",
 		"revision": "ca21a81c2b28507638e9290e9d2c26ff863dd32d"
 	},

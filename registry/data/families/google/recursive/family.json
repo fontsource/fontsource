@@ -508,6 +508,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://recursive.design",
 		"repository": "https://github.com/googlefonts/recursive",
 		"revision": "071fc21f217781110d67e8d0bf5021f31cbdcb85"
 	},

@@ -503,6 +503,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/pridi",
 		"repository": "https://github.com/cadsondemak/pridi",
 		"revision": "fe54fb681271c79ffd55ea9045145c9d1da8ade1"
 	},

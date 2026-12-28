@@ -978,6 +978,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.afrotype.com/danfo",
 		"repository": "https://github.com/googlefonts/danfo",
 		"revision": "a66fc9ded8f42ad2d39b91c9cd8a1960737ad02a"
 	},

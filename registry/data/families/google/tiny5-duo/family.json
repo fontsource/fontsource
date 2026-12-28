@@ -1077,6 +1077,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://gissio.github.io/font_Tiny5/",
 		"repository": "https://github.com/Gissio/font_tiny5",
 		"revision": "42560bb39e6c5daddc958bf0c5df1c04ccedbe9e"
 	},

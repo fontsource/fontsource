@@ -585,6 +585,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://htfonts.com/en/fonts/alegreya",
 		"repository": "https://github.com/googlefonts/Alegreya",
 		"revision": "1dd6b28b57c50e3168db1cbbb8086e7978abcfbf"
 	},

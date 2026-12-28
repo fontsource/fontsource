@@ -956,6 +956,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.agudisplay.com",
 		"repository": "https://github.com/googlefonts/Agu-Display",
 		"revision": "d520ebead8de4091a82040fe3d8f94d84c38c66f"
 	},

@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/Kodchasan",
 		"repository": "https://github.com/googlefonts/Kodchasan",
 		"revision": "d68c1268f993ce0ee23a36ba6f2d1366e0d84453"
 	},

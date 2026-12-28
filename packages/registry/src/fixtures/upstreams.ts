@@ -59,6 +59,10 @@ sample_text {
 		'ofl/recursive/METADATA.pb',
 		`name: "Recursive Sans"
 designer: "Arrow Type"
+source {
+  repository_url: "https://github.com/arrowtype/recursive"
+  commit: "abc123"
+}
 license: "OFL"
 category: "SANS_SERIF"
 date_added: "2020-01-01"

@@ -445,6 +445,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://theleagueofmoveabletype.com/fanwood",
 		"repository": "https://github.com/googlefonts/fanwood",
 		"revision": "cbaaed9704e7d37d3dcdbdf0b472e9efd0e39432"
 	},

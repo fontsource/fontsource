@@ -481,6 +481,7 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://aliftype.com/fonts/amiri",
 		"repository": "https://github.com/googlefonts/amiri",
 		"revision": "04d40ee68cc6b8cb6870eca81a8a7451165aa95a"
 	},

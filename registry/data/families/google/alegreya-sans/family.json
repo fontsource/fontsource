@@ -582,6 +582,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://htfonts.com/en/fonts/alegreya-sans",
 		"repository": "https://github.com/huertatipografica/Alegreya-Sans",
 		"revision": "030b9ac01fd9bcaccac0ebc8010283175f9ced4e"
 	},

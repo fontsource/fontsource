@@ -550,6 +550,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.shantellsans.com",
 		"repository": "https://github.com/googlefonts/shantell-sans",
 		"revision": "68f5eca1490a58973b2a814d3a7d0f61291fd0c9"
 	},

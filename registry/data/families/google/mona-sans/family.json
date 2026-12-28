@@ -458,6 +458,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://github.com/mona-sans",
 		"repository": "https://github.com/github/mona-sans",
 		"revision": "0d07d5a501a2d8d4ea456fab73aad6b9fda2060a"
 	},

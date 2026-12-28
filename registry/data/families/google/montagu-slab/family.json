@@ -497,6 +497,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://fonts.floriankarsten.com/montagu-slab",
 		"repository": "https://github.com/googlefonts/montagu-slab",
 		"revision": "317bc2344f39f20620fae2424afc645aff7ab0ef"
 	},

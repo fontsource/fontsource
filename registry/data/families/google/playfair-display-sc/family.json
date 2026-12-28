@@ -506,6 +506,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://forthehearts.net/playfair/",
 		"repository": "https://github.com/clauseggers/Playfair",
 		"revision": "439686b0f8b056caa5ccc181fd0ea8c4397229bb"
 	},

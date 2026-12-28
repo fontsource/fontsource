@@ -507,6 +507,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/itim/",
 		"repository": "https://github.com/googlefonts/itim",
 		"revision": "eb5e37a5412ea61cbc048f57dad5a97285d470e1"
 	},

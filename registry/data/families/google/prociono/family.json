@@ -386,6 +386,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://theleagueofmoveabletype.com/prociono",
 		"repository": "https://github.com/theleagueof/prociono",
 		"revision": "f9d9680de6d6f0c13939f23c9dd14cd7853cf844"
 	},

@@ -594,6 +594,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://fonts.withgoogle.com/roboto-serif",
 		"repository": "https://github.com/googlefonts/roboto-serif",
 		"revision": "1ecc2513e8215b569246a5802f18aa4b0e1d67a5"
 	},

@@ -510,6 +510,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.lexend.com/",
 		"repository": "https://github.com/googlefonts/lexend",
 		"revision": "20491885ca2cf7ffc556432973e7bdbc701952b5"
 	},

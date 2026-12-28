@@ -203,6 +203,7 @@
 	"previewSubset": "korean",
 	"primaryScript": "Kore",
 	"project": {
+		"homepage": "https://www.ibm.com/plex/",
 		"repository": "https://github.com/googlefonts/plex",
 		"revision": "1331d4514d6ab96ddf2efbb59f0b640b9a4e9d87"
 	},

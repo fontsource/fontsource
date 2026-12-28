@@ -539,6 +539,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://fonts.withgoogle.com/kablammo",
 		"repository": "https://github.com/googlefonts/kablammo",
 		"revision": "cccc120d23cbf65f7f263122407d980a24f65f27"
 	},

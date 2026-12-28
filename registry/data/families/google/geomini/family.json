@@ -396,6 +396,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://fontbob.com/geomini",
 		"repository": "https://github.com/fontbob/geomini",
 		"revision": "259385339d2974bf793425df09a25381939bd7aa"
 	},

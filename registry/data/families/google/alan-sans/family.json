@@ -454,6 +454,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://typeface.alan.com",
 		"repository": "https://github.com/alan-eu/Alan-Sans",
 		"revision": "281c0703f74926de5a211b980e55e739986ace6f"
 	},

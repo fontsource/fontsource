@@ -347,6 +347,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.theleagueofmoveabletype.com/league-script",
 		"repository": "https://github.com/theleagueof/league-script-number-one",
 		"revision": "225add0b37cf8268759ba4572e02630d9fb54ecf"
 	},

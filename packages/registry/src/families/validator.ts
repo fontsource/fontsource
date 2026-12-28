@@ -346,6 +346,13 @@ export const validateRegistry = async (root = registryData) => {
 	for (const [id, override] of Object.entries(familyOverrides)) {
 		const family = familiesById.get(id);
 		assert(family, `Family override ${id} does not exist`);
+		if (override.homepage !== undefined) {
+			strictEqual(
+				family.family.project?.homepage,
+				override.homepage,
+				`${id} homepage override is not applied`,
+			);
+		}
 		if (override.languages !== undefined) {
 			deepStrictEqual(
 				family.family.languages,

@@ -379,6 +379,7 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://software.sil.org/lateef/",
 		"repository": "https://github.com/googlefonts/font-lateef",
 		"revision": "d682ea7cc0305b592058255167c83d059aa640fa"
 	},

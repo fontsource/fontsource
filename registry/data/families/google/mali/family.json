@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/Mali",
 		"repository": "https://github.com/googlefonts/Mali",
 		"revision": "4f4843c99ad83880f530b33a2ac1d69054c236bf"
 	},

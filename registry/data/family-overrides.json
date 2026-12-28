@@ -1,4 +1,82 @@
 {
+	"agu-display": {
+		"homepage": "https://www.agudisplay.com"
+	},
+	"alan-sans": {
+		"homepage": "https://typeface.alan.com"
+	},
+	"alegreya": {
+		"homepage": "https://htfonts.com/en/fonts/alegreya"
+	},
+	"alegreya-sans": {
+		"homepage": "https://htfonts.com/en/fonts/alegreya-sans"
+	},
+	"alegreya-sans-sc": {
+		"homepage": "https://htfonts.com/en/fonts/alegreya-sans"
+	},
+	"alegreya-sc": {
+		"homepage": "https://htfonts.com/en/fonts/alegreya"
+	},
+	"amiri": {
+		"homepage": "https://aliftype.com/fonts/amiri"
+	},
+	"amiri-quran": {
+		"homepage": "https://aliftype.com/fonts/amiri"
+	},
+	"andada-pro": {
+		"homepage": "https://htfonts.com/en/fonts/andada"
+	},
+	"andika": {
+		"homepage": "https://software.sil.org/andika/"
+	},
+	"arapey": {
+		"homepage": "https://etunni.github.io/Arapey-Minisite"
+	},
+	"athiti": {
+		"homepage": "https://cadsondemak.github.io/athiti/"
+	},
+	"atkinson-hyperlegible": {
+		"homepage": "https://www.brailleinstitute.org/freefont/"
+	},
+	"atkinson-hyperlegible-mono": {
+		"homepage": "https://www.brailleinstitute.org/freefont/"
+	},
+	"atkinson-hyperlegible-next": {
+		"homepage": "https://www.brailleinstitute.org/freefont/"
+	},
+	"b612": {
+		"homepage": "https://projects.eclipse.org/projects/polarsys.b612"
+	},
+	"b612-mono": {
+		"homepage": "https://projects.eclipse.org/projects/polarsys.b612"
+	},
+	"bai-jamjuree": {
+		"homepage": "https://cadsondemak.github.io/Bai-Jamjuree"
+	},
+	"besley": {
+		"homepage": "https://indestructibletype.com/Besley.html"
+	},
+	"biorhyme": {
+		"homepage": "https://aoifemooney.github.io/makingbiorhyme/"
+	},
+	"biorhyme-expanded": {
+		"homepage": "https://aoifemooney.github.io/makingbiorhyme/"
+	},
+	"bjcree": {
+		"homepage": "https://software.sil.org/bjcree/"
+	},
+	"bodoni-moda": {
+		"homepage": "https://indestructible-type.github.io/Bodoni.html"
+	},
+	"bodoni-moda-sc": {
+		"homepage": "https://indestructible-type.github.io/Bodoni.html"
+	},
+	"bona-nova": {
+		"homepage": "https://bonanova.wtf/"
+	},
+	"bona-nova-sc": {
+		"homepage": "https://bonanova.wtf"
+	},
 	"bravura": {
 		"sampleText": {
 			"short": "♩♪♫♬♭♮♯"
@@ -9,16 +87,89 @@
 			"short": "♩♪♫♬♭♮♯"
 		}
 	},
+	"bricolage-grotesque": {
+		"homepage": "https://ateliertriay.github.io/bricolage"
+	},
+	"bungee": {
+		"homepage": "https://djr.com/bungee"
+	},
+	"bungee-color": {
+		"homepage": "https://djr.com/bungee"
+	},
+	"bungee-hairline": {
+		"homepage": "https://djr.com/bungee"
+	},
+	"bungee-inline": {
+		"homepage": "https://djr.com/bungee"
+	},
+	"bungee-outline": {
+		"homepage": "https://djr.com/bungee"
+	},
+	"bungee-shade": {
+		"homepage": "https://djr.com/bungee"
+	},
+	"bungee-spice": {
+		"homepage": "https://djr.com/bungee"
+	},
+	"bungee-tint": {
+		"homepage": "https://djr.com/bungee"
+	},
+	"cal-sans": {
+		"homepage": "https://cal.com/font"
+	},
+	"cal-sans-text-ui": {
+		"homepage": "https://cal.com/font"
+	},
+	"cambo": {
+		"homepage": "https://htfonts.com/en/fonts/cambo"
+	},
+	"chakra-petch": {
+		"homepage": "https://cadsondemak.github.io/Chakra-Petch"
+	},
+	"charis-sil": {
+		"homepage": "https://software.sil.org/charis/"
+	},
+	"charm": {
+		"homepage": "https://cadsondemak.github.io/Charm"
+	},
+	"charmonman": {
+		"homepage": "https://cadsondemak.github.io/Charmonman"
+	},
+	"chilanka": {
+		"homepage": "https://smc.org.in/fonts/chilanka"
+	},
 	"chiron-goround-tc": {
 		"previewSubset": "chinese-traditional"
 	},
+	"chiron-hei-hk": {
+		"homepage": "https://chiron-fonts.github.io/"
+	},
 	"chiron-sung-hk": {
+		"homepage": "https://chiron-fonts.github.io",
 		"previewSubset": "chinese-hongkong"
+	},
+	"chonburi": {
+		"homepage": "https://cadsondemak.github.io/chonburi"
+	},
+	"climate-crisis": {
+		"homepage": "https://kampanjat.hs.fi/climatefont"
+	},
+	"dai-banna-sil": {
+		"homepage": "https://software.sil.org/daibanna/"
+	},
+	"danfo": {
+		"homepage": "https://www.afrotype.com/danfo"
+	},
+	"datatype": {
+		"homepage": "https://franktisellano.github.io/datatype"
 	},
 	"dejavu-math": {
 		"sampleText": {
 			"short": "∑ ∫ √ π ≈ ∞"
 		}
+	},
+	"digital-numbers": {
+		"homepage": "https://s-a.github.io/digital-numbers-font/"
 	},
 	"dseg-weather": {
 		"sampleText": {
@@ -75,6 +226,24 @@
 			"short": "0123456789"
 		}
 	},
+	"eb-garamond": {
+		"homepage": "https://googlefonts.github.io/ebgaramond-specimen/"
+	},
+	"estedad": {
+		"homepage": "https://aminabedi68.github.io/Estedad/"
+	},
+	"fahkwang": {
+		"homepage": "https://cadsondemak.github.io/Fah-Kwang"
+	},
+	"fanwood-text": {
+		"homepage": "https://theleagueofmoveabletype.com/fanwood"
+	},
+	"farro": {
+		"homepage": "https://grayscale.com.hk/farro"
+	},
+	"figtree": {
+		"homepage": "https://www.erikdkennedy.com/projects/figtree.html"
+	},
 	"flow-block": {
 		"languages": [],
 		"sampleText": {
@@ -93,11 +262,112 @@
 			"short": "Wireframe content"
 		}
 	},
+	"fraunces": {
+		"homepage": "https://fraunces.undercase.xyz"
+	},
+	"gayathri": {
+		"homepage": "https://smc.org.in/fonts/gayathri"
+	},
+	"geist": {
+		"homepage": "https://vercel.com/font"
+	},
+	"geist-mono": {
+		"homepage": "https://vercel.com/font"
+	},
+	"geist-pixel": {
+		"homepage": "https://vercel.com/font"
+	},
+	"geist-serif": {
+		"homepage": "https://vercel.com/font"
+	},
+	"gentium-book-plus": {
+		"homepage": "https://software.sil.org/gentium/"
+	},
+	"gentium-plus": {
+		"homepage": "https://software.sil.org/gentium/"
+	},
+	"geomini": {
+		"homepage": "https://fontbob.com/geomini"
+	},
+	"goudy-bookletter-1911": {
+		"homepage": "https://theleagueofmoveabletype.com/goudy-bookletter-1911"
+	},
+	"gulzar": {
+		"homepage": "https://gulzarfont.org"
+	},
+	"handjet": {
+		"homepage": "https://rosettatype.com/Handjet"
+	},
+	"harmattan": {
+		"homepage": "https://software.sil.org/harmattan/"
+	},
+	"host-grotesk": {
+		"homepage": "https://elementtype.co/host-grotesk"
+	},
+	"hubot-sans": {
+		"homepage": "https://github.com/mona-sans"
+	},
+	"ibm-plex-mono": {
+		"homepage": "https://www.ibm.com/plex/"
+	},
+	"ibm-plex-sans": {
+		"homepage": "https://www.ibm.com/plex/"
+	},
+	"ibm-plex-sans-arabic": {
+		"homepage": "https://www.ibm.com/plex/"
+	},
+	"ibm-plex-sans-condensed": {
+		"homepage": "https://www.ibm.com/plex/"
+	},
+	"ibm-plex-sans-devanagari": {
+		"homepage": "https://www.ibm.com/plex/"
+	},
+	"ibm-plex-sans-hebrew": {
+		"homepage": "https://www.ibm.com/plex/"
+	},
 	"ibm-plex-sans-jp": {
+		"homepage": "https://www.ibm.com/plex/",
 		"previewSubset": "japanese"
 	},
 	"ibm-plex-sans-kr": {
+		"homepage": "https://www.ibm.com/plex/",
 		"previewSubset": "korean"
+	},
+	"ibm-plex-sans-thai": {
+		"homepage": "https://www.ibm.com/plex/"
+	},
+	"ibm-plex-sans-thai-looped": {
+		"homepage": "https://www.ibm.com/plex/"
+	},
+	"ibm-plex-serif": {
+		"homepage": "https://www.ibm.com/plex/"
+	},
+	"idiqlat": {
+		"homepage": "https://software.sil.org/idiqlat/"
+	},
+	"inconsolata": {
+		"homepage": "https://levien.com/type/myfonts/inconsolata.html"
+	},
+	"inria-sans": {
+		"homepage": "https://black-foundry.com/work/inria/"
+	},
+	"inria-serif": {
+		"homepage": "https://black-foundry.com/work/inria/"
+	},
+	"inter": {
+		"homepage": "https://rsms.me/inter/"
+	},
+	"itim": {
+		"homepage": "https://cadsondemak.github.io/itim/"
+	},
+	"jetbrains-mono": {
+		"homepage": "https://www.jetbrains.com/lp/mono/"
+	},
+	"jomhuria": {
+		"homepage": "https://tarobish.github.io/Jomhuria/"
+	},
+	"jost": {
+		"homepage": "https://indestructibletype.com/Jost.html"
 	},
 	"jsmath-cmbx10": {
 		"languages": [],
@@ -135,6 +405,87 @@
 			"short": "ABC xyz 123"
 		}
 	},
+	"k2d": {
+		"homepage": "https://cadsondemak.github.io/K2D"
+	},
+	"kablammo": {
+		"homepage": "https://fonts.withgoogle.com/kablammo"
+	},
+	"kalnia-glaze": {
+		"homepage": "https://www.fridamedrano.com/kalniaglaze"
+	},
+	"kanchenjunga": {
+		"homepage": "https://software.sil.org/kanchenjunga/"
+	},
+	"kanit": {
+		"homepage": "https://cadsondemak.github.io/kanit"
+	},
+	"katibeh": {
+		"homepage": "https://tarobish.github.io/Katibeh/"
+	},
+	"kavivanar": {
+		"homepage": "https://enathu.github.io/kavivanar"
+	},
+	"kay-pho-du": {
+		"homepage": "https://software.sil.org/kayphodu/"
+	},
+	"kedebideri": {
+		"homepage": "https://software.sil.org/kedebideri/"
+	},
+	"knewave": {
+		"homepage": "https://theleagueofmoveabletype.com/knewave"
+	},
+	"kodchasan": {
+		"homepage": "https://cadsondemak.github.io/Kodchasan"
+	},
+	"kode-mono": {
+		"homepage": "https://kodemono.com"
+	},
+	"koho": {
+		"homepage": "https://cadsondemak.github.io/Koho"
+	},
+	"krub": {
+		"homepage": "https://cadsondemak.github.io/Krub"
+	},
+	"kulim-park": {
+		"homepage": "https://noponies.github.io/Kulim-Park/"
+	},
+	"lateef": {
+		"homepage": "https://software.sil.org/lateef/"
+	},
+	"league-gothic": {
+		"homepage": "https://theleagueofmoveabletype.com/league-gothic"
+	},
+	"league-script": {
+		"homepage": "https://www.theleagueofmoveabletype.com/league-script"
+	},
+	"league-spartan": {
+		"homepage": "https://www.theleagueofmoveabletype.com/league-spartan"
+	},
+	"lexend": {
+		"homepage": "https://www.lexend.com/"
+	},
+	"lexend-deca": {
+		"homepage": "https://www.lexend.com/"
+	},
+	"lexend-exa": {
+		"homepage": "https://www.lexend.com/"
+	},
+	"lexend-giga": {
+		"homepage": "https://www.lexend.com/"
+	},
+	"lexend-mega": {
+		"homepage": "https://www.lexend.com/"
+	},
+	"lexend-peta": {
+		"homepage": "https://www.lexend.com/"
+	},
+	"lexend-tera": {
+		"homepage": "https://www.lexend.com/"
+	},
+	"lexend-zetta": {
+		"homepage": "https://www.lexend.com/"
+	},
 	"libertinus-math": {
 		"languages": [],
 		"sampleText": {
@@ -142,44 +493,64 @@
 		}
 	},
 	"libre-barcode-128": {
+		"homepage": "https://graphicore.github.io/librebarcode",
 		"languages": []
 	},
 	"libre-barcode-128-text": {
+		"homepage": "https://graphicore.github.io/librebarcode",
 		"languages": []
 	},
 	"libre-barcode-39": {
+		"homepage": "https://graphicore.github.io/librebarcode",
 		"languages": [],
 		"sampleText": {
 			"short": "*HELLO WORLD*"
 		}
 	},
 	"libre-barcode-39-extended": {
+		"homepage": "https://graphicore.github.io/librebarcode",
 		"languages": [],
 		"sampleText": {
 			"short": "*Hello World*"
 		}
 	},
 	"libre-barcode-39-extended-text": {
+		"homepage": "https://graphicore.github.io/librebarcode",
 		"languages": [],
 		"sampleText": {
 			"short": "*Hello World*"
 		}
 	},
 	"libre-barcode-39-text": {
+		"homepage": "https://graphicore.github.io/librebarcode",
 		"languages": [],
 		"sampleText": {
 			"short": "*HELLO WORLD*"
 		}
 	},
 	"libre-barcode-ean13-text": {
+		"homepage": "https://graphicore.github.io/librebarcode",
 		"sampleText": {
 			"short": "001234567890?"
 		}
 	},
+	"libre-caslon-condensed": {
+		"homepage": "https://ertekin.xyz/fonts/libre-caslon-condensed"
+	},
+	"lilex": {
+		"homepage": "https://lilex.myrt.co"
+	},
+	"linden-hill": {
+		"homepage": "https://theleagueofmoveabletype.com/linden-hill"
+	},
 	"linefont": {
+		"homepage": "https://dy.github.io/linefont/scripts/",
 		"sampleText": {
 			"short": "acegikmoqsuwyACEGIKMOQSUWYUSQOMKIGECAywusqomkigeca"
 		}
+	},
+	"lora": {
+		"homepage": "https://www.cyreal.org/fonts/lora/"
 	},
 	"lxgw-wenkai-mono-tc": {
 		"previewSubset": "chinese-traditional"
@@ -187,7 +558,41 @@
 	"lxgw-wenkai-tc": {
 		"previewSubset": "chinese-traditional"
 	},
+	"m-plus-1": {
+		"homepage": "https://mplusfonts.github.io"
+	},
+	"m-plus-1-code": {
+		"homepage": "https://mplusfonts.github.io"
+	},
+	"m-plus-1p": {
+		"homepage": "https://mplusfonts.github.io"
+	},
+	"m-plus-2": {
+		"homepage": "https://mplusfonts.github.io"
+	},
+	"m-plus-code-latin": {
+		"homepage": "https://mplusfonts.github.io"
+	},
+	"m-plus-rounded-1c": {
+		"homepage": "https://mplusfonts.github.io"
+	},
+	"m-plus-u": {
+		"homepage": "https://mplusfonts.github.io"
+	},
+	"madimi-one": {
+		"homepage": "https://tavatake.github.io/madimi-website/"
+	},
+	"maitree": {
+		"homepage": "https://cadsondemak.github.io/maitree"
+	},
+	"mali": {
+		"homepage": "https://cadsondemak.github.io/Mali"
+	},
+	"matemasie": {
+		"homepage": "https://yadamss.github.io/Matemasie-miniwebsite"
+	},
 	"material-icons": {
+		"homepage": "https://developers.google.com/fonts/docs/material_icons",
 		"previewContext": {
 			"fallbackFamilies": [
 				"sans-serif"
@@ -198,6 +603,7 @@
 		}
 	},
 	"material-icons-outlined": {
+		"homepage": "https://developers.google.com/fonts/docs/material_icons",
 		"previewContext": {
 			"fallbackFamilies": [
 				"sans-serif"
@@ -208,6 +614,7 @@
 		}
 	},
 	"material-icons-round": {
+		"homepage": "https://developers.google.com/fonts/docs/material_icons",
 		"previewContext": {
 			"fallbackFamilies": [
 				"sans-serif"
@@ -218,6 +625,7 @@
 		}
 	},
 	"material-icons-sharp": {
+		"homepage": "https://developers.google.com/fonts/docs/material_icons",
 		"previewContext": {
 			"fallbackFamilies": [
 				"sans-serif"
@@ -228,6 +636,7 @@
 		}
 	},
 	"material-icons-two-tone": {
+		"homepage": "https://developers.google.com/fonts/docs/material_icons",
 		"previewContext": {
 			"fallbackFamilies": [
 				"sans-serif"
@@ -238,6 +647,7 @@
 		}
 	},
 	"material-symbols-outlined": {
+		"homepage": "https://developers.google.com/fonts/docs/material_symbols",
 		"previewContext": {
 			"fallbackFamilies": [
 				"sans-serif"
@@ -248,6 +658,7 @@
 		}
 	},
 	"material-symbols-rounded": {
+		"homepage": "https://developers.google.com/fonts/docs/material_symbols",
 		"previewContext": {
 			"fallbackFamilies": [
 				"sans-serif"
@@ -258,6 +669,7 @@
 		}
 	},
 	"material-symbols-sharp": {
+		"homepage": "https://developers.google.com/fonts/docs/material_symbols",
 		"previewContext": {
 			"fallbackFamilies": [
 				"sans-serif"
@@ -266,6 +678,36 @@
 		"sampleText": {
 			"short": "search settings home person add shopping_cart check_circle favorite logout trophy"
 		}
+	},
+	"mingzat": {
+		"homepage": "https://software.sil.org/mingzat/"
+	},
+	"mirza": {
+		"homepage": "https://tarobish.github.io/Mirza/"
+	},
+	"mitr": {
+		"homepage": "https://cadsondemak.github.io/mitr"
+	},
+	"mona-sans": {
+		"homepage": "https://github.com/mona-sans"
+	},
+	"montagu-slab": {
+		"homepage": "https://fonts.floriankarsten.com/montagu-slab"
+	},
+	"nabla": {
+		"homepage": "https://nabla.typearture.com/"
+	},
+	"namdhinggo": {
+		"homepage": "https://software.sil.org/namdhinggo/"
+	},
+	"narnoor": {
+		"homepage": "https://software.sil.org/narnoor/"
+	},
+	"nata-sans": {
+		"homepage": "https://dnlzqn.xyz/nata/"
+	},
+	"niramit": {
+		"homepage": "https://cadsondemak.github.io/Niramit"
 	},
 	"noto-color-emoji-compat-test": {
 		"sampleText": {
@@ -318,6 +760,381 @@
 	"noto-znamenny-musical-notation": {
 		"languages": []
 	},
+	"nuosu-sil": {
+		"homepage": "https://software.sil.org/nuosu/"
+	},
+	"ofl-sorts-mill-goudy-tt": {
+		"homepage": "https://theleagueofmoveabletype.com/sorts-mill-goudy"
+	},
+	"oi": {
+		"homepage": "https://kostasbartsokas.com/oi-you-mate/"
+	},
+	"orbitron": {
+		"homepage": "https://www.theleagueofmoveabletype.com/orbitron"
+	},
+	"overpass": {
+		"homepage": "https://overpassfont.org/"
+	},
+	"overpass-mono": {
+		"homepage": "https://overpassfont.org/"
+	},
+	"oxanium": {
+		"homepage": "https://sev.dev/fonts/oxanium"
+	},
+	"padauk": {
+		"homepage": "https://software.sil.org/padauk/"
+	},
+	"parastoo": {
+		"homepage": "https://rastikerdar.github.io/parastoo-font/"
+	},
+	"pavanam": {
+		"homepage": "https://enathu.github.io/pavanam"
+	},
+	"piazzolla": {
+		"homepage": "https://piazzolla.htfonts.com/"
+	},
+	"playfair-display-sc": {
+		"homepage": "https://forthehearts.net/playfair/"
+	},
+	"playwrite-ar": {
+		"homepage": "https://primarium.info/countries/argentina/#font-download"
+	},
+	"playwrite-ar-guides": {
+		"homepage": "https://primarium.info/countries/argentina/#font-download"
+	},
+	"playwrite-at": {
+		"homepage": "https://primarium.info/countries/austria/#font-download"
+	},
+	"playwrite-at-guides": {
+		"homepage": "https://primarium.info/countries/austria/#font-download"
+	},
+	"playwrite-au-nsw": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-au-nsw-guides": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-au-qld": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-au-qld-guides": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-au-sa": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-au-sa-guides": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-au-tas": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-au-tas-guides": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-au-vic": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-au-vic-guides": {
+		"homepage": "https://primarium.info/countries/australia/#font-download"
+	},
+	"playwrite-be-vlg": {
+		"homepage": "https://primarium.info/countries/belgium/#font-download"
+	},
+	"playwrite-be-vlg-guides": {
+		"homepage": "https://primarium.info/countries/belgium/#font-download"
+	},
+	"playwrite-be-wal": {
+		"homepage": "https://primarium.info/countries/belgium/#font-download"
+	},
+	"playwrite-be-wal-guides": {
+		"homepage": "https://primarium.info/countries/belgium/#font-download"
+	},
+	"playwrite-br": {
+		"homepage": "https://primarium.info/countries/brazil/#font-download"
+	},
+	"playwrite-br-guides": {
+		"homepage": "https://primarium.info/countries/brazil/#font-download"
+	},
+	"playwrite-ca": {
+		"homepage": "https://primarium.info/countries/canada/#font-download"
+	},
+	"playwrite-ca-guides": {
+		"homepage": "https://primarium.info/countries/canada/#font-download"
+	},
+	"playwrite-cl": {
+		"homepage": "https://primarium.info/countries/chile/#font-download"
+	},
+	"playwrite-cl-guides": {
+		"homepage": "https://primarium.info/countries/chile/#font-download"
+	},
+	"playwrite-co": {
+		"homepage": "https://primarium.info/countries/colombia/#font-download"
+	},
+	"playwrite-co-guides": {
+		"homepage": "https://primarium.info/countries/colombia/#font-download"
+	},
+	"playwrite-cu": {
+		"homepage": "https://primarium.info/countries/cuba/#font-download"
+	},
+	"playwrite-cu-guides": {
+		"homepage": "https://primarium.info/countries/cuba/#font-download"
+	},
+	"playwrite-cz": {
+		"homepage": "https://primarium.info/countries/czech-republic/#font-download"
+	},
+	"playwrite-cz-guides": {
+		"homepage": "https://primarium.info/countries/czech-republic/#font-download"
+	},
+	"playwrite-de-grund": {
+		"homepage": "https://primarium.info/countries/germany/#font-download"
+	},
+	"playwrite-de-grund-guides": {
+		"homepage": "https://primarium.info/countries/germany/#font-download"
+	},
+	"playwrite-de-la": {
+		"homepage": "https://primarium.info/countries/germany/#font-download"
+	},
+	"playwrite-de-la-guides": {
+		"homepage": "https://primarium.info/countries/germany/#font-download"
+	},
+	"playwrite-de-sas": {
+		"homepage": "https://primarium.info/countries/germany/#font-download"
+	},
+	"playwrite-de-sas-guides": {
+		"homepage": "https://primarium.info/countries/germany/#font-download"
+	},
+	"playwrite-de-va": {
+		"homepage": "https://primarium.info/countries/germany/#font-download"
+	},
+	"playwrite-de-va-guides": {
+		"homepage": "https://primarium.info/countries/germany/#font-download"
+	},
+	"playwrite-dk-loopet": {
+		"homepage": "https://primarium.info/countries/denmark/#font-download"
+	},
+	"playwrite-dk-loopet-guides": {
+		"homepage": "https://primarium.info/countries/denmark/#font-download"
+	},
+	"playwrite-dk-uloopet": {
+		"homepage": "https://primarium.info/countries/denmark/#font-download"
+	},
+	"playwrite-dk-uloopet-guides": {
+		"homepage": "https://primarium.info/countries/denmark/#font-download"
+	},
+	"playwrite-es": {
+		"homepage": "https://primarium.info/countries/spain/#font-download"
+	},
+	"playwrite-es-deco": {
+		"homepage": "https://primarium.info/countries/spain/#font-download"
+	},
+	"playwrite-es-deco-guides": {
+		"homepage": "https://primarium.info/countries/spain/#font-download"
+	},
+	"playwrite-es-guides": {
+		"homepage": "https://primarium.info/countries/spain/#font-download"
+	},
+	"playwrite-fr-moderne": {
+		"homepage": "https://primarium.info/countries/france/#font-download"
+	},
+	"playwrite-fr-moderne-guides": {
+		"homepage": "https://primarium.info/countries/france/#font-download"
+	},
+	"playwrite-fr-trad": {
+		"homepage": "https://primarium.info/countries/france/#font-download"
+	},
+	"playwrite-fr-trad-guides": {
+		"homepage": "https://primarium.info/countries/france/#font-download"
+	},
+	"playwrite-gb-j": {
+		"homepage": "https://primarium.info/countries/england/#font-download"
+	},
+	"playwrite-gb-j-guides": {
+		"homepage": "https://primarium.info/countries/england/#font-download"
+	},
+	"playwrite-gb-s": {
+		"homepage": "https://primarium.info/countries/england/#font-download"
+	},
+	"playwrite-gb-s-guides": {
+		"homepage": "https://primarium.info/countries/england/#font-download"
+	},
+	"playwrite-hr": {
+		"homepage": "https://primarium.info/countries/croatia/#font-download"
+	},
+	"playwrite-hr-guides": {
+		"homepage": "https://primarium.info/countries/croatia/#font-download"
+	},
+	"playwrite-hr-lijeva": {
+		"homepage": "https://primarium.info/countries/croatia/#font-download"
+	},
+	"playwrite-hr-lijeva-guides": {
+		"homepage": "https://primarium.info/countries/croatia/#font-download"
+	},
+	"playwrite-hu": {
+		"homepage": "https://primarium.info/countries/hungary/#font-download"
+	},
+	"playwrite-hu-guides": {
+		"homepage": "https://primarium.info/countries/hungary/#font-download"
+	},
+	"playwrite-id": {
+		"homepage": "https://primarium.info/countries/indonesia/#font-download"
+	},
+	"playwrite-id-guides": {
+		"homepage": "https://primarium.info/countries/indonesia/#font-download"
+	},
+	"playwrite-ie": {
+		"homepage": "https://primarium.info/countries/ireland/#font-download"
+	},
+	"playwrite-ie-guides": {
+		"homepage": "https://primarium.info/countries/ireland/#font-download"
+	},
+	"playwrite-in": {
+		"homepage": "https://primarium.info/countries/india/#font-download"
+	},
+	"playwrite-in-guides": {
+		"homepage": "https://primarium.info/countries/india/#font-download"
+	},
+	"playwrite-is": {
+		"homepage": "https://primarium.info/countries/iceland/#font-download"
+	},
+	"playwrite-is-guides": {
+		"homepage": "https://primarium.info/countries/iceland/#font-download"
+	},
+	"playwrite-it-moderna": {
+		"homepage": "https://primarium.info/countries/italy/#font-download"
+	},
+	"playwrite-it-moderna-guides": {
+		"homepage": "https://primarium.info/countries/italy/#font-download"
+	},
+	"playwrite-it-trad": {
+		"homepage": "https://primarium.info/countries/italy/#font-download"
+	},
+	"playwrite-it-trad-guides": {
+		"homepage": "https://primarium.info/countries/italy/#font-download"
+	},
+	"playwrite-mx": {
+		"homepage": "https://primarium.info/countries/mexico/#font-download"
+	},
+	"playwrite-mx-guides": {
+		"homepage": "https://primarium.info/countries/mexico/#font-download"
+	},
+	"playwrite-ng-modern": {
+		"homepage": "https://primarium.info/countries/nigeria/#font-download"
+	},
+	"playwrite-ng-modern-guides": {
+		"homepage": "https://primarium.info/countries/nigeria/#font-download"
+	},
+	"playwrite-nl": {
+		"homepage": "https://primarium.info/countries/the-netherlands/#font-download"
+	},
+	"playwrite-nl-guides": {
+		"homepage": "https://primarium.info/countries/the-netherlands/#font-download"
+	},
+	"playwrite-no": {
+		"homepage": "https://primarium.info/countries/norway/#font-download"
+	},
+	"playwrite-no-guides": {
+		"homepage": "https://primarium.info/countries/norway/#font-download"
+	},
+	"playwrite-nz": {
+		"homepage": "https://primarium.info/countries/new-zealand/#font-download"
+	},
+	"playwrite-nz-basic": {
+		"homepage": "https://primarium.info/countries/new-zealand/#font-download"
+	},
+	"playwrite-nz-basic-guides": {
+		"homepage": "https://primarium.info/countries/new-zealand/#font-download"
+	},
+	"playwrite-nz-guides": {
+		"homepage": "https://primarium.info/countries/new-zealand/#font-download"
+	},
+	"playwrite-pe": {
+		"homepage": "https://primarium.info/countries/peru/#font-download"
+	},
+	"playwrite-pe-guides": {
+		"homepage": "https://primarium.info/countries/peru/#font-download"
+	},
+	"playwrite-pl": {
+		"homepage": "https://primarium.info/countries/poland/#font-download"
+	},
+	"playwrite-pl-guides": {
+		"homepage": "https://primarium.info/countries/poland/#font-download"
+	},
+	"playwrite-pt": {
+		"homepage": "https://primarium.info/countries/portugal/#font-download"
+	},
+	"playwrite-pt-guides": {
+		"homepage": "https://primarium.info/countries/portugal/#font-download"
+	},
+	"playwrite-ro": {
+		"homepage": "https://primarium.info/countries/romania/#font-download"
+	},
+	"playwrite-ro-guides": {
+		"homepage": "https://primarium.info/countries/romania/#font-download"
+	},
+	"playwrite-sk": {
+		"homepage": "https://primarium.info/countries/slovakia/#font-download"
+	},
+	"playwrite-sk-guides": {
+		"homepage": "https://primarium.info/countries/slovakia/#font-download"
+	},
+	"playwrite-tz": {
+		"homepage": "https://primarium.info/countries/tanzania/#font-download"
+	},
+	"playwrite-tz-guides": {
+		"homepage": "https://primarium.info/countries/tanzania/#font-download"
+	},
+	"playwrite-us-modern": {
+		"homepage": "https://primarium.info/countries/united-states-of-america/#font-download"
+	},
+	"playwrite-us-modern-guides": {
+		"homepage": "https://primarium.info/countries/united-states-of-america/#font-download"
+	},
+	"playwrite-us-trad": {
+		"homepage": "https://primarium.info/countries/united-states-of-america/#font-download"
+	},
+	"playwrite-us-trad-guides": {
+		"homepage": "https://primarium.info/countries/united-states-of-america/#font-download"
+	},
+	"playwrite-vn": {
+		"homepage": "https://primarium.info/countries/vietnam/#font-download"
+	},
+	"playwrite-vn-guides": {
+		"homepage": "https://primarium.info/countries/vietnam/#font-download"
+	},
+	"playwrite-za": {
+		"homepage": "https://primarium.info/countries/south-africa/#font-download"
+	},
+	"playwrite-za-guides": {
+		"homepage": "https://primarium.info/countries/south-africa/#font-download"
+	},
+	"pridi": {
+		"homepage": "https://cadsondemak.github.io/pridi"
+	},
+	"prociono": {
+		"homepage": "https://theleagueofmoveabletype.com/prociono"
+	},
+	"qahiri": {
+		"homepage": "https://aliftype.com/fonts/qahiri/"
+	},
+	"raleway": {
+		"homepage": "https://www.theleagueofmoveabletype.com/raleway"
+	},
+	"rasa": {
+		"homepage": "https://rosettatype.com/services/Yrsa-and-Rasa-for-Google"
+	},
+	"recursive": {
+		"homepage": "https://recursive.design"
+	},
+	"red-hat-display": {
+		"homepage": "https://www.redhat.com/en/about/brand/standards/typography"
+	},
+	"red-hat-mono": {
+		"homepage": "https://www.redhat.com/en/about/brand/standards/typography"
+	},
+	"red-hat-text": {
+		"homepage": "https://www.redhat.com/en/about/brand/standards/typography"
+	},
 	"redacted": {
 		"languages": [],
 		"sampleText": {
@@ -330,10 +1147,70 @@
 			"short": "Wireframe content"
 		}
 	},
+	"roboto-serif": {
+		"homepage": "https://fonts.withgoogle.com/roboto-serif"
+	},
 	"rosmaryn-esoteric": {
 		"sampleText": {
 			"short": "☉ ☽ ♄ ☰ ☷ ䷀ ䷁"
 		}
+	},
+	"sarabun": {
+		"homepage": "https://cadsondemak.github.io/Sarabun"
+	},
+	"savate": {
+		"homepage": "https://www.plombtype.com/savate"
+	},
+	"scheherazade-new": {
+		"homepage": "https://software.sil.org/scheherazade/"
+	},
+	"scope-one": {
+		"homepage": "https://daltonmaag.github.io/scope-one/"
+	},
+	"shantell-sans": {
+		"homepage": "https://www.shantellsans.com"
+	},
+	"shrikhand": {
+		"homepage": "https://jonpinhorn.github.io/shrikhand"
+	},
+	"silkscreen": {
+		"homepage": "https://kottke.org/plus/type/silkscreen/"
+	},
+	"sniglet": {
+		"homepage": "https://theleagueofmoveabletype.com/sniglet"
+	},
+	"sofia-sans": {
+		"homepage": "https://www.lettersoup.de/sofia-sans/"
+	},
+	"sofia-sans-condensed": {
+		"homepage": "https://www.lettersoup.de/sofia-sans/"
+	},
+	"sofia-sans-extra-condensed": {
+		"homepage": "https://www.lettersoup.de/sofia-sans/"
+	},
+	"sofia-sans-semi-condensed": {
+		"homepage": "https://www.lettersoup.de/sofia-sans/"
+	},
+	"sorts-mill-goudy": {
+		"homepage": "https://theleagueofmoveabletype.com/sorts-mill-goudy"
+	},
+	"source-code-pro": {
+		"homepage": "https://adobe-fonts.github.io/source-code-pro/"
+	},
+	"source-sans-3": {
+		"homepage": "https://adobe-fonts.github.io/source-sans"
+	},
+	"source-serif-4": {
+		"homepage": "https://adobe-fonts.github.io/source-serif"
+	},
+	"space-grotesk": {
+		"homepage": "https://floriankarsten.github.io/space-grotesk"
+	},
+	"sriracha": {
+		"homepage": "https://cadsondemak.github.io/sriracha"
+	},
+	"srisakdi": {
+		"homepage": "https://cadsondemak.github.io/Srisakdi"
 	},
 	"stix-two-math": {
 		"languages": [],
@@ -341,16 +1218,87 @@
 			"short": "∑ ∫ √ π ≈ ∞"
 		}
 	},
+	"sulphur-point": {
+		"homepage": "https://noponies.github.io/sulphur-point/"
+	},
+	"taviraj": {
+		"homepage": "https://cadsondemak.github.io/taviraj"
+	},
+	"tektur": {
+		"homepage": "https://www.adamjagosz.com/tektur"
+	},
+	"thasadith": {
+		"homepage": "https://cadsondemak.github.io/Thasadith"
+	},
+	"tiktok-sans": {
+		"homepage": "https://tiktok.com/font"
+	},
+	"tilt-neon": {
+		"homepage": "https://fonts.withgoogle.com/tilt"
+	},
+	"tilt-prism": {
+		"homepage": "https://fonts.withgoogle.com/tilt"
+	},
+	"tilt-warp": {
+		"homepage": "https://fonts.withgoogle.com/tilt"
+	},
+	"tiny5": {
+		"homepage": "https://gissio.github.io/font_Tiny5/"
+	},
+	"tiny5-duo": {
+		"homepage": "https://gissio.github.io/font_Tiny5/"
+	},
+	"trirong": {
+		"homepage": "https://cadsondemak.github.io/trirong"
+	},
+	"turret-road": {
+		"homepage": "https://noponies.github.io/Turret-Road/"
+	},
+	"ubuntu": {
+		"homepage": "https://design.ubuntu.com/font/"
+	},
+	"ubuntu-condensed": {
+		"homepage": "https://design.ubuntu.com/font/"
+	},
+	"ubuntu-mono": {
+		"homepage": "https://design.ubuntu.com/font/"
+	},
+	"ubuntu-sans": {
+		"homepage": "https://design.ubuntu.com/font/"
+	},
+	"ubuntu-sans-mono": {
+		"homepage": "https://design.ubuntu.com/font/"
+	},
+	"unbounded": {
+		"homepage": "https://unbounded.polkadot.network/"
+	},
+	"vazirmatn": {
+		"homepage": "https://rastikerdar.github.io/vazirmatn/"
+	},
+	"victor-mono": {
+		"homepage": "https://rubjo.github.io/victor-mono"
+	},
 	"wavefont": {
 		"sampleText": {
 			"short": "acegikmoqsuwyACEGIKMOQSUWYUSQOMKIGECAywusqomkigeca"
 		}
 	},
+	"wdxl-lubrifont-jp-n": {
+		"homepage": "https://nightfurysl2001.github.io/WD-XL"
+	},
 	"wdxl-lubrifont-sc": {
+		"homepage": "https://nightfurysl2001.github.io/WD-XL",
 		"previewSubset": "chinese-simplified"
 	},
 	"wdxl-lubrifont-tc": {
+		"homepage": "https://nightfurysl2001.github.io/WD-XL",
 		"previewSubset": "chinese-traditional"
+	},
+	"wittgenstein": {
+		"homepage": "https://jrgdrs.github.io/Wittgenstein/"
+	},
+	"work-sans": {
+		"homepage": "https://weiweihuanghuang.github.io/Work-Sans/"
 	},
 	"yakuhanjp": {
 		"previewContext": {
@@ -429,5 +1377,11 @@
 		"sampleText": {
 			"short": "〈〉《》「」『』【】〔〕（）［］｛｝"
 		}
+	},
+	"young-serif": {
+		"homepage": "https://noirblancrouge.com/fonts/young-serif/"
+	},
+	"yrsa": {
+		"homepage": "https://rosettatype.com/services/Yrsa-and-Rasa-for-Google"
 	}
 }

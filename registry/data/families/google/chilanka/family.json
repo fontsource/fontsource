@@ -349,6 +349,7 @@
 	},
 	"primaryScript": "Mlym",
 	"project": {
+		"homepage": "https://smc.org.in/fonts/chilanka",
 		"repository": "https://github.com/googlefonts/Chilanka",
 		"revision": "4688e5c6fcfb5ccf8fc9f28dedaa15b2eacbe8e9"
 	},

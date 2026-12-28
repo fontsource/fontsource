@@ -400,6 +400,7 @@
 	},
 	"primaryScript": "Taml",
 	"project": {
+		"homepage": "https://enathu.github.io/kavivanar",
 		"repository": "https://github.com/googlefonts/kavivanar",
 		"revision": "689a10bac6313880ae05b86aea2ad91979c9880d"
 	},

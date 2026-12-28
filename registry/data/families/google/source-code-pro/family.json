@@ -532,6 +532,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://adobe-fonts.github.io/source-code-pro/",
 		"repository": "https://github.com/adobe-fonts/source-code-pro",
 		"revision": "803b7e23ec97ae58b6232ea76519a76d428ba268"
 	},

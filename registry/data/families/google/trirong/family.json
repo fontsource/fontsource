@@ -503,6 +503,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/trirong",
 		"repository": "https://github.com/cadsondemak/trirong",
 		"revision": "0c1ce550d14a0a719ea49fcd6992cf5e1027dc6f"
 	},

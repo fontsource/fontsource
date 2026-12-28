@@ -440,6 +440,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://dy.github.io/linefont/scripts/",
 		"repository": "https://github.com/dy/linefont",
 		"revision": "ef58ea1d11e6bbd82581031a6ba9ff21bdef04bf"
 	},

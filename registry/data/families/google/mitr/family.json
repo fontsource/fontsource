@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/mitr",
 		"repository": "https://github.com/cadsondemak/mitr",
 		"revision": "41950431d37f6410fd082760ca806eb490e4791f"
 	},

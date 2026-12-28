@@ -339,6 +339,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.theleagueofmoveabletype.com/orbitron",
 		"repository": "https://github.com/googlefonts/orbitron-vf",
 		"revision": "f16482824e0ce4d008dee59b9b632e9ce9663359"
 	},

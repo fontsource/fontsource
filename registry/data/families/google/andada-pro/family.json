@@ -523,6 +523,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://htfonts.com/en/fonts/andada",
 		"repository": "https://github.com/googlefonts/Andada-Pro",
 		"revision": "a0b87b947003dee6c615809d3eebc8c1334dc575"
 	},

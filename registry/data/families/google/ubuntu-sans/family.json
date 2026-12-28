@@ -563,6 +563,7 @@
 		"url": "https://ubuntu.com/legal/font-licence"
 	},
 	"project": {
+		"homepage": "https://design.ubuntu.com/font/",
 		"repository": "https://github.com/canonical/Ubuntu-Sans-fonts",
 		"revision": "9554af00fb9d438a12c916df8451c10dcedc9b7e"
 	},

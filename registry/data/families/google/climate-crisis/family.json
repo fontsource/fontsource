@@ -565,6 +565,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://kampanjat.hs.fi/climatefont",
 		"repository": "https://github.com/googlefonts/ClimateCrisis",
 		"revision": "8e3882135dddeb43f582ae88f337589dbba625f4"
 	},

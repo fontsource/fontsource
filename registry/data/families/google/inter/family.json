@@ -985,6 +985,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://rsms.me/inter/",
 		"repository": "https://github.com/googlefonts/inter",
 		"revision": "66647c0bbbe41a850d79d9c76fb13add3378940f"
 	},

@@ -13,6 +13,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://graphicore.github.io/librebarcode",
 		"repository": "https://github.com/graphicore/librebarcode",
 		"revision": "f9864c42b2c467f255659c8851c124e4cd56c67a"
 	},

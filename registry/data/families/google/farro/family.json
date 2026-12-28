@@ -422,6 +422,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://grayscale.com.hk/farro",
 		"repository": "https://github.com/googlefonts/farro",
 		"revision": "fa80aadd0c61b6e76d95870579d0650f9d91df76"
 	},

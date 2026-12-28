@@ -214,6 +214,7 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://aliftype.com/fonts/qahiri/",
 		"repository": "https://github.com/aliftype/qahiri",
 		"revision": "964c2f87c703108cba828161f1c61797c9cf099e"
 	},

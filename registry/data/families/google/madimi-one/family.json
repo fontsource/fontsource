@@ -421,6 +421,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://tavatake.github.io/madimi-website/",
 		"repository": "https://github.com/googlefonts/madimi",
 		"revision": "b0fedf3bfa1ac17a00bdbcbf06e8fe2aecfa009e"
 	},

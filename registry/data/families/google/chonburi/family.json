@@ -503,6 +503,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/chonburi",
 		"repository": "https://github.com/googlefonts/chonburi",
 		"revision": "1c6599a6ae44a2d30ff3ee44d015ffab2c0cb014"
 	},

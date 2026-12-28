@@ -459,6 +459,7 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://github.com/mona-sans",
 		"repository": "https://github.com/github/hubot-sans",
 		"revision": "d4b2f67cd7686f5907296d3f027112bbc4f69f42"
 	},
