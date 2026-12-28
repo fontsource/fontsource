@@ -1,12 +1,9 @@
-import type {
-	CharacterSetSettings,
-	FamilySettings,
-	SubsetAxisSetting,
-} from '@glypht/bundler-utils';
+import type { FamilySettings, SubsetAxisSetting } from '@glypht/bundler-utils';
 import type { FontRef, StyleValues } from '@glypht/core';
 
 import { inspectColorSource } from './color/inspect';
 import { inspectFontAxes } from './inspection/axes';
+import type { planCharacters } from './subsets';
 import type { FontBuildTarget, FontStyle } from './types';
 import {
 	extractStyleValue,
@@ -77,8 +74,7 @@ export function atDefaultAxes(
 export function targetSettings(
 	{ font, sourceAxes, fixedOutline }: ReturnType<typeof inspectSource>,
 	target: FontBuildTarget,
-	includeCharacters: CharacterSetSettings[] | 'all',
-	features: Record<string, boolean> = {},
+	plan: ReturnType<typeof planCharacters>,
 ): TargetSettings {
 	const sourceWeight = font.styleValues.weight;
 
@@ -102,11 +98,6 @@ export function targetSettings(
 				{ type: 'single', value: extractStyleValue(value) },
 			]),
 		);
-	const axes: Record<string, SubsetAxisSetting> = {};
-	// Glypht preserves unspecified axes. Pin defaults before retaining the requested bundle.
-	for (const axis of font.axes) {
-		axes[axis.tag] = { type: 'single', value: axis.defaultValue };
-	}
 	if (target.type === 'static' && sourceWeight.type === 'variable') {
 		styleValues.weight = { type: 'single', value: target.weight };
 	}
@@ -135,8 +126,30 @@ export function targetSettings(
 	const axisConfig =
 		target.type === 'variable'
 			? pickAxisConfig(target.axes, target.axisKey)
-			: undefined;
-	for (const [tag, range] of Object.entries(axisConfig ?? {})) {
+			: {};
+	const axes: Record<string, SubsetAxisSetting> = {};
+	function setAxis(tag: string, setting: SubsetAxisSetting) {
+		const key = VARIABLE_STYLE_AXIS_MAP[tag];
+		if (key) {
+			styleValues[key] = setting;
+		} else {
+			axes[tag] = setting;
+		}
+	}
+	// Glypht preserves unspecified axes. Weight and style are already set above.
+	for (const { tag, min, max, default: origin } of sourceAxes) {
+		if (axisConfig[tag] || tag === 'wght' || tag === 'ital' || tag === 'slnt') {
+			continue;
+		}
+		const value = plan.axisDefaults?.[tag] ?? origin;
+		if (!(min <= value && value <= max)) {
+			throw new Error(
+				`Source does not support requested ${tag} value ${value}`,
+			);
+		}
+		setAxis(tag, { type: 'single', value });
+	}
+	for (const [tag, range] of Object.entries(axisConfig)) {
 		if (!range) {
 			continue;
 		}
@@ -155,16 +168,7 @@ export function targetSettings(
 				`Source does not support requested ${tag} range ${min} ${max}`,
 			);
 		}
-		const setting: SubsetAxisSetting = {
-			type: 'variable',
-			value: { min, max },
-		};
-		const key = VARIABLE_STYLE_AXIS_MAP[tag];
-		if (key) {
-			styleValues[key] = setting;
-		} else {
-			axes[tag] = setting;
-		}
+		setAxis(tag, { type: 'variable', value: { min, max } });
 	}
 	return {
 		// Each target binds exactly one face; no family grouping or shared style inference.
@@ -174,7 +178,7 @@ export function targetSettings(
 		axes,
 		// Glypht/HarfBuzz defaults retain shaping features and drop discretionary
 		// alternates. An empty override is intentional, not "keep all features".
-		features,
-		includeCharacters,
+		features: plan.features ?? {},
+		includeCharacters: plan.includeCharacters,
 	};
 }

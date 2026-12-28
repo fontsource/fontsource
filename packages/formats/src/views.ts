@@ -71,6 +71,7 @@ const CharacterDistributionSchema = z.discriminatedUnion('type', [
 		slicingSubset: IdSchema.optional(),
 	}),
 ]);
+export const AxisDefaultsSchema = z.record(AxisSchema.shape.tag, z.number());
 export const OmitExtraSchema = z
 	.array(z.enum(['static', 'variable']))
 	.min(1)
@@ -199,7 +200,7 @@ export const ProjectHomepageSchema = z
 
 export const RegistryFamiliesSchema = z.array(FamilySummarySchema);
 
-export const RegistryFamilyDetailSchema = FamilySummarySchema.extend({
+export const PreparedFamilySchema = FamilySummarySchema.extend({
 	languages: z
 		.array(LanguageIdSchema)
 		.describe('Semantic language IDs, distinct from package subsets'),
@@ -262,6 +263,16 @@ export const RegistryFamilyDetailSchema = FamilySummarySchema.extend({
 			});
 		}
 	}
+});
+
+// Released CLIs validate prepared metadata strictly. Keep new build inputs
+// in the registry family view, not the v1 download manifest.
+export const RegistryFamilyDetailSchema = PreparedFamilySchema.safeExtend({
+	distribution: RegistryDistributionSchema.safeExtend({
+		axisDefaults: AxisDefaultsSchema.optional().describe(
+			'Positions for omitted axes, keyed by case-sensitive OpenType tag',
+		),
+	}),
 });
 
 export type RegistryFamilyDetail = z.infer<typeof RegistryFamilyDetailSchema>;

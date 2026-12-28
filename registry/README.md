@@ -160,6 +160,8 @@ The Chiron Sung HK static trial reduced the npm archive from 196,661,989 to 110,
 
 Named imports follow current declarations. Single Day, Song Myung, Stylish and Sunflower now serve Latin characters through their aggregate stylesheets rather than separate `latin.css` imports.
 
+For Google Fonts, sync resolves omitted axes from the family’s `registry_default_overrides`, then the Google axis registry, then the source font. Only differences from the source go into `axisDefaults` in `distribution.json`. For example, Playfair uses `{ "opsz": 14, "wdth": 100 }` for static and weight-only files. Target weight, style and retained ranges take precedence. Source inspection always reports the original defaults.
+
 Web packages use the pinned subsetter’s shaping defaults and retain lining, oldstyle, proportional and tabular numerals when the source provides them. Generated CSS does not turn these features on. Readout retains its four gauge styles and Tally Marks keeps both tally styles. Other discretionary alternates are not guaranteed in a web subset; original font files retain the full upstream feature set.
 
 Use the CSS entrypoints for color fonts. Browsers select the COLRv1 file or one alternative. When the author's outlines cover the painted glyphs, we offer those outlines without requiring color support. For static instances at the source's default coordinates, we also keep the original SVG artwork and palette when coverage is complete. Shared SVG documents stay intact, but only retained glyphs reference them. Variable faces use outlines because SVG paths cannot interpolate.

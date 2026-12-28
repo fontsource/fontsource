@@ -37,6 +37,13 @@ export function packageView(
 	return { body, hash: sha256(body) };
 }
 
+// The artifact identity already includes axis defaults. Older CLIs
+// reject extra distribution fields in the v1 manifest.
+export function preparedMetadata(family: BuildInputs['families'][number]) {
+	const { axisDefaults: _defaults, ...distribution } = family.distribution;
+	return { ...family, distribution };
+}
+
 export function preparedOutput(
 	family: BuildInputs['families'][number],
 	kind: PreparedArtifact['kind'],
@@ -61,7 +68,7 @@ export function preparedOutput(
 		kind,
 		artifact,
 		profile: PROFILE,
-		metadata: family,
+		metadata: preparedMetadata(family),
 		outlinePreviews: result.outlinePreviews,
 		manifest: packageOutput(family, output),
 		files: [

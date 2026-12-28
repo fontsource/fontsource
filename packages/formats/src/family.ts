@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { RevisionSchema as revisionSchema } from './registry.ts';
 import {
+	AxisDefaultsSchema,
 	ClassificationSchema as fontClassificationSchema,
 	IdSchema as idSchema,
 	LanguageIdSchema as languageIdSchema,
@@ -278,6 +279,7 @@ export const familyDistributionSchema = z
 		static: z.array(staticVariantSchema).min(1).optional(),
 		variable: z.array(variableDistributionSchema).min(1).optional(),
 		characters: z.union([z.literal('all'), subsetDistributionSchema]),
+		axisDefaults: AxisDefaultsSchema.optional(),
 		omitExtra: OmitExtraSchema.optional(),
 	})
 	.refine((value) => value.static || value.variable, {

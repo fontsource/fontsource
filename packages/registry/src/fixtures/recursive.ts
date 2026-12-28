@@ -4,8 +4,7 @@ import { sha256 as digest } from '@fontsource-utils/formats/content';
 import { fixtureSource, packageMetadata } from './publication.ts';
 
 // One real variable source, a static instance and a variable bundle over the same digits.
-export function recursiveFixture() {
-	const source = loadVariableFontFixture();
+export function recursiveFixture(source = loadVariableFontFixture()) {
 	const sha256 = digest(source);
 	const family = {
 		...structuredClone(packageMetadata),

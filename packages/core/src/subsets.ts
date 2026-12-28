@@ -68,6 +68,7 @@ export function planCharacters(config: FontBuildConfig) {
 			? ('all' as const)
 			: selections.map(({ requested }) => requested),
 		features: config.featureSettings,
+		axisDefaults: config.axisDefaults,
 	};
 }
 
@@ -79,12 +80,7 @@ export async function* exportSubsets(
 	options: Pick<ExportFontsSettings, 'formats' | 'onProgress'>,
 ) {
 	const { selections, includeCharacters } = plan;
-	const settings = targetSettings(
-		source,
-		target,
-		includeCharacters,
-		plan.features,
-	);
+	const settings = targetSettings(source, target, plan);
 	const color = planColor(source, target, settings, selections);
 	const exportedFonts = await exportFonts(
 		compression,

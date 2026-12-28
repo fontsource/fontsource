@@ -1,4 +1,8 @@
 {
+	"axisDefaults": {
+		"SZP1": 0,
+		"SZP2": 0
+	},
 	"characters": {
 		"defaultSubset": "latin",
 		"subsets": [

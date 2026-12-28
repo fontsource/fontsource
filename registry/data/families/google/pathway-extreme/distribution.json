@@ -1,4 +1,7 @@
 {
+	"axisDefaults": {
+		"opsz": 12
+	},
 	"characters": {
 		"defaultSubset": "latin",
 		"subsets": [
