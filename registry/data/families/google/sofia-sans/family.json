@@ -467,6 +467,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.lettersoup.de/sofia-sans/",
 		"repository": "https://github.com/googlefonts/Sofia-Sans",
 		"revision": "185877d082cebb40facd65143326147431863688"
 	},

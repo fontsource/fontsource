@@ -358,6 +358,7 @@
 	},
 	"primaryScript": "Syrc",
 	"project": {
+		"homepage": "https://software.sil.org/idiqlat/",
 		"repository": "https://github.com/silnrsi/font-idiqlat",
 		"revision": "ed19e4c20659463b489e3d02b4dde493d438e18f"
 	},

@@ -503,6 +503,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/taviraj",
 		"repository": "https://github.com/cadsondemak/taviraj",
 		"revision": "8bd077c195dccf3bfc4699ec6ae9c6909bdd03a5"
 	},

@@ -90,6 +90,7 @@ export const familyOverridesSchema = z.record(
 	idSchema,
 	z
 		.strictObject({
+			homepage: ProjectHomepageSchema.optional(),
 			languages: z.array(languageIdSchema).optional(),
 			previewSubset: idSchema.optional(),
 			sampleText: sampleTextSchema.optional(),
@@ -97,13 +98,14 @@ export const familyOverridesSchema = z.record(
 		})
 		.refine(
 			(value) =>
+				value.homepage !== undefined ||
 				value.languages !== undefined ||
 				value.previewSubset !== undefined ||
 				value.sampleText !== undefined ||
 				value.previewContext !== undefined,
 			{
 				message:
-					'must override languages, preview subset, sample text, or preview context',
+					'must override homepage, languages, preview subset, sample text, or preview context',
 			},
 		),
 );

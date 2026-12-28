@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/Srisakdi",
 		"repository": "https://github.com/googlefonts/Srisakdi",
 		"revision": "db08a3a88093caf28fddb5ec3e90825114c9ea8d"
 	},

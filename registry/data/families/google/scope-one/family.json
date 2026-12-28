@@ -413,6 +413,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://daltonmaag.github.io/scope-one/",
 		"repository": "https://github.com/daltonmaag/scope-one",
 		"revision": "7a5c5df7367bdba124c4dcf8f59b15912811c3c4"
 	},

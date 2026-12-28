@@ -528,6 +528,7 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://vercel.com/font",
 		"repository": "https://github.com/googlefonts/geist-font",
 		"revision": "77f0563c03009d6c15c6342183fa53b352255b22"
 	},

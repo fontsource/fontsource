@@ -501,6 +501,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://levien.com/type/myfonts/inconsolata.html",
 		"repository": "https://github.com/googlefonts/Inconsolata",
 		"revision": "fc1fc21081558b39a2db43bfd9b65bf9acb50701"
 	},

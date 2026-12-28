@@ -597,6 +597,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://piazzolla.htfonts.com/",
 		"repository": "https://github.com/googlefonts/piazzolla",
 		"revision": "fbd775f98a0a27570de0eaf20206860021c68b6b"
 	},

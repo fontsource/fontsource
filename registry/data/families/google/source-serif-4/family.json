@@ -557,6 +557,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://adobe-fonts.github.io/source-serif",
 		"repository": "https://github.com/adobe-fonts/source-serif",
 		"revision": "b3980ade53bb3d023a0006076d05349236b309b1"
 	},

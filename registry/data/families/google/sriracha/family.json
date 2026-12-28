@@ -507,6 +507,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/sriracha",
 		"repository": "https://github.com/googlefonts/sriracha",
 		"revision": "6c6cf92ed8b0b45caca566d999d2dadc7e35f2fd"
 	},

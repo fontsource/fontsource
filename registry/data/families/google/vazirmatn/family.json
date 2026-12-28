@@ -471,6 +471,7 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://rastikerdar.github.io/vazirmatn/",
 		"repository": "https://github.com/googlefonts/vazirmatn",
 		"revision": "14f8686945b97ac535bdb144a7c3794431d894d2"
 	},

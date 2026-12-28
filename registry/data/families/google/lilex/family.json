@@ -549,6 +549,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://lilex.myrt.co",
 		"repository": "https://github.com/googlefonts/Lilex",
 		"revision": "50260ef98a52ee7e74617c13894505497fa8b2ea"
 	},

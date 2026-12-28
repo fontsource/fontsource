@@ -399,6 +399,7 @@
 	},
 	"primaryScript": "Taml",
 	"project": {
+		"homepage": "https://enathu.github.io/pavanam",
 		"repository": "https://github.com/enathu/pavanam",
 		"revision": "c4ba9335116a4ff2c124ebf918455748caedccac"
 	},

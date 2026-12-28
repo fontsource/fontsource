@@ -1067,6 +1067,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://software.sil.org/andika/",
 		"repository": "https://github.com/googlefonts/font-andika",
 		"revision": "ca568520c61193de89a795ca676b6978fb435759"
 	},

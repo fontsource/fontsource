@@ -43,7 +43,14 @@ export const applyFamilyOverrides = async (
 			}
 			const path = join(root, 'families', familyKey, 'family.json');
 			const family = familySchema.parse(await readJson(path));
-			const updated = { ...family, ...override };
+			const { homepage, ...fields } = override;
+			const updated = { ...family, ...fields };
+			if (homepage) {
+				if (!family.project) {
+					throw new Error(`${id} needs a project for its homepage`);
+				}
+				updated.project = { ...family.project, homepage };
+			}
 			if (override.previewSubset) {
 				const distribution = familyDistributionSchema.parse(
 					await readJson(

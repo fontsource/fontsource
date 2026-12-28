@@ -940,6 +940,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://overpassfont.org/",
 		"repository": "https://github.com/RedHatOfficial/Overpass",
 		"revision": "c580d28bfab7f39013568e684a65eeb23eff588d"
 	},

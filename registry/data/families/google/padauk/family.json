@@ -355,6 +355,7 @@
 	},
 	"primaryScript": "Mymr",
 	"project": {
+		"homepage": "https://software.sil.org/padauk/",
 		"repository": "https://github.com/silnrsi/font-padauk",
 		"revision": "278b8efb03c0ca0d7f29fb3edc1f52489ebb384f"
 	},

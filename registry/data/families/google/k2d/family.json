@@ -503,6 +503,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/K2D",
 		"repository": "https://github.com/googlefonts/K2D",
 		"revision": "5df785dc3b0d17e7b57eedb2f4139436dbeb6440"
 	},

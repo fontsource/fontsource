@@ -495,6 +495,7 @@
 	"primaryLanguage": "fa_Arab",
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://rastikerdar.github.io/parastoo-font/",
 		"repository": "https://github.com/googlefonts/parastoo-font",
 		"revision": "80a254f68aa51a80a97e33218e3e23e9d3229b10"
 	},

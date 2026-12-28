@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/Charmonman",
 		"repository": "https://github.com/googlefonts/Charmonman",
 		"revision": "8590fc4aaefe8ccf9ec0abeff7f66b6bc1a83503"
 	},

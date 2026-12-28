@@ -448,6 +448,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.redhat.com/en/about/brand/standards/typography",
 		"repository": "https://github.com/googlefonts/RedHatFont",
 		"revision": "32287097803f6c58136b60bc7a4a594a7fcbd689"
 	},

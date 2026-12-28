@@ -398,6 +398,7 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
+		"homepage": "https://www.ibm.com/plex/",
 		"repository": "https://github.com/googlefonts/plex",
 		"revision": "4ef531544df71be7bcd614c83b8576930ea68dbc"
 	},

@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/Koho",
 		"repository": "https://github.com/googlefonts/Koho",
 		"revision": "066267ad87e1bd2de617bf4129902317ccb6c04c"
 	},

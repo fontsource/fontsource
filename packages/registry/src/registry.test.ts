@@ -84,6 +84,7 @@ const seedRegistryRequirements = (root: string) =>
 	writeJson(join(root, 'family-overrides.json'), {
 		abel: { previewSubset: 'symbols2' },
 		example: { languages: [], sampleText: { short: 'ABC' } },
+		'recursive-sans': { homepage: 'https://recursive.design/' },
 	});
 
 describe('registry ingestion', () => {
@@ -609,6 +610,11 @@ describe('registry ingestion', () => {
 		).toMatchObject({
 			classifications: ['display', 'sans-serif'],
 			tags: ['sans/humanist'],
+			project: {
+				repository: 'https://github.com/arrowtype/recursive',
+				revision: 'abc123',
+				homepage: 'https://recursive.design/',
+			},
 		});
 		const overriddenFamily = await read(
 			'families/fontsource/example/family.json',

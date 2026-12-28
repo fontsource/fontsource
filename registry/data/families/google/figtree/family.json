@@ -422,6 +422,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.erikdkennedy.com/projects/figtree.html",
 		"repository": "https://github.com/googlefonts/figtree",
 		"revision": "032dfa7fe219ef3a02890d6d3add84eacc9aebfe"
 	},

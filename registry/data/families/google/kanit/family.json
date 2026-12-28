@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/kanit",
 		"repository": "https://github.com/googlefonts/kanit",
 		"revision": "467dfe842185681d8042cd608b8291199dd37cda"
 	},

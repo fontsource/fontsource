@@ -503,6 +503,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/Thasadith",
 		"repository": "https://github.com/googlefonts/Thasadith",
 		"revision": "033efaea8de73e59dc6bace69d2ffb69d4598b03"
 	},

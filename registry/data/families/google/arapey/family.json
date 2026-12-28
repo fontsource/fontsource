@@ -350,6 +350,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://etunni.github.io/Arapey-Minisite",
 		"repository": "https://github.com/googlefonts/arapey",
 		"revision": "9c06862616bd689aec606d630cf5ad11ec5ea6f2"
 	},

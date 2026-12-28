@@ -351,6 +351,7 @@
 	},
 	"primaryScript": "Limb",
 	"project": {
+		"homepage": "https://software.sil.org/namdhinggo/",
 		"repository": "https://github.com/silnrsi/font-namdhinggo",
 		"revision": "0523659e8977e19df1776ac9b67b52c43f92d034"
 	},

@@ -425,6 +425,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://theleagueofmoveabletype.com/sorts-mill-goudy",
 		"repository": "https://github.com/theleagueof/sorts-mill-goudy",
 		"revision": "06072890c7b05f274215a24f17449655ccb2c8af"
 	},

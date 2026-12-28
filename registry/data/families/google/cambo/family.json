@@ -343,6 +343,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://htfonts.com/en/fonts/cambo",
 		"repository": "https://github.com/googlefonts/cambo",
 		"revision": "b011c20463fc7ab1930253d978d6504da299e848"
 	},

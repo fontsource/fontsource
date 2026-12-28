@@ -503,6 +503,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://fonts.withgoogle.com/tilt",
 		"repository": "https://github.com/googlefonts/Tilt-Fonts",
 		"revision": "0773dc9f490aabba0c19c15d290b575b62245970"
 	},

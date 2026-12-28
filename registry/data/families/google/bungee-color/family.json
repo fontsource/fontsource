@@ -421,6 +421,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://djr.com/bungee",
 		"repository": "https://github.com/googlefonts/Bungee",
 		"revision": "bb29250eb071b59c4e48f44cf146943e2aafae61"
 	},

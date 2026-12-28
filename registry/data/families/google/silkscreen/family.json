@@ -351,6 +351,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://kottke.org/plus/type/silkscreen/",
 		"repository": "https://github.com/googlefonts/silkscreen",
 		"revision": "206ccf3f5234c281461e63ecc59cbc6b0563472b"
 	},

@@ -821,6 +821,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://adobe-fonts.github.io/source-sans",
 		"repository": "https://github.com/adobe-fonts/source-sans",
 		"revision": "272b22b02e097e8eff1372111f88b5ab6063499f"
 	},

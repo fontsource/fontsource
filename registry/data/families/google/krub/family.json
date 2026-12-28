@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/Krub",
 		"repository": "https://github.com/googlefonts/Krub",
 		"revision": "c568bc61bd5b8af816057893e527aa55d6f08908"
 	},

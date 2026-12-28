@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/Niramit",
 		"repository": "https://github.com/googlefonts/Niramit",
 		"revision": "1b5fd503662d7fb259b0d09ba714d7dace5cefff"
 	},

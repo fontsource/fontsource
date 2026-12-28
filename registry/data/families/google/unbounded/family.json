@@ -991,6 +991,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://unbounded.polkadot.network/",
 		"repository": "https://github.com/googlefonts/unbounded",
 		"revision": "f3ec43228a864a72487e41552e2140efab9884ea"
 	},

@@ -502,6 +502,7 @@
 	},
 	"primaryScript": "Thai",
 	"project": {
+		"homepage": "https://cadsondemak.github.io/athiti/",
 		"repository": "https://github.com/googlefonts/athiti",
 		"revision": "541c0b5034964f8db50ef52921fede1422194abe"
 	},

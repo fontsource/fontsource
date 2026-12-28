@@ -397,6 +397,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.brailleinstitute.org/freefont/",
 		"repository": "https://github.com/googlefonts/atkinson-hyperlegible-next",
 		"revision": "7925f50f649b3813257faf2f4c0b381011f434f1"
 	},

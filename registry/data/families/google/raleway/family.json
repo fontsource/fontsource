@@ -576,6 +576,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://www.theleagueofmoveabletype.com/raleway",
 		"repository": "https://github.com/theleagueof/raleway",
 		"revision": "938ac770222935d0d9d7b7b60e9373afd0cc5543"
 	},

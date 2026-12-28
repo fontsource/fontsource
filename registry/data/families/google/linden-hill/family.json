@@ -427,6 +427,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://theleagueofmoveabletype.com/linden-hill",
 		"repository": "https://github.com/googlefonts/linden-hill",
 		"revision": "a3f7ae6c4cac1b7e5ce5269e1fcc6a2fbb9e31ee"
 	},

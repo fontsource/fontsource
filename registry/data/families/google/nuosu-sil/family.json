@@ -351,6 +351,7 @@
 	},
 	"primaryScript": "Yiii",
 	"project": {
+		"homepage": "https://software.sil.org/nuosu/",
 		"repository": "https://github.com/silnrsi/font-nuosu",
 		"revision": "1e9b50a3cb69f6ae01c8ca5da1af2d03a85c517f"
 	},

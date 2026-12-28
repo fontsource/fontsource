@@ -379,6 +379,7 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://software.sil.org/harmattan/",
 		"repository": "https://github.com/googlefonts/font-harmattan",
 		"revision": "b8d089bdb2cf97351cff63beaa9d68a6273dcc42"
 	},

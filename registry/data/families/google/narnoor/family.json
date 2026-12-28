@@ -352,6 +352,7 @@
 	},
 	"primaryScript": "Gong",
 	"project": {
+		"homepage": "https://software.sil.org/narnoor/",
 		"repository": "https://github.com/silnrsi/font-narnoor",
 		"revision": "53fa5d8f5c3afecd9c2247ef7c8b26a02208f267"
 	},

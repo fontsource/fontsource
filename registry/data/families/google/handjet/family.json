@@ -570,6 +570,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://rosettatype.com/Handjet",
 		"repository": "https://github.com/googlefonts/handjet",
 		"revision": "3918b7798e06c81da6bc558e88dfddd5a6b49807"
 	},

@@ -444,6 +444,7 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"homepage": "https://elementtype.co/host-grotesk",
 		"repository": "https://github.com/googlefonts/HostGrotesk",
 		"revision": "ab2ba6769119e7ae71aa2fab46eedcb993c670a3"
 	},

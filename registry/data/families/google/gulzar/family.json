@@ -376,6 +376,7 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://gulzarfont.org",
 		"repository": "https://github.com/simoncozens/Gulzar",
 		"revision": "42b27958a84d56d8341ad1e2dc26b19dba03b15f"
 	},

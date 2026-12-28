@@ -493,6 +493,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://fraunces.undercase.xyz",
 		"repository": "https://github.com/undercasetype/Fraunces",
 		"revision": "d6d385783609ceb11ac0f220f3abd9f1631c8a36"
 	},

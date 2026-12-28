@@ -450,6 +450,7 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://tarobish.github.io/Mirza/",
 		"repository": "https://github.com/Tarobish/Mirza",
 		"revision": "fa7b59c92953e7f437d079a8c118a7952c507f09"
 	},

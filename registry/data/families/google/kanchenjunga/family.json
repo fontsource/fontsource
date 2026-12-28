@@ -352,6 +352,7 @@
 	},
 	"primaryScript": "Krai",
 	"project": {
+		"homepage": "https://software.sil.org/kanchenjunga/",
 		"repository": "https://github.com/silnrsi/font-kanchenjunga",
 		"revision": "19a3efac0c2ca42a1b28a53c74ca8f3eb6c12ca7"
 	},

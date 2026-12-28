@@ -392,6 +392,7 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"homepage": "https://www.ibm.com/plex/",
 		"repository": "https://github.com/googlefonts/plex",
 		"revision": "e80bf9282a630e70d6c1459f4125c9ec0e75316b"
 	},

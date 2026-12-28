@@ -402,6 +402,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://kodemono.com",
 		"repository": "https://github.com/isaozler/kode-mono",
 		"revision": "3637b85449d200a48d512ee9364b7c245dfbffd1"
 	},

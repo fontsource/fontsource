@@ -378,6 +378,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://theleagueofmoveabletype.com/goudy-bookletter-1911",
 		"repository": "https://github.com/googlefonts/goudy-bookletter-1911",
 		"revision": "85ff5b834b4f63feb36fd2053949c19660580e48"
 	},

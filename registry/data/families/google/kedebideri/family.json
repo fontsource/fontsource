@@ -352,6 +352,7 @@
 	},
 	"primaryLanguage": "zag_Berf",
 	"project": {
+		"homepage": "https://software.sil.org/kedebideri/",
 		"repository": "https://github.com/silnrsi/font-kedebideri",
 		"revision": "4973b2e0258ef40acc0da3c2c1d155630faecc2c"
 	},

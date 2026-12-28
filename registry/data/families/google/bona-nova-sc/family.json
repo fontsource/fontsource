@@ -552,6 +552,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://bonanova.wtf",
 		"repository": "https://github.com/googlefonts/Bona-Nova",
 		"revision": "a5cbdfb8741af20ea5bfe252f0128beed6c8beed"
 	},

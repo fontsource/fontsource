@@ -512,6 +512,7 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"homepage": "https://cal.com/font",
 		"repository": "https://github.com/calcom/sans",
 		"revision": "7529124c86c5f94f57f95455b87f5104fc2295c2"
 	},
