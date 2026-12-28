@@ -4,7 +4,10 @@ export interface GitSnapshot {
 	revision: string;
 	paths: readonly string[];
 	read: (path: string) => Buffer;
-	lastChanged: (path: string) => { revision: string; date: string };
+	lastChanged: (
+		path: string,
+		exclude?: readonly string[],
+	) => { revision: string; date: string };
 }
 
 const MAX_GIT_OUTPUT = 512 * 1024 * 1024;
@@ -76,7 +79,7 @@ export const openGitSnapshot = (
 		revision,
 		paths,
 		read: (path) => runGitBuffer(repository, ['show', `${revision}:${path}`]),
-		lastChanged: (path) => {
+		lastChanged: (path, exclude = []) => {
 			const [changedRevision, date] = runGitText(repository, [
 				'log',
 				'-1',
@@ -84,6 +87,7 @@ export const openGitSnapshot = (
 				revision,
 				'--',
 				path,
+				...exclude.map((file) => `:(exclude,literal)${file}`),
 			]).split('\0');
 			if (
 				!changedRevision ||

@@ -43,6 +43,13 @@ export interface BuildInputs {
 	sources: Map<string, Uint8Array>;
 }
 
+// Keep editorial copy in the catalog view, not in immutable font artifacts.
+export function buildFamily(family: RegistryFamilyDetail) {
+	if (family.provider !== 'fontsource') return family;
+	const { content: _content, ...inputs } = family;
+	return inputs;
+}
+
 // The archive and builder must hash the same definitions, in declaration order.
 export function requiredDefinitions(family: RegistryFamilyDetail) {
 	const { characters } = family.distribution;
@@ -156,7 +163,7 @@ export async function loadBuildSnapshot(
 		throw new Error('Invalid registry revision');
 	}
 
-	const snapshot = { revision, families: [family], subsets };
+	const snapshot = { revision, families: [buildFamily(family)], subsets };
 	const distributed = [
 		...(family.distribution.static ?? []),
 		...(family.distribution.variable ?? []),

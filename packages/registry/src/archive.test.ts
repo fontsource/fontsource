@@ -1,4 +1,4 @@
-import { cp, mkdtempDisposable } from 'node:fs/promises';
+import { cp, mkdtempDisposable, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -30,7 +30,7 @@ import { loadBuildSnapshot } from './build/inputs.ts';
 import { createArchivePlan } from './catalog/plan.ts';
 import { registryData } from './data.ts';
 import * as r2 from './fixtures/archive-storage.ts';
-import { readJson, writeJson } from './shared.ts';
+import { canonicalJson, readJson, sha256, writeJson } from './shared.ts';
 
 vi.mock('./r2.ts', () => import('./fixtures/archive-storage.ts'));
 
@@ -244,16 +244,19 @@ describe('registry source archive', () => {
 				});
 			}),
 		);
-		const snapshot = await loadBuildSnapshot(
-			'alegreya-sans',
-			undefined,
-			'https://registry.test',
-			{ revision: REVISION, definitions: new Map() },
-		);
+		const load = (id: string) =>
+			loadBuildSnapshot(id, undefined, 'https://registry.test', {
+				revision: REVISION,
+				definitions: new Map(),
+			});
+		const snapshot = await load('alegreya-sans');
+		const community = await load('metropolis');
+		expect(community.families[0]).not.toHaveProperty('content');
 		const latin = css.parse(snapshot.subsets.latin.unicodeRange);
 		expect(latin.has(0x1ebf)).toBe(true); // ế
 		expect(latin.has(0x01d8)).toBe(true); // ǘ
 		const { processor } = await processorIdentities();
+		expect(artifactIdentity(processor, community)).toBe(pointers.metropolis);
 		expect(artifactIdentity(processor, snapshot)).toBe(
 			pointers['alegreya-sans'],
 		);
@@ -499,6 +502,10 @@ describe('registry source archive', () => {
 		);
 		const copy = temp.path;
 		await cp(root, copy, { recursive: true });
+		await writeFile(
+			join(copy, 'families/fontsource/metropolis/description.en-US.md'),
+			'New catalog copy.',
+		);
 		const abel = join(copy, 'families/google/abel/family.json');
 		const subset = join(copy, 'subsets/japanese-web.json');
 		const family = familySchema.parse(await readJson(abel));
@@ -516,6 +523,13 @@ describe('registry source archive', () => {
 			include: [{ shard: 1, fonts: ['abel', 'noto-sans-jp'] }],
 		});
 		expect(changed.previewSources).toHaveLength(1);
+		const metropolis = {
+			...familyView('metropolis'),
+			content: { 'en-US': { description: 'New catalog copy.' } },
+		};
+		expect(changed.objects.map(({ key }) => key)).toContain(
+			`views/sha256/${sha256(canonicalJson(metropolis))}`,
+		);
 		const updated = PreparedCatalogSchema.parse(
 			JSON.parse((await changed.index.read()).toString()),
 		);
