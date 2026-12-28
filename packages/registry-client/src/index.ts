@@ -9,13 +9,31 @@ import ky, {
 
 const retryStatuses = [429, 500, 502, 503, 504];
 
-export function isTransientRegistryError(error: unknown) {
+function retryable(response: Response) {
 	return (
-		isNetworkError(error) ||
-		isTimeoutError(error) ||
-		(error instanceof DOMException && error.name === 'TimeoutError') ||
-		(error instanceof ApiError && retryStatuses.includes(error.status))
+		retryStatuses.includes(response.status) &&
+		response.headers.get('X-Fontsource-Package-Error') !== 'invalid'
 	);
+}
+
+export function registryFailure(error: unknown) {
+	if (
+		isTimeoutError(error) ||
+		(error instanceof DOMException && error.name === 'TimeoutError')
+	) {
+		return 'timeout';
+	}
+	if (isNetworkError(error)) {
+		return 'network';
+	}
+	if (error instanceof ApiError && retryable(error.response)) {
+		return 'http';
+	}
+	return undefined;
+}
+
+export function isTransientRegistryError(error: unknown) {
+	return registryFailure(error) !== undefined;
 }
 
 // A rate limit applies to the downloader, not just the file that hit it.
@@ -65,7 +83,7 @@ function retryRegistryRead({
 	retryCount,
 	options,
 }: AfterResponseState) {
-	if (!retryStatuses.includes(response.status)) {
+	if (!retryable(response)) {
 		return;
 	}
 

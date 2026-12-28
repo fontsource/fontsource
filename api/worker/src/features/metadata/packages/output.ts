@@ -10,18 +10,22 @@ import {
 } from '@fontsource-utils/formats/prepared-artifacts';
 import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
+import { safeErrorType } from '@fontsource-utils/telemetry';
+import { logger } from '@fontsource-utils/telemetry/logger';
 import type { Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 
 import {
 	fetchCachedJson,
 	fetchPackageDescriptor,
+	PackageIdentityError,
 	UPSTREAM_URLS,
 	UpstreamNotFoundError,
 } from '../../../../../shared/upstream.ts';
 import { CACHE_POLICIES } from '../../../constants.ts';
 import type { AppEnv } from '../../../env.ts';
-import { badGateway, notFound } from '../../../utils/errors.ts';
+import { badGateway, GatewayError, notFound } from '../../../utils/errors.ts';
 
 const Summary = z.strictObject({
 	artifact: Sha256Schema,
@@ -37,6 +41,43 @@ const Output = z.object({
 	manifest: PackageOutputSchema,
 });
 
+class InvalidPackageOutput extends GatewayError {}
+
+function packageFailure(
+	id: string,
+	version: string,
+	variable: boolean,
+	stage: string,
+	message: string,
+	error?: unknown,
+) {
+	const invalid =
+		!error ||
+		error instanceof PackageIdentityError ||
+		error instanceof z.ZodError ||
+		error instanceof SyntaxError;
+	logger.warn('Could not verify published package', {
+		operation: 'packages.output',
+		fontId: id,
+		kind: variable ? 'variable' : 'static',
+		version,
+		stage,
+		reason:
+			error instanceof z.ZodError
+				? 'schema'
+				: invalid
+					? 'mismatch'
+					: safeErrorType(error),
+		upstreamStatus:
+			error instanceof HTTPException && typeof error.cause === 'number'
+				? error.cause
+				: undefined,
+	});
+	return invalid
+		? new InvalidPackageOutput(502, { message })
+		: badGateway(message);
+}
+
 // Exact npm versions pin immutable registry data even before promotion.
 export async function readSummary(
 	c: Context<AppEnv>,
@@ -44,6 +85,8 @@ export async function readSummary(
 	version: string,
 	variable: boolean,
 ) {
+	const message = 'Bad Gateway. Invalid or unavailable package metadata.';
+	let stage = 'npm-descriptor';
 	try {
 		const descriptor = await fetchPackageDescriptor(id, version, variable);
 		// Only the original v6 format explicitly exported both documents. Never
@@ -53,28 +96,34 @@ export async function readSummary(
 			descriptor.exports?.['./metadata.json'] === './metadata.json' &&
 			descriptor.exports?.['./manifest.json'] === './manifest.json'
 		) {
+			stage = 'legacy-metadata';
 			const base = `${UPSTREAM_URLS.jsdelivrNpm}/${descriptor.name}@${version}`;
 			const metadata = PackageMetadataSchema.parse(
-				await fetchCachedJson(`${base}/metadata.json`, 86400).catch(() => null),
+				await fetchCachedJson(`${base}/metadata.json`, 86400),
 			);
 			if (metadata.id === id && metadata.variable === variable) {
 				return { base, metadata };
 			}
 		}
 		const hash = Sha256Schema.parse(descriptor.fontsource);
+		stage = 'package-view';
 		const body = await (await c.env.FONTS.get(packageViewKey(hash)))?.text();
-		if (body && sha256(body) === hash) {
+		if (body === undefined) {
+			throw new Error('Missing package view');
+		}
+		if (sha256(body) === hash) {
 			const view = Summary.parse(JSON.parse(body));
 			if (view.metadata.id === id && view.metadata.variable === variable) {
 				return view;
 			}
 		}
 	} catch (error) {
-		if (error instanceof UpstreamNotFoundError) {
+		if (stage === 'npm-descriptor' && error instanceof UpstreamNotFoundError) {
 			throw notFound(`Unable to resolve version "${version}"`);
 		}
+		throw packageFailure(id, version, variable, stage, message, error);
 	}
-	throw badGateway('Bad Gateway. Invalid or unavailable package metadata.');
+	throw packageFailure(id, version, variable, stage, message);
 }
 
 async function readOutput(
@@ -97,7 +146,10 @@ async function readOutput(
 			const object = await c.env.FONTS.get(
 				`${preparedArtifactPrefix(id, kind, artifact)}/manifest.json`,
 			);
-			const output = Output.parse(await object?.json());
+			if (!object) {
+				throw new Error('Missing package manifest');
+			}
+			const output = Output.parse(await object.json());
 			manifest = output.manifest;
 			if (
 				output.id !== id ||
@@ -105,16 +157,29 @@ async function readOutput(
 				output.artifact !== artifact ||
 				sha256(JSON.stringify(manifest)) !== manifestHash
 			) {
-				throw new Error('Package view mismatch');
+				throw new PackageIdentityError('Package view mismatch');
 			}
 		}
 		if (matchesOutput(metadata, manifest, variable)) {
 			return { id, kind, version, manifest, metadata };
 		}
-	} catch {
-		throw badGateway('Bad Gateway. Package output manifest is unavailable.');
+	} catch (error) {
+		throw packageFailure(
+			id,
+			version,
+			variable,
+			'manifest',
+			'Bad Gateway. Package output manifest is unavailable.',
+			error,
+		);
 	}
-	throw badGateway('Bad Gateway. Invalid package output manifest.');
+	throw packageFailure(
+		id,
+		version,
+		variable,
+		'manifest',
+		'Bad Gateway. Invalid package output manifest.',
+	);
 }
 
 export async function fetchPackageOutput(
@@ -138,9 +203,19 @@ export async function getPackageOutput(
 	if (!hasPackageManifest(version)) {
 		throw notFound('Package output manifests are available from version 6.');
 	}
-	return c.json(
-		await readOutput(c, id, version, kind === 'variable'),
-		200,
-		CACHE_POLICIES.immutable,
-	);
+	try {
+		return c.json(
+			await readOutput(c, id, version, kind === 'variable'),
+			200,
+			CACHE_POLICIES.immutable,
+		);
+	} catch (error) {
+		if (error instanceof GatewayError) {
+			c.header(
+				'X-Fontsource-Package-Error',
+				error instanceof InvalidPackageOutput ? 'invalid' : 'unavailable',
+			);
+		}
+		throw error;
+	}
 }
