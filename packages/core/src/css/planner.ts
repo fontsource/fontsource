@@ -100,13 +100,18 @@ const groupFacesByCSSFile = (
 		}
 	}
 
-	// The last matching @font-face wins, so named subsets such as latin must
-	// follow slices whose ranges overlap them.
+	// The last matching @font-face wins, and sliced faces (CJK) can also cover
+	// Latin characters, so the latin face must follow them.
 	for (const [file, indices] of facesByCSSFile) {
 		const isSlice = (index: number) => (faces[index]?.sliceIndex ?? 0) > 0;
+		const isLatin = (index: number) =>
+			faces[index]?.subset === 'latin' && !isSlice(index);
+		if (!indices.some(isSlice)) {
+			continue;
+		}
 		facesByCSSFile.set(file, [
-			...indices.filter(isSlice),
-			...indices.filter((index) => !isSlice(index)),
+			...indices.filter((index) => !isLatin(index)),
+			...indices.filter(isLatin),
 		]);
 	}
 	return facesByCSSFile;
