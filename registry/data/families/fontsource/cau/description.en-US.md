@@ -1,0 +1,1 @@
+Cau adapts Literata for long stretches of Vietnamese reading on phones and e-ink screens. It strengthens the strokes and places tone marks to the right of the circumflex, giving stacked accents more room.

@@ -1,0 +1,1 @@
+Connery Scotch draws on Scotch Roman and early Bodoni for an editorial face that moves from body text to display. An optical size axis lets the letterforms change with the size of the type independently of weight.

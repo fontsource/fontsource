@@ -1,0 +1,1 @@
+Amstelvar looks to type from the Netherlands and Belgium for its letterforms. Alongside optical size and width, separate controls for the heights of capitals, lowercase letters and ascenders let a reader compare their proportions.
