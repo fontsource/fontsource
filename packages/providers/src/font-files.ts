@@ -88,7 +88,12 @@ const readFontFilesFamily = async (
 				},
 			}
 		: undefined;
-	const lastChanged = snapshot.lastChanged(directory);
+	// The source date ships in npm manifests. Catalog prose has its own revision
+	// in the registry snapshot and must not advance the package date.
+	const lastChanged = snapshot.lastChanged(directory, [
+		`${directory}/description.en-US.md`,
+		`${directory}/article.en-US.md`,
+	]);
 	const languages = new Set(
 		sourceMetadata.languages ?? matchLanguages(sources),
 	);

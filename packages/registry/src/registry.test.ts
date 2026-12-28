@@ -303,7 +303,15 @@ describe('registry ingestion', () => {
 	it('ingests a Fontsource source family', async () => {
 		const source = await createFontFilesRepository();
 		const registry = await temporaryDirectory('font-files-registry');
-		const snapshot = openGitSnapshot(source.repository, source.revision);
+		await writeFixture(
+			source.repository,
+			'sources/example/description.en-US.md',
+			'Revised catalog copy.\n',
+		);
+		const snapshot = openGitSnapshot(
+			source.repository,
+			commitAll(source.repository, 'edit description only'),
+		);
 
 		await expect(
 			generateFontFiles(
@@ -368,7 +376,7 @@ describe('registry ingestion', () => {
 				join(registry, 'families/fontsource/example/description.en-US.md'),
 				'utf8',
 			),
-		).toBe('# Example\n');
+		).toBe('Revised catalog copy.\n');
 		const symbols = await readJson(
 			join(registry, 'families/fontsource/symbols/family.json'),
 		);
