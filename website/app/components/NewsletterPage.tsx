@@ -223,10 +223,7 @@ function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
 			<div ref={challenge} />
 			<p id={hint} className={classes.hint} role="status">
 				{state === 'idle' ? (
-					<>
-						Confirm by email. Unsubscribe anytime.{' '}
-						<Link to="/privacy#newsletter">Privacy</Link>
-					</>
+					<Link to="/privacy#newsletter">How we use your email address</Link>
 				) : pending ? (
 					'Verifying your request…'
 				) : requested ? (
@@ -351,7 +348,7 @@ export function NewsletterPage({
 				<LetterStamp />
 			</header>
 
-			<IssueArchive issues={issues} />
+			{issues.length > 0 && <IssueArchive issues={issues} />}
 		</div>
 	);
 }

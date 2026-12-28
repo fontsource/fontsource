@@ -1,11 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { NewsletterIssuePage } from '@/components/NewsletterIssuePage';
-import { issues } from '@/newsletter/issues';
+import { issueDateFormat } from '@/newsletter/issues';
 
 const meta = {
 	component: NewsletterIssuePage,
-	args: { issue: issues[0] },
+	args: {
+		issue: {
+			number: 1,
+			date: '2026-12-22',
+			dateLabel: issueDateFormat.format(new Date('2026-12-22')),
+			title: 'Fontsource Digest #1',
+			body: '## Web typography\n\n[Variable fonts](/docs/getting-started/variable)',
+		},
+	},
 	parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof NewsletterIssuePage>;
 export default meta;

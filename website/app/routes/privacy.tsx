@@ -192,15 +192,36 @@ export default function PrivacyPage() {
 
 						<PolicySection id="newsletter" number="06" title="Newsletter">
 							<Text>
-								We use Cloudflare Turnstile to prevent automated signups. Plunk
-								stores your email address and sends a confirmation link. We only
-								send the newsletter after you confirm. You can unsubscribe from
-								any issue.
+								When you sign up for Fontsource Digest, we use Cloudflare
+								Turnstile to block automated signups. Plunk stores your email
+								address and sends you a confirmation link. You’ll only receive
+								the newsletter after you confirm. You can unsubscribe using the
+								link in any issue.
 							</Text>
 							<Text>
-								Plunk records delivery and unsubscribe events and may measure
-								opens and link clicks in newsletter issues. We ask Plunk not to
-								track opens or clicks in confirmation emails.
+								Plunk records whether an email was delivered and when you
+								unsubscribe. It may also record when you open an issue or click
+								a link. We ask Plunk not to track opens or clicks in
+								confirmation emails.
+							</Text>
+							<Text>
+								For details, see the{' '}
+								<Anchor
+									href="https://www.useplunk.com/privacy"
+									target="_blank"
+									rel="noreferrer"
+								>
+									Plunk Privacy Policy
+								</Anchor>{' '}
+								and the{' '}
+								<Anchor
+									href="https://www.cloudflare.com/turnstile-privacy-policy/"
+									target="_blank"
+									rel="noreferrer"
+								>
+									Cloudflare Turnstile Privacy Addendum
+								</Anchor>
+								.
 							</Text>
 						</PolicySection>
 

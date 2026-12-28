@@ -23,7 +23,7 @@ export const HundredIssues: Story = {
 				number: 100 - index,
 				date: date.toISOString().slice(0, 10),
 				dateLabel: issueDateFormat.format(date),
-				title: archive[index % archive.length].title,
+				title: `Fontsource Digest #${100 - index}`,
 			};
 		}),
 	},
@@ -42,6 +42,7 @@ export const SearchByNumber: Story = {
 };
 
 export const NoMatches: Story = {
+	args: HundredIssues.args,
 	play: async ({ canvas, userEvent }) => {
 		await userEvent.type(canvas.getByRole('searchbox'), '#0');
 		await expect(canvas.getByText(/No issues found/)).toBeVisible();

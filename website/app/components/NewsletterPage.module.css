@@ -48,7 +48,6 @@
 	align-items: center;
 	gap: clamp(2rem, 7vw, 6rem);
 	padding-block: 64px;
-	border-bottom: 1px solid var(--fs-line);
 
 	& h1 {
 		font-size: min(1.25rem + 3.35vw, 3.5rem);
@@ -81,15 +80,16 @@
 	max-width: 32rem;
 
 	& a {
-		color: var(--fs-action);
+		color: inherit;
 		text-underline-offset: 3px;
+
+		&:is(:hover, :focus-visible) {
+			color: var(--fs-action);
+		}
 	}
 
 	& .hint {
-		&:not(:empty) {
-			margin-top: 12px;
-		}
-
+		margin-top: 12px;
 		color: var(--fs-muted);
 		font-size: 0.875rem;
 		text-wrap: balance;
@@ -171,6 +171,7 @@
 }
 
 .archive {
+	border-top: 1px solid var(--fs-line);
 	padding-top: 40px;
 
 	& header {

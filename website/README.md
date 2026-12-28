@@ -44,8 +44,10 @@ A successful request is not proof of delivery or subscription.
 
 Publish custom HTML from the newsletter repository as **marketing campaigns**
 in the same project with a separate API key. Include `{{unsubscribeUrl}}`,
-review the draft and audience before sending, and keep the website archive in
-`app/newsletter/` in sync separately. The website never sends campaigns.
+review the draft and audience before sending, and send from Plunk. After publication, add the Markdown body to
+`app/newsletter/` and import it with `?raw` in `issues.ts`. Prepend the issue
+number, ISO date, title and body to `published`. The archive appears with the
+first issue. The website never sends campaigns.
 
 ## Refresh preview text
 
