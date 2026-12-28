@@ -195,6 +195,35 @@ describe('buildFont integration with real fixtures', () => {
 			'squares-full-400-normal-mono.woff2',
 		]);
 	});
+	it('does not mistake a collapsed variable color layer for a space', async () => {
+		// B has no base outline. Its color layer has zero width at 400 but
+		// opens into a square at 700. The space is a truly empty composite.
+		await withFontContext(async (ctx) => {
+			const { faces, unsupportedColor } = await compileFont(ctx, {
+				family: 'Squares',
+				characters: [
+					{ subset: 'letters', codepoints: new UnicodeSet('AB') },
+					{ subset: 'spacing', codepoints: new UnicodeSet('C ') },
+				],
+				targets: [
+					{
+						type: 'variable',
+						source: loadFontFixture('variable-paint.ttf'),
+						style: 'normal',
+						axisKey: 'wght',
+						axes: { wght: { min: 400, max: 700 } },
+					},
+				],
+			});
+			expect(faces[0]?.sources).toEqual([
+				{ format: 'woff2', filename: 'squares-letters-wght-normal.woff2' },
+			]);
+			expect(faces[1]?.sources[1]?.filename).toBe(
+				'squares-spacing-wght-normal-mono.woff2',
+			);
+			expect(unsupportedColor).toEqual(['letters']);
+		});
+	});
 	it('keeps variable outlines instead of freezing SVG at the default weight', async () => {
 		const source = loadFontFixture('svg-squares.ttf');
 		const result = await build({
