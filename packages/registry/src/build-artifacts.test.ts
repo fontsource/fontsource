@@ -195,24 +195,87 @@ it('restores missing artwork without adding stylistic sets to painted subsets', 
 		'static',
 	);
 	await withFontContext(async (context) => {
-		const { faces, fonts } = await compileFamily(
+		const { faces, fonts, outlinePreviews } = await compileFamily(
 			context,
 			plan,
 			new Map([[family.previewSource, source]]),
 		);
+		expect(outlinePreviews).toEqual([family.previewSource]);
 		expect(faces).toHaveLength(2);
 		for (const face of faces) {
-			const filename = `painted-${face.subset}-400-normal.woff2`;
-			expect(face.sources).toEqual([{ filename, format: 'woff2' }]);
-			const file = fonts.find((font) => font.filename === `files/${filename}`);
-			expect.assert(file);
-			const font = await inspectFont(context, file.content);
-			expect(summarizeFont(font).colorTables).toEqual(['COLR', 'CPAL']);
-			expect([...font.coverage]).toEqual([face.subset === 'first' ? 65 : 66]);
-			expect(font.features.gsub).toEqual(
-				face.subset === 'first' ? ['ss01'] : [],
-			);
+			const base = `painted-${face.subset}-400-normal`;
+			expect(face.sources).toEqual([
+				{ filename: `${base}.woff2`, format: 'woff2', tech: 'color-COLRv1' },
+				{ filename: `${base}-mono.woff2`, format: 'woff2' },
+			]);
+			for (const { filename, tech } of face.sources) {
+				const file = fonts.find(
+					(font) => font.filename === `files/${filename}`,
+				);
+				expect.assert(file);
+				const font = await inspectFont(context, file.content);
+				expect(summarizeFont(font).colorTables).toEqual(
+					tech ? ['COLR', 'CPAL'] : [],
+				);
+				expect([...font.coverage]).toEqual([face.subset === 'first' ? 65 : 66]);
+				expect(font.features.gsub).toEqual(
+					face.subset === 'first' ? ['ss01'] : [],
+				);
+			}
 		}
+	});
+});
+
+it('subsets native SVG with its palette instead of adding an outline file', async () => {
+	const family = {
+		...packageMetadata,
+		id: 'mixed',
+		distribution: {
+			...packageMetadata.distribution,
+			characters: {
+				type: 'subsets' as const,
+				defaultSubset: 'latin',
+				subsets: [{ id: 'latin', definition: 'latin' }],
+			},
+		},
+	};
+	const plan = planFamily(
+		family,
+		// A, B and C share an SVG document. Only A and C are requested;
+		// the separate document for D must not survive the subset.
+		{ latin: { id: 'latin', unicodeRange: 'U+0041, U+0043' } },
+		'static',
+	);
+	await withFontContext(async (context) => {
+		const { fonts, faces, outlinePreviews } = await compileFamily(
+			context,
+			plan,
+			new Map([[family.previewSource, loadFontFixture('svg-squares.ttf')]]),
+		);
+		expect(outlinePreviews).toBeUndefined();
+		expect(fonts.map((f) => f.filename)).toEqual([
+			'files/mixed-latin-400-normal.woff2',
+			'files/mixed-latin-400-normal-svg.woff2',
+		]);
+		expect(faces[0].sources.map(({ tech }) => tech)).toEqual([
+			'color-COLRv1',
+			undefined, // The SVG file also has outlines for browsers without color support.
+		]);
+		const fallback = await inspectFont(context, fonts[1].content);
+		expect(summarizeFont(fallback).colorTables).toEqual(['CPAL', 'SVG ']);
+		expect([...fallback.coverage]).toEqual([65, 67]);
+		const bytes = Buffer.from(
+			await context.compressionContext.decompressToTTF(fonts[1].content),
+		);
+		const svg = bytes.readUInt32BE(bytes.indexOf('SVG ') + 8);
+		const index = svg + bytes.readUInt32BE(svg + 2);
+		expect(bytes.readUInt16BE(index)).toBe(2);
+		expect(bytes.readUInt16BE(index + 2)).toBe(2);
+		expect(bytes.readUInt16BE(index + 4)).toBe(2);
+		expect(bytes.readUInt16BE(index + 14)).toBe(4);
+		expect(bytes.readUInt16BE(index + 16)).toBe(4);
+		expect(bytes.readUInt32BE(index + 6)).toBe(bytes.readUInt32BE(index + 18));
+		expect(bytes.includes('glyph5')).toBe(false);
 	});
 });
 

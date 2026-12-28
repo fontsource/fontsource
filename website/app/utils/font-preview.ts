@@ -1,10 +1,14 @@
-import type { GetFontResponse } from '@fontsource-utils/api';
+import type {
+	GetFontResponse,
+	GetPreparedArtifactResponse,
+} from '@fontsource-utils/api';
 import {
 	type CSSFontFace,
+	determineAxisKey,
 	renderFontFaceRule,
 } from '@fontsource-utils/core/css';
 
-import type { FontManifest, FontPageMetadata } from './font-package';
+import type { FontPageMetadata } from './font-package';
 import type { RegistryFamily, RegistrySource } from './registry';
 
 type FontPreviewIdentity = Pick<GetFontResponse, 'family' | 'id' | 'variable'>;
@@ -47,47 +51,17 @@ export const getFamilyWeightLabel = (
 	return `${weights.length} ${weights.length === 1 ? 'weight' : 'weights'}`;
 };
 
+type PreviewFace = Pick<
+	GetPreparedArtifactResponse['manifest']['faces'][number],
+	'sources' | 'unicodeRange' | 'axisKey' | 'weight' | 'style' | 'variantStyle'
+>;
+type PreviewOutline = Pick<CSSFontFace, 'sources' | 'unicodeRange'>;
 type PreviewSource = RegistrySource & {
 	previewSources?: CSSFontFace['sources'];
+	outlines?: PreviewOutline[];
 };
 
-// A whole-font color face can replace the generic preview without losing coverage.
-export function withColorPreview(
-	registry: RegistryFamily,
-	faces: Pick<FontManifest['faces'][number], 'sources'>[],
-	stylesheet: string,
-) {
-	const [face] = faces;
-	const targets = registry.distribution.static;
-	if (
-		targets?.length !== 1 ||
-		registry.distribution.characters.type !== 'all' ||
-		faces.length !== 1 ||
-		!face?.sources.some((source) => source.tech)
-	) {
-		return registry;
-	}
-	const previewSources = face.sources.map(({ filename, tech }) => ({
-		url: new URL(`files/${filename}`, stylesheet).href,
-		format: 'woff2' as const,
-		tech,
-	}));
-	return {
-		...registry,
-		// Don't preload the unqualified WOFF2 before the browser chooses a source.
-		sources: registry.sources.map(
-			(source): PreviewSource =>
-				source.sha256 === targets[0]?.source
-					? { ...source, previewUrl: undefined, previewSources }
-					: source,
-		),
-	};
-}
-
-export const getRegistrySourcePreviewCSS = (
-	source: PreviewSource,
-	fontFamily = registrySourcePreviewFamily,
-) => {
+function originalSources(source: RegistrySource) {
 	const files: CSSFontFace['sources'][number][] = [
 		{
 			url: source.downloadUrl,
@@ -98,23 +72,132 @@ export const getRegistrySourcePreviewCSS = (
 	if (source.previewUrl) {
 		files.unshift({ url: source.previewUrl, format: 'woff2' });
 	}
+	return files;
+}
+
+function previewBundle(source: RegistrySource, faces: PreviewFace[]) {
+	// Keep all axes for the specimen controls, not just the index.css bundle.
+	const axisKey =
+		source.type === 'variable'
+			? determineAxisKey(
+					Object.fromEntries(source.axes.map((axis) => [axis.tag, axis])),
+				)
+			: undefined;
+	const style = source.declaredVariant?.style ?? source.style;
+	const weight = source.declaredVariant?.weight ?? source.weight;
+	return faces.filter(
+		(face) =>
+			face.axisKey === axisKey &&
+			(face.variantStyle ?? face.style) === style &&
+			(source.type === 'variable' || face.weight === weight),
+	);
+}
+
+function selectPreviewOutlines(bundle: PreviewFace[], stylesheet: string) {
+	if (!bundle.some(({ sources }) => sources[0]?.tech === 'color-COLRv1')) {
+		return;
+	}
+	// Keep the manifest order for shared characters (notably spaces).
+	const outlines: PreviewOutline[] = [];
+	for (const { sources, unicodeRange } of bundle) {
+		const file = sources.find((source) => !source.tech);
+		if (!file) {
+			return;
+		}
+		const url = new URL(`files/${file.filename}`, stylesheet).href;
+		outlines.push({ unicodeRange, sources: [{ url, format: 'woff2' }] });
+	}
+	return outlines;
+}
+
+export function withColorPreview(
+	registry: RegistryFamily,
+	faces: PreviewFace[],
+	stylesheet: string,
+	outlinePreviews: readonly string[] = [],
+) {
+	const targets =
+		registry.distribution.characters.type === 'all'
+			? registry.distribution.static
+			: undefined;
+	const dual =
+		targets?.length &&
+		faces.some((face) => face.sources.some((file) => file.tech === 'color-SVG'))
+			? targets
+			: undefined;
+	if (!dual && !outlinePreviews.length) {
+		return registry;
+	}
+
+	return {
+		...registry,
+		sources: registry.sources.map((source): PreviewSource => {
+			const useOutlines =
+				source.previewUrl && outlinePreviews.includes(source.sha256);
+			if (
+				!useOutlines &&
+				!dual?.some((target) => target.source === source.sha256)
+			) {
+				return source;
+			}
+			const bundle = previewBundle(source, faces);
+			const [face] = bundle;
+			// Don't preload the unqualified WOFF2 before the browser chooses a source.
+			if (
+				bundle.length === 1 &&
+				face?.sources.some((file) => file.tech === 'color-SVG')
+			) {
+				const previewSources = face.sources.map(({ filename, tech }) => ({
+					url: new URL(`files/${filename}`, stylesheet).href,
+					format: 'woff2' as const,
+					tech,
+				}));
+				return { ...source, previewUrl: undefined, previewSources };
+			}
+			const outlines = useOutlines && selectPreviewOutlines(bundle, stylesheet);
+			return outlines
+				? {
+						...source,
+						previewUrl: undefined,
+						previewSources: originalSources(source),
+						outlines,
+					}
+				: source;
+		}),
+	};
+}
+
+export const getRegistrySourcePreviewCSS = (
+	source: PreviewSource,
+	fontFamily = registrySourcePreviewFamily,
+) => {
 	const weight =
 		typeof source.weight === 'number'
 			? (source.declaredVariant?.weight ?? source.weight)
 			: `${source.weight.min} ${source.weight.max}`;
 	try {
-		return renderFontFaceRule({
+		const face = {
 			family: fontFamily,
 			style: source.declaredVariant?.style ?? source.style,
 			weight,
+		};
+		const css = renderFontFaceRule({
+			...face,
 			unicodeRange: null,
-			sources:
-				source.previewSources ??
-				files.map(({ url, format }) => ({
-					url: new URL(url, 'https://api.fontsource.org').toString(),
-					format,
-				})),
+			sources: (source.previewSources ?? originalSources(source)).map(
+				(file) => ({
+					...file,
+					url: new URL(file.url, 'https://api.fontsource.org').href,
+				}),
+			),
 		});
+		if (!source.outlines) {
+			return css;
+		}
+		const outlines = source.outlines.map((outline) =>
+			renderFontFaceRule({ ...face, ...outline }),
+		);
+		return `${css}\n@supports not font-tech(color-COLRv1) {\n${outlines.join('\n')}\n}`;
 	} catch {
 		return '';
 	}

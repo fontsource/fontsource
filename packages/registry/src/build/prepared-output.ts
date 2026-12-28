@@ -1,6 +1,5 @@
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { renderCSSAssets } from '@fontsource-utils/core/css';
-
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 import {
 	describePackage,
@@ -15,6 +14,7 @@ import {
 	PreparedArtifactSchema,
 	preparedArtifactUrl,
 } from '@fontsource-utils/formats/prepared-artifacts';
+
 import type { BuildInputs } from './inputs.ts';
 import { withLegacyImports } from './v5-imports.ts';
 
@@ -41,7 +41,9 @@ export function preparedOutput(
 	family: BuildInputs['families'][number],
 	kind: PreparedArtifact['kind'],
 	artifact: string,
-	result: Omit<FontBuildResult, 'css'> | PreparedArtifact,
+	result:
+		| (Omit<FontBuildResult, 'css'> & Pick<PreparedArtifact, 'outlinePreviews'>)
+		| PreparedArtifact,
 ) {
 	const { id } = family;
 	const reused = 'manifest' in result;
@@ -60,6 +62,7 @@ export function preparedOutput(
 		artifact,
 		profile: PROFILE,
 		metadata: family,
+		outlinePreviews: result.outlinePreviews,
 		manifest: packageOutput(family, output),
 		files: [
 			...(reused

@@ -6,9 +6,9 @@ export interface BuildVersionTag {
 	version: string;
 }
 
-// The SVG fallback is a web alternative, not a second desktop face.
+// Color fallbacks are web alternatives, not additional desktop faces.
 export const isDesktopSource = (filename: string) =>
-	filename.endsWith('.woff2') && !filename.endsWith('-svg.woff2');
+	filename.endsWith('.woff2') && !/-(svg|mono)\.woff2$/.test(filename);
 
 export interface BuildPackageRequest {
 	mode: 'static' | 'static-web' | 'variable';

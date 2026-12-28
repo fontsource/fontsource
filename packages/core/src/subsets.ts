@@ -7,9 +7,14 @@ import {
 	formatUnicodeRanges,
 } from '@glypht/bundler-utils';
 
-import { compressionLevels, exportColor, type Subset } from './color/export';
+import {
+	compressionLevels,
+	exportColor,
+	primarySettings,
+	type Subset,
+} from './color/export';
 import { inspectSubsetTables } from './color/inspect';
-import { planColor } from './color/policy';
+import { planColor, primarySource } from './color/policy';
 import type { FontContext } from './context';
 import {
 	type inspectSource,
@@ -81,11 +86,9 @@ export async function* exportSubsets(
 		plan.features,
 	);
 	const color = planColor(source, target, settings, selections);
-	const tech = color?.tech;
-	const expected = color?.expected;
 	const exportedFonts = await exportFonts(
 		compression,
-		[color?.settings ?? settings],
+		[primarySettings(settings, color?.primary)],
 		{ ...options, ...compressionLevels },
 	);
 	const subsets: Subset[] = [];
@@ -105,18 +108,22 @@ export async function* exportSubsets(
 			continue;
 		}
 		const tables = inspectSubsetTables(font.data);
-		if (expected && tables.tech !== expected) {
+		const expected = color?.expected;
+		if (
+			expected &&
+			!(expected === 'color-SVG' ? tables.svgOnly : tables.colrv1)
+		) {
 			throw new Error(`Invalid ${expected} output`);
 		}
 		subsets.push({ ...selection, exported, tables, settings });
 	}
-	if (source.color && (!expected || color?.fallback)) {
+	if (color?.alternative) {
 		await exportColor(
 			compression,
 			subsets,
 			source.font,
 			options.formats,
-			color?.fallback,
+			color.alternative,
 		);
 	}
 
@@ -137,9 +144,9 @@ export async function* exportSubsets(
 		const face = { font, subset, sliceIndex, unicodeRange };
 		yield {
 			...face,
-			tech: fallback ? tables.tech : tech,
+			...primarySource(color, tables, !!fallback),
 			data:
-				expected || fallback
+				color?.expected || fallback
 					? data
 					: await subsetFormats(compression, settings, requested, data, tables),
 		};

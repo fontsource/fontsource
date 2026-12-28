@@ -1,9 +1,4 @@
-import type {
-	FontFileFormat,
-	FontSource,
-	FontStyle,
-	VariableAxisKey,
-} from '../types';
+import type { FontFileFormat, FontStyle, VariableAxisKey } from '../types';
 import { formatStyle } from './style';
 
 /** Name a published asset by its requested variant, not its CSS descriptor. */
@@ -14,7 +9,7 @@ export const generateFontFilename = (
 	variantStyle: FontStyle,
 	sliceIndex: number,
 	format: FontFileFormat,
-	tech?: FontSource['tech'],
+	alternative?: 'svg' | 'mono',
 ): string => {
 	const variant =
 		typeof weightOrAxis === 'number'
@@ -22,6 +17,6 @@ export const generateFontFilename = (
 			: weightOrAxis.toLowerCase();
 	const sliceSuffix = sliceIndex > 0 ? `-${sliceIndex}` : '';
 
-	const colorSuffix = tech === 'color-SVG' ? '-svg' : '';
+	const colorSuffix = alternative ? `-${alternative}` : '';
 	return `${familyId}-${subset}-${variant}-${formatStyle(variantStyle)}${sliceSuffix}${colorSuffix}.${format}`;
 };

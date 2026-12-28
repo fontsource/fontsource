@@ -5300,6 +5300,13 @@
                       ],
                       "additionalProperties": false
                     },
+                    "outlinePreviews": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
                     "manifest": {
                       "type": "object",
                       "properties": {

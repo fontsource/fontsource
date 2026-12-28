@@ -4,43 +4,8 @@ import {
 	type Tables,
 	tableRange,
 } from '../inspection';
-import type { FontSource } from '../types';
-import { needsPalette, type SvgDocument, svgDocuments } from './svg';
-
-// A nonempty glyf table may contain only color layers. Inspect the base
-// glyphs themselves, in the same glyph ID space as the paint records.
-function outlineReader({ data, records }: Tables) {
-	const head = records.get('head');
-	const loca = records.get('loca');
-	const glyf = records.get('glyf');
-	if (!head || !loca || !glyf) {
-		return;
-	}
-	const long = data.getInt16(tableRange(head, 50, 2, 'head'));
-	if (long !== 0 && long !== 1) {
-		return;
-	}
-	const offset = (id: number) =>
-		long
-			? data.getUint32(tableRange(loca, id * 4, 4, 'loca'))
-			: data.getUint16(tableRange(loca, id * 2, 2, 'loca')) * 2;
-	return (id: number) => {
-		const start = offset(id);
-		const length = offset(id + 1) - start;
-		if (!length) {
-			return false;
-		}
-		const glyph = tableRange(glyf, start, length, 'glyf');
-		if (length < 10) {
-			throw new Error('Invalid glyph header');
-		}
-		return (
-			data.getInt16(glyph) !== 0 &&
-			data.getInt16(glyph + 2) < data.getInt16(glyph + 6) &&
-			data.getInt16(glyph + 4) < data.getInt16(glyph + 8)
-		);
-	};
-}
+import { type Outline, outlineReader } from '../inspection/glyf';
+import { type NativeSvg, needsPalette, svgDocuments } from './svg';
 
 // Some fonts give spaces a paint graph made entirely of empty outlines.
 // Only waive missing artwork when every branch is demonstrably empty.
@@ -48,7 +13,7 @@ function outlineReader({ data, records }: Tables) {
 function blankPaint(
 	data: DataView,
 	colr: SfntTable,
-	hasOutline: (id: number) => boolean,
+	outline: (id: number) => Outline,
 ) {
 	const at = (offset: number, length: number) =>
 		tableRange(colr, offset, length, 'COLR');
@@ -66,7 +31,7 @@ function blankPaint(
 			return distance !== 0 && blank(paint + distance, depth + 1);
 		};
 		if (format === 10) {
-			return !hasOutline(data.getUint16(at(paint + 4, 2))); // PaintGlyph
+			return outline(data.getUint16(at(paint + 4, 2))) === 'empty'; // PaintGlyph
 		}
 		if (format >= 12 && format <= 31) {
 			return child(1); // transforms
@@ -96,7 +61,7 @@ function blankPaint(
 	return blank;
 }
 
-function colorBases(tables: Tables, svg?: Uint8Array) {
+function paintCoverage(tables: Tables, svg?: Uint8Array) {
 	const { data, records } = tables;
 	const colr = records.get('COLR');
 	if (
@@ -126,11 +91,11 @@ function colorBases(tables: Tables, svg?: Uint8Array) {
 			'COLR',
 		);
 		if (legacyCount !== count) {
-			return { covered: false, canUseOutlines: false };
+			return { svg: false, outlines: false };
 		}
 		for (let i = 0; i < count; i++) {
 			if (data.getUint16(legacy + i * 6) !== data.getUint16(start + i * 6)) {
-				return { covered: false, canUseOutlines: false };
+				return { svg: false, outlines: false };
 			}
 		}
 	}
@@ -138,21 +103,25 @@ function colorBases(tables: Tables, svg?: Uint8Array) {
 	const blank = outline && blankPaint(data, colr, outline);
 	let hasOutline = false;
 	let missingOutline = false;
-	let covered = !!svg;
+	let svgCoversPaint = !!svg;
 	for (let i = 0; i < count; i++) {
 		const record = start + i * 6;
 		const id = data.getUint16(record);
 		if (id === 0) {
 			continue; // .notdef is not a text glyph
 		}
-		const ink = outline?.(id);
-		if (!ink && !svg?.[id] && blank?.(list + data.getUint32(record + 2))) {
+		const state = outline?.(id);
+		if (
+			state === 'empty' &&
+			!svg?.[id] &&
+			blank?.(list + data.getUint32(record + 2))
+		) {
 			continue;
 		}
 		if (!svg?.[id]) {
-			covered = false;
+			svgCoversPaint = false;
 		}
-		if (ink) {
+		if (state === 'ink') {
 			hasOutline = true;
 		} else {
 			missingOutline = true;
@@ -160,8 +129,8 @@ function colorBases(tables: Tables, svg?: Uint8Array) {
 	}
 	if (hasOutline || missingOutline) {
 		return {
-			covered,
-			canUseOutlines: hasOutline && !missingOutline,
+			svg: svgCoversPaint,
+			outlines: !missingOutline,
 		};
 	}
 }
@@ -170,38 +139,63 @@ function hasBitmap({ records }: Tables) {
 	return records.has('CBDT') || records.has('sbix') || records.has('EBDT');
 }
 
-/** Inspect an original, uncompressed SFNT before glyph IDs change during subsetting. */
-export function inspectColorSource(buffer: Uint8Array) {
+type ColorSource =
+	| { kind: 'svg' }
+	| { kind: 'colr'; svgCoverage: 'none' | 'partial' | 'unknown' }
+	| {
+			kind: 'colr';
+			svgCoverage: 'complete';
+			svg: NativeSvg;
+			outlinesCoverPaint: boolean;
+			hasTrueType: boolean;
+			usesPalette?: boolean;
+	  };
+
+/** Inspect the original glyph IDs once, before subsetting can renumber them. */
+export function inspectColorSource(
+	buffer: Uint8Array,
+): ColorSource | undefined {
 	const tables = readSfntTables(buffer);
 	const { records } = tables;
 	if (hasBitmap(tables)) {
 		return;
 	}
-	const colr = records.has('COLR');
 	const svg = records.get('SVG ');
+	if (!records.has('COLR')) {
+		return svg ? { kind: 'svg' } : undefined;
+	}
 	if (!svg) {
-		return colr ? { split: false } : undefined;
+		// Without SVG, only emitted subsets need a coverage check.
+		return { kind: 'colr', svgCoverage: 'none' };
 	}
-	if (!colr) {
-		return { svgOnly: true };
-	}
-	let documents: SvgDocument[];
+	let documents: NativeSvg['documents'];
 	try {
 		documents = svgDocuments(tables, svg);
 	} catch {
-		// Optional artwork can be unusable even when COLR and the outlines
-		// are valid. SVG that we actually emit is always checked below.
-		return { split: false };
+		// Optional artwork may be unusable even when COLR and outlines are valid.
+		return { kind: 'colr', svgCoverage: 'none' };
 	}
 	const covered = new Uint8Array(65536);
 	for (const { first, last } of documents) {
 		covered.fill(1, first, last + 1);
 	}
-	const bases = colorBases(tables, covered);
-	if (bases?.covered && !bases.canUseOutlines && records.has('glyf')) {
-		return { split: true, keepPalette: needsPalette(buffer, documents) };
+	const coverage = paintCoverage(tables, covered);
+	if (!coverage?.svg) {
+		return { kind: 'colr', svgCoverage: coverage ? 'partial' : 'unknown' };
 	}
-	return { split: false };
+	const hasTrueType = records.has('glyf');
+	return {
+		kind: 'colr',
+		svgCoverage: 'complete',
+		svg: { buffer, documents },
+		outlinesCoverPaint: coverage.outlines,
+		hasTrueType,
+		// SVG with outlines always carries the palette. Only scan otherwise.
+		usesPalette:
+			!coverage.outlines && hasTrueType
+				? needsPalette(buffer, documents)
+				: undefined,
+	};
 }
 
 export function inspectSubsetTables(buffer: Uint8Array) {
@@ -213,23 +207,19 @@ export function inspectSubsetTables(buffer: Uint8Array) {
 	const colr = records.get('COLR');
 	const palette = records.has('CPAL');
 	const svg = records.get('SVG ');
-	const bases =
-		!svg && colr && !hasBitmap(tables) ? colorBases(tables) : undefined;
-	let tech: FontSource['tech'];
+	const coverage =
+		!svg && colr && !hasBitmap(tables) ? paintCoverage(tables) : undefined;
 	if (svg) {
 		svgDocuments(tables, svg);
-		if (!colr) {
-			tech = 'color-SVG';
-		}
-	} else if (bases) {
-		tech = 'color-COLRv1';
 	}
 	return {
-		tech,
+		svgOnly: !!svg && !colr,
+		colrv1: !!coverage,
+		outlinesCoverPaint: coverage?.outlines,
 		hasColor: !!(
 			colr &&
 			palette &&
-			(bases || data.getUint16(tableRange(colr, 2, 2, 'COLR')))
+			(coverage || data.getUint16(tableRange(colr, 2, 2, 'COLR')))
 		),
 		// Both short and long loca offsets are all zero when no glyph has data.
 		emptyOutlines: records.has('glyf') && !!loca?.length && allZero(loca),

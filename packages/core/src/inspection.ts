@@ -28,6 +28,7 @@ export type FontInspection = {
 };
 
 export type SfntTable = {
+	record: number;
 	offset: number;
 	length: number;
 };
@@ -246,7 +247,11 @@ export const readSfntTables = (buffer: Uint8Array) => {
 		if (tableOffset + tableLength > buffer.byteLength) {
 			throw new Error(`Invalid SFNT table range for ${tag}`);
 		}
-		records.set(tag, { offset: tableOffset, length: tableLength });
+		records.set(tag, {
+			record: recordOffset,
+			offset: tableOffset,
+			length: tableLength,
+		});
 	}
 	return { data, records };
 };

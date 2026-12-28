@@ -140,6 +140,9 @@ describe('getRegistrySourcePreviewCSS', () => {
 			},
 			[
 				{
+					weight: 400,
+					style: 'normal',
+					unicodeRange: '',
 					sources: [
 						{ filename: 'emoji.woff2', format: 'woff2', tech: 'color-COLRv1' },
 						{ filename: 'emoji-svg.woff2', format: 'woff2', tech: 'color-SVG' },
@@ -154,6 +157,64 @@ describe('getRegistrySourcePreviewCSS', () => {
 		expect(getRegistrySourcePreviewCSS(source)).toContain(
 			'src: url(https://example.com/build/files/emoji.woff2) format(woff2) tech(color-COLRv1), url(https://example.com/build/files/emoji-svg.woff2) format(woff2) tech(color-SVG);',
 		);
+	});
+
+	it('uses all-axis outlines and ordinary subsets together when COLRv1 cannot paint', () => {
+		const colorFace = (axisKey: 'MORF' | 'full') => ({
+			axisKey,
+			style: 'normal' as const,
+			weight: '100 900',
+			unicodeRange: 'U+20, U+41',
+			sources: [
+				{
+					filename: `${axisKey}.woff2`,
+					format: 'woff2' as const,
+					tech: 'color-COLRv1' as const,
+				},
+				{ filename: `${axisKey}-mono.woff2`, format: 'woff2' as const },
+			],
+		});
+		const preview = withColorPreview(
+			{
+				...registry,
+				sources: [
+					{
+						...staticSource,
+						type: 'variable',
+						previewUrl: '/preview.woff2',
+						axes: ['MORF', 'SHLN'].map((tag) => ({
+							tag,
+							min: 0,
+							max: 100,
+							default: 0,
+						})),
+					},
+				],
+			},
+			[
+				colorFace('MORF'),
+				colorFace('full'),
+				{
+					axisKey: 'full',
+					style: 'normal',
+					weight: '100 900',
+					unicodeRange: 'U+20, U+42',
+					sources: [{ filename: 'plain.woff2', format: 'woff2' }],
+				},
+			],
+			'https://example.com/build/index.css',
+			[staticSource.sha256],
+		);
+		const [source] = preview.sources;
+		expect.assert(source);
+		expect(source.previewUrl).toBeUndefined();
+		const css = getRegistrySourcePreviewCSS(source);
+		expect(css).toContain('https://api.fontsource.org/preview.woff2');
+		expect(css).toContain('@supports not font-tech(color-COLRv1)');
+		expect(css).toContain('https://example.com/build/files/full-mono.woff2');
+		expect(css).toContain('unicode-range: U+20, U+41;');
+		expect(css).toContain('https://example.com/build/files/plain.woff2');
+		expect(css).not.toContain('MORF-mono');
 	});
 
 	it('preserves a variable source weight range', () => {
