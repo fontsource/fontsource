@@ -4215,6 +4215,11 @@
                           },
                           "minItems": 1,
                           "maxItems": 2
+                        },
+                        "defaultOpticalSize": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "description": "Optical size used instead of the source default when the package omits the opsz axis"
                         }
                       },
                       "required": [

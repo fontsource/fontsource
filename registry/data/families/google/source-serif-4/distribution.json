@@ -28,6 +28,7 @@
 			}
 		]
 	},
+	"defaultOpticalSize": 14,
 	"static": [
 		{
 			"style": "italic",

@@ -68,6 +68,7 @@ export function planCharacters(config: FontBuildConfig) {
 			? ('all' as const)
 			: selections.map(({ requested }) => requested),
 		features: config.featureSettings,
+		defaultOpticalSize: config.defaultOpticalSize,
 	};
 }
 
@@ -84,6 +85,7 @@ export async function* exportSubsets(
 		target,
 		includeCharacters,
 		plan.features,
+		plan.defaultOpticalSize,
 	);
 	const color = planColor(source, target, settings, selections);
 	const exportedFonts = await exportFonts(

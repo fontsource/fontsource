@@ -45,6 +45,7 @@ export interface GoogleFamily {
 	category: string;
 	dateAdded: string;
 	fonts: GoogleFont[];
+	opticalSizeOverride?: number;
 	subsets: string[];
 	stroke?: string;
 	classifications: string[];
@@ -68,6 +69,7 @@ interface GoogleFamilyProto {
 		filename: string;
 		copyright?: string;
 	}>;
+	registry_default_overrides?: Record<string, number>;
 	subsets: string[];
 	stroke?: string;
 	classifications: string[];
@@ -179,6 +181,7 @@ export const parseGoogleFamily = (source: string): GoogleFamily => {
 		category,
 		dateAdded: family.date_added,
 		fonts,
+		opticalSizeOverride: family.registry_default_overrides?.opsz,
 		subsets: family.subsets,
 		...(family.stroke ? { stroke: family.stroke } : {}),
 		classifications: family.classifications ?? [],

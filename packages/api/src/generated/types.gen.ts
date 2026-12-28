@@ -1594,6 +1594,10 @@ export type GetRegistryFamilyResponses = {
                 slicingSubset?: string;
             };
             omitExtra?: Array<'static' | 'variable'>;
+            /**
+             * Optical size used instead of the source default when the package omits the opsz axis
+             */
+            defaultOpticalSize?: number;
         };
     };
 };

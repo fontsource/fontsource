@@ -136,6 +136,28 @@ const inspectFamilySources = async (
 	return sources;
 };
 
+// Google serves the registry position (or the family override), not necessarily
+// the source font's design-space origin. Only persist a pin when it changes a face.
+function defaultOpticalSize(
+	sources: Family['sources'],
+	value: number | undefined,
+) {
+	let pin: number | undefined;
+	for (const { path, inspection } of sources) {
+		const axis = inspection.axes.find(({ tag }) => tag === 'opsz');
+		if (!axis) {
+			continue;
+		}
+		if (value === undefined || !(axis.min <= value && value <= axis.max)) {
+			throw new Error(`${path}: invalid Google opsz default ${value}`);
+		}
+		if (value !== axis.default) {
+			pin = value;
+		}
+	}
+	return pin;
+}
+
 interface SyncWarnings {
 	variants: string[];
 	subsets: string[];
@@ -151,6 +173,7 @@ const readFamily = async (
 	matchLanguages: ReturnType<typeof createLanguageMatcher>,
 	definitions: ReadonlySet<string>,
 	warnings: SyncWarnings,
+	registryOpticalSize: number | undefined,
 ): Promise<FamilyCandidate> => {
 	const { directory, family: google, files } = source;
 	const license = LICENSES[google.license];
@@ -219,6 +242,10 @@ const readFamily = async (
 	return {
 		id,
 		family,
+		defaultOpticalSize: defaultOpticalSize(
+			sources,
+			google.opticalSizeOverride ?? registryOpticalSize,
+		),
 		license: licensePath
 			? normalizeText(snapshot.read(licensePath).toString('utf8'))
 			: undefined,
@@ -240,6 +267,7 @@ export function readGoogle(
 	taxonomy: Taxonomy,
 	definitions: ReadonlySet<string>,
 ) {
+	const axes = readGoogleAxes(snapshot);
 	const families = readGoogleFamilies(snapshot);
 	const tagsByFamily = readGoogleTags(snapshot, taxonomy);
 	const languageCatalog = readGoogleLanguages(snapshot);
@@ -263,7 +291,7 @@ export function readGoogle(
 		matchLanguages,
 		unknownLanguages,
 		warnings,
-		axes: readGoogleAxes(snapshot),
+		axes,
 		families: entries.map<FamilyInput>(([id, family]) => ({
 			id,
 			inspect: (ctx: FontContext) =>
@@ -277,6 +305,7 @@ export function readGoogle(
 					matchLanguages,
 					definitions,
 					warnings,
+					axes.opsz?.default,
 				),
 		})),
 	};

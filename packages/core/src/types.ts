@@ -122,7 +122,7 @@ export type FontBuildTarget =
 			/** Export one color technology from a whole, static font. */
 			tech?: FontSource['tech'];
 	  }
-	// Axes describe the available bundle; omitted axes are pinned to source defaults.
+	// Axes describe the available bundle; omitted axes are pinned during compilation.
 	| {
 			type: 'variable';
 			source: Uint8Array;
@@ -134,6 +134,8 @@ export type FontBuildTarget =
 export interface FontBuildConfig extends FontIdentity {
 	targets: FontBuildTarget[];
 	characters: FontBuildCharacters;
+	/** Pin opsz to this position instead of the source default when not retained. */
+	defaultOpticalSize?: number;
 	/** Include source codepoints outside the bundled subsets as an extra face. */
 	includeRemainingCharacters?: boolean;
 	/** Override the subsetter's web defaults; true retains a feature, false removes it. */

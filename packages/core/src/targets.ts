@@ -79,6 +79,7 @@ export function targetSettings(
 	target: FontBuildTarget,
 	includeCharacters: CharacterSetSettings[] | 'all',
 	features: Record<string, boolean> = {},
+	defaultOpticalSize?: number,
 ): TargetSettings {
 	const sourceWeight = font.styleValues.weight;
 
@@ -102,11 +103,6 @@ export function targetSettings(
 				{ type: 'single', value: extractStyleValue(value) },
 			]),
 		);
-	const axes: Record<string, SubsetAxisSetting> = {};
-	// Glypht preserves unspecified axes. Pin defaults before retaining the requested bundle.
-	for (const axis of font.axes) {
-		axes[axis.tag] = { type: 'single', value: axis.defaultValue };
-	}
 	if (target.type === 'static' && sourceWeight.type === 'variable') {
 		styleValues.weight = { type: 'single', value: target.weight };
 	}
@@ -136,6 +132,24 @@ export function targetSettings(
 		target.type === 'variable'
 			? pickAxisConfig(target.axes, target.axisKey)
 			: undefined;
+	const axes: Record<string, SubsetAxisSetting> = {};
+	// Glypht preserves unspecified axes. Pin defaults before retaining the requested bundle.
+	for (const axis of font.axes) {
+		let value = axis.defaultValue;
+		if (
+			axis.tag === 'opsz' &&
+			!axisConfig?.opsz &&
+			defaultOpticalSize !== undefined
+		) {
+			value = defaultOpticalSize;
+			if (!(axis.min <= value && value <= axis.max)) {
+				throw new Error(
+					`Source does not support requested optical size ${value}`,
+				);
+			}
+		}
+		axes[axis.tag] = { type: 'single', value };
+	}
 	for (const [tag, range] of Object.entries(axisConfig ?? {})) {
 		if (!range) {
 			continue;

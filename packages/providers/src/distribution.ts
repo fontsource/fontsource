@@ -30,6 +30,7 @@ export const resolveDistributionSources = (
 	family: Pick<Family, 'sources'>,
 	context: string,
 ): {
+	defaultOpticalSize?: number;
 	omitExtra?: FamilyDistribution['omitExtra'];
 	static?: Array<
 		NonNullable<FamilyDistribution['static']>[number] & { source: string }
@@ -102,6 +103,7 @@ export const resolveDistributionSources = (
 	return {
 		static: staticVariants,
 		variable: variableVariants,
+		defaultOpticalSize: distribution.defaultOpticalSize,
 		...(distribution.omitExtra && { omitExtra: distribution.omitExtra }),
 	};
 };

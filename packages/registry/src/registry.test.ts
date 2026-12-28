@@ -1,7 +1,15 @@
 import { execFileSync } from 'node:child_process';
-import { cp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+	appendFile,
+	cp,
+	readdir,
+	readFile,
+	rm,
+	writeFile,
+} from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
+import { loadOpticalSizeFixture } from '@fontsource-utils/font-fixtures';
 import {
 	familyIconsSchema,
 	familySchema,
@@ -105,6 +113,40 @@ describe('registry ingestion', () => {
 		).rejects.toMatchObject({
 			message: `Failed to parse google/fonts@${revision}:${path}`,
 			cause: { message: expect.stringContaining('license') },
+		});
+	});
+
+	it('uses the Google optical size unless the family overrides it', async () => {
+		const { repository } = await createGoogleRepository();
+		const registry = await temporaryDirectory('google-optical-size');
+		await writeFixture(
+			repository,
+			'axisregistry/Lib/axisregistry/data/optical_size.textproto',
+			'tag: "opsz" display_name: "Optical Size" min_value: 1 default_value: 14 max_value: 1200 precision: -1 description: "Size"',
+		);
+		const font = loadOpticalSizeFixture();
+		await writeFixture(repository, 'ofl/recursive/Recursive.ttf', font);
+		await writeFixture(repository, 'ofl/stalesans/StaleSans-Regular.ttf', font);
+		const metadata = join(repository, 'ofl/stalesans/METADATA.pb');
+		await appendFile(
+			metadata,
+			'registry_default_overrides { key: "opsz" value: 16 }\n',
+		);
+
+		await generateGoogle(
+			openGitSnapshot(repository, commitAll(repository, 'add optical sizes')),
+			registry,
+			new Set(),
+			taxonomySchema.parse(await readJson(join(registryData, 'taxonomy.json'))),
+			new Set(['latin']),
+		);
+		const distribution = (id: string) =>
+			readJson(join(registry, 'families/google', id, 'distribution.json'));
+		expect(await distribution('recursive-sans')).toMatchObject({
+			defaultOpticalSize: 14,
+		});
+		expect(await distribution('stale-sans')).toMatchObject({
+			defaultOpticalSize: 16,
 		});
 	});
 

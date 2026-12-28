@@ -56,6 +56,8 @@ try {
 
 Reuse a context across builds, then destroy it. Variable targets specify their
 source, style, axis bundle, and axes; omitted axes are pinned to source defaults.
+Set `defaultOpticalSize` to override that pin for `opsz` in static or variable
+outputs. Bundles that retain `opsz` keep their requested range.
 Import `inspectFont`, `FontInspection` and `FontInspectionAxis` from
 `@fontsource-utils/core/inspection` instead of the package root.
 `inspectFont` now returns a `UnicodeSet` in `coverage` instead of `unicodeRanges`.

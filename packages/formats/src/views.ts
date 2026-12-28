@@ -195,7 +195,7 @@ const LocalizedContentSchema = z.strictObject({
 
 export const RegistryFamiliesSchema = z.array(FamilySummarySchema);
 
-export const RegistryFamilyDetailSchema = FamilySummarySchema.extend({
+export const PreparedFamilySchema = FamilySummarySchema.extend({
 	languages: z
 		.array(LanguageIdSchema)
 		.describe('Semantic language IDs, distinct from package subsets'),
@@ -257,6 +257,20 @@ export const RegistryFamilyDetailSchema = FamilySummarySchema.extend({
 			});
 		}
 	}
+});
+
+// Released CLIs validate prepared metadata strictly. Keep new build inputs
+// in the registry family view, not the v1 download manifest.
+export const RegistryFamilyDetailSchema = PreparedFamilySchema.safeExtend({
+	distribution: RegistryDistributionSchema.safeExtend({
+		defaultOpticalSize: z
+			.number()
+			.positive()
+			.optional()
+			.describe(
+				'Optical size used instead of the source default when the package omits the opsz axis',
+			),
+	}),
 });
 
 export type RegistryFamilyDetail = z.infer<typeof RegistryFamilyDetailSchema>;

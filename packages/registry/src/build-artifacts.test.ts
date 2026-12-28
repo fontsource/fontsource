@@ -2,10 +2,11 @@ import { hash } from 'node:crypto';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { withFontContext } from '@fontsource-utils/core';
+import { decodeDesktopFont, withFontContext } from '@fontsource-utils/core';
 import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
 import {
 	loadFontFixture,
+	loadOpticalSizeFixture,
 	loadStaticFontFixture,
 } from '@fontsource-utils/font-fixtures';
 import {
@@ -18,6 +19,7 @@ import { beforeAll, expect, it } from 'vitest';
 
 import * as identity from './artifacts/identity.ts';
 import { automaticSubsets, compileFamily, planFamily } from './build/family.ts';
+import { preparedOutput } from './build/prepared-output.ts';
 import { buildArtifacts, buildStats } from './build-artifacts.ts';
 import { abelFixture } from './fixtures/abel.ts';
 import {
@@ -555,6 +557,56 @@ it('stops a shard after five distinct family failures', async () => {
 	expect(stats.failed).toBe(5);
 	await expect(readFile(options.stage)).rejects.toMatchObject({
 		code: 'ENOENT',
+	});
+});
+
+it('pins optical size in static and weight-only files but preserves an explicit opsz bundle', async () => {
+	const { snapshot, source, sha256 } = recursiveFixture(
+		loadOpticalSizeFixture(),
+	);
+	const [input] = snapshot.families;
+	input.sources[0].axes.push({ tag: 'opsz', min: 8, default: 8, max: 20 });
+	input.distribution.variable.push({
+		axisKey: 'opsz',
+		style: 'normal',
+		source: sha256,
+	});
+	const family = RegistryFamilyDetailSchema.parse({
+		...input,
+		distribution: { ...input.distribution, defaultOpticalSize: 14 },
+	});
+	const sources = new Map([[sha256, source]]);
+	const subsets = { latin: { id: 'latin', unicodeRange: 'U+0072' } };
+	await withFontContext(async (context) => {
+		const compile = (kind: 'static' | 'variable') =>
+			compileFamily(context, planFamily(family, subsets, kind), sources);
+		const advance = async (content: Uint8Array) => {
+			const { bytes } = await decodeDesktopFont(context, content);
+			const font = Buffer.from(bytes);
+			const hmtx = font.readUInt32BE(font.indexOf('hmtx') + 8);
+			// The only character, r, follows .notdef.
+			return font.readUInt16BE(hmtx + 4);
+		};
+		const fixed = await compile('static');
+		const variable = await compile('variable');
+		const { manifest } = preparedOutput(
+			family,
+			'static',
+			'a'.repeat(64),
+			fixed,
+		);
+		expect(manifest.metadata.distribution).not.toHaveProperty(
+			'defaultOpticalSize',
+		);
+		expect(await advance(fixed.fonts[0].content)).toBe(525);
+		expect(await advance(variable.fonts[0].content)).toBe(525);
+		expect(await advance(variable.fonts[1].content)).toBe(450);
+		expect(variable.faces[1].axes).toContainEqual({
+			tag: 'opsz',
+			min: 8,
+			default: 8,
+			max: 20,
+		});
 	});
 });
 

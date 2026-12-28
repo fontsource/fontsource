@@ -211,6 +211,7 @@ export function planFamily(
 		family: family.family,
 		targets,
 		characters,
+		defaultOpticalSize: distribution.defaultOpticalSize,
 		includeRemainingCharacters: includeRemainingCharacters(family, kind),
 		formats: ['woff2'] satisfies WebFontFormat[],
 		// Retain CSS numeral alternates without enabling them in stylesheets.

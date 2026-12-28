@@ -276,6 +276,7 @@ export const familyDistributionSchema = z
 		static: z.array(staticVariantSchema).min(1).optional(),
 		variable: z.array(variableDistributionSchema).min(1).optional(),
 		characters: z.union([z.literal('all'), subsetDistributionSchema]),
+		defaultOpticalSize: z.number().positive().optional(),
 		omitExtra: OmitExtraSchema.optional(),
 	})
 	.refine((value) => value.static || value.variable, {
