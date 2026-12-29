@@ -1,0 +1,1 @@
+Fizzy Bubbles Code fits the hand-drawn letters of Fuzzy Bubbles into fixed-width cells. A slash cuts through the zero, a tail sets the lowercase l apart from the numeral 1, and box-drawing lines stay upright even in italics.

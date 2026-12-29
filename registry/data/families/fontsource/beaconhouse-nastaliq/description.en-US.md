@@ -1,0 +1,1 @@
+Commissioned by Beaconhouse Group for Urdu, Beaconhouse Nastaliq draws on the flowing forms of Noori Nastaliq. It builds words from individual letters rather than relying on a large collection of precomposed ligatures.
