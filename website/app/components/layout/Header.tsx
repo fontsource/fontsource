@@ -12,7 +12,7 @@ import {
 } from '@mantine/core';
 import { useDisclosure, useHotkeys } from '@mantine/hooks';
 import { IconStack2 } from '@tabler/icons-react';
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 
 import { LogoText } from '@/components/logo/LogoText';
@@ -20,16 +20,17 @@ import { IconLink } from '@/design-system/controls/IconAction';
 import { useCurrentProjectStore } from '@/features/projects/CurrentProjectProvider';
 import classes from './Header.module.css';
 import { HeaderSearch } from './HeaderSearch';
-import { communityLinks, IconBar } from './IconBar';
+import { githubLink, IconBar, supportLink } from './IconBar';
 import { ThemeButton } from './ThemeButton';
 
 interface HeaderNavLinkProps {
 	label: string;
+	icon?: ReactNode;
 	to: string;
 	toggle?: () => void;
 }
 
-const HeaderNavLink = ({ label, to, toggle }: HeaderNavLinkProps) => {
+const HeaderNavLink = ({ label, icon, to, toggle }: HeaderNavLinkProps) => {
 	return (
 		<NavLink
 			to={to}
@@ -37,6 +38,7 @@ const HeaderNavLink = ({ label, to, toggle }: HeaderNavLinkProps) => {
 			className={classes.link}
 			onClick={toggle}
 		>
+			{icon}
 			{label}
 		</NavLink>
 	);
@@ -89,29 +91,24 @@ const MobileHeader = ({
 				<HeaderNavLink label="Tools" to="/tools" toggle={toggle} />
 				<HeaderNavLink label="Privacy Policy" to="/privacy" toggle={toggle} />
 				<Divider mx={12} />
-				<NavLink
+				<HeaderNavLink
 					to="/selected-fonts"
-					prefetch="intent"
-					className={classes.link}
-					onClick={toggle}
-				>
-					<IconStack2 aria-hidden size={20} stroke={1.8} />
-					{selectedLabel}
-				</NavLink>
+					label={selectedLabel}
+					icon={<IconStack2 aria-hidden size={20} stroke={1.8} />}
+					toggle={toggle}
+				/>
 				<ThemeButton mobileClassName={classes.link} />
-				{communityLinks.map(({ label, href, icon }) => (
-					<UnstyledButton
-						key={href}
-						component="a"
-						className={classes.link}
-						href={href}
-						target="_blank"
-						rel="noreferrer"
-					>
-						{icon}
-						{label}
-					</UnstyledButton>
-				))}
+				<UnstyledButton
+					component="a"
+					className={classes.link}
+					href={githubLink.href}
+					target="_blank"
+					rel="noreferrer"
+				>
+					{githubLink.icon}
+					{githubLink.label}
+				</UnstyledButton>
+				<HeaderNavLink {...supportLink} toggle={toggle} />
 			</Stack>
 		</ScrollArea.Autosize>
 	);
