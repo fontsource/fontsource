@@ -45,8 +45,9 @@
 .intro {
 	display: grid;
 	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	grid-template-rows: auto auto auto;
 	align-items: center;
-	gap: clamp(2rem, 7vw, 6rem);
+	column-gap: clamp(2rem, 7vw, 6rem);
 	padding-block: 64px;
 
 	& h1 {
@@ -66,12 +67,26 @@
 	}
 
 	@media (--lt-md) {
-		gap: 24px;
+		column-gap: 24px;
 	}
 
 	@media (--lt-sm) {
-		grid-template-columns: minmax(0, 1fr);
-		padding-block: 40px;
+		grid-template-columns: minmax(0, 1fr) min(31%, 8rem);
+		column-gap: 12px;
+		padding-block: 28px 32px;
+
+		& h1 {
+			font-size: clamp(2rem, 10vw, 2.75rem);
+			line-height: 1.04;
+		}
+
+		& .lead {
+			grid-column: 1 / -1;
+			margin-top: 16px;
+			font-size: 1rem;
+			line-height: 1.5;
+			text-wrap: balance;
+		}
 	}
 }
 
@@ -88,6 +103,17 @@
 		}
 	}
 
+	@media (--lt-sm) {
+		grid-column: 1 / -1;
+		margin-top: 20px;
+	}
+
+	@media (--lt-xs) {
+		&[data-interactive] .row button {
+			display: none;
+		}
+	}
+
 	& .hint {
 		margin-top: 12px;
 		color: var(--fs-muted);
@@ -100,6 +126,17 @@
 	}
 }
 
+.challenge {
+	line-height: 0;
+
+	/* Turnstile’s horizontal layout needs at least 300px. */
+	margin-inline: clamp(-14px, 50% - 150px, 0px);
+
+	&:not(:empty) {
+		margin-top: 12px;
+	}
+}
+
 .row {
 	display: flex;
 	align-items: end;
@@ -108,6 +145,11 @@
 	& button {
 		min-height: var(--fs-target-size);
 		font-weight: 600;
+
+		&:disabled:not([data-loading]) {
+			color: var(--fs-ink-soft);
+			background-color: var(--fs-line);
+		}
 	}
 
 	@media (--lt-xs) {
@@ -146,6 +188,8 @@
 	background: none;
 	color: var(--fs-action);
 	cursor: pointer;
+	grid-column: 2;
+	grid-row: 1 / -1;
 	justify-self: center;
 	width: min(100%, 360px);
 
@@ -154,7 +198,7 @@
 	}
 
 	@media (--lt-sm) {
-		width: min(100%, 248px);
+		grid-row: 1;
 	}
 }
 
@@ -252,14 +296,37 @@
 	}
 
 	@media (--lt-sm) {
-		padding-top: 32px;
+		padding-top: 24px;
+
+		& header {
+			gap: 8px 16px;
+		}
+
+		& .search {
+			width: 100%;
+		}
 
 		& nav {
 			margin-left: 0;
 		}
 
-		& .search {
-			width: 100%;
+		/* Only move years above search if keyboard focus can follow. */
+		@supports (reading-flow: flex-visual) {
+			& header {
+				reading-flow: flex-visual;
+			}
+
+			& nav {
+				margin-left: auto;
+			}
+
+			& nav a {
+				justify-content: end;
+			}
+
+			& .search {
+				order: 1;
+			}
 		}
 
 		& li a {

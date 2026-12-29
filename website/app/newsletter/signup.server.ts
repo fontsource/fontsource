@@ -1,3 +1,4 @@
+import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
 import { cacheHeaders, PUBLIC_ORIGIN } from '@/utils/cache';
@@ -35,12 +36,21 @@ function reply(status: number) {
 	return new Response(null, { status, headers: cacheHeaders.noStore });
 }
 
+function unavailable(stage: string, status?: number) {
+	logger.warn('Newsletter signup unavailable', {
+		operation: 'newsletter.signup',
+		stage,
+		status,
+	});
+	return reply(503);
+}
+
 export async function requestSubscription(request: Request, env: SignupEnv) {
 	if (request.method !== 'POST') {
 		return reply(405);
 	}
 	if (!env.NEWSLETTER_LIMIT || !signupSiteKey(env)) {
-		return reply(503);
+		return unavailable('configuration');
 	}
 	const ip = request.headers.get('CF-Connecting-IP');
 	if (!ip || request.headers.get('Origin') !== PUBLIC_ORIGIN) {
@@ -49,25 +59,36 @@ export async function requestSubscription(request: Request, env: SignupEnv) {
 	if (request.headers.get('Content-Type') !== 'application/json') {
 		return reply(415);
 	}
-	if (
-		Number(request.headers.get('Content-Length') ?? Number.POSITIVE_INFINITY) >
-		4096
-	) {
-		return reply(413);
+	// A streamed request can omit Content-Length. Bound the bytes we actually read.
+	let payload: unknown;
+	try {
+		const body = new Uint8Array(4096);
+		let size = 0;
+		for await (const chunk of request.body ?? []) {
+			if (size + chunk.byteLength > body.length) {
+				return reply(413);
+			}
+			body.set(chunk, size);
+			size += chunk.byteLength;
+		}
+		payload = JSON.parse(new TextDecoder().decode(body.subarray(0, size)));
+	} catch {
+		return reply(400);
 	}
-
-	const input = signup.safeParse(await request.json().catch(() => null));
+	const input = signup.safeParse(payload);
 	if (!input.success) {
 		return reply(400);
 	}
 	const { email, token } = input.data;
 
+	let stage = 'rate-limit';
 	try {
 		const limit = await env.NEWSLETTER_LIMIT.limit({ key: ip });
 		if (!limit.success) {
 			return reply(429);
 		}
 
+		stage = 'turnstile';
 		const verification = await fetch(
 			'https://challenges.cloudflare.com/turnstile/v0/siteverify',
 			{
@@ -83,13 +104,17 @@ export async function requestSubscription(request: Request, env: SignupEnv) {
 			},
 		);
 		if (!verification.ok) {
-			return reply(503);
+			return unavailable(stage, verification.status);
 		}
 		const challenge = await verification.json<{
 			success: boolean;
 			hostname: string;
 			action: string;
+			'error-codes'?: string[];
 		}>();
+		if (challenge['error-codes']?.includes('internal-error')) {
+			return unavailable(stage, verification.status);
+		}
 		if (
 			challenge.success !== true ||
 			challenge.hostname !== new URL(PUBLIC_ORIGIN).hostname ||
@@ -99,6 +124,7 @@ export async function requestSubscription(request: Request, env: SignupEnv) {
 		}
 
 		// Omit subscribed: new contacts start unsubscribed; existing consent is preserved.
+		stage = 'plunk';
 		const response = await fetch('https://next-api.useplunk.com/v1/send', {
 			method: 'POST',
 			redirect: 'error',
@@ -115,10 +141,10 @@ export async function requestSubscription(request: Request, env: SignupEnv) {
 			signal: AbortSignal.timeout(10000),
 		});
 		if (!response.ok || !accepted.safeParse(await response.json()).success) {
-			return reply(503);
+			return unavailable(stage, response.status);
 		}
 		return reply(202);
 	} catch {
-		return reply(503);
+		return unavailable(stage);
 	}
 }

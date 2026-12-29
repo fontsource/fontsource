@@ -5,7 +5,7 @@ import { Link, useLocation } from 'react-router';
 
 import { SearchField } from '@/design-system/controls/SearchField';
 import type { NewsletterIssue } from '@/newsletter/issues';
-import type { SignupResult } from '@/newsletter/signup';
+import type { SignupProgress, SignupResult } from '@/newsletter/signup';
 import { formatCodepoint } from '@/utils/font-labels';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './NewsletterPage.module.css';
@@ -129,24 +129,31 @@ function LetterStamp() {
 }
 
 const feedback = {
+	checking: 'Verifying your request…',
+	interactive: 'Complete the check below to subscribe.',
+	sending: 'Requesting your confirmation email…',
 	invalid: 'Use an address like you@example.com.',
 	requested:
 		'Check your inbox for a confirmation link. If you’ve already confirmed, you’re all set.',
-	verification:
-		'We couldn’t verify your request. Check your connection and try again.',
+	verification: 'Verification failed. Try subscribing again.',
 	limited: 'Too many attempts. Wait a minute and try again.',
-	failed: 'We couldn’t process your request. Please try again later.',
+	failed:
+		'We couldn’t request a confirmation email. Please try again in a few minutes.',
 };
 
 type Subscribe = (
 	email: string,
 	container: HTMLElement,
 	signal: AbortSignal,
+	progress: (state: SignupProgress) => void,
 ) => Promise<SignupResult>;
 
 function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
-	const [state, setState] = useState<'idle' | 'pending' | SignupResult>('idle');
-	const pending = state === 'pending';
+	const [state, setState] = useState<'idle' | SignupProgress | SignupResult>(
+		'idle',
+	);
+	const pending =
+		state === 'checking' || state === 'interactive' || state === 'sending';
 	const requested = state === 'requested';
 	const input = useRef<HTMLInputElement>(null);
 	const challenge = useRef<HTMLDivElement>(null);
@@ -158,6 +165,7 @@ function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
 	return (
 		<form
 			className={classes.signup}
+			data-interactive={state === 'interactive' || undefined}
 			method="post"
 			onSubmit={async (event) => {
 				event.preventDefault();
@@ -169,7 +177,7 @@ function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
 				if (pending || !input.current || !challenge.current) {
 					return;
 				}
-				setState('pending');
+				setState('checking');
 				const controller = new AbortController();
 				attempt.current = controller;
 				const timeout = window.setTimeout(() => controller.abort(), 120000);
@@ -179,6 +187,7 @@ function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
 							input.current.value,
 							challenge.current,
 							controller.signal,
+							setState,
 						),
 					);
 				} catch {
@@ -214,24 +223,23 @@ function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
 				<Button
 					type="submit"
 					size="md"
-					loading={pending}
+					loading={pending && state !== 'interactive'}
+					disabled={pending}
 					rightSection={!requested && <IconArrowRight aria-hidden size={18} />}
 				>
 					{requested ? 'Change email' : 'Subscribe'}
 				</Button>
 			</div>
-			<div ref={challenge} />
 			<p id={hint} className={classes.hint} role="status">
 				{state === 'idle' ? (
 					<Link to="/privacy#newsletter">How we use your email address</Link>
-				) : pending ? (
-					'Verifying your request…'
-				) : requested ? (
-					feedback.requested
+				) : pending || requested ? (
+					feedback[state]
 				) : (
 					<span>{feedback[state]}</span>
 				)}
 			</p>
+			<div className={classes.challenge} ref={challenge} />
 		</form>
 	);
 }
@@ -336,16 +344,14 @@ export function NewsletterPage({
 	return (
 		<div className={classes.page}>
 			<header className={classes.intro}>
-				<div>
-					<h1>Fontsource Digest</h1>
-					<p className={classes.lead}>
-						A typography newsletter for designers and developers. Every other
-						Thursday, we round up open-source fonts, tools worth trying, and our
-						favorite reads on type design, typesetting, and the web.
-					</p>
-					<SignupForm onSubscribe={onSubscribe} />
-				</div>
+				<h1>Fontsource Digest</h1>
 				<LetterStamp />
+				<p className={classes.lead}>
+					A typography newsletter for designers and developers. Every other
+					Thursday, we round up open-source fonts, tools worth trying, and our
+					favorite reads on type design, typesetting, and the web.
+				</p>
+				<SignupForm onSubscribe={onSubscribe} />
 			</header>
 
 			{issues.length > 0 && <IssueArchive issues={issues} />}
