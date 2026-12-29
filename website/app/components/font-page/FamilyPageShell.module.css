@@ -58,11 +58,10 @@
 	margin-top: 7px;
 	font-size: 12px;
 	color: light-dark(#52617a, #aeb9cc);
+}
 
-	span:not(:last-child)::after {
-		content: "·";
-		margin-left: 12px;
-	}
+.separator {
+	margin-left: 12px;
 }
 
 .actions {

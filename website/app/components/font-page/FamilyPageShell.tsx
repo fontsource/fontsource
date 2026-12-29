@@ -53,6 +53,12 @@ const tabs: Array<{ label: string; value: FamilyTab; suffix: string }> = [
 	{ label: 'Get font', value: 'use', suffix: '/use' },
 ];
 
+const metadataSeparator = (
+	<span className={classes.separator} aria-hidden>
+		&middot;
+	</span>
+);
+
 export const FamilyIdentity = ({
 	metadata,
 	registry,
@@ -126,8 +132,14 @@ export const FamilyIdentity = ({
 				)}
 			</div>
 			<div className={classes.compactMetadata}>
-				<span>{classification}</span>
-				<span>{metadata.variable ? 'Variable' : 'Static'}</span>
+				<span>
+					{classification}
+					{metadataSeparator}
+				</span>
+				<span>
+					{metadata.variable ? 'Variable' : 'Static'}
+					{metadataSeparator}
+				</span>
 				<span>{getFamilyWeightLabel(metadata, source?.weight)}</span>
 			</div>
 		</div>
