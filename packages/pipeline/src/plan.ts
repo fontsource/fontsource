@@ -22,6 +22,7 @@ const snapshotInputs = [
 	'pnpm-workspace.yaml',
 	'registry/data',
 	'packages/core',
+	'packages/distribution',
 	'packages/formats',
 	'packages/providers',
 	'packages/registry-client',
