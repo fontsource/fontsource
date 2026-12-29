@@ -1,10 +1,10 @@
 import type {
 	FontCatalog,
-	SourceFontMetadata,
+	PublishedFamily,
 	VariableAxes,
 } from '@fontsource-utils/formats/catalog';
 
-export const staticMetadata: SourceFontMetadata = {
+export const staticMetadata: PublishedFamily = {
 	id: 'abel',
 	family: 'Abel',
 	subsets: ['latin'],
@@ -14,6 +14,8 @@ export const staticMetadata: SourceFontMetadata = {
 	variable: false,
 	lastModified: '2024-01-01',
 	version: 'v1',
+	npmVersion: '6.0.0',
+	packages: { static: '6.0.0' },
 	category: 'sans-serif',
 	license: {
 		type: 'OFL-1.1',
@@ -30,15 +32,16 @@ export const staticMetadata: SourceFontMetadata = {
 export const variableAxes: VariableAxes = {
 	MONO: { default: '0', min: '0', max: '1', step: '1' },
 };
-export const variableMetadata: SourceFontMetadata = {
+export const variableMetadata: PublishedFamily = {
 	...structuredClone(staticMetadata),
 	id: 'recursive',
 	family: 'Recursive',
+	packages: { static: '6.0.0', variable: '6.0.0' },
 	variable: variableAxes,
 	lastModified: '2024-01-02',
 };
 
-export const slantedMetadata: SourceFontMetadata = {
+export const slantedMetadata = {
 	...structuredClone(staticMetadata),
 	id: 'slanted',
 	family: 'Slanted',
@@ -48,9 +51,29 @@ export const slantedMetadata: SourceFontMetadata = {
 		wght: { default: '400', min: '300', max: '900', step: '1' },
 	},
 	lastModified: '2024-01-04',
-};
+} satisfies PublishedFamily;
 
 export const testCatalog: FontCatalog = {
+	abel: staticMetadata,
+	recursive: variableMetadata,
+	'new-math': {
+		...staticMetadata,
+		id: 'new-math',
+		family: 'New Math',
+		subsets: ['full'],
+		defSubset: 'full',
+		unicodeRange: { full: '' },
+	},
+	'variable-only': {
+		...variableMetadata,
+		id: 'variable-only',
+		family: 'Variable Only',
+		npmVersion: '6.0.1',
+		packages: { variable: '6.0.1' },
+	},
+};
+
+export const historicalCatalog = {
 	abel: staticMetadata,
 	recursive: variableMetadata,
 	familypack: {
@@ -75,22 +98,5 @@ export const testAxisRegistry = {
 		max: 1,
 		default: 0,
 		precision: 1,
-	},
-};
-
-export const testVersions = {
-	abel: {
-		latest: '5.0.0',
-		static: ['5.0.0'],
-	},
-	recursive: {
-		latest: '5.0.0',
-		static: ['5.0.0'],
-		latestVariable: '5.0.0',
-		variable: ['5.0.0'],
-	},
-	familypack: {
-		latest: '5.0.0',
-		static: ['5.0.0'],
 	},
 };

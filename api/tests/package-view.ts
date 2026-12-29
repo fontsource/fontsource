@@ -5,7 +5,10 @@ import {
 	packageViewKey,
 	preparedArtifactPrefix,
 } from '@fontsource-utils/formats/prepared-artifacts';
-import { packageMetadata } from '@fontsource-utils/registry/testing/publication';
+import {
+	packageManifest,
+	packageMetadata,
+} from '@fontsource-utils/registry/testing/publication';
 
 import { UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { testEnv } from './helpers.ts';
@@ -55,4 +58,30 @@ export async function seedView(
 			fontsource,
 		}),
 	};
+}
+
+export function latinManifest(id: string, family: string, variable = false) {
+	return {
+		...packageManifest,
+		family,
+		faces: [
+			{
+				...packageManifest.faces[0],
+				subset: 'latin',
+				unicodeRange: 'U+0000-00FF',
+				isVariable: variable,
+				weight: variable ? '300 900' : 400,
+				sources: [
+					{
+						filename: `${id}-latin-${variable ? 'full' : '400'}-normal.woff2`,
+						format: 'woff2' as const,
+					},
+				],
+			},
+		],
+	};
+}
+
+export function seedLatinView(id: string, family: string, variable = false) {
+	return seedView(id, '6.0.0', variable, latinManifest(id, family, variable));
 }

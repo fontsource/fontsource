@@ -2,7 +2,7 @@ import type { Context } from 'hono';
 
 import type { AppEnv } from '../../../env.ts';
 import { notFound } from '../../../utils/errors.ts';
-import { getVersions } from '../store.ts';
+import { getVersions } from './inventory.ts';
 
 /**
  * Returns `/versions/:id`.

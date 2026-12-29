@@ -67,14 +67,14 @@ exports[`serves promoted versions and exact outputs independently of catalog mem
   "packages": {
     "body": {
       "abel": {
-        "static": "5.0.0",
+        "static": "6.0.0",
       },
       "new-math": {
         "static": "6.0.0",
       },
       "recursive": {
-        "static": "5.0.0",
-        "variable": "5.0.0",
+        "static": "6.0.0",
+        "variable": "6.0.0",
       },
       "variable-only": {
         "variable": "6.0.1",

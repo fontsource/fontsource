@@ -4,8 +4,8 @@ import { PreparedArtifactSchema } from '@fontsource-utils/formats/prepared-artif
 import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
 
 export const publishedPackages = {
-	abel: { static: '5.0.0' },
-	recursive: { static: '5.0.0', variable: '5.0.0' },
+	abel: { static: '6.0.0' },
+	recursive: { static: '6.0.0', variable: '6.0.0' },
 	'new-math': { static: '6.0.0' },
 	'variable-only': { variable: '6.0.1' },
 };

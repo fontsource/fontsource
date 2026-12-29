@@ -13,7 +13,7 @@ import {
 	staticWoff2Bytes,
 	variableWoff2Bytes,
 } from './fixtures/fonts.ts';
-import { slantedMetadata, testCatalog } from './fixtures/metadata.ts';
+import { historicalCatalog, slantedMetadata } from './fixtures/metadata.ts';
 import {
 	builder,
 	dispatch,
@@ -25,16 +25,57 @@ import {
 	textSnapshot,
 } from './helpers.ts';
 import { forbidUpstream, mockUpstreamResponses } from './network.ts';
-import { seedView } from './package-view.ts';
+import { seedLatinView, seedView } from './package-view.ts';
 
 describe('cdn routes', () => {
 	beforeEach(setupWorkerTest);
 
+	it.each([404, 503])(
+		'serves legacy CSS from the exact package tree when the flat list returns %i',
+		async (status) => {
+			const url = `${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0`;
+			mockUpstreamResponses({
+				[`${url}?structure=flat`]: new Response(null, { status }),
+				[url]: Response.json({
+					name: '@fontsource/abel',
+					version: '5.0.0',
+					files: [
+						{
+							type: 'directory',
+							name: 'files',
+							files: ['woff', 'woff2'].map((format) => ({
+								type: 'file',
+								name: `abel-latin-400-normal.${format}`,
+							})),
+						},
+					],
+				}),
+			});
+			for (const [filename, expected] of [
+				['index.css', 200],
+				['missing.css', 404],
+			] as const) {
+				const css = await dispatch(`/css/abel@5.0.0/${filename}`);
+				expect(css.status).toBe(expected);
+				await css.text();
+			}
+		},
+	);
+
+	it('does not cache a missing historical catalog as an unknown family', async () => {
+		await testEnv.METADATA.delete(KV_KEYS.catalog);
+		const response = await dispatch('/css/abel@5.0.0/index.css');
+		expect(response.status).toBe(502);
+		expect(response.headers.get('Cache-Control')).toBe('no-store');
+		await response.text();
+	});
+
 	it('pins candidates explicitly without advancing floating selectors or the download pair', async () => {
-		const rc = '6.0.0-rc.0';
+		const rc = '7.0.0-rc.0';
 		const manifest = structuredClone(packageManifest);
 		manifest.faces[0].sources[0].filename = 'abel-full-400-normal.woff2';
 		mockUpstreamResponses({
+			...(await seedLatinView('abel', 'Abel')),
 			...(await seedView('abel', rc, false, manifest)),
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel`]: Response.json({
 				versions: [{ version: '6.0.0' }, { version: rc }, { version: '5.0.0' }],
@@ -52,7 +93,7 @@ describe('cdn routes', () => {
 		expect(
 			await (await dispatch(`/fonts/abel@${rc}/full-400-normal.woff2`)).bytes(),
 		).toEqual(new TextEncoder().encode('candidate'));
-		for (const selector of ['6', '6.0']) {
+		for (const selector of ['7', '7.0']) {
 			expect(
 				(await textSnapshot(`/css/abel@${selector}/index.css`)).status,
 			).toBe(404);
@@ -228,24 +269,28 @@ describe('cdn routes', () => {
 		[
 			'static',
 			'recursive@latest/latin-400-normal.woff2',
-			'recursive@5.0.0/latin-400-normal.woff2',
+			'recursive@6.0.0/latin-400-normal.woff2',
 			'@fontsource-variable/recursive',
 			staticWoff2Bytes,
 		],
 		[
 			'variable',
 			'recursive:vf@latest/latin-full-normal.woff2',
-			'recursive@5.0.0/variable/latin-full-normal.woff2',
+			'recursive@6.0.0/variable/latin-full-normal.woff2',
 			'@fontsource/recursive',
 			variableWoff2Bytes,
 		],
 	] as const)(
 		'resolves floating %s assets without querying the other package',
-		async (_kind, path, key, unusedPackage, bytes) => {
-			forbidUpstream(`${UPSTREAM_URLS.jsdelivrPackage}/${unusedPackage}`);
+		async (kind, path, key, unusedPackage, bytes) => {
+			mockUpstreamResponses(
+				await seedLatinView('recursive', 'Recursive', kind === 'variable'),
+			);
+			forbidUpstream(`${UPSTREAM_URLS.npmRegistry}/${unusedPackage}/6.0.0`);
 			await testEnv.FONTS.put(key, bytes);
 			const result = await dispatch(`/fonts/${path}`);
 			expect(result.status).toBe(200);
+			expect(result.headers.get('Content-Type')).toBe('font/woff2');
 			expect(await result.bytes()).toEqual(bytes);
 		},
 	);
@@ -287,6 +332,7 @@ describe('cdn routes', () => {
 
 	describe('public asset outputs', () => {
 		it('generates correct CSS output', async () => {
+			mockUpstreamResponses(await seedLatinView('abel', 'Abel'));
 			expect(
 				await textSnapshot('/css/abel@latest/index.css'),
 			).toMatchSnapshot();
@@ -297,7 +343,7 @@ describe('cdn routes', () => {
 				KV_KEYS.catalog,
 				JSON.stringify({
 					abel: {
-						...testCatalog.abel,
+						...historicalCatalog.abel,
 						weights: [100, 400],
 						unicodeRange: { '[100]': 'U+3000', latin: 'U+0041' },
 					},
@@ -322,9 +368,9 @@ describe('cdn routes', () => {
 			await testEnv.METADATA.put(
 				KV_KEYS.catalog,
 				JSON.stringify({
-					...testCatalog,
+					...historicalCatalog,
 					familypack: {
-						...testCatalog.familypack,
+						...historicalCatalog.familypack,
 						styles: ['normal', 'italic'],
 					},
 				}),
@@ -337,10 +383,6 @@ describe('cdn routes', () => {
 		});
 
 		it('serves minified CSS aliases', async () => {
-			await testEnv.METADATA.put(
-				KV_KEYS.publishedPackages,
-				JSON.stringify({ familypack: { static: '5.0.0' } }),
-			);
 			const response = await dispatch('/css/familypack@5/latin.min.css');
 			const css = await response.text();
 
@@ -349,6 +391,9 @@ describe('cdn routes', () => {
 		});
 
 		it('generates variable CSS output', async () => {
+			mockUpstreamResponses(
+				await seedLatinView('recursive', 'Recursive', true),
+			);
 			const response = await dispatch('/css/recursive:vf@latest/index.css');
 			const css = await response.text();
 
@@ -377,7 +422,7 @@ describe('cdn routes', () => {
 					KV_KEYS.catalog,
 					JSON.stringify({
 						[id]: {
-							...testCatalog.abel,
+							...historicalCatalog.abel,
 							id,
 							variable,
 							unicodeRange: id === 'dinish' ? {} : { latin: 'U+0000-00FF' },
@@ -409,7 +454,11 @@ describe('cdn routes', () => {
 		);
 
 		it('recovers missing v5 axes from the requested variable version, not the current sibling', async () => {
-			const lineal = { ...testCatalog.abel, id: 'lineal', family: 'Lineal' };
+			const lineal = {
+				...historicalCatalog.abel,
+				id: 'lineal',
+				family: 'Lineal',
+			};
 			await testEnv.METADATA.put(KV_KEYS.catalog, JSON.stringify({ lineal }));
 			const name = '@fontsource-variable/lineal@5.2.2';
 			const file = 'latin-wght-normal.woff2';
@@ -435,7 +484,7 @@ describe('cdn routes', () => {
 			await testEnv.METADATA.put(
 				KV_KEYS.catalog,
 				JSON.stringify({
-					...testCatalog,
+					...historicalCatalog,
 					slanted: slantedMetadata,
 				}),
 			);
@@ -482,19 +531,6 @@ describe('cdn routes', () => {
 				headers: { 'If-None-Match': etag ?? '' },
 			});
 			expect(result.status).toBe(304);
-		});
-
-		it('serves variable font assets with floating version resolution', async () => {
-			await testEnv.FONTS.put(
-				'recursive@5.0.0/variable/latin-full-normal.woff2',
-				variableWoff2Bytes,
-			);
-			const result = await dispatch(
-				'/fonts/recursive:vf@latest/latin-full-normal.woff2',
-			);
-			expect(result.status).toBe(200);
-			expect(await result.bytes()).toEqual(variableWoff2Bytes);
-			expect(result.headers.get('Content-Type')).toBe('font/woff2');
 		});
 	});
 
@@ -569,14 +605,14 @@ describe('cdn routes', () => {
 	it('returns accepted while building, then serves the stored download with conditional caching', async () => {
 		const url = '/v1/download/recursive';
 		await testEnv.FONTS.put(
-			'recursive@5.0.0/download.zip',
+			'recursive@6.0.0/download.zip',
 			'old static-only zip',
 		);
 		const accepted = await dispatch(url);
 		expect(accepted.status).toBe(202);
 		expect(await accepted.json()).toEqual({
 			state: 'building',
-			version: '5.0.0',
+			version: '6.0.0',
 		});
 		expect(accepted.headers.get('Retry-After')).toBe('3');
 		expect(accepted.headers.get('Cache-Control')).toBe('no-store');
@@ -585,7 +621,7 @@ describe('cdn routes', () => {
 			LICENSE: new TextEncoder().encode('Example License'),
 		});
 		await testEnv.FONTS.put(
-			'downloads/recursive/static-5.0.0/variable-5.0.0.zip',
+			'downloads/recursive/static-6.0.0/variable-6.0.0.zip',
 			archive,
 		);
 		const ready = await dispatch(url);
@@ -606,15 +642,15 @@ describe('cdn routes', () => {
 	});
 
 	it('builds only the verified version pair and preserves an already prepared exact archive', async () => {
-		const url = '/v1/download/recursive?static=5.0.0&variable=5.0.0';
+		const url = '/v1/download/recursive?static=6.0.0&variable=6.0.0';
 		const wrong = await dispatch(
-			url.replace('variable=5.0.0', 'variable=5.0.1'),
+			url.replace('variable=6.0.0', 'variable=6.0.1'),
 		);
 		expect(wrong.status).toBe(404);
 		const first = await dispatch(url);
 		expect(first.status).toBe(202);
 		await testEnv.FONTS.put(
-			'downloads/recursive/static-5.0.0/variable-5.0.0.zip',
+			'downloads/recursive/static-6.0.0/variable-6.0.0.zip',
 			'verified pair',
 		);
 		await testEnv.METADATA.put(
@@ -641,7 +677,7 @@ describe('cdn routes', () => {
 	it('combines independent latest package versions in the canonical download', async () => {
 		await testEnv.METADATA.put(
 			KV_KEYS.publishedPackages,
-			JSON.stringify({ recursive: { static: '5.0.0', variable: '1.1.0' } }),
+			JSON.stringify({ recursive: { static: '6.0.0', variable: '6.1.0' } }),
 		);
 
 		const accepted = await dispatch('/v1/download/recursive');
@@ -649,7 +685,7 @@ describe('cdn routes', () => {
 		await accepted.json();
 
 		await testEnv.FONTS.put(
-			'downloads/recursive/static-5.0.0/variable-1.1.0.zip',
+			'downloads/recursive/static-6.0.0/variable-6.1.0.zip',
 			zipSync({ LICENSE: new TextEncoder().encode('Example License') }),
 		);
 
@@ -670,30 +706,30 @@ describe('cdn routes', () => {
 				{ status: 404 },
 			),
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource-variable/recursive`]:
-				new Response(JSON.stringify({ versions: [{ version: '1.1.0' }] })),
+				new Response(JSON.stringify({ versions: [{ version: '6.1.0' }] })),
 		});
 
 		await testEnv.METADATA.put(
 			KV_KEYS.publishedPackages,
-			JSON.stringify({ recursive: { variable: '1.1.0' } }),
+			JSON.stringify({ recursive: { variable: '6.1.0' } }),
 		);
 		const versionResult = await dispatch('/v1/version/recursive');
 		expect(await versionResult.json()).toEqual({
 			latest: '',
 			static: [],
-			latestVariable: '1.1.0',
-			variable: ['1.1.0'],
+			latestVariable: '6.1.0',
+			variable: ['6.1.0'],
 		});
 
 		const accepted = await dispatch('/v1/download/recursive');
 		expect(accepted.status).toBe(202);
 		expect(await accepted.json()).toEqual({
 			state: 'building',
-			version: '1.1.0',
+			version: '6.1.0',
 		});
 
 		await testEnv.FONTS.put(
-			'downloads/recursive/static-none/variable-1.1.0.zip',
+			'downloads/recursive/static-none/variable-6.1.0.zip',
 			zipSync({ LICENSE: new TextEncoder().encode('Example License') }),
 		);
 

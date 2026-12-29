@@ -1049,7 +1049,7 @@
         ],
         "operationId": "getFont",
         "summary": "Get a Font by ID",
-        "description": "Returns family metadata, including weights, styles and Unicode ranges. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.",
+        "description": "Returns family metadata, promoted package versions and single-file static variants. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.",
         "parameters": [
           {
             "schema": {
@@ -1092,10 +1092,23 @@
                   "version": "v12",
                   "source": "https://fonts.google.com/specimen/Abel",
                   "npmVersion": "6.0.0",
+                  "packages": {
+                    "static": "6.0.0"
+                  },
                   "unicodeRange": {
                     "latin": "U+0000-00FF"
                   },
-                  "variants": {}
+                  "variants": {
+                    "400": {
+                      "normal": {
+                        "latin": {
+                          "url": {
+                            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@6.0.0/latin-400-normal.woff2"
+                          }
+                        }
+                      }
+                    }
+                  }
                 },
                 "schema": {
                   "type": "object",
@@ -1180,9 +1193,21 @@
                       "type": "string",
                       "description": "URL of the font source."
                     },
+                    "packages": {
+                      "type": "object",
+                      "properties": {
+                        "static": {
+                          "type": "string"
+                        },
+                        "variable": {
+                          "type": "string"
+                        }
+                      },
+                      "description": "Exact promoted package versions by kind."
+                    },
                     "npmVersion": {
                       "type": "string",
-                      "description": "npm package version, when available."
+                      "description": "Static package version, or variable version for variable-only families."
                     },
                     "unicodeRange": {
                       "type": "object",
@@ -1217,9 +1242,7 @@
                                   }
                                 },
                                 "required": [
-                                  "woff2",
-                                  "woff",
-                                  "ttf"
+                                  "woff2"
                                 ]
                               }
                             },
@@ -1229,7 +1252,7 @@
                           }
                         }
                       },
-                      "description": "Static file links, when available. Use the package manifest for the files included in a specific release."
+                      "description": "Single-file static faces. Sliced faces are omitted. Use the package manifest for the files included in a specific release."
                     }
                   },
                   "required": [
@@ -1246,6 +1269,8 @@
                     "type",
                     "version",
                     "source",
+                    "packages",
+                    "npmVersion",
                     "unicodeRange",
                     "variants"
                   ]
@@ -1260,6 +1285,34 @@
                 "example": {
                   "status": 404,
                   "error": "Not Found. Font does not exist."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Published catalog or package manifest unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Package output manifest is unavailable."
                 },
                 "schema": {
                   "type": "object",
@@ -8579,7 +8632,7 @@
         "x-fontsource-visibility": "unlisted",
         "deprecated": true,
         "summary": "Legacy Font File Redirect",
-        "description": "Existing URLs still redirect to jsDelivr. For new integrations, use `GET /fonts/{tag}/{file}` for individual font files or `GET /v1/download/{id}` for a ZIP archive. Check the package manifest for filenames available in the selected version.",
+        "description": "File URLs redirect to jsDelivr and ZIP URLs to the family download. For new integrations, use `GET /fonts/{tag}/{file}` for individual font files or `GET /v1/download/{id}` for a ZIP archive. Check the package manifest for filenames available in the selected version.",
         "parameters": [
           {
             "schema": {

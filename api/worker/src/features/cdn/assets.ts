@@ -1,12 +1,9 @@
-import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
+import { resolveFontFaces } from '@fontsource-utils/core/css';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { HTTPException } from 'hono/http-exception';
 
 import { isDesktopSource } from '../../../../shared/build.ts';
-import {
-	findFontPackageEntry,
-	resolveFontPackageManifest,
-} from '../../../../shared/font-package-manifest.ts';
+import { buildFontConfig } from '../../../../shared/legacy/font-config.ts';
 import {
 	fetchPackageFileList,
 	isPackageVersionPublished,
@@ -14,7 +11,7 @@ import {
 	UpstreamNotFoundError,
 } from '../../../../shared/upstream.ts';
 import { notFound } from '../../utils/errors.ts';
-import type { ParsedFontTag } from '../font-tag.ts';
+import { isPinnedVersion, type ParsedFontTag } from '../font-tag.ts';
 import type { ResolvedFontRequest } from './resolve.ts';
 
 const ensurePublishedPinnedAsset = async (
@@ -54,50 +51,48 @@ const ensurePublishedPinnedAsset = async (
 	}
 };
 
-const findManifestSource = (
-	manifest: PackageOutputManifest,
-	tag: ParsedFontTag,
+// Both generations derive desktop downloads from static WOFF2 sources.
+export function findAssetSource(
+	{ tag, manifest, metadata, axes }: ResolvedFontRequest,
 	file: string,
-): string | undefined => {
-	// Validated package manifests contain only WOFF2 sources. Desktop
-	// downloads are decoded from the matching static source.
+) {
 	const source = tag.isVariable ? file : file.replace(/\.(ttf|otf)$/, '.woff2');
 	if (source !== file && !isDesktopSource(source)) {
-		return undefined;
+		return;
 	}
+	const faces = manifest
+		? manifest.faces
+		: resolveFontFaces(buildFontConfig(metadata, axes));
 	const filename = `${tag.id}-${source}`;
-	return manifest.faces.some((face) =>
+	return faces.some((face) =>
 		face.sources.some((item) => item.filename === filename),
 	)
 		? source
 		: undefined;
-};
+}
 
 export async function requireAsset(
 	resolved: ResolvedFontRequest,
 	file: string,
-	pinnedVersion: boolean,
 ) {
-	const { tag } = resolved;
-	const sourceFilename = resolved.manifest
-		? findManifestSource(resolved.manifest, tag, file)
-		: findFontPackageEntry(
-				resolveFontPackageManifest(resolved.metadata, resolved.axes),
-				{ file, isVariable: tag.isVariable },
-			)?.sourceFilename;
-	if (!sourceFilename) {
-		// The static catalog cannot describe a variable-only fallback. Verify
-		// its exact name against the package before starting a cold build.
-		if (
-			resolved.manifest ||
-			!tag.isVariable ||
-			!file.startsWith('fallback-') ||
-			!file.endsWith('.woff2') ||
-			!(await requirePackageFileList(tag.id, tag.version, true)).has(file)
-		) {
-			throw notFound('Not Found. File does not exist.');
+	const { tag, manifest } = resolved;
+	const sourceFilename = findAssetSource(resolved, file);
+	if (sourceFilename) {
+		if (!manifest && isPinnedVersion(tag.requestedVersion)) {
+			await ensurePublishedPinnedAsset(tag, file, sourceFilename);
 		}
-	} else if (pinnedVersion && !resolved.manifest) {
-		await ensurePublishedPinnedAsset(tag, file, sourceFilename);
+		return;
 	}
+	// The static catalog cannot describe a variable-only fallback. Verify
+	// its exact name against the package before starting a cold build.
+	if (
+		!manifest &&
+		tag.isVariable &&
+		file.startsWith('fallback-') &&
+		file.endsWith('.woff2') &&
+		(await requirePackageFileList(tag.id, tag.version, true)).has(file)
+	) {
+		return;
+	}
+	throw notFound('Not Found. File does not exist.');
 }

@@ -9,7 +9,6 @@ import {
 	staticWoffBytes,
 	variableWoff2Bytes,
 } from './fixtures/fonts.ts';
-import { testVersions } from './fixtures/metadata.ts';
 import { publishedFiles } from './fixtures/published-files.ts';
 
 export const toResponse = (body: string | Uint8Array<ArrayBufferLike>) =>
@@ -64,11 +63,11 @@ const packageFileMetaResponse = (packageName: string): Response => {
 };
 
 const versionPayloads: Record<string, string[]> = {
-	'@fontsource/abel': testVersions.abel.static,
+	'@fontsource/abel': ['5.0.0'],
 	'@fontsource-variable/abel': [],
-	'@fontsource/recursive': testVersions.recursive.static,
-	'@fontsource/familypack': testVersions.familypack.static,
-	'@fontsource-variable/recursive': testVersions.recursive.variable ?? [],
+	'@fontsource/recursive': ['5.0.0', 'v6.0.1', '6.0.1', 'invalid'],
+	'@fontsource/familypack': ['5.0.0'],
+	'@fontsource-variable/recursive': ['6.0.0-rc.1', '6.0.0', '5.0.0'],
 };
 
 const unexpectedRequests: string[] = [];

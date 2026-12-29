@@ -1,10 +1,8 @@
-import type {
-	SourceFontMetadata,
-	VariableAxes,
-} from '@fontsource-utils/formats/catalog';
+import type { VariableAxes } from '@fontsource-utils/formats/catalog';
 import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
 import type { Context } from 'hono';
 
+import type { LegacyFontMetadata } from '../../../../shared/legacy/metadata.ts';
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
 import { notFound } from '../../utils/errors.ts';
@@ -14,12 +12,9 @@ import {
 	resolveVersionTag,
 } from '../font-tag.ts';
 import { fetchPackageOutput } from '../metadata/packages/output.ts';
-import {
-	getFontById,
-	getPublishedPackages,
-	getPublishedVersions,
-} from '../metadata/store.ts';
-import { readLegacyVariablePackage } from '../metadata/variable/legacy.ts';
+import { getPublishedPackages } from '../metadata/store.ts';
+import { getPublishedVersions } from '../metadata/versions/inventory.ts';
+import { readLegacyMetadata } from './legacy.ts';
 
 interface ResolvedAssetTag extends Omit<ParsedFontTag, 'version'> {
 	/** The version string as originally requested (e.g. "latest", "1", "1.2"). */
@@ -30,7 +25,7 @@ interface ResolvedAssetTag extends Omit<ParsedFontTag, 'version'> {
 
 export type ResolvedFontRequest = { tag: ResolvedAssetTag } & (
 	| { manifest: PackageOutputManifest; metadata?: never; axes?: never }
-	| { manifest?: never; metadata: SourceFontMetadata; axes?: VariableAxes }
+	| { manifest?: never; metadata: LegacyFontMetadata; axes?: VariableAxes }
 );
 
 export const getAssetCachePolicy = (requestedVersion: string) =>
@@ -69,13 +64,5 @@ export const resolveFontRequest = async (
 	if (manifest) {
 		return { tag, manifest };
 	}
-	const metadata = await getFontById(c, tag.id);
-	if (!metadata) {
-		throw notFound('Not Found. Font does not exist.');
-	}
-	const axes = tag.isVariable
-		? metadata.variable ||
-			(await readLegacyVariablePackage(tag.id, version)).axes
-		: undefined;
-	return { tag, metadata, axes };
+	return { tag, ...(await readLegacyMetadata(c.env, tag)) };
 };

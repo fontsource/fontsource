@@ -13,20 +13,15 @@ import type { Context } from 'hono';
 import wasmModule, { init as initWasm, Renderer } from 'takumi-js/wasm';
 
 import logoSvg from '../../../../../website/public/logo.svg?raw';
+import { getPublicFilename } from '../../../../shared/font-files.ts';
 import { toResponseBody } from '../../../../shared/response.ts';
-import {
-	fetchPackageAssetBytes,
-	fetchPackageFileList,
-} from '../../../../shared/upstream.ts';
+import { fetchPackageAssetBytes } from '../../../../shared/upstream.ts';
 import type { AppEnv } from '../../env.ts';
 import { notFound } from '../../utils/errors.ts';
 import { fetchPackageOutput } from '../metadata/packages/output.ts';
-import { getFontById, getPublishedPackages } from '../metadata/store.ts';
+import { getPublishedPackages } from '../metadata/store.ts';
 import { readRegistryView } from '../registry/views.ts';
-import {
-	getOpenGraphPreviewSubset,
-	type OpenGraphMetadata,
-} from './font-presentation.ts';
+import type { OpenGraphMetadata } from './font-presentation.ts';
 import {
 	createFontOpenGraphNode,
 	fitOpenGraphText,
@@ -67,39 +62,25 @@ const createRenderer = async (): Promise<Renderer> => {
 };
 
 const loadPreviewFont = async (
-	c: Context<AppEnv>,
 	registry: RegistryFamilyDetail,
 	versions: PublishedPackages[string],
 	manifest?: PackageOutputManifest | null,
 ): Promise<Uint8Array | undefined> => {
 	const { id } = registry;
 	const version = versions.static ?? versions.variable;
-	if (!version || manifest === null) {
+	if (!version || !manifest) {
 		return;
 	}
 	const variable = !versions.static;
-	if (manifest) {
-		const { faces, entrypoints } = manifest;
-		const root = entrypoints['index.css'].map((index) => faces[index]);
-		const face =
-			root.find(
-				(entry) => entry.subset === (registry.previewSubset ?? 'latin'),
-			) ?? root[0];
-		const file = face.sources[0].filename.slice(id.length + 1);
-		return fetchPackageAssetBytes(id, version, file, variable);
-	}
-	const metadata = await getFontById(c, id);
-	if (!metadata) {
-		return;
-	}
-	const files = await fetchPackageFileList(id, version, variable);
-	const subset = getOpenGraphPreviewSubset(metadata, registry);
-	const fonts = [...files].filter((file) => file.endsWith('.woff2'));
-	const file =
-		fonts.find((name) => name === `${subset}-400-normal.woff2`) ??
-		fonts.find((name) => name.startsWith(`${subset}-`)) ??
-		fonts[0];
-	return file ? fetchPackageAssetBytes(id, version, file, variable) : undefined;
+
+	const { faces, entrypoints } = manifest;
+	const root = entrypoints['index.css'].map((index) => faces[index]);
+	const face =
+		root.find(
+			(entry) => entry.subset === (registry.previewSubset ?? 'latin'),
+		) ?? root[0];
+	const file = getPublicFilename(id, face.sources[0].filename);
+	return fetchPackageAssetBytes(id, version, file, variable);
 };
 
 const renderImage = async (
@@ -154,32 +135,18 @@ export function openGraphMetadata(
 	staticOutput?: PackageOutputManifest | null,
 	variableOutput?: PackageOutputManifest | null,
 ): OpenGraphMetadata {
-	// undefined means historical or absent; null means an exact manifest failed.
-	const legacy = staticOutput === undefined && variableOutput === undefined;
-	const weights = new Set(
-		(staticOutput?.faces ?? (legacy ? registry.distribution.static : []))?.map(
-			(entry) => entry.weight,
-		),
-	);
-	const axis =
-		variableOutput === undefined && versions.variable
-			? registry.sources
-					.flatMap((source) => (source.type === 'variable' ? source.axes : []))
-					.find((item) => item.tag === 'wght')
-			: variableOutput && packageAxes(variableOutput).wght;
+	const weights = new Set(staticOutput?.faces.map((face) => face.weight));
+	const axis = variableOutput && packageAxes(variableOutput).wght;
 	return {
-		family:
-			staticOutput?.family ??
-			variableOutput?.family ??
-			(legacy ? registry.family : registry.id),
+		family: staticOutput?.family ?? variableOutput?.family ?? registry.id,
 		category: packageCategory(registry),
 		license: registry.license.id,
 		variable: Boolean(versions.variable),
 		weightLabel:
 			axis && versions.variable
 				? `${axis.min}–${axis.max}`
-				: weights.size || legacy
-					? `${weights.size || 1} weight${weights.size > 1 ? 's' : ''}`
+				: weights.size
+					? `${weights.size} weight${weights.size > 1 ? 's' : ''}`
 					: undefined,
 	};
 }
@@ -221,7 +188,7 @@ export const getFontOpenGraphImage = async (
 		image = await renderImage(
 			metadata,
 			registry,
-			await loadPreviewFont(c, registry, versions, preview),
+			await loadPreviewFont(registry, versions, preview),
 		);
 	} catch {
 		fallback = true;

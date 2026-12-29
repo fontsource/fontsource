@@ -1,4 +1,3 @@
-import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
 import { RegistryFamiliesSchema } from '@fontsource-utils/formats/views';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import type { Context } from 'hono';
@@ -12,7 +11,7 @@ import type {
 	FontPackageResponseSchema,
 } from '../../../schemas/metadata.ts';
 import { readRegistryView } from '../../registry/views.ts';
-import { getPublishedPackages, legacyCatalog } from '../store.ts';
+import { getPublishedPackages } from '../store.ts';
 import { readSummary } from './output.ts';
 
 /** Resolve only promoted packages, preserving the existing variable preference. */
@@ -34,7 +33,6 @@ export const resolveFontPackages = async (
 			: [],
 	]);
 	const summaries = new Map(families.map((family) => [family.id, family]));
-	let legacy: ReturnType<typeof legacyCatalog> | undefined;
 	const ids = [...new Set(requestedIds)];
 	let unexpectedFailures = 0;
 	let lastError: unknown;
@@ -45,21 +43,15 @@ export const resolveFontPackages = async (
 			return;
 		}
 		const variable = Boolean(versions.variable);
-		let family: string | undefined;
-		if (hasPackageManifest(version)) {
-			family = (
-				await readSummary(c, id, version, variable).catch((error: unknown) => {
-					if (!(error instanceof HTTPException && error.status === 404)) {
-						unexpectedFailures++;
-						lastError = error;
-					}
-					return undefined;
-				})
-			)?.metadata.family;
-		} else {
-			legacy ??= legacyCatalog(c.env);
-			family = (await legacy)[id]?.family ?? summaries.get(id)?.family;
-		}
+		const family = (
+			await readSummary(c, id, version, variable).catch((error: unknown) => {
+				if (!(error instanceof HTTPException && error.status === 404)) {
+					unexpectedFailures++;
+					lastError = error;
+				}
+				return undefined;
+			})
+		)?.metadata.family;
 		if (!family) {
 			return;
 		}

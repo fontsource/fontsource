@@ -69,11 +69,12 @@ export const FontCatalogSchema = z
 		'Empty or inconsistent published catalog',
 	);
 export type PublishedFamily = z.infer<typeof PublishedFamilySchema>;
+export type FontCatalog = z.infer<typeof FontCatalogSchema>;
 
 // Check both sides of the selection. A matching primary version alone can
 // conceal a stale variable sibling or a removed family.
 export function matchesCatalogSelection(
-	catalog: z.infer<typeof FontCatalogSchema>,
+	catalog: FontCatalog,
 	packages: PublishedPackages,
 ) {
 	const ids = Object.keys(catalog);
@@ -91,52 +92,20 @@ export function matchesCatalogSelection(
 	);
 }
 
-// The previous Worker still reads frozen metadata until this catalog is promoted.
-type UnicodeRangeMap = Record<string, string>;
-export type SourceFontMetadata = Omit<
-	PublishedFamily,
-	'packages' | 'npmVersion'
-> & { npmVersion?: string };
+export function variableDetail({
+	family,
+	variable,
+	variableFamily,
+}: PublishedFamily) {
+	return variable && { family: variableFamily ?? family, axes: variable };
+}
 
-export type FontCatalog = Record<string, SourceFontMetadata>;
-
-/** The v5 catalog stores numeric slice ranges as `[0]`, but publishes `0` files. */
-export const legacyRanges = (ranges: UnicodeRangeMap) =>
-	Object.fromEntries(
-		Object.entries(ranges).map(([key, range]) => [
-			key.replace(/^\[|\]$/g, ''),
-			range,
-		]),
-	);
-
-/**
- * Returns the union of explicit subset names and unicode-range keys.
- *
- * The legacy metadata API exposed both views, so downstream consumers expect
- * subset-driven URLs to work for either representation.
- */
-export const getMetadataSubsetKeys = (
-	metadata: SourceFontMetadata,
-): string[] => {
-	const unicodeKeys = Object.keys(legacyRanges(metadata.unicodeRange));
-
-	return unicodeKeys.length > 0
-		? Array.from(new Set([...unicodeKeys, ...metadata.subsets]))
-		: metadata.subsets;
-};
-
-export function buildVariableIndex(
-	catalog: Record<
-		string,
-		Pick<SourceFontMetadata, 'family' | 'variable' | 'variableFamily'>
-	>,
-) {
+export function buildVariableIndex(catalog: FontCatalog) {
 	const index: Record<string, { family: string; axes: VariableAxes }> = {};
-	for (const [id, { family, variable, variableFamily }] of Object.entries(
-		catalog,
-	)) {
-		if (variable) {
-			index[id] = { family: variableFamily ?? family, axes: variable };
+	for (const font of Object.values(catalog)) {
+		const detail = variableDetail(font);
+		if (detail) {
+			index[font.id] = detail;
 		}
 	}
 	return index;

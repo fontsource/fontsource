@@ -8,7 +8,13 @@ import { beforeEach, expect, it } from 'vitest';
 
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
 import { testCatalog } from './fixtures/metadata.ts';
-import { dispatch, jsonSnapshot, setupWorkerTest, testEnv } from './helpers.ts';
+import {
+	dispatch,
+	jsonSnapshot,
+	seedCatalog,
+	setupWorkerTest,
+	testEnv,
+} from './helpers.ts';
 import { mockUpstreamResponses } from './network.ts';
 import { seedView } from './package-view.ts';
 
@@ -138,7 +144,7 @@ it('pins the catalog alongside promoted versions and rejects broken selections',
 	const url = '/v1/packages';
 	await testEnv.METADATA.delete(KV_KEYS.publishedPackages);
 	expect((await jsonSnapshot(url)).status).toBe(502);
-	for (const version of ['latest', '6.0.0-rc.0']) {
+	for (const version of ['latest', '5.3.1', '6.0.0-rc.0']) {
 		await testEnv.METADATA.put(
 			KV_KEYS.publishedPackages,
 			JSON.stringify({ broken: { static: version } }),
@@ -150,11 +156,17 @@ it('pins the catalog alongside promoted versions and rejects broken selections',
 		JSON.stringify(publishedPackages),
 	);
 	expect((await jsonSnapshot('/v1/fonts')).status).toBe(502);
+	const abel = publishedPackages.abel;
+	await seedCatalog(
+		{ abel: { ...testCatalog.abel, unicodeRange: { math: 'U+2200' } } },
+		{ abel },
+	);
+	expect((await jsonSnapshot('/v1/fonts')).status).toBe(502);
 	const body = JSON.stringify({ abel: testCatalog.abel });
 	const catalog = sha256(body);
 	await testEnv.METADATA.put(
 		KV_KEYS.publishedPackages,
-		JSON.stringify({ abel: publishedPackages.abel }),
+		JSON.stringify({ abel }),
 		{ metadata: { catalog } },
 	);
 	const list = '/fontlist?family';
@@ -163,6 +175,21 @@ it('pins the catalog alongside promoted versions and rejects broken selections',
 	expect((await jsonSnapshot(list)).status).toBe(502);
 	await testEnv.REGISTRY.put(`views/sha256/${catalog}`, body);
 	expect((await jsonSnapshot(list)).body).toEqual({ abel: 'Abel' });
+	// The same verified R2 object must not authorize a different selection.
+	for (const selection of [
+		{ abel, recursive: publishedPackages.recursive },
+		{ abel: { static: '6.0.1' } },
+		{ abel: { static: '6.0.0', variable: '6.0.1' } },
+	]) {
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify(selection),
+			{ metadata: { catalog } },
+		);
+		for (const path of [list, '/v1/fonts', '/v1/fonts/abel', '/v1/variable']) {
+			expect((await jsonSnapshot(path)).status).toBe(502);
+		}
+	}
 });
 it.each([
 	registryMetadata,

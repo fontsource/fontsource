@@ -57,7 +57,11 @@ preferring upright defaults when styles differ. List and detail use that same se
 The API and website use the same checked-in axis registry for step sizes. Open Graph names and weight labels use
 promoted manifests when available; specimen text and licensing come from the registry.
 
-Legacy catalog listing endpoints retain their V5 response shapes. Unpinned ZIPs,
+Family list and detail use the same published facets. Detail includes exact
+`packages` versions and a compatibility `variants` map for single-file static
+faces. Only WOFF2 is guaranteed. Use the package manifest for slices, alternative
+sources and variable faces.
+Unpinned ZIPs,
 saved sets and CDN `@latest` use verified promotions. A v6 range must match the
 current promotion; `@5` and `@5.x` still use stable v5 inventory.
 
@@ -96,6 +100,8 @@ Full registry details belong to prepared previews, not published packages.
 Deploy the website reader before the exact package API, and both before publishing
 any v6 archives, including RCs. Readers must accept optional `metadata.attribution`.
 
-Keep the v5 publication index in place until the API, catalog updater and website
-have all been verified. After v6 promotion, roll back the index and search before
-reverting to a v5-only reader.
+Refresh the catalog before deploying the v6-only reader. Roll back the reader
+before restoring an older selection. Keep the frozen `METADATA` key `catalog`
+only for explicit version 5 CDN requests. Recover its original bytes from
+`font-files` commit `a28051ce770906e5d1db643df31be8782c883c78:metadata/fontsource.json`
+(SHA-256 `a400f2cb8f3cef2c2e47cf7f7fca299ee60a67b5bc4a9aec126e6ed443d78881`).
