@@ -28,6 +28,10 @@
 
 .logo {
 	display: flex;
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: var(--fs-link-offset);
+	}
 }
 
 .link {
@@ -61,8 +65,18 @@
 	}
 
 	&:focus-visible {
-		outline: var(--fs-focus-ring);
-		outline-offset: -2px;
+		position: relative;
+		outline: none;
+		&::after {
+			content: "";
+			position: absolute;
+			inset-block: max(0px, 50% - 1.125rem);
+			inset-inline: calc(var(--mantine-spacing-sm) - 10px);
+			border-radius: 6px;
+			outline: var(--fs-focus-ring);
+			outline-offset: -2px;
+			pointer-events: none;
+		}
 		color: var(--fs-action);
 	}
 
@@ -128,4 +142,10 @@
 			text-decoration: none;
 		}
 	}
+}
+
+.header .link:active,
+.mobile-links .link:active {
+	color: var(--fs-link-pressed);
+	transition: none;
 }
