@@ -23,7 +23,7 @@ export const NextStamp: Story = {
 			canvas.getByRole('button', { name: /Aa in IBM Plex Sans/ }),
 		);
 		await expect(
-			await canvas.findByRole('button', { name: /Bb in Source Code Pro/ }),
+			await canvas.findByRole('button', { name: /Aa in Source Code Pro/ }),
 		).toBeVisible();
 	},
 };

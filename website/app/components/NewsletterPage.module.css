@@ -225,11 +225,6 @@
 	transform-box: fill-box;
 	translate: 112px 24px;
 	rotate: 8deg;
-	transition: rotate calc(2 * var(--fs-control-motion)) ease-out;
-}
-
-.stamp:is(:hover, :focus-visible) .paper {
-	rotate: 0deg;
 }
 
 .archive {
