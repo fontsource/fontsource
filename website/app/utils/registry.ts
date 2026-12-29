@@ -93,8 +93,9 @@ export function getCharacterCoverage(source: CharacterCoverage): UnicodeSet {
 	);
 }
 
+// Variation selectors modify the preceding glyph, not standalone cmap entries.
 const isBrowsableCharacter = (character: string) =>
-	!/^[\p{Cc}\p{Cf}\p{Cs}\p{Cn}\p{Z}]$/u.test(character);
+	!/^[\p{Cc}\p{Cf}\p{Cs}\p{Cn}\p{Z}\p{Variation_Selector}]$/u.test(character);
 
 const isRegistryTextSupported = (value: string, coverage: UnicodeSet) => {
 	for (const character of value) {

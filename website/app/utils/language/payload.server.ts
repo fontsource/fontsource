@@ -1,6 +1,5 @@
 import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
 
-import generated from '../../generated/specimens.json';
 import { previewText } from '../preview-text';
 import {
 	type CharacterCoverage,
@@ -11,20 +10,16 @@ import {
 	selectRegistryFamilyLanguages,
 } from '../registry';
 import { sourceKey } from './source-key.server';
+import { catalogTitle, specimens } from './specimens.server';
 
 declare const __PREVIEW_COVERAGE__: Record<string, string | undefined>;
 // Vite substitutes a large object literal. Share it across requests.
 const coverageIndex = __PREVIEW_COVERAGE__;
 
 type Language = ListRegistryLanguagesResponse[number];
-const specimens: Record<string, { title?: string; paragraph?: string }> =
-	generated;
 
 export function catalogLanguage(language: Language): Language {
-	const title =
-		language.id === 'en_Latn'
-			? previewText.language.fallback
-			: specimens[language.id]?.title;
+	const title = catalogTitle(language.id);
 	return title
 		? { ...language, sampleText: { short: title } }
 		: withShortSample(language);

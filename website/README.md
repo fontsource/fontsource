@@ -62,6 +62,13 @@ and the fable revision pinned in the script. Review the generated text; don't ed
 `app/generated/specimens.json` or use it to determine language support. Builds
 and page loads don't contact either repository.
 
+At build time, `scripts/preview-coverage.ts` compares catalog samples with the
+characters shared by all sources of each family. Cards keep supported samples
+and use a shorter passage or mapped glyphs when needed. Visitor text is never
+rewritten. For fonts that need specific input (such as stenography chords or
+Cistercian numerals), set `sampleText.short` in
+`registry/data/family-overrides.json` and regenerate the registry.
+
 ## Component workbench
 
 From `website/`, run `pnpm storybook` and open http://127.0.0.1:6016.
