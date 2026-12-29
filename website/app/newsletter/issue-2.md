@@ -1,5 +1,3 @@
-*This retrospective was written for the archive and wasn’t sent by email.*
-
 ## Fonts
 
 [![WiFi  10:01](/newsletter/space-mono-grid-proof.png)](https://fontsource.org/fonts/space-mono)
