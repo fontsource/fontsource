@@ -1,22 +1,21 @@
 import { Group, Tooltip } from '@mantine/core';
-import { IconBrandDiscord, IconBrandGithub } from '@tabler/icons-react';
+import { IconBrandGithub, IconHeart } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
 import { IconLink } from '@/design-system/controls/IconAction';
 import { ThemeButton } from './ThemeButton';
 
-export const communityLinks = [
-	{
-		label: 'GitHub',
-		href: 'https://github.com/fontsource/fontsource',
-		icon: <IconBrandGithub aria-hidden size={20} stroke={1.8} />,
-	},
-	{
-		label: 'Discord',
-		href: '/discord',
-		icon: <IconBrandDiscord aria-hidden size={20} stroke={1.8} />,
-	},
-];
+export const githubLink = {
+	label: 'GitHub',
+	href: 'https://github.com/fontsource/fontsource',
+	icon: <IconBrandGithub aria-hidden size={20} stroke={1.8} />,
+};
+
+export const supportLink = {
+	label: 'Support Fontsource',
+	to: '/support',
+	icon: <IconHeart aria-hidden size={20} stroke={1.8} />,
+};
 
 export function IconBar({ children }: { children?: ReactNode }) {
 	return (
@@ -24,9 +23,8 @@ export function IconBar({ children }: { children?: ReactNode }) {
 			<Group gap={4} wrap="nowrap">
 				{children}
 				<ThemeButton />
-				{communityLinks.map((link) => (
-					<IconLink key={link.href} {...link} />
-				))}
+				<IconLink {...githubLink} />
+				<IconLink {...supportLink} />
 			</Group>
 		</Tooltip.Group>
 	);

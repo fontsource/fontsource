@@ -36,7 +36,6 @@ export const Footer = ({ ...other }: ContainerProps) => {
 						<FooterNavLink label="Fonts" to="/" />
 						<FooterNavLink label="Categories" to="/browse" />
 						<FooterNavLink label="Documentation" to="/docs" />
-						<FooterNavLink label="Support" to="/support" />
 						<FooterNavLink label="Privacy Policy" to="/privacy" />
 						<IconBar />
 					</Group>
