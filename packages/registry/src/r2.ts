@@ -96,10 +96,12 @@ export async function readCurrentSnapshot() {
 	};
 }
 
-export async function readArtifact(Key: string, expected?: string) {
-	const { Body, Metadata } = await client.send(
-		new GetObjectCommand({ Bucket: ARTIFACTS, Key }),
-	);
+export async function readArtifactBytes(Key: string, expected?: string) {
+	const { Body, Metadata } = await client
+		.send(new GetObjectCommand({ Bucket: ARTIFACTS, Key }))
+		.catch((cause) => {
+			throw new Error(`Unable to read ${Key}`, { cause });
+		});
 	const bytes = await Body?.transformToByteArray();
 	if (
 		!bytes ||
@@ -109,6 +111,11 @@ export async function readArtifact(Key: string, expected?: string) {
 	) {
 		throw new ImmutableConflict(`Corrupt ${Key}`);
 	}
+	return bytes;
+}
+
+export async function readArtifact(key: string, expected?: string) {
+	const bytes = await readArtifactBytes(key, expected);
 	return JSON.parse(Buffer.from(bytes).toString()) as unknown;
 }
 
@@ -186,8 +193,7 @@ export const putObject = async (object: ImmutableObject): Promise<void> => {
 	await writeImmutable(BUCKET, object, body, snapshot);
 };
 
-// Prepared bytes have already been hashed for the manifest. Repair may fill
-// holes but must not overwrite a concurrently restored asset.
+// Create only. On collision, writeImmutable verifies the existing bytes' size and checksum.
 export async function putArtifact(
 	key: string,
 	body: Uint8Array,
@@ -202,9 +208,7 @@ export async function putArtifact(
 		contentType,
 		metadata: compilation ? { compilation } : undefined,
 	};
-	if (!(await objectMatches(object, ARTIFACTS))) {
-		await writeImmutable(ARTIFACTS, object, body, true);
-	}
+	await writeImmutable(ARTIFACTS, object, body, true);
 }
 
 // Each archive or build command owns one R2 client for the life of its process.

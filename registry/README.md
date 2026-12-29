@@ -86,7 +86,8 @@ Incremental shards compare each static and variable build plan with the
 corresponding live manifest's `compilation` object metadata. This digest binds
 source hashes, ordered selections, targets, features and the compiler. A match
 reuses verified WOFF2 files and the face map, not the old CSS or family metadata.
-A missing key triggers compilation. A checksum mismatch stops promotion. Only
+A missing compilation key triggers compilation. If a matching artifact can't be
+read after retries or fails verification, the shard fails without promotion. Only
 complete sets of originals are saved as replayable input snapshots.
 
 Deploy the indexed API reader before merging the archive writer. The first
@@ -192,11 +193,11 @@ Local builds verify frozen inputs and regenerate outputs, ignoring previous
 output files. They do not write discovery pointers.
 
 Catalog shards upload directly using the registry's `REGISTRY_R2_*` credentials.
-For exceptional storage recovery only, use
-`pnpm --dir packages/registry run build-artifacts --repair --revision <live-sha> -- <id>`
-with the matching processor and authorized storage access. This checks the live
-identity and restores missing bytes from pinned originals without moving pointers.
-Conflicting stored bytes are never overwritten.
+To rebuild a live family from pinned sources, use
+`pnpm --dir packages/registry run build-artifacts --force --revision <live-sha> -- <id>`
+with the matching processor and authorized storage access. This skips completion
+markers and binary reuse. The normal conditional uploads fill missing files,
+accept matching files and reject conflicts. No live pointers move.
 
 ## Publish font packages
 
