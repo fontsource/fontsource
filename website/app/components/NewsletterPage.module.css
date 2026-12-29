@@ -139,6 +139,24 @@
 	}
 }
 
+@font-face {
+	font-family: "Stamp Fraunces";
+	font-weight: 700;
+	src: url("https://cdn.jsdelivr.net/fontsource/fonts/fraunces@6.0.2/latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "Stamp Lobster";
+	font-weight: 400;
+	src: url("https://cdn.jsdelivr.net/fontsource/fonts/lobster@6.0.1/latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "Stamp Abril Fatface";
+	font-weight: 400;
+	src: url("https://cdn.jsdelivr.net/fontsource/fonts/abril-fatface@6.0.0/latin-400-normal.woff2") format("woff2");
+}
+
 .stamp {
 	display: block;
 	padding: 0;

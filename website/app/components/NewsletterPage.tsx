@@ -10,22 +10,76 @@ import { formatCodepoint } from '@/utils/font-labels';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './NewsletterPage.module.css';
 
+const stampFonts = [
+	{ name: 'IBM Plex Sans', family: 'IBM Plex Sans Variable', weight: 600 },
+	{ name: 'Source Code Pro', family: 'Source Code Pro Variable', weight: 600 },
+	{ name: 'Fraunces', family: 'Stamp Fraunces', weight: 700 },
+	{ name: 'Lobster', family: 'Stamp Lobster', weight: 400 },
+	{ name: 'Abril Fatface', family: 'Stamp Abril Fatface', weight: 400 },
+];
+
+const stampKey = 'fontsource:newsletter-stamp';
+
 function LetterStamp() {
 	const id = useId();
-	const [letter, setLetter] = useState('A');
+	const offset = useRef(0);
+	const [step, setStep] = useState(0);
+	const [font, setFont] = useState(stampFonts[0]);
+	const letter = String.fromCharCode(65 + (step % 26));
+
+	useEffect(() => {
+		try {
+			const previous = sessionStorage.getItem(stampKey);
+			offset.current =
+				stampFonts.findIndex(({ name }) => name === previous) + 1;
+		} catch {
+			// Storage may be disabled. Start with IBM Plex Sans.
+		}
+	}, []);
+
+	useEffect(() => {
+		let current = true;
+
+		async function showFont() {
+			for (let skip = 0; skip < stampFonts.length; skip++) {
+				const next =
+					stampFonts[(offset.current + step + skip) % stampFonts.length];
+				const faces = await document.fonts
+					.load(`${next.weight} 100px "${next.family}"`, letter)
+					.catch(() => []);
+				if (!current) {
+					return;
+				}
+				if (!faces.length) {
+					continue;
+				}
+
+				offset.current += skip;
+				setFont(next);
+				try {
+					sessionStorage.setItem(stampKey, next.name);
+				} catch {
+					// Only remembering the face across refreshes needs storage.
+				}
+				return;
+			}
+		}
+
+		void showFont();
+		return () => {
+			current = false;
+		};
+	}, [step, letter]);
+
 	const lower = letter.toLowerCase();
 
 	return (
 		<button
 			className={classes.stamp}
 			type="button"
-			title="Show next letter"
-			aria-label={`Show next letter on stamp. Currently ${letter}.`}
-			onClick={() =>
-				setLetter(
-					letter === 'Z' ? 'A' : String.fromCharCode(letter.charCodeAt(0) + 1),
-				)
-			}
+			title="Show next font and letter"
+			aria-label={`Show next font and letter. Currently ${letter}${lower} in ${font.name}.`}
+			onClick={() => setStep((value) => value + 1)}
 		>
 			<svg viewBox="0 0 360 300" aria-hidden="true">
 				<defs>
@@ -69,7 +123,7 @@ function LetterStamp() {
 							letterSpacing="2.5"
 							fontWeight="600"
 						>
-							IBM PLEX SANS
+							{font.name.toUpperCase()}
 						</text>
 						<path d="M12 56H204 M12 198H204" stroke="var(--fs-surface)" />
 						<path
@@ -81,9 +135,10 @@ function LetterStamp() {
 						<text
 							x="108"
 							y="158"
-							fontSize="100"
+							fontSize={letter === 'W' ? 88 : 100}
+							fontFamily={font.family}
 							letterSpacing="-4"
-							fontWeight="600"
+							fontWeight={font.weight}
 						>
 							{letter}
 							{lower}
@@ -118,7 +173,7 @@ function LetterStamp() {
 						letterSpacing="2.4"
 					>
 						<textPath href={`#${id}-ring`} textLength="251">
-							FONTSOURCE · BIWEEKLY ·{' '}
+							FONTSOURCE · DIGEST ·{' '}
 						</textPath>
 					</text>
 					<IconMail x="-20" y="-20" size="40" stroke={1.5} />
