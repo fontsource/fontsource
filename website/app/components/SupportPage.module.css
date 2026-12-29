@@ -42,7 +42,13 @@
 
 .details a {
 	color: var(--fs-action);
-	text-underline-offset: 3px;
+	text-underline-offset: var(--fs-link-offset);
+	transition: color var(--fs-control-motion) ease;
+
+	&:active {
+		color: var(--fs-link-pressed);
+		transition: none;
+	}
 
 	&:hover {
 		text-decoration-thickness: 2px;
@@ -51,7 +57,7 @@
 
 .page a:focus-visible {
 	outline: var(--fs-focus-ring);
-	outline-offset: 3px;
+	outline-offset: var(--fs-link-offset);
 }
 
 .intro, .details {

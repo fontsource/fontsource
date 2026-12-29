@@ -24,6 +24,8 @@ html {
 	--fs-control-compact: 38px;
 	--fs-focus-ring: 2px solid var(--fs-action);
 	--fs-control-motion: 120ms;
+	--fs-link-offset: 4px;
+	--fs-link-pressed: light-dark(#3529c8, #aaa6ff);
 
 	--mantine-color-purple: #625bf8;
 	--mantine-color-purple-hover: rgba(98, 91, 248, 0.02);

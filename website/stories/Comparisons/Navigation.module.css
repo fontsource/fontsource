@@ -1,0 +1,262 @@
+.comparison {
+	display: grid;
+	gap: 28px;
+	padding-block: 32px;
+	& h2 {
+		max-width: 1440px;
+		margin: 0 auto 12px;
+		padding-inline: clamp(24px, 5vw, 64px);
+		font-size: 16px;
+		font-weight: 600;
+		color: var(--fs-ink);
+	}
+	& footer {
+		margin-top: 16px;
+	}
+	& .header {
+		border-top: 1px solid var(--fs-line);
+	}
+}
+.page {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	& > footer {
+		margin-top: auto;
+	}
+}
+.header {
+	background: var(--fs-surface);
+	border-bottom: 1px solid var(--fs-line);
+	color: var(--fs-ink);
+	font-size: 14px;
+}
+.inner,
+.catalog {
+	width: 100%;
+	max-width: 1440px;
+	margin-inline: auto;
+	padding-inline: clamp(24px, 5vw, 64px);
+}
+.catalog {
+	padding-block: 32px;
+}
+.inner,
+.links,
+.controls,
+.logo,
+.links a,
+.set {
+	display: flex;
+	align-items: center;
+}
+.inner {
+	gap: clamp(18px, 2.5vw, 36px);
+	min-height: 72px;
+	& search {
+		margin: 0;
+		min-width: 0;
+		flex: 1;
+		max-width: 344px;
+	}
+}
+.logo {
+	flex: none;
+}
+.links {
+	gap: clamp(16px, 2vw, 32px);
+	margin-left: auto;
+	& a {
+		min-height: var(--fs-target-size);
+		color: inherit;
+		text-decoration: none;
+		transition: color var(--fs-control-motion) ease;
+		&:focus-visible {
+			position: relative;
+			outline: none;
+			&::after {
+				content: "";
+				position: absolute;
+				inset-block: max(0px, 50% - 1.125rem);
+				inset-inline: -10px;
+				border-radius: 6px;
+				outline: var(--fs-focus-ring);
+				outline-offset: -2px;
+				pointer-events: none;
+			}
+		}
+	}
+	& a:hover,
+	& a[aria-current] {
+		color: var(--fs-action);
+	}
+	& a[aria-current] {
+		font-weight: 600;
+	}
+	& a:active {
+		color: var(--fs-link-pressed);
+		transition: none;
+	}
+}
+.controls {
+	gap: 16px;
+}
+.set {
+	gap: 8px;
+	font-weight: 500;
+	background: var(--fs-selection);
+	color: var(--fs-action);
+	padding: 0 14px;
+	border-radius: 6px;
+	min-height: 40px;
+	white-space: nowrap;
+	text-decoration: none;
+	&:hover {
+		text-decoration: underline;
+	}
+}
+.invite {
+	display: flex;
+	align-items: center;
+	& > a {
+		display: inline-flex;
+		gap: 7px;
+		align-items: center;
+		min-height: 44px;
+		text-decoration: none;
+		color: var(--fs-action);
+		font-weight: 500;
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+}
+.inner:has(.invite) {
+	column-gap: clamp(12px, 1.8vw, 28px);
+}
+.inner .mobile {
+	display: none;
+}
+.header[data-direction="Evolution"] .inner {
+	padding-inline: 64px;
+	@media (--lt-md) {
+		padding-inline: 24px;
+	}
+	& .controls {
+		margin-inline-end: -12px;
+	}
+	& button.mobile {
+		margin-inline-end: -12px;
+	}
+}
+.header[data-direction="Evolution"] .links a {
+	min-height: 72px;
+	border-block: 2px solid transparent;
+	&[aria-current] {
+		border-bottom-color: currentColor;
+	}
+}
+.header[data-direction="Product"] {
+	& .links {
+		margin: 0;
+	}
+	& .controls {
+		margin-left: auto;
+	}
+}
+.header[data-direction="Editorial"] {
+	background: transparent;
+	& .inner {
+		min-height: 88px;
+	}
+	& .links {
+		font-size: 16px;
+		& a[aria-current]:not(:active) {
+			color: inherit;
+		}
+		& a[aria-current] {
+			text-decoration: underline;
+			text-underline-offset: 6px;
+			text-decoration-color: var(--fs-accent);
+		}
+	}
+}
+@media (min-width: 961px) {
+	.header[data-direction="Evolution"] .inner {
+		column-gap: 20px;
+		& search {
+			margin-inline-start: 12px;
+		}
+		& .links {
+			gap: min(2vw, 24px);
+		}
+	}
+	.header[data-direction="Editorial"] .links {
+		margin-inline: auto;
+	}
+}
+@media (max-width: 960px) {
+	.inner:has(.invite) {
+		column-gap: 8px;
+		& .invite {
+			margin-left: auto;
+		}
+		& .logo {
+			min-width: 0;
+			flex: 0 1 161px;
+			max-width: calc(100% - 144px);
+		}
+		& .logo svg {
+			max-width: 100%;
+		}
+		& button.mobile {
+			order: 1;
+		}
+		& .links,
+		& .controls {
+			order: 2;
+		}
+	}
+
+	.inner {
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0 16px;
+		padding-block: 14px;
+	}
+	.inner .mobile {
+		display: flex;
+		min-width: 44px;
+		min-height: 44px;
+		align-items: center;
+		justify-content: center;
+	}
+	.links,
+	.controls {
+		display: none;
+	}
+	.inner[data-open="true"] {
+		& .links,
+		& .controls {
+			display: flex;
+			width: 100%;
+			order: 1;
+		}
+		& .links {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+			padding-block: 12px;
+		}
+		& .links a {
+			justify-content: start;
+			min-height: 44px;
+			border: none;
+		}
+		& .controls {
+			border-top: 1px solid var(--fs-line);
+			padding-top: 12px;
+			justify-content: space-between;
+		}
+	}
+}
