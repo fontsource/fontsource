@@ -8,6 +8,7 @@ import {
 	PackageOutputSchema,
 } from './package-output.ts';
 import { RegistryIdParamSchema } from './registry.ts';
+import { Sha256Schema } from './views.ts';
 
 // Apply only to resolved versions, never to ranges or npm tags.
 export const hasPackageManifest = (version: string) =>
@@ -69,6 +70,13 @@ export const PublicationIndexSchema = PublishedPackagesSchema.refine(
 		),
 	'Variable packages require a v6 or newer manifest',
 );
+// An npm descriptor pins the complete view, including the ordered manifest digest.
+export const PackageViewSchema = z.strictObject({
+	artifact: Sha256Schema,
+	metadata: PackageMetadataSchema,
+	manifestHash: Sha256Schema,
+});
+
 export const PublishedPackageOutputSchema = z.object({
 	id: RegistryIdParamSchema.shape.id,
 	kind: PackageKindSchema,
@@ -76,3 +84,7 @@ export const PublishedPackageOutputSchema = z.object({
 	manifest: PackageOutputSchema,
 	metadata: PackageMetadataSchema,
 });
+
+export type PublishedPackageOutput = z.infer<
+	typeof PublishedPackageOutputSchema
+>;
