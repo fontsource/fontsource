@@ -28,8 +28,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { promoteArchive, publishArchive } from './archive.ts';
 import { artifactIdentity, processorIdentities } from './artifacts/identity.ts';
 import { loadBuildSnapshot } from './build/inputs.ts';
-import { createArchivePlan } from './catalog/plan.ts';
+import { changedArtifacts, createArchivePlan } from './catalog/plan.ts';
 import { registryData } from './data.ts';
+import { validateRegistry } from './families/validator.ts';
 import * as r2 from './fixtures/archive-storage.ts';
 import { readJson, writeJson } from './shared.ts';
 
@@ -205,6 +206,26 @@ describe('registry source archive', () => {
 			schemaVersion: 1,
 			registryRevision: REVISION,
 		});
+	});
+
+	it('keeps large sliced families apart regardless of input order', async () => {
+		const { families, subsets } = await validateRegistry(root);
+		// Duplicate the fixture batch so alphabetical round-robin pairs both large builds.
+		const batch = families.concat(
+			families.map((f) => ({ ...f, id: `z-${f.id}` })),
+		);
+		const next = Object.fromEntries(
+			batch.map(({ id }) => [id, 'a'.repeat(64)]),
+		);
+		const plan = (families: typeof batch) =>
+			changedArtifacts(next, undefined, { families, subsets });
+		const matrix = await plan(batch);
+		const groups = matrix.include.map(({ fonts }) => fonts);
+		expect(groups.flat().sort()).toEqual(Object.keys(next).sort());
+		expect(
+			groups.find((group) => group.includes('noto-sans-jp')),
+		).not.toContain('z-noto-sans-jp');
+		expect(await plan(batch.toReversed())).toEqual(matrix);
 	});
 
 	it('archives exactly one preview for each distributed source', () => {
