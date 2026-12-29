@@ -236,6 +236,29 @@ const loadFontPageStats = async (id: string, signal: AbortSignal) => {
 
 type FontPageBase = Awaited<ReturnType<typeof loadFontPageBase>>;
 
+// Prepared builds omit editorial content. The legacy path already loaded the registry.
+const loadFontPageWithContent = async (
+	basePromise: Promise<FontPageBase>,
+	signal: AbortSignal,
+) => {
+	const base = await basePromise;
+	if ('packages' in base) {
+		return base;
+	}
+	try {
+		const { content } = await getRegistryFamily(
+			{ id: base.metadata.id },
+			apiOptions(signal),
+		);
+		return { ...base, registry: { ...base.registry, content } };
+	} catch (error) {
+		if (signal.aborted) {
+			throw error;
+		}
+		return base;
+	}
+};
+
 const loadFontPageCapabilities = async (
 	basePromise: Promise<FontPageBase>,
 	signal: AbortSignal,
@@ -295,5 +318,6 @@ export {
 	loadFontPageLanguages,
 	loadFontPageStats,
 	loadFontPageSymbols,
+	loadFontPageWithContent,
 	loadFontUsePage,
 };

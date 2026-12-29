@@ -12,6 +12,7 @@ import {
 	loadFontPageCapabilities,
 	loadFontPageLanguages,
 	loadFontPageStats,
+	loadFontPageWithContent,
 } from '@/utils/font-page.server';
 import { getFontSummary } from '@/utils/font-summary.server';
 import { aboutLanguages } from '@/utils/language/payload.server';
@@ -41,7 +42,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		capabilitiesResult,
 		stats,
 	] = await Promise.all([
-		basePromise,
+		loadFontPageWithContent(basePromise, request.signal),
 		loadFontPageLanguages(request.signal),
 		loadRequiredRegistryData(
 			listRegistryAxes(undefined, options),
@@ -90,7 +91,6 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	return data(
 		{
 			...base,
-			previewStylesheet: base.previewStylesheet,
 			fontSummary: getFontSummary(
 				base.metadata,
 				getRegistryContent(base.registry)?.description,

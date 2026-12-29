@@ -10,7 +10,11 @@ import { loader as useLoader } from '../routes/fonts.$id.use';
 import { loader } from '../routes/resources.preview.$id.$kind';
 import { websitePreviewHref } from './cdn';
 import { getPackageManagerCommands } from './docs/packageManagers';
-import { loadFontPageBase, loadFontUsePage } from './font-page.server';
+import {
+	loadFontPageBase,
+	loadFontPageWithContent,
+	loadFontUsePage,
+} from './font-page.server';
 
 const request = new Request(
 	new URL(websitePreviewHref('example', true), 'https://fontsource.test'),
@@ -24,14 +28,41 @@ const resolve = () =>
 		pattern: '/resources/preview/:id/:kind',
 	});
 
-it('loads a prepared family page while its install version is still v5', async () => {
+const loadNewMathPage = () => {
 	const { manifest } = newMathArtifact();
 	serveApi('/v1/packages', { 'new-math': { static: '5.2.0' } });
 	serveApi('/v1/registry/families/new-math/artifacts/static', manifest);
-	const page = await loadFontPageBase('new-math', request.signal);
+	return { manifest, base: loadFontPageBase('new-math', request.signal) };
+};
+
+it('loads a prepared family page while its install version is still v5', async () => {
+	const content = {
+		'en-US': {
+			description: 'New Math supports equations.',
+			article: 'Design notes',
+		},
+	};
+	serveApi('/v1/registry/families/new-math', {
+		family: 'Renamed',
+		content,
+	});
+	const { manifest, base } = loadNewMathPage();
+	const page = await loadFontPageWithContent(base, request.signal);
+	expect(page.registry).toMatchObject({ family: 'New Math', content });
 	expect(page.metadata).toMatchSnapshot();
 	expect(page.previewStylesheet).toBe(
 		`https://api.fontsource.org/v1/registry/families/new-math/artifacts/static/${manifest.artifact}/index.css`,
+	);
+});
+
+it('keeps the prepared preview available when the catalog is down', async () => {
+	serveApi(
+		'/v1/registry/families/new-math',
+		new Response(null, { status: 502 }),
+	);
+	const { base } = loadNewMathPage();
+	await expect(loadFontPageWithContent(base, request.signal)).resolves.toEqual(
+		await base,
 	);
 });
 
