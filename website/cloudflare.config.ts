@@ -4,8 +4,7 @@ import { bindings, defineConfig } from 'cf/config';
 export default defineConfig(({ isPreview }) => ({
 	worker: {
 		name: 'fontsource-website',
-		compatibilityDate: '2025-08-15',
-		compatibilityFlags: ['nodejs_compat'],
+		compatibilityDate: '2026-12-24',
 		entrypoint: './workers/app.ts',
 		workersDev: true,
 		observability: workerObservability,
