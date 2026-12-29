@@ -173,6 +173,31 @@ it('replans default precedence from reused faces exactly as in a fresh build', a
 	});
 });
 
+it.each([
+	['static', [7, 12, 0], ['recursive-emoji-400-normal.woff2']],
+	['variable', [7, 12], undefined],
+] as const)(
+	'ships the expected emoji files and imports for %s packages',
+	async (kind, inventory, standalone) => {
+		const { snapshot, source, sha256 } = slicedRecursiveFixture('emoji');
+		const family = RegistryFamilyDetailSchema.parse(snapshot.families[0]);
+		const plan = planFamily(family, snapshot.subsets, kind);
+		await withFontContext(async (context) => {
+			const compiled = await compileFamily(
+				context,
+				plan.compilation,
+				new Map([[sha256, source]]),
+			);
+			const { faces, entrypoints } = planOutput(plan, compiled.faces);
+			const emoji = faces.filter((face) => face.subset === 'emoji');
+			expect(emoji.map((face) => face.sliceIndex)).toEqual(inventory);
+			expect(
+				entrypoints['emoji.css']?.map((i) => faces[i].sources[0].filename),
+			).toEqual(standalone);
+		});
+	},
+);
+
 it('keeps ordinary imports when another weight has whole-font artwork', async () => {
 	const bold = '3'.repeat(64);
 	const family = {
