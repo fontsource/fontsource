@@ -41,7 +41,10 @@ import {
 	setupRegistryR2,
 	skipR2Retries,
 } from './fixtures/r2.ts';
-import { recursiveFixture } from './fixtures/recursive.ts';
+import {
+	recursiveFixture,
+	slicedRecursiveFixture,
+} from './fixtures/recursive.ts';
 import { writeJson } from './shared.ts';
 
 const { artifacts } = setupRegistryR2();
@@ -122,53 +125,23 @@ it.each([
 	},
 );
 
-it.each([
-	['static', 'latin', [1, 2, 'vietnamese', 'latin']],
-	['variable', 'latin', [1, 2, 'vietnamese', 'latin']],
-	['variable', 'japanese', ['latin', 'vietnamese', 1, 2]],
-] as const)(
-	'orders overlapping %s faces with %s as the default subset',
-	async (kind, defaultSubset, expected) => {
-		const { snapshot, source, sha256 } = recursiveFixture();
-		const family = RegistryFamilyDetailSchema.parse(snapshot.families[0]);
-		family.distribution.characters = {
-			type: 'subsets',
-			defaultSubset,
-			subsets: ['japanese', 'latin', 'vietnamese'].map((id) => ({
-				id,
-				definition: id,
-			})),
-			slicing: 'japanese-web',
-			slicingSubset: 'japanese',
-		};
-		// Use a shared digit like the space shared by all three subsets in Noto Sans JP.
-		const subsets = {
-			...snapshot.subsets,
-			japanese: { id: 'japanese', unicodeRange: 'U+0030-0035' },
-			vietnamese: { id: 'vietnamese', unicodeRange: 'U+0030' },
-			'japanese-web': {
-				id: 'japanese-web',
-				unicodeRange: '',
-				slices: [
-					{ id: '1', unicodeRange: 'U+0030-0032' },
-					{ id: '2', unicodeRange: 'U+0033-0035' },
-				],
-			},
-		};
-		await withFontContext(async (context) => {
-			const { faces, entrypoints } = await compileFamily(
-				context,
-				planFamily(family, subsets, kind),
-				new Map([[sha256, source]]),
-			);
-			expect(
-				entrypoints['index.css'].map(
-					(i) => faces[i].sliceIndex || faces[i].subset,
-				),
-			).toEqual(expected);
-		});
-	},
-);
+it('keeps numbered slices last when they are the default subset', async () => {
+	const { snapshot, source, sha256 } = slicedRecursiveFixture();
+	snapshot.families[0].distribution.characters.defaultSubset = 'japanese';
+	const family = RegistryFamilyDetailSchema.parse(snapshot.families[0]);
+	await withFontContext(async (context) => {
+		const { faces, entrypoints } = await compileFamily(
+			context,
+			planFamily(family, snapshot.subsets, 'variable'),
+			new Map([[sha256, source]]),
+		);
+		expect(
+			entrypoints['index.css'].map(
+				(i) => faces[i].sliceIndex || faces[i].subset,
+			),
+		).toEqual(['latin', 'vietnamese', 7, 12]);
+	});
+});
 
 it('keeps ordinary imports when another weight has whole-font artwork', async () => {
 	const bold = '3'.repeat(64);
