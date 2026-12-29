@@ -1,28 +1,16 @@
 import type { ContainerProps } from '@mantine/core';
-import { Box, Container, Group } from '@mantine/core';
+import { Box, Container } from '@mantine/core';
+import { IconArrowRight } from '@tabler/icons-react';
 import { Link } from 'react-router';
 
 import { LogoText } from '@/components/logo/LogoText';
 import classes from './Footer.module.css';
-import { IconBar } from './IconBar';
+import { IconBar, supportLink } from './IconBar';
 
-interface FooterNavLinkProps {
-	label: string;
-	to: string;
-}
-
-const FooterNavLink = ({ label, to }: FooterNavLinkProps) => {
-	return (
-		<Link to={to} className={classes.link} prefetch="intent">
-			{label}
-		</Link>
-	);
-};
-
-export const Footer = ({ ...other }: ContainerProps) => {
-	return (
-		<Box component="footer" className={classes.header} {...other}>
-			<Container className={classes.inner}>
+export const Footer = (props: ContainerProps) => (
+	<Box component="footer" className={classes.footer} {...props}>
+		<Container className={classes.inner}>
+			<div className={classes.row}>
 				<Link
 					to="/"
 					prefetch="intent"
@@ -31,16 +19,48 @@ export const Footer = ({ ...other }: ContainerProps) => {
 				>
 					<LogoText height={31} />
 				</Link>
-				<Box className={classes.links}>
-					<Group gap="md" justify="right">
-						<FooterNavLink label="Fonts" to="/" />
-						<FooterNavLink label="Categories" to="/browse" />
-						<FooterNavLink label="Documentation" to="/docs" />
-						<FooterNavLink label="Privacy Policy" to="/privacy" />
-						<IconBar />
-					</Group>
-				</Box>
-			</Container>
-		</Box>
-	);
-};
+				<nav aria-label="Footer" className={classes.links}>
+					<Link prefetch="intent" to="/">
+						Fonts
+					</Link>
+					<Link prefetch="intent" to="/browse">
+						Categories
+					</Link>
+					<Link prefetch="intent" to="/tools">
+						Tools
+					</Link>
+					<Link prefetch="intent" to="/docs">
+						Documentation
+					</Link>
+					<Link prefetch="intent" to="/docs/api/introduction">
+						API
+					</Link>
+				</nav>
+			</div>
+			<div className={classes.row}>
+				<Link to="/newsletter" prefetch="intent" className={classes.newsletter}>
+					<strong>
+						Newsletter <IconArrowRight size={16} aria-hidden />
+					</strong>
+					<span>
+						Font picks, tools and typography news in your inbox every other
+						Thursday.
+					</span>
+				</Link>
+				<div className={classes.actions}>
+					<Link
+						to={supportLink.to}
+						prefetch="intent"
+						className={classes.sponsor}
+					>
+						{supportLink.icon} Sponsor
+					</Link>
+					<Link prefetch="intent" to="/privacy">
+						Privacy Policy
+					</Link>
+					<IconBar showSupport={false} />
+				</div>
+			</div>
+		</Container>
+	</Box>
+);

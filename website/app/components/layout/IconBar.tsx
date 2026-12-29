@@ -17,14 +17,20 @@ export const supportLink = {
 	icon: <IconHeart aria-hidden size={20} stroke={1.8} />,
 };
 
-export function IconBar({ children }: { children?: ReactNode }) {
+export function IconBar({
+	children,
+	showSupport = true,
+}: {
+	children?: ReactNode;
+	showSupport?: boolean;
+}) {
 	return (
 		<Tooltip.Group openDelay={600} closeDelay={100}>
 			<Group gap={4} wrap="nowrap">
 				{children}
 				<ThemeButton />
 				<IconLink {...githubLink} />
-				<IconLink {...supportLink} />
+				{showSupport && <IconLink {...supportLink} />}
 			</Group>
 		</Tooltip.Group>
 	);

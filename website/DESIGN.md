@@ -198,7 +198,7 @@ The primary frame is centered at a maximum width of 1440px. Desktop page gutters
 
 The responsive system uses breakpoints at 36em, 48em, 62em, 75em, and 88em. Font results move from one column to two, three, and four as space allows. Primary controls adapt through wrapping, grouping, or deliberate disclosure rather than incidental horizontal clipping. Horizontal scrolling is reserved for inherently wide content and must have an obvious affordance. Documentation uses a reading column between a sticky contents sidebar and an on-page outline; auxiliary columns disappear as the viewport contracts.
 
-Headers and footers are 72px high. Content headers use a shallow tonal band and become vertically stacked on compact screens. Essential destinations and actions remain named and reachable when controls move into a drawer, accordion, menu, or stacked layout. Task surfaces favor aligned grids, bounded line lengths, and persistent task access over decorative asymmetry.
+The header is 72px high. The footer separates navigation from newsletter and project links in two rows that wrap on compact screens. The infinite-scroll catalog has no footer. Content headers use a shallow tonal band and become vertically stacked on compact screens. Essential destinations and actions remain named and reachable when controls move into a drawer, accordion, menu, or stacked layout. Task surfaces favor aligned grids, bounded line lengths, and persistent task access over decorative asymmetry.
 
 ## Elevation & Depth
 
