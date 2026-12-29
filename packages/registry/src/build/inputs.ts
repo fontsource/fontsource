@@ -24,7 +24,7 @@ import { z } from 'zod';
 
 import { registryRevision } from '../artifact-catalog.ts';
 import { forEachConcurrent } from '../concurrency.ts';
-import { automaticSubsets } from './family.ts';
+import { requiredDefinitions } from './selection.ts';
 import { effectiveSubsets } from './subsets.ts';
 
 type Subset = ReturnType<typeof StoredSubsetSchema.parse>;
@@ -48,21 +48,6 @@ export function buildFamily(family: RegistryFamilyDetail) {
 	if (family.provider !== 'fontsource') return family;
 	const { content: _content, ...inputs } = family;
 	return inputs;
-}
-
-// The archive and builder must hash the same definitions, in declaration order.
-export function requiredDefinitions(family: RegistryFamilyDetail) {
-	const { characters } = family.distribution;
-	if (characters.type === 'all') {
-		return automaticSubsets(family);
-	}
-	const required = new Set(
-		characters.subsets.map((subset) => subset.definition),
-	);
-	if (characters.slicing) {
-		required.add(characters.slicing);
-	}
-	return required;
 }
 
 /** Freeze metadata at one revision and verify the exact source bytes on every build. */

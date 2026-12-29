@@ -7,7 +7,7 @@ import {
 } from '@fontsource-utils/formats/family';
 import { languageRequirements } from '@fontsource-utils/providers/languages';
 
-import { automaticScripts, languageScript } from './build/family.ts';
+import { automaticScripts, languageScript } from './build/selection.ts';
 import { registryData } from './data.ts';
 import { readJson } from './shared.ts';
 

@@ -9,7 +9,7 @@ import { expect, it } from 'vitest';
 import languageData from '../../../registry/data/languages.json' with {
 	type: 'json',
 };
-import { automaticSubsets } from './build/family.ts';
+import { requiredDefinitions } from './build/family.ts';
 import offline from './submission-data.ts';
 
 it('reports only languages supported by every source face', () => {
@@ -30,8 +30,9 @@ it('selects the same offline subsets at every language coverage threshold', () =
 	const full = createLanguageMatcher(catalog);
 	const compact = createLanguageMatcher(offline.languages);
 	const subsets = (languages: string[]) => [
-		...automaticSubsets({
+		...requiredDefinitions({
 			id: 'local-test',
+			distribution: { characters: { type: 'all' } },
 			provider: 'fontsource',
 			classifications: ['serif'],
 			languages,

@@ -25,7 +25,11 @@ import { http, server } from '@fontsource-utils/testing/http';
 import { beforeAll, expect, it } from 'vitest';
 
 import * as identity from './artifacts/identity.ts';
-import { automaticSubsets, compileFamily, planFamily } from './build/family.ts';
+import {
+	compileFamily,
+	planFamily,
+	requiredDefinitions,
+} from './build/family.ts';
 import { preparedOutput } from './build/prepared-output.ts';
 import { buildArtifacts, buildStats } from './build-artifacts.ts';
 import { abelFixture } from './fixtures/abel.ts';
@@ -65,18 +69,18 @@ it('selects named definitions for new text families without v5 imports', () => {
 		classifications: ['serif' as const],
 		languages: ['si_Sinh', 'ml_Mlym', 'en_Latn'],
 	};
-	expect(automaticSubsets(family)).toEqual(
+	expect(requiredDefinitions(family)).toEqual(
 		new Set(['sinhala', 'malayalam', 'latin']),
 	);
 	expect([
-		...automaticSubsets({
+		...requiredDefinitions({
 			...family,
 			languages: ['ja_Jpan', 'ko_Kore', 'zh_Hans'],
 		}),
 	]).toEqual(['korean']);
-	expect(automaticSubsets({ ...family, provider: 'google-icons' }).size).toBe(
-		0,
-	);
+	expect(
+		requiredDefinitions({ ...family, provider: 'google-icons' }).size,
+	).toBe(0);
 });
 
 it.each([
