@@ -47,7 +47,9 @@ in the same project with a separate API key. Include `{{unsubscribeUrl}}`,
 review the draft and audience before sending, and send from Plunk. After publication, add the Markdown body to
 `app/newsletter/` and import it with `?raw` in `issues.ts`. Prepend the issue
 number, ISO date, title and body to `published`. The archive appears with the
-first issue. The website never sends campaigns.
+first issue. Keep the original links in Markdown. The archive adds
+`utm_source=fontsource-digest&utm_medium=referral` to external web links
+without existing UTM tags. The website never sends campaigns.
 
 ## Refresh preview text
 

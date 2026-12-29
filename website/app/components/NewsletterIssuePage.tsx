@@ -6,6 +6,22 @@ import { Link } from 'react-router';
 import type { NewsletterIssue } from '@/newsletter/issues';
 import classes from './NewsletterPage.module.css';
 
+function IssueLink({ href, ...props }: ComponentProps<'a'>) {
+	const url = href && URL.parse(href, 'https://fontsource.org');
+	if (
+		url &&
+		(url.protocol === 'https:' || url.protocol === 'http:') &&
+		url.hostname !== 'fontsource.org' &&
+		!url.hostname.endsWith('.fontsource.org') &&
+		![...url.searchParams.keys()].some((key) => /^utm_/i.test(key))
+	) {
+		// Preserve the original query encoding and any trailing fragment.
+		url.search += `${url.search ? '&' : ''}utm_source=fontsource-digest&utm_medium=referral`;
+		return <a {...props} href={url.href} />;
+	}
+	return <a {...props} href={href} />;
+}
+
 // Markdown omits the alt attribute for decorative thumbnails.
 function IssueImage({ alt = '', ...props }: ComponentProps<'img'>) {
 	return <img alt={alt} {...props} />;
@@ -35,7 +51,7 @@ export function NewsletterIssuePage({ issue }: { issue: NewsletterIssue }) {
 				<Markdown
 					options={{
 						disableParsingRawHTML: true,
-						overrides: { img: IssueImage },
+						overrides: { a: IssueLink, img: IssueImage },
 					}}
 				>
 					{issue.body}
