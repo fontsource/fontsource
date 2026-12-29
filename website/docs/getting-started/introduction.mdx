@@ -1,30 +1,30 @@
 ---
 title: Introduction
-description: Learn why and how to self-host open-source fonts with Fontsource.
+description: Learn why you might want to self-host open-source fonts with Fontsource.
 ---
 
 # Introduction
 
-Fontsource packages open-source fonts as npm dependencies. Install a family and serve its font files from your own site. This is called **self-hosting**.
+Fontsource is a collection of open-source fonts packaged individually on NPM. Each package comes with the font files and the CSS you need to self-host them on your website.
 
 ## Advantages
 
 ### 1. Performance
 
-Serving fonts from the same origin as your site can save the browser a separate DNS lookup and connection to a font provider. The speedup depends on your site and how you load the fonts.
+- **Self-hosting can speed up font loading.** With Google Fonts, your browser has to fetch a stylesheet from `fonts.googleapis.com` before it knows which fonts to download from `fonts.gstatic.com`. Including the `@font-face` rules in your own CSS eliminates the [extra round trip for the stylesheet](https://github.com/HTTPArchive/almanac.httparchive.org/pull/607). Serving the fonts from the same origin also avoids additional DNS lookups and connection setup.
 
-### 2. Version control
+### 2. Version Locking
 
-Manage fonts like any other dependency. Pin a package version to control when your site picks up changes to the font.
+- **You can lock your fonts to a specific version.** Updates to Google Fonts can affect live websites without a deployment. For example, [an update to Montserrat changed its font weights](https://github.com/google/fonts/issues/1307). With Fontsource, you manage your fonts just like any other NPM dependency.
 
 ### 3. Privacy
 
-Visitors can load fonts directly from your site without sending font requests to a third-party provider.
+- When you serve fonts from your own origin, **no third-party font provider receives your visitors' IP addresses or HTTP request headers**.
 
-### 4. Offline
+### 4. Offline Use
 
-Self-hosted fonts can work offline when your app caches the font files and stylesheets for offline use.
+- **Your fonts can work offline.** If you're building a Progressive Web App, you can cache the font files and stylesheets along with the rest of your app.
 
 ### 5. Additional Fonts
 
-Fontsource also distributes [open-source fonts from other projects](https://github.com/fontsource/font-files).
+- In addition to Google Fonts, Fontsource distributes [open-source fonts from other projects](https://github.com/fontsource/font-files) as NPM packages.
