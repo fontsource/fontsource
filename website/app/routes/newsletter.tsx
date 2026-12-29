@@ -3,7 +3,6 @@ import { useLoaderData } from 'react-router';
 
 import { NewsletterPage } from '@/components/NewsletterPage';
 import { archive } from '@/newsletter/issues';
-import { subscribe } from '@/newsletter/signup';
 import { signupSiteKey } from '@/newsletter/signup.server';
 import { cloudflareContext } from '@/utils/cloudflare-context';
 import { ogMeta } from '@/utils/meta';
@@ -24,10 +23,5 @@ export const meta: MetaFunction = () => [
 
 export default function Newsletter() {
 	const { issues, sitekey } = useLoaderData<typeof loader>();
-	return (
-		<NewsletterPage
-			issues={issues}
-			onSubscribe={subscribe.bind(null, sitekey)}
-		/>
-	);
+	return <NewsletterPage issues={issues} sitekey={sitekey} />;
 }

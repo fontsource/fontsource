@@ -5,7 +5,12 @@ import { Link, useLocation } from 'react-router';
 
 import { SearchField } from '@/design-system/controls/SearchField';
 import type { NewsletterIssue } from '@/newsletter/issues';
-import type { SignupProgress, SignupResult } from '@/newsletter/signup';
+import {
+	preloadTurnstile,
+	type SignupProgress,
+	type SignupResult,
+	subscribe,
+} from '@/newsletter/signup';
 import { formatCodepoint } from '@/utils/font-labels';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './NewsletterPage.module.css';
@@ -196,14 +201,15 @@ const feedback = {
 		'We couldn’t request a confirmation email. Please try again in a few minutes.',
 };
 
-type Subscribe = (
-	email: string,
-	container: HTMLElement,
-	signal: AbortSignal,
-	progress: (state: SignupProgress) => void,
-) => Promise<SignupResult>;
+interface SignupFormProps {
+	sitekey?: string | null;
+	onSubscribe?: typeof subscribe;
+}
 
-function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
+function SignupForm({
+	sitekey = null,
+	onSubscribe = subscribe,
+}: SignupFormProps) {
 	const [state, setState] = useState<'idle' | SignupProgress | SignupResult>(
 		'idle',
 	);
@@ -239,6 +245,7 @@ function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
 				try {
 					setState(
 						await onSubscribe(
+							sitekey,
 							input.current.value,
 							challenge.current,
 							controller.signal,
@@ -272,7 +279,12 @@ function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
 						setState('invalid');
 						input.current?.focus();
 					}}
-					onChange={() => setState('idle')}
+					onChange={(event) => {
+						if (sitekey && event.currentTarget.value) {
+							preloadTurnstile();
+						}
+						setState('idle');
+					}}
 					classNames={{ root: classes.field, input: classes.input }}
 				/>
 				<Button
@@ -394,8 +406,8 @@ function IssueArchive({ issues }: NewsletterPageProps) {
 
 export function NewsletterPage({
 	issues,
-	onSubscribe,
-}: NewsletterPageProps & { onSubscribe: Subscribe }) {
+	...signup
+}: NewsletterPageProps & SignupFormProps) {
 	return (
 		<div className={classes.page}>
 			<header className={classes.intro}>
@@ -406,7 +418,7 @@ export function NewsletterPage({
 					Thursday, we round up open-source fonts, tools worth trying, and our
 					favorite reads on type design, typesetting, and the web.
 				</p>
-				<SignupForm onSubscribe={onSubscribe} />
+				<SignupForm {...signup} />
 			</header>
 
 			{issues.length > 0 && <IssueArchive issues={issues} />}
