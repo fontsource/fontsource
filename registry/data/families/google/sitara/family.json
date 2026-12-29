@@ -44,6 +44,7 @@
 		"id": "OFL-1.1",
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
+	"previewSubset": "devanagari",
 	"provenance": {
 		"directory": "ofl/sitara",
 		"repository": "google/fonts",

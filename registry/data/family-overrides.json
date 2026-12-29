@@ -151,6 +151,11 @@
 	"chonburi": {
 		"homepage": "https://cadsondemak.github.io/chonburi"
 	},
+	"clairvo": {
+		"sampleText": {
+			"short": "12 345 6789 2026 1492 9876"
+		}
+	},
 	"climate-crisis": {
 		"homepage": "https://kampanjat.hs.fi/climatefont"
 	},
@@ -264,6 +269,11 @@
 	},
 	"fraunces": {
 		"homepage": "https://fraunces.undercase.xyz"
+	},
+	"frb-cistercian": {
+		"sampleText": {
+			"short": "􀀂􀀄􀀌 􀀂􀀇􀀏􀀗 􀀂􀀋􀀓􀀛􀀣 􀀂􀀈􀀍􀀟 􀀂􀀄􀀔􀀘􀀞 􀀂􀀈􀀑􀀜􀀦"
+		}
 	},
 	"gayathri": {
 		"homepage": "https://smc.org.in/fonts/gayathri"
@@ -784,6 +794,11 @@
 	"padauk": {
 		"homepage": "https://software.sil.org/padauk/"
 	},
+	"palandisplay": {
+		"sampleText": {
+			"short": "PA/LAN/TAIP"
+		}
+	},
 	"parastoo": {
 		"homepage": "https://rastikerdar.github.io/parastoo-font/"
 	},
@@ -1176,6 +1191,9 @@
 	"silkscreen": {
 		"homepage": "https://kottke.org/plus/type/silkscreen/"
 	},
+	"sitara": {
+		"previewSubset": "devanagari"
+	},
 	"sniglet": {
 		"homepage": "https://theleagueofmoveabletype.com/sniglet"
 	},
@@ -1211,6 +1229,66 @@
 	},
 	"srisakdi": {
 		"homepage": "https://cadsondemak.github.io/Srisakdi"
+	},
+	"stenodisplay-classic": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-classic-blank": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-classic-large": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-classic-medium": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-square": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-square-blank": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-square-large": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-square-medium": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-wide": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-wide-blank": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-wide-large": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
+	},
+	"stenodisplay-wide-medium": {
+		"sampleText": {
+			"short": "T*ES STKPWHR KAT"
+		}
 	},
 	"stix-two-math": {
 		"languages": [],
