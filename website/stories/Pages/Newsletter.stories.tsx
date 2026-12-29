@@ -8,11 +8,25 @@ const meta: Meta<typeof NewsletterPage> = {
 	component: NewsletterPage,
 	args: { issues: archive, onSubscribe: async () => 'requested' as const },
 	parameters: { layout: 'fullscreen' },
+	beforeEach() {
+		sessionStorage.removeItem('fontsource:newsletter-stamp');
+	},
 };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const NextStamp: Story = {
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(
+			canvas.getByRole('button', { name: /Aa in IBM Plex Sans/ }),
+		);
+		await expect(
+			await canvas.findByRole('button', { name: /Bb in Source Code Pro/ }),
+		).toBeVisible();
+	},
+};
 
 export const HundredIssues: Story = {
 	args: {
