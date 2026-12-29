@@ -1,1 +1,1 @@
-Owen Earl noticed how often monospaced letters appear in work that is still taking shape, from a programmer’s code to a film crew’s script. He wanted Drafting Mono to suggest that stage of a project. It borrows the regular beat of a typewriter without trying to reproduce the marks of a particular machine.
+Drafting Mono borrows the regular beat of a typewriter without copying the marks of any particular machine. Owen Earl wanted to suggest work still taking shape. He’d noticed how often monospaced letters appear in drafts, from a programmer’s code to a film crew’s script.

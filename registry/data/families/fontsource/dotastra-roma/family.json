@@ -173,26 +173,26 @@
 	"license": {
 		"attribution": "Copyright 2026 The Dotastra Project Authors",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/johnmorrisdotca/dotastra/7a2f757caddcd0ad779e823feb8feae3dd44515e/OFL.txt"
+		"url": "https://raw.githubusercontent.com/johnmorrisdotca/dotastra/e6e5e6e55e37a0c233446e54945f23d229db1b4f/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"homepage": "https://johnmorrisdotca.github.io/dotastra/",
 		"repository": "https://github.com/johnmorrisdotca/dotastra",
-		"revision": "7a2f757caddcd0ad779e823feb8feae3dd44515e"
+		"revision": "e6e5e6e55e37a0c233446e54945f23d229db1b4f"
 	},
 	"provenance": {
 		"directory": "sources/dotastra-roma",
 		"repository": "fontsource/font-files",
-		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
+		"revision": "2a21d71103896d6b8c81434bc5e27a4dc1481db0",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-28",
+	"sourceModified": "2026-12-29",
 	"sources": [
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 64,
+				"codepoints": 110,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -202,16 +202,16 @@
 						"ss01"
 					]
 				},
-				"fontVersion": "Version 0.200",
-				"glyphs": 41,
+				"fontVersion": "Version 0.300",
+				"glyphs": 87,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+3042, U+3044, U+3046, U+3048, U+304A-304B, U+304D, U+304F, U+3051, U+3053, U+3055, U+3057, U+3059, U+305B, U+305D, U+305F, U+3061, U+3064, U+3066, U+3068, U+306A-306F, U+3072, U+3075, U+3078, U+307B, U+307E-3082, U+3084, U+3086, U+3088-308D, U+308F, U+3092-3093",
 				"weight": 900
 			},
 			"path": "sources/dotastra-roma/files/DotastraRoma-Black.ttf",
-			"sha256": "633b01333e72a1114f6054bde76d731bd5dc3017a61d62a40541bd7660463257",
-			"size": 6448,
+			"sha256": "a609baad5a6a5091a30f25728f075d3e4dc681516f6e1433d2a1a3ade5add995",
+			"size": 12476,
 			"variant": {
 				"style": "normal",
 				"weight": 900
@@ -220,7 +220,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 64,
+				"codepoints": 110,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -230,16 +230,16 @@
 						"ss01"
 					]
 				},
-				"fontVersion": "Version 0.200",
-				"glyphs": 41,
+				"fontVersion": "Version 0.300",
+				"glyphs": 87,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+3042, U+3044, U+3046, U+3048, U+304A-304B, U+304D, U+304F, U+3051, U+3053, U+3055, U+3057, U+3059, U+305B, U+305D, U+305F, U+3061, U+3064, U+3066, U+3068, U+306A-306F, U+3072, U+3075, U+3078, U+307B, U+307E-3082, U+3084, U+3086, U+3088-308D, U+308F, U+3092-3093",
 				"weight": 700
 			},
 			"path": "sources/dotastra-roma/files/DotastraRoma-Bold.ttf",
-			"sha256": "3d11bc7a338eea9f36793148b10d739f346e000273577588b3643da987e6c77e",
-			"size": 6276,
+			"sha256": "5d6a170bc9a16527b82cc08c62bc7c050d925860f6dce30345edc733171ae466",
+			"size": 12096,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -248,7 +248,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 64,
+				"codepoints": 110,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -258,16 +258,16 @@
 						"ss01"
 					]
 				},
-				"fontVersion": "Version 0.200",
-				"glyphs": 41,
+				"fontVersion": "Version 0.300",
+				"glyphs": 87,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+3042, U+3044, U+3046, U+3048, U+304A-304B, U+304D, U+304F, U+3051, U+3053, U+3055, U+3057, U+3059, U+305B, U+305D, U+305F, U+3061, U+3064, U+3066, U+3068, U+306A-306F, U+3072, U+3075, U+3078, U+307B, U+307E-3082, U+3084, U+3086, U+3088-308D, U+308F, U+3092-3093",
 				"weight": 800
 			},
 			"path": "sources/dotastra-roma/files/DotastraRoma-ExtraBold.ttf",
-			"sha256": "bcef46fe215cd6e21d0dcdcec9df36237a5f46f5c0655aad6cdf5ca2a9407d64",
-			"size": 6344,
+			"sha256": "97eb47d4950d54766fc4295ecb22f65b33dad82672f7ad53723bf90ebb8661ea",
+			"size": 12332,
 			"variant": {
 				"style": "normal",
 				"weight": 800
@@ -276,7 +276,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 64,
+				"codepoints": 110,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -286,16 +286,16 @@
 						"ss01"
 					]
 				},
-				"fontVersion": "Version 0.200",
-				"glyphs": 41,
+				"fontVersion": "Version 0.300",
+				"glyphs": 87,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+3042, U+3044, U+3046, U+3048, U+304A-304B, U+304D, U+304F, U+3051, U+3053, U+3055, U+3057, U+3059, U+305B, U+305D, U+305F, U+3061, U+3064, U+3066, U+3068, U+306A-306F, U+3072, U+3075, U+3078, U+307B, U+307E-3082, U+3084, U+3086, U+3088-308D, U+308F, U+3092-3093",
 				"weight": 200
 			},
 			"path": "sources/dotastra-roma/files/DotastraRoma-ExtraLight.ttf",
-			"sha256": "eb9b45b0d60f274d969253853404a95a572ceba982926a1dad1116ac8d4ac491",
-			"size": 5852,
+			"sha256": "2e5af23db71cc5416c2fc1c1456c543d413189d02d77f289245c0a0a32103b5c",
+			"size": 12020,
 			"variant": {
 				"style": "normal",
 				"weight": 200
@@ -304,7 +304,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 64,
+				"codepoints": 110,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -314,16 +314,16 @@
 						"ss01"
 					]
 				},
-				"fontVersion": "Version 0.200",
-				"glyphs": 41,
+				"fontVersion": "Version 0.300",
+				"glyphs": 87,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+3042, U+3044, U+3046, U+3048, U+304A-304B, U+304D, U+304F, U+3051, U+3053, U+3055, U+3057, U+3059, U+305B, U+305D, U+305F, U+3061, U+3064, U+3066, U+3068, U+306A-306F, U+3072, U+3075, U+3078, U+307B, U+307E-3082, U+3084, U+3086, U+3088-308D, U+308F, U+3092-3093",
 				"weight": 300
 			},
 			"path": "sources/dotastra-roma/files/DotastraRoma-Light.ttf",
-			"sha256": "b6561f281e894654f2449119c0bd3a421815cd3599df8a401ea9374b13634f34",
-			"size": 5792,
+			"sha256": "223e5ac13f461de278d726ddfda6d5b93efb6194e98d9df1089bc61d98ad1f8a",
+			"size": 11824,
 			"variant": {
 				"style": "normal",
 				"weight": 300
@@ -332,7 +332,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 64,
+				"codepoints": 110,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -342,16 +342,16 @@
 						"ss01"
 					]
 				},
-				"fontVersion": "Version 0.200",
-				"glyphs": 41,
+				"fontVersion": "Version 0.300",
+				"glyphs": 87,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+3042, U+3044, U+3046, U+3048, U+304A-304B, U+304D, U+304F, U+3051, U+3053, U+3055, U+3057, U+3059, U+305B, U+305D, U+305F, U+3061, U+3064, U+3066, U+3068, U+306A-306F, U+3072, U+3075, U+3078, U+307B, U+307E-3082, U+3084, U+3086, U+3088-308D, U+308F, U+3092-3093",
 				"weight": 500
 			},
 			"path": "sources/dotastra-roma/files/DotastraRoma-Medium.ttf",
-			"sha256": "672224f71220a1c99a9ee1d42a293058d3e75612dc5afc997a2a769be1a781c9",
-			"size": 6364,
+			"sha256": "5ecf9cf4aea622a1c04b7846414fb9a0afea2423b95682cec6a71e06c6c8ad4f",
+			"size": 12608,
 			"variant": {
 				"style": "normal",
 				"weight": 500
@@ -360,7 +360,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 64,
+				"codepoints": 110,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -370,16 +370,16 @@
 						"ss01"
 					]
 				},
-				"fontVersion": "Version 0.200",
-				"glyphs": 41,
+				"fontVersion": "Version 0.300",
+				"glyphs": 87,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+3042, U+3044, U+3046, U+3048, U+304A-304B, U+304D, U+304F, U+3051, U+3053, U+3055, U+3057, U+3059, U+305B, U+305D, U+305F, U+3061, U+3064, U+3066, U+3068, U+306A-306F, U+3072, U+3075, U+3078, U+307B, U+307E-3082, U+3084, U+3086, U+3088-308D, U+308F, U+3092-3093",
 				"weight": 400
 			},
 			"path": "sources/dotastra-roma/files/DotastraRoma-Regular.ttf",
-			"sha256": "732679abff8417fdb2b3af2da813d8993046e1095cc556ccb6771847f13d4251",
-			"size": 6208,
+			"sha256": "ff3852227bafac19cc4a09f8e867ce1d0d0d398e6422e47cfda4a785d9298738",
+			"size": 12400,
 			"variant": {
 				"style": "normal",
 				"weight": 400
@@ -388,7 +388,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 64,
+				"codepoints": 110,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -398,16 +398,16 @@
 						"ss01"
 					]
 				},
-				"fontVersion": "Version 0.200",
-				"glyphs": 41,
+				"fontVersion": "Version 0.300",
+				"glyphs": 87,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+3042, U+3044, U+3046, U+3048, U+304A-304B, U+304D, U+304F, U+3051, U+3053, U+3055, U+3057, U+3059, U+305B, U+305D, U+305F, U+3061, U+3064, U+3066, U+3068, U+306A-306F, U+3072, U+3075, U+3078, U+307B, U+307E-3082, U+3084, U+3086, U+3088-308D, U+308F, U+3092-3093",
 				"weight": 600
 			},
 			"path": "sources/dotastra-roma/files/DotastraRoma-SemiBold.ttf",
-			"sha256": "8123da1d7c7af384ca7426a49d8dbc3094fe9867c0993b0461eb8e4233db20bf",
-			"size": 6380,
+			"sha256": "14d76dbf3eb0453da02052a9da469174206be59876747da857cf0423992c30be",
+			"size": 12608,
 			"variant": {
 				"style": "normal",
 				"weight": 600
@@ -416,7 +416,7 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 64,
+				"codepoints": 110,
 				"colorTables": [],
 				"features": {
 					"gpos": [
@@ -426,16 +426,16 @@
 						"ss01"
 					]
 				},
-				"fontVersion": "Version 0.200",
-				"glyphs": 41,
+				"fontVersion": "Version 0.300",
+				"glyphs": 87,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0",
+				"unicodeRange": "U+0020, U+0030-0039, U+0041-005A, U+0061-007A, U+00A0, U+3042, U+3044, U+3046, U+3048, U+304A-304B, U+304D, U+304F, U+3051, U+3053, U+3055, U+3057, U+3059, U+305B, U+305D, U+305F, U+3061, U+3064, U+3066, U+3068, U+306A-306F, U+3072, U+3075, U+3078, U+307B, U+307E-3082, U+3084, U+3086, U+3088-308D, U+308F, U+3092-3093",
 				"weight": 100
 			},
 			"path": "sources/dotastra-roma/files/DotastraRoma-Thin.ttf",
-			"sha256": "a54252a5c8721696aae797cabac5ea5453769e59d3ae0212ee68ec993b7765e8",
-			"size": 5788,
+			"sha256": "0bb00d62f11795fc10e3b47a5f68e5c441fd91a7d76bcb58d4a7e118895c7442",
+			"size": 11568,
 			"variant": {
 				"style": "normal",
 				"weight": 100

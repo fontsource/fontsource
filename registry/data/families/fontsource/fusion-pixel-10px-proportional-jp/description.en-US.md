@@ -1,1 +1,1 @@
-In the Japanese edition of Fusion Pixel, the ten-pixel drawing comes from the same starting grid as Ark Pixel. Proportional spacing lets Latin words follow the widths of their letters rather than a succession of identical half-width cells.
+Fusion Pixel 10px Proportional JP draws its Japanese characters on the same grid as Ark Pixel. Proportional spacing lets Latin words follow the widths of their letters rather than a succession of identical half-width cells.

@@ -1,1 +1,1 @@
-Fusion Pixel uses MisekiBitmap as the source of its eight-pixel simplified Chinese forms. Proportional spacing leaves the Han characters on their tiny squares while letting Latin words take a more varied rhythm.
+Fusion Pixel 8px Proportional SC takes its simplified Chinese forms from MisekiBitmap. Proportional spacing leaves the Han characters on their tiny squares while letting Latin words take a more varied rhythm.

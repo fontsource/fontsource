@@ -1,1 +1,1 @@
-The proportional Japanese edition of Ark Pixel 10px gives Latin words a more natural rhythm beside kana. The narrow grid favors short messages with a small kanji vocabulary over long passages of Japanese text.
+Ark Pixel 10px Prop ja varies the widths of Latin letters alongside Japanese kana. The narrow grid favors short messages with a small kanji vocabulary over long passages of Japanese text.

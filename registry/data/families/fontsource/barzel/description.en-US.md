@@ -1,1 +1,1 @@
-Ran Nisim drew Barzel in 2013. Heavy strokes and square corners pack the Hebrew letters into solid blocks, with Latin forms from Goldman alongside them.
+Barzel packs Hebrew letters into solid blocks with heavy strokes and square corners. Ran Nisim drew it in 2013, pairing the Hebrew with Latin forms from Goldman.

@@ -1,1 +1,1 @@
-Fusion Pixel’s Japanese proportional cut allows a different balance between scripts than its monospaced companion. The twelve-pixel letters sit on a baseline chosen for mixed text, and Latin letters can move closer together in pairs.
+Fusion Pixel 12px Proportional JP loosens the fixed relationship between the widths of Latin and Japanese letters. The twelve-pixel letters sit on a baseline chosen for mixed text, and Latin letters can move closer together in pairs.

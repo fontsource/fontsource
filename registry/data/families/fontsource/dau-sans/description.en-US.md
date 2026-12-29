@@ -1,1 +1,1 @@
-Dau Sans extends DM Sans for Vietnamese. It adds the combinations of vowel shapes and tone marks found in words such as tiếng and người, with upright and italic forms across the full range of weights and optical sizes.
+Dau Sans adds Vietnamese vowel shapes and tone marks to DM Sans. Combinations like those in tiếng and người appear in upright and italic forms across the full range of weights and optical sizes.

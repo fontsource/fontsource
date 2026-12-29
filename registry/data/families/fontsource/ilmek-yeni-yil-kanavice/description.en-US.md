@@ -1,1 +1,1 @@
-In the cross-stitched edition of Ilmek Yeni Yil, rows of tiny Xs trace the angular strokes of Textura blackletter. Anatolian motifs such as the ram’s horn can run in a continuous embroidered border around a New Year greeting.
+In Ilmek Yeni Yil Kanavice, rows of tiny Xs trace the angular strokes of Textura blackletter. Anatolian motifs such as the ram’s horn can run in a continuous embroidered border around a New Year greeting.

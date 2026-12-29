@@ -1,1 +1,1 @@
-Mozole Grotesk is a neo-grotesque drawn in Istanbul by Fatih Alper Karaduman and Mozole Studio. Its slant varies separately from stroke weight, from an upright line to a more emphatic lean.
+Mozole Grotesk can change its slant without its strokes getting heavier. Fatih Alper Karaduman and Mozole Studio drew the neo-grotesque in Istanbul.

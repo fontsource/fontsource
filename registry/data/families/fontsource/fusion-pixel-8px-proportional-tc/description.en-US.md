@@ -1,1 +1,1 @@
-BoutiqueBitmap 7×7 gives this edition of Fusion Pixel its traditional Chinese characters. The eight-pixel design allows adjustments between pairs of letters, with a baseline intended for reading across scripts.
+BoutiqueBitmap 7×7 gives Fusion Pixel 8px Proportional TC its traditional Chinese characters. The eight-pixel design allows adjustments between pairs of letters, with a baseline intended for reading across scripts.

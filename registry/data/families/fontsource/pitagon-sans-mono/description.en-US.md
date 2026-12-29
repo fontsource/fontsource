@@ -1,1 +1,1 @@
-Roboto Mono and Noto Sans Mono were the models for the coding face in the Pi Design System. Pitagon Sans Mono keeps the strokes nearly even in thickness as Latin, Greek and Cyrillic letters take turns in the same fixed space.
+Roboto Mono and Noto Sans Mono were the models for Pitagon Sans Mono, the coding face in the Pi Design System. Pitagon Sans Mono keeps the strokes nearly even in thickness as Latin, Greek and Cyrillic letters take turns in the same fixed space.

@@ -1,1 +1,1 @@
-Trafiko adapted Gumpita Rahayu’s Plus Jakarta Sans for its brand. The family adds tabular figures so numbers can line up across rows. Seven weights from ExtraLight to ExtraBold have matching italics.
+Trafiko Sans adds fixed-width digits to Gumpita Rahayu’s Plus Jakarta Sans so numbers line up across rows. Trafiko’s brand family has seven weights from ExtraLight to ExtraBold with matching italics.

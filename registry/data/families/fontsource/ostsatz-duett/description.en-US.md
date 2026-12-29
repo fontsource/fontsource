@@ -1,1 +1,1 @@
-A thin rule between two lines of lettering on a Florena Quartett apart package suggested the crossbar of the lowercase t. Ostsatz Duett builds a full alphabet around that small detail.
+The crossbar of the lowercase t in Ostsatz Duett comes from a thin rule on a Florena Quartett apart package. The designers built a full alphabet around that line between two rows of lettering.

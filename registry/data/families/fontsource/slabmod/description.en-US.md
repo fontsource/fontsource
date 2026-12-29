@@ -1,1 +1,1 @@
-LXGW adapted John Hudson’s Slabo for Latin text set alongside Chinese characters. This regular-width edition replaces the old-style digits with lining figures and adds Pinyin vowels with tone marks such as ǎ, ǒ and ǖ.
+SlabMod replaces the old-style digits of John Hudson’s Slabo with figures that line up at the same height. LXGW adapted this regular-width edition for Latin text alongside Chinese characters and added Pinyin vowels with tone marks such as ǎ, ǒ and ǖ.

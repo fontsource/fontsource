@@ -1,1 +1,1 @@
-The italic came first in Dehemi. Pasan Anushanga adapted Maname to draw a sloping Sinhala display face, then paired it with an upright design under the same family name.
+Dehemi pairs a sloping Sinhala display face with an upright companion. Pasan Anushanga drew the italic first, adapting it from Maname.

@@ -1,1 +1,1 @@
-The designers of Batumi Sans wanted something they had trouble finding for Georgian text: a rounded sans serif for paragraphs as well as headlines. They softened the ends of the strokes throughout the family, from the narrowest italic to the widest upright.
+Batumi Sans Rounded brings soft stroke endings to Georgian text at both paragraph and headline sizes. Its designers had struggled to find that combination. They softened the ends of the strokes throughout the family, from the narrowest italic to the widest upright.

@@ -1,1 +1,1 @@
-Shichao Yang drew small capitals for all three of Hibana’s alphabets. This edition puts them in place of lowercase letters, so even in applications without a small caps setting, Latin, Greek and Cyrillic words can share Hibana’s broad proportions beneath taller initials.
+Hibana SC sets lowercase letters in small capitals even in applications without a small caps setting. Shichao Yang drew the smaller forms for Latin, Greek and Cyrillic, keeping Hibana’s broad proportions and a clear difference in height beneath a capital initial.

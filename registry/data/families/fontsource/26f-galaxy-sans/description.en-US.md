@@ -1,1 +1,1 @@
-26F Galaxy Sans was drawn for Techmino Galaxy, a block stacking game. Its space-inspired lettering includes ligatures for sequences of capital letters.
+26F Galaxy Sans joins sequences of capitals into ligatures in lettering inspired by space. It was drawn for Techmino Galaxy, a block stacking game.

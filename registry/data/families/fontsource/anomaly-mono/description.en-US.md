@@ -1,1 +1,1 @@
-Ben Busby wanted a programming face that broke with the usual shapes of monospaced type. In Anomaly Mono, the differences between letters and numerals are deliberately pronounced, especially in pairs such as O and 0.
+Ben Busby drew Anomaly Mono to make similar letters and numerals look decidedly different in code. The contrast is especially clear in pairs such as O and 0.

@@ -1,1 +1,1 @@
-When Fibonacci rendered the Arabic ṣifr (صفر) in Latin, he wrote “zephirum,” an ancestor of the word “zero.” In the typeface named for it, numerals and currency signs share a fixed width with the letters, so amounts line up alongside text.
+Zephirum gives numerals and currency signs the same fixed width as letters, so amounts line up alongside text. When Fibonacci rendered the Arabic ṣifr (صفر) in Latin, he wrote “zephirum,” an ancestor of the word “zero.”

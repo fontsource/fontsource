@@ -450,21 +450,21 @@
 	"license": {
 		"attribution": "Copyright 2026 The Asanova Project Authors",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/johnmorrisdotca/asanova/8c48ac1b6792a7ec141622179efb11c4f380fdfe/OFL.txt"
+		"url": "https://raw.githubusercontent.com/johnmorrisdotca/asanova/231ddfdd5df53183e44349b607c4848d59eacf95/OFL.txt"
 	},
 	"primaryScript": "Jpan",
 	"project": {
 		"homepage": "https://johnmorrisdotca.github.io/asanova/",
 		"repository": "https://github.com/johnmorrisdotca/asanova",
-		"revision": "8c48ac1b6792a7ec141622179efb11c4f380fdfe"
+		"revision": "231ddfdd5df53183e44349b607c4848d59eacf95"
 	},
 	"provenance": {
 		"directory": "sources/asanova",
 		"repository": "fontsource/font-files",
-		"revision": "f4b4b9a33449606c88feda669c587adbae5e3920",
+		"revision": "cbd35b73b5d471ad3da6d1f31cfe133ddd4ec90c",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-28",
+	"sourceModified": "2026-12-29",
 	"sources": [
 		{
 			"inspection": {
@@ -480,7 +480,7 @@
 						"ccmp"
 					]
 				},
-				"fontVersion": "Version 1.2.0",
+				"fontVersion": "Version 1.3.0",
 				"glyphs": 541,
 				"outline": "glyf",
 				"style": "normal",
@@ -488,8 +488,8 @@
 				"weight": 700
 			},
 			"path": "sources/asanova/files/Asanova-Bold.ttf",
-			"sha256": "5acd16608736fd4a3e6304c9d228882bf3f2adcde2c9b8f83ee9e47dbc8c42f2",
-			"size": 109716,
+			"sha256": "120b342aee494737bf5d9fdd2c58cc0fb763f9e8b149f7a85fc63271dce34ec2",
+			"size": 109408,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -509,7 +509,7 @@
 						"ccmp"
 					]
 				},
-				"fontVersion": "Version 1.2.0",
+				"fontVersion": "Version 1.3.0",
 				"glyphs": 541,
 				"outline": "glyf",
 				"style": "normal",
@@ -517,8 +517,8 @@
 				"weight": 400
 			},
 			"path": "sources/asanova/files/Asanova-Regular.ttf",
-			"sha256": "be2d8ccfde922ebc6820d258eaafcee6f72743c4b65233237da0543dcb67b20a",
-			"size": 108860,
+			"sha256": "340749032149510af3548b48bbf0a33939352c88acdac5abe3b497c781dc27d2",
+			"size": 108532,
 			"variant": {
 				"style": "normal",
 				"weight": 400

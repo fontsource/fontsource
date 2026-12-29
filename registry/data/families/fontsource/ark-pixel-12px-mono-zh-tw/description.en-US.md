@@ -1,1 +1,1 @@
-The Taiwan edition of Ark Pixel follows the Ministry of Education’s standard forms for common Chinese characters. Compare 七 with the traditional print edition: the same twelve-pixel grid allows for two different drawings.
+Ark Pixel 12px Mono zh-TW uses the standard forms for common Chinese characters set by Taiwan’s Ministry of Education. Compare 七 with the traditional print edition: the same twelve-pixel grid allows for two different drawings.

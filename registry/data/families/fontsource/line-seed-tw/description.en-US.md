@@ -1,1 +1,1 @@
-LINE and DynaFont extended the Japanese edition of LINE Seed to traditional Chinese, refining the details of characters with many strokes. They also adjusted the width and spacing of the Latin letters to balance the two scripts in a mixed line.
+LINE and DynaFont drew LINE Seed TW for traditional Chinese, refining complex characters from the Japanese edition. They also adjusted the width and spacing of the Latin letters to balance the two scripts in a mixed line.

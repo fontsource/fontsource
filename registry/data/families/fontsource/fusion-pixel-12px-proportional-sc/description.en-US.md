@@ -1,1 +1,1 @@
-This cut of Fusion Pixel favors simplified Chinese forms on Ark Pixel’s twelve-pixel grid. The proportional spacing lets narrow letters tuck closer together and gives mixed lines of Chinese and Latin a more even baseline.
+Fusion Pixel 12px Proportional SC favors simplified Chinese forms on Ark Pixel’s twelve-pixel grid. The proportional spacing lets narrow letters tuck closer together and gives mixed lines of Chinese and Latin a more even baseline.

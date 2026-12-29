@@ -1,1 +1,1 @@
-The South Korean public service edition of Pretendard gives every digit the same width. Where a 1 in ordinary Pretendard takes less space than a 0, in Pretendard GOV a column of figures stays aligned even when a total changes from Regular to Bold.
+Pretendard GOV, the South Korean public service edition, gives every digit the same width. Where a 1 in ordinary Pretendard takes less space than a 0, in Pretendard GOV a column of figures stays aligned even when a total changes from Regular to Bold.

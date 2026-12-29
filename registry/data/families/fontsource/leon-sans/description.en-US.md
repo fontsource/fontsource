@@ -1,1 +1,1 @@
-Jongmin Kim celebrated the birth of his son Leon in 2019 by writing a program to draw letters. Leon Sans grew out of that animated alphabet. In the typeface, the geometric strokes still change continuously from fine lines to heavy shapes.
+The geometric strokes of Leon Sans change continuously from fine lines to heavy shapes. The family grew out of an animated alphabet that Jongmin Kim programmed to celebrate the birth of his son Leon in 2019.

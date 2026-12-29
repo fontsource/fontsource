@@ -1,1 +1,1 @@
-GNOME adapted Inter for the text of its desktop and applications. Its companion, Adwaita Mono, takes a different starting point: the designers adjusted Iosevka to match the proportions of the interface lettering.
+GNOME adapted Inter to create Adwaita Sans, the text face for its desktop and applications. Its companion, Adwaita Mono, takes a different starting point: the designers adjusted Iosevka to match the proportions of the interface lettering.

@@ -84,6 +84,22 @@
 	],
 	"variable": [
 		{
+			"axisKey": "full",
+			"style": "italic"
+		},
+		{
+			"axisKey": "full",
+			"style": "normal"
+		},
+		{
+			"axisKey": "GRAD",
+			"style": "italic"
+		},
+		{
+			"axisKey": "GRAD",
+			"style": "normal"
+		},
+		{
 			"axisKey": "opsz",
 			"style": "italic"
 		},

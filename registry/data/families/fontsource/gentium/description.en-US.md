@@ -1,1 +1,1 @@
-Gentium’s designers set out to serve languages written in Latin, Greek and Cyrillic, including those that require several marks on a single letter. The calligraphic forms leave room for those marks, and the font adjusts their positions to suit the letter underneath.
+Gentium makes room for several marks on a single letter in Latin, Greek and Cyrillic. The marks shift to suit the calligraphic shapes underneath.

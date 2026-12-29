@@ -1,1 +1,1 @@
-BoutiqueBitmap 9×9 supplies additional traditional Chinese characters for the ten-pixel grid of Ark Pixel. Fusion Pixel fits these drawings into fixed cells so that successive lines of text align.
+BoutiqueBitmap 9×9 supplies extra traditional Chinese characters for Fusion Pixel 10px Monospaced TC on Ark Pixel’s grid. Fusion Pixel fits these drawings into fixed cells so that successive lines of text align.

@@ -1,1 +1,1 @@
-Ertekin Erdin designed Hasköy with an eye to small typographic details in everyday text. Its figures can line up in columns or form diagonal fractions, and the extended Latin alphabet accommodates the stacked accents of Vietnamese in both upright and italic lettering.
+Hasköy’s figures can line up in columns or form diagonal fractions. Ertekin Erdin designed the family with an eye to small details in everyday text. The extended Latin alphabet accommodates the stacked accents of Vietnamese in both upright and italic lettering.

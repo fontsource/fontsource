@@ -1,1 +1,1 @@
-This simplified Chinese edition of Fusion Pixel uses the ten-pixel grid of Ark Pixel but lets the shapes of letters determine their spacing. A narrow Latin word can take up less room beside Chinese text than it would in the fixed-width cut.
+Fusion Pixel 10px Proportional SC varies letter spacing around simplified Chinese forms on Ark Pixel’s grid. A narrow Latin word can take up less room beside Chinese text than it would in the fixed-width cut.

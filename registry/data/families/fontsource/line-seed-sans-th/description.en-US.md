@@ -1,1 +1,1 @@
-For the Thai edition of LINE Seed, Cadson Demak simplified the letters while keeping the rounded corners of the LINE logo. The vowels and tone marks shift to suit the consonants they accompany.
+For LINE Seed Sans TH, Cadson Demak simplified the Thai letters while keeping the rounded corners of the LINE logo. The vowels and tone marks shift to suit the consonants they accompany.

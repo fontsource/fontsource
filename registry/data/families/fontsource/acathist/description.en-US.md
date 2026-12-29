@@ -1,1 +1,1 @@
-Acathist reproduces the large Church Slavonic type used in altar Gospel books and collections of hymns in the late nineteenth and early twentieth centuries. Aleksandr Andreev and Nikita Simmons extended Vlad Dorosh’s letters for Unicode typesetting.
+Acathist recreates the large Church Slavonic type of altar Gospels and hymn collections from the late 1800s and early 1900s. Aleksandr Andreev and Nikita Simmons extended Vlad Dorosh’s letters for Unicode typesetting.

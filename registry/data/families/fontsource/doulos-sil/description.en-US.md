@@ -1,1 +1,1 @@
-Doulos SIL is a single-weight serif for linguistic work. Its Latin and Cyrillic letters accommodate stacked accents, with marks that adjust their position when combined with different bases.
+In Doulos SIL, stacked accents adjust their positions to fit the Latin or Cyrillic letters beneath them. This single-weight serif was drawn for linguistic work.

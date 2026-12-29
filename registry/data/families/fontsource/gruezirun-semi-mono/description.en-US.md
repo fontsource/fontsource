@@ -1,1 +1,1 @@
-Fritz Menzer kept the upright letters of JetBrains Mono but took away the extra space that makes a narrow i as wide as an m. The result looks like a coding face even though the spacing is proportional.
+For GrüeziRun semi-mono, Fritz Menzer kept JetBrains Mono’s upright letters but let a narrow i take less space than an m. The result looks like a coding face even though the spacing is proportional.

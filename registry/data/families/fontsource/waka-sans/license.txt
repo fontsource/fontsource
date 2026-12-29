@@ -101,6 +101,100 @@ This file documents modifications to DM Sans. It is intended to satisfy the
 SIL Open Font License recommendation that derivative fonts clearly describe
 their changes and origin.
 
+Waka Sans 1.0.8 (2026-12-28)
+---------------------------
+
+Added 27 mappings for a total of 476. The additions include Latin letters,
+the Hawaiian ʻokina, a dotted circle for isolated combining marks, and the
+Unicode line and paragraph separators.
+
+Matched italic tabular digits, slashed tabular zero and figure space to
+the upright widths at the same weight and optical size. Proportional digits
+keep their original widths. Refined punctuation, accent and symbol alignment,
+corrected winding in two alternate quotes and flattened nested components.
+Extended the Windows clipping bounds without changing line spacing.
+
+Updated style and axis names, script metadata and filenames. The variable
+fonts retain the full weight, optical size and grade ranges. They offer
+named weights 100 through 900. Ultra remains available at weight 1000
+and as separate static upright and italic files.
+
+Waka Sans 1.0.7 (2026-12-28)
+---------------------------
+
+Redrew five default letters across all weights in upright and italic.
+The double-storey a has a rising bowl, k has a lower join, t has a straight
+upper stem, y ends in a short hook and R shares the bowl of P.
+
+Updated accented forms, raised combining marks above the taller t and
+adjusted spacing around the new diagonals and descenders at display
+sizes. The family name, 449 mapped characters,
+weight range, optical size and Grade controls are unchanged.
+
+Waka Sans 1.0.6 (2026-12-28)
+---------------------------
+
+Added a Grade axis from −100 to +100 to both variable styles. It adjusts
+stroke thickness while keeping glyph advances and positioning fixed.
+The default and all static styles use grade 0.
+
+Opened the a, s, euro sign and 5 in heavy text. Refined headline spacing,
+accented italic pairs and dashes before italic tabular zeros. Extended
+numeric positioning to prefix signs and capital alignment to brackets.
+
+Added keyboard and interface symbols, figure space, punctuation space,
+thin space and narrow no-break space. Stable numbers now include primes
+for coordinates and timing. Added English ordinal suffixes alongside
+Portuguese ordinals and kept identifiers intact.
+
+Waka Sans 1.0.5 (2026-12-28)
+---------------------------
+
+Opened the bold lowercase e and deepened tildes at small optical sizes.
+Increased the clearance above the tail of the heavy display g in upright
+and italic styles.
+
+Added optional slashed zeros and stable numbers (ss02) for weights from
+Thin to Ultra. Centered time and ratio colons and numeric operators with
+contextual positioning. Extended case-sensitive forms to guillemets,
+hyphens and dashes. Updated alternate menus for letters and figures.
+
+Added six native fractions (⅓ ⅔ ⅛ ⅜ ⅝ ⅞) and mapped Greek capital omega
+to the ohm sign. Uppercase ordinal suffixes now require a period so that
+codes like 12A remain intact.
+
+Waka Sans 1.0.4 (2026-12-27)
+---------------------------
+
+Aligned the default optical size of the variable fonts with the static
+styles at 14. Retained the full 9 to 40 range. Corrected duplicate desktop
+style names and spacing near accented letters, quotes, dashes and file paths.
+
+Added prime and double prime marks, hyphen and nonbreaking hyphen, Greek mu
+and all ten subscript digits. Completed the numerator and denominator digits.
+Updated fraction and ordinal rules to protect dates and adjacent words.
+
+Added optional stylistic set 1 for a barred capital I and a curved lowercase
+l. The original letterforms remain the default.
+
+Waka Sans 1.0.3 (2026-12-27)
+---------------------------
+
+Adjusted punctuation spacing in upright and italic text, including
+(já), (Índice), Q&A and sexta-feira. Improved lower mark placement and
+centered tabular figures against their final advance widths. Preserved
+the compact W design and the existing default tracking.
+
+Completed the superscript digits with six new variable glyphs and
+Unicode mappings. Symbol shortcuts such as arrow_down now require
+discretionary ligatures (dlig). Retired stylistic variants are no longer
+available through the alternates menu. Matched italic OTF slope and
+caret metadata to the TrueType files.
+
+Added separate variable, static and web downloads, an installation guide,
+web CSS and SHA256 checksums. Builds validate all packages before replacing
+the existing files.
+
 Waka Sans 1.0.2 (2026-12-16)
 ---------------------------
 

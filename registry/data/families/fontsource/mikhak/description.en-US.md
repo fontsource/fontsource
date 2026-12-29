@@ -1,1 +1,1 @@
-Mikhak means clove in Persian. Amin Abedi’s handwritten Arabic and Latin letters keep the same widths as their strokes grow heavier. Separate controls change the shapes of the dots and the length of connections between letters.
+Mikhak’s handwritten Arabic and Latin letters keep the same widths as their strokes grow heavier. Amin Abedi named the typeface after the Persian word for clove. Separate controls change the shapes of the dots and the length of connections between letters.

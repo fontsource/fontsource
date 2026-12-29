@@ -1,1 +1,1 @@
-For his first typeface, Chay Choong studied how IBM Plex Mono, Monaspace Argon and JetBrains Mono fit letters into a line of code. Opus One has slightly squared curves and a tall lowercase, about three quarters the height of the capitals.
+Opus One has slightly squared curves and a tall lowercase, about three quarters the height of the capitals. For his first typeface, Chay Choong studied how IBM Plex Mono, Monaspace Argon and JetBrains Mono fit letters into a line of code.

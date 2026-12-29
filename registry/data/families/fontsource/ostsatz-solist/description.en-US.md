@@ -1,1 +1,1 @@
-On the sleeve of a 1978 Nat King Cole record designed by Christoph Ehbets, a single J caught the eye of the Ostsatz designers. Its heavy slab serif and curling foot set the pattern for the rest of Solist.
+A single J with a heavy slab serif and a curling foot set the pattern for Ostsatz Solist. The designers spotted it on the sleeve Christoph Ehbets designed for a 1978 Nat King Cole record.

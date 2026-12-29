@@ -1,1 +1,1 @@
-To fit more of a draft on a small screen, iA gave Quattro four character widths. Words come close to the spacing of proportional type, but the wide word spaces and fixed-width punctuation still recall iA Writer Mono.
+iA Writer Quattro uses four character widths to fit more of a draft on a small screen. Words come close to the spacing of proportional type, but the wide word spaces and fixed-width punctuation still recall iA Writer Mono.

@@ -1,1 +1,1 @@
-Danilo Borovinić and Antonina Samokhina studied linguist Vasily Lytkin’s tables of Old Permic letterforms and consulted people who use the script today. Their sans serif places Old Permic alongside the Cyrillic and Latin alphabets used at different times to write the Komi languages.
+Lytkin sets Old Permic alongside Cyrillic and Latin, three scripts used at different times to write the Komi languages. To draw the sans serif, Danilo Borovinić and Antonina Samokhina studied linguist Vasily Lytkin’s tables of Old Permic letters and consulted people who use the script today.

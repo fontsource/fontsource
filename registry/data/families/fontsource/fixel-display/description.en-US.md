@@ -1,1 +1,1 @@
-AlfaBravo drew Fixel for MacPaw in two widths. Fixel Display pairs wide, open curves with sharply cut terminals in Latin and Cyrillic headlines, from a fine Thin to a dense Black.
+Fixel Display pairs wide, open curves with sharply cut terminals in Latin and Cyrillic headlines. AlfaBravo drew Fixel in two widths for MacPaw, with the display cut ranging from a fine Thin to a dense Black.

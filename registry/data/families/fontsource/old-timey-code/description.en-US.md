@@ -1,1 +1,1 @@
-Darren Embry adapted Reproducing Typewriter, a metal face used to imitate typing in small advertisements, for the code editor. A slash through zero, a distinct numeral one and enlarged punctuation help separate similar characters.
+Old Timey Code brings the lettering of Reproducing Typewriter to the code editor. Darren Embry adapted a metal face used to imitate typing in small advertisements. A slash through zero, a distinct numeral one and enlarged punctuation help separate similar characters.

@@ -1,1 +1,1 @@
-Sandoll and LINE gave the Hangul syllables of LINE Seed KR the square proportions common in modern Korean Gothic type. The blocks widen as the strokes thicken, leaving room for the rounded shapes inside.
+Sandoll and LINE gave the Hangul syllables of LINE Seed Sans KR the square proportions common in modern Korean Gothic type. The blocks widen as the strokes thicken, leaving room for the rounded shapes inside.

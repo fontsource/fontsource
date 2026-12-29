@@ -1,1 +1,1 @@
-For its first typeface, basement.studio went straight to Black. The broad strokes draw on early nineteenth-century grotesques, packing enough dark shapes into a short headline to give it the weight of a poster.
+The broad, dark strokes of Basement Grotesque draw on early nineteenth-century grotesques. The family began with a single weight, Black, the first typeface from basement.studio. Even a short headline has the weight of a poster.

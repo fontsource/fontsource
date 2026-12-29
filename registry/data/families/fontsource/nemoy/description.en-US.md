@@ -1,1 +1,1 @@
-Bastien Sozeau first drew Nemoy for book covers in a student project about Philip K. Dick. The geometric letters range from a fine outline in the lighter weights to heavy shapes with only a little white space left inside.
+Nemoy’s geometric letters range from fine outlines to heavy shapes with only a little white space left inside. Bastien Sozeau first drew them for book covers in a student project about Philip K. Dick.

@@ -1,1 +1,1 @@
-Ahmi Darrow fitted the ink-rounded strokes of AhmiPrint into a fixed cell for code and terminals. The letters lean ten degrees in the italics, but box drawing and block elements stay upright so that lines still meet at the cell edges.
+Ahmi Darrow fitted the ink-rounded strokes of AhmiPrint into fixed-width cells for AhmiCode. The letters lean ten degrees in the italics, but box drawing and block elements stay upright so that lines still meet at the cell edges.

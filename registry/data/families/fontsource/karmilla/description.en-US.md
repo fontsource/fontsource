@@ -1,1 +1,1 @@
-Karmilla is a modified version of Jonathan Pinhorn’s Karla. The project extends the original grotesque sans serif with characters and refinements for French, German, Norwegian, Slovak, Icelandic, and other European languages.
+Karmilla extends Jonathan Pinhorn’s Karla with new and revised letters for European languages. The changes to the original grotesque sans serif cover French, German, Norwegian, Slovak and Icelandic, among others.

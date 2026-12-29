@@ -1,1 +1,1 @@
-Tamil syllables vary in width, but a terminal places each character on a fixed grid. Ezhuthu Mono fits the shaped syllables to those cells, leaving room above and below for vowel signs.
+Ezhuthu Mono fits Tamil syllables of different widths to a terminal’s fixed grid. The letters leave room above and below for vowel signs.

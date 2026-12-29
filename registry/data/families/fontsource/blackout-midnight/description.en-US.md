@@ -1,1 +1,1 @@
-Tyler Finck got the idea for Blackout by filling in the spaces inside the letters of sans serif newspaper headlines. He drew the typeface from scratch in 2008. Midnight is the solid version, with the holes in letters such as O and B filled all the way in.
+Blackout Midnight fills the spaces inside letters such as O and B with solid black. Tyler Finck got the idea by filling in the letters of sans serif newspaper headlines, then drew the typeface from scratch in 2008.

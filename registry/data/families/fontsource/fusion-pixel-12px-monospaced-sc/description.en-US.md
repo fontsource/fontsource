@@ -1,1 +1,1 @@
-Ark Pixel provides the basic twelve-pixel shapes for this simplified Chinese cut of Fusion Pixel. The fixed grid keeps columns aligned, at the cost of a slightly high baseline for Latin letters beside Han characters.
+Ark Pixel supplies the basic shapes for the simplified Chinese characters of Fusion Pixel 12px Monospaced SC. The fixed grid keeps columns aligned, at the cost of a slightly high baseline for Latin letters beside Han characters.

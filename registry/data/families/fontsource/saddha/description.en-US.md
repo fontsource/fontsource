@@ -1,1 +1,1 @@
-Pushpananda Ekanayake’s Regular and Bold drawings anchor this Sinhala text family. The fine strokes were thickened for small screens, and the Latin letters include the marked vowels and consonants used to transliterate Pali.
+Pushpananda Ekanayake’s Regular and Bold drawings anchor Saddha, a Sinhala text family. The fine strokes were thickened for small screens, and the Latin letters include the marked vowels and consonants used to transliterate Pali.

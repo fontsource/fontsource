@@ -1,1 +1,1 @@
-Lauren Herda imagined what the lettering of NASA’s 1970s graphics program might look like as a complete alphabet. Achieve extends that style to lowercase letters, Cyrillic, numerals and symbols, with ligatures and alternate forms for lettering a mission patch.
+Lauren Herda drew Achieve by imagining the lettering of NASA’s 1970s graphics program as a full alphabet. Achieve extends that style to lowercase letters, Cyrillic, numerals and symbols, with ligatures and alternate forms for lettering a mission patch.

@@ -1,1 +1,1 @@
-A scribe’s quill, or kulmus, inspired the angled stroke endings of Goldstein Grotesk. The slope reverses with the script: Latin strokes rise to the right, Hebrew ones to the left. Turning down the Kulmus setting gradually squares off the ends.
+A scribe’s quill, or kulmus, inspired the angled stroke endings of GPF Goldstein Grotesk VF. The slope reverses with the script: Latin strokes rise to the right, Hebrew ones to the left. Turning down the Kulmus setting gradually squares off the ends.

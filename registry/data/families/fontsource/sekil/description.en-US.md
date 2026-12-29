@@ -1,1 +1,1 @@
-Şekil means “shape” in Turkish. The letters follow Modul’s sixteen-pixel grid, but the shape of every pixel can change at once. Squares give way to dots, diamonds, plus signs, barcode bars and scanlines, with intermediate shapes all along the way.
+In Şekil, every pixel on Modul’s sixteen-pixel grid can change shape at once. Squares give way to dots, diamonds, plus signs, barcode bars and scanlines, with intermediate shapes all along the way. Şekil means “shape” in Turkish.

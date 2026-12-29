@@ -1,1 +1,1 @@
-Ek Type and Callijatra drew on the Ranjana lettering of the Kathmandu Valley, found in manuscripts, stone inscriptions and wood carvings. Among the most compact forms are Kutakshar, which gather a word into a single monogram. The NU edition uses Newa characters to set Ranjana text.
+Nithya Ranjana NU uses Newa characters to set text in the Ranjana script of the Kathmandu Valley. Ek Type and Callijatra drew on lettering from manuscripts, stone inscriptions and wood carvings. Among the most compact forms are Kutakshar, which gather a word into a single monogram.

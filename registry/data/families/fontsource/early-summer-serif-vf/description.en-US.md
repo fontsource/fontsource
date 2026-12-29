@@ -1,1 +1,1 @@
-Early Summer Serif adapts Source Han Serif to the forms of traditional Chinese print. The same characters can take different punctuation depending on the language of the passage, while the weight varies continuously from fine strokes to heavy ones.
+Early Summer Serif VF adapts Source Han Serif to the forms of traditional Chinese print. The same characters can take different punctuation depending on the language of the passage, while the weight varies continuously from fine strokes to heavy ones.

@@ -1,1 +1,1 @@
-Fahim Islam drew the four distinct letters of MOROCCO from the star on the national flag. Salah Eddine Lachkar turned their intersecting strokes into Najma 212, a variable display family spanning Latin, Arabic and Tifinagh.
+The intersecting strokes of Najma 212 echo the star on Morocco’s flag. Fahim Islam used the star to draw the four distinct letters of MOROCCO. Salah Eddine Lachkar turned those letters into a variable display family spanning Latin, Arabic and Tifinagh.

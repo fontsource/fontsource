@@ -1,1 +1,1 @@
-For iA, a page that already looks finished can be an intimidating place to start writing. The designers adapted IBM Plex into a face that looks like a draft, giving a period, a space and a capital M equal room. The generous gaps between words slow the eye to the pace of writing.
+In iA Writer Mono, a period, a space and a capital M take up the same room. For iA, a page that already looks finished can be an intimidating place to start writing. The designers adapted IBM Plex to look like a draft, leaving generous gaps between words to slow the eye to the pace of writing.

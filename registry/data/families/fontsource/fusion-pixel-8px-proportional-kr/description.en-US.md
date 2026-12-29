@@ -1,1 +1,1 @@
-In the eight-pixel Korean edition, the Hangul of Galmuri shares a line with letters drawn from other bitmap fonts. Their spacing follows the shapes of the letters rather than the four-pixel steps of the monospaced cut.
+In Fusion Pixel 8px Proportional KR, the Hangul of Galmuri shares a line with letters drawn from other bitmap fonts. Their spacing follows the shapes of the letters rather than the four-pixel steps of the monospaced cut.

@@ -1,1 +1,1 @@
-Kevin Feyder taught himself the basics of type design with a handful of online tutorials. His first typeface, Cortado Sans, plays against its geometric construction with strokes that reach past their neighbors and curves that turn more sharply on one side than the other.
+In Cortado Sans, strokes reach past their neighbors and curves turn more sharply on one side than the other. Kevin Feyder learned the basics of type design from online tutorials, then used these departures from strict geometry in his first typeface.

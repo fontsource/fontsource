@@ -1,1 +1,1 @@
-For Red Hat’s *Because We Had To* series, three designers collected handwriting from friends and colleagues to give each article its own lettering. Because We Build has narrow capitals with small serifs. When the same letter appears twice, the second can take a smaller form.
+Because We Build pairs narrow, lightly serifed capitals with smaller alternates for repeated letters. For Red Hat’s *Because We Had To* series, three designers collected handwriting from friends and colleagues to give each article its own lettering.

@@ -1,1 +1,1 @@
-Ark Pixel’s Hong Kong edition follows the character shapes in the Hong Kong government’s reference for Chinese computer fonts. Regional differences show up even in a few strokes, as in 之, drawn here on a twelve-pixel square.
+Ark Pixel 12px Mono zh-HK follows the Hong Kong government’s reference shapes for Chinese computer fonts. Regional differences show up even in a few strokes, as in 之, drawn here on a twelve-pixel square.

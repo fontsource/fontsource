@@ -34,21 +34,21 @@
 	"license": {
 		"attribution": "Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn) Copyright 2026 The Vazirmatn Soft Project Authors (https://github.com/truthofmatthew/vazirmatn-soft)",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/truthofmatthew/vazirmatn-soft/6f940013e9a57f21217a95ef1308b1199bd5c9d9/OFL.txt"
+		"url": "https://raw.githubusercontent.com/truthofmatthew/vazirmatn-soft/21bbd514592e949cd5c71127aa964e4fe975c2cd/OFL.txt"
 	},
 	"primaryScript": "Arab",
 	"project": {
 		"homepage": "https://truthofmatthew.com/projects/vazirmatn-soft/",
 		"repository": "https://github.com/truthofmatthew/vazirmatn-soft",
-		"revision": "6f940013e9a57f21217a95ef1308b1199bd5c9d9"
+		"revision": "21bbd514592e949cd5c71127aa964e4fe975c2cd"
 	},
 	"provenance": {
 		"directory": "sources/vazirmatn-soft-fd-nl",
 		"repository": "fontsource/font-files",
-		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
+		"revision": "dd1eb0c770e84c1badcbaadf13483d7f1ed5c31a",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-28",
+	"sourceModified": "2026-12-29",
 	"sources": [
 		{
 			"inspection": {

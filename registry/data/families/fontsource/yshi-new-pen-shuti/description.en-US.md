@@ -1,1 +1,1 @@
-Steve Yuu expanded the handwritten forms of Klee One and LXGW WenKai TC with additional Chinese characters assembled by hand. This edition mixes older character structures with forms familiar to modern readers.
+For YShiNewPen-Shuti, Steve Yuu assembled new Chinese characters by hand to extend the handwritten forms of Klee One and LXGW WenKai TC. This edition mixes older character structures with forms familiar to modern readers.

@@ -47,6 +47,7 @@
 		"bjn_Latn",
 		"bng_Latn",
 		"bnm_Latn",
+		"brh_Latn",
 		"brx_Latn",
 		"bs_Latn",
 		"bsj_Latn",
@@ -141,6 +142,7 @@
 		"gyr_Latn",
 		"hag_Latn",
 		"har_Latn",
+		"haw_Latn",
 		"hdy_Latn",
 		"hea_Latn",
 		"hil_Latn",
@@ -182,11 +184,13 @@
 		"kgp_Latn",
 		"kha_Latn",
 		"ki_Latn",
+		"kiu_Latn",
 		"kj_Latn",
 		"kk_Latn",
 		"kl_Latn",
 		"kln_Latn",
 		"kmb_Latn",
+		"knf_Latn",
 		"koo_Latn",
 		"kpz_Latn",
 		"kqn_Latn",
@@ -219,9 +223,11 @@
 		"luy_Latn",
 		"lv_Latn",
 		"lwo_Latn",
+		"lzz_Latn",
 		"mcf_Latn",
 		"mer_Latn",
 		"mfe_Latn",
+		"mfv_Latn",
 		"mg_Latn",
 		"mgh_Latn",
 		"mi_Latn",
@@ -336,6 +342,7 @@
 		"sc_Latn",
 		"sco_Latn",
 		"sdc_Latn",
+		"se_Latn",
 		"seh_Latn",
 		"sei_Latn",
 		"sey_Latn",
@@ -381,6 +388,7 @@
 		"tlh_Latn",
 		"tlj_Latn",
 		"tn_Latn",
+		"to_Latn",
 		"tob_Latn",
 		"tog_Latn",
 		"toi_Latn",
@@ -415,6 +423,7 @@
 		"war_Latn",
 		"wbp_Latn",
 		"wdt_Latn",
+		"wls_Latn",
 		"wmw_Latn",
 		"wo_Latn",
 		"xav_Latn",
@@ -434,71 +443,71 @@
 		"zne_Latn",
 		"zro_Latn",
 		"ztu_Latn",
-		"zu_Latn"
+		"zu_Latn",
+		"zza_Latn"
 	],
 	"license": {
 		"attribution": "Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) Waka Sans modifications copyright 2026 The Waka Sans Project Authors.",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/xcrap/waka-sans/49c019ae8bd2933cd55bb28762cef049b613ece9/OFL.txt"
+		"url": "https://raw.githubusercontent.com/xcrap/waka-sans/7ca5cc811f9b91a2ddd114d6959d0e41adeae076/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"homepage": "https://xcrap.github.io/waka-sans/",
 		"repository": "https://github.com/xcrap/waka-sans",
-		"revision": "49c019ae8bd2933cd55bb28762cef049b613ece9"
+		"revision": "7ca5cc811f9b91a2ddd114d6959d0e41adeae076"
 	},
 	"provenance": {
 		"directory": "sources/waka-sans",
 		"repository": "fontsource/font-files",
-		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
+		"revision": "520d5c29aff70012c77ffe5c83e14734e1a2a03e",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-28",
+	"sourceModified": "2026-12-29",
 	"sources": [
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 900
 			},
 			"path": "sources/waka-sans/files/WakaSans-Black.ttf",
-			"sha256": "cd8e0de23e9cd882d12f836e957727d4cf1a08b66dd49a94a84f6f47a56a80be",
-			"size": 72864,
+			"sha256": "778197b2288f4fdf6f1948c80141b4b85191dcf4e5904b8fd4c6e7bee507a41b",
+			"size": 88696,
 			"variant": {
 				"style": "normal",
 				"weight": 900
@@ -507,47 +516,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 900
 			},
 			"path": "sources/waka-sans/files/WakaSans-BlackItalic.ttf",
-			"sha256": "cd05c99c74441f8bbb3b1202a9c8e2d1232f1311c98f63aab1cd73179140d152",
-			"size": 76812,
+			"sha256": "326a6abe2369a926e434d5118da3399f754247bb692db22df5f268faac93976d",
+			"size": 100804,
 			"variant": {
 				"style": "italic",
 				"weight": 900
@@ -556,47 +564,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 700
 			},
 			"path": "sources/waka-sans/files/WakaSans-Bold.ttf",
-			"sha256": "8f86d273f8d450661ec32b535993574ae7b4927bd8b600d423dd55a60539ec42",
-			"size": 72764,
+			"sha256": "167757df1debffdfb3ab325b42558c42922e4a574baa8083263e036638e0051a",
+			"size": 88556,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -605,47 +612,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 700
 			},
 			"path": "sources/waka-sans/files/WakaSans-BoldItalic.ttf",
-			"sha256": "4dfa8ccdd19cbb84abcb15caa9416e4d3f5b49fcb4e454834096dee1cbdc5d71",
-			"size": 76724,
+			"sha256": "08dd00848909243fc70b9ca4305247f297ca1e4972d70e3733abef224e9f4a3d",
+			"size": 100804,
 			"variant": {
 				"style": "italic",
 				"weight": 700
@@ -654,47 +660,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 800
 			},
 			"path": "sources/waka-sans/files/WakaSans-ExtraBold.ttf",
-			"sha256": "19f2d3a8c4e871eec89bb445126d5af4d0a883c461afc020d7a76d58399db3d8",
-			"size": 72792,
+			"sha256": "6de89ca305e1691f713a4dcb4c5f75a67904c5893a798e9f49df3dee72cea7ed",
+			"size": 88608,
 			"variant": {
 				"style": "normal",
 				"weight": 800
@@ -703,47 +708,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 800
 			},
 			"path": "sources/waka-sans/files/WakaSans-ExtraBoldItalic.ttf",
-			"sha256": "d1aea32f0b509441aff6f15957341bc33c7252ba69c8bcf9cbab8bd622887f3e",
-			"size": 76868,
+			"sha256": "38aeaf328fd99613567563716424a7666f7d7b61f50c66f4a4eefa560526b408",
+			"size": 100940,
 			"variant": {
 				"style": "italic",
 				"weight": 800
@@ -752,47 +756,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 200
 			},
 			"path": "sources/waka-sans/files/WakaSans-ExtraLight.ttf",
-			"sha256": "3c65ab516f321c50445aadac28d461a10a1d0f4ac05362d5b86b7e8f9c45d0c2",
-			"size": 73200,
+			"sha256": "1bd532b79fb57e7d48c53c793e330da8f06f2369958e8f45efa4d1e1e460cceb",
+			"size": 89524,
 			"variant": {
 				"style": "normal",
 				"weight": 200
@@ -801,47 +804,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 200
 			},
 			"path": "sources/waka-sans/files/WakaSans-ExtraLightItalic.ttf",
-			"sha256": "2fee234e6ff0d61c49a58ba998c4c024debd4cc4ee303c5e4bd4329e0536b024",
-			"size": 77184,
+			"sha256": "e2fdbb3362dcd233622eb918721ba395a9800c0f152948a7a14299352b702cef",
+			"size": 102088,
 			"variant": {
 				"style": "italic",
 				"weight": 200
@@ -850,47 +852,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 400
 			},
 			"path": "sources/waka-sans/files/WakaSans-Italic.ttf",
-			"sha256": "6348e500dd94f2a6868bb1f0a6db440946b0feca228546ecccaf590410c85eb0",
-			"size": 76880,
+			"sha256": "76c58dc3cec1f01d33900ebf7469798b6cf52101aa3bde129076784718d33576",
+			"size": 100852,
 			"variant": {
 				"style": "italic",
 				"weight": 400
@@ -900,7 +901,13 @@
 			"inspection": {
 				"axes": [
 					{
-						"default": 9,
+						"default": 0,
+						"max": 100,
+						"min": -100,
+						"tag": "GRAD"
+					},
+					{
+						"default": 14,
 						"max": 40,
 						"min": 9,
 						"tag": "opsz"
@@ -912,96 +919,94 @@
 						"tag": "wght"
 					}
 				],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": {
 					"default": 400,
 					"max": 1000,
 					"min": 100
 				}
 			},
-			"path": "sources/waka-sans/files/WakaSans-Italic[opsz,wght].ttf",
-			"sha256": "f9407e0c1df48c64045ebd27644b7a118d987d287944b2e97cbc151948ad8062",
-			"size": 330072
+			"path": "sources/waka-sans/files/WakaSans-Italic[GRAD,opsz,wght].ttf",
+			"sha256": "8b8e3735fb26f2d348fdf3068a7ff07e53e0b2b60be6f813f282647060f2a3e0",
+			"size": 764204
 		},
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 300
 			},
 			"path": "sources/waka-sans/files/WakaSans-Light.ttf",
-			"sha256": "2b68674011052f4050a5c53a6b74e674256cb472c03982361eddc32624f7ec82",
-			"size": 73092,
+			"sha256": "8296c5c811ab4ce898f1a9023e90e5871600b7c5ff800b5d37b390324a0ce182",
+			"size": 89348,
 			"variant": {
 				"style": "normal",
 				"weight": 300
@@ -1010,47 +1015,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 300
 			},
 			"path": "sources/waka-sans/files/WakaSans-LightItalic.ttf",
-			"sha256": "61c6f0d03c841e90fef4632217ca0cdc013d66cb439946f0290b10eae8eef919",
-			"size": 77084,
+			"sha256": "dcbab85cd28f50fcedcfcf24e2add2c1109361b0cb870ca3c416b1d26239f782",
+			"size": 101816,
 			"variant": {
 				"style": "italic",
 				"weight": 300
@@ -1059,47 +1063,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 500
 			},
 			"path": "sources/waka-sans/files/WakaSans-Medium.ttf",
-			"sha256": "09c981bfbb38a3e4de488ba2af2498c2b46d06be859a67a4f0fd1fbed41a9c85",
-			"size": 72816,
+			"sha256": "0a8c43109b8370af16a59d5cacb22f23f957ae6f946668d0192e599f3d1ae923",
+			"size": 88732,
 			"variant": {
 				"style": "normal",
 				"weight": 500
@@ -1108,47 +1111,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 500
 			},
 			"path": "sources/waka-sans/files/WakaSans-MediumItalic.ttf",
-			"sha256": "67e1106e0321363d73e51470071b88921dcbc8d3e4dee78b4bd3cd01ca2de7e3",
-			"size": 77044,
+			"sha256": "db1e1f5c4c3da92a015c58ddae562aa38a95d26d28917cf398a829f7ddde9351",
+			"size": 101008,
 			"variant": {
 				"style": "italic",
 				"weight": 500
@@ -1157,47 +1159,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 400
 			},
 			"path": "sources/waka-sans/files/WakaSans-Regular.ttf",
-			"sha256": "994b31d6fbb16904bb91d8cf020b60efed9efa0827185038e8f43cb1f4d27958",
-			"size": 72780,
+			"sha256": "3a2eb2a122a4e3067a448fb13ab88f173e1d0a1793e9d70b3055471afd66bf2f",
+			"size": 88684,
 			"variant": {
 				"style": "normal",
 				"weight": 400
@@ -1206,47 +1207,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 600
 			},
 			"path": "sources/waka-sans/files/WakaSans-SemiBold.ttf",
-			"sha256": "60b48dbd57011a54140f028709460020a0baf4d456b99147c002e727c52b797a",
-			"size": 72912,
+			"sha256": "be61c8f396741adaf0814da4fd38557dc2d6d18d524b14d69b688830d5fd8acf",
+			"size": 88724,
 			"variant": {
 				"style": "normal",
 				"weight": 600
@@ -1255,47 +1255,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 600
 			},
 			"path": "sources/waka-sans/files/WakaSans-SemiBoldItalic.ttf",
-			"sha256": "d9396b61d32f98a8404c83ff7d45be01bb467d9282ef35c128ed59068a28ec10",
-			"size": 76840,
+			"sha256": "112b8e9b2b429096af682f357d3b3e7bc890b52fdd5746ab3c1aa8678f020439",
+			"size": 100884,
 			"variant": {
 				"style": "italic",
 				"weight": 600
@@ -1304,47 +1303,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 100
 			},
 			"path": "sources/waka-sans/files/WakaSans-Thin.ttf",
-			"sha256": "e0b15f79a0dbee06111e04970ad295d377a3c8b51105dee3bf99d356fd427da5",
-			"size": 73124,
+			"sha256": "53a0085c874be3709f66f0f678915d29e7f53c462da111908174e6fa6e84d972",
+			"size": 89476,
 			"variant": {
 				"style": "normal",
 				"weight": 100
@@ -1353,47 +1351,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 100
 			},
 			"path": "sources/waka-sans/files/WakaSans-ThinItalic.ttf",
-			"sha256": "23225c433c344eec8f9f720cf1726fd3b6a0cde1cd37eed8a7ed2a42c06e9ce1",
-			"size": 77116,
+			"sha256": "68681f6375979ad18d58f111bcbd263fecce57bbdf5a88a1292339686b6c30c2",
+			"size": 101972,
 			"variant": {
 				"style": "italic",
 				"weight": 100
@@ -1402,47 +1399,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 1000
 			},
 			"path": "sources/waka-sans/files/WakaSans-Ultra.ttf",
-			"sha256": "213ba92356151d0779d81ca36cf17ceaa12ecc02ec538c64ad9362014fddc6ee",
-			"size": 72836,
+			"sha256": "ed8597d2376466dbd4459f8597e825c772854b8f67eea083d0ecf244ec6f530f",
+			"size": 88536,
 			"variant": {
 				"style": "normal",
 				"weight": 1000
@@ -1451,47 +1447,46 @@
 		{
 			"inspection": {
 				"axes": [],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "italic",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": 1000
 			},
 			"path": "sources/waka-sans/files/WakaSans-UltraItalic.ttf",
-			"sha256": "56264970622a9e3ef6a934f1a6e97513417920c56e8147c5b1fd208079b6ad30",
-			"size": 76784,
+			"sha256": "7d60d356ad5927815f5a87661ad384444aa26a1a8fcdb4046ca56adad23aa5e3",
+			"size": 100684,
 			"variant": {
 				"style": "italic",
 				"weight": 1000
@@ -1501,7 +1496,13 @@
 			"inspection": {
 				"axes": [
 					{
-						"default": 9,
+						"default": 0,
+						"max": 100,
+						"min": -100,
+						"tag": "GRAD"
+					},
+					{
+						"default": 14,
 						"max": 40,
 						"min": 9,
 						"tag": "opsz"
@@ -1513,51 +1514,50 @@
 						"tag": "wght"
 					}
 				],
-				"codepoints": 403,
+				"codepoints": 476,
 				"colorTables": [],
 				"features": {
 					"gpos": [
+						"calt",
+						"case",
 						"kern",
 						"mark",
 						"mkmk"
 					],
 					"gsub": [
 						"aalt",
-						"calt",
 						"case",
 						"ccmp",
+						"dlig",
 						"dnom",
 						"frac",
 						"liga",
 						"locl",
 						"numr",
 						"ordn",
+						"sinf",
 						"ss01",
 						"ss02",
-						"ss03",
-						"ss04",
-						"ss05",
-						"ss06",
-						"ss07",
-						"ss08",
+						"subs",
 						"sups",
-						"tnum"
+						"tnum",
+						"zero"
 					]
 				},
-				"fontVersion": "Version 1.002",
-				"glyphs": 496,
+				"fontVersion": "Version 1.008",
+				"glyphs": 609,
 				"outline": "glyf",
 				"style": "normal",
-				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-015B, U+015E-0165, U+0168-017E, U+018F, U+0192, U+01FC-01FD, U+0218-021B, U+0237, U+0259, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2190-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02",
+				"unicodeRange": "U+000D, U+0020-007E, U+00A0-00AC, U+00AE-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-0137, U+0139-0148, U+014A-017F, U+018F, U+0192, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01FC-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+03A9, U+03BC, U+03C0, U+1E80-1E85, U+1E9E, U+1EBC-1EBD, U+1EF2-1EF3, U+1EF8-1EF9, U+2007-2009, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2028-2029, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+2070, U+2074-2079, U+2080-2089, U+20A8, U+20AC, U+20B9-20BA, U+20BD, U+2113, U+2122, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190-2199, U+21B5, U+21E5, U+21E7, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2303, U+2318, U+2325-2326, U+232B, U+238B, U+23CE, U+25CA, U+25CC, U+2605-2606, U+2713, U+2715, U+FB01-FB02",
 				"weight": {
 					"default": 400,
 					"max": 1000,
 					"min": 100
 				}
 			},
-			"path": "sources/waka-sans/files/WakaSans[opsz,wght].ttf",
-			"sha256": "874d606a7698e223c9afd3983a3e8bdda46adf18edc5af62f99ffbdb6222324c",
-			"size": 289240
+			"path": "sources/waka-sans/files/WakaSans[GRAD,opsz,wght].ttf",
+			"sha256": "a89974daccb1394c60b235acd2ef1418c140391d9f3d28bddb9c7452ce954eb6",
+			"size": 598004
 		}
 	],
 	"status": "active",

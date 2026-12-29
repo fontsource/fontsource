@@ -1,1 +1,1 @@
-Computer Modern Bright began as a sans serif family for setting text and mathematics in TeX. CMU Bright brings its text faces into Andrey Panov’s Unicode collection, including the sloped letters and an intermediate semibold.
+CMU Bright draws its sans serif letters from Computer Modern Bright, designed for text and mathematics in TeX. CMU Bright brings its text faces into Andrey Panov’s Unicode collection, including the sloped letters and an intermediate semibold.

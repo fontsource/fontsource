@@ -1,1 +1,1 @@
-Anansi takes its name from the spider who keeps the world’s stories in Akan folklore. The letters have no serifs. Instead, the strokes flare gently at the ends, where straight, angled cuts bring the curves to a sharp stop.
+Anansi’s strokes flare gently in place of serifs, with straight, angled cuts that bring the curves to a sharp stop. The family takes its name from the spider who keeps the world’s stories in Akan folklore.

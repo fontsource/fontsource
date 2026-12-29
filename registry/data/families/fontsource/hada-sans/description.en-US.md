@@ -1,1 +1,1 @@
-Hada Sans was drawn for the short lines of Korean text in notifications, buttons and dashboards. Its digits all take the same space, keeping a column of prices or dates in alignment as the values change.
+The digits in Hada Sans all take the same space, keeping prices or dates aligned as the values change. The family was drawn for short lines of Korean text in notifications, buttons and dashboards.

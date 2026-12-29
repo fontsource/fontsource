@@ -1,1 +1,1 @@
-CSU Avva Shenouda was drawn for Coptic service books and hymns. Its serif letters accommodate the marks above Bohairic and Sahidic text, alongside Greek and English for multilingual pages.
+The serif letters of CSU Avva Shenouda leave room for marks above Bohairic and Sahidic text. Drawn for Coptic service books and hymns, the family includes Greek and English for multilingual pages.

@@ -1,1 +1,1 @@
-The DejaVu project set out to make Bitstream Vera Sans available to readers of more languages while preserving the shapes familiar to Vera users. Alongside the regular and bold drawings, the team developed an experimental ExtraLight with much finer strokes.
+DejaVu Sans brings Bitstream Vera Sans to more languages while keeping the familiar shapes of the original. Alongside the regular and bold drawings, the team developed an experimental ExtraLight with much finer strokes.

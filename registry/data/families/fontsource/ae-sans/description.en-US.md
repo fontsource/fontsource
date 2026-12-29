@@ -1,1 +1,1 @@
-Adam Enzo gave DM Sans tighter spacing and a narrower, single-storey g. In AE Sans, round letters such as o stop on the same lines as flat letters instead of extending slightly beyond them.
+For AE Sans, Adam Enzo tightened the spacing of DM Sans and narrowed its single-storey g. In AE Sans, round letters such as o stop on the same lines as flat letters instead of extending slightly beyond them.

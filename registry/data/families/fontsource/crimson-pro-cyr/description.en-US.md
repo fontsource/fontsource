@@ -1,1 +1,1 @@
-Alexey Burba extended Jacques Le Bailly’s Crimson Pro with Cyrillic letters for Russian, Belarusian and Ukrainian. The regular face also includes Serbian letters such as Ђ and Ћ, which are absent from the italic and extra bold faces.
+Alexey Burba extended Jacques Le Bailly’s Crimson Pro with Cyrillic letters for Russian, Belarusian and Ukrainian in Crimson Pro Cyr. The regular face also includes Serbian letters such as Ђ and Ћ, which are absent from the italic and extra bold faces.

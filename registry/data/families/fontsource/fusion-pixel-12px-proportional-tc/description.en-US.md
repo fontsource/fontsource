@@ -1,1 +1,1 @@
-Cubic 11 contributes traditional Chinese characters to this twelve-pixel design. Fusion Pixel combines them with Ark Pixel’s basic shapes and allows the space between letters to vary with their outlines.
+Cubic 11 contributes traditional Chinese characters to Fusion Pixel 12px Proportional TC. Fusion Pixel combines them with Ark Pixel’s basic shapes and allows the space between letters to vary with their outlines.

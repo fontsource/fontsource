@@ -1,1 +1,1 @@
-Ficus keeps Erik Kennedy’s Latin letters for Figtree and adds Cyrillic forms for Russian, Ukrainian and Belarusian, along with the ruble, hryvnia and numero signs.
+Ficus adds Cyrillic for Russian, Ukrainian and Belarusian to Erik Kennedy’s Latin letters for Figtree. It also includes the ruble, hryvnia and numero signs.

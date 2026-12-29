@@ -1,1 +1,1 @@
-Peter S. Baker drew Junicode for readers of medieval texts. Its repertoire includes manuscript abbreviations and historical letterforms, with a separate enlargement axis for making selected letters stand out within a line.
+Junicode VF brings the letterforms of medieval manuscripts to modern readers. Peter S. Baker designed the family for scholars of these texts. Its repertoire includes manuscript abbreviations and historical letterforms, with a separate enlargement axis for making selected letters stand out within a line.

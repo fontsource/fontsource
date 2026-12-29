@@ -1,1 +1,1 @@
-ÜBERSCHRIFTEN adapts DINish for headlines. A pair of forward slashes forms a closing mark through a standard ligature, with width, slant and weight available to shape the line.
+In ÜBERSCHRIFTEN, a pair of forward slashes joins into a single closing mark. This adaptation of DINish for headlines lets you adjust the width, slant and weight of the line.

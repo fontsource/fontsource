@@ -1,1 +1,1 @@
-Fredrick R. Brennan put a reproduction of the 1611 King James Bible under a microscope and traced the printed letters. The resulting blackletter includes the historical forms and ligatures needed to set a passage as it appeared in the first edition.
+KJV1611 reproduces the blackletter of the 1611 King James Bible. Fredrick R. Brennan put a reproduction under a microscope and traced the printed letters. The resulting blackletter includes the historical forms and ligatures needed to set a passage as it appeared in the first edition.

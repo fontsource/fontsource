@@ -1,1 +1,1 @@
-Stykhiia Text was drawn for the Ukrainian weather site Стихія. The strokes widen at their ends, giving the Latin and Cyrillic letters a carved appearance without adding separate serifs.
+The strokes of Stykhiia Text widen at the ends, giving Latin and Cyrillic letters a carved appearance without separate serifs. The family was drawn for the Ukrainian weather site Стихія.

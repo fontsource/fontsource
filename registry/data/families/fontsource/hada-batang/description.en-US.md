@@ -1,1 +1,1 @@
-Hada Batang is a Korean text face for long articles and printed pages. Its regular and bold Hangul syllables share a skeleton, so emphasis adds weight without changing the shapes a reader follows along the line.
+The regular and bold Hangul syllables of Hada Batang share a skeleton. In a long Korean article or a printed book, emphasis adds weight without changing the shapes a reader follows along the line.

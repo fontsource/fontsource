@@ -1,1 +1,1 @@
-In Persian calligraphy the dot is a unit of measurement. KhoshKhat (خوشخط) makes it a design choice too: six dot shapes can be swapped within one font without moving the letters or breaking their joins.
+KhoshKhat (خوشخط) offers six ways to draw a dot without moving the letters or breaking their joins. In Persian calligraphy the dot is a unit of measurement. Here it’s a design choice too.

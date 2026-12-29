@@ -1,1 +1,1 @@
-Erhard Kaiser used four parallel lines in his 1985 design Quadro. Ostsatz Mehrspur makes do with three, curving them into an arch at the top of A and crossing them with the tail of Q.
+Ostsatz Mehrspur draws each letter with three parallel lines instead of the four in Erhard Kaiser’s 1985 design Quadro. They curve into an arch at the top of A and cross the tail of Q.

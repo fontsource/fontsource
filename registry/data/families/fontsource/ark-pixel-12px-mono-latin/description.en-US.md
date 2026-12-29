@@ -1,1 +1,1 @@
-The Latin edition of Ark Pixel follows Western conventions for the position and spacing of punctuation. At twelve pixels high, each basic Latin letter occupies a six-pixel cell, exactly half the width of a full-width character.
+Ark Pixel 12px Mono latin follows Western conventions for the position and spacing of punctuation. At twelve pixels high, each basic Latin letter occupies a six-pixel cell, exactly half the width of a full-width character.

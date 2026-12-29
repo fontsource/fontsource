@@ -1,1 +1,1 @@
-Watching a plumb bob swing and come to rest on a building site gave Senklot’s designer an idea: what if a letter’s center of gravity could move? The strokes can grow heavier near the baseline, toward the top or off to one side without a change in the overall weight setting.
+In Senklot, the weight of a letter can shift toward the top, the baseline or one side without changing its overall weight setting. Watching a plumb bob swing and come to rest on a building site made the designer wonder whether a letter’s center of gravity could move too.

@@ -1,1 +1,1 @@
-Luke Huitson borrowed the arches of the bridges between Newcastle and Gateshead for the crossbars of A and H. The sharpness axis changes the angle of the stroke endings, while smaller optical sizes give the lowercase l a short foot.
+Luke Huitson modeled the crossbars of A and H in Tynecut Grotesk on the arches of bridges between Newcastle and Gateshead. The sharpness axis changes the angle of the stroke endings, while smaller optical sizes give the lowercase l a short foot.

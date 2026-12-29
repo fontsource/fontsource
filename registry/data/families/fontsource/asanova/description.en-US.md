@@ -1,1 +1,1 @@
-Asanova borrows its rounded, continuous strokes from NASA’s 1975 logotype, nicknamed “the worm.” A companion to Microma JP, it carries that idea beyond the four letters of the original mark to a full set of Latin capitals, hiragana and katakana for spacecraft lettering and planetary names.
+Asanova borrows its rounded, continuous strokes from “the worm,” NASA’s 1975 logotype. A companion to Microma JP, it carries that idea beyond the four letters of the original mark to a full set of Latin capitals, hiragana and katakana for spacecraft lettering and planetary names.

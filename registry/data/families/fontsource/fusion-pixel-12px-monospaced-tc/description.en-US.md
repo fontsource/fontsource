@@ -1,1 +1,1 @@
-For the twelve-pixel traditional Chinese edition, Fusion Pixel supplements Ark Pixel with characters from Cubic 11. The lettering fits a grid of full and half cells, with no extra space between particular pairs.
+In Fusion Pixel 12px Monospaced TC, traditional Chinese characters from Cubic 11 supplement those from Ark Pixel. The lettering fits a grid of full and half cells, with no extra space between particular pairs.

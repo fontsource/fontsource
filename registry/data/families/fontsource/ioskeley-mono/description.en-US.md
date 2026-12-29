@@ -1,1 +1,1 @@
-Berkeley Mono first got Ahmed Hatem thinking about how much personality could fit into a narrow column of code. Working with Iosevka, he tried more than a hundred builds in editors and terminals, refining the spacing and the shapes of letters such as the single-storey g.
+Ahmed Hatem drew Ioskeley Mono to see how much personality could fit into a narrow column of code. Berkeley Mono first gave him the idea. Working with Iosevka, he tried more than a hundred builds in editors and terminals, refining the spacing and the shapes of letters such as the single-storey g.

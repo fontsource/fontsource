@@ -1,1 +1,1 @@
-Thoorigai takes its name from the Tamil word for a paintbrush. Fawzar narrowed the forms of Noto Sans Tamil and Noto Sans, tilting the letters forward and reshaping their strokes to suggest brush lettering.
+Thoorigai’s narrow letters tilt forward, with strokes that suggest brush lettering. Fawzar reshaped Noto Sans Tamil and Noto Sans for the family, whose name is the Tamil word for a paintbrush.

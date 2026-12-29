@@ -1,1 +1,1 @@
-Noto Mono began as a version of Droid Sans Mono for the Noto collection. The letters share a fixed width, and a diagonal slash separates zero from the letter O. This nine-weight design predates the separate Noto Sans Mono family.
+A diagonal slash distinguishes zero from the letter O in Noto Mono’s fixed-width alphabet. This nine-weight version of Droid Sans Mono for the Noto collection predates the separate Noto Sans Mono family.

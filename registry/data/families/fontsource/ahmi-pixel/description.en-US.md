@@ -1,1 +1,1 @@
-Ahmi Pixel began with a pair of misread letters on a website. Ahmi Darrow opened the C to distinguish it from O and reshaped the 5 to separate it from S. The letters sit on a pixel grid but take up different widths.
+Ahmi Pixel leaves the C open wide and gives the 5 a shape distinct from S. A pair of misread letters on a website prompted Ahmi Darrow to rethink how readers tell C from O and 5 from S. The letters sit on a pixel grid but take up different widths.

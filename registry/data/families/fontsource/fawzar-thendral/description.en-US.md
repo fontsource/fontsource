@@ -1,1 +1,1 @@
-Thendral (தென்றல்) means “gentle breeze” in Tamil. Tall strokes rise above the letters and the lower curves taper to a point. A pair of decorative swashes can carry that movement over or under a whole word.
+Fawzar Thendral pairs tall Tamil strokes with lower curves that taper to a point. Thendral (தென்றல்) means “gentle breeze” in Tamil. A pair of decorative swashes can carry that movement over or under a whole word.

@@ -1,1 +1,1 @@
-Peace Sans began at TypeType School. Sergey Ryadovoy and Jovanny Lemonad wanted to give a bold display face a gentle expression. Broad curves soften the heavy strokes, leaving small pockets of white inside the lowercase letters.
+Broad curves soften the heavy strokes of Peace Sans, leaving small pockets of white inside the lowercase letters. At TypeType School, Sergey Ryadovoy and Jovanny Lemonad set out to give a bold display face a gentle expression.

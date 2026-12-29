@@ -1,1 +1,1 @@
-LINE and Dalton Maag turned the straight strokes and rounded corners of the LINE logo into a Latin alphabet. Where an f would crowd the next letter, pairs such as fi and fj can join or change shape to even out the space between them.
+For LINE Seed Sans, LINE and Dalton Maag turned the straight strokes and rounded corners of the LINE logo into a Latin alphabet. Where an f would crowd the next letter, pairs such as fi and fj can join or change shape to even out the space between them.

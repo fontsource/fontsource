@@ -1,1 +1,1 @@
-The twelve-pixel Japanese edition of Fusion Pixel builds on Ark Pixel and fills out its character set with other bitmap designs. A six-pixel step for half-width letters keeps them aligned with the larger squares of kana and kanji.
+Fusion Pixel 12px Monospaced JP expands Ark Pixel’s Japanese character set with forms from other bitmap fonts. A six-pixel step for half-width letters keeps them aligned with the larger squares of kana and kanji.

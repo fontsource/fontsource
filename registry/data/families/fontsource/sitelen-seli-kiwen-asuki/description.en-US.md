@@ -1,1 +1,1 @@
-Rebecca Bettencourt’s handwritten sitelen pona font turns Toki Pona words typed in Latin letters into symbols. In the asuki edition, a hyphen or plus sign combines words into compounds, and square brackets enclose a name in a cartouche.
+In sitelen seli kiwen asuki, a hyphen or plus sign joins handwritten sitelen pona symbols into compounds. Rebecca Bettencourt’s font turns Toki Pona words typed in Latin letters into symbols and encloses names in cartouches when typed between square brackets.

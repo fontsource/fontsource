@@ -1,1 +1,1 @@
-Fawzar Thullal takes its name from துள்ளல், a leap or bounce. The Tamil letters tilt at different angles and rise off the baseline like pieces of cut paper. A matching English alphabet shares their rough edges and heavy strokes.
+The Tamil letters of Fawzar Thullal tilt at different angles and rise off the baseline like pieces of cut paper. The name comes from துள்ளல், a leap or bounce. A matching English alphabet shares their rough edges and heavy strokes.

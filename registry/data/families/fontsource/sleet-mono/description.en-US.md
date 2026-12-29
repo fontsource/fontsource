@@ -1,1 +1,1 @@
-Xiayong Li reworked the hand-drawn letters of Comic Shanns for a more evenly spaced line of code. Sleet Mono gives every character the same width in all four styles, so bold keywords and italic comments keep their columns aligned.
+Sleet Mono gives the hand-drawn letters of Comic Shanns a fixed width across all four styles. Xiayong Li kept the spacing even so bold keywords and italic comments stay aligned in a column of code.

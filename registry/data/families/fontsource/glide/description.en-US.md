@@ -1,1 +1,1 @@
-Glide is a sans for interfaces with separate roman and italic designs. Optical size and weight move independently, so small labels and large headings can share a weight without using the same drawing.
+In Glide, a small interface label and a large heading can share a weight without using the same letter shapes. Optical size and weight vary independently in both the roman and the italic.

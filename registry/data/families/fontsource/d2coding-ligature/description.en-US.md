@@ -1,1 +1,1 @@
-D2Coding ligature joins sequences of programming punctuation into single signs while keeping each sequence the width of its original characters. Hangul and Latin code still share the same grid.
+D2Coding ligature turns strings of programming punctuation into single signs without changing their width. Hangul and Latin code still share the same grid.

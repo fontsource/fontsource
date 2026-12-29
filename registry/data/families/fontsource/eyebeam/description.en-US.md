@@ -1,1 +1,1 @@
-Eyebeam redraws the characters of the MS-DOS code page 437 by hand, smoothing the outlines while retaining the box drawings and graphic symbols of early PC displays.
+Eyebeam smooths the outlines of the letters, box drawings and graphic symbols of early MS-DOS displays. Each character from code page 437 was redrawn by hand.

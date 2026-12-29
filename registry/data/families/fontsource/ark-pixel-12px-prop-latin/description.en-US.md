@@ -1,1 +1,1 @@
-Ark Pixel 12px Prop steps through six different widths in the basic Latin alphabet. The extra space around broad letters and tighter spacing around narrow ones give its square pixels a less mechanical rhythm.
+Ark Pixel 12px Prop latin steps through six different widths in the basic Latin alphabet. The extra space around broad letters and tighter spacing around narrow ones give its square pixels a less mechanical rhythm.

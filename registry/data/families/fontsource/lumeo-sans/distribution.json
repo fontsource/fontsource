@@ -76,6 +76,22 @@
 	],
 	"variable": [
 		{
+			"axisKey": "opsz",
+			"style": "italic"
+		},
+		{
+			"axisKey": "opsz",
+			"style": "normal"
+		},
+		{
+			"axisKey": "standard",
+			"style": "italic"
+		},
+		{
+			"axisKey": "standard",
+			"style": "normal"
+		},
+		{
 			"axisKey": "wght",
 			"style": "italic"
 		},
