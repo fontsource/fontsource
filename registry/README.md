@@ -55,7 +55,9 @@ Coverage, features, variants and subsets can shrink as well as grow. Ambiguous s
 
 [Catalog Update](../.github/workflows/catalog.yml) serializes changes on `main`.
 Weekly runs sync every provider and reconcile storage. Relevant pushes check
-the latest main against the live registry. A notification from font-files or
+the latest main against the live registry. A first-attempt push defers to a newer
+pending push when GitHub confirms one is queued. Scheduled runs, manual runs
+and retries never defer. A notification from font-files or
 a no-input manual run checks for changed community sources, including removals
 and moves, before doing the same reconciliation. A failed source check does
 not advance the recorded source revision.
