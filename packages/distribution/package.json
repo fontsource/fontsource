@@ -1,0 +1,23 @@
+{
+	"name": "@fontsource-utils/distribution",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"sideEffects": false,
+	"exports": "./src/family.ts",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@ayuhito/unicode-set": "catalog:",
+		"@fontsource-utils/core": "workspace:*",
+		"@fontsource-utils/formats": "workspace:*",
+		"@fontsource-utils/providers": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

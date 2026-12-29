@@ -1,5 +1,6 @@
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { renderCSSAssets } from '@fontsource-utils/core/css';
+import { type FamilyPlan, planOutput } from '@fontsource-utils/distribution';
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 import {
 	describePackage,
@@ -16,7 +17,6 @@ import {
 } from '@fontsource-utils/formats/prepared-artifacts';
 
 import type { BuildInputs } from './inputs.ts';
-import { type FamilyPlan, planOutput } from './family.ts';
 
 export const PROFILE = 'web-1';
 export const artifactJson = (value: PreparedArtifact) =>

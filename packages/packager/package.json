@@ -18,6 +18,7 @@
 	"dependencies": {
 		"@fontsource-utils/api": "workspace:*",
 		"@fontsource-utils/core": "workspace:*",
+		"@fontsource-utils/distribution": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
 		"@fontsource-utils/registry-client": "workspace:*",
 		"zod": "4.6.7",

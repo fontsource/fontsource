@@ -83,6 +83,11 @@ export function planFamily(
 }
 
 export type FamilyPlan = ReturnType<typeof planFamily>;
-export { planOutput } from './output.ts';
+
 export { compileFamily } from './compile.ts';
-export { requiredDefinitions } from './selection.ts';
+export { planOutput } from './output.ts';
+export {
+	automaticScripts,
+	languageScript,
+	requiredDefinitions,
+} from './selection.ts';

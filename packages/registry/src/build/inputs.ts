@@ -10,6 +10,7 @@ import {
 } from '@fontsource-utils/api';
 import { createFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
+import { requiredDefinitions } from '@fontsource-utils/distribution';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import {
@@ -24,7 +25,6 @@ import { z } from 'zod';
 
 import { registryRevision } from '../artifact-catalog.ts';
 import { forEachConcurrent } from '../concurrency.ts';
-import { requiredDefinitions } from './selection.ts';
 import { effectiveSubsets } from './subsets.ts';
 
 type Subset = ReturnType<typeof StoredSubsetSchema.parse>;

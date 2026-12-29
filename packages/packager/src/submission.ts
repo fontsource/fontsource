@@ -3,6 +3,12 @@ import { basename, join, relative, resolve } from 'node:path';
 
 import { type FontContext, withFontContext } from '@fontsource-utils/core';
 import {
+	compileFamily,
+	planFamily,
+	planOutput,
+	requiredDefinitions,
+} from '@fontsource-utils/distribution';
+import {
 	createLanguageMatcher,
 	inspectSources,
 	normalizeText,
@@ -10,12 +16,6 @@ import {
 	submissionIcons,
 	submissionVariants,
 } from '@fontsource-utils/providers/submissions';
-import {
-	compileFamily,
-	planFamily,
-	planOutput,
-	requiredDefinitions,
-} from '@fontsource-utils/registry/family';
 
 import {
 	assertPackageLicense,
