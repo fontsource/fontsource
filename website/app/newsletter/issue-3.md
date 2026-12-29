@@ -1,5 +1,3 @@
-*This retrospective was written for the archive and wasn’t sent by email.*
-
 ## Fonts
 
 [![فن الخط العربي](/newsletter/reem-kufi-navy-proof.png)](https://fontsource.org/fonts/reem-kufi)

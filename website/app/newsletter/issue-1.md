@@ -1,5 +1,3 @@
-*This retrospective was written for the archive and wasn’t sent by email.*
-
 ## Fonts
 
 [![ภาษาไทย](/newsletter/thai-looped-proof.png)](https://fontsource.org/fonts/noto-sans-thai-looped)
