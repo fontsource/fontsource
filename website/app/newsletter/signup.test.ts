@@ -26,7 +26,6 @@ function submission(email = 'reader@example.com') {
 			Origin: 'https://fontsource.org',
 			'CF-Connecting-IP': '192.0.2.1',
 			'Content-Type': 'application/json',
-			'Content-Length': String(body.length),
 		},
 		body,
 	});
@@ -54,6 +53,11 @@ it('rejects invalid input, cross-origin posts and excessive attempts before cont
 	expect(limited.status).toBe(429);
 });
 
+it('rejects an oversized body even without Content-Length', async () => {
+	const response = await requestSubscription(submission('x'.repeat(4097)), env);
+	expect(response.status).toBe(413);
+});
+
 it.each([
 	{ success: false },
 	{ ...verified, action: 'other' },
@@ -61,6 +65,15 @@ it.each([
 ])('requires a valid newsletter challenge: %o', async (result) => {
 	server.use(http.post(siteverify, () => Response.json(result)));
 	expect((await requestSubscription(submission(), env)).status).toBe(403);
+});
+
+it('distinguishes a Turnstile outage from a rejected challenge', async () => {
+	server.use(
+		http.post(siteverify, () =>
+			Response.json({ success: false, 'error-codes': ['internal-error'] }),
+		),
+	);
+	expect((await requestSubscription(submission(), env)).status).toBe(503);
 });
 
 it.each(['queued', 'throttled'])(

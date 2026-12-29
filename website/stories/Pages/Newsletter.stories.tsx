@@ -73,6 +73,21 @@ export const RateLimited: Story = {
 	},
 };
 
+export const RequestFailed: Story = {
+	args: { onSubscribe: async () => 'failed' as const },
+	play: async ({ canvas, userEvent }) => {
+		const email = canvas.getByRole('textbox', { name: 'Email address' });
+		await userEvent.type(email, 'reader@example.com{Enter}');
+		await expect(
+			await canvas.findByText(/Please try again in a few minutes/),
+		).toBeVisible();
+		await expect(email).toHaveValue('reader@example.com');
+		await expect(
+			canvas.getByRole('button', { name: 'Subscribe' }),
+		).toBeEnabled();
+	},
+};
+
 export const ConfirmationRequested: Story = {
 	play: async ({ canvas, userEvent }) => {
 		await userEvent.type(

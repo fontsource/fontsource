@@ -5,7 +5,9 @@ interface Turnstile {
 			sitekey: string;
 			action: string;
 			appearance: 'interaction-only';
-			size: 'compact';
+			size: 'flexible' | 'compact';
+			theme: 'light' | 'dark';
+			'before-interactive-callback': () => void;
 			callback: (token: string) => void;
 			'error-callback': () => void;
 			'timeout-callback': () => void;
@@ -21,7 +23,12 @@ declare global {
 }
 
 // Load only after a valid submission. Each attempt needs a fresh, single-use token.
-function verify(sitekey: string, container: HTMLElement, signal: AbortSignal) {
+function verify(
+	sitekey: string,
+	container: HTMLElement,
+	signal: AbortSignal,
+	onInteractive: () => void,
+) {
 	let widget: string | undefined;
 	let script: HTMLScriptElement | undefined;
 	return new Promise<string>((resolve, reject) => {
@@ -35,7 +42,12 @@ function verify(sitekey: string, container: HTMLElement, signal: AbortSignal) {
 					sitekey,
 					action: 'newsletter',
 					appearance: 'interaction-only',
-					size: 'compact',
+					size: container.clientWidth >= 300 ? 'flexible' : 'compact',
+					theme:
+						getComputedStyle(container).colorScheme === 'dark'
+							? 'dark'
+							: 'light',
+					'before-interactive-callback': onInteractive,
 					callback: resolve,
 					'error-callback': fail,
 					'timeout-callback': fail,
@@ -67,6 +79,8 @@ function verify(sitekey: string, container: HTMLElement, signal: AbortSignal) {
 	});
 }
 
+export type SignupProgress = 'checking' | 'interactive' | 'sending';
+
 export type SignupResult =
 	'requested' | 'invalid' | 'verification' | 'limited' | 'failed';
 
@@ -75,15 +89,19 @@ export async function subscribe(
 	email: string,
 	container: HTMLElement,
 	signal: AbortSignal,
+	progress: (state: SignupProgress) => void,
 ): Promise<SignupResult> {
 	if (!sitekey) {
 		return 'failed';
 	}
-	const token = await verify(sitekey, container, signal).catch(() => null);
+	const token = await verify(sitekey, container, signal, () =>
+		progress('interactive'),
+	).catch(() => null);
 	if (!token) {
 		return 'verification';
 	}
 
+	progress('sending');
 	const response = await fetch('/resources/newsletter', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
