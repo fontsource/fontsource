@@ -6,6 +6,7 @@
 	"exports": {
 		"./concurrency": "./src/concurrency.ts",
 		"./catalog": "./src/artifact-catalog.ts",
+		"./preview": "./src/catalog/preview.ts",
 		"./published": "./src/published.ts",
 		"./submission-data": "./src/submission-data.ts",
 		"./artifacts": "./src/build-artifacts.ts",
