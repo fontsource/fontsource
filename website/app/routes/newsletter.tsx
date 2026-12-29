@@ -3,7 +3,7 @@ import { useLoaderData } from 'react-router';
 
 import { NewsletterPage } from '@/components/NewsletterPage';
 import { archive } from '@/newsletter/issues';
-import { subscribe } from '@/newsletter/signup';
+import { preloadTurnstile, subscribe } from '@/newsletter/signup';
 import { signupSiteKey } from '@/newsletter/signup.server';
 import { cloudflareContext } from '@/utils/cloudflare-context';
 import { ogMeta } from '@/utils/meta';
@@ -27,6 +27,7 @@ export default function Newsletter() {
 	return (
 		<NewsletterPage
 			issues={issues}
+			onEmailInput={sitekey ? preloadTurnstile : undefined}
 			onSubscribe={subscribe.bind(null, sitekey)}
 		/>
 	);

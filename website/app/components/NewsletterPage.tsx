@@ -203,7 +203,12 @@ type Subscribe = (
 	progress: (state: SignupProgress) => void,
 ) => Promise<SignupResult>;
 
-function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
+interface SignupFormProps {
+	onSubscribe: Subscribe;
+	onEmailInput?: () => void;
+}
+
+function SignupForm({ onSubscribe, onEmailInput }: SignupFormProps) {
 	const [state, setState] = useState<'idle' | SignupProgress | SignupResult>(
 		'idle',
 	);
@@ -272,7 +277,12 @@ function SignupForm({ onSubscribe }: { onSubscribe: Subscribe }) {
 						setState('invalid');
 						input.current?.focus();
 					}}
-					onChange={() => setState('idle')}
+					onChange={(event) => {
+						if (event.currentTarget.value) {
+							onEmailInput?.();
+						}
+						setState('idle');
+					}}
 					classNames={{ root: classes.field, input: classes.input }}
 				/>
 				<Button
@@ -394,8 +404,8 @@ function IssueArchive({ issues }: NewsletterPageProps) {
 
 export function NewsletterPage({
 	issues,
-	onSubscribe,
-}: NewsletterPageProps & { onSubscribe: Subscribe }) {
+	...signup
+}: NewsletterPageProps & SignupFormProps) {
 	return (
 		<div className={classes.page}>
 			<header className={classes.intro}>
@@ -406,7 +416,7 @@ export function NewsletterPage({
 					Thursday, we round up open-source fonts, tools worth trying, and our
 					favorite reads on type design, typesetting, and the web.
 				</p>
-				<SignupForm onSubscribe={onSubscribe} />
+				<SignupForm {...signup} />
 			</header>
 
 			{issues.length > 0 && <IssueArchive issues={issues} />}

@@ -1,3 +1,12 @@
+import { preload } from 'react-dom';
+
+const turnstileScript =
+	'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+export function preloadTurnstile() {
+	preload(turnstileScript, { as: 'script' });
+}
+
 interface Turnstile {
 	render: (
 		container: HTMLElement,
@@ -22,7 +31,7 @@ declare global {
 	}
 }
 
-// Load only after a valid submission. Each attempt needs a fresh, single-use token.
+// Run only after a valid submission. Each attempt needs a fresh, single-use token.
 function verify(
 	sitekey: string,
 	container: HTMLElement,
@@ -61,8 +70,7 @@ function verify(
 			return render();
 		}
 		script = document.createElement('script');
-		script.src =
-			'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+		script.src = turnstileScript;
 		script.onload = render;
 		script.onerror = fail;
 		document.head.appendChild(script);
