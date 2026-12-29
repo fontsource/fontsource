@@ -1,6 +1,6 @@
 .search {
 	width: min(344px, 30vw);
-	margin-inline-start: 44px;
+	margin-inline-start: 32px;
 	margin-inline-end: auto;
 	@media (--lt-lg) {
 		display: none;

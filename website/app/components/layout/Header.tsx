@@ -10,9 +10,9 @@ import {
 	Stack,
 	UnstyledButton,
 } from '@mantine/core';
-import { useDisclosure, useHotkeys } from '@mantine/hooks';
+import { useDisclosure, useHotkeys, useMediaQuery } from '@mantine/hooks';
 import { IconStack2 } from '@tabler/icons-react';
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 
 import { LogoText } from '@/components/logo/LogoText';
@@ -70,6 +70,17 @@ export function HeaderIconBar({ count }: { count: number }) {
 	);
 }
 
+function PrimaryLinks({ toggle }: { toggle?: () => void }) {
+	return (
+		<>
+			<HeaderNavLink label="Fonts" to="/" toggle={toggle} />
+			<HeaderNavLink label="Tools" to="/tools" toggle={toggle} />
+			<HeaderNavLink label="Documentation" to="/docs" toggle={toggle} />
+			<HeaderNavLink label="Newsletter" to="/newsletter" toggle={toggle} />
+		</>
+	);
+}
+
 interface MobileHeaderProps {
 	onEscape: () => void;
 	toggle: () => void;
@@ -85,10 +96,8 @@ const MobileHeader = ({
 
 	return (
 		<ScrollArea.Autosize mah="95vh" className={classes['mobile-links']}>
-			<Stack px={12} py={4}>
-				<HeaderNavLink label="Fonts" to="/" toggle={toggle} />
-				<HeaderNavLink label="Documentation" to="/docs" toggle={toggle} />
-				<HeaderNavLink label="Tools" to="/tools" toggle={toggle} />
+			<Stack component="nav" aria-label="Main" gap={4} py={4}>
+				<PrimaryLinks toggle={toggle} />
 				<HeaderNavLink label="Privacy Policy" to="/privacy" toggle={toggle} />
 				<Divider mx={12} />
 				<HeaderNavLink
@@ -117,6 +126,12 @@ const MobileHeader = ({
 export const Header = ({ ...other }: ContainerProps) => {
 	const [opened, { toggle, close }] = useDisclosure(false);
 	const burger = useRef<HTMLButtonElement>(null);
+	const desktop = useMediaQuery('(min-width: 62em)');
+	useEffect(() => {
+		if (desktop) {
+			close();
+		}
+	}, [desktop, close]);
 	const projectStore = useCurrentProjectStore();
 	const projectCount = useValue(() =>
 		projectStore.ready$.get() ? projectStore.getItems().length : 0,
@@ -138,14 +153,20 @@ export const Header = ({ ...other }: ContainerProps) => {
 						<LogoText height={31} isHeader />
 					</Link>
 					{isFontPage && <HeaderSearch />}
-					<Group gap="md" h="100%" wrap="nowrap" visibleFrom="sm">
-						<HeaderNavLink label="Fonts" to="/" />
-						<HeaderNavLink label="Documentation" to="/docs" />
-						<HeaderNavLink label="Tools" to="/tools" />
+					<Group
+						gap={20}
+						h="100%"
+						wrap="nowrap"
+						visibleFrom="md"
+						className={classes.navigation}
+					>
+						<nav aria-label="Main">
+							<PrimaryLinks />
+						</nav>
 						<HeaderIconBar count={projectCount} />
 					</Group>
 					<Burger
-						hiddenFrom="sm"
+						hiddenFrom="md"
 						ref={burger}
 						aria-expanded={opened}
 						className={classes.burger}
