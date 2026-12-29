@@ -19,19 +19,19 @@ interface PublishedIssue {
 const published: PublishedIssue[] = [
 	{
 		number: 3,
-		date: '2026-12-24',
+		date: '2026-12-17',
 		title: 'Evolving a Coding Font for Astigmatism',
 		body: issue3,
 	},
 	{
 		number: 2,
-		date: '2026-12-10',
+		date: '2026-12-03',
 		title: 'How Denzel Washington helped simplify the Malcolm X poster',
 		body: issue2,
 	},
 	{
 		number: 1,
-		date: '2026-11-26',
+		date: '2026-11-19',
 		title: 'Turning the Jamaican flag into an alphabet',
 		body: issue1,
 	},

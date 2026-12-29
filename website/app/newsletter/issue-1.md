@@ -66,8 +66,6 @@ Changing the slant of a variable font in CSS can undo an earlier change to its w
 
 **Saron Yitbarek · WebKit** · [Release Notes for Safari Technology Preview 257](https://webkit.org/blog/18652/release-notes-for-safari-technology-preview-257/) — Safari’s preview browser now accounts for the full width of upright, fixed-width letters when deciding where to break vertical text.
 
-**HarfBuzz** · [HarfBuzz 15.2.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.2.0) — In long passages of Myanmar text, a letter could take the wrong shape because of a match 15 syllables away.
-
 ## Tools & resources
 
 [Kern Type](https://type.method.ac/) — A game of judging the gaps between letters by eye, with a score out of 100 for each word. *Method of Action*

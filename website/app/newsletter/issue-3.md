@@ -34,6 +34,12 @@ Eric Lu’s examples show what happens when an AI model has to carry the style o
 
 *Eric Lu · Mixfont*
 
+### [The illustration and type on Wedge’s Ojala packaging was hand drawn by a third generation Mexican signpainter](https://www.itsnicethat.com/articles/wedge-ojala-branding-project-101226)
+
+Giovanni Bautista painted every product name by hand, but the smaller lettering on each pack comes from two carefully matched script fonts.
+
+*Ellis Tree · It’s Nice That*
+
 ## Typesetting
 
 ### [Mixing fonts](https://practicaltypography.com/mixing-fonts.html)
@@ -44,17 +50,17 @@ Matthew Butterick makes the case for getting more out of one family’s sizes, w
 
 ## Web typography
 
-### [How Should We line-clamp Not-lines?](https://meyerweb.com/eric/thoughts/2026/12/21/how-should-we-line-clamp-not-lines/)
+### [I love fonts (and updated my website)](https://cassidoo.co/post/using-monolisa/)
 
-Eric Meyer explores what counts as a line when a three-line preview includes a horizontal rule between two paragraphs.
+Cassidy Williams kept the evenly spaced letters of MonoLisa for code and switched to its new proportional version for the rest of her blog.
 
-*Eric A. Meyer*
+*Cassidy Williams*
 
-### [Improved font fallbacks](https://developer.chrome.com/blog/font-fallbacks)
+### [Strings in text-overflow: A Win for Truncated Text!](https://css-tricks.com/css-text-overflow-strings/)
 
-Katie Hempenius shows how matching the widths of two fonts can stop a paragraph from spilling onto an extra line as a page loads.
+CSS now lets a clipped quotation end in […] instead of the usual three dots, though the marker itself can’t be a link.
 
-*Katie Hempenius · Chrome for Developers*
+*Daniel Schwarz · CSS-Tricks*
 
 ## Type news
 
@@ -65,8 +71,6 @@ Katie Hempenius shows how matching the widths of two fonts can stop a paragraph 
 **Unicode Consortium** · [The Unicode Consortium Announces OpenType® Specification Transition](https://blog.unicode.org/2026/12/the-unicode-consortium-announces.html) — Microsoft plans to hand responsibility for the OpenType specification to the Unicode Consortium in 2027.
 
 ## Tools & resources
-
-[Readout](https://tomcreighton.github.io/readout/) — Readout turns 75% into a little bar, ring or pie chart without losing the text you can select, copy or search for. *Tom Creighton*
 
 [Glyphfinder](https://webtypography.net/glyphfinder/) — Glyphfinder accepts lookalikes as well as names, so typing “->” brings up a right arrow. *Richard Rutter*
 

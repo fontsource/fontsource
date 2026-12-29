@@ -22,12 +22,6 @@ At one point, Art Sims made an X out of an American flag and set it on fire. It 
 
 *Jada Simone Haynes · Letterform Archive*
 
-### [The illustration and type on Wedge’s Ojala packaging was hand drawn by a third generation Mexican signpainter](https://www.itsnicethat.com/articles/wedge-ojala-branding-project-101226)
-
-Giovanni Bautista painted every product name by hand, but the smaller lettering on each pack comes from two carefully matched script fonts.
-
-*Ellis Tree · It’s Nice That*
-
 ### [Pangea Mono](https://fontwerk.com/en/text/pangea-mono)
 
 Jürgen Siebert traces the appeal of fixed-width letters back to a green Olympia typewriter his great-uncle used to write novels.
@@ -44,29 +38,25 @@ Most capitals are drawn to sit next to lowercase letters, which is why a whole w
 
 ## Web typography
 
-### [I love fonts (and updated my website)](https://cassidoo.co/post/using-monolisa/)
-
-Cassidy Williams kept the evenly spaced letters of MonoLisa for code and switched to its new proportional version for the rest of her blog.
-
-*Cassidy Williams*
-
 ### [![](/newsletter/read-trim.png)Trimming the air above a capital letter](https://www.carmenansio.com/articles/text-box-trim/)
 
 A button label can look off-center even with equal padding because some fonts leave more room above their capitals than others.
 
 *Carmen Ansio*
 
-### [Strings in text-overflow: A Win for Truncated Text!](https://css-tricks.com/css-text-overflow-strings/)
+### [Improved font fallbacks](https://developer.chrome.com/blog/font-fallbacks)
 
-CSS now lets a clipped quotation end in […] instead of the usual three dots, though the marker itself can’t be a link.
+Katie Hempenius shows how matching the widths of two fonts can stop a paragraph from spilling onto an extra line as a page loads.
 
-*Daniel Schwarz · CSS-Tricks*
+*Katie Hempenius · Chrome for Developers*
 
 ## Type news
 
 **ATypI** · [ATypI 2027 Beijing](https://atypi.org/2026/11/27/atypi-2027-beijing/) — ATypI will mark its 70th anniversary with a conference in Beijing on October 20–24, 2027.
 
 **Iosevka · be5invis** · [Iosevka, Version 34.9.2](https://github.com/be5invis/Iosevka/releases/tag/v34.9.2) — The coding font now includes the symbol for the UAE dirham.
+
+**HarfBuzz** · [HarfBuzz 15.2.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.2.0) — In long passages of Myanmar text, a letter could take the wrong shape because of a match 15 syllables away.
 
 ## Tools & resources
 
