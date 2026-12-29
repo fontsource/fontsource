@@ -124,7 +124,10 @@ describe('registry character capabilities', () => {
 
 	it('reports unique visible characters without a cmap entry', () => {
 		expect(
-			findUnmappedCharacters('A B? B', getCharacterCoverage(capabilities)),
+			findUnmappedCharacters(
+				'A\uFE0F B? B',
+				getCharacterCoverage(capabilities),
+			),
 		).toEqual(['B', '?']);
 	});
 

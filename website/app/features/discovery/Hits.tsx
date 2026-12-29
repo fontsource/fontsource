@@ -22,20 +22,11 @@ import { Skeleton } from '@/components/Skeleton';
 import { Feedback } from '@/design-system/patterns/Feedback';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
 import type { FontPreview } from '@/utils/font-summary';
-import { getRecommendedPreviewText } from '@/utils/language/language';
-import { previewText } from '@/utils/preview-text';
 import { FontCard } from './FontCard';
 import classes from './Hits.module.css';
 import type { SearchState } from './observables';
-import { catalogPreview, selectedLanguages } from './preview';
+import { cardPreview, catalogPreview, selectedLanguages } from './preview';
 import { Sort } from './Sort';
-
-declare const __ENGLISH_FALLBACK__: { families: string[]; text: string };
-// Storybook renders placeholders without the catalog build data.
-const englishFallback =
-	typeof __ENGLISH_FALLBACK__ === 'undefined'
-		? undefined
-		: __ENGLISH_FALLBACK__;
 
 interface AlgoliaMetadata extends BaseHit {
 	objectID: string;
@@ -151,33 +142,10 @@ const HitComponent = observer(
 			variable: hit.variable,
 		};
 
-		// Prefer the font's own sample over a discovery page's subset fallback.
-		const usesRecommended =
-			preview.subsetText === previewText.language.fallback ||
-			font.sampleText ||
-			font.previewSubset ||
-			font.primaryLanguage ||
-			font.defSubset !== 'latin' ||
-			font.category === 'icons' ||
-			font.category === 'other';
-
-		const selected =
-			preview.text ?? (usesRecommended ? undefined : preview.subsetText);
-		const sample =
-			selected ?? getRecommendedPreviewText(font, 'short', languages);
-		// Substitute only automatic samples, never a visitor's own text.
-		const text =
-			(!preview.text || preview.languageId === 'en_Latn') &&
-			sample === previewText.language.fallback &&
-			englishFallback?.families.includes(font.id)
-				? englishFallback.text
-				: sample;
-
 		return (
 			<FontCard
 				font={font}
-				previewText={text}
-				hasSelectedText={Boolean(selected)}
+				{...cardPreview(font, preview, languages)}
 				layout={display}
 				languages={languages}
 				previewLanguageId={preview.languageId}
