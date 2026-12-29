@@ -339,8 +339,8 @@ export function NewsletterPage({
 				<div>
 					<h1>Fontsource Digest</h1>
 					<p className={classes.lead}>
-						A typography newsletter for designers and developers. Every two
-						weeks, we round up open-source fonts, tools worth trying, and our
+						A typography newsletter for designers and developers. Every other
+						Thursday, we round up open-source fonts, tools worth trying, and our
 						favorite reads on type design, typesetting, and the web.
 					</p>
 					<SignupForm onSubscribe={onSubscribe} />
