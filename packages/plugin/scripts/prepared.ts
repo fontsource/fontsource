@@ -1,14 +1,17 @@
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
+import { parseJson } from '@fontsource-utils/formats/json';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import {
 	PreparedArtifactSchema,
 	preparedArtifactPrefix,
 	preparedArtifactUrl,
 } from '@fontsource-utils/formats/prepared-artifacts';
 import { artifactIdentity } from '@fontsource-utils/registry/artifacts';
-import { planFamily } from '@fontsource-utils/distribution';
 import { frozenSnapshot } from '@fontsource-utils/registry/inputs';
+import { preparedMetadata } from '@fontsource-utils/registry/prepared-output';
+import { webPlan } from '@fontsource-utils/registry/web-plans';
 
 import { digest, read } from '../src/cache.ts';
 import type { Plan, Prepared } from '../src/catalog.ts';
@@ -29,13 +32,13 @@ export async function prepare(
 	if (!frozen) {
 		return;
 	}
-	const snapshot = frozenSnapshot(id, frozen.toString());
-	const [family] = snapshot.families;
+	const snapshot = frozenSnapshot(id, parseJson(frozen.toString()));
+	const { family } = snapshot;
 	const kind = plan.targets[0].type;
 	if (!family.distribution[kind]) {
 		return;
 	}
-	const expected = { ...planFamily(family, snapshot.subsets, kind).compilation, family: family.family };
+	const expected = webPlan(family, snapshot.subsets, kind);
 	const { features: _, classifications: __, license: ___, ...current } = plan;
 	if (!isDeepStrictEqual(current, expected)) {
 		return;
@@ -54,13 +57,13 @@ export async function prepare(
 	if (
 		data.artifact !== artifact ||
 		data.kind !== kind ||
-		!isDeepStrictEqual(data.metadata, family)
+		!isDeepStrictEqual(data.metadata, preparedMetadata(family))
 	) {
 		throw new Error(`Mismatched prepared manifest: ${path}`);
 	}
 
-	// Reuse the complete default selection only. Static faces and the
-	// unmodified wght bundle have the same settings as local compilation.
+	// Pin the full default once. At build time the consumer may omit complete
+	// faces, but it must never change how a pinned file would be compiled.
 	const selection = select(plan, { features: new Set(), axes: new Set() }, {});
 	const slices = new Set(
 		plan.characters.filter((c) => c.sliceIndex).map((c) => c.subset),
@@ -118,6 +121,7 @@ export async function prepare(
 	}
 	return {
 		key: buildKey(selection),
+		packageName: packageName(id, kind),
 		base: preparedArtifactUrl(id, kind, artifact),
 		faces,
 		hashes,

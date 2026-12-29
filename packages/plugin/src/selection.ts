@@ -22,6 +22,9 @@ function variants(
 	used: Set<string>,
 	{ styles, weights, axes = {} }: FamilyOptions,
 ): Target[] {
+	if (Object.hasOwn(axes, 'wght')) {
+		throw new Error('Use weights instead of axes.wght.');
+	}
 	check(
 		'style',
 		styles,
@@ -46,9 +49,6 @@ function variants(
 		return fixed.filter((t) => !weights || weights.includes(t.weight));
 	}
 
-	if (weights && axes.wght !== undefined) {
-		throw new Error('Choose weights or axes.wght, not both');
-	}
 	const requested = weights
 		? { ...axes, wght: [Math.min(...weights), Math.max(...weights)] }
 		: axes;
@@ -67,14 +67,18 @@ function variants(
 			);
 			for (const [tag, bounds] of Object.entries(requested)) {
 				if (!Object.hasOwn(target.axes, tag)) {
-					unsupported('axis', tag, Object.keys(target.axes));
+					unsupported(
+						'axis',
+						tag,
+						Object.keys(target.axes).filter((axis) => axis !== 'wght'),
+					);
 				}
 				const source = target.axes[tag];
 				const [min, max] =
 					typeof bounds === 'number' ? [bounds, bounds] : bounds;
 				if (min < source.min || max > source.max || min > max) {
 					throw new Error(
-						`Unsupported ${tag} range: ${min}–${max}. Supported: ${source.min}–${source.max} (${target.style}).`,
+						`Unsupported ${tag === 'wght' ? 'weight' : tag} range: ${min}–${max}. Supported: ${source.min}–${source.max} (${target.style}).`,
 					);
 				}
 				retained[tag] = {
@@ -129,12 +133,16 @@ export function select(
 	return {
 		id: plan.id,
 		family: plan.family,
+		axisDefaults: plan.axisDefaults,
 		featureSettings: {
 			...plan.featureSettings,
 			...Object.fromEntries(keep.map((tag) => [tag, true])),
 		},
 		targets,
 		characters: characters ?? selections,
+		standardLatin: !characters && plan.standardLatin,
+		// Adjust coverage against the whole family before filtering to a subset.
+		coverage: subsets && plan.standardLatin ? plan.characters : undefined,
 		includeRemainingCharacters:
 			!subsets && characters === undefined && plan.includeRemainingCharacters,
 	};

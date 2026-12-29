@@ -650,25 +650,25 @@ importers:
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core
+      '@fontsource-utils/distribution':
+        specifier: workspace:*
+        version: link:../distribution
       '@fontsource-utils/registry-client':
         specifier: workspace:*
         version: link:../registry-client
+      css-tree:
+        specifier: 3.2.1
+        version: 3.2.1
       fontaine:
         specifier: 1.1.1
         version: 1.1.1(esbuild@0.28.2)(postcss@8.5.35)(rolldown@1.5.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
       postcss:
         specifier: 8.5.35
         version: 8.5.35
-      postcss-value-parser:
-        specifier: 4.2.0
-        version: 4.2.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@fontsource-utils/distribution':
-        specifier: workspace:*
-        version: link:../distribution
       '@fontsource-utils/font-fixtures':
         specifier: workspace:*
         version: link:../font-fixtures
@@ -678,18 +678,24 @@ importers:
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
+      '@fontsource-utils/testing':
+        specifier: workspace:*
+        version: link:../testing
+      '@types/css-tree':
+        specifier: 3.2.0
+        version: 3.2.0
       '@types/node':
         specifier: catalog:node26
         version: 26.6.12
       '@vitest/coverage-v8':
         specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2)
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2)
       playwright-core:
         specifier: 1.63.0
         version: 1.63.0
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.10(typescript@7.0.2)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -698,7 +704,7 @@ importers:
         version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
 
   packages/providers:
     dependencies:
@@ -3621,6 +3627,9 @@ packages:
   '@types/convert-source-map@2.0.3':
     resolution: {integrity: sha512-ag0BfJLZf6CQz8VIuRIEYQ5Ggwk/82uvTQf27RcpyDNbY0Vw49LIPqAxk5tqYfrCs9xDaIMvl4aj7ZopnYL8bA==}
 
+  '@types/css-tree@3.2.0':
+    resolution: {integrity: sha512-J5KXmk6BFIepOT7280FdFyNs4c5fh0Uee0otjKEvzchrRs38Ii9qminqc4ds0L19X8Zd/rT+brR9jkBthygjWw==}
+
   '@types/debug@4.1.13':
     resolution: {integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==}
 
@@ -5184,9 +5193,6 @@ packages:
     resolution: {integrity: sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==}
     engines: {node: '>=20'}
     hasBin: true
-
-  postcss-value-parser@4.2.0:
-    resolution: {integrity: sha512-1NNCs6uurfkVbeXG4S8JFT9t19m45ICnif8zWLd5oPSZ50QnwMfK+H3jv408d4jw/7Bttv5axS5IiHoLaVNHeQ==}
 
   postcss@8.5.35:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
@@ -8114,6 +8120,8 @@ snapshots:
 
   '@types/convert-source-map@2.0.3': {}
 
+  '@types/css-tree@3.2.0': {}
+
   '@types/debug@4.1.13':
     dependencies:
       '@types/ms': 2.1.0
@@ -10014,8 +10022,6 @@ snapshots:
   playwright@1.63.0:
     dependencies:
       playwright-core: 1.63.0
-
-  postcss-value-parser@4.2.0: {}
 
   postcss@8.5.35:
     dependencies:

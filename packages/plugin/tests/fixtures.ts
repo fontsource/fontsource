@@ -7,6 +7,7 @@ import {
 	loadStaticFontFixture,
 	loadVariableFontFixture,
 } from '@fontsource-utils/font-fixtures';
+import { http, server } from '@fontsource-utils/testing/http';
 import { onTestFinished, vi } from 'vitest';
 
 import * as catalog from '../src/catalog.ts';
@@ -20,6 +21,7 @@ variable.set(new TextEncoder().encode('dlig'), offset);
 const originals = new Map([
 	['abel', font],
 	['recursive', variable],
+	['avara-variable', variable],
 ]);
 
 // Bind catalog plans to real local font bytes. No test can reach the registry.
@@ -27,7 +29,6 @@ export async function project() {
 	const root = await mkdtemp(join(tmpdir(), 'fontsource-plugin-'));
 	onTestFinished(async () => {
 		vi.restoreAllMocks();
-		vi.unstubAllGlobals();
 		await rm(root, { recursive: true, force: true });
 	});
 	const lookup = catalog.lookup;
@@ -44,16 +45,13 @@ export async function project() {
 		}
 		return local;
 	});
-	vi.stubGlobal('fetch', async (request: Request) => {
-		for (const bytes of originals.values()) {
-			if (
-				request.url ===
-				`https://api.fontsource.org/v1/registry/sources/${hash('sha256', bytes)}`
-			) {
-				return new Response(bytes);
-			}
-		}
-		throw new Error(`Unexpected network request: ${request.url}`);
-	});
+	for (const bytes of new Set(originals.values())) {
+		server.use(
+			http.get(
+				`https://api.fontsource.org/v1/registry/sources/${hash('sha256', bytes)}`,
+				() => new Response(bytes),
+			),
+		);
+	}
 	return { root, cacheDir: join(root, 'cache') };
 }

@@ -1,8 +1,18 @@
-import { readdir, readFile, rm } from 'node:fs/promises';
+import {
+	chmod,
+	copyFile,
+	readdir,
+	readFile,
+	rm,
+	stat,
+	utimes,
+	writeFile,
+} from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
+import { http, server } from '@fontsource-utils/testing/http';
 import postcss from 'postcss';
 import { expect, it, vi } from 'vitest';
 
@@ -37,8 +47,8 @@ h2{font-family:Interr}p{font-family:Robotto}
 .composite{font-family:var(--prefix) Sans, serif}`;
 	const result = await render(css, {
 		offline: true,
-		include: ['Inter'],
-		fonts: { Robotto: false },
+		include: ['Inter', 'Recursive Variable'],
+		fonts: { Robotto: false, Recursive: false },
 	});
 	expect(result.css).toBe(css);
 	expect(
@@ -47,21 +57,86 @@ h2{font-family:Interr}p{font-family:Robotto}
 	expect(await readdir(root)).toEqual([]);
 });
 
+it('respects escaped names in author faces and decodes CSS family names', async () => {
+	const { render } = await stylesheet();
+	const owned = String.raw`@font-face{font-family:"A\62 el";src:local(Arial)}body{font-family:Abel}`;
+	expect((await render(owned, { offline: true })).css).toBe(owned);
+	const result = await render(
+		String.raw`h1{font-family:\41 bel,sans-serif}p{font-family:"A\62 el"}`,
+	);
+	expect(result.css).toContain("font-family: 'Abel';");
+	expect(result.css).toContain(String.raw`\41 bel, "abel fallback",sans-serif`);
+});
+
+it('follows whole font shorthands without changing shared content tokens', async () => {
+	const { render } = await stylesheet();
+	const shared = String.raw`:root{--label:"Abel";--text:var(--label)}body{font-family:var(--label)}body:before{content:var(\2d -text)}`;
+	const { css } = await render(shared);
+	expect(css).toContain(shared);
+	expect(css).toContain("font-family: 'Abel';");
+	const token =
+		':root{--display:italic 16px/1.5 Abel,sans-serif;--alias:var(--display)}body{font:var(--alias)}';
+	const result = await render(
+		token +
+			'h1{font:var(--title,xxx-large Abel,serif)}h2{font:calc(200 + 300) 20px Abel}',
+	);
+	expect(result.css).toContain(
+		'italic 16px/1.5 Abel, "abel fallback",sans-serif',
+	);
+	expect(result.css).toContain('xxx-large Abel, "abel fallback",serif');
+	expect(result.css).toContain('20px Abel, "abel fallback"');
+});
+
 it('explains invalid configuration before downloading any fonts', () => {
+	// @ts-expect-error A misspelling must not silently allow network access.
+	expect(() => fontsource({ offine: true })).toThrow(
+		'Fontsource: Unsupported option: "offine". Did you mean "offline"?',
+	);
+	// @ts-expect-error Invalid PostCSS paths should fail before writing anything.
+	expect(() => fontsource({ publicPath: false })).toThrow('publicPath');
+	expect(() => fontsource({ outputDir: '' })).toThrow('outputDir');
+	expect(() =>
+		// @ts-expect-error Mixed-case package aliases still have Inter's axes.
+		fontsource({ fonts: { 'inter Variable': { axes: { wdth: 90 } } } }),
+	).toThrow('Available: opsz.');
 	const errors = [
-		{ Abel: { include: 'false' } },
+		{ Abel: { include: true } },
 		{ Inter: { weight: [400] } },
 		{ '0xProto': { styles: ['normal', 'italic'], weights: [700] } },
 		{ Intre: {} },
 		{ inter: { subsets: ['latn'] } },
 		{ Inter: { weights: [50, 700] } },
-		{ Inter: { weights: [400], axes: { wght: 500 } } },
+		{ Inter: { axes: { wght: [400, 700] } } },
+		{ Abel: { preload: true } },
+		{ Inter: { features: ['ss1'] } },
 	];
 	for (const fonts of errors) {
 		// JavaScript callers don't have the generated TypeScript constraints.
 		// @ts-expect-error Exercise invalid plugin options.
 		expect(() => fontsource({ fonts })).toThrowErrorMatchingSnapshot();
 	}
+});
+
+it('only accepts Variable aliases for actual variable families', async () => {
+	const { render } = await stylesheet();
+	const unknown =
+		'p{font-family:"Abel Variable"}b{font-family:"Avara Variable Variable"}';
+	expect((await render(unknown, { offline: true })).css).toBe(unknown);
+	expect(() => fontsource({ include: ['Abel Variable'] })).toThrow(
+		'unknown family "Abel Variable"',
+	);
+	const { css } = await render(
+		'h1{font-family:"Avara Variable"} h2{font-family:"Recursive Variable"}',
+		{
+			fallback: false,
+			fonts: {
+				'Avara Variable': { weights: [400], characters: '123' },
+				Recursive: { characters: '123' },
+			},
+		},
+	);
+	expect(css).toContain("font-family: 'Avara Variable';");
+	expect(css).toContain("font-family: 'Recursive Variable';");
 });
 
 it('emits relative URLs and licenses and can normalize the same binaries offline', async () => {
@@ -76,16 +151,23 @@ p { font-family: var(--heading, Abel),serif }`;
 	const dir = join(root, 'dist/font files');
 	const files = await readdir(dir);
 	expect(files.sort()).toMatchSnapshot();
-	const read = (ext: string) =>
-		readFile(join(dir, files.find((f) => f.endsWith(ext)) ?? ''));
-	const bytes = await read('.woff2');
+	const file = (ext: string) =>
+		join(dir, files.find((f) => f.endsWith(ext)) ?? '');
+	const font = file('.woff2');
+	const license = file('.txt');
+	const bytes = await readFile(font);
+	const text = await readFile(license);
 	expect(bytes.toString('ascii', 0, 4)).toBe('wOF2');
-	expect((await read('.txt')).toString()).toContain('SIL OPEN FONT LICENSE');
+	expect(text.toString()).toContain('SIL OPEN FONT LICENSE');
 	await rm(join(root, 'dist'), { recursive: true });
 	await rm(join(cacheDir, 'sources'), { recursive: true });
 	const offline = { ...options, offline: true };
 	expect((await render(css, offline)).css).toBe(result.css);
 	expect((await readdir(dir)).sort()).toEqual(files);
+	// CSS-only changes must not retrigger watchers, but a filename and
+	// length alone don't prove that an existing asset is still correct.
+	await utimes(font, 1, 1);
+	await writeFile(license, Buffer.alloc(text.length));
 	const normalized = await render(css, {
 		...offline,
 		fallback: false,
@@ -94,7 +176,9 @@ p { font-family: var(--heading, Abel),serif }`;
 	await expect(normalized.css).toMatchFileSnapshot(
 		'./__snapshots__/normalized.css',
 	);
-	expect(await read('.woff2')).toEqual(bytes);
+	expect((await stat(font)).mtimeMs).toBe(1000);
+	expect(await readFile(font)).toEqual(bytes);
+	expect(await readFile(license)).toEqual(text);
 });
 
 it('resolves streamed CSS assets from the working directory unless given a public URL', async () => {
@@ -120,6 +204,51 @@ it('resolves streamed CSS assets from the working directory unless given a publi
 	);
 });
 
+it('rebuilds a misplaced CI cache entry from the verified source offline', async () => {
+	const { render, cacheDir } = await stylesheet();
+	const builds = join(cacheDir, 'builds');
+	const run = (characters: string, offline = false) =>
+		render('p{font-family:Abel}', {
+			offline,
+			fonts: { Abel: { characters } },
+		});
+	const letters = await run('abc');
+	const [key] = await readdir(builds);
+	const digits = await run('123', true);
+	expect(digits.css).toContain('unicode-range: U+31-33');
+	const other = (await readdir(builds)).find((name) => name !== key);
+	await copyFile(join(builds, other ?? ''), join(builds, key));
+
+	expect((await run('abc', true)).css).toBe(letters.css);
+	await rm(join(cacheDir, 'sources'), { recursive: true });
+	expect((await run('abc', true)).css).toBe(letters.css);
+});
+
+it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+	'allows a read-only cache offline but always requires writable output',
+	async () => {
+		const { render, cacheDir } = await stylesheet();
+		const css = 'p{font-family:Abel}';
+		const options = { fonts: { Abel: { characters: '123' } } };
+		await render(css);
+		const builds = join(cacheDir, 'builds');
+		await chmod(builds, 0o555);
+		try {
+			expect((await render(css, { ...options, offline: true })).css).toContain(
+				'unicode-range: U+31-33',
+			);
+			await expect(render(css, options)).rejects.toThrow(
+				'Set cacheDir to a writable directory',
+			);
+			await expect(
+				render(css, { offline: true, outputDir: builds }),
+			).rejects.toThrow('EACCES');
+		} finally {
+			await chmod(builds, 0o755);
+		}
+	},
+);
+
 it('recovers missing measurements on a later offline build', async () => {
 	const { cacheDir, render } = await stylesheet();
 	vi.spyOn(metrics, 'measure').mockResolvedValueOnce(null);
@@ -127,6 +256,9 @@ it('recovers missing measurements on a later offline build', async () => {
 	const initial = await render(css);
 	expect(initial.css).toContain('url(fonts/abel-');
 	expect(initial.css).not.toContain('ascent-override:');
+	expect((await render(css, { offline: true })).css).toContain(
+		'"abel fallback"',
+	);
 	const normalized = () =>
 		render(css, { offline: true, fonts: { Abel: { metrics: 'normalize' } } });
 	const recovered = await normalized();
@@ -169,11 +301,19 @@ body { font-family: var(--font-sans) }
 
 it('retries a transient failure once for two concurrent outputs sharing a source', async () => {
 	const { render } = await stylesheet();
-	const fetchSource = vi
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			new Response(null, { status: 503, headers: { 'Retry-After': '0' } }),
-		);
+	const fetchSource = vi.fn();
+	server.use(
+		http.get('https://api.fontsource.org/v1/registry/sources/*', () => {
+			fetchSource();
+			if (fetchSource.mock.calls.length === 1) {
+				return new Response(null, {
+					status: 503,
+					headers: { 'Retry-After': '0' },
+				});
+			}
+			return undefined;
+		}),
+	);
 	const run = (characters: string) =>
 		render('p{font-family:Abel}', { fonts: { Abel: { characters } } });
 	const [a, b] = await Promise.all([run('abc'), run('123')]);
@@ -188,7 +328,12 @@ it('rejects missing offline sources and corrupted downloads before emitting asse
 	await expect(render(css, { offline: true })).rejects.toThrow(
 		/Abel: .*offline: false/,
 	);
-	vi.stubGlobal('fetch', async () => new Response('wrong font'));
+	server.use(
+		http.get(
+			'https://api.fontsource.org/v1/registry/sources/*',
+			() => new Response('wrong font'),
+		),
+	);
 	await expect(render(css)).rejects.toThrow(
 		/Abel: Font source integrity mismatch/,
 	);

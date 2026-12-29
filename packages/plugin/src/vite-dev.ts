@@ -6,7 +6,7 @@ import type { Asset } from './transform.ts';
 // modules. All consumers of a revision share one promise.
 export function serveFonts(
 	server: ViteDevServer,
-	file: (name: string) => string,
+	assetUrl: (name: string) => string,
 	render: (emit: (asset: Asset) => string) => Promise<{ css: string }>,
 ) {
 	const { base } = server.config;
@@ -25,7 +25,7 @@ export function serveFonts(
 		const next = new Map<string, Asset>();
 		try {
 			const { css: result } = await render((asset) => {
-				const url = base + file(asset.name);
+				const url = assetUrl(asset.name);
 				next.set(url, asset);
 				return url;
 			});

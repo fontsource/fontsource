@@ -3,7 +3,7 @@
   font-style: oblique 0deg 15deg;
   font-display: swap;
   font-weight: 300 1000;
-  src: url(./recursive-7b4c070b46fe76bb.woff2) format(woff2);
+  src: url("./fontsource/recursive-7b4c070b46fe76bb.woff2") format(woff2);
   unicode-range: U+2F-39;
   ascent-override: 95%;
   descent-override: 25%;
@@ -20,3 +20,4 @@
 }
 
 :root { --fontsource-e08d4f7549b3: "Recursive", "recursive fallback"; }
+body{font:oblique 12deg condensed 1rem var(--fontsource-e08d4f7549b3, Recursive)}:root{--alternates:"dlig"}.price{font-feature-settings:var(--alternates)}/*$vite$:1*/

@@ -17,3 +17,4 @@
 }
 
 :root { --fontsource-ff05467106e0: "Abel", "abel fallback"; }
+h1{font-family:var(--fontsource-7a287d73bbdc, Inter)}body{FONT-FAMILY:var(--brand),sans-serif}@font-face{font-family:Inter;src:local(Inter)}:root{--brand:var(--fontsource-ff05467106e0, Abel)}

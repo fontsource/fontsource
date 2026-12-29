@@ -71,25 +71,25 @@ export async function writeBuildSnapshot(
 
 export function frozenSnapshot(id: string, data: unknown, revision?: string) {
 	const frozen = SnapshotSchema.parse(data);
-		if (revision && revision !== frozen.revision) {
-			throw new Error('Frozen inputs use a different revision');
-		}
-		
-		const match = frozen.families.find((entry) => entry.id === id);
-		if (!match) {
-			throw new Error(
-				`${id} is not in the frozen inputs; use a new --inputs directory`,
-			);
-		}
-		const family = match;
-		const subsets = selectDefinitions(
-			family,
-			frozen.subsets,
-			(key) =>
-				new Error(
-					`${id}: missing or mismatched frozen definition ${key}; use a new --inputs directory`,
-				),
+	if (revision && revision !== frozen.revision) {
+		throw new Error('Frozen inputs use a different revision');
+	}
+
+	const family = frozen.families.find((entry) => entry.id === id);
+	if (!family) {
+		throw new Error(
+			`${id} is not in the frozen inputs; use a new --inputs directory`,
 		);
+	}
+
+	const subsets = selectDefinitions(
+		family,
+		frozen.subsets,
+		(key) =>
+			new Error(
+				`${id}: missing or mismatched frozen definition ${key}; use a new --inputs directory`,
+			),
+	);
 	return { revision: frozen.revision, family: buildFamily(family), subsets };
 }
 
@@ -109,7 +109,9 @@ export async function loadBuildSnapshot(
 	IdSchema.parse(id);
 	let family: RegistryFamilyDetail;
 	let subsets: Record<string, Subset>;
-	const frozen = directory ? await readJsonIfExists(join(directory, 'snapshot.json')) : undefined;
+	const frozen = directory
+		? await readJsonIfExists(join(directory, 'snapshot.json'))
+		: undefined;
 	const request = async (url: URL | Request, metadata: boolean) => {
 		const target = url instanceof URL ? url : new URL(url.url);
 		if (target.origin !== registryOrigin) {
@@ -146,7 +148,7 @@ export async function loadBuildSnapshot(
 	} else {
 		subsets = {};
 		const data = await getRegistryFamily({ id, revision }, options);
-		family = RegistryFamilyDetailSchema.parse(data);
+		family = buildFamily(RegistryFamilyDetailSchema.parse(data));
 		if (family.id !== id) {
 			throw new Error(`Registry returned ${family.id} for ${id}`);
 		}
@@ -167,7 +169,7 @@ export async function loadBuildSnapshot(
 		throw new Error('Invalid registry revision');
 	}
 
-	const snapshot = { revision, family: buildFamily(family), subsets };
+	const snapshot = { revision, family, subsets };
 	const distributed = [
 		...(family.distribution.static ?? []),
 		...(family.distribution.variable ?? []),

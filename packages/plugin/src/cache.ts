@@ -6,14 +6,27 @@ export function digest(data: Uint8Array | string) {
 	return hash('sha256', data);
 }
 
+export function errorCode(error: unknown) {
+	return error instanceof Error && 'code' in error ? error.code : undefined;
+}
+
 export async function read(path: string) {
 	try {
 		return await readFile(path);
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+		if (errorCode(error) !== 'ENOENT') {
 			throw error;
 		}
 	}
+	return undefined;
+}
+
+export async function readVerified(path: string, hash: string) {
+	const bytes = await read(path);
+	if (bytes && digest(bytes) === hash) {
+		return bytes;
+	}
+	return undefined;
 }
 
 export async function save(path: string, data: Uint8Array | string) {
@@ -22,8 +35,34 @@ export async function save(path: string, data: Uint8Array | string) {
 	try {
 		await writeFile(temporary, data, { flag: 'wx' });
 		await rename(temporary, path);
-	} finally {
+	} catch (error) {
 		await rm(temporary, { force: true });
+		throw error;
+	}
+}
+
+// A CI runner may mount a prewarmed cache read-only. Offline builds can
+// still derive new files from verified inputs. Never skip writing output.
+export async function saveCache(
+	path: string,
+	data: Uint8Array | string,
+	offline: boolean,
+) {
+	try {
+		await save(path, data);
+		return true;
+	} catch (error) {
+		const code = errorCode(error);
+		if (code !== 'EROFS' && code !== 'EACCES' && code !== 'EPERM') {
+			throw error;
+		}
+		if (offline) {
+			return false;
+		}
+		throw new Error(
+			`Cannot write the font cache at ${dirname(path)}. Set cacheDir to a writable directory.`,
+			{ cause: error },
+		);
 	}
 }
 
@@ -41,34 +80,46 @@ export function inFlight<T>() {
 	};
 }
 
-const downloading = inFlight<Uint8Array | undefined>();
+interface FontFile {
+	bytes: Uint8Array;
+	origin: string;
+}
+
+const downloading = inFlight<FontFile | undefined>();
 
 export async function fontFile(
 	cache: string,
 	hash: string,
 	offline: boolean,
-	artifact?: string,
+	artifact?: { url: string; local: () => Promise<FontFile | undefined> },
 ) {
 	const path = join(cache, artifact ? 'prepared' : 'sources', hash);
 	async function load() {
-		const bytes = await read(path);
-		if (bytes && digest(bytes) === hash) {
-			return bytes;
+		const bytes = await readVerified(path, hash);
+		if (bytes) {
+			return { bytes, origin: artifact ? 'prepared cache' : 'source cache' };
+		}
+		const local = await artifact?.local();
+		if (local) {
+			const saved = await saveCache(path, local.bytes, offline);
+			return saved
+				? local
+				: { ...local, origin: `${local.origin} (cache read-only)` };
 		}
 		if (offline) {
 			if (artifact) {
 				return;
 			}
 			throw new Error(
-				`Missing or corrupt offline font source. Run once with offline: false to populate ${dirname(path)} or restore the cache.`,
+				`Missing or corrupt offline font source. Restore ${cache} after installing dependencies or run once with offline: false.`,
 			);
 		}
-		const { fetchRegistryInput } = await import(
+		const { fetchRegistryInput, registryOrigin } = await import(
 			'@fontsource-utils/registry-client'
 		);
-		const url = artifact ?? `/v1/registry/sources/${hash}`;
+		const url = artifact?.url ?? `/v1/registry/sources/${hash}`;
 		const response = await fetchRegistryInput(
-			new URL(`https://api.fontsource.org${url}`),
+			new URL(`${registryOrigin}${url}`),
 			{
 				redirect: 'error',
 				signal: AbortSignal.timeout(60_000),
@@ -86,8 +137,11 @@ export async function fontFile(
 				`${artifact ? 'Prepared font' : 'Font source'} integrity mismatch: ${hash}`,
 			);
 		}
-		await save(path, data);
-		return data;
+		await saveCache(path, data, offline);
+		return {
+			bytes: data,
+			origin: artifact ? 'prepared download' : 'source download',
+		};
 	}
 	// An offline build must neither initiate nor join a network request.
 	return offline ? load() : downloading(path, load);

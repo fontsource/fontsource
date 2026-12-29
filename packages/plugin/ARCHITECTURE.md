@@ -4,6 +4,12 @@ The adapters decide **where CSS is visible** and **how to emit assets**. The
 shared code decides **which faces exist**, compiles them, and renders their
 CSS. A new adapter should supply those two boundaries, not another resolver.
 
+## Local development
+
+From the repository root, run `pnpm --filter '@fontsource/plugin...' build`
+and `pnpm --dir packages/plugin test`. Set `FONTSOURCE_BROWSER=1` to run
+the backend delivery test with an installed Chrome.
+
 ## From a declaration to a browser request
 
 1. `css-values.ts` reads CSS values. `discover.ts` follows references and
@@ -26,12 +32,24 @@ enough, and editing the asset after extraction would leave its hash stale.
 
 Vite 8 has no public hook between graph discovery and CSS extraction.
 `vite-entries.ts` wraps [Vite's CSS collector](https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/plugins/css.ts)
-to index the final client CSS after other transforms. Only standalone entries
-retain the CSS for replay. At render start the adapter supplies the generated
-sheet as an `@import` using a Vite asset reference. Vite resolves the URL
-and hashes the result. Treat `vite:css-post` and `__VITE_ASSET__` as private
-interfaces: check both CSS transformers, custom asset paths, mixed HTML/CSS
-inputs and the browser test on Vite upgrades.
+to index the final client CSS after other transforms. On the first
+`renderChunk`, use the rendered module lists for the entire output. Removed
+modules must neither download fonts nor claim ownership of a family. All
+chunks wait for the same render before Vite extracts, minifies and hashes CSS.
+
+Each split sheet resolves its own font declarations against the graph's
+custom properties. Replay the collector with those face rules on one module
+per sheet, or once for merged CSS. WOFF2 files stay external. Put runtime
+inclusions directly in application entry styles, not unrelated lazy chunks.
+Only entries without a stylesheet for those inclusions and inline HTML
+styles need a companion. Standalone CSS entries remain self-contained.
+Check Vite's export scoping (`cssScopeTo`) before using a module as a
+stylesheet: Vite can still drop it from a rendered chunk. Don't let Vite's
+SSR manifest turn every Unicode slice into an implicit preload.
+
+Treat `vite:css-post` and `__VITE_ASSET__` as private interfaces: check both
+CSS transformers, custom asset paths, library builds, mixed HTML/CSS inputs
+and the browser test on Vite upgrades.
 
 In development, JS-imported CSS lives in the page's origin. `vite-dev.ts`
 uses Vite's configured origin for the import. Font URLs in that external
@@ -69,6 +87,11 @@ not necessarily bugs still present in the other projects.
   the registry client; never accept a hash mismatch. Key binary output by
   compiler version, plan and selection. Render URLs, metric overrides,
   display and preload policy afterward. Never clear the cache at startup.
+  Compiled cache records include the selection key inside the checksum so
+  a misplaced entry can't satisfy a different request. Older prototype
+  records without that key are misses. Keep `sources/` when restoring
+  caches so they can be rebuilt offline; keep `prepared/` for pinned faces.
+  These checks detect corruption, not deliberate changes by a cache writer.
   [Unifont #240](https://github.com/made-in-common/unifont/issues/240),
   [#583](https://github.com/made-in-common/unifont/issues/583),
   [Nuxt #864](https://github.com/nuxt/fonts/issues/864),
@@ -99,27 +122,32 @@ not necessarily bugs still present in the other projects.
 
 ## Pinning prepared files (maintainers only)
 
-The ordinary workspace build is offline and has no trusted production
-inventory. It generates the family declarations and source plans, not pins.
-To seed the catalog from trusted local registry `build-artifacts` inputs and
-outputs, run this **after** the ordinary build:
+The ordinary workspace build is offline. Without a trusted inventory, it
+generates source plans only. Supply both directories from a trusted registry
+`build-artifacts` run to build a plugin with precompiled matches:
 
 ```sh
-pnpm --dir packages/plugin exec node scripts/catalog.ts \
-  --inputs /absolute/path/to/font-inputs --artifacts /absolute/path/to/font-artifacts
+FONTSOURCE_REGISTRY_INPUTS=/absolute/path/to/font-inputs \
+FONTSOURCE_REGISTRY_ARTIFACTS=/absolute/path/to/font-artifacts \
+pnpm --dir packages/plugin build
 ```
 
-This reads local snapshots, manifests and reference originals only. It uses
-the registry builder's ordered inputs and processor identity to locate the
-matching artifact. The catalog binds the exact default selection to the
-manifest's face order, file hashes, immutable URLs and measured metrics.
-It doesn't bundle the binaries. Another ordinary build clears those pins.
+The catalog builder checks the frozen plan and processor identity, then pins
+the default selection's ordered faces, metrics, package name, file hashes and
+immutable URLs. It doesn't bundle the binaries. Building again without the
+inventory removes the pins.
 
-At runtime each prepared file is checked against its pinned SHA-256, even
-on cache hits. A missing file (404) falls back to compiling from verified
-originals. A download integrity failure stops the build. Offline mode never
-requests either kind of file. Different character sets, feature selections
-and axis ranges use local compilation rather than an approximate match.
+A narrower subset, style or static weight selection can reuse complete
+pinned files only when restoring the omitted faces reproduces the exact
+build key and the metrics reference hasn't changed. A new axis range,
+character string or feature set requires local compilation.
+
+Look for each digest in the prepared cache, previous local compilations and
+installed package exports before requesting the pinned URL. Don't execute
+the installed package or use its manifest to decide which bytes to trust.
+Only the pinned face metadata and verified bytes are reused. A missing
+prepared file (404) falls back to verified originals. A network integrity
+failure stops the build. Offline mode never makes a request.
 
 ## Limits to test before expanding support
 

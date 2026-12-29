@@ -1,9 +1,7 @@
 // One insertion, deletion, substitution or adjacent transposition. Only
 // suggest an unambiguous match; never resolve a misspelling as a request.
-function close(a: string, b: string): boolean {
-	if (a.length > b.length) {
-		return close(b, a);
-	}
+function close(left: string, right: string): boolean {
+	const [a, b] = left.length <= right.length ? [left, right] : [right, left];
 	if (b.length - a.length > 1) {
 		return false;
 	}
@@ -39,11 +37,14 @@ export function unsupported(
 	option: string,
 	value: string,
 	choices: string[],
+	prefix = '',
 ): never {
 	const available = [...new Set(choices)];
-	const match = suggestion(value, available);
+	const match = !/^\d+$/.test(value) && suggestion(value, available);
 	const hint = match ? ` Did you mean "${match}"?` : '';
-	throw new Error(
-		`Unsupported ${option}: "${value}".${hint} Available: ${available.join(', ') || 'none'}.`,
-	);
+	const list =
+		available.length <= 8
+			? ` Available: ${available.join(', ') || 'none'}.`
+			: '';
+	throw new Error(`${prefix}Unsupported ${option}: "${value}".${hint}${list}`);
 }

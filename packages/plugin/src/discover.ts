@@ -1,82 +1,131 @@
+import { ident } from 'css-tree';
 import type { Declaration, Root } from 'postcss';
 
 import { lookup, suggestFamily } from './catalog.ts';
-import { primary, settings } from './css-values.ts';
+import {
+	collectVariables,
+	mayContainFamily,
+	primary,
+	settings,
+} from './css-values.ts';
 import type { FamilyOptions } from './options.ts';
 
-// Keep Vite's graph index proportional to the font declarations, not to
-// all the CSS rules and PostCSS parent links in the application.
-export type Sheet = { decl: Declaration; face: boolean }[];
-
+// Keep detached font declarations and only the names of tokens that also
+// drive other properties. Adding a fallback to a content string breaks it.
 export function collect(root: Root) {
-	const sheet: Sheet = [];
-	root.walkDecls(/^(?:font(?:-|$)|--)/i, (decl) => {
+	const declarations: { decl: Declaration; face: boolean }[] = [];
+	const shared = new Set<string>();
+	root.walkDecls((decl) => {
 		const face =
 			decl.parent?.type === 'atrule' &&
 			decl.parent.name.toLowerCase() === 'font-face';
-		if (!face || decl.prop.toLowerCase() === 'font-family') {
-			sheet.push({ decl, face });
+		if (
+			face
+				? decl.prop.toLowerCase() === 'font-family'
+				: /^(?:font(?:-|$)|--)/i.test(decl.prop)
+		) {
+			declarations.push({ decl, face });
+		} else {
+			collectVariables(decl.value, shared);
 		}
 	});
-	return sheet;
+	return { declarations, shared };
 }
 
+export type Sheet = ReturnType<typeof collect>;
 export type Use = NonNullable<ReturnType<typeof primary>>;
 export type Warn = (message: string, decl: Declaration) => void;
 export type Overrides = ReadonlyMap<string, FamilyOptions | false>;
 
 // Walk only referenced custom properties. During Vite transforms another
 // module may reference any token in this sheet, so bind all candidates.
-export function references(sheets: Iterable<Sheet>, bindTokens = false) {
+export function references(
+	sheets: Iterable<Sheet>,
+	bindTokens = false,
+	graphDefinitions?: Map<string, Declaration[]>,
+) {
 	const variables: Declaration[] = [];
 	const properties: Declaration[] = [];
-	const pending = new Map<Declaration, boolean>();
+	const families = new Set<Declaration>();
+	const fonts = new Set<Declaration>();
+	const shared = new Set<string>();
+	const owned = new Set<string>();
+	const axes = new Set<string>();
 	for (const sheet of sheets) {
-		for (const { decl, face } of sheet) {
-			if (decl.prop.startsWith('--')) {
-				variables.push(decl);
-				if (bindTokens) {
-					pending.set(decl, false);
-				}
-				continue;
+		for (const name of sheet.shared) {
+			shared.add(name);
+		}
+		for (const { decl, face } of sheet.declarations) {
+			index(decl, face);
+		}
+	}
+	function index(decl: Declaration, face: boolean) {
+		const prop = decl.prop.toLowerCase();
+		if (face) {
+			const use = primary(decl, false, axes);
+			if (use) {
+				owned.add(use.label.toLowerCase());
 			}
-			if (!face) {
-				properties.push(decl);
+		} else if (prop.startsWith('--')) {
+			variables.push(decl);
+			if (bindTokens && mayContainFamily(decl.value)) {
+				families.add(decl);
+				fonts.add(decl);
 			}
-			if (/^font(?:-family)?$/i.test(decl.prop)) {
-				pending.set(decl, face);
+		} else {
+			properties.push(decl);
+			if (prop === 'font') {
+				fonts.add(decl);
+			} else if (prop === 'font-family') {
+				families.add(decl);
+			} else {
+				collectVariables(decl.value, shared);
 			}
 		}
 	}
-	const definitions = Map.groupBy(variables, (decl) => decl.prop);
-	const owned = new Set<string>();
-	const uses: Use[] = [];
-	const axes = new Set<string>();
-	// A live Map visits each declaration once, even for cyclic var() chains.
-	for (const [decl, face] of pending) {
-		const use = primary(decl, axes, (name) => {
-			for (const def of definitions.get(name) ?? []) {
-				pending.set(def, false);
-			}
-		});
-		if (!use?.label) {
-			continue;
+	// Binding visits all candidates directly. Only shared non-font readers
+	// need an alias index in that pass.
+	const definitions =
+		graphDefinitions ??
+		(bindTokens && !shared.size
+			? new Map<string, Declaration[]>()
+			: Map.groupBy(variables, (decl) => ident.decode(decl.prop)));
+	// Follow aliases transitively. Live Sets stop cycles without recursion.
+	for (const name of shared) {
+		for (const def of definitions.get(name) ?? []) {
+			collectVariables(def.value, shared);
 		}
-		if (face) {
-			owned.add(use.label.toLowerCase());
-		} else {
-			uses.push(use);
+	}
+	function reference(name: string, shorthand: boolean) {
+		const pending = shorthand ? fonts : families;
+		for (const def of definitions.get(name) ?? []) {
+			pending.add(def);
+		}
+	}
+	// A shorthand can reference a family, not the other way around.
+	const uses: Use[] = [];
+	for (const pending of [fonts, families]) {
+		for (const decl of pending) {
+			const use = primary(
+				decl,
+				pending === fonts,
+				axes,
+				bindTokens ? undefined : reference,
+			);
+			if (use?.label) {
+				uses.push(use);
+			}
 		}
 	}
 	const requests = Map.groupBy(uses, (use) => use.label.toLowerCase());
 	for (const name of owned) {
 		requests.delete(name);
 	}
-	return { requests, owned, axes, definitions, properties };
+	return { requests, owned, axes, definitions, properties, shared };
 }
 
 export function* resolveFamilies(
-	requests: Map<string, Use[]>,
+	{ requests, shared }: ReturnType<typeof references>,
 	overrides: Overrides,
 	warn?: Warn,
 ) {
@@ -98,7 +147,14 @@ export function* resolveFamilies(
 		const config =
 			overrides.get(name) ?? overrides.get(plan.family.toLowerCase()) ?? {};
 		if (config !== false) {
-			yield { name, plan, config, uses };
+			// Shared references still need fonts and diagnostics. Only skip the
+			// fallback edits that would change their value outside a font stack.
+			yield {
+				name,
+				plan,
+				config,
+				uses: uses.filter(({ decl }) => !shared.has(ident.decode(decl.prop))),
+			};
 		}
 	}
 }
@@ -109,21 +165,26 @@ export function discover(
 	included: Set<string>,
 	warn: Warn,
 ) {
-	const { requests, owned, axes, definitions, properties } = references(sheets);
+	const refs = references(sheets);
+	const { requests, owned, axes, definitions, properties } = refs;
 	for (const name of included) {
 		if (!owned.has(name) && !requests.has(name)) {
 			requests.set(name, []);
 		}
 	}
-	const families = Array.from(resolveFamilies(requests, overrides, warn));
+	const families = Array.from(resolveFamilies(refs, overrides, warn));
 	// Module transforms can finish in any order.
 	families.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 	const features = new Set<string>();
 	if (families.length) {
-		for (const decl of properties) {
-			settings(decl, definitions, axes, features);
+		// Utility stylesheets repeat the same feature and axis declarations.
+		// Resolve each value once in its property context.
+		for (const [prop, declarations] of Map.groupBy(properties, (decl) =>
+			decl.prop.toLowerCase(),
+		)) {
+			settings(prop, declarations, definitions, axes, features);
 		}
 	}
-	return { families, features, axes };
+	return { families, features, axes, definitions };
 }
 export type Usage = ReturnType<typeof discover>;

@@ -4,7 +4,10 @@
 	"private": true,
 	"type": "module",
 	"sideEffects": false,
-	"exports": "./src/family.ts",
+	"exports": {
+		".": "./src/family.ts",
+		"./coverage": "./src/coverage.ts"
+	},
 	"scripts": {
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --update=none"

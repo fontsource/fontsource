@@ -21,17 +21,19 @@
 	"dependencies": {
 		"@ayuhito/unicode-set": "catalog:",
 		"@fontsource-utils/core": "workspace:*",
+		"@fontsource-utils/distribution": "workspace:*",
 		"@fontsource-utils/registry-client": "workspace:*",
+		"css-tree": "3.2.1",
 		"fontaine": "1.1.1",
 		"postcss": "8.5.35",
-		"postcss-value-parser": "4.2.0",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
-		"@fontsource-utils/distribution": "workspace:*",
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@fontsource-utils/formats": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
+		"@fontsource-utils/testing": "workspace:*",
+		"@types/css-tree": "3.2.0",
 		"@types/node": "catalog:node26",
 		"@vitest/coverage-v8": "catalog:",
 		"playwright-core": "1.63.0",

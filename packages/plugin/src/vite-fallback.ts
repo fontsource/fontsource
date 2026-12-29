@@ -18,9 +18,9 @@ function binding(name: string, decl: Declaration) {
 }
 
 export function deferFallbacks(sheet: Sheet, overrides: Overrides) {
-	const { requests } = references([sheet], true);
+	const refs = references([sheet], true);
 	let changed = false;
-	for (const { name, plan, uses } of resolveFamilies(requests, overrides)) {
+	for (const { name, plan, uses } of resolveFamilies(refs, overrides)) {
 		if (!hasTextFallback(plan)) {
 			continue;
 		}

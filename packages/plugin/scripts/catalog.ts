@@ -26,11 +26,18 @@ function intern(value: string) {
 	return id;
 }
 
-const {
-	values: { inputs, artifacts },
-} = parseArgs({
+const { values } = parseArgs({
 	options: { inputs: { type: 'string' }, artifacts: { type: 'string' } },
 });
+// The normal package build can consume a trusted inventory without a
+// second catalog-generation step. Never mix CLI paths with the environment.
+const { inputs, artifacts } =
+	values.inputs || values.artifacts
+		? values
+		: {
+				inputs: process.env.FONTSOURCE_REGISTRY_INPUTS,
+				artifacts: process.env.FONTSOURCE_REGISTRY_ARTIFACTS,
+			};
 if (Boolean(inputs) !== Boolean(artifacts)) {
 	throw new Error(
 		'Provide both --inputs and --artifacts to pin prepared fonts',
@@ -64,6 +71,9 @@ function union(values: (string | number)[]) {
 		'never'
 	);
 }
+// Match npm's CSS names, but never shadow a real catalog family.
+const names = new Set(plans.map(({ family }) => family.toLowerCase()));
+const aliased = new Set<string>();
 const families = plans.map(({ family, characters, features, targets }) => {
 	const axes = new Map(
 		targets.flatMap((t) =>
@@ -73,16 +83,31 @@ const families = plans.map(({ family, characters, features, targets }) => {
 	const weights = targets.flatMap((t) =>
 		t.type === 'static' ? [t.weight] : [],
 	);
+	const name = family.toLowerCase();
+	if (
+		targets[0].type === 'variable' &&
+		!name.endsWith(' variable') &&
+		!names.has(`${name} variable`)
+	) {
+		aliased.add(family);
+	}
+	// Weights have their own option, including for non-canonical family names.
+	const variableWeight = axes.delete('wght');
 	const ranges = Array.from(
 		axes,
 		([tag, { min, max, default: initial }]) =>
 			`/** ${tag}: ${min}–${max}, default ${initial}. */\n${JSON.stringify(tag)}?: Axis;`,
 	);
-	return `${JSON.stringify(family)}: [${union(characters.map((c) => c.subset))}, ${union(features)}, ${ranges.length ? `{\n${ranges.join('\n')}\n}` : 'never'}, ${union(targets.map((t) => t.style))}, ${axes.has('wght') ? 'number' : union(weights)}];`;
+	const axisType = ranges.length
+		? `{\n${ranges.join('\n')}\n}`
+		: variableWeight
+			? 'Record<string, never>'
+			: 'never';
+	return `${JSON.stringify(family)}: [${union(characters.map((c) => c.subset))}, ${union(features)}, ${axisType}, ${union(targets.map((t) => t.style))}, ${variableWeight ? 'number' : union(weights)}];`;
 });
 await writeFile(
 	'dist/families.d.ts',
-	`type Axis = number | [number, number];\nexport interface Families {\n${families.join('\n')}\n}\n`,
+	`export type Axis = number | [number, number];\nexport type Aliased = ${union([...aliased])};\nexport interface Families {\n${families.join('\n')}\n}\n`,
 );
 const index = new Map<string, number>();
 const pageSize = 128;
@@ -98,6 +123,7 @@ for (let start = 0; start < plans.length; start += pageSize) {
 			index.set(name, page);
 			return {
 				...plan,
+				alias: aliased.has(plan.family) || undefined,
 				license: license.split('\n\n').map(intern),
 				characters: characters.map(({ unicodeRange, ...range }) => ({
 					...range,
