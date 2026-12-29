@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
+import { compileFamily, planFamily } from '@fontsource-utils/distribution';
 import {
 	type PreparedArtifact,
 	packageViewKey,
@@ -15,7 +16,6 @@ import {
 	compilationIdentity,
 	processorIdentities,
 } from './artifacts/identity.ts';
-import { compileFamily, planFamily } from './build/family.ts';
 import { loadBuildSnapshot, type SubsetCache } from './build/inputs.ts';
 import { artifactJson, preparedOutput } from './build/prepared-output.ts';
 

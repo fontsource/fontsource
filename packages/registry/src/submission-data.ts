@@ -2,20 +2,22 @@ import { join } from 'node:path';
 
 import type { UnicodeSet } from '@ayuhito/unicode-set';
 import {
+	automaticScripts,
+	languageScript,
+} from '@fontsource-utils/distribution';
+import {
 	languageCatalogSchema,
 	subsetDefinitionSchema,
 } from '@fontsource-utils/formats/family';
 import { languageRequirements } from '@fontsource-utils/providers/languages';
 
-import { automaticScripts, languageScript } from './build/selection.ts';
 import { registryData } from './data.ts';
 import { readJson } from './shared.ts';
 
 // The CLI embeds the exact inputs needed for local automatic subsetting.
-const scripts = automaticScripts();
 const definitions: Record<string, { id: string; unicodeRange: string }> = {};
 for (const id of [
-	...Object.values(scripts),
+	...Object.values(automaticScripts),
 	'latin-ext',
 	'cyrillic-ext',
 	'greek-ext',
@@ -37,7 +39,7 @@ const languages: Record<string, { requiredCodepoints: number[] }> = {};
 const byScript = Object.groupBy(languageRequirements(catalog), ({ id }) =>
 	languageScript(id),
 );
-for (const script of Object.keys(scripts)) {
+for (const script of Object.keys(automaticScripts)) {
 	const candidates = byScript[script] ?? [];
 	const kept: UnicodeSet[] = [];
 	for (const { id, points, required } of candidates.sort(

@@ -1,4 +1,5 @@
 import * as css from '@ayuhito/unicode-set/css';
+import { requiredDefinitions } from '@fontsource-utils/distribution';
 import { languageCatalogSchema } from '@fontsource-utils/formats/family';
 import {
 	createLanguageMatcher,
@@ -9,7 +10,6 @@ import { expect, it } from 'vitest';
 import languageData from '../../../registry/data/languages.json' with {
 	type: 'json',
 };
-import { requiredDefinitions } from './build/family.ts';
 import offline from './submission-data.ts';
 
 it('reports only languages supported by every source face', () => {

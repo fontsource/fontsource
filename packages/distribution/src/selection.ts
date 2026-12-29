@@ -18,20 +18,26 @@ export type SubsetDefinitions = Record<
 // Splitting name ligatures, emoji sequences or math layout across faces
 // breaks shaping, even if the union of codepoints is unchanged.
 function indivisibleSubset(family: SelectionFamily) {
-	if (isIconFamily(family)) return 'icons';
+	if (isIconFamily(family)) {
+		return 'icons';
+	}
 	const { id, classifications } = family;
 	if (
 		['noto-color-emoji', 'noto-emoji', 'noto-color-emoji-compat-test'].includes(
 			id,
 		)
-	)
+	) {
 		return 'emoji';
-	if (id.endsWith('-math')) return 'math';
+	}
+	if (id.endsWith('-math')) {
+		return 'math';
+	}
 	if (
 		classifications.includes('symbols') ||
 		['adobe-blank', 'linefont', 'wavefont'].includes(id)
-	)
+	) {
 		return 'symbols';
+	}
 	return undefined;
 }
 
@@ -69,7 +75,10 @@ const cjkSubsets = {
 	Hant: 'chinese-traditional',
 };
 
-export const automaticScripts = () => ({ ...scriptSubsets, ...cjkSubsets });
+export const automaticScripts = Object.freeze({
+	...scriptSubsets,
+	...cjkSubsets,
+});
 export const languageScript = (id: string) => id.slice(id.lastIndexOf('_') + 1);
 
 // Resolve definitions in declaration order for the archive, builder and offline CLI.
@@ -86,21 +95,29 @@ export function requiredDefinitions(
 		}
 		return required;
 	}
-	if (indivisibleSubset(family)) return new Set<string>();
+	if (indivisibleSubset(family)) {
+		return new Set<string>();
+	}
 	// Use v5 names as candidates, never as proof of coverage. Core intersects
 	// each definition with each source and keeps the remainder as extra.
 	const names = new Set(historicalSubsets(family.id).map(replacementSubset));
 	const scripts = new Set(family.languages.map(languageScript));
 	for (const [script, name] of Object.entries(scriptSubsets)) {
-		if (scripts.has(script)) names.add(name);
+		if (scripts.has(script)) {
+			names.add(name);
+		}
 	}
 	if (!Object.values(cjkSubsets).some((name) => names.has(name))) {
 		const selected = Object.entries(cjkSubsets).find(([script]) =>
 			scripts.has(script),
 		);
-		if (selected) names.add(selected[1]);
+		if (selected) {
+			names.add(selected[1]);
+		}
 	}
-	if (!names.size) names.add('latin');
+	if (!names.size) {
+		names.add('latin');
+	}
 	return names;
 }
 

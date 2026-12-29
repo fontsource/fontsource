@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
+import { requiredDefinitions } from '@fontsource-utils/distribution';
 import {
 	archiveManifestSchema,
 	type Family,
@@ -30,7 +31,6 @@ import {
 	processorIdentities,
 } from '../artifacts/identity.ts';
 import { buildFamily } from '../build/inputs.ts';
-import { requiredDefinitions } from '../build/selection.ts';
 import { effectiveSubsets } from '../build/subsets.ts';
 import { validateRegistry } from '../families/validator.ts';
 import { canonicalJson, compareStrings, sha256 } from '../shared.ts';

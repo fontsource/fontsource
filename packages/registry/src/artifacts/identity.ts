@@ -2,10 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import type { FamilyPlan } from '@fontsource-utils/distribution';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { build } from 'esbuild';
 
-import type { FamilyPlan } from '../build/family.ts';
 import type { BuildInputs } from '../build/inputs.ts';
 import { repositoryRoot } from '../data.ts';
 
@@ -48,10 +48,10 @@ export async function processorIdentities() {
 	);
 	const [binary, output, ...serializers] = await Promise.all([
 		fingerprint(
-			"export {createFontContext} from '@fontsource-utils/core'; export {compileFamily} from './build/family.ts'",
+			"export {createFontContext} from '@fontsource-utils/core'; export {compileFamily} from '@fontsource-utils/distribution'",
 		),
 		fingerprint(
-			"export {planFamily, planOutput} from './build/family.ts'; export {renderCSSAssets} from '@fontsource-utils/core/css'",
+			"export {planFamily, planOutput} from '@fontsource-utils/distribution'; export {renderCSSAssets} from '@fontsource-utils/core/css'",
 		),
 		// Keep schema serializers, but don't bundle every catalog validator
 		// reachable from the prepared manifest (e.g. taxonomy validation).

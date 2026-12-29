@@ -703,8 +703,9 @@ export function withLegacyImports(
 						/^(?:\d+(?:-italic)?|italic)\.css$/.test(
 							file.slice(replacement.length + 1),
 						))
-				)
+				) {
 					result[subset + file.slice(replacement.length)] ??= indices;
+				}
 			}
 			continue;
 		}

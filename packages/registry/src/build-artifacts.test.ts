@@ -9,6 +9,12 @@ import {
 } from '@fontsource-utils/core';
 import { inspectFont, summarizeFont } from '@fontsource-utils/core/inspection';
 import {
+	compileFamily,
+	planFamily,
+	planOutput,
+	requiredDefinitions,
+} from '@fontsource-utils/distribution';
+import {
 	fontBytes,
 	loadAxisFixture,
 	loadFontFixture,
@@ -25,12 +31,6 @@ import { http, server } from '@fontsource-utils/testing/http';
 import { beforeAll, expect, it } from 'vitest';
 
 import * as identity from './artifacts/identity.ts';
-import {
-	compileFamily,
-	planFamily,
-	planOutput,
-	requiredDefinitions,
-} from './build/family.ts';
 import { preparedOutput } from './build/prepared-output.ts';
 import { buildArtifacts, buildStats } from './build-artifacts.ts';
 import { abelFixture } from './fixtures/abel.ts';
