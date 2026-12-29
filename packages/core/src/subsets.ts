@@ -22,23 +22,18 @@ import {
 	targetSettings,
 } from './targets';
 import type { FontBuildConfig, FontBuildTarget, WebFontFormat } from './types';
-import { getSlicedSubsets, isBundled } from './utils/subsets';
+import { isBundled, requestedSlices } from './utils/subsets';
 
 type Compression = FontContext['compressionContext'];
 
-export function planCharacters(config: FontBuildConfig) {
+export function planCharacters(config: Omit<FontBuildConfig, 'family'>) {
 	const keepAllCharacters = config.characters === 'all';
 	const characterSets =
 		config.characters === 'all' ? [] : [...config.characters];
 	if (!keepAllCharacters && !characterSets.length) {
 		throw new Error('At least one character subset is required');
 	}
-	// Plan from requested slices, not emitted files. Even if every slice is
-	// empty, the standalone import must stay out of the aggregate stylesheet.
-	const slicedSubsets =
-		config.includeRemainingCharacters && !keepAllCharacters
-			? getSlicedSubsets(characterSets)
-			: undefined;
+	const slicedSubsets = requestedSlices(config);
 	if (slicedSubsets) {
 		if (characterSets.some((face) => face.subset === 'extra')) {
 			throw new Error(
@@ -63,7 +58,6 @@ export function planCharacters(config: FontBuildConfig) {
 	}));
 	return {
 		selections,
-		slicedSubsets,
 		includeCharacters: keepAllCharacters
 			? ('all' as const)
 			: selections.map(({ requested }) => requested),

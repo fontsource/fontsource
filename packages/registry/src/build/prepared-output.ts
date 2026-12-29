@@ -16,7 +16,7 @@ import {
 } from '@fontsource-utils/formats/prepared-artifacts';
 
 import type { BuildInputs } from './inputs.ts';
-import { withLegacyImports } from './v5-imports.ts';
+import { type FamilyPlan, planOutput } from './family.ts';
 
 export const PROFILE = 'web-1';
 export const artifactJson = (value: PreparedArtifact) =>
@@ -46,19 +46,20 @@ export function preparedMetadata(family: BuildInputs['families'][number]) {
 
 export function preparedOutput(
 	family: BuildInputs['families'][number],
-	kind: PreparedArtifact['kind'],
+	plan: FamilyPlan,
 	artifact: string,
 	result:
-		| (Omit<FontBuildResult, 'css'> & Pick<PreparedArtifact, 'outlinePreviews'>)
+		| (Pick<FontBuildResult, 'fonts' | 'faces'> &
+				Pick<PreparedArtifact, 'outlinePreviews'>)
 		| PreparedArtifact,
 ) {
 	const { id } = family;
 	const reused = 'manifest' in result;
-	const { faces, entrypoints } = reused ? result.manifest : result;
-	const output = {
-		faces,
-		entrypoints: withLegacyImports(id, kind, entrypoints),
-	};
+	const { kind } = plan.output;
+	const output = planOutput(
+		plan,
+		reused ? result.manifest.faces : result.faces,
+	);
 	const css = renderCSSAssets(family.family, output.faces, output.entrypoints);
 	const assets = reused ? css : [...result.fonts, ...css];
 	const url = preparedArtifactUrl(id, kind, artifact);

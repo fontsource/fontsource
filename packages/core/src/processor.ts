@@ -2,7 +2,7 @@ import type { FontRef } from '@glypht/core';
 
 import type { FontContext } from './context';
 import { type CSSOptions, renderCSSAssets } from './css/assets';
-import { planCSSEntrypoints } from './css/planner';
+import { planBuildEntrypoints } from './css/planner';
 import { inspectFontAxes } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
 import { exportSubsets, planCharacters } from './subsets';
@@ -13,7 +13,6 @@ import type {
 	FontBuildResult,
 	FontFace,
 	FontSource,
-	VariableAxisConfig,
 } from './types';
 import { generateFontFilename } from './utils/filename';
 import { formatAxisValue } from './utils/style';
@@ -80,13 +79,27 @@ export async function buildFont(
 	};
 }
 
-/** Compile binary assets and their face map independently of CSS serialization. */
+/** Compile assets with their native CSS entrypoints. */
 export async function compileFont(
 	ctx: FontContext,
 	config: FontBuildConfig,
 	options: Pick<BuildOptions, 'onProgress'> = {},
+) {
+	const id = config.id ?? normalizeKebabCase(config.family);
+	const result = await compileFaces(ctx, { ...config, id }, options);
+	return {
+		...result,
+		entrypoints: planBuildEntrypoints(result.faces, config),
+	};
+}
+
+/** Compile binary assets and their face map independently of stylesheet planning. */
+export async function compileFaces(
+	ctx: FontContext,
+	config: Omit<FontBuildConfig, 'family'> & { id: string },
+	options: Pick<BuildOptions, 'onProgress'> = {},
 ): Promise<
-	Omit<FontBuildResult, 'css'> & {
+	Pick<FontBuildResult, 'fonts' | 'faces'> & {
 		/** Target indexes with prepared outlines and no equivalent original SVG. */
 		outlineTargets?: number[];
 		/** Subsets for which no compatible color or outline alternative was found. */
@@ -97,7 +110,6 @@ export async function compileFont(
 
 	const loaded = new Map<Uint8Array, ReturnType<typeof inspectSource>>();
 	const refs: FontRef[] = [];
-	const familyId = config.id ?? normalizeKebabCase(config.family);
 	const plan = planCharacters(config);
 	const requested = config.formats ?? ['woff2'];
 	const exportFormats = {
@@ -107,7 +119,6 @@ export async function compileFont(
 	const assetFormats = (['woff2', 'woff'] as const).filter(
 		(format) => exportFormats[format],
 	);
-	let variable: VariableAxisConfig | undefined;
 	// Generate a unique key for each face based on its defining properties.
 	const getFaceKey = (
 		face: Pick<
@@ -142,10 +153,6 @@ export async function compileFont(
 
 			const isVariableFont = target.type === 'variable';
 			const axisKey = isVariableFont ? target.axisKey : undefined;
-			if (isVariableFont) {
-				variable ??= {};
-				Object.assign(variable, target.axes);
-			}
 			const subsets = exportSubsets(compressionContext, source, target, plan, {
 				formats: exportFormats,
 				onProgress: (progress) =>
@@ -194,7 +201,7 @@ export async function compileFont(
 					}
 
 					const filename = generateFontFilename(
-						familyId,
+						config.id,
 						subsetName,
 						axisKey || weight,
 						target.style,
@@ -258,14 +265,9 @@ export async function compileFont(
 		await Promise.all(refs.map((font) => font.destroy()));
 	}
 
-	// Convert the face map into an array for CSS generation.
-	const faces = Array.from(faceMap.values());
-
-	const entrypoints = planCSSEntrypoints(faces, variable, plan.slicedSubsets);
 	return {
 		fonts: [...fontAssets.values()],
-		faces,
-		entrypoints,
+		faces: [...faceMap.values()],
 		...(outlineTargets.size && { outlineTargets: [...outlineTargets] }),
 		...(unsupportedColor.size && { unsupportedColor: [...unsupportedColor] }),
 	};

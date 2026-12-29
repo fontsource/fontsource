@@ -1,6 +1,11 @@
 import type { FontFace, VariableAxisConfig } from '../types';
 import { findClosestWeight, formatStyle } from '../utils/style';
-import { getSlicedSubsets, isBundled } from '../utils/subsets';
+import {
+	type CharacterSelection,
+	getSlicedSubsets,
+	isBundled,
+	requestedSlices,
+} from '../utils/subsets';
 import { determineAxisKey } from '../utils/variable';
 
 type VariantStyle = 'normal' | 'italic';
@@ -129,6 +134,26 @@ const getCSSFiles = (face: FontFace, isAggregateFace: boolean): string[] => {
 
 	return assetFilenames;
 };
+
+/** Rebuild native imports from a build request and its emitted faces, without font bytes. */
+export function planBuildEntrypoints(
+	faces: readonly FontFace[],
+	config: CharacterSelection & {
+		targets: readonly (
+			| { type: 'static' }
+			| { type: 'variable'; axes: VariableAxisConfig }
+		)[];
+	},
+) {
+	let variable: VariableAxisConfig | undefined;
+	for (const target of config.targets) {
+		if (target.type === 'variable') {
+			variable ??= {};
+			Object.assign(variable, target.axes);
+		}
+	}
+	return planCSSEntrypoints(faces, variable, requestedSlices(config));
+}
 
 /** Select the exact faces behind each published CSS entrypoint. */
 export const planCSSEntrypoints = (

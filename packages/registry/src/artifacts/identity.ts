@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { build } from 'esbuild';
 
-import type { planFamily } from '../build/family.ts';
+import type { FamilyPlan } from '../build/family.ts';
 import type { BuildInputs } from '../build/inputs.ts';
 import { repositoryRoot } from '../data.ts';
 
@@ -51,13 +51,12 @@ export async function processorIdentities() {
 			"export {createFontContext} from '@fontsource-utils/core'; export {compileFamily} from './build/family.ts'",
 		),
 		fingerprint(
-			"export {planFamily} from './build/family.ts'; export {renderCSSAssets} from '@fontsource-utils/core/css'",
+			"export {planFamily, planOutput} from './build/family.ts'; export {renderCSSAssets} from '@fontsource-utils/core/css'",
 		),
 		// Keep schema serializers, but don't bundle every catalog validator
 		// reachable from the prepared manifest (e.g. taxonomy validation).
 		...[
 			import.meta.resolve('../build/prepared-output.ts'),
-			import.meta.resolve('../build/v5-imports.ts'),
 			import.meta.resolve('@fontsource-utils/formats/prepared-artifacts'),
 			import.meta.resolve('@fontsource-utils/formats/package-output'),
 			import.meta.resolve('@fontsource-utils/formats/package-metadata'),
@@ -71,11 +70,10 @@ export async function processorIdentities() {
 	return { compiler, processor };
 }
 
-// Include the ordered selections and targets, not catalog metadata or the
-// display family (the explicit id, not that label, determines filenames).
+// Only binary inputs belong here. Output policy is replayed even on a hit.
 export function compilationIdentity(
 	compiler: string,
-	{ family: _, ...plan }: ReturnType<typeof planFamily>,
+	plan: FamilyPlan['compilation'],
 ) {
 	return sha256(JSON.stringify({ compiler, plan }));
 }

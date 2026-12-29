@@ -126,13 +126,16 @@ export async function buildArtifacts(
 						continue;
 					}
 					const plan = planFamily(family, snapshot.subsets, kind);
-					const compilation = compilationIdentity(compiler, plan);
+					const { compilation } = plan;
+					const key = compilationIdentity(compiler, compilation);
 					// Concurrent misses in a single package share one source build.
 					let compiled: ReturnType<typeof compileFamily> | undefined;
 					const compile = () => {
 						compiled ??= snapshot
-							.loadSources(plan.targets)
-							.then((sources) => compileFamily(getContext(), plan, sources))
+							.loadSources(compilation.targets)
+							.then((sources) =>
+								compileFamily(getContext(), compilation, sources),
+							)
 							.catch((cause: unknown) => {
 								throw new FamilyArtifactError(id, kind, 'compile', cause);
 							});
@@ -140,13 +143,7 @@ export async function buildArtifacts(
 					};
 					const reused = repair
 						? undefined
-						: await storage?.reuse(
-								previous?.[id],
-								id,
-								kind,
-								compilation,
-								compile,
-							);
+						: await storage?.reuse(previous?.[id], id, kind, key, compile);
 					const result = reused?.prior ?? (await compile());
 					if ('unsupportedColor' in result && result.unsupportedColor) {
 						logger.warn('No safe color font alternative for these subsets', {
@@ -158,12 +155,12 @@ export async function buildArtifacts(
 					}
 					let output: ReturnType<typeof preparedOutput>;
 					try {
-						output = preparedOutput(family, kind, artifact, result);
+						output = preparedOutput(family, plan, artifact, result);
 					} catch (cause) {
 						throw new FamilyArtifactError(id, kind, 'prepare', cause);
 					}
 					if (storage) {
-						await storage.upload(output, compilation, reused);
+						await storage.upload(output, key, reused);
 					} else if (local) {
 						await writeLocal(options.out, output);
 					}
