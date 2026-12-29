@@ -11,7 +11,11 @@ import legacyFontIds from '../shared/legacy-fonts.json';
 import { STATS_CRON } from '../worker/src/constants.ts';
 import type { StatsQueueMessage } from '../worker/src/features/metadata/stats/ingest.ts';
 import { fetchNpmDownloads } from '../worker/src/features/metadata/stats/providers.ts';
-import { seedStatsPackages } from '../worker/src/features/metadata/stats/repository.ts';
+import {
+	getStatsRefreshPlan,
+	markStatsPackageInactive,
+	seedStatsPackages,
+} from '../worker/src/features/metadata/stats/repository.ts';
 import worker from '../worker/src/index.ts';
 import {
 	dispatch,
@@ -62,6 +66,17 @@ describe('download stats ingestion', () => {
 			) + legacyFontIds.length;
 
 		expect(state).toEqual({ packages: packageCount, active: packageCount });
+	});
+
+	it('keeps refreshed packages in the daily plan while others need backfill', async () => {
+		await seedStatsPackages(testEnv, publishedPackages);
+		await processQueueMessage();
+		await markStatsPackageInactive(testEnv, 'fontsource-abel');
+
+		const { packageNames } = await getStatsRefreshPlan(testEnv);
+		expect(packageNames).toContain('@fontsource/abel');
+		expect(packageNames).toContain('fontsource-abeezee');
+		expect(packageNames).not.toContain('fontsource-abel');
 	});
 
 	it('stores a complete package refresh idempotently', async () => {

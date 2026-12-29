@@ -200,12 +200,7 @@ export const getStatsRefreshPlan = async (env: Env) => {
 	const packages = await env.STATS.prepare(
 		`SELECT package_name, last_error IS NOT NULL AS failed
 		FROM stats_packages
-		WHERE active = 1 AND (
-			last_success_at IS NULL OR NOT EXISTS (
-				SELECT 1 FROM stats_packages AS pending
-				WHERE pending.active = 1 AND pending.last_success_at IS NULL
-			)
-		)
+		WHERE active = 1
 		ORDER BY package_name`,
 	).all<{ package_name: string; failed: number }>();
 	return {
