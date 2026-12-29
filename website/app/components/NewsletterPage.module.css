@@ -319,10 +319,35 @@
 	}
 
 	& h2 {
-		margin-block: 32px 8px;
+		clear: both;
+		margin-block: 32px 16px;
 		font-size: 1.375rem;
 		line-height: 1.25;
 		letter-spacing: -0.02em;
+	}
+
+	& h3 {
+		clear: both;
+		margin-block: 24px 6px;
+		font-size: 1.125rem;
+		line-height: 1.4;
+		text-wrap: balance;
+	}
+
+	& h3 img {
+		float: right;
+		width: min(29%, 9rem);
+		margin: 0 0 8px 16px;
+		border-radius: 5px;
+	}
+
+	& p img {
+		display: block;
+		width: 100%;
+	}
+
+	& p:has(img) + h3 {
+		margin-top: 8px;
 	}
 
 	& p {
@@ -331,6 +356,15 @@
 
 	& p + p {
 		margin-top: 1em;
+	}
+
+	& p:has(> em:only-child) {
+		margin-top: 4px;
+	}
+
+	& em {
+		font-size: 0.9375rem;
+		color: var(--fs-muted);
 	}
 
 	& code {
