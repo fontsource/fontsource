@@ -5,7 +5,12 @@ import { Link, useLocation } from 'react-router';
 
 import { SearchField } from '@/design-system/controls/SearchField';
 import type { NewsletterIssue } from '@/newsletter/issues';
-import type { SignupProgress, SignupResult } from '@/newsletter/signup';
+import {
+	preloadTurnstile,
+	type SignupProgress,
+	type SignupResult,
+	subscribe,
+} from '@/newsletter/signup';
 import { formatCodepoint } from '@/utils/font-labels';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './NewsletterPage.module.css';
@@ -196,19 +201,15 @@ const feedback = {
 		'We couldn’t request a confirmation email. Please try again in a few minutes.',
 };
 
-type Subscribe = (
-	email: string,
-	container: HTMLElement,
-	signal: AbortSignal,
-	progress: (state: SignupProgress) => void,
-) => Promise<SignupResult>;
-
 interface SignupFormProps {
-	onSubscribe: Subscribe;
-	onEmailInput?: () => void;
+	sitekey?: string | null;
+	onSubscribe?: typeof subscribe;
 }
 
-function SignupForm({ onSubscribe, onEmailInput }: SignupFormProps) {
+function SignupForm({
+	sitekey = null,
+	onSubscribe = subscribe,
+}: SignupFormProps) {
 	const [state, setState] = useState<'idle' | SignupProgress | SignupResult>(
 		'idle',
 	);
@@ -244,6 +245,7 @@ function SignupForm({ onSubscribe, onEmailInput }: SignupFormProps) {
 				try {
 					setState(
 						await onSubscribe(
+							sitekey,
 							input.current.value,
 							challenge.current,
 							controller.signal,
@@ -278,8 +280,8 @@ function SignupForm({ onSubscribe, onEmailInput }: SignupFormProps) {
 						input.current?.focus();
 					}}
 					onChange={(event) => {
-						if (event.currentTarget.value) {
-							onEmailInput?.();
+						if (sitekey && event.currentTarget.value) {
+							preloadTurnstile();
 						}
 						setState('idle');
 					}}
