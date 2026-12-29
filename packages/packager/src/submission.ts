@@ -11,9 +11,9 @@ import {
 	submissionVariants,
 } from '@fontsource-utils/providers/submissions';
 import {
-	automaticSubsets,
 	compileFamily,
 	planFamily,
+	requiredDefinitions,
 	withLegacyImports,
 } from '@fontsource-utils/registry/family';
 
@@ -139,7 +139,7 @@ export function buildSubmission(directory: string, out: string) {
 			const {
 				default: { languages, definitions },
 			} = await import('@fontsource-utils/registry/submission-data');
-			const selected = automaticSubsets({
+			const selected = requiredDefinitions({
 				...family,
 				languages:
 					metadata.languages ?? createLanguageMatcher(languages)(sources),

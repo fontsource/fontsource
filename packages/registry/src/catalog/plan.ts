@@ -29,7 +29,8 @@ import {
 	artifactIdentity,
 	processorIdentities,
 } from '../artifacts/identity.ts';
-import { buildFamily, requiredDefinitions } from '../build/inputs.ts';
+import { buildFamily } from '../build/inputs.ts';
+import { requiredDefinitions } from '../build/selection.ts';
 import { effectiveSubsets } from '../build/subsets.ts';
 import { validateRegistry } from '../families/validator.ts';
 import { canonicalJson, compareStrings, sha256 } from '../shared.ts';
