@@ -1,5 +1,15 @@
 # @fontsource-utils/core
 
+## [0.10.1](https://github.com/fontsource/fontsource/compare/core-v0.10.0...core-v0.10.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **fonts:** keep color fonts readable in webkit ([#2016](https://github.com/fontsource/fontsource/issues/2016)) ([6849934](https://github.com/fontsource/fontsource/commit/68499346c15ee41aee7d40f43ee1fa5949ca0dbd))
+* **fonts:** let browsers load spacing-only and monochrome subsets ([#1996](https://github.com/fontsource/fontsource/issues/1996)) ([51dfcfb](https://github.com/fontsource/fontsource/commit/51dfcfb03164ed7639dd48f330b568dc4a59c9e8))
+* **fonts:** preserve color artwork and alternate designs in webfonts ([#2015](https://github.com/fontsource/fontsource/issues/2015)) ([eb962f9](https://github.com/fontsource/fontsource/commit/eb962f9186f9538eee5ec92f0d00496227690c5a))
+* **fonts:** restore google defaults for omitted variable axes ([#2026](https://github.com/fontsource/fontsource/issues/2026)) ([216b465](https://github.com/fontsource/fontsource/commit/216b465e3f235a578e63827bf0f7a0a1ef089369)), closes [#2022](https://github.com/fontsource/fontsource/issues/2022)
+
 ## [0.10.0](https://github.com/fontsource/fontsource/compare/core-v0.9.0...core-v0.10.0) (2026-12-27)
 
 
