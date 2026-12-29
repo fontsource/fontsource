@@ -28,6 +28,7 @@ import * as identity from './artifacts/identity.ts';
 import {
 	compileFamily,
 	planFamily,
+	planOutput,
 	requiredDefinitions,
 } from './build/family.ts';
 import { preparedOutput } from './build/prepared-output.ts';
@@ -90,7 +91,7 @@ it.each([
 	'separates complete SVG artwork from outline-less COLRv1 in %s',
 	async (id, subset, usesPalette) => {
 		const family = { ...packageMetadata, id };
-		const plan = planFamily(
+		const { compilation } = planFamily(
 			family,
 			{ latin: { id: 'latin', unicodeRange: 'U+0041' } },
 			'static',
@@ -107,7 +108,11 @@ it.each([
 		}
 		const sources = new Map([[family.previewSource, source]]);
 		await withFontContext(async (context) => {
-			const { faces, fonts } = await compileFamily(context, plan, sources);
+			const { faces, fonts } = await compileFamily(
+				context,
+				compilation,
+				sources,
+			);
 			const base = `${id}-${subset}-400-normal`;
 			expect(faces).toHaveLength(1);
 			expect(faces[0].sources).toEqual([
@@ -129,16 +134,37 @@ it.each([
 	},
 );
 
-it('keeps numbered slices last when they are the default subset', async () => {
+it('replans default precedence from reused faces exactly as in a fresh build', async () => {
 	const { snapshot, source, sha256 } = slicedRecursiveFixture();
-	snapshot.families[0].distribution.characters.defaultSubset = 'japanese';
 	const family = RegistryFamilyDetailSchema.parse(snapshot.families[0]);
+	const latin = planFamily(family, snapshot.subsets, 'variable');
+	snapshot.families[0].distribution.characters.defaultSubset = 'japanese';
+	const updated = RegistryFamilyDetailSchema.parse(snapshot.families[0]);
+	const japanese = planFamily(updated, snapshot.subsets, 'variable');
+	expect(identity.compilationIdentity('compiler', japanese.compilation)).toBe(
+		identity.compilationIdentity('compiler', latin.compilation),
+	);
+
 	await withFontContext(async (context) => {
-		const { faces, entrypoints } = await compileFamily(
-			context,
-			planFamily(family, snapshot.subsets, 'variable'),
-			new Map([[sha256, source]]),
+		const sources = new Map([[sha256, source]]);
+		const original = await compileFamily(context, latin.compilation, sources);
+		const previous = preparedOutput(family, latin, 'a'.repeat(64), original);
+		const artifact = 'b'.repeat(64);
+		const reused = preparedOutput(
+			updated,
+			japanese,
+			artifact,
+			previous.manifest,
 		);
+		const fresh = preparedOutput(
+			updated,
+			japanese,
+			artifact,
+			await compileFamily(context, japanese.compilation, sources),
+		);
+		expect(reused.manifest).toEqual(fresh.manifest);
+		expect(reused.view).toEqual(fresh.view);
+		const { faces, entrypoints } = reused.manifest.manifest;
 		expect(
 			entrypoints['index.css'].map(
 				(i) => faces[i].sliceIndex || faces[i].subset,
@@ -170,14 +196,15 @@ it('keeps ordinary imports when another weight has whole-font artwork', async ()
 		'static',
 	);
 	await withFontContext(async (context) => {
-		const { faces, entrypoints } = await compileFamily(
+		const result = await compileFamily(
 			context,
-			plan,
+			plan.compilation,
 			new Map([
 				[family.previewSource, loadStaticFontFixture()],
 				[bold, loadFontFixture('color-square.ttf')],
 			]),
 		);
+		const { faces, entrypoints } = planOutput(plan, result.faces);
 		expect(entrypoints['latin.css'].map((i) => faces[i].weight)).toEqual([
 			400, 700,
 		]);
@@ -201,7 +228,7 @@ it('keeps standalone SVG and its palette in one unqualified whole font', async (
 	await withFontContext(async (context) => {
 		const { fonts, faces } = await compileFamily(
 			context,
-			planFamily(family, {}, 'static'),
+			planFamily(family, {}, 'static').compilation,
 			new Map([[family.previewSource, source]]),
 		);
 		const filename = 'new-tallies-symbols-400-normal.woff2';
@@ -215,7 +242,7 @@ it('restores missing artwork without adding stylistic sets to painted subsets', 
 	const family = { ...packageMetadata, id: 'painted' };
 	// A and B are the same square. ss01 swaps the ordinary and painted glyphs.
 	const source = loadFontFixture('stylistic-square.ttf');
-	const plan = planFamily(
+	const { compilation } = planFamily(
 		family,
 		{
 			first: { id: 'first', unicodeRange: 'U+0041' },
@@ -226,7 +253,7 @@ it('restores missing artwork without adding stylistic sets to painted subsets', 
 	await withFontContext(async (context) => {
 		const { faces, fonts, outlinePreviews } = await compileFamily(
 			context,
-			plan,
+			compilation,
 			new Map([[family.previewSource, source]]),
 		);
 		expect(outlinePreviews).toEqual([family.previewSource]);
@@ -264,7 +291,7 @@ it('subsets native SVG with its palette instead of adding an outline file', asyn
 			},
 		},
 	};
-	const plan = planFamily(
+	const { compilation } = planFamily(
 		family,
 		// A, B and C share an SVG document. Only A and C are requested;
 		// the separate document for D must not survive the subset.
@@ -274,7 +301,7 @@ it('subsets native SVG with its palette instead of adding an outline file', asyn
 	await withFontContext(async (context) => {
 		const { fonts, faces, outlinePreviews } = await compileFamily(
 			context,
-			plan,
+			compilation,
 			new Map([[family.previewSource, loadFontFixture('svg-squares.ttf')]]),
 		);
 		expect(outlinePreviews).toBeUndefined();
@@ -612,7 +639,11 @@ it.each([
 		const subsets = { latin: { id: 'latin', unicodeRange: 'U+0072' } };
 		await withFontContext(async (context) => {
 			const compile = (kind: 'static' | 'variable') =>
-				compileFamily(context, planFamily(family, subsets, kind), sources);
+				compileFamily(
+					context,
+					planFamily(family, subsets, kind).compilation,
+					sources,
+				);
 			const advance = async (fonts: FontAsset[], variant: string) => {
 				const content = fontBytes(
 					fonts,
@@ -625,7 +656,7 @@ it.each([
 			const variable = await compile('variable');
 			const { manifest } = preparedOutput(
 				family,
-				'static',
+				planFamily(family, subsets, 'static'),
 				'a'.repeat(64),
 				fixed,
 			);
@@ -669,8 +700,10 @@ it('omits remaining characters only for explicitly selected packages', () => {
 			distribution: { ...family.distribution, omitExtra },
 		});
 		for (const kind of kinds) {
-			const plan = planFamily(current, subsets, kind);
-			expect(plan.includeRemainingCharacters).toBe(!omitExtra?.includes(kind));
+			const { compilation } = planFamily(current, subsets, kind);
+			expect(compilation.includeRemainingCharacters).toBe(
+				!omitExtra?.includes(kind),
+			);
 		}
 	}
 	for (const omitExtra of [[], ['static', 'static'], ['variable'], ['both']]) {
@@ -693,7 +726,10 @@ it('invalidates only the affected compilation unless coverage or the engine chan
 	const subsets = { latin: RegistrySubsetSchema.parse(snapshot.subsets.latin) };
 	const keys = (compiler = 'a') =>
 		(['static', 'variable'] as const).map((kind) =>
-			identity.compilationIdentity(compiler, planFamily(family, subsets, kind)),
+			identity.compilationIdentity(
+				compiler,
+				planFamily(family, subsets, kind).compilation,
+			),
 		);
 	const original = keys();
 	const source = family.sources[0];

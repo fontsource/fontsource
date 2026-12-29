@@ -1,14 +1,14 @@
 import * as css from '@ayuhito/unicode-set/css';
-import { compileFont, type FontContext } from '@fontsource-utils/core';
+import { compileFaces, type FontContext } from '@fontsource-utils/core';
 
-import type { planFamily } from './family.ts';
+import type { FamilyPlan } from './family.ts';
 
 export async function compileFamily(
 	context: FontContext,
-	plan: ReturnType<typeof planFamily>,
+	plan: FamilyPlan['compilation'],
 	sources: ReadonlyMap<string, Uint8Array>,
 ) {
-	const { outlineTargets, ...result } = await compileFont(context, {
+	const { outlineTargets, ...result } = await compileFaces(context, {
 		...plan,
 		characters: plan.characters.map(({ unicodeRange, ...selection }) => ({
 			...selection,

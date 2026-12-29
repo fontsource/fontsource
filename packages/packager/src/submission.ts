@@ -13,8 +13,8 @@ import {
 import {
 	compileFamily,
 	planFamily,
+	planOutput,
 	requiredDefinitions,
-	withLegacyImports,
 } from '@fontsource-utils/registry/family';
 
 import {
@@ -151,27 +151,17 @@ export function buildSubmission(directory: string, out: string) {
 				if (!variants[kind]?.length) {
 					continue;
 				}
-				const variable = kind === 'variable';
-				const result = await compileFamily(
+				const plan = planFamily(family, subsets, kind, 'submission');
+				const { fonts, faces } = await compileFamily(
 					ctx,
-					planFamily(family, subsets, kind),
+					plan.compilation,
 					bytes,
 				);
 				await writePackage(
 					join(temporary, kind, metadata.id),
 					family,
-					symbols
-						? {
-								fonts: result.fonts,
-								faces: result.faces,
-								entrypoints: withLegacyImports(
-									metadata.id,
-									kind,
-									result.entrypoints,
-								),
-							}
-						: result,
-					variable,
+					{ fonts, ...planOutput(plan, faces) },
+					kind === 'variable',
 				);
 			}
 		}),

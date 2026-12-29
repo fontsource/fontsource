@@ -149,13 +149,6 @@ export function selectCharacters(
 			}));
 			characters = [...sliced, ...characters];
 		}
-		// Browsers check overlapping ranges in reverse order. Prefer the default
-		// subset (even when sliced), then other named faces, then numbered slices.
-		characters.sort(
-			(a, b) =>
-				Number(a.subset === selection.defaultSubset) -
-				Number(b.subset === selection.defaultSubset),
-		);
 	}
 	return characters;
 }

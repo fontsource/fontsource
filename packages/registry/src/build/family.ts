@@ -9,7 +9,6 @@ import {
 } from './selection.ts';
 
 type FamilyInput = SelectionFamily & {
-	family: string;
 	sources: Array<
 		{ sha256: string } & (
 			| { type: 'static' }
@@ -55,25 +54,35 @@ export function planFamily(
 	family: FamilyInput,
 	subsets: SubsetDefinitions,
 	kind: 'static' | 'variable',
+	origin: 'registry' | 'submission' = 'registry',
 ) {
+	const { characters } = family.distribution;
 	return {
-		id: family.id,
-		family: family.family,
-		targets: planTargets(family, kind),
-		characters: selectCharacters(family, subsets, kind),
-		axisDefaults: family.distribution.axisDefaults,
-		includeRemainingCharacters: includeRemainingCharacters(family, kind),
-		formats: ['woff2'] satisfies WebFontFormat[],
-		// Retain CSS numeral alternates without enabling them in stylesheets.
-		featureSettings: {
-			lnum: true,
-			onum: true,
-			pnum: true,
-			tnum: true,
+		output: {
+			kind,
+			defaultSubset:
+				characters.type === 'subsets' ? characters.defaultSubset : undefined,
+			legacyImports: origin === 'registry' || Boolean(family.symbols),
+		},
+		compilation: {
+			id: family.id,
+			targets: planTargets(family, kind),
+			characters: selectCharacters(family, subsets, kind),
+			axisDefaults: family.distribution.axisDefaults,
+			includeRemainingCharacters: includeRemainingCharacters(family, kind),
+			formats: ['woff2'] satisfies WebFontFormat[],
+			// Retain CSS numeral alternates without enabling them in stylesheets.
+			featureSettings: {
+				lnum: true,
+				onum: true,
+				pnum: true,
+				tnum: true,
+			},
 		},
 	};
 }
 
+export type FamilyPlan = ReturnType<typeof planFamily>;
+export { planOutput } from './output.ts';
 export { compileFamily } from './compile.ts';
 export { requiredDefinitions } from './selection.ts';
-export { withLegacyImports } from './v5-imports.ts';
