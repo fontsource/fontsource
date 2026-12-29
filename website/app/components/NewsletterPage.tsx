@@ -11,7 +11,6 @@ import {
 	type SignupResult,
 	subscribe,
 } from '@/newsletter/signup';
-import { formatCodepoint } from '@/utils/font-labels';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './NewsletterPage.module.css';
 
@@ -25,12 +24,17 @@ const stampFonts = [
 
 const stampKey = 'fontsource:newsletter-stamp';
 
+function loadStampFont({ weight, family }: (typeof stampFonts)[number]) {
+	return document.fonts
+		.load(`${weight} 100px "${family}"`, 'Aa')
+		.catch(() => []);
+}
+
 function LetterStamp() {
 	const id = useId();
 	const offset = useRef(0);
 	const [step, setStep] = useState(0);
 	const [font, setFont] = useState(stampFonts[0]);
-	const letter = String.fromCharCode(65 + (step % 26));
 
 	useEffect(() => {
 		try {
@@ -47,11 +51,9 @@ function LetterStamp() {
 
 		async function showFont() {
 			for (let skip = 0; skip < stampFonts.length; skip++) {
-				const next =
-					stampFonts[(offset.current + step + skip) % stampFonts.length];
-				const faces = await document.fonts
-					.load(`${next.weight} 100px "${next.family}"`, letter)
-					.catch(() => []);
+				const index = (offset.current + step + skip) % stampFonts.length;
+				const next = stampFonts[index];
+				const faces = await loadStampFont(next);
 				if (!current) {
 					return;
 				}
@@ -61,6 +63,7 @@ function LetterStamp() {
 
 				offset.current += skip;
 				setFont(next);
+				void loadStampFont(stampFonts[(index + 1) % stampFonts.length]);
 				try {
 					sessionStorage.setItem(stampKey, next.name);
 				} catch {
@@ -74,16 +77,14 @@ function LetterStamp() {
 		return () => {
 			current = false;
 		};
-	}, [step, letter]);
-
-	const lower = letter.toLowerCase();
+	}, [step]);
 
 	return (
 		<button
 			className={classes.stamp}
 			type="button"
-			title="Show next font and letter"
-			aria-label={`Show next font and letter. Currently ${letter}${lower} in ${font.name}.`}
+			title="Show next font"
+			aria-label={`Show next font. Currently Aa in ${font.name}.`}
 			onClick={() => setStep((value) => value + 1)}
 		>
 			<svg viewBox="0 0 360 300" aria-hidden="true">
@@ -140,13 +141,12 @@ function LetterStamp() {
 						<text
 							x="108"
 							y="158"
-							fontSize={letter === 'W' ? 88 : 100}
+							fontSize="100"
 							fontFamily={font.family}
 							letterSpacing="-4"
 							fontWeight={font.weight}
 						>
-							{letter}
-							{lower}
+							Aa
 						</text>
 						<text
 							x="108"
@@ -154,8 +154,7 @@ function LetterStamp() {
 							fontSize="15"
 							fontFamily="var(--mantine-font-family-monospace)"
 						>
-							{formatCodepoint(letter.charCodeAt(0))}{' '}
-							{formatCodepoint(lower.charCodeAt(0))}
+							U+0041 U+0061
 						</text>
 					</g>
 				</g>
