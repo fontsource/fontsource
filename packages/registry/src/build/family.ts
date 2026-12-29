@@ -141,20 +141,10 @@ export function planFamily(
 				}));
 	} else {
 		const selection = distribution.characters;
-		// Later @font-face rules win overlapping ranges. Prefer the declared
-		// default for ordinary bundles, without disturbing numbered slice order.
-		const emojiSlices = selection.slicingSubset === 'emoji';
-		const subsets =
-			selection.slicing && !emojiSlices
-				? selection.subsets
-				: selection.subsets.toSorted(
-						(a, b) =>
-							Number(a.id === selection.defaultSubset) -
-							Number(b.id === selection.defaultSubset),
-					);
 		// Only static packages expose the standalone emoji CSS import. Variable
 		// bundles reference the numbered slices, not a second unsliced WOFF2.
-		characters = subsets
+		const emojiSlices = selection.slicingSubset === 'emoji';
+		characters = selection.subsets
 			.filter(({ id }) => !(variable && emojiSlices && id === 'emoji'))
 			.map(({ id, definition }) => ({
 				subset: id,
@@ -171,11 +161,15 @@ export function planFamily(
 				sliceIndex: Number(slice.id),
 				unicodeRange: slice.unicodeRange,
 			}));
-			// Google lists emoji slices before named text faces (digits and spaces overlap).
-			characters = emojiSlices
-				? [...sliced, ...characters]
-				: [...characters, ...sliced];
+			characters = [...sliced, ...characters];
 		}
+		// Browsers check overlapping ranges in reverse order. Prefer the default
+		// subset (even when sliced), then other named faces, then numbered slices.
+		characters.sort(
+			(a, b) =>
+				Number(a.subset === selection.defaultSubset) -
+				Number(b.subset === selection.defaultSubset),
+		);
 	}
 	const targets = variable
 		? (distribution.variable ?? []).map((target) => {
