@@ -2,7 +2,8 @@ import { writeFile } from 'node:fs/promises';
 
 import { logger } from '@fontsource-utils/telemetry/logger';
 
-import { publishSearch, searchRecords, stageViews } from '../src/search.ts';
+import { publishSearch } from '../src/algolia.ts';
+import { buildCatalog } from '../src/build.ts';
 
 const [operation, input, output] = process.argv.slice(2);
 if (operation === 'publish') {
@@ -15,10 +16,10 @@ if (operation === 'publish') {
 		families: await publishSearch(input, key),
 	});
 } else if (operation === 'preview' && input && !output) {
-	const { records } = await searchRecords(input);
+	const records = await buildCatalog(input, operation);
 	console.log(JSON.stringify(records));
 } else if (operation === 'stage' && input && output) {
-	const records = await stageViews(input);
+	const records = await buildCatalog(input, operation);
 	await writeFile(output, JSON.stringify(records));
 } else {
 	throw new Error(

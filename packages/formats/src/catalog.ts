@@ -1,10 +1,11 @@
-interface LicenseData {
-	type: string;
-	url: string;
-	attribution: string;
-}
+import { z } from 'zod';
+
+import { FamilyPackagesSchema } from './package-versions.ts';
+import type { PublishedPackages } from './published-packages.ts';
 
 export const FONT_STYLES = ['normal', 'italic'] as const;
+export const catalogStyle = (style: string): (typeof FONT_STYLES)[number] =>
+	style === 'normal' ? 'normal' : 'italic';
 export const FONT_CATEGORIES = [
 	'sans-serif',
 	'serif',
@@ -16,46 +17,86 @@ export const FONT_CATEGORIES = [
 ] as const;
 export const FONT_TYPES = ['google', 'league', 'icons', 'other'] as const;
 
-type FontStyle = (typeof FONT_STYLES)[number];
-type FontCategory = (typeof FONT_CATEGORIES)[number];
-type FontType = (typeof FONT_TYPES)[number];
+const axis = z.object({
+	default: z.string(),
+	min: z.string(),
+	max: z.string(),
+	step: z.string(),
+});
+export type VariableAxes = Record<string, z.infer<typeof axis>>;
 
-interface AxisValue {
-	default: string;
-	min: string;
-	max: string;
-	step: string;
+const PublishedFamilySchema = z
+	.object({
+		id: z.string().min(1),
+		family: z.string().min(1),
+		subsets: z.array(z.string().min(1)).min(1),
+		weights: z.array(z.number()).min(1),
+		styles: z.array(z.enum(FONT_STYLES)).min(1),
+		defSubset: z.string().min(1),
+		lastModified: z.iso.date(),
+		category: z.enum(FONT_CATEGORIES),
+		type: z.enum(FONT_TYPES),
+		license: z.object({
+			type: z.string(),
+			url: z.string(),
+			attribution: z.string(),
+		}),
+		source: z.string(),
+		version: z.string(),
+		npmVersion: z.string(),
+		packages: FamilyPackagesSchema,
+		variable: z.union([z.literal(false), z.record(z.string(), axis)]),
+		variableFamily: z.string().min(1).optional(),
+		unicodeRange: z.record(z.string(), z.string()),
+	})
+	.refine(
+		(family) =>
+			family.npmVersion ===
+				(family.packages.static ?? family.packages.variable) &&
+			Boolean(family.variable) === Boolean(family.packages.variable) &&
+			family.subsets.includes(family.defSubset) &&
+			family.subsets.every((subset) =>
+				Object.hasOwn(family.unicodeRange, subset),
+			),
+		'Inconsistent package selection or subset metadata',
+	);
+export const FontCatalogSchema = z
+	.record(z.string(), PublishedFamilySchema)
+	.refine(
+		(catalog) =>
+			Object.keys(catalog).length > 0 &&
+			Object.entries(catalog).every(([id, family]) => family.id === id),
+		'Empty or inconsistent published catalog',
+	);
+export type PublishedFamily = z.infer<typeof PublishedFamilySchema>;
+
+// Check both sides of the selection. A matching primary version alone can
+// conceal a stale variable sibling or a removed family.
+export function matchesCatalogSelection(
+	catalog: z.infer<typeof FontCatalogSchema>,
+	packages: PublishedPackages,
+) {
+	const ids = Object.keys(catalog);
+	return (
+		ids.length === Object.keys(packages).length &&
+		ids.every((id) => {
+			const selected = packages[id];
+			const pinned = catalog[id].packages;
+			return (
+				selected &&
+				selected.static === pinned.static &&
+				selected.variable === pinned.variable
+			);
+		})
+	);
 }
 
-export type VariableAxes = Record<string, AxisValue>;
-
-/**
- * Upstream subset keys may be wrapped in brackets, so callers should normalize
- * them before comparing against published asset filenames.
- */
+// The previous Worker still reads frozen metadata until this catalog is promoted.
 type UnicodeRangeMap = Record<string, string>;
-
-interface SourceFontSummary {
-	id: string;
-	family: string;
-	subsets: string[];
-	weights: number[];
-	styles: FontStyle[];
-	defSubset: string;
-	lastModified: string;
-	category: FontCategory;
-	type: FontType;
-}
-
-export interface SourceFontMetadata extends SourceFontSummary {
-	variable: false | VariableAxes;
-	variableFamily?: string;
-	version: string;
-	license: LicenseData;
-	source: string;
-	npmVersion?: string;
-	unicodeRange: UnicodeRangeMap;
-}
+export type SourceFontMetadata = Omit<
+	PublishedFamily,
+	'packages' | 'npmVersion'
+> & { npmVersion?: string };
 
 export type FontCatalog = Record<string, SourceFontMetadata>;
 

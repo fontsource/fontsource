@@ -312,18 +312,6 @@ jobs:
       - *mise
       - *catalog
 
-      # This is the last v5 catalog, not a moving input. See registry/README.md for recovery.
-      - name: Read the frozen v5 compatibility catalog
-        env: &kv
-          KV_URL: https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/storage/kv/namespaces
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          legacy="$GITHUB_WORKSPACE/font-files/metadata/legacy.json"
-          curl --fail --silent --show-error --max-time 120 --header @- \
-            "$KV_URL/49e9d329349446cf948f84af9828914f/values/catalog" \
-            <<< "Authorization: Bearer $CLOUDFLARE_API_TOKEN" > "$legacy"
-          echo "a400f2cb8f3cef2c2e47cf7f7fca299ee60a67b5bc4a9aec126e6ed443d78881  $legacy" | sha256sum --check
-
       - name: Verify confirmed versions and stage API and search views
         env: *registry-storage
         run: pnpm --dir packages/catalog run stage-views "$GITHUB_WORKSPACE/font-files/metadata" "$RUNNER_TEMP/records.json"
@@ -352,10 +340,12 @@ jobs:
 
       - name: Select confirmed versions and their catalog in one KV write
         if: ${{ steps.refresh.outputs.current == 'true' }}
-        env: *kv
+        env: &kv
+          KV_URL: https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/storage/kv/namespaces
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           curl --fail --silent --show-error --max-time 120 --request PUT --header @- \
-            --form 'value=@font-files/metadata/published.json;type=application/octet-stream' \
+            --form 'value=@font-files/metadata/versions.json;type=application/octet-stream' \
             --form 'metadata=<font-files/metadata/selection.json' \
             "$KV_URL/49e9d329349446cf948f84af9828914f/values/published_packages" \
             <<< "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -e '.success == true'

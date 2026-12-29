@@ -123,28 +123,23 @@ Source, exclusion and publication index changes in font-files wake the same
 workflow. Notifications are not publication evidence. Only confirmed scopes in `metadata/published.json` enter
 the API catalog and search. CI uses exact v6 outputs and their pinned prepared
 artifacts, not the latest source family. Search can apply current discovery labels.
-The primary package is static if available. Historical provider versions and v5
-variant ranges stay frozen; for new families the version describes the pinned
-preview source (empty if unknown) and ranges combine faces by subset.
+The primary package is static if available. Its pinned preview source supplies
+the version (empty if unknown). Unicode ranges combine faces by subset across
+both packages. The release ledger can still contain archived packages; staging
+writes only manifest-backed versions to `versions.json` for promotion.
 
-Keep the API METADATA key `catalog` frozen. To recover it, extract the exact
-bytes with `git show a28051ce770906e5d1db643df31be8782c883c78:metadata/fontsource.json > legacy.json`
-in font-files, check the SHA-256 against catalog.yml and restore those bytes.
-For a read-only search comparison, place that file beside `published.json` and
+For a read-only search comparison, place `published.json` in a directory and
 run `pnpm --silent --dir packages/catalog run search /path/to/directory > records.json`.
 
 Catalog Update runs `stage-views` before promotion. It writes the immutable
 catalog to registry R2 and saves the validated records for `publish-search`.
 After checking the live revision, it selects the versions and catalog digest
-together in the value and metadata of `published_packages`. Older Workers
-can read just the versions. Only the original v5 selection can bootstrap without
-a digest. Verify the new reader and a successful refresh before advancing v6
-versions. Keep prior objects for rollback. Algolia replacement and cache
+together in the value and metadata of `published_packages`. Refresh the catalog before deploying the v6-only reader. Keep prior objects for rollback. Algolia replacement and cache
 invalidation are separate writes: rerun Catalog Update after a partial refresh or
 after reverting confirmed evidence. Never roll back just the KV value.
 
 The refresh commits readable snapshots to `font-files/metadata/api/` only
-when they change. `fonts.json` includes the v5 ranges used by detail requests,
+when they change. `fonts.json` includes each family’s package versions and Unicode ranges,
 `variable.json` contains the variable index, and `axis-registry.json` includes
 the v1 compatibility values. No download counts, ranking or run timestamps are
 stored. Compare any two commits with `git diff <before> <after> -- metadata/api`.
