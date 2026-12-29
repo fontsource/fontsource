@@ -22,6 +22,9 @@
 		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
 		"type": "github"
 	},
+	"sampleText": {
+		"short": "PA/LAN/TAIP"
+	},
 	"sourceModified": "2026-12-28",
 	"sources": [
 		{
