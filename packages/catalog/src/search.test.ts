@@ -102,8 +102,18 @@ it('adds registry facets and curated tags without changing V5 fields', async () 
 
 it('selects one sampled language without changing refinement membership', async () => {
 	const languages = {
-		ain_Jpan: { script: 'Jpan', sampleText: { short: 'Z' } },
-		ja_Jpan: { script: 'Jpan', sampleText: { short: '日本語' } },
+		ain_Jpan: {
+			language: 'ain',
+			name: 'Ainu',
+			script: 'Jpan',
+			sampleText: { short: 'Z' },
+		},
+		ja_Jpan: {
+			language: 'ja',
+			name: 'Japanese',
+			script: 'Jpan',
+			sampleText: { short: '日本語' },
+		},
 	};
 	const project = (overrides: Partial<Family> = {}) => {
 		const family = {
@@ -134,7 +144,7 @@ it('selects one sampled language without changing refinement membership', async 
 	const curated = await project({
 		sampleText: { short: 'Aa', long: 'Longer' },
 	});
-	expect(curated.preview?.sampleText).toEqual({ short: 'Aa' });
+	expect(curated.preview).toEqual({ sampleText: { short: 'Aa' } });
 });
 
 it('keeps verified V5 families that are missing from the registry', async () => {

@@ -13,6 +13,7 @@ import {
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 import {
 	familyTagsSchema,
+	type LanguageCatalog,
 	languageCatalogSchema,
 	type Family as RegistryFamily,
 	taxonomySchema,
@@ -40,6 +41,7 @@ import {
 	writeJson,
 } from '@fontsource-utils/registry/data';
 import { packageView } from '@fontsource-utils/registry/prepared-output';
+import { previewLanguage } from '@fontsource-utils/registry/preview';
 import {
 	readPublishedOutput,
 	verifyPublishedOutput,
@@ -122,7 +124,7 @@ interface Taxonomy {
 
 interface Registry {
 	families: Map<string, Family>;
-	languages: Record<string, { script: string; sampleText?: { short: string } }>;
+	languages: LanguageCatalog;
 	taxonomy: Taxonomy;
 	legacy: z.infer<typeof legacyCatalogSchema>;
 	axes: z.infer<typeof RegistryAxesSchema>;
@@ -172,43 +174,10 @@ async function readRegistry(
 	};
 }
 
-// Match the catalog's language order, not the provider's membership order.
-function previewLanguage(family: Family, languages: Registry['languages']) {
-	const { primaryLanguage, primaryScript } = family;
-	if (primaryLanguage && languages[primaryLanguage]?.sampleText) {
-		return primaryLanguage;
-	}
-	if (!primaryScript || primaryScript === 'Latn') {
-		return;
-	}
-
-	const hasScriptSample = (id: string) => {
-		const language = languages[id];
-		return language?.script === primaryScript && Boolean(language.sampleText);
-	};
-	if (family.languages.length) {
-		const preferred = new Intl.Locale(`und-${primaryScript}`).maximize()
-			.language;
-		const candidates = family.languages.filter(hasScriptSample);
-		return (
-			candidates.find((id) => id === `${preferred}_${primaryScript}`) ??
-			candidates.sort()[0]
-		);
-	}
-
-	// Without membership, only an unambiguous sample is safe.
-	const candidates = Object.keys(languages).filter(hasScriptSample);
-	return candidates.length === 1 ? candidates[0] : undefined;
-}
-
 function catalogPreview(family: Family, languages: Registry['languages']) {
 	const { sampleText, previewSubset, previewContext } = family;
 
-	// Prefer a curated sample or subset over a language recommendation.
-	const primaryLanguage =
-		sampleText || previewSubset
-			? undefined
-			: previewLanguage(family, languages);
+	const primaryLanguage = previewLanguage(family, languages);
 	if (!sampleText && !previewSubset && !previewContext && !primaryLanguage) {
 		return;
 	}
