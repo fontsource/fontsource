@@ -41,7 +41,10 @@ import {
 	setupRegistryR2,
 	skipR2Retries,
 } from './fixtures/r2.ts';
-import { recursiveFixture } from './fixtures/recursive.ts';
+import {
+	recursiveFixture,
+	slicedRecursiveFixture,
+} from './fixtures/recursive.ts';
 import { writeJson } from './shared.ts';
 
 const { artifacts } = setupRegistryR2();
@@ -121,6 +124,24 @@ it.each([
 		});
 	},
 );
+
+it('keeps numbered slices last when they are the default subset', async () => {
+	const { snapshot, source, sha256 } = slicedRecursiveFixture();
+	snapshot.families[0].distribution.characters.defaultSubset = 'japanese';
+	const family = RegistryFamilyDetailSchema.parse(snapshot.families[0]);
+	await withFontContext(async (context) => {
+		const { faces, entrypoints } = await compileFamily(
+			context,
+			planFamily(family, snapshot.subsets, 'variable'),
+			new Map([[sha256, source]]),
+		);
+		expect(
+			entrypoints['index.css'].map(
+				(i) => faces[i].sliceIndex || faces[i].subset,
+			),
+		).toEqual(['latin', 'vietnamese', 7, 12]);
+	});
+});
 
 it('keeps ordinary imports when another weight has whole-font artwork', async () => {
 	const bold = '3'.repeat(64);

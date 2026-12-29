@@ -37,21 +37,31 @@ export function recursiveFixture(source = loadVariableFontFixture()) {
 	return { source, sha256, snapshot };
 }
 
-// Use numbered slices with a gap, as in published CJK fonts.
+// Model Noto Sans JP with glyphs in Recursive: spaces overlap all three
+// subsets, and punctuation also overlaps a numbered slice.
 export function slicedRecursiveFixture() {
-	const { source, snapshot } = recursiveFixture();
+	const { source, snapshot, sha256 } = recursiveFixture();
 	const { characters } = snapshot.families[0].distribution;
-	Object.assign(characters, { slicing: 'digits', slicingSubset: 'latin' });
-	const digits = {
-		id: 'digits',
-		ranges: [],
-		slices: [
-			{ id: '7', ranges: [['30', '34']] },
-			{ id: '12', ranges: [['35', '39']] },
-		],
+	Object.assign(characters, {
+		subsets: ['japanese', 'latin', 'vietnamese'].map((id) => ({
+			id,
+			definition: id,
+		})),
+		slicing: 'japanese-web',
+		slicingSubset: 'japanese',
+	});
+	const subsets = {
+		japanese: { id: 'japanese', unicodeRange: 'U+0020, U+0030-0039, U+2019' },
+		latin: { id: 'latin', unicodeRange: 'U+0020-007E, U+2019' },
+		vietnamese: { id: 'vietnamese', unicodeRange: 'U+0020, U+00C0' },
+		'japanese-web': {
+			id: 'japanese-web',
+			unicodeRange: '',
+			slices: [
+				{ id: '7', unicodeRange: 'U+0020, U+0030-0034' },
+				{ id: '12', unicodeRange: 'U+0035-0039, U+2019' },
+			],
+		},
 	};
-	return {
-		source,
-		snapshot: { ...snapshot, subsets: { ...snapshot.subsets, digits } },
-	};
+	return { source, sha256, snapshot: { ...snapshot, subsets } };
 }

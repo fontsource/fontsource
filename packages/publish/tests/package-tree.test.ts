@@ -96,18 +96,20 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	await verifyCheckout(repository);
 	const variable = join(text, 'fonts/google/variable/recursive');
 	expect(await readdir(variable)).not.toContain('files');
-	await expect(
-		await readFile(join(variable, 'index.css'), 'utf8'),
-	).toMatchFileSnapshot('./__snapshots__/sliced-variable.css');
 	expect(
 		await readJson(join(text, 'metadata/artifacts/variable/recursive.json')),
 	).toMatchObject({
 		files: {
-			'files/recursive-latin-wght-normal.woff2': { size: expect.any(Number) },
+			'files/recursive-japanese-wght-normal.woff2': {
+				size: expect.any(Number),
+			},
 		},
 	});
 	for (const { kind, name } of entries) {
 		const dir = join(text, 'fonts/google', kind, 'recursive');
+		await expect(
+			await readFile(join(dir, 'index.css'), 'utf8'),
+		).toMatchFileSnapshot(`./__snapshots__/sliced-${kind}.css`);
 		expect(await readFile(join(dir, 'LICENSE'), 'utf8')).toBe(
 			family.license.text,
 		);
