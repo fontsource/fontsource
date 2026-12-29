@@ -37,25 +37,26 @@ export function recursiveFixture(source = loadVariableFontFixture()) {
 	return { source, sha256, snapshot };
 }
 
-// Model Noto Sans JP with glyphs in Recursive: spaces overlap all three
-// subsets, and punctuation also overlaps a numbered slice.
-export function slicedRecursiveFixture() {
+// Model overlapping web subsets with Recursive's space, digits and punctuation.
+export function slicedRecursiveFixture(
+	subset: 'japanese' | 'emoji' = 'japanese',
+) {
 	const { source, snapshot, sha256 } = recursiveFixture();
 	const { characters } = snapshot.families[0].distribution;
 	Object.assign(characters, {
-		subsets: ['japanese', 'latin', 'vietnamese'].map((id) => ({
+		subsets: [subset, 'latin', 'vietnamese'].map((id) => ({
 			id,
 			definition: id,
 		})),
-		slicing: 'japanese-web',
-		slicingSubset: 'japanese',
+		slicing: 'digits',
+		slicingSubset: subset,
 	});
 	const subsets = {
-		japanese: { id: 'japanese', unicodeRange: 'U+0020, U+0030-0039, U+2019' },
+		[subset]: { id: subset, unicodeRange: 'U+0020, U+0030-0039, U+2019' },
 		latin: { id: 'latin', unicodeRange: 'U+0020-007E, U+2019' },
 		vietnamese: { id: 'vietnamese', unicodeRange: 'U+0020, U+00C0' },
-		'japanese-web': {
-			id: 'japanese-web',
+		digits: {
+			id: 'digits',
 			unicodeRange: '',
 			slices: [
 				{ id: '7', unicodeRange: 'U+0020, U+0030-0034' },

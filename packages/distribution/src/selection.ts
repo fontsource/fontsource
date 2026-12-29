@@ -125,47 +125,38 @@ export function selectCharacters(
 	family: SelectionFamily,
 	subsetsById: SubsetDefinitions,
 	kind: 'static' | 'variable',
-) {
-	const { distribution } = family;
-	const variable = kind === 'variable';
-	// Keep coverage serializable for compilation fingerprints. Parse only on a cache miss.
-	let characters: {
-		subset: string;
-		sliceIndex?: number;
-		unicodeRange: string;
-	}[];
-	if (distribution.characters.type === 'all') {
+): { subset: string; sliceIndex?: number; unicodeRange: string }[] {
+	const selection = family.distribution.characters;
+	if (selection.type === 'all') {
 		const whole = indivisibleSubset(family);
-		characters = whole
+		return whole
 			? [{ subset: whole, unicodeRange: 'U+0000-10FFFF' }]
 			: Object.values(subsetsById).map(({ id, unicodeRange }) => ({
 					subset: id,
 					unicodeRange,
 				}));
-	} else {
-		const selection = distribution.characters;
-		// Only static packages expose the standalone emoji CSS import. Variable
-		// bundles reference the numbered slices, not a second unsliced WOFF2.
-		const emojiSlices = selection.slicingSubset === 'emoji';
-		characters = selection.subsets
-			.filter(({ id }) => !(variable && emojiSlices && id === 'emoji'))
-			.map(({ id, definition }) => ({
-				subset: id,
-				unicodeRange: subsetsById[definition].unicodeRange,
-			}));
-		if (selection.slicing) {
-			const slices = subsetsById[selection.slicing].slices;
-			const subset = selection.slicingSubset;
-			if (!slices?.length || !subset) {
-				throw new Error(`${family.id}: incomplete slicing definition`);
-			}
-			const sliced = slices.map((slice) => ({
-				subset,
-				sliceIndex: Number(slice.id),
-				unicodeRange: slice.unicodeRange,
-			}));
-			characters = [...sliced, ...characters];
-		}
 	}
-	return characters;
+
+	// Keep direct CJK imports. Only static packages need the combined emoji file.
+	const omitEmoji = kind === 'variable' && selection.slicingSubset === 'emoji';
+	const named = selection.subsets
+		.filter(({ id }) => !omitEmoji || id !== 'emoji')
+		.map(({ id, definition }) => ({
+			subset: id,
+			unicodeRange: subsetsById[definition].unicodeRange,
+		}));
+	if (!selection.slicing) {
+		return named;
+	}
+	const slices = subsetsById[selection.slicing].slices;
+	const subset = selection.slicingSubset;
+	if (!slices?.length || !subset) {
+		throw new Error(`${family.id}: incomplete slicing definition`);
+	}
+	const sliced = slices.map((slice) => ({
+		subset,
+		sliceIndex: Number(slice.id),
+		unicodeRange: slice.unicodeRange,
+	}));
+	return [...sliced, ...named];
 }

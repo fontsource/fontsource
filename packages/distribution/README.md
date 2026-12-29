@@ -19,3 +19,10 @@ const { faces, entrypoints } = planOutput(plan, binary.faces);
   faces from a matching compilation. Render files from the face inventory
   and stylesheets from the ordered entrypoints. Serve existing releases
   from their pinned manifests without replanning.
+
+## Standalone files
+
+CJK variable packages expose named files for direct imports. Their coverage
+can differ from the numbered slices. Mixed emoji families ship a combined file
+only for the static `emoji.css` import. Aggregate stylesheets use the slices
+in both cases. Changing bundle order must not remove a file.
