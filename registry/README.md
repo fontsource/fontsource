@@ -194,6 +194,10 @@ with the matching processor and authorized storage access. This skips completion
 markers and binary reuse. The normal conditional uploads fill missing files,
 accept matching files and reject conflicts. No live pointers move.
 
+## Verify font rendering
+
+Use [the private font verifier](../packages/verifier/README.md) to check real package imports, browser downloads and rendering against original fonts.
+
 ## Publish font packages
 
 After a successful refresh with synchronized sources, Catalog Update sends the

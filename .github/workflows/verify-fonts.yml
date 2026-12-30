@@ -1,0 +1,74 @@
+name: Verify fonts
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'registry/data/families/**'
+      - 'registry/data/subsets/**'
+      - '.node-version'
+      - 'mise.toml'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/verify-fonts.yml'
+  schedule:
+    - cron: '37 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-fonts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browsers:
+    name: Browser rendering (advisory)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: '2026.12.16'
+          sha256: 18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5
+          cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Verify package rendering
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # Compare the checked-out PR merge against its base parent.
+            args=(--changed --base HEAD^1)
+            selected="$(node packages/verifier/src/verify.ts "${args[@]}" --list)"
+            if [[ -z "$selected" ]]; then
+              echo "No affected font specimens"
+              exit 0
+            fi
+          fi
+          pnpm --dir packages/verifier exec playwright install --with-deps chromium firefox webkit
+          status=0
+          mise run verify-fonts -- "${args[@]}" || status=$?
+          if [[ "$status" == 1 ]] && compgen -G 'node_modules/.cache/fontsource-verify/run-*/index.html' >/dev/null; then
+            echo "::warning::Font verification found differences. Review the font-verification artifact."
+          else
+            exit "$status"
+          fi
+      - name: Save local comparisons
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: font-verification
+          path: node_modules/.cache/fontsource-verify/run-*
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

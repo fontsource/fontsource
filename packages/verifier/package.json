@@ -1,0 +1,24 @@
+{
+	"name": "@fontsource-utils/verifier",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Check generated font packages in real browsers.",
+	"scripts": {
+		"verify": "node src/verify.ts",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@fontsource-utils/core": "workspace:*",
+		"@fontsource-utils/formats": "workspace:*",
+		"@fontsource-utils/packager": "workspace:*",
+		"@fontsource-utils/registry": "workspace:*",
+		"@fontsource-utils/sanitizer": "workspace:*",
+		"@types/node": "catalog:node26",
+		"playwright": "1.63.0",
+		"@fontsource-utils/testing": "workspace:*",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}
