@@ -124,6 +124,10 @@ main:has(> .confirmation) {
 		max-width: 38ch;
 		margin-block: 12px 28px;
 		text-wrap: balance;
+
+		&:has(+ nav) {
+			margin-bottom: 8px;
+		}
 	}
 }
 
