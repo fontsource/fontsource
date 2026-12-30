@@ -1,10 +1,12 @@
+import { sha256 } from '@fontsource-utils/formats/content';
 import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
 import {
+	newMathArtifact,
 	packageManifest,
 	publishedPackages,
 } from '@fontsource-utils/registry/testing/publication';
 import { zipSync } from 'fflate';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getBuildKey } from '../shared/build.ts';
 import { KV_KEYS, UPSTREAM_URLS } from '../worker/src/constants.ts';
@@ -126,6 +128,62 @@ describe('cdn routes', () => {
 		const absent = await dispatch('/fonts/new-math@6.0.0/full-400-normal.woff');
 		expect(absent.status).toBe(404);
 		await absent.text();
+	});
+
+	it('reuses exact published file references and never treats a floating blob date as a release date', async () => {
+		const { manifest, bytes } = newMathArtifact();
+		const version = '6.0.1';
+		mockUpstreamResponses(
+			await seedView(manifest.id, version, false, manifest.manifest),
+		);
+		const artifact = sha256(`@fontsource/new-math${version}`);
+		const prefix = `prepared/new-math/static/${artifact}`;
+		const body = JSON.stringify({
+			...manifest,
+			metadata: undefined,
+		}).replaceAll(manifest.artifact, artifact);
+		const marker = `${prefix}/manifest.json`;
+		const key = `${prefix}/files/new-math-full-400-normal.woff2`;
+		await testEnv.FONTS.put(key, bytes, {
+			customMetadata: { sha256: sha256(bytes) },
+		});
+		const url = '/fonts/new-math@6.0.1/full-400-normal.woff2';
+		await testEnv.FONTS.put(
+			marker,
+			body.replaceAll('/families/new-math/', '/families/other/'),
+		);
+		expect((await dispatch(url)).status).toBe(502);
+		expect((await dispatch('/css/new-math@6.0.1/index.css')).status).toBe(200);
+		await testEnv.FONTS.put(marker, body);
+		using reads = vi.spyOn(testEnv.FONTS, 'get');
+		const first = await dispatch(url);
+		expect(await first.bytes()).toEqual(bytes);
+		reads.mockClear();
+		expect(
+			(
+				await dispatch(url, {
+					headers: { 'If-None-Match': first.headers.get('etag') ?? '' },
+				})
+			).status,
+		).toBe(304);
+		expect(reads).toHaveBeenCalledTimes(1);
+		await testEnv.METADATA.put(
+			KV_KEYS.publishedPackages,
+			JSON.stringify({ 'new-math': { static: version } }),
+		);
+		const floating = await dispatch(url.replace(version, 'latest'), {
+			headers: {
+				'If-Modified-Since': first.headers.get('last-modified') ?? '',
+			},
+		});
+		expect(await floating.bytes()).toEqual(bytes);
+		expect(floating.headers.has('Last-Modified')).toBe(false);
+		expect(
+			await testEnv.FONTS.head('new-math@6.0.1/full-400-normal.woff2'),
+		).toBeNull();
+		await testEnv.FONTS.delete(key);
+		expect((await dispatch(url)).status).toBe(502);
+		expect(builder.buildVersion).not.toHaveBeenCalled();
 	});
 
 	it('serves both color sources but only the primary desktop face', async () => {

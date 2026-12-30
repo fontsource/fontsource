@@ -21,7 +21,7 @@ import {
 	getVariableAssetKey,
 } from '../../shared/storage.ts';
 import { fetchPackageTarball } from '../../shared/upstream.ts';
-import { putObject } from './r2.ts';
+import { isStored, putObject } from './r2.ts';
 
 interface BuiltArtifact {
 	key: string;
@@ -54,17 +54,23 @@ const getPackageFile = (
 	return bytes;
 };
 
-const uploadArtifacts = (
-	artifacts: readonly BuiltArtifact[],
-): Promise<void>[] =>
-	artifacts.map(
-		limitConcur(8, async (artifact) => {
-			await putObject(artifact.key, artifact.bytes, {
-				cacheControl: IMMUTABLE_ASSET_CACHE_CONTROL,
-				contentType: BINARY_CONTENT_TYPES[artifact.extension],
-			});
+function uploadArtifacts(artifacts: readonly BuiltArtifact[], warming = false) {
+	// Probe the next batch while missing assets upload. Neither operation
+	// should occupy the other's concurrency slots.
+	const probe = limitConcur(8, isStored);
+	const upload = limitConcur(8, async (artifact: BuiltArtifact) =>
+		putObject(artifact.key, artifact.bytes, {
+			cacheControl: IMMUTABLE_ASSET_CACHE_CONTROL,
+			contentType: BINARY_CONTENT_TYPES[artifact.extension],
 		}),
 	);
+	return artifacts.map(async (artifact) => {
+		if (warming && (await probe(artifact.key, artifact.bytes.byteLength))) {
+			return;
+		}
+		await upload(artifact);
+	});
+}
 
 const buildStaticArtifacts = async (
 	tag: BuildVersionTag,
@@ -187,6 +193,11 @@ async function packageAssets(
 	return built;
 }
 
+// Warming is only for files that don't already have a verified registry inventory.
+function cacheable(files: BuiltArtifact[], prepared?: boolean) {
+	return prepared ? files.filter((file) => file.extension !== 'woff2') : files;
+}
+
 const buildPackageArtifacts = async (
 	request: BuildPackageRequest,
 ): Promise<number> => {
@@ -196,7 +207,10 @@ const buildPackageArtifacts = async (
 		request.mode === 'variable',
 	);
 
-	const built = await packageAssets(request, packageFiles);
+	const built = cacheable(
+		await packageAssets(request, packageFiles),
+		request.prepared,
+	);
 	await Promise.all(uploadArtifacts(built));
 
 	return built.length;
@@ -234,7 +248,10 @@ const buildDownloadArtifacts = async (
 				)
 			: [];
 
-	const artifacts = [...staticArtifacts, ...variableArtifacts];
+	const artifacts = [
+		...cacheable(staticArtifacts, request.prepared?.static),
+		...cacheable(variableArtifacts, request.prepared?.variable),
+	];
 	const archive = zipSync(
 		Object.fromEntries([
 			...staticArtifacts.map((artifact) => [
@@ -264,7 +281,9 @@ const buildDownloadArtifacts = async (
 			contentType: BINARY_CONTENT_TYPES.zip,
 		},
 	);
-	const warmResults = await Promise.allSettled(uploadArtifacts(artifacts));
+	const warmResults = await Promise.allSettled(
+		uploadArtifacts(artifacts, true),
+	);
 	const warmFailures = warmResults.filter(
 		(result) => result.status === 'rejected',
 	);

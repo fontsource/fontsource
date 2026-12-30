@@ -21,6 +21,7 @@ export function captureContainerUploads() {
 	beforeEach(() => {
 		uploads.clear();
 		server.use(
+			http.head(`${bucket}*`, () => new Response(null, { status: 404 })),
 			http.put(`${bucket}*`, ({ request }) => {
 				const key = decodeURIComponent(request.url.slice(bucket.length));
 				uploads.set(key, request);

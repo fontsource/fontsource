@@ -10,6 +10,37 @@ import type {
 } from '../../../shared/build.ts';
 import { getBuildKey } from '../../../shared/build.ts';
 import { getBuilderStartupEnv } from '../env.ts';
+import { fetchPackageAssets } from '../features/metadata/packages/output.ts';
+
+// Resolve once per cold ZIP, not once per poll. A failed optional lookup must
+// not prevent an npm download or suppress warming an older package.
+async function buildInputs(
+	bucket: R2Bucket,
+	request: BuildVersionRequest,
+	ready: Promise<unknown>,
+): Promise<BuildVersionRequest> {
+	if (request.mode !== 'download') {
+		return request;
+	}
+	// A slow sibling cannot hold up the ZIP or discard the other hint.
+	const deadline = ready.then(() => undefined);
+	const prepared = async (version: string | undefined, variable: boolean) => {
+		try {
+			const assets = await Promise.race([
+				fetchPackageAssets(bucket, request.id, version, variable),
+				deadline,
+			]);
+			return Boolean(assets?.getFiles?.());
+		} catch {
+			return false;
+		}
+	};
+	const [fixed, variable] = await Promise.all([
+		prepared(request.staticVersion, false),
+		prepared(request.variableVersion, true),
+	]);
+	return { ...request, prepared: { static: fixed, variable } };
+}
 
 const BUILD_TIMEOUT_MS = 10 * 60_000;
 
@@ -58,11 +89,13 @@ export class ArtifactBuilder extends Container<Env> {
 		try {
 			// Pass only the R2 credentials/config that the container needs to upload
 			// the built artifacts directly.
-			await this.startAndWaitForPorts({
-				startOptions: {
-					envVars: getBuilderStartupEnv(this.env),
-				},
+			const ready = this.startAndWaitForPorts({
+				startOptions: { envVars: getBuilderStartupEnv(this.env) },
 			});
+			const [payload] = await Promise.all([
+				buildInputs(this.env.FONTS, request, ready),
+				ready,
+			]);
 
 			const startedAt = Date.now();
 			const response = await this.containerFetch(
@@ -72,7 +105,7 @@ export class ArtifactBuilder extends Container<Env> {
 					headers: {
 						'Content-Type': 'application/json',
 					},
-					body: JSON.stringify(request),
+					body: JSON.stringify(payload),
 					signal: AbortSignal.timeout(BUILD_TIMEOUT_MS),
 				},
 			);

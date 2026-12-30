@@ -44,13 +44,15 @@ export const resolveFontPackages = async (
 		}
 		const variable = Boolean(versions.variable);
 		const family = (
-			await readSummary(c, id, version, variable).catch((error: unknown) => {
-				if (!(error instanceof HTTPException && error.status === 404)) {
-					unexpectedFailures++;
-					lastError = error;
-				}
-				return undefined;
-			})
+			await readSummary(c.env.FONTS, id, version, variable).catch(
+				(error: unknown) => {
+					if (!(error instanceof HTTPException && error.status === 404)) {
+						unexpectedFailures++;
+						lastError = error;
+					}
+					return undefined;
+				},
+			)
 		)?.metadata.family;
 		if (!family) {
 			return;

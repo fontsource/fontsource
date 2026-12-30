@@ -9,17 +9,36 @@ import {
 } from '../../container/client.ts';
 import type { AppEnv } from '../../env.ts';
 import { respondWithObject } from '../../utils/cache.ts';
-import { badRequest, notFound } from '../../utils/errors.ts';
+import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
 import { isPinnedVersion, parseFontTag } from '../font-tag.ts';
+import { type ArtifactFile, matchesFile } from '../metadata/packages/files.ts';
 import { getPublishedPackages } from '../metadata/store.ts';
 import { requireAsset } from './assets.ts';
-import { getAssetCachePolicy, resolveFontRequest } from './resolve.ts';
+import {
+	getAssetCachePolicy,
+	resolveAssets,
+	resolveFontTag,
+} from './resolve.ts';
 
-const getStoredBinaryObject = (c: Context<AppEnv>, key: string) => {
-	const headers = c.req.raw.headers;
-	const conditional =
-		headers.has('If-None-Match') || headers.has('If-Modified-Since');
-	return c.env.FONTS.get(key, conditional ? { onlyIf: headers } : undefined);
+const getStoredBinaryObject = (
+	c: Context<AppEnv>,
+	key: string,
+	pinned = true,
+) => {
+	// A floating release can reuse older bytes. Upload dates only validate
+	// pinned files; If-None-Match always takes precedence over dates.
+	const etag = c.req.header('If-None-Match');
+	const date = pinned && c.req.header('If-Modified-Since');
+	if (!etag && !date) {
+		return c.env.FONTS.get(key);
+	}
+	const onlyIf = new Headers();
+	if (etag) {
+		onlyIf.set('If-None-Match', etag);
+	} else if (date) {
+		onlyIf.set('If-Modified-Since', date);
+	}
+	return c.env.FONTS.get(key, { onlyIf });
 };
 
 const getExtension = (
@@ -113,10 +132,10 @@ export const getDownloadAsset = async (
 	return respond(built);
 };
 
-/**
- * Serves public binary assets from R2, building the exact version on demand if
- * the requested file has not been warmed yet.
- */
+// Only retain the small, immutable mapping after successful resolution.
+// Never cache a floating version, response stream, missing file or failed lookup.
+const published = new Map<string, ArtifactFile>();
+
 export const getBinaryAsset = async (
 	c: Context<AppEnv>,
 	tag: string,
@@ -131,33 +150,63 @@ export const getBinaryAsset = async (
 	const parsedTag = parseFontTag(tag);
 	const pinnedVersion = isPinnedVersion(parsedTag.version);
 
-	const readBinary = (version: string) =>
-		getStoredBinaryObject(c, getBinaryKey({ ...parsedTag, version }, file));
-	const respond = (asset: R2Object | R2ObjectBody, version: string) =>
-		respondWithObject(
+	const exact = await resolveFontTag(c, parsedTag);
+	const key = getBinaryKey(exact, file);
+	const respond = (asset: R2Object | R2ObjectBody) => {
+		const response = respondWithObject(
 			asset,
 			CONTENT_TYPES[contentType],
 			getAssetCachePolicy(parsedTag.version),
-			`${parsedTag.id}_${version}_${file}`,
+			`${exact.id}_${exact.version}_${file}`,
 		);
-
-	// Pinned cache hits need no catalog or manifest lookup.
+		if (!pinnedVersion) {
+			response.headers.delete('Last-Modified');
+		}
+		return response;
+	};
+	const readPrepared = async (ref: ArtifactFile) => {
+		const object = await getStoredBinaryObject(c, ref.key, pinnedVersion);
+		if (!object || !matchesFile(ref, object)) {
+			throw badGateway(
+				'Bad Gateway. Published font file is missing or invalid.',
+			);
+		}
+		return respond(object);
+	};
+	const cached = published.get(key);
+	if (cached) {
+		return readPrepared(cached);
+	}
+	// Historical pinned files remain readable without a catalog or npm lookup.
 	if (pinnedVersion) {
-		const existing = await readBinary(parsedTag.version);
+		const existing = await getStoredBinaryObject(c, key);
 		if (existing) {
-			return respond(existing, parsedTag.version);
+			return respond(existing);
 		}
 	}
-
-	// Resolve floating versions and validate cache misses before starting a build.
-	const resolved = await resolveFontRequest(c, parsedTag);
+	const resolved = await resolveAssets(c, exact);
 	await requireAsset(resolved, file);
-	const { version } = resolved.tag;
+	if (contentType === 'woff2' && resolved.manifest && resolved.getFiles) {
+		const ref = resolved.getFiles().get(`files/${exact.id}-${file}`);
+		if (!ref) {
+			throw badGateway(
+				'Bad Gateway. Published font file is missing or invalid.',
+			);
+		}
+		const response = await readPrepared(ref);
+		if (published.size >= 1024) {
+			const oldest = published.keys().next();
+			if (!oldest.done) {
+				published.delete(oldest.value);
+			}
+		}
+		published.set(key, ref);
+		return response;
+	}
 	if (!pinnedVersion) {
-		// Pinned requests already checked this key before resolving metadata.
-		const existing = await readBinary(version);
+		const existing = await getStoredBinaryObject(c, key, false);
 		if (existing) {
-			return respond(existing, version);
+			return respond(existing);
 		}
 	}
 
@@ -171,17 +220,15 @@ export const getBinaryAsset = async (
 			/\.(ttf|otf)$/,
 			contentType === 'ttf' ? '.otf' : '.ttf',
 		);
-		if (
-			await c.env.FONTS.head(getBinaryKey({ ...parsedTag, version }, sibling))
-		) {
+		if (await c.env.FONTS.head(getBinaryKey(exact, sibling))) {
 			throw notFound('Not Found. File does not exist.');
 		}
 	}
 
 	await ensurePackageBuilt(c, resolved, file);
-	const built = await readBinary(version);
+	const built = await getStoredBinaryObject(c, key, pinnedVersion);
 	if (!built) {
 		throw notFound('Not Found. File does not exist.');
 	}
-	return respond(built, version);
+	return respond(built);
 };
