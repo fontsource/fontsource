@@ -1,0 +1,1 @@
+TT2020 Style D gives the orderly spacing of a typewriter an irregular inked edge. Contextual substitutions cycle through alternate impressions so a row of identical letters no longer looks mechanically duplicated.

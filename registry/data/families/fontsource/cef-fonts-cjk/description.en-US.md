@@ -1,0 +1,1 @@
+PartyBoss drew the characters of CEF Fonts CJK with a mouse, building a handwritten texture one outline at a time. The collection spans the basic CJK ideographs and Extension A, with proportional Latin letters for mixed text.

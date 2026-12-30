@@ -1,0 +1,1 @@
+TT2020 Style G breaks the uniformity of digital typesetting with finely detailed impressions of the same key. A repeating sequence of alternate glyphs changes the texture of consecutive letters while keeping the typewriter spacing.
