@@ -77,8 +77,10 @@ export function latinCoverage(
 	let extra = source.difference(named);
 	function extend(face: FontCharacterSet, additions: UnicodeSet) {
 		if (extra.size && extra.isSubsetOf(additions)) {
-			// Never remove an existing direct extra import.
-			additions = additions.difference(extra);
+			// Keep the direct extra import. Prefer leaving marks also used
+			// in basic text (Å) over those needed only in Extended (č).
+			const shared = extra.intersection(decompositionMarks(basic));
+			additions = additions.difference(shared.size ? shared : extra);
 		}
 		extra = extra.difference(additions);
 		face.codepoints = face.codepoints.union(additions);
@@ -98,17 +100,20 @@ export function latinCoverage(
 			.union(decompositionMarks(stacked).intersection(source)),
 	);
 
-	const vietnamese = result.find(({ subset }) => subset === 'vietnamese');
-	if (vietnamese) {
-		const letters = vietnamese.codepoints
-			.difference(latin.codepoints)
-			.intersection(source);
-		extend(
-			vietnamese,
-			decompositionMarks(letters)
-				.intersection(source)
-				.difference(latin.codepoints),
-		);
+	// Pair č and c + caron in the same face without expanding basic Latin.
+	for (const id of ['vietnamese', 'latin-ext']) {
+		const face = result.find(({ subset }) => subset === id);
+		if (face) {
+			const letters = face.codepoints
+				.difference(latin.codepoints)
+				.intersection(source);
+			extend(
+				face,
+				decompositionMarks(letters)
+					.intersection(source)
+					.difference(latin.codepoints),
+			);
+		}
 	}
 	return result;
 }

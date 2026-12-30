@@ -135,6 +135,37 @@ it.each([
 	},
 );
 
+it('ships the combining accent with its precomposed letter in both package kinds', async () => {
+	const out = await temporaryDirectory('fontsource-accents');
+	const { source, snapshot } = recursiveFixture();
+	const [family] = snapshot.families;
+	family.provider = 'google';
+	// Use é from the Latin-only fixture to model č in Latin Extended.
+	family.distribution.characters.subsets.push({
+		id: 'latin-ext',
+		definition: 'latin-ext',
+	});
+	const { inputs } = await writeBuildInputs(out, {
+		source,
+		snapshot: {
+			...snapshot,
+			subsets: {
+				latin: { id: 'latin', unicodeRange: 'U+0020-007E' },
+				'latin-ext': { id: 'latin-ext', unicodeRange: 'U+00E9' },
+			},
+		},
+	});
+	for (const { artifact, kind } of await buildArtifacts(['recursive'], {
+		inputs,
+		out,
+	})) {
+		const path = join(out, 'prepared/recursive', kind, artifact, 'index.css');
+		await expect(await readFile(path, 'utf8')).toMatchFileSnapshot(
+			`./__snapshots__/accent-${kind}.css`,
+		);
+	}
+});
+
 it('replans default precedence from reused faces exactly as in a fresh build', async () => {
 	const { snapshot, source, sha256 } = slicedRecursiveFixture();
 	const family = RegistryFamilyDetailSchema.parse(snapshot.families[0]);
