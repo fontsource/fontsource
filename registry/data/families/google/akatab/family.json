@@ -377,6 +377,10 @@
 	},
 	"primaryScript": "Tfng",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"repository": "https://github.com/googlefonts/font-akatab",
 		"revision": "54e989b80bf4c99a2b16dc40710083b2b80ebaef"
 	},

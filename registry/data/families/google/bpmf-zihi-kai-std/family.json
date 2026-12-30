@@ -248,6 +248,10 @@
 	},
 	"primaryScript": "Hant",
 	"project": {
+		"donation": {
+			"name": "But Ko",
+			"url": "https://p.ecpay.com.tw/930AED7"
+		},
 		"repository": "https://github.com/ButTaiwan/bpmfvs",
 		"revision": "8fa2d3a6f50348d870ea273cb35a7879a82dbac8"
 	},

@@ -513,6 +513,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Saira",
 		"revision": "1916f2a575479b626238d9842126e63aa208eebf"
 	},

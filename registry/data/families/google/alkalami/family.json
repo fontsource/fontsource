@@ -357,6 +357,10 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"repository": "https://github.com/googlefonts/font-alkalami",
 		"revision": "aac8fee84607803af27a8c3bdae12056b0ba0aec"
 	},

@@ -420,6 +420,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/Alike",
 		"revision": "2de9216949bad46e02460fcb9e455be87d75462d"
 	},

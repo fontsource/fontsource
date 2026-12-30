@@ -342,6 +342,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/cyrealtype/Jacques-Francois-Shadow",
 		"revision": "073491c6b1582ad2a1affc515f3fee1163c093fe"
 	},

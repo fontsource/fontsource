@@ -361,6 +361,10 @@
 	"primaryLanguage": "cu_Cyrl",
 	"primaryScript": "Cyrl",
 	"project": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"url": "https://github.com/sponsors/slavonic"
+		},
 		"repository": "https://github.com/googlefonts/Triodion",
 		"revision": "3274de97310bf4660d6fb2a1ea49f771071be4b0"
 	},

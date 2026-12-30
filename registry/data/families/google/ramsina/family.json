@@ -358,6 +358,10 @@
 	},
 	"primaryScript": "Syrc",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"repository": "https://github.com/silnrsi/font-ramsina",
 		"revision": "29f057928dcd41f20e1c97005403f5168b2354c8"
 	},

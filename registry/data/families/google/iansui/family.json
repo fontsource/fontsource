@@ -436,6 +436,10 @@
 	"primaryLanguage": "yue_Hant",
 	"primaryScript": "Hant",
 	"project": {
+		"donation": {
+			"name": "But Ko",
+			"url": "https://github.com/googlefonts/iansui#請斗內qq"
+		},
 		"repository": "https://github.com/googlefonts/iansui",
 		"revision": "a66e7fe5bc492b358d8dc916f359157133a1d23c"
 	},

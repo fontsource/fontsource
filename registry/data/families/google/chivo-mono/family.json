@@ -519,6 +519,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Chivo",
 		"revision": "dc61c468d79781eb5183426e88e844af16cdc3e5"
 	},

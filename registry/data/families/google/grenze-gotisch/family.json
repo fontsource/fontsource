@@ -498,6 +498,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Grenze-Gotisch",
 		"revision": "7b5eac166bc3b2a519f98b5c124cb7a11670cc7b"
 	},

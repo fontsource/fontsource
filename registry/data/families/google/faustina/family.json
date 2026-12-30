@@ -504,6 +504,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Faustina",
 		"revision": "eaed5823e55b6256571a2bb379b5203083cab452"
 	},

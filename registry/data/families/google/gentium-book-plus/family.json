@@ -1069,6 +1069,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/gentium/",
 		"repository": "https://github.com/silnrsi/font-gentium",
 		"revision": "7ac5e5ca61b776c5b8df4522c04b9707573ffd42"

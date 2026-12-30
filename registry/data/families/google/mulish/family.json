@@ -607,6 +607,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/mulish",
 		"revision": "5503f7a18ce79870148b9f9cb8e592ac44c044c3"
 	},

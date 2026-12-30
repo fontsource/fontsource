@@ -398,6 +398,10 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"repository": "https://github.com/googlefonts/font-annapurna",
 		"revision": "5bd915dff1934cf36041d7766784347713c812a3"
 	},

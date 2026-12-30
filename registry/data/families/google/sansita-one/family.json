@@ -341,6 +341,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/sansitaone",
 		"revision": "057bf3d6779c2ba0e124082c696f7407f50f9931"
 	},

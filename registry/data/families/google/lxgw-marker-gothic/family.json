@@ -777,6 +777,10 @@
 	},
 	"primaryScript": "Hant",
 	"project": {
+		"donation": {
+			"name": "LXGW",
+			"url": "https://github.com/lxgw/lxgw/blob/main/Donate.md#欢迎通过以下方式进行打赏赞助"
+		},
 		"repository": "https://github.com/googlefonts/LxgwMarkerGothic",
 		"revision": "fe8357007423a983e696d2d3ff545ac9bb1bb89e"
 	},

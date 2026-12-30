@@ -324,6 +324,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Stephan Ahlf",
+			"url": "https://s-a.github.io/donate/"
+		},
 		"homepage": "https://s-a.github.io/digital-numbers-font/",
 		"repository": "https://github.com/s-a/digital-numbers-font",
 		"revision": "b58e33a259af2872522fcddbfd02dad3732ccadd"

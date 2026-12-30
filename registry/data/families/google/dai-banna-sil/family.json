@@ -351,6 +351,10 @@
 	},
 	"primaryScript": "Talu",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/LangTech"
+		},
 		"homepage": "https://software.sil.org/daibanna/",
 		"repository": "https://github.com/googlefonts/font-daibannasil",
 		"revision": "dcf3e10a5a42e65b191e4d14628f2f263f41b2bc"

@@ -357,6 +357,10 @@
 	},
 	"primaryScript": "Lisu",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"repository": "https://github.com/googlefonts/font-lisu-bosa",
 		"revision": "95b4da9504f8ba528e001dbfb23adafa314388e3"
 	},

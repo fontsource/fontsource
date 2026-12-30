@@ -342,6 +342,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/cyrealtype/Sirin-Stencil",
 		"revision": "803ade3c703e5f0feb4cb46526ecc71ca5e8fbd1"
 	},

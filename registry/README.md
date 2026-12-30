@@ -59,6 +59,8 @@ Prefer the creator’s donation page or a direct link to the support section of 
 
 For community fonts, add `project.donation` with the recipient’s `name` and HTTPS `url` beside `project.homepage` in `font-files`. For Google families, add a `donation` to the family’s [override](./data/family-overrides.json) with the same fields and the exact upstream `repository` URL. The catalog exposes only `name` and `url` under `project.donation`.
 
+The monthly [donation audit](https://github.com/fontsource/fontsource/actions/workflows/donation-audit.yml) lists families without a donation whose GitHub repository advertises funding. It also flags unavailable repositories, unreviewed hosts, redirects and failed requests. Read the run summary and verify each lead manually: a successful request doesn’t confirm the recipient or a section anchor, and a failed request may just be a bot challenge. The audit never edits the catalog. To run it locally, set `GH_TOKEN` for read-only GitHub access and run `mise run audit-donations`.
+
 Review each family separately, even in a shared repository. Include first-party evidence in the change. When a project moves, remove the old link and verify the new source before restoring it. Sync never fetches or approves payment links.
 
 ## Catalog updates

@@ -1067,6 +1067,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/charis/",
 		"repository": "https://github.com/googlefonts/font-charis",
 		"revision": "f99e75143ab2295806f547f4b5bc7dfc4d7dde94"

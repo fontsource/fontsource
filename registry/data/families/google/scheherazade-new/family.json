@@ -379,6 +379,10 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/scheherazade/",
 		"repository": "https://github.com/silnrsi/font-scheherazade",
 		"revision": "60e64560db425905f52149398403298747f5f684"

@@ -585,6 +585,10 @@
 	"primaryLanguage": "yue_Hant",
 	"primaryScript": "Hant",
 	"project": {
+		"donation": {
+			"name": "Tamcy",
+			"url": "https://github.com/chiron-fonts/chiron-sung-hk#贊助"
+		},
 		"homepage": "https://chiron-fonts.github.io",
 		"repository": "https://github.com/chiron-fonts/chiron-sung-hk",
 		"revision": "65b752caf7698f9e773991fda674152c4bce21fb"

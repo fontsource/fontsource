@@ -976,6 +976,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/didact-gothic",
 		"revision": "adc3106364c1c79dca374283822289a83cf41a77"
 	},

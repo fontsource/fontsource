@@ -478,6 +478,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/Omnibus-Type/Sansita",
 		"revision": "168abd68a378c93d6febb46b453efd67e9ed86f2"
 	},

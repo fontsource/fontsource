@@ -379,6 +379,10 @@
 	},
 	"primaryScript": "Arab",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/lateef/",
 		"repository": "https://github.com/googlefonts/font-lateef",
 		"revision": "d682ea7cc0305b592058255167c83d059aa640fa"

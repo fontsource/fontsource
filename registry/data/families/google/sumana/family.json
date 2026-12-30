@@ -423,6 +423,10 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/cyrealtype/Sumana",
 		"revision": "68c5ce43ae96268ac93ee3b79c720c7f479c5ee1"
 	},

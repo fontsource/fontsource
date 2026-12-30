@@ -545,6 +545,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Rune Bjørnerås",
+			"url": "https://github.com/sponsors/rubjo"
+		},
 		"homepage": "https://rubjo.github.io/victor-mono",
 		"repository": "https://github.com/googlefonts/victor-mono-font",
 		"revision": "8c00076e5afe53f3707db3ec0865b93f6d464b04"

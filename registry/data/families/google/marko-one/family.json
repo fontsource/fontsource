@@ -341,6 +341,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/Marko-One",
 		"revision": "d5cfae97a173fc09d182a391fb78dd3d8a727cd8"
 	},

@@ -342,6 +342,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/librefonts/iceberg",
 		"revision": "db1c024077a00f9999b5f6437a70c19ced5c1fc5"
 	},

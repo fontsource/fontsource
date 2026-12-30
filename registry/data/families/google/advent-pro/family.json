@@ -494,6 +494,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "VivaRado",
+			"url": "https://github.com/sponsors/VivaRado"
+		},
 		"repository": "https://github.com/googlefonts/Advent",
 		"revision": "d206a139ee9045993fbd1e530b93f28f8bf4e3b1"
 	},

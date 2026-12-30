@@ -374,6 +374,10 @@
 	"primaryLanguage": "cu_Cyrl",
 	"primaryScript": "Cyrl",
 	"project": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"url": "https://github.com/sponsors/slavonic"
+		},
 		"repository": "https://github.com/googlefonts/Ponomar",
 		"revision": "a3023c5d838ee65b5617f3f9179269160bd177e5"
 	},

@@ -487,6 +487,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Labrada",
 		"revision": "b15424f8840bda81f5dfa88f97bb634598faeadc"
 	},

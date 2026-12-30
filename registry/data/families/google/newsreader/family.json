@@ -485,6 +485,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Production Type",
+			"url": "https://github.com/sponsors/productiontype"
+		},
 		"repository": "https://github.com/googlefonts/Newsreader",
 		"revision": "1ece6a8bfe5db1a2b90c76cc1fe5d3b2eed5dcf3"
 	},

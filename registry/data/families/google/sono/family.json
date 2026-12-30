@@ -474,6 +474,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Tyler Finck",
+			"url": "https://github.com/sponsors/sursly"
+		},
 		"repository": "https://github.com/googlefonts/sono",
 		"revision": "7dc859025b464e8530d90116782b5407b7b6376d"
 	},

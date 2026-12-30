@@ -462,6 +462,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Corey Hu",
+			"url": "https://github.com/sponsors/coreyhu"
+		},
 		"repository": "https://github.com/googlefonts/Urbanist",
 		"revision": "549716453f76335ccc5a9e537cbe0da03d6fed34"
 	},
