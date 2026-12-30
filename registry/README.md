@@ -122,6 +122,27 @@ A missing compilation key triggers compilation. If a matching artifact can't be
 read after retries or fails verification, the shard fails without promotion. Only
 complete sets of originals are saved as replayable input snapshots.
 
+### One-time prepared storage migration
+
+Use a trusted checkout with the registry S3 environment. The following commands
+default to reads only. Omit the family to scan every family, including retired
+and pinned versions. The output is one JSON record per family.
+
+1. Run `mise run maintain-artifacts -- migrate` to inventory existing files,
+   expected PUTs, missing hashes and potential net savings. Review the plans.
+2. Only with authorization and writers paused, run
+   `mise run maintain-artifacts -- migrate abel --apply <digest> --writers-paused`
+   for each reviewed family. No manifest is rewritten. Re-plan after interruption:
+   successfully copied blobs are reused. If an overlapping family has already
+   populated a missing blob, review the smaller plan.
+3. Before switching code, stop and drain all catalog and repair jobs, reconcile
+   outstanding changes, then run `mise run maintain-artifacts -- verify` without a
+   family. This hashes every required blob once per family. Missing, corrupt or
+   unsupported manifests or blobs block cutover. Check the inventory against
+   expected family counts. An acknowledgment flag does not lock storage.
+
+### Catalog promotion
+
 Deploy the indexed API reader before merging the archive writer. The first
 new snapshot seeds immutable `views/sha256/<digest>` objects. Later snapshots
 reuse unchanged nested views through 32 per-revision indexes. The five root

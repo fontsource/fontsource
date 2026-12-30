@@ -61,3 +61,5 @@ export function matchesFile(
 		object.size === file.size && object.customMetadata?.sha256 === file.sha256
 	);
 }
+
+export const blobKey = (sha256: string) => `blobs/sha256/${sha256}`;
