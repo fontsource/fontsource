@@ -62,10 +62,20 @@ async function availableVersion(name: string, version: string, hash: string) {
 	}
 }
 
-export async function prepareRelease(
+// Local dry runs always prepare a complete release.
+export async function prepareRelease(fontFiles: string, out: string) {
+	const release = await preparePhase(fontFiles, out);
+	if (!release) {
+		throw new Error('Empty release');
+	}
+	return release;
+}
+
+export async function preparePhase(
 	fontFiles: string,
 	out: string,
 	catalog?: Awaited<ReturnType<typeof loadArtifactCatalog>>,
+	phase?: 'warnings' | 'packages',
 ) {
 	const base = await loadBaseline(fontFiles);
 	const {
@@ -73,12 +83,21 @@ export async function prepareRelease(
 		ids: allIds,
 		retired,
 	} = catalog ?? (await loadArtifactCatalog(registryUrl));
-	const ids = allIds.filter((id) => !Object.hasOwn(retired, id)).sort();
+	// Seal warnings before the slow work of building unrelated font packages.
+	const ids =
+		phase === 'warnings'
+			? []
+			: allIds.filter((id) => !Object.hasOwn(retired, id)).sort();
+	const warnings =
+		phase === 'packages' ? [] : planDeprecations(retired, base.published);
 	const deprecations: NonNullable<Release['deprecations']> = [];
-	for (const warning of planDeprecations(retired, base.published)) {
+	for (const warning of warnings) {
 		if (!base.exclude.has(warning.name) && (await needsDeprecation(warning))) {
 			deprecations.push(warning);
 		}
+	}
+	if (!ids.length && !deprecations.length) {
+		return;
 	}
 	const result = await stage(out, async (root) => {
 		const scopes: Release['scopes'] = [];
@@ -205,11 +224,18 @@ if (import.meta.main) {
 	if (result.status === 'superseded') {
 		console.log('Skipping superseded release:', result.reason);
 	} else {
-		const { selection, releaseDigest, changed, deprecations } =
-			await prepareRelease(repository, join(RUNNER_TEMP, 'release'), catalog);
-		await appendFile(
-			GITHUB_OUTPUT,
-			`selection=${selection}\nrelease=${releaseDigest}\nchanged=${changed.length + (deprecations?.length ?? 0)}\n`,
-		);
+		const out = join(RUNNER_TEMP, 'release');
+		const phase = process.env.RELEASE_PHASE;
+		if (phase !== undefined && phase !== 'warnings' && phase !== 'packages') {
+			throw new Error('Unknown release phase');
+		}
+		const release = await preparePhase(repository, out, catalog, phase);
+		if (release) {
+			const { selection, releaseDigest, changed, deprecations } = release;
+			await appendFile(
+				GITHUB_OUTPUT,
+				`selection=${selection}\nrelease=${releaseDigest}\nchanged=${changed.length + (deprecations?.length ?? 0)}\n`,
+			);
+		}
 	}
 }
