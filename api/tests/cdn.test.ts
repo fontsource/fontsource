@@ -789,6 +789,10 @@ describe('cdn routes', () => {
 		});
 		expect(notModified.status).toBe(304);
 
+		const unavailable = await dispatch(
+			'/fonts/abel@5.0.0/latin-400-normal.otf',
+		);
+		expect(unavailable.status).toBe(404);
 		expect(builder.buildVersion).toHaveBeenCalledTimes(1);
 		expect(builder.buildVersion).toHaveBeenCalledWith(
 			expect.objectContaining({ mode: 'static' }),

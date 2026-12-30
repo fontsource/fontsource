@@ -161,6 +161,23 @@ export const getBinaryAsset = async (
 		}
 	}
 
+	// A static WOFF2 decodes to exactly one desktop format. Rebuilding the
+	// same immutable package cannot produce the other extension.
+	if (
+		!parsedTag.isVariable &&
+		(contentType === 'ttf' || contentType === 'otf')
+	) {
+		const sibling = file.replace(
+			/\.(ttf|otf)$/,
+			contentType === 'ttf' ? '.otf' : '.ttf',
+		);
+		if (
+			await c.env.FONTS.head(getBinaryKey({ ...parsedTag, version }, sibling))
+		) {
+			throw notFound('Not Found. File does not exist.');
+		}
+	}
+
 	await ensurePackageBuilt(c, resolved, file);
 	const built = await readBinary(version);
 	if (!built) {
