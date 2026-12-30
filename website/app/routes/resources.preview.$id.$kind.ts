@@ -1,6 +1,6 @@
 import type { LoaderFunctionArgs } from 'react-router';
 
-import { getJsDelivrPackageUrl } from '@/utils/cdn';
+import { fontPackageName, packageStylesheet } from '@/utils/cdn';
 import { loadFamilyVersions } from '@/utils/family-sources.server';
 import { loadPreparedPreview } from '@/utils/prepared-preview.server';
 
@@ -19,10 +19,8 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 		kind,
 		request.signal,
 	);
-	let location: string;
-	if (prepared) {
-		location = prepared.href;
-	} else {
+	let location = prepared?.href;
+	if (!location) {
 		// Existing installations remain usable while prepared coverage is being backfilled.
 		const version = (await loadFamilyVersions(id, request.signal))?.[kind];
 		if (!version) {
@@ -30,10 +28,9 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 				status: degraded ? 503 : 404,
 			});
 		}
-		location = getJsDelivrPackageUrl(
-			`@fontsource${kind === 'variable' ? '-variable' : ''}/${id}`,
+		location = packageStylesheet(
+			fontPackageName(id, kind === 'variable'),
 			version,
-			'index.css',
 		);
 	}
 	return new Response(null, {

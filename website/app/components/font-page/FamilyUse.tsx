@@ -12,7 +12,7 @@ import { RequiredOptionGroup } from '@/design-system/controls/OptionGroup';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { TaskTabs } from '@/design-system/patterns/TaskTabs';
 import { useNavigationChoice } from '@/hooks/useNavigationChoice';
-import { getJsDelivrPackageUrl } from '@/utils/cdn';
+import { fontPackageName, packageStylesheet } from '@/utils/cdn';
 import { publishedDownloadQuery } from '@/utils/download';
 import {
 	displayDescriptions,
@@ -47,13 +47,14 @@ const navigationDefaults: Record<NavigationParameter, string> = {
 	setup: 'simple',
 };
 
-const toggleRequiredValue = <T,>(selected: T[], value: T, available: T[]) => {
-	const next = selected.includes(value)
-		? selected.length === 1
-			? selected
-			: selected.filter((item) => item !== value)
-		: [...selected, value];
-	return available.filter((item) => next.includes(item));
+// resolveInstallation orders and filters the selection against the current face.
+const toggleRequiredValue = <T,>(selected: T[], value: T) => {
+	if (!selected.includes(value)) {
+		return [...selected, value];
+	}
+	return selected.length === 1
+		? selected
+		: selected.filter((item) => item !== value);
 };
 
 const getWeightLabel = (weight: number) =>
@@ -119,9 +120,7 @@ export const Installation = ({
 		axisOverride,
 		fontDisplay,
 	});
-	const packageName = isVariable
-		? `@fontsource-variable/${metadata.id}`
-		: `@fontsource/${metadata.id}`;
+	const packageName = fontPackageName(metadata.id, isVariable);
 	const downloadQuery = publishedDownloadQuery({
 		static: packages.static?.version,
 		variable: packages.variable?.version,
@@ -143,11 +142,7 @@ export const Installation = ({
 	const standardImport =
 		method === 'package'
 			? `import '${packageName}';`
-			: `@import url('${getJsDelivrPackageUrl(
-					packageName,
-					packageVersion,
-					'index.css',
-				)}');`;
+			: `@import url('${packageStylesheet(packageName, packageVersion)}');`;
 	const usageDescription = isVariable
 		? variableWeightRange
 			? `Apply the family, then choose any font weight from ${variableWeightRange}.`
@@ -296,9 +291,7 @@ export const Installation = ({
 							legend="Styles"
 							onChange={(style) =>
 								setSelectedStyles(
-									singleStyle
-										? [style]
-										: toggleRequiredValue(styles, style, availableStyles),
+									singleStyle ? [style] : toggleRequiredValue(styles, style),
 								)
 							}
 							options={availableStyles}
@@ -313,9 +306,7 @@ export const Installation = ({
 							legend="Weights"
 							description="Select one or more weights."
 							onChange={(weight) =>
-								setSelectedWeights(
-									toggleRequiredValue(weights, weight, availableWeights),
-								)
+								setSelectedWeights(toggleRequiredValue(weights, weight))
 							}
 							options={availableWeights}
 							selected={weights}
@@ -329,7 +320,7 @@ export const Installation = ({
 							single
 							id={`${metadata.id}-active-axis`}
 							legend="Variable axes"
-							onChange={(axis) => setAxis(axis)}
+							onChange={setAxis}
 							options={availableAxes}
 							selected={[selectedAxis]}
 							toLabel={(axis) =>

@@ -16,7 +16,7 @@ import {
 import { packageAxes } from '@fontsource-utils/formats/published-packages';
 
 import { apiOptions } from '@/utils/api.server';
-import { getJsDelivrPackageUrl } from '@/utils/cdn';
+import { fontPackageName, packageStylesheet } from '@/utils/cdn';
 import { loadFamilyVersions } from '@/utils/family-sources.server';
 import type { FontManifest, FontPackage } from '@/utils/font-package';
 import {
@@ -39,7 +39,7 @@ const presentOutput = (
 	const family = output.metadata;
 	// OpenAPI renders template-literal font styles as string; API validates this schema.
 	const manifest = output.manifest as FontManifest;
-	const faces = manifest.faces;
+	const { faces } = manifest;
 	const variable =
 		kind === 'variable'
 			? {
@@ -47,6 +47,7 @@ const presentOutput = (
 					axes: packageAxes(manifest, axisRegistry),
 				}
 			: undefined;
+	const weightAxis = variable?.axes.wght;
 	const { category, defaultSubset } =
 		'category' in family ? family : describePackage(family, manifest);
 	return {
@@ -57,17 +58,15 @@ const presentOutput = (
 			id: family.id,
 			family: family.family,
 			category,
-			weightRange: variable?.axes.wght
-				? `${variable.axes.wght.min}–${variable.axes.wght.max}`
+			weightRange: weightAxis
+				? `${weightAxis.min}–${weightAxis.max}`
 				: undefined,
 			weights: [
 				...new Set(
 					faces.map((face) =>
 						typeof face.weight === 'number'
 							? face.weight
-							: Number(
-									variable?.axes.wght?.default ?? face.weight.split(' ')[0],
-								),
+							: Number(weightAxis?.default ?? face.weight.split(' ')[0]),
 					),
 				),
 			],
@@ -92,20 +91,18 @@ const loadVersions = async (id: string, signal: AbortSignal) => {
 const loadFontUsePage = async (
 	id: string,
 	signal: AbortSignal,
-	versions?: ListPublishedPackagesResponse[string],
+	published?: ListPublishedPackagesResponse[string],
 ) => {
 	const options = apiOptions(signal);
-	versions ??= await loadVersions(id, signal);
+	const versions = published ?? (await loadVersions(id, signal));
 	const registryRequest = loadRequiredRegistryData(
 		getRegistryFamily({ id }, options),
 		signal,
 		'Font registry record',
 	);
 	const variableAvailable = Boolean(versions.variable);
-	const loadPackage = async (
-		kind: 'static' | 'variable',
-		version?: string,
-	): Promise<FontPackage | undefined> => {
+	const loadPackage = async (kind: keyof typeof versions) => {
+		const version = versions[kind];
 		if (!version) {
 			return;
 		}
@@ -113,31 +110,27 @@ const loadFontUsePage = async (
 		return presentOutput(output, kind, version, variableAvailable);
 	};
 	// Resolve each scope separately: releases need not share a version.
-	const packages = Promise.all([
-		loadPackage('static', versions.static),
-		loadPackage('variable', versions.variable),
+	const [registry, staticPackage, variablePackage] = await Promise.all([
+		registryRequest,
+		loadPackage('static'),
+		loadPackage('variable'),
 	]).catch(async (error) => {
 		// Keep the registry's public 404/503 when both requests fail.
 		await registryRequest;
 		throw error;
 	});
-	const [registry, [staticPackage, variablePackage]] = await Promise.all([
-		registryRequest,
-		packages,
-	]);
 	const selected = variablePackage ?? staticPackage;
 	if (!selected) {
 		throw new Response('Font not found', { status: 404 });
 	}
 	return {
 		metadata: selected.metadata,
-		variable: variablePackage?.variable,
+		variable: selected.variable,
 		registry,
 		packages: { static: staticPackage, variable: variablePackage },
-		previewStylesheet: getJsDelivrPackageUrl(
-			`@fontsource${selected === variablePackage ? '-variable' : ''}/${id}`,
+		previewStylesheet: packageStylesheet(
+			fontPackageName(id, variableAvailable),
 			selected.version,
-			'index.css',
 		),
 	};
 };

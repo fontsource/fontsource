@@ -66,7 +66,7 @@ it('keeps the prepared preview available when the catalog is down', async () => 
 	);
 });
 
-it('uses the promoted variable defaults and fractional axis steps', async () => {
+function serveRecursive() {
 	const id = 'recursive';
 	serveApi(`/v1/registry/families/${id}`, {
 		id,
@@ -89,6 +89,11 @@ it('uses the promoted variable defaults and fractional axis steps', async () => 
 			],
 		},
 	});
+}
+
+it('uses the promoted variable defaults and fractional axis steps', async () => {
+	serveRecursive();
+	const id = 'recursive';
 	// Older Workers can still return the complete inventory during rollout.
 	server.use(
 		http.get('https://api.fontsource.org/v1/packages', ({ request }) => {
@@ -122,33 +127,17 @@ it('uses the promoted variable defaults and fractional axis steps', async () => 
 });
 
 it('previews only the preferred release when a dual family has no prepared build', async () => {
-	const id = 'recursive';
-	serveApi('/v1/packages', { [id]: { static: '6.0.1', variable: '6.0.2' } });
+	serveRecursive();
+	serveApi('/v1/packages', {
+		recursive: { static: '6.0.1', variable: '6.0.0' },
+	});
 	serveApi(
 		'/v1/registry/families/recursive/artifacts/variable',
 		new Response(null, { status: 404 }),
 	);
-	serveApi('/v1/registry/families/recursive', { id, family: 'Recursive' });
-	serveApi('/v1/packages/recursive/variable/6.0.2', {
-		metadata: {
-			id,
-			family: 'Recursive',
-			category: 'sans-serif',
-			defaultSubset: 'latin',
-		},
-		manifest: {
-			faces: [
-				{
-					weight: '300 1000',
-					style: 'normal',
-					axes: [{ tag: 'wght', min: 300, max: 1000, default: 400 }],
-				},
-			],
-		},
-	});
-	const page = await loadFontPageBase(id, request.signal);
+	const page = await loadFontPageBase('recursive', request.signal);
 	expect(page.previewStylesheet).toBe(
-		'https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@6.0.2/index.css',
+		'https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@6.0.0/index.css',
 	);
 	expect(page).not.toHaveProperty('packages');
 });

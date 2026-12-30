@@ -5,8 +5,8 @@ import type { FontPageMetadata } from '@/utils/font-package';
 import {
 	buildFamilyUsageCSS,
 	buildFamilyUseCSS,
+	indexStaticWeights,
 	sharedVariableWeights,
-	staticWeights,
 } from './family-use-css';
 import { resolveInstallation } from './installation';
 
@@ -112,7 +112,8 @@ it('generates only published weight and style pairs as WOFF2', async () => {
 			],
 		},
 	];
-	expect(staticWeights(faces, ['normal', 'italic'])).toEqual([400]);
+	const weightsFor = indexStaticWeights(faces);
+	expect(weightsFor(['normal', 'italic'])).toEqual([400]);
 	const css = buildFamilyUseCSS({
 		...output,
 		manifest: {

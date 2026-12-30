@@ -3,20 +3,19 @@ import type { UrlResolver } from '@fontsource-utils/core/css';
 export const websitePreviewHref = (id: string, variable = false) =>
 	`/resources/preview/${encodeURIComponent(id)}/${variable ? 'variable' : 'static'}`;
 
-export const getJsDelivrPackageUrl = (
-	packageName: string,
-	version: string,
-	path: string,
-) => `https://cdn.jsdelivr.net/npm/${packageName}@${version}/${path}`;
+export const fontPackageName = (id: string, variable: boolean) =>
+	`@fontsource${variable ? '-variable' : ''}/${id}`;
+
+export const packageStylesheet = (packageName: string, version: string) =>
+	`https://cdn.jsdelivr.net/npm/${packageName}@${version}/index.css`;
 
 export const jsDelivrResolver = (
 	fontId: string,
-	variable = false,
-	version = 'latest',
+	variable: boolean,
+	version: string,
 ): UrlResolver => {
 	const prefix = `${fontId}-`;
 	const packageId = `${fontId}${variable ? ':vf' : ''}@${version}`;
-
 	const baseUrl = `https://cdn.jsdelivr.net/fontsource/fonts/${packageId}`;
 
 	return ({ source }) => {
