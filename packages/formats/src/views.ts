@@ -109,6 +109,14 @@ const FamilySummarySchema = z.strictObject({
 	provider: IdSchema,
 	status: z.enum(['active', 'deprecated']),
 	replacedBy: IdSchema.optional(),
+	deprecation: z
+		.strictObject({
+			retired: z.boolean(),
+			replacements: z.array(
+				z.strictObject({ id: IdSchema, family: z.string() }),
+			),
+		})
+		.optional(),
 	classifications: z.array(ClassificationSchema).min(1),
 	tags: z.array(TagIdSchema),
 	sourceModified: z.iso.date(),

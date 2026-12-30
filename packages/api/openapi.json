@@ -1485,6 +1485,39 @@
                                 "type": "string",
                                 "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                               },
+                              "deprecation": {
+                                "type": "object",
+                                "properties": {
+                                  "retired": {
+                                    "type": "boolean"
+                                  },
+                                  "replacements": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "family": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "family"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "retired",
+                                  "replacements"
+                                ],
+                                "additionalProperties": false
+                              },
                               "classifications": {
                                 "type": "array",
                                 "items": {
@@ -3201,6 +3234,39 @@
                         "type": "string",
                         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                       },
+                      "deprecation": {
+                        "type": "object",
+                        "properties": {
+                          "retired": {
+                            "type": "boolean"
+                          },
+                          "replacements": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "family": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "family"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "retired",
+                          "replacements"
+                        ],
+                        "additionalProperties": false
+                      },
                       "classifications": {
                         "type": "array",
                         "items": {
@@ -3574,6 +3640,39 @@
                     "replacedBy": {
                       "type": "string",
                       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "deprecation": {
+                      "type": "object",
+                      "properties": {
+                        "retired": {
+                          "type": "boolean"
+                        },
+                        "replacements": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "family": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "family"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "retired",
+                        "replacements"
+                      ],
+                      "additionalProperties": false
                     },
                     "classifications": {
                       "type": "array",
@@ -4665,6 +4764,39 @@
                         "replacedBy": {
                           "type": "string",
                           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "deprecation": {
+                          "type": "object",
+                          "properties": {
+                            "retired": {
+                              "type": "boolean"
+                            },
+                            "replacements": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "family": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "family"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "retired",
+                            "replacements"
+                          ],
+                          "additionalProperties": false
                         },
                         "classifications": {
                           "type": "array",

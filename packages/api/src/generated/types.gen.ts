@@ -532,6 +532,13 @@ export type ResolveFontPackagesResponses = {
                 provider: string;
                 status: 'active' | 'deprecated';
                 replacedBy?: string;
+                deprecation?: {
+                    retired: boolean;
+                    replacements: Array<{
+                        id: string;
+                        family: string;
+                    }>;
+                };
                 classifications: Array<'serif' | 'sans-serif' | 'slab-serif' | 'display' | 'handwriting' | 'monospace' | 'symbols'>;
                 tags: Array<string>;
                 sourceModified: string;
@@ -1297,6 +1304,13 @@ export type ListRegistryFamiliesResponses = {
         provider: string;
         status: 'active' | 'deprecated';
         replacedBy?: string;
+        deprecation?: {
+            retired: boolean;
+            replacements: Array<{
+                id: string;
+                family: string;
+            }>;
+        };
         classifications: Array<'serif' | 'sans-serif' | 'slab-serif' | 'display' | 'handwriting' | 'monospace' | 'symbols'>;
         tags: Array<string>;
         sourceModified: string;
@@ -1406,6 +1420,13 @@ export type GetRegistryFamilyResponses = {
         provider: string;
         status: 'active' | 'deprecated';
         replacedBy?: string;
+        deprecation?: {
+            retired: boolean;
+            replacements: Array<{
+                id: string;
+                family: string;
+            }>;
+        };
         classifications: Array<'serif' | 'sans-serif' | 'slab-serif' | 'display' | 'handwriting' | 'monospace' | 'symbols'>;
         tags: Array<string>;
         sourceModified: string;
@@ -1724,6 +1745,13 @@ export type GetPreparedArtifactResponses = {
             provider: string;
             status: 'active' | 'deprecated';
             replacedBy?: string;
+            deprecation?: {
+                retired: boolean;
+                replacements: Array<{
+                    id: string;
+                    family: string;
+                }>;
+            };
             classifications: Array<'serif' | 'sans-serif' | 'slab-serif' | 'display' | 'handwriting' | 'monospace' | 'symbols'>;
             tags: Array<string>;
             sourceModified: string;
