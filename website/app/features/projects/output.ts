@@ -1,8 +1,8 @@
-import { getJsDelivrPackageUrl } from '@/utils/cdn';
+import { packageStylesheet } from '@/utils/cdn';
 import type { ResolvedFontSetFamily } from './model';
 
 const getCdnStylesheetUrl = (item: ResolvedFontSetFamily) =>
-	getJsDelivrPackageUrl(item.packageName, item.packageVersion, 'index.css');
+	packageStylesheet(item.packageName, item.packageVersion);
 
 const getFontSetUsageCSS = (items: ResolvedFontSetFamily[]) =>
 	items

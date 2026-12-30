@@ -1,8 +1,8 @@
-import { generateCSS, type UrlResolver } from '@fontsource-utils/core/css';
+import { type FontStyle, generateCSS } from '@fontsource-utils/core/css';
 
+import { fontPackageName, jsDelivrResolver } from '@/utils/cdn';
 import type { FontDisplay } from '@/utils/font-display';
 import type { FontManifest, FontPageMetadata } from '@/utils/font-package';
-import { jsDelivrResolver } from '../../utils/cdn';
 
 const fallbackFamilies: Record<FontPageMetadata['category'], string> = {
 	'sans-serif': 'sans-serif',
@@ -18,46 +18,51 @@ interface FamilyUseCSSOptions {
 	manifest: FontManifest;
 	id: string;
 	version: string;
-	styles: FontPageMetadata['styles'];
+	styles: FontStyle[];
 	weights: number[];
 	axis?: string;
 	display: FontDisplay;
 	delivery: 'package' | 'cdn';
 }
 
-const packageResolver =
-	(packageName: string): UrlResolver =>
-	({ source }) =>
-		`${packageName}/files/${source.filename}`;
-
-export function staticWeights(
-	faces: FontManifest['faces'],
-	styles: FontPageMetadata['styles'],
-) {
-	const weights = new Set(
-		faces.flatMap(({ weight }) => (typeof weight === 'number' ? [weight] : [])),
-	);
-	return [...weights].filter((weight) =>
-		styles.every((style) =>
-			faces.some((face) => face.weight === weight && face.style === style),
-		),
-	);
+export function indexStaticWeights(faces: FontManifest['faces']) {
+	// Hundreds of Unicode slices can describe the same weight/style pair.
+	const available = new Map<number, Set<FontStyle>>();
+	for (const { weight, style } of faces) {
+		if (typeof weight !== 'number') {
+			continue;
+		}
+		const present = available.get(weight);
+		if (present) {
+			present.add(style);
+		} else {
+			available.set(weight, new Set([style]));
+		}
+	}
+	return (styles: FontStyle[]) =>
+		[...available].flatMap(([weight, present]) =>
+			styles.every((style) => present.has(style)) ? [weight] : [],
+		);
 }
 
 // A weight recommended for multiple styles has to work in every selected face.
 export function sharedVariableWeights(
 	faces: FontManifest['faces'],
 	axis: string,
-	styles: FontPageMetadata['styles'],
+	styles: FontStyle[],
 ) {
-	let min = Number.NEGATIVE_INFINITY;
-	let max = Number.POSITIVE_INFINITY;
+	const ranges = new Set<number | string>();
 	for (const face of faces) {
 		if (face.axisKey === axis && styles.includes(face.style)) {
-			const [low, high = low] = String(face.weight).split(' ').map(Number);
-			min = Math.max(min, low);
-			max = Math.min(max, high);
+			ranges.add(face.weight);
 		}
+	}
+	let min = Number.NEGATIVE_INFINITY;
+	let max = Number.POSITIVE_INFINITY;
+	for (const weight of ranges) {
+		const [low, high = low] = String(weight).split(' ').map(Number);
+		min = Math.max(min, low);
+		max = Math.min(max, high);
 	}
 	return Number.isFinite(min) && min <= max ? { min, max } : undefined;
 }
@@ -72,15 +77,14 @@ const buildFamilyUseCSS = ({
 	display,
 	delivery,
 }: FamilyUseCSSOptions) => {
-	const resolver =
-		delivery === 'package'
-			? packageResolver(`@fontsource${axis ? '-variable' : ''}/${id}`)
-			: jsDelivrResolver(id, Boolean(axis), version);
+	const variable = Boolean(axis);
+	const packageName = fontPackageName(id, variable);
 	const key = axis?.toLowerCase();
 	const entrypoints = key
-		? Object.keys(manifest.entrypoints).filter((name) =>
-				[`${key}.css`, `${key}-italic.css`].includes(name.toLowerCase()),
-			)
+		? Object.keys(manifest.entrypoints).filter((name) => {
+				const file = name.toLowerCase();
+				return file === `${key}.css` || file === `${key}-italic.css`;
+			})
 		: styles.flatMap((style) =>
 				weights.map(
 					(weight) => `${weight}${style === 'normal' ? '' : '-italic'}.css`,
@@ -93,14 +97,20 @@ const buildFamilyUseCSS = ({
 	const faces = Array.from(indices, (index) => manifest.faces[index]).filter(
 		(face) => styles.includes(face.style),
 	);
-	return generateCSS(manifest.family, faces, { display, resolver });
+	return generateCSS(manifest.family, faces, {
+		display,
+		resolver:
+			delivery === 'package'
+				? ({ source }) => `${packageName}/files/${source.filename}`
+				: jsDelivrResolver(id, variable, version),
+	});
 };
 
 const buildFamilyUsageCSS = (
 	metadata: FontPageMetadata,
 	isVariable: boolean,
 	weight: number,
-	style: FontPageMetadata['styles'][number],
+	style: FontStyle,
 	declarations: string[] = [],
 ) => {
 	const family =

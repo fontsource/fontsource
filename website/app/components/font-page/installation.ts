@@ -4,8 +4,8 @@ import type { FontPackage } from '@/utils/font-package';
 import {
 	buildFamilyUsageCSS,
 	type FontDisplay,
+	indexStaticWeights,
 	sharedVariableWeights,
-	staticWeights,
 } from './family-use-css';
 
 export function resolveInstallation(
@@ -38,24 +38,30 @@ export function resolveInstallation(
 			: metadata.weights.includes(400)
 				? 400
 				: (metadata.weights[0] ?? 400);
-	const availableAxes = [
-		...new Set(faces.flatMap(({ axisKey }) => (axisKey ? [axisKey] : []))),
-	];
+	const axes = new Set(isVariable ? faces.map((face) => face.axisKey) : []);
+	const availableAxes = [...axes].filter((key) => key !== undefined);
 	const defaultAxis = axisKey ?? availableAxes[0];
 
 	const selectedAxis = customSetup && axisOverride ? axisOverride : defaultAxis;
 	const availableStyles = metadata.styles
-		.filter((style) =>
-			faces.some(
-				(face) => face.axisKey === selectedAxis && face.style === style,
-			),
+		.filter(
+			(style) =>
+				!isVariable ||
+				faces.some(
+					(face) => face.axisKey === selectedAxis && face.style === style,
+				),
 		)
 		.sort((a, b) => Number(b === 'normal') - Number(a === 'normal'));
+	const weightsFor =
+		!isVariable && (customSetup || typeof weight !== 'number')
+			? indexStaticWeights(faces)
+			: undefined;
 	const singleStyle =
+		customSetup &&
 		availableStyles.length > 1 &&
-		(isVariable
-			? !sharedVariableWeights(faces, selectedAxis, availableStyles)
-			: !staticWeights(faces, availableStyles).length);
+		(weightsFor
+			? !weightsFor(availableStyles).length
+			: !sharedVariableWeights(faces, selectedAxis, availableStyles));
 	const chosenStyles = availableStyles.filter((style) =>
 		selectedStyles.includes(style),
 	);
@@ -68,9 +74,7 @@ export function resolveInstallation(
 				? chosenStyles.slice(0, 1)
 				: chosenStyles
 			: [defaultStyle ?? recommendedStyle];
-	const availableWeights = isVariable
-		? metadata.weights
-		: staticWeights(faces, styles);
+	const availableWeights = weightsFor?.(styles) ?? metadata.weights;
 	const chosenWeights = availableWeights.filter((weight) =>
 		selectedWeights.includes(weight),
 	);
@@ -81,11 +85,11 @@ export function resolveInstallation(
 				? [recommendedWeight]
 				: availableWeights.slice(0, 1);
 
-	const primaryStyle = styles[0];
+	const [primaryStyle] = styles;
 	const primaryWeight = weights[0] ?? recommendedWeight;
 	const isDefaultSetup =
 		styles.length === 1 &&
-		styles[0] === recommendedStyle &&
+		primaryStyle === recommendedStyle &&
 		fontDisplay === 'swap' &&
 		(isVariable
 			? selectedAxis === defaultAxis
