@@ -7,8 +7,11 @@ import {
 	type PackageOutputManifest,
 	PackageOutputSchema,
 } from './package-output.ts';
+import { familyPackages } from './package-versions.ts';
 import { RegistryIdParamSchema } from './registry.ts';
 import { Sha256Schema } from './views.ts';
+
+export { FamilyPackagesSchema } from './package-versions.ts';
 
 // Apply only to resolved versions, never to ranges or npm tags.
 export const hasPackageManifest = (version: string) =>
@@ -37,32 +40,29 @@ export function packageAxes(
 }
 
 // Publication advances independently of source registry snapshots.
+export const PackageKindSchema = z.enum(['static', 'variable']);
 export const PackageVersionSchema = z
 	.string()
 	.refine(validateStrict, 'Expected an exact package version');
-export const PackageKindSchema = z.enum(['static', 'variable']);
-const PromotedVersionSchema = PackageVersionSchema.regex(/^\d+\.\d+\.\d+$/);
+
+const PromotedPackagesSchema = familyPackages(
+	PackageVersionSchema.regex(/^\d+\.\d+\.\d+$/),
+)
+	.strict()
+	.refine(
+		(entry) => entry.static || entry.variable,
+		'Expected a published package',
+	);
+
 export const PublishedPackagesSchema = z
-	.record(
-		RegistryIdParamSchema.shape.id,
-		z
-			.strictObject({
-				static: PromotedVersionSchema.optional(),
-				variable: PromotedVersionSchema.optional(),
-			})
-			.refine(
-				(entry) => entry.static || entry.variable,
-				'Expected a published package',
-			),
-	)
+	.record(RegistryIdParamSchema.shape.id, PromotedPackagesSchema)
 	.refine(
 		(packages) => Object.keys(packages).length > 0,
 		'Expected a nonempty publication index',
 	);
 export type PublishedPackages = z.infer<typeof PublishedPackagesSchema>;
 
-// Public readers still accept archived v5 indexes. Current release and search
-// inputs must have a sealed manifest for every variable package.
+// The release ledger can retain an archived static sibling, but not a variable one.
 export const PublicationIndexSchema = PublishedPackagesSchema.refine(
 	(index) =>
 		Object.values(index).every(
@@ -70,6 +70,16 @@ export const PublicationIndexSchema = PublishedPackagesSchema.refine(
 		),
 	'Variable packages require a v6 or newer manifest',
 );
+
+// Current catalog and Worker selections never include unmanifested packages.
+export const CatalogPackagesSchema = PublicationIndexSchema.refine(
+	(index) =>
+		Object.values(index).every(
+			({ static: version }) => !version || hasPackageManifest(version),
+		),
+	'Static packages require a v6 or newer manifest',
+);
+
 // An npm descriptor pins the complete view, including the ordered manifest digest.
 export const PackageViewSchema = z.strictObject({
 	artifact: Sha256Schema,
