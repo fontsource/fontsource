@@ -1,4 +1,4 @@
-import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
+import type { ListLanguagesResponse } from '@fontsource-utils/api';
 import { observer, useValue } from '@legendapp/state/react';
 import { Box, Group, VisuallyHidden } from '@mantine/core';
 import {
@@ -37,14 +37,14 @@ interface AlgoliaMetadata extends BaseHit, FontMatch {
 
 interface HitComponentProps {
 	preview: ReturnType<typeof catalogPreview>;
-	languages: ListRegistryLanguagesResponse;
+	languages: ListLanguagesResponse;
 	state$: SearchState;
 	hit: AlgoliaMetadata;
 	eagerStylesheet?: boolean;
 }
 
 interface InfiniteHitsProps {
-	languages: ListRegistryLanguagesResponse;
+	languages: ListLanguagesResponse;
 	state$: SearchState;
 }
 

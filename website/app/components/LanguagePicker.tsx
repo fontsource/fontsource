@@ -1,11 +1,11 @@
-import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
+import type { ListLanguagesResponse } from '@fontsource-utils/api';
 import { useMemo, useState } from 'react';
 
 import { normalizeSearchValue } from '@/utils/search';
 import { DropdownList } from './Dropdown';
 
 interface LanguagePickerProps {
-	languages: ListRegistryLanguagesResponse;
+	languages: ListLanguagesResponse;
 	selected: string[];
 	refine: (value: string) => void;
 	subsets?: { label: string; value: string; isRefined: boolean }[];

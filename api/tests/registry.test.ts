@@ -37,12 +37,12 @@ const FAMILY_SUMMARY = {
 const VIEWS = [
 	{
 		path: 'families.json',
-		route: '/v1/registry/families',
+		route: '/v1/families',
 		body: RegistryFamiliesSchema.parse([FAMILY_SUMMARY]),
 	},
 	{
 		path: 'families/abel.json',
-		route: '/v1/registry/families/abel',
+		route: '/v1/families/abel',
 		body: RegistryFamilyDetailSchema.parse({
 			...FAMILY_SUMMARY,
 			provenance: {
@@ -69,6 +69,8 @@ const VIEWS = [
 				inputModes: ['codepoint', 'name-ligature'],
 			},
 			distribution: {
+				axisDefaults: { wght: 400 },
+				omitExtra: ['static'],
 				static: [{ weight: 400, style: 'normal', source: SOURCE_SHA256 }],
 				characters: {
 					type: 'subsets',
@@ -99,14 +101,14 @@ const VIEWS = [
 	},
 	{
 		path: 'families/abel/symbols.json',
-		route: '/v1/registry/families/abel/symbols',
+		route: '/v1/families/abel/symbols',
 		body: RegistryFamilySymbolsSchema.parse([
 			{ name: 'home', codepoint: 0xe88a, categories: ['action', 'symbols'] },
 		]),
 	},
 	{
 		path: 'languages.json',
-		route: '/v1/registry/languages',
+		route: '/v1/languages',
 		body: RegistryLanguagesSchema.parse([
 			{
 				id: 'en_Latn',
@@ -124,7 +126,7 @@ const VIEWS = [
 	},
 	{
 		path: 'taxonomy.json',
-		route: '/v1/registry/taxonomy',
+		route: '/v1/taxonomy',
 		body: RegistryTaxonomySchema.parse({
 			classifications: {
 				display: { label: 'Display' },
@@ -141,12 +143,12 @@ const VIEWS = [
 	},
 	{
 		path: 'subsets.json',
-		route: '/v1/registry/subsets',
+		route: '/v1/subsets',
 		body: RegistrySubsetsSchema.parse(['latin']),
 	},
 	{
 		path: 'subsets/latin.json',
-		route: '/v1/registry/subsets/latin',
+		route: '/v1/subsets/latin',
 		body: RegistrySubsetSchema.parse({
 			id: 'latin',
 			unicodeRange: 'U+0000-00FF',
@@ -154,7 +156,7 @@ const VIEWS = [
 	},
 	{
 		path: 'axes.json',
-		route: '/v1/registry/axes',
+		route: '/v1/axes',
 		body: RegistryAxesSchema.parse({
 			wght: {
 				name: 'Weight',
@@ -168,7 +170,7 @@ const VIEWS = [
 	},
 	{
 		path: `sources/${SOURCE_SHA256}/capabilities.json`,
-		route: `/v1/registry/sources/${SOURCE_SHA256}/capabilities`,
+		route: `/v1/sources/${SOURCE_SHA256}/capabilities`,
 		body: RegistrySourceCapabilitiesSchema.parse({
 			glyphCount: 2,
 			codepointCount: 2,
@@ -218,21 +220,59 @@ describe('registry routes', () => {
 	});
 
 	it('serves the current registry views', async () => {
-		const responses = await Promise.all(
-			VIEWS.map(({ route }) => jsonSnapshot(route)),
-		);
-
-		expect(responses.map(({ body }) => body)).toEqual(
-			VIEWS.map(({ body }) => body),
-		);
-		for (const response of responses) {
+		const {
+			downloadUrl: _download,
+			previewUrl: _preview,
+			capabilitiesUrl: _capabilities,
+			glyphCount: _glyphs,
+			codepointCount: _codepoints,
+			...source
+		} = VIEWS[1].body.sources[0];
+		const { static: faces, characters } = VIEWS[1].body.distribution;
+		const expectedFamily = {
+			...VIEWS[1].body,
+			distribution: { static: faces, characters },
+			sources: [
+				{
+					...source,
+					previewUrl: `/v1/sources/${SOURCE_SHA256}/preview/1.woff2`,
+				},
+			],
+			symbols: { inputModes: VIEWS[1].body.symbols?.inputModes },
+		};
+		for (const { route, body } of VIEWS) {
+			const response = await jsonSnapshot(route);
+			expect(response.body).toEqual(
+				route === '/v1/families/abel' ? expectedFamily : body,
+			);
 			expect(response.status).toBe(200);
 			expect(response.headers.cacheControl).toBe('public, max-age=300');
 			expect(response.headers.etag).toBe('<etag>');
 		}
 	});
 
-	it('pins every metadata view after the current snapshot changes', async () => {
+	it('keeps previous website and documentation requests working during rollout', async () => {
+		for (const { route, body } of VIEWS.filter(({ path }) =>
+			['axes.json', 'languages.json', 'subsets.json', 'taxonomy.json'].includes(
+				path,
+			),
+		)) {
+			const response = await dispatch(route.replace('/v1/', '/v1/registry/'));
+			expect(await response.json()).toEqual(body);
+		}
+		const family = await dispatch('/v1/registry/families/abel/sources');
+		expect(await family.json()).toMatchObject({
+			sources: VIEWS[1].body.sources,
+			license: VIEWS[1].body.license,
+		});
+		const download = await dispatch(
+			`/v1/registry/sources/${SOURCE_SHA256}/download`,
+		);
+		expect(download.headers.get('Content-Disposition')).toContain('attachment');
+		expect(await download.bytes()).toEqual(SOURCE_BYTES);
+	});
+
+	it('pins build inputs after the current snapshot changes', async () => {
 		const initial = await dispatch('/v1/registry/families');
 		expect(initial.headers.get('X-Robots-Tag')).toBe('noindex');
 		expect(initial.headers.get('X-Registry-Revision')).toBe(REVISION);
@@ -253,26 +293,32 @@ describe('registry routes', () => {
 			'no-store',
 		);
 		expect(await pointer.json()).toEqual({ revision: nextRevision });
-		// The source list is projected from the family, not stored separately.
-		const { id, family, license, previewSource, sources, symbols } =
-			VIEWS[1].body;
-		const originals = {
-			route: '/v1/registry/families/abel/sources',
-			body: { id, family, license, previewSource, sources, symbols },
-		};
-		for (const { route, body } of [...VIEWS, originals]) {
-			const result = await dispatch(`${route}?revision=${REVISION}`);
+		for (const { route, body } of VIEWS.filter(({ path }) =>
+			['families.json', 'families/abel.json', 'subsets/latin.json'].includes(
+				path,
+			),
+		)) {
+			const result = await dispatch(
+				`/v1/registry${route.slice(3)}?revision=${REVISION}`,
+			);
 			expect(result.status).toBe(200);
 			expect(result.headers.get('X-Registry-Revision')).toBe(REVISION);
 			expect(await result.json()).toEqual(body);
 		}
+		const publicList = await dispatch(`/v1/families?revision=${REVISION}`);
+		expect(publicList.headers.has('X-Registry-Revision')).toBe(false);
+		expect(publicList.headers.get('Access-Control-Expose-Headers')).toBe(
+			'ETag',
+		);
+		expect(await publicList.json()).toEqual([]);
 		const current = await dispatch('/v1/registry/families');
 		expect(current.headers.get('X-Registry-Revision')).toBe(nextRevision);
 		expect(await current.json()).toEqual([]);
 	});
 
 	it('serves indexed views from the selected revision without falling back to stale paths', async () => {
-		const { path, route, body } = VIEWS[1];
+		const { path, body } = VIEWS[1];
+		const route = '/v1/registry/families/abel';
 		const digest = 'a'.repeat(64);
 		const key = viewIndexKey(REVISION, path);
 		for (const marker of [
@@ -305,6 +351,13 @@ describe('registry routes', () => {
 		);
 		const current = await dispatch(route);
 		expect(await current.json()).toEqual(updated);
+		const family = await dispatch('/v1/families/abel');
+		expect(await family.json()).toMatchObject({ family: 'Updated Abel' });
+		const subset = 'subsets/latin.json';
+		await putJson(viewIndexKey(nextRevision, subset), {
+			[subset]: '9'.repeat(64),
+		});
+		expect((await dispatch('/v1/subsets/latin')).status).toBe(502);
 
 		const absent = 'families/absent.json';
 		await putJson(viewIndexKey(nextRevision, absent), {});
@@ -317,6 +370,10 @@ describe('registry routes', () => {
 		await testEnv.REGISTRY.delete('current.json');
 		const pointer = await dispatch('/v1/registry/revision');
 		expect(pointer.status).toBe(502);
+		expect(await (await dispatch('/v1/families/abel')).json()).toEqual({
+			status: 502,
+			error: 'Bad Gateway. Metadata unavailable.',
+		});
 		expect(pointer.headers.get('Cache-Control')).toBe('no-store');
 	});
 
@@ -361,39 +418,47 @@ describe('registry routes', () => {
 		expect(cached.status).toBe(304);
 	});
 
-	it.each(['languages', `families/abel/sources?revision=${REVISION}`])(
-		'revalidates %s with its ETag',
-		async (path) => {
-			const url = `/v1/registry/${path}`;
-			const first = await dispatch(url);
-			expect(first.status).toBe(200);
-			await first.text();
-			const etag = first.headers.get('ETag');
-			expect(etag).toBeTruthy();
-			// A pinned 304 must not report the new current revision.
-			if (path.includes('?revision=')) {
-				await putJson('current.json', {
-					schemaVersion: 1,
-					registryRevision: '3'.repeat(40),
-				});
-			}
-			const second = await dispatch(url, {
-				headers: { 'If-None-Match': etag ?? '' },
+	it.each([
+		'languages',
+		'families/abel',
+		`registry/families/abel?revision=${REVISION}`,
+	])('revalidates %s with its ETag', async (path) => {
+		const url = `/v1/${path}`;
+		const first = await dispatch(url);
+		expect(first.status).toBe(200);
+		await first.text();
+		const etag = first.headers.get('ETag');
+		expect(etag).toBeTruthy();
+		// A pinned 304 must not report the new current revision.
+		if (path.includes('?revision=')) {
+			await putJson('current.json', {
+				schemaVersion: 1,
+				registryRevision: '3'.repeat(40),
 			});
-			expect(second.status).toBe(304);
-			expect(second.headers.get('X-Registry-Revision')).toBe(REVISION);
-			expect(second.headers.get('ETag')).toBe(etag);
-		},
-	);
+		}
+		const second = await dispatch(url, {
+			headers: { 'If-None-Match': etag ?? '' },
+		});
+		expect(second.status).toBe(304);
+		expect(second.headers.get('X-Registry-Revision')).toBe(
+			path.startsWith('registry/') ? REVISION : null,
+		);
+		expect(second.headers.get('ETag')).toBe(etag);
+	});
 
 	it.each([
 		{ path: `/v1/registry/sources/${SOURCE_SHA256}`, contentType: 'font/ttf' },
 		{
-			path: `/v1/registry/sources/${SOURCE_SHA256}/download`,
+			path: `/v1/sources/${SOURCE_SHA256}/download`,
 			contentType: 'font/ttf',
 			disposition: `attachment; filename="${SOURCE_SHA256}.ttf"`,
 		},
 		{ path: PREVIEW_PATH, contentType: 'font/woff2' },
+		{ path: `/v1/sources/${SOURCE_SHA256}`, contentType: 'font/ttf' },
+		{
+			path: `/v1/sources/${SOURCE_SHA256}/preview/1.woff2`,
+			contentType: 'font/woff2',
+		},
 	])(
 		'streams immutable $path and supports conditional requests',
 		async ({ path, contentType, disposition = null }) => {
@@ -434,7 +499,7 @@ describe('registry routes', () => {
 			[2, secondVersion],
 		] as const) {
 			const result = await dispatch(
-				`/v1/registry/sources/${SOURCE_SHA256}/preview/${version}.woff2`,
+				`/v1/sources/${SOURCE_SHA256}/preview/${version}.woff2`,
 			);
 			expect(result.status).toBe(200);
 			expect(await result.bytes()).toEqual(bytes);
@@ -442,9 +507,7 @@ describe('registry routes', () => {
 	});
 
 	it('rejects malformed source digests before download', async () => {
-		const response = await jsonSnapshot(
-			'/v1/registry/sources/invalid/download',
-		);
+		const response = await jsonSnapshot('/v1/sources/invalid/download');
 		expect(response.status).toBe(400);
 		expect(response.body).toMatchObject({
 			status: 400,
@@ -455,7 +518,7 @@ describe('registry routes', () => {
 	it('rejects invalid preview filenames', async () => {
 		for (const filename of ['0.woff2', '1.ttf', 'preview-1.woff2']) {
 			const response = await jsonSnapshot(
-				`/v1/registry/sources/${SOURCE_SHA256}/preview/${filename}`,
+				`/v1/sources/${SOURCE_SHA256}/preview/${filename}`,
 			);
 			expect(response.status).toBe(400);
 		}
@@ -473,11 +536,11 @@ describe('registry routes', () => {
 	it('returns not found for unknown registry records', async () => {
 		const responses = await Promise.all(
 			[
-				'/v1/registry/families/unknown',
-				'/v1/registry/families/unknown/symbols',
-				`/v1/registry/sources/${'8'.repeat(64)}`,
-				`/v1/registry/sources/${'8'.repeat(64)}/capabilities`,
-				`/v1/registry/sources/${'8'.repeat(64)}/preview/${REGISTRY_PREVIEW_VERSION}.woff2`,
+				'/v1/families/unknown',
+				'/v1/families/unknown/symbols',
+				`/v1/sources/${'8'.repeat(64)}`,
+				`/v1/sources/${'8'.repeat(64)}/capabilities`,
+				`/v1/sources/${'8'.repeat(64)}/preview/${REGISTRY_PREVIEW_VERSION}.woff2`,
 			].map((path) => jsonSnapshot(path)),
 		);
 

@@ -1,15 +1,16 @@
 import type {
-	GetRegistrySourceCapabilitiesResponse,
-	GetRegistryTaxonomyResponse,
+	GetSourceCapabilitiesResponse,
+	GetTaxonomyResponse,
 	GetVariableFontResponse,
-	ListRegistryAxesResponse,
-	ListRegistryLanguagesResponse,
+	ListAxesResponse,
+	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import { Tooltip, VisuallyHidden } from '@mantine/core';
 import { Link } from 'react-router';
 
 import { IconCopy, IconExternal } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
+import { sourceUrl } from '@/utils/cdn';
 import { fontWeightNames, formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
@@ -47,11 +48,11 @@ interface FamilyAboutProps {
 	previewStylesheet: string;
 	variable?: GetVariableFontResponse;
 	registry: RegistryFamily;
-	languages: ListRegistryLanguagesResponse;
+	languages: ListLanguagesResponse;
 	scriptLabels: Record<string, string>;
-	axisRegistry: ListRegistryAxesResponse;
-	taxonomy: GetRegistryTaxonomyResponse;
-	capabilities: GetRegistrySourceCapabilitiesResponse;
+	axisRegistry: ListAxesResponse;
+	taxonomy: GetTaxonomyResponse;
+	capabilities: GetSourceCapabilitiesResponse;
 	monthlyUsage: {
 		provider: string;
 		compact: string;
@@ -75,9 +76,6 @@ const formatDate = (value?: string) => {
 		timeZone: 'UTC',
 	}).format(date);
 };
-
-const getRegistryAssetUrl = (value: string) =>
-	new URL(value, 'https://api.fontsource.org').toString();
 
 const getSourceSnapshotUrl = (
 	repository: string,
@@ -117,7 +115,7 @@ const SourceFileItem = ({
 				<strong>
 					<a
 						className={classes.externalLink}
-						href={snapshotUrl ?? getRegistryAssetUrl(source.downloadUrl)}
+						href={snapshotUrl ?? sourceUrl(source.sha256)}
 						target="_blank"
 						rel="noreferrer"
 						aria-label={`View ${source.filename} source file`}
@@ -229,11 +227,11 @@ export const FamilyAbout = ({
 	const { fontStyle } = getRegistrySourcePreviewStyle(source);
 	const classifications = registry.classifications.map((id) => ({
 		id,
-		label: taxonomy.classifications[id]?.label ?? formatFontLabel(id),
+		label: taxonomy.classifications[id]?.label,
 	}));
 	const tags = registry.tags.map((id) => ({
 		id,
-		label: taxonomy.tags[id]?.label ?? formatFontLabel(id),
+		label: taxonomy.tags[id]?.label,
 	}));
 	const languageCount = registry.languages.length;
 	const languageLabel =
@@ -344,9 +342,13 @@ export const FamilyAbout = ({
 							{classifications.map((classification, index) => (
 								<span key={classification.id}>
 									{index > 0 && ', '}
-									<Link to={`/categories/${classification.id}`}>
-										{classification.label}
-									</Link>
+									{classification.label ? (
+										<Link to={`/categories/${classification.id}`}>
+											{classification.label}
+										</Link>
+									) : (
+										classification.id
+									)}
 								</span>
 							))}
 						</dd>
@@ -412,7 +414,11 @@ export const FamilyAbout = ({
 					<ul>
 						{tags.map((tag) => (
 							<li key={tag.id}>
-								<Link to={`/tags/${tag.id}`}>{tag.label}</Link>
+								{tag.label ? (
+									<Link to={`/tags/${tag.id}`}>{tag.label}</Link>
+								) : (
+									tag.id
+								)}
 							</li>
 						))}
 					</ul>

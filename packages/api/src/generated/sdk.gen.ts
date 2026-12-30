@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.ts';
 import { buildClientParams, type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape } from './client/index.ts';
-import type { DownloadFontErrors, DownloadFontResponses, DownloadRegistrySourceErrors, DownloadRegistrySourceResponses, GetBinaryAssetErrors, GetBinaryAssetResponses, GetCssFileErrors, GetCssFileResponses, GetFontErrors, GetFontOpenGraphImageErrors, GetFontOpenGraphImageResponses, GetFontResponses, GetFontStatsErrors, GetFontStatsResponses, GetFontVersionsErrors, GetFontVersionsResponses, GetPackageOutputErrors, GetPackageOutputResponses, GetPreparedArtifactErrors, GetPreparedArtifactFileErrors, GetPreparedArtifactFileResponses, GetPreparedArtifactFontErrors, GetPreparedArtifactFontResponses, GetPreparedArtifactResponses, GetRegistryFamilyErrors, GetRegistryFamilyResponses, GetRegistryFamilySymbolsErrors, GetRegistryFamilySymbolsResponses, GetRegistryRevisionErrors, GetRegistryRevisionResponses, GetRegistrySourceCapabilitiesErrors, GetRegistrySourceCapabilitiesResponses, GetRegistrySourceErrors, GetRegistrySourcePreviewErrors, GetRegistrySourcePreviewResponses, GetRegistrySourceResponses, GetRegistrySubsetErrors, GetRegistrySubsetResponses, GetRegistryTaxonomyErrors, GetRegistryTaxonomyResponses, GetStatsBadgeErrors, GetStatsBadgeResponses, GetVariableFontErrors, GetVariableFontResponses, ListAxisRegistryErrors, ListAxisRegistryResponses, ListFontsErrors, ListFontsResponses, ListFontValuesErrors, ListFontValuesResponses, ListPublishedPackagesResponses, ListRegistryAxesErrors, ListRegistryAxesResponses, ListRegistryFamiliesErrors, ListRegistryFamiliesResponses, ListRegistryFamilySourcesErrors, ListRegistryFamilySourcesResponses, ListRegistryLanguagesErrors, ListRegistryLanguagesResponses, ListRegistrySubsetsErrors, ListRegistrySubsetsResponses, ListStatsResponses, ListVariableFontsResponses, ResolveFontPackagesErrors, ResolveFontPackagesResponses } from './types.gen.ts';
+import type { DownloadFontErrors, DownloadFontResponses, DownloadSourceErrors, DownloadSourceResponses, GetBinaryAssetErrors, GetBinaryAssetResponses, GetCssFileErrors, GetCssFileResponses, GetFamilyErrors, GetFamilyResponses, GetFamilySymbolsErrors, GetFamilySymbolsResponses, GetFontErrors, GetFontOpenGraphImageErrors, GetFontOpenGraphImageResponses, GetFontResponses, GetFontStatsErrors, GetFontStatsResponses, GetFontVersionsErrors, GetFontVersionsResponses, GetPackageOutputErrors, GetPackageOutputResponses, GetPreparedArtifactErrors, GetPreparedArtifactFileErrors, GetPreparedArtifactFileResponses, GetPreparedArtifactFontErrors, GetPreparedArtifactFontResponses, GetPreparedArtifactResponses, GetRegistryFamilyErrors, GetRegistryFamilyResponses, GetRegistryRevisionErrors, GetRegistryRevisionResponses, GetRegistrySubsetErrors, GetRegistrySubsetResponses, GetSourceCapabilitiesErrors, GetSourceCapabilitiesResponses, GetSourceErrors, GetSourcePreviewErrors, GetSourcePreviewResponses, GetSourceResponses, GetStatsBadgeErrors, GetStatsBadgeResponses, GetSubsetErrors, GetSubsetResponses, GetTaxonomyErrors, GetTaxonomyResponses, GetVariableFontErrors, GetVariableFontResponses, ListAxesErrors, ListAxesResponses, ListAxisRegistryErrors, ListAxisRegistryResponses, ListFamiliesErrors, ListFamiliesResponses, ListFontsErrors, ListFontsResponses, ListFontValuesErrors, ListFontValuesResponses, ListLanguagesErrors, ListLanguagesResponses, ListPublishedPackagesResponses, ListRegistryFamiliesErrors, ListRegistryFamiliesResponses, ListStatsResponses, ListSubsetsErrors, ListSubsetsResponses, ListVariableFontsResponses, ResolveFontPackagesErrors, ResolveFontPackagesResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -298,6 +298,181 @@ export const getFontOpenGraphImage = <ThrowOnError extends boolean = true>(param
 };
 
 /**
+ * List Font Families
+ *
+ * Lists upstream families, including those without a published package. For published fonts, use /v1/fonts.
+ */
+export const listFamilies = <ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<ListFamiliesResponses, ListFamiliesErrors, ThrowOnError, 'data'> => (options?.client ?? client).get<ListFamiliesResponses, ListFamiliesErrors, ThrowOnError, 'data'>({
+    responseStyle: 'data',
+    url: '/v1/families',
+    ...options
+});
+
+/**
+ * Get a Font Family
+ *
+ * Returns licensing, provenance, distribution and original files. Use each source’s sha256 at `/v1/sources/{sha256}`. If symbols is present, request `/v1/families/{id}/symbols`.
+ */
+export const getFamily = <ThrowOnError extends boolean = true>(parameters: {
+    id: string;
+}, options?: Options<never, ThrowOnError>): RequestResult<GetFamilyResponses, GetFamilyErrors, ThrowOnError, 'data'> => {
+    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'id' }] }]);
+    return (options?.client ?? client).get<GetFamilyResponses, GetFamilyErrors, ThrowOnError, 'data'>({
+        responseStyle: 'data',
+        url: '/v1/families/{id}',
+        ...options,
+        ...params
+    });
+};
+
+/**
+ * Get Family Symbols
+ *
+ * Returns the symbols in a font family. If the family has no symbol catalog, the request returns `404`.
+ */
+export const getFamilySymbols = <ThrowOnError extends boolean = true>(parameters: {
+    id: string;
+}, options?: Options<never, ThrowOnError>): RequestResult<GetFamilySymbolsResponses, GetFamilySymbolsErrors, ThrowOnError, 'data'> => {
+    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'id' }] }]);
+    return (options?.client ?? client).get<GetFamilySymbolsResponses, GetFamilySymbolsErrors, ThrowOnError, 'data'>({
+        responseStyle: 'data',
+        url: '/v1/families/{id}/symbols',
+        ...options,
+        ...params
+    });
+};
+
+/**
+ * Get a Source Font
+ *
+ * Returns the original TTF or OTF file identified by its SHA-256 digest. For web use, look up the files in the published package manifest.
+ */
+export const getSource = <ThrowOnError extends boolean = true>(parameters: {
+    sha256: string;
+}, options?: Options<never, ThrowOnError>): RequestResult<GetSourceResponses, GetSourceErrors, ThrowOnError, 'data'> => {
+    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'sha256' }] }]);
+    return (options?.client ?? client).get<GetSourceResponses, GetSourceErrors, ThrowOnError, 'data'>({
+        responseStyle: 'data',
+        url: '/v1/sources/{sha256}',
+        ...options,
+        ...params
+    });
+};
+
+/**
+ * Download a Source Font
+ *
+ * Returns the original TTF or OTF as an attachment named after its SHA-256 digest. For the original filename and license, read the family record.
+ */
+export const downloadSource = <ThrowOnError extends boolean = true>(parameters: {
+    sha256: string;
+}, options?: Options<never, ThrowOnError>): RequestResult<DownloadSourceResponses, DownloadSourceErrors, ThrowOnError, 'data'> => {
+    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'sha256' }] }]);
+    return (options?.client ?? client).get<DownloadSourceResponses, DownloadSourceErrors, ThrowOnError, 'data'>({
+        responseStyle: 'data',
+        url: '/v1/sources/{sha256}/download',
+        ...options,
+        ...params
+    });
+};
+
+/**
+ * Get a Source Font Preview
+ *
+ * Returns a WOFF2 preview of the full source font. Follow the source’s `previewUrl` when present. Otherwise use the original source.
+ */
+export const getSourcePreview = <ThrowOnError extends boolean = true>(parameters: {
+    sha256: string;
+    file: string;
+}, options?: Options<never, ThrowOnError>): RequestResult<GetSourcePreviewResponses, GetSourcePreviewErrors, ThrowOnError, 'data'> => {
+    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'sha256' }, { in: 'path', key: 'file' }] }]);
+    return (options?.client ?? client).get<GetSourcePreviewResponses, GetSourcePreviewErrors, ThrowOnError, 'data'>({
+        responseStyle: 'data',
+        url: '/v1/sources/{sha256}/preview/{file}',
+        ...options,
+        ...params
+    });
+};
+
+/**
+ * Get Source Font Capabilities
+ *
+ * Returns the Unicode coverage, OpenType features and outline format of a single source file.
+ */
+export const getSourceCapabilities = <ThrowOnError extends boolean = true>(parameters: {
+    sha256: string;
+}, options?: Options<never, ThrowOnError>): RequestResult<GetSourceCapabilitiesResponses, GetSourceCapabilitiesErrors, ThrowOnError, 'data'> => {
+    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'sha256' }] }]);
+    return (options?.client ?? client).get<GetSourceCapabilitiesResponses, GetSourceCapabilitiesErrors, ThrowOnError, 'data'>({
+        responseStyle: 'data',
+        url: '/v1/sources/{sha256}/capabilities',
+        ...options,
+        ...params
+    });
+};
+
+/**
+ * Get a Unicode Subset
+ *
+ * Returns the Unicode range and slices for a subset.
+ */
+export const getSubset = <ThrowOnError extends boolean = true>(parameters: {
+    id: string;
+}, options?: Options<never, ThrowOnError>): RequestResult<GetSubsetResponses, GetSubsetErrors, ThrowOnError, 'data'> => {
+    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'id' }] }]);
+    return (options?.client ?? client).get<GetSubsetResponses, GetSubsetErrors, ThrowOnError, 'data'>({
+        responseStyle: 'data',
+        url: '/v1/subsets/{id}',
+        ...options,
+        ...params
+    });
+};
+
+/**
+ * Get Classifications and Tags
+ *
+ * Returns the classifications and tags used by the font families.
+ */
+export const getTaxonomy = <ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<GetTaxonomyResponses, GetTaxonomyErrors, ThrowOnError, 'data'> => (options?.client ?? client).get<GetTaxonomyResponses, GetTaxonomyErrors, ThrowOnError, 'data'>({
+    responseStyle: 'data',
+    url: '/v1/taxonomy',
+    ...options
+});
+
+/**
+ * List Languages
+ *
+ * Returns the languages supported by families. A language can span multiple Unicode subsets.
+ */
+export const listLanguages = <ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<ListLanguagesResponses, ListLanguagesErrors, ThrowOnError, 'data'> => (options?.client ?? client).get<ListLanguagesResponses, ListLanguagesErrors, ThrowOnError, 'data'>({
+    responseStyle: 'data',
+    url: '/v1/languages',
+    ...options
+});
+
+/**
+ * List Unicode Subsets
+ *
+ * Returns the Unicode subsets defined. For the subsets included in a font package, see its manifest.
+ */
+export const listSubsets = <ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<ListSubsetsResponses, ListSubsetsErrors, ThrowOnError, 'data'> => (options?.client ?? client).get<ListSubsetsResponses, ListSubsetsErrors, ThrowOnError, 'data'>({
+    responseStyle: 'data',
+    url: '/v1/subsets',
+    ...options
+});
+
+/**
+ * List Variable Axes
+ *
+ * Returns the axis definitions. To find the ranges supported by a particular family, request its variable font axes.
+ */
+export const listAxes = <ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<ListAxesResponses, ListAxesErrors, ThrowOnError, 'data'> => (options?.client ?? client).get<ListAxesResponses, ListAxesErrors, ThrowOnError, 'data'>({
+    responseStyle: 'data',
+    url: '/v1/axes',
+    ...options
+});
+
+/**
  * Get the Registry Revision
  *
  * Returns the current registry revision. Pass it as the `revision` query parameter on subsequent requests to read related data from the same snapshot.
@@ -307,23 +482,6 @@ export const getRegistryRevision = <ThrowOnError extends boolean = true>(options
     url: '/v1/registry/revision',
     ...options
 });
-
-/**
- * Get Classifications and Tags
- *
- * Returns the classifications and tags used by the font families in the selected registry revision.
- */
-export const getRegistryTaxonomy = <ThrowOnError extends boolean = true>(parameters?: {
-    revision?: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<GetRegistryTaxonomyResponses, GetRegistryTaxonomyErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'query', key: 'revision' }] }]);
-    return (options?.client ?? client).get<GetRegistryTaxonomyResponses, GetRegistryTaxonomyErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/taxonomy',
-        ...options,
-        ...params
-    });
-};
 
 /**
  * List Font Families
@@ -434,76 +592,6 @@ export const getPreparedArtifactFont = <ThrowOnError extends boolean = true>(par
 };
 
 /**
- * List Family Sources
- *
- * Returns the original font files and license for a family. Each source describes one static face or variable font, not a published package. Follow `downloadUrl` for the original bytes and `capabilitiesUrl` for Unicode coverage and OpenType features. Pass the same `revision` to read capabilities from this snapshot.
- */
-export const listRegistryFamilySources = <ThrowOnError extends boolean = true>(parameters: {
-    id: string;
-    revision?: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<ListRegistryFamilySourcesResponses, ListRegistryFamilySourcesErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'id' }, { in: 'query', key: 'revision' }] }]);
-    return (options?.client ?? client).get<ListRegistryFamilySourcesResponses, ListRegistryFamilySourcesErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/families/{id}/sources',
-        ...options,
-        ...params
-    });
-};
-
-/**
- * Get Family Symbols
- *
- * Returns the symbols in a font family. If the family has no symbol catalog, the request returns `404`.
- */
-export const getRegistryFamilySymbols = <ThrowOnError extends boolean = true>(parameters: {
-    id: string;
-    revision?: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<GetRegistryFamilySymbolsResponses, GetRegistryFamilySymbolsErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'id' }, { in: 'query', key: 'revision' }] }]);
-    return (options?.client ?? client).get<GetRegistryFamilySymbolsResponses, GetRegistryFamilySymbolsErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/families/{id}/symbols',
-        ...options,
-        ...params
-    });
-};
-
-/**
- * List Languages
- *
- * Returns the languages supported by families in the registry. A language can span multiple Unicode subsets.
- */
-export const listRegistryLanguages = <ThrowOnError extends boolean = true>(parameters?: {
-    revision?: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<ListRegistryLanguagesResponses, ListRegistryLanguagesErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'query', key: 'revision' }] }]);
-    return (options?.client ?? client).get<ListRegistryLanguagesResponses, ListRegistryLanguagesErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/languages',
-        ...options,
-        ...params
-    });
-};
-
-/**
- * List Unicode Subsets
- *
- * Returns the Unicode subsets defined in the registry. For the subsets included in a font package, see its manifest.
- */
-export const listRegistrySubsets = <ThrowOnError extends boolean = true>(parameters?: {
-    revision?: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<ListRegistrySubsetsResponses, ListRegistrySubsetsErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'query', key: 'revision' }] }]);
-    return (options?.client ?? client).get<ListRegistrySubsetsResponses, ListRegistrySubsetsErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/subsets',
-        ...options,
-        ...params
-    });
-};
-
-/**
  * Get a Unicode Subset
  *
  * Returns the Unicode range and slices for a subset in the selected registry revision.
@@ -516,93 +604,6 @@ export const getRegistrySubset = <ThrowOnError extends boolean = true>(parameter
     return (options?.client ?? client).get<GetRegistrySubsetResponses, GetRegistrySubsetErrors, ThrowOnError, 'data'>({
         responseStyle: 'data',
         url: '/v1/registry/subsets/{id}',
-        ...options,
-        ...params
-    });
-};
-
-/**
- * List Variable Axes
- *
- * Returns the axis definitions for a registry revision. To find the ranges supported by a particular family, request its variable font axes.
- */
-export const listRegistryAxes = <ThrowOnError extends boolean = true>(parameters?: {
-    revision?: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<ListRegistryAxesResponses, ListRegistryAxesErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'query', key: 'revision' }] }]);
-    return (options?.client ?? client).get<ListRegistryAxesResponses, ListRegistryAxesErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/axes',
-        ...options,
-        ...params
-    });
-};
-
-/**
- * Get a Source Font
- *
- * Returns the original TTF or OTF file identified by its SHA-256 digest. For web use, look up the files in the published package manifest.
- */
-export const getRegistrySource = <ThrowOnError extends boolean = true>(parameters: {
-    sha256: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<GetRegistrySourceResponses, GetRegistrySourceErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'sha256' }] }]);
-    return (options?.client ?? client).get<GetRegistrySourceResponses, GetRegistrySourceErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/sources/{sha256}',
-        ...options,
-        ...params
-    });
-};
-
-/**
- * Download a Source Font
- *
- * Returns the original TTF or OTF as an attachment named after its SHA-256 digest. For the original filename and license, list the family’s sources.
- */
-export const downloadRegistrySource = <ThrowOnError extends boolean = true>(parameters: {
-    sha256: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<DownloadRegistrySourceResponses, DownloadRegistrySourceErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'sha256' }] }]);
-    return (options?.client ?? client).get<DownloadRegistrySourceResponses, DownloadRegistrySourceErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/sources/{sha256}/download',
-        ...options,
-        ...params
-    });
-};
-
-/**
- * Get a Source Font Preview
- *
- * Returns a WOFF2 preview of the full source font. Use the versioned filename in the source’s `previewUrl`.
- */
-export const getRegistrySourcePreview = <ThrowOnError extends boolean = true>(parameters: {
-    sha256: string;
-    file: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<GetRegistrySourcePreviewResponses, GetRegistrySourcePreviewErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'sha256' }, { in: 'path', key: 'file' }] }]);
-    return (options?.client ?? client).get<GetRegistrySourcePreviewResponses, GetRegistrySourcePreviewErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/sources/{sha256}/preview/{file}',
-        ...options,
-        ...params
-    });
-};
-
-/**
- * Get Source Font Capabilities
- *
- * Returns the Unicode coverage, OpenType features and outline format of a single source file.
- */
-export const getRegistrySourceCapabilities = <ThrowOnError extends boolean = true>(parameters: {
-    sha256: string;
-    revision?: string;
-}, options?: Options<never, ThrowOnError>): RequestResult<GetRegistrySourceCapabilitiesResponses, GetRegistrySourceCapabilitiesErrors, ThrowOnError, 'data'> => {
-    const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'sha256' }, { in: 'query', key: 'revision' }] }]);
-    return (options?.client ?? client).get<GetRegistrySourceCapabilitiesResponses, GetRegistrySourceCapabilitiesErrors, ThrowOnError, 'data'>({
-        responseStyle: 'data',
-        url: '/v1/registry/sources/{sha256}/capabilities',
         ...options,
         ...params
     });

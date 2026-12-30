@@ -104,10 +104,6 @@ describe('getRegistrySourcePreviewCSS', () => {
 		path: 'files/example.ttf',
 		format: 'ttf',
 		size: 1,
-		glyphCount: 1,
-		codepointCount: 1,
-		downloadUrl: '/v1/registry/sources/static-400',
-		capabilitiesUrl: '/v1/registry/sources/static-400/capabilities',
 		fontVersion: null,
 		style: 'normal',
 		type: 'static',
@@ -121,7 +117,7 @@ describe('getRegistrySourcePreviewCSS', () => {
 			  font-style: normal;
 			  font-display: swap;
 			  font-weight: 400;
-			  src: url(https://api.fontsource.org/v1/registry/sources/static-400) format(truetype);
+			  src: url(https://api.fontsource.org/v1/sources/static-400) format(truetype);
 			}"
 		`);
 	});
@@ -220,8 +216,6 @@ describe('getRegistrySourcePreviewCSS', () => {
 			filename: 'example.otf',
 			path: 'files/example.otf',
 			format: 'otf',
-			downloadUrl: '/v1/registry/sources/variable-standard',
-			capabilitiesUrl: '/v1/registry/sources/variable-standard/capabilities',
 			style: 'italic',
 			type: 'variable',
 			weight: { min: 100, max: 900, default: 450 },
@@ -234,7 +228,7 @@ describe('getRegistrySourcePreviewCSS', () => {
 			  font-style: italic;
 			  font-display: swap;
 			  font-weight: 100 900;
-			  src: url(https://api.fontsource.org/v1/registry/sources/variable-standard) format(opentype);
+			  src: url(https://api.fontsource.org/v1/sources/variable-standard) format(opentype);
 			}"
 		`);
 	});
@@ -246,8 +240,6 @@ describe('getRegistrySourcePreviewCSS', () => {
 			filename: 'example.ttf',
 			path: 'files/example.ttf',
 			format: 'ttf',
-			downloadUrl: '/v1/registry/sources/variable-standard',
-			capabilitiesUrl: '/v1/registry/sources/variable-standard/capabilities',
 			style: 'normal',
 			declaredVariant: { weight: 400, style: 'normal' },
 			type: 'variable',
@@ -260,7 +252,7 @@ describe('getRegistrySourcePreviewCSS', () => {
 		);
 		const previewCSS = getRegistrySourcePreviewCSS({
 			...source,
-			previewUrl: `${source.downloadUrl}/preview/1.woff2`,
+			previewUrl: '/v1/sources/variable-standard/preview/1.woff2',
 		});
 		expect(previewCSS).toMatchInlineSnapshot(`
 			"@font-face {
@@ -268,7 +260,7 @@ describe('getRegistrySourcePreviewCSS', () => {
 			  font-style: normal;
 			  font-display: swap;
 			  font-weight: 100 900;
-			  src: url(https://api.fontsource.org/v1/registry/sources/variable-standard/preview/1.woff2) format(woff2), url(https://api.fontsource.org/v1/registry/sources/variable-standard) format(truetype);
+			  src: url(https://api.fontsource.org/v1/sources/variable-standard/preview/1.woff2) format(woff2), url(https://api.fontsource.org/v1/sources/variable-standard) format(truetype);
 			}"
 		`);
 	});
@@ -283,7 +275,7 @@ describe('getRegistrySourcePreviewCSS', () => {
 		expect(
 			getRegistrySourcePreviewCSS({
 				...staticSource,
-				downloadUrl: 'https://%',
+				previewUrl: 'https://%',
 			}),
 		).toBe('');
 	});
@@ -296,10 +288,6 @@ describe('selectRegistryPreviewSource', () => {
 		path: 'files/normal.ttf',
 		format: 'ttf',
 		size: 1,
-		glyphCount: 1,
-		codepointCount: 1,
-		downloadUrl: '/normal.ttf',
-		capabilitiesUrl: '/normal.json',
 		fontVersion: null,
 		style: 'normal',
 		type: 'static',
@@ -309,8 +297,6 @@ describe('selectRegistryPreviewSource', () => {
 		...staticNormal,
 		sha256: 'static-italic-700',
 		filename: 'italic.ttf',
-		downloadUrl: '/italic.ttf',
-		capabilitiesUrl: '/italic.json',
 		style: 'italic',
 		weight: 700,
 	} satisfies RegistrySource;
@@ -318,8 +304,6 @@ describe('selectRegistryPreviewSource', () => {
 		...staticItalic,
 		sha256: 'variable-italic',
 		filename: 'italic-variable.ttf',
-		downloadUrl: '/italic-variable.ttf',
-		capabilitiesUrl: '/italic-variable.json',
 		type: 'variable',
 		weight: { min: 100, max: 900, default: 400 },
 		axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }],

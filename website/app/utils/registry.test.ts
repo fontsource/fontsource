@@ -1,8 +1,7 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import type {
-	GetRegistryFamilyResponse,
-	GetRegistrySourceCapabilitiesResponse,
-	ListRegistryLanguagesResponse,
+	GetSourceCapabilitiesResponse,
+	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import { describe, expect, it } from 'vitest';
 
@@ -20,6 +19,7 @@ import {
 	getRegistrySourcePreviewStyle,
 	getUnicodeCharacter,
 	type RegistryFamily,
+	type RegistrySource,
 } from './registry';
 
 const source = (sha256: string, type: 'static' | 'variable', weight: number) =>
@@ -29,10 +29,6 @@ const source = (sha256: string, type: 'static' | 'variable', weight: number) =>
 		path: `files/${sha256}.ttf`,
 		format: 'ttf',
 		size: 1,
-		glyphCount: 1,
-		codepointCount: 1,
-		downloadUrl: `/sources/${sha256}`,
-		capabilitiesUrl: `/sources/${sha256}/capabilities`,
 		fontVersion: null,
 		style: 'normal',
 		type,
@@ -40,7 +36,7 @@ const source = (sha256: string, type: 'static' | 'variable', weight: number) =>
 		...(type === 'variable'
 			? { axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }] }
 			: {}),
-	}) as GetRegistryFamilyResponse['sources'][number];
+	}) as RegistrySource;
 
 const family = {
 	id: 'example',
@@ -83,7 +79,7 @@ const capabilities = {
 	features: { gsub: ['liga'], gpos: ['kern'] },
 	outline: 'glyf',
 	colorTables: [],
-} satisfies GetRegistrySourceCapabilitiesResponse;
+} satisfies GetSourceCapabilitiesResponse;
 
 describe('registry character capabilities', () => {
 	it('groups exact mapped characters without invisible codepoints', () => {
@@ -170,10 +166,7 @@ describe('registry preview source', () => {
 			'variable-standard',
 			'variable',
 			400,
-		) as Extract<
-			GetRegistryFamilyResponse['sources'][number],
-			{ type: 'variable' }
-		>;
+		) as Extract<RegistrySource, { type: 'variable' }>;
 		expect(
 			getRegistrySourcePreviewStyle({
 				...variableSource,
@@ -204,7 +197,7 @@ describe('registry preview language', () => {
 				long: '読みやすい日本語の文章です。',
 			},
 		},
-	] satisfies ListRegistryLanguagesResponse;
+	] satisfies ListLanguagesResponse;
 	const japaneseFamily = {
 		...family,
 		languages: ['ain_Kana', 'ja_Jpan'],

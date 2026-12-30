@@ -1,6 +1,6 @@
 import type {
 	GetVariableFontResponse,
-	ListRegistryAxesResponse,
+	ListAxesResponse,
 } from '@fontsource-utils/api';
 
 import { getAxisLabel } from '@/utils/font-labels';
@@ -70,7 +70,7 @@ export const SearchableAxisList = ({
 }: {
 	familyId: string;
 	axes: [string, GetVariableFontResponse['axes'][string]][];
-	axisRegistry: ListRegistryAxesResponse;
+	axisRegistry: ListAxesResponse;
 }) => {
 	const axisItems = axes.map(([tag, range]) => {
 		const definition = axisRegistry[tag];

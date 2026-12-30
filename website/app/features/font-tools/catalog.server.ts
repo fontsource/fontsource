@@ -1,9 +1,9 @@
-import type { ListRegistryFamilySourcesResponse } from '@fontsource-utils/api';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import { data } from 'react-router';
 
 import { cacheHeaders } from '@/utils/cache';
 import { loadFamilySources } from '@/utils/family-sources.server';
+import type { RegistryFamily } from '@/utils/registry';
 import { type CatalogFont, MAX_PROJECT_BYTES } from './model';
 
 const CatalogIdSchema = IdSchema.max(96);
@@ -38,7 +38,7 @@ export async function loadCatalogFont(
 			400,
 		);
 	}
-	let registry: ListRegistryFamilySourcesResponse;
+	let registry: RegistryFamily;
 	try {
 		registry = await loadFamilySources(id, signal);
 	} catch (error) {
@@ -64,11 +64,11 @@ export async function loadCatalogFont(
 	if (source.size > MAX_PROJECT_BYTES) {
 		return problem('This font exceeds the 250 MB limit.', 413);
 	}
-	const { sha256, filename, downloadUrl, declaredVariant } = source;
+	const { sha256, filename, declaredVariant } = source;
 	return {
 		id: registry.id,
 		family: registry.family,
 		license: registry.license.text,
-		source: { sha256, filename, downloadUrl, declaredVariant },
+		source: { sha256, filename, declaredVariant },
 	} satisfies CatalogFont;
 }

@@ -3,15 +3,19 @@ import { expect, it } from 'vitest';
 import { serveApi } from '../../../test/api';
 import { loadCatalogFont } from './catalog.server';
 
-const base = '/v1/registry/families/abel';
+const base = '/v1/families/abel';
 
 const load = (query: string) =>
 	loadCatalogFont(new URL(`https://fontsource.test/tools/optimizer${query}`));
 
 const sha256 = 'a'.repeat(64);
-const source = { sha256, filename: 'Abel.ttf', downloadUrl: '/original.ttf' };
+const source = {
+	sha256,
+	filename: 'Abel.ttf',
+};
 const original = {
-	...source,
+	sha256,
+	filename: source.filename,
 	size: 32000,
 	path: 'ofl/abel/Abel.ttf',
 	extra: true,
@@ -45,7 +49,7 @@ it('opens local files without querying the registry and rejects invalid links', 
 });
 
 it('resolves the requested original only within the chosen family', async () => {
-	serveApi(`${base}/sources`, family);
+	serveApi(base, family);
 	expect(await load(`?font=abel&source=${sha256}`)).toEqual({
 		id: 'abel',
 		family: 'Abel',
@@ -69,7 +73,7 @@ it.each([
 ] as const)(
 	'%s returns %i without falling back to the full family',
 	async (_scenario, status, response) => {
-		serveApi(`${base}/sources`, response);
+		serveApi(base, response);
 		expect(await load('?font=abel')).toMatchObject({
 			init: { status, headers: { 'Cache-Control': 'no-store' } },
 		});

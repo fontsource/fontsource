@@ -1,15 +1,15 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import type {
-	GetRegistryFamilyResponse,
-	GetRegistrySourceCapabilitiesResponse,
-	ListRegistryLanguagesResponse,
+	GetFamilyResponse,
+	GetSourceCapabilitiesResponse,
+	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import { featureMetadata } from '@glypht/bundler-utils/feature-metadata.js';
 
 import { formatFontLabel } from './font-labels.ts';
 
-type RegistryFamily = GetRegistryFamilyResponse;
+type RegistryFamily = GetFamilyResponse;
 type RegistrySource = RegistryFamily['sources'][number];
 type RegistryFamilyKind = 'text' | 'symbols';
 
@@ -58,7 +58,7 @@ const getRegistryContent = (registry: RegistryFamily) => {
 
 const selectRegistryFamilyLanguages = (
 	registry: RegistryFamily,
-	languages: ListRegistryLanguagesResponse,
+	languages: ListLanguagesResponse,
 ) => {
 	const familyLanguageIds = new Set(registry.languages);
 	const familyLanguages = languages.filter((language) =>
@@ -80,7 +80,7 @@ const selectRegistryFamilyLanguages = (
 };
 
 export type CharacterCoverage =
-	| Pick<GetRegistrySourceCapabilitiesResponse, 'unicodeRange'>
+	| Pick<GetSourceCapabilitiesResponse, 'unicodeRange'>
 	| { coverage: UnicodeSet };
 
 export function getCharacterCoverage(source: CharacterCoverage): UnicodeSet {
@@ -126,7 +126,7 @@ const isRegistryTextSupported = (value: string, coverage: UnicodeSet) => {
 };
 
 const isLanguageSampleSupported = (
-	{ sampleText }: ListRegistryLanguagesResponse[number],
+	{ sampleText }: ListLanguagesResponse[number],
 	coverage: UnicodeSet,
 ) => {
 	const short = sampleText?.short.trim();
@@ -361,7 +361,7 @@ const excludedFeatureTags = new Set([
 	'rvrn',
 ]);
 
-type FeatureSource = Pick<GetRegistrySourceCapabilitiesResponse, 'features'>;
+type FeatureSource = Pick<GetSourceCapabilitiesResponse, 'features'>;
 
 export const getOpenTypeTags = ({ features }: FeatureSource) =>
 	[...new Set([...features.gsub, ...features.gpos])].sort();

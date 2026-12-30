@@ -1,25 +1,37 @@
-import { StoredSubsetSchema } from '@fontsource-utils/formats/views';
+import {
+	publicFamily,
+	RegistryFamilyDetailSchema,
+	StoredSubsetSchema,
+} from '@fontsource-utils/formats/views';
 import type { Context } from 'hono';
 
 import { CACHE_POLICIES } from '../../constants.ts';
 import type { AppEnv } from '../../env.ts';
-import {
-	RegistryFamilySourcesSchema,
-	RegistryQuerySchema,
-} from '../../schemas/registry.ts';
+import { RegistryQuerySchema } from '../../schemas/registry.ts';
 import { respondWithObject } from '../../utils/cache.ts';
-import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
+import {
+	badGateway,
+	badRequest,
+	GatewayError,
+	notFound,
+} from '../../utils/errors.ts';
 import { loadRegistryView } from './views.ts';
 
-export const getRegistryView = async (
-	c: Context<AppEnv>,
-	path: string,
-	notFoundMessage?: string,
-): Promise<Response> => {
+// Compatibility routes and the list handler do not validate path parameters.
+function registryQuery(c: Context<AppEnv>) {
 	const query = RegistryQuerySchema.safeParse(c.req.query());
 	if (!query.success) {
 		throw badRequest('Bad Request. Invalid registry revision.');
 	}
+	return query.data;
+}
+
+export async function getRegistryView(
+	c: Context<AppEnv>,
+	path: string,
+	notFoundMessage?: string,
+	selection: 'current' | { revision?: string } = registryQuery(c),
+) {
 	const subset = path.startsWith('subsets/');
 	let onlyIf = c.req.raw.headers;
 	if (subset) {
@@ -37,7 +49,8 @@ export const getRegistryView = async (
 		}
 	}
 	const { object, revision } = await loadRegistryView(c.env.REGISTRY, path, {
-		revision: query.data.revision,
+		revision: selection === 'current' ? undefined : selection.revision,
+		requireIndexedObject: selection === 'current',
 		onlyIf,
 		notFoundMessage,
 	});
@@ -46,7 +59,9 @@ export const getRegistryView = async (
 		'application/json; charset=utf-8',
 		CACHE_POLICIES.metadata,
 	);
-	response.headers.set('X-Registry-Revision', revision);
+	if (selection !== 'current') {
+		response.headers.set('X-Registry-Revision', revision);
+	}
 	if (subset) {
 		response.headers.set('ETag', `"css-${object.etag}"`);
 		if ('body' in object && object.customMetadata?.coverage !== 'css') {
@@ -61,31 +76,49 @@ export const getRegistryView = async (
 		}
 	}
 	return response;
-};
+}
 
-export const listRegistryFamilySources = async (
-	c: Context<AppEnv>,
-	id: string,
-	revision?: string,
-): Promise<Response> => {
-	// Project the existing family object so even pinned, pre-cutover snapshots work.
-	const view = await loadRegistryView(c.env.REGISTRY, `families/${id}.json`, {
-		revision,
-		notFoundMessage: 'Not Found. Registry family does not exist.',
-	});
-	const result = RegistryFamilySourcesSchema.safeParse(
-		'body' in view.object ? await view.object.json().catch(() => null) : null,
-	);
-	if (!result.success || result.data.id !== id) {
-		throw badGateway('Bad Gateway. Registry family sources are invalid.');
+function publicError(error: unknown): never {
+	if (error instanceof GatewayError) {
+		throw badGateway('Bad Gateway. Metadata unavailable.');
 	}
-	return c.json(result.data, 200, {
-		...CACHE_POLICIES.metadata,
-		'X-Registry-Revision': view.revision,
-	});
-};
+	throw error;
+}
 
-export const getRegistrySource = async (
+export function getPublicView(
+	c: Context<AppEnv>,
+	path: string,
+	notFoundMessage?: string,
+) {
+	return getRegistryView(c, path, notFoundMessage, 'current').catch(
+		publicError,
+	);
+}
+
+export async function getPublicFamily(c: Context<AppEnv>, id: string) {
+	const { object } = await loadRegistryView(
+		c.env.REGISTRY,
+		`families/${id}.json`,
+		{
+			notFoundMessage: 'Not Found. Family not found.',
+			requireIndexedObject: true,
+		},
+	).catch(publicError);
+	// Project the stored build record. Hono computes the ETag from the public bytes.
+	if ('body' in object) {
+		const family = await object
+			.json()
+			.then((value) => RegistryFamilyDetailSchema.parse(value))
+			.then(publicFamily)
+			.catch(() => null);
+		if (family?.id === id) {
+			return c.json(family, 200, CACHE_POLICIES.metadata);
+		}
+	}
+	throw badGateway('Bad Gateway. Metadata unavailable.');
+}
+
+export const getSource = async (
 	c: Context<AppEnv>,
 	sha256: string,
 	attachment = false,
@@ -94,12 +127,12 @@ export const getRegistrySource = async (
 		onlyIf: c.req.raw.headers,
 	});
 	if (!object) {
-		throw notFound('Not Found. Registry source does not exist.');
+		throw notFound('Not Found. Source does not exist.');
 	}
 
 	const contentType = object.httpMetadata?.contentType;
 	if (contentType !== 'font/ttf' && contentType !== 'font/otf') {
-		throw badGateway('Bad Gateway. Registry source metadata is invalid.');
+		throw badGateway('Bad Gateway. Source metadata is invalid.');
 	}
 
 	const format = contentType === 'font/ttf' ? 'ttf' : 'otf';
@@ -111,7 +144,7 @@ export const getRegistrySource = async (
 	);
 };
 
-export const getRegistrySourcePreview = async (
+export const getSourcePreview = async (
 	c: Context<AppEnv>,
 	sha256: string,
 	file: string,
@@ -121,12 +154,10 @@ export const getRegistrySourcePreview = async (
 		{ onlyIf: c.req.raw.headers },
 	);
 	if (!object) {
-		throw notFound('Not Found. Registry source preview does not exist.');
+		throw notFound('Not Found. Source preview does not exist.');
 	}
 	if (object.httpMetadata?.contentType !== 'font/woff2') {
-		throw badGateway(
-			'Bad Gateway. Registry source preview metadata is invalid.',
-		);
+		throw badGateway('Bad Gateway. Source preview metadata is invalid.');
 	}
 	return respondWithObject(object, 'font/woff2', CACHE_POLICIES.immutable);
 };

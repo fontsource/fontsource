@@ -65,17 +65,27 @@ Unpinned ZIPs,
 saved sets and CDN `@latest` use verified promotions. A v6 range must match the
 current promotion; `@5` and `@5.x` still use stable v5 inventory.
 
-### Registry sources
+### Families and original sources
 
-`GET /v1/registry/families/:id/sources` reads the existing family record, including
-pinned snapshots. No registry rewrite or catalog promotion is required.
-`GET /v1/registry/sources/:sha256/download` serves the original as an attachment.
-The immutable binary URL in `downloadUrl` must keep returning font bytes, not JSON:
-cached pages, old snapshots and published builds still reference it.
+Use `GET /v1/families/:id` for original sources and licensing. Read
+`/v1/sources/:sha256` for bytes or append `/download` for an attachment.
+Public metadata selects the current snapshot. The Worker derives the public
+family record from the existing build record, including on older snapshots.
 
-The website requires the source-list route for downloads and the optimizer.
-To restore an API version without this route, roll the website back to a
-compatible version first.
+For reproducible builds, read `GET /v1/registry/revision` once. Pass its
+`revision` as a query parameter to `/v1/registry/families`,
+`/v1/registry/families/:id` and `/v1/registry/subsets/:id`. Verify
+`X-Registry-Revision` on each response, including 304s. An unpinned first
+read can also establish the revision for subsequent reads. Only the uncached
+revision endpoint should be used to check whether a build is still current.
+
+Frozen builds still reference the original registry binary and preview
+URLs. Keep those serving bytes without redirects.
+
+Roll out the API first, then switch the website. Once the previous website
+release and its caches have drained, remove the unlisted registry aliases for
+axes, languages, the subset list, taxonomy, family sources and source attachments.
+Keep the URLs in frozen manifests.
 
 ### Prepared previews
 

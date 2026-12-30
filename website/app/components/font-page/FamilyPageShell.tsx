@@ -116,7 +116,7 @@ export const FamilyIdentity = ({
 			<div className={classes.titleFrame}>
 				{source && previewFamily ? (
 					<>
-						{source.previewUrl?.startsWith('/v1/registry/sources/') && (
+						{source.previewUrl?.startsWith('/v1/sources/') && (
 							<link
 								rel="preload"
 								as="font"

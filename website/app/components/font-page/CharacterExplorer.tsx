@@ -1,4 +1,4 @@
-import type { GetRegistryFamilySymbolsResponse } from '@fontsource-utils/api';
+import type { GetFamilySymbolsResponse } from '@fontsource-utils/api';
 import { VisuallyHidden } from '@mantine/core';
 import {
 	useDebouncedValue,
@@ -53,7 +53,7 @@ interface CharacterExplorerProps {
 	registry?: RegistryFamily;
 	localFace?: string;
 	onSubset?: (text: string) => void;
-	symbols?: GetRegistryFamilySymbolsResponse;
+	symbols?: GetFamilySymbolsResponse;
 	capabilities: CharacterCoverage;
 	capabilitySource?: RegistrySource;
 }

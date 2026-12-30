@@ -29,7 +29,7 @@ it('lists each public operation once, in sidebar order, with searchable endpoint
 		)
 		.map(({ operationId }) => operationId);
 	expect(links.sort()).toEqual(ids.sort());
-	expect(read('listRegistryFamilySources.mdx')).toContain(
-		'endpoint: {"method":"GET","path":"/v1/registry/families/{id}/sources","label":"Family Sources"}',
+	expect(read('getFamily.mdx')).toContain(
+		'endpoint: {"method":"GET","path":"/v1/families/{id}","label":"Font Family"}',
 	);
 });

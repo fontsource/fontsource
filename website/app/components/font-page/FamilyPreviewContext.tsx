@@ -1,4 +1,4 @@
-import type { GetRegistrySourceCapabilitiesResponse } from '@fontsource-utils/api';
+import { getSourceCapabilities } from '@fontsource-utils/api';
 import { batch } from '@legendapp/state';
 import {
 	observer,
@@ -58,20 +58,6 @@ const PreviewCapabilitiesLoader = observer(() => {
 		}
 		const controller = new AbortController();
 		let current = true;
-		let capabilitiesUrl: URL;
-
-		try {
-			capabilitiesUrl = new URL(
-				activeSource.capabilitiesUrl,
-				'https://api.fontsource.org',
-			);
-		} catch {
-			model.state$.capabilitiesBySource.set({
-				...model.state$.capabilitiesBySource.peek(),
-				[activeSource.sha256]: null,
-			});
-			return;
-		}
 		const timeoutId = window.setTimeout(
 			() => controller.abort(),
 			capabilitiesTimeoutMs,
@@ -79,14 +65,10 @@ const PreviewCapabilitiesLoader = observer(() => {
 
 		const loadCapabilities = async () => {
 			try {
-				const response = await fetch(capabilitiesUrl, {
-					signal: controller.signal,
-				});
-				if (!response.ok) {
-					throw new Error('Capabilities unavailable');
-				}
-				const sourceCapabilities: GetRegistrySourceCapabilitiesResponse =
-					await response.json();
+				const sourceCapabilities = await getSourceCapabilities(
+					{ sha256: activeSource.sha256 },
+					{ signal: controller.signal },
+				);
 				if (!current) {
 					return;
 				}

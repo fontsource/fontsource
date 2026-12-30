@@ -5,6 +5,7 @@ import { gzipSync, strFromU8, unzipSync } from 'fflate';
 import { packTar } from 'modern-tar';
 import { expect, it } from 'vitest';
 
+import { serveApi } from '../../test/api';
 import { createFamilyArchive } from './family-download';
 
 it('keeps desktop originals and self-hostable web packages in one ZIP', async () => {
@@ -18,13 +19,11 @@ it('keeps desktop originals and self-hostable web packages in one ZIP', async ()
 		size: bytes.length,
 		path: 'ofl/example/Regular.ttf',
 		filename: 'Regular.ttf',
-		downloadUrl: 'data:application/octet-stream;base64,AAEC/w==',
 		previewUrl: 'data:application/octet-stream;base64,AAAA',
-		capabilitiesUrl: '/unused',
 		fontVersion: null,
-		glyphCount: 1,
-		codepointCount: 1,
 	};
+	const path = `/v1/sources/${source.sha256}`;
+	serveApi(path, new Response(bytes));
 	const family = {
 		id: 'example',
 		sources: [source],
@@ -49,7 +48,7 @@ it('keeps desktop originals and self-hostable web packages in one ZIP', async ()
 	expect(archive['web/static/files/example.woff2']).toEqual(bytes);
 	expect(strFromU8(archive['web/static/index.css'])).toBe(css);
 	expect(strFromU8(archive['desktop/LICENSE.txt'])).toBe(family.license.text);
-	source.downloadUrl = source.previewUrl;
+	serveApi(path, new Response(Uint8Array.of(0, 0, 0)));
 	await expect(createFamilyArchive(family, {})).rejects.toMatchObject({
 		code: 'original-font',
 	});

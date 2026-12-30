@@ -1,5 +1,8 @@
 import type { UrlResolver } from '@fontsource-utils/core/css';
 
+export const sourceUrl = (sha256: string) =>
+	`https://api.fontsource.org/v1/sources/${sha256}`;
+
 export const websitePreviewHref = (id: string, variable = false) =>
 	`/resources/preview/${encodeURIComponent(id)}/${variable ? 'variable' : 'static'}`;
 
