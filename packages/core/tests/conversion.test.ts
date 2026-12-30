@@ -1,8 +1,11 @@
 import {
+	fontTable,
 	loadCffFontFixture,
+	loadFontFixture,
 	loadStaticFontFixture,
 	loadStaticWoff2Fixture,
 	loadVariableFontFixture,
+	svgDocumentRecords,
 } from '@fontsource-utils/font-fixtures';
 import { describe, expect, it } from 'vitest';
 
@@ -11,6 +14,18 @@ import { inspectFont } from '../src/inspection/index';
 
 const getHeader = (bytes: Uint8Array) =>
 	Buffer.from(bytes.subarray(0, 4)).toString('hex');
+
+function highlyCompressibleSvgFont() {
+	// Extend the last table with compressible whitespace inside its SVG document.
+	const font = Buffer.from(loadFontFixture('color-square.ttf'));
+	const padding = Buffer.alloc(56_000, 0x20);
+	const svg = fontTable(font, 'SVG ');
+	const [document] = svgDocumentRecords(font);
+	document.writeUInt32BE(document.readUInt32BE(8) + padding.length, 8);
+	font.writeUInt32BE(svg.length + padding.length, font.indexOf('SVG ') + 12);
+	const end = font.indexOf('</svg>');
+	return Buffer.concat([font.subarray(0, end), padding, font.subarray(end)]);
+}
 
 describe('convertFont smoke tests', () => {
 	it.each([
@@ -36,6 +51,25 @@ describe('convertFont smoke tests', () => {
 		},
 		30_000,
 	);
+
+	it('round-trips WOFF2 even when repetitive artwork compresses beyond the decoder limit', async () => {
+		const source = highlyCompressibleSvgFont();
+
+		await withFontContext(async (ctx) => {
+			const [compressed] = await convertFont(
+				ctx,
+				source,
+				['woff2'],
+				'square.ttf',
+			);
+			const decoded = await ctx.compressionContext.decompressToTTF(
+				compressed.data,
+			);
+			expect(fontTable(decoded, 'SVG ').equals(fontTable(source, 'SVG '))).toBe(
+				true,
+			);
+		});
+	});
 
 	it('converts a TTF fixture into multiple output formats', async () => {
 		const buffer = loadStaticFontFixture();
