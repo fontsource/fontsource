@@ -47,7 +47,11 @@ For community fonts, set `project.homepage` in the family’s `font-files` sourc
 
 A full sync gives Google Fonts priority over community submissions with the same family ID. When Google withdraws a family, Fontsource keeps the last accepted record, including the pinned source revision, distribution and license. A valid community submission can take over that record. Community-only syncs never displace Google families. Google Icons are managed separately.
 
-Provider changes do not by themselves deprecate a Google family. Existing deprecations are preserved on withdrawal; use `replacements.json` to recommend a successor. Preserved Google sources use the same immutable source archive as other families. For named subsets, sync records `characters.includeExtra` so the remaining glyphs stay available even after a community submission takes over. Explicit `omitExtra` exclusions still win.
+Provider changes do not by themselves deprecate a Google family. Existing deprecations are preserved on withdrawal; use [deprecations.json](./data/deprecations.json) to recommend successors. List active family IDs in preference order under `replacements`. The first also supplies the legacy `replacedBy` field.
+
+Set `"retired": true` to stop upstream refreshes and discovery while preserving the family page, live preview and published packages. Retirement requires an existing live artifact but not a successor. Run registry generation to apply declarations to family status, then validate. Deploy API readers that accept the optional `deprecation` field before promoting the first snapshot that includes it.
+
+Preserved Google sources use the same immutable source archive as other families. For named subsets, sync records `characters.includeExtra` so the remaining glyphs stay available even after a community submission takes over. Explicit `omitExtra` exclusions still win.
 
 Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](../packages/formats/src/family.ts) and [validator](../packages/registry/src/families/validator.ts).
 

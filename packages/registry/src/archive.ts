@@ -12,7 +12,7 @@ import {
 	type Pointers,
 } from './catalog/plan.ts';
 import { forEachConcurrent } from './concurrency.ts';
-import { registryData, repositoryRoot } from './data.ts';
+import { readDeprecations, registryData, repositoryRoot } from './data.ts';
 import {
 	putCurrentObject,
 	putObject,
@@ -127,7 +127,15 @@ export async function archiveRegistry({
 		throw new Error('The live registry changed; replan the catalog update');
 	}
 	// A legacy pointer has no catalog to reuse. Verify every family on first cutover.
-	const pointers = full ? undefined : await readBaseline(base, live);
+	let pointers = await readBaseline(base, live);
+	// Full reconciliation rebuilds every eligible family, but retirement pins
+	// must survive even a processor upgrade or a complete recheck.
+	if (full && pointers) {
+		const entries = await readDeprecations();
+		pointers = Object.fromEntries(
+			Object.entries(pointers).filter(([id]) => entries[id]?.retired),
+		);
+	}
 	if (promote) {
 		await promoteArchive(revision, promote, {
 			etag: live.etag,

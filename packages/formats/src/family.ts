@@ -85,7 +85,25 @@ export const upstreamsSchema = z.strictObject({
 	}),
 });
 
-export const replacementRegistrySchema = z.record(idSchema, idSchema);
+export const deprecationRegistrySchema = z.record(
+	idSchema,
+	z
+		.strictObject({
+			retired: z.literal(true).optional(),
+			replacements: z
+				.array(idSchema)
+				.min(1)
+				.refine(
+					(ids) => new Set(ids).size === ids.length,
+					'Duplicate replacement',
+				)
+				.optional(),
+		})
+		.refine(
+			(entry) => entry.retired || entry.replacements,
+			'Expected retirement or replacements',
+		),
+);
 export const familyTagsSchema = z.record(tagIdSchema, z.array(idSchema).min(1));
 export const familyOverridesSchema = z.record(
 	idSchema,
@@ -351,7 +369,7 @@ export type FamilyProvider = z.infer<typeof familyProviderSchema>;
 export type FamilySource = Family['sources'][number];
 export type FamilyDistribution = z.infer<typeof familyDistributionSchema>;
 export type LanguageCatalog = z.infer<typeof languageCatalogSchema>;
-export type ReplacementRegistry = z.infer<typeof replacementRegistrySchema>;
+export type DeprecationRegistry = z.infer<typeof deprecationRegistrySchema>;
 export type SourceFamily = z.infer<typeof sourceFamilySchema>;
 export type SubsetDefinition = z.infer<typeof subsetDefinitionSchema>;
 export type Taxonomy = z.infer<typeof taxonomySchema>;

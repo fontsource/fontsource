@@ -621,8 +621,8 @@ describe('registry ingestion', () => {
 			const root = await temporaryDirectory('registry');
 			await seedRegistryRequirements(root);
 			await generateRegistry({ ...upstreams, root });
-			await writeJson(join(root, 'replacements.json'), {
-				abel: 'recursive-sans',
+			await writeJson(join(root, 'deprecations.json'), {
+				abel: { replacements: ['recursive-sans'] },
 			});
 			return root;
 		}

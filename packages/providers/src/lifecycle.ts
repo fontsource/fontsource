@@ -38,7 +38,11 @@ export function planCommunityUpdates(
 
 // Absence is evidence of withdrawal only after a full Google snapshot.
 // A rejected takeover reserves its ID without displacing the existing family.
-export function planOwnership(previous: Ownership, sync: Sync) {
+export function planOwnership(
+	previous: Ownership,
+	sync: Sync,
+	retired: ReadonlySet<string> = new Set(),
+) {
 	if (
 		sync.type === 'full' &&
 		!sync.google.size &&
@@ -46,10 +50,16 @@ export function planOwnership(previous: Ownership, sync: Sync) {
 	) {
 		throw new Error('No Google font families found');
 	}
-	const google = sync.type === 'full' ? sync.google : previous.google;
+	// A retired family stays with its last provider, even on withdrawal or takeover.
+	const google =
+		sync.type === 'full'
+			? sync.google
+					.difference(retired)
+					.union(previous.google.intersection(retired))
+			: previous.google;
 	const promoted = previous.fontsource.intersection(google);
 	const withdrawn = previous.google.difference(google);
-	const reserved = reservedIds(google, sync.heldMigrations);
+	const reserved = reservedIds(google, sync.heldMigrations).union(retired);
 	return {
 		promoted,
 		withdrawn,

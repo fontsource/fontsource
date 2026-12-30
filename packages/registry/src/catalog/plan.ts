@@ -259,19 +259,18 @@ export type Manifest = z.infer<typeof archiveManifestSchema>;
 
 // Materialize the projection from pinned local inputs. Source reads remain
 // lazy until storage confirms the content-addressed object is missing.
-export const createArchivePlan = async (
-	root: string,
-	registryRevision: string,
-	{
-		previous,
-		pointers: baseline,
-	}: { previous?: Manifest; pointers?: Pointers } = {},
-) => {
+interface ArchiveBaseline {
+	previous?: Manifest;
+	pointers?: Pointers;
+}
+
+async function projectRegistry(root: string, archive?: ArchiveBaseline) {
+	const { previous, pointers: baseline } = archive ?? {};
 	const {
 		files,
 		families,
 		subsets,
-		replacements,
+		deprecations,
 		familyTags,
 		languages,
 		axes,
@@ -322,7 +321,9 @@ export const createArchivePlan = async (
 	const previousViews = new Map(
 		previous?.views.map((file) => [file.path, file.sha256]),
 	);
-	const { processor } = await processorIdentities();
+	const processor = archive
+		? (await processorIdentities()).processor
+		: undefined;
 	const pointers: Record<string, string> = {};
 	const sourceMap = new Map<string, SourceFile>();
 	const previewHashes = new Set<string>();
@@ -338,6 +339,7 @@ export const createArchivePlan = async (
 		characters,
 		sources: resolved,
 	} of families) {
+		const deprecation = deprecations.get(id);
 		const directory = `families/${provider}/${id}`;
 		if (icons) {
 			symbolViews.push(
@@ -411,7 +413,8 @@ export const createArchivePlan = async (
 			displayName: family.displayName,
 			provider,
 			status: family.status,
-			replacedBy: replacements[id],
+			replacedBy: deprecation?.replacements[0]?.id,
+			deprecation,
 			classifications: family.classifications,
 			tags: Array.from(
 				new Set([...family.tags, ...(curatedTags.get(id) ?? [])]),
@@ -475,6 +478,19 @@ export const createArchivePlan = async (
 		const view = createJsonFile(`families/${id}.json`, detail);
 		familyViews.push(view);
 
+		if (!processor) {
+			continue;
+		}
+		// Retirement changes the catalog, never the last live preview.
+		if (deprecation?.retired) {
+			const pinned = baseline?.[id];
+			if (!pinned) {
+				throw new Error(`No live artifact to retain for ${id}`);
+			}
+			pointers[id] = pinned;
+			continue;
+		}
+
 		// Select and verify builds using the builder's actual inputs, not a list of paths.
 		const required = [...requiredDefinitions(detail)];
 		const selected = Object.fromEntries(
@@ -524,6 +540,36 @@ export const createArchivePlan = async (
 		...subsetViews,
 	].toSorted((left, right) => compareStrings(left.path, right.path));
 
+	return {
+		views,
+		registry,
+		sources,
+		families,
+		subsets,
+		pointers,
+		previewHashes,
+	};
+}
+
+export async function localRegistryViews(root: string) {
+	return (await projectRegistry(root)).views;
+}
+
+export const createArchivePlan = async (
+	root: string,
+	registryRevision: string,
+	archive: ArchiveBaseline = {},
+) => {
+	const { previous, pointers: baseline } = archive;
+	const {
+		views,
+		registry,
+		sources,
+		families,
+		subsets,
+		pointers,
+		previewHashes,
+	} = await projectRegistry(root, archive);
 	// Only a completed snapshot can vouch for existing content-addressed objects.
 	// Full reconciliations omit the baseline and recheck everything in storage.
 	const knownRegistry = new Set(previous?.registry.map((file) => file.sha256));

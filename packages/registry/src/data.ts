@@ -3,6 +3,8 @@ import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
 import {
+	type DeprecationRegistry,
+	deprecationRegistrySchema,
 	type Family,
 	type FamilyProvider,
 	familyProviderSchema,
@@ -16,6 +18,16 @@ import { compareStrings, pathExists, readJson } from './shared.ts';
 
 export const repositoryRoot = resolve(import.meta.dirname, '../../..');
 export const registryData = join(repositoryRoot, 'registry', 'data');
+
+export function retiredIds(entries: DeprecationRegistry) {
+	return new Set(Object.keys(entries).filter((id) => entries[id].retired));
+}
+
+export async function readDeprecations(root = registryData) {
+	return deprecationRegistrySchema.parse(
+		await readJson(join(root, 'deprecations.json')),
+	);
+}
 
 export const listFiles = async (root: string): Promise<string[]> => {
 	const files: string[] = [];

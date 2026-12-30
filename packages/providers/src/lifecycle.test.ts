@@ -22,6 +22,22 @@ it('reserves held takeovers without promoting them', () => {
 	);
 });
 
+it('pins retired families to their previous provider and skips community sync', () => {
+	const plan = planOwnership(
+		previous,
+		{
+			type: 'full',
+			google: new Set(['retained', 'community']),
+			heldMigrations: [],
+		},
+		new Set(['withdrawn', 'community']),
+	);
+	expect(plan.withdrawn.size).toBe(0);
+	expect(plan.promoted.size).toBe(0);
+	expect(plan.community).not.toContain('community');
+	expect(plan.reserved).toContain('community');
+});
+
 it('never infers a Google withdrawal from community inputs', () => {
 	const plan = planOwnership(previous, {
 		type: 'community',

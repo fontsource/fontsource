@@ -5,10 +5,10 @@ import { join } from 'node:path';
 
 import {
 	archiveManifestSchema,
+	deprecationRegistrySchema,
 	familyOverridesSchema,
 	familySchema,
 	familyTagsSchema,
-	replacementRegistrySchema,
 	subsetDefinitionSchema,
 } from '@fontsource-utils/formats/family';
 import {
@@ -142,13 +142,13 @@ describe('registry source archive', () => {
 				Object.entries(overrides).filter(([id]) => ids.has(id)),
 			),
 		);
-		const replacements = replacementRegistrySchema.parse(
-			await readJson(join(REGISTRY_ROOT, 'replacements.json')),
+		const deprecations = deprecationRegistrySchema.parse(
+			await readJson(join(REGISTRY_ROOT, 'deprecations.json')),
 		);
 		await writeJson(
-			join(root, 'replacements.json'),
+			join(root, 'deprecations.json'),
 			Object.fromEntries(
-				Object.entries(replacements).filter(([id]) => ids.has(id)),
+				Object.entries(deprecations).filter(([id]) => ids.has(id)),
 			),
 		);
 
@@ -471,7 +471,49 @@ describe('registry source archive', () => {
 			id: 'ek-mukta',
 			status: 'deprecated',
 			replacedBy: 'mukta',
+			deprecation: {
+				retired: false,
+				replacements: [{ id: 'mukta', family: 'Mukta' }],
+			},
 		});
+	});
+
+	it('updates successor metadata without rebuilding a retired family', async () => {
+		await using temp = await mkdtempDisposable(join(tmpdir(), 'retirement-'));
+		await cp(root, temp.path, { recursive: true });
+		await writeJson(join(temp.path, 'deprecations.json'), {
+			'ek-mukta': { retired: true, replacements: ['mukta', 'abel'] },
+		});
+		await expect(createArchivePlan(temp.path, REVISION)).rejects.toThrow(
+			'No live artifact to retain for ek-mukta',
+		);
+		const pinned = 'b'.repeat(64);
+		const result = await publishArchive(temp.path, REVISION, {
+			pointers: { ...archive.pointers, 'ek-mukta': pinned },
+		});
+		expect(result.matrix.include).toEqual([]);
+		const objects = r2.putObject.mock.calls.map(([object]) => object);
+		const read = async (suffix: string) => {
+			const body = await objects
+				.find(({ key }) => key.endsWith(suffix))
+				?.read?.();
+			expect.assert(body);
+			return JSON.parse(Buffer.from(body).toString());
+		};
+		expect(await read('/artifacts.json')).toHaveProperty('ek-mukta', pinned);
+		expect(await read('/api/families.json')).toContainEqual(
+			expect.objectContaining({
+				id: 'ek-mukta',
+				replacedBy: 'mukta',
+				deprecation: {
+					retired: true,
+					replacements: [
+						{ id: 'mukta', family: 'Mukta' },
+						{ id: 'abel', family: 'Abel' },
+					],
+				},
+			}),
+		);
 	});
 
 	it('keeps the public family and language summaries compact', () => {
