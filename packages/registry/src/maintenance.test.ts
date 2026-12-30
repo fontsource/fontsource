@@ -48,10 +48,6 @@ function fixture() {
 				return new Response(null);
 			},
 		),
-		http.delete(`${artifacts}/*`, ({ request }) => {
-			objects.delete(new URL(request.url).pathname.slice(1));
-			return new Response(null, { status: 204 });
-		}),
 		http.get(`${artifacts}/`, ({ request }) => {
 			const url = new URL(request.url);
 			if (url.searchParams.get('prefix') === 'prepared/') {
@@ -157,7 +153,32 @@ it('prunes only reviewed duplicates after grace and verifies both copies before 
 	);
 	expect(objects.has(`${prefix}/index.css`)).toBe(true);
 	objects.set(receipt, original);
-	await prune('new-math', plan.digest);
+	const denied = `${prefix}/index.css`;
+	let allowAll = false;
+	server.use(
+		http.post(`${artifacts}/`, async ({ request }) => {
+			const xml = await request.text();
+			const results = Array.from(
+				xml.matchAll(/<Key>([^<]+)<\/Key>/g),
+				([, key]) => {
+					if (key === denied && !allowAll) {
+						return `<Error><Key>${key}</Key><Code>AccessDenied</Code></Error>`;
+					}
+					objects.delete(key);
+					return `<Deleted><Key>${key}</Key></Deleted>`;
+				},
+			);
+			return new Response(`<DeleteResult>${results.join('')}</DeleteResult>`);
+		}),
+	);
+	await expect(prune('new-math', plan.digest)).rejects.toThrow(
+		'Incomplete cleanup',
+	);
+	await expect(prune('new-math', plan.digest)).rejects.toThrow('approval');
+	const retry = await prune('new-math');
+	expect(retry.candidates).toMatchObject([{ sources: [denied] }]);
+	allowAll = true;
+	await prune('new-math', retry.digest);
 	expect([...objects.keys()].sort()).toEqual(
 		[key, blob, orphan, receipt].sort(),
 	);

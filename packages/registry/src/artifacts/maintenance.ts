@@ -1,5 +1,5 @@
 import {
-	DeleteObjectCommand,
+	DeleteObjectsCommand,
 	PutObjectCommand,
 	paginateListObjectsV2,
 } from '@aws-sdk/client-s3';
@@ -222,21 +222,32 @@ export async function prune(id: string, approval?: string) {
 				await verified(source, file);
 			}
 		});
-		// A large inventory can take minutes to verify. Refuse to start
-		// deletion if an operator has revoked or renewed the approval window.
-		const current = await headObject(receipt, ARTIFACTS);
-		if (
-			current?.Metadata?.sha256 !== plan.cutover ||
-			current.LastModified?.getTime() !== recorded
-		) {
-			throw new Error('Cutover changed during verification');
+		// R2 accepts up to 1,000 keys per DeleteObjects request. Check the
+		// receipt between batches as well as after the slow verification pass.
+		const keys = candidates.flatMap((file) => file.sources);
+		for (let start = 0; start < keys.length; start += 1000) {
+			const current = await headObject(receipt, ARTIFACTS);
+			if (
+				current?.Metadata?.sha256 !== plan.cutover ||
+				current.LastModified?.getTime() !== recorded
+			) {
+				throw new Error('Cutover changed during verification or cleanup');
+			}
+			const batch = keys.slice(start, start + 1000);
+			const { Deleted, Errors } = await client.send(
+				new DeleteObjectsCommand({
+					Bucket: ARTIFACTS,
+					Delete: { Objects: batch.map((Key) => ({ Key })) },
+				}),
+			);
+			// A successful HTTP response can include per-key errors.
+			const removed = new Set(Deleted?.map(({ Key }) => Key));
+			if (Errors?.length || !batch.every((key) => removed.has(key))) {
+				throw new Error(
+					`Incomplete cleanup for ${id}; re-plan before retrying`,
+				);
+			}
 		}
-		await forEachConcurrent(
-			candidates.flatMap((file) => file.sources),
-			async (Key) => {
-				await client.send(new DeleteObjectCommand({ Bucket: ARTIFACTS, Key }));
-			},
-		);
 	}
 	return { ...plan, digest };
 }

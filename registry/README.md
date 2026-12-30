@@ -167,10 +167,13 @@ writers are stopped. Repeat verification and recording after re-deploying.
 check pinned URLs, and get separate approval to delete. Only after grace,
 repeat with `--apply <prune-digest> --writers-paused`. Stop all writers first
 and keep them stopped until cleanup finishes. Never overlap cleanup, receipt
-renewal or rollback. R2 does not document conditional
-DELETE. Re-plan after interruptions. Cleanup rechecks both copies and never
-deletes manifests, shared blobs, cache keys or unrecognized uploads. Retire
-the maintenance task and receipt once cleanup is complete.
+renewal or rollback. R2 does not document conditional deletion.
+
+Cleanup verifies both copies for the whole family, then rechecks the receipt
+before each batch of up to 1,000 old files. A failed batch can still remove some
+files. After a failure or interruption, review a fresh plan before retrying.
+Cleanup never deletes manifests, shared blobs, cache keys or unrecognized
+uploads. Retire the maintenance task and receipt once cleanup is complete.
 
 ### Catalog promotion
 
