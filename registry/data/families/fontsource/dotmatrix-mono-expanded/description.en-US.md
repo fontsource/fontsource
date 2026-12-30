@@ -1,0 +1,1 @@
+DotMatrix Mono Expanded recreates the wider setting the Epson FX-80 produced by doubling the width of compressed print. Each character takes one cell, with distinct shapes for zero, capital O and the vertical bar.

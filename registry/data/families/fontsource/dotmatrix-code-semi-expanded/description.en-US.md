@@ -1,0 +1,1 @@
+DotMatrix Code SemiExpanded recalls the Pica setting of the Epson FX-80. Its letterforms have a little more room than in the standard Elite cut. Programming ligatures join arrows and operators across the fixed grid without shifting the surrounding code.

@@ -1,0 +1,1 @@
+DotMatrix Sans Expanded recreates the wider setting the Epson FX-80 produced by doubling the width of compressed print. The letters share the same nine-pin texture as DotMatrix Mono, but the space they occupy varies with their shape.

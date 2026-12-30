@@ -1,0 +1,1 @@
+DotMatrix Mono UltraExpanded takes the broadest setting in the series from the Epson FX-80’s expanded Pica mode. The dot patterns stretch across the line like a printed banner. Each character takes one cell, with distinct shapes for zero, capital O and the vertical bar.

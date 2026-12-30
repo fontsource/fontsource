@@ -1,0 +1,1 @@
+DotMatrix Sans SemiExpanded recalls the Pica setting of the Epson FX-80. Its letterforms have a little more room than in the standard Elite cut. The letters share the same nine-pin texture as DotMatrix Mono, but the space they occupy varies with their shape.

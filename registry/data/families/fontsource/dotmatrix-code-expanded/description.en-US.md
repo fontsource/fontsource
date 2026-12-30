@@ -1,0 +1,1 @@
+DotMatrix Code Expanded recreates the wider setting the Epson FX-80 produced by doubling the width of compressed print. Programming ligatures join arrows and operators across the fixed grid without shifting the surrounding code.

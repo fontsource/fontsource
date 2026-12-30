@@ -1,0 +1,1 @@
+DotMatrix Sans UltraExpanded takes the broadest setting in the series from the Epson FX-80’s expanded Pica mode. The dot patterns stretch across the line like a printed banner. The letters share the same nine-pin texture as DotMatrix Mono, but the space they occupy varies with their shape.

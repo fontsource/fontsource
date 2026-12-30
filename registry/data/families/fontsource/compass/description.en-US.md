@@ -1,0 +1,1 @@
+Compass pairs the round outlines of Outfit with Century Gothic’s character widths. It keeps a geometric voice in slide titles and diagrams where a change in line length can crowd the surrounding graphics.

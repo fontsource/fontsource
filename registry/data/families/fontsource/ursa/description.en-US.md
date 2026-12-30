@@ -1,0 +1,1 @@
+Ursa uses the outlines of Crimson Pro in place of Calisto MT. Its four book faces retain the source layout’s spacing while introducing Crimson Pro’s distinctive contrast between thick and thin strokes.

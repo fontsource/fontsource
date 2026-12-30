@@ -1,0 +1,1 @@
+DotMatrix Code Condensed takes its narrow spacing from the compressed mode of the Epson FX-80, designed to pack long listings onto a single sheet. Programming ligatures join arrows and operators across the fixed grid without shifting the surrounding code.

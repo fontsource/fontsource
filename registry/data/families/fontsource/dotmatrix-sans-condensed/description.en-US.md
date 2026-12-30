@@ -1,0 +1,1 @@
+DotMatrix Sans Condensed takes its narrow spacing from the compressed mode of the Epson FX-80, designed to pack long listings onto a single sheet. The letters share the same nine-pin texture as DotMatrix Mono, but the space they occupy varies with their shape.

@@ -1,0 +1,1 @@
+Sawtooth takes the tall lowercase forms of Inter and spaces them to match Bierstadt. The design is intended for documents where even a small change in the width of a word can move it to the next line.

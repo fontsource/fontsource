@@ -1,0 +1,1 @@
+Tidewater brings the simple, rounded forms of Mulish to layouts set in Seaford. Its character advances follow Seaford so a paragraph can keep a similar line length even though the letters look different.

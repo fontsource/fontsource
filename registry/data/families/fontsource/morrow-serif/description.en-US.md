@@ -1,0 +1,1 @@
+Morrow Serif uses Noto Serif’s shapes to fit documents set in Aptos Serif. The matching advances are intended to keep headings and paragraphs near their original breaks when a document moves to the web.

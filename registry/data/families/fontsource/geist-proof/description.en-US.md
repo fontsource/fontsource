@@ -1,0 +1,1 @@
+Geist Proof calls attention to double spaces, straight quotes and even buttons labeled “Click here”. The highlights live in the letters themselves, so the writer can spot problems while editing the original copy.

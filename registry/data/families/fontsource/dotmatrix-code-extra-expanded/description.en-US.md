@@ -1,0 +1,1 @@
+DotMatrix Code ExtraExpanded draws on the expanded Elite setting of the Epson FX-80, giving even short lines the scale of a banner. Programming ligatures join arrows and operators across the fixed grid without shifting the surrounding code.

@@ -1,0 +1,1 @@
+DotMatrix Mono ExtraExpanded draws on the expanded Elite setting of the Epson FX-80, giving even short lines the scale of a banner. Each character takes one cell, with distinct shapes for zero, capital O and the vertical bar.

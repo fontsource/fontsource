@@ -1,0 +1,1 @@
+DotMatrix Sans ExtraExpanded draws on the expanded Elite setting of the Epson FX-80, giving even short lines the scale of a banner. The letters share the same nine-pin texture as DotMatrix Mono, but the space they occupy varies with their shape.

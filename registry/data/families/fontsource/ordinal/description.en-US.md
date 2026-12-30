@@ -1,0 +1,1 @@
+Ordinal fits Noto Sans into the character widths of Microsoft Sans Serif. The single upright design is intended for compact interface labels, where an extra word wrap can change the height of a control.

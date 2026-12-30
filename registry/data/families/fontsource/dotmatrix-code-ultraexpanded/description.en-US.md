@@ -1,0 +1,1 @@
+DotMatrix Code UltraExpanded takes the broadest setting in the series from the Epson FX-80’s expanded Pica mode. The dot patterns stretch across the line like a printed banner. Programming ligatures join arrows and operators across the fixed grid without shifting the surrounding code.

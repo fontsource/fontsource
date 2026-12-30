@@ -1,0 +1,1 @@
+DotMatrix Mono Condensed takes its narrow spacing from the compressed mode of the Epson FX-80, designed to pack long listings onto a single sheet. Each character takes one cell, with distinct shapes for zero, capital O and the vertical bar.

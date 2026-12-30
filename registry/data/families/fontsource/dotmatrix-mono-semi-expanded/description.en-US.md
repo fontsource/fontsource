@@ -1,0 +1,1 @@
+DotMatrix Mono SemiExpanded recalls the Pica setting of the Epson FX-80. Its letterforms have a little more room than in the standard Elite cut. Each character takes one cell, with distinct shapes for zero, capital O and the vertical bar.
