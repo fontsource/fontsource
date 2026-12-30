@@ -79,13 +79,9 @@ For reproducible builds, read `GET /v1/registry/revision` once. Pass its
 read can also establish the revision for subsequent reads. Only the uncached
 revision endpoint should be used to check whether a build is still current.
 
-Frozen builds still reference the original registry binary and preview
-URLs. Keep those serving bytes without redirects.
-
-Roll out the API first, then switch the website. Once the previous website
-release and its caches have drained, remove the unlisted registry aliases for
-axes, languages, the subset list, taxonomy, family sources and source attachments.
-Keep the URLs in frozen manifests.
+Frozen builds and archived family records still reference the original registry
+source, preview, capabilities and symbol URLs. Keep those links working without
+redirects.
 
 ### Prepared previews
 

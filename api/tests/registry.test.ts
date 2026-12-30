@@ -251,27 +251,6 @@ describe('registry routes', () => {
 		}
 	});
 
-	it('keeps previous website and documentation requests working during rollout', async () => {
-		for (const { route, body } of VIEWS.filter(({ path }) =>
-			['axes.json', 'languages.json', 'subsets.json', 'taxonomy.json'].includes(
-				path,
-			),
-		)) {
-			const response = await dispatch(route.replace('/v1/', '/v1/registry/'));
-			expect(await response.json()).toEqual(body);
-		}
-		const family = await dispatch('/v1/registry/families/abel/sources');
-		expect(await family.json()).toMatchObject({
-			sources: VIEWS[1].body.sources,
-			license: VIEWS[1].body.license,
-		});
-		const download = await dispatch(
-			`/v1/registry/sources/${SOURCE_SHA256}/download`,
-		);
-		expect(download.headers.get('Content-Disposition')).toContain('attachment');
-		expect(await download.bytes()).toEqual(SOURCE_BYTES);
-	});
-
 	it('pins build inputs after the current snapshot changes', async () => {
 		const initial = await dispatch('/v1/registry/families');
 		expect(initial.headers.get('X-Robots-Tag')).toBe('noindex');

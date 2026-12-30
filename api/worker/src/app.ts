@@ -149,22 +149,6 @@ app.use('/v1/packages/*', apiEtag);
 app.use('/v1/registry/families/:id/artifacts/:kind', apiEtag);
 app.use('/v1/families/:id', apiEtag);
 
-// Remove these aliases after the previous website and its cached reference pages have drained.
-for (const name of ['axes', 'languages', 'subsets', 'taxonomy']) {
-	app.get(`/v1/registry/${name}`, (c) => getRegistryView(c, `${name}.json`));
-}
-app.get('/v1/registry/sources/:sha256{[0-9a-f]{64}}/download', (c) =>
-	getSource(c, c.req.param('sha256'), true),
-);
-// The existing download client accepts a full family record.
-app.get('/v1/registry/families/:id{[a-z0-9-]+}/sources', (c) =>
-	getRegistryView(
-		c,
-		`families/${c.req.param('id')}.json`,
-		'Not Found. Registry family does not exist.',
-	),
-);
-
 // Frozen manifests and older CLIs still follow these links. Keep them off the public reference.
 app.get('/v1/registry/sources/:sha256{[0-9a-f]{64}}', (c) =>
 	getSource(c, c.req.param('sha256')),
