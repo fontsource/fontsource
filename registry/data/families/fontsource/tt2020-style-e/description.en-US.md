@@ -1,0 +1,1 @@
+Fredrick R. Brennan roughened the letters of TT2020 Style E as bitmap images before turning them back into outlines. The variations extend to a separately drawn italic based on the IBM Selectric Light Italic element.

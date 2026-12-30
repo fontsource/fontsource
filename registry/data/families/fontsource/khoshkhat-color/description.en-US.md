@@ -1,0 +1,1 @@
+KhoshKhat Color separates the dots of Persian letters from the main strokes in its color palette. A designer can give the dots a contrasting color while the rest of each letter follows the text color.
