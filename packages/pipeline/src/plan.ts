@@ -31,8 +31,6 @@ const snapshotInputs = [
 	':(exclude,glob)packages/registry/src/fixtures/**',
 	':(exclude,glob)packages/*/vitest.config.ts',
 	':(exclude,glob)packages/*/tsconfig.tests.json',
-	':(exclude)packages/registry/src/artifacts/maintenance.ts',
-	':(exclude)packages/registry/scripts/maintain-artifacts.ts',
 ];
 
 export function snapshotChanged(repository: string, from: string, to: string) {

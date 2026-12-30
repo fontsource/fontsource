@@ -14,7 +14,7 @@ export function artifactFile(
 	file: PreparedArtifact['files'][number],
 ): ArtifactFile {
 	return {
-		key: blobKey(file.sha256),
+		key: `blobs/sha256/${file.sha256}`,
 		sha256: file.sha256,
 		size: file.size,
 	};
@@ -58,5 +58,3 @@ export function matchesFile(
 		object.size === file.size && object.customMetadata?.sha256 === file.sha256
 	);
 }
-
-export const blobKey = (sha256: string) => `blobs/sha256/${sha256}`;

@@ -24,8 +24,6 @@ on:
       - '!packages/registry/src/fixtures/**'
       - '!packages/*/vitest.config.ts'
       - '!packages/*/tsconfig.tests.json'
-      - '!packages/registry/src/artifacts/maintenance.ts'
-      - '!packages/registry/scripts/maintain-artifacts.ts'
       - '.node-version'
       - 'mise.toml'
       - 'pnpm-lock.yaml'
