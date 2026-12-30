@@ -23,6 +23,7 @@ import {
 import { getFontDisplayName } from '@/utils/font-summary';
 import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
+	familyReplacements,
 	getCharacterCoverage,
 	getRegistryContent,
 	getRegistryFamilyKind,
@@ -259,6 +260,7 @@ export const FamilyAbout = ({
 		registry.provenance.type === 'github'
 			? registry.provenance.revision
 			: undefined;
+	const replacements = familyReplacements(registry);
 	const provider = registry.provider;
 	const providerLabel = ['google', 'google-icons'].includes(provider)
 		? 'Google Fonts'
@@ -639,24 +641,21 @@ export const FamilyAbout = ({
 				)}
 			</section>
 
-			{registry.replacedBy && (
+			{replacements.length > 0 && (
 				<section className={classes.related} aria-labelledby="related-heading">
 					<div className={classes.sectionHeading}>
 						<div>
-							<h2 id="related-heading">Related families</h2>
-							<p>
-								The Fontsource Registry recommends a maintained successor for
-								this family.
-							</p>
+							<h2 id="related-heading">Recommended replacements</h2>
 						</div>
 					</div>
 					<ul>
-						<li>
-							<Link to={`/fonts/${registry.replacedBy}`}>
-								<strong>{formatFontLabel(registry.replacedBy)}</strong>
-								<span>Recommended replacement</span>
-							</Link>
-						</li>
+						{replacements.map(({ id, family }) => (
+							<li key={id}>
+								<Link to={`/fonts/${id}`}>
+									<strong>{family}</strong>
+								</Link>
+							</li>
+						))}
 					</ul>
 				</section>
 			)}

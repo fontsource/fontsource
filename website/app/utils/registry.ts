@@ -7,6 +7,8 @@ import type {
 } from '@fontsource-utils/api';
 import { featureMetadata } from '@glypht/bundler-utils/feature-metadata.js';
 
+import { formatFontLabel } from './font-labels.ts';
+
 type RegistryFamily = GetRegistryFamilyResponse;
 type RegistrySource = RegistryFamily['sources'][number];
 type RegistryFamilyKind = 'text' | 'symbols';
@@ -19,6 +21,20 @@ const isUnicodeScalarValue = (value: number) =>
 	!(value >= 0xd800 && value <= 0xdfff);
 const getUnicodeCharacter = (value: number) =>
 	isUnicodeScalarValue(value) ? String.fromCodePoint(value) : undefined;
+
+export function familyReplacements(registry: RegistryFamily) {
+	return (
+		registry.deprecation?.replacements ??
+		(registry.replacedBy
+			? [
+					{
+						id: registry.replacedBy,
+						family: formatFontLabel(registry.replacedBy),
+					},
+				]
+			: [])
+	);
+}
 
 const usesNameLigatures = (registry: RegistryFamily) =>
 	registry.symbols?.inputModes.includes('name-ligature') ?? false;

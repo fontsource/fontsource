@@ -1,5 +1,10 @@
 import { Box, Group, Title } from '@mantine/core';
-import { IconArrowUpRight, IconHeartHandshake } from '@tabler/icons-react';
+import {
+	IconArrowRight,
+	IconArrowUpRight,
+	IconHeartHandshake,
+	IconInfoCircle,
+} from '@tabler/icons-react';
 import { Link, NavLink, useLocation } from 'react-router';
 
 import { IconDownload } from '@/components/icons';
@@ -17,6 +22,7 @@ import {
 } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
 import {
+	familyReplacements,
 	getRegistryFamilyKind,
 	getRegistrySourcePreviewStyle,
 	type RegistryFamily,
@@ -133,6 +139,9 @@ export const FamilyIdentity = ({
 				) : (
 					title
 				)}
+				{registry.status === 'deprecated' && (
+					<span className={classes.deprecatedBadge}>Deprecated</span>
+				)}
 				{donation && (
 					<a
 						className={classes.donation}
@@ -243,6 +252,45 @@ export const FamilyTabs = ({
 	);
 };
 
+export function FamilyDeprecationNotice({
+	registry,
+}: {
+	registry: RegistryFamily;
+}) {
+	if (registry.status !== 'deprecated') {
+		return null;
+	}
+	const replacements = familyReplacements(registry);
+	const retired = registry.deprecation?.retired;
+	return (
+		<aside className={classes.statusNotice} aria-label="Family deprecation">
+			<IconInfoCircle size={20} aria-hidden="true" />
+			<div>
+				<strong>
+					{retired
+						? 'This family no longer receives updates.'
+						: 'This family is no longer maintained.'}
+				</strong>
+				<p>
+					{retired
+						? 'Existing installations and CDN links still work.'
+						: 'You can still inspect and download the published files.'}
+				</p>
+			</div>
+			{replacements.length > 0 && (
+				<div className={classes.successors}>
+					{replacements.map(({ id, family }) => (
+						<Link key={id} to={`/fonts/${id}`} aria-label={`Explore ${family}`}>
+							{replacements.length === 1 ? `Explore ${family}` : family}
+							<IconArrowRight size={16} aria-hidden="true" />
+						</Link>
+					))}
+				</div>
+			)}
+		</aside>
+	);
+}
+
 export const FamilyPageShell = ({
 	metadata,
 	registry,
@@ -280,26 +328,11 @@ export const FamilyPageShell = ({
 				</section>
 			)}
 
-			{!isPreview && <FamilyTabs metadata={metadata} registry={registry} />}
-
-			{registry.status === 'deprecated' && (
-				<div className={classes.statusNotice} role="status">
-					<strong>This family is no longer actively maintained.</strong>
-					<span>
-						You can still inspect and download the published files.
-						{registry.replacedBy ? (
-							<>
-								{' '}
-								<Link to={`/fonts/${registry.replacedBy}`}>
-									Open the recommended replacement
-								</Link>
-								.
-							</>
-						) : (
-							' Check the source project before starting new work.'
-						)}
-					</span>
-				</div>
+			{!isPreview && (
+				<>
+					<FamilyDeprecationNotice registry={registry} />
+					<FamilyTabs metadata={metadata} registry={registry} />
+				</>
 			)}
 
 			{children}

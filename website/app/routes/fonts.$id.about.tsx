@@ -105,6 +105,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 	const family = loaderData?.displayName;
 	return ogMeta({
+		noindex: loaderData?.registry.deprecation?.retired,
 		title: family
 			? `${family} — Font Details & License | Fontsource`
 			: 'About This Font | Fontsource',

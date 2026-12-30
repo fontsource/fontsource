@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import {
 	FamilyActions,
+	FamilyDeprecationNotice,
 	FamilyIdentity,
 	FamilyTabs,
 } from '@/components/font-page/FamilyPageShell';
@@ -43,6 +44,7 @@ export const PreviewLayout = (
 					<FamilyActions metadata={metadata} registry={registry} />
 				</div>
 
+				<FamilyDeprecationNotice registry={registry} />
 				<FamilyTabs metadata={metadata} registry={registry} contained />
 
 				<div className={classes.studio}>
