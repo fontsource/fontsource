@@ -66,3 +66,17 @@ it('keeps isolates and unassigned narrow spaces in Latin without taking Mongolia
 	expect(css.format(alone.codepoints)).toBe('U+0041, U+202F, U+2066-2069');
 	expect(css.format(shared.codepoints)).toBe('U+0041, U+2066-2069');
 });
+
+it('moves a mark only when it leaves a direct extra import in that style', () => {
+	const subsets = [
+		{ subset: 'latin', codepoints: new UnicodeSet('cÅ') },
+		{ subset: 'latin-ext', codepoints: new UnicodeSet('čŮİ') },
+	];
+	const [, upright] = latinCoverage(
+		subsets,
+		new UnicodeSet('cčÅŮ\u030A\u030C'),
+	);
+	const [, italic] = latinCoverage(subsets, new UnicodeSet('cč\u030C'));
+	expect(css.format(upright.codepoints)).toBe('U+010D, U+0130, U+016E, U+030C');
+	expect(css.format(italic.codepoints)).toBe('U+010D, U+0130, U+016E');
+});
