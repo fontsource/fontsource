@@ -212,7 +212,7 @@ export async function putArtifact(
 }
 
 // Each archive or build command owns one R2 client for the life of its process.
-export const uploads = { objects: 0, bytes: 0 };
+export const uploads = { objects: 0, bytes: 0, attempts: 0 };
 
 async function writeImmutable(
 	bucket: string,
@@ -220,6 +220,7 @@ async function writeImmutable(
 	body: Uint8Array,
 	createOnly: boolean,
 ) {
+	uploads.attempts++;
 	try {
 		await client.send(
 			new PutObjectCommand({

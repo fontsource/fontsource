@@ -143,7 +143,7 @@ describe('cdn routes', () => {
 			metadata: undefined,
 		}).replaceAll(manifest.artifact, artifact);
 		const marker = `${prefix}/manifest.json`;
-		const key = `${prefix}/files/new-math-full-400-normal.woff2`;
+		const key = `blobs/sha256/${sha256(bytes)}`;
 		await testEnv.FONTS.put(key, bytes, {
 			customMetadata: { sha256: sha256(bytes) },
 		});

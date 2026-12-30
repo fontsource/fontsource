@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/catalog.yml'
       - 'registry/data/**'
+      - 'packages/artifacts/**'
       - 'packages/core/**'
       - 'packages/distribution/**'
       - 'packages/git/**'
@@ -18,6 +19,9 @@ on:
       - 'packages/packager/src/**'
       - '!packages/*/*.md'
       - '!packages/*/tests/**'
+      - '!packages/*/src/**/*.test.ts'
+      - '!packages/registry/src/artifacts/maintenance.ts'
+      - '!packages/registry/scripts/maintain-artifacts.ts'
       - '.node-version'
       - 'mise.toml'
       - 'pnpm-lock.yaml'

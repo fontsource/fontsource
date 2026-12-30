@@ -119,7 +119,7 @@ export const getPreparedArtifactFile = async (
 	if (ifNoneMatch) {
 		conditional.set('If-None-Match', ifNoneMatch);
 	}
-	const ref = artifactFile(preparedArtifactPrefix(id, kind, artifact), file);
+	const ref = artifactFile(file);
 	const object = await c.env.FONTS.get(ref.key, {
 		onlyIf: conditional,
 	});

@@ -1,7 +1,6 @@
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
-	preparedArtifactPrefix,
 	preparedArtifactUrl,
 } from '@fontsource-utils/formats/prepared-artifacts';
 
@@ -12,11 +11,10 @@ export interface ArtifactFile {
 }
 
 export function artifactFile(
-	prefix: string,
 	file: PreparedArtifact['files'][number],
 ): ArtifactFile {
 	return {
-		key: `${prefix}/${file.path}`,
+		key: blobKey(file.sha256),
 		sha256: file.sha256,
 		size: file.size,
 	};
@@ -35,13 +33,12 @@ export function publishedFiles(
 ) {
 	const files = PreparedArtifactSchema.shape.files.parse(inventory);
 	const base = preparedArtifactUrl(id, kind, artifact);
-	const prefix = preparedArtifactPrefix(id, kind, artifact);
 	const result = new Map<string, ArtifactFile>();
 	for (const file of files) {
 		if (file.url !== `${base}/${file.path}` || result.has(file.path)) {
 			throw new Error('Invalid published file inventory');
 		}
-		result.set(file.path, artifactFile(prefix, file));
+		result.set(file.path, artifactFile(file));
 	}
 	for (const face of manifest.faces) {
 		for (const source of face.sources) {

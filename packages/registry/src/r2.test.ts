@@ -19,6 +19,7 @@ const {
 const missing = () => new Response(null, { status: 404 });
 
 beforeEach(() => {
+	uploads.attempts = 0;
 	uploads.objects = 0;
 	uploads.bytes = 0;
 });
@@ -95,7 +96,7 @@ it('only uploads verified sources and repairs a missing content type', async () 
 	await putObject(source);
 	server.use(http.head(url, () => new Response(null, { headers })));
 	await putObject(source);
-	expect(uploads).toEqual({ objects: 2, bytes: 8 });
+	expect(uploads).toEqual({ objects: 2, bytes: 8, attempts: 2 });
 
 	server.resetHandlers();
 	server.use(

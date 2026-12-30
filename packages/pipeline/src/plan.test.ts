@@ -17,6 +17,12 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 	await writeFixture(repo, 'packages/packager/src/text.ts', 'changed');
 	await writeFixture(repo, 'packages/core/tests/fonts/example.ttf', 'fixture');
 	await writeFixture(repo, 'packages/registry-client/README.md', 'docs');
+	await writeFixture(
+		repo,
+		'packages/registry/src/artifacts/maintenance.ts',
+		'maintenance',
+	);
+	await writeFixture(repo, 'packages/registry/src/maintenance.test.ts', 'test');
 	const code = commitAll(repo, 'change package rendering');
 	runGitText(repo, ['remote', 'add', 'origin', repo]);
 	expect(checkSnapshotInputs(repo, base).status).toBe('current');
@@ -51,7 +57,7 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 		full: false,
 	});
 	let previous = revision;
-	for (const name of ['formats', 'providers', 'distribution']) {
+	for (const name of ['artifacts', 'formats', 'providers', 'distribution']) {
 		await writeFixture(repo, `packages/${name}/src/example.ts`, 'changed');
 		const current = commitAll(repo, `change ${name}`);
 		expect(planUpdate(repo, previous, code, false).revision).toBe(current);
