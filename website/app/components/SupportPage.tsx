@@ -89,6 +89,12 @@ export function SupportPage() {
 							<Link to="/tools">tools</Link> for converting and optimizing fonts
 							in your browser.
 						</dd>
+						<dt>Fontsource Digest</dt>
+						<dd>
+							Every other Thursday, we round up open-source fonts, typography
+							articles and tools for designers and developers in our{' '}
+							<Link to="/newsletter">free newsletter</Link>.
+						</dd>
 					</dl>
 				</section>
 				<section className={classes.contact}>
