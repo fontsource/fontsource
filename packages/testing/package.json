@@ -3,8 +3,9 @@
 	"private": true,
 	"version": "0.0.0",
 	"type": "module",
-	"description": "Isolated filesystem, Git and HTTP fixtures for Node tests.",
+	"description": "Shared Node fixtures and Vite consumer builds for workspace tests.",
 	"exports": {
+		"./consumer": "./consumer.ts",
 		"./files": "./files.ts",
 		"./git": "./git.ts",
 		"./http": "./http.ts",
@@ -15,6 +16,8 @@
 	},
 	"devDependencies": {
 		"msw": "catalog:",
+		"sass": "^1.109.0",
+		"vite": "catalog:",
 		"vitest": "catalog:",
 		"@types/node": "catalog:node26",
 		"typescript": "catalog:"
