@@ -3,7 +3,6 @@ import { cp, mkdtempDisposable, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import * as css from '@ayuhito/unicode-set/css';
 import {
 	archiveManifestSchema,
 	familyOverridesSchema,
@@ -254,13 +253,14 @@ describe('registry source archive', () => {
 		expect(previews.toSorted()).toEqual([...distributedHashes].sort());
 	});
 
-	it('replays the archived views with the same coverage and build identity', async () => {
+	it('reconstructs build identities from the pinned family and definitions alone', async () => {
 		const { views, pointers } = archive;
 		server.use(
 			http.get('https://registry.test/v1/registry/*', ({ request }) => {
 				const url = new URL(request.url);
 				expect(url.searchParams.get('revision')).toBe(REVISION);
 				const path = url.pathname.replace('/v1/registry/', '');
+				expect(path).toMatch(/^(families|subsets)\//);
 				return Response.json(views.get(`${path}.json`), {
 					headers: { 'X-Registry-Revision': REVISION },
 				});
@@ -274,9 +274,7 @@ describe('registry source archive', () => {
 		const snapshot = await load('alegreya-sans');
 		const community = await load('metropolis');
 		expect(community.families[0]).not.toHaveProperty('content');
-		const latin = css.parse(snapshot.subsets.latin.unicodeRange);
-		expect(latin.has(0x1ebf)).toBe(true); // ế
-		expect(latin.has(0x01d8)).toBe(true); // ǘ
+		expect(snapshot.subsets.latin).toEqual(views.get('subsets/latin.json'));
 		const { processor } = await processorIdentities();
 		expect(artifactIdentity(processor, community)).toBe(pointers.metropolis);
 		expect(artifactIdentity(processor, snapshot)).toBe(

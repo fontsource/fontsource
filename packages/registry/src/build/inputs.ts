@@ -1,15 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import * as css from '@ayuhito/unicode-set/css';
-import {
-	ApiError,
-	getRegistryFamily,
-	getRegistrySourceCapabilities,
-	getRegistrySubset,
-} from '@fontsource-utils/api';
-import { createFontContext } from '@fontsource-utils/core';
-import { inspectFont } from '@fontsource-utils/core/inspection';
+import { ApiError, getRegistryFamily, getRegistrySubset } from '@fontsource-utils/api';
 import { requiredDefinitions } from '@fontsource-utils/distribution';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
@@ -17,15 +9,12 @@ import {
 	IdSchema,
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
-	RegistrySourceCapabilitiesSchema,
 	StoredSubsetSchema,
 } from '@fontsource-utils/formats/views';
 import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
 import { registryRevision } from '../artifact-catalog.ts';
-import { forEachConcurrent } from '../concurrency.ts';
-import { effectiveSubsets } from './subsets.ts';
 
 type Subset = ReturnType<typeof StoredSubsetSchema.parse>;
 export type SubsetCache = Map<string, Promise<Subset>>;
@@ -201,38 +190,6 @@ export async function loadBuildSnapshot(
 		}
 		return sources;
 	};
-	const loadCoverage = async () => {
-		const ranges: string[] = [];
-		if (frozen) {
-			// Frozen snapshots contain the original fonts, not capability views.
-			const originals = await loadSources(distributed);
-			const context = createFontContext();
-			try {
-				for (const bytes of originals.values()) {
-					const { coverage } = await inspectFont(context, bytes);
-					ranges.push(css.format(coverage));
-				}
-			} finally {
-				context.destroy();
-			}
-		} else {
-			// Cache hits need metadata, never a download of the original font.
-			const hashes = new Set(distributed.map(({ source }) => source));
-			await forEachConcurrent([...hashes], async (sha256) => {
-				const data = await getRegistrySourceCapabilities(
-					{ sha256, revision },
-					options,
-				);
-				ranges.push(RegistrySourceCapabilitiesSchema.parse(data).unicodeRange);
-			});
-		}
-		return ranges;
-	};
 
-	// Freeze the upstream definitions, not the coverage derived by this build.
-	return {
-		...snapshot,
-		subsets: await effectiveSubsets(family, subsets, loadCoverage),
-		loadSources,
-	};
+	return { ...snapshot, loadSources };
 }

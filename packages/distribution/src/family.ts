@@ -57,6 +57,15 @@ export function planFamily(
 	origin: 'registry' | 'submission' = 'registry',
 ) {
 	const { characters } = family.distribution;
+	const includeExtra = includeRemainingCharacters(family, kind);
+	const standardLatin =
+		includeExtra &&
+		!family.symbols &&
+		Boolean(subsets.latin) &&
+		(characters.type === 'all' ||
+			(!characters.slicing &&
+				characters.defaultSubset === 'latin' &&
+				characters.subsets.every(({ id, definition }) => id === definition)));
 	return {
 		output: {
 			kind,
@@ -69,7 +78,8 @@ export function planFamily(
 			targets: planTargets(family, kind),
 			characters: selectCharacters(family, subsets, kind),
 			axisDefaults: family.distribution.axisDefaults,
-			includeRemainingCharacters: includeRemainingCharacters(family, kind),
+			includeRemainingCharacters: includeExtra,
+			standardLatin,
 			formats: ['woff2'] satisfies WebFontFormat[],
 			// Retain CSS numeral alternates without enabling them in stylesheets.
 			featureSettings: {
@@ -88,6 +98,7 @@ export { compileFamily } from './compile.ts';
 export { planOutput } from './output.ts';
 export {
 	automaticScripts,
+	indivisibleSubset,
 	languageScript,
 	requiredDefinitions,
 } from './selection.ts';

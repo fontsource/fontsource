@@ -22,6 +22,7 @@ import {
 	subsetAdvance,
 	svgDocumentRecords,
 } from '@fontsource-utils/font-fixtures';
+import { describePackage } from '@fontsource-utils/formats/package-metadata';
 import {
 	RegistryFamilyDetailSchema,
 	RegistrySubsetSchema,
@@ -68,10 +69,10 @@ it('selects named definitions for new text families without v5 imports', () => {
 		id: 'new-text',
 		provider: 'fontsource',
 		classifications: ['serif' as const],
-		languages: ['si_Sinh', 'ml_Mlym', 'en_Latn'],
+		languages: ['si_Sinh', 'ml_Mlym', 'yo_Latn_BJ', 'ff_Adlm'],
 	};
 	expect(requiredDefinitions(family)).toEqual(
-		new Set(['sinhala', 'malayalam', 'latin']),
+		new Set(['sinhala', 'malayalam', 'latin', 'adlam']),
 	);
 	expect([
 		...requiredDefinitions({
@@ -133,6 +134,37 @@ it.each([
 		});
 	},
 );
+
+it('ships the combining accent with its precomposed letter in both package kinds', async () => {
+	const out = await temporaryDirectory('fontsource-accents');
+	const { source, snapshot } = recursiveFixture();
+	const [family] = snapshot.families;
+	family.provider = 'google';
+	// Use é from the Latin-only fixture to model č in Latin Extended.
+	family.distribution.characters.subsets.push({
+		id: 'latin-ext',
+		definition: 'latin-ext',
+	});
+	const { inputs } = await writeBuildInputs(out, {
+		source,
+		snapshot: {
+			...snapshot,
+			subsets: {
+				latin: { id: 'latin', unicodeRange: 'U+0020-007E' },
+				'latin-ext': { id: 'latin-ext', unicodeRange: 'U+00E9' },
+			},
+		},
+	});
+	for (const { artifact, kind } of await buildArtifacts(['recursive'], {
+		inputs,
+		out,
+	})) {
+		const path = join(out, 'prepared/recursive', kind, artifact, 'index.css');
+		await expect(await readFile(path, 'utf8')).toMatchFileSnapshot(
+			`./__snapshots__/accent-${kind}.css`,
+		);
+	}
+});
 
 it('replans default precedence from reused faces exactly as in a fresh build', async () => {
 	const { snapshot, source, sha256 } = slicedRecursiveFixture();
@@ -372,10 +404,14 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 
 	const auto = {
 		...snapshot,
+		subsets: {
+			...snapshot.subsets,
+			adlam: { id: 'adlam', unicodeRange: 'U+0042-0043' },
+		},
 		families: [
 			{
 				...family,
-				languages: ['en_Latn'],
+				languages: ['ff_Adlm'],
 				provider: 'fontsource',
 				distribution: { ...family.distribution, characters: { type: 'all' } },
 			},
@@ -388,6 +424,8 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 	await writeJson(snapshotPath, auto);
 	const [split] = await buildArtifacts(['abel'], { inputs, out });
 	expect({
+		defaultSubset: describePackage(split.metadata, split.manifest)
+			.defaultSubset,
 		subsets: split.manifest.faces.map((face) => face.subset),
 		entrypoints: split.manifest.entrypoints,
 	}).toMatchSnapshot('automatic subsets');
