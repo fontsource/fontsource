@@ -56,6 +56,30 @@ it('keeps the prepared family name when loading newer editorial content', async 
 	);
 });
 
+it.each([
+	{ id: 'rubik', project: 'rubik', recipient: 'Cyreal' },
+	{ id: 'rubik-one', project: 'rubik', recipient: undefined },
+	{ id: 'rubik', project: 'rubik-fork', recipient: undefined },
+])(
+	'checks both the family and project for donations to $id from $project',
+	async ({ id, project, recipient }) => {
+		const { manifest } = newMathArtifact();
+		serveApi('/v1/packages', { [id]: { static: '6.0.0' } });
+		serveApi(`/v1/registry/families/${id}/artifacts/static`, {
+			...manifest,
+			id,
+			metadata: {
+				...manifest.metadata,
+				id,
+				designer: 'Cyreal',
+				project: { repository: `https://github.com/googlefonts/${project}` },
+			},
+		});
+		const page = await loadFontPageBase(id, request.signal);
+		expect(page.metadata.donation?.name).toBe(recipient);
+	},
+);
+
 it('keeps the prepared preview available when the catalog is down', async () => {
 	serveApi(
 		'/v1/registry/families/new-math',
@@ -73,6 +97,7 @@ function serveRecursive() {
 		id,
 		family: 'Renamed',
 		displayName: 'recursive',
+		project: { repository: 'https://github.com/googlefonts/recursive' },
 	});
 	serveApi(`/v1/packages/${id}/variable/6.0.0`, {
 		metadata: {
@@ -118,6 +143,10 @@ it('uses the promoted variable defaults and fractional axis steps', async () => 
 	const page = await loadFontUsePage(id, request.signal);
 	expect(page.displayName).toBe('recursive');
 	expect(page.metadata.family).toBe('Recursive');
+	expect(page.metadata.donation).toEqual({
+		name: 'Arrow Type',
+		url: 'https://github.com/sponsors/arrowtype?frequency=one-time',
+	});
 	expect(page.packages.static?.metadata.family).toBe('Recursive Static');
 	expect(page.previewStylesheet).toBe(
 		'https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@6.0.0/index.css',

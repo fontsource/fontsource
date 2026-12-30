@@ -17,6 +17,7 @@ import { packageAxes } from '@fontsource-utils/formats/published-packages';
 
 import { apiOptions } from '@/utils/api.server';
 import { fontPackageName, packageStylesheet } from '@/utils/cdn';
+import { withFamilyDonation } from '@/utils/family-donations';
 import { loadFamilyVersions } from '@/utils/family-sources.server';
 import type { FontManifest, FontPackage } from '@/utils/font-package';
 import {
@@ -127,7 +128,10 @@ const loadFontUsePage = async (
 		throw new Response('Font not found', { status: 404 });
 	}
 	return {
-		metadata: selected.metadata,
+		metadata: withFamilyDonation(
+			selected.metadata,
+			registry.project?.repository,
+		),
 		displayName: getFontDisplayName(selected.metadata, registry),
 		variable: selected.variable,
 		registry,
@@ -162,7 +166,10 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 		Boolean(versions.variable),
 	);
 	return {
-		metadata,
+		metadata: withFamilyDonation(
+			metadata,
+			prepared.output.metadata.project?.repository,
+		),
 		variable,
 		prepared: true,
 		displayName: getFontDisplayName(metadata, prepared.output.metadata),

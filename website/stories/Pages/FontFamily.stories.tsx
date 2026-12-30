@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FamilyAbout } from '@/components/font-page/FamilyAbout';
 import { PreviewLayout } from '@/components/font-page/FamilyPreview';
 import { PreviewProvider } from '@/components/font-page/FamilyPreviewContext';
+import { withFamilyDonation } from '@/utils/family-donations';
 import { family } from '../fixtures/family';
 import { Stores } from '../fixtures/Stores';
 
@@ -32,6 +33,44 @@ export const Preview: Story = {
 		</PreviewProvider>
 	),
 };
+
+// Use the local specimen font for families with real donation links.
+function donationPreview(
+	id: string,
+	name: string,
+	designer: string,
+	repository: string,
+): Story {
+	const metadata = withFamilyDonation(
+		{ ...family.metadata, id, family: name },
+		repository,
+	);
+	const registry = { ...family.registry, id, family: name, designer };
+
+	return {
+		parameters: { route: `/fonts/${id}` },
+		render: () => (
+			<PreviewProvider {...family} metadata={metadata} registry={registry}>
+				<PreviewLayout metadata={metadata} registry={registry} />
+			</PreviewProvider>
+		),
+	};
+}
+
+export const FoundryDonation: Story = donationPreview(
+	'archivo',
+	'Archivo',
+	'Omnibus-Type',
+	'https://github.com/googlefonts/Archivo',
+);
+
+export const LongDonationName: Story = donationPreview(
+	'voskresensky',
+	'Voskresensky',
+	'Nikita Simmons, Aleksandr Andreev',
+	'https://github.com/slavonic/Voskresensky',
+);
+
 export const About: StoryObj<{ showWebsite: boolean }> = {
 	args: { showWebsite: true },
 	render: ({ showWebsite }) => (

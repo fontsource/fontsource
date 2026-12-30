@@ -51,6 +51,12 @@ Provider changes do not by themselves deprecate a Google family. Existing deprec
 
 Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](../packages/formats/src/family.ts) and [validator](../packages/registry/src/families/validator.ts).
 
+### Family page donations
+
+When reviewing new or changed projects, check the designer’s site, the project README and GitHub Sponsor links. Look for an explicit invitation to support the font or the foundry’s open-source work. Verify the recipient and HTTPS destination independently of the request. Prefer a one-time gift. Skip membership-only pages, unrelated causes, stores and unconfirmed accounts.
+
+Add the family ID under its exact `project.repository` URL in the [website’s donation list](../website/app/utils/family-donations.ts). Check each family separately, even in a shared repository. A designer credit alone doesn't establish who maintains a derivative. Include the official evidence in the change and recheck links when projects move. If there is no verified link, leave it out. Sync never fetches or approves payment links.
+
 ## Catalog updates
 
 [Catalog Update](../.github/workflows/catalog.yml) serializes changes on `main`.

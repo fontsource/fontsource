@@ -17,7 +17,11 @@ export type FontPageMetadata = Pick<
 	| 'version'
 	| 'source'
 	| 'lastModified'
-> & { styles: FontStyle[]; weightRange?: string };
+> & {
+	styles: FontStyle[];
+	weightRange?: string;
+	donation?: { name: string; url: string };
+};
 
 export type FontManifest = Omit<
 	GetPackageOutputResponse['manifest'],

@@ -1,4 +1,5 @@
 import { Box, Group, Title } from '@mantine/core';
+import { IconArrowUpRight, IconHeartHandshake } from '@tabler/icons-react';
 import { Link, NavLink, useLocation } from 'react-router';
 
 import { IconDownload } from '@/components/icons';
@@ -89,6 +90,7 @@ export const FamilyIdentity = ({
 			},
 		});
 
+	const { donation } = metadata;
 	const titleText = getFontDisplayName(metadata, registry);
 	const { fontStyle, fontWeight } = getRegistrySourcePreviewStyle(source);
 
@@ -130,6 +132,18 @@ export const FamilyIdentity = ({
 					</>
 				) : (
 					title
+				)}
+				{donation && (
+					<a
+						className={classes.donation}
+						href={donation.url}
+						target="_blank"
+						rel="noreferrer"
+					>
+						<IconHeartHandshake aria-hidden size={18} />
+						Donate to {donation.name}
+						<IconArrowUpRight aria-hidden size={15} />
+					</a>
 				)}
 			</div>
 			<div className={classes.compactMetadata}>
