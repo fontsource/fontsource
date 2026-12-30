@@ -1,0 +1,109 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
+import type { FontCharacterSet } from '@fontsource-utils/core';
+
+type Characters = ReadonlySet<string>;
+
+function characters(points: UnicodeSet) {
+	return points.values().map((point) => String.fromCodePoint(point));
+}
+
+const combiningMarks = /\p{M}/gu;
+
+// Latin wins overlaps. If it has ê or å and the acute accent but not ế
+// or ǻ, a browser can stack the marks instead of using the designed glyph.
+function canStackInLatin(latin: Characters, decomposed: string) {
+	const marks = decomposed.match(combiningMarks);
+	if (!marks || marks.length < 2) {
+		return false;
+	}
+
+	return marks.some((mark) => {
+		if (!latin.has(mark)) {
+			return false;
+		}
+		const base = decomposed.replace(mark, '').normalize('NFC');
+		// Removing a mark is only valid if adding it back preserves the vowel.
+		return latin.has(base) && (base + mark).normalize('NFD') === decomposed;
+	});
+}
+
+function stackedLetters(latin: UnicodeSet, candidates: UnicodeSet) {
+	const available = new Set(
+		characters(latin).map((letter) => letter.normalize('NFC')),
+	);
+	const stacked = characters(candidates).filter((letter) =>
+		canStackInLatin(available, letter.normalize('NFD')),
+	);
+	return new UnicodeSet(stacked.toArray().join(''));
+}
+
+// The intermediate letter can change when Unicode reorders the marks.
+// For ê + dot below, the canonical path is e → ẹ → ệ.
+function compositionPrefixes(letters: UnicodeSet) {
+	let prefixes = '';
+	for (const letter of characters(letters)) {
+		let prefix = '';
+		for (const part of letter.normalize('NFD')) {
+			prefix += part;
+			prefixes += prefix.normalize('NFC');
+		}
+	}
+	return new UnicodeSet(prefixes);
+}
+
+function decompositionMarks(letters: UnicodeSet) {
+	const decomposed = characters(letters).toArray().join('').normalize('NFD');
+	return new UnicodeSet(decomposed.match(combiningMarks)?.join(''));
+}
+
+// Resolve each source independently: another style may have different marks
+// or a different set of characters left over for its direct extra import.
+export function latinCoverage(
+	selections: FontCharacterSet[],
+	source: UnicodeSet,
+) {
+	const result = selections.map((selection) => ({ ...selection }));
+	const latin = result.find(({ subset }) => subset === 'latin');
+	if (!latin) {
+		return selections;
+	}
+
+	const named = UnicodeSet.unionAll(
+		selections.map(({ codepoints }) => codepoints),
+	);
+	const basic = latin.codepoints.intersection(source);
+	let extra = source.difference(named);
+	function extend(face: FontCharacterSet, additions: UnicodeSet) {
+		if (extra.size && extra.isSubsetOf(additions)) {
+			// Never remove an existing direct extra import.
+			additions = additions.difference(extra);
+		}
+		extra = extra.difference(additions);
+		face.codepoints = face.codepoints.union(additions);
+	}
+
+	const stacked = stackedLetters(
+		basic,
+		named.difference(basic).intersection(source),
+	);
+	extend(
+		latin,
+		compositionPrefixes(stacked)
+			.intersection(named)
+			.union(decompositionMarks(stacked).intersection(source)),
+	);
+
+	const vietnamese = result.find(({ subset }) => subset === 'vietnamese');
+	if (vietnamese) {
+		const letters = vietnamese.codepoints
+			.difference(latin.codepoints)
+			.intersection(source);
+		extend(
+			vietnamese,
+			decompositionMarks(letters)
+				.intersection(source)
+				.difference(latin.codepoints),
+		);
+	}
+	return result;
+}
