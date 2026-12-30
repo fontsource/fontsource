@@ -6,6 +6,8 @@ import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import {
 	axisRegistrySchema,
+	type Family,
+	type FamilyOverrides,
 	familyDistributionSchema,
 	familyIconsSchema,
 	familyOverridesSchema,
@@ -30,6 +32,7 @@ import {
 	resolveDistributionSources,
 	selectPreviewSubset,
 } from '@fontsource-utils/providers/distribution';
+import { isGoogleSource } from '@fontsource-utils/providers/lifecycle';
 import type { z } from 'zod';
 
 import {
@@ -285,6 +288,24 @@ const validateSubset = async (
 	return definition;
 };
 
+// A retired Google family can live under fontsource/ with its original provenance.
+export function reviewedDonation(
+	id: string,
+	family: Family,
+	override: FamilyOverrides[string]['donation'],
+) {
+	if (!override) {
+		return isGoogleSource(family) ? undefined : family.project?.donation;
+	}
+	const { repository, ...link } = override;
+	assert(isGoogleSource(family), `${id} donation belongs in font-files`);
+	assert(
+		repository === family.project?.repository,
+		`${id} donation needs review for ${family.project?.repository}`,
+	);
+	return link;
+}
+
 export const validateRegistry = async (root = registryData) => {
 	await validateCanonicalJson(join(root, 'upstreams.json'), upstreamsSchema);
 	const familyKeys = await listFamilyKeys(root);
@@ -335,6 +356,13 @@ export const validateRegistry = async (root = registryData) => {
 			validateFamily(root, family, subsets, taxonomy, languages),
 		),
 	);
+	for (const { id, family } of families) {
+		deepStrictEqual(
+			family.project?.donation,
+			reviewedDonation(id, family, familyOverrides[id]?.donation),
+			`${id} donation does not match its project`,
+		);
+	}
 	const familiesById = new Map(families.map((family) => [family.id, family]));
 	for (const [tag, ids] of Object.entries(familyTags)) {
 		assert(taxonomy.tags[tag], `Curated family tag ${tag} does not exist`);

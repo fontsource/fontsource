@@ -32,6 +32,53 @@ export const Preview: Story = {
 		</PreviewProvider>
 	),
 };
+
+// Use the local specimen font for families with real donation links.
+function donationPreview(
+	id: string,
+	name: string,
+	designer: string,
+	repository: string,
+	donation: { name: string; url: string },
+): Story {
+	const metadata = { ...family.metadata, id, family: name };
+	const registry = {
+		...family.registry,
+		id,
+		family: name,
+		designer,
+		project: { repository, donation },
+	};
+
+	return {
+		parameters: { route: `/fonts/${id}` },
+		render: () => (
+			<PreviewProvider {...family} metadata={metadata} registry={registry}>
+				<PreviewLayout metadata={metadata} registry={registry} />
+			</PreviewProvider>
+		),
+	};
+}
+
+export const FoundryDonation: Story = donationPreview(
+	'archivo',
+	'Archivo',
+	'Omnibus-Type',
+	'https://github.com/googlefonts/Archivo',
+	{ name: 'Omnibus-Type', url: 'https://www.paypal.me/OmnibusType' },
+);
+
+export const LongDonationName: Story = donationPreview(
+	'voskresensky',
+	'Voskresensky',
+	'Nikita Simmons, Aleksandr Andreev',
+	'https://github.com/slavonic/Voskresensky',
+	{
+		name: 'Slavonic Computing Initiative',
+		url: 'https://github.com/sponsors/slavonic',
+	},
+);
+
 export const About: StoryObj<{ showWebsite: boolean }> = {
 	args: { showWebsite: true },
 	render: ({ showWebsite }) => (

@@ -1458,6 +1458,16 @@ export type GetRegistryFamilyResponses = {
              * HTTPS URL of the font family’s website or specimen
              */
             homepage?: string;
+            donation?: {
+                /**
+                 * Recipient of voluntary contributions
+                 */
+                name: string;
+                /**
+                 * Official page for supporting this project
+                 */
+                url: string;
+            };
         };
         /**
          * Source snapshot ingested by Fontsource
@@ -1766,6 +1776,16 @@ export type GetPreparedArtifactResponses = {
                  * HTTPS URL of the font family’s website or specimen
                  */
                 homepage?: string;
+                donation?: {
+                    /**
+                     * Recipient of voluntary contributions
+                     */
+                    name: string;
+                    /**
+                     * Official page for supporting this project
+                     */
+                    url: string;
+                };
             };
             /**
              * Source snapshot ingested by Fontsource

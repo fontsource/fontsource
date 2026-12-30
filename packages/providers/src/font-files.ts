@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import type { FontContext } from '@fontsource-utils/core';
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 import {
@@ -56,6 +58,17 @@ const readFamilies = (snapshot: GitSnapshot): FontFilesFamily[] => {
 	);
 };
 
+function donationOnly(before: Buffer, after: Buffer) {
+	const previous = JSON.parse(before.toString('utf8'));
+	const current = JSON.parse(after.toString('utf8'));
+	if (!previous.project?.donation && !current.project?.donation) {
+		return false;
+	}
+	delete previous.project?.donation;
+	delete current.project?.donation;
+	return isDeepStrictEqual(previous, current);
+}
+
 const readFontFilesFamily = async (
 	snapshot: GitSnapshot,
 	source: FontFilesFamily,
@@ -89,12 +102,12 @@ const readFontFilesFamily = async (
 				},
 			}
 		: undefined;
-	// The source date ships in npm manifests. Catalog prose has its own revision
-	// in the registry snapshot and must not advance the package date.
-	const lastChanged = snapshot.lastChanged(directory, [
-		`${directory}/description.en-US.md`,
-		`${directory}/article.en-US.md`,
-	]);
+	// Editorial copy and donation links must not change the npm manifest date.
+	const lastChanged = snapshot.lastChanged(
+		directory,
+		[`${directory}/description.en-US.md`, `${directory}/article.en-US.md`],
+		{ file: `${directory}/metadata.json`, unchanged: donationOnly },
+	);
 	const languages = submissionLanguages(sourceMetadata, () =>
 		matchLanguages(sources),
 	);

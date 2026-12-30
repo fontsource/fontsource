@@ -42,6 +42,50 @@
 	font-size: var(--family-title-size, clamp(38px, 5.4vw, 84px));
 }
 
+.titleFrame:has(.donation) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 20px;
+
+	.title {
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+}
+
+.donation {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: var(--fs-control-compact);
+	padding: 8px 12px;
+	border-radius: var(--mantine-radius-sm);
+	background: var(--fs-selection);
+	color: var(--fs-action);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+	text-align: center;
+	text-decoration: none;
+	text-wrap: balance;
+	transition: background-color var(--fs-control-motion) ease;
+
+	svg {
+		flex: none;
+	}
+
+	&:hover {
+		background: var(--mantine-color-purple-light-hover);
+	}
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: 2px;
+	}
+}
+
 .title {
 	font-family: var(--mantine-font-family);
 	font-size: inherit;
@@ -269,7 +313,7 @@
 }
 
 @media (pointer: coarse) {
-	:is(.backBar a, .actions button) {
+	:is(.backBar a, .actions button, .donation) {
 		min-height: var(--fs-target-size);
 	}
 }

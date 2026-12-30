@@ -198,6 +198,21 @@ export const ProjectHomepageSchema = z
 	.url({ protocol: /^https$/ })
 	.describe('HTTPS URL of the font family’s website or specimen');
 
+export const ProjectDonationSchema = z.strictObject({
+	name: z
+		.string()
+		.trim()
+		.min(1)
+		.describe('Recipient of voluntary contributions'),
+	url: z
+		.url({ protocol: /^https$/ })
+		.refine((value) => {
+			const url = URL.parse(value);
+			return url && !url.username && !url.password;
+		}, 'Donation links must not contain credentials')
+		.describe('Official page for supporting this project'),
+});
+
 export const RegistryFamiliesSchema = z.array(FamilySummarySchema);
 
 export const PreparedFamilySchema = FamilySummarySchema.extend({
@@ -216,6 +231,7 @@ export const PreparedFamilySchema = FamilySummarySchema.extend({
 			repository: z.url(),
 			revision: z.string().optional(),
 			homepage: ProjectHomepageSchema.optional(),
+			donation: ProjectDonationSchema.optional(),
 		})
 		.describe('Author-maintained upstream font project')
 		.optional(),

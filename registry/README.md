@@ -51,6 +51,16 @@ Provider changes do not by themselves deprecate a Google family. Existing deprec
 
 Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](../packages/formats/src/family.ts) and [validator](../packages/registry/src/families/validator.ts).
 
+### Family page donations
+
+When reviewing new or changed projects, check the designer’s site, the project README and GitHub Sponsor links. Look for an explicit invitation to support the font or the foundry’s open-source work. Verify the recipient and HTTPS destination independently of the request. Skip membership-only pages, unrelated causes, stores and unconfirmed accounts.
+
+Prefer the creator’s donation page or a direct link to the support section of the official project page or README. If there’s no usable support page, use a verified link the creator supplied, such as their GitHub Sponsors page. Don’t preselect a provider, amount, currency, tier or payment frequency.
+
+For community fonts, add `project.donation` with the recipient’s `name` and HTTPS `url` beside `project.homepage` in `font-files`. For Google families, add a `donation` to the family’s [override](./data/family-overrides.json) with the same fields and the exact upstream `repository` URL. The catalog exposes only `name` and `url` under `project.donation`.
+
+Review each family separately, even in a shared repository. Include first-party evidence in the change. When a project moves, remove the old link and verify the new source before restoring it. Sync never fetches or approves payment links.
+
 ## Catalog updates
 
 [Catalog Update](../.github/workflows/catalog.yml) serializes changes on `main`.
