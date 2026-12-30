@@ -19,11 +19,6 @@ import {
 	taxonomySchema,
 } from '@fontsource-utils/formats/family';
 import {
-	PreparedArtifactSchema,
-	packageViewKey,
-	preparedArtifactPrefix,
-} from '@fontsource-utils/formats/prepared-artifacts';
-import {
 	hasPackageManifest,
 	PublicationIndexSchema,
 	type PublishedPackages,
@@ -32,7 +27,6 @@ import {
 import {
 	publicAxes,
 	RegistryAxesSchema,
-	Sha256Schema,
 } from '@fontsource-utils/formats/views';
 import {
 	listFamilyKeys,
@@ -40,16 +34,12 @@ import {
 	registryData,
 	writeJson,
 } from '@fontsource-utils/registry/data';
-import { packageView } from '@fontsource-utils/registry/prepared-output';
 import { previewLanguage } from '@fontsource-utils/registry/preview';
 import {
+	readPinnedPackage,
 	readPublishedOutput,
-	verifyPublishedOutput,
 } from '@fontsource-utils/registry/published';
-import {
-	fetchRegistryInput,
-	isTransientRegistryError,
-} from '@fontsource-utils/registry-client';
+import { isTransientRegistryError } from '@fontsource-utils/registry-client';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { algoliasearch } from 'algoliasearch';
 import fastq from 'fastq';
@@ -259,86 +249,6 @@ function publishedFields(
 	};
 }
 
-// Exact output responses (including cached ones) deliberately omit the
-// original license URL and source version. Follow the same immutable npm pin.
-async function pinnedPackage(
-	id: string,
-	kind: Output['kind'],
-	version: string,
-	expected?: Output,
-) {
-	const name = `@fontsource${kind === 'variable' ? '-variable' : ''}/${id}`;
-	const response = await fetchRegistryInput(
-		new URL(`https://registry.npmjs.org/${name}/${version}`),
-	);
-	if (!response.ok) {
-		throw new Error(`Missing descriptor for ${name}@${version}`);
-	}
-	const { fontsource } = z
-		.object({
-			name: z.literal(name),
-			version: z.literal(version),
-			fontsource: Sha256Schema,
-		})
-		.parse(await response.json());
-	const { readArtifact } = await import('@fontsource-utils/registry/storage');
-	const { artifact, metadata } = z
-		.object({ artifact: Sha256Schema, metadata: z.unknown() })
-		.parse(await readArtifact(packageViewKey(fontsource), fontsource));
-	if (
-		expected &&
-		packageView(expected.metadata, expected.manifest, artifact).hash !==
-			fontsource
-	) {
-		throw new Error(`Package pin mismatch: ${name}@${version}`);
-	}
-	const prepared = PreparedArtifactSchema.parse(
-		await readArtifact(
-			`${preparedArtifactPrefix(id, kind, artifact)}/manifest.json`,
-		),
-	);
-	const output =
-		expected ??
-		verifyPublishedOutput(id, kind, version, {
-			id,
-			kind,
-			version,
-			metadata,
-			manifest: prepared.manifest,
-		});
-	const family = prepared.metadata;
-	if (
-		prepared.id !== id ||
-		prepared.kind !== kind ||
-		prepared.artifact !== artifact ||
-		prepared.profile !== 'web-1' ||
-		family.provider !== output.metadata.provider ||
-		packageView(output.metadata, prepared.manifest, artifact).hash !==
-			fontsource
-	) {
-		throw new Error(`Wrong prepared origin: ${name}@${version}`);
-	}
-	return {
-		output,
-		origin: {
-			source:
-				family.project?.repository ??
-				(family.provenance.type === 'github'
-					? family.provenance.repository
-					: ''),
-			version:
-				family.sources.find((source) => source.sha256 === family.previewSource)
-					?.fontVersion ?? '',
-			license: {
-				type: family.license.id,
-				url: family.license.url,
-				attribution: output.metadata.attribution ?? '',
-			},
-			type: output.metadata.provider === 'fontsource' ? 'other' : 'google',
-		},
-	};
-}
-
 function ranges(outputs: Output[]) {
 	const groups = Map.groupBy(
 		outputs.flatMap(({ manifest }) => manifest.faces),
@@ -394,7 +304,7 @@ export async function projectPublishedRecord(
 				) {
 					throw error;
 				}
-				const recovered = await pinnedPackage(id, kind, version);
+				const recovered = await readPinnedPackage({ id, kind, version });
 				logger.warn('Recovered published output from the npm pin', {
 					operation: 'registry.search',
 					fontId: id,
@@ -412,9 +322,7 @@ export async function projectPublishedRecord(
 	async function catalogEntry() {
 		const primary = scopes[0];
 		const origin = primary
-			? (packages[0]?.origin ??
-				(await pinnedPackage(id, primary.kind, primary.version, primary))
-					.origin)
+			? (packages[0]?.origin ?? (await readPinnedPackage(primary)).origin)
 			: legacy;
 		const variable = outputs.find((output) => output.kind === 'variable');
 		const name = primary?.manifest.family ?? legacy.family;
@@ -435,7 +343,11 @@ export async function projectPublishedRecord(
 			category: primary?.metadata.category ?? legacy.category,
 			version: legacy?.version ?? origin.version,
 			source: origin.source,
-			type: origin.type,
+			type: primary
+				? primary.metadata.provider === 'fontsource'
+					? 'other'
+					: 'google'
+				: legacy.type,
 			license: origin.license,
 			npmVersion: outputs.length
 				? (versions.static ?? versions.variable)

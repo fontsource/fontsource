@@ -8,7 +8,11 @@ import {
 	packageViewKey,
 	preparedArtifactPrefix,
 } from '@fontsource-utils/formats/prepared-artifacts';
-import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
+import {
+	hasPackageManifest,
+	PackageKindSchema,
+	PackageViewSchema,
+} from '@fontsource-utils/formats/published-packages';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
 import { safeErrorType } from '@fontsource-utils/telemetry';
 import { logger } from '@fontsource-utils/telemetry/logger';
@@ -27,15 +31,10 @@ import { CACHE_POLICIES } from '../../../constants.ts';
 import type { AppEnv } from '../../../env.ts';
 import { badGateway, GatewayError, notFound } from '../../../utils/errors.ts';
 
-const Summary = z.strictObject({
-	artifact: Sha256Schema,
-	metadata: PackageMetadataSchema,
-	manifestHash: Sha256Schema,
-});
 const Output = z.object({
 	schemaVersion: z.literal(1),
 	id: z.string(),
-	kind: z.enum(['static', 'variable']),
+	kind: PackageKindSchema,
 	artifact: Sha256Schema,
 	profile: z.literal('web-1'),
 	manifest: PackageOutputSchema,
@@ -112,7 +111,7 @@ export async function readSummary(
 			throw new Error('Missing package view');
 		}
 		if (sha256(body) === hash) {
-			const view = Summary.parse(JSON.parse(body));
+			const view = PackageViewSchema.parse(JSON.parse(body));
 			if (view.metadata.id === id && view.metadata.variable === variable) {
 				return view;
 			}
