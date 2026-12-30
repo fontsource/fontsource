@@ -3,6 +3,7 @@ import {
 	FONT_STYLES,
 	FONT_TYPES,
 } from '@fontsource-utils/formats/catalog';
+import { FamilyPackagesSchema } from '@fontsource-utils/formats/published-packages';
 import { RegistryFamiliesSchema } from '@fontsource-utils/formats/views';
 import { z } from 'zod';
 
@@ -37,8 +38,8 @@ export const FontListItemSchema = z.object({
 
 const FontVariantUrlsSchema = z.object({
 	woff2: z.url(),
-	woff: z.url(),
-	ttf: z.url(),
+	woff: z.url().optional(),
+	ttf: z.url().optional(),
 });
 
 const FontVariantsSchema = z.record(
@@ -54,15 +55,19 @@ export const FontDetailSchema = FontListItemSchema.extend({
 		.string()
 		.describe('Upstream font version, not the npm package version.'),
 	source: z.string().describe('URL of the font source.'),
+	packages: FamilyPackagesSchema.describe(
+		'Exact promoted package versions by kind.',
+	),
 	npmVersion: z
 		.string()
-		.optional()
-		.describe('npm package version, when available.'),
+		.describe(
+			'Static package version, or variable version for variable-only families.',
+		),
 	unicodeRange: z
 		.record(z.string(), z.string())
 		.describe('CSS Unicode ranges keyed by subset.'),
 	variants: FontVariantsSchema.describe(
-		'Static file links, when available. Use the package manifest for the files included in a specific release.',
+		'Single-file static faces. Sliced faces are omitted. Use the package manifest for the files included in a specific release.',
 	),
 });
 
@@ -173,10 +178,7 @@ const FontPackageItemSchema = z.object({
 	id: z.string(),
 	packageName: z.string(),
 	packageVersion: z.string(),
-	versions: z.object({
-		static: z.string().optional(),
-		variable: z.string().optional(),
-	}),
+	versions: FamilyPackagesSchema,
 	fontFamily: z.string(),
 });
 
@@ -243,7 +245,6 @@ export const FontFilterQuerySchema = z.object({
 
 export type FontListItem = z.infer<typeof FontListItemSchema>;
 export type FontDetail = z.infer<typeof FontDetailSchema>;
-export type VariableCatalog = z.infer<typeof VariableCatalogSchema>;
 export type VersionResponse = z.infer<typeof VersionResponseSchema>;
 export type FontListQueryKey = keyof typeof FontlistQuerySchema.shape;
 export type FontFilterQueryKey = keyof typeof FontFilterQuerySchema.shape;

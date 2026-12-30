@@ -368,6 +368,19 @@ export type GetFontErrors = {
          */
         error: string;
     };
+    /**
+     * Published catalog or package manifest unavailable
+     */
+    502: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
 };
 
 export type GetFontError = GetFontErrors[keyof GetFontErrors];
@@ -430,9 +443,16 @@ export type GetFontResponses = {
          */
         source: string;
         /**
-         * npm package version, when available.
+         * Exact promoted package versions by kind.
          */
-        npmVersion?: string;
+        packages: {
+            static?: string;
+            variable?: string;
+        };
+        /**
+         * Static package version, or variable version for variable-only families.
+         */
+        npmVersion: string;
         /**
          * CSS Unicode ranges keyed by subset.
          */
@@ -440,7 +460,7 @@ export type GetFontResponses = {
             [key: string]: string;
         };
         /**
-         * Static file links, when available. Use the package manifest for the files included in a specific release.
+         * Single-file static faces. Sliced faces are omitted. Use the package manifest for the files included in a specific release.
          */
         variants: {
             [key: string]: {
@@ -448,8 +468,8 @@ export type GetFontResponses = {
                     [key: string]: {
                         url: {
                             woff2: string;
-                            woff: string;
-                            ttf: string;
+                            woff?: string;
+                            ttf?: string;
                         };
                     };
                 };

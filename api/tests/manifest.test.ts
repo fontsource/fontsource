@@ -1,81 +1,70 @@
-import type {
-	SourceFontMetadata,
-	VariableAxes,
-} from '@fontsource-utils/formats/catalog';
 import { expect, it } from 'vitest';
 
-import { resolveFontPackageManifest } from '../shared/font-package-manifest.ts';
+import { findAssetSource } from '../worker/src/features/cdn/assets.ts';
 import {
+	slantedMetadata,
 	staticMetadata,
 	variableAxes,
 	variableMetadata,
 } from './fixtures/metadata.ts';
 
-it('generates static manifest entries', () => {
-	expect(resolveFontPackageManifest(staticMetadata).static).toMatchSnapshot();
+function findLegacySource(
+	metadata: typeof staticMetadata,
+	file: string,
+	axes?: typeof variableAxes,
+) {
+	const tag = {
+		id: metadata.id,
+		version: '5.0.0',
+		requestedVersion: '5',
+		isVariable: Boolean(axes),
+	};
+	return findAssetSource({ tag, metadata, axes }, file);
+}
+
+it('maps historical static downloads to their published web files', () => {
+	for (const [extension, expected] of [
+		['woff', 'woff'],
+		['woff2', 'woff2'],
+		['ttf', 'woff2'],
+		['otf', 'woff2'],
+	]) {
+		expect(
+			findLegacySource(staticMetadata, `latin-400-normal.${extension}`),
+		).toBe(`latin-400-normal.${expected}`);
+	}
+	expect(
+		findLegacySource(staticMetadata, 'latin-700-normal.woff2'),
+	).toBeUndefined();
 });
 
-it('generates variable manifest entries', () => {
-	expect(
-		resolveFontPackageManifest(variableMetadata, variableAxes).variable,
-	).toMatchSnapshot();
+it('only accepts WOFF2 axis bundles for historical variable packages', () => {
+	for (const file of ['latin-mono-normal.woff2', 'latin-full-normal.woff2']) {
+		expect(findLegacySource(variableMetadata, file, variableAxes)).toBe(file);
+	}
+	for (const file of [
+		'latin-400-normal.woff2',
+		'latin-full-normal.woff',
+		'latin-full-normal.ttf',
+	]) {
+		expect(
+			findLegacySource(variableMetadata, file, variableAxes),
+		).toBeUndefined();
+	}
 });
 
 it('uses published variable filenames for slanted axis combinations', () => {
-	const metadata: SourceFontMetadata = {
-		id: 'slanted',
-		family: 'Slanted',
-		subsets: ['latin'],
-		weights: [400],
-		styles: ['normal'],
-		defSubset: 'latin',
-		variable: {
-			MONO: {
-				default: '0',
-				min: '0',
-				max: '1',
-				step: '0.01',
-			},
-			slnt: {
-				default: '0',
-				min: '-15',
-				max: '0',
-				step: '1',
-			},
-			wght: {
-				default: '400',
-				min: '300',
-				max: '900',
-				step: '1',
-			},
-		},
-		lastModified: '2024-01-04',
-		version: 'v1',
-		category: 'sans-serif',
-		license: {
-			type: 'OFL-1.1',
-			url: 'https://example.com/ofl',
-			attribution: 'Example',
-		},
-		source: 'https://example.com',
-		type: 'google',
-		unicodeRange: {
-			latin: 'U+0000-00FF',
-		},
-	};
-	const axes = metadata.variable as VariableAxes;
-	const filenames = resolveFontPackageManifest(metadata, axes).variable.map(
-		(item) => item.filename,
-	);
-
-	expect(filenames).toEqual(
-		expect.arrayContaining([
-			'latin-mono-normal.woff2',
-			'latin-wght-normal.woff2',
-			'latin-slnt-normal.woff2',
-			'latin-standard-normal.woff2',
-			'latin-full-normal.woff2',
-		]),
-	);
-	expect(filenames.some((item) => item.includes('oblique'))).toBe(false);
+	for (const axis of ['mono', 'wght', 'slnt', 'standard', 'full']) {
+		const file = `latin-${axis}-normal.woff2`;
+		expect(
+			findLegacySource(slantedMetadata, file, slantedMetadata.variable),
+		).toBe(file);
+	}
+	expect(
+		findLegacySource(
+			slantedMetadata,
+			'latin-slnt-oblique.woff2',
+			slantedMetadata.variable,
+		),
+	).toBeUndefined();
 });

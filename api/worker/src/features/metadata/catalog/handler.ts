@@ -1,22 +1,21 @@
 import type { Context } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 
-import { requirePackageFileList } from '../../../../../shared/upstream.ts';
 import type { AppEnv } from '../../../env.ts';
 import {
 	FontFilterQuerySchema,
 	FontlistQuerySchema,
 } from '../../../schemas/metadata.ts';
 import { toHttpDate } from '../../../utils/cache.ts';
-import { badRequest, notFound } from '../../../utils/errors.ts';
-import { sortPublishedVersionsDesc } from '../../font-tag.ts';
-import { buildFontDetail, filterFontIndex } from '../catalog-views.ts';
+import { badGateway, badRequest, notFound } from '../../../utils/errors.ts';
+import { fetchPackageOutput } from '../packages/output.ts';
+import { getCatalog, getPublishedFont } from '../store.ts';
 import {
-	getFontById,
-	getFontIndex,
-	getFontlist,
-	getPublishedFont,
-	getPublishedVersions,
-} from '../store.ts';
+	buildFontDetail,
+	buildFontIndex,
+	buildFontlist,
+	filterFontIndex,
+} from './views.ts';
 
 const projectionKeys = FontlistQuerySchema.keyof().array();
 const filterKeys = FontFilterQuerySchema.keyof();
@@ -37,7 +36,7 @@ export const listFontValues = async (c: Context<AppEnv>): Promise<Response> => {
 	if (Object.values(queries).flat().length > 1) {
 		throw badRequest('Bad Request. You can only use one query parameter.');
 	}
-	return c.json(await getFontlist(c, keys.data[0] ?? 'type'), 200);
+	return c.json(buildFontlist(await getCatalog(c), keys.data[0]), 200);
 };
 
 /**
@@ -49,7 +48,7 @@ export const listFonts = async (c: Context<AppEnv>): Promise<Response> => {
 		throw badRequest('Bad Request. Invalid query parameter.');
 	}
 
-	let index = await getFontIndex(c);
+	let index = buildFontIndex(await getCatalog(c));
 	for (const key of filterKeys.options) {
 		for (const value of queries[key] ?? []) {
 			index = filterFontIndex(index, key, value);
@@ -72,22 +71,20 @@ export const getFont = async (
 	}
 
 	const lastModified = toHttpDate(font.lastModified);
-	const legacy = await getFontById(c, id);
-	// A v6 static release does not supply URLs for a legacy variable sibling.
-	const version =
-		legacy &&
-		sortPublishedVersionsDesc(await getPublishedVersions(id, false)).find(
-			(value) => /^5\.\d+\.\d+$/.test(value),
-		);
-	const published = version
-		? {
-				version,
-				files: await requirePackageFileList(id, version),
-			}
-		: undefined;
-
+	const manifest = await fetchPackageOutput(
+		c,
+		id,
+		font.packages.static,
+		false,
+	).catch((error: unknown) => {
+		// A missing descriptor for a confirmed promotion is not an unknown family.
+		if (error instanceof HTTPException && error.status === 404) {
+			throw badGateway('Bad Gateway. Package output manifest is unavailable.');
+		}
+		throw error;
+	});
 	return c.json(
-		buildFontDetail(font, legacy, published),
+		buildFontDetail(font, manifest),
 		200,
 		lastModified ? { 'Last-Modified': lastModified } : {},
 	);

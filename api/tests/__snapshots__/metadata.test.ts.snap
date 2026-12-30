@@ -1,95 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`metadata routes > keeps legacy metadata usable across publication changes: "6.0.0" 1`] = `
-{
-  "body": {
-    "category": "sans-serif",
-    "defSubset": "latin",
-    "family": "Abel",
-    "id": "abel",
-    "lastModified": "2024-01-01",
-    "license": "OFL-1.1",
-    "source": "https://example.com",
-    "styles": [
-      "normal",
-    ],
-    "subsets": [
-      "latin",
-    ],
-    "type": "google",
-    "unicodeRange": {
-      "latin": "U+0000-00FF",
-    },
-    "variable": false,
-    "variants": {
-      "400": {
-        "normal": {
-          "latin": {
-            "url": {
-              "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.ttf",
-              "woff": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff",
-              "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff2",
-            },
-          },
-        },
-      },
-    },
-    "version": "v1",
-    "weights": [
-      400,
-    ],
-  },
-  "headers": {
-    "cacheControl": "public, max-age=300",
-    "cdnCacheControl": "public, max-age=86400",
-    "contentType": "application/json",
-    "edgeCacheControl": "public, max-age=10800, stale-while-revalidate=86400, stale-if-error=86400",
-    "etag": "<etag>",
-    "lastModified": "<last-modified>",
-  },
-  "status": 200,
-}
-`;
-
-exports[`metadata routes > keeps legacy metadata usable across publication changes: undefined 1`] = `
-{
-  "body": {
-    "category": "sans-serif",
-    "defSubset": "latin",
-    "family": "Abel",
-    "id": "abel",
-    "lastModified": "2024-01-01",
-    "license": "OFL-1.1",
-    "source": "https://example.com",
-    "styles": [
-      "normal",
-    ],
-    "subsets": [
-      "latin",
-    ],
-    "type": "google",
-    "unicodeRange": {
-      "latin": "U+0000-00FF",
-    },
-    "variable": false,
-    "variants": {},
-    "version": "v1",
-    "weights": [
-      400,
-    ],
-  },
-  "headers": {
-    "cacheControl": "public, max-age=300",
-    "cdnCacheControl": "public, max-age=86400",
-    "contentType": "application/json",
-    "edgeCacheControl": "public, max-age=10800, stale-while-revalidate=86400, stale-if-error=86400",
-    "etag": "<etag>",
-    "lastModified": "<last-modified>",
-  },
-  "status": 200,
-}
-`;
-
 exports[`metadata routes > lists all stats 1`] = `
 {
   "body": {
@@ -153,6 +63,17 @@ exports[`metadata routes > lists all variable fonts 1`] = `
       },
       "family": "Recursive",
     },
+    "variable-only": {
+      "axes": {
+        "MONO": {
+          "default": "0",
+          "max": "1",
+          "min": "0",
+          "step": "1",
+        },
+      },
+      "family": "Variable Only",
+    },
   },
   "headers": {
     "cacheControl": "public, max-age=300",
@@ -169,8 +90,9 @@ exports[`metadata routes > matches public metadata response for /fontlist 1`] = 
 {
   "body": {
     "abel": "google",
-    "familypack": "google",
+    "new-math": "google",
     "recursive": "google",
+    "variable-only": "google",
   },
   "headers": {
     "cacheControl": "public, max-age=300",
@@ -201,57 +123,6 @@ exports[`metadata routes > matches public metadata response for /v1/axis-registr
     "contentType": "application/json",
     "edgeCacheControl": "public, max-age=10800, stale-while-revalidate=86400, stale-if-error=86400",
     "etag": "<etag>",
-  },
-  "status": 200,
-}
-`;
-
-exports[`metadata routes > matches public metadata response for /v1/fonts/abel 1`] = `
-{
-  "body": {
-    "category": "sans-serif",
-    "defSubset": "latin",
-    "family": "Abel",
-    "id": "abel",
-    "lastModified": "2024-01-01",
-    "license": "OFL-1.1",
-    "source": "https://example.com",
-    "styles": [
-      "normal",
-    ],
-    "subsets": [
-      "latin",
-    ],
-    "type": "google",
-    "unicodeRange": {
-      "latin": "U+0000-00FF",
-    },
-    "variable": false,
-    "variants": {
-      "400": {
-        "normal": {
-          "latin": {
-            "url": {
-              "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.ttf",
-              "woff": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff",
-              "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff2",
-            },
-          },
-        },
-      },
-    },
-    "version": "v1",
-    "weights": [
-      400,
-    ],
-  },
-  "headers": {
-    "cacheControl": "public, max-age=300",
-    "cdnCacheControl": "public, max-age=86400",
-    "contentType": "application/json",
-    "edgeCacheControl": "public, max-age=10800, stale-while-revalidate=86400, stale-if-error=86400",
-    "etag": "<etag>",
-    "lastModified": "<last-modified>",
   },
   "status": 200,
 }
@@ -317,12 +188,15 @@ exports[`metadata routes > matches public metadata response for /v1/variable/rec
 exports[`metadata routes > matches public metadata response for /v1/version/recursive 1`] = `
 {
   "body": {
-    "latest": "5.0.0",
-    "latestVariable": "5.0.0",
+    "latest": "6.0.1",
+    "latestVariable": "6.0.0",
     "static": [
+      "6.0.1",
       "5.0.0",
     ],
     "variable": [
+      "6.0.0",
+      "6.0.0-rc.1",
       "5.0.0",
     ],
   },
@@ -337,81 +211,55 @@ exports[`metadata routes > matches public metadata response for /v1/version/recu
 }
 `;
 
-exports[`metadata routes > only advertises published WOFF2 variants, without empty styles or weights 1`] = `
+exports[`metadata routes > returns the complete promoted font detail 1`] = `
 {
-  "category": "sans-serif",
-  "defSubset": "latin",
-  "family": "Family Pack",
-  "id": "familypack",
-  "lastModified": "2024-01-03",
-  "license": "OFL-1.1",
-  "source": "https://example.com",
-  "styles": [
-    "normal",
-    "italic",
-  ],
-  "subsets": [
-    "latin",
-    "latin-ext",
-  ],
-  "type": "google",
-  "unicodeRange": {
-    "latin": "U+0000-00FF",
-    "latin-ext": "U+0100-024F",
-  },
-  "variable": false,
-  "variants": {
-    "400": {
-      "italic": {
-        "latin": {
-          "url": {
-            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-italic.ttf",
-            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-italic.woff",
-            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-italic.woff2",
-          },
-        },
-      },
-      "normal": {
-        "latin": {
-          "url": {
-            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-normal.ttf",
-            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-normal.woff",
-            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-400-normal.woff2",
-          },
-        },
-        "latin-ext": {
-          "url": {
-            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-400-normal.ttf",
-            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-400-normal.woff",
-            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-400-normal.woff2",
+  "body": {
+    "category": "sans-serif",
+    "defSubset": "latin",
+    "family": "Abel",
+    "id": "abel",
+    "lastModified": "2024-01-01",
+    "license": "OFL-1.1",
+    "npmVersion": "6.0.0",
+    "packages": {
+      "static": "6.0.0",
+    },
+    "source": "https://example.com",
+    "styles": [
+      "normal",
+    ],
+    "subsets": [
+      "latin",
+    ],
+    "type": "google",
+    "unicodeRange": {
+      "latin": "U+0000-00FF",
+    },
+    "variable": false,
+    "variants": {
+      "400": {
+        "normal": {
+          "latin": {
+            "url": {
+              "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@6.0.0/latin-400-normal.woff2",
+            },
           },
         },
       },
     },
-    "700": {
-      "normal": {
-        "latin": {
-          "url": {
-            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-700-normal.ttf",
-            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-700-normal.woff",
-            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-700-normal.woff2",
-          },
-        },
-        "latin-ext": {
-          "url": {
-            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-700-normal.ttf",
-            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-700-normal.woff",
-            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/familypack@5.0.0/latin-ext-700-normal.woff2",
-          },
-        },
-      },
-    },
+    "version": "v1",
+    "weights": [
+      400,
+    ],
   },
-  "version": "v1",
-  "weights": [
-    400,
-    700,
-    900,
-  ],
+  "headers": {
+    "cacheControl": "public, max-age=300",
+    "cdnCacheControl": "public, max-age=86400",
+    "contentType": "application/json",
+    "edgeCacheControl": "public, max-age=10800, stale-while-revalidate=86400, stale-if-error=86400",
+    "etag": "<etag>",
+    "lastModified": "<last-modified>",
+  },
+  "status": 200,
 }
 `;

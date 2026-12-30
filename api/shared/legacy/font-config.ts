@@ -1,12 +1,7 @@
-import type { FontConfig } from '@fontsource-utils/core';
-import type {
-	SourceFontMetadata,
-	VariableAxes,
-} from '@fontsource-utils/formats/catalog';
-import {
-	getMetadataSubsetKeys,
-	legacyRanges,
-} from '@fontsource-utils/formats/catalog';
+import type { FontConfig } from '@fontsource-utils/core/css';
+import type { VariableAxes } from '@fontsource-utils/formats/catalog';
+
+import { type LegacyFontMetadata, legacyCoverage } from './metadata.ts';
 
 // A font's native wght axis can extend beyond CSS font-weight (e.g. Lineal).
 const legacyCssAxes = (axes: VariableAxes): VariableAxes => {
@@ -39,15 +34,14 @@ export function legacyVariableSubsets(
 }
 
 export const buildFontConfig = (
-	metadata: SourceFontMetadata,
-	overrides: { formats: FontConfig['formats']; axes?: VariableAxes },
+	metadata: LegacyFontMetadata,
+	axes?: VariableAxes,
 ): FontConfig => ({
 	id: metadata.id,
 	family: metadata.family,
-	subsets: getMetadataSubsetKeys(metadata),
+	...legacyCoverage(metadata),
 	weights: metadata.weights,
 	styles: metadata.styles,
-	unicodeRange: legacyRanges(metadata.unicodeRange),
-	formats: overrides.formats,
-	...(overrides.axes ? { variable: legacyCssAxes(overrides.axes) } : {}),
+	formats: axes ? ['woff2'] : ['woff2', 'woff'],
+	...(axes ? { variable: legacyCssAxes(axes) } : {}),
 });

@@ -2,12 +2,11 @@ import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
-import { requirePackageFileList } from '../../../shared/upstream.ts';
 import { UPSTREAM_URLS } from '../constants.ts';
 import type { AppEnv } from '../env.ts';
+import { requireAsset } from '../features/cdn/assets.ts';
 import { getDownloadAsset } from '../features/cdn/handler.ts';
-import { resolveVersionTag } from '../features/font-tag.ts';
-import { getPublishedVersions } from '../features/metadata/store.ts';
+import { resolveFontRequest } from '../features/cdn/resolve.ts';
 import {
 	ExactVersionSchema,
 	errorExample,
@@ -15,7 +14,6 @@ import {
 	FileRedirectParamSchema,
 	jsonExample,
 } from '../schemas/common.ts';
-import { notFound } from '../utils/errors.ts';
 
 type AppContext = Context<AppEnv>;
 
@@ -98,7 +96,7 @@ export class LegacyFontFileRedirectRoute extends OpenAPIRoute {
 		deprecated: true,
 		summary: 'Legacy Font File Redirect',
 		description:
-			'Existing URLs still redirect to jsDelivr. For new integrations, use `GET /fonts/{tag}/{file}` for individual font files or `GET /v1/download/{id}` for a ZIP archive. Check the package manifest for filenames available in the selected version.',
+			'File URLs redirect to jsDelivr and ZIP URLs to the family download. For new integrations, use `GET /fonts/{tag}/{file}` for individual font files or `GET /v1/download/{id}` for a ZIP archive. Check the package manifest for filenames available in the selected version.',
 		request: {
 			params: FileRedirectParamSchema,
 		},
@@ -115,17 +113,16 @@ export class LegacyFontFileRedirectRoute extends OpenAPIRoute {
 	async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		const { id, file } = data.params;
-		const version = resolveVersionTag(
-			'5',
-			await getPublishedVersions(id, false),
-		);
-
-		if (file.endsWith('.woff2') || file.endsWith('.woff')) {
-			const files = await requirePackageFileList(id, version);
-			if (!files.has(file)) {
-				throw notFound('Not Found. File does not exist.');
-			}
+		if (file === 'download.zip') {
+			return c.redirect(`/v1/download/${id}`, 301);
 		}
+		const resolved = await resolveFontRequest(c, {
+			id,
+			isVariable: false,
+			version: 'latest',
+		});
+		await requireAsset(resolved, file);
+		const { version } = resolved.tag;
 		return c.redirect(
 			`${UPSTREAM_URLS.publicCdn}/fonts/${id}@${version}/${file}`,
 			301,

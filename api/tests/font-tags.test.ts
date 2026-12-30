@@ -5,7 +5,6 @@ import {
 	parseFontTag,
 	resolveVersionTag,
 } from '../worker/src/features/font-tag.ts';
-import { buildVersionResponse } from '../worker/src/features/metadata/store.ts';
 
 describe('font tag utilities', () => {
 	it.each([
@@ -39,20 +38,6 @@ describe('font tag utilities', () => {
 		['1.0.0', '1.0.0'],
 	])('resolveVersionTag(%s) returns %s', (input, expected) => {
 		expect(resolveVersionTag(input, versions)).toBe(expected);
-	});
-
-	it('builds sorted version payloads for the public API', () => {
-		expect(
-			buildVersionResponse(
-				['1.0.0', '1.5.0', 'v1.2.0', '1.2.0', 'invalid'],
-				['v2.0.0', '1.7.0', '1.7.0-alpha.1', 'invalid'],
-			),
-		).toEqual({
-			latest: '1.5.0',
-			static: ['1.5.0', '1.2.0', '1.0.0'],
-			latestVariable: '2.0.0',
-			variable: ['2.0.0', '1.7.0', '1.7.0-alpha.1'],
-		});
 	});
 
 	it.each([

@@ -21,7 +21,11 @@ import {
 } from '../shared/build.ts';
 import { KV_KEYS } from '../worker/src/constants.ts';
 import worker from '../worker/src/index.ts';
-import { testAxisRegistry, testCatalog } from './fixtures/metadata.ts';
+import {
+	historicalCatalog,
+	testAxisRegistry,
+	testCatalog,
+} from './fixtures/metadata.ts';
 
 export const testEnv = env as unknown as Env;
 const artifactBuilder = testEnv.ARTIFACT_BUILDER;
@@ -116,16 +120,21 @@ const serializeHeaders = (response: Response): Record<string, string> => {
 	return result;
 };
 
-export async function seedCatalog(data: typeof testCatalog) {
+export async function seedCatalog(
+	data: typeof testCatalog,
+	versions: Record<
+		string,
+		{ static?: string; variable?: string }
+	> = publishedPackages,
+) {
 	const body = JSON.stringify(data);
 	const catalog = sha256(body);
 	await testEnv.REGISTRY.put(`views/sha256/${catalog}`, body);
 	await testEnv.METADATA.put(
 		KV_KEYS.publishedPackages,
-		JSON.stringify(publishedPackages),
+		JSON.stringify(versions),
 		{ metadata: { catalog } },
 	);
-	await testEnv.METADATA.put(KV_KEYS.catalog, body);
 }
 
 const seedMetadata = async (env: Env): Promise<void> => {
@@ -139,6 +148,7 @@ const seedMetadata = async (env: Env): Promise<void> => {
 		JSON.stringify(publishedFamilies),
 	);
 	await seedCatalog(testCatalog);
+	await env.METADATA.put(KV_KEYS.catalog, JSON.stringify(historicalCatalog));
 	await env.REGISTRY.put(
 		`snapshots/${revision}/api/axes.json`,
 		JSON.stringify(testAxisRegistry),

@@ -1,10 +1,7 @@
-import type { SourceFontMetadata } from '@fontsource-utils/formats/catalog';
+import type { PublishedFamily } from '@fontsource-utils/formats/catalog';
 import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
 
-export type OpenGraphMetadata = Pick<
-	SourceFontMetadata,
-	'family' | 'category'
-> & {
+export type OpenGraphMetadata = Pick<PublishedFamily, 'family' | 'category'> & {
 	variable: boolean;
 	weightLabel?: string;
 	license: string;
@@ -18,14 +15,6 @@ export const getOpenGraphIconLigatures = (
 	registry.symbols?.inputModes.includes('name-ligature')
 		? DEFAULT_ICON_LIGATURES
 		: undefined;
-
-export const getOpenGraphPreviewSubset = (
-	metadata: SourceFontMetadata,
-	registry: RegistryFamilyDetail,
-): string =>
-	registry.previewSubset && metadata.subsets.includes(registry.previewSubset)
-		? registry.previewSubset
-		: metadata.defSubset;
 
 export const getOpenGraphSpecimenMaxFontSize = (
 	registry: RegistryFamilyDetail,

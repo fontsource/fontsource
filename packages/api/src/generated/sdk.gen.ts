@@ -129,7 +129,7 @@ export const listFonts = <ThrowOnError extends boolean = true>(parameters?: {
 /**
  * Get a Font by ID
  *
- * Returns family metadata, including weights, styles and Unicode ranges. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.
+ * Returns family metadata, promoted package versions and single-file static variants. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.
  */
 export const getFont = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
@@ -664,7 +664,7 @@ export const downloadFont = <ThrowOnError extends boolean = true>(parameters: {
 /**
  * Legacy Font File Redirect
  *
- * Existing URLs still redirect to jsDelivr. For new integrations, use `GET /fonts/{tag}/{file}` for individual font files or `GET /v1/download/{id}` for a ZIP archive. Check the package manifest for filenames available in the selected version.
+ * File URLs redirect to jsDelivr and ZIP URLs to the family download. For new integrations, use `GET /fonts/{tag}/{file}` for individual font files or `GET /v1/download/{id}` for a ZIP archive. Check the package manifest for filenames available in the selected version.
  *
  * @deprecated
  */

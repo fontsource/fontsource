@@ -151,7 +151,7 @@ export const getBinaryAsset = async (
 
 	// Resolve floating versions and validate cache misses before starting a build.
 	const resolved = await resolveFontRequest(c, parsedTag);
-	await requireAsset(resolved, file, pinnedVersion);
+	await requireAsset(resolved, file);
 	const { version } = resolved.tag;
 	if (!pinnedVersion) {
 		// Pinned requests already checked this key before resolving metadata.

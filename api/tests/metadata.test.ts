@@ -12,7 +12,7 @@ import {
 	testEnv,
 } from './helpers.ts';
 import { mockUpstreamResponses } from './network.ts';
-import { seedView } from './package-view.ts';
+import { latinManifest, seedLatinView, seedView } from './package-view.ts';
 
 const expandedAxisRegistry = {
 	MONO: {
@@ -39,38 +39,88 @@ describe('metadata routes', () => {
 		await seedStats(testEnv);
 	});
 
-	it('only advertises published WOFF2 variants, without empty styles or weights', async () => {
-		await seedCatalog({
-			familypack: {
-				...testCatalog.familypack,
-				weights: [400, 700, 900],
-				styles: ['normal', 'italic'],
+	it('uses the promoted subset and actual WOFF2 source even when frozen metadata says latin', async () => {
+		const font = {
+			...testCatalog.abel,
+			subsets: ['math'],
+			defSubset: 'math',
+			unicodeRange: { math: 'U+2200-22FF' },
+		};
+		await seedCatalog({ abel: font }, { abel: { static: '6.0.0' } });
+		const manifest = latinManifest('abel', 'Abel');
+		const face = manifest.faces[0];
+		face.subset = 'math';
+		face.unicodeRange = 'U+2200-22FF';
+		face.sources[0].filename = 'abel-symbols.woff2';
+		manifest.faces.unshift({
+			...face,
+			sliceIndex: 7,
+			sources: [{ filename: 'abel-symbols-7.woff2', format: 'woff2' }],
+		});
+		mockUpstreamResponses(await seedView('abel', '6.0.0', false, manifest));
+		const { body: list } = await jsonSnapshot('/v1/fonts?subsets=math');
+		expect(list).toMatchObject([
+			{ id: 'abel', subsets: ['math'], defSubset: 'math' },
+		]);
+		const { body } = await jsonSnapshot('/v1/fonts/abel');
+		expect(body).toMatchObject({
+			subsets: ['math'],
+			defSubset: 'math',
+			unicodeRange: font.unicodeRange,
+			packages: { static: '6.0.0' },
+		});
+		expect(body).toHaveProperty('variants', {
+			'400': {
+				normal: {
+					math: {
+						url: {
+							woff2:
+								'https://cdn.jsdelivr.net/fontsource/fonts/abel@6.0.0/symbols.woff2',
+						},
+					},
+				},
 			},
 		});
-		const { status, body } = await jsonSnapshot('/v1/fonts/familypack');
-		expect(status).toBe(200);
-		expect(body).toMatchSnapshot();
 	});
 
-	it('keeps a WOFF2-only face in CSS without promising a WOFF pair in v1', async () => {
-		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
-				Response.json({
-					files: [
-						{ name: '/files/abel-latin-400-normal.woff2' },
-						{ name: '/files/abel-latin-0400-normal.woff2' },
-						{ name: '/files/abel-latin-0400-normal.woff' },
-					],
-				}),
+	it('does not advertise a single slice as a complete static variant', async () => {
+		const manifest = latinManifest('abel', 'Abel');
+		manifest.faces[0].sliceIndex = 7;
+		mockUpstreamResponses(await seedView('abel', '6.0.0', false, manifest));
+		expect((await jsonSnapshot('/v1/fonts/abel')).body).toHaveProperty(
+			'variants',
+			{},
+		);
+	});
+
+	it('omits ambiguous variants when two complete faces share one v1 key', async () => {
+		const manifest = latinManifest('abel', 'Abel');
+		manifest.faces.push({
+			...manifest.faces[0],
+			stretch: '75%',
+			sources: [{ filename: 'abel-condensed.woff2', format: 'woff2' }],
 		});
-		const detail = await jsonSnapshot('/v1/fonts/abel');
-		expect(detail.status).toBe(200);
-		expect(detail.body).toHaveProperty('variants', {});
-		const response = await dispatch('/css/abel@5.0.0/index.css');
-		const css = await response.text();
-		expect(response.status).toBe(200);
-		expect(css).toContain('latin-400-normal.woff2');
-		expect(css).not.toMatch(/\.woff\b/);
+		mockUpstreamResponses(await seedView('abel', '6.0.0', false, manifest));
+		expect((await jsonSnapshot('/v1/fonts/abel')).body).toHaveProperty(
+			'variants',
+			{},
+		);
+	});
+
+	it('keeps variable-only families discoverable without inventing static variants', async () => {
+		await seedCatalog(
+			{
+				recursive: {
+					...testCatalog.recursive,
+					packages: { variable: '6.0.0' },
+				},
+			},
+			{ recursive: { variable: '6.0.0' } },
+		);
+		expect((await jsonSnapshot('/v1/fonts/recursive')).body).toMatchObject({
+			packages: { variable: '6.0.0' },
+			variants: {},
+		});
 	});
 
 	it('uses the same confirmed variable name and axes for list and detail', async () => {
@@ -94,6 +144,11 @@ describe('metadata routes', () => {
 		});
 	});
 
+	it('returns the complete promoted font detail', async () => {
+		mockUpstreamResponses(await seedLatinView('abel', 'Abel'));
+		expect(await jsonSnapshot('/v1/fonts/abel')).toMatchSnapshot();
+	});
+
 	const seedAxisRegistry = async (
 		registry: typeof expandedAxisRegistry = expandedAxisRegistry,
 	) => {
@@ -105,7 +160,6 @@ describe('metadata routes', () => {
 
 	it.each([
 		'/fontlist',
-		'/v1/fonts/abel',
 		'/v1/variable/recursive',
 		'/v1/axis-registry?tag=mono',
 		'/v1/version/recursive',
@@ -114,85 +168,31 @@ describe('metadata routes', () => {
 		expect(await jsonSnapshot(path)).toMatchSnapshot();
 	});
 
-	it.each([['6.0.0', '5.0.0'], []])(
-		'keeps legacy metadata usable across publication changes: %j',
-		async (...versions) => {
-			mockUpstreamResponses({
-				[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel`]: Response.json({
-					versions: versions.map((version) => ({ version })),
-				}),
-			});
-			const result = await jsonSnapshot('/v1/fonts/abel');
-			expect(result).toMatchSnapshot();
-		},
-	);
-
-	it('does not guess URLs when a legacy family only has a v6 static package', async () => {
-		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel`]: Response.json({
-				versions: [{ version: '6.0.0' }],
-			}),
-		});
-		const { status, body } = await jsonSnapshot('/v1/fonts/abel');
-		expect(status).toBe(200);
-		expect(body).toHaveProperty('variants', {});
-	});
-
 	it.each([404, 503])(
-		'serves legacy CSS and variants from the exact package tree when the flat list returns %i',
+		'does not cache a missing promoted descriptor (%i) as a missing family',
 		async (status) => {
-			const url = `${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0`;
 			mockUpstreamResponses({
-				[`${url}?structure=flat`]: new Response(null, { status }),
-				[url]: Response.json({
-					name: '@fontsource/abel',
-					version: '5.0.0',
-					files: [
-						{
-							type: 'directory',
-							name: 'files',
-							files: ['woff', 'woff2'].map((format) => ({
-								type: 'file',
-								name: `abel-latin-400-normal.${format}`,
-							})),
-						},
-					],
-				}),
+				[`${UPSTREAM_URLS.npmRegistry}/@fontsource/abel/6.0.0`]: new Response(
+					null,
+					{ status },
+				),
 			});
-			const detail = await jsonSnapshot('/v1/fonts/abel');
-			expect(detail.body).toHaveProperty('variants.400.normal.latin.url.woff2');
-			for (const [filename, expected] of [
-				['index.css', 200],
-				['missing.css', 404],
-			] as const) {
-				const css = await dispatch(`/css/abel@5.0.0/${filename}`);
-				expect(css.status).toBe(expected);
-				await css.text();
-			}
+			const response = await dispatch('/v1/fonts/abel');
+			expect(response.status).toBe(502);
+			expect(response.headers.get('Cache-Control')).toBe('no-store');
+			await response.text();
 		},
 	);
 
-	it('never redirects an absent WOFF2 variant or fabricates a file list during an outage', async () => {
+	it('never redirects an absent WOFF2 variant', async () => {
+		mockUpstreamResponses(await seedLatinView('abel', 'Abel'));
 		const absent = await dispatch('/v1/fonts/abel/latin-700-italic.woff2');
 		expect(absent.status).toBe(404);
 		await absent.text();
-		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
-				new Response(null, { status: 503 }),
-			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0`]: new Response(
-				null,
-				{ status: 503 },
-			),
-		});
-		expect((await jsonSnapshot('/v1/fonts/abel')).status).toBe(502);
-		mockUpstreamResponses({
-			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
-				Response.json({ files: [{ name: '/files/abel-bogus.woff2' }] }),
-		});
-		expect((await jsonSnapshot('/v1/fonts/abel')).status).toBe(502);
 	});
 
 	it('keeps API cache headers on conditional metadata responses', async () => {
+		mockUpstreamResponses(await seedLatinView('abel', 'Abel'));
 		const first = await dispatch('/v1/fonts/abel');
 		const etag = first.headers.get('ETag');
 
@@ -227,11 +227,13 @@ describe('metadata routes', () => {
 		expect(response.headers.get('Location')).toBeNull();
 		expect(response.headers.get('Retry-After')).toBe('3');
 		expect(response.headers.get('Cache-Control')).toBe('no-store');
-		expect(body).toEqual({ state: 'building', version: '5.0.0' });
+		expect(body).toEqual({ state: 'building', version: '6.0.0' });
 	});
 
 	it('resolves saved sets using the exact promoted CSS family, not the current registry name', async () => {
 		mockUpstreamResponses({
+			...(await seedLatinView('abel', 'Abel')),
+			...(await seedLatinView('recursive', 'Recursive', true)),
 			...(await seedView('new-math', '6.0.0', false, undefined, {
 				schemaVersion: 1,
 				id: 'new-math',
@@ -279,16 +281,16 @@ describe('metadata routes', () => {
 				{
 					id: 'abel',
 					packageName: '@fontsource/abel',
-					packageVersion: '5.0.0',
+					packageVersion: '6.0.0',
 					fontFamily: 'Abel',
-					versions: { static: '5.0.0' },
+					versions: { static: '6.0.0' },
 				},
 				{
 					id: 'recursive',
 					packageName: '@fontsource-variable/recursive',
-					packageVersion: '5.0.0',
+					packageVersion: '6.0.0',
 					fontFamily: 'Recursive Variable',
-					versions: { static: '5.0.0', variable: '5.0.0' },
+					versions: { static: '6.0.0', variable: '6.0.0' },
 				},
 				{
 					id: 'new-math',
@@ -310,6 +312,7 @@ describe('metadata routes', () => {
 	});
 
 	it('includes only requested registry summaries when opted in', async () => {
+		mockUpstreamResponses(await seedLatinView('recursive', 'Recursive', true));
 		const response = await dispatch('/v1/font-packages', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -333,15 +336,13 @@ describe('metadata routes', () => {
 		});
 	});
 
-	it('redirects legacy font download aliases to jsDelivr like the public API', async () => {
+	it('redirects legacy ZIP aliases to the canonical family download', async () => {
 		const response = await dispatch('/v1/fonts/abel/download.zip', {
 			redirect: 'manual',
 		});
 
 		expect(response.status).toBe(301);
-		expect(response.headers.get('Location')).toBe(
-			'https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/download.zip',
-		);
+		expect(response.headers.get('Location')).toBe('/v1/download/abel');
 		expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
 		expect(response.headers.get('CDN-Cache-Control')).toBe(
 			'public, max-age=3600',
@@ -352,13 +353,14 @@ describe('metadata routes', () => {
 	});
 
 	it('redirects legacy font file aliases to the CDN', async () => {
+		mockUpstreamResponses(await seedLatinView('abel', 'Abel'));
 		const response = await dispatch('/v1/fonts/abel/latin-400-normal.woff2', {
 			redirect: 'manual',
 		});
 
 		expect(response.status).toBe(301);
 		expect(response.headers.get('Location')).toBe(
-			'https://cdn.jsdelivr.net/fontsource/fonts/abel@5.0.0/latin-400-normal.woff2',
+			'https://cdn.jsdelivr.net/fontsource/fonts/abel@6.0.0/latin-400-normal.woff2',
 		);
 	});
 
@@ -675,7 +677,12 @@ describe('metadata routes', () => {
 			'defaults to type values',
 			'',
 			200,
-			{ abel: 'google', recursive: 'google', familypack: 'google' },
+			{
+				abel: 'google',
+				recursive: 'google',
+				'new-math': 'google',
+				'variable-only': 'google',
+			},
 		],
 		[
 			'rejects multiple query parameters',

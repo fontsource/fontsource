@@ -17,8 +17,20 @@ export const abelDetail = {
 	version: 'v12',
 	source: 'https://fonts.google.com/specimen/Abel',
 	npmVersion: '6.0.0',
+	packages: { static: '6.0.0' },
 	unicodeRange: { latin: 'U+0000-00FF' },
-	variants: {},
+	variants: {
+		400: {
+			normal: {
+				latin: {
+					url: {
+						woff2:
+							'https://cdn.jsdelivr.net/fontsource/fonts/abel@6.0.0/latin-400-normal.woff2',
+					},
+				},
+			},
+		},
+	},
 };
 
 export const recursive = {

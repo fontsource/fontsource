@@ -122,7 +122,7 @@ export class GetFontRoute extends OpenAPIRoute {
 		operationId: 'getFont',
 		summary: 'Get a Font by ID',
 		description:
-			'Returns family metadata, including weights, styles and Unicode ranges. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.',
+			'Returns family metadata, promoted package versions and single-file static variants. To check which combinations are available in a package, use the package manifest at `/v1/packages/{id}/{kind}/{version}`.',
 		request: {
 			params: IdParamSchema.extend({
 				id: IdParamSchema.shape.id.meta({ examples: ['abel'] }),
@@ -132,6 +132,13 @@ export class GetFontRoute extends OpenAPIRoute {
 			'200': {
 				description: 'Font metadata and Unicode ranges',
 				...jsonExample(FontDetailSchema, abelDetail),
+			},
+			'502': {
+				description: 'Published catalog or package manifest unavailable',
+				...errorExample(
+					502,
+					'Bad Gateway. Package output manifest is unavailable.',
+				),
 			},
 			'404': {
 				description: 'Font not found',
