@@ -150,3 +150,72 @@ export const About: StoryObj<{ showWebsite: boolean }> = {
 		</>
 	),
 };
+
+export const ReservedFontName: Story = {
+	render: () => {
+		const metadata = {
+			...family.metadata,
+			id: 'openekkamai',
+			family: 'OpenEkkamai',
+			source: 'https://github.com/worachetdee/OpenEkkamai',
+			variable: false,
+			weights: [400],
+			version: '6.0.1',
+			lastModified: '2026-12-28',
+		};
+		const sha256 =
+			'd6765757620eba69b04049aa8bbf9fe3549266c941aecac86174e04a116a908f';
+		return (
+			<>
+				<VisuallyHidden component="h1">About OpenEkkamai</VisuallyHidden>
+				<FamilyAbout
+					{...family}
+					metadata={metadata}
+					variable={undefined}
+					registry={{
+						...family.registry,
+						id: metadata.id,
+						family: metadata.family,
+						provider: 'fontsource',
+						designer: 'Worachet Deeyai',
+						primaryScript: 'Thai',
+						sourceModified: metadata.lastModified,
+						axes: [],
+						provenance: {
+							type: 'github',
+							repository: 'https://github.com/fontsource/font-files',
+							revision: 'f1c7d0c8d24e2f663f6a274d31858192824ddf0a',
+							rfn: { agreement: 'RFN-0138' },
+						},
+						previewSource: sha256,
+						sources: [
+							{
+								sha256,
+								filename: 'OpenEkkamai-Regular.ttf',
+								path: 'sources/openekkamai/files/OpenEkkamai-Regular.ttf',
+								format: 'ttf',
+								type: 'static',
+								weight: 400,
+								style: 'normal',
+								size: 43024,
+								fontVersion: 'Version 1.001',
+							},
+						],
+						distribution: {
+							characters: { type: 'all' },
+							static: [{ weight: 400, style: 'normal', source: sha256 }],
+						},
+					}}
+					axisRegistry={{}}
+					scriptLabels={{ Latn: 'Latin', Thai: 'Thai' }}
+					taxonomy={{
+						classifications: { 'sans-serif': { label: 'Sans Serif' } },
+						tags: {},
+						tagGroups: {},
+					}}
+					monthlyUsage={[]}
+				/>
+			</>
+		);
+	},
+};

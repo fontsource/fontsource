@@ -28,6 +28,7 @@ import {
 import { validateRegistry } from './families/validator.ts';
 import { applyDeprecations, applyFamilyOverrides } from './generate.ts';
 import { generateFontFiles } from './providers/font-files.ts';
+import { readGrants } from './rfn.ts';
 import { readJson, writeJson } from './shared.ts';
 
 export async function checkFontFiles(
@@ -36,6 +37,7 @@ export async function checkFontFiles(
 	data = registryData,
 ) {
 	assertGitPathClean(repository, 'sources');
+	assertGitPathClean(repository, 'rfn');
 	const revision = getGitRevision(repository);
 	const upstreams = upstreamsSchema.parse(
 		await readJson(join(data, 'upstreams.json')),
@@ -48,7 +50,7 @@ export async function checkFontFiles(
 			repository,
 			upstreams.fontFiles.revision,
 			revision,
-			['sources/'],
+			['sources/', 'rfn/'],
 		);
 		for (const path of paths) {
 			const directory = path.match(/^(sources\/[^/]+)\//)?.[1];
@@ -57,7 +59,7 @@ export async function checkFontFiles(
 			}
 		}
 
-		if (!changed.size) {
+		if (!paths.length) {
 			logger.info('No font-files source changes', {
 				operation: 'registry.check',
 			});
@@ -66,18 +68,19 @@ export async function checkFontFiles(
 
 		// Fetch all selected blobs at once in a disposable partial clone.
 		if (sparse) {
-			execFileSync('git', ['sparse-checkout', 'set', ...changed], {
+			execFileSync('git', ['sparse-checkout', 'set', 'rfn', ...changed], {
 				cwd: repository,
 				stdio: 'inherit',
 			});
 		}
 	}
 
+	const grants = readGrants(repository, revision);
 	// PR checks scan all families in a disposable copy.
 	const snapshot = openGitSnapshot(
 		repository,
 		revision,
-		write ? [...changed] : ['sources'],
+		write ? ['rfn', ...changed] : ['sources'],
 	);
 	const temporary = write
 		? undefined
@@ -131,6 +134,7 @@ export async function checkFontFiles(
 			root,
 			await listFamilyKeys(root),
 			familyOverrides,
+			grants,
 		);
 		await applyDeprecations(
 			root,

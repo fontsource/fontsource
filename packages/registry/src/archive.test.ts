@@ -156,6 +156,10 @@ describe('registry source archive', () => {
 		const family = familySchema.parse(await readJson(path));
 		await writeJson(path, {
 			...family,
+			provenance: {
+				...family.provenance,
+				rfn: { agreement: 'RFN-0042' },
+			},
 			project: {
 				...family.project,
 				homepage: 'https://example.org/fonts/metropolis',
@@ -456,6 +460,7 @@ describe('registry source archive', () => {
 			provenance: {
 				type: 'github',
 				repository: 'https://github.com/fontsource/font-files',
+				rfn: { agreement: 'RFN-0042' },
 				revision: expect.stringMatching(/^[0-9a-f]{40}$/),
 			},
 			sources: expect.arrayContaining([

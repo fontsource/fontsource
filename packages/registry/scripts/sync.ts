@@ -67,7 +67,7 @@ if (scope === 'community') {
 	await checkFontFiles(files.repository, { write: true, sparse: true });
 } else {
 	const summary = process.env.GITHUB_STEP_SUMMARY;
-	runGitText(files.repository, ['sparse-checkout', 'set', 'sources']);
+	runGitText(files.repository, ['sparse-checkout', 'set', 'sources', 'rfn']);
 	const google = clone('google/fonts', ...sparse);
 	runGitText(google.repository, [
 		'sparse-checkout',

@@ -38,6 +38,7 @@ import {
 import { applyFamilyOverrides, generateRegistry } from './generate.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { generateGoogle } from './providers/google.ts';
+import { auditRfn, auditSubmission, readGrants } from './rfn.ts';
 import {
 	canonicalJson,
 	compareStrings,
@@ -93,6 +94,92 @@ const seedRegistryRequirements = (root: string) =>
 			},
 		},
 	});
+
+describe('Reserved Font Names', () => {
+	const grant = `holder = "Example Foundry"
+granted = "2026-06-01"
+reservedNames = ["Example"]
+families = ["fontsource/example"]
+`;
+	const file = 'rfn/RFN-0042.toml';
+	const notice =
+		'Copyright 2026 Example Foundry, with Reserved Font Name "Example".';
+
+	it('adds and removes RFN provenance on agreement-only syncs', async () => {
+		const upstreams = await createUpstreams();
+		const { fontFiles } = upstreams;
+		const { repository } = fontFiles;
+		await writeFixture(repository, 'sources/example/license.txt', notice);
+		fontFiles.revision = commitAll(repository, 'reserve name');
+		const root = await temporaryDirectory('registry');
+		await seedRegistryRequirements(root);
+		await generateRegistry({ ...upstreams, root });
+		const key = 'fontsource/example';
+		const result = () => readJson(join(root, 'families', key, 'family.json'));
+		await writeFixture(repository, file, grant);
+		const revision = commitAll(repository, 'record permission');
+		await checkFontFiles(repository, { write: true }, root);
+		expect(await result()).toMatchObject({
+			provenance: {
+				revision: fontFiles.revision,
+				rfn: { agreement: 'RFN-0042' },
+			},
+		});
+		const grants = readGrants(repository, revision);
+		expect(await auditRfn(root, grants, [key])).toEqual([
+			{ key, status: 'recorded', grants: ['RFN-0042'] },
+		]);
+
+		await rm(join(repository, file));
+		commitAll(repository, 'withdraw permission');
+		await checkFontFiles(repository, { write: true }, root);
+		expect(await result()).not.toHaveProperty('provenance.rfn');
+	}, 30_000);
+
+	it('flags changed terms, holders and reserved names but ignores copyright years and wrapping', async () => {
+		const { repository } = await createFontFilesRepository();
+		await writeFixture(repository, 'sources/example/license.txt', notice);
+		await writeFixture(repository, file, grant);
+		const grants = readGrants(
+			repository,
+			commitAll(repository, 'record permission'),
+		);
+		await writeFixture(
+			repository,
+			'sources/example/license.txt',
+			notice.replace('2026 ', '2027\n'),
+		);
+		expect(await auditSubmission(repository, grants, 'example')).toMatchObject({
+			status: 'recorded',
+		});
+		for (const changed of [
+			`${notice}\nCopyright 2027 Other Foundry.`,
+			`${notice}\nAdditional terms apply.`,
+			notice.replace('Example Foundry', 'Other Foundry'),
+			notice.replace('"Example"', '"Other"'),
+		]) {
+			await writeFixture(repository, 'sources/example/license.txt', changed);
+			expect(
+				await auditSubmission(repository, grants, 'example'),
+			).toMatchObject({ status: 'recheck' });
+		}
+	});
+
+	it('rejects holder filenames and invalid family keys in committed grants', async () => {
+		const repository = await createGitRepository('rfn');
+		await writeFixture(repository, 'rfn/foundry.toml', grant);
+		const old = commitAll(repository, 'holder filename');
+		expect(() => readGrants(repository, old)).toThrow('Unexpected RFN file');
+		await rm(join(repository, 'rfn/foundry.toml'));
+		await writeFixture(
+			repository,
+			file,
+			grant.replace('fontsource/example', 'fontsource/example/'),
+		);
+		const invalid = commitAll(repository, 'invalid key');
+		expect(() => readGrants(repository, invalid)).toThrow('Invalid RFN grant');
+	});
+});
 
 describe('registry ingestion', () => {
 	it('identifies the upstream revision and path for invalid Google metadata', async () => {
@@ -692,17 +779,27 @@ describe('registry ingestion', () => {
 			},
 		});
 		await expect(
-			applyFamilyOverrides(registry, ['google/recursive-sans'], {
-				'recursive-sans': {
-					donation: {
-						repository: 'https://example.org/fork',
-						name: 'Unrelated',
-						url: 'https://example.org/support',
+			applyFamilyOverrides(
+				registry,
+				['google/recursive-sans'],
+				{
+					'recursive-sans': {
+						donation: {
+							repository: 'https://example.org/fork',
+							name: 'Unrelated',
+							url: 'https://example.org/support',
+						},
 					},
 				},
-			}),
+				new Map(),
+			),
 		).rejects.toThrow('donation needs review');
-		await applyFamilyOverrides(freshRegistry, ['google/recursive-sans'], {});
+		await applyFamilyOverrides(
+			freshRegistry,
+			['google/recursive-sans'],
+			{},
+			new Map(),
+		);
 		expect(
 			await readJson(
 				join(freshRegistry, 'families/google/recursive-sans/family.json'),

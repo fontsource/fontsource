@@ -4,6 +4,24 @@ Fontsource’s registry records which source fonts, variants, and subsets each f
 
 Subset definitions and their numbered slices use the same CSS `unicodeRange` string as source capabilities, for example `"U+0041-005A, U+0061-007A"`. The API returns this format even for pinned revisions. Older offline snapshots with hexadecimal `ranges` pairs are converted in memory, without rewriting the snapshot.
 
+## Reserved Font Names
+
+Run `mise run audit-rfn /absolute/path/to/font-files` for a tab-separated
+review list across providers. Add one or more `provider/id` keys to inspect
+specific families, or `--source <id>` to check a community submission before
+sync. Include `rfn` in sparse font-files checkouts.
+
+The [permissions guide](https://github.com/fontsource/font-files/tree/main/rfn)
+explains how to record a grant in `rfn/RFN-####.toml`. The audit reads
+committed agreements. It reports unlisted families and flags unclear or
+changed license notices, holders and reserved names for review. It checks
+notices and attribution, not embedded font tables.
+
+Registry sync includes the matching agreement ID in `provenance.rfn.agreement`.
+For community submissions, it compares the license with the one in the commit
+that first added the agreement. Ambiguous or changed permissions need review
+and get no reference. The audit does not block publishing.
+
 ## Font validation
 
 Run `mise run check-ots <directory>` on originals and generated webfonts.

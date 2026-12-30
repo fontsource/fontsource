@@ -1319,8 +1319,14 @@ export type GetFamilyResponses = {
              * Pinned repository revision
              */
             revision: string;
+            rfn?: {
+                agreement: string;
+            };
         } | {
             type: 'registry';
+            rfn?: {
+                agreement: string;
+            };
         };
         content?: {
             [key: string]: {
@@ -2310,8 +2316,14 @@ export type GetRegistryFamilyResponses = {
              * Pinned repository revision
              */
             revision: string;
+            rfn?: {
+                agreement: string;
+            };
         } | {
             type: 'registry';
+            rfn?: {
+                agreement: string;
+            };
         };
         content?: {
             [key: string]: {
@@ -2635,8 +2647,14 @@ export type GetPreparedArtifactResponses = {
                  * Pinned repository revision
                  */
                 revision: string;
+                rfn?: {
+                    agreement: string;
+                };
             } | {
                 type: 'registry';
+                rfn?: {
+                    agreement: string;
+                };
             };
             content?: {
                 [key: string]: {
