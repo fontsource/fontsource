@@ -5,7 +5,6 @@ import { join } from 'node:path';
 
 import {
 	archiveManifestSchema,
-	deprecationRegistrySchema,
 	familyOverridesSchema,
 	familySchema,
 	familyTagsSchema,
@@ -142,15 +141,10 @@ describe('registry source archive', () => {
 				Object.entries(overrides).filter(([id]) => ids.has(id)),
 			),
 		);
-		const deprecations = deprecationRegistrySchema.parse(
-			await readJson(join(REGISTRY_ROOT, 'deprecations.json')),
-		);
-		await writeJson(
-			join(root, 'deprecations.json'),
-			Object.fromEntries(
-				Object.entries(deprecations).filter(([id]) => ids.has(id)),
-			),
-		);
+		// Start with a recommendation only; the retirement test pins its live artifact.
+		await writeJson(join(root, 'deprecations.json'), {
+			'ek-mukta': { replacements: ['mukta'] },
+		});
 
 		const path = join(root, 'families/fontsource/metropolis/family.json');
 		const family = familySchema.parse(await readJson(path));

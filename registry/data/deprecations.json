@@ -2,97 +2,122 @@
 	"andada": {
 		"replacements": [
 			"andada-pro"
-		]
+		],
+		"retired": true
 	},
 	"andika-new-basic": {
 		"replacements": [
 			"andika"
-		]
+		],
+		"retired": true
 	},
 	"arima-madurai": {
 		"replacements": [
 			"arima"
-		]
+		],
+		"retired": true
 	},
 	"bbh-sans-bartle": {
 		"replacements": [
 			"bbh-bartle"
-		]
+		],
+		"retired": true
 	},
 	"bbh-sans-bogle": {
 		"replacements": [
 			"bbh-bogle"
-		]
+		],
+		"retired": true
 	},
 	"bbh-sans-hegarty": {
 		"replacements": [
 			"bbh-hegarty"
-		]
+		],
+		"retired": true
 	},
 	"be-vietnam": {
 		"replacements": [
 			"be-vietnam-pro"
-		]
+		],
+		"retired": true
 	},
 	"bj-cree": {
 		"replacements": [
 			"bjcree"
-		]
+		],
+		"retired": true
 	},
 	"coda-caption": {
 		"replacements": [
 			"coda"
-		]
+		],
+		"retired": true
 	},
 	"edu-vic-wa-nt-hand": {
 		"replacements": [
 			"edu-au-vic-wa-nt-hand"
-		]
+		],
+		"retired": true
 	},
 	"edu-vic-wa-nt-hand-pre": {
 		"replacements": [
 			"edu-au-vic-wa-nt-pre"
-		]
+		],
+		"retired": true
 	},
 	"ek-mukta": {
 		"replacements": [
 			"mukta"
-		]
+		],
+		"retired": true
 	},
 	"fredoka-one": {
 		"replacements": [
 			"fredoka"
-		]
+		],
+		"retired": true
 	},
 	"geist-sans": {
 		"replacements": [
 			"geist"
-		]
+		],
+		"retired": true
 	},
 	"gentium-book-basic": {
 		"replacements": [
-			"gentium-book-plus"
-		]
+			"gentium-book"
+		],
+		"retired": true
+	},
+	"kantumruy": {
+		"replacements": [
+			"kantumruy-pro"
+		],
+		"retired": true
 	},
 	"merienda-one": {
 		"replacements": [
 			"merienda"
-		]
+		],
+		"retired": true
 	},
 	"noto-sans-n-ko": {
 		"replacements": [
 			"noto-sans-nko"
-		]
+		],
+		"retired": true
 	},
 	"noto-sans-phags-pa": {
 		"replacements": [
 			"noto-sans-phagspa"
-		]
+		],
+		"retired": true
 	},
 	"open-sans-condensed": {
 		"replacements": [
 			"open-sans"
-		]
+		],
+		"retired": true
 	},
 	"saira-condensed": {
 		"replacements": [
@@ -128,21 +153,25 @@
 	"scheherazade": {
 		"replacements": [
 			"scheherazade-new"
-		]
+		],
+		"retired": true
 	},
 	"source-sans-pro": {
 		"replacements": [
 			"source-sans-3"
-		]
+		],
+		"retired": true
 	},
 	"source-serif-pro": {
 		"replacements": [
 			"source-serif-4"
-		]
+		],
+		"retired": true
 	},
 	"spartan": {
 		"replacements": [
 			"league-spartan"
-		]
+		],
+		"retired": true
 	}
 }

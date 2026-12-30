@@ -73,6 +73,10 @@ Preserved Google sources use the same immutable source archive as other families
 
 Coverage, features, variants and subsets can shrink as well as grow. Ambiguous source selections leave the previous family intact and retry on the next sync. The dedicated font-files check rejects ambiguous submissions. Invalid metadata, licensing and missing required definitions remain errors. See the [schema](../packages/formats/src/family.ts) and [validator](../packages/registry/src/families/validator.ts).
 
+### Migrating retired fonts
+
+A recommendation names the maintained family, not necessarily an identical font. Check the weights, styles and scripts your site uses before switching package imports and CSS family names. For example, Arima supports weights 100–700. If you need 800 or 900, keep the existing Arima Madurai package.
+
 ### Family page donations
 
 When reviewing new or changed projects, check the designer’s site, the project README and GitHub Sponsor links. Look for an explicit invitation to support the font or the foundry’s open-source work. Verify the recipient and HTTPS destination independently of the request. Skip membership-only pages, unrelated causes, stores and unconfirmed accounts.
