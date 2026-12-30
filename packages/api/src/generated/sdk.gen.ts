@@ -21,13 +21,19 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * List Published Packages
  *
- * Returns the current published versions of the static and variable packages for each font ID. A family only lists the packages available for it.
+ * Returns the current published versions of the static and variable packages for each font ID. Use `id` to select one family. An unknown ID returns an empty object.
  */
-export const listPublishedPackages = <ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<ListPublishedPackagesResponses, unknown, ThrowOnError, 'data'> => (options?.client ?? client).get<ListPublishedPackagesResponses, unknown, ThrowOnError, 'data'>({
-    responseStyle: 'data',
-    url: '/v1/packages',
-    ...options
-});
+export const listPublishedPackages = <ThrowOnError extends boolean = true>(parameters?: {
+    id?: string;
+}, options?: Options<never, ThrowOnError>): RequestResult<ListPublishedPackagesResponses, unknown, ThrowOnError, 'data'> => {
+    const params = buildClientParams([parameters], [{ args: [{ in: 'query', key: 'id' }] }]);
+    return (options?.client ?? client).get<ListPublishedPackagesResponses, unknown, ThrowOnError, 'data'>({
+        responseStyle: 'data',
+        url: '/v1/packages',
+        ...options,
+        ...params
+    });
+};
 
 /**
  * Get a Package Manifest

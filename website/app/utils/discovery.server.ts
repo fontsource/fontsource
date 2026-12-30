@@ -12,7 +12,7 @@ import { getDiscoveryPages } from '@/utils/discovery';
 export const loadDiscoveryData = async (signal?: AbortSignal) => {
 	// Reuse search facets for shipped subset routes; registry describes source coverage.
 	const [published, families, taxonomy, search] = await Promise.all([
-		listPublishedPackages(apiOptions(signal)),
+		listPublishedPackages(undefined, apiOptions(signal)),
 		listRegistryFamilies(undefined, apiOptions(signal)),
 		getRegistryTaxonomy(undefined, apiOptions(signal)),
 		searchClient.searchForHits({

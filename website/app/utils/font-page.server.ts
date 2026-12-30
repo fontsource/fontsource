@@ -7,7 +7,6 @@ import {
 	getRegistryFamilySymbols,
 	getRegistrySourceCapabilities,
 	type ListPublishedPackagesResponse,
-	listPublishedPackages,
 	listRegistryLanguages,
 } from '@fontsource-utils/api';
 import {
@@ -18,6 +17,7 @@ import { packageAxes } from '@fontsource-utils/formats/published-packages';
 
 import { apiOptions } from '@/utils/api.server';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
+import { loadFamilyVersions } from '@/utils/family-sources.server';
 import type { FontManifest, FontPackage } from '@/utils/font-package';
 import {
 	loadOptionalRegistryData,
@@ -82,7 +82,7 @@ const presentOutput = (
 };
 
 const loadVersions = async (id: string, signal: AbortSignal) => {
-	const versions = (await listPublishedPackages(apiOptions(signal)))[id];
+	const versions = await loadFamilyVersions(id, signal);
 	if (!versions) {
 		throw new Response('Font not found', { status: 404 });
 	}
@@ -153,7 +153,10 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 	const { prepared } = await loadPreparedPreview(id, kind, signal);
 	if (!prepared) {
 		// A preview needs only the preferred package, not both install options.
-		return loadFontUsePage(id, signal, { [kind]: version });
+		const { packages: _packages, ...page } = await loadFontUsePage(id, signal, {
+			[kind]: version,
+		});
+		return { ...page, prepared: false };
 	}
 	const { metadata, variable } = presentOutput(
 		prepared.output,
@@ -164,6 +167,7 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 	return {
 		metadata,
 		variable,
+		prepared: true,
 		registry: withColorPreview(
 			prepared.output.metadata,
 			prepared.output.manifest.faces,
@@ -193,7 +197,7 @@ const loadFontPageWithContent = async (
 	signal: AbortSignal,
 ) => {
 	const base = await basePromise;
-	if ('packages' in base) {
+	if (!base.prepared) {
 		return base;
 	}
 	try {

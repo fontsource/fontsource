@@ -2,6 +2,7 @@ import {
 	newMathArtifact,
 	packageMetadata,
 } from '@fontsource-utils/registry/testing/publication';
+import { http, server } from '@fontsource-utils/testing/http';
 import { RouterContextProvider } from 'react-router';
 import { expect, it } from 'vitest';
 
@@ -88,7 +89,16 @@ it('uses the promoted variable defaults and fractional axis steps', async () => 
 			],
 		},
 	});
-	serveApi('/v1/packages', { [id]: { static: '6.0.1', variable: '6.0.0' } });
+	// Older Workers can still return the complete inventory during rollout.
+	server.use(
+		http.get('https://api.fontsource.org/v1/packages', ({ request }) => {
+			expect(new URL(request.url).search).toBe('?id=recursive');
+			return Response.json({
+				abel: { static: '6.0.2' },
+				[id]: { static: '6.0.1', variable: '6.0.0' },
+			});
+		}),
+	);
 	serveApi(`/v1/packages/${id}/static/6.0.1`, {
 		metadata: {
 			id,
@@ -109,6 +119,38 @@ it('uses the promoted variable defaults and fractional axis steps', async () => 
 		default: '0.5',
 		step: '0.01',
 	});
+});
+
+it('previews only the preferred release when a dual family has no prepared build', async () => {
+	const id = 'recursive';
+	serveApi('/v1/packages', { [id]: { static: '6.0.1', variable: '6.0.2' } });
+	serveApi(
+		'/v1/registry/families/recursive/artifacts/variable',
+		new Response(null, { status: 404 }),
+	);
+	serveApi('/v1/registry/families/recursive', { id, family: 'Recursive' });
+	serveApi('/v1/packages/recursive/variable/6.0.2', {
+		metadata: {
+			id,
+			family: 'Recursive',
+			category: 'sans-serif',
+			defaultSubset: 'latin',
+		},
+		manifest: {
+			faces: [
+				{
+					weight: '300 1000',
+					style: 'normal',
+					axes: [{ tag: 'wght', min: 300, max: 1000, default: 400 }],
+				},
+			],
+		},
+	});
+	const page = await loadFontPageBase(id, request.signal);
+	expect(page.previewStylesheet).toBe(
+		'https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@6.0.2/index.css',
+	);
+	expect(page).not.toHaveProperty('packages');
 });
 
 it('pins historical installs across all package managers', () => {

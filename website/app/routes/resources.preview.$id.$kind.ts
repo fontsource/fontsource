@@ -1,8 +1,7 @@
-import { listPublishedPackages } from '@fontsource-utils/api';
 import type { LoaderFunctionArgs } from 'react-router';
 
-import { apiOptions } from '@/utils/api.server';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
+import { loadFamilyVersions } from '@/utils/family-sources.server';
 import { loadPreparedPreview } from '@/utils/prepared-preview.server';
 
 // Redirect rather than proxying CSS: relative font URLs must resolve beside the pinned stylesheet.
@@ -15,7 +14,6 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 	) {
 		throw new Response('Unknown preview', { status: 404 });
 	}
-	const options = apiOptions(request.signal);
 	const { prepared, degraded } = await loadPreparedPreview(
 		id,
 		kind,
@@ -26,7 +24,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 		location = prepared.href;
 	} else {
 		// Existing installations remain usable while prepared coverage is being backfilled.
-		const version = (await listPublishedPackages(options))[id]?.[kind];
+		const version = (await loadFamilyVersions(id, request.signal))?.[kind];
 		if (!version) {
 			throw new Response('Font preview not available', {
 				status: degraded ? 503 : 404,

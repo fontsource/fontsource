@@ -54,12 +54,16 @@ const PromotedPackagesSchema = familyPackages(
 		'Expected a published package',
 	);
 
-export const PublishedPackagesSchema = z
-	.record(RegistryIdParamSchema.shape.id, PromotedPackagesSchema)
-	.refine(
-		(packages) => Object.keys(packages).length > 0,
-		'Expected a nonempty publication index',
-	);
+export const PublishedPackageListSchema = z.record(
+	RegistryIdParamSchema.shape.id,
+	PromotedPackagesSchema,
+);
+
+// A filtered list may be empty, but a publication index must never be empty.
+export const PublishedPackagesSchema = PublishedPackageListSchema.refine(
+	(packages) => Object.keys(packages).length > 0,
+	'Expected a nonempty publication index',
+);
 export type PublishedPackages = z.infer<typeof PublishedPackagesSchema>;
 
 // The release ledger can retain an archived static sibling, but not a variable one.

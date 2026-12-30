@@ -12,7 +12,7 @@ Use the package manifest to find the files a font family provides. A family can 
 ## Find a Package
 
 1. [Search for a family](/docs/api/reference/listFonts) to get its font ID.
-2. Use the versions from font detail or look up the ID in [List Published Packages](/docs/api/reference/listPublishedPackages). Choose `static` or `variable`. If a key is missing, that kind of package isn't available.
+2. Use the versions from font detail or filter [List Published Packages](/docs/api/reference/listPublishedPackages) by ID, for example `/v1/packages?id=recursive`. Choose `static` or `variable`. If a key is missing, that kind of package isn't available.
 3. Request the [package manifest](/docs/api/reference/getPackageOutput) for that exact version. If you're inspecting an installed package, use its installed version instead.
 
 ## Check the Available Files
@@ -28,7 +28,7 @@ async function read(path) {
   return response.json();
 }
 
-const packages = await read('/v1/packages');
+const packages = await read('/v1/packages?id=cardo');
 const version = packages.cardo?.static;
 if (!version) throw new Error('No static package for Cardo');
 

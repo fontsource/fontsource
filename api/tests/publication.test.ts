@@ -63,6 +63,14 @@ it('serves promoted versions and exact outputs independently of catalog membersh
 	}).toMatchSnapshot();
 });
 
+it('returns only the requested family and its promoted scopes', async () => {
+	const result = await dispatch('/v1/packages?id=variable-only');
+	expect(await result.json()).toEqual({
+		'variable-only': { variable: '6.0.1' },
+	});
+	expect((await jsonSnapshot('/v1/packages?id=missing')).body).toEqual({});
+});
+
 it('distinguishes a missing manifest from a malformed descriptor', async () => {
 	const url = '/v1/packages/new-math/static/6.0.0';
 	const responses = await seedView(
