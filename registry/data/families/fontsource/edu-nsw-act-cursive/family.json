@@ -505,7 +505,7 @@
 			}
 		}
 	],
-	"status": "deprecated",
+	"status": "active",
 	"tags": [
 		"expressive/childlike",
 		"purpose/learn-to-write",
