@@ -86,6 +86,18 @@ export async function acceptFamily(
 	const { id, family, license, icons, description, article } = candidate;
 	const output = join(root, 'families', provider, id);
 	const baseline = previous ?? output;
+	// A move to a fork must not carry over the previous project's payment link.
+	if (provider === 'fontsource' && family.project?.donation) {
+		const path = join(baseline, 'family.json');
+		if (await pathExists(path)) {
+			const prior = familySchema.parse(await readJson(path)).project;
+			if (prior && prior.repository !== family.project.repository) {
+				throw new Error(
+					`${id} donation needs review for ${family.project.repository}`,
+				);
+			}
+		}
+	}
 	const fallbackLicense = join(baseline, 'license.txt');
 	if (license === undefined) {
 		if (provider !== 'google' || !(await pathExists(fallbackLicense))) {

@@ -3722,6 +3722,26 @@
                           "type": "string",
                           "format": "uri",
                           "description": "HTTPS URL of the font family’s website or specimen"
+                        },
+                        "donation": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Recipient of voluntary contributions"
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri",
+                              "description": "Official page for supporting this project"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "url"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -4793,6 +4813,26 @@
                               "type": "string",
                               "format": "uri",
                               "description": "HTTPS URL of the font family’s website or specimen"
+                            },
+                            "donation": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Recipient of voluntary contributions"
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "description": "Official page for supporting this project"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "url"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [

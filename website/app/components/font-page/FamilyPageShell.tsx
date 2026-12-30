@@ -90,7 +90,7 @@ export const FamilyIdentity = ({
 			},
 		});
 
-	const { donation } = metadata;
+	const donation = registry.project?.donation;
 	const titleText = getFontDisplayName(metadata, registry);
 	const { fontStyle, fontWeight } = getRegistrySourcePreviewStyle(source);
 

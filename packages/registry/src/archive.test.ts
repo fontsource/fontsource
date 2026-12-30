@@ -159,6 +159,7 @@ describe('registry source archive', () => {
 			project: {
 				...family.project,
 				homepage: 'https://example.org/fonts/metropolis',
+				donation: { name: 'Example', url: 'https://example.org/support' },
 			},
 		});
 		archive = await captureArchive(root);
@@ -450,6 +451,7 @@ describe('registry source archive', () => {
 			project: {
 				repository: 'https://github.com/dw5/Metropolis',
 				homepage: 'https://example.org/fonts/metropolis',
+				donation: { name: 'Example', url: 'https://example.org/support' },
 			},
 			provenance: {
 				type: 'github',

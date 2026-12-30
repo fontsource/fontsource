@@ -30,7 +30,7 @@ import {
 } from './data.ts';
 import { applyOwnership } from './families/reconcile.ts';
 import { syncFamilies } from './families/sync.ts';
-import { validateRegistry } from './families/validator.ts';
+import { reviewedDonation, validateRegistry } from './families/validator.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { generateGoogle } from './providers/google.ts';
 import { readEmojiDefinitions } from './providers/google-emoji.ts';
@@ -45,23 +45,33 @@ export const applyFamilyOverrides = async (
 	const familyById = new Map(
 		families.map((key) => [key.slice(key.indexOf('/') + 1), key]),
 	);
+	for (const id of Object.keys(overrides)) {
+		if (!familyById.has(id)) {
+			throw new Error(`Family override ${id} does not exist`);
+		}
+	}
 	await Promise.all(
-		Object.entries(overrides).map(async ([id, override]) => {
-			const familyKey = familyById.get(id);
-			if (!familyKey) {
-				throw new Error(`Family override ${id} does not exist`);
-			}
+		Array.from(familyById, async ([id, familyKey]) => {
 			const path = join(root, 'families', familyKey, 'family.json');
 			const family = familySchema.parse(await readJson(path));
-			const { homepage, ...fields } = override;
-			const updated = { ...family, ...fields };
-			if (homepage) {
-				if (!family.project) {
-					throw new Error(`${id} needs a project for its homepage`);
-				}
-				updated.project = { ...family.project, homepage };
+			const override = overrides[id];
+			const { homepage, donation, ...fields } = override ?? {};
+			const link = reviewedDonation(id, family, donation);
+			if (!override && link === family.project?.donation) {
+				return;
 			}
-			if (override.previewSubset) {
+			const updated = { ...family, ...fields };
+			if (homepage && !family.project) {
+				throw new Error(`${id} needs a project for its homepage`);
+			}
+			if (family.project) {
+				updated.project = {
+					...family.project,
+					homepage: homepage ?? family.project.homepage,
+					donation: link,
+				};
+			}
+			if (override?.previewSubset) {
 				const distribution = familyDistributionSchema.parse(
 					await readJson(
 						join(root, 'families', familyKey, 'distribution.json'),

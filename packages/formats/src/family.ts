@@ -7,6 +7,7 @@ import {
 	IdSchema as idSchema,
 	LanguageIdSchema as languageIdSchema,
 	OmitExtraSchema,
+	ProjectDonationSchema,
 	ProjectHomepageSchema,
 	RegistryLanguageSchema,
 	SampleTextSchema as sampleTextSchema,
@@ -91,6 +92,9 @@ export const familyOverridesSchema = z.record(
 	z
 		.strictObject({
 			homepage: ProjectHomepageSchema.optional(),
+			donation: ProjectDonationSchema.extend({
+				repository: z.url({ protocol: /^https$/ }),
+			}).optional(),
 			languages: z.array(languageIdSchema).optional(),
 			previewSubset: idSchema.optional(),
 			sampleText: sampleTextSchema.optional(),
@@ -99,13 +103,14 @@ export const familyOverridesSchema = z.record(
 		.refine(
 			(value) =>
 				value.homepage !== undefined ||
+				value.donation !== undefined ||
 				value.languages !== undefined ||
 				value.previewSubset !== undefined ||
 				value.sampleText !== undefined ||
 				value.previewContext !== undefined,
 			{
 				message:
-					'must override homepage, languages, preview subset, sample text, or preview context',
+					'must override homepage, donation, languages, preview subset, sample text, or preview context',
 			},
 		),
 );
@@ -205,6 +210,7 @@ export const familySchema = z.strictObject({
 			repository: z.url({ protocol: /^https$/ }),
 			revision: z.string().min(1).optional(),
 			homepage: ProjectHomepageSchema.optional(),
+			donation: ProjectDonationSchema.optional(),
 		})
 		.optional(),
 	sources: z

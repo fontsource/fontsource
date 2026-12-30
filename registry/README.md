@@ -57,7 +57,9 @@ When reviewing new or changed projects, check the designer’s site, the project
 
 Prefer the creator’s donation page or a direct link to the support section of the official project page or README. If there’s no usable support page, use a verified link the creator supplied, such as their GitHub Sponsors page. Don’t preselect a provider, amount, currency, tier or payment frequency.
 
-Add the family ID under its exact `project.repository` URL in the [website’s donation list](../website/app/utils/family-donations.ts). Check each family separately, even in a shared repository. A designer credit alone doesn't establish who maintains a derivative. Include the official evidence in the change and recheck links when projects move. If there is no verified link, leave it out. Sync never fetches or approves payment links.
+For community fonts, add `project.donation` with the recipient’s `name` and HTTPS `url` beside `project.homepage` in `font-files`. For Google families, add a `donation` to the family’s [override](./data/family-overrides.json) with the same fields and the exact upstream `repository` URL. The catalog exposes only `name` and `url` under `project.donation`.
+
+Review each family separately, even in a shared repository. Include first-party evidence in the change. When a project moves, remove the old link and verify the new source before restoring it. Sync never fetches or approves payment links.
 
 ## Catalog updates
 
