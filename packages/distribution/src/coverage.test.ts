@@ -53,3 +53,16 @@ it('only shares a stacked letter when this style supports the letter, base and m
 	expect(upright.codepoints.has(0x01d8)).toBe(true);
 	expect(css.format(italic.codepoints)).toBe('U+00E5, U+00FC, U+0301, U+0308');
 });
+
+it('keeps isolates and unassigned narrow spaces in Latin without taking Mongolian spacing', () => {
+	const source = css.parse('U+0041, U+202F, U+2066-2071');
+	const basic = { subset: 'latin', codepoints: new UnicodeSet('A') };
+	const mongolian = {
+		subset: 'mongolian',
+		codepoints: new UnicodeSet('\u202F'),
+	};
+	const [alone] = latinCoverage([basic], source);
+	const [shared] = latinCoverage([basic, mongolian], source);
+	expect(css.format(alone.codepoints)).toBe('U+0041, U+202F, U+2066-2069');
+	expect(css.format(shared.codepoints)).toBe('U+0041, U+2066-2069');
+});
