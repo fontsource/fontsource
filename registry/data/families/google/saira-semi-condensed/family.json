@@ -892,7 +892,7 @@
 			}
 		}
 	],
-	"status": "active",
+	"status": "deprecated",
 	"tags": [
 		"expressive/calm",
 		"expressive/competent",

@@ -94,6 +94,37 @@
 			"open-sans"
 		]
 	},
+	"saira-condensed": {
+		"replacements": [
+			"saira"
+		],
+		"retired": true
+	},
+	"saira-extra-condensed": {
+		"replacements": [
+			"saira"
+		],
+		"retired": true
+	},
+	"saira-semi-condensed": {
+		"replacements": [
+			"saira"
+		],
+		"retired": true
+	},
+	"saira-stencil-one": {
+		"replacements": [
+			"saira-stencil"
+		],
+		"retired": true
+	},
+	"sansita-one": {
+		"replacements": [
+			"sansita",
+			"sansita-swashed"
+		],
+		"retired": true
+	},
 	"scheherazade": {
 		"replacements": [
 			"scheherazade-new"
