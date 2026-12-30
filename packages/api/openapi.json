@@ -3869,6 +3869,19 @@
                               "type": "string",
                               "minLength": 1,
                               "description": "Pinned repository revision"
+                            },
+                            "rfn": {
+                              "type": "object",
+                              "properties": {
+                                "agreement": {
+                                  "type": "string",
+                                  "pattern": "^RFN-[0-9]{4,}$"
+                                }
+                              },
+                              "required": [
+                                "agreement"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -3886,6 +3899,19 @@
                               "enum": [
                                 "registry"
                               ]
+                            },
+                            "rfn": {
+                              "type": "object",
+                              "properties": {
+                                "agreement": {
+                                  "type": "string",
+                                  "pattern": "^RFN-[0-9]{4,}$"
+                                }
+                              },
+                              "required": [
+                                "agreement"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -4993,6 +5019,19 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "description": "Pinned repository revision"
+                                },
+                                "rfn": {
+                                  "type": "object",
+                                  "properties": {
+                                    "agreement": {
+                                      "type": "string",
+                                      "pattern": "^RFN-[0-9]{4,}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "agreement"
+                                  ],
+                                  "additionalProperties": false
                                 }
                               },
                               "required": [
@@ -5010,6 +5049,19 @@
                                   "enum": [
                                     "registry"
                                   ]
+                                },
+                                "rfn": {
+                                  "type": "object",
+                                  "properties": {
+                                    "agreement": {
+                                      "type": "string",
+                                      "pattern": "^RFN-[0-9]{4,}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "agreement"
+                                  ],
+                                  "additionalProperties": false
                                 }
                               },
                               "required": [

@@ -50,8 +50,8 @@ export const listFiles = async (root: string): Promise<string[]> => {
 export const parseFamilyKey = (
 	key: string,
 ): { provider: FamilyProvider; id: string } => {
-	const [provider, id, extra] = key.split('/');
-	assert(provider && id && !extra, `Invalid family directory ${key}`);
+	const [provider, id, ...extra] = key.split('/');
+	assert(provider && id && !extra.length, `Invalid family directory ${key}`);
 	assert(IdSchema.safeParse(id).success, `Invalid family directory ${key}`);
 	return { provider: familyProviderSchema.parse(provider), id };
 };

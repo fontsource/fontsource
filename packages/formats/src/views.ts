@@ -140,13 +140,21 @@ const FamilySummarySchema = z.strictObject({
 		.optional(),
 });
 
+export const RfnReferenceSchema = z.strictObject({
+	agreement: z.string().regex(/^RFN-[0-9]{4,}$/),
+});
+
 const RegistryProvenanceSchema = z.discriminatedUnion('type', [
 	z.strictObject({
 		type: z.literal('github'),
 		repository: z.url().describe('Repository containing the archived sources'),
 		revision: z.string().min(1).describe('Pinned repository revision'),
+		rfn: RfnReferenceSchema.optional(),
 	}),
-	z.strictObject({ type: z.literal('registry') }),
+	z.strictObject({
+		type: z.literal('registry'),
+		rfn: RfnReferenceSchema.optional(),
+	}),
 ]);
 
 const SourceCommonShape = {

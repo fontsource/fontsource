@@ -1,0 +1,262 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { type Family, familySchema } from '@fontsource-utils/formats/family';
+import { IdSchema, RfnReferenceSchema } from '@fontsource-utils/formats/views';
+import { openGitSnapshot, runGitText } from '@fontsource-utils/git';
+import { parseSubmission } from '@fontsource-utils/providers/submissions';
+import { parse } from 'smol-toml';
+import { z } from 'zod';
+
+import { forEachConcurrent } from './concurrency.ts';
+import { listFamilyKeys, parseFamilyKey, readJson } from './data.ts';
+import { compareStrings } from './shared.ts';
+
+const label = z.string().trim().min(1);
+const grantSchema = z.strictObject({
+	holder: label,
+	granted: z.iso.date(),
+	reservedNames: z.array(label).min(1),
+	families: z.array(label).min(1),
+});
+
+type Grant = z.infer<typeof grantSchema> & {
+	agreement: string;
+	terms?: string;
+};
+export type Grants = Map<string, Grant[]>;
+
+// Editing a record must not silently accept a changed license.
+function firstAgreementCommit(
+	repository: string,
+	revision: string,
+	path: string,
+) {
+	return runGitText(repository, [
+		'log',
+		'--format=%H',
+		'--diff-filter=A',
+		'--no-renames',
+		revision,
+		'--',
+		path,
+	])
+		.split('\n')
+		.at(-1);
+}
+
+function originalTerms(repository: string, first: string, id: string) {
+	const license = `sources/${id}/license.txt`;
+	const snapshot = openGitSnapshot(repository, first, [license]);
+	return snapshot.paths.includes(license)
+		? licenseTerms(snapshot.read(license).toString('utf8'))
+		: '';
+}
+
+export function readGrants(repository: string, revision: string) {
+	const snapshot = openGitSnapshot(repository, revision, ['rfn']);
+	const grants: Grants = new Map();
+	for (const path of snapshot.paths) {
+		if (path === 'rfn/README.md' || path === 'rfn/_example.toml') {
+			continue;
+		}
+		const agreement = /^rfn\/([^/]+)\.toml$/.exec(path)?.[1];
+		if (
+			!agreement ||
+			!RfnReferenceSchema.shape.agreement.safeParse(agreement).success
+		) {
+			throw new Error(`Unexpected RFN file: ${path}`);
+		}
+		try {
+			const grant = grantSchema.parse(
+				parse(snapshot.read(path).toString('utf8')),
+			);
+			const first = firstAgreementCommit(repository, revision, path);
+			if (!first) {
+				throw new Error('Agreement history unavailable');
+			}
+			for (const key of grant.families) {
+				const { provider, id } = parseFamilyKey(key);
+				const entries = grants.get(key) ?? [];
+				if (entries.some((entry) => entry.agreement === agreement)) {
+					throw new Error(`Duplicate family: ${key}`);
+				}
+				const terms =
+					provider === 'fontsource'
+						? originalTerms(repository, first, id)
+						: undefined;
+				entries.push({ ...grant, agreement, terms });
+				grants.set(key, entries);
+			}
+		} catch (cause) {
+			throw new Error(`Invalid RFN grant: ${path}`, { cause });
+		}
+	}
+	return grants;
+}
+
+const normalize = (text: string) =>
+	text.replace(/\s+/g, ' ').trim().toLowerCase();
+
+// Compare the license independently of copyright years and line wrapping.
+function licenseTerms(text: string) {
+	return normalize(text).replace(/^(copyright(?: \(c\))?|©)[\s,\d–-]+/, '$1 ');
+}
+
+// Ignore the OFL definitions. Unclear notices must not silently extend a grant.
+function notice(text: string) {
+	return normalize(text).replace(
+		/\bpreamble\b.*?other dealings in the font software\./g,
+		'',
+	);
+}
+const declaration = /\b(?:reserved (?:font )?(?:family )?names?|rfns?)\b[: ]*/;
+
+function matchesNotice(text: string, grant: Grant) {
+	const [owner, names, extra] = text.split(declaration);
+	if (extra !== undefined || !names || /\bcopyright\b|©/.test(names)) {
+		return false;
+	}
+	const holder = owner
+		.replace(/\([^)]*\)/g, '')
+		.replace(/^(?:copyright|©)[\s©,\d–-]*/, '')
+		.replace(/[, ]*(?:with)?\s*$/, '');
+	if (normalize(holder) !== normalize(grant.holder)) {
+		return false;
+	}
+	const declared = names
+		.split(/\.(?: |$)|;| this font software /)[0]
+		.split(/,| and /)
+		.map((name) => name.replace(/["“”]/g, '').trim());
+	const reserved = new Set(grant.reservedNames.map(normalize));
+	return (
+		reserved.size === grant.reservedNames.length &&
+		declared.length === reserved.size &&
+		declared.every((name) => reserved.delete(name))
+	);
+}
+
+type Evidence = Pick<Family, 'license'>;
+
+function matchGrant(entries: Grant[], family: Evidence, text: string) {
+	if (family.license.id !== 'OFL-1.1') {
+		return;
+	}
+	const attribution = notice(family.license.attribution ?? '');
+	const matches = entries.filter((grant) => {
+		return (
+			(grant.terms === undefined || grant.terms === licenseTerms(text)) &&
+			matchesNotice(notice(text), grant) &&
+			(!attribution ||
+				attribution === normalize(grant.holder) ||
+				matchesNotice(attribution, grant))
+		);
+	});
+	if (matches.length !== 1) {
+		return;
+	}
+	return { agreement: matches[0].agreement };
+}
+
+export async function rfnReference(
+	directory: string,
+	entries: Grant[],
+	family: Evidence,
+) {
+	return matchGrant(
+		entries,
+		family,
+		await readFile(join(directory, 'license.txt'), 'utf8'),
+	);
+}
+
+interface Review {
+	key: string;
+	status: 'candidate' | 'no-signal' | 'unlisted' | 'recorded' | 'recheck';
+	grants: string[];
+}
+
+function review(
+	key: string,
+	grants: Grants,
+	family: Evidence,
+	text: string,
+): Review {
+	const entries = grants.get(key) ?? [];
+	const reference = matchGrant(entries, family, text);
+	const candidate =
+		family.license.id.includes('OFL-1.1') &&
+		[notice(text), notice(family.license.attribution ?? '')].some((value) =>
+			declaration.test(value),
+		);
+	return {
+		key,
+		status: entries.length
+			? reference
+				? 'recorded'
+				: 'recheck'
+			: candidate
+				? 'candidate'
+				: 'no-signal',
+		grants: entries.map((entry) => entry.agreement).sort(),
+	};
+}
+
+export async function auditSubmission(
+	repository: string,
+	grants: Grants,
+	source: string,
+) {
+	const id = IdSchema.parse(source);
+	const directory = join(repository, 'sources', id);
+	const metadata = parseSubmission(
+		id,
+		await readJson(join(directory, 'metadata.json')),
+	);
+	return review(
+		`fontsource/${id}`,
+		grants,
+		metadata,
+		await readFile(join(directory, 'license.txt'), 'utf8'),
+	);
+}
+
+export async function auditRfn(
+	root: string,
+	grants: Grants,
+	selected: string[],
+) {
+	const keys = new Set(await listFamilyKeys(root));
+	const families = selected.length
+		? new Set(selected)
+		: keys.union(new Set(grants.keys()));
+	const rows: Review[] = [];
+	await forEachConcurrent([...families], async (key) => {
+		if (!keys.has(key)) {
+			const entries = grants.get(key);
+			if (!entries) {
+				throw new Error(`Unknown family: ${key}`);
+			}
+			rows.push({
+				key,
+				status: 'unlisted',
+				grants: entries.map((entry) => entry.agreement),
+			});
+			return;
+		}
+		const directory = join(root, 'families', key);
+		const family = familySchema.parse(
+			await readJson(join(directory, 'family.json')),
+		);
+		const row = review(
+			key,
+			grants,
+			family,
+			await readFile(join(directory, 'license.txt'), 'utf8'),
+		);
+		if (selected.length || row.status !== 'no-signal') {
+			rows.push(row);
+		}
+	});
+	return rows.sort((a, b) => compareStrings(a.key, b.key));
+}

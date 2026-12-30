@@ -36,12 +36,14 @@ import { generateFontFiles } from './providers/font-files.ts';
 import { generateGoogle } from './providers/google.ts';
 import { readEmojiDefinitions } from './providers/google-emoji.ts';
 import { generateNam } from './providers/nam.ts';
+import { type Grants, readGrants, rfnReference } from './rfn.ts';
 import { readJson, readJsonIfExists, writeJson } from './shared.ts';
 
 export const applyFamilyOverrides = async (
 	root: string,
 	families: readonly string[],
 	overrides: FamilyOverrides,
+	grants: Grants,
 ): Promise<void> => {
 	const familyById = new Map(
 		families.map((key) => [key.slice(key.indexOf('/') + 1), key]),
@@ -55,13 +57,36 @@ export const applyFamilyOverrides = async (
 		Array.from(familyById, async ([id, familyKey]) => {
 			const path = join(root, 'families', familyKey, 'family.json');
 			const family = familySchema.parse(await readJson(path));
+			const entries = grants.get(familyKey);
+			const rfn =
+				entries &&
+				(await rfnReference(
+					join(root, 'families', familyKey),
+					entries,
+					family,
+				));
+			const prior = family.provenance.rfn;
+			if (entries && !rfn) {
+				logger.warn('Reserved font name needs review', {
+					operation: 'registry.generate',
+					fontId: id,
+				});
+			}
 			const override = overrides[id];
 			const { homepage, donation, ...fields } = override ?? {};
 			const link = reviewedDonation(id, family, donation);
-			if (!override && link === family.project?.donation) {
+			if (
+				!override &&
+				link === family.project?.donation &&
+				prior?.agreement === rfn?.agreement
+			) {
 				return;
 			}
-			const updated = { ...family, ...fields };
+			const updated = {
+				...family,
+				...fields,
+				provenance: { ...family.provenance, rfn },
+			};
 			if (homepage && !family.project) {
 				throw new Error(`${id} needs a project for its homepage`);
 			}
@@ -145,6 +170,7 @@ export const generateRegistry = async (
 		inputs.fontFiles.revision,
 		['sources'],
 	);
+	const grants = readGrants(inputs.fontFiles.repository, fontFiles.revision);
 	const previous = await readOwnership(root);
 	const deprecationsValue = await readJsonIfExists(
 		join(root, 'deprecations.json'),
@@ -248,7 +274,7 @@ export const generateRegistry = async (
 	await writeJson(join(root, 'deprecations.json'), deprecations);
 	await writeJson(join(root, 'family-tags.json'), familyTags);
 	await writeJson(join(root, 'family-overrides.json'), familyOverrides);
-	await applyFamilyOverrides(root, families, familyOverrides);
+	await applyFamilyOverrides(root, families, familyOverrides, grants);
 	await applyDeprecations(root, families, deprecations);
 	const registry = await validateRegistry(root);
 	// A new definition doesn't automatically justify a new public import.

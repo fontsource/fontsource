@@ -454,8 +454,9 @@ async function projectRegistry(root: string, archive?: ArchiveBaseline) {
 							type: family.provenance.type,
 							repository: `https://github.com/${family.provenance.repository}`,
 							revision: family.provenance.revision,
+							rfn: family.provenance.rfn,
 						}
-					: { type: family.provenance.type },
+					: family.provenance,
 			content:
 				description || article
 					? {
