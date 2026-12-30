@@ -268,14 +268,20 @@ export function FamilyDeprecationNotice({
 			<div>
 				<strong>
 					{retired
-						? 'This family no longer receives updates.'
+						? 'This font has been deprecated and won’t receive further updates.'
 						: 'This family is no longer maintained.'}
 				</strong>
-				<p>
-					{retired
-						? 'Existing installations and CDN links still work.'
-						: 'You can still inspect and download the published files.'}
-				</p>
+				{retired ? (
+					replacements.length > 0 && (
+						<p>
+							{replacements.length === 1
+								? 'Please migrate to the newer font package.'
+								: 'Please migrate to one of the newer font packages.'}
+						</p>
+					)
+				) : (
+					<p>You can still inspect and download the published files.</p>
+				)}
 			</div>
 			{replacements.length > 0 && (
 				<div className={classes.successors}>
