@@ -5,7 +5,7 @@ import type {
 	MetaFunction,
 	ShouldRevalidateFunctionArgs,
 } from 'react-router';
-import { data, redirectDocument, useLoaderData } from 'react-router';
+import { data, useLoaderData } from 'react-router';
 import invariant from 'tiny-invariant';
 
 import { FamilyPageShell } from '@/components/font-page/FamilyPageShell';
@@ -24,28 +24,12 @@ export const links: LinksFunction = () => [
 	},
 ];
 
-export const loader = async ({ params, request, url }: LoaderFunctionArgs) => {
+export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	const { id } = params;
 	invariant(id, 'Missing font ID!');
-	const base = await loadFontUsePage(id, request.signal);
-
-	// Older tabs require registry, axis and slice data to render the install page.
-	// Load the new document instead of letting those clients guess font URLs.
-	if (new URL(request.url).pathname.endsWith('.data')) {
-		const characters = base.registry?.distribution.characters;
-		const sliced = characters?.type === 'subsets' && characters.slicing;
-		if (
-			!base.registry ||
-			(base.packages.variable && !base.variable) ||
-			(sliced && Object.values(base.packages).some((pkg) => pkg?.legacy))
-		) {
-			throw redirectDocument(
-				`/fonts/${encodeURIComponent(id)}/use${url.search}`,
-			);
-		}
-	}
-
-	return data(base, { headers: cacheHeaders.short });
+	return data(await loadFontUsePage(id, request.signal), {
+		headers: cacheHeaders.short,
+	});
 };
 
 export const shouldRevalidate = ({

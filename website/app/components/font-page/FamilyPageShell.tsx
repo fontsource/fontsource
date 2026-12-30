@@ -41,7 +41,7 @@ function familyNavigation(
 
 interface FamilyPageShellProps {
 	metadata: FontPageMetadata;
-	registry?: RegistryFamily;
+	registry: RegistryFamily;
 	tabsValue: FamilyTab;
 	children: React.ReactNode;
 }
@@ -64,11 +64,11 @@ export const FamilyIdentity = ({
 	registry,
 }: {
 	metadata: FontPageMetadata;
-	registry?: RegistryFamily;
+	registry: RegistryFamily;
 }) => {
-	const source = registry && getDefaultRegistryPreviewSource(registry);
+	const source = getDefaultRegistryPreviewSource(registry);
 	const category = formatFontLabel(metadata.category);
-	const classification = registry?.classifications[0]
+	const classification = registry.classifications[0]
 		? formatFontLabel(registry.classifications[0])
 		: category;
 
@@ -83,12 +83,12 @@ export const FamilyIdentity = ({
 	const fontFamily =
 		previewFamily &&
 		getFontFamilyStack({ ...metadata, family: previewFamily }, false, {
-			previewContext: registry?.previewContext ?? {
+			previewContext: registry.previewContext ?? {
 				fallbackFamilies: ['system-ui'],
 			},
 		});
 
-	const titleText = registry?.displayName ?? metadata.family;
+	const titleText = registry.displayName ?? metadata.family;
 	const { fontStyle, fontWeight } = getRegistrySourcePreviewStyle(source);
 
 	const title = (
@@ -152,7 +152,7 @@ export const FamilyActions = ({
 	showGetFont = true,
 }: {
 	metadata: FontPageMetadata;
-	registry?: RegistryFamily;
+	registry: RegistryFamily;
 	showGetFont?: boolean;
 }) => {
 	const location = useLocation();
@@ -170,12 +170,10 @@ export const FamilyActions = ({
 				<FavoriteButton font={fontSummary} />
 				<AddToCollectionMenu font={fontSummary} />
 			</div>
-			{registry && (
-				<ProjectAddButton
-					displayName={registry.displayName ?? metadata.family}
-					familyId={metadata.id}
-				/>
-			)}
+			<ProjectAddButton
+				displayName={registry.displayName ?? metadata.family}
+				familyId={metadata.id}
+			/>
 			{showGetFont && (
 				<Link
 					className={classes.getFont}
@@ -267,11 +265,9 @@ export const FamilyPageShell = ({
 				</section>
 			)}
 
-			{!isPreview && registry && (
-				<FamilyTabs metadata={metadata} registry={registry} />
-			)}
+			{!isPreview && <FamilyTabs metadata={metadata} registry={registry} />}
 
-			{registry?.status === 'deprecated' && (
+			{registry.status === 'deprecated' && (
 				<div className={classes.statusNotice} role="status">
 					<strong>This family is no longer actively maintained.</strong>
 					<span>

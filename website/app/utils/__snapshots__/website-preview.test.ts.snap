@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`loads a prepared family page while its install version is still v5 1`] = `
+exports[`keeps the prepared family name when loading newer editorial content 1`] = `
 {
   "category": "serif",
   "defSubset": "full",
@@ -12,7 +12,7 @@ exports[`loads a prepared family page while its install version is still v5 1`] 
     "normal",
   ],
   "variable": false,
-  "version": "5.2.0",
+  "version": "6.0.0",
   "weightRange": undefined,
   "weights": [
     400,
@@ -39,28 +39,4 @@ exports[`pins historical installs across all package managers 1`] = `
     "value": "bun",
   },
 ]
-`;
-
-exports[`uses the shipped name and manifest only for the v6 scope of a mixed family 1`] = `
-{
-  "metadata": {
-    "category": "serif",
-    "defSubset": "full",
-    "family": "New Math",
-    "id": "new-math",
-    "lastModified": "2026-01-01",
-    "source": "",
-    "styles": [
-      "normal",
-    ],
-    "variable": true,
-    "version": "6.0.0",
-    "weightRange": undefined,
-    "weights": [
-      500,
-    ],
-  },
-  "stylesheet": "https://cdn.jsdelivr.net/npm/@fontsource-variable/new-math@5.2.1/index.css",
-  "variableFamily": "Legacy Math",
-}
 `;

@@ -26,25 +26,24 @@ export function resolveInstallation(
 		fontDisplay: FontDisplay;
 	},
 ) {
-	const faces = manifest?.faces ?? [];
-	const rootFace = manifest && faces[manifest.entrypoints['index.css'][0]];
-	const recommendedStyle =
-		rootFace?.style ??
-		(metadata.styles.includes('normal') ? 'normal' : metadata.styles[0]);
+	const { faces, entrypoints } = manifest;
+	const {
+		style: recommendedStyle,
+		weight,
+		axisKey,
+	} = faces[entrypoints['index.css'][0]];
 	const recommendedWeight =
-		typeof rootFace?.weight === 'number'
-			? rootFace.weight
+		typeof weight === 'number'
+			? weight
 			: metadata.weights.includes(400)
 				? 400
 				: (metadata.weights[0] ?? 400);
 	const availableAxes = [
 		...new Set(faces.flatMap(({ axisKey }) => (axisKey ? [axisKey] : []))),
 	];
-	const defaultAxis = rootFace?.axisKey ?? availableAxes[0];
+	const defaultAxis = axisKey ?? availableAxes[0];
 
-	const selectedAxis = customSetup
-		? (axisOverride ?? defaultAxis)
-		: defaultAxis;
+	const selectedAxis = customSetup && axisOverride ? axisOverride : defaultAxis;
 	const availableStyles = metadata.styles
 		.filter((style) =>
 			faces.some(
@@ -82,7 +81,7 @@ export function resolveInstallation(
 				? [recommendedWeight]
 				: availableWeights.slice(0, 1);
 
-	const primaryStyle = styles[0] ?? recommendedStyle;
+	const primaryStyle = styles[0];
 	const primaryWeight = weights[0] ?? recommendedWeight;
 	const isDefaultSetup =
 		styles.length === 1 &&
@@ -99,16 +98,12 @@ export function resolveInstallation(
 
 	const variableWeightRange =
 		minWeight < maxWeight ? `${minWeight}–${maxWeight}` : undefined;
-	const usageCSS = !manifest
-		? buildFamilyUsageCSS(metadata, isVariable)
-		: buildFamilyUsageCSS(
-				metadata,
-				isVariable,
-				isVariable
-					? Math.min(maxWeight, Math.max(minWeight, primaryWeight))
-					: primaryWeight,
-				primaryStyle,
-			);
+	const usageCSS = buildFamilyUsageCSS(
+		metadata,
+		isVariable,
+		Math.min(maxWeight, Math.max(minWeight, primaryWeight)),
+		primaryStyle,
+	);
 	return {
 		availableAxes,
 		availableStyles,

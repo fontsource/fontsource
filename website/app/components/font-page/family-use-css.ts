@@ -99,8 +99,8 @@ const buildFamilyUseCSS = ({
 const buildFamilyUsageCSS = (
 	metadata: FontPageMetadata,
 	isVariable: boolean,
-	weight?: number,
-	style?: FontPageMetadata['styles'][number],
+	weight: number,
+	style: FontPageMetadata['styles'][number],
 	declarations: string[] = [],
 ) => {
 	const family =
@@ -108,8 +108,8 @@ const buildFamilyUsageCSS = (
 
 	const rules = [
 		`font-family: '${family}', ${fallbackFamilies[metadata.category]}`,
-		...(weight === undefined ? [] : [`font-weight: ${weight}`]),
-		...(style ? [`font-style: ${style.split(' ').slice(0, 2).join(' ')}`] : []),
+		`font-weight: ${weight}`,
+		`font-style: ${style.split(' ').slice(0, 2).join(' ')}`,
 		...declarations,
 	];
 	const selector = declarations.length ? '.specimen' : 'body';
