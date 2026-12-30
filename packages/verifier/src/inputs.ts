@@ -4,10 +4,7 @@ import { join } from 'node:path';
 
 import { RegistryFamilyDetailSchema } from '@fontsource-utils/formats/views';
 import { readObject } from '@fontsource-utils/packager/storage';
-import {
-	createArchivePlan,
-	type Manifest,
-} from '@fontsource-utils/registry/archive-plan';
+import { localRegistryViews } from '@fontsource-utils/registry/archive-plan';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { registryData, repositoryRoot } from '@fontsource-utils/registry/data';
 
@@ -23,22 +20,11 @@ export async function prepareInputs(
 		cwd: repositoryRoot,
 		encoding: 'utf8',
 	}).trim();
-	const plan = await createArchivePlan(registryData, revision);
-	const { views }: Manifest = JSON.parse(
-		(await plan.manifest.read()).toString(),
-	);
-	const objects = new Map(plan.objects.map((o) => [o.key, o]));
-	async function read({ path, sha256 }: Manifest['views'][number]) {
-		const bytes = await objects.get(`views/sha256/${sha256}`)?.read?.();
-		if (!bytes) {
-			throw new Error(`Missing registry view: ${path}`);
-		}
-		return JSON.parse(Buffer.from(bytes).toString());
-	}
+	const views = await localRegistryViews(registryData);
 	const subsets: Record<string, unknown> = {};
 	for (const view of views) {
 		if (view.path.startsWith('subsets/')) {
-			const subset = await read(view);
+			const subset = JSON.parse(view.bytes.toString());
 			subsets[subset.id] = subset;
 		}
 	}
@@ -49,7 +35,9 @@ export async function prepareInputs(
 			if (!entry) {
 				throw new Error(`Missing registry family: ${id}`);
 			}
-			const family = RegistryFamilyDetailSchema.parse(await read(entry));
+			const family = RegistryFamilyDetailSchema.parse(
+				JSON.parse(entry.bytes.toString()),
+			);
 			const { distribution, provenance } = family;
 			const target = variable
 				? distribution.variable?.find(

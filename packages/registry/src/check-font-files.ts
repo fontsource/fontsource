@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import {
 	familyOverridesSchema,
 	languageCatalogSchema,
-	replacementRegistrySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
 import {
@@ -19,9 +18,15 @@ import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 import { planOwnership } from '@fontsource-utils/providers/lifecycle';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
-import { listFamilyKeys, readOwnership, registryData } from './data.ts';
+import {
+	listFamilyKeys,
+	readDeprecations,
+	readOwnership,
+	registryData,
+	retiredIds,
+} from './data.ts';
 import { validateRegistry } from './families/validator.ts';
-import { applyFamilyOverrides, applyReplacements } from './generate.ts';
+import { applyDeprecations, applyFamilyOverrides } from './generate.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { readJson, writeJson } from './shared.ts';
 
@@ -87,17 +92,19 @@ export async function checkFontFiles(
 		const languages = languageCatalogSchema.parse(
 			await readJson(join(root, 'languages.json')),
 		);
-		const replacements = replacementRegistrySchema.parse(
-			await readJson(join(root, 'replacements.json')),
-		);
+		const deprecations = await readDeprecations(root);
 		const familyOverrides = familyOverridesSchema.parse(
 			await readJson(join(root, 'family-overrides.json')),
 		);
 
-		const plan = planOwnership(await readOwnership(root), {
-			type: 'community',
-			heldMigrations: upstreams.googleFonts.heldMigrations,
-		});
+		const plan = planOwnership(
+			await readOwnership(root),
+			{
+				type: 'community',
+				heldMigrations: upstreams.googleFonts.heldMigrations,
+			},
+			retiredIds(deprecations),
+		);
 		// Include deletions but never deprecate an unselected family.
 		const selected = write
 			? new Set(
@@ -125,10 +132,10 @@ export async function checkFontFiles(
 			await listFamilyKeys(root),
 			familyOverrides,
 		);
-		await applyReplacements(
+		await applyDeprecations(
 			root,
 			familyIds.map((family) => `fontsource/${family}`),
-			replacements,
+			deprecations,
 		);
 
 		await validateRegistry(root);

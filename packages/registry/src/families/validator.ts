@@ -6,6 +6,7 @@ import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import {
 	axisRegistrySchema,
+	deprecationRegistrySchema,
 	type Family,
 	type FamilyOverrides,
 	familyDistributionSchema,
@@ -15,13 +16,13 @@ import {
 	familyTagsSchema,
 	type LanguageCatalog,
 	languageCatalogSchema,
-	replacementRegistrySchema,
 	type SubsetDefinition,
 	subsetDefinitionSchema,
 	type Taxonomy,
 	taxonomySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
+import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
 import { normalizeText } from '@fontsource-utils/providers/candidate';
 import {
 	assertSampleCoverage,
@@ -317,9 +318,9 @@ export const validateRegistry = async (root = registryData) => {
 			),
 		),
 	);
-	const replacements = await validateCanonicalJson(
-		join(root, 'replacements.json'),
-		replacementRegistrySchema,
+	const deprecations = await validateCanonicalJson(
+		join(root, 'deprecations.json'),
+		deprecationRegistrySchema,
 	);
 	const taxonomy = await validateCanonicalJson(
 		join(root, 'taxonomy.json'),
@@ -410,18 +411,34 @@ export const validateRegistry = async (root = registryData) => {
 			);
 		}
 	}
-	for (const [id, replacedBy] of Object.entries(replacements)) {
-		assert(id !== replacedBy, `${id} cannot replace itself`);
+	const deprecationViews = new Map<
+		string,
+		NonNullable<RegistryFamilyDetail['deprecation']>
+	>();
+	for (const { id, family } of families) {
+		if (family.status === 'deprecated') {
+			deprecationViews.set(id, { retired: false, replacements: [] });
+		}
+	}
+	for (const [id, entry] of Object.entries(deprecations)) {
 		const family = familiesById.get(id);
-		assert(family, `Replacement source ${id} does not exist`);
-		const replacement = familiesById.get(replacedBy);
-		assert(replacement, `Replacement target ${replacedBy} does not exist`);
+		assert(family, `Deprecation source ${id} does not exist`);
 		strictEqual(family.family.status, 'deprecated', `${id} must be deprecated`);
-		strictEqual(
-			replacement.family.status,
-			'active',
-			`Replacement target ${replacedBy} must be active`,
-		);
+		const replacements = (entry.replacements ?? []).map((target) => {
+			assert(id !== target, `${id} cannot replace itself`);
+			const replacement = familiesById.get(target);
+			assert(replacement, `Replacement target ${target} does not exist`);
+			strictEqual(
+				replacement.family.status,
+				'active',
+				`Replacement target ${target} must be active`,
+			);
+			return {
+				id: target,
+				family: replacement.family.displayName ?? replacement.family.family,
+			};
+		});
+		deprecationViews.set(id, { retired: entry.retired ?? false, replacements });
 	}
 	const axes = await validateCanonicalJson(
 		join(root, 'axes.json'),
@@ -432,7 +449,7 @@ export const validateRegistry = async (root = registryData) => {
 		'upstreams.json',
 		'axes.json',
 		'languages.json',
-		'replacements.json',
+		'deprecations.json',
 		'taxonomy.json',
 		'family-tags.json',
 		'family-overrides.json',
@@ -476,6 +493,6 @@ export const validateRegistry = async (root = registryData) => {
 		languages,
 		taxonomy,
 		familyTags,
-		replacements,
+		deprecations: deprecationViews,
 	};
 };

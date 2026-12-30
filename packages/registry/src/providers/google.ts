@@ -15,6 +15,7 @@ export const generateGoogle = async (
 	community: ReadonlySet<string>,
 	taxonomy: Taxonomy,
 	definitions: ReadonlySet<string>,
+	retired: ReadonlySet<string> = new Set(),
 	onWarning?: (report: string) => Promise<void>,
 ) => {
 	const {
@@ -37,6 +38,10 @@ export const generateGoogle = async (
 	const heldMigrations: string[] = [];
 	await withFontContext(async (ctx) => {
 		for (const [index, { id, inspect }] of families.entries()) {
+			if (retired.has(id)) {
+				familyIds.add(id);
+				continue;
+			}
 			const migrating = community.has(id);
 			const accepted = await acceptFamily(root, 'google', await inspect(ctx), {
 				previous: migrating

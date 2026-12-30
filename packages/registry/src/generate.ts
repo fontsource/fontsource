@@ -6,13 +6,13 @@ import {
 	languageScript,
 } from '@fontsource-utils/distribution';
 import {
+	type DeprecationRegistry,
+	deprecationRegistrySchema,
 	type FamilyOverrides,
 	familyDistributionSchema,
 	familyOverridesSchema,
 	familySchema,
 	familyTagsSchema,
-	type ReplacementRegistry,
-	replacementRegistrySchema,
 	taxonomySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
@@ -27,6 +27,7 @@ import {
 	listSubsetIds,
 	readOwnership,
 	registryData,
+	retiredIds,
 } from './data.ts';
 import { applyOwnership } from './families/reconcile.ts';
 import { syncFamilies } from './families/sync.ts';
@@ -93,15 +94,15 @@ export const applyFamilyOverrides = async (
 	);
 };
 
-export const applyReplacements = async (
+export const applyDeprecations = async (
 	root: string,
 	families: readonly string[],
-	replacements: ReplacementRegistry,
+	deprecations: DeprecationRegistry,
 ): Promise<void> => {
 	await Promise.all(
 		families.map(async (familyKey) => {
 			const id = familyKey.slice(familyKey.indexOf('/') + 1);
-			if (!Object.hasOwn(replacements, id)) {
+			if (!Object.hasOwn(deprecations, id)) {
 				return;
 			}
 			const path = join(root, 'families', familyKey, 'family.json');
@@ -145,10 +146,11 @@ export const generateRegistry = async (
 		['sources'],
 	);
 	const previous = await readOwnership(root);
-	const replacementsValue = await readJsonIfExists(
-		join(root, 'replacements.json'),
+	const deprecationsValue = await readJsonIfExists(
+		join(root, 'deprecations.json'),
 	);
-	const replacements = replacementRegistrySchema.parse(replacementsValue ?? {});
+	const deprecations = deprecationRegistrySchema.parse(deprecationsValue ?? {});
+	const retired = retiredIds(deprecations);
 	const familyTags = familyTagsSchema.parse(
 		(await readJsonIfExists(join(root, 'family-tags.json'))) ?? {},
 	);
@@ -182,13 +184,18 @@ export const generateRegistry = async (
 		previous.fontsource,
 		taxonomy,
 		new Set(subsets),
+		retired,
 		inputs.report,
 	);
-	const plan = planOwnership(previous, {
-		type: 'full',
-		google: googleFamilies,
-		heldMigrations,
-	});
+	const plan = planOwnership(
+		previous,
+		{
+			type: 'full',
+			google: googleFamilies,
+			heldMigrations,
+		},
+		retired,
+	);
 	await applyOwnership(root, plan);
 	logger.info('Generating Google icon families', {
 		operation: 'registry.generate',
@@ -199,7 +206,7 @@ export const generateRegistry = async (
 		root,
 		'google-icons',
 		previous['google-icons'],
-		readGoogleIcons(googleIcons),
+		readGoogleIcons(googleIcons).filter(({ id }) => !retired.has(id)),
 	);
 	logger.info('Generating Fontsource font families', {
 		operation: 'registry.generate',
@@ -238,11 +245,11 @@ export const generateRegistry = async (
 			},
 		}),
 	);
-	await writeJson(join(root, 'replacements.json'), replacements);
+	await writeJson(join(root, 'deprecations.json'), deprecations);
 	await writeJson(join(root, 'family-tags.json'), familyTags);
 	await writeJson(join(root, 'family-overrides.json'), familyOverrides);
 	await applyFamilyOverrides(root, families, familyOverrides);
-	await applyReplacements(root, families, replacements);
+	await applyDeprecations(root, families, deprecations);
 	const registry = await validateRegistry(root);
 	// A new definition doesn't automatically justify a new public import.
 	const added = subsets.filter((id) => !previousSubsets.has(id));

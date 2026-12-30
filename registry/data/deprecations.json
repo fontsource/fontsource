@@ -1,0 +1,117 @@
+{
+	"andada": {
+		"replacements": [
+			"andada-pro"
+		]
+	},
+	"andika-new-basic": {
+		"replacements": [
+			"andika"
+		]
+	},
+	"arima-madurai": {
+		"replacements": [
+			"arima"
+		]
+	},
+	"bbh-sans-bartle": {
+		"replacements": [
+			"bbh-bartle"
+		]
+	},
+	"bbh-sans-bogle": {
+		"replacements": [
+			"bbh-bogle"
+		]
+	},
+	"bbh-sans-hegarty": {
+		"replacements": [
+			"bbh-hegarty"
+		]
+	},
+	"be-vietnam": {
+		"replacements": [
+			"be-vietnam-pro"
+		]
+	},
+	"bj-cree": {
+		"replacements": [
+			"bjcree"
+		]
+	},
+	"coda-caption": {
+		"replacements": [
+			"coda"
+		]
+	},
+	"edu-vic-wa-nt-hand": {
+		"replacements": [
+			"edu-au-vic-wa-nt-hand"
+		]
+	},
+	"edu-vic-wa-nt-hand-pre": {
+		"replacements": [
+			"edu-au-vic-wa-nt-pre"
+		]
+	},
+	"ek-mukta": {
+		"replacements": [
+			"mukta"
+		]
+	},
+	"fredoka-one": {
+		"replacements": [
+			"fredoka"
+		]
+	},
+	"geist-sans": {
+		"replacements": [
+			"geist"
+		]
+	},
+	"gentium-book-basic": {
+		"replacements": [
+			"gentium-book-plus"
+		]
+	},
+	"merienda-one": {
+		"replacements": [
+			"merienda"
+		]
+	},
+	"noto-sans-n-ko": {
+		"replacements": [
+			"noto-sans-nko"
+		]
+	},
+	"noto-sans-phags-pa": {
+		"replacements": [
+			"noto-sans-phagspa"
+		]
+	},
+	"open-sans-condensed": {
+		"replacements": [
+			"open-sans"
+		]
+	},
+	"scheherazade": {
+		"replacements": [
+			"scheherazade-new"
+		]
+	},
+	"source-sans-pro": {
+		"replacements": [
+			"source-sans-3"
+		]
+	},
+	"source-serif-pro": {
+		"replacements": [
+			"source-serif-4"
+		]
+	},
+	"spartan": {
+		"replacements": [
+			"league-spartan"
+		]
+	}
+}

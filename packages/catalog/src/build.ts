@@ -1,7 +1,11 @@
 import { join } from 'node:path';
 
 import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
-import { readJson } from '@fontsource-utils/registry/data';
+import {
+	readDeprecations,
+	readJson,
+	retiredIds,
+} from '@fontsource-utils/registry/data';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import fastq from 'fastq';
 
@@ -70,5 +74,9 @@ export async function buildCatalog(input: string, mode: CatalogMode) {
 			registry.axes,
 		);
 	}
-	return rows.map((row) => row.record);
+	// The published views above also serve direct URLs. Only search is delisted.
+	const retired = retiredIds(await readDeprecations());
+	return rows
+		.map((row) => row.record)
+		.filter(({ objectID }) => !retired.has(objectID));
 }
