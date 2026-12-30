@@ -39,17 +39,20 @@ Mark the family as retired in the [registry](../../registry/README.md). Preview
 the desired warnings with `pnpm plan:deprecations /path/to/font-files` from
 this workspace. This local command reads the publication ledger, not npm.
 
-Release preparation checks all versions of each confirmed, non-excluded package
-against npm. It seals only pending warning changes, independently of new
-tarballs. Unpublished successors defer the warning until a later release.
+Font Release checks all versions of each confirmed, non-excluded package
+against npm before building any fonts. It seals and confirms pending warnings
+in a separate first phase so a new catalog during a long build cannot discard
+them. If nothing needs a warning, this phase skips publication and confirmation.
+Unpublished successors defer the warning until a later release.
 Unrelated existing warnings require manual review. The npm job rechecks before
 applying `npm deprecate` to all versions, including prereleases. Confirmation
 checks npm again; warning-only runs do not change the ledger or commit files.
 Retry with a fresh catalog run if npm has not yet propagated the change.
 Removing a retirement never clears an npm warning automatically.
 
-Deploy the font-files workflow that skips empty confirmation commits before
-enabling this publisher. Its npm credential must allow deprecation for both scopes.
+Deploy the phase-aware publisher before the two-phase font-files workflow.
+Older workflows and local dry runs still prepare a combined release. The npm
+credential must allow deprecation for both scopes.
 
 ## Automatic publication
 
@@ -65,9 +68,9 @@ When introducing the pinned dispatch, pause Font Release and let existing jobs
 finish. Update both workflows and the tooling together, then re-enable Font
 Release and request a fresh Catalog Update. Do not replay unpinned dispatches.
 
-The prepare job uses that exact tooling commit. It checks
-the live snapshot, skips confirmed hashes and exclusions, and seals all changes
-in one release. It packs 24 families at a time to bound temporary storage.
+Both phases use the same tooling commit and independently check freshness.
+The package phase skips retired families, confirmed hashes and exclusions.
+It packs 24 families at a time to bound temporary storage.
 
 To check whether a package changed, preparation hashes the new output using
 the published artifact ID from `metadata/artifacts/`. A rebuild alone does not
