@@ -9,6 +9,7 @@ import type { ObservableObject } from '@legendapp/state';
 import { getAxisLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import { selectRegistryPreviewSource } from '@/utils/font-preview';
+import { getFontDisplayName } from '@/utils/font-summary';
 import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
 	type PreviewMode,
@@ -144,14 +145,14 @@ const getActivePreviewText = (model: PreviewEditorModel) => {
 	const length = previewText.editor.sampleLengths[mode];
 	if (model.familyKind === 'symbols' && !model.registry.sampleText) {
 		return getSupportedPreviewFallback(
-			model.metadata.family,
+			getFontDisplayName(model.metadata, model.registry),
 			getCharacterCoverage(model.capabilities),
 		);
 	}
 	return getSupportedRegistryPreviewText(
 		{
-			...model.metadata,
 			...model.registry,
+			...model.metadata,
 			sampleText: language?.sampleText ?? model.registry.sampleText,
 		},
 		length,

@@ -1,5 +1,6 @@
 import type { ResolveFontPackagesResponse } from '@fontsource-utils/api';
 
+import { getFontDisplayName } from '@/utils/font-summary';
 import type { ResolvedFontSetFamily } from './model';
 
 const resolveFontSetFamily = (
@@ -12,7 +13,7 @@ const resolveFontSetFamily = (
 
 	return {
 		familyId: artifact.id,
-		family: registry.displayName ?? registry.family,
+		family: getFontDisplayName(registry),
 		classification: registry.classifications[0],
 		designer: registry.designer,
 		packageName: artifact.packageName,

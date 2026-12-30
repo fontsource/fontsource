@@ -4,6 +4,7 @@ import type {
 	ListRegistryLanguagesResponse,
 } from '@fontsource-utils/api';
 
+import { getFontDisplayName } from '@/utils/font-summary';
 import { previewText } from '../preview-text';
 import {
 	getCharacterCoverage,
@@ -112,6 +113,7 @@ export const getRecommendedPreviewText = (
 export const getSupportedRegistryPreviewText = (
 	font: Pick<
 		RegistryFamily,
+		| 'displayName'
 		| 'family'
 		| 'languages'
 		| 'primaryLanguage'
@@ -134,5 +136,7 @@ export const getSupportedRegistryPreviewText = (
 			Boolean(font.previewContext) ||
 			isRegistryTextSupported(text, coverage),
 	);
-	return sample || getSupportedPreviewFallback(font.family, coverage);
+	return (
+		sample || getSupportedPreviewFallback(getFontDisplayName(font), coverage)
+	);
 };

@@ -11,6 +11,7 @@ import { loader } from '../routes/resources.preview.$id.$kind';
 import { websitePreviewHref } from './cdn';
 import { getPackageManagerCommands } from './docs/packageManagers';
 import {
+	getFontPageSummary,
 	loadFontPageBase,
 	loadFontPageWithContent,
 	loadFontUsePage,
@@ -71,6 +72,7 @@ function serveRecursive() {
 	serveApi(`/v1/registry/families/${id}`, {
 		id,
 		family: 'Renamed',
+		displayName: 'recursive',
 	});
 	serveApi(`/v1/packages/${id}/variable/6.0.0`, {
 		metadata: {
@@ -114,6 +116,8 @@ it('uses the promoted variable defaults and fractional axis steps', async () => 
 		manifest: { faces: [{ weight: 400, style: 'normal' }] },
 	});
 	const page = await loadFontUsePage(id, request.signal);
+	expect(page.displayName).toBe('recursive');
+	expect(page.metadata.family).toBe('Recursive');
 	expect(page.packages.static?.metadata.family).toBe('Recursive Static');
 	expect(page.previewStylesheet).toBe(
 		'https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@6.0.0/index.css',
@@ -139,6 +143,7 @@ it('previews only the preferred release when a dual family has no prepared build
 	expect(page.previewStylesheet).toBe(
 		'https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@6.0.0/index.css',
 	);
+	expect(getFontPageSummary(page)).toBe('recursive is a sans-serif font.');
 	expect(page).not.toHaveProperty('packages');
 });
 
@@ -165,6 +170,7 @@ it('falls back to the shipped manifest when a prepared preview is missing', asyn
 	});
 	const page = await loadFontPageBase(id, request.signal);
 	expect(page.metadata.family).toBe(family);
+	expect(page.displayName).toBe(family);
 	expect(page.previewStylesheet).toBe(
 		'https://cdn.jsdelivr.net/npm/@fontsource/new-math@6.0.0/index.css',
 	);

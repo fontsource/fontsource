@@ -12,6 +12,7 @@ import classes from '@/styles/browse.module.css';
 import { cacheHeaders } from '@/utils/cache';
 import { websitePreviewHref } from '@/utils/cdn';
 import { loadDiscoveryData } from '@/utils/discovery.server';
+import { getFontDisplayName } from '@/utils/font-summary';
 import { getRecommendedPreviewText } from '@/utils/language/language';
 import { ogMeta } from '@/utils/meta';
 
@@ -25,6 +26,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 			id: string;
 			variable: boolean;
 			family: string;
+			displayName?: string;
 			text: string;
 			direction?: 'ltr' | 'rtl';
 		}
@@ -49,6 +51,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 			id: family.id,
 			variable: !published[family.id].static,
 			family: family.family,
+			displayName: family.displayName,
 			text: latin.length
 				? page.label
 				: getRecommendedPreviewText({
@@ -235,7 +238,9 @@ const TagPreview = ({
 				>
 					{specimen.text}
 				</span>
-				<span className={classes.specimenCredit}>{specimen.family}</span>
+				<span className={classes.specimenCredit}>
+					{getFontDisplayName(specimen)}
+				</span>
 			</Link>
 		</li>
 	);

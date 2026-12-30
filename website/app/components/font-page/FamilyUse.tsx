@@ -25,6 +25,7 @@ import {
 	getAxisLabel,
 } from '@/utils/font-labels';
 import type { FontPackage } from '@/utils/font-package';
+import { getFontDisplayName } from '@/utils/font-summary';
 import type { RegistryFamily } from '@/utils/registry';
 import classes from './FamilyUse.module.css';
 import { buildFamilyUseCSS } from './family-use-css';
@@ -403,7 +404,9 @@ export const Installation = ({
 	return (
 		<section className={classes.page} aria-labelledby="use-heading">
 			<div className={classes.heading}>
-				<h2 id="use-heading">Download {metadata.family}</h2>
+				<h2 id="use-heading">
+					Download {getFontDisplayName(metadata, registry)}
+				</h2>
 				{sponsor}
 			</div>
 			<Tabs

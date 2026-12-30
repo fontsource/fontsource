@@ -139,7 +139,7 @@ export default function Download() {
 					{!failed && (
 						<Text className={styles.description}>
 							{isReady
-								? `${family.family} should download automatically.`
+								? 'Your ZIP should download automatically.'
 								: 'Keep this tab open while we create your ZIP.'}
 						</Text>
 					)}

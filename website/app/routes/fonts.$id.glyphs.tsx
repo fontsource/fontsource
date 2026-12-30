@@ -33,18 +33,20 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	);
 };
 
-export const meta: MetaFunction<typeof loader> = ({ loaderData }) =>
-	ogMeta({
-		title: loaderData?.metadata.family
-			? `${loaderData.metadata.family} Glyph Explorer | Fontsource`
+export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
+	const family = loaderData?.displayName;
+	return ogMeta({
+		title: family
+			? `${family} Glyph Explorer | Fontsource`
 			: 'Font Glyph Explorer | Fontsource',
-		description: loaderData?.metadata.family
-			? `Explore ${loaderData.metadata.family} glyphs, characters, and symbols. View Unicode values and copy individual characters with the interactive glyph viewer.`
+		description: family
+			? `Explore ${family} glyphs, characters, and symbols. View Unicode values and copy individual characters with the interactive glyph viewer.`
 			: undefined,
 		image: loaderData?.metadata
 			? getFontOpenGraphImage(loaderData.metadata)
 			: undefined,
 	});
+};
 
 export default function GlyphsPage() {
 	const {

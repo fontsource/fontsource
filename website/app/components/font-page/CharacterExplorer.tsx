@@ -26,6 +26,7 @@ import {
 	getRegistrySourcePreviewCSS,
 	registrySourcePreviewFamily,
 } from '@/utils/font-preview';
+import { getFontDisplayName } from '@/utils/font-summary';
 import {
 	type CharacterCoverage,
 	getRegistrySourcePreviewStyle,
@@ -77,6 +78,7 @@ export const CharacterExplorer = ({
 	localFace,
 	onSubset,
 }: CharacterExplorerProps) => {
+	const displayName = getFontDisplayName(metadata, registry);
 	const catalogExpected = Boolean(registry?.symbols);
 	const hasNamedLigatures = registry ? usesNameLigatures(registry) : false;
 	const [collecting, setCollecting] = useState(false);
@@ -219,9 +221,9 @@ export const CharacterExplorer = ({
 	const description =
 		catalogExpected && hasCatalogEntries
 			? hasNamedLigatures
-				? `Search symbols in ${metadata.family} by name, view their Unicode values, and copy their names.`
-				: `Search the symbols in ${metadata.family}, view their Unicode values, and copy individual characters.`
-			: `Browse the characters in ${metadata.family}, view their Unicode values, and copy individual characters.`;
+				? `Search symbols in ${displayName} by name, view their Unicode values, and copy their names.`
+				: `Search the symbols in ${displayName}, view their Unicode values, and copy individual characters.`
+			: `Browse the characters in ${displayName}, view their Unicode values, and copy individual characters.`;
 	const searchPlaceholder =
 		hasCatalogEntries && hasNamedLigatures
 			? 'Name or code point'
@@ -507,7 +509,7 @@ export const CharacterExplorer = ({
 							data-glyph-grid
 						>
 							<VisuallyHidden component="legend">
-								{metadata.family} character results
+								{displayName} character results
 							</VisuallyHidden>
 							<div
 								className={classes.virtualGrid}
