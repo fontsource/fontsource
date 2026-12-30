@@ -1360,7 +1360,7 @@
 			}
 		}
 	],
-	"status": "active",
+	"status": "deprecated",
 	"tags": [
 		"expressive/business",
 		"expressive/competent",

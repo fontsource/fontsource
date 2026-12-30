@@ -77,6 +77,8 @@ Coverage, features, variants and subsets can shrink as well as grow. Ambiguous s
 
 A recommendation names the maintained family, not necessarily an identical font. Check the weights, styles and scripts your site uses before switching package imports and CSS family names. For example, Arima supports weights 100–700. If you need 800 or 900, keep the existing Arima Madurai package.
 
+For Big Shoulders, choose the matching variable family (standard, Inline or Stencil) and set the optical size axis (`opsz`) to 10 for Text or 72 for Display. For Finlandica, start with Headline for the original design or Text for body copy. Check combining marks before switching. For Charis and Gentium, compare line breaks and line spacing with the previous edition.
+
 ### Family page donations
 
 When reviewing new or changed projects, check the designer’s site, the project README and GitHub Sponsor links. Look for an explicit invitation to support the font or the foundry’s open-source work. Verify the recipient and HTTPS destination independently of the request. Skip membership-only pages, unrelated causes, stores and unconfirmed accounts.
