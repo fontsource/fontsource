@@ -25,12 +25,8 @@ const source: RegistrySource = {
 	path: 'IBMPlexSans.ttf',
 	format: 'ttf',
 	size: 129920,
-	downloadUrl: new URL(fontUrl, document.baseURI).href,
 	previewUrl: new URL(fontUrl, document.baseURI).href,
-	capabilitiesUrl: '/capabilities.json',
 	fontVersion: '1.0',
-	glyphCount: 566,
-	codepointCount: 191,
 	style: 'normal',
 	weight: { default: 400, min: 100, max: 700 },
 	axes: [

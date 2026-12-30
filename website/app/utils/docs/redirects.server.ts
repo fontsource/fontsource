@@ -10,7 +10,32 @@ const movedPages = new Map([
 		'/docs/api/reference/getBinaryAsset',
 	],
 	['api/reference/getFontOpenGraphImage', '/docs/api/introduction'],
-	['api/reference/getRegistrySourcePreview', '/docs/api/registry'],
+	['api/reference/getRegistryRevision', '/docs/api/registry'],
+	['api/reference/getRegistryFamily', '/docs/api/reference/getFamily'],
+	['api/reference/listRegistryFamilies', '/docs/api/reference/listFamilies'],
+	['api/reference/getRegistrySubset', '/docs/api/reference/getSubset'],
+	['api/reference/listRegistryFamilySources', '/docs/api/reference/getFamily'],
+	['api/reference/getRegistryTaxonomy', '/docs/api/reference/getTaxonomy'],
+	[
+		'api/reference/getRegistryFamilySymbols',
+		'/docs/api/reference/getFamilySymbols',
+	],
+	['api/reference/listRegistryLanguages', '/docs/api/reference/listLanguages'],
+	['api/reference/listRegistrySubsets', '/docs/api/reference/listSubsets'],
+	['api/reference/listRegistryAxes', '/docs/api/reference/listAxes'],
+	['api/reference/getRegistrySource', '/docs/api/reference/getSource'],
+	[
+		'api/reference/downloadRegistrySource',
+		'/docs/api/reference/downloadSource',
+	],
+	[
+		'api/reference/getRegistrySourcePreview',
+		'/docs/api/reference/getSourcePreview',
+	],
+	[
+		'api/reference/getRegistrySourceCapabilities',
+		'/docs/api/reference/getSourceCapabilities',
+	],
 	['api/reference/getPreparedArtifact', '/docs/api/font-id'],
 	['api/reference/getPreparedArtifactFile', '/docs/api/reference/getCssFile'],
 	[

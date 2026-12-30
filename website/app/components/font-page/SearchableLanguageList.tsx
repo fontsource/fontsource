@@ -1,4 +1,4 @@
-import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
+import type { ListLanguagesResponse } from '@fontsource-utils/api';
 
 import { normalizeSearchValue } from '@/utils/search';
 import { SearchableMetadataList } from './SearchableMetadataList';
@@ -6,13 +6,13 @@ import classes from './SearchableMetadataList.module.css';
 
 interface SearchableLanguageListProps {
 	familyId: string;
-	languages: ListRegistryLanguagesResponse;
+	languages: ListLanguagesResponse;
 	scriptLabels: Record<string, string>;
 }
 
 const searchThreshold = 12;
 
-type Language = ListRegistryLanguagesResponse[number];
+type Language = ListLanguagesResponse[number];
 
 const getLanguageSearchText = (language: Language, scriptLabel: string) =>
 	[

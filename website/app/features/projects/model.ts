@@ -1,4 +1,4 @@
-import type { GetRegistryFamilyResponse } from '@fontsource-utils/api';
+import type { GetFamilyResponse } from '@fontsource-utils/api';
 import { z } from 'zod/mini';
 
 const MAX_FONT_SET_SIZE = 100;
@@ -6,7 +6,7 @@ const MAX_FONT_SET_SIZE = 100;
 interface ResolvedFontSetFamily {
 	familyId: string;
 	family: string;
-	classification: GetRegistryFamilyResponse['classifications'][number];
+	classification: GetFamilyResponse['classifications'][number];
 	designer?: string;
 	packageName: string;
 	packageVersion: string;

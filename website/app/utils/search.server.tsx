@@ -1,7 +1,7 @@
 import {
-	type GetRegistryTaxonomyResponse,
-	getRegistryTaxonomy,
-	listRegistryLanguages,
+	type GetTaxonomyResponse,
+	getTaxonomy,
+	listLanguages,
 } from '@fontsource-utils/api';
 import { observable } from '@legendapp/state';
 import { MantineProvider } from '@mantine/core';
@@ -72,15 +72,15 @@ const getSearchServerState = (
 export const loadSearch = async (
 	{ request, context }: LoaderFunctionArgs,
 	discovery?: DiscoveryPage,
-	discoveryTaxonomy?: GetRegistryTaxonomyResponse,
+	discoveryTaxonomy?: GetTaxonomyResponse,
 ) => {
 	const options = apiOptions(request.signal);
 	const { env, ctx } = context.get(cloudflareContext);
 	const requestUrl = new URL(request.url);
 	const hasCollectionFilter = requestUrl.searchParams.has('collection');
 	const [languages, taxonomy, revision] = await Promise.all([
-		listRegistryLanguages(undefined, options),
-		discoveryTaxonomy ?? getRegistryTaxonomy(undefined, options),
+		listLanguages(options),
+		discoveryTaxonomy ?? getTaxonomy(options),
 		hasCollectionFilter || !env.ALGOLIA
 			? null
 			: env.ALGOLIA.get('catalog-revision'),

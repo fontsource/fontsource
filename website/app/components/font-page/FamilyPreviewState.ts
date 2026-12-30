@@ -1,8 +1,8 @@
 import type {
-	GetRegistrySourceCapabilitiesResponse,
+	GetSourceCapabilitiesResponse,
 	GetVariableFontResponse,
-	ListRegistryAxesResponse,
-	ListRegistryLanguagesResponse,
+	ListAxesResponse,
+	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import type { ObservableObject } from '@legendapp/state';
 
@@ -29,7 +29,7 @@ import {
 
 type PreviewAlignment = 'start' | 'center' | 'end';
 type PreviewInspectorSection = 'typography' | 'axes' | 'features';
-type RegistryLanguage = ListRegistryLanguagesResponse[number];
+type RegistryLanguage = ListLanguagesResponse[number];
 
 interface PreviewTypography {
 	size: number;
@@ -71,10 +71,7 @@ interface PreviewEditorValue {
 	featureQuery: string;
 	inspectorOpened: boolean;
 	inspectorSection: PreviewInspectorSection;
-	capabilitiesBySource: Record<
-		string,
-		GetRegistrySourceCapabilitiesResponse | null
-	>;
+	capabilitiesBySource: Record<string, GetSourceCapabilitiesResponse | null>;
 	verifiedLanguagesBySource: Record<string, RegistryLanguage[]>;
 	axisValues: Record<string, number>;
 	featureValues: Record<string, boolean>;
@@ -87,9 +84,9 @@ interface PreviewEditorProps {
 	previewStylesheet: string;
 	variable?: GetVariableFontResponse;
 	registry: RegistryFamily;
-	languages: ListRegistryLanguagesResponse;
-	axisRegistry?: ListRegistryAxesResponse;
-	capabilities: GetRegistrySourceCapabilitiesResponse;
+	languages: ListLanguagesResponse;
+	axisRegistry?: ListAxesResponse;
+	capabilities: GetSourceCapabilitiesResponse;
 	capabilitySource: RegistrySource;
 	symbolNames?: string[];
 }
@@ -162,8 +159,8 @@ const getActivePreviewText = (model: PreviewEditorModel) => {
 };
 
 const getVerifiedLanguages = (
-	languages?: ListRegistryLanguagesResponse,
-	capabilities?: GetRegistrySourceCapabilitiesResponse,
+	languages?: ListLanguagesResponse,
+	capabilities?: GetSourceCapabilitiesResponse,
 ) => {
 	if (!languages || !capabilities) {
 		return [];
@@ -177,7 +174,7 @@ const getVerifiedLanguages = (
 const getPreviewAxes = (
 	source: RegistrySource | undefined,
 	variable: GetVariableFontResponse | undefined,
-	axisRegistry: ListRegistryAxesResponse | undefined,
+	axisRegistry: ListAxesResponse | undefined,
 ): PreviewAxis[] => {
 	const sourceAxes = source?.type === 'variable' ? source.axes : [];
 	const axes = sourceAxes.length

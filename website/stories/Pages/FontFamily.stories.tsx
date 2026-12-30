@@ -199,10 +199,6 @@ export const ReservedFontName: Story = {
 								style: 'normal',
 								size: 43024,
 								fontVersion: 'Version 1.001',
-								glyphCount: 317,
-								codepointCount: 290,
-								downloadUrl: `/v1/registry/sources/${sha256}`,
-								capabilitiesUrl: `/v1/registry/sources/${sha256}/capabilities`,
 							},
 						],
 						distribution: {

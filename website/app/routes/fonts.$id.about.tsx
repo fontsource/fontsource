@@ -1,4 +1,4 @@
-import { getRegistryTaxonomy, listRegistryAxes } from '@fontsource-utils/api';
+import { getTaxonomy, listAxes } from '@fontsource-utils/api';
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { data, useLoaderData } from 'react-router';
 import invariant from 'tiny-invariant';
@@ -44,12 +44,12 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		loadFontPageWithContent(basePromise, request.signal),
 		loadFontPageLanguages(request.signal),
 		loadRequiredRegistryData(
-			listRegistryAxes(undefined, options),
+			listAxes(options),
 			request.signal,
 			'Variable axis data',
 		),
 		loadRequiredRegistryData(
-			getRegistryTaxonomy(undefined, options),
+			getTaxonomy(options),
 			request.signal,
 			'Font taxonomy',
 		),

@@ -1,6 +1,6 @@
 import type {
-	GetRegistryTaxonomyResponse,
-	ListRegistryLanguagesResponse,
+	GetTaxonomyResponse,
+	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import {
 	useInstantSearch,
@@ -13,8 +13,8 @@ import { LanguagePicker } from '@/components/LanguagePicker';
 import { subsetToLanguage } from '@/utils/language/subsets';
 
 export interface SearchFacets {
-	languages: ListRegistryLanguagesResponse;
-	taxonomy: GetRegistryTaxonomyResponse;
+	languages: ListLanguagesResponse;
+	taxonomy: GetTaxonomyResponse;
 }
 
 const selectionLabel = (labels: string[], fallback: string) =>

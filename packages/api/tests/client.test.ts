@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import it from 'node:test';
 
-import {
-	createClient,
-	getCssFile,
-	getFont,
-	getRegistrySource,
-} from '../src/index.ts';
+import { createClient, getCssFile, getFont, getSource } from '../src/index.ts';
 
 it('uses production by default and preserves HTTP status and the API error body', async () => {
 	await assert.rejects(
@@ -76,7 +71,7 @@ it('decodes font bytes and CSS through a custom transport', async () => {
 					});
 		},
 	});
-	const font = await getRegistrySource({ sha256: 'a'.repeat(64) }, { client });
+	const font = await getSource({ sha256: 'a'.repeat(64) }, { client });
 	assert.deepEqual(await font.bytes(), Uint8Array.of(255));
 	assert.equal(
 		await getCssFile({ tag: 'roboto', file: 'index.css' }, { client }),

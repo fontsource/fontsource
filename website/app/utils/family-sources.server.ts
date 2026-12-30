@@ -1,7 +1,4 @@
-import {
-	listPublishedPackages,
-	listRegistryFamilySources,
-} from '@fontsource-utils/api';
+import { getFamily, listPublishedPackages } from '@fontsource-utils/api';
 import { RegistryFamilyDownloadsSchema } from '@fontsource-utils/formats/views';
 
 import { apiOptions } from './api.server';
@@ -14,7 +11,7 @@ export async function loadFamilyVersions(id: string, signal: AbortSignal) {
 
 export async function loadFamilySources(id: string, signal?: AbortSignal) {
 	const family = await loadRequiredRegistryData(
-		listRegistryFamilySources({ id }, apiOptions(signal)),
+		getFamily({ id }, apiOptions(signal)),
 		signal,
 		'Font registry record',
 	);

@@ -59,14 +59,20 @@ export async function loadRegistryView(
 		revision,
 		onlyIf,
 		notFoundMessage,
-	}: { revision?: string; onlyIf?: Headers; notFoundMessage?: string },
+		requireIndexedObject,
+	}: {
+		revision?: string;
+		onlyIf?: Headers;
+		notFoundMessage?: string;
+		requireIndexedObject?: boolean;
+	},
 ) {
 	const snapshot = await selectedSnapshot(bucket, revision);
 	const key = await registryViewKey(bucket, snapshot, path);
 	const object =
 		key && (await bucket.get(key, onlyIf ? { onlyIf } : undefined));
 	if (!object) {
-		if (notFoundMessage) {
+		if (notFoundMessage && !(requireIndexedObject && key && snapshot.indexed)) {
 			throw notFound(notFoundMessage);
 		}
 		throw badGateway('Bad Gateway. Registry snapshot is incomplete.');

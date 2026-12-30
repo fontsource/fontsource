@@ -1,4 +1,4 @@
-import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
+import { getFamily, type ListLanguagesResponse } from '@fontsource-utils/api';
 import { Button, Group, Text } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
 import { type Ref, useState } from 'react';
@@ -6,7 +6,7 @@ import { Link, useLocation } from 'react-router';
 
 import { Skeleton } from '@/components/Skeleton';
 import { useFontPreview } from '@/hooks/useFontPreview';
-import { websitePreviewHref } from '@/utils/cdn';
+import { sourceUrl, websitePreviewHref } from '@/utils/cdn';
 import {
 	getDefaultRegistryPreviewSource,
 	getFontFamilyStack,
@@ -17,7 +17,6 @@ import { type FontSummary, getFontDisplayName } from '@/utils/font-summary';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import { rememberSearch } from '@/utils/preview-handoff';
 import { resetPreviewStylesheet } from '@/utils/preview-stylesheet';
-import type { RegistryFamily } from '@/utils/registry';
 import classes from './FontCard.module.css';
 
 interface FontCardProps {
@@ -26,38 +25,30 @@ interface FontCardProps {
 	layout?: 'grid' | 'list';
 	hasSelectedText?: boolean;
 	previewLanguageId?: string;
-	languages?: ListRegistryLanguagesResponse;
+	languages?: ListLanguagesResponse;
 	previewHeight?: number;
 	size: number;
 	eagerStylesheet?: boolean;
 }
-
-const registryOrigin = 'https://api.fontsource.org';
 
 const loadRegistryCardFont = async (
 	id: string,
 	family: string,
 	signal: AbortSignal,
 ) => {
-	const response = await fetch(
-		`${registryOrigin}/v1/registry/families/${encodeURIComponent(id)}`,
-		{ signal },
-	);
-	if (!response.ok) {
-		throw new Error('Registry font preview unavailable');
-	}
-	const registry = (await response.json()) as RegistryFamily;
+	const registry = await getFamily({ id }, { signal });
 	const source = getDefaultRegistryPreviewSource(registry);
 	if (!source) {
 		throw new Error('Registry font preview source missing');
 	}
-	const urls = [source.previewUrl, source.downloadUrl]
-		.filter(Boolean)
-		.map(
-			(url) =>
-				`url(${JSON.stringify(new URL(url ?? '', registryOrigin).href)})`,
-		);
-	return new FontFace(family, urls.join(', ')).load();
+	const original = sourceUrl(source.sha256);
+	const urls = source.previewUrl
+		? [new URL(source.previewUrl, original).href, original]
+		: [original];
+	return new FontFace(
+		family,
+		urls.map((url) => `url(${JSON.stringify(url)})`).join(', '),
+	).load();
 };
 
 const FontCard = ({
@@ -150,7 +141,7 @@ export function FontCardView({
 	previewStatus: ReturnType<typeof useFontPreview>;
 	onRetry?: () => void;
 	fontFamily: string;
-	sampleLanguage?: ListRegistryLanguagesResponse[number];
+	sampleLanguage?: ListLanguagesResponse[number];
 	ref?: Ref<HTMLDivElement>;
 	stylesheetHref?: string;
 }) {

@@ -51,7 +51,7 @@ it('keeps the prepared family name when loading newer editorial content', async 
 			replacements: [{ id: 'recursive', family: 'Recursive' }],
 		},
 	};
-	serveApi('/v1/registry/families/new-math', {
+	serveApi('/v1/families/new-math', {
 		...retirement,
 		family: 'Renamed',
 		content,
@@ -70,10 +70,7 @@ it('keeps the prepared family name when loading newer editorial content', async 
 });
 
 it('keeps the prepared preview available when the catalog is down', async () => {
-	serveApi(
-		'/v1/registry/families/new-math',
-		new Response(null, { status: 502 }),
-	);
+	serveApi('/v1/families/new-math', new Response(null, { status: 502 }));
 	const { base } = loadNewMathPage();
 	await expect(loadFontPageWithContent(base, request.signal)).resolves.toEqual(
 		await base,
@@ -82,9 +79,10 @@ it('keeps the prepared preview available when the catalog is down', async () => 
 
 function serveRecursive() {
 	const id = 'recursive';
-	serveApi(`/v1/registry/families/${id}`, {
+	serveApi(`/v1/families/${id}`, {
 		id,
 		family: 'Renamed',
+		sources: [],
 		displayName: 'recursive',
 	});
 	serveApi(`/v1/packages/${id}/variable/6.0.0`, {
@@ -173,8 +171,9 @@ it('falls back to the shipped manifest when a prepared preview is missing', asyn
 		`/v1/registry/families/${id}/artifacts/static`,
 		new Response(null, { status: 404 }),
 	);
-	serveApi(`/v1/registry/families/${id}`, {
+	serveApi(`/v1/families/${id}`, {
 		...packageMetadata,
+		sources: [],
 		family: 'Renamed',
 	});
 	serveApi(`/v1/packages/${id}/static/6.0.0`, {

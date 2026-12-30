@@ -1,4 +1,4 @@
-import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
+import type { ListLanguagesResponse } from '@fontsource-utils/api';
 
 import type { FontSummary } from '@/utils/font-summary';
 import { getRecommendedPreviewText } from '@/utils/language/language';
@@ -6,7 +6,7 @@ import { previewText } from '@/utils/preview-text';
 import { automaticPreview, type PreviewIndex } from './automatic-preview';
 import type { SearchObject } from './observables';
 
-type Language = ListRegistryLanguagesResponse[number];
+type Language = ListLanguagesResponse[number];
 
 // Storybook renders placeholders without the catalog build data.
 declare const __CATALOG_PREVIEWS__: PreviewIndex;
@@ -45,7 +45,7 @@ export function cardPreview(
 }
 
 export const selectedLanguages = (
-	languages: ListRegistryLanguagesResponse,
+	languages: ListLanguagesResponse,
 	ids: string[] = [],
 ) =>
 	ids
