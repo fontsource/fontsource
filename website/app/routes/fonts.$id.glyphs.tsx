@@ -9,6 +9,7 @@ import {
 	loadFontPageBase,
 	loadFontPageCapabilities,
 	loadFontPageSymbols,
+	loadFontPageWithContent,
 } from '@/utils/font-page.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
 
@@ -17,7 +18,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	invariant(id, 'Missing font ID!');
 	const basePromise = loadFontPageBase(id, request.signal);
 	const [base, capabilitiesResult, symbols] = await Promise.all([
-		basePromise,
+		loadFontPageWithContent(basePromise, request.signal),
 		loadFontPageCapabilities(basePromise, request.signal),
 		loadFontPageSymbols(basePromise, request.signal),
 	]);
