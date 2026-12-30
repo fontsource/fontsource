@@ -431,6 +431,10 @@
 	},
 	"primaryScript": "Khmr",
 	"project": {
+		"donation": {
+			"name": "Suon May Sophanith",
+			"url": "https://www.suonmaysophanith.com/p/blog-page.html"
+		},
 		"repository": "https://github.com/googlefonts/KonKhmer_SleokChher",
 		"revision": "1289371ce1f5f4f9223f023f607d83c98fc03625"
 	},

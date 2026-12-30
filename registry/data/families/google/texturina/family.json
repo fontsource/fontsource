@@ -505,6 +505,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Texturina",
 		"revision": "5f38963152042ab3bcb1722c1bdcc950f8605345"
 	},

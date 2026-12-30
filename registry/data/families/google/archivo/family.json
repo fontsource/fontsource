@@ -497,6 +497,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Archivo",
 		"revision": "b5d63988ce19d044d3e10362de730af00526b672"
 	},

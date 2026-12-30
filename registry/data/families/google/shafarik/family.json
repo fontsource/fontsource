@@ -457,6 +457,10 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"url": "https://github.com/sponsors/slavonic"
+		},
 		"repository": "https://github.com/googlefonts/Shafarik",
 		"revision": "e4045d59b275755b2b8532b201402786055466d8"
 	},

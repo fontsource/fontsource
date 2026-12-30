@@ -544,6 +544,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Production Type",
+			"url": "https://github.com/sponsors/productiontype"
+		},
 		"repository": "https://github.com/productiontype/Spectral",
 		"revision": "dbc06862d7030eedb1b01b60cdad8f6102f4ddfa"
 	},

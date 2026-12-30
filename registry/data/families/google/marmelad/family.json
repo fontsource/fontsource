@@ -548,6 +548,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/Marmelad-Cyrillic",
 		"revision": "9ddac1c0cbdc888e1c6adae6f34e7db08ec6c187"
 	},

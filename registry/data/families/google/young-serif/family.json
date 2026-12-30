@@ -488,6 +488,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Noir Blanc Rouge",
+			"url": "https://github.com/sponsors/noirblancrouge"
+		},
 		"homepage": "https://noirblancrouge.com/fonts/young-serif/",
 		"repository": "https://github.com/googlefonts/YoungSerif",
 		"revision": "d307c79320df6b8ccc656b5ab83719519ddffc28"

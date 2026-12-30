@@ -341,6 +341,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/baumans",
 		"revision": "0940714afd9d51d979f524ab44c920179d172d57"
 	},

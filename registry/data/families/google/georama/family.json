@@ -486,6 +486,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Production Type",
+			"url": "https://github.com/sponsors/productiontype"
+		},
 		"repository": "https://github.com/googlefonts/Georama",
 		"revision": "1b063b6256c228a56d13b8b2f8f1d807f41467f8"
 	},

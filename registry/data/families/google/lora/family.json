@@ -559,6 +559,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"homepage": "https://www.cyreal.org/fonts/lora/",
 		"repository": "https://github.com/googlefonts/Lora-Cyrillic",
 		"revision": "403b1a66ca2e79f81d749c5299559e168591a4df"

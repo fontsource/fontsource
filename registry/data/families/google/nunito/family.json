@@ -607,6 +607,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/nunito",
 		"revision": "8c6a9bb9732545b9ed53f29ec5e1ab0ff53c4e6f"
 	},

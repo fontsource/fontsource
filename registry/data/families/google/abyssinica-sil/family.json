@@ -356,6 +356,10 @@
 	},
 	"primaryScript": "Ethi",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"repository": "https://github.com/googlefonts/font-abyssinica",
 		"revision": "1f7e65b0e7367681198c980647b3049559ebefa0"
 	},

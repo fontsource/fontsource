@@ -431,6 +431,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/metropolitan-line",
 		"revision": "56a7f60903363c035b480d2bbc16ecd2bf4e1cf3"
 	},

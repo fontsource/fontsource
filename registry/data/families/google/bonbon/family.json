@@ -342,6 +342,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/cyrealtype/Bonbon",
 		"revision": "ffac6513dd512d2a76e620c933e6d9a6f0953348"
 	},

@@ -497,6 +497,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Rosario",
 		"revision": "d8bf83600979c82357d8023243d3d01a386fc7fe"
 	},

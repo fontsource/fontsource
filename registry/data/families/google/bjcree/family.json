@@ -357,6 +357,10 @@
 	},
 	"primaryScript": "Cans",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/bjcree/",
 		"repository": "https://github.com/silnrsi/font-bjcree",
 		"revision": "5f901e4186ad92623e34879bef0b746a6482bcb7"

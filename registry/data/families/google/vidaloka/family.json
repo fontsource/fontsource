@@ -341,6 +341,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/cyrealtype/Vidaloka",
 		"revision": "cc4205a19aca98f15ba551e3f8050630e54df28a"
 	},

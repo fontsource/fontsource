@@ -479,6 +479,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Bahiana",
 		"revision": "43505501149a661266ef6c7603fe0d6ddd58984e"
 	},

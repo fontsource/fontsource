@@ -411,6 +411,10 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"donation": {
+			"name": "NightFurySL2001",
+			"url": "https://github.com/NightFurySL2001/nightfurysl2001#赞助一下"
+		},
 		"homepage": "https://nightfurysl2001.github.io/WD-XL",
 		"repository": "https://github.com/NightFurySL2001/WD-XL-font",
 		"revision": "75c4a3bb2fffefa0f0aae470c2c0a73d6f79d0b9"

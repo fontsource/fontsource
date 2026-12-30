@@ -478,6 +478,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Barrio",
 		"revision": "4cb00e50284f63512cce98d382b495955bde4e72"
 	},

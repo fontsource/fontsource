@@ -579,6 +579,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/Podkova",
 		"revision": "e321080f4bfe74e7b14b4e928880c495f8b40675"
 	},

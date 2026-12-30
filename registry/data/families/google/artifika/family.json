@@ -342,6 +342,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/googlefonts/Artifika",
 		"revision": "c317fd292b4e15dc5f42f91c3ec9dff3f7654535"
 	},

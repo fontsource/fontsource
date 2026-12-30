@@ -349,6 +349,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Tyler Finck",
+			"url": "https://github.com/sponsors/sursly"
+		},
 		"homepage": "https://theleagueofmoveabletype.com/knewave",
 		"repository": "https://github.com/googlefonts/knewave",
 		"revision": "f335d5ff1f12e4acf97d4208e1c37b4d386e57fb"

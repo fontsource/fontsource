@@ -481,6 +481,10 @@
 	},
 	"primaryScript": "Sinh",
 	"project": {
+		"donation": {
+			"name": "Pathum Egodawatta",
+			"url": "https://buymeacoffee.com/pathumego"
+		},
 		"repository": "https://github.com/googlefonts/maname-font",
 		"revision": "626ceee1311626c5240a68b0ef27722f44c374af"
 	},

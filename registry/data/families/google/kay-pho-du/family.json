@@ -352,6 +352,10 @@
 	},
 	"primaryScript": "Kali",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/kayphodu/",
 		"repository": "https://github.com/silnrsi/font-kayphodu",
 		"revision": "4c49d8ac7ae00cf0ee10db3c3c35dc49ca9efd4d"

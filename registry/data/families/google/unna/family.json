@@ -401,6 +401,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/Omnibus-Type/Unna",
 		"revision": "ff1d2046ceeb64bca7410573ef7af2744596825d"
 	},

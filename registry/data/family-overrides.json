@@ -1,6 +1,34 @@
 {
+	"abyssinica-sil": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-abyssinica",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
+	},
+	"adamina": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Adamina",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"advent-pro": {
+		"donation": {
+			"name": "VivaRado",
+			"repository": "https://github.com/googlefonts/Advent",
+			"url": "https://github.com/sponsors/VivaRado"
+		}
+	},
 	"agu-display": {
 		"homepage": "https://www.agudisplay.com"
+	},
+	"akatab": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-akatab",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
 	},
 	"alan-sans": {
 		"homepage": "https://typeface.alan.com"
@@ -17,6 +45,41 @@
 	"alegreya-sc": {
 		"homepage": "https://htfonts.com/en/fonts/alegreya"
 	},
+	"alice": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Alice",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"alike": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Alike",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"alike-angular": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Alike-Angular",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"alkalami": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-alkalami",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
+	},
+	"amethysta": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Amethysta",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"amiri": {
 		"homepage": "https://aliftype.com/fonts/amiri"
 	},
@@ -27,22 +90,105 @@
 		"homepage": "https://htfonts.com/en/fonts/andada"
 	},
 	"andika": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-andika",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/andika/"
+	},
+	"annapurna-sil": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-annapurna",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
 	},
 	"arapey": {
 		"homepage": "https://etunni.github.io/Arapey-Minisite"
+	},
+	"archivo": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Archivo",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"archivo-black": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/ArchivoBlack",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"archivo-narrow": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/ArchivoNarrow",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"artifika": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Artifika",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"asap": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/Omnibus-Type/Asap",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"asap-condensed": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/Omnibus-Type/Asap",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"asap-sharp": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/Omnibus-Type/Asap_Sharp",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
 	},
 	"athiti": {
 		"homepage": "https://cadsondemak.github.io/athiti/"
 	},
 	"atkinson-hyperlegible": {
+		"donation": {
+			"name": "Braille Institute",
+			"repository": "https://github.com/googlefonts/atkinson-hyperlegible",
+			"url": "https://www.brailleinstitute.org/give/"
+		},
 		"homepage": "https://www.brailleinstitute.org/freefont/"
 	},
 	"atkinson-hyperlegible-mono": {
+		"donation": {
+			"name": "Braille Institute",
+			"repository": "https://github.com/googlefonts/atkinson-hyperlegible-next-mono",
+			"url": "https://www.brailleinstitute.org/give/"
+		},
 		"homepage": "https://www.brailleinstitute.org/freefont/"
 	},
 	"atkinson-hyperlegible-next": {
+		"donation": {
+			"name": "Braille Institute",
+			"repository": "https://github.com/googlefonts/atkinson-hyperlegible-next",
+			"url": "https://www.brailleinstitute.org/give/"
+		},
 		"homepage": "https://www.brailleinstitute.org/freefont/"
+	},
+	"aubrey": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Aubrey",
+			"url": "https://opencollective.com/cyreal"
+		}
 	},
 	"b612": {
 		"homepage": "https://projects.eclipse.org/projects/polarsys.b612"
@@ -50,8 +196,50 @@
 	"b612-mono": {
 		"homepage": "https://projects.eclipse.org/projects/polarsys.b612"
 	},
+	"bahiana": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Bahiana",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"bahianita": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Bahiana",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
 	"bai-jamjuree": {
 		"homepage": "https://cadsondemak.github.io/Bai-Jamjuree"
+	},
+	"ballet": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Ballet",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"barriecito": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Barrio",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"barrio": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Barrio",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"baumans": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/baumans",
+			"url": "https://opencollective.com/cyreal"
+		}
 	},
 	"besley": {
 		"homepage": "https://indestructibletype.com/Besley.html"
@@ -62,7 +250,19 @@
 	"biorhyme-expanded": {
 		"homepage": "https://aoifemooney.github.io/makingbiorhyme/"
 	},
+	"bj-cree": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-bjcree",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
+	},
 	"bjcree": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-bjcree",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/bjcree/"
 	},
 	"bodoni-moda": {
@@ -77,6 +277,34 @@
 	"bona-nova-sc": {
 		"homepage": "https://bonanova.wtf"
 	},
+	"bonbon": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Bonbon",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"bpmf-huninn": {
+		"donation": {
+			"name": "But Ko",
+			"repository": "https://github.com/ButTaiwan/bpmfvs",
+			"url": "https://p.ecpay.com.tw/930AED7"
+		}
+	},
+	"bpmf-iansui": {
+		"donation": {
+			"name": "But Ko",
+			"repository": "https://github.com/ButTaiwan/bpmfvs",
+			"url": "https://p.ecpay.com.tw/930AED7"
+		}
+	},
+	"bpmf-zihi-kai-std": {
+		"donation": {
+			"name": "But Ko",
+			"repository": "https://github.com/ButTaiwan/bpmfvs",
+			"url": "https://p.ecpay.com.tw/930AED7"
+		}
+	},
 	"bravura": {
 		"sampleText": {
 			"short": "♩♪♫♬♭♮♯"
@@ -85,6 +313,13 @@
 	"bravura-text": {
 		"sampleText": {
 			"short": "♩♪♫♬♭♮♯"
+		}
+	},
+	"brawler": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Brawler",
+			"url": "https://opencollective.com/cyreal"
 		}
 	},
 	"bricolage-grotesque": {
@@ -127,6 +362,11 @@
 		"homepage": "https://cadsondemak.github.io/Chakra-Petch"
 	},
 	"charis-sil": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-charis",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/charis/"
 	},
 	"charm": {
@@ -139,14 +379,43 @@
 		"homepage": "https://smc.org.in/fonts/chilanka"
 	},
 	"chiron-goround-tc": {
+		"donation": {
+			"name": "Tamcy",
+			"repository": "https://github.com/googlefonts/chiron-go-round-tc",
+			"url": "https://github.com/chiron-fonts/chiron-go-round-tc#贊助"
+		},
 		"previewSubset": "chinese-traditional"
 	},
 	"chiron-hei-hk": {
+		"donation": {
+			"name": "Tamcy",
+			"repository": "https://github.com/googlefonts/chiron-hei-hk",
+			"url": "https://github.com/chiron-fonts/chiron-hei-hk#贊助"
+		},
 		"homepage": "https://chiron-fonts.github.io/"
 	},
 	"chiron-sung-hk": {
+		"donation": {
+			"name": "Tamcy",
+			"repository": "https://github.com/chiron-fonts/chiron-sung-hk",
+			"url": "https://github.com/chiron-fonts/chiron-sung-hk#贊助"
+		},
 		"homepage": "https://chiron-fonts.github.io",
 		"previewSubset": "chinese-hongkong"
+	},
+	"chivo": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Chivo",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"chivo-mono": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Chivo",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
 	},
 	"chonburi": {
 		"homepage": "https://cadsondemak.github.io/chonburi"
@@ -160,6 +429,11 @@
 		"homepage": "https://kampanjat.hs.fi/climatefont"
 	},
 	"dai-banna-sil": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-daibannasil",
+			"url": "https://give.sil.org/LangTech"
+		},
 		"homepage": "https://software.sil.org/daibanna/"
 	},
 	"danfo": {
@@ -173,7 +447,19 @@
 			"short": "∑ ∫ √ π ≈ ∞"
 		}
 	},
+	"didact-gothic": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/didact-gothic",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"digital-numbers": {
+		"donation": {
+			"name": "Stephan Ahlf",
+			"repository": "https://github.com/s-a/digital-numbers-font",
+			"url": "https://s-a.github.io/donate/"
+		},
 		"homepage": "https://s-a.github.io/digital-numbers-font/"
 	},
 	"dseg-weather": {
@@ -246,6 +532,27 @@
 	"farro": {
 		"homepage": "https://grayscale.com.hk/farro"
 	},
+	"faustina": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Faustina",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"federant": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Federant",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"federo": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Federo",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"figtree": {
 		"homepage": "https://www.erikdkennedy.com/projects/figtree.html"
 	},
@@ -291,16 +598,47 @@
 		"homepage": "https://vercel.com/font"
 	},
 	"gentium-book-plus": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-gentium",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/gentium/"
 	},
 	"gentium-plus": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-gentium",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/gentium/"
 	},
 	"geomini": {
 		"homepage": "https://fontbob.com/geomini"
 	},
+	"georama": {
+		"donation": {
+			"name": "Production Type",
+			"repository": "https://github.com/googlefonts/Georama",
+			"url": "https://github.com/sponsors/productiontype"
+		}
+	},
 	"goudy-bookletter-1911": {
 		"homepage": "https://theleagueofmoveabletype.com/goudy-bookletter-1911"
+	},
+	"grenze": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Grenze",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"grenze-gotisch": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Grenze-Gotisch",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
 	},
 	"gulzar": {
 		"homepage": "https://gulzarfont.org"
@@ -309,6 +647,11 @@
 		"homepage": "https://rosettatype.com/Handjet"
 	},
 	"harmattan": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-harmattan",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/harmattan/"
 	},
 	"host-grotesk": {
@@ -316,6 +659,13 @@
 	},
 	"hubot-sans": {
 		"homepage": "https://github.com/mona-sans"
+	},
+	"iansui": {
+		"donation": {
+			"name": "But Ko",
+			"repository": "https://github.com/googlefonts/iansui",
+			"url": "https://github.com/googlefonts/iansui#請斗內qq"
+		}
 	},
 	"ibm-plex-mono": {
 		"homepage": "https://www.ibm.com/plex/"
@@ -352,7 +702,26 @@
 	"ibm-plex-serif": {
 		"homepage": "https://www.ibm.com/plex/"
 	},
+	"iceberg": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/librefonts/iceberg",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"iceland": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Iceland",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"idiqlat": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-idiqlat",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/idiqlat/"
 	},
 	"inconsolata": {
@@ -365,10 +734,43 @@
 		"homepage": "https://black-foundry.com/work/inria/"
 	},
 	"inter": {
+		"donation": {
+			"name": "Rasmus Andersson",
+			"repository": "https://github.com/googlefonts/inter",
+			"url": "https://rsms.me/inter/#free"
+		},
 		"homepage": "https://rsms.me/inter/"
+	},
+	"inter-tight": {
+		"donation": {
+			"name": "Rasmus Andersson",
+			"repository": "https://github.com/rsms/inter-gf-tight",
+			"url": "https://rsms.me/inter/#free"
+		}
 	},
 	"itim": {
 		"homepage": "https://cadsondemak.github.io/itim/"
+	},
+	"jacques-francois": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Jacques-Francois",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"jacques-francois-shadow": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Jacques-Francois-Shadow",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"jaldi": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Jaldi",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
 	},
 	"jetbrains-mono": {
 		"homepage": "https://www.jetbrains.com/lp/mono/"
@@ -415,6 +817,20 @@
 			"short": "ABC xyz 123"
 		}
 	},
+	"junge": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/junge",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"jura": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/ossobuffo/jura",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"k2d": {
 		"homepage": "https://cadsondemak.github.io/K2D"
 	},
@@ -425,6 +841,11 @@
 		"homepage": "https://www.fridamedrano.com/kalniaglaze"
 	},
 	"kanchenjunga": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-kanchenjunga",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/kanchenjunga/"
 	},
 	"kanit": {
@@ -437,22 +858,49 @@
 		"homepage": "https://enathu.github.io/kavivanar"
 	},
 	"kay-pho-du": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-kayphodu",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/kayphodu/"
 	},
 	"kedebideri": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-kedebideri",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/kedebideri/"
 	},
 	"knewave": {
+		"donation": {
+			"name": "Tyler Finck",
+			"repository": "https://github.com/googlefonts/knewave",
+			"url": "https://github.com/sponsors/sursly"
+		},
 		"homepage": "https://theleagueofmoveabletype.com/knewave"
 	},
 	"kodchasan": {
 		"homepage": "https://cadsondemak.github.io/Kodchasan"
 	},
 	"kode-mono": {
+		"donation": {
+			"name": "Isa Ozler",
+			"repository": "https://github.com/isaozler/kode-mono",
+			"url": "https://github.com/sponsors/isaozler"
+		},
 		"homepage": "https://kodemono.com"
 	},
 	"koho": {
 		"homepage": "https://cadsondemak.github.io/Koho"
+	},
+	"konkhmer-sleokchher": {
+		"donation": {
+			"name": "Suon May Sophanith",
+			"repository": "https://github.com/googlefonts/KonKhmer_SleokChher",
+			"url": "https://www.suonmaysophanith.com/p/blog-page.html"
+		}
 	},
 	"krub": {
 		"homepage": "https://cadsondemak.github.io/Krub"
@@ -460,7 +908,19 @@
 	"kulim-park": {
 		"homepage": "https://noponies.github.io/Kulim-Park/"
 	},
+	"labrada": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Labrada",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
 	"lateef": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-lateef",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/lateef/"
 	},
 	"league-gothic": {
@@ -470,6 +930,11 @@
 		"homepage": "https://www.theleagueofmoveabletype.com/league-script"
 	},
 	"league-spartan": {
+		"donation": {
+			"name": "Tyler Finck",
+			"repository": "https://github.com/googlefonts/league-spartan",
+			"url": "https://github.com/sponsors/sursly"
+		},
 		"homepage": "https://www.theleagueofmoveabletype.com/league-spartan"
 	},
 	"lexend": {
@@ -559,13 +1024,42 @@
 			"short": "acegikmoqsuwyACEGIKMOQSUWYUSQOMKIGECAywusqomkigeca"
 		}
 	},
+	"lisu-bosa": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-lisu-bosa",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
+	},
 	"lora": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Lora-Cyrillic",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"homepage": "https://www.cyreal.org/fonts/lora/"
 	},
+	"lxgw-marker-gothic": {
+		"donation": {
+			"name": "LXGW",
+			"repository": "https://github.com/googlefonts/LxgwMarkerGothic",
+			"url": "https://github.com/lxgw/lxgw/blob/main/Donate.md#欢迎通过以下方式进行打赏赞助"
+		}
+	},
 	"lxgw-wenkai-mono-tc": {
+		"donation": {
+			"name": "LXGW",
+			"repository": "https://github.com/googlefonts/LxgwWenkaiTC",
+			"url": "https://github.com/lxgw/lxgw/blob/main/Donate.md#欢迎通过以下方式进行打赏赞助"
+		},
 		"previewSubset": "chinese-traditional"
 	},
 	"lxgw-wenkai-tc": {
+		"donation": {
+			"name": "LXGW",
+			"repository": "https://github.com/googlefonts/LxgwWenkaiTC",
+			"url": "https://github.com/lxgw/lxgw/blob/main/Donate.md#欢迎通过以下方式进行打赏赞助"
+		},
 		"previewSubset": "chinese-traditional"
 	},
 	"m-plus-1": {
@@ -597,6 +1091,34 @@
 	},
 	"mali": {
 		"homepage": "https://cadsondemak.github.io/Mali"
+	},
+	"maname": {
+		"donation": {
+			"name": "Pathum Egodawatta",
+			"repository": "https://github.com/googlefonts/maname-font",
+			"url": "https://buymeacoffee.com/pathumego"
+		}
+	},
+	"manuale": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Manuale",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"marko-one": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Marko-One",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"marmelad": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Marmelad-Cyrillic",
+			"url": "https://opencollective.com/cyreal"
+		}
 	},
 	"matemasie": {
 		"homepage": "https://yadamss.github.io/Matemasie-miniwebsite"
@@ -689,7 +1211,19 @@
 			"short": "search settings home person add shopping_cart check_circle favorite logout trophy"
 		}
 	},
+	"metropolitan-line": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/metropolitan-line",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"mingzat": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-mingzat",
+			"url": "https://give.sil.org/LangTech"
+		},
 		"homepage": "https://software.sil.org/mingzat/"
 	},
 	"mirza": {
@@ -701,20 +1235,63 @@
 	"mona-sans": {
 		"homepage": "https://github.com/mona-sans"
 	},
+	"monomakh": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"repository": "https://github.com/googlefonts/Monomakh",
+			"url": "https://github.com/sponsors/slavonic"
+		}
+	},
 	"montagu-slab": {
+		"donation": {
+			"name": "Květoslav Bartoš",
+			"repository": "https://github.com/googlefonts/montagu-slab",
+			"url": "https://fonts.floriankarsten.com/montagu-slab"
+		},
 		"homepage": "https://fonts.floriankarsten.com/montagu-slab"
+	},
+	"mulish": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/mulish",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"museomoderno": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/MuseoModerno",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
 	},
 	"nabla": {
 		"homepage": "https://nabla.typearture.com/"
 	},
 	"namdhinggo": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-namdhinggo",
+			"url": "https://give.sil.org/LangTech"
+		},
 		"homepage": "https://software.sil.org/namdhinggo/"
 	},
 	"narnoor": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-narnoor",
+			"url": "https://give.sil.org/LangTech"
+		},
 		"homepage": "https://software.sil.org/narnoor/"
 	},
 	"nata-sans": {
 		"homepage": "https://dnlzqn.xyz/nata/"
+	},
+	"newsreader": {
+		"donation": {
+			"name": "Production Type",
+			"repository": "https://github.com/googlefonts/Newsreader",
+			"url": "https://github.com/sponsors/productiontype"
+		}
 	},
 	"niramit": {
 		"homepage": "https://cadsondemak.github.io/Niramit"
@@ -770,7 +1347,19 @@
 	"noto-znamenny-musical-notation": {
 		"languages": []
 	},
+	"nunito": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/nunito",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"nuosu-sil": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-nuosu",
+			"url": "https://give.sil.org/LangTech"
+		},
 		"homepage": "https://software.sil.org/nuosu/"
 	},
 	"ofl-sorts-mill-goudy-tt": {
@@ -782,6 +1371,13 @@
 	"orbitron": {
 		"homepage": "https://www.theleagueofmoveabletype.com/orbitron"
 	},
+	"oswald": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/OswaldFont",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"overpass": {
 		"homepage": "https://overpassfont.org/"
 	},
@@ -792,6 +1388,11 @@
 		"homepage": "https://sev.dev/fonts/oxanium"
 	},
 	"padauk": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-padauk",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/padauk/"
 	},
 	"palandisplay": {
@@ -1123,6 +1724,41 @@
 	"playwrite-za-guides": {
 		"homepage": "https://primarium.info/countries/south-africa/#font-download"
 	},
+	"pochaevsk": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"repository": "https://github.com/googlefonts/Pochaevsk",
+			"url": "https://github.com/sponsors/slavonic"
+		}
+	},
+	"podkova": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Podkova",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"ponomar": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"repository": "https://github.com/googlefonts/Ponomar",
+			"url": "https://github.com/sponsors/slavonic"
+		}
+	},
+	"pragati-narrow": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/Omnibus-Type/PragatiNarrow",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"prata": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Prata",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"pridi": {
 		"homepage": "https://cadsondemak.github.io/pridi"
 	},
@@ -1135,10 +1771,29 @@
 	"raleway": {
 		"homepage": "https://www.theleagueofmoveabletype.com/raleway"
 	},
+	"ramsina": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-ramsina",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
+	},
 	"rasa": {
 		"homepage": "https://rosettatype.com/services/Yrsa-and-Rasa-for-Google"
 	},
+	"rationale": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Rationale",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
 	"recursive": {
+		"donation": {
+			"name": "Arrow Type",
+			"repository": "https://github.com/googlefonts/recursive",
+			"url": "https://github.com/sponsors/arrowtype"
+		},
 		"homepage": "https://recursive.design"
 	},
 	"red-hat-display": {
@@ -1165,9 +1820,93 @@
 	"roboto-serif": {
 		"homepage": "https://fonts.withgoogle.com/roboto-serif"
 	},
+	"rosario": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Rosario",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
 	"rosmaryn-esoteric": {
 		"sampleText": {
 			"short": "☉ ☽ ♄ ☰ ☷ ䷀ ䷁"
+		}
+	},
+	"rubik": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/rubik",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"ruwudu": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-ruwudu",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
+	},
+	"saira": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Saira",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"saira-condensed": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Saira",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"saira-extra-condensed": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Saira",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"saira-semi-condensed": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Saira",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"saira-stencil": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/Omnibus-Type/Saira_Stencil",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"saira-stencil-one": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Saira",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"sansita": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/Omnibus-Type/Sansita",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"sansita-one": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/sansitaone",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"sansita-swashed": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Sansita-Swashed",
+			"url": "https://www.paypal.me/OmnibusType"
 		}
 	},
 	"sarabun": {
@@ -1177,10 +1916,22 @@
 		"homepage": "https://www.plombtype.com/savate"
 	},
 	"scheherazade-new": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-scheherazade",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/scheherazade/"
 	},
 	"scope-one": {
 		"homepage": "https://daltonmaag.github.io/scope-one/"
+	},
+	"shafarik": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"repository": "https://github.com/googlefonts/Shafarik",
+			"url": "https://github.com/sponsors/slavonic"
+		}
 	},
 	"shantell-sans": {
 		"homepage": "https://www.shantellsans.com"
@@ -1190,6 +1941,13 @@
 	},
 	"silkscreen": {
 		"homepage": "https://kottke.org/plus/type/silkscreen/"
+	},
+	"sirin-stencil": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Sirin-Stencil",
+			"url": "https://opencollective.com/cyreal"
+		}
 	},
 	"sitara": {
 		"previewSubset": "devanagari"
@@ -1209,6 +1967,13 @@
 	"sofia-sans-semi-condensed": {
 		"homepage": "https://www.lettersoup.de/sofia-sans/"
 	},
+	"sono": {
+		"donation": {
+			"name": "Tyler Finck",
+			"repository": "https://github.com/googlefonts/sono",
+			"url": "https://github.com/sponsors/sursly"
+		}
+	},
 	"sorts-mill-goudy": {
 		"homepage": "https://theleagueofmoveabletype.com/sorts-mill-goudy"
 	},
@@ -1222,7 +1987,26 @@
 		"homepage": "https://adobe-fonts.github.io/source-serif"
 	},
 	"space-grotesk": {
+		"donation": {
+			"name": "Květoslav Bartoš",
+			"repository": "https://github.com/floriankarsten/space-grotesk",
+			"url": "https://fonts.floriankarsten.com/space-grotesk"
+		},
 		"homepage": "https://floriankarsten.github.io/space-grotesk"
+	},
+	"spectral": {
+		"donation": {
+			"name": "Production Type",
+			"repository": "https://github.com/productiontype/Spectral",
+			"url": "https://github.com/sponsors/productiontype"
+		}
+	},
+	"spectral-sc": {
+		"donation": {
+			"name": "Production Type",
+			"repository": "https://github.com/productiontype/Spectral",
+			"url": "https://github.com/sponsors/productiontype"
+		}
 	},
 	"sriracha": {
 		"homepage": "https://cadsondemak.github.io/sriracha"
@@ -1299,11 +2083,32 @@
 	"sulphur-point": {
 		"homepage": "https://noponies.github.io/sulphur-point/"
 	},
+	"sumana": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Sumana",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"tai-heritage-pro": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/silnrsi/font-taiheritagepro",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
+	},
 	"taviraj": {
 		"homepage": "https://cadsondemak.github.io/taviraj"
 	},
 	"tektur": {
 		"homepage": "https://www.adamjagosz.com/tektur"
+	},
+	"texturina": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/googlefonts/Texturina",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
 	},
 	"thasadith": {
 		"homepage": "https://cadsondemak.github.io/Thasadith"
@@ -1326,8 +2131,29 @@
 	"tiny5-duo": {
 		"homepage": "https://gissio.github.io/font_Tiny5/"
 	},
+	"tirra": {
+		"donation": {
+			"name": "SIL Global",
+			"repository": "https://github.com/googlefonts/font-akatab",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		}
+	},
+	"triodion": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"repository": "https://github.com/googlefonts/Triodion",
+			"url": "https://github.com/sponsors/slavonic"
+		}
+	},
 	"trirong": {
 		"homepage": "https://cadsondemak.github.io/trirong"
+	},
+	"truculenta": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/Omnibus-Type/Truculenta",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
 	},
 	"turret-road": {
 		"homepage": "https://noponies.github.io/Turret-Road/"
@@ -1350,11 +2176,44 @@
 	"unbounded": {
 		"homepage": "https://unbounded.polkadot.network/"
 	},
+	"unna": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"repository": "https://github.com/Omnibus-Type/Unna",
+			"url": "https://www.paypal.me/OmnibusType"
+		}
+	},
+	"urbanist": {
+		"donation": {
+			"name": "Corey Hu",
+			"repository": "https://github.com/googlefonts/Urbanist",
+			"url": "https://github.com/sponsors/coreyhu"
+		}
+	},
 	"vazirmatn": {
 		"homepage": "https://rastikerdar.github.io/vazirmatn/"
 	},
 	"victor-mono": {
+		"donation": {
+			"name": "Rune Bjørnerås",
+			"repository": "https://github.com/googlefonts/victor-mono-font",
+			"url": "https://github.com/sponsors/rubjo"
+		},
 		"homepage": "https://rubjo.github.io/victor-mono"
+	},
+	"vidaloka": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/cyrealtype/Vidaloka",
+			"url": "https://opencollective.com/cyreal"
+		}
+	},
+	"volkhov": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/volkhov",
+			"url": "https://opencollective.com/cyreal"
+		}
 	},
 	"wavefont": {
 		"sampleText": {
@@ -1362,15 +2221,37 @@
 		}
 	},
 	"wdxl-lubrifont-jp-n": {
+		"donation": {
+			"name": "NightFurySL2001",
+			"repository": "https://github.com/NightFurySL2001/WD-XL-font",
+			"url": "https://github.com/NightFurySL2001/nightfurysl2001#赞助一下"
+		},
 		"homepage": "https://nightfurysl2001.github.io/WD-XL"
 	},
 	"wdxl-lubrifont-sc": {
+		"donation": {
+			"name": "NightFurySL2001",
+			"repository": "https://github.com/NightFurySL2001/WD-XL-font",
+			"url": "https://github.com/NightFurySL2001/nightfurysl2001#赞助一下"
+		},
 		"homepage": "https://nightfurysl2001.github.io/WD-XL",
 		"previewSubset": "chinese-simplified"
 	},
 	"wdxl-lubrifont-tc": {
+		"donation": {
+			"name": "NightFurySL2001",
+			"repository": "https://github.com/NightFurySL2001/WD-XL-font",
+			"url": "https://github.com/NightFurySL2001/nightfurysl2001#赞助一下"
+		},
 		"homepage": "https://nightfurysl2001.github.io/WD-XL",
 		"previewSubset": "chinese-traditional"
+	},
+	"wire-one": {
+		"donation": {
+			"name": "Cyreal",
+			"repository": "https://github.com/googlefonts/Wire-One",
+			"url": "https://opencollective.com/cyreal"
+		}
 	},
 	"wittgenstein": {
 		"homepage": "https://jrgdrs.github.io/Wittgenstein/"
@@ -1457,6 +2338,11 @@
 		}
 	},
 	"young-serif": {
+		"donation": {
+			"name": "Noir Blanc Rouge",
+			"repository": "https://github.com/googlefonts/YoungSerif",
+			"url": "https://github.com/sponsors/noirblancrouge"
+		},
 		"homepage": "https://noirblancrouge.com/fonts/young-serif/"
 	},
 	"yrsa": {

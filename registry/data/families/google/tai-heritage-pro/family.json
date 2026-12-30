@@ -388,6 +388,10 @@
 	},
 	"primaryScript": "Tavt",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"repository": "https://github.com/silnrsi/font-taiheritagepro",
 		"revision": "1ac0dd04cf5dd23435f37cecfe825e0eaf230a4c"
 	},

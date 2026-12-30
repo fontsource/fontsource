@@ -469,6 +469,10 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/Omnibus-Type/PragatiNarrow",
 		"revision": "829be323c427aab3669e2eb55e253573aeefb1e3"
 	},

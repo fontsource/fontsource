@@ -485,6 +485,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Tyler Finck",
+			"url": "https://github.com/sponsors/sursly"
+		},
 		"homepage": "https://www.theleagueofmoveabletype.com/league-spartan",
 		"repository": "https://github.com/googlefonts/league-spartan",
 		"revision": "27341b9bf93a2c7faa140538a64ce342486c5fb5"

@@ -502,6 +502,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/Omnibus-Type/Asap_Sharp",
 		"revision": "41d013ad7c374fd7fc3f5fc99571b582020d509b"
 	},

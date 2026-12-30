@@ -486,6 +486,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Grenze",
 		"revision": "e1be2f305f7b9490dcfd12e799e2dbc2c0cda6eb"
 	},

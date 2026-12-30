@@ -509,6 +509,10 @@
 		"url": "https://openfontlicense.org/open-font-license-official-text/"
 	},
 	"project": {
+		"donation": {
+			"name": "Cyreal",
+			"url": "https://opencollective.com/cyreal"
+		},
 		"repository": "https://github.com/ossobuffo/jura",
 		"revision": "f9df75d92c93324e74e5ec0df6d91c8ee4b84b5a"
 	},

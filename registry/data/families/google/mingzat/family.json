@@ -351,6 +351,10 @@
 	},
 	"primaryScript": "Lepc",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/LangTech"
+		},
 		"homepage": "https://software.sil.org/mingzat/",
 		"repository": "https://github.com/googlefonts/font-mingzat",
 		"revision": "613ac08e03fe5cecd4a3cdb636775f4ce33225dd"

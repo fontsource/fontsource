@@ -523,6 +523,10 @@
 	},
 	"primaryScript": "Deva",
 	"project": {
+		"donation": {
+			"name": "Omnibus-Type",
+			"url": "https://www.paypal.me/OmnibusType"
+		},
 		"repository": "https://github.com/googlefonts/Jaldi",
 		"revision": "4460fe009455b96be92bf73d1f66d0490e1e10b3"
 	},
