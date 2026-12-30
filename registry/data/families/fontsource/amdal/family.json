@@ -3,6 +3,7 @@
 		"display"
 	],
 	"designer": "Walid Bouchouchi",
+	"displayName": "Amdal",
 	"family": "AMDAL",
 	"languages": [
 		"kab_Tfng",
@@ -23,10 +24,10 @@
 	"provenance": {
 		"directory": "sources/amdal",
 		"repository": "fontsource/font-files",
-		"revision": "83c517990ebff125c25326cf51365814400173cf",
+		"revision": "d304030adbc9f1b47e655a4d18d825c2c71fc4bb",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-30",
 	"sources": [
 		{
 			"inspection": {

@@ -3,6 +3,7 @@
 		"monospace"
 	],
 	"designer": "Andi Rueckel",
+	"displayName": "undefined medium",
 	"family": "Undefined Medium",
 	"languages": [
 		"aa_Latn",
@@ -479,10 +480,10 @@
 	"provenance": {
 		"directory": "sources/undefined-medium",
 		"repository": "fontsource/font-files",
-		"revision": "635d6e30837ff610acae97a1382bb5d2f3383483",
+		"revision": "d304030adbc9f1b47e655a4d18d825c2c71fc4bb",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-28",
+	"sourceModified": "2026-12-30",
 	"sources": [
 		{
 			"inspection": {

@@ -3,6 +3,7 @@
 		"serif"
 	],
 	"designer": "Maksym Kobuzan",
+	"displayName": "NYGHT SERIF",
 	"family": "Nyght Serif",
 	"languages": [
 		"aa_Latn",
@@ -466,10 +467,10 @@
 	"provenance": {
 		"directory": "sources/nyght-serif",
 		"repository": "fontsource/font-files",
-		"revision": "934dee6b9672b4c3acc5e64d2a1716b5da1ead8a",
+		"revision": "d304030adbc9f1b47e655a4d18d825c2c71fc4bb",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-12",
+	"sourceModified": "2026-12-30",
 	"sources": [
 		{
 			"inspection": {

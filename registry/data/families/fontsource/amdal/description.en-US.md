@@ -1,1 +1,1 @@
-AMDAL brings Neo-Tifinagh and Tuareg letterforms together in a titling face. Walid Bouchouchi developed it from a single phrase in Tifinagh for a Sahara-inspired fashion collection. Its name means “world” in Tamazight, the language of the original lettering.
+Amdal brings Neo-Tifinagh and Tuareg letterforms together in a titling face. Walid Bouchouchi developed it from a single phrase in Tifinagh for a Sahara-inspired fashion collection. Its name means “world” in Tamazight, the language of the original lettering.

@@ -3,6 +3,7 @@
 		"monospace"
 	],
 	"designer": "Matthias Tellen",
+	"displayName": "mononoki",
 	"family": "Mononoki",
 	"languages": [
 		"aa_Latn",
@@ -442,10 +443,10 @@
 	"provenance": {
 		"directory": "sources/mononoki",
 		"repository": "fontsource/font-files",
-		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
+		"revision": "d304030adbc9f1b47e655a4d18d825c2c71fc4bb",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-28",
+	"sourceModified": "2026-12-30",
 	"sources": [
 		{
 			"inspection": {

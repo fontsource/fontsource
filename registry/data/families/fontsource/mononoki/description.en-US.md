@@ -1,1 +1,1 @@
-Matthias Tellen wanted Mononoki to keep its detail in print and still work on a screen with only a few pixels to spare. The letters were drawn to make small differences in code visible, especially in groups of lookalikes such as 1, l and I.
+Matthias Tellen wanted mononoki to keep its detail in print and still work on a screen with only a few pixels to spare. The letters were drawn to make small differences in code visible, especially in groups of lookalikes such as 1, l and I.
