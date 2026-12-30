@@ -56,17 +56,67 @@ const readPinnedSource = async (
 
 export type Pointers = z.infer<typeof PreparedCatalogSchema>;
 
-// Keep small batches together and spread adjacent families across runners.
-export function changedArtifacts(next: Pointers, previous?: Pointers) {
-	const ids = Object.keys(next).filter((id) => next[id] !== previous?.[id]);
-	const include = Array.from(
-		{ length: Math.min(16, Math.ceil(ids.length / 50)) },
-		(_, i) => ({ shard: i + 1, fonts: [] as string[] }),
-	);
-	for (const [i, id] of ids.sort().entries()) {
-		include[i % include.length].fonts.push(id);
+type Registry = Pick<
+	Awaited<ReturnType<typeof validateRegistry>>,
+	'families' | 'subsets'
+>;
+
+function estimateWork(
+	{ id, family, sources, characters }: Registry['families'][number],
+	subsets: Registry['subsets'],
+) {
+	const targets =
+		(sources.static?.length ?? 0) + (sources.variable?.length ?? 0);
+	let parts = 1;
+	if (characters !== 'all') {
+		parts = characters.subsets.length;
+		if (characters.slicing) {
+			parts += subsets.get(characters.slicing.definition)?.slices?.length ?? 0;
+		}
 	}
-	return { include };
+	// Rank one face like 64 KiB of input, but balance the two costs separately.
+	const size =
+		family.sources.reduce((sum, source) => sum + source.size, 0) / (64 * 1024);
+	const faces = targets * parts;
+	return { id, size, faces, weight: size + faces };
+}
+
+export async function changedArtifacts(
+	next: Pointers,
+	previous?: Pointers,
+	registry?: Registry,
+) {
+	const changed = new Set(
+		Object.keys(next).filter((id) => next[id] !== previous?.[id]),
+	);
+	const count = Math.min(16, Math.ceil(changed.size / 25));
+	if (count < 2) {
+		return { include: count ? [{ shard: 1, fonts: [...changed].sort() }] : [] };
+	}
+
+	// Promotion reconstructs the same assignments from the pinned checkout.
+	const { families, subsets } = registry ?? (await validateRegistry());
+	const work = families
+		.filter(({ id }) => changed.has(id))
+		.map((family) => estimateWork(family, subsets))
+		.sort((a, b) => b.weight - a.weight || compareStrings(a.id, b.id));
+	if (work.length !== changed.size) {
+		throw new Error('Artifact index references missing registry families');
+	}
+
+	const shards = Array.from({ length: count }, () => ({
+		fonts: [] as string[],
+		size: 0,
+		faces: 0,
+	}));
+	for (const { id, size, faces } of work) {
+		const cost = size > faces ? 'size' : 'faces';
+		const shard = shards.reduce((a, b) => (a[cost] <= b[cost] ? a : b));
+		shard.fonts.push(id);
+		shard.size += size;
+		shard.faces += faces;
+	}
+	return { include: shards.map(({ fonts }, i) => ({ shard: i + 1, fonts })) };
 }
 
 interface ArchiveFile {
@@ -519,7 +569,7 @@ export const createArchivePlan = async (
 	return {
 		objects,
 		eligible: Object.keys(pointers).length,
-		matrix: changedArtifacts(pointers, baseline),
+		matrix: await changedArtifacts(pointers, baseline, { families, subsets }),
 		index: fileObject(index.path, index),
 		manifest: {
 			...fileObject(manifest.path, manifest),

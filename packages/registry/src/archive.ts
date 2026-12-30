@@ -35,7 +35,8 @@ export async function promoteArchive(
 ) {
 	await readManifest(registryRevision);
 	const { pointers, hash } = await readPreparedCatalog(registryRevision);
-	for (const { shard, fonts } of changedArtifacts(pointers, previous).include) {
+	const { include } = await changedArtifacts(pointers, previous);
+	for (const { shard, fonts } of include) {
 		const result = await readJson(join(directory, `shard-${shard}.json`));
 		const expected = Object.fromEntries(fonts.map((id) => [id, pointers[id]]));
 		if (!isDeepStrictEqual(result, expected)) {
