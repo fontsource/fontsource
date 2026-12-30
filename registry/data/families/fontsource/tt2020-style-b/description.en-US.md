@@ -1,0 +1,1 @@
+TT2020 Style B varies repeated keystrokes to mimic the uneven impression of a typewriter ribbon. Both upright and italic include alternate impressions, with a wider character repertoire in the upright.
