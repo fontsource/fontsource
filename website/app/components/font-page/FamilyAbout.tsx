@@ -618,18 +618,15 @@ export const FamilyAbout = ({
 						</div>
 					)}
 					{agreement && (
-						<div className={classes.agreement}>
+						<div>
 							<dt>Reserved Font Name</dt>
 							<dd>
-								Permission granted to Fontsource
 								<a
-									className={classes.externalLink}
 									href={`https://github.com/fontsource/font-files/blob/main/rfn/${agreement}.toml`}
 									target="_blank"
 									rel="noreferrer"
 								>
 									<code>{agreement}</code>
-									<IconExternal aria-hidden height={14} />
 								</a>
 							</dd>
 						</div>
