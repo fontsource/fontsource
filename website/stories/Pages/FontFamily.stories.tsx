@@ -33,6 +33,42 @@ export const Preview: Story = {
 	),
 };
 
+function deprecatedPreview(
+	id: string,
+	name: string,
+	replacements: { id: string; family: string }[],
+): Story {
+	const metadata = { ...family.metadata, id, family: name };
+	const registry = {
+		...family.registry,
+		id,
+		family: name,
+		status: 'deprecated' as const,
+		deprecation: { retired: replacements.length > 0, replacements },
+	};
+	return {
+		parameters: { route: `/fonts/${id}` },
+		render: () => (
+			<PreviewProvider {...family} metadata={metadata} registry={registry}>
+				<PreviewLayout metadata={metadata} registry={registry} />
+			</PreviewProvider>
+		),
+	};
+}
+
+export const Deprecated = deprecatedPreview('kantumruy', 'Kantumruy', []);
+export const Retired = deprecatedPreview('saira-condensed', 'Saira Condensed', [
+	{ id: 'saira', family: 'Saira' },
+]);
+export const MultipleReplacements = deprecatedPreview(
+	'sansita-one',
+	'Sansita One',
+	[
+		{ id: 'sansita', family: 'Sansita' },
+		{ id: 'sansita-swashed', family: 'Sansita Swashed' },
+	],
+);
+
 // Use the local specimen font for families with real donation links.
 function donationPreview(
 	id: string,

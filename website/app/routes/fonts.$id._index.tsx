@@ -76,7 +76,12 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 	const image = loaderData?.metadata
 		? getFontOpenGraphImage(loaderData.metadata)
 		: undefined;
-	return ogMeta({ title, description, image });
+	return ogMeta({
+		noindex: loaderData?.registry.deprecation?.retired,
+		title,
+		description,
+		image,
+	});
 };
 
 export default function Font() {

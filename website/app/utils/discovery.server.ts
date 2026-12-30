@@ -31,7 +31,7 @@ export const loadDiscoveryData = async (signal?: AbortSignal) => {
 	const classifications: Record<string, number> = {};
 	let variable = 0;
 	for (const family of families) {
-		if (!Object.hasOwn(published, family.id)) {
+		if (family.deprecation?.retired || !Object.hasOwn(published, family.id)) {
 			continue;
 		}
 		catalogFamilies.push(family);

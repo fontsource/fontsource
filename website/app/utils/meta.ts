@@ -25,6 +25,7 @@ export const getCanonicalUrl = (pathname: string) => {
 };
 
 interface OGMeta {
+	noindex?: boolean;
 	title?: string;
 	description?: string;
 	image?: OpenGraphImage;
@@ -53,8 +54,10 @@ export const ogMeta = ({
 	title,
 	description,
 	image = DEFAULT_IMAGE,
+	noindex,
 }: OGMeta): MetaDescriptor[] => {
 	return [
+		...(noindex ? [{ name: 'robots', content: 'noindex' }] : []),
 		{
 			title: title ?? DEFAULT_TITLE,
 		},
