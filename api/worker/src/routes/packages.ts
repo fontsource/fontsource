@@ -1,10 +1,11 @@
 import {
 	PackageKindSchema,
+	PublishedPackageListSchema,
 	PublishedPackageOutputSchema,
-	PublishedPackagesSchema,
 } from '@fontsource-utils/formats/published-packages';
 import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
+import { z } from 'zod';
 
 import type { AppEnv } from '../env.ts';
 import { getPackageOutput } from '../features/metadata/packages/output.ts';
@@ -23,11 +24,16 @@ export class ListPublishedPackagesRoute extends OpenAPIRoute {
 		operationId: 'listPublishedPackages',
 		summary: 'List Published Packages',
 		description:
-			'Returns the current published versions of the static and variable packages for each font ID. A family only lists the packages available for it.',
+			'Returns the current published versions of the static and variable packages for each font ID. Use `id` to select one family. An unknown ID returns an empty object.',
+		request: {
+			query: z.object({
+				id: z.string().optional().describe('Exact font family ID'),
+			}),
+		},
 		responses: {
 			'200': {
 				description: 'Promoted versions keyed by family ID',
-				...jsonExample(PublishedPackagesSchema, {
+				...jsonExample(PublishedPackageListSchema, {
 					abel: { static: '6.0.0' },
 					recursive: { static: '6.0.0', variable: '6.0.0' },
 				}),
@@ -35,7 +41,12 @@ export class ListPublishedPackagesRoute extends OpenAPIRoute {
 		},
 	};
 	async handle(c: Context<AppEnv>) {
-		return c.json(await getPublishedPackages(c));
+		const packages = await getPublishedPackages(c);
+		const id = c.req.query('id');
+		if (id === undefined) {
+			return c.json(packages);
+		}
+		return c.json(Object.hasOwn(packages, id) ? { [id]: packages[id] } : {});
 	}
 }
 export class GetPackageOutputRoute extends OpenAPIRoute {

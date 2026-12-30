@@ -61,7 +61,19 @@
         ],
         "operationId": "listPublishedPackages",
         "summary": "List Published Packages",
-        "description": "Returns the current published versions of the static and variable packages for each font ID. A family only lists the packages available for it.",
+        "description": "Returns the current published versions of the static and variable packages for each font ID. Use `id` to select one family. An unknown ID returns an empty object.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Exact font family ID"
+            },
+            "required": false,
+            "description": "Exact font family ID",
+            "name": "id",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Promoted versions keyed by family ID",

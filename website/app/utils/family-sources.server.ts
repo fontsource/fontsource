@@ -1,8 +1,16 @@
-import { listRegistryFamilySources } from '@fontsource-utils/api';
+import {
+	listPublishedPackages,
+	listRegistryFamilySources,
+} from '@fontsource-utils/api';
 import { RegistryFamilyDownloadsSchema } from '@fontsource-utils/formats/views';
 
 import { apiOptions } from './api.server';
 import { loadRequiredRegistryData } from './registry-request.server';
+
+export async function loadFamilyVersions(id: string, signal: AbortSignal) {
+	const packages = await listPublishedPackages({ id }, apiOptions(signal));
+	return Object.hasOwn(packages, id) ? packages[id] : undefined;
+}
 
 export async function loadFamilySources(id: string, signal?: AbortSignal) {
 	const family = await loadRequiredRegistryData(

@@ -1,4 +1,3 @@
-import { listPublishedPackages } from '@fontsource-utils/api';
 import { Button, Center, Flex, Loader, Text, Title } from '@mantine/core';
 import { IconCircleCheck, IconHeart } from '@tabler/icons-react';
 import { validateStrict } from 'compare-versions';
@@ -14,11 +13,13 @@ import invariant from 'tiny-invariant';
 import { CarbonAd } from '@/components/CarbonAd';
 import styles from '@/components/ErrorBoundary.module.css';
 import classes from '@/styles/download.module.css';
-import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import { publishedDownloadQuery } from '@/utils/download';
 import { logger } from '@/utils/errors.client';
-import { loadFamilySources } from '@/utils/family-sources.server';
+import {
+	loadFamilySources,
+	loadFamilyVersions,
+} from '@/utils/family-sources.server';
 
 export const meta: MetaFunction = () => [
 	{ title: 'Preparing Download | Fontsource' },
@@ -37,7 +38,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		variable: url.searchParams.get('variable') ?? undefined,
 	};
 	if (!versions.static && !versions.variable) {
-		const entry = (await listPublishedPackages(apiOptions(request.signal)))[id];
+		const entry = await loadFamilyVersions(id, request.signal);
 		const query = publishedDownloadQuery(entry);
 		if (!query) {
 			throw new Response('Font not found', { status: 404 });

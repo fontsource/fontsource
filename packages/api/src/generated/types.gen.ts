@@ -7,7 +7,12 @@ export type ClientOptions = {
 export type ListPublishedPackagesData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Exact font family ID
+         */
+        id?: string;
+    };
     url: '/v1/packages';
 };
 
