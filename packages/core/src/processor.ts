@@ -1,3 +1,4 @@
+import { UnicodeSet } from '@ayuhito/unicode-set';
 import type { FontRef } from '@glypht/core';
 
 import type { FontContext } from './context';
@@ -9,6 +10,7 @@ import { exportSubsets, planCharacters } from './subsets';
 import { extractFontStyle, inspectSource } from './targets';
 import type {
 	FontAsset,
+	FontBuildCharacters,
 	FontBuildConfig,
 	FontBuildResult,
 	FontFace,
@@ -19,7 +21,7 @@ import { formatAxisValue } from './utils/style';
 import { normalizeKebabCase } from './utils/text';
 import { getFaceStretch, getFaceStyle } from './utils/variable';
 
-export { UnicodeSet } from '@ayuhito/unicode-set';
+export { UnicodeSet };
 
 const buffersEqual = (left: Uint8Array, right: Uint8Array): boolean => {
 	if (left.byteLength !== right.byteLength) {
@@ -96,7 +98,12 @@ export async function compileFont(
 /** Compile binary assets and their face map independently of stylesheet planning. */
 export async function compileFaces(
 	ctx: FontContext,
-	config: Omit<FontBuildConfig, 'family'> & { id: string },
+	config: Omit<FontBuildConfig, 'family' | 'characters'> & {
+		id: string;
+		characters:
+			| FontBuildCharacters
+			| ((coverage: UnicodeSet) => FontBuildCharacters);
+	},
 	options: Pick<BuildOptions, 'onProgress'> = {},
 ): Promise<
 	Pick<FontBuildResult, 'fonts' | 'faces'> & {
@@ -108,9 +115,24 @@ export async function compileFaces(
 > {
 	const { glyphtContext, compressionContext } = ctx;
 
-	const loaded = new Map<Uint8Array, ReturnType<typeof inspectSource>>();
+	const { characters } = config;
+	const plan =
+		typeof characters === 'function'
+			? (font: FontRef) =>
+					planCharacters({
+						...config,
+						characters: characters(new UnicodeSet(font.unicodeRanges)),
+					})
+			: planCharacters({ ...config, characters });
+	function prepareSource(fonts: FontRef[], data: Uint8Array) {
+		const source = inspectSource(fonts, data);
+		return {
+			...source,
+			plan: typeof plan === 'function' ? plan(source.font) : plan,
+		};
+	}
+	const loaded = new Map<Uint8Array, ReturnType<typeof prepareSource>>();
 	const refs: FontRef[] = [];
-	const plan = planCharacters(config);
 	const requested = config.formats ?? ['woff2'];
 	const exportFormats = {
 		woff: requested.includes('woff'),
@@ -147,19 +169,25 @@ export async function compileFaces(
 				const data = await normalizeFontBuffer(ctx, target.source);
 				const fonts = await glyphtContext.loadFonts([data]);
 				refs.push(...fonts);
-				source = inspectSource(fonts, data);
+				source = prepareSource(fonts, data);
 				loaded.set(target.source, source);
 			}
 
 			const isVariableFont = target.type === 'variable';
 			const axisKey = isVariableFont ? target.axisKey : undefined;
-			const subsets = exportSubsets(compressionContext, source, target, plan, {
-				formats: exportFormats,
-				onProgress: (progress) =>
-					options.onProgress?.(
-						(targetIndex + progress) / config.targets.length,
-					),
-			});
+			const subsets = exportSubsets(
+				compressionContext,
+				source,
+				target,
+				source.plan,
+				{
+					formats: exportFormats,
+					onProgress: (progress) =>
+						options.onProgress?.(
+							(targetIndex + progress) / config.targets.length,
+						),
+				},
+			);
 
 			for await (const {
 				font,

@@ -35,7 +35,7 @@ import {
 	createGoogleRepository,
 	createUpstreams,
 } from './fixtures/upstreams.ts';
-import { generateRegistry } from './generate.ts';
+import { applyFamilyOverrides, generateRegistry } from './generate.ts';
 import { generateFontFiles } from './providers/font-files.ts';
 import { generateGoogle } from './providers/google.ts';
 import {
@@ -84,7 +84,14 @@ const seedRegistryRequirements = (root: string) =>
 	writeJson(join(root, 'family-overrides.json'), {
 		abel: { previewSubset: 'symbols2' },
 		example: { languages: [], sampleText: { short: 'ABC' } },
-		'recursive-sans': { homepage: 'https://recursive.design/' },
+		'recursive-sans': {
+			homepage: 'https://recursive.design/',
+			donation: {
+				repository: 'https://github.com/arrowtype/recursive',
+				name: 'Arrow Type',
+				url: 'https://github.com/sponsors/arrowtype',
+			},
+		},
 	});
 
 describe('registry ingestion', () => {
@@ -441,6 +448,54 @@ describe('registry ingestion', () => {
 		});
 	}, 30_000);
 
+	it('keeps donation edits out of package dates and rejects a move to a fork', async () => {
+		const source = await createFontFilesRepository();
+		const root = await temporaryDirectory('family-donation');
+		const path = join(source.repository, 'sources/example/metadata.json');
+		const metadata = sourceFamilySchema.parse(await readJson(path));
+		const repository = 'https://example.org/font';
+		const donation = { name: 'Example', url: 'https://example.org/support' };
+		const ingest = async (project: NonNullable<typeof metadata.project>) => {
+			await writeJson(path, { ...metadata, project });
+			const snapshot = openGitSnapshot(
+				source.repository,
+				commitAll(source.repository, 'update project'),
+			);
+			await generateFontFiles(
+				snapshot,
+				root,
+				new Set(),
+				matchLanguages,
+				new Set(),
+			);
+			return familySchema.parse(
+				await readJson(join(root, 'families/fontsource/example/family.json')),
+			);
+		};
+		const original = await ingest({ repository });
+		expect(original.provenance).not.toMatchObject({
+			revision: source.revision,
+		});
+		const updated = await ingest({ repository, donation });
+		expect(updated).toEqual({ ...original, project: { repository, donation } });
+		expect(await ingest({ repository })).toEqual(original);
+		await expect(
+			ingest({ repository: 'https://example.org/fork', donation }),
+		).rejects.toThrow('donation needs review');
+	});
+
+	it.each(['http://example.org/give', 'https://other.org@example.org/give'])(
+		'rejects unsafe donation URL %s',
+		(url) => {
+			expect(
+				sourceFamilySchema.shape.project.safeParse({
+					repository: 'https://example.org/font',
+					donation: { name: 'Example', url },
+				}).success,
+			).toBe(false);
+		},
+	);
+
 	it('rejects non-HTTPS project homepages', () => {
 		expect(
 			sourceFamilySchema.shape.project.safeParse({
@@ -598,7 +653,15 @@ describe('registry ingestion', () => {
 			google: { ...google, revision: updatedRevision },
 			nam: { ...nam, revision: updatedNam },
 		};
-		await generateRegistry({ ...updated, root: registry });
+		const reports: string[] = [];
+		await generateRegistry({
+			...updated,
+			root: registry,
+			report: async (message) => {
+				reports.push(message);
+			},
+		});
+		expect(reports.join('')).toContain('New subset definitions: symbols2');
 		const freshRegistry = await initialRegistry();
 		await generateRegistry({ ...updated, root: freshRegistry });
 		expect(await treeHashes(registry)).toEqual(await treeHashes(freshRegistry));
@@ -622,8 +685,29 @@ describe('registry ingestion', () => {
 				repository: 'https://github.com/arrowtype/recursive',
 				revision: 'abc123',
 				homepage: 'https://recursive.design/',
+				donation: {
+					name: 'Arrow Type',
+					url: 'https://github.com/sponsors/arrowtype',
+				},
 			},
 		});
+		await expect(
+			applyFamilyOverrides(registry, ['google/recursive-sans'], {
+				'recursive-sans': {
+					donation: {
+						repository: 'https://example.org/fork',
+						name: 'Unrelated',
+						url: 'https://example.org/support',
+					},
+				},
+			}),
+		).rejects.toThrow('donation needs review');
+		await applyFamilyOverrides(freshRegistry, ['google/recursive-sans'], {});
+		expect(
+			await readJson(
+				join(freshRegistry, 'families/google/recursive-sans/family.json'),
+			),
+		).not.toHaveProperty('project.donation');
 		const overriddenFamily = await read(
 			'families/fontsource/example/family.json',
 		);

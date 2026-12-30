@@ -136,8 +136,11 @@ deliberately omits the descriptor for an unrestricted face; it does not default
 to Latin. Callers must supply coverage matching the referenced artifact.
 
 To cache binaries separately, call `compileFaces(context, config)` with an
-explicit `id` instead of a display family. For new builds, pass the faces and
-original request to `planBuildEntrypoints` from `@fontsource-utils/core/css`.
+explicit `id` instead of a display family. `compileFaces` also accepts a
+`characters` function that receives each source's `UnicodeSet` and returns its
+selections once, even when several targets use that source. To plan stylesheets,
+pass the faces and the original subset and slice names to `planBuildEntrypoints`
+from `@fontsource-utils/core/css`.
 
 `buildFont()` returns resolved `faces`, package `css`, and `entrypoints` mapping
 CSS filenames to ordered indexes in `faces`. Persist that mapping alongside the

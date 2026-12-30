@@ -1,4 +1,6 @@
-import { GlyphtContext, WoffCompressionContext } from '@glypht/core';
+import { GlyphtContext, type WoffCompressionContext } from '@glypht/core';
+
+import { WebFontCompression } from './woff2';
 
 /**
  * Shared Glypht and WOFF contexts for font work.
@@ -18,7 +20,7 @@ export interface FontContext {
  */
 export const createFontContext = (): FontContext => {
 	const glyphtContext = new GlyphtContext();
-	const compressionContext = new WoffCompressionContext();
+	const compressionContext = new WebFontCompression();
 
 	return {
 		glyphtContext,

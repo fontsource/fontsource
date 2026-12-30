@@ -26,6 +26,43 @@ function clone(repository: string, ...options: string[]) {
 
 const sparse = ['--filter=blob:none', '--sparse'];
 const files = clone('fontsource/font-files', ...sparse);
+
+// Compare donation-only edits without a lazy fetch per previous metadata file.
+// Request only the small JSON blobs, never historical font binaries.
+const metadata = runGitText(files.repository, [
+	'ls-tree',
+	'-r',
+	'--name-only',
+	files.revision,
+	'sources',
+])
+	.split('\n')
+	.filter((path) => /^sources\/[a-z0-9-]+\/metadata\.json$/.test(path));
+if (metadata.length) {
+	const missing = runGitText(files.repository, [
+		'rev-list',
+		'--objects',
+		'--missing=print',
+		files.revision,
+		'--',
+		...metadata,
+	])
+		.split('\n')
+		.filter((line) => line.startsWith('?'))
+		.map((line) => line.slice(1));
+	if (missing.length) {
+		runGitText(files.repository, [
+			'fetch',
+			'--no-tags',
+			'--no-write-fetch-head',
+			'--no-recurse-submodules',
+			'--filter=blob:none',
+			'origin',
+			...missing,
+		]);
+	}
+}
+
 if (scope === 'community') {
 	await checkFontFiles(files.repository, { write: true, sparse: true });
 } else {

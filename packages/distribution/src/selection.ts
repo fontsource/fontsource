@@ -17,7 +17,9 @@ export type SubsetDefinitions = Record<
 
 // Splitting name ligatures, emoji sequences or math layout across faces
 // breaks shaping, even if the union of codepoints is unchanged.
-function indivisibleSubset(family: SelectionFamily) {
+export function indivisibleSubset(
+	family: Omit<SelectionFamily, 'distribution'>,
+) {
 	if (isIconFamily(family)) {
 		return 'icons';
 	}
@@ -78,8 +80,11 @@ const cjkSubsets = {
 export const automaticScripts = Object.freeze({
 	...scriptSubsets,
 	...cjkSubsets,
+	Adlm: 'adlam',
 });
-export const languageScript = (id: string) => id.slice(id.lastIndexOf('_') + 1);
+// Language IDs can include a region after the script, e.g. yo_Latn_BJ.
+export const languageScript = (id: string) =>
+	id.split('_').find((part) => /^[A-Z][a-z]{3}$/.test(part)) ?? '';
 
 // Resolve definitions in declaration order for the archive, builder and offline CLI.
 export function requiredDefinitions(
@@ -117,6 +122,10 @@ export function requiredDefinitions(
 	}
 	if (!names.size) {
 		names.add('latin');
+	}
+	// Newly recognized scripts must not displace the previous Latin fallback.
+	if (scripts.has('Adlm')) {
+		names.add(automaticScripts.Adlm);
 	}
 	return names;
 }

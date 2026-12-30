@@ -7,6 +7,10 @@ export interface GitSnapshot {
 	lastChanged: (
 		path: string,
 		exclude?: readonly string[],
+		ignoreEdit?: {
+			file: string;
+			unchanged: (before: Buffer, after: Buffer) => boolean;
+		},
 	) => { revision: string; date: string };
 }
 
@@ -79,25 +83,43 @@ export const openGitSnapshot = (
 		revision,
 		paths,
 		read: (path) => runGitBuffer(repository, ['show', `${revision}:${path}`]),
-		lastChanged: (path, exclude = []) => {
-			const [changedRevision, date] = runGitText(repository, [
-				'log',
-				'-1',
-				'--format=%H%x00%cs',
-				revision,
-				'--',
-				path,
-				...exclude.map((file) => `:(exclude,literal)${file}`),
-			]).split('\0');
-			if (
-				!changedRevision ||
-				!date ||
-				!/^[0-9a-f]{40}$/.test(changedRevision) ||
-				!/^\d{4}-\d{2}-\d{2}$/.test(date)
-			) {
-				throw new Error(`Unable to determine the last change for ${path}`);
+		lastChanged: (path, exclude = [], ignoreEdit) => {
+			let from = revision;
+			for (;;) {
+				const [header, ...changes] = runGitText(repository, [
+					'log',
+					'-1',
+					'--format=%H%x00%cs%x00%P',
+					...(ignoreEdit ? ['--no-renames', '--name-status'] : []),
+					from,
+					'--',
+					path,
+					...exclude.map((file) => `:(exclude,literal)${file}`),
+				]).split('\n\n');
+				const [commit, date, parent] = (header ?? '').split('\0');
+				if (
+					!commit ||
+					!date ||
+					!/^[0-9a-f]{40}$/.test(commit) ||
+					!/^\d{4}-\d{2}-\d{2}$/.test(date)
+				) {
+					throw new Error(`Unable to determine the last change for ${path}`);
+				}
+				// Never skip a creation, merge, or change to another source file.
+				if (
+					!ignoreEdit ||
+					!parent ||
+					parent.includes(' ') ||
+					changes[0] !== `M\t${ignoreEdit.file}` ||
+					!ignoreEdit.unchanged(
+						runGitBuffer(repository, ['show', `${parent}:${ignoreEdit.file}`]),
+						runGitBuffer(repository, ['show', `${commit}:${ignoreEdit.file}`]),
+					)
+				) {
+					return { revision: commit, date };
+				}
+				from = parent;
 			}
-			return { revision: changedRevision, date };
 		},
 	};
 };

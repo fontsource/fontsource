@@ -2,20 +2,29 @@
 
 exports[`builds verified web artifacts offline, repairs cached bytes and rejects corrupt sources > automatic subsets 1`] = `
 {
+  "defaultSubset": "latin",
   "entrypoints": {
     "400.css": [
+      1,
       0,
+      2,
+    ],
+    "adlam-400.css": [
+      1,
+    ],
+    "adlam.css": [
       1,
     ],
     "extra-400.css": [
-      1,
+      2,
     ],
     "extra.css": [
-      1,
+      2,
     ],
     "index.css": [
-      0,
       1,
+      0,
+      2,
     ],
     "latin-400.css": [
       0,
@@ -26,6 +35,7 @@ exports[`builds verified web artifacts offline, repairs cached bytes and rejects
   },
   "subsets": [
     "latin",
+    "adlam",
     "extra",
   ],
 }

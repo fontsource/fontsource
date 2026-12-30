@@ -57,7 +57,9 @@ When reviewing new or changed projects, check the designer’s site, the project
 
 Prefer the creator’s donation page or a direct link to the support section of the official project page or README. If there’s no usable support page, use a verified link the creator supplied, such as their GitHub Sponsors page. Don’t preselect a provider, amount, currency, tier or payment frequency.
 
-Add the family ID under its exact `project.repository` URL in the [website’s donation list](../website/app/utils/family-donations.ts). Check each family separately, even in a shared repository. A designer credit alone doesn't establish who maintains a derivative. Include the official evidence in the change and recheck links when projects move. If there is no verified link, leave it out. Sync never fetches or approves payment links.
+For community fonts, add `project.donation` with the recipient’s `name` and HTTPS `url` beside `project.homepage` in `font-files`. For Google families, add a `donation` to the family’s [override](./data/family-overrides.json) with the same fields and the exact upstream `repository` URL. The catalog exposes only `name` and `url` under `project.donation`.
+
+Review each family separately, even in a shared repository. Include first-party evidence in the change. When a project moves, remove the old link and verify the new source before restoring it. Sync never fetches or approves payment links.
 
 ## Catalog updates
 
@@ -161,9 +163,13 @@ community sync; they block publication, not discovery.
 
 For subsetted Google families, aggregate stylesheets include an `extra` face when the source maps characters outside the named subsets and web slices used by that stylesheet. Its `unicode-range` covers only those remaining characters, so text covered by the existing faces does not fetch the extra file. This preserves codepoint coverage, not shaping across separate fonts. Curated custom selections stay limited to the requested characters.
 
-When Latin is the default, browsers can use it to stack an acute accent on `ê` or `å` instead of selecting the font's own `ế` or `ǻ` from another subset. For standard, unsliced Google families, the build also includes those stacked letters, their canonical intermediates and their combining marks in Latin. A single distributed source must contain the stacked letter, the accented base and the combining mark. Other Vietnamese marks, such as the breve and horn, are included in Vietnamese so decomposed text need not fetch `extra` just for a mark.
+When Latin is the default, browsers can use it to stack an acute accent on `ê` or `å` instead of selecting the font's own `ế` or `ǻ` from another subset. For standard, unsliced families with remaining coverage, the build also includes those stacked letters, their canonical intermediates and their combining marks in Latin. A single distributed source must contain the stacked letter, the accented base and the combining mark. Other Vietnamese marks, such as the breve and horn, are included in Vietnamese so decomposed text need not fetch `extra` just for a mark.
 
-The archive uses the distributed sources' recorded coverage. Remote builds read the same revision's source capabilities without downloading font binaries on cache hits. Offline builds inspect the verified originals. The upstream definitions and frozen subset files remain unchanged.
+For automatic text distributions, supported scripts select candidate definitions. The same mapping supplies the offline CLI. Full sync reports newly available definitions and scripts without automatic selection for review; a new definition alone does not create an import. Latin wins overlaps in automatic distributions when present.
+
+Standard, unsliced distributions with a Latin default and remaining coverage use the same rules across providers. Latin takes unassigned directional isolates (U+2066–2069) and narrow no-break spaces (U+202F) so a control cannot hide a word in Chrome or force a second download for a formatted number. Latin Extended also includes the available combining marks for its letters so decomposed text such as `c\u030C` can select the same face as `č`. These additions avoid emptying an existing `extra` face. Custom definitions, explicit coverage limits and numbered slices are not expanded.
+
+The archive, shards and publication checks use the same pinned family and unmodified subset definitions. Only compilation needs character coverage. It reads each verified font's character map once per source, so another weight cannot add marks to it. The compiler fingerprint covers the coverage rules. Cache hits and publication checks need neither the fonts nor separate source capability requests.
 
 For an oversized package, set `"omitExtra": ["static"]` in its `distribution.json` (or select `"variable"` or both). This is a reviewed coverage reduction, never an automatic size fallback. The selected web build, including its preview and npm package, loses the remaining characters. Named subsets, numbered slices and desktop originals are unchanged. Compare the packed archives and character coverage before changing a publication exclusion.
 

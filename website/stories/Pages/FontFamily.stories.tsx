@@ -4,7 +4,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FamilyAbout } from '@/components/font-page/FamilyAbout';
 import { PreviewLayout } from '@/components/font-page/FamilyPreview';
 import { PreviewProvider } from '@/components/font-page/FamilyPreviewContext';
-import { withFamilyDonation } from '@/utils/family-donations';
 import { family } from '../fixtures/family';
 import { Stores } from '../fixtures/Stores';
 
@@ -40,12 +39,16 @@ function donationPreview(
 	name: string,
 	designer: string,
 	repository: string,
+	donation: { name: string; url: string },
 ): Story {
-	const metadata = withFamilyDonation(
-		{ ...family.metadata, id, family: name },
-		repository,
-	);
-	const registry = { ...family.registry, id, family: name, designer };
+	const metadata = { ...family.metadata, id, family: name };
+	const registry = {
+		...family.registry,
+		id,
+		family: name,
+		designer,
+		project: { repository, donation },
+	};
 
 	return {
 		parameters: { route: `/fonts/${id}` },
@@ -62,6 +65,7 @@ export const FoundryDonation: Story = donationPreview(
 	'Archivo',
 	'Omnibus-Type',
 	'https://github.com/googlefonts/Archivo',
+	{ name: 'Omnibus-Type', url: 'https://www.paypal.me/OmnibusType' },
 );
 
 export const LongDonationName: Story = donationPreview(
@@ -69,6 +73,10 @@ export const LongDonationName: Story = donationPreview(
 	'Voskresensky',
 	'Nikita Simmons, Aleksandr Andreev',
 	'https://github.com/slavonic/Voskresensky',
+	{
+		name: 'Slavonic Computing Initiative',
+		url: 'https://github.com/sponsors/slavonic',
+	},
 );
 
 export const About: StoryObj<{ showWebsite: boolean }> = {
