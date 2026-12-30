@@ -6,7 +6,6 @@ import type {
 	ListRegistryLanguagesResponse,
 } from '@fontsource-utils/api';
 import { Tooltip, VisuallyHidden } from '@mantine/core';
-import { IconCircleCheck } from '@tabler/icons-react';
 import { Link } from 'react-router';
 
 import { IconCopy, IconExternal } from '@/components/icons';
@@ -623,18 +622,11 @@ export const FamilyAbout = ({
 							<dt>Reserved Font Name</dt>
 							<dd>
 								<a
-									className={classes.externalLink}
-									aria-label={`${agreement}: Reserved Font Name agreement for Fontsource`}
 									href={`https://github.com/fontsource/font-files/blob/main/rfn/${agreement}.toml`}
 									target="_blank"
 									rel="noreferrer"
 								>
 									<code>{agreement}</code>
-									<IconCircleCheck
-										aria-hidden
-										className={classes.agreementCheck}
-										size={16}
-									/>
 								</a>
 							</dd>
 						</div>
