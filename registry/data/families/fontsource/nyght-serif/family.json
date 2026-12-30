@@ -468,6 +468,9 @@
 		"directory": "sources/nyght-serif",
 		"repository": "fontsource/font-files",
 		"revision": "d304030adbc9f1b47e655a4d18d825c2c71fc4bb",
+		"rfn": {
+			"agreement": "RFN-0033"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-12-30",

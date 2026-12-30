@@ -1013,10 +1013,10 @@
 	"provenance": {
 		"directory": "sources/sarasa-gothic-j",
 		"repository": "fontsource/font-files",
-		"revision": "6e27e0872f41e8af79d614cf3d410144875a4e23",
+		"revision": "3faf0542610e4256f3ae3461620eab1375029922",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-06",
+	"sourceModified": "2026-12-31",
 	"sources": [
 		{
 			"inspection": {
@@ -1824,6 +1824,6 @@
 			}
 		}
 	],
-	"status": "deprecated",
+	"status": "active",
 	"tags": []
 }
