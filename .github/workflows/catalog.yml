@@ -53,20 +53,41 @@ jobs:
         github.event.head_commit.message == 'chore(registry): update metadata snapshot') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      actions: read # Check for newer pending pushes before starting a build.
+      contents: read
     outputs:
-      code: ${{ steps.checkout.outputs.commit }}
+      code: ${{ steps.push.outputs.code || steps.checkout.outputs.commit }}
       files: ${{ steps.changes.outputs.files }}
       patch: ${{ steps.upload.outputs.artifact-id }}
     steps:
+      # Pushes pin main in sync. Leave code unset if a newer push will do it.
+      - name: Select latest main for queued pushes
+        id: push
+        if: ${{ github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/catalog.yml/runs?event=push&branch=main&status=pending" |
+            jq -e --argjson current "$GITHUB_RUN_NUMBER" 'any(.workflow_runs[];
+              .run_number > $current and .run_attempt == 1 and
+              .actor.login != "fontsource-release[bot]")' >/dev/null; then
+            echo "A newer catalog push will reconcile main."
+          else
+            echo "code=main" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ github.event_name != 'push' }}
         id: checkout
         with:
           ref: main
           persist-credentials: false
 
-      - &mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-        with:
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        if: ${{ github.event_name != 'push' }}
+        with: &mise-options
           version: '2026.12.16'
           sha256: 18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5
           cache: false
@@ -158,6 +179,7 @@ jobs:
     needs: [generate, record]
     if: >-
       ${{ !cancelled() && !failure() && needs.generate.result == 'success' &&
+      needs.generate.outputs.code != '' &&
       (needs.generate.outputs.patch == '' || needs.record.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -169,7 +191,9 @@ jobs:
         with:
           ref: ${{ needs.record.outputs.code || needs.generate.outputs.code }}
           persist-credentials: false
-      - *mise
+      - &mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with: *mise-options
       - &catalog
         name: Install catalog tools
         run: |
