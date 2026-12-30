@@ -50,12 +50,13 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 		revision,
 		full: false,
 	});
-	await writeFixture(repo, 'packages/formats/src/example.ts', 'changed');
-	const formats = commitAll(repo, 'change formats');
-	expect(planUpdate(repo, revision, code, false).revision).toBe(formats);
-	await writeFixture(repo, 'packages/providers/src/example.ts', 'changed');
-	const providers = commitAll(repo, 'change providers');
-	expect(planUpdate(repo, formats, code, false).revision).toBe(providers);
+	let previous = revision;
+	for (const name of ['formats', 'providers', 'distribution']) {
+		await writeFixture(repo, `packages/${name}/src/example.ts`, 'changed');
+		const current = commitAll(repo, `change ${name}`);
+		expect(planUpdate(repo, previous, code, false).revision).toBe(current);
+		previous = current;
+	}
 	expect(() => planUpdate(repo, '0'.repeat(40), code, false)).toThrow();
 });
 
