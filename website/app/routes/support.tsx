@@ -1,13 +1,10 @@
-import type { MetaFunction } from 'react-router';
+import type { LoaderFunctionArgs } from 'react-router';
+import { redirect } from 'react-router';
 
-import { SupportPage } from '@/components/SupportPage';
-import { ogMeta } from '@/utils/meta';
+import { cacheHeaders } from '@/utils/cache';
 
-export const meta: MetaFunction = () =>
-	ogMeta({
-		title: 'Support Fontsource',
-		description:
-			'Help keep Fontsource free and open source. Support the public API, font updates and tools, or get in touch.',
+export const loader = ({ request }: LoaderFunctionArgs) =>
+	redirect(`/sponsor${new URL(request.url).search}`, {
+		status: 301,
+		headers: cacheHeaders.stable,
 	});
-
-export default SupportPage;

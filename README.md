@@ -41,4 +41,4 @@ You can find their specific licenses on each package `README.md`.
 
 ## Other Notes
 
-[Share an idea or report an issue](https://github.com/fontsource/fontsource/issues) · [Support Fontsource](https://fontsource.org/support)
+[Share an idea or report an issue](https://github.com/fontsource/fontsource/issues) · [Support Fontsource](https://fontsource.org/sponsor)
