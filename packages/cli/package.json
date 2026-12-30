@@ -38,7 +38,6 @@
 		"sass": "^1.109.0",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
-		"vite": "catalog:",
 		"vitest": "catalog:",
 		"@fontsource-utils/formats": "workspace:*"
 	},

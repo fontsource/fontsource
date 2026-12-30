@@ -4,8 +4,7 @@ import { sha256 as digest } from '@fontsource-utils/formats/content';
 import { fixtureSource, packageMetadata } from './publication.ts';
 
 // A single static face covering A and B.
-export function abelFixture() {
-	const source = loadStaticFontFixture();
+export function abelFixture(source = loadStaticFontFixture()) {
 	const sha256 = digest(source);
 	const family = {
 		...structuredClone(packageMetadata),

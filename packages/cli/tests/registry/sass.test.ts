@@ -1,16 +1,45 @@
 import { cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { loadFontFixture } from '@fontsource-utils/font-fixtures';
 import {
+	abelFixture,
 	mockPreparedRegistry,
 	recursiveFixture,
 } from '@fontsource-utils/registry/testing';
+import { buildConsumer } from '@fontsource-utils/testing/consumer';
 import { compileString, NodePackageImporter } from 'sass';
-import { build } from 'vite';
 import { expect, it } from 'vitest';
 
 import { cli } from '../../src/commands';
 import { createCliWorkspace } from '../fixtures/registry';
+
+it('keeps both color sources in a single Vite import', async () => {
+	const root = await createCliWorkspace();
+	await mockPreparedRegistry(
+		root,
+		abelFixture(loadFontFixture('color-square.ttf')),
+	);
+	const out = join(root, 'out');
+	await cli('build', 'abel', '--out', out);
+	const pkg = join(out, 'static/abel');
+	await cp(pkg, join(root, 'node_modules/@fontsource/abel'), {
+		recursive: true,
+	});
+	const { css, dist } = await buildConsumer(root, "import '@fontsource/abel';");
+	const primary = 'abel-latin-400-normal.woff2';
+	const svg = 'abel-latin-400-normal-svg.woff2';
+	expect(css.toLowerCase().match(/tech\([^)]+\)/g)).toEqual([
+		'tech(color-colrv1)',
+		'tech(color-svg)',
+	]);
+	for (const file of [primary, svg]) {
+		expect(css).toContain(`/assets/${file}`);
+		expect(await readFile(join(dist, file))).toEqual(
+			await readFile(join(pkg, 'files', file)),
+		);
+	}
+});
 
 it('compiles the generated static and variable Sass entrypoints from a real offline build', async () => {
 	// Let Sass resolve the installed workspace mixins from the temporary app.
@@ -88,10 +117,6 @@ it('compiles the generated static and variable Sass entrypoints from a real offl
 		{ recursive: true },
 	);
 	await writeFile(
-		join(root, 'app.js'),
-		`import '@fontsource/recursive'; import './app.scss';`,
-	);
-	await writeFile(
 		join(root, 'app.scss'),
 		`
 		@use 'pkg:@fontsource-utils/scss' as fs with ($display: optional);
@@ -101,25 +126,10 @@ it('compiles the generated static and variable Sass entrypoints from a real offl
 		}
 	`,
 	);
-	await build({
+	const { dist, css } = await buildConsumer(
 		root,
-		configFile: false,
-		logLevel: 'silent',
-		css: {
-			preprocessorOptions: {
-				scss: { importers: [new NodePackageImporter(root)] },
-			},
-		},
-		build: {
-			assetsInlineLimit: 0,
-			rolldownOptions: {
-				input: join(root, 'app.js'),
-				output: { assetFileNames: 'assets/[name][extname]' },
-			},
-		},
-	});
-	const dist = join(root, 'dist/assets');
-	const css = await readFile(join(dist, 'app.css'), 'utf8');
+		`import '@fontsource/recursive'; import './app.scss';`,
+	);
 	expect(css).toMatch(/size-adjust:\s*105%/);
 	expect(css).toMatch(/font-display:\s*optional/);
 	for (const [kind, target] of [
