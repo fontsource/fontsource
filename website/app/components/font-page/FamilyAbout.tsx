@@ -252,6 +252,7 @@ export const FamilyAbout = ({
 	const homepage = registry.project?.homepage
 		? new URL(registry.project.homepage)
 		: undefined;
+	const agreement = registry.provenance.rfn?.agreement;
 	const provenanceRepository =
 		registry.provenance.type === 'github'
 			? registry.provenance.repository
@@ -612,6 +613,23 @@ export const FamilyAbout = ({
 									rel="noreferrer"
 								>
 									<code>{provenanceRevision.slice(0, 10)}</code>
+								</a>
+							</dd>
+						</div>
+					)}
+					{agreement && (
+						<div className={classes.agreement}>
+							<dt>Reserved Font Name</dt>
+							<dd>
+								Permission granted to Fontsource
+								<a
+									className={classes.externalLink}
+									href={`https://github.com/fontsource/font-files/blob/main/rfn/${agreement}.toml`}
+									target="_blank"
+									rel="noreferrer"
+								>
+									<code>{agreement}</code>
+									<IconExternal aria-hidden height={14} />
 								</a>
 							</dd>
 						</div>

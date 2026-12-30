@@ -572,6 +572,22 @@
 	}
 }
 
+.sourceSummary .agreement {
+	grid-column: 1 / -1;
+	border-top: light-dark(
+		1px solid var(--mantine-color-border-0),
+		1px solid var(--mantine-color-border-1)
+	);
+	border-left: 0;
+
+	dd {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 12px;
+	}
+}
+
 .sourceFiles {
 	border-right: light-dark(
 		1px solid var(--mantine-color-border-0),
