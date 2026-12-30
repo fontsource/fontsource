@@ -24,7 +24,7 @@ export { artifactIdentity, processorIdentities } from './artifacts/identity.ts';
 export type ArtifactBuildOptions =
 	| { inputs: string; out: string; revision?: string }
 	| { stage: string; revision: string; base?: string }
-	| { repair: true; revision: string };
+	| { force: true; revision: string };
 
 export const buildStats = () => ({
 	compiled: 0,
@@ -79,12 +79,12 @@ export async function buildArtifacts(
 	}
 	const local = 'out' in options;
 	const stage = 'stage' in options;
-	const repair = 'repair' in options;
 	const storage = local ? undefined : await import('./artifacts/storage.ts');
-	const base = repair ? options.revision : stage ? options.base : undefined;
+	const force = 'force' in options;
+	const base = force ? options.revision : stage ? options.base : undefined;
 	const previous = base ? await storage?.baseline(base) : undefined;
-	if (repair && ids.some((id) => !previous?.[id])) {
-		throw new Error('Repair requires live family IDs');
+	if (force && ids.some((id) => !previous?.[id])) {
+		throw new Error('Rebuild requires live family IDs');
 	}
 	let revision = options.revision;
 	const { compiler, processor } = await processorIdentities();
@@ -109,8 +109,8 @@ export async function buildArtifacts(
 				revision ??= snapshot.revision;
 				const [family] = snapshot.families;
 				const artifact = artifactIdentity(processor, snapshot);
-				if (repair && previous?.[id] !== artifact) {
-					throw new Error(`${id}: cannot repair a different live artifact`);
+				if (force && previous?.[id] !== artifact) {
+					throw new Error(`${id}: cannot rebuild a different live artifact`);
 				}
 				for (const kind of ['static', 'variable'] as const) {
 					if (!family.distribution[kind]) {
@@ -128,23 +128,20 @@ export async function buildArtifacts(
 					const plan = planFamily(family, snapshot.subsets, kind);
 					const { compilation } = plan;
 					const key = compilationIdentity(compiler, compilation);
-					// Concurrent misses in a single package share one source build.
-					let compiled: ReturnType<typeof compileFamily> | undefined;
-					const compile = () => {
-						compiled ??= snapshot
+					const reused =
+						stage && previous?.[id]
+							? await storage?.reuse(previous[id], id, kind, key)
+							: undefined;
+					const result =
+						reused?.prior ??
+						(await snapshot
 							.loadSources(compilation.targets)
 							.then((sources) =>
 								compileFamily(getContext(), compilation, sources),
 							)
 							.catch((cause: unknown) => {
 								throw new FamilyArtifactError(id, kind, 'compile', cause);
-							});
-						return compiled;
-					};
-					const reused = repair
-						? undefined
-						: await storage?.reuse(previous?.[id], id, kind, key, compile);
-					const result = reused?.prior ?? (await compile());
+							}));
 					if ('unsupportedColor' in result && result.unsupportedColor) {
 						logger.warn('No safe color font alternative for these subsets', {
 							operation: 'registry.build',
@@ -164,7 +161,7 @@ export async function buildArtifacts(
 					} else if (local) {
 						await writeLocal(options.out, output);
 					}
-					stats[compiled !== undefined ? 'compiled' : 'reused']++;
+					stats[reused ? 'reused' : 'compiled']++;
 					completed.push(output.manifest);
 				}
 				pointers[id] = artifact;

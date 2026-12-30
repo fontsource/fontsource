@@ -1,5 +1,3 @@
-import { GetObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
-import type { FontBuildResult } from '@fontsource-utils/core';
 import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	type PreparedArtifact,
@@ -7,16 +5,16 @@ import {
 	packageViewKey,
 	preparedArtifactPrefix,
 } from '@fontsource-utils/formats/prepared-artifacts';
-import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { artifactJson, type preparedOutput } from '../build/prepared-output.ts';
 import { forEachConcurrent } from '../concurrency.ts';
 import {
 	ARTIFACTS,
-	client,
 	headObject,
 	ImmutableConflict,
 	putArtifact,
+	readArtifact,
+	readArtifactBytes,
 	readBaseline,
 	readCurrentSnapshot,
 } from '../r2.ts';
@@ -27,48 +25,11 @@ export async function baseline(revision: string) {
 }
 
 export async function reuse(
-	artifact: string | undefined,
+	artifact: string,
 	id: string,
 	kind: PreparedArtifact['kind'],
 	compilation: string,
-	compile: () => Promise<Pick<FontBuildResult, 'fonts'>>,
 ) {
-	if (!artifact) {
-		return;
-	}
-	let warned = false;
-	// Only the previous compilation is optional. The SDK has already retried
-	// this GET; don't retry writes or treat invalid bytes as a cache miss.
-	async function readPrevious(key: string) {
-		try {
-			const { Body } = await client.send(
-				new GetObjectCommand({ Bucket: ARTIFACTS, Key: key }),
-			);
-			if (!Body) {
-				throw new Error('Missing response body');
-			}
-			return await Body.transformToByteArray();
-		} catch (cause) {
-			const status =
-				cause instanceof S3ServiceException
-					? cause.$metadata.httpStatusCode
-					: undefined;
-			if (status && [500, 502, 503, 504].includes(status)) {
-				if (!warned) {
-					warned = true;
-					logger.warn('R2 read failed; recompiling from pinned sources', {
-						operation: 'registry.reuse',
-						fontId: id,
-						kind,
-						status,
-					});
-				}
-				return undefined;
-			}
-			throw new Error(`Unable to read ${key}`, { cause });
-		}
-	}
-
 	const prefix = preparedArtifactPrefix(id, kind, artifact);
 	const key = `${prefix}/manifest.json`;
 	// A newly added kind and legacy manifests have no reusable compilation.
@@ -76,15 +37,11 @@ export async function reuse(
 	if (marker?.Metadata?.compilation !== compilation) {
 		return;
 	}
-	const bytes = await readPrevious(key);
-	if (!bytes) {
-		return;
-	}
-	if (sha256(bytes) !== marker.Metadata.sha256) {
+	if (!marker.Metadata.sha256) {
 		throw new ImmutableConflict(`Corrupt ${key}`);
 	}
 	const parsed = PreparedArtifactSchema.safeParse(
-		JSON.parse(Buffer.from(bytes).toString()),
+		await readArtifact(key, marker.Metadata.sha256),
 	);
 	// Historical metadata can predate today's schema. Recompile rather
 	// than interpreting a manifest we can no longer validate.
@@ -98,15 +55,11 @@ export async function reuse(
 	return {
 		prior,
 		async read(file: PreparedArtifact['files'][number]) {
-			const bytes =
-				(await readPrevious(`${prefix}/${file.path}`)) ??
-				(await compile()).fonts.find((font) => font.filename === file.path)
-					?.content;
-			if (
-				!bytes ||
-				bytes.byteLength !== file.size ||
-				sha256(bytes) !== file.sha256
-			) {
+			const bytes = await readArtifactBytes(
+				`${prefix}/${file.path}`,
+				file.sha256,
+			);
+			if (bytes.byteLength !== file.size) {
 				throw new ImmutableConflict(
 					`${id}: artifact integrity mismatch for ${file.path}`,
 				);
@@ -116,7 +69,6 @@ export async function reuse(
 	};
 }
 
-// Only staged builds can trust the completion marker. Repair checks each file.
 export async function complete(prefix: string) {
 	const manifest = await headObject(`${prefix}/manifest.json`, ARTIFACTS);
 	return Boolean(

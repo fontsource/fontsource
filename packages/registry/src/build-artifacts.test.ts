@@ -416,8 +416,12 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 	);
 
 	// Keep the registry unreachable until all offline checks have finished.
-	const { options } = await staging();
+	const { options, heads } = await staging();
 	expect(await buildArtifacts(['abel'], options)).toEqual([first]);
+	// A fresh stage only probes the completion marker, not each new asset.
+	expect(heads).toEqual([
+		`prepared/abel/static/${first.artifact}/manifest.json`,
+	]);
 });
 
 async function staging() {
@@ -481,66 +485,71 @@ it('publishes the completion marker last and resumes a stage without uploading t
 	expect(stats).toEqual({ compiled: 1, complete: 1, reused: 0, failed: 0 });
 });
 
-it('only repairs missing files for the exact live artifact', async () => {
-	const { options, objects, uploaded, key, marker } = await liveAbel();
-	const repair = { revision: options.revision, repair: true as const };
-	await expect(buildArtifacts([], repair)).rejects.toThrow(
+it('forces a rebuild only for the exact live artifact, even with a completion marker', async () => {
+	const { options, objects, uploaded, key, marker, first } = await liveAbel();
+	const force = { revision: options.revision, force: true as const };
+	await expect(buildArtifacts([], force)).rejects.toThrow(
 		'at least one family',
 	);
-	await expect(buildArtifacts(['absent'], repair)).rejects.toThrow(
+	await expect(buildArtifacts(['absent'], force)).rejects.toThrow(
 		'live family IDs',
 	);
 	serveAbel(options.revision, 'Changed');
-	await expect(buildArtifacts(['abel'], repair)).rejects.toThrow(
-		'cannot repair a different live artifact',
+	await expect(buildArtifacts(['abel'], force)).rejects.toThrow(
+		'cannot rebuild a different live artifact',
 	);
 	expect(uploaded).toEqual([]);
-	serveAbel(options.revision);
+
+	const download = serveAbel(options.revision);
 	const original = objects.get(key);
 	expect.assert(original);
 	objects.delete(key);
-	await buildArtifacts(['abel'], repair);
-	expect(uploaded).toEqual([key]);
+	const completed = objects.get(marker);
+	expect(await buildArtifacts(['abel'], force)).toEqual([first]);
+	expect(download).toHaveBeenCalledOnce();
 	expect(await objects.get(key)?.bytes()).toEqual(await original.bytes());
-	expect(objects.has(marker)).toBe(true);
+	expect(objects.get(marker)).toBe(completed);
 });
 
-it('does not recompile or publish after corrupt or forbidden reads', async () => {
-	const { options, key } = await liveAbel();
+it('does not recompile or publish when a previous file fails verification or cannot be read', async () => {
+	const { options, objects, key, font } = await liveAbel();
 	const incremental = {
 		...options,
 		base: options.revision,
 		revision: 'b'.repeat(40),
 	};
 	const download = serveAbel(incremental.revision, 'New Abel');
-	server.use(
-		http.get(`${artifacts}/${key}`, () => new Response('corrupt'), {
-			once: true,
+	objects.set(
+		key,
+		new Response(new Uint8Array(font.size), {
+			headers: { 'x-amz-meta-sha256': font.sha256 },
 		}),
 	);
 	await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
-		'artifact integrity mismatch',
+		`Corrupt ${key}`,
 	);
 	await expect(readFile(options.stage)).rejects.toMatchObject({
 		code: 'ENOENT',
 	});
-	server.use(
-		http.get(`${artifacts}/${key}`, () => new Response(null, { status: 403 }), {
-			once: true,
-		}),
-	);
-	await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
-		`Unable to read ${key}`,
-	);
-	await expect(readFile(options.stage)).rejects.toMatchObject({
-		code: 'ENOENT',
-	});
+	await skipR2Retries();
+	for (const status of [403, 500]) {
+		server.use(
+			http.get(`${artifacts}/${key}`, () => new Response(null, { status }), {
+				once: true,
+			}),
+		);
+		await expect(buildArtifacts(['abel'], incremental)).rejects.toThrow(
+			`Unable to read ${key}`,
+		);
+		await expect(readFile(options.stage)).rejects.toMatchObject({
+			code: 'ENOENT',
+		});
+	}
 	expect(download).not.toHaveBeenCalled();
 });
 
-it('produces the same updated package from reused files or pinned originals after a read outage', async () => {
-	const { options, objects, uploaded, key, marker, first, font } =
-		await liveAbel();
+it('reuses verified fonts and regenerates CSS when the family name changes', async () => {
+	const { options, objects, key, first, font } = await liveAbel();
 	const incremental = {
 		...options,
 		base: options.revision,
@@ -559,45 +568,17 @@ it('produces the same updated package from reused files or pinned originals afte
 	).not.toBe(first.files.find((file) => file.path === 'index.css')?.sha256);
 	expect(download).not.toHaveBeenCalled();
 
-	await skipR2Retries();
-
-	const prefix = `prepared/abel/static/${updated.artifact}`;
-	const target = `${prefix}/${font.path}`;
-	const original = objects.get(key);
-	expect.assert(original);
-	for (const failedKey of [key, marker]) {
-		objects.delete(`${prefix}/manifest.json`);
-		objects.delete(target);
-		await rm(options.stage);
-		uploaded.length = 0;
-		server.use(
-			http.get(
-				`${artifacts}/${failedKey}`,
-				() => new Response(null, { status: 500 }),
-				{ once: true },
-			),
-		);
-		const recovered = buildStats();
-		expect(await buildArtifacts(['abel'], incremental, recovered)).toEqual([
-			updated,
-		]);
-		expect(await objects.get(target)?.bytes()).toEqual(
-			await original.clone().bytes(),
-		);
-		expect(uploaded.at(-1)).toBe(`${prefix}/manifest.json`);
-		expect(recovered.compiled).toBe(1);
-		expect(JSON.parse(await readFile(options.stage, 'utf8'))).toEqual({
-			abel: updated.artifact,
-		});
-	}
-	expect(download).toHaveBeenCalledTimes(2);
+	const target = `prepared/abel/static/${updated.artifact}/${font.path}`;
+	expect(await objects.get(target)?.bytes()).toEqual(
+		await objects.get(key)?.bytes(),
+	);
 });
 
 it('holds back only the conflicting family when immutable bytes disagree', async () => {
 	const { options, objects, uploaded, key, marker } = await liveAbel();
 	objects.get(key)?.headers.set('x-amz-meta-sha256', '0'.repeat(64));
 	await expect(
-		buildArtifacts(['abel'], { revision: options.revision, repair: true }),
+		buildArtifacts(['abel'], { revision: options.revision, force: true }),
 	).rejects.toThrow('Existing R2 object does not match');
 	objects.delete(marker);
 	await expect(buildArtifacts(['abel', 'sibling'], options)).rejects.toThrow(

@@ -20,9 +20,11 @@ export function setupRegistryR2() {
 export function mockArtifactBucket() {
 	const objects = new Map<string, Response>();
 	const uploaded: string[] = [];
+	const heads: string[] = [];
 	const key = (request: Request) => new URL(request.url).pathname.slice(1);
 	server.use(
 		http.head(`${artifacts}/*`, ({ request }) => {
+			heads.push(key(request));
 			const object = objects.get(key(request));
 			return object
 				? new Response(null, { headers: object.headers })
@@ -34,16 +36,18 @@ export function mockArtifactBucket() {
 		http.put(`${artifacts}/*`, async ({ request }) => {
 			const path = key(request);
 			expect(request.headers.get('if-none-match')).toBe('*');
-			expect(objects.has(path), path).toBe(false);
+			uploaded.push(path);
+			if (objects.has(path)) {
+				return new Response(null, { status: 412 });
+			}
 			objects.set(
 				path,
 				new Response(await request.bytes(), { headers: request.headers }),
 			);
-			uploaded.push(path);
 			return new Response(null);
 		}),
 	);
-	return { objects, uploaded };
+	return { objects, uploaded, heads };
 }
 
 export function serveLiveCatalog(revision: string, catalog: string) {
