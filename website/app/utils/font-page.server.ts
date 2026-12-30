@@ -200,7 +200,7 @@ export const getFontPageSummary = ({
 		registry.designer,
 	);
 
-// Prepared builds omit editorial content. The package fallback already loaded the registry.
+// Retirement pins the preview, not the family status or editorial content.
 const loadFontPageWithContent = async (
 	basePromise: Promise<FontPageBase>,
 	signal: AbortSignal,
@@ -210,11 +210,12 @@ const loadFontPageWithContent = async (
 		return base;
 	}
 	try {
-		const { content } = await getRegistryFamily(
-			{ id: base.metadata.id },
-			apiOptions(signal),
-		);
-		return { ...base, registry: { ...base.registry, content } };
+		const { content, status, replacedBy, deprecation } =
+			await getRegistryFamily({ id: base.metadata.id }, apiOptions(signal));
+		return {
+			...base,
+			registry: { ...base.registry, content, status, replacedBy, deprecation },
+		};
 	} catch (error) {
 		if (signal.aborted) {
 			throw error;

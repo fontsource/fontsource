@@ -43,13 +43,26 @@ it('keeps the prepared family name when loading newer editorial content', async 
 			article: 'Design notes',
 		},
 	};
+	const retirement = {
+		status: 'deprecated',
+		replacedBy: 'recursive',
+		deprecation: {
+			retired: true,
+			replacements: [{ id: 'recursive', family: 'Recursive' }],
+		},
+	};
 	serveApi('/v1/registry/families/new-math', {
+		...retirement,
 		family: 'Renamed',
 		content,
 	});
 	const { manifest, base } = loadNewMathPage();
 	const page = await loadFontPageWithContent(base, request.signal);
-	expect(page.registry).toMatchObject({ family: 'New Math', content });
+	expect(page.registry).toMatchObject({
+		family: 'New Math',
+		content,
+		...retirement,
+	});
 	expect(page.metadata).toMatchSnapshot();
 	expect(page.previewStylesheet).toBe(
 		`https://api.fontsource.org/v1/registry/families/new-math/artifacts/static/${manifest.artifact}/index.css`,
