@@ -10,14 +10,14 @@ const donations: {
 }[] = [
 	{
 		name: '0xType',
-		url: 'https://github.com/sponsors/0xType?frequency=one-time',
+		url: 'https://github.com/sponsors/0xType',
 		projects: {
 			'https://github.com/0xType/0xProto': ['0xproto'],
 		},
 	},
 	{
 		name: 'Ahmed Hatem',
-		url: 'https://github.com/sponsors/ahatem?frequency=one-time',
+		url: 'https://github.com/sponsors/ahatem',
 		projects: {
 			'https://github.com/ahatem/IoskeleyMono': ['ioskeley-mono'],
 		},
@@ -99,28 +99,28 @@ const donations: {
 	},
 	{
 		name: 'Carl J. Kurtz',
-		url: 'https://github.com/sponsors/CarlJKurtz?frequency=one-time',
+		url: 'https://github.com/sponsors/CarlJKurtz',
 		projects: {
 			'https://github.com/CarlJKurtz/st.martin': ['st-martin'],
 		},
 	},
 	{
 		name: 'Chris Simpson',
-		url: 'https://github.com/sponsors/chrismsimpson?frequency=one-time',
+		url: 'https://github.com/sponsors/chrismsimpson',
 		projects: {
 			'https://github.com/dw5/Metropolis': ['metropolis'],
 		},
 	},
 	{
 		name: 'Chris Swithinbank',
-		url: 'https://github.com/sponsors/delucis?frequency=one-time',
+		url: 'https://github.com/sponsors/delucis',
 		projects: {
 			'https://github.com/delucis/avara-variable': ['avara-variable'],
 		},
 	},
 	{
 		name: 'Corey Hu',
-		url: 'https://github.com/sponsors/coreyhu?frequency=one-time',
+		url: 'https://github.com/sponsors/coreyhu',
 		projects: {
 			'https://github.com/googlefonts/Urbanist': ['urbanist'],
 		},
@@ -178,7 +178,7 @@ const donations: {
 	},
 	{
 		name: 'Eana Hufwe',
-		url: 'https://github.com/sponsors/blueset?frequency=one-time',
+		url: 'https://github.com/sponsors/blueset',
 		projects: {
 			'https://github.com/blueset/oare-sans': ['oare-sans'],
 		},
@@ -209,7 +209,7 @@ const donations: {
 	},
 	{
 		name: 'Isa Ozler',
-		url: 'https://github.com/sponsors/isaozler?frequency=one-time',
+		url: 'https://github.com/sponsors/isaozler',
 		projects: {
 			'https://github.com/isaozler/kode-mono': ['kode-mono'],
 		},
@@ -223,7 +223,7 @@ const donations: {
 	},
 	{
 		name: 'Jacob Perez',
-		url: 'https://github.com/sponsors/jacobxperez?frequency=one-time',
+		url: 'https://github.com/sponsors/jacobxperez',
 		projects: {
 			'https://github.com/jacobxperez/lexica-ultralegible': [
 				'lexica-ultralegible',
@@ -232,7 +232,7 @@ const donations: {
 	},
 	{
 		name: 'Jordan Newell',
-		url: 'https://github.com/sponsors/JordanNewell?frequency=one-time',
+		url: 'https://github.com/sponsors/JordanNewell',
 		projects: {
 			'https://github.com/newellink/newell-typeface': ['newell'],
 		},
@@ -240,7 +240,7 @@ const donations: {
 	// jz5 invites support for Japanese font revivals and credits this work at https://fonts.pronama.jp/posts/tridecaseg-drop.
 	{
 		name: 'jz5',
-		url: 'https://github.com/sponsors/jz5?frequency=one-time',
+		url: 'https://github.com/sponsors/jz5',
 		projects: {
 			'https://github.com/jz5/fonts-kurodenwadial': ['kurodenwa-dial'],
 			'https://github.com/jz5/fonts-tridecaseg-drop': ['tridecaseg-drop'],
@@ -248,7 +248,7 @@ const donations: {
 	},
 	{
 		name: 'Kil Hyung-jin',
-		url: 'https://github.com/sponsors/orioncactus?frequency=one-time',
+		url: 'https://github.com/sponsors/orioncactus',
 		projects: {
 			'https://github.com/orioncactus/pretendard': [
 				'pretendard-gov',
@@ -260,14 +260,14 @@ const donations: {
 	},
 	{
 		name: 'Kirk Lin',
-		url: 'https://github.com/sponsors/kirklin?frequency=one-time',
+		url: 'https://github.com/sponsors/kirklin',
 		projects: {
 			'https://github.com/kirklin/kirk-mono': ['kirk-mono'],
 		},
 	},
 	{
 		name: 'Květoslav Bartoš',
-		url: 'https://github.com/sponsors/mightybart?frequency=one-time',
+		url: 'https://github.com/sponsors/mightybart',
 		projects: {
 			'https://github.com/floriankarsten/space-grotesk': ['space-grotesk'],
 		},
@@ -282,7 +282,7 @@ const donations: {
 	},
 	{
 		name: 'Lee Minseo',
-		url: 'https://github.com/sponsors/quiple?frequency=one-time',
+		url: 'https://github.com/sponsors/quiple',
 		projects: {
 			'https://github.com/quiple/galmuri': [
 				'galmuri-mono11',
@@ -316,14 +316,14 @@ const donations: {
 	},
 	{
 		name: 'Michael Chris Lopez',
-		url: 'https://github.com/sponsors/mcchrish?frequency=one-time',
+		url: 'https://github.com/sponsors/mcchrish',
 		projects: {
 			'https://github.com/zenbones-theme/zenbones-mono': ['zenbones-mono'],
 		},
 	},
 	{
 		name: 'Nico Verbruggen',
-		url: 'https://github.com/sponsors/nicoverbruggen?frequency=one-time',
+		url: 'https://github.com/sponsors/nicoverbruggen',
 		projects: {
 			'https://github.com/nicoverbruggen/libron': ['libron'],
 		},
@@ -341,7 +341,7 @@ const donations: {
 	},
 	{
 		name: 'Noir Blanc Rouge',
-		url: 'https://github.com/sponsors/noirblancrouge?frequency=one-time',
+		url: 'https://github.com/sponsors/noirblancrouge',
 		projects: {
 			'https://github.com/googlefonts/YoungSerif': ['young-serif'],
 			'https://github.com/noirblancrouge/Beon': ['beon'],
@@ -400,7 +400,7 @@ const donations: {
 	},
 	{
 		name: 'Planet Renox',
-		url: 'https://github.com/sponsors/multipleof4?frequency=one-time',
+		url: 'https://github.com/sponsors/multipleof4',
 		projects: {
 			'https://github.com/PlanetRenox/MonostainFont': ['monostain'],
 		},
@@ -408,7 +408,7 @@ const donations: {
 	// The sponsor page names all three projects.
 	{
 		name: 'Production Type',
-		url: 'https://github.com/sponsors/productiontype?frequency=one-time',
+		url: 'https://github.com/sponsors/productiontype',
 		projects: {
 			'https://github.com/googlefonts/Georama': ['georama'],
 			'https://github.com/googlefonts/Newsreader': ['newsreader'],
@@ -417,7 +417,7 @@ const donations: {
 	},
 	{
 		name: 'Protesilaos Stavrou',
-		url: 'https://github.com/sponsors/protesilaos?frequency=one-time',
+		url: 'https://github.com/sponsors/protesilaos',
 		projects: {
 			'https://github.com/protesilaos/aporetic': [
 				'aporetic-sans-mono',
@@ -430,7 +430,7 @@ const donations: {
 	// The sponsor page explicitly covers the Inter family, not third-party derivatives.
 	{
 		name: 'Rasmus Andersson',
-		url: 'https://github.com/sponsors/rsms?frequency=one-time',
+		url: 'https://github.com/sponsors/rsms',
 		projects: {
 			'https://github.com/googlefonts/inter': ['inter'],
 			'https://github.com/rsms/inter-gf-tight': ['inter-tight'],
@@ -438,7 +438,7 @@ const donations: {
 	},
 	{
 		name: 'Rastislav Vašička',
-		url: 'https://github.com/sponsors/rastislavcore?frequency=one-time',
+		url: 'https://github.com/sponsors/rastislavcore',
 		projects: {
 			'https://github.com/rastislavcore/zephirum': ['zephirum'],
 		},
@@ -446,14 +446,14 @@ const donations: {
 	// The upstream maintainer’s sponsor page explicitly names Victor Mono.
 	{
 		name: 'Rune Bjørnerås',
-		url: 'https://github.com/sponsors/rubjo?frequency=one-time',
+		url: 'https://github.com/sponsors/rubjo',
 		projects: {
 			'https://github.com/googlefonts/victor-mono-font': ['victor-mono'],
 		},
 	},
 	{
 		name: 'Shravan Goswami',
-		url: 'https://github.com/sponsors/shravanngoswamii?frequency=one-time',
+		url: 'https://github.com/sponsors/shravanngoswamii',
 		projects: {
 			'https://github.com/chaosmos-studio/darn': ['darn-display', 'darn-text'],
 			'https://github.com/chaosmos-studio/threadline': [
@@ -544,7 +544,7 @@ const donations: {
 	},
 	{
 		name: 'Stefan Peev',
-		url: 'https://github.com/sponsors/StefanPeev?frequency=one-time',
+		url: 'https://github.com/sponsors/StefanPeev',
 		projects: {
 			'https://github.com/StefanPeev/Emine': ['emine'],
 			'https://github.com/StefanPeev/Perun': ['perun'],
@@ -650,7 +650,7 @@ const donations: {
 	// The sponsor page also names Blackout, Ostrich Sans and Knewave.
 	{
 		name: 'Tyler Finck',
-		url: 'https://github.com/sponsors/sursly?frequency=one-time',
+		url: 'https://github.com/sponsors/sursly',
 		projects: {
 			'https://github.com/googlefonts/knewave': ['knewave'],
 			'https://github.com/googlefonts/league-spartan': ['league-spartan'],
@@ -679,7 +679,7 @@ const donations: {
 	// The upstream sponsor page names Advent Pro.
 	{
 		name: 'VivaRado',
-		url: 'https://github.com/sponsors/VivaRado?frequency=one-time',
+		url: 'https://github.com/sponsors/VivaRado',
 		projects: {
 			'https://github.com/googlefonts/Advent': ['advent-pro'],
 		},
