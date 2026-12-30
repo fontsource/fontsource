@@ -17,7 +17,7 @@ const donations: {
 	},
 	{
 		name: 'Ahmed Hatem',
-		url: 'https://github.com/sponsors/ahatem',
+		url: 'https://github.com/ahatem/IoskeleyMono#support',
 		projects: {
 			'https://github.com/ahatem/IoskeleyMono': ['ioskeley-mono'],
 		},
@@ -29,10 +29,9 @@ const donations: {
 			'https://github.com/googlefonts/recursive': ['recursive'],
 		},
 	},
-	// https://randommaerks.github.io/ invites donations for the designer’s free fonts.
 	{
 		name: 'Bao Nguyen',
-		url: 'https://paypal.me/randommaerks',
+		url: 'https://randommaerks.github.io/',
 		projects: {
 			'https://github.com/RandomMaerks/Accent-Mono': ['accent-mono'],
 			'https://github.com/RandomMaerks/Overused-Grotesk': ['overused-grotesk'],
@@ -94,6 +93,12 @@ const donations: {
 				'genyogothic2-tc',
 				'genyogothic2-tw',
 			],
+		},
+	},
+	{
+		name: 'But Ko',
+		url: 'https://github.com/googlefonts/iansui#請斗內qq',
+		projects: {
 			'https://github.com/googlefonts/iansui': ['iansui'],
 		},
 	},
@@ -127,7 +132,7 @@ const donations: {
 	},
 	{
 		name: 'cormullion',
-		url: 'https://buymeacoffee.com/cormullion',
+		url: 'https://juliamono.netlify.app/#introduction',
 		projects: {
 			'https://github.com/cormullion/juliamono': ['juliamono'],
 		},
@@ -185,14 +190,14 @@ const donations: {
 	},
 	{
 		name: 'Eigil Nikolajsen',
-		url: 'https://www.buymeacoffee.com/eigilnikolajsen',
+		url: 'https://github.com/eigilnikolajsen/commit-mono#commit-mono',
 		projects: {
 			'https://github.com/eigilnikolajsen/commit-mono': ['commit-mono'],
 		},
 	},
 	{
 		name: 'Haru',
-		url: 'https://buymeacoffee.com/haru.dev',
+		url: 'https://github.com/haru0416-dev/pancake-mono#サポート支援',
 		projects: {
 			'https://github.com/haru0416-dev/pancake-mono': [
 				'pancake-mono',
@@ -260,29 +265,28 @@ const donations: {
 	},
 	{
 		name: 'Kirk Lin',
-		url: 'https://github.com/sponsors/kirklin',
+		url: 'https://github.com/kirklin/kirklin#support-my-work',
 		projects: {
 			'https://github.com/kirklin/kirk-mono': ['kirk-mono'],
 		},
 	},
 	{
 		name: 'Květoslav Bartoš',
-		url: 'https://github.com/sponsors/mightybart',
+		url: 'https://fonts.floriankarsten.com/space-grotesk',
 		projects: {
 			'https://github.com/floriankarsten/space-grotesk': ['space-grotesk'],
 		},
 	},
-	// Support Project: https://fonts.floriankarsten.com/montagu-slab
 	{
 		name: 'Květoslav Bartoš',
-		url: 'https://www.paypal.com/paypalme/kvetoslavbartos',
+		url: 'https://fonts.floriankarsten.com/montagu-slab',
 		projects: {
 			'https://github.com/googlefonts/montagu-slab': ['montagu-slab'],
 		},
 	},
 	{
 		name: 'Lee Minseo',
-		url: 'https://github.com/sponsors/quiple',
+		url: 'https://github.com/quiple/galmuri#sponsor',
 		projects: {
 			'https://github.com/quiple/galmuri': [
 				'galmuri-mono11',
@@ -330,7 +334,7 @@ const donations: {
 	},
 	{
 		name: 'NightFurySL2001',
-		url: 'https://paypal.me/nightfurysl2001',
+		url: 'https://github.com/NightFurySL2001/nightfurysl2001#赞助一下',
 		projects: {
 			'https://github.com/NightFurySL2001/WD-XL-font': [
 				'wdxl-lubrifont-jp-n',
@@ -417,7 +421,7 @@ const donations: {
 	},
 	{
 		name: 'Protesilaos Stavrou',
-		url: 'https://github.com/sponsors/protesilaos',
+		url: 'https://protesilaos.com/donations/',
 		projects: {
 			'https://github.com/protesilaos/aporetic': [
 				'aporetic-sans-mono',
@@ -427,10 +431,10 @@ const donations: {
 			],
 		},
 	},
-	// The sponsor page explicitly covers the Inter family, not third-party derivatives.
+	// The author’s appeal covers Inter, not third-party derivatives.
 	{
 		name: 'Rasmus Andersson',
-		url: 'https://github.com/sponsors/rsms',
+		url: 'https://rsms.me/inter/#free',
 		projects: {
 			'https://github.com/googlefonts/inter': ['inter'],
 			'https://github.com/rsms/inter-gf-tight': ['inter-tight'],
@@ -438,7 +442,7 @@ const donations: {
 	},
 	{
 		name: 'Rastislav Vašička',
-		url: 'https://github.com/sponsors/rastislavcore',
+		url: 'https://github.com/rastislavcore/zephirum#funding',
 		projects: {
 			'https://github.com/rastislavcore/zephirum': ['zephirum'],
 		},
@@ -560,7 +564,7 @@ const donations: {
 	},
 	{
 		name: 'Subframe7536',
-		url: 'https://buymeacoffee.com/subframe753',
+		url: 'https://github.com/subframe7536/subframe7536#sponsor-赞助',
 		projects: {
 			'https://github.com/subframe7536/maple-font': ['maple-mono'],
 		},
@@ -577,7 +581,7 @@ const donations: {
 	},
 	{
 		name: 'TakWolf',
-		url: 'https://paypal.me/takwolf',
+		url: 'https://github.com/TakWolf/TakWolf#赞助',
 		projects: {
 			'https://github.com/TakWolf/ark-pixel-font': [
 				'ark-pixel-10px-mono-ja',
@@ -638,12 +642,24 @@ const donations: {
 	},
 	{
 		name: 'Tamcy',
-		url: 'https://www.paypal.me/tamcyhk',
+		url: 'https://github.com/chiron-fonts/chiron-sung-hk#贊助',
 		projects: {
 			'https://github.com/chiron-fonts/chiron-sung-hk': ['chiron-sung-hk'],
+		},
+	},
+	{
+		name: 'Tamcy',
+		url: 'https://github.com/chiron-fonts/chiron-go-round-tc#贊助',
+		projects: {
 			'https://github.com/googlefonts/chiron-go-round-tc': [
 				'chiron-goround-tc',
 			],
+		},
+	},
+	{
+		name: 'Tamcy',
+		url: 'https://github.com/chiron-fonts/chiron-hei-hk#贊助',
+		projects: {
 			'https://github.com/googlefonts/chiron-hei-hk': ['chiron-hei-hk'],
 		},
 	},
