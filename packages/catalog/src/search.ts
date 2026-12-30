@@ -431,7 +431,7 @@ export async function searchRecords(
 			exportDirectory !== undefined,
 		);
 		return { record, font: exportDirectory ? await catalogEntry() : undefined };
-	}, 8);
+	}, 16);
 	const rows = await Promise.all(ids.map((_, index) => queue.push(index)));
 	const records = rows.map((row) => row.record);
 	if (!exportDirectory) {
