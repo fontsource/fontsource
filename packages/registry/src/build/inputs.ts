@@ -34,8 +34,9 @@ export interface BuildInputs {
 
 // Keep editorial copy in the catalog view, not in immutable font artifacts.
 export function buildFamily(family: RegistryFamilyDetail) {
-	if (family.provider !== 'fontsource') return family;
-	const { content: _content, ...inputs } = family;
+	const { deprecation: _deprecation, ...metadata } = family;
+	if (family.provider !== 'fontsource') return metadata;
+	const { content: _content, ...inputs } = metadata;
 	return inputs;
 }
 
