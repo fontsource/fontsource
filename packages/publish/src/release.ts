@@ -24,7 +24,8 @@ import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
 
 import { loadBaseline } from './baseline.ts';
-import { npmPackage } from './npm.ts';
+import { planDeprecations } from './deprecations.ts';
+import { needsDeprecation, npmPackage } from './npm.ts';
 import { releaseRegistry, writeCandidate } from './prepared-packages.ts';
 import {
 	type PendingPackage,
@@ -67,8 +68,18 @@ export async function prepareRelease(
 	catalog?: Awaited<ReturnType<typeof loadArtifactCatalog>>,
 ) {
 	const base = await loadBaseline(fontFiles);
-	const { revision, ids } = catalog ?? (await loadArtifactCatalog(registryUrl));
-	ids.sort();
+	const {
+		revision,
+		ids: allIds,
+		retired,
+	} = catalog ?? (await loadArtifactCatalog(registryUrl));
+	const ids = allIds.filter((id) => !Object.hasOwn(retired, id)).sort();
+	const deprecations: NonNullable<Release['deprecations']> = [];
+	for (const warning of planDeprecations(retired, base.published)) {
+		if (!base.exclude.has(warning.name) && (await needsDeprecation(warning))) {
+			deprecations.push(warning);
+		}
+	}
 	const result = await stage(out, async (root) => {
 		const scopes: Release['scopes'] = [];
 		const frozen = await releaseRegistry(revision);
@@ -149,6 +160,7 @@ export async function prepareRelease(
 			baseline: base.fingerprint,
 			registry: frozen.registry,
 			scopes,
+			deprecations,
 		};
 		const manifest = json(release);
 		await writeFile(join(root, 'manifest.json'), manifest);
@@ -169,6 +181,7 @@ export async function prepareRelease(
 	logger.info('Verified packages', {
 		operation: 'release.verify',
 		packages: result.changed.length,
+		deprecations: result.deprecations?.length ?? 0,
 		releaseDigest: result.releaseDigest,
 	});
 	return result;
@@ -192,14 +205,11 @@ if (import.meta.main) {
 	if (result.status === 'superseded') {
 		console.log('Skipping superseded release:', result.reason);
 	} else {
-		const { selection, releaseDigest, changed } = await prepareRelease(
-			repository,
-			join(RUNNER_TEMP, 'release'),
-			catalog,
-		);
+		const { selection, releaseDigest, changed, deprecations } =
+			await prepareRelease(repository, join(RUNNER_TEMP, 'release'), catalog);
 		await appendFile(
 			GITHUB_OUTPUT,
-			`selection=${selection}\nrelease=${releaseDigest}\nchanged=${changed.length}\n`,
+			`selection=${selection}\nrelease=${releaseDigest}\nchanged=${changed.length + (deprecations?.length ?? 0)}\n`,
 		);
 	}
 }

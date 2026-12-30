@@ -20,7 +20,7 @@ import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
 import { loadBaseline, packagePaths } from './baseline.ts';
-import { npmPackage } from './npm.ts';
+import { needsDeprecation, npmPackage } from './npm.ts';
 import { stagePackages } from './stage.ts';
 import {
 	type Candidate,
@@ -133,7 +133,12 @@ async function readReceipt(base: Baseline, seals: Release, sealed: string) {
 		...receipt.failed.map((row) => row.name),
 	].sort();
 	if (
-		!isDeepStrictEqual(names, release.changed.map((row) => row.name).sort()) ||
+		!isDeepStrictEqual(
+			names,
+			[...release.changed, ...(release.deprecations ?? [])]
+				.map((row) => row.name)
+				.sort(),
+		) ||
 		names.some((name) => base.exclude.has(name))
 	) {
 		throw new Error('Invalid publication receipt');
@@ -144,9 +149,23 @@ async function readReceipt(base: Baseline, seals: Release, sealed: string) {
 		);
 	}
 	const verified = new Set(receipt.verified);
+	let warningsConfirmed = true;
+	for (const warning of release.deprecations ?? []) {
+		if (
+			!verified.has(warning.name) ||
+			(await needsDeprecation(warning).catch(() => true))
+		) {
+			logger.warn('Unconfirmed npm deprecation', {
+				operation: 'release.confirm',
+				packageName: warning.name,
+			});
+			warningsConfirmed = false;
+		}
+	}
 	return {
 		entries: release.changed.filter((entry) => verified.has(entry.name)),
 		total: release.changed.length,
+		warningsConfirmed,
 	};
 }
 
@@ -157,7 +176,11 @@ async function confirmTree(
 	out: string,
 ) {
 	const sealed = join(out, 'sealed');
-	const { entries, total } = await readReceipt(base, release, sealed);
+	const { entries, total, warningsConfirmed } = await readReceipt(
+		base,
+		release,
+		sealed,
+	);
 	const { published } = base;
 	const updates = new Map<string, FamilyDates>();
 	const verified: Candidate[] = [];
@@ -187,6 +210,10 @@ async function confirmTree(
 		});
 		verified.push(entry);
 	});
+	if (!total) {
+		// Warning-only releases never rewrite the package ledger or FONTLIST.
+		return { verified, partial: !warningsConfirmed };
+	}
 	if (!verified.length) {
 		throw new Error('No confirmed packages to stage');
 	}
@@ -199,7 +226,7 @@ async function confirmTree(
 		join(out, 'metadata/published.json'),
 		json(PublicationIndexSchema.parse(Object.fromEntries(sorted))),
 	);
-	const partial = verified.length !== total;
+	const partial = verified.length !== total || !warningsConfirmed;
 	logger[partial ? 'warn' : 'info']('Package replacement summary', {
 		operation: 'release.confirm',
 		verified: verified.length,
@@ -239,9 +266,11 @@ export async function recordConfirmed(job: 'publish' | 'confirm') {
 if (import.meta.main) {
 	const { repository, generated, replaced, targets } =
 		await recordConfirmed('confirm');
-	await stagePackages(repository, generated, replaced, [
-		...targets,
-		'FONTLIST.json',
-		'metadata/published.json',
-	]);
+	if (targets.length) {
+		await stagePackages(repository, generated, replaced, [
+			...targets,
+			'FONTLIST.json',
+			'metadata/published.json',
+		]);
+	}
 }

@@ -2,8 +2,12 @@ import {
 	getRegistryRevision,
 	listRegistryFamilies,
 } from '@fontsource-utils/api';
+import type { DeprecationRegistry } from '@fontsource-utils/formats/family';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
-import { IdSchema } from '@fontsource-utils/formats/views';
+import {
+	IdSchema,
+	RegistryFamilyDetailSchema,
+} from '@fontsource-utils/formats/views';
 import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
@@ -49,12 +53,23 @@ export async function loadArtifactCatalog(origin: string) {
 		throw new Error('Empty registry catalog');
 	}
 	const catalog = new Set<string>();
+	const retired: DeprecationRegistry = {};
 	for (const record of families) {
 		const id = record?.id;
 		if (!IdSchema.safeParse(id).success || catalog.has(id)) {
 			throw new Error(`Invalid registry family: ${id}`);
 		}
 		catalog.add(id);
+		const deprecation = RegistryFamilyDetailSchema.shape.deprecation.parse(
+			record.deprecation,
+		);
+		if (deprecation?.retired) {
+			const replacements = deprecation.replacements.map((target) => target.id);
+			retired[id] = {
+				retired: true,
+				...(replacements.length && { replacements }),
+			};
+		}
 	}
-	return { revision, ids: [...catalog] };
+	return { revision, ids: [...catalog], retired };
 }
