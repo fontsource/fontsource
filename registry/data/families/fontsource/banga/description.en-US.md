@@ -1,0 +1,1 @@
+David Sargent drew Banga as a low-contrast geometric sans with a flash of lightning in the lowercase g and the tilde. Its extended Latin repertoire includes letters for African languages and Vietnamese.

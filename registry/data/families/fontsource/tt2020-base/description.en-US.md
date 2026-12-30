@@ -1,0 +1,1 @@
+TT2020Base shows the clean letterforms behind Fredrick R. Brennan’s typewriter series. The upright draws on IBM Selectric Pica, while the sloping companion takes its shapes from a different type element, Light Italic.

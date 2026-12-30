@@ -1,0 +1,1 @@
+TT2020 Style F preserves fine irregularities along the edges of typewritten strokes. Its alternate impressions are especially apparent in enlarged text, where the same key can leave a different trace each time it appears.
