@@ -31,7 +31,6 @@ import {
 	processorIdentities,
 } from '../artifacts/identity.ts';
 import { buildFamily } from '../build/inputs.ts';
-import { effectiveSubsets } from '../build/subsets.ts';
 import { validateRegistry } from '../families/validator.ts';
 import { canonicalJson, compareStrings, sha256 } from '../shared.ts';
 
@@ -483,11 +482,7 @@ export const createArchivePlan = async (
 		);
 		pointers[id] = artifactIdentity(processor, {
 			families: [buildFamily(detail)],
-			subsets: await effectiveSubsets(detail, selected, () =>
-				family.sources
-					.filter(({ sha256 }) => distributedSources.has(sha256))
-					.map(({ inspection }) => inspection.unicodeRange),
-			),
+			subsets: selected,
 		});
 		if (
 			previousViews.get(view.path) !== view.sha256 &&
