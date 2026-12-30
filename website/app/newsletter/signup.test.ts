@@ -18,8 +18,10 @@ const verified = {
 	action: 'newsletter',
 };
 
-function submission(email = 'reader@example.com') {
-	const body = JSON.stringify({ email, token: 'challenge' });
+const signup = { email: 'reader@example.com', token: 'challenge' };
+
+function submission(payload: typeof signup | { confirm: string } = signup) {
+	const body = JSON.stringify(payload);
 	return new Request('https://fontsource.org/resources/newsletter', {
 		method: 'POST',
 		headers: {
@@ -40,9 +42,8 @@ it('rejects requests with missing credentials', async () => {
 });
 
 it('rejects invalid input, cross-origin posts and excessive attempts before contacting providers', async () => {
-	expect(
-		(await requestSubscription(submission('not-an-address'), env)).status,
-	).toBe(400);
+	const invalid = submission({ ...signup, email: 'not-an-address' });
+	expect((await requestSubscription(invalid, env)).status).toBe(400);
 	const foreign = submission();
 	foreign.headers.set('Origin', 'https://example.org');
 	expect((await requestSubscription(foreign, env)).status).toBe(403);
@@ -54,7 +55,10 @@ it('rejects invalid input, cross-origin posts and excessive attempts before cont
 });
 
 it('rejects an oversized body even without Content-Length', async () => {
-	const response = await requestSubscription(submission('x'.repeat(4097)), env);
+	const response = await requestSubscription(
+		submission({ confirm: 'x'.repeat(4097) }),
+		env,
+	);
 	expect(response.status).toBe(413);
 });
 
@@ -108,6 +112,48 @@ it.each(['queued', 'throttled'])(
 		expect(response.status).toBe(202);
 		expect(response.headers.get('Cache-Control')).toBe('no-store');
 		expect(await response.text()).toBe('');
+	},
+);
+
+const confirm = 'cnt_abc123';
+const contact = `https://next-api.useplunk.com/contacts/${confirm}`;
+
+it('confirms only the requested Plunk contact without exposing its details', async () => {
+	server.use(
+		http.patch(contact, async ({ request }) => {
+			expect(request.headers.get('Authorization')).toBe('Bearer test-key');
+			expect(await request.json()).toEqual({ subscribed: true });
+			return Response.json({
+				id: confirm,
+				email: 'reader@example.com',
+				subscribed: true,
+			});
+		}),
+	);
+	const response = await requestSubscription(submission({ confirm }), env);
+	expect(response.status).toBe(204);
+	expect(response.headers.get('Cache-Control')).toBe('no-store');
+	expect(await response.text()).toBe('');
+});
+
+it('rejects invalid contact IDs before contacting Plunk', async () => {
+	const invalid = submission({ confirm: '../other' });
+	expect((await requestSubscription(invalid, env)).status).toBe(400);
+});
+
+it.each([
+	[404, 400],
+	[200, 503],
+])(
+	'does not claim success when Plunk returns an unconfirmed contact or error (%i)',
+	async (status, expected) => {
+		server.use(
+			http.patch(contact, () =>
+				Response.json({ id: confirm, subscribed: false }, { status }),
+			),
+		);
+		const response = await requestSubscription(submission({ confirm }), env);
+		expect(response.status).toBe(expected);
 	},
 );
 

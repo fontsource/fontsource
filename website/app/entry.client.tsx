@@ -5,7 +5,11 @@ import { HydratedRouter } from 'react-router/dom';
 
 import { captureException, startAnalytics } from '@/utils/errors.client';
 
-if (import.meta.env.PROD) {
+// Confirmation links carry a private URL fragment. Never send it to analytics.
+if (
+	import.meta.env.PROD &&
+	!/^\/newsletter\/confirm\/?$/i.test(location.pathname)
+) {
 	startAnalytics();
 }
 startTransition(() => {

@@ -21,7 +21,9 @@ only. Leave previews and local development unconfigured. Run
 
 1. Create a dedicated Plunk newsletter project and verify its sending domain.
    Create a **transactional** confirmation template with a link to
-   `{{subscribeUrl}}`. Set its sender, reply-to and subject in Plunk.
+   [the Fontsource confirmation page](https://github.com/useplunk/plunk/issues/689#issuecomment-8224349437):
+   `https://fontsource.org/newsletter/confirm#{{id}}`. Set its sender, reply-to
+   and subject in Plunk. Keep `{{subscribeUrl}}` until the page is deployed.
    Do not add a separate confirmation workflow or auto-subscribe contacts.
 2. Create a managed Cloudflare Turnstile widget for `fontsource.org`. The
    website verifies the `newsletter` action and limits requests to five
@@ -33,7 +35,7 @@ only. Leave previews and local development unconfigured. Run
    | --- | --- |
    | `TURNSTILE_SITE_KEY` | Public widget site key (the only value returned to the browser) |
    | `TURNSTILE_SECRET_KEY` | Matching widget secret |
-   | `PLUNK_SECRET_KEY` | Project secret key with permission to send transactional emails |
+   | `PLUNK_SECRET_KEY` | Project secret key with permission to send transactional emails and `contacts:write` |
    | `PLUNK_CONFIRMATION_TEMPLATE` | Confirmation template ID |
 
 The website requests a [confirmation email](https://docs.useplunk.com/api-reference/public-api/sendEmail)
@@ -41,6 +43,12 @@ with tracking disabled and a 15-minute throttle per address and template.
 Verify that tracking is off for the confirmation in your Plunk project. Plunk creates new
 contacts unsubscribed and preserves existing consent until the reader confirms.
 A successful request is not proof of delivery or subscription.
+
+Opening the link does not subscribe the reader. **Confirm subscription** sends
+the contact ID from the URL fragment to the Worker, which calls Plunk’s
+[update contact API](https://docs.useplunk.com/api-reference/contacts/updateContact).
+Treat the ID as private: links do not expire and can resubscribe a reader after
+they opt out. Test with a dedicated mailbox before switching the template.
 
 Publish custom HTML from the newsletter repository as **marketing campaigns**
 in the same project with a separate API key. Include `{{unsubscribeUrl}}`,

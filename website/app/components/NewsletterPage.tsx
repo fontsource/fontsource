@@ -30,7 +30,7 @@ function loadStampFont({ weight, family }: (typeof stampFonts)[number]) {
 		.catch(() => []);
 }
 
-function LetterStamp() {
+export function LetterStamp() {
 	const id = useId();
 	const offset = useRef(0);
 	const [step, setStep] = useState(0);
