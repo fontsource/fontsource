@@ -53,7 +53,9 @@ Coverage, features, variants and subsets can shrink as well as grow. Ambiguous s
 
 ### Family page donations
 
-When reviewing new or changed projects, check the designer’s site, the project README and GitHub Sponsor links. Look for an explicit invitation to support the font or the foundry’s open-source work. Verify the recipient and HTTPS destination independently of the request. For GitHub Sponsors, link directly to the creator’s profile without selecting a payment frequency. Skip membership-only pages, unrelated causes, stores and unconfirmed accounts.
+When reviewing new or changed projects, check the designer’s site, the project README and GitHub Sponsor links. Look for an explicit invitation to support the font or the foundry’s open-source work. Verify the recipient and HTTPS destination independently of the request. Skip membership-only pages, unrelated causes, stores and unconfirmed accounts.
+
+Prefer the creator’s donation page or a direct link to the support section of the official project page or README. If there’s no usable support page, use a verified link the creator supplied, such as their GitHub Sponsors page. Don’t preselect a provider, amount, currency, tier or payment frequency.
 
 Add the family ID under its exact `project.repository` URL in the [website’s donation list](../website/app/utils/family-donations.ts). Check each family separately, even in a shared repository. A designer credit alone doesn't establish who maintains a derivative. Include the official evidence in the change and recheck links when projects move. If there is no verified link, leave it out. Sync never fetches or approves payment links.
 
