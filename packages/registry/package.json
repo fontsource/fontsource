@@ -13,6 +13,7 @@
 		"./inputs": "./src/build/inputs.ts",
 		"./prepared-output": "./src/build/prepared-output.ts",
 		"./testing": "./src/fixtures/testing.ts",
+		"./archive-plan": "./src/catalog/plan.ts",
 		"./testing/publication": "./src/fixtures/publication.ts",
 		"./data": "./src/data.ts",
 		"./storage": "./src/catalog/storage.ts",

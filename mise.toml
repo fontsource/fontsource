@@ -97,6 +97,21 @@ run = [
   "pnpm --filter website build",
 ]
 
+[tasks.check-fonts]
+description = "Check font compilation and real Vite imports offline"
+run = [
+  "pnpm --silent --dir packages/core build --log-level error",
+  "pnpm --dir packages/core exec vitest run --update=false",
+  "pnpm --dir packages/cli exec vitest run tests/registry/sass.test.ts --update=false",
+  "pnpm --dir packages/verifier exec vitest run --update=false",
+]
+
+[tasks.verify-fonts]
+description = "Build representative font packages and verify rendering in three browsers"
+quiet = true
+timeout = "8m"
+run = ["pnpm --silent --dir packages/core build --log-level error", "node packages/verifier/src/verify.ts"]
+
 [tasks.check-font-files]
 description = "Verify a committed font-files checkout against the registry"
 run = [
