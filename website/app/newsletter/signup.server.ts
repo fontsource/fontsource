@@ -25,6 +25,11 @@ const signup = z.object({
 	token: z.string().min(1).max(2048),
 });
 
+const newsletterRequest = z.union([
+	signup,
+	z.object({ confirm: z.string().regex(/^[\w-]{1,128}$/) }),
+]);
+
 const accepted = z.object({
 	success: z.literal(true),
 	data: z.object({
@@ -75,11 +80,10 @@ export async function requestSubscription(request: Request, env: SignupEnv) {
 	} catch {
 		return reply(400);
 	}
-	const input = signup.safeParse(payload);
+	const input = newsletterRequest.safeParse(payload);
 	if (!input.success) {
 		return reply(400);
 	}
-	const { email, token } = input.data;
 
 	let stage = 'rate-limit';
 	try {
@@ -88,6 +92,40 @@ export async function requestSubscription(request: Request, env: SignupEnv) {
 			return reply(429);
 		}
 
+		const plunk = {
+			redirect: 'error',
+			headers: {
+				Authorization: `Bearer ${env.PLUNK_SECRET_KEY}`,
+				'Content-Type': 'application/json',
+			},
+		} satisfies RequestInit;
+
+		if ('confirm' in input.data) {
+			stage = 'confirmation';
+			const id = input.data.confirm;
+			const response = await fetch(
+				`https://next-api.useplunk.com/contacts/${id}`,
+				{
+					...plunk,
+					method: 'PATCH',
+					body: JSON.stringify({ subscribed: true }),
+					signal: AbortSignal.timeout(10000),
+				},
+			);
+			if (response.status === 404) {
+				return reply(400);
+			}
+			const confirmed = z.object({
+				id: z.literal(id),
+				subscribed: z.literal(true),
+			});
+			if (!response.ok || !confirmed.safeParse(await response.json()).success) {
+				return unavailable(stage, response.status);
+			}
+			return reply(204);
+		}
+
+		const { email, token } = input.data;
 		stage = 'turnstile';
 		const verification = await fetch(
 			'https://challenges.cloudflare.com/turnstile/v0/siteverify',
@@ -126,12 +164,8 @@ export async function requestSubscription(request: Request, env: SignupEnv) {
 		// Omit subscribed: new contacts start unsubscribed; existing consent is preserved.
 		stage = 'plunk';
 		const response = await fetch('https://next-api.useplunk.com/v1/send', {
+			...plunk,
 			method: 'POST',
-			redirect: 'error',
-			headers: {
-				Authorization: `Bearer ${env.PLUNK_SECRET_KEY}`,
-				'Content-Type': 'application/json',
-			},
 			body: JSON.stringify({
 				to: email,
 				template: env.PLUNK_CONFIRMATION_TEMPLATE,

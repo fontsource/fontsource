@@ -94,6 +94,43 @@
 	}
 }
 
+main:has(> .confirmation) {
+	display: grid;
+	flex: 1;
+	align-items: center;
+}
+
+.confirmation {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding-block: clamp(2rem, 6vh, 4rem) clamp(3rem, 9vh, 6rem);
+
+	& .stamp {
+		width: clamp(7rem, 16vh, 9rem);
+		margin-bottom: 24px;
+	}
+
+	& h1 {
+		font-size: clamp(1.875rem, 6vw, 2.75rem);
+		letter-spacing: -0.035em;
+	}
+
+	& .lead {
+		display: grid;
+		align-items: center;
+		min-block-size: 2lh;
+		max-width: 38ch;
+		margin-block: 12px 28px;
+		text-wrap: balance;
+
+		&:has(+ nav) {
+			margin-bottom: 8px;
+		}
+	}
+}
+
 .page .signup {
 	margin-top: 28px;
 	max-width: 32rem;
