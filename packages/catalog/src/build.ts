@@ -1,11 +1,7 @@
 import { join } from 'node:path';
 
 import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
-import {
-	readDeprecations,
-	readJson,
-	retiredIds,
-} from '@fontsource-utils/registry/data';
+import { readDeprecations, readJson } from '@fontsource-utils/registry/data';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import fastq from 'fastq';
 
@@ -16,7 +12,7 @@ import {
 	catalogPackages,
 	readPackages,
 } from './publication.ts';
-import { searchRecord } from './search.ts';
+import { discoveryRecords, searchRecord } from './search.ts';
 import { stageViews } from './snapshots.ts';
 
 export async function buildRecord(
@@ -75,8 +71,9 @@ export async function buildCatalog(input: string, mode: CatalogMode) {
 		);
 	}
 	// The published views above also serve direct URLs. Only search is delisted.
-	const retired = retiredIds(await readDeprecations());
-	return rows
-		.map((row) => row.record)
-		.filter(({ objectID }) => !retired.has(objectID));
+	return discoveryRecords(
+		rows.map(({ record }) => record),
+		await readDeprecations(),
+		registry.families,
+	);
 }

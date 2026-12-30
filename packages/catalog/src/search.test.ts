@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 
 import { buildRecord } from './build.ts';
 import { catalogPackages } from './publication.ts';
-import { searchRecord } from './search.ts';
+import { discoveryRecords, searchRecord } from './search.ts';
 
 const familyRecord = {
 	family: 'Roboto',
@@ -118,6 +118,51 @@ it('adds registry facets and curated tags to published fields', () => {
 		tagLabels: ['Easy Reading', 'Geometric'],
 		languageIds: ['ja_Jpan', 'ja_Hira', 'zh_Hant'],
 	});
+});
+
+it('finds both successors by retired names without hiding non-retired families', () => {
+	const record = (id: string, family: string) => ({
+		...searchRecord(id, fields, registry, 0, 0),
+		family,
+		displayName: family,
+	});
+	const sansita = record('sansita', 'Sansita');
+	const swashed = record('sansita-swashed', 'Sansita Swashed');
+	const legacy = record('legacy', 'Legacy');
+	const rows = discoveryRecords(
+		[record('retired', 'Retired'), sansita, swashed, legacy],
+		{
+			'sansita-one': {
+				retired: true,
+				replacements: ['sansita', 'sansita-swashed'],
+			},
+			legacy: { replacements: ['sansita'] },
+			retired: { retired: true },
+		},
+		new Map([
+			[
+				'sansita-one',
+				{ ...familyRecord, family: 'Sansita One', displayName: 'Sansita 1' },
+			],
+		]),
+	);
+	expect(rows.records).toEqual([sansita, swashed, legacy]);
+	expect(rows.rules).toEqual([
+		{
+			objectID: 'fontsource-retired-sansita-one',
+			conditions: [
+				{ pattern: 'Sansita One', anchoring: 'is', alternatives: false },
+				{ pattern: 'Sansita 1', anchoring: 'is', alternatives: false },
+			],
+			consequence: {
+				promote: [
+					{ objectID: 'sansita', position: 0 },
+					{ objectID: 'sansita-swashed', position: 1 },
+				],
+				filterPromotes: true,
+			},
+		},
+	]);
 });
 
 it('selects one sampled language without changing refinement membership', () => {

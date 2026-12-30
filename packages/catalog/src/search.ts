@@ -1,7 +1,43 @@
+import type { DeprecationRegistry } from '@fontsource-utils/formats/family';
+import { retiredIds } from '@fontsource-utils/registry/data';
 import { previewLanguage } from '@fontsource-utils/registry/preview';
+import type { Rule } from 'algoliasearch';
 
 import type { publishedFields } from './family.ts';
 import type { Family, Registry } from './inputs.ts';
+
+export const retirementRulePrefix = 'fontsource-retired-';
+
+// Match the full old name, not individual words like “One” or “Condensed”.
+export function discoveryRecords(
+	records: ReturnType<typeof searchRecord>[],
+	deprecations: DeprecationRegistry,
+	families: Registry['families'],
+) {
+	const retired = retiredIds(deprecations);
+	const active = records.filter(({ objectID }) => !retired.has(objectID));
+	const available = new Set(active.map(({ objectID }) => objectID));
+	const rules: Rule[] = [];
+	for (const objectID of retired) {
+		const source = families.get(objectID);
+		const promote = deprecations[objectID].replacements
+			?.filter((id) => available.has(id))
+			.map((id, position) => ({ objectID: id, position }));
+		if (source && promote?.length) {
+			const { family, displayName = family } = source;
+			rules.push({
+				objectID: retirementRulePrefix + objectID,
+				conditions: [...new Set([family, displayName])].map((pattern) => ({
+					pattern,
+					anchoring: 'is',
+					alternatives: false,
+				})),
+				consequence: { promote, filterPromotes: true },
+			});
+		}
+	}
+	return { records: active, rules };
+}
 
 function catalogPreview(family: Family, languages: Registry['languages']) {
 	const { sampleText, previewSubset, previewContext } = family;
