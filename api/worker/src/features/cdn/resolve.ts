@@ -1,3 +1,4 @@
+import type { ArtifactFile } from '@fontsource-utils/artifacts';
 import type { VariableAxes } from '@fontsource-utils/formats/catalog';
 import type { PackageOutputManifest } from '@fontsource-utils/formats/package-output';
 import type { Context } from 'hono';
@@ -11,7 +12,6 @@ import {
 	type ParsedFontTag,
 	resolveVersionTag,
 } from '../font-tag.ts';
-import type { ArtifactFile } from '../metadata/packages/files.ts';
 import { fetchPackageAssets } from '../metadata/packages/output.ts';
 import { getPublishedPackages } from '../metadata/store.ts';
 import { getPublishedVersions } from '../metadata/versions/inventory.ts';

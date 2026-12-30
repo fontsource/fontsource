@@ -11,7 +11,7 @@ export interface ArtifactFile {
 	size: number;
 }
 
-function artifactFile(
+export function artifactFile(
 	prefix: string,
 	file: PreparedArtifact['files'][number],
 ): ArtifactFile {

@@ -1,3 +1,4 @@
+import { publishedFiles } from '@fontsource-utils/artifacts';
 import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	matchesOutput,
@@ -30,7 +31,6 @@ import {
 import { CACHE_POLICIES } from '../../../constants.ts';
 import type { AppEnv } from '../../../env.ts';
 import { badGateway, GatewayError, notFound } from '../../../utils/errors.ts';
-import { publishedFiles } from './files.ts';
 
 const Output = z.object({
 	schemaVersion: z.literal(1),

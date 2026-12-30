@@ -38,6 +38,7 @@
 		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
 	},
 	"dependencies": {
+		"@fontsource-utils/artifacts": "workspace:*",
 		"@aws-sdk/client-s3": "^3.1191.0",
 		"@fontsource-utils/api": "workspace:*",
 		"@fontsource-utils/core": "workspace:*",

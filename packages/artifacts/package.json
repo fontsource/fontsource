@@ -1,0 +1,16 @@
+{
+	"name": "@fontsource-utils/artifacts",
+	"private": true,
+	"type": "module",
+	"exports": "./src/reader.ts",
+	"scripts": {
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@fontsource-utils/formats": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"typescript": "catalog:"
+	}
+}

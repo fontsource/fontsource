@@ -19,6 +19,7 @@
 		"typecheck": "pnpm cf-typegen && pnpm --filter '@fontsource-utils/core' run build && tsc -p worker/tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p container/tsconfig.json --noEmit"
 	},
 	"dependencies": {
+		"@fontsource-utils/artifacts": "workspace:*",
 		"@cloudflare/containers": "^0.3.7",
 		"@fontsource-utils/core": "workspace:*",
 		"@fontsource/ibm-plex-sans": "5.3.1",
