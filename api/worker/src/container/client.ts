@@ -85,6 +85,7 @@ export const ensurePackageBuilt = async (
 			: resolved.manifest && file.endsWith('.woff2')
 				? 'static-web'
 				: 'static',
+		...(resolved.manifest && resolved.getFiles?.() ? { prepared: true } : {}),
 		tag: {
 			id: resolved.tag.id,
 			version: resolved.tag.version,

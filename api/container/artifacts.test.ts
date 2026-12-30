@@ -85,6 +85,13 @@ describe('container artifact builder', () => {
 			new Uint8Array([0x4f, 0x54, 0x54, 0x4f]),
 		);
 		expect(otf.headers.get('Content-Type')).toBe('font/otf');
+		uploads.clear();
+		server.use(
+			http.head(
+				`${bucket}*.otf`,
+				() => new Response(null, { headers: otf.headers }),
+			),
+		);
 		await buildArtifacts({
 			mode: 'download',
 			staticVersion: '1.0.0',
@@ -94,6 +101,8 @@ describe('container artifact builder', () => {
 		const archive = unzipSync(
 			await uploaded('downloads/abel/static-1.0.0/variable-none.zip').bytes(),
 		);
+		expect(uploads.has('abel@1.0.0/latin-400-normal.otf')).toBe(false);
+		expect(uploads.has('abel@1.0.0/latin-400-normal.woff2')).toBe(true);
 		expect(Object.keys(archive)).toContain('static/abel-latin-400-normal.otf');
 		expect(Object.keys(archive)).not.toContain(
 			'static/abel-latin-400-normal.ttf',
@@ -118,6 +127,34 @@ describe('container artifact builder', () => {
 		expect([...uploads.keys()].sort()).toEqual([
 			'recursive@1.0.0/variable/latin-full-normal.woff2',
 			'recursive@1.0.0/variable/latin-mono-normal.woff2',
+		]);
+	});
+
+	it('keeps prepared webfonts in ZIPs without warming another copy', async () => {
+		serveTarball(
+			'@fontsource/abel/-/abel-6.0.0.tgz',
+			await createPackageTarball(
+				'abel',
+				false,
+				['latin-400-normal.woff2'],
+				staticWoff2Bytes,
+			),
+		);
+		await buildArtifacts({
+			mode: 'download',
+			id: 'abel',
+			staticVersion: '6.0.0',
+			prepared: { static: true, variable: false },
+		});
+		const archive = unzipSync(
+			await uploaded('abel@6.0.0/download.zip').bytes(),
+		);
+		expect(archive['static/abel-latin-400-normal.woff2']).toEqual(
+			staticWoff2Bytes,
+		);
+		expect([...uploads.keys()].sort()).toEqual([
+			'abel@6.0.0/download.zip',
+			'abel@6.0.0/latin-400-normal.ttf',
 		]);
 	});
 

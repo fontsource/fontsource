@@ -11,7 +11,8 @@ import {
 	type ParsedFontTag,
 	resolveVersionTag,
 } from '../font-tag.ts';
-import { fetchPackageOutput } from '../metadata/packages/output.ts';
+import type { ArtifactFile } from '../metadata/packages/files.ts';
+import { fetchPackageAssets } from '../metadata/packages/output.ts';
 import { getPublishedPackages } from '../metadata/store.ts';
 import { getPublishedVersions } from '../metadata/versions/inventory.ts';
 import { readLegacyMetadata } from './legacy.ts';
@@ -24,7 +25,12 @@ interface ResolvedAssetTag extends Omit<ParsedFontTag, 'version'> {
 }
 
 export type ResolvedFontRequest = { tag: ResolvedAssetTag } & (
-	| { manifest: PackageOutputManifest; metadata?: never; axes?: never }
+	| {
+			manifest: PackageOutputManifest;
+			getFiles?: () => Map<string, ArtifactFile>;
+			metadata?: never;
+			axes?: never;
+	  }
 	| { manifest?: never; metadata: LegacyFontMetadata; axes?: VariableAxes }
 );
 
@@ -37,10 +43,10 @@ export const getAssetCachePolicy = (requestedVersion: string) =>
  * Resolves a public CDN request to the exact package version that should serve
  * it, loading variable-axis metadata when present.
  */
-export const resolveFontRequest = async (
+export const resolveFontTag = async (
 	c: Context<AppEnv>,
 	parsedTag: ParsedFontTag,
-): Promise<ResolvedFontRequest> => {
+): Promise<ResolvedAssetTag> => {
 	let version = parsedTag.version;
 	if (!isPinnedVersion(version)) {
 		// v5 ranges predate the promotion index. Never discover a new major from npm inventory.
@@ -59,10 +65,28 @@ export const resolveFontRequest = async (
 			version = resolveVersionTag(version, [promoted]);
 		}
 	}
-	const tag = { ...parsedTag, requestedVersion: parsedTag.version, version };
-	const manifest = await fetchPackageOutput(c, tag.id, version, tag.isVariable);
-	if (manifest) {
-		return { tag, manifest };
+	return { ...parsedTag, requestedVersion: parsedTag.version, version };
+};
+
+export async function resolveFontRequest(
+	c: Context<AppEnv>,
+	parsedTag: ParsedFontTag,
+) {
+	return resolveAssets(c, await resolveFontTag(c, parsedTag));
+}
+
+export async function resolveAssets(
+	c: Context<AppEnv>,
+	tag: ResolvedAssetTag,
+): Promise<ResolvedFontRequest> {
+	const assets = await fetchPackageAssets(
+		c.env.FONTS,
+		tag.id,
+		tag.version,
+		tag.isVariable,
+	);
+	if (assets) {
+		return { tag, manifest: assets.output.manifest, getFiles: assets.getFiles };
 	}
 	return { tag, ...(await readLegacyMetadata(c.env, tag)) };
-};
+}

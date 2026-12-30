@@ -13,12 +13,14 @@ export const isDesktopSource = (filename: string) =>
 export interface BuildPackageRequest {
 	mode: 'static' | 'static-web' | 'variable';
 	tag: BuildVersionTag;
+	prepared?: boolean;
 }
 
 export interface BuildDownloadRequest {
 	mode: 'download';
 	// During a rolling deployment, older Workers still read the unpinned ZIP key.
 	pinned?: boolean;
+	prepared?: { static: boolean; variable: boolean };
 	staticVersion?: string;
 	variableVersion?: string;
 	id: string;

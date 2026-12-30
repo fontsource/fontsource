@@ -30,6 +30,7 @@ import {
 import { CACHE_POLICIES } from '../../../constants.ts';
 import type { AppEnv } from '../../../env.ts';
 import { badGateway, GatewayError, notFound } from '../../../utils/errors.ts';
+import { publishedFiles } from './files.ts';
 
 const Output = z.object({
 	schemaVersion: z.literal(1),
@@ -37,6 +38,7 @@ const Output = z.object({
 	kind: PackageKindSchema,
 	artifact: Sha256Schema,
 	profile: z.literal('web-1'),
+	files: z.unknown().optional(),
 	manifest: PackageOutputSchema,
 });
 
@@ -79,7 +81,7 @@ function packageFailure(
 
 // Exact npm versions pin immutable registry data even before promotion.
 export async function readSummary(
-	c: Context<AppEnv>,
+	bucket: R2Bucket,
 	id: string,
 	version: string,
 	variable: boolean,
@@ -106,7 +108,7 @@ export async function readSummary(
 		}
 		const hash = Sha256Schema.parse(descriptor.fontsource);
 		stage = 'package-view';
-		const body = await (await c.env.FONTS.get(packageViewKey(hash)))?.text();
+		const body = await (await bucket.get(packageViewKey(hash)))?.text();
 		if (body === undefined) {
 			throw new Error('Missing package view');
 		}
@@ -126,23 +128,24 @@ export async function readSummary(
 }
 
 async function readOutput(
-	c: Context<AppEnv>,
+	bucket: R2Bucket,
 	id: string,
 	version: string,
 	variable: boolean,
 ) {
-	const view = await readSummary(c, id, version, variable);
+	const view = await readSummary(bucket, id, version, variable);
 	const { metadata } = view;
 	const kind = variable ? 'variable' : 'static';
 	try {
 		let manifest: z.infer<typeof PackageOutputSchema>;
+		let getFiles: (() => ReturnType<typeof publishedFiles>) | undefined;
 		if ('base' in view) {
 			manifest = PackageOutputSchema.parse(
 				await fetchCachedJson(`${view.base}/manifest.json`, 86400),
 			);
 		} else {
 			const { artifact, manifestHash } = view;
-			const object = await c.env.FONTS.get(
+			const object = await bucket.get(
 				`${preparedArtifactPrefix(id, kind, artifact)}/manifest.json`,
 			);
 			if (!object) {
@@ -158,9 +161,19 @@ async function readOutput(
 			) {
 				throw new PackageIdentityError('Package view mismatch');
 			}
+			// Historical package summaries without inventories still use npm.
+			if (output.files !== undefined) {
+				getFiles = () => {
+					try {
+						return publishedFiles(output, output.files);
+					} catch {
+						throw badGateway('Bad Gateway. Invalid published file inventory.');
+					}
+				};
+			}
 		}
 		if (matchesOutput(metadata, manifest, variable)) {
-			return { id, kind, version, manifest, metadata };
+			return { output: { id, kind, version, manifest, metadata }, getFiles };
 		}
 	} catch (error) {
 		throw packageFailure(
@@ -181,8 +194,8 @@ async function readOutput(
 	);
 }
 
-export async function fetchPackageOutput(
-	c: Context<AppEnv>,
+export async function fetchPackageAssets(
+	bucket: R2Bucket,
 	id: string,
 	version: string | undefined,
 	variable: boolean,
@@ -190,7 +203,17 @@ export async function fetchPackageOutput(
 	if (!version || !hasPackageManifest(version)) {
 		return;
 	}
-	return (await readOutput(c, id, version, variable)).manifest;
+	return readOutput(bucket, id, version, variable);
+}
+
+export async function fetchPackageOutput(
+	c: Context<AppEnv>,
+	id: string,
+	version: string | undefined,
+	variable: boolean,
+) {
+	return (await fetchPackageAssets(c.env.FONTS, id, version, variable))?.output
+		.manifest;
 }
 
 export async function getPackageOutput(
@@ -204,7 +227,7 @@ export async function getPackageOutput(
 	}
 	try {
 		return c.json(
-			await readOutput(c, id, version, kind === 'variable'),
+			(await readOutput(c.env.FONTS, id, version, kind === 'variable')).output,
 			200,
 			CACHE_POLICIES.immutable,
 		);

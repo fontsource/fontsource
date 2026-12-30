@@ -29,6 +29,20 @@ const client = (() => {
 const buildObjectUrl = (key: string): string =>
 	`${client.endpoint}/${client.bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
 
+// ZIP warming is best effort. If the probe fails, still try the upload.
+export async function isStored(key: string, size: number) {
+	// Sign directly to avoid the upload client's retry backoff on an optional probe.
+	const request = await client.client.sign(buildObjectUrl(key), {
+		method: 'HEAD',
+	});
+	const response = await fetch(request, {
+		signal: AbortSignal.timeout(2000),
+	}).catch(() => undefined);
+	return (
+		response?.ok && response.headers.get('Content-Length') === String(size)
+	);
+}
+
 interface PutObjectMetadata {
 	cacheControl?: string;
 	contentType?: string;
