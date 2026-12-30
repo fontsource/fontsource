@@ -21,16 +21,8 @@
 	text-wrap: balance;
 }
 
-.heading p,
 .downloadDetails p {
 	color: var(--fs-muted);
-}
-
-.heading p {
-	max-width: 620px;
-	margin: 8px 0 0;
-	font-size: 16px;
-	line-height: 1.6;
 }
 
 .acquisition {
@@ -366,10 +358,6 @@
 @media (max-width: 48em) {
 	.page {
 		padding: 24px 24px 64px;
-	}
-
-	.heading {
-		margin-bottom: 20px;
 	}
 
 	.downloadPanel,

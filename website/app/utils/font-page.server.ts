@@ -1,14 +1,11 @@
 import {
-	type GetFontResponse,
 	type GetPackageOutputResponse,
 	type GetRegistryFamilyResponse,
-	getFont,
 	getFontStats,
 	getPackageOutput,
 	getRegistryFamily,
 	getRegistryFamilySymbols,
 	getRegistrySourceCapabilities,
-	getVariableFont,
 	type ListPublishedPackagesResponse,
 	listPublishedPackages,
 	listRegistryLanguages,
@@ -17,11 +14,7 @@ import {
 	describePackage,
 	type PackageMetadata,
 } from '@fontsource-utils/formats/package-metadata';
-import {
-	hasPackageManifest,
-	packageAxes,
-} from '@fontsource-utils/formats/published-packages';
-import { redirect } from 'react-router';
+import { packageAxes } from '@fontsource-utils/formats/published-packages';
 
 import { apiOptions } from '@/utils/api.server';
 import { getJsDelivrPackageUrl } from '@/utils/cdn';
@@ -69,14 +62,12 @@ const presentOutput = (
 				: undefined,
 			weights: [
 				...new Set(
-					faces.flatMap((face) =>
+					faces.map((face) =>
 						typeof face.weight === 'number'
-							? [face.weight]
-							: [
-									Number(
-										variable?.axes.wght?.default ?? face.weight.split(' ')[0],
-									),
-								],
+							? face.weight
+							: Number(
+									variable?.axes.wght?.default ?? face.weight.split(' ')[0],
+								),
 					),
 				),
 			],
@@ -105,19 +96,12 @@ const loadFontUsePage = async (
 ) => {
 	const options = apiOptions(signal);
 	versions ??= await loadVersions(id, signal);
-	// A verified legacy package can outlive its source registry entry.
-	const loadRegistry = Object.values(versions).some(
-		(version) => version && hasPackageManifest(version),
-	)
-		? loadRequiredRegistryData
-		: loadOptionalRegistryData;
-	const registryRequest = loadRegistry(
+	const registryRequest = loadRequiredRegistryData(
 		getRegistryFamily({ id }, options),
 		signal,
 		'Font registry record',
 	);
 	const variableAvailable = Boolean(versions.variable);
-	let legacyDetail: Promise<GetFontResponse> | undefined;
 	const loadPackage = async (
 		kind: 'static' | 'variable',
 		version?: string,
@@ -125,35 +109,10 @@ const loadFontUsePage = async (
 		if (!version) {
 			return;
 		}
-		if (!hasPackageManifest(version)) {
-			legacyDetail ??= getFont({ id }, options);
-			const {
-				variants: _variants,
-				unicodeRange,
-				...metadata
-			} = await legacyDetail;
-			// Tabs opened before the manifest-only UI still read these loader fields
-			// when navigating to Custom CSS. Don't send the full variants inventory.
-			const legacy = { subsets: metadata.subsets, unicodeRange };
-			const variable =
-				kind === 'variable'
-					? await loadOptionalRegistryData(
-							getVariableFont({ id }, options),
-							signal,
-							'Variable font axes',
-						)
-					: undefined;
-			return {
-				version,
-				legacy,
-				variable,
-				metadata: { ...metadata, version, variable: variableAvailable },
-			};
-		}
 		const output = await getPackageOutput({ id, kind, version }, options);
 		return presentOutput(output, kind, version, variableAvailable);
 	};
-	// Resolve each scope separately: releases need not share a version or generation.
+	// Resolve each scope separately: releases need not share a version.
 	const packages = Promise.all([
 		loadPackage('static', versions.static),
 		loadPackage('variable', versions.variable),
@@ -187,22 +146,14 @@ const loadFontUsePage = async (
 const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 	const versions = await loadVersions(id, signal);
 	const kind = versions.variable ? 'variable' : 'static';
-	const { prepared } = await loadPreparedPreview(id, kind, signal);
-	if (!prepared) {
-		const page = await loadFontUsePage(id, signal, versions);
-		if (!page.registry) {
-			throw redirect(`/fonts/${encodeURIComponent(id)}/use?tab=web`);
-		}
-		// The variable stylesheet still declares the Variable family without axis details.
-		const variable =
-			kind === 'variable' && !page.variable
-				? { family: page.metadata.family, axes: {} }
-				: page.variable;
-		return { ...page, variable, registry: page.registry };
-	}
 	const version = versions[kind];
 	if (!version) {
 		throw new Response('Font not found', { status: 404 });
+	}
+	const { prepared } = await loadPreparedPreview(id, kind, signal);
+	if (!prepared) {
+		// A preview needs only the preferred package, not both install options.
+		return loadFontUsePage(id, signal, { [kind]: version });
 	}
 	const { metadata, variable } = presentOutput(
 		prepared.output,
@@ -236,7 +187,7 @@ const loadFontPageStats = async (id: string, signal: AbortSignal) => {
 
 type FontPageBase = Awaited<ReturnType<typeof loadFontPageBase>>;
 
-// Prepared builds omit editorial content. The legacy path already loaded the registry.
+// Prepared builds omit editorial content. The package fallback already loaded the registry.
 const loadFontPageWithContent = async (
 	basePromise: Promise<FontPageBase>,
 	signal: AbortSignal,

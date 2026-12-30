@@ -33,7 +33,7 @@ import { SubsetAction } from './SubsetAction';
 
 interface FamilyUseProps {
 	packages: { static?: FontPackage; variable?: FontPackage };
-	registry?: RegistryFamily;
+	registry: RegistryFamily;
 }
 
 type Method = 'package' | 'cdn';
@@ -86,12 +86,10 @@ export const Installation = ({
 	const selectedPackage = packages[format];
 	const isVariable = format === 'variable';
 	invariant(selectedPackage, 'Selected package is unavailable');
-	const metadata = selectedPackage.metadata;
-	const { manifest } = selectedPackage;
-	const customSetup =
-		Boolean(manifest) && searchParams.get('setup') === 'custom';
+	const { manifest, metadata, version: packageVersion } = selectedPackage;
+	const customSetup = searchParams.get('setup') === 'custom';
 	const path: AcquisitionPath =
-		!registry || searchParams.get('tab') === 'web' ? 'web' : 'download';
+		searchParams.get('tab') === 'web' ? 'web' : 'download';
 	const method: Method =
 		searchParams.get('method') === 'cdn' ? 'cdn' : 'package';
 
@@ -124,26 +122,24 @@ export const Installation = ({
 	const packageName = isVariable
 		? `@fontsource-variable/${metadata.id}`
 		: `@fontsource/${metadata.id}`;
-	const packageVersion = selectedPackage.version;
 	const downloadQuery = publishedDownloadQuery({
 		static: packages.static?.version,
 		variable: packages.variable?.version,
 	});
 	const npmPackageUrl = `https://www.npmjs.com/package/${packageName}`;
 	const jsDelivrPackagePageUrl = `https://www.jsdelivr.com/package/npm/${packageName}`;
-	const fontFaceCSS =
-		customSetup && manifest
-			? buildFamilyUseCSS({
-					manifest,
-					id: metadata.id,
-					version: packageVersion,
-					styles,
-					weights,
-					axis: selectedAxis,
-					display: fontDisplay,
-					delivery: method,
-				})
-			: '';
+	const fontFaceCSS = customSetup
+		? buildFamilyUseCSS({
+				manifest,
+				id: metadata.id,
+				version: packageVersion,
+				styles,
+				weights,
+				axis: selectedAxis,
+				display: fontDisplay,
+				delivery: method,
+			})
+		: '';
 	const standardImport =
 		method === 'package'
 			? `import '${packageName}';`
@@ -152,13 +148,11 @@ export const Installation = ({
 					packageVersion,
 					'index.css',
 				)}');`;
-	const usageDescription = !manifest
-		? 'Apply the family from the imported stylesheet.'
-		: isVariable
-			? variableWeightRange
-				? `Apply the family, then choose any font weight from ${variableWeightRange}.`
-				: `Apply the family at weight ${minWeight}.`
-			: `Apply the selected ${getWeightLabel(primaryWeight).toLowerCase()} ${primaryStyle} face.`;
+	const usageDescription = isVariable
+		? variableWeightRange
+			? `Apply the family, then choose any font weight from ${variableWeightRange}.`
+			: `Apply the family at weight ${minWeight}.`
+		: `Apply the selected ${getWeightLabel(primaryWeight).toLowerCase()} ${primaryStyle} face.`;
 	const developerResources = (
 		<nav className={classes.resourceLinks} aria-label="Developer resources">
 			<a href={npmPackageUrl} target="_blank" rel="noreferrer">
@@ -205,16 +199,12 @@ export const Installation = ({
 	const standardImportDescription = (
 		<>
 			{method === 'package' ? packageImportLead : 'Add this to your CSS.'}
-			{manifest && (
-				<>
-					{isVariable &&
-						(variableWeightRange
-							? ` The stylesheet covers weights ${variableWeightRange}.`
-							: ` The stylesheet uses weight ${minWeight}.`)}{' '}
-					The browser uses {unicodeRangeLink} to download the font files needed
-					for the text on the page.
-				</>
-			)}
+			{isVariable &&
+				(variableWeightRange
+					? ` The stylesheet covers weights ${variableWeightRange}.`
+					: ` The stylesheet uses weight ${minWeight}.`)}{' '}
+			The browser uses {unicodeRangeLink} to download the font files needed for
+			the text on the page.
 		</>
 	);
 	const fontFaceExplanation =
@@ -253,20 +243,18 @@ export const Installation = ({
 						/>
 					</fieldset>
 				)}
-				{manifest && (
-					<fieldset className={classes.controlGroup}>
-						<legend className={classes.controlLabel}>CSS output</legend>
-						<SegmentedField<'simple' | 'custom'>
-							fullWidth
-							value={customSetup ? 'custom' : 'simple'}
-							data={[
-								{ label: 'Standard', value: 'simple' },
-								{ label: 'Custom CSS', value: 'custom' },
-							]}
-							onChange={(value) => setNavigationChoice('setup', value)}
-						/>
-					</fieldset>
-				)}
+				<fieldset className={classes.controlGroup}>
+					<legend className={classes.controlLabel}>CSS output</legend>
+					<SegmentedField<'simple' | 'custom'>
+						fullWidth
+						value={customSetup ? 'custom' : 'simple'}
+						data={[
+							{ label: 'Standard', value: 'simple' },
+							{ label: 'Custom CSS', value: 'custom' },
+						]}
+						onChange={(value) => setNavigationChoice('setup', value)}
+					/>
+				</fieldset>
 
 				<p className={classes.deliveryNote}>
 					{method === 'package'
@@ -424,94 +412,75 @@ export const Installation = ({
 	return (
 		<section className={classes.page} aria-labelledby="use-heading">
 			<div className={classes.heading}>
-				<div>
-					<h2 id="use-heading">
-						{registry ? 'Download' : 'Install'} {metadata.family}
-					</h2>
-					{!registry && (
-						<p>
-							The original files are unavailable. You can still use the
-							published web font.
-						</p>
-					)}
-				</div>
+				<h2 id="use-heading">Download {metadata.family}</h2>
 				{sponsor}
 			</div>
-			{registry ? (
-				<Tabs
-					className={classes.acquisition}
-					value={path}
-					onChange={(value) => {
-						if (value && value !== path) {
-							setNavigationChoice('tab', value);
-						}
-					}}
-				>
-					<TaskTabs
-						label="Font output"
-						files="download"
-						setup="web"
-						descriptions
-					/>
+			<Tabs
+				className={classes.acquisition}
+				value={path}
+				onChange={(value) => {
+					if (value && value !== path) {
+						setNavigationChoice('tab', value);
+					}
+				}}
+			>
+				<TaskTabs
+					label="Font output"
+					files="download"
+					setup="web"
+					descriptions
+				/>
 
-					<Tabs.Panel className={classes.taskPanel} value="download">
-						<div className={classes.downloadPanel}>
+				<Tabs.Panel className={classes.taskPanel} value="download">
+					<div className={classes.downloadPanel}>
+						<div className={classes.downloadDetails}>
+							<h3>Complete family</h3>
+							<p>
+								The <code>desktop/</code> folder contains the original fonts and
+								license. The <code>web/</code> folder contains optimized web
+								fonts and CSS.
+							</p>
+						</div>
+						<div className={classes.downloadAction}>
+							{downloadQuery ? (
+								<a
+									className={classes.primaryButton}
+									href={`/fonts/${metadata.id}/download?${downloadQuery}`}
+									target="_blank"
+									rel="noreferrer"
+								>
+									<IconDownload aria-hidden height={18} stroke="currentColor" />
+									Download ZIP
+									<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+								</a>
+							) : (
+								<p>The family ZIP is currently unavailable.</p>
+							)}
+							<Link
+								className={classes.licenseLink}
+								to={`/fonts/${metadata.id}/about#license`}
+							>
+								Read the {registry.license.id} license
+							</Link>
+						</div>
+					</div>
+					{!registry.symbols && (
+						<div className={classes.customDownload}>
 							<div className={classes.downloadDetails}>
-								<h3>Complete family</h3>
+								<h3>Custom webfont</h3>
 								<p>
-									The <code>desktop/</code> folder contains the original fonts
-									and license. The <code>web/</code> folder contains optimized
-									web fonts and CSS.
+									Choose which characters to keep and get a WOFF2 file with CSS.
 								</p>
 							</div>
-							<div className={classes.downloadAction}>
-								{downloadQuery ? (
-									<a
-										className={classes.primaryButton}
-										href={`/fonts/${metadata.id}/download?${downloadQuery}`}
-										target="_blank"
-										rel="noreferrer"
-									>
-										<IconDownload
-											aria-hidden
-											height={18}
-											stroke="currentColor"
-										/>
-										Download ZIP
-										<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
-									</a>
-								) : (
-									<p>The family ZIP is currently unavailable.</p>
-								)}
-								<Link
-									className={classes.licenseLink}
-									to={`/fonts/${metadata.id}/about#license`}
-								>
-									Read the {registry.license.id} license
-								</Link>
-							</div>
+							<SubsetAction registry={registry} />
 						</div>
-						{!registry.symbols && (
-							<div className={classes.customDownload}>
-								<div className={classes.downloadDetails}>
-									<h3>Custom webfont</h3>
-									<p>
-										Choose which characters to keep and get a WOFF2 file with
-										CSS.
-									</p>
-								</div>
-								<SubsetAction registry={registry} />
-							</div>
-						)}
-					</Tabs.Panel>
+					)}
+				</Tabs.Panel>
 
-					<Tabs.Panel className={classes.taskPanel} value="web">
-						{setup}
-					</Tabs.Panel>
-				</Tabs>
-			) : (
-				<div className={classes.taskPanel}>{setup}</div>
-			)}
+				<Tabs.Panel className={classes.taskPanel} value="web">
+					{setup}
+				</Tabs.Panel>
+			</Tabs>
 		</section>
 	);
 };

@@ -64,15 +64,6 @@ it('uses the available weight when a custom style excludes the selected weight',
 }`);
 });
 
-it('uses the imported family without guessing a legacy weight or style', () => {
-	expect(buildFamilyUsageCSS(metadata, false)).toBe(`body {
-  font-family: 'Example', sans-serif;
-}`);
-	expect(buildFamilyUsageCSS(metadata, true)).toBe(`body {
-  font-family: 'Example Variable', sans-serif;
-}`);
-});
-
 it('generates a valid body rule for a variable family', () => {
 	expect(buildFamilyUsageCSS(metadata, true, 400, 'normal')).toBe(`body {
   font-family: 'Example Variable', sans-serif;
