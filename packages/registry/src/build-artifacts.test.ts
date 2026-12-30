@@ -16,9 +16,11 @@ import {
 } from '@fontsource-utils/distribution';
 import {
 	fontBytes,
+	fontTable,
 	loadAxisFixture,
 	loadFontFixture,
 	loadStaticFontFixture,
+	loadVariableFontFixture,
 	subsetAdvance,
 	svgDocumentRecords,
 } from '@fontsource-utils/font-fixtures';
@@ -135,12 +137,30 @@ it.each([
 	},
 );
 
-it('ships the combining accent with its precomposed letter in both package kinds', async () => {
+it('keeps isolates and narrow spaces in Latin and pairs accents per source', async () => {
 	const out = await temporaryDirectory('fontsource-accents');
-	const { source, snapshot } = recursiveFixture();
+	// Extend three format 4 cmap segments in Recursive. Only coverage matters,
+	// not the outlines these codepoints borrow from the fixture.
+	const source = loadVariableFontFixture();
+	const cmap = fontTable(source, 'cmap');
+	const format4 = cmap.subarray(cmap.readUInt32BE(8));
+	const ends = 14;
+	const starts = ends + format4.readUInt16BE(6) + 2;
+	format4.writeUInt16BE(0x0107, starts + 5 * 2); // ć … dotless i
+	format4.writeUInt16BE(0x202f, ends + 23 * 2); // U+2026–202F
+	format4.writeUInt16BE(0x2066, starts + 27 * 2); // U+2066–2074
+
+	const { snapshot } = recursiveFixture(source);
 	const [family] = snapshot.families;
 	family.provider = 'google';
-	// Use é from the Latin-only fixture to model č in Latin Extended.
+	// Both weights have dotless i and the acute mark, but only 400 has ć.
+	const bold = recursiveFixture();
+	family.sources.push(...bold.snapshot.families[0].sources);
+	family.distribution.static.push({
+		weight: 700,
+		style: 'normal',
+		source: bold.sha256,
+	});
 	family.distribution.characters.subsets.push({
 		id: 'latin-ext',
 		definition: 'latin-ext',
@@ -151,19 +171,39 @@ it('ships the combining accent with its precomposed letter in both package kinds
 			...snapshot,
 			subsets: {
 				latin: { id: 'latin', unicodeRange: 'U+0020-007E' },
-				'latin-ext': { id: 'latin-ext', unicodeRange: 'U+00E9' },
+				'latin-ext': { id: 'latin-ext', unicodeRange: 'U+0107, U+0131' },
 			},
 		},
 	});
-	for (const { artifact, kind } of await buildArtifacts(['recursive'], {
-		inputs,
+	await writeFile(join(inputs, 'recursive/sources', bold.sha256), bold.source);
+	const [{ artifact }] = await buildArtifacts(['recursive'], { inputs, out });
+	const weights = join(
 		out,
-	})) {
-		const path = join(out, 'prepared/recursive', kind, artifact, 'index.css');
-		await expect(await readFile(path, 'utf8')).toMatchFileSnapshot(
-			`./__snapshots__/accent-${kind}.css`,
-		);
-	}
+		'prepared/recursive/static',
+		artifact,
+		'latin-ext.css',
+	);
+	await expect(await readFile(weights, 'utf8')).toMatchFileSnapshot(
+		'./__snapshots__/accent-weights.css',
+	);
+
+	await withFontContext(async (context) => {
+		for (const kind of ['static', 'variable']) {
+			const root = join(out, 'prepared/recursive', kind, artifact);
+			const css = await readFile(join(root, 'index.css'), 'utf8');
+			await expect(css).toMatchFileSnapshot(
+				`./__snapshots__/accent-${kind}.css`,
+			);
+
+			// A CSS-only fix for #2066 still lets the word disappear with a fallback.
+			const variant = kind === 'static' ? '400' : 'wght';
+			const file = `files/recursive-latin-${variant}-normal.woff2`;
+			const font = await inspectFont(context, await readFile(join(root, file)));
+			expect(summarizeFont(font).unicodeRange).toBe(
+				'U+0020-007E, U+202F, U+2066-2069',
+			);
+		}
+	});
 });
 
 it('replans default precedence from reused faces exactly as in a fresh build', async () => {
@@ -405,8 +445,9 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 	const auto = {
 		...snapshot,
 		subsets: {
-			...snapshot.subsets,
-			adlam: { id: 'adlam', unicodeRange: 'U+0042-0043' },
+			// Model an overlapping space and distinct letters with Abel's A–C.
+			latin: { id: 'latin', unicodeRange: 'U+0020, U+0041-0042' },
+			adlam: { id: 'adlam', unicodeRange: 'U+0020, U+0043' },
 		},
 		families: [
 			{
@@ -423,6 +464,10 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 	);
 	await writeJson(snapshotPath, auto);
 	const [split] = await buildArtifacts(['abel'], { inputs, out });
+	const index = join(out, 'prepared/abel/static', split.artifact, 'index.css');
+	await expect(await readFile(index, 'utf8')).toMatchFileSnapshot(
+		'./__snapshots__/automatic-static.css',
+	);
 	expect({
 		defaultSubset: describePackage(split.metadata, split.manifest)
 			.defaultSubset,

@@ -1,0 +1,17 @@
+@font-face {
+  font-family: 'Recursive';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/recursive-latin-ext-400-normal.woff2) format(woff2);
+  unicode-range: U+107, U+131, U+301;
+}
+
+@font-face {
+  font-family: 'Recursive';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./files/recursive-latin-ext-700-normal.woff2) format(woff2);
+  unicode-range: U+131;
+}
