@@ -64,6 +64,19 @@ export async function inspectSources(
 	return sources;
 }
 
+// An explicit language list takes precedence. Otherwise keep the author's
+// primary language even when its full exemplar set wasn't detected.
+export function submissionLanguages(
+	{ languages, primaryLanguage }: SourceFamily,
+	infer: () => string[],
+) {
+	const selected = new Set(languages ?? infer());
+	if (languages === undefined && primaryLanguage) {
+		selected.add(primaryLanguage);
+	}
+	return [...selected].sort(compareStrings);
+}
+
 export function submissionVariants(
 	{ id, sampleText }: SourceFamily,
 	sources: Family['sources'],

@@ -98,6 +98,7 @@ export { compileFamily } from './compile.ts';
 export { planOutput } from './output.ts';
 export {
 	automaticScripts,
+	indivisibleSubset,
 	languageScript,
 	requiredDefinitions,
 } from './selection.ts';

@@ -1,6 +1,11 @@
 import { join } from 'node:path';
 
 import {
+	automaticScripts,
+	indivisibleSubset,
+	languageScript,
+} from '@fontsource-utils/distribution';
+import {
 	type FamilyOverrides,
 	familyDistributionSchema,
 	familyOverridesSchema,
@@ -17,7 +22,12 @@ import { readGoogleIcons } from '@fontsource-utils/providers/google-icons';
 import { planOwnership } from '@fontsource-utils/providers/lifecycle';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
-import { listFamilyKeys, readOwnership, registryData } from './data.ts';
+import {
+	listFamilyKeys,
+	listSubsetIds,
+	readOwnership,
+	registryData,
+} from './data.ts';
 import { applyOwnership } from './families/reconcile.ts';
 import { syncFamilies } from './families/sync.ts';
 import { validateRegistry } from './families/validator.ts';
@@ -140,6 +150,7 @@ export const generateRegistry = async (
 	);
 	await writeJson(join(root, 'taxonomy.json'), taxonomy);
 
+	const previousSubsets = new Set(await listSubsetIds(root));
 	const subsets = await generateNam(
 		nam,
 		root,
@@ -222,10 +233,42 @@ export const generateRegistry = async (
 	await writeJson(join(root, 'family-overrides.json'), familyOverrides);
 	await applyFamilyOverrides(root, families, familyOverrides);
 	await applyReplacements(root, families, replacements);
-	await validateRegistry(root);
+	const registry = await validateRegistry(root);
+	// A new definition doesn't automatically justify a new public import.
+	const added = subsets.filter((id) => !previousSubsets.has(id));
+	const unmapped = new Set<string>();
+	for (const { id, provider, family, characters } of registry.families) {
+		if (
+			characters !== 'all' ||
+			indivisibleSubset({
+				id,
+				provider,
+				classifications: family.classifications,
+			})
+		) {
+			continue;
+		}
+		for (const language of family.languages) {
+			const script = languageScript(language);
+			if (script && !Object.hasOwn(automaticScripts, script)) {
+				unmapped.add(script);
+			}
+		}
+	}
+	const review = [
+		added.length && `New subset definitions: ${added.join(', ')}`,
+		unmapped.size &&
+			`Scripts without automatic selection: ${[...unmapped].sort().join(', ')}`,
+	]
+		.filter(Boolean)
+		.join('\n\n');
+	if (review) {
+		await inputs.report?.(`${review}\n\n`);
+	}
 	logger.info('Validated registry', {
 		operation: 'registry.validate',
 		families: families.length,
 		subsets: subsets.length,
+		coverageReview: inputs.report ? undefined : review || undefined,
 	});
 };

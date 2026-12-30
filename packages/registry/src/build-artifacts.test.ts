@@ -22,6 +22,7 @@ import {
 	subsetAdvance,
 	svgDocumentRecords,
 } from '@fontsource-utils/font-fixtures';
+import { describePackage } from '@fontsource-utils/formats/package-metadata';
 import {
 	RegistryFamilyDetailSchema,
 	RegistrySubsetSchema,
@@ -68,10 +69,10 @@ it('selects named definitions for new text families without v5 imports', () => {
 		id: 'new-text',
 		provider: 'fontsource',
 		classifications: ['serif' as const],
-		languages: ['si_Sinh', 'ml_Mlym', 'en_Latn'],
+		languages: ['si_Sinh', 'ml_Mlym', 'yo_Latn_BJ', 'ff_Adlm'],
 	};
 	expect(requiredDefinitions(family)).toEqual(
-		new Set(['sinhala', 'malayalam', 'latin']),
+		new Set(['sinhala', 'malayalam', 'latin', 'adlam']),
 	);
 	expect([
 		...requiredDefinitions({
@@ -372,10 +373,14 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 
 	const auto = {
 		...snapshot,
+		subsets: {
+			...snapshot.subsets,
+			adlam: { id: 'adlam', unicodeRange: 'U+0042-0043' },
+		},
 		families: [
 			{
 				...family,
-				languages: ['en_Latn'],
+				languages: ['ff_Adlm'],
 				provider: 'fontsource',
 				distribution: { ...family.distribution, characters: { type: 'all' } },
 			},
@@ -388,6 +393,8 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 	await writeJson(snapshotPath, auto);
 	const [split] = await buildArtifacts(['abel'], { inputs, out });
 	expect({
+		defaultSubset: describePackage(split.metadata, split.manifest)
+			.defaultSubset,
 		subsets: split.manifest.faces.map((face) => face.subset),
 		entrypoints: split.manifest.entrypoints,
 	}).toMatchSnapshot('automatic subsets');

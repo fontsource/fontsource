@@ -32,6 +32,17 @@ function orderFaces({ compilation, output }: FamilyPlan, faces: FontFace[]) {
 export function planOutput(plan: FamilyPlan, compiled: FontFace[]) {
 	const faces = orderFaces(plan, compiled);
 	const entries = planBuildEntrypoints(faces, plan.compilation);
+	// Automatic packages use the first face as their metadata default. Prefer
+	// Latin in the stylesheet without changing that inventory or direct imports.
+	if (!plan.output.defaultSubset) {
+		const priority = (index: number) => {
+			const { subset } = faces[index];
+			return subset === 'extra' ? 2 : Number(subset === 'latin');
+		};
+		for (const indices of Object.values(entries)) {
+			indices.sort((a, b) => priority(a) - priority(b));
+		}
+	}
 	const entrypoints = plan.output.legacyImports
 		? withLegacyImports(plan.compilation.id, plan.output.kind, entries)
 		: entries;

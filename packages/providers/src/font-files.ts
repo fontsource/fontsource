@@ -16,6 +16,7 @@ import {
 	inspectSources,
 	parseSubmission,
 	submissionIcons,
+	submissionLanguages,
 } from './submissions.ts';
 
 const FONT_FILES_REPOSITORY = 'fontsource/font-files';
@@ -94,19 +95,13 @@ const readFontFilesFamily = async (
 		`${directory}/description.en-US.md`,
 		`${directory}/article.en-US.md`,
 	]);
-	const languages = new Set(
-		sourceMetadata.languages ?? matchLanguages(sources),
+	const languages = submissionLanguages(sourceMetadata, () =>
+		matchLanguages(sources),
 	);
-	if (
-		sourceMetadata.languages === undefined &&
-		sourceMetadata.primaryLanguage
-	) {
-		languages.add(sourceMetadata.primaryLanguage);
-	}
 	const { id, primaryLanguage, ...sourceFields } = sourceMetadataWithoutFiles;
 	const family = familySchema.parse({
 		...sourceFields,
-		primaryLanguage: languages.has(primaryLanguage ?? '')
+		primaryLanguage: languages.includes(primaryLanguage ?? '')
 			? primaryLanguage
 			: undefined,
 		status: 'active',
@@ -118,7 +113,7 @@ const readFontFilesFamily = async (
 		},
 		sourceModified: lastChanged.date,
 		tags: Array.from(new Set(sourceMetadata.tags)).toSorted(compareStrings),
-		languages: [...languages].toSorted(compareStrings),
+		languages,
 		sources,
 	});
 	function document(name: string) {
