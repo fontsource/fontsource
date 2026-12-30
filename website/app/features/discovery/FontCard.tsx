@@ -1,4 +1,5 @@
-import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
+import type { ListLanguagesResponse } from '@fontsource-utils/api';
+import { getFamily } from '@fontsource-utils/api';
 import { Button, Group, Text } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
 import { type Ref, useState } from 'react';
@@ -17,7 +18,7 @@ import { type FontSummary, getFontDisplayName } from '@/utils/font-summary';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import { rememberSearch } from '@/utils/preview-handoff';
 import { resetPreviewStylesheet } from '@/utils/preview-stylesheet';
-import type { RegistryFamily } from '@/utils/registry';
+import { withSourceUrls } from '@/utils/source-urls';
 import classes from './FontCard.module.css';
 
 interface FontCardProps {
@@ -26,7 +27,7 @@ interface FontCardProps {
 	layout?: 'grid' | 'list';
 	hasSelectedText?: boolean;
 	previewLanguageId?: string;
-	languages?: ListRegistryLanguagesResponse;
+	languages?: ListLanguagesResponse;
 	previewHeight?: number;
 	size: number;
 	eagerStylesheet?: boolean;
@@ -39,14 +40,9 @@ const loadRegistryCardFont = async (
 	family: string,
 	signal: AbortSignal,
 ) => {
-	const response = await fetch(
-		`${registryOrigin}/v1/registry/families/${encodeURIComponent(id)}`,
-		{ signal },
+	const registry = withSourceUrls(
+		await getFamily({ id }, { baseUrl: registryOrigin, signal }),
 	);
-	if (!response.ok) {
-		throw new Error('Registry font preview unavailable');
-	}
-	const registry = (await response.json()) as RegistryFamily;
 	const source = getDefaultRegistryPreviewSource(registry);
 	if (!source) {
 		throw new Error('Registry font preview source missing');
@@ -150,7 +146,7 @@ export function FontCardView({
 	previewStatus: ReturnType<typeof useFontPreview>;
 	onRetry?: () => void;
 	fontFamily: string;
-	sampleLanguage?: ListRegistryLanguagesResponse[number];
+	sampleLanguage?: ListLanguagesResponse[number];
 	ref?: Ref<HTMLDivElement>;
 	stylesheetHref?: string;
 }) {

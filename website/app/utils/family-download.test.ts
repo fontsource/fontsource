@@ -20,7 +20,6 @@ it('keeps desktop originals and self-hostable web packages in one ZIP', async ()
 		filename: 'Regular.ttf',
 		downloadUrl: 'data:application/octet-stream;base64,AAEC/w==',
 		previewUrl: 'data:application/octet-stream;base64,AAAA',
-		capabilitiesUrl: '/unused',
 		fontVersion: null,
 		glyphCount: 1,
 		codepointCount: 1,

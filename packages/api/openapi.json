@@ -29,8 +29,20 @@
       "description": "Font catalog, variable metadata, axis registry, statistics, and version information."
     },
     {
+      "name": "Families",
+      "description": "Upstream font families, including those not yet published."
+    },
+    {
+      "name": "Sources",
+      "description": "Original fonts, previews and inspection data."
+    },
+    {
+      "name": "Reference",
+      "description": "Labels, languages, Unicode subsets and axis definitions."
+    },
+    {
       "name": "Registry",
-      "description": "Source metadata, discovery taxonomy, languages, Unicode subsets, variable axes, and archived source fonts."
+      "description": "Snapshot selection and prepared artifacts for reproducible builds."
     },
     {
       "name": "CDN",
@@ -2765,44 +2777,251 @@
         }
       }
     },
-    "/v1/registry/revision": {
+    "/v1/families": {
       "get": {
         "tags": [
-          "Registry"
+          "Families"
         ],
-        "operationId": "getRegistryRevision",
-        "summary": "Get the Registry Revision",
-        "description": "Returns the current registry revision. Pass it as the `revision` query parameter on subsequent requests to read related data from the same snapshot.",
+        "operationId": "listFamilies",
+        "summary": "List Font Families",
+        "description": "Lists upstream families, including those without a published package. For published fonts, use /v1/fonts.",
         "responses": {
           "200": {
-            "description": "Current revision for pinned registry requests",
+            "description": "Current metadata",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              }
+            },
             "content": {
               "application/json": {
-                "example": {
-                  "revision": "c42536aaf1067705b1b37fa2c9af2c5992ae1e1c"
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "revision": {
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{40}$"
+                "example": [
+                  {
+                    "id": "abel",
+                    "family": "Abel",
+                    "provider": "google",
+                    "status": "active",
+                    "classifications": [
+                      "sans-serif"
+                    ],
+                    "tags": [
+                      "expressive/calm"
+                    ],
+                    "sourceModified": "2026-09-04",
+                    "axes": [],
+                    "license": {
+                      "id": "OFL-1.1",
+                      "url": "https://openfontlicense.org/open-font-license-official-text/"
                     }
-                  },
-                  "required": [
-                    "revision"
-                  ]
+                  }
+                ],
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                      },
+                      "family": {
+                        "type": "string"
+                      },
+                      "displayName": {
+                        "type": "string"
+                      },
+                      "provider": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "active",
+                          "deprecated"
+                        ]
+                      },
+                      "replacedBy": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                      },
+                      "deprecation": {
+                        "type": "object",
+                        "properties": {
+                          "retired": {
+                            "type": "boolean"
+                          },
+                          "replacements": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "family": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "family"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "retired",
+                          "replacements"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "classifications": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "serif",
+                            "sans-serif",
+                            "slab-serif",
+                            "display",
+                            "handwriting",
+                            "monospace",
+                            "symbols"
+                          ]
+                        },
+                        "minItems": 1
+                      },
+                      "tags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        }
+                      },
+                      "sourceModified": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "axes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 4,
+                          "maxLength": 4
+                        }
+                      },
+                      "primaryLanguage": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$"
+                      },
+                      "primaryScript": {
+                        "type": "string",
+                        "pattern": "^[A-Z][a-z]{3}$"
+                      },
+                      "primaryDirection": {
+                        "type": "string",
+                        "enum": [
+                          "ltr",
+                          "rtl"
+                        ]
+                      },
+                      "previewSubset": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "description": "Reviewed package subset for previews and default acquisition"
+                      },
+                      "sampleText": {
+                        "type": "object",
+                        "properties": {
+                          "short": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Compact preview text"
+                          },
+                          "long": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Extended preview text"
+                          }
+                        },
+                        "required": [
+                          "short"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "previewContext": {
+                        "type": "object",
+                        "properties": {
+                          "fallbackFamilies": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "minItems": 1
+                          }
+                        },
+                        "required": [
+                          "fallbackFamilies"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Fallback families needed to demonstrate the font in its intended context"
+                      },
+                      "designer": {
+                        "type": "string"
+                      },
+                      "license": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "family",
+                      "provider",
+                      "status",
+                      "classifications",
+                      "tags",
+                      "sourceModified",
+                      "axes"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               }
             }
           },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
           "502": {
-            "description": "Registry pointer is unavailable or invalid",
+            "description": "Metadata unavailable",
             "content": {
               "application/json": {
                 "example": {
                   "status": 502,
-                  "error": "Bad Gateway. Registry snapshot is unavailable."
+                  "error": "Bad Gateway. Metadata unavailable."
                 },
                 "schema": {
                   "type": "object",
@@ -2827,30 +3046,33 @@
         }
       }
     },
-    "/v1/registry/taxonomy": {
+    "/v1/families/{id}": {
       "get": {
         "tags": [
-          "Registry"
+          "Families"
         ],
-        "operationId": "getRegistryTaxonomy",
-        "summary": "Get Classifications and Tags",
-        "description": "Returns the classifications and tags used by the font families in the selected registry revision.",
+        "operationId": "getFamily",
+        "summary": "Get a Font Family",
+        "description": "Returns licensing, provenance, distribution and original files. Use each source’s sha256 at `/v1/sources/{sha256}`. If symbols is present, request `/v1/families/{id}/symbols`.",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "pattern": "^[0-9a-f]{40}$",
-              "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot."
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "abel"
+              ]
             },
-            "required": false,
-            "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.",
-            "name": "revision",
-            "in": "query"
+            "required": true,
+            "description": "Registry family or subset identifier",
+            "name": "id",
+            "in": "path"
           }
         ],
         "responses": {
           "200": {
-            "description": "Registry data from the selected snapshot",
+            "description": "Current metadata",
             "headers": {
               "ETag": {
                 "schema": {
@@ -2859,15 +3081,1817 @@
                 },
                 "required": true,
                 "description": "Pass this value in If-None-Match to check for updates."
-              },
-              "X-Registry-Revision": {
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "abel",
+                  "family": "Abel",
+                  "provider": "google",
+                  "status": "active",
+                  "classifications": [
+                    "sans-serif"
+                  ],
+                  "tags": [
+                    "expressive/calm"
+                  ],
+                  "sourceModified": "2026-09-04",
+                  "axes": [],
+                  "primaryLanguage": "en_Latn",
+                  "primaryScript": "Latn",
+                  "previewSubset": "latin",
+                  "license": {
+                    "id": "OFL-1.1",
+                    "url": "https://openfontlicense.org/open-font-license-official-text/",
+                    "text": "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n…"
+                  },
+                  "languages": [
+                    "en_Latn"
+                  ],
+                  "provenance": {
+                    "type": "github",
+                    "repository": "https://github.com/google/fonts",
+                    "revision": "9437b806936896fa1a8c812e561067a5f30f5933"
+                  },
+                  "sources": [
+                    {
+                      "sha256": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                      "filename": "Abel-Regular.ttf",
+                      "path": "ofl/abel/Abel-Regular.ttf",
+                      "format": "ttf",
+                      "size": 35220,
+                      "previewUrl": "/v1/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4/preview/1.woff2",
+                      "fontVersion": "Version 1.003",
+                      "glyphCount": 259,
+                      "codepointCount": 248,
+                      "style": "normal",
+                      "type": "static",
+                      "weight": 400
+                    }
+                  ],
+                  "previewSource": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                  "distribution": {
+                    "static": [
+                      {
+                        "weight": 400,
+                        "style": "normal",
+                        "source": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
+                      }
+                    ],
+                    "characters": {
+                      "type": "subsets",
+                      "defaultSubset": "latin",
+                      "subsets": [
+                        {
+                          "id": "latin",
+                          "definition": "latin"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "family": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "provider": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "deprecated"
+                      ]
+                    },
+                    "replacedBy": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "deprecation": {
+                      "type": "object",
+                      "properties": {
+                        "retired": {
+                          "type": "boolean"
+                        },
+                        "replacements": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "family": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "family"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "retired",
+                        "replacements"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "classifications": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "serif",
+                          "sans-serif",
+                          "slab-serif",
+                          "display",
+                          "handwriting",
+                          "monospace",
+                          "symbols"
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "sourceModified": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "axes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 4,
+                        "maxLength": 4
+                      }
+                    },
+                    "primaryLanguage": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$"
+                    },
+                    "primaryScript": {
+                      "type": "string",
+                      "pattern": "^[A-Z][a-z]{3}$"
+                    },
+                    "primaryDirection": {
+                      "type": "string",
+                      "enum": [
+                        "ltr",
+                        "rtl"
+                      ]
+                    },
+                    "previewSubset": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "Reviewed package subset for previews and default acquisition"
+                    },
+                    "sampleText": {
+                      "type": "object",
+                      "properties": {
+                        "short": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Compact preview text"
+                        },
+                        "long": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Extended preview text"
+                        }
+                      },
+                      "required": [
+                        "short"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "previewContext": {
+                      "type": "object",
+                      "properties": {
+                        "fallbackFamilies": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "required": [
+                        "fallbackFamilies"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Fallback families needed to demonstrate the font in its intended context"
+                    },
+                    "designer": {
+                      "type": "string"
+                    },
+                    "license": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "attribution": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Complete license text"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "languages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$"
+                      },
+                      "description": "Semantic language IDs, distinct from package subsets"
+                    },
+                    "dateAdded": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "repository": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "revision": {
+                          "type": "string"
+                        },
+                        "homepage": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "HTTPS URL of the font family’s website or specimen"
+                        },
+                        "donation": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Recipient of voluntary contributions"
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri",
+                              "description": "Official page for supporting this project"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "repository"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Author-maintained upstream font project"
+                    },
+                    "provenance": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "github"
+                              ]
+                            },
+                            "repository": {
+                              "type": "string",
+                              "format": "uri",
+                              "description": "Repository containing the archived sources"
+                            },
+                            "revision": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Pinned repository revision"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "repository",
+                            "revision"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "registry"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "description": "Source snapshot ingested by Fontsource"
+                    },
+                    "content": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "description": {
+                            "type": "string",
+                            "description": "Markdown family description"
+                          },
+                          "article": {
+                            "type": "string",
+                            "description": "Markdown family article"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "symbols": {
+                      "type": "object",
+                      "properties": {
+                        "inputModes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "codepoint",
+                              "name-ligature"
+                            ]
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "required": [
+                        "inputModes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "filename": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "path": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Provider-relative path within the provenance snapshot"
+                              },
+                              "format": {
+                                "type": "string",
+                                "enum": [
+                                  "ttf",
+                                  "otf"
+                                ]
+                              },
+                              "size": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "previewUrl": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Relative full-coverage WOFF2 preview URL"
+                              },
+                              "fontVersion": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "glyphCount": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "Total source glyphs"
+                              },
+                              "codepointCount": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "Mapped Unicode codepoints in the source"
+                              },
+                              "style": {
+                                "type": "string",
+                                "enum": [
+                                  "normal",
+                                  "italic",
+                                  "oblique"
+                                ],
+                                "description": "Inspected font style"
+                              },
+                              "declaredVariant": {
+                                "type": "object",
+                                "properties": {
+                                  "weight": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1000
+                                  },
+                                  "style": {
+                                    "type": "string",
+                                    "enum": [
+                                      "normal",
+                                      "italic"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "weight",
+                                  "style"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Provider-declared weight and style"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "static"
+                                ]
+                              },
+                              "weight": {
+                                "type": "number",
+                                "description": "Inspected font weight"
+                              }
+                            },
+                            "required": [
+                              "sha256",
+                              "filename",
+                              "path",
+                              "format",
+                              "size",
+                              "fontVersion",
+                              "glyphCount",
+                              "codepointCount",
+                              "style",
+                              "type",
+                              "weight"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "filename": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "path": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Provider-relative path within the provenance snapshot"
+                              },
+                              "format": {
+                                "type": "string",
+                                "enum": [
+                                  "ttf",
+                                  "otf"
+                                ]
+                              },
+                              "size": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "previewUrl": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Relative full-coverage WOFF2 preview URL"
+                              },
+                              "fontVersion": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "glyphCount": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "Total source glyphs"
+                              },
+                              "codepointCount": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "Mapped Unicode codepoints in the source"
+                              },
+                              "style": {
+                                "type": "string",
+                                "enum": [
+                                  "normal",
+                                  "italic",
+                                  "oblique"
+                                ],
+                                "description": "Inspected font style"
+                              },
+                              "declaredVariant": {
+                                "type": "object",
+                                "properties": {
+                                  "weight": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1000
+                                  },
+                                  "style": {
+                                    "type": "string",
+                                    "enum": [
+                                      "normal",
+                                      "italic"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "weight",
+                                  "style"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Provider-declared weight and style"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "variable"
+                                ]
+                              },
+                              "weight": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "min": {
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "type": "number"
+                                      },
+                                      "default": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "min",
+                                      "max",
+                                      "default"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ],
+                                "description": "Inspected font weight or range"
+                              },
+                              "axes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "tag": {
+                                      "type": "string",
+                                      "minLength": 4,
+                                      "maxLength": 4
+                                    },
+                                    "min": {
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "type": "number"
+                                    },
+                                    "default": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "tag",
+                                    "min",
+                                    "max",
+                                    "default"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "minItems": 1
+                              }
+                            },
+                            "required": [
+                              "sha256",
+                              "filename",
+                              "path",
+                              "format",
+                              "size",
+                              "fontVersion",
+                              "glyphCount",
+                              "codepointCount",
+                              "style",
+                              "type",
+                              "weight",
+                              "axes"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    "previewSource": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$",
+                      "description": "Distributed source selected for default previews and source-scoped capability inspection"
+                    },
+                    "distribution": {
+                      "type": "object",
+                      "properties": {
+                        "static": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "weight": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000
+                              },
+                              "style": {
+                                "type": "string",
+                                "enum": [
+                                  "normal",
+                                  "italic"
+                                ]
+                              },
+                              "source": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              }
+                            },
+                            "required": [
+                              "weight",
+                              "style",
+                              "source"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1
+                        },
+                        "variable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "axisKey": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "standard"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "minLength": 4,
+                                    "maxLength": 4
+                                  }
+                                ]
+                              },
+                              "style": {
+                                "type": "string",
+                                "enum": [
+                                  "normal",
+                                  "italic"
+                                ]
+                              },
+                              "source": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              }
+                            },
+                            "required": [
+                              "axisKey",
+                              "style",
+                              "source"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1
+                        },
+                        "characters": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "all"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "subsets"
+                                  ]
+                                },
+                                "includeExtra": {
+                                  "type": "boolean",
+                                  "enum": [
+                                    true
+                                  ]
+                                },
+                                "defaultSubset": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "subsets": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "definition": {
+                                        "type": "string",
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "definition"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "minItems": 1
+                                },
+                                "slicing": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "slicingSubset": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "defaultSubset",
+                                "subsets"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "omitExtra": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "static",
+                              "variable"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 2
+                        },
+                        "axisDefaults": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "number"
+                          },
+                          "description": "Positions for omitted axes, keyed by case-sensitive OpenType tag"
+                        }
+                      },
+                      "required": [
+                        "characters"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "family",
+                    "provider",
+                    "status",
+                    "classifications",
+                    "tags",
+                    "sourceModified",
+                    "axes",
+                    "license",
+                    "languages",
+                    "provenance",
+                    "sources",
+                    "previewSource",
+                    "distribution"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "404": {
+            "description": "Family not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Family not found."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Metadata unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Metadata unavailable."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/families/{id}/symbols": {
+      "get": {
+        "tags": [
+          "Families"
+        ],
+        "operationId": "getFamilySymbols",
+        "summary": "Get Family Symbols",
+        "description": "Returns the symbols in a font family. If the family has no symbol catalog, the request returns `404`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "material-icons"
+              ]
+            },
+            "required": true,
+            "description": "Registry family or subset identifier",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current metadata",
+            "headers": {
+              "ETag": {
                 "schema": {
                   "type": "string",
-                  "pattern": "^[0-9a-f]{40}$",
-                  "description": "Resolved registry snapshot revision"
+                  "description": "Pass this value in If-None-Match to check for updates."
                 },
                 "required": true,
-                "description": "Resolved registry snapshot revision"
+                "description": "Pass this value in If-None-Match to check for updates."
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "name": "home",
+                    "codepoint": 59530,
+                    "categories": [
+                      "action"
+                    ]
+                  }
+                ],
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^\\S+$"
+                      },
+                      "codepoint": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1114111
+                      },
+                      "categories": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "codepoint"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "404": {
+            "description": "Family symbol catalog not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Family does not have a symbol catalog."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Metadata unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Metadata unavailable."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sources/{sha256}": {
+      "get": {
+        "tags": [
+          "Sources"
+        ],
+        "operationId": "getSource",
+        "summary": "Get a Source Font",
+        "description": "Returns the original TTF or OTF file identified by its SHA-256 digest. For web use, look up the files in the published package manifest.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Archived source font SHA-256 digest",
+              "examples": [
+                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
+              ]
+            },
+            "required": true,
+            "description": "Archived source font SHA-256 digest",
+            "name": "sha256",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original TTF or OTF source font",
+            "content": {
+              "font/ttf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "font/otf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "400": {
+            "description": "Invalid source digest",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. params.sha256: Invalid string: must match pattern /^[0-9a-f]{64}$/."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Source does not exist."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The archived source metadata is invalid",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Source metadata is invalid."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sources/{sha256}/download": {
+      "get": {
+        "tags": [
+          "Sources"
+        ],
+        "operationId": "downloadSource",
+        "summary": "Download a Source Font",
+        "description": "Returns the original TTF or OTF as an attachment named after its SHA-256 digest. For the original filename and license, read the family record.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Archived source font SHA-256 digest",
+              "examples": [
+                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
+              ]
+            },
+            "required": true,
+            "description": "Archived source font SHA-256 digest",
+            "name": "sha256",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original TTF or OTF source font",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string",
+                  "description": "Attachment named after the digest with the original format extension."
+                },
+                "required": true,
+                "description": "Attachment named after the digest with the original format extension."
+              }
+            },
+            "content": {
+              "font/ttf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "font/otf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "400": {
+            "description": "Invalid source digest",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. params.sha256: Invalid string: must match pattern /^[0-9a-f]{64}$/."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Source does not exist."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The archived source metadata is invalid",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Source metadata is invalid."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sources/{sha256}/preview/{file}": {
+      "get": {
+        "tags": [
+          "Sources"
+        ],
+        "operationId": "getSourcePreview",
+        "summary": "Get a Source Font Preview",
+        "description": "Returns a WOFF2 preview of the full source font. Follow the source’s `previewUrl` when present. Otherwise use the original source.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Archived source font SHA-256 digest",
+              "examples": [
+                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
+              ]
+            },
+            "required": true,
+            "description": "Archived source font SHA-256 digest",
+            "name": "sha256",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*\\.woff2$",
+              "description": "Versioned WOFF2 filename",
+              "examples": [
+                "1.woff2"
+              ]
+            },
+            "required": true,
+            "description": "Versioned WOFF2 filename",
+            "name": "file",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WOFF2 source font preserving all glyphs, features, and axes",
+            "content": {
+              "font/woff2": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "404": {
+            "description": "Source preview not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Source preview does not exist."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The archived source preview metadata is invalid",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Source preview metadata is invalid."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sources/{sha256}/capabilities": {
+      "get": {
+        "tags": [
+          "Sources"
+        ],
+        "operationId": "getSourceCapabilities",
+        "summary": "Get Source Font Capabilities",
+        "description": "Returns the Unicode coverage, OpenType features and outline format of a single source file.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Archived source font SHA-256 digest",
+              "examples": [
+                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
+              ]
+            },
+            "required": true,
+            "description": "Archived source font SHA-256 digest",
+            "name": "sha256",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current metadata",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": {
+                  "glyphCount": 259,
+                  "codepointCount": 248,
+                  "unicodeRange": "U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0127-0129, U+0131-0135, U+0137-0138, U+013F-0144, U+0152-0154, U+0156-0159, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D8-02DD, U+0307, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+F6BE, U+F6C3",
+                  "features": {
+                    "gpos": [],
+                    "gsub": []
+                  },
+                  "outline": "glyf",
+                  "colorTables": []
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "glyphCount": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "codepointCount": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "unicodeRange": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                    },
+                    "features": {
+                      "type": "object",
+                      "properties": {
+                        "gsub": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 4,
+                            "maxLength": 4
+                          }
+                        },
+                        "gpos": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 4,
+                            "maxLength": 4
+                          }
+                        }
+                      },
+                      "required": [
+                        "gsub",
+                        "gpos"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "outline": {
+                      "type": "string",
+                      "enum": [
+                        "glyf",
+                        "cff",
+                        "cff2",
+                        "bitmap"
+                      ]
+                    },
+                    "colorTables": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 4,
+                        "maxLength": 4
+                      }
+                    }
+                  },
+                  "required": [
+                    "glyphCount",
+                    "codepointCount",
+                    "unicodeRange",
+                    "features",
+                    "outline",
+                    "colorTables"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "404": {
+            "description": "Source capabilities not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Source capabilities do not exist."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Metadata unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Metadata unavailable."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/subsets/{id}": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "operationId": "getSubset",
+        "summary": "Get a Unicode Subset",
+        "description": "Returns the Unicode range and slices for a subset.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "latin"
+              ]
+            },
+            "required": true,
+            "description": "Registry family or subset identifier",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current metadata",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "latin",
+                  "unicodeRange": "U+0000-00FF"
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "unicodeRange": {
+                      "type": "string",
+                      "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                    },
+                    "slices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "unicodeRange": {
+                            "type": "string",
+                            "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "unicodeRange"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "unicodeRange"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "404": {
+            "description": "Subset not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found. Subset not found."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Metadata unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Metadata unavailable."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/taxonomy": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "operationId": "getTaxonomy",
+        "summary": "Get Classifications and Tags",
+        "description": "Returns the classifications and tags used by the font families.",
+        "responses": {
+          "200": {
+            "description": "Current metadata",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
               }
             },
             "content": {
@@ -3052,13 +5076,13 @@
           "304": {
             "description": "Not modified (conditional request)"
           },
-          "400": {
-            "description": "Invalid registry revision",
+          "502": {
+            "description": "Metadata unavailable",
             "content": {
               "application/json": {
                 "example": {
-                  "status": 400,
-                  "error": "Bad Request. Invalid registry revision."
+                  "status": 502,
+                  "error": "Bad Gateway. Metadata unavailable."
                 },
                 "schema": {
                   "type": "object",
@@ -3079,14 +5103,127 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/languages": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "operationId": "listLanguages",
+        "summary": "List Languages",
+        "description": "Returns the languages supported by families. A language can span multiple Unicode subsets.",
+        "responses": {
+          "200": {
+            "description": "Current metadata",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "id": "en_Latn",
+                    "language": "en",
+                    "script": "Latn",
+                    "direction": "ltr",
+                    "name": "English",
+                    "autonym": "English",
+                    "sampleText": {
+                      "short": "All people are born free",
+                      "long": "All people are born free and equal"
+                    }
+                  }
+                ],
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$"
+                      },
+                      "language": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "BCP 47 language subtag"
+                      },
+                      "script": {
+                        "type": "string",
+                        "pattern": "^[A-Z][a-z]{3}$",
+                        "description": "ISO 15924 script code"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "ltr",
+                          "rtl"
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "preferredName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "autonym": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sampleText": {
+                        "type": "object",
+                        "properties": {
+                          "short": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Compact preview text"
+                          },
+                          "long": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Extended preview text"
+                          }
+                        },
+                        "required": [
+                          "short"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "language",
+                      "script",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
           },
-          "404": {
-            "description": "Registry snapshot not found",
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "502": {
+            "description": "Metadata unavailable",
             "content": {
               "application/json": {
                 "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry snapshot does not exist."
+                  "status": 502,
+                  "error": "Bad Gateway. Metadata unavailable."
                 },
                 "schema": {
                   "type": "object",
@@ -3103,18 +5240,230 @@
                   "required": [
                     "status",
                     "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/subsets": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "operationId": "listSubsets",
+        "summary": "List Unicode Subsets",
+        "description": "Returns the Unicode subsets defined. For the subsets included in a font package, see its manifest.",
+        "responses": {
+          "200": {
+            "description": "Current metadata",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": [
+                  "cyrillic",
+                  "greek",
+                  "latin",
+                  "latin-ext"
+                ],
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "502": {
+            "description": "Metadata unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Metadata unavailable."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/axes": {
+      "get": {
+        "tags": [
+          "Reference"
+        ],
+        "operationId": "listAxes",
+        "summary": "List Variable Axes",
+        "description": "Returns the axis definitions. To find the ranges supported by a particular family, request its variable font axes.",
+        "responses": {
+          "200": {
+            "description": "Current metadata",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "Pass this value in If-None-Match to check for updates."
+                },
+                "required": true,
+                "description": "Pass this value in If-None-Match to check for updates."
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": {
+                  "wght": {
+                    "name": "Weight",
+                    "description": "Weight axis",
+                    "min": 1,
+                    "max": 1000,
+                    "default": 400,
+                    "precision": 0
+                  }
+                },
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "min": {
+                        "type": "number"
+                      },
+                      "max": {
+                        "type": "number"
+                      },
+                      "default": {
+                        "type": "number"
+                      },
+                      "precision": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "description",
+                      "min",
+                      "max",
+                      "default",
+                      "precision"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "502": {
+            "description": "Metadata unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Metadata unavailable."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/registry/revision": {
+      "get": {
+        "tags": [
+          "Registry"
+        ],
+        "operationId": "getRegistryRevision",
+        "summary": "Get the Registry Revision",
+        "description": "Returns the current registry revision. Pass it as the `revision` query parameter on subsequent requests to read related data from the same snapshot.",
+        "responses": {
+          "200": {
+            "description": "Current revision for pinned registry requests",
+            "content": {
+              "application/json": {
+                "example": {
+                  "revision": "c42536aaf1067705b1b37fa2c9af2c5992ae1e1c"
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{40}$"
+                    }
+                  },
+                  "required": [
+                    "revision"
                   ]
                 }
               }
             }
           },
           "502": {
-            "description": "The selected registry snapshot is unavailable or incomplete",
+            "description": "Registry pointer is unavailable or invalid",
             "content": {
               "application/json": {
                 "example": {
                   "status": 502,
-                  "error": "Bad Gateway. Registry snapshot is incomplete."
+                  "error": "Bad Gateway. Registry snapshot is unavailable."
                 },
                 "schema": {
                   "type": "object",
@@ -6219,1123 +8568,6 @@
         }
       }
     },
-    "/v1/registry/families/{id}/sources": {
-      "get": {
-        "tags": [
-          "Registry"
-        ],
-        "operationId": "listRegistryFamilySources",
-        "summary": "List Family Sources",
-        "description": "Returns the original font files and license for a family. Each source describes one static face or variable font, not a published package. Follow `downloadUrl` for the original bytes and `capabilitiesUrl` for Unicode coverage and OpenType features. Pass the same `revision` to read capabilities from this snapshot.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier",
-              "examples": [
-                "abel"
-              ]
-            },
-            "required": true,
-            "description": "Registry family or subset identifier",
-            "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{40}$",
-              "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot."
-            },
-            "required": false,
-            "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.",
-            "name": "revision",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Registry data from the selected snapshot",
-            "headers": {
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Pass this value in If-None-Match to check for updates."
-                },
-                "required": true,
-                "description": "Pass this value in If-None-Match to check for updates."
-              },
-              "X-Registry-Revision": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{40}$",
-                  "description": "Resolved registry snapshot revision"
-                },
-                "required": true,
-                "description": "Resolved registry snapshot revision"
-              }
-            },
-            "content": {
-              "application/json": {
-                "example": {
-                  "id": "abel",
-                  "family": "Abel",
-                  "license": {
-                    "id": "OFL-1.1",
-                    "url": "https://openfontlicense.org/open-font-license-official-text/",
-                    "text": "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n…"
-                  },
-                  "previewSource": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
-                  "sources": [
-                    {
-                      "sha256": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
-                      "filename": "Abel-Regular.ttf",
-                      "path": "ofl/abel/Abel-Regular.ttf",
-                      "format": "ttf",
-                      "size": 35220,
-                      "downloadUrl": "/v1/registry/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
-                      "previewUrl": "/v1/registry/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4/preview/1.woff2",
-                      "capabilitiesUrl": "/v1/registry/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4/capabilities",
-                      "fontVersion": "Version 1.003",
-                      "glyphCount": 259,
-                      "codepointCount": 248,
-                      "style": "normal",
-                      "type": "static",
-                      "weight": 400
-                    }
-                  ]
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-                    },
-                    "family": {
-                      "type": "string"
-                    },
-                    "license": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "url": {
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        "attribution": {
-                          "type": "string"
-                        },
-                        "text": {
-                          "type": "string",
-                          "minLength": 1,
-                          "description": "Complete license text"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "url",
-                        "text"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "previewSource": {
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{64}$",
-                      "description": "Distributed source selected for default previews and source-scoped capability inspection"
-                    },
-                    "sources": {
-                      "type": "array",
-                      "items": {
-                        "oneOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "sha256": {
-                                "type": "string",
-                                "pattern": "^[0-9a-f]{64}$"
-                              },
-                              "filename": {
-                                "type": "string",
-                                "minLength": 1
-                              },
-                              "path": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Provider-relative path within the provenance snapshot"
-                              },
-                              "format": {
-                                "type": "string",
-                                "enum": [
-                                  "ttf",
-                                  "otf"
-                                ]
-                              },
-                              "size": {
-                                "type": "integer",
-                                "minimum": 0
-                              },
-                              "downloadUrl": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Relative source download URL"
-                              },
-                              "previewUrl": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Relative full-coverage WOFF2 preview URL"
-                              },
-                              "capabilitiesUrl": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Relative source capabilities URL"
-                              },
-                              "fontVersion": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "glyphCount": {
-                                "type": "integer",
-                                "exclusiveMinimum": 0,
-                                "description": "Total source glyphs"
-                              },
-                              "codepointCount": {
-                                "type": "integer",
-                                "exclusiveMinimum": 0,
-                                "description": "Mapped Unicode codepoints in the source"
-                              },
-                              "style": {
-                                "type": "string",
-                                "enum": [
-                                  "normal",
-                                  "italic",
-                                  "oblique"
-                                ],
-                                "description": "Inspected font style"
-                              },
-                              "declaredVariant": {
-                                "type": "object",
-                                "properties": {
-                                  "weight": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 1000
-                                  },
-                                  "style": {
-                                    "type": "string",
-                                    "enum": [
-                                      "normal",
-                                      "italic"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "weight",
-                                  "style"
-                                ],
-                                "additionalProperties": false,
-                                "description": "Provider-declared weight and style"
-                              },
-                              "type": {
-                                "type": "string",
-                                "enum": [
-                                  "static"
-                                ]
-                              },
-                              "weight": {
-                                "type": "number",
-                                "description": "Inspected font weight"
-                              }
-                            },
-                            "required": [
-                              "sha256",
-                              "filename",
-                              "path",
-                              "format",
-                              "size",
-                              "downloadUrl",
-                              "capabilitiesUrl",
-                              "fontVersion",
-                              "glyphCount",
-                              "codepointCount",
-                              "style",
-                              "type",
-                              "weight"
-                            ],
-                            "additionalProperties": false
-                          },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "sha256": {
-                                "type": "string",
-                                "pattern": "^[0-9a-f]{64}$"
-                              },
-                              "filename": {
-                                "type": "string",
-                                "minLength": 1
-                              },
-                              "path": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Provider-relative path within the provenance snapshot"
-                              },
-                              "format": {
-                                "type": "string",
-                                "enum": [
-                                  "ttf",
-                                  "otf"
-                                ]
-                              },
-                              "size": {
-                                "type": "integer",
-                                "minimum": 0
-                              },
-                              "downloadUrl": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Relative source download URL"
-                              },
-                              "previewUrl": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Relative full-coverage WOFF2 preview URL"
-                              },
-                              "capabilitiesUrl": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Relative source capabilities URL"
-                              },
-                              "fontVersion": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "glyphCount": {
-                                "type": "integer",
-                                "exclusiveMinimum": 0,
-                                "description": "Total source glyphs"
-                              },
-                              "codepointCount": {
-                                "type": "integer",
-                                "exclusiveMinimum": 0,
-                                "description": "Mapped Unicode codepoints in the source"
-                              },
-                              "style": {
-                                "type": "string",
-                                "enum": [
-                                  "normal",
-                                  "italic",
-                                  "oblique"
-                                ],
-                                "description": "Inspected font style"
-                              },
-                              "declaredVariant": {
-                                "type": "object",
-                                "properties": {
-                                  "weight": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 1000
-                                  },
-                                  "style": {
-                                    "type": "string",
-                                    "enum": [
-                                      "normal",
-                                      "italic"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "weight",
-                                  "style"
-                                ],
-                                "additionalProperties": false,
-                                "description": "Provider-declared weight and style"
-                              },
-                              "type": {
-                                "type": "string",
-                                "enum": [
-                                  "variable"
-                                ]
-                              },
-                              "weight": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "object",
-                                    "properties": {
-                                      "min": {
-                                        "type": "number"
-                                      },
-                                      "max": {
-                                        "type": "number"
-                                      },
-                                      "default": {
-                                        "type": "number"
-                                      }
-                                    },
-                                    "required": [
-                                      "min",
-                                      "max",
-                                      "default"
-                                    ],
-                                    "additionalProperties": false
-                                  }
-                                ],
-                                "description": "Inspected font weight or range"
-                              },
-                              "axes": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "tag": {
-                                      "type": "string",
-                                      "minLength": 4,
-                                      "maxLength": 4
-                                    },
-                                    "min": {
-                                      "type": "number"
-                                    },
-                                    "max": {
-                                      "type": "number"
-                                    },
-                                    "default": {
-                                      "type": "number"
-                                    }
-                                  },
-                                  "required": [
-                                    "tag",
-                                    "min",
-                                    "max",
-                                    "default"
-                                  ],
-                                  "additionalProperties": false
-                                },
-                                "minItems": 1
-                              }
-                            },
-                            "required": [
-                              "sha256",
-                              "filename",
-                              "path",
-                              "format",
-                              "size",
-                              "downloadUrl",
-                              "capabilitiesUrl",
-                              "fontVersion",
-                              "glyphCount",
-                              "codepointCount",
-                              "style",
-                              "type",
-                              "weight",
-                              "axes"
-                            ],
-                            "additionalProperties": false
-                          }
-                        ]
-                      },
-                      "minItems": 1
-                    },
-                    "symbols": {
-                      "type": "object",
-                      "properties": {
-                        "catalogUrl": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "inputModes": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "enum": [
-                              "codepoint",
-                              "name-ligature"
-                            ]
-                          },
-                          "minItems": 1
-                        }
-                      },
-                      "required": [
-                        "catalogUrl",
-                        "inputModes"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "family",
-                    "license",
-                    "previewSource",
-                    "sources"
-                  ]
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified (conditional request)"
-          },
-          "400": {
-            "description": "Invalid registry revision",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 400,
-                  "error": "Bad Request. Invalid registry revision."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Registry family not found or snapshot not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry family does not exist."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The selected registry snapshot is unavailable or incomplete",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 502,
-                  "error": "Bad Gateway. Registry snapshot is incomplete."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/registry/families/{id}/symbols": {
-      "get": {
-        "tags": [
-          "Registry"
-        ],
-        "operationId": "getRegistryFamilySymbols",
-        "summary": "Get Family Symbols",
-        "description": "Returns the symbols in a font family. If the family has no symbol catalog, the request returns `404`.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "description": "Registry family or subset identifier",
-              "examples": [
-                "material-icons"
-              ]
-            },
-            "required": true,
-            "description": "Registry family or subset identifier",
-            "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{40}$",
-              "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot."
-            },
-            "required": false,
-            "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.",
-            "name": "revision",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Registry data from the selected snapshot",
-            "headers": {
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Pass this value in If-None-Match to check for updates."
-                },
-                "required": true,
-                "description": "Pass this value in If-None-Match to check for updates."
-              },
-              "X-Registry-Revision": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{40}$",
-                  "description": "Resolved registry snapshot revision"
-                },
-                "required": true,
-                "description": "Resolved registry snapshot revision"
-              }
-            },
-            "content": {
-              "application/json": {
-                "example": [
-                  {
-                    "name": "home",
-                    "codepoint": 59530,
-                    "categories": [
-                      "action"
-                    ]
-                  }
-                ],
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "pattern": "^\\S+$"
-                      },
-                      "codepoint": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 1114111
-                      },
-                      "categories": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-                        },
-                        "minItems": 1
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "codepoint"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "minItems": 1
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified (conditional request)"
-          },
-          "400": {
-            "description": "Invalid registry revision",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 400,
-                  "error": "Bad Request. Invalid registry revision."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Registry family symbol catalog not found or snapshot not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry family does not have a symbol catalog."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The selected registry snapshot is unavailable or incomplete",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 502,
-                  "error": "Bad Gateway. Registry snapshot is incomplete."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/registry/languages": {
-      "get": {
-        "tags": [
-          "Registry"
-        ],
-        "operationId": "listRegistryLanguages",
-        "summary": "List Languages",
-        "description": "Returns the languages supported by families in the registry. A language can span multiple Unicode subsets.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{40}$",
-              "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot."
-            },
-            "required": false,
-            "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.",
-            "name": "revision",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Registry data from the selected snapshot",
-            "headers": {
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Pass this value in If-None-Match to check for updates."
-                },
-                "required": true,
-                "description": "Pass this value in If-None-Match to check for updates."
-              },
-              "X-Registry-Revision": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{40}$",
-                  "description": "Resolved registry snapshot revision"
-                },
-                "required": true,
-                "description": "Resolved registry snapshot revision"
-              }
-            },
-            "content": {
-              "application/json": {
-                "example": [
-                  {
-                    "id": "en_Latn",
-                    "language": "en",
-                    "script": "Latn",
-                    "direction": "ltr",
-                    "name": "English",
-                    "autonym": "English",
-                    "sampleText": {
-                      "short": "All people are born free",
-                      "long": "All people are born free and equal"
-                    }
-                  }
-                ],
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$"
-                      },
-                      "language": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "BCP 47 language subtag"
-                      },
-                      "script": {
-                        "type": "string",
-                        "pattern": "^[A-Z][a-z]{3}$",
-                        "description": "ISO 15924 script code"
-                      },
-                      "direction": {
-                        "type": "string",
-                        "enum": [
-                          "ltr",
-                          "rtl"
-                        ]
-                      },
-                      "name": {
-                        "type": "string",
-                        "minLength": 1
-                      },
-                      "preferredName": {
-                        "type": "string",
-                        "minLength": 1
-                      },
-                      "autonym": {
-                        "type": "string",
-                        "minLength": 1
-                      },
-                      "sampleText": {
-                        "type": "object",
-                        "properties": {
-                          "short": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Compact preview text"
-                          },
-                          "long": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Extended preview text"
-                          }
-                        },
-                        "required": [
-                          "short"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "language",
-                      "script",
-                      "name"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified (conditional request)"
-          },
-          "400": {
-            "description": "Invalid registry revision",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 400,
-                  "error": "Bad Request. Invalid registry revision."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Registry snapshot not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry snapshot does not exist."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The selected registry snapshot is unavailable or incomplete",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 502,
-                  "error": "Bad Gateway. Registry snapshot is incomplete."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/registry/subsets": {
-      "get": {
-        "tags": [
-          "Registry"
-        ],
-        "operationId": "listRegistrySubsets",
-        "summary": "List Unicode Subsets",
-        "description": "Returns the Unicode subsets defined in the registry. For the subsets included in a font package, see its manifest.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{40}$",
-              "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot."
-            },
-            "required": false,
-            "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.",
-            "name": "revision",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Registry data from the selected snapshot",
-            "headers": {
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Pass this value in If-None-Match to check for updates."
-                },
-                "required": true,
-                "description": "Pass this value in If-None-Match to check for updates."
-              },
-              "X-Registry-Revision": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{40}$",
-                  "description": "Resolved registry snapshot revision"
-                },
-                "required": true,
-                "description": "Resolved registry snapshot revision"
-              }
-            },
-            "content": {
-              "application/json": {
-                "example": [
-                  "cyrillic",
-                  "greek",
-                  "latin",
-                  "latin-ext"
-                ],
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-                  }
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified (conditional request)"
-          },
-          "400": {
-            "description": "Invalid registry revision",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 400,
-                  "error": "Bad Request. Invalid registry revision."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Registry snapshot not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry snapshot does not exist."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The selected registry snapshot is unavailable or incomplete",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 502,
-                  "error": "Bad Gateway. Registry snapshot is incomplete."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/registry/subsets/{id}": {
       "get": {
         "tags": [
@@ -7478,799 +8710,6 @@
                 "example": {
                   "status": 404,
                   "error": "Not Found. Registry subset does not exist."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The selected registry snapshot is unavailable or incomplete",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 502,
-                  "error": "Bad Gateway. Registry snapshot is incomplete."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/registry/axes": {
-      "get": {
-        "tags": [
-          "Registry"
-        ],
-        "operationId": "listRegistryAxes",
-        "summary": "List Variable Axes",
-        "description": "Returns the axis definitions for a registry revision. To find the ranges supported by a particular family, request its variable font axes.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{40}$",
-              "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot."
-            },
-            "required": false,
-            "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.",
-            "name": "revision",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Registry data from the selected snapshot",
-            "headers": {
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Pass this value in If-None-Match to check for updates."
-                },
-                "required": true,
-                "description": "Pass this value in If-None-Match to check for updates."
-              },
-              "X-Registry-Revision": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{40}$",
-                  "description": "Resolved registry snapshot revision"
-                },
-                "required": true,
-                "description": "Resolved registry snapshot revision"
-              }
-            },
-            "content": {
-              "application/json": {
-                "example": {
-                  "wght": {
-                    "name": "Weight",
-                    "description": "Weight axis",
-                    "min": 1,
-                    "max": 1000,
-                    "default": 400,
-                    "precision": 0
-                  }
-                },
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "min": {
-                        "type": "number"
-                      },
-                      "max": {
-                        "type": "number"
-                      },
-                      "default": {
-                        "type": "number"
-                      },
-                      "precision": {
-                        "type": "number"
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "description",
-                      "min",
-                      "max",
-                      "default",
-                      "precision"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified (conditional request)"
-          },
-          "400": {
-            "description": "Invalid registry revision",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 400,
-                  "error": "Bad Request. Invalid registry revision."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Registry snapshot not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry snapshot does not exist."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The selected registry snapshot is unavailable or incomplete",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 502,
-                  "error": "Bad Gateway. Registry snapshot is incomplete."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/registry/sources/{sha256}": {
-      "get": {
-        "tags": [
-          "Registry"
-        ],
-        "operationId": "getRegistrySource",
-        "summary": "Get a Source Font",
-        "description": "Returns the original TTF or OTF file identified by its SHA-256 digest. For web use, look up the files in the published package manifest.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$",
-              "description": "Archived source font SHA-256 digest",
-              "examples": [
-                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
-              ]
-            },
-            "required": true,
-            "description": "Archived source font SHA-256 digest",
-            "name": "sha256",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Original TTF or OTF source font",
-            "content": {
-              "font/ttf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
-              "font/otf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified (conditional request)"
-          },
-          "400": {
-            "description": "Invalid source digest",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 400,
-                  "error": "Bad Request. params.sha256: Invalid string: must match pattern /^[0-9a-f]{64}$/."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Registry source not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry source does not exist."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The archived source metadata is invalid",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 502,
-                  "error": "Bad Gateway. Registry source metadata is invalid."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/registry/sources/{sha256}/download": {
-      "get": {
-        "tags": [
-          "Registry"
-        ],
-        "operationId": "downloadRegistrySource",
-        "summary": "Download a Source Font",
-        "description": "Returns the original TTF or OTF as an attachment named after its SHA-256 digest. For the original filename and license, list the family’s sources.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$",
-              "description": "Archived source font SHA-256 digest",
-              "examples": [
-                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
-              ]
-            },
-            "required": true,
-            "description": "Archived source font SHA-256 digest",
-            "name": "sha256",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Original TTF or OTF source font",
-            "content": {
-              "font/ttf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
-              "font/otf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified (conditional request)"
-          },
-          "400": {
-            "description": "Invalid source digest",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 400,
-                  "error": "Bad Request. params.sha256: Invalid string: must match pattern /^[0-9a-f]{64}$/."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Registry source not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry source does not exist."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The archived source metadata is invalid",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 502,
-                  "error": "Bad Gateway. Registry source metadata is invalid."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/registry/sources/{sha256}/preview/{file}": {
-      "get": {
-        "tags": [
-          "Registry"
-        ],
-        "operationId": "getRegistrySourcePreview",
-        "x-fontsource-visibility": "unlisted",
-        "summary": "Get a Source Font Preview",
-        "description": "Returns a WOFF2 preview of the full source font. Use the versioned filename in the source’s `previewUrl`.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$",
-              "description": "Archived source font SHA-256 digest",
-              "examples": [
-                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
-              ]
-            },
-            "required": true,
-            "description": "Archived source font SHA-256 digest",
-            "name": "sha256",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]*\\.woff2$",
-              "description": "Versioned WOFF2 filename",
-              "examples": [
-                "1.woff2"
-              ]
-            },
-            "required": true,
-            "description": "Versioned WOFF2 filename",
-            "name": "file",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "WOFF2 source font preserving all glyphs, features, and axes",
-            "content": {
-              "font/woff2": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified (conditional request)"
-          },
-          "404": {
-            "description": "Registry source preview not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry source preview does not exist."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The archived source preview metadata is invalid",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 502,
-                  "error": "Bad Gateway. Registry source preview metadata is invalid."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/registry/sources/{sha256}/capabilities": {
-      "get": {
-        "tags": [
-          "Registry"
-        ],
-        "operationId": "getRegistrySourceCapabilities",
-        "summary": "Get Source Font Capabilities",
-        "description": "Returns the Unicode coverage, OpenType features and outline format of a single source file.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$",
-              "description": "Archived source font SHA-256 digest",
-              "examples": [
-                "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
-              ]
-            },
-            "required": true,
-            "description": "Archived source font SHA-256 digest",
-            "name": "sha256",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{40}$",
-              "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot."
-            },
-            "required": false,
-            "description": "Completed registry snapshot revision. Omit to use the current snapshot. Pass the X-Registry-Revision response header on subsequent requests to read the same snapshot.",
-            "name": "revision",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Registry data from the selected snapshot",
-            "headers": {
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Pass this value in If-None-Match to check for updates."
-                },
-                "required": true,
-                "description": "Pass this value in If-None-Match to check for updates."
-              },
-              "X-Registry-Revision": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{40}$",
-                  "description": "Resolved registry snapshot revision"
-                },
-                "required": true,
-                "description": "Resolved registry snapshot revision"
-              }
-            },
-            "content": {
-              "application/json": {
-                "example": {
-                  "glyphCount": 259,
-                  "codepointCount": 248,
-                  "unicodeRange": "U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0127-0129, U+0131-0135, U+0137-0138, U+013F-0144, U+0152-0154, U+0156-0159, U+0160-0161, U+0178, U+017D-017E, U+0192, U+02C6-02C7, U+02D8-02DD, U+0307, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+F6BE, U+F6C3",
-                  "features": {
-                    "gpos": [],
-                    "gsub": []
-                  },
-                  "outline": "glyf",
-                  "colorTables": []
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "glyphCount": {
-                      "type": "integer",
-                      "exclusiveMinimum": 0
-                    },
-                    "codepointCount": {
-                      "type": "integer",
-                      "exclusiveMinimum": 0
-                    },
-                    "unicodeRange": {
-                      "type": "string",
-                      "minLength": 1,
-                      "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
-                    },
-                    "features": {
-                      "type": "object",
-                      "properties": {
-                        "gsub": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "minLength": 4,
-                            "maxLength": 4
-                          }
-                        },
-                        "gpos": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "minLength": 4,
-                            "maxLength": 4
-                          }
-                        }
-                      },
-                      "required": [
-                        "gsub",
-                        "gpos"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "outline": {
-                      "type": "string",
-                      "enum": [
-                        "glyf",
-                        "cff",
-                        "cff2",
-                        "bitmap"
-                      ]
-                    },
-                    "colorTables": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "minLength": 4,
-                        "maxLength": 4
-                      }
-                    }
-                  },
-                  "required": [
-                    "glyphCount",
-                    "codepointCount",
-                    "unicodeRange",
-                    "features",
-                    "outline",
-                    "colorTables"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified (conditional request)"
-          },
-          "400": {
-            "description": "Invalid registry revision",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 400,
-                  "error": "Bad Request. Invalid registry revision."
-                },
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "integer",
-                      "description": "HTTP status code"
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Human-readable error message"
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Registry source capabilities not found or snapshot not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 404,
-                  "error": "Not Found. Registry source capabilities do not exist."
                 },
                 "schema": {
                   "type": "object",

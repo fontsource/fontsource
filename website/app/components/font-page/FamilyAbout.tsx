@@ -1,9 +1,9 @@
 import type {
-	GetRegistrySourceCapabilitiesResponse,
-	GetRegistryTaxonomyResponse,
+	GetSourceCapabilitiesResponse,
+	GetTaxonomyResponse,
 	GetVariableFontResponse,
-	ListRegistryAxesResponse,
-	ListRegistryLanguagesResponse,
+	ListAxesResponse,
+	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import { Tooltip, VisuallyHidden } from '@mantine/core';
 import { Link } from 'react-router';
@@ -47,11 +47,11 @@ interface FamilyAboutProps {
 	previewStylesheet: string;
 	variable?: GetVariableFontResponse;
 	registry: RegistryFamily;
-	languages: ListRegistryLanguagesResponse;
+	languages: ListLanguagesResponse;
 	scriptLabels: Record<string, string>;
-	axisRegistry: ListRegistryAxesResponse;
-	taxonomy: GetRegistryTaxonomyResponse;
-	capabilities: GetRegistrySourceCapabilitiesResponse;
+	axisRegistry: ListAxesResponse;
+	taxonomy: GetTaxonomyResponse;
+	capabilities: GetSourceCapabilitiesResponse;
 	monthlyUsage: {
 		provider: string;
 		compact: string;
@@ -229,11 +229,11 @@ export const FamilyAbout = ({
 	const { fontStyle } = getRegistrySourcePreviewStyle(source);
 	const classifications = registry.classifications.map((id) => ({
 		id,
-		label: taxonomy.classifications[id]?.label ?? formatFontLabel(id),
+		label: taxonomy.classifications[id]?.label,
 	}));
 	const tags = registry.tags.map((id) => ({
 		id,
-		label: taxonomy.tags[id]?.label ?? formatFontLabel(id),
+		label: taxonomy.tags[id]?.label,
 	}));
 	const languageCount = registry.languages.length;
 	const languageLabel =
@@ -344,9 +344,13 @@ export const FamilyAbout = ({
 							{classifications.map((classification, index) => (
 								<span key={classification.id}>
 									{index > 0 && ', '}
-									<Link to={`/categories/${classification.id}`}>
-										{classification.label}
-									</Link>
+									{classification.label ? (
+										<Link to={`/categories/${classification.id}`}>
+											{classification.label}
+										</Link>
+									) : (
+										classification.id
+									)}
 								</span>
 							))}
 						</dd>
@@ -412,7 +416,11 @@ export const FamilyAbout = ({
 					<ul>
 						{tags.map((tag) => (
 							<li key={tag.id}>
-								<Link to={`/tags/${tag.id}`}>{tag.label}</Link>
+								{tag.label ? (
+									<Link to={`/tags/${tag.id}`}>{tag.label}</Link>
+								) : (
+									tag.id
+								)}
 							</li>
 						))}
 					</ul>

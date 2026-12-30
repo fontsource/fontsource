@@ -1,4 +1,4 @@
-import type { GetRegistryFamilySymbolsResponse } from '@fontsource-utils/api';
+import type { GetFamilySymbolsResponse } from '@fontsource-utils/api';
 import { useDeferredValue, useMemo, useState } from 'react';
 
 import { formatCodepoint, formatFontLabel } from '@/utils/font-labels';
@@ -131,7 +131,7 @@ const emptyCharacterGroups = {
 
 export function useCharacterCatalog(
 	capabilities: CharacterCoverage,
-	symbols: GetRegistryFamilySymbolsResponse | undefined,
+	symbols: GetFamilySymbolsResponse | undefined,
 	mounted: boolean,
 ) {
 	const coverage = useMemo(

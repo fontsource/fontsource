@@ -26,23 +26,28 @@ export const sections: Record<string, [id: string, label?: string][]> = {
 		['getFontStats', 'Font Download Statistics'],
 		['getStatsBadge', 'Download Badge'],
 	],
-	'Registry Families': [
-		['listRegistryFamilies', 'Font Families'],
-		['getRegistryFamily', 'Font Family'],
-		['getRegistryFamilySymbols', 'Family Symbols'],
-		['getRegistryTaxonomy', 'Classifications and Tags'],
+	Families: [
+		['listFamilies', 'Font Families'],
+		['getFamily', 'Font Family'],
+		['getFamilySymbols', 'Family Symbols'],
+	],
+	Sources: [
+		['getSource', 'Source Font'],
+		['downloadSource', 'Download Source Font'],
+		['getSourcePreview', 'Source Font Preview'],
+		['getSourceCapabilities', 'Source Font Capabilities'],
+	],
+	Reference: [
+		['getTaxonomy', 'Classifications and Tags'],
+		['listLanguages', 'Languages'],
+		['listSubsets', 'Unicode Subsets'],
+		['getSubset', 'Unicode Subset'],
+		['listAxes', 'Variable Axes'],
+	],
+	'Registry Builds': [
 		['getRegistryRevision', 'Registry Revision'],
-	],
-	'Languages and Axes': [
-		['listRegistryLanguages', 'Languages'],
-		['listRegistrySubsets', 'Unicode Subsets'],
-		['getRegistrySubset', 'Unicode Subset'],
-		['listRegistryAxes', 'Variable Axes'],
-	],
-	'Source Fonts': [
-		['listRegistryFamilySources', 'Family Sources'],
-		['getRegistrySourceCapabilities', 'Source Font Capabilities'],
-		['getRegistrySource', 'Source Font'],
-		['downloadRegistrySource', 'Download Source Font'],
+		['listRegistryFamilies', 'Snapshot Families'],
+		['getRegistryFamily', 'Snapshot Family'],
+		['getRegistrySubset', 'Snapshot Subset'],
 	],
 };

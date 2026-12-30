@@ -301,16 +301,67 @@ export const RegistryFamilyDetailSchema = PreparedFamilySchema.safeExtend({
 
 export type RegistryFamilyDetail = z.infer<typeof RegistryFamilyDetailSchema>;
 
-// Downloads accept both the source list and the full family during rollouts.
+const sourceLinks = { downloadUrl: true, capabilitiesUrl: true } as const;
+const [staticSource, variableSource] = RegistrySourceSchema.options;
+export const PublicFamilySchema = z.strictObject({
+	...RegistryFamilyDetailSchema.shape,
+	symbols: RegistryFamilyDetailSchema.shape.symbols
+		.unwrap()
+		.omit({ catalogUrl: true })
+		.optional(),
+	sources: z
+		.array(
+			z.discriminatedUnion('type', [
+				staticSource.omit(sourceLinks),
+				variableSource.omit(sourceLinks),
+			]),
+		)
+		.min(1),
+});
+
+// Preserve the version in the snapshot, even after a new preview encoder ships.
+export function publicFamily({
+	symbols,
+	sources,
+	...family
+}: RegistryFamilyDetail) {
+	return PublicFamilySchema.parse({
+		...family,
+		symbols: symbols && { inputModes: symbols.inputModes },
+		sources: sources.map(
+			({
+				downloadUrl: _download,
+				capabilitiesUrl: _capabilities,
+				previewUrl,
+				...source
+			}) => {
+				if (!previewUrl) {
+					return source;
+				}
+				const match =
+					/^\/v1\/registry\/sources\/([a-f0-9]{64})\/preview\/([1-9]\d*)\.woff2$/.exec(
+						previewUrl,
+					);
+				if (!match || match[1] !== source.sha256) {
+					throw new Error('Invalid archived preview path');
+				}
+				return {
+					...source,
+					previewUrl: `/v1/sources/${source.sha256}/preview/${match[2]}.woff2`,
+				};
+			},
+		),
+	});
+}
+
 // Check only the required fields; new metadata must not invalidate old readers.
 const { id, family, license, previewSource } = RegistryFamilyDetailSchema.shape;
-const { sha256, filename, path, size, downloadUrl } = SourceCommonShape;
+const { sha256, filename, path, size } = SourceCommonShape;
 const DownloadSourceSchema = z.object({
 	sha256,
 	filename,
 	path,
 	size,
-	downloadUrl,
 	declaredVariant: z.object(DeclaredVariantSchema.shape).optional(),
 });
 

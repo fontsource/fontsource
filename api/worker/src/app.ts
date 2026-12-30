@@ -10,6 +10,11 @@ import { CACHE_POLICIES } from './constants.ts';
 import { ReportedBuildFailure } from './container/client.ts';
 import type { AppEnv } from './env.ts';
 import {
+	getRegistryView,
+	getSource,
+	getSourcePreview,
+} from './features/registry/handler.ts';
+import {
 	GetFontRoute,
 	GetFontStatsRoute,
 	GetFontVersionsRoute,
@@ -38,21 +43,25 @@ import {
 	ListPublishedPackagesRoute,
 } from './routes/packages.ts';
 import {
-	DownloadRegistrySourceRoute,
 	GetRegistryFamilyRoute,
-	GetRegistryFamilySymbolsRoute,
 	GetRegistryRevisionRoute,
-	GetRegistrySourceCapabilitiesRoute,
-	GetRegistrySourcePreviewRoute,
-	GetRegistrySourceRoute,
 	GetRegistrySubsetRoute,
-	GetRegistryTaxonomyRoute,
-	ListRegistryAxesRoute,
 	ListRegistryFamiliesRoute,
-	ListRegistryFamilySourcesRoute,
-	ListRegistryLanguagesRoute,
-	ListRegistrySubsetsRoute,
 } from './routes/registry.ts';
+import {
+	DownloadSourceRoute,
+	GetFamilyRoute,
+	GetFamilySymbolsRoute,
+	GetSourceCapabilitiesRoute,
+	GetSourcePreviewRoute,
+	GetSourceRoute,
+	GetSubsetRoute,
+	GetTaxonomyRoute,
+	ListAxesRoute,
+	ListFamiliesRoute,
+	ListLanguagesRoute,
+	ListSubsetsRoute,
+} from './routes/resources.ts';
 import {
 	DEFAULT_NOT_FOUND_MESSAGE,
 	GatewayError,
@@ -61,7 +70,16 @@ import {
 
 const app = new Hono<AppEnv>();
 
-app.use('*', cors({ exposeHeaders: ['X-Registry-Revision'] }));
+// Preserve the existing CORS contract outside the new resource routes.
+const resourceCors = cors({ exposeHeaders: ['ETag'] });
+const existingCors = cors({ exposeHeaders: ['X-Registry-Revision'] });
+app.use('*', (c, next) =>
+	/^\/v1\/(families|sources|taxonomy|languages|axes|subsets)(\/|$)/.test(
+		c.req.path,
+	)
+		? resourceCors(c, next)
+		: existingCors(c, next),
+);
 
 app.use('*', async (c, next) => {
 	await next();
@@ -129,7 +147,46 @@ app.use('/css/*', apiEtag);
 app.use('/v1/packages', apiEtag);
 app.use('/v1/packages/*', apiEtag);
 app.use('/v1/registry/families/:id/artifacts/:kind', apiEtag);
-app.use('/v1/registry/families/:id/sources', apiEtag);
+app.use('/v1/families/:id', apiEtag);
+
+// Remove these aliases after the previous website and its cached reference pages have drained.
+for (const name of ['axes', 'languages', 'subsets', 'taxonomy']) {
+	app.get(`/v1/registry/${name}`, (c) => getRegistryView(c, `${name}.json`));
+}
+app.get('/v1/registry/sources/:sha256{[0-9a-f]{64}}/download', (c) =>
+	getSource(c, c.req.param('sha256'), true),
+);
+// The existing download client accepts a full family record.
+app.get('/v1/registry/families/:id{[a-z0-9-]+}/sources', (c) =>
+	getRegistryView(
+		c,
+		`families/${c.req.param('id')}.json`,
+		'Not Found. Registry family does not exist.',
+	),
+);
+
+// Frozen manifests and older CLIs still follow these links. Keep them off the public reference.
+app.get('/v1/registry/sources/:sha256{[0-9a-f]{64}}', (c) =>
+	getSource(c, c.req.param('sha256')),
+);
+app.get(
+	'/v1/registry/sources/:sha256{[0-9a-f]{64}}/preview/:file{[1-9][0-9]*[.]woff2}',
+	(c) => getSourcePreview(c, c.req.param('sha256'), c.req.param('file')),
+);
+app.get('/v1/registry/sources/:sha256{[0-9a-f]{64}}/capabilities', (c) =>
+	getRegistryView(
+		c,
+		`sources/${c.req.param('sha256')}/capabilities.json`,
+		'Not Found. Source capabilities do not exist.',
+	),
+);
+app.get('/v1/registry/families/:id{[a-z0-9-]+}/symbols', (c) =>
+	getRegistryView(
+		c,
+		`families/${c.req.param('id')}/symbols.json`,
+		'Not Found. Family does not have a symbol catalog.',
+	),
+);
 app.use('/og/fonts/*', apiEtag);
 
 const openapi = fromHono(app, {
@@ -171,9 +228,22 @@ const openapi = fromHono(app, {
 					'Font catalog, variable metadata, axis registry, statistics, and version information.',
 			},
 			{
+				name: 'Families',
+				description:
+					'Upstream font families, including those not yet published.',
+			},
+			{
+				name: 'Sources',
+				description: 'Original fonts, previews and inspection data.',
+			},
+			{
+				name: 'Reference',
+				description: 'Labels, languages, Unicode subsets and axis definitions.',
+			},
+			{
 				name: 'Registry',
 				description:
-					'Source metadata, discovery taxonomy, languages, Unicode subsets, variable axes, and archived source fonts.',
+					'Snapshot selection and prepared artifacts for reproducible builds.',
 			},
 			{
 				name: 'CDN',
@@ -211,8 +281,22 @@ openapi.get('/v1/stats/:id', GetFontStatsRoute);
 openapi.get('/v1/version/:id', GetFontVersionsRoute);
 openapi.get('/og/fonts/:id', GetFontOpenGraphRoute);
 
+openapi.get('/v1/families', ListFamiliesRoute);
+openapi.get('/v1/families/:id', GetFamilyRoute);
+openapi.get('/v1/families/:id/symbols', GetFamilySymbolsRoute);
+
+openapi.get('/v1/sources/:sha256', GetSourceRoute);
+openapi.get('/v1/sources/:sha256/download', DownloadSourceRoute);
+openapi.get('/v1/sources/:sha256/preview/:file', GetSourcePreviewRoute);
+openapi.get('/v1/sources/:sha256/capabilities', GetSourceCapabilitiesRoute);
+
+openapi.get('/v1/subsets/:id', GetSubsetRoute);
+openapi.get('/v1/taxonomy', GetTaxonomyRoute);
+openapi.get('/v1/languages', ListLanguagesRoute);
+openapi.get('/v1/subsets', ListSubsetsRoute);
+openapi.get('/v1/axes', ListAxesRoute);
+
 openapi.get('/v1/registry/revision', GetRegistryRevisionRoute);
-openapi.get('/v1/registry/taxonomy', GetRegistryTaxonomyRoute);
 openapi.get('/v1/registry/families', ListRegistryFamiliesRoute);
 openapi.get('/v1/registry/families/:id', GetRegistryFamilyRoute);
 openapi.get(
@@ -227,28 +311,7 @@ openapi.get(
 	'/v1/registry/families/:id/artifacts/:kind/:artifact/files/:file',
 	GetPreparedArtifactFontRoute,
 );
-openapi.get(
-	'/v1/registry/families/:id/sources',
-	ListRegistryFamilySourcesRoute,
-);
-openapi.get('/v1/registry/families/:id/symbols', GetRegistryFamilySymbolsRoute);
-openapi.get('/v1/registry/languages', ListRegistryLanguagesRoute);
-openapi.get('/v1/registry/subsets', ListRegistrySubsetsRoute);
 openapi.get('/v1/registry/subsets/:id', GetRegistrySubsetRoute);
-openapi.get('/v1/registry/axes', ListRegistryAxesRoute);
-openapi.get('/v1/registry/sources/:sha256', GetRegistrySourceRoute);
-openapi.get(
-	'/v1/registry/sources/:sha256/download',
-	DownloadRegistrySourceRoute,
-);
-openapi.get(
-	'/v1/registry/sources/:sha256/preview/:file',
-	GetRegistrySourcePreviewRoute,
-);
-openapi.get(
-	'/v1/registry/sources/:sha256/capabilities',
-	GetRegistrySourceCapabilitiesRoute,
-);
 
 openapi.get('/fonts/:tag/:file', GetBinaryAssetRoute);
 openapi.get('/css/:tag/:file', GetCssFileRoute);

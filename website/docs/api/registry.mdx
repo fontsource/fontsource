@@ -1,39 +1,40 @@
 ---
-title: Working with the Registry
-description: Read family metadata and inspect original fonts from a single registry revision.
+title: Families and Source Fonts
+description: Find original fonts, licenses, language coverage and design classifications.
 ---
 
-# Working with the Registry
+# Families and Source Fonts
 
-Use the registry to explore font families, licensing and original source files. A family can appear here before a package is published. <span id="web-previews" className="docs-bookmark" />To use a font on the web, [find its published files](/docs/api/font-id) instead.
+Use [font families](/docs/api/reference/listFamilies) to explore upstream fonts, including families that haven't been published yet. <span id="web-previews" className="docs-bookmark" />For stylesheets and web fonts from a package, [find its published files](/docs/api/font-id) instead.
 
-## Registry Revisions
+## Family details
 
-Read [the current revision](/docs/api/reference/getRegistryRevision) once and pass its `revision` value to each registry operation that accepts it. Otherwise the current snapshot can change between requests.
+A [family record](/docs/api/reference/getFamily) includes licensing, provenance and original files. Choose a weight and style from the same source. For example, Cardo has a 700 normal font but no 700 italic font.
 
 ```sh
-base=https://api.fontsource.org/v1/registry
-revision=$(curl -fsS "$base/revision" | jq -r .revision)
-curl -fsS "$base/families/cardo?revision=$revision"
-curl -fsS "$base/taxonomy?revision=$revision"
+base=https://api.fontsource.org/v1
+curl -fsS "$base/families/cardo" > cardo.json
+jq '{license, sources: [.sources[] | {filename, weight, style, sha256}]}' cardo.json
 ```
 
-Use the [family list](/docs/api/reference/listRegistryFamilies) for discovery and [taxonomy](/docs/api/reference/getRegistryTaxonomy) for classification and tag labels. [Family details](/docs/api/reference/getRegistryFamily) include licensing, provenance and source files. For symbol families, follow `symbols.catalogUrl` when present.
-
-When present, `project.homepage` links to the family's website or specimen. Use `project.repository` for the upstream source code instead.
-
-Use languages for linguistic coverage, subsets for Unicode ranges and axes for variable font definitions. These describe the registry, not the files in a specific package.
+When present, `project.homepage` links to the family's website or specimen. Use `project.repository` for the upstream code. If the family has a `symbols` field, [look up its symbols](/docs/api/reference/getFamilySymbols) by family ID.
 
 ## Source Files
 
-[List a family's sources](/docs/api/reference/listRegistryFamilySources) to get its original files and license without the full family record. If you already have the [family record](/docs/api/reference/getRegistryFamily), use its `sources` and `license` directly.
+Use the file's `sha256` to [inspect its coverage and OpenType features](/docs/api/reference/getSourceCapabilities) or [read the original TTF or OTF](/docs/api/reference/getSource). Check the license before redistributing it.
 
 ```sh
-curl -fsS "$base/families/cardo/sources?revision=$revision" |
-  jq '.sources[] | {filename, weight, style, downloadUrl}'
+sha=$(jq -er '.sources[] | select(.weight == 700 and .style == "normal") | .sha256' cardo.json)
+curl -fsS "$base/sources/$sha/capabilities"
+curl -fsS "$base/sources/$sha" -o Cardo-Bold.ttf
 ```
 
-Choose a weight and style from the same source. For example, Cardo has a 700 normal font but no 700 italic font. Resolve relative URLs against `https://api.fontsource.org`.
+Append [`/download`](/docs/api/reference/downloadSource) for a browser attachment. When a source includes `previewUrl`, resolve it against `https://api.fontsource.org` to load its [WOFF2 preview](/docs/api/reference/getSourcePreview).
 
-- Follow `capabilitiesUrl` to [inspect Unicode coverage and OpenType features](/docs/api/reference/getRegistrySourceCapabilities). Pass the same `revision` you used for the family.
-- Follow `downloadUrl` to [read the original TTF or OTF](/docs/api/reference/getRegistrySource), or use [Download a Source Font](/docs/api/reference/downloadRegistrySource) for a browser attachment. Check the family's license before redistributing it.
+## Reference data
+
+Use [taxonomy](/docs/api/reference/getTaxonomy) for classification and tag labels, [languages](/docs/api/reference/listLanguages) for linguistic coverage, [subsets](/docs/api/reference/listSubsets) for Unicode ranges and [axes](/docs/api/reference/listAxes) for variable font definitions. These describe the catalog, not the files in a specific package.
+
+## Registry Revisions
+
+Only reproducible builds need to pin metadata across requests. Read the [current revision](/docs/api/reference/getRegistryRevision) once and pass it as `?revision=…` to the snapshot [family list](/docs/api/reference/listRegistryFamilies), [family details](/docs/api/reference/getRegistryFamily) and [subset definitions](/docs/api/reference/getRegistrySubset). Check `X-Registry-Revision` on those responses. Public family and reference endpoints always select the current catalog and may update independently.

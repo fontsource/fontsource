@@ -1,19 +1,20 @@
 import {
 	type GetPackageOutputResponse,
-	type GetRegistryFamilyResponse,
+	type GetPreparedArtifactResponse,
+	getFamily,
+	getFamilySymbols,
 	getFontStats,
 	getPackageOutput,
-	getRegistryFamily,
-	getRegistryFamilySymbols,
-	getRegistrySourceCapabilities,
+	getSourceCapabilities,
 	type ListPublishedPackagesResponse,
-	listRegistryLanguages,
+	listLanguages,
 } from '@fontsource-utils/api';
 import {
 	describePackage,
 	type PackageMetadata,
 } from '@fontsource-utils/formats/package-metadata';
 import { packageAxes } from '@fontsource-utils/formats/published-packages';
+import { publicFamily } from '@fontsource-utils/formats/views';
 
 import { apiOptions } from '@/utils/api.server';
 import { fontPackageName, packageStylesheet } from '@/utils/cdn';
@@ -29,10 +30,11 @@ import { getFontDisplayName } from './font-summary';
 import { getFontSummary } from './font-summary.server';
 import { loadPreparedPreview } from './prepared-preview.server';
 import { getRegistryContent } from './registry';
+import { withSourceUrls } from './source-urls';
 
 const presentOutput = (
 	output: {
-		metadata: PackageMetadata | GetRegistryFamilyResponse;
+		metadata: PackageMetadata | GetPreparedArtifactResponse['metadata'];
 		manifest: GetPackageOutputResponse['manifest'];
 	},
 	kind: 'static' | 'variable',
@@ -99,7 +101,7 @@ const loadFontUsePage = async (
 	const options = apiOptions(signal);
 	const versions = published ?? (await loadVersions(id, signal));
 	const registryRequest = loadRequiredRegistryData(
-		getRegistryFamily({ id }, options),
+		getFamily({ id }, options).then(withSourceUrls),
 		signal,
 		'Font registry record',
 	);
@@ -167,7 +169,7 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 		prepared: true,
 		displayName: getFontDisplayName(metadata, prepared.output.metadata),
 		registry: withColorPreview(
-			prepared.output.metadata,
+			withSourceUrls(publicFamily(prepared.output.metadata)),
 			prepared.output.manifest.faces,
 			prepared.href,
 			prepared.output.outlinePreviews,
@@ -210,8 +212,10 @@ const loadFontPageWithContent = async (
 		return base;
 	}
 	try {
-		const { content, status, replacedBy, deprecation } =
-			await getRegistryFamily({ id: base.metadata.id }, apiOptions(signal));
+		const { content, status, replacedBy, deprecation } = await getFamily(
+			{ id: base.metadata.id },
+			apiOptions(signal),
+		);
 		return {
 			...base,
 			registry: { ...base.registry, content, status, replacedBy, deprecation },
@@ -241,7 +245,7 @@ const loadFontPageCapabilities = async (
 	}
 
 	const capabilities = await loadRequiredRegistryData(
-		getRegistrySourceCapabilities(
+		getSourceCapabilities(
 			{ sha256: capabilitySource.sha256 },
 			apiOptions(signal),
 		),
@@ -256,7 +260,7 @@ const loadFontPageCapabilities = async (
 
 const loadFontPageLanguages = (signal: AbortSignal) =>
 	loadRequiredRegistryData(
-		listRegistryLanguages(undefined, apiOptions(signal)),
+		listLanguages(apiOptions(signal)),
 		signal,
 		'Language data',
 	);
@@ -271,7 +275,7 @@ const loadFontPageSymbols = async (
 	}
 
 	return loadOptionalRegistryData(
-		getRegistryFamilySymbols({ id: base.metadata.id }, apiOptions(signal)),
+		getFamilySymbols({ id: base.metadata.id }, apiOptions(signal)),
 		signal,
 		'Font symbol catalog',
 	);

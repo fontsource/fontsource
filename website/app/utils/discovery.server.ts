@@ -1,8 +1,8 @@
 import {
-	getRegistryTaxonomy,
-	type ListRegistryFamiliesResponse,
+	getTaxonomy,
+	type ListFamiliesResponse,
+	listFamilies,
 	listPublishedPackages,
-	listRegistryFamilies,
 } from '@fontsource-utils/api';
 
 import { DEFAULT_SEARCH_INDEX, searchClient } from '@/utils/algolia-client';
@@ -13,8 +13,8 @@ export const loadDiscoveryData = async (signal?: AbortSignal) => {
 	// Reuse search facets for shipped subset routes; registry describes source coverage.
 	const [published, families, taxonomy, search] = await Promise.all([
 		listPublishedPackages(undefined, apiOptions(signal)),
-		listRegistryFamilies(undefined, apiOptions(signal)),
-		getRegistryTaxonomy(undefined, apiOptions(signal)),
+		listFamilies(apiOptions(signal)),
+		getTaxonomy(apiOptions(signal)),
 		searchClient.searchForHits({
 			requests: [
 				{
@@ -26,8 +26,8 @@ export const loadDiscoveryData = async (signal?: AbortSignal) => {
 			],
 		}),
 	]);
-	const catalogFamilies: ListRegistryFamiliesResponse = [];
-	const familiesByTag: Record<string, ListRegistryFamiliesResponse> = {};
+	const catalogFamilies: ListFamiliesResponse = [];
+	const familiesByTag: Record<string, ListFamiliesResponse> = {};
 	const classifications: Record<string, number> = {};
 	let variable = 0;
 	for (const family of families) {

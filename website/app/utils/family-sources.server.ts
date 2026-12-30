@@ -1,11 +1,9 @@
-import {
-	listPublishedPackages,
-	listRegistryFamilySources,
-} from '@fontsource-utils/api';
+import { getFamily, listPublishedPackages } from '@fontsource-utils/api';
 import { RegistryFamilyDownloadsSchema } from '@fontsource-utils/formats/views';
 
 import { apiOptions } from './api.server';
 import { loadRequiredRegistryData } from './registry-request.server';
+import { withSourceUrls } from './source-urls';
 
 export async function loadFamilyVersions(id: string, signal: AbortSignal) {
 	const packages = await listPublishedPackages({ id }, apiOptions(signal));
@@ -14,7 +12,7 @@ export async function loadFamilyVersions(id: string, signal: AbortSignal) {
 
 export async function loadFamilySources(id: string, signal?: AbortSignal) {
 	const family = await loadRequiredRegistryData(
-		listRegistryFamilySources({ id }, apiOptions(signal)),
+		getFamily({ id }, apiOptions(signal)),
 		signal,
 		'Font registry record',
 	);
@@ -27,5 +25,5 @@ export async function loadFamilySources(id: string, signal?: AbortSignal) {
 			statusText: 'Service Unavailable',
 		});
 	}
-	return family;
+	return withSourceUrls(family);
 }

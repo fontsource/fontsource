@@ -1,4 +1,4 @@
-import type { ListRegistryLanguagesResponse } from '@fontsource-utils/api';
+import type { ListLanguagesResponse } from '@fontsource-utils/api';
 
 import { previewText } from '../preview-text';
 import {
@@ -16,7 +16,7 @@ declare const __PREVIEW_COVERAGE__: Record<string, string | undefined>;
 // Vite substitutes a large object literal. Share it across requests.
 const coverageIndex = __PREVIEW_COVERAGE__;
 
-type Language = ListRegistryLanguagesResponse[number];
+type Language = ListLanguagesResponse[number];
 
 export function catalogLanguage(language: Language): Language {
 	const title = catalogTitle(language.id);
@@ -33,7 +33,7 @@ export const withShortSample = (language: Language): Language =>
 // About lists every family language but only renders a short specimen from
 // the primary language or its non-Latin script fallback.
 export function aboutLanguages(
-	languages: ListRegistryLanguagesResponse,
+	languages: ListLanguagesResponse,
 	family: RegistryFamily,
 ) {
 	return selectRegistryFamilyLanguages(family, languages).map((language) => {
@@ -53,7 +53,7 @@ export function aboutLanguages(
 }
 
 export function previewLanguages(
-	languages: ListRegistryLanguagesResponse,
+	languages: ListLanguagesResponse,
 	family: RegistryFamily,
 	capabilities: CharacterCoverage,
 	varyingRange = family.sources.length === 1

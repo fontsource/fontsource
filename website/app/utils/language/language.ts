@@ -1,7 +1,7 @@
 import type {
-	GetRegistryFamilyResponse,
-	GetRegistrySourceCapabilitiesResponse,
-	ListRegistryLanguagesResponse,
+	GetFamilyResponse,
+	GetSourceCapabilitiesResponse,
+	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 
 import { getFontDisplayName } from '@/utils/font-summary';
@@ -16,13 +16,13 @@ import {
 export const getPreviewText = (subset: string) =>
 	previewText.language.subsets[subset] ?? previewText.language.fallback;
 
-type PreviewLanguage = ListRegistryLanguagesResponse[number] & {
+type PreviewLanguage = ListLanguagesResponse[number] & {
 	selectionOnly?: boolean;
 };
 
 export const getRecommendedPreviewLanguage = (
 	font: Pick<
-		GetRegistryFamilyResponse,
+		GetFamilyResponse,
 		'sampleText' | 'previewSubset' | 'primaryLanguage' | 'primaryScript'
 	> & { languages?: string[] },
 	languages: PreviewLanguage[],
@@ -74,7 +74,7 @@ export const getRecommendedPreviewText = (
 		languages?: string[];
 	},
 	length: 'short' | 'long' = 'short',
-	languages: ListRegistryLanguagesResponse = [],
+	languages: ListLanguagesResponse = [],
 	accepts: (text: string) => boolean = () => true,
 ) => {
 	const pick = (sample?: PreviewLanguage['sampleText']) =>
@@ -123,8 +123,8 @@ export const getSupportedRegistryPreviewText = (
 		| 'sampleText'
 	> & { defSubset: string },
 	length: 'short' | 'long',
-	languages: ListRegistryLanguagesResponse,
-	capabilities?: GetRegistrySourceCapabilitiesResponse,
+	languages: ListLanguagesResponse,
+	capabilities?: GetSourceCapabilitiesResponse,
 ) => {
 	const coverage = capabilities && getCharacterCoverage(capabilities);
 	const sample = getRecommendedPreviewText(

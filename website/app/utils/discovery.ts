@@ -1,4 +1,4 @@
-import type { GetRegistryTaxonomyResponse } from '@fontsource-utils/api';
+import type { GetTaxonomyResponse } from '@fontsource-utils/api';
 
 import {
 	categoryDiscoveryContent,
@@ -38,7 +38,7 @@ interface DiscoveryCounts {
 
 export const getDiscoveryPages = (
 	counts: DiscoveryCounts,
-	taxonomy: GetRegistryTaxonomyResponse,
+	taxonomy: GetTaxonomyResponse,
 ): DiscoveryPage[] => {
 	const tags = Object.entries(taxonomy.tags);
 	const pages: DiscoveryPage[] = [
