@@ -352,6 +352,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Valerio Brotto",
+			"url": "https://www.paypal.me/vlrntype"
+		},
 		"repository": "https://github.com/silverblurtype/bladerounded",
 		"revision": "fff3928745a0d550392711efb92a44c26f10d4b8"
 	},

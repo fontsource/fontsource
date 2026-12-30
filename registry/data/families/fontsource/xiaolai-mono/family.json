@@ -1019,6 +1019,10 @@
 	},
 	"primaryScript": "Hans",
 	"project": {
+		"donation": {
+			"name": "LXGW",
+			"url": "https://github.com/lxgw/lxgw/blob/main/Donate.md#欢迎通过以下方式进行打赏赞助"
+		},
 		"repository": "https://github.com/lxgw/kose-font",
 		"revision": "58beef8eceeab3ed51d5da173e016842dd5681fd"
 	},

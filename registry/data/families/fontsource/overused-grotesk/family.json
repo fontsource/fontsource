@@ -470,6 +470,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Bao Nguyen",
+			"url": "https://randommaerks.github.io/"
+		},
 		"homepage": "https://randommaerks.github.io/typefaces/overused-grotesk",
 		"repository": "https://github.com/RandomMaerks/Overused-Grotesk",
 		"revision": "6af007f0d85cce4e9cce045fa26b82f0d7ea0153"

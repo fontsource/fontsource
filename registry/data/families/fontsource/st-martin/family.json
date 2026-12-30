@@ -419,6 +419,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Carl J. Kurtz",
+			"url": "https://github.com/sponsors/CarlJKurtz"
+		},
 		"homepage": "https://www.carljkurtz.com/pages/stmartin/index.html",
 		"repository": "https://github.com/CarlJKurtz/st.martin",
 		"revision": "a950f1079e181b9ab09140c9ff4f5600a2e01f50"

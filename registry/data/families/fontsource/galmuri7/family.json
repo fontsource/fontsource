@@ -745,6 +745,10 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"donation": {
+			"name": "Lee Minseo",
+			"url": "https://github.com/quiple/galmuri#sponsor"
+		},
 		"repository": "https://github.com/quiple/galmuri",
 		"revision": "bdb86ae89466a361eb8df861222736b81ff975ef"
 	},

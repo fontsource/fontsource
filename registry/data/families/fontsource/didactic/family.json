@@ -463,6 +463,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Tyler Finck",
+			"url": "https://github.com/sponsors/sursly"
+		},
 		"repository": "https://github.com/sursly/didactic",
 		"revision": "28287375b91f978b47c234831955bb498bd5bfc8"
 	},

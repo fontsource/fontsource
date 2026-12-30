@@ -1001,6 +1001,10 @@
 	"primaryLanguage": "zh_Hans",
 	"primaryScript": "Hans",
 	"project": {
+		"donation": {
+			"name": "LXGW",
+			"url": "https://github.com/lxgw/lxgw/blob/main/Donate.md#欢迎通过以下方式进行打赏赞助"
+		},
 		"repository": "https://github.com/lxgw/LxgwWenKai",
 		"revision": "e8b5b48b79f19f29aa68b0a178eab3472ea9f7e8"
 	},

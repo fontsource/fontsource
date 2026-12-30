@@ -542,6 +542,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Stefan Peev",
+			"url": "https://github.com/sponsors/StefanPeev"
+		},
 		"repository": "https://github.com/StefanPeev/Terminalia",
 		"revision": "39d2b0ebbf8658ae14c7201c7db922145edcd35a"
 	},

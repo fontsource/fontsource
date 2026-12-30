@@ -534,6 +534,10 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"donation": {
+			"name": "Haru",
+			"url": "https://github.com/haru0416-dev/pancake-mono#サポート支援"
+		},
 		"repository": "https://github.com/haru0416-dev/pancake-mono",
 		"revision": "2dcae4cb65c20e4b474d77388fbe33edcc98098f"
 	},

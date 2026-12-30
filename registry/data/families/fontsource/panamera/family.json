@@ -530,6 +530,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Noir Blanc Rouge",
+			"url": "https://github.com/sponsors/noirblancrouge"
+		},
 		"homepage": "https://noirblancrouge.com/fonts/panamera/",
 		"repository": "https://github.com/noirblancrouge/Panamera",
 		"revision": "752984bcf4be6ca592cef3eb409374f9735177dc"

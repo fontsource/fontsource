@@ -189,6 +189,10 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"url": "https://github.com/sponsors/slavonic"
+		},
 		"repository": "https://github.com/slavonic/Pomorsky",
 		"revision": "556fcb6cef03cd3fcbb2b83c98689fe46aa9ac79"
 	},

@@ -417,6 +417,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Shravan Goswami",
+			"url": "https://github.com/sponsors/shravanngoswamii"
+		},
 		"repository": "https://github.com/chaosmos-studio/darn",
 		"revision": "1b15b1fcb0a2af0285282b97b16f60c8420c085c"
 	},

@@ -1073,6 +1073,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/doulos/",
 		"repository": "https://github.com/silnrsi/font-doulos",
 		"revision": "ff34c7cc08754c07552f0ae4e5806e71330f7652"

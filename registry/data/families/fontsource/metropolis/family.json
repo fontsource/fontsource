@@ -395,6 +395,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Chris Simpson",
+			"url": "https://github.com/sponsors/chrismsimpson"
+		},
 		"repository": "https://github.com/dw5/Metropolis",
 		"revision": "79b4b2e1164f5184edd5e3ba8b4acb590a9e7821"
 	},

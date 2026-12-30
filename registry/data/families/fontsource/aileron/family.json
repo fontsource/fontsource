@@ -417,6 +417,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Sora Sagano",
+			"url": "https://www.buymeacoffee.com/sorasagano"
+		},
 		"repository": "https://dotcolon.net/fonts/aileron/",
 		"revision": "0.102"
 	},

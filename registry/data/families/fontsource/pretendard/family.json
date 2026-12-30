@@ -1023,6 +1023,10 @@
 	"primaryLanguage": "ko_Kore",
 	"primaryScript": "Kore",
 	"project": {
+		"donation": {
+			"name": "Kil Hyung-jin",
+			"url": "https://github.com/sponsors/orioncactus"
+		},
 		"homepage": "https://cactus.tistory.com/306",
 		"repository": "https://github.com/orioncactus/pretendard",
 		"revision": "5c41199ea0024a9e0b2cb31735265056e5472d76"

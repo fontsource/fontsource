@@ -419,6 +419,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Sora Sagano",
+			"url": "https://www.buymeacoffee.com/sorasagano"
+		},
 		"repository": "https://dotcolon.net/fonts/nacelle/",
 		"revision": "sha256:4e21fc1e22b15c4e1a7c520cf48ec5d47a5803beee21ac7edc0b205c340a4065"
 	},

@@ -206,6 +206,10 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"url": "https://github.com/sponsors/slavonic"
+		},
 		"repository": "https://github.com/slavonic/Indiction",
 		"revision": "ff1fbb29ee73aa8a032def83fc7b85ad78dd038d"
 	},

@@ -352,6 +352,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Valerio Brotto",
+			"url": "https://www.paypal.me/vlrntype"
+		},
 		"repository": "https://github.com/silverblurtype/skateblade",
 		"revision": "a8d41dc330c3a82a4430364ec500ce5c0dd8fdc1"
 	},

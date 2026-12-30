@@ -343,6 +343,10 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"url": "https://github.com/sponsors/slavonic"
+		},
 		"repository": "https://github.com/slavonic/Acathist",
 		"revision": "df1e6ae5de53eb21eea1ed29d6525a48494d3bfa"
 	},

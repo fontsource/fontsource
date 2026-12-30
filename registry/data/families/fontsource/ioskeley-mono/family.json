@@ -1080,6 +1080,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Ahmed Hatem",
+			"url": "https://github.com/ahatem/IoskeleyMono#support"
+		},
 		"homepage": "https://ahatem.github.io/IoskeleyMono/",
 		"repository": "https://github.com/ahatem/IoskeleyMono",
 		"revision": "d674587a32439ec04f8a70076466a24b8be6d4d7"

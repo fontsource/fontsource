@@ -530,6 +530,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Noir Blanc Rouge",
+			"url": "https://github.com/sponsors/noirblancrouge"
+		},
 		"homepage": "https://noirblancrouge.com/fonts/libertinesuper/",
 		"repository": "https://github.com/noirblancrouge/LibertineSuper",
 		"revision": "e6d97633235e5bdb361fed1e5f3ac01f4712bafd"

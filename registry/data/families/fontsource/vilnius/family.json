@@ -446,6 +446,10 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"url": "https://github.com/sponsors/slavonic"
+		},
 		"repository": "https://github.com/slavonic/Vilnius",
 		"revision": "3fd55b71c61872299aeac8d478a904018e92774b"
 	},

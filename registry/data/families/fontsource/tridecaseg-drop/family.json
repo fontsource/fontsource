@@ -180,6 +180,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "jz5",
+			"url": "https://github.com/sponsors/jz5"
+		},
 		"homepage": "https://fonts.pronama.jp/posts/tridecaseg-drop",
 		"repository": "https://github.com/jz5/fonts-tridecaseg-drop",
 		"revision": "48d11b7eeca1eff48ddd491c698b2b019332cfc6"

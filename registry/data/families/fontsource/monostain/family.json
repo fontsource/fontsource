@@ -434,6 +434,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Planet Renox",
+			"url": "https://github.com/sponsors/multipleof4"
+		},
 		"homepage": "https://monostain.pages.dev/",
 		"repository": "https://github.com/PlanetRenox/MonostainFont",
 		"revision": "e2a44068578c2549a32c1f1f7691f0fec3216175"

@@ -352,6 +352,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Valerio Brotto",
+			"url": "https://www.paypal.me/vlrntype"
+		},
 		"repository": "https://github.com/silverblurtype/elounda",
 		"revision": "4497a978ff8c9f16b3edbc0dee6edcebf46eaf27"
 	},

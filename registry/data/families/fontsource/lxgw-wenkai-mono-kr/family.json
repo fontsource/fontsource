@@ -994,6 +994,10 @@
 	},
 	"primaryScript": "Kore",
 	"project": {
+		"donation": {
+			"name": "LXGW",
+			"url": "https://github.com/lxgw/lxgw/blob/main/Donate.md#欢迎通过以下方式进行打赏赞助"
+		},
 		"repository": "https://github.com/lxgw/LxgwWenkaiKR",
 		"revision": "5679563c0c8718485e189b51d952c007a5675642"
 	},

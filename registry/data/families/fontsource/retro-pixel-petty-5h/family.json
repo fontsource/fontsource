@@ -189,6 +189,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "TakWolf",
+			"url": "https://github.com/TakWolf/TakWolf#赞助"
+		},
 		"homepage": "https://retro-pixel-font.takwolf.com/",
 		"repository": "https://github.com/TakWolf/retro-pixel-font",
 		"revision": "0f16fdbfb2613710bfc360fcad13d88b2c6f360b"

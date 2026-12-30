@@ -843,6 +843,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Helena Zhang",
+			"url": "https://buymeacoffee.com/helenazhang"
+		},
 		"homepage": "https://departuremono.com/",
 		"repository": "https://github.com/rektdeckard/departure-mono",
 		"revision": "75152a3f1e6dacdd248a6c397c97dbf27e33eea0"

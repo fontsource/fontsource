@@ -1080,6 +1080,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Michael Chris Lopez",
+			"url": "https://github.com/sponsors/mcchrish"
+		},
 		"homepage": "https://michaelchris.space/zenbones-mono",
 		"repository": "https://github.com/zenbones-theme/zenbones-mono",
 		"revision": "95415be17cb84501f40ae90704fa5c096973d4f9"

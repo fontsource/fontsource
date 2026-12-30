@@ -189,6 +189,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "jz5",
+			"url": "https://github.com/sponsors/jz5"
+		},
 		"homepage": "https://fonts.pronama.jp/posts/kurodenwa-dial",
 		"repository": "https://github.com/jz5/fonts-kurodenwadial",
 		"revision": "5285c1c7404962f515957de07e43cc77cc4ee029"

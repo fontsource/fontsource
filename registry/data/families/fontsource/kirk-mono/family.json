@@ -514,6 +514,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Kirk Lin",
+			"url": "https://github.com/kirklin/kirklin#support-my-work"
+		},
 		"repository": "https://github.com/kirklin/kirk-mono",
 		"revision": "6a2635366254daf0e8ad1f6829d6cc4b921b6bc3"
 	},

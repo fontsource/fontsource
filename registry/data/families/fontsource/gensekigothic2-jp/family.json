@@ -437,6 +437,10 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"donation": {
+			"name": "But Ko",
+			"url": "https://p.ecpay.com.tw/930AED7"
+		},
 		"repository": "https://github.com/ButTaiwan/genseki-font",
 		"revision": "efea308b7774b2e46949b072a1e48a400c40ec90"
 	},

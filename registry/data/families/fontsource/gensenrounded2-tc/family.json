@@ -437,6 +437,10 @@
 	},
 	"primaryScript": "Hant",
 	"project": {
+		"donation": {
+			"name": "But Ko",
+			"url": "https://p.ecpay.com.tw/930AED7"
+		},
 		"repository": "https://github.com/ButTaiwan/gensen-font",
 		"revision": "6107da89595059ea2d9a4ff15db240b0a086a98a"
 	},

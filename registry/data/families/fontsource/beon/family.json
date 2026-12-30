@@ -530,6 +530,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Noir Blanc Rouge",
+			"url": "https://github.com/sponsors/noirblancrouge"
+		},
 		"repository": "https://github.com/noirblancrouge/Beon",
 		"revision": "e3a4a5681872f3d4f8acf6507685e5e4c06a7930"
 	},

@@ -28,6 +28,10 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"donation": {
+			"name": "Slavonic Computing Initiative",
+			"url": "https://github.com/sponsors/slavonic"
+		},
 		"repository": "https://github.com/slavonic/Cathisma",
 		"revision": "edcbab86afbbe509865c4deffb3428f6baa73cf7"
 	},

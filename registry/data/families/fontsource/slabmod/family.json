@@ -432,6 +432,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "LXGW",
+			"url": "https://github.com/lxgw/lxgw/blob/main/Donate.md#欢迎通过以下方式进行打赏赞助"
+		},
 		"repository": "https://github.com/lxgw/SlabMod",
 		"revision": "1915e6c08e535c4ef4b1e9cda70a704c730c9a9e"
 	},

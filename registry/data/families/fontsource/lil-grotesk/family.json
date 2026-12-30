@@ -531,6 +531,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Noir Blanc Rouge",
+			"url": "https://github.com/sponsors/noirblancrouge"
+		},
 		"homepage": "https://noirblancrouge.com/fonts/lil-grotesk/",
 		"repository": "https://github.com/noirblancrouge/LilGrotesk",
 		"revision": "150b9c8405ee95185c32023c09a430972309cfde"

@@ -201,6 +201,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Tyler Finck",
+			"url": "https://github.com/sponsors/sursly"
+		},
 		"homepage": "https://theleagueofmoveabletype.com/ostrich-sans",
 		"repository": "https://github.com/theleagueof/ostrich-sans",
 		"revision": "a949d40d0576d12ba26e2a45e19c91fd0228c964"

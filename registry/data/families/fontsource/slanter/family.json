@@ -414,6 +414,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Bao Nguyen",
+			"url": "https://randommaerks.github.io/"
+		},
 		"repository": "https://github.com/RandomMaerks/Slanter",
 		"revision": "6ff65a4dbcded3acc33059ea98c059dfa3caae86"
 	},

@@ -480,6 +480,10 @@
 	},
 	"primaryScript": "Hans",
 	"project": {
+		"donation": {
+			"name": "TakWolf",
+			"url": "https://github.com/TakWolf/TakWolf#赞助"
+		},
 		"homepage": "https://ark-pixel-font.takwolf.com/",
 		"repository": "https://github.com/TakWolf/ark-pixel-font",
 		"revision": "4eeca06694fdbb27127cb36ac53efb0bbf7eed39"

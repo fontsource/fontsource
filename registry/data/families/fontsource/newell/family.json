@@ -191,6 +191,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Jordan Newell",
+			"url": "https://github.com/sponsors/JordanNewell"
+		},
 		"homepage": "https://newellink.github.io/newell-typeface/",
 		"repository": "https://github.com/newellink/newell-typeface",
 		"revision": "12e50e753c7e52c4a1c1dc8d1223742849bd200f"

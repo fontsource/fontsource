@@ -432,6 +432,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Eigil Nikolajsen",
+			"url": "https://github.com/eigilnikolajsen/commit-mono#commit-mono"
+		},
 		"homepage": "https://commitmono.com/",
 		"repository": "https://github.com/eigilnikolajsen/commit-mono",
 		"revision": "d407cd2bf8e01ca1db70544052fbbb9606406c3b"

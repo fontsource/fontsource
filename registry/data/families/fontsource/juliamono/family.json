@@ -1111,6 +1111,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "cormullion",
+			"url": "https://juliamono.netlify.app/#introduction"
+		},
 		"homepage": "https://juliamono.netlify.app/",
 		"repository": "https://github.com/cormullion/juliamono",
 		"revision": "0dfc749503778730d6af79183a17fcde668ae626"

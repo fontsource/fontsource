@@ -523,6 +523,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Subframe7536",
+			"url": "https://github.com/subframe7536/subframe7536#sponsor-赞助"
+		},
 		"homepage": "https://font.subf.dev",
 		"repository": "https://github.com/subframe7536/maple-font",
 		"revision": "4d847729cbfc5b5d8cbae5795fd2348c70112648"

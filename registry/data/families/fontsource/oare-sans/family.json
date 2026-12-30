@@ -441,6 +441,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Eana Hufwe",
+			"url": "https://github.com/sponsors/blueset"
+		},
 		"repository": "https://github.com/blueset/oare-sans",
 		"revision": "3a7909a58cf588eb97dcf174df4724b62a2599ea"
 	},

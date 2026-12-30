@@ -473,6 +473,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Tyler Finck",
+			"url": "https://github.com/sponsors/sursly"
+		},
 		"homepage": "https://www.theleagueofmoveabletype.com/league-mono",
 		"repository": "https://github.com/theleagueof/league-mono",
 		"revision": "7a3b0f7393f17f54f6c65b3ca983fe52b2af101f"

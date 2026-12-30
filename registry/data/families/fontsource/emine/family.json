@@ -572,6 +572,10 @@
 	},
 	"primaryScript": "Cyrl",
 	"project": {
+		"donation": {
+			"name": "Stefan Peev",
+			"url": "https://github.com/sponsors/StefanPeev"
+		},
 		"repository": "https://github.com/StefanPeev/Emine",
 		"revision": "ad853d47ee625c10e004821a0d81e4706cf44a56"
 	},

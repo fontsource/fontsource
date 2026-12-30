@@ -533,6 +533,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "Nico Verbruggen",
+			"url": "https://github.com/sponsors/nicoverbruggen"
+		},
 		"repository": "https://github.com/nicoverbruggen/libron",
 		"revision": "840ea9f6e8bcfeb4bf945b8b190cb88df68d6f21"
 	},

@@ -1075,6 +1075,10 @@
 	},
 	"primaryScript": "Latn",
 	"project": {
+		"donation": {
+			"name": "SIL Global",
+			"url": "https://give.sil.org/campaign/725115/donate"
+		},
 		"homepage": "https://software.sil.org/gentium/",
 		"repository": "https://github.com/silnrsi/font-gentium",
 		"revision": "75fb5e07fcc24e51dc82799d739655ec2de67c54"

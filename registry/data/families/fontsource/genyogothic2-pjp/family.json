@@ -437,6 +437,10 @@
 	},
 	"primaryScript": "Jpan",
 	"project": {
+		"donation": {
+			"name": "But Ko",
+			"url": "https://p.ecpay.com.tw/930AED7"
+		},
 		"repository": "https://github.com/ButTaiwan/genyog-font",
 		"revision": "6084ede053ea08dd8ff394cb16494f2695d0b9c4"
 	},
