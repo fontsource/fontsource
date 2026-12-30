@@ -14,6 +14,7 @@ import {
 	normalizeText,
 	parseSubmission,
 	submissionIcons,
+	submissionLanguages,
 	submissionVariants,
 } from '@fontsource-utils/providers/submissions';
 
@@ -141,8 +142,9 @@ export function buildSubmission(directory: string, out: string) {
 			} = await import('@fontsource-utils/registry/submission-data');
 			const selected = requiredDefinitions({
 				...family,
-				languages:
-					metadata.languages ?? createLanguageMatcher(languages)(sources),
+				languages: submissionLanguages(metadata, () =>
+					createLanguageMatcher(languages)(sources),
+				),
 			});
 			const subsets = Object.fromEntries(
 				[...selected].map((id) => [id, definitions[id]]),

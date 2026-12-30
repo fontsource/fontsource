@@ -598,7 +598,15 @@ describe('registry ingestion', () => {
 			google: { ...google, revision: updatedRevision },
 			nam: { ...nam, revision: updatedNam },
 		};
-		await generateRegistry({ ...updated, root: registry });
+		const reports: string[] = [];
+		await generateRegistry({
+			...updated,
+			root: registry,
+			report: async (message) => {
+				reports.push(message);
+			},
+		});
+		expect(reports.join('')).toContain('New subset definitions: symbols2');
 		const freshRegistry = await initialRegistry();
 		await generateRegistry({ ...updated, root: freshRegistry });
 		expect(await treeHashes(registry)).toEqual(await treeHashes(freshRegistry));
