@@ -1,4 +1,5 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
+import * as css from '@ayuhito/unicode-set/css';
 import type { FontCharacterSet } from '@fontsource-utils/core';
 
 type Characters = ReadonlySet<string>;
@@ -8,6 +9,7 @@ function characters(points: UnicodeSet) {
 }
 
 const combiningMarks = /\p{M}/gu;
+const commonText = css.parse('U+202F, U+2066-2069');
 
 // Latin wins overlaps. If it has ê or å and the acute accent but not ế
 // or ǻ, a browser can stack the marks instead of using the designed glyph.
@@ -82,6 +84,9 @@ export function latinCoverage(
 		face.codepoints = face.codepoints.union(additions);
 	}
 
+	// A leading isolate in a separate face can hide its word in Chrome.
+	// Don't take narrow no-break spaces from named scripts such as Mongolian.
+	extend(latin, commonText.intersection(extra));
 	const stacked = stackedLetters(
 		basic,
 		named.difference(basic).intersection(source),
