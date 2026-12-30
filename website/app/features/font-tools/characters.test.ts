@@ -117,11 +117,9 @@ describe('font exports', () => {
 		const { coverage } = await inspectFont(ctx, font);
 		expect(coverage.isSupersetOf(new UnicodeSet('Abba é XYZ'))).toBe(true);
 		expect(coverage.has(68)).toBe(false);
-		const css = strFromU8(zip['abel/index.css']);
-		expect(css).toContain('url(/assets/fonts/abel-custom-400-normal.woff2)');
-		expect(css).toContain('font-display: fallback;');
-		expect(css).toContain('U+58-5A');
-		expect(css).toContain('.specimen { font-size: 42px; }');
+		await expect(strFromU8(zip['abel/index.css'])).toMatchFileSnapshot(
+			'./__snapshots__/catalog-preview.css.snap',
+		);
 		expect(strFromU8(zip['abel/LICENSE.txt'])).toBe('Fixture license');
 	});
 
@@ -167,11 +165,11 @@ describe('font exports', () => {
 			},
 			job,
 		);
-		const css = strFromU8(
-			artifacts.find((item) => item.format === 'css')?.data ?? new Uint8Array(),
+		const stylesheet = artifacts.find((item) => item.format === 'css');
+		expect.assert(stylesheet);
+		await expect(strFromU8(stylesheet.data)).toMatchFileSnapshot(
+			'./__snapshots__/removed-feature.css.snap',
 		);
-		expect(css).toContain('@font-face');
-		expect(css).not.toContain('.specimen');
 	});
 
 	it('reports distinct missing characters in code point order', async () => {
@@ -214,9 +212,7 @@ describe('font exports', () => {
 			job,
 		);
 		const font = artifacts.find((item) => item.format === 'woff2');
-		if (!font) {
-			throw new Error('No WOFF2 produced');
-		}
+		expect.assert(font);
 		const inspection = await inspectFont(ctx, font.data);
 		expect(inspection.axes).toEqual([]);
 		expect(inspection.weight).toBe(700);
@@ -243,13 +239,19 @@ describe('font exports', () => {
 			defaultOutput('optimizer'),
 			job,
 		);
-		const css = strFromU8(
-			batch.artifacts.find((item) => item.format === 'css')?.data ??
-				new Uint8Array(),
+		const zip = unzipSync(
+			new Uint8Array(await createToolArchive(batch.artifacts).arrayBuffer()),
 		);
-		expect(css).toContain('font-weight: 700;');
-		expect(css).toContain('700-normal.woff2');
-		expect(css).toContain('700-italic.woff2');
+		expect(Object.keys(zip).sort()).toMatchInlineSnapshot(`
+			[
+			  "recursive-sans-linear-light/files/recursive-sans-linear-light-full-700-italic.woff2",
+			  "recursive-sans-linear-light/files/recursive-sans-linear-light-full-700-normal.woff2",
+			  "recursive-sans-linear-light/index.css",
+			]
+		`);
+		await expect(
+			strFromU8(zip['recursive-sans-linear-light/index.css']),
+		).toMatchFileSnapshot('./__snapshots__/selected-faces.css.snap');
 	});
 });
 

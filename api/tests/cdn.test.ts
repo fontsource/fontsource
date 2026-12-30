@@ -436,9 +436,9 @@ describe('cdn routes', () => {
 				const tag = `${id}:vf@${version}`;
 				const css = await textSnapshot(`/css/${tag}/index.css`);
 				expect(css.status).toBe(200);
-				expect(css.body).toContain(`/fonts/${tag}/${file}`);
-				expect(css.body.match(/@font-face/g)).toHaveLength(1);
-				expect(css.body).not.toContain('unicode-range:');
+				await expect(css.body).toMatchFileSnapshot(
+					`./__snapshots__/legacy-${id}.css`,
+				);
 				mockBuiltFiles({
 					[`${id}@${version}/variable/${file}`]: variableWoff2Bytes,
 				});
@@ -476,8 +476,9 @@ describe('cdn routes', () => {
 			});
 			const css = await textSnapshot('/css/lineal:vf@5.2.2/index.css');
 			expect(css.status).toBe(200);
-			expect(css.body).toContain('font-weight: 1 1000;');
-			expect(css.body).toContain(`lineal:vf@5.2.2/${file}`);
+			await expect(css.body).toMatchFileSnapshot(
+				'./__snapshots__/legacy-lineal.css',
+			);
 		});
 
 		it('serves published CSS filenames for custom variable axes', async () => {
@@ -493,14 +494,14 @@ describe('cdn routes', () => {
 			expect(css.status).toBe(200);
 			await expect(css.body).toMatchFileSnapshot('./__snapshots__/slanted.css');
 
-			for (const filename of ['mono.css', 'MONO.css']) {
-				const customAxis = await dispatch(`/css/slanted:vf@5.0.0/${filename}`);
-				const customAxisCss = await customAxis.text();
-				expect(customAxis.status).toBe(200);
-				expect(customAxisCss).toContain(
-					'slanted:vf@5.0.0/latin-mono-normal.woff2',
-				);
-			}
+			const mono = await textSnapshot('/css/slanted:vf@5.0.0/mono.css');
+			expect(mono.status).toBe(200);
+			await expect(mono.body).toMatchFileSnapshot(
+				'./__snapshots__/slanted-mono.css',
+			);
+			const alias = await textSnapshot('/css/slanted:vf@5.0.0/MONO.css');
+			expect(alias.status).toBe(200);
+			expect(alias.body).toBe(mono.body);
 		});
 
 		it('serves immutable static fonts and honors conditional requests', async () => {

@@ -76,12 +76,16 @@ it('verifies local originals, license and unambiguous variants without a registr
 		await readFile(join(out, 'inventory/static/abel.json'), 'utf8'),
 	);
 	expect(summary.category).toBe('display');
-	expect(manifest.entrypoints['latin.css']).toBeDefined();
-	expect(manifest.entrypoints['full.css']).toBeUndefined();
+	expect(manifest.entrypoints).toEqual({
+		'400.css': [0],
+		'index.css': [0],
+		'latin-400.css': [0],
+		'latin.css': [0],
+	});
 	await expect(cli('verify', out)).resolves.toEqual({ families: 1 });
-	expect(await readFile(join(out, 'static/abel/index.css'), 'utf8')).toContain(
-		'woff2',
-	);
+	await expect(
+		await readFile(join(out, 'static/abel/index.css'), 'utf8'),
+	).toMatchFileSnapshot('./__snapshots__/local-abel.css');
 	await writeFile(
 		join(dir, 'metadata.json'),
 		JSON.stringify({ ...metadata, sampleText: { short: '字' } }),

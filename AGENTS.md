@@ -62,8 +62,8 @@ Publish, deploy, release, upload, and version operations exist for CI and mainta
 - Favor public outputs: API responses, headers, generated CSS, fonts and archives. Do not add frontend interaction, reactive-store, internal orchestration or cache-mechanics tests by default.
 - Prefer real functions, stores, local font/archive fixtures, and runtime bindings. Mock external, expensive, nondeterministic, or controlled-failure boundaries. Never reimplement production algorithms or state machines in test doubles.
 - Use MSW for external HTTP in Vitest: import `http` and `server` from `@fontsource-utils/testing/http` in Node or use `api/tests/network.ts` in Workers. Exercise the real client. Do not replace global fetch. Register only the requests each scenario needs.
-- Read [actual archive entries](packages/registry/src/archive.test.ts) and [select files by path or faces by axis](packages/registry/src/build-artifacts.test.ts). Rely on array positions only when order matters. Never compute the expected result with the production helper under test.
-- For short, stable CSS or JSON, [snapshot the whole file](website/app/utils/font-preview.test.ts) instead of checking fragments. Use `.css.snap` for new website CSS snapshots so Knip doesn't treat them as stylesheets. Name distinct snapshots in one test. Review the diff, normalize only unstable values and avoid duplicate assertions. Keep explicit checks for security, integrity, conditional requests and public failures.
+- Inspect the final artifact. A filename or changed hash alone cannot prove the contents are right. Check [unpacked files](api/container/artifacts.test.ts) or [uploaded bytes](packages/registry/src/build-artifacts.test.ts). Select files by path and faces by axis. Rely on array positions only when order matters. Never compute the expected result with the production helper under test.
+- Snapshot short, stable JSON outputs. Name distinct snapshots in one test, normalize only unstable values and avoid duplicate assertions. Keep explicit checks for security, integrity, conditional requests and public failures.
 - Leave retry scheduling and other dependency mechanics to their owners. Assert calls, order or counts only to protect a protocol, cost or side effect, such as never repeating an upload.
 - Delete redundant tests and incidental implementation assertions while preserving meaningful public API, generated-output, security, and compatibility protection. Do not add tests merely to raise coverage percentages.
 - Run Worker tests through `@cloudflare/vitest-plugin` with local KV/R2/D1 bindings; use Istanbul coverage. Run container tests in the Node configuration with V8 coverage. Keep Vitest and provider versions compatible with their runtime plugins.
@@ -71,6 +71,12 @@ Publish, deploy, release, upload, and version operations exist for CI and mainta
 - Tests must run independently. Reset modified storage and network handlers between scenarios; Cloudflare storage isolation is per file. Prefer controlled promises over sleeps and polling loops.
 - Keep tests near the owning feature. Start with targeted checks; use broader root checks for cross-workspace changes. Coverage reports should include unimported owned source files and exclude generated code and test infrastructure.
 - If local validation cannot run, explain why and give the next-best command.
+
+### CSS regression tests
+
+- **Default to a complete CSS snapshot when generated CSS is the contract.** Extend the smallest existing case that reproduces the regression. Snapshot what the consumer receives, such as a [package stylesheet](packages/core/tests/css.test.ts), [CDN response](api/tests/cdn.test.ts) or [file inside a download](website/app/features/font-tools/characters.test.ts).
+- Use `toMatchFileSnapshot` with a descriptive `.css` filename (`.css.snap` on the website) or [an inline snapshot](website/app/utils/font-preview.test.ts) for one short rule. Prefer these over substring checks, regexes, rule counts or reconstructing expected CSS. Review the diff for rule order, source fallbacks, URLs and Unicode ranges. Remove assertions and tests the snapshot supersedes.
+- Snapshot equivalent outputs once and assert aliases match. For [large slice sets](packages/scss/tests/mixins.test.ts), snapshot a representative selection and check the full set against independent data. Keep [font coverage checks](packages/registry/src/build-artifacts.test.ts) and other guarantees the CSS cannot prove.
 
 ### Test building blocks
 

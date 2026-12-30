@@ -21,6 +21,24 @@ exports[`container artifact builder > assembles download entries from the correc
 ]
 `;
 
+exports[`container artifact builder > builds downloads from a variable package without a static package 1`] = `
+[
+  "LICENSE",
+  "variable/recursive-latin-full-normal.woff2",
+  "variable/recursive-latin-mono-normal.woff2",
+]
+`;
+
+exports[`container artifact builder > combines exact package versions using published variable filenames 1`] = `
+[
+  "LICENSE",
+  "static/recursive-latin-400-normal.ttf",
+  "static/recursive-latin-400-normal.woff",
+  "static/recursive-latin-400-normal.woff2",
+  "variable/recursive-fallback-mono-normal.woff2",
+]
+`;
+
 exports[`container artifact builder > filters download artifacts to files published for that version 1`] = `
 [
   "LICENSE",
@@ -30,5 +48,13 @@ exports[`container artifact builder > filters download artifacts to files publis
   "static/familypack-latin-700-normal.ttf",
   "static/familypack-latin-700-normal.woff",
   "static/familypack-latin-700-normal.woff2",
+]
+`;
+
+exports[`container artifact builder > publishes CFF as OTF and includes it in downloads 1`] = `
+[
+  "LICENSE",
+  "static/abel-latin-400-normal.otf",
+  "static/abel-latin-400-normal.woff2",
 ]
 `;

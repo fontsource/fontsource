@@ -81,7 +81,8 @@ describe('container artifact builder', () => {
 			'abel@1.0.0/latin-400-normal.woff2',
 		]);
 		const otf = uploaded('abel@1.0.0/latin-400-normal.otf');
-		expect((await otf.bytes()).slice(0, 4)).toEqual(
+		const desktop = await otf.bytes();
+		expect(desktop.slice(0, 4)).toEqual(
 			new Uint8Array([0x4f, 0x54, 0x54, 0x4f]),
 		);
 		expect(otf.headers.get('Content-Type')).toBe('font/otf');
@@ -94,10 +95,8 @@ describe('container artifact builder', () => {
 		const archive = unzipSync(
 			await uploaded('downloads/abel/static-1.0.0/variable-none.zip').bytes(),
 		);
-		expect(Object.keys(archive)).toContain('static/abel-latin-400-normal.otf');
-		expect(Object.keys(archive)).not.toContain(
-			'static/abel-latin-400-normal.ttf',
-		);
+		expect(Object.keys(archive).sort()).toMatchSnapshot();
+		expect(archive['static/abel-latin-400-normal.otf']).toEqual(desktop);
 	});
 
 	it('builds every published variable artifact in package mode', async () => {
@@ -183,12 +182,12 @@ describe('container artifact builder', () => {
 		const archive = unzipSync(
 			await uploaded('recursive@1.0.0+vf@2.0.0/download.zip').bytes(),
 		);
-		expect(Object.keys(archive)).toEqual(
-			expect.arrayContaining([
-				'static/recursive-latin-400-normal.woff2',
-				`variable/recursive-${fallbackFilename}`,
-				'LICENSE',
-			]),
+		expect(Object.keys(archive).sort()).toMatchSnapshot();
+		expect(archive[`variable/recursive-${fallbackFilename}`]).toEqual(
+			variableWoff2Bytes,
+		);
+		expect(archive['static/recursive-latin-400-normal.woff2']).toEqual(
+			staticWoff2Bytes,
 		);
 	});
 
@@ -206,13 +205,10 @@ describe('container artifact builder', () => {
 		const archive = unzipSync(
 			await uploaded('recursive:vf@2.0.0/download.zip').bytes(),
 		);
-		expect(Object.keys(archive)).toContain('LICENSE');
-		expect(Object.keys(archive).some((key) => key.startsWith('static/'))).toBe(
-			false,
+		expect(Object.keys(archive).sort()).toMatchSnapshot();
+		expect(archive['variable/recursive-latin-full-normal.woff2']).toEqual(
+			variableWoff2Bytes,
 		);
-		expect(
-			Object.keys(archive).some((key) => key.startsWith('variable/')),
-		).toBe(true);
 	});
 
 	it('publishes the download before warming finishes and keeps it if warming fails', async () => {

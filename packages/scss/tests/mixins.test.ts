@@ -73,7 +73,7 @@ const compileMetadataSass = (metadata: string, axes: string) =>
 	).css;
 
 describe('sass mixins', () => {
-	it('keeps technology hints and source order on a single color face', () => {
+	it('keeps technology hints and source order on a single color face', async () => {
 		const { css } = compileString(
 			`${mixins}
 			@include faces((
@@ -88,12 +88,10 @@ describe('sass mixins', () => {
 		`,
 			{ loadPaths },
 		);
-		expect(css).toContain(
-			'src: url("fonts/emoji.woff2") format("woff2") tech(color-COLRv1), url("fonts/emoji-svg.woff2") format("woff2") tech(color-SVG);',
-		);
+		await expect(css).toMatchFileSnapshot('./__snapshots__/color-sources.css');
 	});
 
-	it('adds the content block to each selected face', () => {
+	it('adds the content block to each selected face', async () => {
 		const { css } = compileString(
 			`${mixins}
 			@use 'pkg:@fontsource/carlito/scss' as font;
@@ -103,11 +101,7 @@ describe('sass mixins', () => {
 			}`,
 			{ loadPaths, importers: [new NodePackageImporter(import.meta.dirname)] },
 		);
-		const rules = css.match(/@font-face\s*\{[^}]+\}/g) ?? [];
-		expect(rules).toHaveLength(2);
-		for (const rule of rules) {
-			expect(rule).toContain('size-adjust: 105%');
-		}
+		await expect(css).toMatchFileSnapshot('./__snapshots__/content-block.css');
 	});
 
 	it('rejects unknown variable axes before building filenames', () => {

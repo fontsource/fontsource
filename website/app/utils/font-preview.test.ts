@@ -93,7 +93,7 @@ describe('getFontFamilyStack', () => {
 					fallbackFamilies: ['Noto Sans JP', 'sans-serif'],
 				},
 			}),
-		).toContain('"Noto Sans JP", sans-serif');
+		).toBe('"Specialist", "Noto Sans JP", sans-serif');
 	});
 });
 
@@ -154,9 +154,17 @@ describe('getRegistrySourcePreviewCSS', () => {
 		const source = preview.sources[0];
 		expect.assert(source);
 		expect(source.previewUrl).toBeUndefined();
-		expect(getRegistrySourcePreviewCSS(source)).toContain(
-			'src: url(https://example.com/build/files/emoji.woff2) format(woff2) tech(color-COLRv1), url(https://example.com/build/files/emoji-svg.woff2) format(woff2) tech(color-SVG);',
-		);
+		expect(
+			getRegistrySourcePreviewCSS(source, 'Preview static-400'),
+		).toMatchInlineSnapshot(`
+			"@font-face {
+			  font-family: 'Preview static-400';
+			  font-style: normal;
+			  font-display: swap;
+			  font-weight: 400;
+			  src: url(https://example.com/build/files/emoji.woff2) format(woff2) tech(color-COLRv1), url(https://example.com/build/files/emoji-svg.woff2) format(woff2) tech(color-SVG);
+			}"
+		`);
 	});
 
 	it('uses all-axis outlines and ordinary subsets together when COLRv1 cannot paint', async () => {
@@ -213,19 +221,23 @@ describe('getRegistrySourcePreviewCSS', () => {
 		);
 	});
 
+	const variableSource = {
+		...staticSource,
+		sha256: 'variable-standard',
+		downloadUrl: '/v1/registry/sources/variable-standard',
+		capabilitiesUrl: '/v1/registry/sources/variable-standard/capabilities',
+		type: 'variable',
+		weight: { min: 100, max: 900, default: 450 },
+		axes: [{ tag: 'wght', min: 100, max: 900, default: 450 }],
+	} satisfies RegistrySource;
+
 	it('preserves a variable source weight range', () => {
 		const source = {
-			...staticSource,
-			sha256: 'variable-standard',
+			...variableSource,
 			filename: 'example.otf',
 			path: 'files/example.otf',
 			format: 'otf',
-			downloadUrl: '/v1/registry/sources/variable-standard',
-			capabilitiesUrl: '/v1/registry/sources/variable-standard/capabilities',
 			style: 'italic',
-			type: 'variable',
-			weight: { min: 100, max: 900, default: 450 },
-			axes: [{ tag: 'wght', min: 100, max: 900, default: 450 }],
 		} satisfies RegistrySource;
 
 		expect(getRegistrySourcePreviewCSS(source)).toMatchInlineSnapshot(`
@@ -241,23 +253,20 @@ describe('getRegistrySourcePreviewCSS', () => {
 
 	it('keeps a variable weight range when the source declares a package variant', () => {
 		const source = {
-			...staticSource,
-			sha256: 'variable-standard',
-			filename: 'example.ttf',
-			path: 'files/example.ttf',
-			format: 'ttf',
-			downloadUrl: '/v1/registry/sources/variable-standard',
-			capabilitiesUrl: '/v1/registry/sources/variable-standard/capabilities',
-			style: 'normal',
+			...variableSource,
 			declaredVariant: { weight: 400, style: 'normal' },
-			type: 'variable',
-			weight: { min: 100, max: 900, default: 400 },
-			axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }],
 		} satisfies RegistrySource;
 
-		expect(getRegistrySourcePreviewCSS(source)).toContain(
-			'font-weight: 100 900;',
-		);
+		expect(getRegistrySourcePreviewCSS(source)).toMatchInlineSnapshot(`
+			"@font-face {
+			  font-family: 'Fontsource Registry Preview';
+			  font-style: normal;
+			  font-display: swap;
+			  font-weight: 100 900;
+			  src: url(https://api.fontsource.org/v1/registry/sources/variable-standard) format(truetype);
+			}"
+		`);
+
 		const previewCSS = getRegistrySourcePreviewCSS({
 			...source,
 			previewUrl: `${source.downloadUrl}/preview/1.woff2`,
@@ -271,12 +280,6 @@ describe('getRegistrySourcePreviewCSS', () => {
 			  src: url(https://api.fontsource.org/v1/registry/sources/variable-standard/preview/1.woff2) format(woff2), url(https://api.fontsource.org/v1/registry/sources/variable-standard) format(truetype);
 			}"
 		`);
-	});
-
-	it('supports a source-specific preview family name', () => {
-		expect(
-			getRegistrySourcePreviewCSS(staticSource, 'Preview static-400'),
-		).toContain("font-family: 'Preview static-400';");
 	});
 
 	it('ignores an invalid source URL instead of breaking the preview', () => {

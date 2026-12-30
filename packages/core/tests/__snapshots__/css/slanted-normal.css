@@ -1,0 +1,8 @@
+@font-face {
+  font-family: 'Recursive';
+  font-style: oblique 10deg;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/recursive-latin-400-normal.woff2) format(woff2);
+  unicode-range: U+20-22;
+}

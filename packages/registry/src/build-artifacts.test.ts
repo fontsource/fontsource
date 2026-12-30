@@ -42,7 +42,7 @@ import {
 	serveAbel,
 	writeBuildInputs,
 } from './fixtures/prepared.ts';
-import { packageMetadata } from './fixtures/publication.ts';
+import { fixtureSource, packageMetadata } from './fixtures/publication.ts';
 import {
 	mockArtifactBucket,
 	serveLiveCatalog,
@@ -275,6 +275,11 @@ it('keeps ordinary imports when another weight has whole-font artwork', async ()
 	const family = {
 		...packageMetadata,
 		id: 'mixed-weights',
+		family: 'Mixed Weights',
+		sources: [
+			...packageMetadata.sources,
+			{ ...fixtureSource('Bold.ttf', bold, 1), weight: 700 },
+		],
 		distribution: {
 			...packageMetadata.distribution,
 			static: [
@@ -301,15 +306,24 @@ it('keeps ordinary imports when another weight has whole-font artwork', async ()
 				[bold, loadFontFixture('color-square.ttf')],
 			]),
 		);
-		const { faces, entrypoints } = planOutput(plan, result.faces);
-		expect(entrypoints['latin.css'].map((i) => faces[i].weight)).toEqual([
-			400, 700,
-		]);
+		const { assets, manifest } = preparedOutput(
+			family,
+			plan,
+			'a'.repeat(64),
+			result,
+		);
+		const latin = assets.find(({ filename }) => filename === 'latin.css');
+		expect.assert(latin);
+		await expect(latin.content).toMatchFileSnapshot(
+			'./__snapshots__/mixed-weights.css',
+		);
+		const { entrypoints } = manifest.manifest;
 		expect(entrypoints['latin-400.css']).toHaveLength(1);
 		expect(entrypoints['extra-400.css']).toHaveLength(1);
-		expect(
-			faces[entrypoints['latin-700.css'][0]].sources.map((file) => file.tech),
-		).toEqual(['color-COLRv1', 'color-SVG']);
+		expect(entrypoints['latin.css']).toEqual([
+			...entrypoints['latin-400.css'],
+			...entrypoints['latin-700.css'],
+		]);
 	});
 });
 
@@ -646,12 +660,16 @@ it('reuses verified fonts and regenerates CSS when the family name changes', asy
 	expect(updated.files.find((file) => file.path === font.path)?.sha256).toBe(
 		font.sha256,
 	);
-	expect(
-		updated.files.find((file) => file.path === 'index.css')?.sha256,
-	).not.toBe(first.files.find((file) => file.path === 'index.css')?.sha256);
+	const prefix = `prepared/abel/static/${updated.artifact}`;
+	const css = await objects.get(`${prefix}/index.css`)?.text();
+	expect.assert(css);
+	await expect(css).toMatchFileSnapshot('./__snapshots__/renamed-abel.css');
+	expect(updated.files.find((file) => file.path === 'index.css')?.sha256).toBe(
+		hash('sha256', css),
+	);
 	expect(download).not.toHaveBeenCalled();
 
-	const target = `prepared/abel/static/${updated.artifact}/${font.path}`;
+	const target = `${prefix}/${font.path}`;
 	expect(await objects.get(target)?.bytes()).toEqual(
 		await objects.get(key)?.bytes(),
 	);

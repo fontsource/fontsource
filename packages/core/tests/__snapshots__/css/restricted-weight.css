@@ -1,0 +1,8 @@
+@font-face {
+  font-family: 'Recursive Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./files/recursive-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+41;
+}

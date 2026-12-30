@@ -311,10 +311,13 @@ describe('buildFont integration with real fixtures', () => {
 		const css = Object.fromEntries(
 			result.css.map(({ filename, content }) => [filename, content]),
 		);
-		expect(css['400-italic.css']).toContain('recursive-latin-400-italic.woff2');
-		expect(css['400.css']).toContain('recursive-latin-400-normal.woff2');
+		await expect(css['400-italic.css']).toMatchFileSnapshot(
+			'./__snapshots__/css/slanted-italic.css',
+		);
+		await expect(css['400.css']).toMatchFileSnapshot(
+			'./__snapshots__/css/slanted-normal.css',
+		);
 		expect(css['index.css']).toBe(css['400.css']);
-		expect(css['index.css']).toContain('font-style: oblique 10deg;');
 	});
 	it('keeps named subset imports separate from numbered aggregate slices', async () => {
 		const source = loadStaticFontFixture();
@@ -463,9 +466,11 @@ describe('buildFont integration with real fixtures', () => {
 		expect(result.faces[0].axes).toEqual([
 			{ tag: 'wght', min: 400, max: 700, default: 400 },
 		]);
-		expect(
-			result.css.find(({ filename }) => filename === 'index.css')?.content,
-		).toContain('font-weight: 400 700');
+		const index = result.css.find(({ filename }) => filename === 'index.css');
+		expect.assert(index);
+		await expect(index.content).toMatchFileSnapshot(
+			'./__snapshots__/css/restricted-weight.css',
+		);
 	});
 	it('builds WOFF2 directly from CFF outlines', async () => {
 		const result = await build({

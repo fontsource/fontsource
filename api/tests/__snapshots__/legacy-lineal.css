@@ -1,0 +1,8 @@
+@font-face {
+  font-family: 'Lineal Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/lineal:vf@5.2.2/latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF;
+}

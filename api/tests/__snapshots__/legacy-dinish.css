@@ -1,0 +1,7 @@
+@font-face {
+  font-family: 'Abel Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 400;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/dinish:vf@5.2.1/latin-wght-normal.woff2) format('woff2-variations');
+}

@@ -77,10 +77,7 @@ it('compiles the generated static and variable Sass entrypoints from a real offl
 		@include fs.faces(regular.$metadata, $subsets: latin, $weights: 400, $directory: 'fonts');
 		@include fs.faces(variable.$metadata, $axes: wght);
 		@include fs.faces(map.set(variable.$metadata, 'family', 'Already Variable'));
-	`);
-	await expect(output).toMatchFileSnapshot('./__snapshots__/entrypoints.css');
 
-	const callback = compile(`
 		@include fs.generator(variable.$metadata, $axes: all, $subsets: latin, $family: 'Digits') using ($face) {
 			@font-face {
 				font-family: map.get($face, font-family);
@@ -90,12 +87,7 @@ it('compiles the generated static and variable Sass entrypoints from a real offl
 			}
 		}
 	`);
-	expect(callback).toContain('font-family: "Digits"');
-	expect(callback).toContain('font-weight: 300 1000');
-	expect(callback).toContain(
-		'recursive-latin-wght-normal.woff2") format("woff2-variations")',
-	);
-	expect(callback).toContain('unicode-range: U+30-39');
+	await expect(output).toMatchFileSnapshot('./__snapshots__/entrypoints.css');
 	expect(() =>
 		compile('@include fs.faces(regular.$metadata, $formats: woff);'),
 	).toThrow('WOFF2');

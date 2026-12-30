@@ -105,7 +105,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 			},
 		},
 	});
-	for (const { kind, name } of entries) {
+	for (const { kind } of entries) {
 		const dir = join(text, 'fonts/google', kind, 'recursive');
 		await expect(
 			await readFile(join(dir, 'index.css'), 'utf8'),
@@ -113,10 +113,9 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 		expect(await readFile(join(dir, 'LICENSE'), 'utf8')).toBe(
 			family.license.text,
 		);
-		const readme = await readFile(join(dir, 'README.md'), 'utf8');
-		expect(readme).toContain(family.license.attribution);
-		expect(readme).toContain(`%24.${kind}.npmDownloadMonthly`);
-		expect(readme).toContain(`%24.${kind}.npmDownloadTotal`);
+		await expect(
+			await readFile(join(dir, 'README.md'), 'utf8'),
+		).toMatchFileSnapshot(`./__snapshots__/recursive-${kind}.md`);
 		const descriptor = JSON.parse(
 			await readFile(join(dir, 'package.json'), 'utf8'),
 		);
@@ -135,7 +134,6 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 			`fonts/google/${kind}/recursive`,
 		);
 		expect(descriptor.keywords.includes('variable')).toBe(kind === 'variable');
-		expect(readme).toContain(`import '${name}'`);
 	}
 	const receipt = {
 		releaseDigest,

@@ -1,0 +1,8 @@
+/* emoji */
+@font-face {
+  font-family: "Emoji";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("fonts/emoji.woff2") format("woff2") tech(color-COLRv1), url("fonts/emoji-svg.woff2") format("woff2") tech(color-SVG);
+}
