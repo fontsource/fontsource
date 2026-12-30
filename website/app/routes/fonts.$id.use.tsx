@@ -47,7 +47,7 @@ export const shouldRevalidate = ({
 };
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
-	const family = loaderData?.metadata.family;
+	const family = loaderData?.displayName;
 	return ogMeta({
 		title: family ? `Download ${family} Font | Fontsource` : undefined,
 		description: family

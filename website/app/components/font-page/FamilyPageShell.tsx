@@ -14,6 +14,7 @@ import {
 	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
 } from '@/utils/font-preview';
+import { getFontDisplayName } from '@/utils/font-summary';
 import {
 	getRegistryFamilyKind,
 	getRegistrySourcePreviewStyle,
@@ -88,7 +89,7 @@ export const FamilyIdentity = ({
 			},
 		});
 
-	const titleText = registry.displayName ?? metadata.family;
+	const titleText = getFontDisplayName(metadata, registry);
 	const { fontStyle, fontWeight } = getRegistrySourcePreviewStyle(source);
 
 	const title = (
@@ -158,7 +159,7 @@ export const FamilyActions = ({
 	const location = useLocation();
 	const fontSummary = {
 		id: metadata.id,
-		family: metadata.family,
+		family: getFontDisplayName(metadata, registry),
 		defSubset: metadata.defSubset,
 		category: metadata.category,
 		variable: metadata.variable,
@@ -171,7 +172,7 @@ export const FamilyActions = ({
 				<AddToCollectionMenu font={fontSummary} />
 			</div>
 			<ProjectAddButton
-				displayName={registry.displayName ?? metadata.family}
+				displayName={fontSummary.family}
 				familyId={metadata.id}
 			/>
 			{showGetFont && (
@@ -207,7 +208,7 @@ export const FamilyTabs = ({
 	return (
 		<nav
 			className={classes.tabBar}
-			aria-label={`${metadata.family} pages`}
+			aria-label={`${getFontDisplayName(metadata, registry)} pages`}
 			data-contained={contained || undefined}
 		>
 			<div className={classes.tabList}>

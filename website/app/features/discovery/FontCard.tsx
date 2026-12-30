@@ -13,7 +13,7 @@ import {
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
 } from '@/utils/font-preview';
-import type { FontSummary } from '@/utils/font-summary';
+import { type FontSummary, getFontDisplayName } from '@/utils/font-summary';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import { rememberSearch } from '@/utils/preview-handoff';
 import { resetPreviewStylesheet } from '@/utils/preview-stylesheet';
@@ -146,7 +146,7 @@ export function FontCardView({
 	| 'hasSelectedText'
 	| 'previewLanguageId'
 > & {
-	font: Pick<FontSummary, 'family' | 'id' | 'variable'>;
+	font: Pick<FontSummary, 'displayName' | 'family' | 'id' | 'variable'>;
 	previewStatus: ReturnType<typeof useFontPreview>;
 	onRetry?: () => void;
 	fontFamily: string;
@@ -155,6 +155,7 @@ export function FontCardView({
 	stylesheetHref?: string;
 }) {
 	const location = useLocation();
+	const displayName = getFontDisplayName(font);
 	const previewFailed = previewStatus === 'unavailable';
 	return (
 		<div className={classes.wrapper} data-layout={layout} ref={ref}>
@@ -203,7 +204,7 @@ export function FontCardView({
 				</div>
 				<Group className={classes['text-group']}>
 					<Text fz={18} fw={700} component="span">
-						{font.family}
+						{displayName}
 					</Text>
 					{font.variable && (
 						<Text fz={15} fw={700} component="span">
@@ -219,7 +220,7 @@ export function FontCardView({
 					left={24}
 					size="xs"
 					variant="default"
-					aria-label={`Retry preview for ${font.family}`}
+					aria-label={`Retry preview for ${displayName}`}
 					onClick={onRetry}
 				>
 					Retry preview

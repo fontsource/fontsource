@@ -20,6 +20,7 @@ import {
 	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
 } from '@/utils/font-preview';
+import { getFontDisplayName } from '@/utils/font-summary';
 import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
 	getCharacterCoverage,
@@ -169,6 +170,7 @@ export const FamilyAbout = ({
 	capabilities,
 	monthlyUsage,
 }: FamilyAboutProps) => {
+	const displayName = getFontDisplayName(metadata, registry);
 	const hasCatalog = Boolean(registry.symbols);
 	const hasNamedLigatures = usesNameLigatures(registry);
 	const familyKind = getRegistryFamilyKind(registry);
@@ -178,7 +180,7 @@ export const FamilyAbout = ({
 	const introduction =
 		description ??
 		article ??
-		`${metadata.family} is an open-source ${formatFontLabel(metadata.category).toLowerCase()} family distributed by Fontsource.`;
+		`${displayName} is an open-source ${formatFontLabel(metadata.category).toLowerCase()} family distributed by Fontsource.`;
 	const story =
 		description && article && article !== description
 			? article.startsWith(description)
@@ -206,20 +208,17 @@ export const FamilyAbout = ({
 		!registry.sampleText &&
 		!hasCatalog &&
 		(!registry.primaryScript || registry.primaryScript === 'Latn') &&
-		isRegistryTextSupported(
-			metadata.family,
-			getCharacterCoverage(capabilities),
-		);
+		isRegistryTextSupported(displayName, getCharacterCoverage(capabilities));
 	const specimenText = useFamilyName
-		? metadata.family
+		? displayName
 		: getSupportedRegistryPreviewText(
-				{ ...metadata, ...registry },
+				{ ...registry, ...metadata },
 				'short',
 				languages,
 				capabilities,
 			);
 	const weightSpecimenText = useFamilyName
-		? metadata.family
+		? displayName
 		: specimenText.split(/\s+/u)[0];
 
 	const specimenStyle = {
@@ -290,7 +289,7 @@ export const FamilyAbout = ({
 
 			<div className={classes.intro}>
 				<div className={classes.story}>
-					<h2 id="about-heading">About {metadata.family}.</h2>
+					<h2 id="about-heading">About {displayName}.</h2>
 					<div className={classes.prose}>
 						<RegistryMarkdown value={introduction} />
 					</div>
@@ -307,7 +306,7 @@ export const FamilyAbout = ({
 							data-category={metadata.category}
 							data-family-kind={familyKind}
 							role="img"
-							aria-label={`${metadata.family} specimen`}
+							aria-label={`${displayName} specimen`}
 						>
 							{specimenText}
 						</div>

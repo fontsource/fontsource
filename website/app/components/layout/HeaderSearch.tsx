@@ -10,14 +10,13 @@ import { useEffect, useId, useState } from 'react';
 import { Form, Link, useNavigate } from 'react-router';
 
 import { IconSearch } from '@/components/icons';
-import { MAX_SEARCH_QUERY_LENGTH } from '@/utils/search';
+import { getFontDisplayName } from '@/utils/font-summary';
+import {
+	type FontMatch,
+	fontMatchAttributes,
+	MAX_SEARCH_QUERY_LENGTH,
+} from '@/utils/search';
 import classes from './HeaderSearch.module.css';
-
-interface FontMatch {
-	objectID: string;
-	family: string;
-	category: string;
-}
 
 export const HeaderSearch = () => {
 	const [query, setQuery] = useState('');
@@ -43,7 +42,7 @@ export const HeaderSearch = () => {
 							indexName: DEFAULT_SEARCH_INDEX,
 							query: searchQuery,
 							hitsPerPage: 5,
-							attributesToRetrieve: ['family', 'category'],
+							attributesToRetrieve: [...fontMatchAttributes],
 							attributesToHighlight: [],
 						},
 					],
@@ -196,7 +195,9 @@ export function QuickSearch({
 										selected={selectedIndex === index}
 										aria-selected={selectedIndex === index}
 									>
-										<bdi className={classes.family}>{font.family}</bdi>
+										<bdi className={classes.family}>
+											{getFontDisplayName(font)}
+										</bdi>
 										<span className={classes.category}>
 											{font.category.replaceAll('-', ' ')}
 										</span>

@@ -8,16 +8,15 @@ import { FamilyPreview } from '@/components/font-page/FamilyPreview';
 import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import {
+	getFontPageSummary,
 	loadFontPageBase,
 	loadFontPageCapabilities,
 	loadFontPageLanguages,
 	loadFontPageSymbols,
 	loadFontPageWithContent,
 } from '@/utils/font-page.server';
-import { getFontSummary } from '@/utils/font-summary.server';
 import { previewLanguages } from '@/utils/language/payload.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
-import { getRegistryContent } from '@/utils/registry';
 import { loadRequiredRegistryData } from '@/utils/registry-request.server';
 
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
@@ -48,11 +47,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	return data(
 		{
 			...base,
-			fontSummary: getFontSummary(
-				base.metadata,
-				getRegistryContent(base.registry)?.description,
-				base.registry.designer,
-			),
+			fontSummary: getFontPageSummary(base),
 			languages: previewLanguages(
 				languages,
 				base.registry,
@@ -70,8 +65,9 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 };
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
-	const title = loaderData?.metadata.family
-		? `${loaderData.metadata.family} — Font Preview & Download | Fontsource`
+	const family = loaderData?.displayName;
+	const title = family
+		? `${family} — Font Preview & Download | Fontsource`
 		: 'Fontsource';
 
 	const description = loaderData?.metadata

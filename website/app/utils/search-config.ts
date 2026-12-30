@@ -13,7 +13,7 @@ import {
 import { DEFAULT_SEARCH_INDEX } from '@/utils/algolia-client';
 import type { DiscoveryPage } from '@/utils/discovery';
 import { getPreviewText } from '@/utils/language/language';
-import { MAX_SEARCH_QUERY_LENGTH } from '@/utils/search';
+import { fontMatchAttributes, MAX_SEARCH_QUERY_LENGTH } from '@/utils/search';
 
 export interface SearchProps extends SearchFacets {
 	discovery?: DiscoveryPage;
@@ -38,9 +38,8 @@ interface SearchRouteState {
 const catalogSearchParameters = {
 	hitsPerPage: 48,
 	attributesToRetrieve: [
-		'family',
+		...fontMatchAttributes,
 		'defSubset',
-		'category',
 		'variable',
 		'preview',
 	],

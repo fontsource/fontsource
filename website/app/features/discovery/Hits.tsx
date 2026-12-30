@@ -22,18 +22,16 @@ import { Skeleton } from '@/components/Skeleton';
 import { Feedback } from '@/design-system/patterns/Feedback';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
 import type { FontPreview } from '@/utils/font-summary';
+import type { FontMatch } from '@/utils/search';
 import { FontCard } from './FontCard';
 import classes from './Hits.module.css';
 import type { SearchState } from './observables';
 import { cardPreview, catalogPreview, selectedLanguages } from './preview';
 import { Sort } from './Sort';
 
-interface AlgoliaMetadata extends BaseHit {
-	objectID: string;
-	family: string;
+interface AlgoliaMetadata extends BaseHit, FontMatch {
 	defSubset: string;
 	preview?: FontPreview;
-	category: string;
 	variable: boolean;
 }
 
@@ -137,6 +135,7 @@ const HitComponent = observer(
 			...hit.preview,
 			id: hit.objectID,
 			family: hit.family,
+			displayName: hit.displayName,
 			defSubset: hit.defSubset,
 			category: hit.category,
 			variable: hit.variable,

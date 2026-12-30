@@ -29,6 +29,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Grid: Story = {};
+export const StylizedName: Story = {
+	args: {
+		font: {
+			id: 'undefined-medium',
+			family: 'Undefined Medium',
+			displayName: 'undefined medium',
+			variable: false,
+		},
+	},
+};
 export const List: Story = { args: { layout: 'list' } };
 export const Loading: Story = { args: { previewStatus: 'loading' } };
 export const Unavailable: Story = {

@@ -25,7 +25,10 @@ import {
 } from '@/utils/registry-request.server';
 import axisRegistry from '../../../registry/data/axes.json';
 import { withColorPreview } from './font-preview';
+import { getFontDisplayName } from './font-summary';
+import { getFontSummary } from './font-summary.server';
 import { loadPreparedPreview } from './prepared-preview.server';
+import { getRegistryContent } from './registry';
 
 const presentOutput = (
 	output: {
@@ -125,6 +128,7 @@ const loadFontUsePage = async (
 	}
 	return {
 		metadata: selected.metadata,
+		displayName: getFontDisplayName(selected.metadata, registry),
 		variable: selected.variable,
 		registry,
 		packages: { static: staticPackage, variable: variablePackage },
@@ -161,6 +165,7 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 		metadata,
 		variable,
 		prepared: true,
+		displayName: getFontDisplayName(metadata, prepared.output.metadata),
 		registry: withColorPreview(
 			prepared.output.metadata,
 			prepared.output.manifest.faces,
@@ -183,6 +188,17 @@ const loadFontPageStats = async (id: string, signal: AbortSignal) => {
 };
 
 type FontPageBase = Awaited<ReturnType<typeof loadFontPageBase>>;
+
+export const getFontPageSummary = ({
+	displayName,
+	metadata,
+	registry,
+}: FontPageBase) =>
+	getFontSummary(
+		{ family: displayName, category: metadata.category },
+		getRegistryContent(registry)?.description,
+		registry.designer,
+	);
 
 // Prepared builds omit editorial content. The package fallback already loaded the registry.
 const loadFontPageWithContent = async (
