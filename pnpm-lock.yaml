@@ -251,6 +251,9 @@ importers:
       '@cloudflare/containers':
         specifier: ^0.3.7
         version: 0.3.7
+      '@fontsource-utils/artifacts':
+        specifier: workspace:*
+        version: link:../packages/artifacts
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../packages/core
@@ -348,6 +351,19 @@ importers:
       '@types/node':
         specifier: catalog:node24
         version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
+  packages/artifacts:
+    dependencies:
+      '@fontsource-utils/formats':
+        specifier: workspace:*
+        version: link:../formats
+    devDependencies:
+      '@types/node':
+        specifier: catalog:node26
+        version: 26.6.12
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -745,6 +761,9 @@ importers:
       '@fontsource-utils/api':
         specifier: workspace:*
         version: link:../api
+      '@fontsource-utils/artifacts':
+        specifier: workspace:*
+        version: link:../artifacts
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core

@@ -1,3 +1,4 @@
+import { artifactFile } from '@fontsource-utils/artifacts';
 import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	type PreparedArtifact,
@@ -56,7 +57,7 @@ export async function reuse(
 		prior,
 		async read(file: PreparedArtifact['files'][number]) {
 			const bytes = await readArtifactBytes(
-				`${prefix}/${file.path}`,
+				artifactFile(prefix, file).key,
 				file.sha256,
 			);
 			if (bytes.byteLength !== file.size) {
@@ -101,7 +102,7 @@ export async function upload(
 				throw new Error(`Missing ${file.path}`);
 			}
 			await putArtifact(
-				`${prefix}/${file.path}`,
+				artifactFile(prefix, file).key,
 				bytes,
 				file.path.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2',
 				file.sha256,

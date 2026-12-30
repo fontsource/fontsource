@@ -1,3 +1,4 @@
+import { type ArtifactFile, matchesFile } from '@fontsource-utils/artifacts';
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
@@ -11,7 +12,6 @@ import type { AppEnv } from '../../env.ts';
 import { respondWithObject } from '../../utils/cache.ts';
 import { badGateway, badRequest, notFound } from '../../utils/errors.ts';
 import { isPinnedVersion, parseFontTag } from '../font-tag.ts';
-import { type ArtifactFile, matchesFile } from '../metadata/packages/files.ts';
 import { getPublishedPackages } from '../metadata/store.ts';
 import { requireAsset } from './assets.ts';
 import {

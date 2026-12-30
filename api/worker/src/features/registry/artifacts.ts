@@ -1,3 +1,4 @@
+import { artifactFile, matchesFile } from '@fontsource-utils/artifacts';
 import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	PreparedArtifactIdSchema,
@@ -118,17 +119,11 @@ export const getPreparedArtifactFile = async (
 	if (ifNoneMatch) {
 		conditional.set('If-None-Match', ifNoneMatch);
 	}
-	const object = await c.env.FONTS.get(
-		`${preparedArtifactPrefix(id, kind, artifact)}/${path}`,
-		{
-			onlyIf: conditional,
-		},
-	);
-	if (
-		!object ||
-		object.size !== file.size ||
-		object.customMetadata?.sha256 !== file.sha256
-	) {
+	const ref = artifactFile(preparedArtifactPrefix(id, kind, artifact), file);
+	const object = await c.env.FONTS.get(ref.key, {
+		onlyIf: conditional,
+	});
+	if (!object || !matchesFile(ref, object)) {
 		throw badGateway('Bad Gateway. Font artifact file is missing or invalid.');
 	}
 	return respondWithObject(
