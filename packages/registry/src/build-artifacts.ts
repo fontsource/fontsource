@@ -133,7 +133,7 @@ export async function buildArtifacts(
 							? await storage?.reuse(previous[id], id, kind, key)
 							: undefined;
 					const result =
-						reused?.prior ??
+						reused ??
 						(await snapshot
 							.loadSources(compilation.targets)
 							.then((sources) =>
@@ -157,7 +157,7 @@ export async function buildArtifacts(
 						throw new FamilyArtifactError(id, kind, 'prepare', cause);
 					}
 					if (storage) {
-						await storage.upload(output, key, reused);
+						await storage.upload(output, key);
 					} else if (local) {
 						await writeLocal(options.out, output);
 					}

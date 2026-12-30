@@ -147,6 +147,12 @@ and pinned versions. The output is one JSON record per family.
    unsupported manifests or blobs block cutover. Check the inventory against
    expected family counts. An acknowledgment flag does not lock storage.
 
+Only after verification, deploy the shared-only API reader and check pinned
+URLs before resuming publication with the matching writer. Every prepared file
+is read from `blobs/sha256/<digest>`; existing manifests and URLs do not change.
+Leave old copies in place for rollback. After new publication, an old reader
+is no longer safe: use a compatible build for recovery.
+
 ### Catalog promotion
 
 Deploy the indexed API reader before merging the archive writer. The first

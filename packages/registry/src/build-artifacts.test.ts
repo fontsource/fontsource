@@ -501,10 +501,14 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 	// Keep the registry unreachable until all offline checks have finished.
 	const { options, heads } = await staging();
 	expect(await buildArtifacts(['abel'], options)).toEqual([first]);
-	// A fresh stage only probes the completion marker, not each new asset.
-	expect(heads).toEqual([
-		`prepared/abel/static/${first.artifact}/manifest.json`,
-	]);
+	// Probe only once per distinct file, even for identical CSS aliases.
+	const hashes = new Set(first.files.map((file) => file.sha256));
+	expect(heads.sort()).toEqual(
+		[
+			`prepared/abel/static/${first.artifact}/manifest.json`,
+			...[...hashes].map((hash) => `blobs/sha256/${hash}`),
+		].sort(),
+	);
 });
 
 async function staging() {
@@ -534,7 +538,7 @@ async function liveAbel() {
 		uploaded,
 		first,
 		font,
-		key: `${prefix}/${font.path}`,
+		key: `blobs/sha256/${font.sha256}`,
 		marker: `${prefix}/manifest.json`,
 	};
 }
@@ -543,13 +547,13 @@ it('publishes the completion marker last and resumes a stage without uploading t
 	const { options, uploaded } = await staging();
 	server.use(
 		http.put(
-			`${artifacts}/*.woff2`,
+			`${artifacts}/blobs/sha256/*`,
 			() => new Response(null, { status: 403 }),
 			{ once: true },
 		),
 	);
 	await expect(buildArtifacts(['abel'], options)).rejects.toThrow(
-		'Unable to upload prepared/abel/',
+		'Unable to upload blobs/sha256/',
 	);
 	expect(uploaded.some((key) => key.endsWith('.json'))).toBe(false);
 	const stats = buildStats();
@@ -632,7 +636,7 @@ it('does not recompile or publish when a previous file fails verification or can
 });
 
 it('reuses verified fonts and regenerates CSS when the family name changes', async () => {
-	const { options, objects, key, first, font } = await liveAbel();
+	const { options, objects, uploaded, first, font } = await liveAbel();
 	const incremental = {
 		...options,
 		base: options.revision,
@@ -651,13 +655,21 @@ it('reuses verified fonts and regenerates CSS when the family name changes', asy
 	).not.toBe(first.files.find((file) => file.path === 'index.css')?.sha256);
 	expect(download).not.toHaveBeenCalled();
 
-	const target = `prepared/abel/static/${updated.artifact}/${font.path}`;
-	expect(await objects.get(target)?.bytes()).toEqual(
-		await objects.get(key)?.bytes(),
+	const priorHashes = new Set(first.files.map((file) => file.sha256));
+	const expected = new Set(
+		updated.files
+			.filter((file) => !priorHashes.has(file.sha256))
+			.map((file) => `blobs/sha256/${file.sha256}`),
 	);
+	expect(uploaded.filter((path) => path.startsWith('blobs/')).sort()).toEqual(
+		[...expected].sort(),
+	);
+	for (const file of updated.files) {
+		expect(objects.has(`blobs/sha256/${file.sha256}`)).toBe(true);
+	}
 });
 
-it('holds back only the conflicting family when immutable bytes disagree', async () => {
+it('withholds both completion markers when families share a corrupt blob', async () => {
 	const { options, objects, uploaded, key, marker } = await liveAbel();
 	objects.get(key)?.headers.set('x-amz-meta-sha256', '0'.repeat(64));
 	await expect(
@@ -665,13 +677,9 @@ it('holds back only the conflicting family when immutable bytes disagree', async
 	).rejects.toThrow('Existing R2 object does not match');
 	objects.delete(marker);
 	await expect(buildArtifacts(['abel', 'sibling'], options)).rejects.toThrow(
-		'Failed artifact families: abel',
+		'Failed artifact families: abel, sibling',
 	);
-	expect(uploaded).not.toContain('prepared/abel/current.json');
-	expect(uploaded).not.toContain('prepared/sibling/current.json');
-	expect(uploaded.at(-1)).toMatch(
-		/^prepared\/sibling\/static\/\w+\/manifest.json$/,
-	);
+	expect(uploaded.some((key) => key.endsWith('/manifest.json'))).toBe(false);
 	await expect(readFile(options.stage)).rejects.toMatchObject({
 		code: 'ENOENT',
 	});

@@ -21,6 +21,7 @@ const snapshotInputs = [
 	'pnpm-lock.yaml',
 	'pnpm-workspace.yaml',
 	'registry/data',
+	'packages/artifacts',
 	'packages/core',
 	'packages/distribution',
 	'packages/formats',
@@ -29,6 +30,9 @@ const snapshotInputs = [
 	'packages/registry',
 	':(exclude,glob)packages/*/*.md',
 	':(exclude,glob)packages/*/tests/**',
+	':(exclude,glob)packages/*/src/**/*.test.ts',
+	':(exclude)packages/registry/src/artifacts/maintenance.ts',
+	':(exclude)packages/registry/scripts/maintain-artifacts.ts',
 ];
 
 export function snapshotChanged(repository: string, from: string, to: string) {

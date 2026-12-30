@@ -11,11 +11,11 @@ const prefix = `prepared/new-math/static/${artifact}`;
 beforeEach(setupWorkerTest);
 
 const complete = async () => {
-	for (const file of manifest.files) {
-		await testEnv.FONTS.put(`${prefix}/${file.path}`, bytes, {
-			customMetadata: { sha256: file.sha256 },
-		});
-	}
+	// All three paths in this fixture intentionally share one blob.
+	const { sha256 } = manifest.files[0];
+	await testEnv.FONTS.put(`blobs/sha256/${sha256}`, bytes, {
+		customMetadata: { sha256 },
+	});
 	await testEnv.FONTS.put(`${prefix}/manifest.json`, JSON.stringify(manifest));
 	await testEnv.FONTS.put(
 		'prepared/new-math/current.json',
@@ -98,7 +98,7 @@ it('does not expose orphaned files or accept corrupt completed outputs', async (
 		[bytes.slice(1), index.sha256],
 		[bytes, 'c'.repeat(64)],
 	] as const) {
-		await testEnv.FONTS.put(`${prefix}/index.css`, body, {
+		await testEnv.FONTS.put(`blobs/sha256/${index.sha256}`, body, {
 			customMetadata: { sha256 },
 		});
 		const corrupted = await jsonSnapshot(index.url);

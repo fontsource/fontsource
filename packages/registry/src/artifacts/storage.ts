@@ -13,6 +13,7 @@ import {
 	ARTIFACTS,
 	headObject,
 	ImmutableConflict,
+	objectMatches,
 	putArtifact,
 	readArtifact,
 	readArtifactBytes,
@@ -53,21 +54,7 @@ export async function reuse(
 	if (prior.id !== id || prior.kind !== kind || prior.artifact !== artifact) {
 		throw new ImmutableConflict(`Wrong manifest at ${key}`);
 	}
-	return {
-		prior,
-		async read(file: PreparedArtifact['files'][number]) {
-			const bytes = await readArtifactBytes(
-				artifactFile(prefix, file).key,
-				file.sha256,
-			);
-			if (bytes.byteLength !== file.size) {
-				throw new ImmutableConflict(
-					`${id}: artifact integrity mismatch for ${file.path}`,
-				);
-			}
-			return bytes;
-		},
-	};
+	return prior;
 }
 
 export async function complete(prefix: string) {
@@ -78,10 +65,17 @@ export async function complete(prefix: string) {
 	);
 }
 
+export const fileStats = {
+	generated: 0,
+	reused: 0,
+	unique: 0,
+	skipped: 0,
+	savedBytes: 0,
+};
+
 export async function upload(
 	{ assets, manifest, view }: ReturnType<typeof preparedOutput>,
 	compilation: string,
-	previous: Awaited<ReturnType<typeof reuse>>,
 ) {
 	const prefix = preparedArtifactPrefix(
 		manifest.id,
@@ -94,15 +88,36 @@ export async function upload(
 			typeof content === 'string' ? Buffer.from(content) : content,
 		]),
 	);
+	// CSS aliases and repeated faces can resolve to the same immutable file.
+	const unique = new Map(manifest.files.map((file) => [file.sha256, file]));
+	fileStats.generated += assets.length;
+	fileStats.reused += manifest.files.length - assets.length;
+	fileStats.unique += unique.size;
+	fileStats.skipped += manifest.files.length;
+	for (const file of manifest.files) {
+		fileStats.savedBytes += file.size;
+	}
 	await forEachConcurrent(
-		manifest.files,
+		[...unique.values()],
 		async (file) => {
-			const bytes = fresh.get(file.path) ?? (await previous?.read(file));
+			const ref = artifactFile(file);
+			const bytes = fresh.get(file.path);
 			if (!bytes) {
-				throw new Error(`Missing ${file.path}`);
+				// Reused binaries are already in their final location. Verify
+				// their bytes before completing the new immutable manifest.
+				const stored = await readArtifactBytes(ref.key, ref.sha256);
+				if (stored.length !== ref.size) {
+					throw new ImmutableConflict(`Incorrect size: ${ref.key}`);
+				}
+				return;
 			}
+			if (await objectMatches(ref, ARTIFACTS)) {
+				return;
+			}
+			fileStats.skipped--;
+			fileStats.savedBytes -= ref.size;
 			await putArtifact(
-				artifactFile(prefix, file).key,
+				ref.key,
 				bytes,
 				file.path.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2',
 				file.sha256,

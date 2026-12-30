@@ -8,6 +8,7 @@ import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
 import { liveRevision } from '../src/artifact-catalog.ts';
+import { fileStats } from '../src/artifacts/storage.ts';
 import { buildArtifacts, buildStats } from '../src/build-artifacts.ts';
 import { repositoryRoot } from '../src/data.ts';
 import { uploads } from '../src/r2.ts';
@@ -34,7 +35,11 @@ const stats = buildStats();
 try {
 	await buildArtifacts(
 		fonts,
-		{ revision: plan.revision, stage, base: plan.full ? undefined : plan.base },
+		{
+			revision: plan.revision,
+			stage,
+			base: plan.full ? undefined : plan.base,
+		},
 		stats,
 	);
 } finally {
@@ -45,7 +50,9 @@ try {
 			`### Shard ${shard}
 Compiled: ${stats.compiled} · Reused: ${stats.reused} · Already complete: ${stats.complete} · Failed families: ${stats.failed}
 
-Uploaded ${uploads.objects} objects (${uploads.bytes} bytes)
+Generated: ${fileStats.generated} · Reused files: ${fileStats.reused} · Distinct file keys within packages: ${fileStats.unique}
+Skipped ${fileStats.skipped} file writes (${fileStats.savedBytes} bytes)
+Uploaded ${uploads.objects} objects (${uploads.bytes} bytes) · PUT attempts before SDK retries: ${uploads.attempts}
 `,
 		).catch(() =>
 			logger.warn('Could not write job summary', {
