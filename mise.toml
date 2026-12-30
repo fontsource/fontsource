@@ -119,6 +119,10 @@ run = [
   "pnpm --dir packages/registry run check-font-files",
 ]
 
+[tasks.audit-donations]
+description = "Check donation destinations and look for GitHub funding links (requires GH_TOKEN)"
+run = "node packages/registry/scripts/audit-donations.ts"
+
 [tasks.check-registry]
 description = "Typecheck and test registry tools, then validate the catalog"
 run = [

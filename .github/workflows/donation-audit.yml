@@ -1,0 +1,36 @@
+name: Donation audit
+
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: donation-audit
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  audit:
+    name: Review family donation links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: '2026.12.16'
+          sha256: 18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5
+          cache: false
+      - run: pnpm --filter '@fontsource-utils/registry...' install --frozen-lockfile --ignore-scripts
+      - name: Check destinations and find projects with funding links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mise run audit-donations
