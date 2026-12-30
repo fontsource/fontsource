@@ -28,7 +28,7 @@ import { unpackTar } from 'modern-tar';
 import { x } from 'tinyexec';
 import { z } from 'zod';
 
-import { checkProviderPath } from './baseline.ts';
+import { checkProviderPath, PackageSchema } from './baseline.ts';
 
 const scope = {
 	id: IdSchema,
@@ -49,28 +49,39 @@ const Ready = z.strictObject({
 		.regex(/^(?:[6-9]|[1-9]\d+)\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?$/),
 	integrity: z.string().regex(/^sha512-[A-Za-z0-9+/]{86}==$/),
 });
-const Manifest = z.strictObject({
-	schemaVersion: z.union([z.literal(1), z.literal(2)]),
-	// Older seals include a channel and can only be replayed offline.
-	channel: z.enum(['rc', 'stable']).optional(),
-	baseline: Sha256Schema,
-	registry: z
-		.strictObject({
-			registryRevision: z.string().regex(/^[a-f0-9]{40}$/),
-			processor: Sha256Schema,
-			packager: Sha256Schema,
-			profile: z.literal(PROFILE),
-		})
-		.nullable(),
-	scopes: z
-		.array(
+const Manifest = z
+	.strictObject({
+		schemaVersion: z.union([z.literal(1), z.literal(2)]),
+		// Older seals include a channel and can only be replayed offline.
+		channel: z.enum(['rc', 'stable']).optional(),
+		baseline: Sha256Schema,
+		registry: z
+			.strictObject({
+				registryRevision: z.string().regex(/^[a-f0-9]{40}$/),
+				processor: Sha256Schema,
+				packager: Sha256Schema,
+				profile: z.literal(PROFILE),
+			})
+			.nullable(),
+		scopes: z.array(
 			z.discriminatedUnion('status', [
 				Ready,
 				z.strictObject({ ...scope, status: z.enum(['unchanged', 'excluded']) }),
 			]),
-		)
-		.min(1),
-});
+		),
+		deprecations: z
+			.array(
+				z.strictObject({
+					name: PackageSchema.shape.name,
+					message: z.string().trim().min(1),
+				}),
+			)
+			.optional(),
+	})
+	.refine(
+		(release) => release.scopes.length || release.deprecations?.length,
+		'Empty release',
+	);
 export type Release = z.infer<typeof Manifest>;
 export type Candidate = z.infer<typeof Ready> & { name: string };
 export interface Seals {
@@ -303,6 +314,12 @@ export async function verifyRelease(root: string, seals?: Seals, out?: string) {
 	}
 	const changed: Candidate[] = [];
 	const seen = new Set<string>();
+	for (const { name } of release.deprecations ?? []) {
+		if (seen.has(name)) {
+			throw new Error(`Duplicate deprecation: ${name}`);
+		}
+		seen.add(name);
+	}
 	for (const row of release.scopes) {
 		const name = packageName(row.id, row.kind === 'variable');
 		if (seen.has(name) || (release.registry && !row.artifact)) {

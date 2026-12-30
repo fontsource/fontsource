@@ -18,6 +18,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import './npm.ts';
 import { checkReleaseBaseline } from '../src/check-release.ts';
 import { publish } from '../src/cli.ts';
+import { packageTree } from '../src/confirm.ts';
 import { publishRelease } from '../src/publish.ts';
 import { prepareRelease } from '../src/release.ts';
 import { jobRelease, tarball, verifyRelease } from '../src/tarball.ts';
@@ -118,6 +119,65 @@ it('rejects manual publishing and retired flags before any I/O', async () => {
 	}
 });
 
+it('seals all-version warnings without a new package, checks for conflicts and confirms without a commit', async () => {
+	await writeJson(join(repository, 'metadata/published.json'), {
+		abel: { static: '5.2.0' },
+	});
+	const name = '@fontsource/abel';
+	const message =
+		'This family will no longer receive updates. https://fontsource.org/fonts/abel';
+	const catalog = {
+		revision: 'a'.repeat(40),
+		ids: ['abel'],
+		retired: { abel: { retired: true as const } },
+	};
+	let warning: string | undefined;
+	server.use(
+		http.get('https://registry.npmjs.org/@fontsource%2fabel', () =>
+			Response.json({
+				name,
+				versions: {
+					'5.2.0': { deprecated: message },
+					'5.1.0': { deprecated: warning },
+				},
+			}),
+		),
+	);
+	const release = await prepareRelease(repository, out, catalog);
+	expect(release.changed).toEqual([]);
+	expect(release.deprecations).toEqual([{ name, message }]);
+	const seals = {
+		release: out,
+		selectionDigest: release.selection,
+		releaseDigest: release.releaseDigest,
+	};
+	const send = () => publishRelease(out, seals);
+	warning =
+		'This family will no longer receive updates. Contact the designer. https://fontsource.org/fonts/abel';
+	await expect(send()).rejects.toThrow('Review existing npm warning');
+	expect(upload).not.toHaveBeenCalled();
+	warning =
+		'This family will no longer receive updates. Use @fontsource/other instead. https://fontsource.org/fonts/abel';
+	upload.mockReturnValue({ exitCode: 0 });
+	await send();
+	expect(upload.mock.calls[0][0].slice(0, 3)).toEqual([
+		'deprecate',
+		'@fontsource/abel@*',
+		message,
+	]);
+	const confirm = (dir: string) =>
+		packageTree(repository, join(root, dir), seals);
+	expect(await confirm('stale')).toMatchObject({ partial: true });
+	warning = message;
+	await send();
+	expect(upload).toHaveBeenCalledTimes(1);
+	expect(await confirm('confirmed')).toEqual({
+		partial: false,
+		targets: [],
+		replaced: [],
+	});
+});
+
 async function dryRun() {
 	const npm = mockNpmRegistry();
 	await writeJson(join(repository, 'metadata/published.json'), {
@@ -126,11 +186,35 @@ async function dryRun() {
 	const fixture = recursiveFixture();
 	fixture.snapshot.families[0].provider = 'google';
 	const prepared = await mockPreparedRegistry(root, fixture);
-	const release = await prepareRelease(
-		repository,
-		out,
-		await loadArtifactCatalog('https://api.fontsource.org'),
+	// A retired sibling remains addressable, but has no new prepared output.
+	server.use(
+		http.get('https://registry.npmjs.org/@fontsource%2fabel', () =>
+			Response.json({
+				name: '@fontsource/abel',
+				versions: {
+					'5.2.0': {
+						deprecated:
+							'This family will no longer receive updates. https://fontsource.org/fonts/abel',
+					},
+				},
+			}),
+		),
 	);
+	const { revision } = fixture.snapshot;
+	server.use(
+		http.get('https://api.fontsource.org/v1/registry/families', () =>
+			Response.json(
+				[
+					{ id: 'abel', deprecation: { retired: true, replacements: [] } },
+					{ id: 'recursive' },
+				],
+				{ headers: { 'X-Registry-Revision': revision } },
+			),
+		),
+	);
+	const catalog = await loadArtifactCatalog('https://api.fontsource.org');
+	expect(catalog.ids).toContain('abel');
+	const release = await prepareRelease(repository, out, catalog);
 	expect(upload).not.toHaveBeenCalled();
 	expect(await readdir(out)).toEqual(['manifest.json', 'tarballs', 'views']);
 

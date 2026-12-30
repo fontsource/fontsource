@@ -10,7 +10,7 @@ import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
 import { type Output, x } from 'tinyexec';
 
-import { npmPackage } from './npm.ts';
+import { needsDeprecation, npmPackage } from './npm.ts';
 import {
 	type Candidate,
 	jobRelease,
@@ -29,16 +29,29 @@ async function publishMissing(root: string, entry: Candidate, temp: string) {
 	}
 	const archive = join(temp, `${entry.kind}-${entry.id}.tgz`);
 	await writeFile(archive, await readTarball(root, entry), { flag: 'wx' });
+	try {
+		await runNpm('publish', [
+			archive,
+			'--ignore-scripts',
+			'--access',
+			'public',
+			'--tag',
+			'latest',
+			'--provenance',
+		]);
+	} finally {
+		await rm(archive, { force: true });
+	}
+}
+
+async function runNpm(
+	operation: 'publish' | 'deprecate',
+	parameters: string[],
+) {
 	await npmCooldown.wait();
 	const args = [
-		'publish',
-		archive,
-		'--ignore-scripts',
-		'--access',
-		'public',
-		'--tag',
-		'latest',
-		'--provenance',
+		operation,
+		...parameters,
 		'--fetch-retries=0',
 		`--registry=${npmOrigin}/`,
 		`--@fontsource:registry=${npmOrigin}/`,
@@ -48,9 +61,7 @@ async function publishMissing(root: string, entry: Candidate, temp: string) {
 	try {
 		result = await x('npm', args, { nodePath: false });
 	} catch {
-		throw new Error('npm publish failed (spawn error)');
-	} finally {
-		await rm(archive, { force: true });
+		throw new Error(`npm ${operation} failed (spawn error)`);
 	}
 	if (result.exitCode === 0) {
 		return;
@@ -63,7 +74,7 @@ async function publishMissing(root: string, entry: Candidate, temp: string) {
 		// The CLI does not expose response headers.
 		npmCooldown.pause(60_000);
 	}
-	throw new Error(`npm publish failed (${code ?? 'unknown'})`);
+	throw new Error(`npm ${operation} failed (${code ?? 'unknown'})`);
 }
 
 export async function publishJob() {
@@ -76,7 +87,10 @@ if (import.meta.main) {
 }
 
 export async function publishRelease(root: string, seals: Seals) {
-	const { changed, releaseDigest } = await verifyRelease(root, seals);
+	const { changed, deprecations, releaseDigest } = await verifyRelease(
+		root,
+		seals,
+	);
 	const receipt = join(root, 'publication.json');
 	await rm(receipt, { force: true });
 	await using temp = await mkdtempDisposable(
@@ -107,6 +121,25 @@ export async function publishRelease(root: string, seals: Seals) {
 		}
 	}
 	await forEachConcurrent(changed, publish, 8);
+	for (const warning of deprecations ?? []) {
+		const { name, message } = warning;
+		try {
+			// A previous run may have succeeded before its receipt was written.
+			if (await needsDeprecation(warning)) {
+				await runNpm('deprecate', [`${name}@*`, message]);
+			}
+			verified.push(name);
+			logger.info('Applied npm deprecation', {
+				operation: 'release.deprecate',
+				packageName: name,
+			});
+		} catch (error) {
+			failed.push({
+				name,
+				message: error instanceof Error ? error.message : String(error),
+			});
+		}
+	}
 	verified.sort();
 	failed.sort((a, b) => compareStrings(a.name, b.name));
 	const pending = join(root, `.publication-${crypto.randomUUID()}.json`);

@@ -30,7 +30,10 @@ vi.mock('tinyexec', async (original) => {
 			) {
 				return x(command, args, options);
 			}
-			if (command === 'npm' && args[0] === 'publish') {
+			if (
+				command === 'npm' &&
+				(args[0] === 'publish' || args[0] === 'deprecate')
+			) {
 				return upload(args);
 			}
 			throw new Error('Unexpected command in publishing test');

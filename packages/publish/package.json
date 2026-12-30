@@ -5,6 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"bundle:release": "tsdown",
+		"plan:deprecations": "node src/deprecations.ts",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"

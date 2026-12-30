@@ -33,6 +33,24 @@ archives are in `release/tarballs/{static,variable}`.
 To audit a downloaded release offline, run `node packages/publish/src/tarball.ts release`.
 Use the [CLI](../cli/README.md) for custom local builds.
 
+## Retiring packages
+
+Mark the family as retired in the [registry](../../registry/README.md). Preview
+the desired warnings with `pnpm plan:deprecations /path/to/font-files` from
+this workspace. This local command reads the publication ledger, not npm.
+
+Release preparation checks all versions of each confirmed, non-excluded package
+against npm. It seals only pending warning changes, independently of new
+tarballs. Unpublished successors defer the warning until a later release.
+Unrelated existing warnings require manual review. The npm job rechecks before
+applying `npm deprecate` to all versions, including prereleases. Confirmation
+checks npm again; warning-only runs do not change the ledger or commit files.
+Retry with a fresh catalog run if npm has not yet propagated the change.
+Removing a retirement never clears an npm warning automatically.
+
+Deploy the font-files workflow that skips empty confirmation commits before
+enabling this publisher. Its npm credential must allow deprecation for both scopes.
+
 ## Automatic publication
 
 [Catalog Update](../../registry/README.md#publish-font-packages) notifies

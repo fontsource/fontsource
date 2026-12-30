@@ -49,7 +49,7 @@ A full sync gives Google Fonts priority over community submissions with the same
 
 Provider changes do not by themselves deprecate a Google family. Existing deprecations are preserved on withdrawal; use [deprecations.json](./data/deprecations.json) to recommend successors. List active family IDs in preference order under `replacements`. The first also supplies the legacy `replacedBy` field.
 
-Set `"retired": true` to stop upstream refreshes and discovery while preserving the family page, live preview and published packages. Retirement requires an existing live artifact but not a successor. Run registry generation to apply declarations to family status, then validate. Deploy API readers that accept the optional `deprecation` field before promoting the first snapshot that includes it.
+Set `"retired": true` to stop upstream refreshes, new releases and discovery while preserving the family page, live preview and published packages. Retirement requires an existing live artifact but not a successor. Run registry generation to apply declarations to family status, then validate. From `packages/publish`, run `pnpm plan:deprecations /path/to/font-files` to review all-version npm warnings against the confirmed publication ledger. This does not change npm. Deploy API readers that accept the optional `deprecation` field before promoting the first snapshot that includes it.
 
 Preserved Google sources use the same immutable source archive as other families. For named subsets, sync records `characters.includeExtra` so the remaining glyphs stay available even after a community submission takes over. Explicit `omitExtra` exclusions still win.
 
