@@ -3,7 +3,6 @@ import { RegistryFamilyDownloadsSchema } from '@fontsource-utils/formats/views';
 
 import { apiOptions } from './api.server';
 import { loadRequiredRegistryData } from './registry-request.server';
-import { withSourceUrls } from './source-urls';
 
 export async function loadFamilyVersions(id: string, signal: AbortSignal) {
 	const packages = await listPublishedPackages({ id }, apiOptions(signal));
@@ -25,5 +24,5 @@ export async function loadFamilySources(id: string, signal?: AbortSignal) {
 			statusText: 'Service Unavailable',
 		});
 	}
-	return withSourceUrls(family);
+	return family;
 }

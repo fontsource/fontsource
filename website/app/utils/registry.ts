@@ -9,12 +9,8 @@ import { featureMetadata } from '@glypht/bundler-utils/feature-metadata.js';
 
 import { formatFontLabel } from './font-labels.ts';
 
-type RegistrySource = GetFamilyResponse['sources'][number] & {
-	downloadUrl: string;
-};
-type RegistryFamily = Omit<GetFamilyResponse, 'sources'> & {
-	sources: RegistrySource[];
-};
+type RegistryFamily = GetFamilyResponse;
+type RegistrySource = RegistryFamily['sources'][number];
 type RegistryFamilyKind = 'text' | 'symbols';
 
 const maxUnicodeCodepoint = 0x10ffff;

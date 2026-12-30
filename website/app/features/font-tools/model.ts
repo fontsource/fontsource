@@ -10,10 +10,7 @@ export interface CatalogFont {
 	id: string;
 	family: string;
 	license: string;
-	source: Pick<
-		RegistrySource,
-		'sha256' | 'filename' | 'downloadUrl' | 'declaredVariant'
-	>;
+	source: Pick<RegistrySource, 'sha256' | 'filename' | 'declaredVariant'>;
 }
 export type CatalogRequest = CatalogFont | { problem: string } | null;
 

@@ -58,6 +58,7 @@ const registryResponses = <T>(schema: z.ZodType<T>, example: NoInfer<T>) => ({
 export class GetRegistryRevisionRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
+		'x-fontsource-visibility': 'unlisted',
 		operationId: 'getRegistryRevision',
 		summary: 'Get the Registry Revision',
 		description:
@@ -88,6 +89,7 @@ export class GetRegistryRevisionRoute extends OpenAPIRoute {
 export class ListRegistryFamiliesRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
+		'x-fontsource-visibility': 'unlisted',
 		operationId: 'listRegistryFamilies',
 		summary: 'List Font Families',
 		description:
@@ -116,6 +118,7 @@ const familyNotFound = {
 export class GetRegistryFamilyRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
+		'x-fontsource-visibility': 'unlisted',
 		operationId: 'getRegistryFamily',
 		summary: 'Get a Font Family',
 		description:
@@ -133,6 +136,7 @@ export class GetRegistryFamilyRoute extends OpenAPIRoute {
 			c,
 			`families/${data.params.id}.json`,
 			'Not Found. Registry family does not exist.',
+			data.query,
 		);
 	}
 }
@@ -140,6 +144,7 @@ export class GetRegistryFamilyRoute extends OpenAPIRoute {
 export class GetRegistrySubsetRoute extends OpenAPIRoute {
 	schema = {
 		tags: ['Registry'],
+		'x-fontsource-visibility': 'unlisted',
 		operationId: 'getRegistrySubset',
 		summary: 'Get a Unicode Subset',
 		description:
@@ -168,6 +173,7 @@ export class GetRegistrySubsetRoute extends OpenAPIRoute {
 			c,
 			`subsets/${data.params.id}.json`,
 			'Not Found. Registry subset does not exist.',
+			data.query,
 		);
 	}
 }

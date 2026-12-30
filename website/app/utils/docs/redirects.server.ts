@@ -10,6 +10,10 @@ const movedPages = new Map([
 		'/docs/api/reference/getBinaryAsset',
 	],
 	['api/reference/getFontOpenGraphImage', '/docs/api/introduction'],
+	['api/reference/getRegistryRevision', '/docs/api/registry'],
+	['api/reference/getRegistryFamily', '/docs/api/reference/getFamily'],
+	['api/reference/listRegistryFamilies', '/docs/api/reference/listFamilies'],
+	['api/reference/getRegistrySubset', '/docs/api/reference/getSubset'],
 	['api/reference/listRegistryFamilySources', '/docs/api/reference/getFamily'],
 	['api/reference/getRegistryTaxonomy', '/docs/api/reference/getTaxonomy'],
 	[

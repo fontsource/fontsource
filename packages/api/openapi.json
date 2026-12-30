@@ -3086,51 +3086,6 @@
             "content": {
               "application/json": {
                 "example": {
-                  "id": "abel",
-                  "family": "Abel",
-                  "provider": "google",
-                  "status": "active",
-                  "classifications": [
-                    "sans-serif"
-                  ],
-                  "tags": [
-                    "expressive/calm"
-                  ],
-                  "sourceModified": "2026-09-04",
-                  "axes": [],
-                  "primaryLanguage": "en_Latn",
-                  "primaryScript": "Latn",
-                  "previewSubset": "latin",
-                  "license": {
-                    "id": "OFL-1.1",
-                    "url": "https://openfontlicense.org/open-font-license-official-text/",
-                    "text": "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n…"
-                  },
-                  "languages": [
-                    "en_Latn"
-                  ],
-                  "provenance": {
-                    "type": "github",
-                    "repository": "https://github.com/google/fonts",
-                    "revision": "9437b806936896fa1a8c812e561067a5f30f5933"
-                  },
-                  "sources": [
-                    {
-                      "sha256": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
-                      "filename": "Abel-Regular.ttf",
-                      "path": "ofl/abel/Abel-Regular.ttf",
-                      "format": "ttf",
-                      "size": 35220,
-                      "previewUrl": "/v1/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4/preview/1.woff2",
-                      "fontVersion": "Version 1.003",
-                      "glyphCount": 259,
-                      "codepointCount": 248,
-                      "style": "normal",
-                      "type": "static",
-                      "weight": 400
-                    }
-                  ],
-                  "previewSource": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
                   "distribution": {
                     "static": [
                       {
@@ -3149,7 +3104,50 @@
                         }
                       ]
                     }
-                  }
+                  },
+                  "id": "abel",
+                  "family": "Abel",
+                  "provider": "google",
+                  "status": "active",
+                  "classifications": [
+                    "sans-serif"
+                  ],
+                  "tags": [
+                    "expressive/calm"
+                  ],
+                  "sourceModified": "2026-09-04",
+                  "axes": [],
+                  "license": {
+                    "id": "OFL-1.1",
+                    "url": "https://openfontlicense.org/open-font-license-official-text/",
+                    "text": "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n…"
+                  },
+                  "provenance": {
+                    "type": "github",
+                    "repository": "https://github.com/google/fonts",
+                    "revision": "9437b806936896fa1a8c812e561067a5f30f5933"
+                  },
+                  "languages": [
+                    "en_Latn"
+                  ],
+                  "primaryLanguage": "en_Latn",
+                  "primaryScript": "Latn",
+                  "previewSubset": "latin",
+                  "previewSource": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                  "sources": [
+                    {
+                      "sha256": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+                      "filename": "Abel-Regular.ttf",
+                      "path": "ofl/abel/Abel-Regular.ttf",
+                      "format": "ttf",
+                      "size": 35220,
+                      "type": "static",
+                      "fontVersion": "Version 1.003",
+                      "weight": 400,
+                      "style": "normal",
+                      "previewUrl": "/v1/sources/8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4/preview/1.woff2"
+                    }
+                  ]
                 },
                 "schema": {
                   "type": "object",
@@ -3513,16 +3511,6 @@
                                   "null"
                                 ]
                               },
-                              "glyphCount": {
-                                "type": "integer",
-                                "exclusiveMinimum": 0,
-                                "description": "Total source glyphs"
-                              },
-                              "codepointCount": {
-                                "type": "integer",
-                                "exclusiveMinimum": 0,
-                                "description": "Mapped Unicode codepoints in the source"
-                              },
                               "style": {
                                 "type": "string",
                                 "enum": [
@@ -3573,8 +3561,6 @@
                               "format",
                               "size",
                               "fontVersion",
-                              "glyphCount",
-                              "codepointCount",
                               "style",
                               "type",
                               "weight"
@@ -3618,16 +3604,6 @@
                                   "string",
                                   "null"
                                 ]
-                              },
-                              "glyphCount": {
-                                "type": "integer",
-                                "exclusiveMinimum": 0,
-                                "description": "Total source glyphs"
-                              },
-                              "codepointCount": {
-                                "type": "integer",
-                                "exclusiveMinimum": 0,
-                                "description": "Mapped Unicode codepoints in the source"
                               },
                               "style": {
                                 "type": "string",
@@ -3733,8 +3709,6 @@
                               "format",
                               "size",
                               "fontVersion",
-                              "glyphCount",
-                              "codepointCount",
                               "style",
                               "type",
                               "weight",
@@ -3901,25 +3875,6 @@
                               "additionalProperties": false
                             }
                           ]
-                        },
-                        "omitExtra": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "enum": [
-                              "static",
-                              "variable"
-                            ]
-                          },
-                          "minItems": 1,
-                          "maxItems": 2
-                        },
-                        "axisDefaults": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "number"
-                          },
-                          "description": "Positions for omitted axes, keyed by case-sensitive OpenType tag"
                         }
                       },
                       "required": [
@@ -5431,6 +5386,7 @@
         "tags": [
           "Registry"
         ],
+        "x-fontsource-visibility": "unlisted",
         "operationId": "getRegistryRevision",
         "summary": "Get the Registry Revision",
         "description": "Returns the current registry revision. Pass it as the `revision` query parameter on subsequent requests to read related data from the same snapshot.",
@@ -5493,6 +5449,7 @@
         "tags": [
           "Registry"
         ],
+        "x-fontsource-visibility": "unlisted",
         "operationId": "listRegistryFamilies",
         "summary": "List Font Families",
         "description": "Returns an array of font family summaries. Use the family ID to retrieve its sources and distribution settings. Some families do not yet have a published npm package.",
@@ -5840,6 +5797,7 @@
         "tags": [
           "Registry"
         ],
+        "x-fontsource-visibility": "unlisted",
         "operationId": "getRegistryFamily",
         "summary": "Get a Font Family",
         "description": "Returns the family’s license, provenance, source files and distribution settings. For the files included in an npm release, use the package manifest.",
@@ -8573,6 +8531,7 @@
         "tags": [
           "Registry"
         ],
+        "x-fontsource-visibility": "unlisted",
         "operationId": "getRegistrySubset",
         "summary": "Get a Unicode Subset",
         "description": "Returns the Unicode range and slices for a subset in the selected registry revision.",

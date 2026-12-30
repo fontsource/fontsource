@@ -34,7 +34,3 @@ Append [`/download`](/docs/api/reference/downloadSource) for a browser attachmen
 ## Reference data
 
 Use [taxonomy](/docs/api/reference/getTaxonomy) for classification and tag labels, [languages](/docs/api/reference/listLanguages) for linguistic coverage, [subsets](/docs/api/reference/listSubsets) for Unicode ranges and [axes](/docs/api/reference/listAxes) for variable font definitions. These describe the catalog, not the files in a specific package.
-
-## Registry Revisions
-
-Only reproducible builds need to pin metadata across requests. Read the [current revision](/docs/api/reference/getRegistryRevision) once and pass it as `?revision=…` to the snapshot [family list](/docs/api/reference/listRegistryFamilies), [family details](/docs/api/reference/getRegistryFamily) and [subset definitions](/docs/api/reference/getRegistrySubset). Check `X-Registry-Revision` on those responses. Public family and reference endpoints always select the current catalog and may update independently.

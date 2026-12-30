@@ -72,8 +72,14 @@ Use `GET /v1/families/:id` for original sources and licensing. Read
 Public metadata selects the current snapshot. The Worker derives the public
 family record from the existing build record, including on older snapshots.
 
-Only build tooling needs `/v1/registry/revision` and pinned family and subset
-reads. Frozen builds still reference the original registry binary and preview
+For reproducible builds, read `GET /v1/registry/revision` once. Pass its
+`revision` as a query parameter to `/v1/registry/families`,
+`/v1/registry/families/:id` and `/v1/registry/subsets/:id`. Verify
+`X-Registry-Revision` on each response, including 304s. An unpinned first
+read can also establish the revision for subsequent reads. Only the uncached
+revision endpoint should be used to check whether a build is still current.
+
+Frozen builds still reference the original registry binary and preview
 URLs. Keep those serving bytes without redirects.
 
 Roll out the API first, then switch the website. Once the previous website

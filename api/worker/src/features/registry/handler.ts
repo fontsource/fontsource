@@ -17,23 +17,20 @@ import {
 } from '../../utils/errors.ts';
 import { loadRegistryView } from './views.ts';
 
-export const getRegistryView = async (
-	c: Context<AppEnv>,
-	path: string,
-	notFoundMessage?: string,
-): Promise<Response> => {
+// Compatibility routes and the list handler do not validate path parameters.
+function registryQuery(c: Context<AppEnv>) {
 	const query = RegistryQuerySchema.safeParse(c.req.query());
 	if (!query.success) {
 		throw badRequest('Bad Request. Invalid registry revision.');
 	}
-	return serveView(c, path, notFoundMessage, query.data);
-};
+	return query.data;
+}
 
-async function serveView(
+export async function getRegistryView(
 	c: Context<AppEnv>,
 	path: string,
 	notFoundMessage?: string,
-	pin?: { revision?: string },
+	selection: 'current' | { revision?: string } = registryQuery(c),
 ) {
 	const subset = path.startsWith('subsets/');
 	let onlyIf = c.req.raw.headers;
@@ -52,8 +49,8 @@ async function serveView(
 		}
 	}
 	const { object, revision } = await loadRegistryView(c.env.REGISTRY, path, {
-		revision: pin?.revision,
-		requireIndexedObject: !pin,
+		revision: selection === 'current' ? undefined : selection.revision,
+		requireIndexedObject: selection === 'current',
 		onlyIf,
 		notFoundMessage,
 	});
@@ -62,7 +59,7 @@ async function serveView(
 		'application/json; charset=utf-8',
 		CACHE_POLICIES.metadata,
 	);
-	if (pin) {
+	if (selection !== 'current') {
 		response.headers.set('X-Registry-Revision', revision);
 	}
 	if (subset) {
@@ -93,7 +90,9 @@ export function getPublicView(
 	path: string,
 	notFoundMessage?: string,
 ) {
-	return serveView(c, path, notFoundMessage).catch(publicError);
+	return getRegistryView(c, path, notFoundMessage, 'current').catch(
+		publicError,
+	);
 }
 
 export async function getPublicFamily(c: Context<AppEnv>, id: string) {
@@ -106,19 +105,17 @@ export async function getPublicFamily(c: Context<AppEnv>, id: string) {
 		},
 	).catch(publicError);
 	// Project the stored build record. Hono computes the ETag from the public bytes.
-	const family =
-		'body' in object
-			? await object
-					.json()
-					.then((value) =>
-						publicFamily(RegistryFamilyDetailSchema.parse(value)),
-					)
-					.catch(() => null)
-			: null;
-	if (!family || family.id !== id) {
-		throw badGateway('Bad Gateway. Metadata unavailable.');
+	if ('body' in object) {
+		const family = await object
+			.json()
+			.then((value) => RegistryFamilyDetailSchema.parse(value))
+			.then(publicFamily)
+			.catch(() => null);
+		if (family?.id === id) {
+			return c.json(family, 200, CACHE_POLICIES.metadata);
+		}
 	}
-	return c.json(family, 200, CACHE_POLICIES.metadata);
+	throw badGateway('Bad Gateway. Metadata unavailable.');
 }
 
 export const getSource = async (

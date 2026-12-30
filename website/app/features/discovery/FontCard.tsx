@@ -1,5 +1,4 @@
-import type { ListLanguagesResponse } from '@fontsource-utils/api';
-import { getFamily } from '@fontsource-utils/api';
+import { getFamily, type ListLanguagesResponse } from '@fontsource-utils/api';
 import { Button, Group, Text } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
 import { type Ref, useState } from 'react';
@@ -7,7 +6,7 @@ import { Link, useLocation } from 'react-router';
 
 import { Skeleton } from '@/components/Skeleton';
 import { useFontPreview } from '@/hooks/useFontPreview';
-import { websitePreviewHref } from '@/utils/cdn';
+import { sourceUrl, websitePreviewHref } from '@/utils/cdn';
 import {
 	getDefaultRegistryPreviewSource,
 	getFontFamilyStack,
@@ -18,7 +17,6 @@ import { type FontSummary, getFontDisplayName } from '@/utils/font-summary';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import { rememberSearch } from '@/utils/preview-handoff';
 import { resetPreviewStylesheet } from '@/utils/preview-stylesheet';
-import { withSourceUrls } from '@/utils/source-urls';
 import classes from './FontCard.module.css';
 
 interface FontCardProps {
@@ -33,27 +31,24 @@ interface FontCardProps {
 	eagerStylesheet?: boolean;
 }
 
-const registryOrigin = 'https://api.fontsource.org';
-
 const loadRegistryCardFont = async (
 	id: string,
 	family: string,
 	signal: AbortSignal,
 ) => {
-	const registry = withSourceUrls(
-		await getFamily({ id }, { baseUrl: registryOrigin, signal }),
-	);
+	const registry = await getFamily({ id }, { signal });
 	const source = getDefaultRegistryPreviewSource(registry);
 	if (!source) {
 		throw new Error('Registry font preview source missing');
 	}
-	const urls = [source.previewUrl, source.downloadUrl]
-		.filter(Boolean)
-		.map(
-			(url) =>
-				`url(${JSON.stringify(new URL(url ?? '', registryOrigin).href)})`,
-		);
-	return new FontFace(family, urls.join(', ')).load();
+	const original = sourceUrl(source.sha256);
+	const urls = source.previewUrl
+		? [new URL(source.previewUrl, original).href, original]
+		: [original];
+	return new FontFace(
+		family,
+		urls.map((url) => `url(${JSON.stringify(url)})`).join(', '),
+	).load();
 };
 
 const FontCard = ({

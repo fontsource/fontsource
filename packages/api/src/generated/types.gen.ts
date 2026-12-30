@@ -1352,14 +1352,6 @@ export type GetFamilyResponses = {
             previewUrl?: string;
             fontVersion: string | null;
             /**
-             * Total source glyphs
-             */
-            glyphCount: number;
-            /**
-             * Mapped Unicode codepoints in the source
-             */
-            codepointCount: number;
-            /**
              * Inspected font style
              */
             style: 'normal' | 'italic' | 'oblique';
@@ -1389,14 +1381,6 @@ export type GetFamilyResponses = {
              */
             previewUrl?: string;
             fontVersion: string | null;
-            /**
-             * Total source glyphs
-             */
-            glyphCount: number;
-            /**
-             * Mapped Unicode codepoints in the source
-             */
-            codepointCount: number;
             /**
              * Inspected font style
              */
@@ -1451,13 +1435,6 @@ export type GetFamilyResponses = {
                 }>;
                 slicing?: string;
                 slicingSubset?: string;
-            };
-            omitExtra?: Array<'static' | 'variable'>;
-            /**
-             * Positions for omitted axes, keyed by case-sensitive OpenType tag
-             */
-            axisDefaults?: {
-                [key: string]: number;
             };
         };
     };

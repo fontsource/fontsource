@@ -69,6 +69,8 @@ const VIEWS = [
 				inputModes: ['codepoint', 'name-ligature'],
 			},
 			distribution: {
+				axisDefaults: { wght: 400 },
+				omitExtra: ['static'],
 				static: [{ weight: 400, style: 'normal', source: SOURCE_SHA256 }],
 				characters: {
 					type: 'subsets',
@@ -222,10 +224,14 @@ describe('registry routes', () => {
 			downloadUrl: _download,
 			previewUrl: _preview,
 			capabilitiesUrl: _capabilities,
+			glyphCount: _glyphs,
+			codepointCount: _codepoints,
 			...source
 		} = VIEWS[1].body.sources[0];
+		const { static: faces, characters } = VIEWS[1].body.distribution;
 		const expectedFamily = {
 			...VIEWS[1].body,
+			distribution: { static: faces, characters },
 			sources: [
 				{
 					...source,

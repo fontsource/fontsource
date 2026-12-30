@@ -301,10 +301,18 @@ export const RegistryFamilyDetailSchema = PreparedFamilySchema.safeExtend({
 
 export type RegistryFamilyDetail = z.infer<typeof RegistryFamilyDetailSchema>;
 
-const sourceLinks = { downloadUrl: true, capabilitiesUrl: true } as const;
+const privateSourceFields = {
+	downloadUrl: true,
+	capabilitiesUrl: true,
+	glyphCount: true,
+	codepointCount: true,
+} as const;
 const [staticSource, variableSource] = RegistrySourceSchema.options;
 export const PublicFamilySchema = z.strictObject({
-	...RegistryFamilyDetailSchema.shape,
+	...PreparedFamilySchema.shape,
+	distribution: z
+		.strictObject(RegistryDistributionSchema.shape)
+		.omit({ omitExtra: true }),
 	symbols: RegistryFamilyDetailSchema.shape.symbols
 		.unwrap()
 		.omit({ catalogUrl: true })
@@ -312,8 +320,8 @@ export const PublicFamilySchema = z.strictObject({
 	sources: z
 		.array(
 			z.discriminatedUnion('type', [
-				staticSource.omit(sourceLinks),
-				variableSource.omit(sourceLinks),
+				staticSource.omit(privateSourceFields),
+				variableSource.omit(privateSourceFields),
 			]),
 		)
 		.min(1),
@@ -323,15 +331,19 @@ export const PublicFamilySchema = z.strictObject({
 export function publicFamily({
 	symbols,
 	sources,
+	distribution: { axisDefaults: _defaults, omitExtra: _omit, ...distribution },
 	...family
-}: RegistryFamilyDetail) {
-	return PublicFamilySchema.parse({
+}: RegistryFamilyDetail): z.infer<typeof PublicFamilySchema> {
+	return {
+		distribution,
 		...family,
 		symbols: symbols && { inputModes: symbols.inputModes },
 		sources: sources.map(
 			({
 				downloadUrl: _download,
 				capabilitiesUrl: _capabilities,
+				glyphCount: _glyphs,
+				codepointCount: _codepoints,
 				previewUrl,
 				...source
 			}) => {
@@ -351,7 +363,7 @@ export function publicFamily({
 				};
 			},
 		),
-	});
+	};
 }
 
 // Check only the required fields; new metadata must not invalidate old readers.

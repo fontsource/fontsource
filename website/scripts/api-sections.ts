@@ -44,10 +44,4 @@ export const sections: Record<string, [id: string, label?: string][]> = {
 		['getSubset', 'Unicode Subset'],
 		['listAxes', 'Variable Axes'],
 	],
-	'Registry Builds': [
-		['getRegistryRevision', 'Registry Revision'],
-		['listRegistryFamilies', 'Snapshot Families'],
-		['getRegistryFamily', 'Snapshot Family'],
-		['getRegistrySubset', 'Snapshot Subset'],
-	],
 };

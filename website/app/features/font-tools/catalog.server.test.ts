@@ -12,7 +12,6 @@ const sha256 = 'a'.repeat(64);
 const source = {
 	sha256,
 	filename: 'Abel.ttf',
-	downloadUrl: `/v1/sources/${sha256}`,
 };
 const original = {
 	sha256,

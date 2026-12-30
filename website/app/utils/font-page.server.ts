@@ -30,7 +30,6 @@ import { getFontDisplayName } from './font-summary';
 import { getFontSummary } from './font-summary.server';
 import { loadPreparedPreview } from './prepared-preview.server';
 import { getRegistryContent } from './registry';
-import { withSourceUrls } from './source-urls';
 
 const presentOutput = (
 	output: {
@@ -101,7 +100,7 @@ const loadFontUsePage = async (
 	const options = apiOptions(signal);
 	const versions = published ?? (await loadVersions(id, signal));
 	const registryRequest = loadRequiredRegistryData(
-		getFamily({ id }, options).then(withSourceUrls),
+		getFamily({ id }, options),
 		signal,
 		'Font registry record',
 	);
@@ -169,7 +168,7 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 		prepared: true,
 		displayName: getFontDisplayName(metadata, prepared.output.metadata),
 		registry: withColorPreview(
-			withSourceUrls(publicFamily(prepared.output.metadata)),
+			publicFamily(prepared.output.metadata),
 			prepared.output.manifest.faces,
 			prepared.href,
 			prepared.output.outlinePreviews,

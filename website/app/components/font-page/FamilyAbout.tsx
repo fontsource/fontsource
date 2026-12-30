@@ -10,6 +10,7 @@ import { Link } from 'react-router';
 
 import { IconCopy, IconExternal } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
+import { sourceUrl } from '@/utils/cdn';
 import { fontWeightNames, formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
@@ -76,9 +77,6 @@ const formatDate = (value?: string) => {
 	}).format(date);
 };
 
-const getRegistryAssetUrl = (value: string) =>
-	new URL(value, 'https://api.fontsource.org').toString();
-
 const getSourceSnapshotUrl = (
 	repository: string,
 	revision: string,
@@ -117,7 +115,7 @@ const SourceFileItem = ({
 				<strong>
 					<a
 						className={classes.externalLink}
-						href={snapshotUrl ?? getRegistryAssetUrl(source.downloadUrl)}
+						href={snapshotUrl ?? sourceUrl(source.sha256)}
 						target="_blank"
 						rel="noreferrer"
 						aria-label={`View ${source.filename} source file`}

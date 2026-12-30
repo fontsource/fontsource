@@ -64,11 +64,11 @@ export async function loadCatalogFont(
 	if (source.size > MAX_PROJECT_BYTES) {
 		return problem('This font exceeds the 250 MB limit.', 413);
 	}
-	const { sha256, filename, downloadUrl, declaredVariant } = source;
+	const { sha256, filename, declaredVariant } = source;
 	return {
 		id: registry.id,
 		family: registry.family,
 		license: registry.license.text,
-		source: { sha256, filename, downloadUrl, declaredVariant },
+		source: { sha256, filename, declaredVariant },
 	} satisfies CatalogFont;
 }

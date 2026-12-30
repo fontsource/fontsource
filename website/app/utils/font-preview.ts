@@ -8,6 +8,7 @@ import {
 	renderFontFaceRule,
 } from '@fontsource-utils/core/css';
 
+import { sourceUrl } from './cdn';
 import type { FontPageMetadata } from './font-package';
 import type { RegistryFamily, RegistrySource } from './registry';
 
@@ -64,7 +65,7 @@ type PreviewSource = RegistrySource & {
 function originalSources(source: RegistrySource) {
 	const files: CSSFontFace['sources'][number][] = [
 		{
-			url: source.downloadUrl,
+			url: sourceUrl(source.sha256),
 			format: source.format === 'ttf' ? 'truetype' : 'opentype',
 		},
 	];

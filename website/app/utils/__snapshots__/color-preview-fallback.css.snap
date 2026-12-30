@@ -3,7 +3,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(https://api.fontsource.org/preview.woff2) format(woff2), url(https://api.fontsource.org/v1/registry/sources/static-400) format(truetype);
+  src: url(https://api.fontsource.org/preview.woff2) format(woff2), url(https://api.fontsource.org/v1/sources/static-400) format(truetype);
 }
 @supports not font-tech(color-COLRv1) {
 @font-face {
