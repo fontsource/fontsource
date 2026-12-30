@@ -119,6 +119,10 @@ run = [
   "pnpm --dir packages/registry run check-font-files",
 ]
 
+[tasks.maintain-artifacts]
+description = "Plan prepared artifact maintenance for one family; applying requires an explicit reviewed digest"
+run = "node packages/registry/scripts/maintain-artifacts.ts"
+
 [tasks.check-registry]
 description = "Typecheck and test registry tools, then validate the catalog"
 run = [
