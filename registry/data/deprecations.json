@@ -41,9 +41,51 @@
 		],
 		"retired": true
 	},
+	"big-shoulders-display": {
+		"replacements": [
+			"big-shoulders"
+		],
+		"retired": true
+	},
+	"big-shoulders-inline-display": {
+		"replacements": [
+			"big-shoulders-inline"
+		],
+		"retired": true
+	},
+	"big-shoulders-inline-text": {
+		"replacements": [
+			"big-shoulders-inline"
+		],
+		"retired": true
+	},
+	"big-shoulders-stencil-display": {
+		"replacements": [
+			"big-shoulders-stencil"
+		],
+		"retired": true
+	},
+	"big-shoulders-stencil-text": {
+		"replacements": [
+			"big-shoulders-stencil"
+		],
+		"retired": true
+	},
+	"big-shoulders-text": {
+		"replacements": [
+			"big-shoulders"
+		],
+		"retired": true
+	},
 	"bj-cree": {
 		"replacements": [
 			"bjcree"
+		],
+		"retired": true
+	},
+	"charis-sil": {
+		"replacements": [
+			"charis"
 		],
 		"retired": true
 	},
@@ -71,6 +113,13 @@
 		],
 		"retired": true
 	},
+	"finlandica": {
+		"replacements": [
+			"finlandica-headline",
+			"finlandica-text"
+		],
+		"retired": true
+	},
 	"fredoka-one": {
 		"replacements": [
 			"fredoka"
@@ -89,6 +138,18 @@
 		],
 		"retired": true
 	},
+	"gentium-book-plus": {
+		"replacements": [
+			"gentium-book"
+		],
+		"retired": true
+	},
+	"gentium-plus": {
+		"replacements": [
+			"gentium"
+		],
+		"retired": true
+	},
 	"kantumruy": {
 		"replacements": [
 			"kantumruy-pro"
@@ -98,6 +159,12 @@
 	"merienda-one": {
 		"replacements": [
 			"merienda"
+		],
+		"retired": true
+	},
+	"noto-color-emoji-compat-test": {
+		"replacements": [
+			"noto-color-emoji"
 		],
 		"retired": true
 	},
@@ -116,6 +183,12 @@
 	"open-sans-condensed": {
 		"replacements": [
 			"open-sans"
+		],
+		"retired": true
+	},
+	"pushster": {
+		"replacements": [
+			"lobster"
 		],
 		"retired": true
 	},
