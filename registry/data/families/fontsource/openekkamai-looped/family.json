@@ -343,6 +343,9 @@
 		"directory": "sources/openekkamai-looped",
 		"repository": "fontsource/font-files",
 		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
+		"rfn": {
+			"agreement": "RFN-0138"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-12-28",
