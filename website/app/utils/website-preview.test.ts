@@ -145,7 +145,7 @@ it('uses the promoted variable defaults and fractional axis steps', async () => 
 	expect(page.metadata.family).toBe('Recursive');
 	expect(page.metadata.donation).toEqual({
 		name: 'Arrow Type',
-		url: 'https://github.com/sponsors/arrowtype?frequency=one-time',
+		url: 'https://github.com/sponsors/arrowtype',
 	});
 	expect(page.packages.static?.metadata.family).toBe('Recursive Static');
 	expect(page.previewStylesheet).toBe(

@@ -24,7 +24,7 @@ const donations: {
 	},
 	{
 		name: 'Arrow Type',
-		url: 'https://github.com/sponsors/arrowtype?frequency=one-time',
+		url: 'https://github.com/sponsors/arrowtype',
 		projects: {
 			'https://github.com/googlefonts/recursive': ['recursive'],
 		},
@@ -515,7 +515,7 @@ const donations: {
 	// The initiative funds its Church Slavonic projects through GitHub Sponsors.
 	{
 		name: 'Slavonic Computing Initiative',
-		url: 'https://github.com/sponsors/slavonic?frequency=one-time',
+		url: 'https://github.com/sponsors/slavonic',
 		projects: {
 			'https://github.com/googlefonts/Monomakh': ['monomakh'],
 			'https://github.com/googlefonts/Pochaevsk': ['pochaevsk'],
