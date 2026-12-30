@@ -573,6 +573,13 @@
 	}
 }
 
+.agreementCheck {
+	color: light-dark(
+		var(--mantine-color-green-8),
+		var(--mantine-color-green-4)
+	);
+}
+
 .sourceFiles {
 	border-right: light-dark(
 		1px solid var(--mantine-color-border-0),
