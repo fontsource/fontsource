@@ -13,7 +13,7 @@ export const githubLink = {
 
 export const supportLink = {
 	label: 'Support Fontsource',
-	to: '/support',
+	to: '/sponsor',
 	icon: <IconHeart aria-hidden size={20} stroke={1.8} />,
 };
 

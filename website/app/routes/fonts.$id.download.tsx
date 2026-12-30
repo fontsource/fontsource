@@ -160,7 +160,7 @@ export default function Download() {
 						</Button>
 						<p className={classes.support}>
 							Help keep Fontsource free and open source.
-							<Link to="/support">
+							<Link to="/sponsor">
 								<IconHeart aria-hidden size={18} />
 								Support Fontsource
 							</Link>
