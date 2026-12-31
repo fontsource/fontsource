@@ -298,10 +298,9 @@
 
 .editorHeader {
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 4px 12px;
-	flex-wrap: wrap;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
 	padding: 12px var(--family-header-inset) 0;
 }
 
@@ -311,12 +310,6 @@
 	font-weight: 600;
 	line-height: 1;
 	cursor: text;
-}
-
-.stylePresets + label {
-	order: 1;
-	flex-basis: 100%;
-	margin-top: 6px;
 }
 
 .canvas {

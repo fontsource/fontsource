@@ -21,9 +21,6 @@ const meta = {
 } satisfies Meta<typeof CopyAction>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
-export const Inline: StoryObj<typeof meta> = {
-	args: { inline: true, label: 'Copy style CSS' },
-};
 
 export const IconOnly: StoryObj<typeof meta> = {
 	args: { iconOnly: true, label: 'Copy code' },
