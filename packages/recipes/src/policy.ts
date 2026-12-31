@@ -25,6 +25,36 @@ const directory = z.object({
 });
 const statusSchema = z.object({ status: familySchema.shape.status });
 
+// Read ownership at one commit without a
+// separate raw.githubusercontent.com request for every family in the catalog.
+async function readStatuses(ids: string[], revision: string, token: string) {
+	const fields = ids.map((id, i) => {
+		const ref = JSON.stringify(
+			`${revision}:registry/data/families/fontsource/${id}/family.json`,
+		);
+		return `f${i}: object(expression:${ref}) { ... on Blob { text isTruncated } }`;
+	});
+	const response = await request(
+		'https://api.github.com/graphql',
+		'application/json',
+		token,
+		`query { repository(owner:"fontsource",name:"fontsource") { ${fields.join('\n')} } }`,
+	);
+	const bytes = await readBytes(response, 8 * 1024 * 1024);
+	const result = z
+		.object({
+			errors: z.array(z.unknown()).max(0).optional(),
+			data: z.object({
+				repository: z.record(
+					z.string(),
+					z.object({ isTruncated: z.boolean(), text: z.string().nullable() }),
+				),
+			}),
+		})
+		.parse(parseJson(bytes.toString('utf8')));
+	return result.data.repository;
+}
+
 async function snapshot(token?: string) {
 	const head = await request(
 		`${api}/commits/main`,
@@ -55,12 +85,32 @@ async function snapshot(token?: string) {
 	const { googleFonts } = upstreamsSchema.parse(upstreams);
 	const statuses = new Map<string, z.infer<typeof statusSchema>['status']>();
 	return async (ids: readonly string[]) => {
-		for (const id of ids) {
-			if (community.has(id) && !google.has(id) && !statuses.has(id)) {
-				const { status } = statusSchema.parse(
-					await read(`families/fontsource/${id}/family.json`),
-				);
-				statuses.set(id, status);
+		const missing = [...new Set(ids)].filter(
+			(id) => community.has(id) && !google.has(id) && !statuses.has(id),
+		);
+		for (let start = 0; start < missing.length; start += 50) {
+			const ids = missing.slice(start, start + 50);
+			const blobs =
+				token && ids.length > 1
+					? await readStatuses(ids, revision, token)
+					: undefined;
+			for (const [i, id] of ids.entries()) {
+				const blob = blobs?.[`f${i}`];
+				if (blobs && !blob) {
+					throw new Error(`Missing registry data for ${id}`);
+				}
+				// GraphQL truncates large family records. Fetch those exact files at
+				// the same immutable revision rather than interpreting partial JSON.
+				let record: unknown;
+				if (!blob || blob.isTruncated) {
+					record = await read(`families/fontsource/${id}/family.json`);
+				} else {
+					if (!blob.text || Buffer.byteLength(blob.text) > 2 * 1024 * 1024) {
+						throw new Error(`Invalid registry data for ${id}`);
+					}
+					record = parseJson(blob.text);
+				}
+				statuses.set(id, statusSchema.parse(record).status);
 			}
 		}
 		return planCommunityUpdates(google, statuses, googleFonts.heldMigrations);

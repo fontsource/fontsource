@@ -17,15 +17,17 @@ import {
 } from './src/github.ts';
 import { createRecipePolicy, type RecipePolicy } from './src/policy.ts';
 import {
+	activeFamilies,
 	pinRelease,
 	type ReleaseLock,
 	type ReleaseOptions,
 	readRecipe,
+	readSelection,
 	writeLock,
 } from './src/recipe.ts';
 import { type Bundle, releaseSession, visitRelease } from './src/release.ts';
 
-export { discoverUnchanged } from './src/discovery.ts';
+export { discoverUnchanged, planRecipes } from './src/discovery.ts';
 export { ScanError } from './src/github.ts';
 export { createRecipePolicy } from './src/policy.ts';
 
@@ -33,6 +35,7 @@ type CheckFamily = (directory: string) => void | Promise<void>;
 type Failure = (id: string, error: unknown) => void;
 interface Change {
 	id: string;
+	name: string;
 	changed: string[];
 }
 
@@ -41,11 +44,12 @@ export interface ReleaseUpdate {
 	directory: string;
 	accepted: ReleaseLock;
 	proposed: ReleaseLock;
-	families: string[];
+	families: Change[];
 	inventory: { added: string[]; removed: string[] };
 }
 
 interface CheckOptions {
+	batch?: { active: string[]; incremental: boolean } | undefined;
 	token?: string;
 	policy?: RecipePolicy;
 	onUpdate?: (update: ReleaseUpdate) => Promise<void>;
@@ -76,7 +80,7 @@ export async function checkRelease(
 			directory: result.directory,
 			accepted: result.accepted,
 			proposed: result.lock,
-			families: result.families.map(({ id }) => id).sort(),
+			families: result.families.toSorted((a, b) => a.id.localeCompare(b.id)),
 			inventory: result.inventory,
 		});
 		return result.lock.fonts[result.families[0].id].tag;
@@ -96,18 +100,21 @@ export async function stageRelease(
 	{
 		token,
 		update = false,
+		batch,
 		reviewCredits,
 		policy = createRecipePolicy(token),
 		onFailure,
-	}: ReleaseOptions & { policy?: RecipePolicy; onFailure?: Failure },
+	}: ReleaseOptions & Pick<CheckOptions, 'policy' | 'onFailure' | 'batch'>,
 	checkFamily: CheckFamily,
 ) {
-	const { recipe, active, lock } = await readRecipe(
-		root,
-		key,
-		{ update },
-		policy,
-	);
+	const input = await readRecipe(await readSelection(root, key), { update });
+	const { recipe, lock, ids } = input;
+	const active = lock ? activeFamilies(input, await policy(ids)) : ids;
+	if (batch && !isDeepStrictEqual(batch.active, active.toSorted())) {
+		throw new ScanError(
+			`Eligible families changed for ${key}; replan the scan`,
+		);
+	}
 	if (lock && !active.length) {
 		return { lock, unchanged: true };
 	}
@@ -184,7 +191,11 @@ export async function stageRelease(
 					applying,
 					pin ? undefined : reviewCredits,
 				);
-				await checkFamily(destination);
+				// The incremental workflow has already built the same local inputs.
+				// Always compare accepted bytes and notices and build any proposal.
+				if (!batch?.incremental || applying || !update) {
+					await checkFamily(destination);
+				}
 				return staged;
 			};
 			try {
@@ -230,7 +241,7 @@ export async function stageRelease(
 					selected.files,
 					update,
 				);
-				families.push({ id, changed });
+				families.push({ id, name: family.data.family, changed });
 				if (lock && !update) {
 					return;
 				}
