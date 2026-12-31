@@ -74,6 +74,10 @@ The project uses pnpm workspaces, so package tooling, the API, and the website i
 
 `mise run check` runs the CI checks in sequence so builds can safely share one checkout. For a focused run, use `mise run` with `check-lint`, `check-packages`, `check-api`, `check-website`, `check-registry`, or `lint-workflows`. The API check includes `mise run check-sdk`, which compares the checked-in document and client with fresh output in a temporary directory. Use `mise run generate-sdk` only to intentionally update them.
 
+CI runs on stacked PRs too. The `workspace checks` status requires every workspace check to pass. Use `pnpm pack:check` to build and check the public packages, including a TypeScript consumer that runs against the actual core tarball.
+
+When reviewing a change, use the checks for mechanical rules and focus on behavior, ownership and compatibility. Retest changed contracts after a fix. Stop when the relevant checks pass and no concrete regression or unresolved design decision remains.
+
 Run `mise tasks` to list operations. Use `mise run dev` for the website, `mise run build` for a local build without source-map uploads, `mise run test` for tests and `mise run fix` for safe Biome fixes.
 
 ### Testing

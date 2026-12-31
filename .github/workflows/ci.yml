@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -64,6 +63,19 @@ jobs:
         env:
           CHECK: ${{ matrix.check }}
         run: mise run "check-$CHECK"
+
+  # Require this stable status on main, even as the check matrix changes.
+  required:
+    name: workspace checks
+    if: ${{ always() }}
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Require every workspace check to pass
+        env:
+          RESULT: ${{ needs.checks.result }}
+        run: test "$RESULT" = success
 
   release-please:
     name: Prepare releases
