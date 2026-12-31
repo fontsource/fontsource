@@ -6,9 +6,14 @@ CSS. A new adapter should supply those two boundaries, not another resolver.
 
 ## Local development
 
-From the repository root, run `pnpm --filter '@fontsource/plugin...' build`
-and `pnpm --dir packages/plugin test`. Set `FONTSOURCE_BROWSER=1` to run
-the backend delivery test with an installed Chrome.
+Build with `pnpm --filter '@fontsource/plugin...' build`, then run
+`pnpm --dir packages/plugin test`. The suite uses an installed Chrome
+locally and in CI.
+
+Test how a site consumes CSS, not which template engine wrote the HTML.
+Each page renders text in a fresh browser context and must load the expected
+font with one local WOFF2 request. Add a case for a new delivery path, not
+another framework that uses an existing one.
 
 ## From a declaration to a browser request
 
@@ -55,6 +60,12 @@ In development, JS-imported CSS lives in the page's origin. `vite-dev.ts`
 uses Vite's configured origin for the import. Font URLs in that external
 stylesheet resolve against the stylesheet's own origin.
 
+Parse repeated values once per grammar and discovery pass, but keep each
+declaration's edit location. Vite's module graph tells us which stylesheets
+can change; the font index only describes what they currently contribute.
+Refresh other consumers only when the selected families, fallback bindings,
+axes or features change.
+
 ## Decisions backed by failure reports
 
 The linked reports include closed issues. They describe regression cases,
@@ -89,9 +100,8 @@ not necessarily bugs still present in the other projects.
   display and preload policy afterward. Never clear the cache at startup.
   Compiled cache records include the selection key inside the checksum so
   a misplaced entry can't satisfy a different request. Older prototype
-  records without that key are misses. Keep `sources/` when restoring
-  caches so they can be rebuilt offline; keep `prepared/` for pinned faces.
-  These checks detect corruption, not deliberate changes by a cache writer.
+  records without that key are misses. See [CI and offline builds](#ci-and-offline-builds)
+  for cache restoration and trust requirements.
   [Unifont #240](https://github.com/made-in-common/unifont/issues/240),
   [#583](https://github.com/made-in-common/unifont/issues/583),
   [Nuxt #864](https://github.com/nuxt/fonts/issues/864),
@@ -119,6 +129,67 @@ not necessarily bugs still present in the other projects.
   set of content-hashed assets while HMR swaps styles.
   [Astro #15318](https://github.com/withastro/astro/issues/15318),
   [Nuxt #400](https://github.com/nuxt/fonts/issues/400).
+
+## CI and offline builds
+
+**Restore the entire Fontsource cache after installing dependencies.**
+The package-manager cache doesn't include these downloads. For example,
+between install and build in GitHub Actions:
+
+```yaml
+- uses: actions/cache@v6
+  with:
+    path: node_modules/.cache/fontsource
+    key: fontsource-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'src/**', 'vite.config.*', 'postcss.config.*') }}
+    restore-keys: fontsource-${{ runner.os }}-
+```
+
+Adjust the path and input globs for your project. [GitHub caches are immutable](https://github.com/actions/cache/blob/main/tips-and-workarounds.md#update-a-cache);
+the prefix lets a changed build reuse previous fonts. Restore only trusted
+caches. Checksums detect damage, not malicious writers.
+
+After warming the cache, `offline: true` forbids font downloads. Missing
+inputs fail the build unless matching pinned files are installed. Offline
+builds can use a read-only cache but won't persist new compilations there.
+Keep the output directory writable.
+
+## Integration notes
+
+### Vite preloads
+
+Only the Vite adapter can add preload links to HTML. Set `preload: true`
+on a family to opt in. Vite preloads at most one unsliced normal face per
+family per page, based on static imports. Lazy imports and unused
+theme variables don't trigger preloads. Families in `include` qualify on
+every page. Ambiguous URLs are skipped. For SSR, let the renderer choose.
+
+### Server-rendered pages
+
+Keep your existing template helpers. Link a CSS entry using its manifest
+`file`. For JavaScript entries, load the stylesheets listed by Vite,
+including the ones on static imports. Deploy the whole build directory.
+
+| Pipeline | Example |
+| --- | --- |
+| Laravel / Blade | `@vite(['resources/css/app.css', 'resources/js/app.js'])` |
+| Rails / Vite Ruby | `<%= vite_stylesheet_tag "app.css" %>` |
+| Django / django-vite | `<link rel="stylesheet" href="{% vite_asset_url 'src/app.css' %}">` |
+| WordPress / Sage | Keep the theme's Blade entries and the editor's `Vite::asset('resources/css/editor.css')`. |
+
+Standalone CSS inputs need CSS splitting. Don't register a family twice,
+for example with Laravel's font provider. When JS imports CSS across origins
+in development, set Vite's `server.origin` to the browser-facing Vite origin
+and allow the page in `server.cors`. Laravel sets the origin automatically.
+With a same-origin proxy, leave it unset.
+
+### Consistent vertical metrics
+
+`metrics: 'normalize'` applies the reference face's `hhea` metrics via
+`ascent-override`, `descent-override` and `line-gap-override`. The reference
+is a normal variable or regular 400 face, otherwise the first selected
+face. The local fallback uses the same reference. Binaries and author-owned
+faces stay unchanged. Browsers without descriptor support keep native
+metrics. Check tight line heights after opting in.
 
 ## Pinning prepared files (maintainers only)
 
