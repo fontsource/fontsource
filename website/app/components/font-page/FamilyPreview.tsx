@@ -1,10 +1,11 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import {
 	FamilyActions,
 	FamilyDeprecationNotice,
 	FamilyIdentity,
 	FamilyTabs,
+	familyNavigation,
 } from '@/components/font-page/FamilyPageShell';
 import classes from './FamilyPreview.module.css';
 import {
@@ -16,17 +17,33 @@ import { PreviewDrawer, PreviewInspector } from './FamilyPreviewInspector';
 import { PreviewCanvas, PreviewToolbar } from './FamilyPreviewSpecimen';
 import type { PreviewEditorProps } from './FamilyPreviewState';
 
-export const FamilyPreview = (props: PreviewEditorProps) => (
+interface FamilyInfo {
+	summary: string;
+	styles: { path: string; label: string }[];
+}
+
+export const FamilyPreview = ({
+	summary,
+	styles,
+	...props
+}: PreviewEditorProps & FamilyInfo) => (
 	<PreviewProvider {...props}>
 		<PreviewCapabilitiesLoader />
-		<PreviewLayout metadata={props.metadata} registry={props.registry} />
+		<PreviewLayout
+			metadata={props.metadata}
+			registry={props.registry}
+			summary={summary}
+			styles={styles}
+		/>
 	</PreviewProvider>
 );
 
 export const PreviewLayout = (
-	props: Pick<PreviewEditorProps, 'metadata' | 'registry'>,
+	props: Pick<PreviewEditorProps, 'metadata' | 'registry'> &
+		Partial<FamilyInfo>,
 ) => {
-	const { metadata, registry } = props;
+	const { metadata, registry, summary, styles } = props;
+	const navigation = familyNavigation(useLocation(), true);
 	return (
 		<section className={classes.page}>
 			<PreviewFontStyle />
@@ -37,8 +54,11 @@ export const PreviewLayout = (
 						<Link
 							className={classes.licenseSignal}
 							to={`/fonts/${metadata.id}/about#license`}
+							state={navigation}
 						>
-							{`${registry.license.id} license`}
+							{registry.license.id === 'OFL-1.1'
+								? 'Free for commercial use · OFL-1.1'
+								: `${registry.license.id} license`}
 						</Link>
 					</div>
 					<FamilyActions metadata={metadata} registry={registry} />
@@ -59,6 +79,24 @@ export const PreviewLayout = (
 				</div>
 			</div>
 
+			{summary && !registry.deprecation?.retired && (
+				<div className={classes.familyInfo}>
+					<p>
+						{summary}{' '}
+						<Link to={`/fonts/${metadata.id}/about`} state={navigation}>
+							About this font
+						</Link>
+					</p>
+					<nav aria-label="Related styles">
+						{styles?.map(({ path, label }) => (
+							<Link key={path} to={path}>
+								{label} fonts
+							</Link>
+						))}
+						<Link to="/browse">Browse all styles</Link>
+					</nav>
+				</div>
+			)}
 			<PreviewDrawer />
 		</section>
 	);

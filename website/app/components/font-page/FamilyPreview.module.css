@@ -4,6 +4,16 @@
 	padding: 32px 64px 48px;
 }
 
+.familyInfo {
+	margin-top: 32px;
+	color: var(--fs-muted);
+
+	p { max-width: 70ch; margin: 0; }
+	nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; }
+	a { color: var(--fs-action); text-underline-offset: 3px; }
+	nav a { display: inline-flex; align-items: center; min-height: var(--fs-target-size); }
+}
+
 .workbench,
 .drawerContent {
 	--preview-surface: var(--fs-surface);

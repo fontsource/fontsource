@@ -1,5 +1,9 @@
+import { MantineProvider } from '@mantine/core';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import { FamilyIdentity } from '@/components/font-page/FamilyPageShell';
 import {
 	getFamilyWeightLabel,
 	getFontFamilyStack,
@@ -109,6 +113,34 @@ describe('getRegistrySourcePreviewCSS', () => {
 		type: 'static',
 		weight: 400,
 	} satisfies RegistrySource;
+
+	it('renders the family heading before the preview font has loaded', () => {
+		const identity = createElement(FamilyIdentity, {
+			metadata: {
+				id: 'example',
+				family: 'Example',
+				category: 'sans-serif',
+				weights: [400],
+				styles: ['normal'],
+				defSubset: 'latin',
+				variable: false,
+				version: '6.0.0',
+				source: '',
+				lastModified: '2026-08-01',
+			},
+			registry: {
+				...registry,
+				displayName: 'Example Sans',
+				languages: ['en_Latn'],
+				sources: [staticSource],
+				previewSource: staticSource.sha256,
+			},
+		});
+		const html = renderToStaticMarkup(
+			createElement(MantineProvider, {}, identity),
+		);
+		expect(html).toMatch(/<h1\b[^>]*>Example Sans<\/h1>/);
+	});
 
 	it('loads the exact static Registry source', () => {
 		expect(getRegistrySourcePreviewCSS(staticSource)).toMatchInlineSnapshot(`
