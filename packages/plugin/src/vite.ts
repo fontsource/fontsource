@@ -24,6 +24,23 @@ import {
 } from './vite-entries.ts';
 import { bindFallback, deferFallbacks } from './vite-fallback.ts';
 
+// Replayed modules need the new import URL, not another graph scan.
+function sameInputs(a: Sheet, b: Sheet) {
+	return (
+		a.shared.size === b.shared.size &&
+		a.shared.isSubsetOf(b.shared) &&
+		a.declarations.length === b.declarations.length &&
+		a.declarations.every(({ decl, face }, i) => {
+			const next = b.declarations[i];
+			return (
+				face === next.face &&
+				decl.prop === next.decl.prop &&
+				decl.value === next.decl.value
+			);
+		})
+	);
+}
+
 function isStylesheet(id: string) {
 	return (
 		isCSSRequest(id) &&
@@ -41,7 +58,7 @@ export default function fontsource<Name extends string>(
 	let transform: ReturnType<typeof createTransform>;
 	const sheets = new Map<string, Sheet>();
 	let entries: ReturnType<typeof cssEntries>;
-	let invalidate: (() => string) | undefined;
+	let dev: ReturnType<typeof serveFonts> | undefined;
 	let preloads = new Map<string, string[]>();
 	let sheet: string | undefined;
 	let companionEntries = new Set<string>();
@@ -68,22 +85,29 @@ export default function fontsource<Name extends string>(
 		config.base === '' ||
 		(config.build.lib && config.base === '/');
 
+	function removeSheet(id: string | null) {
+		if (id && sheets.delete(id)) {
+			dev?.changed(id);
+		}
+	}
+
 	function indexStyle(code: string, id: string) {
 		if (!isStylesheet(id)) {
 			return;
 		}
-		const url = invalidate?.();
-		sheets.delete(id);
-		if (!transform.included.size && !/font|--|\\/i.test(code)) {
+		if (!resolvedOptions.included.size && !/font|--|\\/i.test(code)) {
+			removeSheet(id);
 			return;
 		}
 		const root = postcss.parse(code, { from: id.split('?')[0] });
 		const style = collect(root);
-		const active = transform.included.size || style.declarations.length;
+		const active = resolvedOptions.included.size || style.declarations.length;
 		if (!active && !style.shared.size) {
+			removeSheet(id);
 			return;
 		}
 		// Index the authored values, not the fallback bindings we send to Vite.
+		const previous = sheets.get(id);
 		sheets.set(id, {
 			shared: style.shared,
 			declarations: style.declarations.map(({ decl, face }) => ({
@@ -91,16 +115,20 @@ export default function fontsource<Name extends string>(
 				face,
 			})),
 		});
+		if (dev && (!previous || !sameInputs(previous, style))) {
+			dev.changed(id);
+		}
 		if (!active) {
 			return;
 		}
 		const deferred =
-			options.fallback !== false && deferFallbacks(style, transform.overrides);
-		if (url) {
-			root.prepend(`@import url("${url}");`);
+			options.fallback !== false &&
+			deferFallbacks(style, resolvedOptions.overrides);
+		if (dev) {
+			root.prepend(`@import url("${dev.href()}");`);
 		}
 		// Even untouched active CSS can carry faces when Vite extracts it.
-		return url || deferred ? root : code;
+		return dev || deferred ? root : code;
 	}
 
 	// Wait for the whole graph: a separate JS import may supply a face,
@@ -116,7 +144,7 @@ export default function fontsource<Name extends string>(
 				sheets.delete(id);
 			}
 		}
-		const runtime = transform.included;
+		const runtime = resolvedOptions.included;
 		const { active, groups, inline, companions } = renderedStyles(
 			graph,
 			chunks,
@@ -130,7 +158,7 @@ export default function fontsource<Name extends string>(
 			relative() ? `./${name}` : assetUrl(file(name));
 		urls.clear();
 		const result = await transform.render(
-			active.values(),
+			transform.scan(active.values(), warn),
 			(asset) => {
 				const fileName = file(asset.name);
 				const ref = graph.emitFile({
@@ -152,7 +180,6 @@ export default function fontsource<Name extends string>(
 				}
 				return directUrl(asset.name);
 			},
-			warn,
 			options.report ? (message) => config.logger.info(message) : undefined,
 			config.root,
 		);
@@ -212,41 +239,37 @@ export default function fontsource<Name extends string>(
 			);
 		},
 		configureServer(server) {
-			invalidate = serveFonts(
+			dev = serveFonts(
 				server,
+				sheets,
+				transform,
+				warn,
 				(name) => assetUrl(file(name)),
-				(emit) =>
-					transform.render(sheets.values(), emit, warn, undefined, config.root),
+				{
+					runtime: resolvedOptions.included.size > 0,
+					fallback: options.fallback !== false,
+				},
 			);
 		},
-		hotUpdate({ file, modules }) {
-			let changed = sheets.delete(file);
-			for (const mod of modules) {
-				if (mod.id && isStylesheet(mod.id)) {
-					// A previously unrelated sheet can acquire a font declaration.
-					sheets.delete(mod.id);
-					changed = true;
+		async hotUpdate({ type, file, modules }) {
+			if (type !== 'delete') {
+				// Even a previously visited lazy route can own a face. Refresh its
+				// transformed CSS without waiting for another client to visit it.
+				for (const mod of modules) {
+					if (mod.id && isStylesheet(mod.id)) {
+						await this.environment.warmupRequest(mod.url);
+					}
 				}
-			}
-			if (!changed) {
 				return;
 			}
-			invalidate?.();
-			// Re-run importing styles as well: removing the last feature or an
-			// owned face must also update sheets which still use that family.
-			const affected = new Set(modules);
-			for (const id of sheets.keys()) {
-				const mod = this.environment.moduleGraph.getModuleById(id);
-				if (mod) {
-					affected.add(mod);
-				}
+			for (const id of [file, ...modules.map((mod) => mod.id)]) {
+				removeSheet(id);
 			}
-			return [...affected];
 		},
 		// Build collects the final CSS at extraction; dev needs a regular
 		// transform so Vite can return direct stylesheets with their maps.
 		transform(code, id) {
-			const style = invalidate && indexStyle(code, id);
+			const style = dev && indexStyle(code, id);
 			if (!style || typeof style === 'string') {
 				return;
 			}
@@ -287,8 +310,8 @@ export default function fontsource<Name extends string>(
 			}
 		},
 		transformIndexHtml(html, { path, bundle, chunk, filename }) {
-			if (config.command === 'serve' && transform.included.size) {
-				return [stylesheet(`${config.base}@fontsource.css`)];
+			if (dev && resolvedOptions.included.size) {
+				return [stylesheet(dev.href())];
 			}
 			if (!bundle) {
 				return;

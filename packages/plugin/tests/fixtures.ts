@@ -1,12 +1,11 @@
 import { hash } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
 	loadStaticFontFixture,
 	loadVariableFontFixture,
 } from '@fontsource-utils/font-fixtures';
+import { temporaryDirectory } from '@fontsource-utils/testing/files';
 import { http, server } from '@fontsource-utils/testing/http';
 import { onTestFinished, vi } from 'vitest';
 
@@ -26,10 +25,9 @@ const originals = new Map([
 
 // Bind catalog plans to real local font bytes. No test can reach the registry.
 export async function project() {
-	const root = await mkdtemp(join(tmpdir(), 'fontsource-plugin-'));
-	onTestFinished(async () => {
+	const root = await temporaryDirectory('fontsource-plugin');
+	onTestFinished(() => {
 		vi.restoreAllMocks();
-		await rm(root, { recursive: true, force: true });
 	});
 	const lookup = catalog.lookup;
 	vi.spyOn(catalog, 'lookup').mockImplementation((name) => {

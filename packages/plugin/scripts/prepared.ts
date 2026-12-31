@@ -17,7 +17,7 @@ import { digest, read } from '../src/cache.ts';
 import type { Plan, Prepared } from '../src/catalog.ts';
 import { buildKey, referenceSource } from '../src/compile.ts';
 import { measure } from '../src/metrics.ts';
-import { select } from '../src/selection.ts';
+import { browserFaces, select } from '../src/selection.ts';
 
 // Only the package builder sees these trusted, local registry outputs. Never
 // discover an unpinned "latest" manifest on a developer's machine.
@@ -65,9 +65,7 @@ export async function prepare(
 	// Pin the full default once. At build time the consumer may omit complete
 	// faces, but it must never change how a pinned file would be compiled.
 	const selection = select(plan, { features: new Set(), axes: new Set() }, {});
-	const slices = new Set(
-		plan.characters.filter((c) => c.sliceIndex).map((c) => c.subset),
-	);
+	const browserFace = browserFaces(plan);
 	const faces: Prepared['faces'] = [];
 	for (const target of selection.targets) {
 		if (target.type === 'variable') {
@@ -91,7 +89,7 @@ export async function prepare(
 				(target.type === 'variable'
 					? f.axisKey === 'wght'
 					: f.weight === target.weight) &&
-				(f.sliceIndex || !slices.has(f.subset)),
+				browserFace(f),
 		);
 		if (!matches.length) {
 			return;

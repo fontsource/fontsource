@@ -4,8 +4,9 @@ import type { Declaration, Root } from 'postcss';
 import { lookup, suggestFamily } from './catalog.ts';
 import {
 	collectVariables,
+	familyReader,
+	type Grammar,
 	mayContainFamily,
-	primary,
 	settings,
 } from './css-values.ts';
 import type { FamilyOptions } from './options.ts';
@@ -33,7 +34,12 @@ export function collect(root: Root) {
 }
 
 export type Sheet = ReturnType<typeof collect>;
-export type Use = NonNullable<ReturnType<typeof primary>>;
+export interface Use {
+	decl: Declaration;
+	label: string;
+	start: number;
+	end: number;
+}
 export type Warn = (message: string, decl: Declaration) => void;
 export type Overrides = ReadonlyMap<string, FamilyOptions | false>;
 
@@ -41,16 +47,30 @@ export type Overrides = ReadonlyMap<string, FamilyOptions | false>;
 // module may reference any token in this sheet, so bind all candidates.
 export function references(
 	sheets: Iterable<Sheet>,
-	bindTokens = false,
-	graphDefinitions?: Map<string, Declaration[]>,
+	{
+		bindTokens,
+		graphDefinitions,
+		collectSettings,
+	}: {
+		bindTokens?: boolean;
+		graphDefinitions?: Map<string, Declaration[]>;
+		collectSettings?: boolean;
+	} = {},
 ) {
 	const variables: Declaration[] = [];
-	const properties: Declaration[] = [];
-	const families = new Set<Declaration>();
-	const fonts = new Set<Declaration>();
+	const pending = {
+		font: new Set<Declaration>(),
+		tail: new Set<Declaration>(),
+		family: new Set<Declaration>(),
+	};
 	const shared = new Set<string>();
 	const owned = new Set<string>();
-	const axes = new Set<string>();
+	const properties = new Map<string, Set<string>>();
+	const prefixes = collectSettings ? new Set<string>() : undefined;
+	if (prefixes) {
+		properties.set('font', prefixes);
+	}
+	const readOwned = familyReader('family', { shared });
 	for (const sheet of sheets) {
 		for (const name of sheet.shared) {
 			shared.add(name);
@@ -62,25 +82,30 @@ export function references(
 	function index(decl: Declaration, face: boolean) {
 		const prop = decl.prop.toLowerCase();
 		if (face) {
-			const use = primary(decl, false, axes);
+			const use = readOwned(decl.value);
 			if (use) {
 				owned.add(use.label.toLowerCase());
 			}
 		} else if (prop.startsWith('--')) {
 			variables.push(decl);
 			if (bindTokens && mayContainFamily(decl.value)) {
-				families.add(decl);
-				fonts.add(decl);
+				pending.family.add(decl);
+				pending.font.add(decl);
 			}
+		} else if (prop === 'font') {
+			pending.font.add(decl);
+		} else if (prop === 'font-family') {
+			pending.family.add(decl);
 		} else {
-			properties.push(decl);
-			if (prop === 'font') {
-				fonts.add(decl);
-			} else if (prop === 'font-family') {
-				families.add(decl);
-			} else {
-				collectVariables(decl.value, shared);
+			if (collectSettings) {
+				const values = properties.get(prop) ?? new Set<string>();
+				if (values.has(decl.value)) {
+					return;
+				}
+				values.add(decl.value);
+				properties.set(prop, values);
 			}
+			collectVariables(decl.value, shared);
 		}
 	}
 	// Binding visits all candidates directly. Only shared non-font readers
@@ -90,38 +115,43 @@ export function references(
 		(bindTokens && !shared.size
 			? new Map<string, Declaration[]>()
 			: Map.groupBy(variables, (decl) => ident.decode(decl.prop)));
+	function reference(name: string, grammar: Grammar) {
+		for (const def of definitions.get(name) ?? []) {
+			pending[grammar].add(def);
+		}
+	}
+	// A shorthand can narrow to a tail or family, never the reverse.
+	// A token can supply both a complete shorthand and a trailing fragment.
+	// Keep one edit per declaration, not one per path that reached it.
+	const uses = new Map<Declaration, Use>();
+	for (const grammar of ['font', 'tail', 'family'] as const) {
+		if (!pending[grammar].size) {
+			continue;
+		}
+		const read = familyReader(
+			grammar,
+			bindTokens ? { shared } : { shared, reference, prefixes, definitions },
+		);
+		const token = bindTokens && familyReader(grammar);
+		for (const decl of pending[grammar]) {
+			const parse = token && decl.prop.startsWith('--') ? token : read;
+			const use = parse(decl.value);
+			if (use?.label && !uses.has(decl)) {
+				uses.set(decl, { ...use, decl });
+			}
+		}
+	}
 	// Follow aliases transitively. Live Sets stop cycles without recursion.
 	for (const name of shared) {
 		for (const def of definitions.get(name) ?? []) {
 			collectVariables(def.value, shared);
 		}
 	}
-	function reference(name: string, shorthand: boolean) {
-		const pending = shorthand ? fonts : families;
-		for (const def of definitions.get(name) ?? []) {
-			pending.add(def);
-		}
-	}
-	// A shorthand can reference a family, not the other way around.
-	const uses: Use[] = [];
-	for (const pending of [fonts, families]) {
-		for (const decl of pending) {
-			const use = primary(
-				decl,
-				pending === fonts,
-				axes,
-				bindTokens ? undefined : reference,
-			);
-			if (use?.label) {
-				uses.push(use);
-			}
-		}
-	}
-	const requests = Map.groupBy(uses, (use) => use.label.toLowerCase());
+	const requests = Map.groupBy(uses.values(), (use) => use.label.toLowerCase());
 	for (const name of owned) {
 		requests.delete(name);
 	}
-	return { requests, owned, axes, definitions, properties, shared };
+	return { requests, owned, definitions, shared, properties };
 }
 
 export function* resolveFamilies(
@@ -165,8 +195,8 @@ export function discover(
 	included: Set<string>,
 	warn: Warn,
 ) {
-	const refs = references(sheets);
-	const { requests, owned, axes, definitions, properties } = refs;
+	const refs = references(sheets, { collectSettings: true });
+	const { requests, owned, definitions, properties } = refs;
 	for (const name of included) {
 		if (!owned.has(name) && !requests.has(name)) {
 			requests.set(name, []);
@@ -175,14 +205,11 @@ export function discover(
 	const families = Array.from(resolveFamilies(refs, overrides, warn));
 	// Module transforms can finish in any order.
 	families.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+	const axes = new Set<string>();
 	const features = new Set<string>();
 	if (families.length) {
-		// Utility stylesheets repeat the same feature and axis declarations.
-		// Resolve each value once in its property context.
-		for (const [prop, declarations] of Map.groupBy(properties, (decl) =>
-			decl.prop.toLowerCase(),
-		)) {
-			settings(prop, declarations, definitions, axes, features);
+		for (const [prop, values] of properties) {
+			settings(prop, values, definitions, axes, features);
 		}
 	}
 	return { families, features, axes, definitions };

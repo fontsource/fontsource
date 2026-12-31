@@ -18,7 +18,7 @@ function binding(name: string, decl: Declaration) {
 }
 
 export function deferFallbacks(sheet: Sheet, overrides: Overrides) {
-	const refs = references([sheet], true);
+	const refs = references([sheet], { bindTokens: true });
 	let changed = false;
 	for (const { name, plan, uses } of resolveFamilies(refs, overrides)) {
 		if (!hasTextFallback(plan)) {
@@ -33,12 +33,12 @@ export function deferFallbacks(sheet: Sheet, overrides: Overrides) {
 	return changed;
 }
 
+export function fallbackKeys(name: string, uses: Use[]) {
+	return [...new Set(uses.map(({ decl }) => binding(name, decl)))].sort();
+}
+
 export function bindFallback(family: string, stack: string, uses: Use[]) {
-	const keys = new Set(
-		uses.map(({ decl }) => binding(family.toLowerCase(), decl)),
-	);
-	return [...keys]
-		.sort()
+	return fallbackKeys(family.toLowerCase(), uses)
 		.map((key) => `:root { ${key}: ${JSON.stringify(family)}, ${stack}; }\n`)
 		.join('');
 }

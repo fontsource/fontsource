@@ -92,6 +92,15 @@ function variants(
 	);
 }
 
+// Prefer browser-selectable slices over a second whole CJK import.
+export function browserFaces(plan: Plan) {
+	const sliced = new Set(
+		plan.characters.filter((c) => c.sliceIndex).map((c) => c.subset),
+	);
+	return (face: { subset: string; sliceIndex?: number }) =>
+		!!face.sliceIndex || !sliced.has(face.subset);
+}
+
 export function select(
 	plan: Plan,
 	usage: Pick<Usage, 'features' | 'axes'>,
@@ -113,16 +122,9 @@ export function select(
 		subsets,
 		plan.characters.map((c) => c.subset),
 	);
-	const ranges = plan.characters.filter(
-		(c) => !subsets || subsets.includes(c.subset),
-	);
-	// Prefer the browser-selectable slices over a second whole CJK import.
-	const sliced = new Set(
-		ranges.filter((c) => c.sliceIndex).map((c) => c.subset),
-	);
-	const selections = ranges.filter(
-		(c) => c.sliceIndex || !sliced.has(c.subset),
-	);
+	const selections = plan.characters
+		.filter(browserFaces(plan))
+		.filter((c) => !subsets || subsets.includes(c.subset));
 	if (!selections.length && !characters) {
 		throw new Error('Empty character selection');
 	}

@@ -1,5 +1,5 @@
 import { lstat, readFile } from 'node:fs/promises';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, parse, relative, resolve, sep } from 'node:path';
 
 import type { Plugin } from 'postcss';
 
@@ -60,17 +60,27 @@ function fontsource<Name extends string>(
 			const { from, to } = result.opts;
 			const base = to ? dirname(resolve(to)) : process.cwd();
 			const dir = resolve(base, options.outputDir ?? 'fonts');
+			// Different drives or UNC shares have no relative browser URL.
+			if (
+				options.publicPath === undefined &&
+				parse(base).root.toLowerCase() !== parse(dir).root.toLowerCase()
+			) {
+				throw new Error(
+					'Fontsource: set publicPath when outputDir is on another drive or network share.',
+				);
+			}
 			const path = relative(base, dir);
 			const prefix =
 				options.publicPath?.replace(/\/?$/, '/') ??
 				(path && `${path.split(sep).map(encodeURIComponent).join('/')}/`);
 			const { css } = await transform.render(
-				[collect(root)],
+				transform.scan([collect(root)], (message, node) =>
+					result.warn(message, { node }),
+				),
 				async ({ name, bytes }) => {
 					await saveAsset(join(dir, name), bytes);
 					return cssUrl(prefix + name);
 				},
-				(message, node) => result.warn(message, { node }),
 				options.report
 					? (message) => process.stderr.write(`${message}\n`)
 					: undefined,

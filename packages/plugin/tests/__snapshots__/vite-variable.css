@@ -20,4 +20,4 @@
 }
 
 :root { --fontsource-e08d4f7549b3: "Recursive", "recursive fallback"; }
-body{font:oblique 12deg condensed 1rem var(--fontsource-e08d4f7549b3, Recursive)}:root{--alternates:"dlig"}.price{font-feature-settings:var(--alternates)}/*$vite$:1*/
+body{font:var(--style) condensed 1rem var(--fontsource-e08d4f7549b3, Recursive)}:root{--style:oblique 12deg;--alternates:"dlig"}.price{font-feature-settings:var(--alternates)}/*$vite$:1*/

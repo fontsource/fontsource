@@ -16,6 +16,7 @@ import { http, server } from '@fontsource-utils/testing/http';
 import postcss from 'postcss';
 import { expect, it, vi } from 'vitest';
 
+import { collect, discover } from '../src/discover.ts';
 import * as metrics from '../src/metrics.ts';
 import fontsource, { type PostCSSOptions } from '../src/postcss.ts';
 import { project } from './fixtures.ts';
@@ -44,7 +45,12 @@ h1{font-family:Intre,sans-serif}
 h2{font-family:Interr}p{font-family:Robotto}
 :root{--size:16px;--secondary:Private;--prefix:Abel}
 .label{font:var(--size) system-ui, var(--secondary) Abel, serif}
-.composite{font-family:var(--prefix) Sans, serif}`;
+.composite{font-family:var(--prefix) Sans, serif}
+.ambiguous{--rest:var(--size) Medium Abel,serif;font:italic var(--rest)}
+.fragment{--name:Abel;font:var(--size) Condensed var(--name)}
+.invalid{--style:oblique;--bad:1s/var(--lh) Abel;font:var(--style) condensed var(--bad)}
+.initial{font:var(--size) Condensed var(--registered,1rem Abel)}
+.line{--lh:1.5;--name:Abel;font:16px/var(--lh) Local var(--name,1rem Abel)}`;
 	const result = await render(css, {
 		offline: true,
 		include: ['Inter', 'Recursive Variable'],
@@ -74,17 +80,27 @@ it('follows whole font shorthands without changing shared content tokens', async
 	const { css } = await render(shared);
 	expect(css).toContain(shared);
 	expect(css).toContain("font-family: 'Abel';");
+	const composite =
+		':root{--prefix:Abel;--alias:var(--prefix)}a{font-family:var(--prefix)}b{font-family:var(--alias) Sans}';
+	const mixed = await render(composite);
+	expect(mixed.css).toContain(composite);
+	expect(mixed.css).toContain("font-family: 'Abel';");
+	const fragment =
+		':root{--size:16px;--name:Abel}a{font-family:var(--name)}b{font:var(--size) Condensed var(--name)}';
+	const split = await render(fragment);
+	expect(split.css).toContain(fragment);
+	expect(split.css).toContain("font-family: 'Abel';");
 	const token =
 		':root{--display:italic 16px/1.5 Abel,sans-serif;--alias:var(--display)}body{font:var(--alias)}';
 	const result = await render(
 		token +
-			'h1{font:var(--title,xxx-large Abel,serif)}h2{font:calc(200 + 300) 20px Abel}',
+			'h1{font:var(--title,xxx-large Abel,serif)}h2{font:calc(200 + 300) 20px Abel}h3{font:calc(200 + 300) 20px Abel}',
 	);
 	expect(result.css).toContain(
 		'italic 16px/1.5 Abel, "abel fallback",sans-serif',
 	);
 	expect(result.css).toContain('xxx-large Abel, "abel fallback",serif');
-	expect(result.css).toContain('20px Abel, "abel fallback"');
+	expect(result.css.match(/20px Abel, "abel fallback"/g)).toHaveLength(2);
 });
 
 it('explains invalid configuration before downloading any fonts', () => {
@@ -265,6 +281,48 @@ it('recovers missing measurements on a later offline build', async () => {
 	expect(recovered.css).toContain('ascent-override: 97.9492%');
 	await rm(join(cacheDir, 'sources'), { recursive: true });
 	expect((await normalized()).css).toBe(recovered.css);
+});
+
+it('distinguishes shorthand width from a composite family name', () => {
+	const axes = (font: string) => {
+		const sheet = collect(
+			postcss.parse(
+				`body{--style:oblique;--size:16px;--rest:1rem Recursive;--name:Abel;font:${font}}p{font-family:Recursive}`,
+			),
+		);
+		return discover([sheet], new Map(), new Set(), vi.fn()).axes;
+	};
+	expect(axes('var(--style) condensed var(--rest)')).toEqual(
+		new Set(['slnt', 'wdth']),
+	);
+	expect(axes('var(--size) Condensed var(--name)')).toEqual(new Set());
+});
+
+it('retains shorthand axes when the size and family come from a token or an override', async () => {
+	const { render } = await stylesheet();
+	for (const shorthand of [
+		'oblique condensed 16px sans-serif;font-family:Recursive',
+		'oblique condensed var(--rest)',
+		'var(--style) condensed var(--rest)',
+		'var(--style) condensed var(--alias);--alias:var(--rest),serif',
+		'var(--style) condensed var(--rest,system-ui)',
+		'var(--style) condensed var(--heading);--heading:1rem var(--family);--family:Recursive',
+		'var(--style) small-caps condensed var(--missing, 1rem Recursive)',
+		'oblique condensed var(--missing, 1rem Recursive)',
+		'var(--style) var(--rest);font:var(--rest)',
+		'var(--style) var(--missing, var(--rest))',
+		'oblique 1rem/var(--line);font-family:Recursive',
+		'oblique var(--size) Medium;font-family:Recursive',
+	]) {
+		const result = await render(
+			`body{--style:oblique;--rest:1rem Recursive;--line:1.5 sans-serif;--size:16px;font:${shorthand}}`,
+			{ fonts: { Recursive: { characters: '123' } } },
+		);
+		expect(result.css).toContain('font-style: oblique 0deg 15deg');
+		expect(result.css.match(/Recursive, "recursive fallback"/g)).toHaveLength(
+			1,
+		);
+	}
 });
 
 it('retains requested layout features and narrows the actual WOFF2', async () => {

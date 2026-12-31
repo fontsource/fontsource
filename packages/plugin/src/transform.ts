@@ -2,7 +2,13 @@ import { type FontFace, generateCSS } from '@fontsource-utils/core/css';
 
 import { digest } from './cache.ts';
 import { createCompiler } from './compile.ts';
-import { discover, type Sheet, type Use, type Warn } from './discover.ts';
+import {
+	discover,
+	type Sheet,
+	type Usage,
+	type Use,
+	type Warn,
+} from './discover.ts';
 import { applyMetrics, fallbackFor, normalize } from './metrics.ts';
 import type { resolveOptions } from './options.ts';
 
@@ -58,14 +64,15 @@ export function createTransform(
 			},
 		);
 	}
+	function scan(sheets: Iterable<Sheet>, warn: Warn) {
+		return discover(sheets, overrides, included, warn);
+	}
 	async function render(
-		sheets: Iterable<Sheet>,
+		usage: Usage,
 		emit: Emit,
-		warn: Warn,
 		report?: (message: string) => void,
 		project = process.cwd(),
 	) {
-		const usage = discover(sheets, overrides, included, warn);
 		const rows: string[] = [];
 		const assets = new Map<string, string>();
 		const candidates = new Map<string, string>();
@@ -163,7 +170,7 @@ export function createTransform(
 			definitions: usage.definitions,
 		};
 	}
-	return { render, overrides, included };
+	return { scan, render };
 }
 
 export const defaultCache = 'node_modules/.cache/fontsource';

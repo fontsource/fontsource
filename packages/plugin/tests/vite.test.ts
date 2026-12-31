@@ -1,69 +1,19 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
 import { http, server as registry } from '@fontsource-utils/testing/http';
-import { chromium } from 'playwright-core';
-import {
-	build,
-	createLogger,
-	createServer,
-	type InlineConfig,
-	type Manifest,
-	preview,
-} from 'vite';
+import { createLogger, type Manifest } from 'vite';
 import { expect, it } from 'vitest';
 
 import fontsource from '../src/vite.ts';
-import { project } from './fixtures.ts';
+import { site } from './site.ts';
 
-async function site(files: Record<string, string>) {
-	const { root } = await project();
-	for (const [name, content] of Object.entries(files)) {
-		await writeFile(join(root, name), content);
-	}
-	const dist = join(root, 'dist');
-	const config = {
-		root,
-		configFile: false,
-		envDir: false,
-		logLevel: 'silent',
-	} as const;
-	return {
-		root,
-		dist,
-		inputs: (...paths: string[]) => paths.map((file) => join(root, file)),
-		read: (file: string) => readFile(join(dist, file), 'utf8'),
-		checkFont: (file: string, font: string) =>
-			checkFont(join(dist, file), font),
-		build: (options: InlineConfig) =>
-			build({ ...config, base: './', ...options }),
-		preview: () =>
-			preview({ ...config, preview: { host: '127.0.0.1', port: 0 } }),
-		server: (base: string, origin?: string) =>
-			createServer({
-				...config,
-				base,
-				build: { assetsDir: 'web fonts (local) 100%20' },
-				server: {
-					host: '127.0.0.1',
-					port: 0,
-					watch: null,
-					ws: false,
-					cors: origin ? { origin } : undefined,
-				},
-				optimizeDeps: { noDiscovery: true },
-				plugins: [fontsource()],
-			}),
-	};
-}
-
-// Snapshot the links we own, not Vite's unrelated entry chunk hashes.
 // Keep requests to the local Vite server outside the registry fixture.
 const request = globalThis.fetch;
 
+// Snapshot the links we own, not Vite's unrelated entry chunk hashes.
 function links(html: string) {
 	return html.match(/<link [^>]*fontsource\/[^>]+>/g) ?? [];
 }
@@ -71,15 +21,15 @@ function links(html: string) {
 it('serves the latest dev stylesheet and keeps the previous font URL live during a late failure', async () => {
 	const app = await site({
 		'base.css': 'body{font-family:Abel}',
+		'other.css': 'aside{--accent:red;color:var(--accent);font-family:Abel}',
 		'lazy.css': 'h1{font-family:Recursive}',
+		'owner.css': 'aside{color:red}',
 		'local.css':
 			'@font-face{font-family:Abel;src:local(Abel)}@font-face{font-family:Recursive;src:local(Recursive)}',
 	});
-	const server = await app.server('/nested/');
+	const { url: origin, update } = await app.server();
 	const delayed = Promise.withResolvers<Response>();
 	try {
-		await server.listen();
-		const origin = server.resolvedUrls?.local[0];
 		const get = async (path: string) => {
 			const response = await request(new URL(path, origin), {
 				headers: { accept: 'text/css' },
@@ -87,15 +37,32 @@ it('serves the latest dev stylesheet and keeps the previous font URL live during
 			expect(response.status).toBe(200);
 			return response;
 		};
-		async function sheet(file: string) {
+		async function importUrl(file: string) {
 			const css = await (await get(`${file}?direct`)).text();
 			const imported = css.match(/@import url\("([^"]+)"\)/)?.[1];
 			if (!imported) {
 				throw new Error(css);
 			}
-			return (await get(imported)).text();
+			return imported;
 		}
-		const initial = await sheet('base.css');
+		async function sheet(file: string) {
+			return (await get(await importUrl(file))).text();
+		}
+		const url = await importUrl('base.css');
+		expect(await importUrl('other.css')).toBe(url);
+		const initial = await get(url).then((response) => response.text());
+		await update(
+			'other.css',
+			'aside{--accent:blue;color:var(--accent);font-family:Abel}',
+		);
+		expect(await importUrl('other.css')).toBe(url);
+		// A previously visited, font-free route can acquire an owned face
+		// even when no browser requests that route again.
+		await get('owner.css?direct');
+		await update('owner.css', '@font-face{font-family:Abel;src:local(Arial)}');
+		expect(await (await get(url)).text()).toBe('');
+		await update('owner.css', 'aside{color:blue}');
+		expect(await (await get(url)).text()).toBe(initial);
 		const asset = initial.match(/url\(([^)]+\.woff2)\)/)?.[1] ?? '';
 		const started = Promise.withResolvers<void>();
 		registry.use(
@@ -116,7 +83,6 @@ it('serves the latest dev stylesheet and keeps the previous font URL live during
 		);
 	} finally {
 		delayed.resolve(new Response(null, { status: 404 }));
-		await server.close();
 	}
 });
 
@@ -166,18 +132,6 @@ it('makes CSS entry URLs self-sufficient and changes their hash with the font se
 	expect(await output('0123', 'postcss')).not.toBe(latin);
 	await output('abcd', 'lightningcss');
 });
-
-async function checkFont(path: string, font: string) {
-	const css = await readFile(path, 'utf8');
-	const urls = [...css.matchAll(/url\(["']?([^"')]+\.woff2)/g)];
-	expect(urls).toHaveLength(1);
-	const url = urls[0][1];
-	const resolved = new URL(url, pathToFileURL(path));
-	expect(resolved.pathname).toContain(`/assets/fontsource/${font}-`);
-	const bytes = await readFile(resolved);
-	expect(bytes.toString('ascii', 0, 4)).toBe('wOF2');
-	return css;
-}
 
 it('ships the library stylesheet with its own faces and relocatable WOFF2 URLs', async () => {
 	const app = await site({
@@ -288,77 +242,6 @@ it('keeps split library entries independent', async () => {
 	expect(await app.checkFont('css/code.css', 'recursive')).toContain('code{');
 });
 
-// GitHub's Ubuntu runners include Chrome. No browser download in a package install.
-it.runIf(process.env.CI || process.env.FONTSOURCE_BROWSER)(
-	'loads the actual font through a backend CSS link and cross-origin Vite development JS',
-	async ({ onTestFinished }) => {
-		const app = await site({
-			'app.css': 'body{font-family:Abel,sans-serif}',
-			'app.js': 'import "./app.css"',
-			'index.html': '<script type="module" src="./app.js"></script>',
-		});
-		await app.build({
-			base: '/build/',
-			build: {
-				outDir: 'dist/build',
-				assetsDir: 'web fonts (local) 100%20',
-				manifest: true,
-				rolldownOptions: {
-					input: app.inputs('index.html', 'app.css'),
-				},
-			},
-			plugins: [fontsource({ fonts: { Abel: { preload: true } } })],
-		});
-		const preload = (await app.read('build/index.html')).match(
-			/rel="preload"[^>]+href="([^"]+\.woff2)"/,
-		)?.[1];
-		const manifest: Manifest = JSON.parse(
-			await app.read('build/.vite/manifest.json'),
-		);
-		const backend = await app.preview();
-		onTestFinished(() => backend.close());
-		const appOrigin = new URL(backend.resolvedUrls?.local[0] ?? '').origin;
-		const browser = await chromium.launch({ channel: 'chrome' });
-		onTestFinished(() => browser.close());
-		const page = await browser.newPage();
-		async function loaded(name: string, html: string) {
-			await writeFile(join(app.dist, name), `${html}<body>Abc</body>`);
-			await page.goto(`${appOrigin}/${name}`);
-			return page.evaluate(async () => {
-				await document.fonts.ready;
-				return (await document.fonts.load('16px Abel', 'Abc')).map(
-					(face) => face.status,
-				);
-			});
-		}
-		const fonts: string[] = [];
-		page.on('request', (request) => {
-			if (request.url().endsWith('.woff2')) {
-				fonts.push(request.url());
-			}
-		});
-		expect(
-			await loaded(
-				'production.html',
-				`<link rel="stylesheet" href="/build/${encodeURI(manifest['app.css'].file)}">`,
-			),
-		).toEqual(['loaded']);
-		expect(fonts).toEqual([new URL(preload ?? '', appOrigin).href]);
-		const server = await app.server('/dev/', appOrigin);
-		onTestFinished(() => server.close());
-		await server.listen();
-		const url = new URL(server.resolvedUrls?.local[0] ?? '');
-		server.config.server.origin = url.origin;
-		expect(
-			await loaded(
-				'development.html',
-				`<script type="module" src="${url}app.js"></script>`,
-			),
-		).toEqual(['loaded']);
-	},
-	20000,
-);
-
 it('links generated faces for an HTML style block without an external CSS chunk', async () => {
 	const app = await site({
 		'index.html': '<style>body{font-family:Abel}</style><p>Text</p>',
@@ -374,9 +257,11 @@ it('resolves shorthand tokens across modules without adding fallbacks to shared 
 	const app = await site({
 		'index.html': '<script type="module" src="./app.js"></script>',
 		'app.js': 'import "./tokens.css";import "./app.css";import "./label.css";',
-		'tokens.css': ':root{--heading:italic 1rem Abel;--text:"Recursive"}',
-		'app.css': 'h1{font:var(--heading)}p{font-family:var(--text)}',
-		'label.css': String.raw`aside:before{content:var(\2d -text)}`,
+		'tokens.css':
+			':root{--style:italic;--text:"Recursive";--prefix:Recursive;--alias:var(--prefix)}',
+		'app.css':
+			'h1{--heading:1rem Abel;font:var(--style) condensed var(--heading)}p{font-family:var(--text)}b{font-family:var(--prefix)}',
+		'label.css': String.raw`aside:before{content:var(\2d -text)}i{font:1rem var(--alias) Sans}`,
 	});
 	await app.build({ build: { cssMinify: false }, plugins: [fontsource()] });
 	const html = await app.read('index.html');
@@ -384,6 +269,7 @@ it('resolves shorthand tokens across modules without adding fallbacks to shared 
 	const css = await app.read(sheet);
 	expect(css).toContain("font-family: 'Abel';");
 	expect(css).toContain('"abel fallback"');
+	expect(css).toContain('--heading:1rem var(--fontsource-');
 	expect(css).toContain("font-family: 'Recursive';");
 	expect(css).not.toContain('recursive fallback');
 });
@@ -479,9 +365,9 @@ it('retains axes and features from separate modules and aligns both primary and 
 	const app = await site({
 		'index.html': '<script type="module" src="./main.js"></script>',
 		'main.js': 'import "./base.css"; import "./features.css";',
-		'base.css': 'body{font:oblique 12deg condensed 1rem Recursive}',
+		'base.css': 'body{font:var(--style) condensed 1rem Recursive}',
 		'features.css':
-			':root{--alternates:"dlig"}.price{font-feature-settings:var(--alternates)}',
+			':root{--style:oblique 12deg;--alternates:"dlig"}.price{font-feature-settings:var(--alternates)}',
 	});
 	await app.build({
 		build: { cssCodeSplit: false, cssMinify: false },

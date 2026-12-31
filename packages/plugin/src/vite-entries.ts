@@ -179,7 +179,7 @@ export function chunkStyles(
 	}: { byFamily: Map<string, string>; definitions: Usage['definitions'] },
 	included?: Set<string>,
 ) {
-	const { requests } = references(styles, false, definitions);
+	const { requests } = references(styles, { graphDefinitions: definitions });
 	let css = '';
 	for (const [name, rules] of byFamily) {
 		if (included?.has(name) || requests.has(name)) {
