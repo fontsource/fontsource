@@ -1,0 +1,1 @@
+Vietnam UI Serif places Vietnamese tone marks beside the circumflex and enlarges them to make the tones easier to distinguish. Based on Literata, it matches the letter height of Vietnam UI Sans and adjusts to text and headline sizes.
