@@ -75,26 +75,26 @@ export const PreviewLayout = (
 						<PreviewInspector idPrefix="desktop-preview" embedded />
 					</aside>
 				</div>
-			</div>
 
-			{summary && !registry.deprecation?.retired && (
-				<div className={classes.familyInfo}>
-					<p>
-						{summary}{' '}
+				{summary && !registry.deprecation?.retired && (
+					<footer className={classes.familyInfo}>
+						<p>{summary}</p>
 						<Link to={`/fonts/${metadata.id}/about`} state={navigation}>
 							About this font
 						</Link>
-					</p>
-					<nav aria-label="Related styles">
-						{styles?.map(({ path, label }) => (
-							<Link key={path} to={path}>
-								{label} fonts
-							</Link>
-						))}
+						{styles && styles.length > 0 && (
+							<nav aria-label="Related styles">
+								{styles.map(({ path, label }) => (
+									<Link key={path} to={path}>
+										{label}
+									</Link>
+								))}
+							</nav>
+						)}
 						<Link to="/browse">Browse all styles</Link>
-					</nav>
-				</div>
-			)}
+					</footer>
+				)}
+			</div>
 			<PreviewDrawer />
 		</section>
 	);

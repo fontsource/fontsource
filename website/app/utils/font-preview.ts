@@ -344,44 +344,6 @@ const variablePreviewEntry = (
 	return entries?.find((entry) => entry.axisKey === 'standard') ?? entries?.[0];
 };
 
-const stylePresets = [
-	{ style: 'normal', weight: 400 },
-	{ style: 'normal', weight: 600 },
-	{ style: 'normal', weight: 700 },
-	{ style: 'italic', weight: 400 },
-] as const;
-
-// The editor can fall back to a nearby weight; named styles must be exact.
-export const getPreviewStylePresets = (
-	registry: RegistryFamily,
-	metadata: Pick<FontPageMetadata, 'variable' | 'styles' | 'weights'>,
-) =>
-	stylePresets.filter(({ style, weight }) => {
-		if (!metadata.styles.includes(style)) {
-			return false;
-		}
-		if (metadata.variable) {
-			const entry = variablePreviewEntry(registry, style);
-			const source = registry.sources.find(
-				({ sha256 }) => sha256 === entry?.source,
-			);
-			if (!source) {
-				return false;
-			}
-			const range = source.weight;
-			return typeof range === 'number'
-				? (source.declaredVariant?.weight ?? range) === weight
-				: weight >= range.min && weight <= range.max;
-		}
-		const entry = registry.distribution.static?.find(
-			(entry) => entry.style === style && entry.weight === weight,
-		);
-		return (
-			metadata.weights.includes(weight) &&
-			registry.sources.some((source) => source.sha256 === entry?.source)
-		);
-	});
-
 export const selectRegistryPreviewSource = (
 	registry: RegistryFamily,
 	options: {

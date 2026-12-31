@@ -12,7 +12,7 @@ import { websitePreviewHref } from './cdn';
 import { getPackageManagerCommands } from './docs/packageManagers';
 import {
 	getFamilyStyles,
-	getFontPageSummary,
+	getFontPageSummaries,
 	loadFontPage,
 	loadFontUsePage,
 } from './font-page.server';
@@ -226,7 +226,10 @@ it('previews only the preferred release when a dual family has no prepared build
 		default: '0.5',
 		step: '0.01',
 	});
-	expect(getFontPageSummary(page)).toBe('recursive is a sans-serif font.');
+	expect(getFontPageSummaries(page)).toEqual({
+		meta: 'recursive is a sans-serif font.',
+		preview: 'recursive is a sans-serif font.',
+	});
 	expect(page).not.toHaveProperty('packages');
 });
 

@@ -9,7 +9,7 @@ import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import { aboutContent } from '@/utils/font-about.server';
 import {
-	getFontPageSummary,
+	getFontPageSummaries,
 	loadFontPage,
 	loadFontPageLanguages,
 	loadFontPageStats,
@@ -88,7 +88,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		{
 			...base,
 			registry: pageRegistry(base.registry),
-			fontSummary: getFontPageSummary(base),
+			fontSummary: getFontPageSummaries(base).meta,
 			scriptLabels,
 			axisRegistry: Object.fromEntries(
 				Object.entries(axesResult).filter(([tag]) => base.variable?.axes[tag]),
