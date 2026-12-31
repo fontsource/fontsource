@@ -1,4 +1,4 @@
-import { workerObservability } from '@fontsource-utils/telemetry';
+import { workerObservability } from '@fontsource-utils/telemetry/observability';
 import {
 	bindings,
 	defineConfig,
