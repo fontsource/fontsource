@@ -144,51 +144,8 @@ A missing compilation key triggers compilation. If a matching artifact can't be
 read after retries or fails verification, the shard fails without promotion. Only
 complete sets of originals are saved as replayable input snapshots.
 
-### One-time prepared storage migration
-
-Use a trusted checkout with the registry S3 environment. The following commands
-default to reads only. Omit the family to scan every family, including retired
-and pinned versions. The output is one JSON record per family.
-
-1. Run `mise run maintain-artifacts -- migrate` to inventory existing files,
-   expected PUTs, missing hashes and potential net savings. Review the plans.
-2. Only with authorization and writers paused, run
-   `mise run maintain-artifacts -- migrate abel --apply <digest> --writers-paused`
-   for each reviewed family. No manifest is rewritten. Re-plan after interruption:
-   successfully copied blobs are reused. If an overlapping family has already
-   populated a missing blob, review the smaller plan.
-3. Before switching code, stop and drain all catalog and repair jobs, reconcile
-   outstanding changes, then run `mise run maintain-artifacts -- verify` without a
-   family. This hashes every required blob once per family. Missing, corrupt or
-   unsupported manifests or blobs block cutover. Check the inventory against
-   expected family counts. An acknowledgment flag does not lock storage.
-
-Only after verification, deploy the shared-only API reader and check pinned
-URLs before resuming publication with the matching writer. Every prepared file
-is read from `blobs/sha256/<digest>`; existing manifests and URLs do not change.
-Leave old copies in place for rollback. After new publication, an old reader
-is no longer safe: use a compatible build for recovery.
-
-### Removing redundant files
-
-After confirming **all readers and writers** are on shared storage, explicitly
-authorize one more full audit with `mise run maintain-artifacts -- verify --record-cutover --writers-paused`.
-This replaces a single server-dated receipt without changing manifests.
-Each recording invalidates old approvals. Never record before cutover. Before rollback, revoke the receipt
-by removing `maintenance/prepared-blobs-v1` from the artifacts bucket while
-writers are stopped. Repeat verification and recording after re-deploying.
-
-`mise run maintain-artifacts -- prune abel` is read-only. Review every candidate,
-check pinned URLs, and get separate approval to delete. After approval,
-repeat with `--apply <prune-digest> --writers-paused`. Stop all writers first
-and keep them stopped until cleanup finishes. Never overlap cleanup, receipt
-renewal or rollback. R2 does not document conditional deletion.
-
-Cleanup verifies both copies for the whole family, then rechecks the receipt
-before each batch of up to 1,000 old files. A failed batch can still remove some
-files. After a failure or interruption, review a fresh plan before retrying.
-Cleanup never deletes manifests, shared blobs, cache keys or unrecognized
-uploads. Retire the maintenance task and receipt once cleanup is complete.
+Prepared releases share identical fonts and stylesheets at `blobs/sha256/<digest>`.
+Each release keeps its own manifest so pinned URLs still resolve to the original bytes.
 
 ### Catalog promotion
 

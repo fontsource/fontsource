@@ -30,12 +30,7 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 		'snapshot',
 	);
 	await writeFixture(repo, 'packages/registry-client/README.md', 'docs');
-	await writeFixture(
-		repo,
-		'packages/registry/src/artifacts/maintenance.ts',
-		'maintenance',
-	);
-	await writeFixture(repo, 'packages/registry/src/maintenance.test.ts', 'test');
+	await writeFixture(repo, 'packages/registry/src/archive.test.ts', 'test');
 	const code = commitAll(repo, 'change package rendering');
 	runGitText(repo, ['remote', 'add', 'origin', repo]);
 	expect(checkSnapshotInputs(repo, base).status).toBe('current');

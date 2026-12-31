@@ -6,7 +6,7 @@ import {
 	S3Client,
 	S3ServiceException,
 } from '@aws-sdk/client-s3';
-import type { FontContext } from '@fontsource-utils/core';
+import { convertFont, type FontContext } from '@fontsource-utils/core';
 import { archiveManifestSchema } from '@fontsource-utils/formats/family';
 import {
 	CurrentSnapshotSchema,
@@ -289,7 +289,6 @@ export const putSourcePreview = async (
 		) {
 			throw new Error(`Object body does not match ${sourceKey}`);
 		}
-		const { convertFont } = await import('@fontsource-utils/core');
 		const [preview] = await convertFont(ctx, bytes, ['woff2'], source.sha256);
 		const object = {
 			key,
