@@ -204,6 +204,54 @@ export const getRegistrySourcePreviewCSS = (
 	}
 };
 
+const variablePreviewEntry = (
+	registry: RegistryFamily,
+	style: 'normal' | 'italic',
+) => {
+	const entries = registry.distribution.variable?.filter(
+		(entry) => entry.style === style,
+	);
+	return entries?.find((entry) => entry.axisKey === 'standard') ?? entries?.[0];
+};
+
+const stylePresets = [
+	{ style: 'normal', weight: 400 },
+	{ style: 'normal', weight: 600 },
+	{ style: 'normal', weight: 700 },
+	{ style: 'italic', weight: 400 },
+] as const;
+
+// The editor can fall back to a nearby weight; named styles must be exact.
+export const getPreviewStylePresets = (
+	registry: RegistryFamily,
+	metadata: Pick<FontPageMetadata, 'variable' | 'styles' | 'weights'>,
+) =>
+	stylePresets.filter(({ style, weight }) => {
+		if (!metadata.styles.includes(style)) {
+			return false;
+		}
+		if (metadata.variable) {
+			const entry = variablePreviewEntry(registry, style);
+			const source = registry.sources.find(
+				({ sha256 }) => sha256 === entry?.source,
+			);
+			if (!source) {
+				return false;
+			}
+			const range = source.weight;
+			return typeof range === 'number'
+				? (source.declaredVariant?.weight ?? range) === weight
+				: weight >= range.min && weight <= range.max;
+		}
+		const entry = registry.distribution.static?.find(
+			(entry) => entry.style === style && entry.weight === weight,
+		);
+		return (
+			metadata.weights.includes(weight) &&
+			registry.sources.some((source) => source.sha256 === entry?.source)
+		);
+	});
+
 export const selectRegistryPreviewSource = (
 	registry: RegistryFamily,
 	options: {
@@ -216,12 +264,7 @@ export const selectRegistryPreviewSource = (
 		registry.sources.map((source) => [source.sha256, source]),
 	);
 	if (options.variableAvailable) {
-		const variableEntries = registry.distribution.variable?.filter(
-			(entry) => entry.style === options.style,
-		);
-		const variableEntry =
-			variableEntries?.find((entry) => entry.axisKey === 'standard') ??
-			variableEntries?.[0];
+		const variableEntry = variablePreviewEntry(registry, options.style);
 		if (variableEntry) {
 			return sourceByHash.get(variableEntry.source);
 		}

@@ -23,10 +23,12 @@ import {
 	fontWeightNames,
 	formatFontLabel,
 	getAxisLabel,
+	getDesktopFileSummary,
 } from '@/utils/font-labels';
 import type { FontPackage } from '@/utils/font-package';
 import { getFontDisplayName } from '@/utils/font-summary';
 import type { RegistryFamily } from '@/utils/registry';
+import { familyNavigation } from './FamilyPageShell';
 import classes from './FamilyUse.module.css';
 import { buildFamilyUseCSS } from './family-use-css';
 import { resolveInstallation } from './installation';
@@ -430,9 +432,9 @@ export const Installation = ({
 						<div className={classes.downloadDetails}>
 							<h3>Complete family</h3>
 							<p>
-								The <code>desktop/</code> folder contains the original fonts and
-								license. The <code>web/</code> folder contains optimized web
-								fonts and CSS.
+								The ZIP includes {getDesktopFileSummary(registry.sources)} and
+								the license in <code>desktop/</code>, plus web fonts and CSS in{' '}
+								<code>web/</code>.
 							</p>
 						</div>
 						<div className={classes.downloadAction}>
@@ -452,6 +454,7 @@ export const Installation = ({
 							)}
 							<Link
 								className={classes.licenseLink}
+								state={familyNavigation(location, false)}
 								to={`/fonts/${metadata.id}/about#license`}
 							>
 								Read the {registry.license.id} license
@@ -463,7 +466,8 @@ export const Installation = ({
 							<div className={classes.downloadDetails}>
 								<h3>Custom webfont</h3>
 								<p>
-									Choose which characters to keep and get a WOFF2 file with CSS.
+									Pick the characters you need, then download the WOFF2 file and
+									CSS.
 								</p>
 							</div>
 							<SubsetAction registry={registry} />

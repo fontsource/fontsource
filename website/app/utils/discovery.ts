@@ -10,6 +10,7 @@ import {
 	type DiscoveryNames,
 	discoveryLanguages,
 } from './discovery-languages';
+import { tagLabel } from './font-labels';
 import { subsetToLanguage } from './language/subsets';
 import { languageAliases } from './search';
 
@@ -33,6 +34,7 @@ export interface DiscoveryPage {
 	label: string;
 	path: string;
 	routeState: DiscoveryRouteState;
+	related?: { path: string; label: string }[];
 	alternative?: { path: string; label: string };
 }
 
@@ -85,8 +87,11 @@ export function directoryEntries(
 		if (tag) {
 			terms.push(taxonomy.tagGroups[tag.split('/')[0]].label);
 			const style = tagDiscoveryContent[tag];
-			if (style) {
-				terms.push(style.specimen, ...style.aliases);
+			if (style?.specimen) {
+				terms.push(style.specimen);
+			}
+			if (style?.aliases) {
+				terms.push(...style.aliases);
 			}
 		}
 		if (subsets) {
@@ -202,12 +207,7 @@ export const getDiscoveryPages = (
 		},
 		...tags.map(([id, tag]) => {
 			const content = tagDiscoveryContent[id];
-			const group = taxonomy.tagGroups[id.split('/')[0]];
-			const duplicateLabel = tags.some(
-				([otherId, other]) => otherId !== id && other.label === tag.label,
-			);
-			const label =
-				duplicateLabel && group ? `${tag.label} ${group.label}` : tag.label;
+			const label = tagLabel(taxonomy, id) ?? tag.label;
 			return {
 				count: counts.tags[id] ?? 0,
 				description:

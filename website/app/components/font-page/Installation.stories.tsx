@@ -48,6 +48,9 @@ const meta = {
 } satisfies Meta<typeof Installation>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+export const Download: Story = {
+	parameters: { route: '/fonts/ibm-plex-sans/use' },
+};
 export const Static: Story = {};
 export const SingleWeight: Story = {
 	args: { packages: { static: staticPackage([400]) } },
