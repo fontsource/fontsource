@@ -9,6 +9,7 @@ import type { LoaderFunctionArgs } from 'react-router';
 import { getSearchSnapshot, type SearchSnapshot } from '@/utils/algolia';
 import { DEFAULT_SEARCH_INDEX, searchClient } from '@/utils/algolia-client';
 import { apiOptions } from '@/utils/api.server';
+import { cacheHeaders } from '@/utils/cache';
 import { cloudflareContext } from '@/utils/cloudflare-context';
 import {
 	getDiscoveryPages,
@@ -25,6 +26,21 @@ declare const __DISCOVERY_LANGUAGES__: DiscoveryCoverage;
 const coverage = __DISCOVERY_LANGUAGES__;
 declare const __DISCOVERY_NAMES__: DiscoveryNames;
 export const languageNames = __DISCOVERY_NAMES__;
+
+export const discoveryNotFound = () =>
+	new Response('Not found', { status: 404, headers: cacheHeaders.noStore });
+
+export const loadPublishedCatalog = async (signal?: AbortSignal) => {
+	const [published, families] = await Promise.all([
+		listPublishedPackages(undefined, apiOptions(signal)),
+		listFamilies(apiOptions(signal)),
+	]);
+	const catalogFamilies = families.filter(
+		(family) =>
+			!family.deprecation?.retired && Object.hasOwn(published, family.id),
+	);
+	return { published, catalogFamilies };
+};
 
 export async function loadDiscoveryRoute(args: LoaderFunctionArgs) {
 	const slug = args.params.language;
@@ -51,33 +67,31 @@ export const loadDiscoveryData = async (
 	const { signal } = request;
 	const { env } = context.get(cloudflareContext);
 	// Reuse search facets for shipped subset routes; registry describes source coverage.
-	const [published, families, taxonomy, { languages, revision }, search] =
-		await Promise.all([
-			listPublishedPackages(undefined, apiOptions(signal)),
-			listFamilies(apiOptions(signal)),
-			getTaxonomy(apiOptions(signal)),
-			// The catalog exceeds the 1,000-value facet limit. Use all indexed counts.
-			snapshot ?? getSearchSnapshot(env),
-			searchClient.searchForHits({
-				requests: [
-					{
-						indexName: DEFAULT_SEARCH_INDEX,
-						hitsPerPage: 0,
-						facets: ['subsets', 'category'],
-						maxValuesPerFacet: 1000,
-					},
-				],
-			}),
-		]);
-	const catalogFamilies: ListFamiliesResponse = [];
+	const [
+		{ published, catalogFamilies },
+		taxonomy,
+		{ languages, revision },
+		search,
+	] = await Promise.all([
+		loadPublishedCatalog(signal),
+		getTaxonomy(apiOptions(signal)),
+		// The catalog exceeds the 1,000-value facet limit. Use all indexed counts.
+		snapshot ?? getSearchSnapshot(env),
+		searchClient.searchForHits({
+			requests: [
+				{
+					indexName: DEFAULT_SEARCH_INDEX,
+					hitsPerPage: 0,
+					facets: ['subsets', 'category'],
+					maxValuesPerFacet: 1000,
+				},
+			],
+		}),
+	]);
 	const familiesByTag: Record<string, ListFamiliesResponse> = {};
 	const classifications: Record<string, number> = {};
 	let variable = 0;
-	for (const family of families) {
-		if (family.deprecation?.retired || !Object.hasOwn(published, family.id)) {
-			continue;
-		}
-		catalogFamilies.push(family);
+	for (const family of catalogFamilies) {
 		if (published[family.id].variable) {
 			variable++;
 		}

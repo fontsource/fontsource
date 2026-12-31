@@ -7,6 +7,11 @@ import { data, Link, useLoaderData } from 'react-router';
 
 import { CarbonAd } from '@/components/CarbonAd';
 import { SearchField } from '@/design-system/controls/SearchField';
+import {
+	indexFonts,
+	indexLetters,
+	indexPath,
+} from '@/features/discovery/font-index';
 import { LanguageDirectory } from '@/features/discovery/LanguageDirectory';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import classes from '@/styles/browse.module.css';
@@ -16,13 +21,20 @@ import { searchDirectory } from '@/utils/directory-search';
 import { type DirectoryEntry, directoryEntries } from '@/utils/discovery';
 import { languageNames, loadDiscoveryData } from '@/utils/discovery.server';
 import { tagDiscoveryContent } from '@/utils/discovery-content';
+import { getFontPreviewFamily } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
 import { getRecommendedPreviewText } from '@/utils/language/language';
 import { ogMeta } from '@/utils/meta';
 
 export const loader = async (args: LoaderFunctionArgs) => {
-	const { pages, taxonomy, familiesByTag, published, languageCounts } =
-		await loadDiscoveryData(args);
+	const {
+		pages,
+		taxonomy,
+		familiesByTag,
+		published,
+		catalogFamilies,
+		languageCounts,
+	} = await loadDiscoveryData(args);
 	const tagSpecimens: Record<
 		string,
 		{
@@ -70,6 +82,7 @@ export const loader = async (args: LoaderFunctionArgs) => {
 		{
 			...directoryEntries(pages, taxonomy, languageNames, languageCounts),
 			tagGroups: taxonomy.tagGroups,
+			firstLetter: indexLetters(indexFonts(catalogFamilies))[0],
 			tagSpecimens,
 		},
 		{ headers: cacheHeaders.short },
@@ -78,7 +91,7 @@ export const loader = async (args: LoaderFunctionArgs) => {
 
 export const meta: MetaFunction = () =>
 	ogMeta({
-		title: 'Browse Open-Source Fonts | Fontsource',
+		title: 'Browse Free Fonts by Style & Name | Fontsource',
 		description:
 			'Browse open-source and variable fonts by style and language. Preview your text, compare font families, and download fonts for design apps or self-hosting.',
 	});
@@ -195,7 +208,7 @@ const TagPreview = ({
 	const { ref, entry } = useIntersection<HTMLLIElement>({
 		rootMargin: '200px',
 	});
-	const family = `${specimen.family}${specimen.variable ? ' Variable' : ''}`;
+	const family = getFontPreviewFamily(specimen);
 	const previewStatus = useFontPreview({
 		family,
 		text: specimen.text,
@@ -231,7 +244,7 @@ const TagPreview = ({
 };
 
 export default function Browse() {
-	const { entries, filters, tagGroups, tagSpecimens } =
+	const { entries, filters, tagGroups, tagSpecimens, firstLetter } =
 		useLoaderData<typeof loader>();
 	const searchRef = useRef<HTMLInputElement>(null);
 	const [query, setQuery] = useState('');
@@ -270,8 +283,16 @@ export default function Browse() {
 				/>
 			))}
 			<header className={classes.header}>
-				<h1>Browse fonts</h1>
-				<p>Find your type. Explore letterforms, languages, and character.</p>
+				<h1>Browse free fonts</h1>
+				<p>
+					Explore fonts by style and language.
+					{firstLetter && (
+						<>
+							{' '}
+							<Link to={indexPath(firstLetter)}>Find a font by name (A–Z)</Link>
+						</>
+					)}
+				</p>
 			</header>
 			<div ref={content} className={classes.content}>
 				<div className={classes.toolbar}>

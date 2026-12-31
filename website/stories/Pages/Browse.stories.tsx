@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { FontIndex } from '@/features/discovery/FontIndex';
 import { Discovery } from '../fixtures/Discovery';
 
 const meta = {
@@ -11,6 +12,23 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Grid: Story = {};
+
+export const Alphabetical: Story = {
+	render: () => (
+		<FontIndex
+			letter="i"
+			letters={[...'abcdefghijklmnopqrstuvwxyz', 'other']}
+			fonts={[
+				{ id: 'ibm-plex-mono', name: 'IBM Plex Mono' },
+				{ id: 'ibm-plex-sans', name: 'IBM Plex Sans' },
+				{ id: 'ibm-plex-serif', name: 'IBM Plex Serif' },
+				{ id: 'instrument-serif', name: 'Instrument Serif' },
+				{ id: 'inter', name: 'Inter' },
+			]}
+		/>
+	),
+};
+
 export const List: Story = { args: { layout: 'list' } };
 
 export const Loading: Story = { args: { status: 'loading' } };
