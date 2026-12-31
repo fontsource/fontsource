@@ -28,6 +28,15 @@ function releaseLink(
 
 export class RecipeReport {
 	private readonly updates: string[] = [];
+	private readonly summary: {
+		key: string;
+		name: string;
+		from: string;
+		to: string;
+		added: number;
+		removed: number;
+		modified: number;
+	}[] = [];
 	private readonly failures: string[] = [];
 	private readonly changes: string[] = [];
 	private readonly families = new Set<string>();
@@ -56,22 +65,38 @@ export class RecipeReport {
 	}: ReleaseUpdate) => {
 		const current = new Set<string>();
 		const next = new Set<string>();
-		for (const family of families) {
+		for (const { id: family, name, changed } of families) {
 			if (this.families.has(family)) {
 				throw new Error(`Duplicate update for ${family}`);
 			}
 			this.families.add(family);
 			const before = accepted.fonts[family];
 			const after = proposed.fonts[family];
-			current.add(releaseLink(accepted.repository, before));
-			next.add(releaseLink(proposed.repository, after));
+			const row = {
+				key,
+				name,
+				from: releaseLink(accepted.repository, before),
+				to: releaseLink(proposed.repository, after),
+				added: 0,
+				removed: 0,
+				modified: changed.filter(
+					(path) =>
+						Object.hasOwn(before.originals, path) &&
+						Object.hasOwn(after.originals, path),
+				).length,
+			};
+			this.summary.push(row);
+			current.add(row.from);
+			next.add(row.to);
 			for (const path of Object.keys(after.originals)) {
 				if (!Object.hasOwn(before.originals, path)) {
+					row.added++;
 					this.changes.push(`- \`${family}\` added \`${label(path)}\``);
 				}
 			}
 			for (const path of Object.keys(before.originals)) {
 				if (!Object.hasOwn(after.originals, path)) {
+					row.removed++;
 					this.changes.push(`- \`${family}\` removed \`${label(path)}\``);
 				}
 			}
@@ -92,7 +117,7 @@ export class RecipeReport {
 		}
 		await this.copy(directory, join('recipes', `${key}.lock`));
 		this.updates.push(
-			`| ${key} | ${[...current].join(', ')} | ${[...next].join(', ')} | ${families.join(', ')} |`,
+			`| ${key} | ${[...current].join(', ')} | ${[...next].join(', ')} | ${families.map(({ id }) => id).join(', ')} |`,
 		);
 	};
 
@@ -110,16 +135,16 @@ export class RecipeReport {
 	}
 
 	async finish({
-		total,
+		keys,
 		unchanged,
 		failed,
 	}: {
-		total: number;
+		keys: string[];
 		unchanged: number;
-		failed: number;
+		failed: string[];
 	}) {
 		const lines = [
-			`Checked ${total} recipes. ${this.updates.length} updates available, ${failed} failed.`,
+			`Checked ${keys.length} recipes. ${this.updates.length} updates available, ${failed.length} failed.`,
 		];
 		if (unchanged) {
 			lines.push(
@@ -142,6 +167,10 @@ export class RecipeReport {
 			lines.push('', '### Failed checks (not included)', '', ...this.failures);
 		}
 		// The workflow uses report.md as the completion signal, even on partial failure.
+		await writeFile(
+			join(this.directory, 'review.json'),
+			JSON.stringify({ keys, updates: this.summary, failed }),
+		);
 		const temp = join(this.directory, 'report.tmp');
 		await writeFile(temp, `${lines.join('\n')}\n`);
 		await rename(temp, join(this.directory, 'report.md'));

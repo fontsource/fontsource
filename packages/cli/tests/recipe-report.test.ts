@@ -58,7 +58,7 @@ it('the completed review bundles verified families and reports failures as text'
 		await report.add({
 			key: id,
 			directory,
-			families: [id],
+			families: [{ id, name: id, changed: ['files/Old.ttf', 'files/New.ttf'] }],
 			accepted: { repository, fonts: { [id]: before, unstaged: before } },
 			proposed: { repository, fonts: { [id]: after, unstaged: before } },
 			inventory: { added: ['Other@team.ttf'], removed: [] },
@@ -70,7 +70,21 @@ it('the completed review bundles verified families and reports failures as text'
 	);
 	report.fail('broken/serif', new Error('changed license'));
 	assert.deepEqual(await readdir(output), ['updates']);
-	await report.finish({ total: 3, unchanged: 0, failed: 1 });
+	await report.finish({
+		keys: ['sans', 'serif', 'broken'],
+		unchanged: 0,
+		failed: ['broken'],
+	});
+	expect(
+		JSON.parse(await readFile(join(output, 'review.json'), 'utf8')),
+	).toMatchObject({
+		keys: ['sans', 'serif', 'broken'],
+		failed: ['broken'],
+		updates: [
+			{ key: 'sans', name: 'sans', added: 1, removed: 1, modified: 0 },
+			{ key: 'serif', name: 'serif', added: 1, removed: 1, modified: 0 },
+		],
+	});
 	const body = await readFile(join(output, 'report.md'), 'utf8');
 	assert.match(body, /2 updates available, 1 failed/);
 	assert.match(body, /releases\/tag\/v2%2F%40team/);

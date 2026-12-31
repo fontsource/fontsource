@@ -1,15 +1,19 @@
-import { mkdir, mkdtemp, readdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 
+import { parseJson } from '@fontsource-utils/formats/json';
+import { IdSchema } from '@fontsource-utils/formats/views';
 import {
 	checkRelease,
 	createRecipePolicy,
 	discoverUnchanged,
+	planRecipes,
 	ScanError,
 	stageRelease,
 } from '@fontsource-utils/recipes';
+import { z } from 'zod';
 
 import { RecipeReport } from './recipe-report.ts';
 import { verify } from './verify.ts';
@@ -44,35 +48,11 @@ export interface RecipeOptions {
 	all?: boolean;
 	out?: string;
 	discover?: boolean;
+	full?: boolean;
+	batch?: string;
 }
 
-export async function recipes(
-	action: 'lock' | 'check' | 'update',
-	key: string | undefined,
-	{ all, out, discover }: RecipeOptions,
-) {
-	if (key === '') {
-		throw new Error('Specify a recipe');
-	}
-	if (action === 'update' && Boolean(key) === Boolean(all)) {
-		throw new Error('Specify a recipe or --all');
-	}
-	if (out === '') {
-		throw new Error('Specify a new output directory');
-	}
-	const root = process.cwd();
-	const token = process.env.FONTSOURCE_GITHUB_TOKEN;
-	// Only the GitHub API client needs this credential.
-	delete process.env.FONTSOURCE_GITHUB_TOKEN;
-	if (discover && !token) {
-		throw new Error('--discover requires FONTSOURCE_GITHUB_TOKEN');
-	}
-	if (action === 'lock') {
-		if (!key) {
-			throw new Error('Specify a recipe');
-		}
-		return stageRelease(root, key, { token, reviewCredits }, checkFamily);
-	}
+async function recipeKeys(key: string | undefined) {
 	const keys = new Set<string>();
 	if (key) {
 		keys.add(key);
@@ -87,7 +67,63 @@ export async function recipes(
 	if (!keys.size) {
 		throw new Error('No recipes found');
 	}
+	return keys;
+}
+
+async function readBatch(file: string, keys: Set<string>, discover?: boolean) {
+	const batch = z
+		.record(
+			IdSchema,
+			z.strictObject({ active: z.array(IdSchema), incremental: z.boolean() }),
+		)
+		.parse(parseJson(await readFile(file, 'utf8')));
+	if (
+		discover ||
+		Object.keys(batch).length !== keys.size ||
+		[...keys].some((key) => !Object.hasOwn(batch, key))
+	) {
+		throw new Error('Expected the exact planned recipes without --discover');
+	}
+	return batch;
+}
+
+export async function recipes(
+	action: 'lock' | 'check' | 'update' | 'plan',
+	key: string | undefined,
+	{ all, out, discover, full, batch: file }: RecipeOptions,
+) {
+	if (key === '') {
+		throw new Error('Specify a recipe');
+	}
+	if (action === 'update' && Boolean(key) === Boolean(all)) {
+		throw new Error('Specify a recipe or --all');
+	}
+	if (out === '') {
+		throw new Error('Specify a new output directory');
+	}
+	const root = process.cwd();
+	const token = process.env.FONTSOURCE_GITHUB_TOKEN;
+	// Only the GitHub API client needs this credential.
+	delete process.env.FONTSOURCE_GITHUB_TOKEN;
+	if (action === 'plan' && !full && !token) {
+		throw new Error('recipes plan requires FONTSOURCE_GITHUB_TOKEN');
+	}
+	if (discover && !token) {
+		throw new Error('--discover requires FONTSOURCE_GITHUB_TOKEN');
+	}
+	if (action === 'lock') {
+		if (!key) {
+			throw new Error('Specify a recipe');
+		}
+		return stageRelease(root, key, { token, reviewCredits }, checkFamily);
+	}
+	const keys = await recipeKeys(key);
 	const policy = createRecipePolicy(token);
+	if (action === 'plan') {
+		return planRecipes(root, keys, token, policy, full);
+	}
+	const batch =
+		file === undefined ? undefined : await readBatch(file, keys, discover);
 	const unchanged =
 		discover && token
 			? await discoverUnchanged(root, keys, token, policy)
@@ -118,6 +154,7 @@ export async function recipes(
 			const latest = await checkRelease(root, name, checkFamily, {
 				token,
 				policy,
+				batch: batch?.[name],
 				onUpdate: report?.add,
 				onFailure: (id, error) => fail(`${name}/${id}`, error),
 			});
@@ -133,9 +170,9 @@ export async function recipes(
 		}
 	}
 	await report?.finish({
-		total: keys.size,
+		keys: [...keys],
 		unchanged: unchanged.size,
-		failed: failed.size,
+		failed: [...failed],
 	});
 	const lines = [`Checked ${keys.size} recipes; ${failed.size} failed.`];
 	if (discover) {

@@ -24,7 +24,9 @@ import { assert, expect, it, onTestFinished } from 'vitest';
 
 import {
 	checkRelease,
+	createRecipePolicy,
 	discoverUnchanged,
+	planRecipes,
 	ScanError,
 	stageRelease,
 } from '../index.ts';
@@ -298,6 +300,38 @@ files=["Example-*.ttf"]`,
 	});
 	await copyFile(join(staged.directory, 'recipes/recursive.lock'), lock);
 	expect(await run({ update: true })).toMatchObject({ unchanged: true });
+	const asset = { name: filename, digest: `sha256:${hash('sha256', font)}` };
+	const discover = async (nodes: unknown[]) => {
+		const pin = staged.lock.fonts.recursive;
+		server.use(
+			http.post(graphql, () =>
+				Response.json({
+					data: {
+						r0: {
+							nameWithOwner: staged.lock.repository,
+							latestRelease: {
+								tagName: pin.tag,
+								tagCommit: { oid: pin.revision },
+								publishedAt: pin.published,
+								releaseAssets: { nodes, pageInfo: { hasNextPage: false } },
+							},
+						},
+					},
+				}),
+			),
+		);
+		return discoverUnchanged(root, ['recursive'], 'read');
+	};
+	expect(await discover([asset])).toEqual(new Set(['recursive']));
+	for (const assets of [
+		[],
+		[asset, asset],
+		[{ ...asset, digest: null }],
+		[asset, { ...asset, name: 'Example-Italic.ttf' }],
+		[asset, { name: 'AUTHORS.txt' }],
+	]) {
+		expect(await discover(assets)).toEqual(new Set());
+	}
 	mockGitHubRelease(Buffer.from('changed'), { names: [filename] });
 	await expect(run({ update: true })).rejects.toThrow(
 		/differs at the accepted revision/,
@@ -346,6 +380,48 @@ async function aheadRecipe() {
 	mockAncestry(older, revision);
 	return { ...context, path, tracked };
 }
+
+it('plans repository checks without reading local font files and replays moved tags', async () => {
+	const { root, family, run, lock } = await aheadRecipe();
+	const adopted = await run();
+	assert.isDefined(adopted.directory);
+	await copyFile(join(adopted.directory, 'recipes/recursive.lock'), lock);
+	await rm(family, { recursive: true });
+	const keys = ['recursive', 'missing'];
+	const replay = await planRecipes(root, keys, 'read', undefined, true);
+	expect(replay).toEqual([
+		{ key: 'missing', families: [], active: [], status: 'replay' },
+		{
+			key: 'recursive',
+			families: ['recursive'],
+			active: ['recursive'],
+			status: 'replay',
+		},
+	]);
+	const pin = adopted.lock.fonts.recursive;
+	let oid = pin.revision;
+	server.use(
+		http.post(graphql, () =>
+			Response.json({
+				data: {
+					r0: {
+						nameWithOwner: adopted.lock.repository,
+						latestRelease: {
+							tagName: pin.tag,
+							tagCommit: { oid },
+							publishedAt: pin.published,
+						},
+					},
+				},
+			}),
+		),
+	);
+	expect(await discoverUnchanged(root, keys, 'read')).toEqual(
+		new Set(['recursive']),
+	);
+	oid = revision;
+	expect(await planRecipes(root, keys, 'read')).toEqual(replay);
+});
 
 it('replays both commits without backdating provenance, then advances to a descendant release', async () => {
 	const { family, lock, path, run, tracked } = await aheadRecipe();
@@ -466,7 +542,7 @@ it('keeps an accepted commit and its OFL URL on a same-tag selector change', asy
 	const update = await run({ update: true });
 	assert.isDefined(update.directory);
 	expect(update.families).toEqual([
-		{ id: 'recursive', changed: ['files/Example-Bold.ttf'] },
+		{ id: 'recursive', name: 'Example', changed: ['files/Example-Bold.ttf'] },
 	]);
 	expect(update.lock.fonts.recursive).toMatchObject({
 		acceptedRevision: revision,
@@ -835,7 +911,9 @@ it('stages only the new original and provenance, preserving curated metadata and
 	await writeFile(original, font);
 	const result = await run({ update: true });
 	assert.isDefined(result.directory);
-	expect(result.families).toEqual([{ id: 'recursive', changed: [fontPath] }]);
+	expect(result.families).toEqual([
+		{ id: 'recursive', name: 'Example', changed: [fontPath] },
+	]);
 	const candidate = join(result.directory, 'sources/recursive');
 	expect(await readdir(join(candidate, 'files'))).toEqual([filename]);
 	expect(await readFile(join(candidate, fontPath))).toEqual(updated);
@@ -1069,7 +1147,7 @@ files=["Example-Regular.ttf"]`,
 	expect(
 		await checkRelease(root, 'recursive', () => {}, {
 			onUpdate: async ({ directory, accepted, proposed, families }) => {
-				expect(families).toEqual(['recursive']);
+				expect(families.map(({ id }) => id)).toEqual(['recursive']);
 				expect(await readdir(join(directory, 'sources'))).toEqual([
 					'recursive',
 				]);
@@ -1095,7 +1173,7 @@ it('checks the pin and a new release without retaining either candidate or chang
 	const { root, lock, adopt } = await setup();
 	const checked = new Map<string, string>();
 	const proposals: string[] = [];
-	const check = () =>
+	const check = (proposalsOnly = false) =>
 		checkRelease(
 			root,
 			'recursive',
@@ -1107,6 +1185,9 @@ it('checks the pin and a new release without retaining either candidate or chang
 			},
 			{
 				token: 'read-only-test',
+				batch: proposalsOnly
+					? { active: ['recursive'], incremental: true }
+					: undefined,
 				onUpdate: async ({ directory, accepted, proposed }) => {
 					expect(accepted.fonts.recursive.tag).toBe('v1.0');
 					proposals.push(proposed.fonts.recursive.tag);
@@ -1142,6 +1223,11 @@ it('checks the pin and a new release without retaining either candidate or chang
 	for (const source of checked.values()) {
 		await expect(readdir(source)).rejects.toMatchObject({ code: 'ENOENT' });
 	}
+	checked.clear();
+	await expect(check(true)).resolves.toBe('next');
+	expect([...checked.keys()]).toEqual([commit]);
+	mockGitHubRelease(archive, { pinned: true, commit: 'e'.repeat(40) });
+	await expect(check(true)).rejects.toThrow(/changed/);
 	expect(await readLock(lock)).toEqual(accepted);
 });
 
@@ -1177,6 +1263,31 @@ it.each(['truncated', 'missing'] as const)(
 	},
 );
 
+it('checks ownership in batches and reads truncated records at the pinned revision', async () => {
+	mockRecipeRegistry('active');
+	const lookup = () => createRecipePolicy('token')(['example', 'recursive']);
+	const f0 = { isTruncated: false, text: '{"status":"deprecated"}' };
+	server.use(
+		http.post(graphql, () =>
+			Response.json({
+				data: {
+					repository: {
+						f0,
+						f1: { isTruncated: true, text: '{"status":"deprecated"}' },
+					},
+				},
+			}),
+		),
+	);
+	const updates = await lookup();
+	expect(updates.active.has('recursive')).toBe(true);
+	expect(updates.paused.has('example')).toBe(true);
+	server.use(
+		http.post(graphql, () => Response.json({ data: { repository: { f0 } } })),
+	);
+	await expect(lookup()).rejects.toBeInstanceOf(ScanError);
+});
+
 it('skips Google and deprecated families without contacting upstream or reading removed sources', async () => {
 	const { root, family, adopt, run } = await setup();
 	const lock = await adopt();
@@ -1185,6 +1296,11 @@ it('skips Google and deprecated families without contacting upstream or reading 
 	mockRecipeRegistry('google');
 	const check = () => checkRelease(root, 'recursive', () => {});
 	await expect(check()).resolves.toBeUndefined();
+	await expect(
+		checkRelease(root, 'recursive', () => {}, {
+			batch: { active: ['recursive'], incremental: true },
+		}),
+	).rejects.toThrow(ScanError);
 	expect(await discoverUnchanged(root, ['recursive'], 'token')).toEqual(
 		new Set(),
 	);
@@ -1219,7 +1335,7 @@ it('advances an active sibling alone and replays the older pin when Google withd
 		return checkRelease(root, 'recursive', () => {}, {
 			onUpdate: async ({ directory, proposed, families }) => {
 				expect(Object.keys(proposed.fonts)).toEqual(['recursive', 'sibling']);
-				expect(families).toEqual(expected);
+				expect(families.map(({ id }) => id)).toEqual(expected);
 				expect((await readdir(join(directory, 'sources'))).sort()).toEqual(
 					expected,
 				);

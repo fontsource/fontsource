@@ -206,23 +206,24 @@ function selection(
 }
 export type Selection = ReturnType<typeof selection>;
 
-export async function readRecipe(
-	root: string,
-	key: string,
-	{ update }: ReleaseOptions,
-	readCommunityUpdates: RecipePolicy,
-) {
+export async function readSelection(root: string, key: string) {
 	const base = join(root, 'recipes', IdSchema.parse(key));
 	const config = recipeSchema.parse(
 		parse(await readFile(`${base}.toml`, 'utf8')),
 	);
+	return { base, config, ids: Object.keys(config.fonts) };
+}
+
+export async function readRecipe(
+	{ base, config, ids }: Awaited<ReturnType<typeof readSelection>>,
+	{ update }: ReleaseOptions,
+) {
 	const lock = lstatSync(`${base}.lock`, { throwIfNoEntry: false })
 		? lockSchema.parse(parse(await readFile(`${base}.lock`, 'utf8')))
 		: undefined;
 	if (update && !lock) {
 		throw new Error('Missing accepted lock; run recipes lock first');
 	}
-	const ids = Object.keys(config.fonts);
 	if (lock && lock.repository !== config.repository) {
 		throw new Error('Recipe repository differs from the locked repository');
 	}
@@ -240,16 +241,18 @@ export async function readRecipe(
 			ids.map((id) => [id, selection(config, id, lock?.fonts[id])]),
 		),
 	};
-	if (!lock) {
-		return { recipe, lock, active: ids };
-	}
-	const updates = await readCommunityUpdates(ids);
-	const active = ids.filter(
+	return { recipe, lock, ids };
+}
+
+export function activeFamilies(
+	{ ids, lock }: Awaited<ReturnType<typeof readRecipe>>,
+	updates: Awaited<ReturnType<RecipePolicy>>,
+) {
+	return ids.filter(
 		(id) =>
 			!updates.paused.has(id) &&
-			(!lock.fonts[id].retained || updates.active.has(id)),
+			(!lock?.fonts[id].retained || updates.active.has(id)),
 	);
-	return { recipe, lock, active };
 }
 
 export async function writeLock(

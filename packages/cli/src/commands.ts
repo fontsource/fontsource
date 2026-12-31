@@ -70,6 +70,16 @@ export async function cli(...args: string[]) {
 		};
 	}
 	group
+		.command('plan')
+		.description(
+			'List recipe work as JSON before checking out the source fonts',
+		)
+		.option('--full', 'Plan a full replay without querying upstream releases')
+		.action(async (options: RecipeOptions) => {
+			const { recipes } = await import('./commands/recipes.ts');
+			result = await recipes('plan', undefined, options);
+		});
+	group
 		.command('lock <recipe>')
 		.description('Stage an initial lock or replay the accepted release')
 		.action(run('lock'));
@@ -85,7 +95,14 @@ export async function cli(...args: string[]) {
 			'--out <directory>',
 			'New review directory (default: temporary directory)',
 		)
-		.option('--discover', 'Skip unchanged ZIPs using GitHub release metadata')
+		.option(
+			'--discover',
+			'Skip matching GitHub releases without checking local files',
+		)
+		.option(
+			'--batch <file>',
+			'Use a workflow plan from this checkout; skip accepted builds marked incremental',
+		)
 		.action(run('update'));
 
 	try {
