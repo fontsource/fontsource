@@ -13,8 +13,7 @@ import { getPackageManagerCommands } from './docs/packageManagers';
 import {
 	getFamilyStyles,
 	getFontPageSummary,
-	loadFontPageBase,
-	loadFontPageWithContent,
+	loadFontPage,
 	loadFontUsePage,
 } from './font-page.server';
 
@@ -30,11 +29,14 @@ const resolve = () =>
 		pattern: '/resources/preview/:id/:kind',
 	});
 
-const loadNewMathPage = () => {
+const capabilitiesPath = `/v1/sources/${packageMetadata.previewSource}/capabilities`;
+
+const serveNewMath = () => {
 	const { manifest } = newMathArtifact();
 	serveApi('/v1/packages', { 'new-math': { static: '6.0.0' } });
 	serveApi('/v1/registry/families/new-math/artifacts/static', manifest);
-	return { manifest, base: loadFontPageBase('new-math', request.signal) };
+	serveApi(capabilitiesPath, { unicodeRange: 'U+20-7E' });
+	return manifest;
 };
 
 it('keeps the prepared family name when loading newer editorial content', async () => {
@@ -59,8 +61,13 @@ it('keeps the prepared family name when loading newer editorial content', async 
 		family: 'Renamed',
 		content,
 	});
-	const { manifest, base } = loadNewMathPage();
-	const page = await loadFontPageWithContent(base, request.signal);
+	const manifest = serveNewMath();
+	const { page, capabilitySource } = await loadFontPage(
+		'new-math',
+		request.signal,
+		'about',
+	);
+	expect(capabilitySource.sha256).toBe(packageMetadata.previewSource);
 	expect(page.registry).toMatchObject({
 		family: 'New Math',
 		content,
@@ -75,10 +82,24 @@ it('keeps the prepared family name when loading newer editorial content', async 
 
 it('keeps the prepared preview available when the catalog is down', async () => {
 	serveApi('/v1/families/new-math', new Response(null, { status: 502 }));
-	const { base } = loadNewMathPage();
-	await expect(loadFontPageWithContent(base, request.signal)).resolves.toEqual(
-		await base,
+	serveNewMath();
+	const { page } = await loadFontPage('new-math', request.signal, 'preview');
+	expect(page.registry.family).toBe('New Math');
+});
+
+it('does not return a stale preview when the request was cancelled', async () => {
+	serveNewMath();
+	serveApi('/v1/families/new-math', new Response(null, { status: 502 }));
+	const controller = new AbortController();
+	server.use(
+		http.get(`https://api.fontsource.org${capabilitiesPath}`, () => {
+			controller.abort();
+			return Response.json({});
+		}),
 	);
+	await expect(
+		loadFontPage('new-math', controller.signal, 'preview'),
+	).rejects.toMatchObject({ name: 'AbortError' });
 });
 
 it('links to distinct styles without guessing labels for newer tags', () => {
@@ -99,7 +120,8 @@ function serveRecursive() {
 	serveApi(`/v1/families/${id}`, {
 		id,
 		family: 'Renamed',
-		sources: [],
+		previewSource: packageMetadata.previewSource,
+		sources: packageMetadata.sources,
 		displayName: 'recursive',
 	});
 	serveApi(`/v1/packages/${id}/variable/6.0.0`, {
@@ -110,9 +132,21 @@ function serveRecursive() {
 			defaultSubset: 'latin',
 		},
 		manifest: {
+			schemaVersion: 1,
+			family: 'Recursive',
+			sourceModified: '2026-08-01',
+			entrypoints: { 'index.css': [0], 'mono.css': [0] },
 			faces: [
 				{
 					weight: '300 1000',
+					subset: 'latin',
+					sliceIndex: 0,
+					isVariable: true,
+					axisKey: 'MONO',
+					unicodeRange: 'U+20-7E',
+					sources: [
+						{ filename: 'recursive-latin-mono-normal.woff2', format: 'woff2' },
+					],
 					style: 'normal',
 					axes: [{ tag: 'MONO', min: 0, max: 1, default: 0.5 }],
 				},
@@ -121,7 +155,7 @@ function serveRecursive() {
 	});
 }
 
-it('uses the promoted variable defaults and fractional axis steps', async () => {
+it('offers separately pinned static and variable stylesheets for installation', async () => {
 	serveRecursive();
 	const id = 'recursive';
 	// Older Workers can still return the complete inventory during rollout.
@@ -141,21 +175,32 @@ it('uses the promoted variable defaults and fractional axis steps', async () => 
 			category: 'sans-serif',
 			defaultSubset: 'latin',
 		},
-		manifest: { faces: [{ weight: 400, style: 'normal' }] },
+		manifest: {
+			schemaVersion: 1,
+			family: 'Recursive Static',
+			sourceModified: '2026-08-01',
+			faces: [
+				{
+					weight: 400,
+					style: 'normal',
+					subset: 'latin',
+					sliceIndex: 0,
+					isVariable: false,
+					unicodeRange: 'U+20-7E',
+					sources: [
+						{ filename: 'recursive-latin-400-normal.woff2', format: 'woff2' },
+					],
+				},
+			],
+			entrypoints: { 'index.css': [0], '400.css': [0], 'latin.css': [0] },
+		},
 	});
 	const page = await loadFontUsePage(id, request.signal);
 	expect(page.displayName).toBe('recursive');
 	expect(page.metadata.family).toBe('Recursive');
 	expect(page.packages.static?.metadata.family).toBe('Recursive Static');
-	expect(page.previewStylesheet).toBe(
-		'https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@6.0.0/index.css',
-	);
-	expect(page.variable?.axes.MONO).toEqual({
-		min: '0',
-		max: '1',
-		default: '0.5',
-		step: '0.01',
-	});
+	expect(page.packages.static?.version).toBe('6.0.1');
+	expect(page.packages.variable?.version).toBe('6.0.0');
 });
 
 it('previews only the preferred release when a dual family has no prepared build', async () => {
@@ -167,12 +212,50 @@ it('previews only the preferred release when a dual family has no prepared build
 		'/v1/registry/families/recursive/artifacts/variable',
 		new Response(null, { status: 404 }),
 	);
-	const page = await loadFontPageBase('recursive', request.signal);
+	serveApi(capabilitiesPath, { unicodeRange: 'U+20-7E' });
+	const { page } = await loadFontPage('recursive', request.signal, 'preview');
 	expect(page.previewStylesheet).toBe(
 		'https://cdn.jsdelivr.net/npm/@fontsource-variable/recursive@6.0.0/index.css',
 	);
+	expect(page.variable?.axes.MONO).toEqual({
+		min: '0',
+		max: '1',
+		default: '0.5',
+		step: '0.01',
+	});
 	expect(getFontPageSummary(page)).toBe('recursive is a sans-serif font.');
 	expect(page).not.toHaveProperty('packages');
+});
+
+it('requires the family record when the prepared preview is unavailable', async () => {
+	serveApi('/v1/packages', { recursive: { variable: '6.0.0' } });
+	serveApi(
+		'/v1/registry/families/recursive/artifacts/variable',
+		new Response(null, { status: 404 }),
+	);
+	// The package can fail before the registry response arrives.
+	let failPackage: () => void;
+	const packageFailed = new Promise<void>((resolve) => {
+		failPackage = resolve;
+	});
+	server.use(
+		http.get('https://api.fontsource.org/v1/families/recursive', async () => {
+			await packageFailed;
+			return new Response(null, { status: 502 });
+		}),
+		http.get(
+			'https://api.fontsource.org/v1/packages/recursive/variable/6.0.0',
+			() => {
+				void failPackage();
+				return new Response(null, { status: 404 });
+			},
+		),
+	);
+	await expect(
+		loadFontPage('recursive', request.signal, 'preview'),
+	).rejects.toMatchObject({
+		status: 503,
+	});
 });
 
 it('pins historical installs across all package managers', () => {
@@ -190,14 +273,14 @@ it('falls back to the shipped manifest when a prepared preview is missing', asyn
 	);
 	serveApi(`/v1/families/${id}`, {
 		...packageMetadata,
-		sources: [],
 		family: 'Renamed',
 	});
 	serveApi(`/v1/packages/${id}/static/6.0.0`, {
 		metadata: { id, family, category: 'serif', defaultSubset: 'full' },
 		manifest: newMathArtifact().manifest.manifest,
 	});
-	const page = await loadFontPageBase(id, request.signal);
+	serveApi(capabilitiesPath, { unicodeRange: 'U+20-7E' });
+	const { page } = await loadFontPage(id, request.signal, 'glyphs');
 	expect(page.metadata.family).toBe(family);
 	expect(page.displayName).toBe(family);
 	expect(page.previewStylesheet).toBe(

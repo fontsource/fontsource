@@ -10,11 +10,9 @@ import { cacheHeaders } from '@/utils/cache';
 import {
 	getFamilyStyles,
 	getFontPageSummary,
-	loadFontPageBase,
-	loadFontPageCapabilities,
+	loadFontPage,
 	loadFontPageLanguages,
-	loadFontPageSymbols,
-	loadFontPageWithContent,
+	pageRegistry,
 } from '@/utils/font-page.server';
 import { getFamilySubsetText } from '@/utils/language/catalog-text';
 import { previewLanguagePayload } from '@/utils/language/payload.server';
@@ -24,20 +22,20 @@ import { loadRequiredRegistryData } from '@/utils/registry-request.server';
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	const { id } = params;
 	invariant(id, 'Missing font ID!');
-	const basePromise = loadFontPageBase(id, request.signal, 'specimen');
 	const options = apiOptions(request.signal);
-	const [base, languages, axesResult, capabilitiesResult, symbols] =
-		await Promise.all([
-			loadFontPageWithContent(basePromise, request.signal),
-			loadFontPageLanguages(request.signal),
-			loadRequiredRegistryData(
-				listAxes(options),
-				request.signal,
-				'Variable axis data',
-			),
-			loadFontPageCapabilities(basePromise, request.signal),
-			loadFontPageSymbols(basePromise, request.signal),
-		]);
+	const [
+		{ page: base, capabilities, capabilitySource, symbols },
+		languages,
+		axesResult,
+	] = await Promise.all([
+		loadFontPage(id, request.signal, 'preview'),
+		loadFontPageLanguages(request.signal),
+		loadRequiredRegistryData(
+			listAxes(options),
+			request.signal,
+			'Variable axis data',
+		),
+	]);
 
 	const axisTags = new Set([
 		...Object.keys(base.variable?.axes ?? {}),
@@ -49,21 +47,18 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	return data(
 		{
 			...base,
+			registry: pageRegistry(base.registry),
 			fontSummary: getFontPageSummary(base),
 			styles: getFamilyStyles(base.registry),
 			// Coverage can change with the active source, but the family only
 			// needs one fallback from the catalog of script samples.
 			subsetText: getFamilySubsetText(base.registry, base.metadata.defSubset),
-			...previewLanguagePayload(
-				languages,
-				base.registry,
-				capabilitiesResult.capabilities,
-			),
+			...previewLanguagePayload(languages, base.registry, capabilities),
 			axisRegistry: Object.fromEntries(
 				Object.entries(axesResult).filter(([tag]) => axisTags.has(tag)),
 			),
-			capabilities: capabilitiesResult.capabilities,
-			capabilitySource: capabilitiesResult.capabilitySource,
+			capabilities,
+			capabilitySource,
 			symbolNames: symbols?.map((symbol) => symbol.name),
 		},
 		{ headers: cacheHeaders.short },

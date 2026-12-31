@@ -5,30 +5,27 @@ import invariant from 'tiny-invariant';
 import { CharacterExplorer } from '@/components/font-page/CharacterExplorer';
 import { FamilyPageShell } from '@/components/font-page/FamilyPageShell';
 import { cacheHeaders } from '@/utils/cache';
-import {
-	loadFontPageBase,
-	loadFontPageCapabilities,
-	loadFontPageSymbols,
-	loadFontPageWithContent,
-} from '@/utils/font-page.server';
+import { loadFontPage, pageRegistry } from '@/utils/font-page.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
 
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	const { id } = params;
 	invariant(id, 'Missing font ID!');
-	const basePromise = loadFontPageBase(id, request.signal);
-	const [base, capabilitiesResult, symbols] = await Promise.all([
-		loadFontPageWithContent(basePromise, request.signal),
-		loadFontPageCapabilities(basePromise, request.signal),
-		loadFontPageSymbols(basePromise, request.signal),
-	]);
+	const {
+		page: base,
+		symbols,
+		capabilities,
+		capabilitySource,
+	} = await loadFontPage(id, request.signal, 'glyphs');
 
 	return data(
 		{
-			...base,
+			metadata: base.metadata,
+			displayName: base.displayName,
+			registry: pageRegistry(base.registry),
 			symbols,
-			capabilities: capabilitiesResult.capabilities,
-			capabilitySource: capabilitiesResult.capabilitySource,
+			capabilities,
+			capabilitySource,
 		},
 		{ headers: cacheHeaders.short },
 	);
