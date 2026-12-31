@@ -13,12 +13,9 @@ import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import { preparedArtifactPrefix } from '@fontsource-utils/formats/prepared-artifacts';
-import {
-	packageName,
-	packageText,
-	writeAssets,
-} from '@fontsource-utils/packager';
+import { packageText, writeAssets } from '@fontsource-utils/packager';
 import { buildArtifacts } from '@fontsource-utils/registry/artifacts';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { inspectFont as sanitize } from '@fontsource-utils/sanitizer';
@@ -51,7 +48,7 @@ export async function bundle(specimen: Specimen, inputs: string) {
 	const original = await readFile(
 		join(inputs, id, 'sources', family.previewSource),
 	);
-	const name = packageName(id, variable);
+	const name = packageName(id, kind);
 	const pkg = join(app.path, 'node_modules', name);
 	// Use the CSS and font bytes the registry actually emitted, not a second render.
 	await mkdir(dirname(pkg), { recursive: true });

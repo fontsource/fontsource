@@ -1,6 +1,6 @@
 import { FontCatalogSchema } from '@fontsource-utils/formats/catalog';
+import { packageView } from '@fontsource-utils/formats/content';
 import { describePackage } from '@fontsource-utils/formats/package-metadata';
-import { packageView } from '@fontsource-utils/registry/prepared-output';
 import {
 	mockPreparedRegistry,
 	recursiveFixture,

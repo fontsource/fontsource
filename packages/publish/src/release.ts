@@ -1,24 +1,20 @@
 import { appendFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { compareStrings } from '@fontsource-utils/formats/content';
+import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
-import {
-	digest,
-	json,
-	packageName,
-	writeAssets,
-} from '@fontsource-utils/packager';
-import { registryUrl } from '@fontsource-utils/packager/download';
+import { json, writeAssets } from '@fontsource-utils/packager';
 import { preparedPackageHash } from '@fontsource-utils/packager/identity';
-import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
+import { stage } from '@fontsource-utils/packager/storage';
 import {
 	checkReleaseInputs,
 	checkSnapshotInputs,
 	revisionStatus,
 } from '@fontsource-utils/pipeline/freshness';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { repositoryRoot } from '@fontsource-utils/registry/data';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
@@ -82,7 +78,7 @@ export async function preparePhase(
 		revision,
 		ids: allIds,
 		retired,
-	} = catalog ?? (await loadArtifactCatalog(registryUrl));
+	} = catalog ?? (await loadArtifactCatalog());
 	// Seal warnings before the slow work of building unrelated font packages.
 	const ids =
 		phase === 'warnings'
@@ -106,7 +102,7 @@ export async function preparePhase(
 		async function prepareFamily(id: string, pending: PendingPackage[]) {
 			for (const output of await frozen.resolve(id)) {
 				const { kind, artifact, metadata: family } = output;
-				const name = packageName(id, kind === 'variable');
+				const name = packageName(id, kind);
 				const excluded = base.exclude.has(name);
 				// Compare all current output with the confirmed artifact reference.
 				// A rebuild alone must not cause a new version.
@@ -190,7 +186,7 @@ export async function preparePhase(
 		const verified = await verifyRelease(
 			root,
 			{
-				releaseDigest: digest(manifest),
+				releaseDigest: sha256(manifest),
 				selectionDigest: selection,
 			},
 			catalog ? undefined : join(root, 'generated'),
@@ -213,7 +209,7 @@ if (import.meta.main) {
 		throw new Error('Missing catalog job context');
 	}
 	const repository = process.cwd();
-	const catalog = await loadArtifactCatalog(registryUrl);
+	const catalog = await loadArtifactCatalog();
 	let result = revisionStatus(RevisionSchema.parse(REVISION), catalog.revision);
 	if (result.status === 'current') {
 		result = checkReleaseInputs(repository, CATALOG_FILES);

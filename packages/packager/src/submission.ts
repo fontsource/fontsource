@@ -6,8 +6,10 @@ import {
 	compileFamily,
 	planFamily,
 	planOutput,
-	requiredDefinitions,
+	selectDefinitions,
 } from '@fontsource-utils/distribution';
+import { sha256 } from '@fontsource-utils/formats/content';
+import { packageOutput } from '@fontsource-utils/formats/package-output';
 import {
 	createLanguageMatcher,
 	inspectSources,
@@ -18,11 +20,7 @@ import {
 	submissionVariants,
 } from '@fontsource-utils/providers/submissions';
 
-import {
-	assertPackageLicense,
-	digest,
-	writePackage,
-} from './render/package.ts';
+import { assertPackageLicense, writePackage } from './render/package.ts';
 import { stage } from './storage.ts';
 
 async function readSubmission(
@@ -78,7 +76,7 @@ async function readSubmission(
 		const file = join(root, path);
 		const content = await readFile(file);
 		if (bytes) {
-			bytes.set(digest(content), content);
+			bytes.set(sha256(content), content);
 			modified = Math.max(modified, (await lstat(file)).mtimeMs);
 		}
 		return content;
@@ -140,14 +138,14 @@ export function buildSubmission(directory: string, out: string) {
 			const {
 				default: { languages, definitions },
 			} = await import('@fontsource-utils/registry/submission-data');
-			const selected = requiredDefinitions({
-				...family,
-				languages: submissionLanguages(metadata, () =>
-					createLanguageMatcher(languages)(sources),
-				),
-			});
-			const subsets = Object.fromEntries(
-				[...selected].map((id) => [id, definitions[id]]),
+			const subsets = selectDefinitions(
+				{
+					...family,
+					languages: submissionLanguages(metadata, () =>
+						createLanguageMatcher(languages)(sources),
+					),
+				},
+				definitions,
 			);
 			for (const kind of ['static', 'variable'] as const) {
 				if (!variants[kind]?.length) {
@@ -159,12 +157,12 @@ export function buildSubmission(directory: string, out: string) {
 					plan.compilation,
 					bytes,
 				);
-				await writePackage(
-					join(temporary, kind, metadata.id),
-					family,
-					{ fonts, ...planOutput(plan, faces) },
-					kind === 'variable',
-				);
+				await writePackage(join(temporary, kind, metadata.id), {
+					metadata: family,
+					kind,
+					manifest: packageOutput(family, planOutput(plan, faces)),
+					fonts,
+				});
 			}
 		}),
 	);

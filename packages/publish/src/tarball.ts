@@ -3,26 +3,26 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
-import { compareStrings } from '@fontsource-utils/formats/content';
+import {
+	compareStrings,
+	packageView,
+	sha256,
+} from '@fontsource-utils/formats/content';
 import {
 	matchesOutput,
 	PackageMetadataSchema,
 } from '@fontsource-utils/formats/package-metadata';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import { PackageOutputSchema } from '@fontsource-utils/formats/package-output';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import {
 	assertPackageLicense,
 	assertStyleReferences,
-	digest,
 	json,
-	packageName,
 	writeAssets,
 } from '@fontsource-utils/packager';
 import { packageContentHash } from '@fontsource-utils/packager/content';
-import {
-	PROFILE,
-	packageView,
-} from '@fontsource-utils/registry/prepared-output';
+import { PROFILE } from '@fontsource-utils/registry/prepared-output';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { unpackTar } from 'modern-tar';
 import { x } from 'tinyexec';
@@ -257,7 +257,7 @@ async function inspect(
 			compareStrings(a, b),
 		)) {
 			if (filename.startsWith('files/')) {
-				fonts[filename] = { sha256: digest(content), size: content.byteLength };
+				fonts[filename] = { sha256: sha256(content), size: content.byteLength };
 				files.delete(filename);
 			}
 		}
@@ -291,7 +291,7 @@ export function selectionDigest(release: Release) {
 	if (!release.registry) {
 		return;
 	}
-	return digest(
+	return sha256(
 		JSON.stringify(release, (key, value) =>
 			key === 'integrity' ? undefined : value,
 		),
@@ -300,7 +300,7 @@ export function selectionDigest(release: Release) {
 
 export async function verifyRelease(root: string, seals?: Seals, out?: string) {
 	const bytes = await readFile(join(root, 'manifest.json'));
-	const releaseDigest = digest(bytes);
+	const releaseDigest = sha256(bytes);
 	if (seals && releaseDigest !== seals.releaseDigest) {
 		throw new Error('Release does not match seals');
 	}
@@ -321,7 +321,7 @@ export async function verifyRelease(root: string, seals?: Seals, out?: string) {
 		seen.add(name);
 	}
 	for (const row of release.scopes) {
-		const name = packageName(row.id, row.kind === 'variable');
+		const name = packageName(row.id, row.kind);
 		if (seen.has(name) || (release.registry && !row.artifact)) {
 			throw new Error(`Invalid release scope: ${name}`);
 		}

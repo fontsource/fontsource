@@ -1,51 +1,33 @@
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { renderCSSAssets } from '@fontsource-utils/core/css';
 import { type FamilyPlan, planOutput } from '@fontsource-utils/distribution';
-import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 import {
-	describePackage,
-	type PackageMetadata,
-} from '@fontsource-utils/formats/package-metadata';
-import {
-	type PackageOutputManifest,
-	packageOutput,
-} from '@fontsource-utils/formats/package-output';
+	compareStrings,
+	packageView,
+	sha256,
+} from '@fontsource-utils/formats/content';
+import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import { packageOutput } from '@fontsource-utils/formats/package-output';
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
 	preparedArtifactUrl,
 } from '@fontsource-utils/formats/prepared-artifacts';
-
-import type { BuildInputs } from './inputs.ts';
+import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
 
 export const PROFILE = 'web-1';
 export const artifactJson = (value: PreparedArtifact) =>
 	`${JSON.stringify(value, null, 2)}\n`;
 
-// The descriptor pins this small view. Its digest also binds the exact ordered
-// faces and CSS mappings without copying the full prepared artifact into npm.
-export function packageView(
-	metadata: PackageMetadata,
-	manifest: PackageOutputManifest,
-	artifact?: string,
-) {
-	const body = JSON.stringify({
-		artifact,
-		metadata,
-		manifestHash: sha256(JSON.stringify(manifest)),
-	});
-	return { body, hash: sha256(body) };
-}
-
 // The artifact identity already includes axis defaults. Older CLIs
 // reject extra distribution fields in the v1 manifest.
-export function preparedMetadata(family: BuildInputs['families'][number]) {
+export function preparedMetadata(family: RegistryFamilyDetail) {
 	const { axisDefaults: _defaults, ...distribution } = family.distribution;
 	return { ...family, distribution };
 }
 
 export function preparedOutput(
-	family: BuildInputs['families'][number],
+	family: RegistryFamilyDetail,
 	plan: FamilyPlan,
 	artifact: string,
 	result:

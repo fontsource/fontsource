@@ -2,34 +2,34 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
+import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	matchesOutput,
 	PackageMetadataSchema,
 } from '@fontsource-utils/formats/package-metadata';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import {
 	type PackageOutputManifest,
 	PackageOutputSchema,
 } from '@fontsource-utils/formats/package-output';
 import { preparedArtifactUrl } from '@fontsource-utils/formats/prepared-artifacts';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
+import { registryOrigin } from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
-import { registryUrl } from './download.ts';
 import { packageContentHash } from './render/content.ts';
 import {
 	assertFontInventory,
 	assertPackageLicense,
 	assertStyleReferences,
-	digest,
 	json,
-	packageName,
 	packageText,
 	renderStyles,
 	writeAssets,
 } from './render/package.ts';
 import {
 	exists,
-	forEachConcurrent,
 	readJson,
 	readLocalObject,
 	readObject,
@@ -111,7 +111,7 @@ async function readPinnedStyles(
 	const styles: { filename: string; content: string }[] = [];
 	for (const filename of names) {
 		const content = await readFile(join(source, filename), 'utf8');
-		if (digest(content) !== css[filename]) {
+		if (sha256(content) !== css[filename]) {
 			throw new Error(`${filename}: artifact integrity mismatch`);
 		}
 		styles.push({ filename, content });
@@ -137,7 +137,7 @@ async function readPackage(
 	const variable = kind === 'variable';
 	if (
 		metadata.id !== id ||
-		pkg.name !== packageName(id, variable) ||
+		pkg.name !== packageName(id, kind) ||
 		!matchesOutput(metadata, manifest, variable)
 	) {
 		throw new Error(`Inconsistent package ${source}`);
@@ -186,7 +186,7 @@ async function readPackage(
 					}
 					const url = new URL(
 						`${preparedArtifactUrl(id, kind, inventory.artifact)}/${filename}`,
-						registryUrl,
+						registryOrigin,
 					);
 					content = await readObject(ref, url, options);
 				}

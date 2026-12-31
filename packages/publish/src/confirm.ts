@@ -9,11 +9,8 @@ import {
 } from '@fontsource-utils/formats/published-packages';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import { json } from '@fontsource-utils/packager';
-import {
-	forEachConcurrent,
-	readJson,
-	stage,
-} from '@fontsource-utils/packager/storage';
+import { readJson, stage } from '@fontsource-utils/packager/storage';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { readPublishedOutput } from '@fontsource-utils/registry/published';
 import { safeErrorType } from '@fontsource-utils/telemetry';
 import { logger } from '@fontsource-utils/telemetry/logger';
