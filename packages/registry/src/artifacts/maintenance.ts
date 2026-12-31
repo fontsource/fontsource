@@ -1,4 +1,8 @@
-import { paginateListObjectsV2 } from '@aws-sdk/client-s3';
+import {
+	DeleteObjectsCommand,
+	PutObjectCommand,
+	paginateListObjectsV2,
+} from '@aws-sdk/client-s3';
 import { blobKey } from '@fontsource-utils/artifacts';
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 import {
@@ -11,6 +15,7 @@ import { forEachConcurrent } from '../concurrency.ts';
 import {
 	ARTIFACTS,
 	client,
+	headObject,
 	objectMatches,
 	putArtifact,
 	readArtifact,
@@ -163,6 +168,86 @@ export async function migrate(id: string, approval?: string) {
 			);
 			await verified(target, file);
 		});
+	}
+	return { ...plan, digest };
+}
+
+// One server-dated receipt for the whole deployment, not a layout field on
+// each manifest. Only the maintenance command ever reads it.
+const receipt = 'maintenance/prepared-blobs-v1';
+// Renew even after a rollback to the same code: stale approvals must not
+// carry across deployments. This is an operator receipt, not a font artifact.
+export async function recordCutover() {
+	const body = crypto.randomUUID();
+	await client.send(
+		new PutObjectCommand({
+			Bucket: ARTIFACTS,
+			Key: receipt,
+			Body: body,
+			Metadata: { sha256: sha256(body) },
+		}),
+	);
+}
+
+export async function prune(id: string, approval?: string) {
+	const { files, manifests } = await inventory(id);
+	const candidates = files.filter((file) => file.sources.length);
+	const cutover = await headObject(receipt, ARTIFACTS);
+	const recorded = cutover?.LastModified?.getTime();
+	const plan = {
+		cutover: cutover?.Metadata?.sha256,
+		recorded,
+		action: 'prune',
+		id,
+		manifests,
+		candidates,
+		reclaimableBytes: candidates.reduce(
+			(sum, file) => sum + file.size * file.sources.length,
+			0,
+		),
+	};
+	const digest = sha256(JSON.stringify(plan));
+	if (approval !== undefined) {
+		if (approval !== digest) {
+			throw new Error('Cleanup plan changed or approval invalid');
+		}
+		if (!recorded || !plan.cutover || Date.now() - recorded < 30 * 86400000) {
+			throw new Error('Require 30 days after verified cutover');
+		}
+		// Verify the whole family before deleting anything. Keys come only
+		// from live inventories, never from a user-supplied list.
+		await forEachConcurrent(candidates, async (file) => {
+			await verified(blobKey(file.sha256), file);
+			for (const source of file.sources) {
+				await verified(source, file);
+			}
+		});
+		// R2 accepts up to 1,000 keys per DeleteObjects request. Check the
+		// receipt between batches as well as after the slow verification pass.
+		const keys = candidates.flatMap((file) => file.sources);
+		for (let start = 0; start < keys.length; start += 1000) {
+			const current = await headObject(receipt, ARTIFACTS);
+			if (
+				current?.Metadata?.sha256 !== plan.cutover ||
+				current.LastModified?.getTime() !== recorded
+			) {
+				throw new Error('Cutover changed during verification or cleanup');
+			}
+			const batch = keys.slice(start, start + 1000);
+			const { Deleted, Errors } = await client.send(
+				new DeleteObjectsCommand({
+					Bucket: ARTIFACTS,
+					Delete: { Objects: batch.map((Key) => ({ Key })) },
+				}),
+			);
+			// A successful HTTP response can include per-key errors.
+			const removed = new Set(Deleted?.map(({ Key }) => Key));
+			if (Errors?.length || !batch.every((key) => removed.has(key))) {
+				throw new Error(
+					`Incomplete cleanup for ${id}; re-plan before retrying`,
+				);
+			}
+		}
 	}
 	return { ...plan, digest };
 }
