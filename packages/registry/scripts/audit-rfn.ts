@@ -1,10 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import {
-	assertGitPathClean,
-	getGitRevision,
-	openGitTree,
-} from '@fontsource-utils/git';
+import { assertGitPathClean, getGitRevision } from '@fontsource-utils/git';
 
 import { registryData } from '../src/data.ts';
 import {
@@ -32,17 +28,17 @@ if (
 assertGitPathClean(repository, 'rfn');
 const revision = getGitRevision(repository);
 if (values.requests) {
-	const records = readRfnRecords(openGitTree(repository, revision, ['rfn']));
-	console.log('reference\tstatus\tsent\tgranted\tfamilies\tmerged-into');
+	const records = readRfnRecords(repository, revision);
+	console.log('reference\tstatus\tsent\tgranted\tfamilies\taliases');
 	for (const [reference, record] of records) {
 		console.log(
 			[
 				reference,
 				record.status,
-				'sent' in record ? record.sent : '',
+				record.sent,
 				record.status === 'approved' ? record.granted : '',
-				record.status === 'merged' ? '' : record.families.join(','),
-				record.status === 'merged' ? record.into : '',
+				record.families.join(','),
+				record.aliases?.join(','),
 			].join('\t'),
 		);
 	}

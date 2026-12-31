@@ -13,10 +13,11 @@ sync. Include `rfn` in sparse font-files checkouts. Permission checks need
 full Git history.
 
 Use `mise run audit-rfn /absolute/path/to/font-files --requests` to list
-committed request IDs, statuses, dates, family keys and merged references,
-including proposed families not yet in the catalog. This report also works
-in shallow clones. The permissions audit and registry sync use only approved
-agreements. Older snapshots with the original complete grant format still work.
+committed requests, including proposed families not yet in the catalog.
+Each row has one status (`pending` or `approved`) and lists any other IDs
+for that request in `aliases`. A blank sent date means the date is unknown.
+The report also works in shallow clones and normalizes the original
+inventories to these two statuses. Only approved agreements count as grants.
 
 The [permissions guide](https://github.com/fontsource/font-files/tree/main/rfn)
 explains how to record a grant in `rfn/RFN-####.toml`. The audit reads
@@ -34,8 +35,8 @@ presented to users and who can grant permission for each one.
 
 Registry sync includes the matching agreement ID in `provenance.rfn.agreement`.
 For community submissions, it compares the license with the one in the commit
-that first recorded approval, not the draft. Ambiguous or changed permissions
-need review and get no reference. The audit does not block publishing.
+that first recorded approval, not the initial request. Ambiguous or changed
+permissions need review and get no reference. The audit does not block publishing.
 
 ## Font validation
 
