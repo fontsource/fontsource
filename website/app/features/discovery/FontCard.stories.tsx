@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 
-import { cards } from '../../../stories/fixtures/Discovery';
+import { cards } from '../../../stories/fixtures/family';
 import { FontCardView } from './FontCard';
 
 const meta = {

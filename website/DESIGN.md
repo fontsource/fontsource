@@ -251,6 +251,14 @@ The global header is a 72px horizontal bar. Navigation labels are compact and un
 
 Documentation navigation uses small, strong section labels and 4px rows. The active page combines a pale violet fill, bold violet text, and a two-pixel inset marker. Sticky sidebars support scanning on wide screens and collapse out of the reading path on smaller screens.
 
+### Font previews
+
+Use one text input for a collection and edit individual specimens in place. Collection pages reuse the catalog toolbar, grid/list selector and font cards. Family and tool views use `SpecimenEditor` for autosizing text; the fixed family canvas keeps its own sizing.
+
+- Use `PreviewSamples` beside the input or in the specimen actions. **Default** restores the current language, family or file sample. It does not reset typography. Clearing an editable specimen leaves it blank; clearing the collection input restores automatic samples.
+- Use `RangeField` with `previewFontSize` for sizes in pixels. Browse uses the inline control, tools use compact controls, and the family inspector includes numeric entry. Keep axis and export settings separate.
+- Keep typed text and settings with the current task. Pass text through the existing preview handoff rather than storing it globally.
+
 ### Font Specimen Card
 
 The specimen card is the signature component. The chosen typeface occupies the flexible preview field, while family name and variable status form a stable baseline beneath it. A one-pixel border and 24px inset keep different typefaces comparable. Hover and keyboard focus may add violet structure and a nearly imperceptible scale, but the specimen remains the dominant visual event.

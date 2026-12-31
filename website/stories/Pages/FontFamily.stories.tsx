@@ -76,6 +76,11 @@ export const LongSummaryManyTags = familyPreview(
 	],
 );
 
+export const Waterfall: Story = {
+	...Preview,
+	parameters: { route: '/fonts/ibm-plex-sans?view=waterfall' },
+};
+
 function deprecatedPreview(
 	id: string,
 	name: string,

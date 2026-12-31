@@ -23,48 +23,6 @@
 	}
 }
 
-.trigger {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	color: var(--fs-muted);
-	font-size: var(--fs-type-control);
-	height: var(--fs-target-size);
-	flex-shrink: 0;
-	padding-inline: 12px;
-
-	&:focus-visible {
-		outline: var(--fs-focus-ring);
-		outline-offset: 2px;
-	}
-
-	& svg {
-		stroke: currentColor;
-	}
-
-	&[aria-expanded="true"] svg {
-		transform: rotate(180deg);
-	}
-
-	&:hover {
-		color: var(--fs-ink-soft);
-	}
-}
-
-.samples {
-	max-width: min(24rem, calc(100vw - 24px));
-	max-height: 60dvh;
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	overflow-wrap: anywhere;
-
-	@media (pointer: coarse) {
-		& [role="menuitemradio"] {
-			min-height: var(--fs-target-size);
-		}
-	}
-}
-
 .field {
 	flex: 1;
 	min-width: 0;

@@ -8,8 +8,6 @@ import { DropdownSimple } from '@/components/Dropdown';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { CatalogToolbar } from './CatalogToolbar';
 import { createSearchState } from './observables';
-import { PreviewTextInput } from './PreviewTextInput';
-import { SizeSlider } from './SizeSlider';
 import { getSortItems, ResultControls } from './Sort';
 
 const meta = {
@@ -103,34 +101,19 @@ export const Toolbar: Story = {
 		await expect(preview).toHaveFocus();
 		await userEvent.tab({ shift: true });
 		await expect(search).toHaveFocus();
-	},
-};
-export const PreviewText: Story = {
-	render: function Preview() {
-		const state$ = useObservable(createSearchState());
-		return <PreviewTextInput state$={state$} />;
-	},
-	play: async ({ canvas, userEvent }) => {
-		const menu = canvas.getByRole('button', { name: 'Samples' });
-		const input = canvas.getByRole('textbox', { name: 'Preview text' });
-		await userEvent.click(menu);
+
+		await userEvent.click(samples);
 		await userEvent.click(
 			await screen.findByRole('menuitemradio', { name: 'Numbers: 0123456789' }),
 		);
-		await expect(input).toHaveValue('0123456789');
-		await userEvent.click(menu);
+		await expect(preview).toHaveValue('0123456789');
+		await userEvent.click(samples);
 		await expect(
 			await screen.findByRole('menuitemradio', { checked: true }),
 		).toHaveTextContent('0123456789');
 		await userEvent.click(
 			await screen.findByRole('menuitemradio', { name: 'Default' }),
 		);
-		await expect(input).toHaveValue('');
-	},
-};
-export const PreviewSize: Story = {
-	render: function Size() {
-		const state$ = useObservable(createSearchState());
-		return <SizeSlider state$={state$} />;
+		await expect(preview).toHaveValue('');
 	},
 };

@@ -3,8 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { CopyAction } from '@/design-system/controls/CopyAction';
 import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
+import { RangeField } from '@/design-system/controls/RangeField';
 import { FeaturePicker } from '@/design-system/patterns/FeaturePicker';
 import { getAxisLabel } from '@/utils/font-labels';
+import { previewFontSize } from '@/utils/preview-defaults';
 import {
 	getOpenTypeFeatureName,
 	getOpenTypeTags,
@@ -12,7 +14,7 @@ import {
 } from '@/utils/registry';
 import type { LoadedFont } from './fonts';
 import { LazyPanel } from './LazyPanel';
-import { Axis, Editor, Size, type Specimen, useSpecimen } from './Specimen';
+import { Axis, Editor, type Specimen, useSpecimen } from './Specimen';
 import classes from './Specimen.module.css';
 import type { Workbench } from './useFontWorkbench';
 import { formatFileSize } from './utils';
@@ -183,7 +185,12 @@ export function Inspect({
 						error={view === 'preview' ? workbench.characterError : undefined}
 					/>
 					<div className={classes.controls}>
-						<Size spec={spec} />
+						<RangeField
+							{...previewFontSize}
+							variant="compact"
+							value={spec.size}
+							onChange={spec.setSize}
+						/>
 						{spec.weight && <Axis spec={spec} axis={spec.weight} />}
 					</div>
 					{view === 'type' && (

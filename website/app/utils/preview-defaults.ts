@@ -1,5 +1,14 @@
 export const latinSentence = 'Sphinx of black quartz, judge my vow.';
 
+export const previewFontSize = {
+	label: 'Font size',
+	unit: 'px',
+	min: 8,
+	max: 300,
+};
+
+export const catalogFontSize = { ...previewFontSize, min: 0, max: 100 };
+
 export const previewModeOptions = [
 	{ label: 'Headline', value: 'headline' },
 	{ label: 'Paragraph', value: 'paragraph' },

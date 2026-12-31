@@ -37,7 +37,7 @@ function WorkbenchPreview({
 	phase = 'ready',
 	path = './files',
 	fixedWeight,
-	text = 'Daydream',
+	text,
 }: WorkbenchProps) {
 	const sources =
 		source === 'batch'
@@ -46,7 +46,11 @@ function WorkbenchPreview({
 	const familyId = groupFamilies(sources)[0].id;
 	const optimizer = { ...defaultOutput('optimizer'), path, fixedWeight };
 	if (phase === 'complete' && sources.length === 1) {
-		optimizer.characters = { mode: 'text', text, subsets: [], linked: true };
+		optimizer.characters = {
+			...optimizer.characters,
+			mode: 'text',
+			linked: true,
+		};
 	}
 	const { state, setIsProcessing } = useWorkbenchSession(preset, {
 		sources,

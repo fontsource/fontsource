@@ -67,7 +67,7 @@ export function useWorkbenchSession(
 		);
 	}, [inputs, result, packageOutput]);
 	const readySources = useMemo(() => sources.filter(isInspected), [sources]);
-	const { current, previewText, output } = resolvePreview(
+	const { current, defaultText, previewText, output } = resolvePreview(
 		readySources,
 		preview,
 		outputs[preset],
@@ -98,9 +98,9 @@ export function useWorkbenchSession(
 		setPreset(mode);
 	}
 
-	function editPreview(text: string) {
+	function editPreview(text: string | undefined) {
 		setPreview((prev) => ({ ...prev, text }));
-		if (output.characters.linked) {
+		if (output.characters.linked && (text ?? defaultText) !== previewText) {
 			resetResults();
 		}
 	}

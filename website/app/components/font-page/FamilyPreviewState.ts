@@ -53,6 +53,8 @@ interface PreviewAxis {
 
 interface PreviewEditorValue {
 	customText: string | null;
+	// Keep generic samples in automatic direction even after edits.
+	sampleOverride: boolean;
 	typographyByMode: PreviewTypographyByMode;
 	selectedLanguageId: string;
 	axisQuery: string;
@@ -254,6 +256,7 @@ const createPreviewEditorSetup = ({
 	};
 	const editorValue: PreviewEditorValue = {
 		customText: null,
+		sampleOverride: false,
 		typographyByMode: structuredClone(initialTypography),
 		selectedLanguageId: '',
 		axisQuery: '',

@@ -18,6 +18,17 @@ export const metadata: FontPageMetadata = {
 	source: 'https://github.com/IBM/plex',
 	lastModified: '2025-03-01',
 };
+
+export const cards = [
+	{ ...metadata, fontFamily: 'IBM Plex Sans Variable' },
+	{
+		...metadata,
+		id: 'source-code-pro',
+		family: 'Source Code Pro',
+		fontFamily: 'Source Code Pro Variable',
+	},
+];
+
 const source: RegistrySource = {
 	type: 'variable',
 	sha256: 'a'.repeat(64),

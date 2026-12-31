@@ -1,4 +1,4 @@
-import { Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Group, Stack, Text, Title } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { IconExternalLink, IconX } from '@tabler/icons-react';
 import { useState } from 'react';
@@ -10,15 +10,12 @@ import { CopyAction } from '@/design-system/controls/CopyAction';
 import { DisclosureSummary } from '@/design-system/controls/DisclosureSummary';
 import { IconAction, IconLink } from '@/design-system/controls/IconAction';
 import { SearchField } from '@/design-system/controls/SearchField';
-import { SpecimenEditor } from '@/design-system/controls/SpecimenEditor';
 import { CharacterCoverage } from '@/design-system/patterns/CharacterCoverage';
 import { FeaturePicker } from '@/design-system/patterns/FeaturePicker';
 import { Feedback } from '@/design-system/patterns/Feedback';
 import { AddToCollectionMenu } from '@/features/collections/AddToCollectionMenu';
 import { FavoriteButton } from '@/features/collections/FavoriteButton';
-import { FontCardView } from '@/features/discovery/FontCard';
 import { SearchBar } from '@/features/discovery/SearchTextInput';
-import { cards } from '../fixtures/Discovery';
 import { metadata } from '../fixtures/family';
 import { Stores } from '../fixtures/Stores';
 
@@ -61,36 +58,6 @@ export const SearchFields: Story = {
 		);
 	},
 };
-export const FontCards: Story = {
-	render: () => (
-		<Stack>
-			<SimpleGrid cols={{ base: 1, sm: 2 }}>
-				{cards.map((font) => (
-					<FontCardView
-						key={font.id}
-						font={font}
-						size={32}
-						previewStatus="ready"
-						previewText="A new chapter in typography."
-						fontFamily={font.fontFamily}
-					/>
-				))}
-			</SimpleGrid>
-			{cards.map((font) => (
-				<FontCardView
-					key={font.id}
-					layout="list"
-					font={font}
-					size={32}
-					previewStatus="ready"
-					previewText="A new chapter in typography."
-					fontFamily={font.fontFamily}
-				/>
-			))}
-		</Stack>
-	),
-};
-
 export const Actions: Story = {
 	render: () => (
 		<Stack maw={480} gap="lg">
@@ -126,35 +93,6 @@ export const Actions: Story = {
 			</Stores>
 		</Stack>
 	),
-};
-export const EditableSpecimens: Story = {
-	render: function Specimens() {
-		const [value, setValue] = useState('Bücher · βιβλία · 本');
-		return (
-			<Stack maw={720} gap="lg">
-				<Text fw={600}>Waterfall</Text>
-				{[24, 48, 72].map((size) => (
-					<SpecimenEditor
-						key={size}
-						label={`Waterfall text at ${size} pixels`}
-						value={value}
-						onChange={setValue}
-						dir="auto"
-						style={{ fontSize: size }}
-					/>
-				))}
-				<Text fw={600}>Workbench</Text>
-				<SpecimenEditor
-					bounded
-					label="Workbench preview"
-					value={value}
-					onChange={setValue}
-					style={{ fontSize: 64, fontWeight: 650 }}
-					dir="auto"
-				/>
-			</Stack>
-		);
-	},
 };
 export const Typography: Story = {
 	render: function Typography() {
