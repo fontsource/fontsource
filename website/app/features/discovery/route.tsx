@@ -1,6 +1,6 @@
-import type { MetaFunction } from 'react-router';
+import { type MetaFunction, useLoaderData } from 'react-router';
 
-import { getCanonicalUrl, ogMeta } from '@/utils/meta';
+import { breadcrumbs, ogMeta } from '@/utils/meta';
 import { CatalogSearchPage, links } from './CatalogSearchPage';
 import type { loader } from './loader.server';
 
@@ -20,27 +20,15 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location }) => {
 		...(location.search
 			? [{ name: 'robots', content: 'noindex, follow' }]
 			: []),
-		{
-			'script:ld+json': {
-				'@context': 'https://schema.org',
-				'@type': 'BreadcrumbList',
-				itemListElement: [
-					{
-						'@type': 'ListItem',
-						position: 1,
-						name: 'Browse',
-						item: getCanonicalUrl('/browse'),
-					},
-					{
-						'@type': 'ListItem',
-						position: 2,
-						name: page.label,
-						item: getCanonicalUrl(page.path),
-					},
-				],
-			},
-		},
+		breadcrumbs(
+			{ name: 'Browse', path: '/browse' },
+			{ name: page.label, path: page.path },
+		),
 	];
 };
 
-export default CatalogSearchPage;
+export default function DiscoveryRoute() {
+	// InstantSearch reads its routing configuration only when it mounts.
+	const { discovery } = useLoaderData<typeof loader>();
+	return <CatalogSearchPage key={discovery?.path} />;
+}

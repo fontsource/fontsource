@@ -5,7 +5,7 @@ interface DiscoveryContent {
 
 export const tagDiscoveryContent: Record<
 	string,
-	DiscoveryContent & { aliases: string[]; specimen: string }
+	DiscoveryContent & { aliases?: string[]; specimen?: string }
 > = {
 	'arabic/kufi': {
 		aliases: ['العربية', 'Kufic', 'كوفي'],
@@ -39,6 +39,66 @@ export const tagDiscoveryContent: Record<
 		intro:
 			'Try your own text in Nastaliq (Nastaleeq) and compare how the cascading letters fit between lines.',
 	},
+	'expressive/cute': {
+		description:
+			'Preview free cute fonts for stickers, invitations and playful titles. Compare rounded letters and handwritten styles, then download for desktop or web.',
+		intro:
+			'Try a name or a short greeting. Look for rounded corners, bouncy baselines and open shapes that still read clearly at sticker size.',
+	},
+	'expressive/vintage': {
+		description:
+			'Explore free vintage and retro fonts for posters, packaging and signage. Compare lettering with your own text.',
+		intro:
+			'Try a shop name in capitals, then in mixed case. Compare the width of the letters and the details that give each design its period feel.',
+	},
+	'sans/geometric': {
+		description:
+			'Compare free geometric sans serif fonts for logos, headings and interfaces. Preview rounded shapes, letter spacing and weights.',
+		intro:
+			'Compare the circles in “o” and “e” and the angles in “A” and “V”. Try a short headline, then check how easily you can read a smaller paragraph.',
+	},
+	'sans/neo-grotesque': {
+		description:
+			'Compare free neo-grotesque sans serif fonts for apps, signs and everyday text.',
+		intro:
+			'Try an interface label with a date or price. Check how well you can tell I, l and 1 apart at small sizes.',
+	},
+	'special-use/barcode': {
+		description:
+			'Compare free barcode fonts for Code 39, Code 128 and EAN labels. Check the encoding requirements before printing.',
+		intro:
+			'Choose the barcode standard your scanner expects. Some formats need encoded input or a checksum, so test the printed result with a scanner.',
+	},
+	'theme/pixel': {
+		description:
+			'Preview free pixel fonts for games and retro interfaces. Compare letters, numbers and symbols at small sizes.',
+		intro:
+			'Try a score, a menu label or a line of dialogue. Compare sizes to see where the pixel grid stays sharp.',
+	},
+	'theme/brush': {
+		description:
+			'Browse free brush fonts for bold lettering, posters and signatures. Compare painted strokes and script styles.',
+		intro:
+			'Use a short phrase to compare the stroke edges and the way letters join. Keep script spacing close to preserve the brush movement.',
+	},
+	'theme/blackletter': {
+		description:
+			'Explore free blackletter and Gothic fonts for headings, certificates and decorative initials.',
+		intro:
+			'Compare ornate capitals with the tighter rhythm of lowercase letters. Try a short title before committing to a full line.',
+	},
+	'script/formal': {
+		description:
+			'Preview free formal script fonts for wedding invitations and calligraphy. Try your own names and dates.',
+		intro:
+			'Set two names together to check where flourishes meet. Leave room for loops above and below the line.',
+	},
+	'script/handwritten': {
+		description:
+			'Find free handwritten fonts for personal notes, captions and signatures. Preview your text and download a family.',
+		intro:
+			'Try a sentence with repeated letters. Compare the slant, spacing and loops to find a natural handwriting style.',
+	},
 };
 
 export const categoryDiscoveryContent: Record<
@@ -56,7 +116,7 @@ export const categoryDiscoveryContent: Record<
 		description:
 			'Explore open-source handwriting fonts in script, brush, and informal styles. Preview your text and self-host your chosen family.',
 		intro:
-			'Explore script, brush, and informal typefaces when your words need a more personal voice.',
+			'Try your signature or a short note. Compare the joins in cursive scripts with the spacing of separate handwritten letters.',
 		label: 'Handwriting',
 	},
 	icons: {
