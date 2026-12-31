@@ -197,6 +197,7 @@ export async function prune(id: string, approval?: string) {
 	if (!recorded || !cutover?.Metadata?.sha256) {
 		throw new Error('Require verified cutover');
 	}
+	await readArtifactBytes(receipt, cutover.Metadata.sha256);
 	const plan = {
 		cutover: cutover.Metadata.sha256,
 		recorded,
@@ -246,6 +247,7 @@ export async function prune(id: string, approval?: string) {
 			) {
 				throw new Error('Cutover changed during verification or cleanup');
 			}
+			await readArtifactBytes(receipt, plan.cutover);
 			const batch = keys.slice(start, start + 1000);
 			const { Deleted, Errors } = await client.send(
 				new DeleteObjectsCommand({
@@ -255,7 +257,11 @@ export async function prune(id: string, approval?: string) {
 			);
 			// A successful HTTP response can include per-key errors.
 			const removed = new Set(Deleted?.map(({ Key }) => Key));
-			if (Errors?.length || !batch.every((key) => removed.has(key))) {
+			if (
+				Errors?.length ||
+				Deleted?.length !== batch.length ||
+				!batch.every((key) => removed.has(key))
+			) {
 				throw new Error(
 					`Incomplete cleanup for ${id}; re-plan before retrying`,
 				);
