@@ -13,7 +13,7 @@ export const meta: MetaFunction = () =>
 export default function ToolsIndexPage() {
 	return (
 		<>
-			<h1>Online font viewer and tools</h1>
+			<h1>Font Tools</h1>
 			<p>
 				Preview a font, convert files or build web fonts with CSS. No
 				installation or uploads needed.

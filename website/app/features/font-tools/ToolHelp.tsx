@@ -92,12 +92,12 @@ export function ToolHelp({ preset }: { preset?: FontToolPreset }) {
 				</details>
 			)}
 			<nav aria-label="Other font tools">
-				{preset && <Link to="/tools">Font viewer</Link>}
+				{preset && <Link to="/tools">Font Tools</Link>}
 				{preset !== 'converter' && (
-					<Link to="/tools/converter">Font converter</Link>
+					<Link to="/tools/converter">Font Converter</Link>
 				)}
 				{preset !== 'optimizer' && (
-					<Link to="/tools/optimizer">Webfont optimizer</Link>
+					<Link to="/tools/optimizer">Webfont Optimizer</Link>
 				)}
 			</nav>
 		</section>
