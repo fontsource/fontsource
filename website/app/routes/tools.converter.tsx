@@ -1,43 +1,26 @@
 import type { MetaFunction } from 'react-router';
 
-import { getCanonicalUrl, ogMeta } from '@/utils/meta';
+import { breadcrumbs, ogMeta } from '@/utils/meta';
 
-export const meta: MetaFunction = () => {
-	const title = 'Font Converter — TTF, OTF, WOFF & WOFF2 | Fontsource';
-	const description =
-		'Convert TTF or OTF to WOFF2 and WOFF, or create TTF files from compatible fonts. Free in your browser, with no uploads.';
-
-	return [
-		...ogMeta({ title, description }),
-		{
-			'script:ld+json': {
-				'@context': 'https://schema.org',
-				'@type': 'BreadcrumbList',
-				itemListElement: [
-					{
-						'@type': 'ListItem',
-						position: 1,
-						name: 'Font Tools',
-						item: getCanonicalUrl('/tools'),
-					},
-					{
-						'@type': 'ListItem',
-						position: 2,
-						name: 'Font Converter',
-						item: getCanonicalUrl('/tools/converter'),
-					},
-				],
-			},
-		},
-	];
-};
+export const meta: MetaFunction = () => [
+	...ogMeta({
+		title: 'Free Font Converter — TTF & OTF to WOFF2 or WOFF | Fontsource',
+		description:
+			'Convert TTF to WOFF2, compress OTF files for the web, or recover TTF from compatible WOFF and WOFF2 files. Convert multiple fonts locally, without uploading them.',
+	}),
+	breadcrumbs(
+		{ name: 'Font Tools', path: '/tools' },
+		{ name: 'Font Converter', path: '/tools/converter' },
+	),
+];
 
 export default function ConverterPage() {
 	return (
 		<>
-			<h1>Font converter</h1>
+			<h1>Free online font converter</h1>
 			<p>
-				Create WOFF2 or WOFF files for the web, or TTF from compatible fonts.
+				Convert TTF or OTF to WOFF2 and WOFF for the web, or turn compatible web
+				fonts back into TTF files.
 			</p>
 		</>
 	);

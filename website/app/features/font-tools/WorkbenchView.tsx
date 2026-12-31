@@ -46,7 +46,7 @@ export function WorkbenchView({
 	catalog,
 	example,
 	sampleStatus,
-	sponsor,
+	footer,
 	children,
 }: {
 	workbench: Workbench;
@@ -54,7 +54,7 @@ export function WorkbenchView({
 	catalog?: ReturnType<typeof useCatalogFont>;
 	example?: () => void;
 	sampleStatus?: 'loading' | 'failed';
-	sponsor?: ReactNode;
+	footer?: ReactNode;
 	children: ReactNode;
 }) {
 	const { opening, problem, retry } = catalog ?? {};
@@ -232,7 +232,7 @@ export function WorkbenchView({
 					) : (
 						<Feedback>Loading preview…</Feedback>
 					))}
-				{sponsor}
+				{footer}
 			</div>
 			{current && (
 				<section

@@ -203,6 +203,17 @@
 	}
 }
 
+.footer {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	gap: 40px;
+
+	&:has(> :only-child) {
+		display: contents;
+	}
+}
+
 .sponsor {
 	justify-self: start;
 	max-width: 100%;
