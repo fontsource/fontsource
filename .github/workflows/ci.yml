@@ -31,7 +31,13 @@ jobs:
         include:
           - { check: lint, filter: '*', timeout: 10 }
           - { check: packages, filter: './packages/*', timeout: 20 }
-          - { check: api, filter: 'api...', timeout: 30 }
+          # Other checks read family data or validate workflow paths against it.
+          - check: api
+            filter: 'api...'
+            timeout: 30
+            sparse: |
+              /*
+              !/registry/data/families/
           - { check: website, filter: 'website...', timeout: 20 }
           - { check: registry, filter: '@fontsource-utils/registry...', timeout: 20 }
 
@@ -39,6 +45,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ matrix.sparse }}
 
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
