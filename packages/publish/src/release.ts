@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 import { packageName } from '@fontsource-utils/formats/package-name';
-import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { json, writeAssets } from '@fontsource-utils/packager';
 import { preparedPackageHash } from '@fontsource-utils/packager/identity';
@@ -70,10 +69,13 @@ export async function prepareRelease(fontFiles: string, out: string) {
 export async function preparePhase(
 	fontFiles: string,
 	out: string,
-	catalog?: Awaited<ReturnType<typeof loadArtifactCatalog>>,
-	phase?: 'warnings' | 'packages',
+	dispatch?: {
+		catalog: Awaited<ReturnType<typeof loadArtifactCatalog>>;
+		phase?: 'warnings' | 'packages';
+	},
 ) {
 	const base = await loadBaseline(fontFiles);
+	const { catalog, phase } = dispatch ?? {};
 	const {
 		revision,
 		ids: allIds,
@@ -113,7 +115,13 @@ export async function preparePhase(
 					published &&
 					preparedPackageHash(output, published.artifact) === published.hash
 				) {
-					scopes.push({ id, kind, ...published, status: 'unchanged' });
+					scopes.push({
+						id,
+						kind,
+						artifact: published.artifact,
+						hash: published.hash,
+						status: 'unchanged',
+					});
 					continue;
 				}
 
@@ -124,11 +132,7 @@ export async function preparePhase(
 					continue;
 				}
 				const destination = base.destination(id, kind, family.provider);
-				const previous = base.published[id]?.[kind];
-				const next =
-					previous && hasPackageManifest(previous)
-						? incrementLast(previous)
-						: '6.0.0';
+				const next = published ? incrementLast(published.version) : '6.0.0';
 				const { version, integrity: occupied } = await availableVersion(
 					name,
 					next,
@@ -189,7 +193,7 @@ export async function preparePhase(
 				releaseDigest: sha256(manifest),
 				selectionDigest: selection,
 			},
-			catalog ? undefined : join(root, 'generated'),
+			dispatch ? undefined : join(root, 'generated'),
 		);
 		return { ...verified, selection, base };
 	});
@@ -225,7 +229,7 @@ if (import.meta.main) {
 		if (phase !== undefined && phase !== 'warnings' && phase !== 'packages') {
 			throw new Error('Unknown release phase');
 		}
-		const release = await preparePhase(repository, out, catalog, phase);
+		const release = await preparePhase(repository, out, { catalog, phase });
 		if (release) {
 			const { selection, releaseDigest, changed, deprecations } = release;
 			await appendFile(

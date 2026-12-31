@@ -53,10 +53,7 @@ export function checkProviderPath(
 	kind: Kind,
 	provider: string,
 ) {
-	if (
-		path.split('/').length === 4 &&
-		path !== `fonts/${provider}/${kind}/${id}`
-	) {
+	if (path !== `fonts/${provider}/${kind}/${id}`) {
 		throw new Error(`Provider changed for ${packageName(id, kind)}`);
 	}
 }
@@ -145,15 +142,6 @@ export async function loadBaseline(repository: string) {
 	}
 
 	// A proposal can have the right bytes without ever having been published.
-	function stampedPackage(id: string, kind: Kind) {
-		const pkg = packages.get(packageName(id, kind));
-		if (
-			pkg?.metadata.publishHash &&
-			pkg.metadata.version === published[id]?.[kind]
-		) {
-			return { version: pkg.metadata.version, hash: pkg.metadata.publishHash };
-		}
-	}
 	for (const [id, versions] of Object.entries(published)) {
 		for (const kind of ['static', 'variable'] as const) {
 			const version = versions[kind];
@@ -196,10 +184,10 @@ export async function loadBaseline(repository: string) {
 		published,
 		exclude: new Set(config.exclude),
 		fingerprint,
-		stampedPackage,
 		async publishedArtifact(id: string, kind: Kind) {
-			const pkg = stampedPackage(id, kind);
-			if (!pkg || !hasPackageManifest(pkg.version)) {
+			const version = published[id]?.[kind];
+			const hash = packages.get(packageName(id, kind))?.metadata.publishHash;
+			if (!version || !hasPackageManifest(version) || !hash) {
 				return;
 			}
 			const { artifact } = Inventory.parse(
@@ -207,7 +195,7 @@ export async function loadBaseline(repository: string) {
 					join(repository, 'metadata/artifacts', kind, `${id}.json`),
 				),
 			);
-			return { artifact, hash: pkg.hash };
+			return { artifact, hash, version };
 		},
 		// Only verified replacements may remove the old provider directory.
 		destination(id: string, kind: Kind, provider: string) {
