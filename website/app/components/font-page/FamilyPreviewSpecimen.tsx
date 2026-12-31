@@ -1,6 +1,7 @@
 import { batch } from '@legendapp/state';
 import { observer, useValue } from '@legendapp/state/react';
 import { VisuallyHidden } from '@mantine/core';
+import { useMounted } from '@mantine/hooks';
 import {
 	IconAdjustmentsHorizontal,
 	IconAlignCenter,
@@ -15,15 +16,16 @@ import { Skeleton } from '@/components/Skeleton';
 import { CopyAction } from '@/design-system/controls/CopyAction';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { SpecimenEditor } from '@/design-system/controls/SpecimenEditor';
-import { useFontPreview } from '@/hooks/useFontPreview';
+import { Feedback } from '@/design-system/patterns/Feedback';
+import { useFontPreview, usePendingPreview } from '@/hooks/useFontPreview';
 import { fontWeightNames } from '@/utils/font-labels';
 import {
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
 	getPreviewStylePresets,
-	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
+	getWeightPreview,
 	specimenSettings,
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
@@ -34,23 +36,23 @@ import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import { PreviewCoverage } from './FamilyPreviewCoverage';
 import {
+	getActiveCapabilities,
 	getActiveFeatureTags,
-	getActiveLanguages,
 	getActivePreviewText,
 	getActiveSource,
 	getAvailableWeights,
+	getSelectedLanguage,
+	getVerifiedLanguages,
 	modeLabels,
 	updateCurrentTypography,
 } from './FamilyPreviewState';
 import { buildFamilyUsageCSS } from './family-use-css';
+import { PreviewFont } from './PreviewFont';
 
 function usePreviewLanguage() {
 	const model = usePreviewEditor();
-	const selectedLanguageId = useValue(model.state$.selectedLanguageId);
+	const selectedLanguage = useValue(() => getSelectedLanguage(model));
 	const hasCustomText = useValue(() => model.state$.customText.get() !== null);
-	const selectedLanguage = model.languages.find(
-		(language) => language.id === selectedLanguageId,
-	);
 	// A typed or generic preset can be in a different script from the font.
 	if (hasCustomText && !selectedLanguage) {
 		return {
@@ -79,15 +81,14 @@ function usePreviewLanguage() {
 const PreviewToolbar = observer(() => {
 	const model = usePreviewEditor();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const stateMode = useValue(model.state$.mode);
-	const requestedMode = searchParams.get('view');
-	const mode: PreviewMode =
-		model.familyKind !== 'symbols' &&
-		modeLabels.some((option) => option.value === requestedMode)
-			? (requestedMode as PreviewMode)
-			: 'headline';
+	const { mode } = model;
 	const alignment = useValue(model.state$.typographyByMode[mode].alignment);
-	const verifiedLanguages = useValue(() => getActiveLanguages(model));
+	const capabilities = useValue(() => getActiveCapabilities(model));
+	const { languages } = model;
+	const verifiedLanguages = useMemo(
+		() => getVerifiedLanguages(languages, capabilities),
+		[languages, capabilities],
+	);
 	const { hasCustomText, selectedLanguage, previewDirection } =
 		usePreviewLanguage();
 	const languageLabel =
@@ -101,11 +102,6 @@ const PreviewToolbar = observer(() => {
 		['center', 'Center text', IconAlignCenter],
 		['end', 'Align text to end', EndAlignmentIcon],
 	] as const;
-	useEffect(() => {
-		if (stateMode !== mode) {
-			model.state$.mode.set(mode);
-		}
-	}, [mode, model, stateMode]);
 	const selectMode = (nextMode: PreviewMode) => {
 		if (nextMode === mode) {
 			return;
@@ -193,12 +189,13 @@ const PreviewToolbar = observer(() => {
 
 const PreviewCanvas = observer(() => {
 	const model = usePreviewEditor();
-	const mode = useValue(model.state$.mode);
+	const { mode } = model;
 	const activeText = useValue(() => getActivePreviewText(model));
 	const typography = useValue(model.state$.typographyByMode[mode]);
 	const axisValues = useValue(model.state$.axisValues);
 	const featureValues = useValue(model.state$.featureValues);
-	const { previewLanguage, previewDirection } = usePreviewLanguage();
+	const { hasCustomText, previewLanguage, previewDirection } =
+		usePreviewLanguage();
 	const activeSource = useValue(() => getActiveSource(model));
 	const featureTags = useValue(() => getActiveFeatureTags(model));
 	const availableWeights = getAvailableWeights(model.metadata.weights);
@@ -227,35 +224,52 @@ const PreviewCanvas = observer(() => {
 		}),
 		[model.metadata.id, family, activeSource, weight, style],
 	);
-	const status = useFontPreview({ ...face, text: activeText });
+	const [attempt, setAttempt] = useState(0);
+	const comparison = useMemo(
+		() =>
+			mode === 'compare' &&
+			activeSource?.type === 'static' &&
+			availableWeights.length > 1
+				? getWeightPreview(model.registry, style, attempt)
+				: undefined,
+		[
+			mode,
+			activeSource,
+			availableWeights.length,
+			model.registry,
+			style,
+			attempt,
+		],
+	);
+	const status = useFontPreview(
+		comparison
+			? {
+					family: comparison.family,
+					weights: comparison.weights,
+					style,
+					requireAll: true,
+					text: activeText || undefined,
+				}
+			: { ...face, text: activeText },
+	);
 	const [loaded, setLoaded] = useState<typeof face>();
 	useEffect(() => {
-		if (status === 'ready') {
+		if (!comparison && status === 'ready') {
 			setLoaded(face);
 		}
-	}, [face, status]);
+	}, [comparison, face, status]);
 
 	// Keep the last face and its @font-face rule until the replacement is ready.
 	const previous = loaded?.id === face.id ? loaded : undefined;
 	const visible = status === 'ready' ? face : (previous ?? face);
-	const comparePackages =
-		mode === 'compare' &&
-		(!activeSource ||
-			(activeSource.type === 'static' && availableWeights.length > 1));
 	const fontFamily = getFontFamilyStack(
 		{
 			...model.metadata,
-			family: comparePackages ? packagePreviewFamily : visible.family,
+			family: comparison?.family ?? visible.family,
 		},
 		false,
 		model.registry,
 	);
-	const compareStatus = useFontPreview({
-		enabled: comparePackages,
-		family: packagePreviewFamily,
-		weights: availableWeights,
-		text: activeText,
-	});
 	const hasNamedLigatures = usesNameLigatures(model.registry);
 	const features = Object.fromEntries(
 		featureTags.map((tag) => [tag, Boolean(featureValues[tag])]),
@@ -272,7 +286,10 @@ const PreviewCanvas = observer(() => {
 		fontVariationSettings: variationSettings,
 		fontFeatureSettings: featureSettings,
 	} = specimenSettings(variationAxes, features);
+	const mounted = useMounted();
+	const pending = usePendingPreview(status);
 	const previewStyle = {
+		color: pending && !previous && !hasCustomText ? 'transparent' : undefined,
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
 		fontWeight: visible.weights?.[0] ?? typography.weight,
@@ -364,6 +381,14 @@ const PreviewCanvas = observer(() => {
 					dir={previewDirection}
 					lang={previewLanguage}
 				>
+					{comparison && status === 'unavailable' && (
+						<Feedback
+							role="alert"
+							retry={() => setAttempt((current) => current + 1)}
+						>
+							Couldn’t load the font weights.
+						</Feedback>
+					)}
 					{mode === 'waterfall' ? (
 						<div className={classes.waterfall}>
 							{sizes.map((previewSize, index) => (
@@ -382,28 +407,30 @@ const PreviewCanvas = observer(() => {
 					) : (
 						<Skeleton
 							name="font-detail-weight-strip"
-							loading={comparePackages && compareStatus === 'loading'}
+							loading={status === 'loading' && (!!comparison || !previous)}
 							className={classes.compareSkeleton}
 						>
 							<div className={classes.compareGrid}>
-								{availableWeights.map((value, index) => (
-									<div key={value}>
-										<span>
-											{fontWeightNames[value] ?? 'Weight'} {value}
-										</span>
-										<SpecimenEditor
-											id={index === 0 ? textInputId : undefined}
-											label={`Comparison text at weight ${value}`}
-											value={activeText}
-											onChange={setActiveText}
-											style={{
-												...previewStyle,
-												fontWeight: value,
-												fontSize: typography.size,
-											}}
-										/>
-									</div>
-								))}
+								{(comparison?.weights ?? availableWeights).map(
+									(value, index) => (
+										<div key={value}>
+											<span>
+												{fontWeightNames[value] ?? 'Weight'} {value}
+											</span>
+											<SpecimenEditor
+												id={index === 0 ? textInputId : undefined}
+												label={`Comparison text at weight ${value}`}
+												value={activeText}
+												onChange={setActiveText}
+												style={{
+													...previewStyle,
+													fontWeight: value,
+													fontSize: typography.size,
+												}}
+											/>
+										</div>
+									),
+								)}
 							</div>
 						</Skeleton>
 					)}
@@ -416,6 +443,12 @@ const PreviewCanvas = observer(() => {
 			<div className={classes.canvasField} data-mode={mode}>
 				<textarea
 					id={textInputId}
+					data-initial-headline={
+						(!mounted &&
+							mode === 'headline' &&
+							model.familyKind !== 'symbols') ||
+						undefined
+					}
 					className={classes.canvas}
 					rows={mode === 'paragraph' ? 6 : 3}
 					style={previewStyle}
@@ -432,34 +465,15 @@ const PreviewCanvas = observer(() => {
 
 	return (
 		<>
-			{previous?.source?.type === 'static' &&
-				model.registry.sources.map((source) =>
-					source.previewUrl &&
-					source.sha256 !== previous.source?.sha256 &&
-					model.registry.distribution.static?.some(
-						(entry) =>
-							entry.style === previous.style && entry.source === source.sha256,
-					) ? (
-						<link
-							key={source.sha256}
-							rel="preload"
-							as="font"
-							type="font/woff2"
-							crossOrigin="anonymous"
-							href={
-								new URL(source.previewUrl, 'https://api.fontsource.org').href
-							}
-						/>
-					) : null,
-				)}
-			{(visible.family === family ? [face] : [visible, face]).map(
-				({ family, source }) =>
-					source && (
-						<style key={family}>
-							{getRegistrySourcePreviewCSS(source, family)}
-						</style>
-					),
+			{comparison && <style>{comparison.css}</style>}
+			{!activeSource && (
+				<link rel="stylesheet" href={model.previewStylesheet} />
 			)}
+			{!comparison &&
+				(visible.family === family ? [face] : [visible, face]).map(
+					({ family, source }) =>
+						source && <PreviewFont key={family} source={source} />,
+				)}
 			{mode !== 'compare' && (mode !== 'waterfall' || showPresets) && (
 				<div className={classes.editorHeader}>
 					{showPresets && (
@@ -493,13 +507,12 @@ const PreviewCanvas = observer(() => {
 					)}
 				</div>
 			)}
-			<Skeleton
-				name="font-detail-canvas"
-				loading={status === 'loading' && !previous}
-				className={classes.canvasSkeleton}
+			<div
+				className={classes.canvasFrame}
+				data-preview-family={model.metadata.id}
 			>
 				{content}
-			</Skeleton>
+			</div>
 		</>
 	);
 });

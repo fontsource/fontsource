@@ -10,7 +10,6 @@ import {
 import classes from './FamilyPreview.module.css';
 import {
 	PreviewCapabilitiesLoader,
-	PreviewFontStyle,
 	PreviewProvider,
 } from './FamilyPreviewContext';
 import { PreviewDrawer, PreviewInspector } from './FamilyPreviewInspector';
@@ -46,7 +45,6 @@ export const PreviewLayout = (
 	const navigation = familyNavigation(useLocation(), true);
 	return (
 		<section className={classes.page}>
-			<PreviewFontStyle />
 			<div className={classes.workbench}>
 				<div className={classes.identityPanel}>
 					<div>

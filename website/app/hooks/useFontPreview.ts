@@ -19,6 +19,7 @@ interface FontPreviewOptions {
 	style?: string;
 	loadFallback?: (signal: AbortSignal) => Promise<FontFace>;
 	checkCoverage?: boolean;
+	requireAll?: boolean;
 }
 
 interface FontPreviewResult {
@@ -30,7 +31,29 @@ interface FontPreviewResult {
 const defaultWeights = [400];
 let measurementContext: CanvasRenderingContext2D | null;
 
-async function loadPreviewFaces(family: string, fonts: string[], text: string) {
+// Let CSS handle first paint. Mask only a still-loading preview when the
+// browser's finite font-display:block period could expose fallback glyphs.
+// The same readiness and recovery deadlines apply as for the skeletons.
+export function usePendingPreview(status: PreviewStatus) {
+	const [pending, setPending] = useState(false);
+	useEffect(() => {
+		if (status !== 'loading') {
+			setPending(false);
+			return;
+		}
+		// A face painted before hydration should never blink back to blank.
+		const frame = requestAnimationFrame(() => setPending(true));
+		return () => cancelAnimationFrame(frame);
+	}, [status]);
+	return pending && status === 'loading';
+}
+
+async function loadPreviewFaces(
+	family: string,
+	fonts: string[],
+	text: string,
+	requireAll: boolean,
+) {
 	// Normal CSS matching requests only the faces needed for these glyphs;
 	// FontFaceSet.load also requests unused faces with overlapping ranges.
 	measurementContext ??= document.createElement('canvas').getContext('2d');
@@ -50,6 +73,10 @@ async function loadPreviewFaces(family: string, fonts: string[], text: string) {
 	);
 	const loading = faces.filter((face) => face.status === 'loading');
 	await Promise.allSettled(loading.map((face) => face.loaded));
+	// One failed comparison weight must not silently use its nearest neighbour.
+	if (requireAll && faces.some((face) => face.status === 'error')) {
+		throw new Error('Comparison font did not load');
+	}
 	return faces.filter((face) => face.status === 'loaded');
 }
 
@@ -63,6 +90,7 @@ export const useFontPreview = ({
 	style = 'normal',
 	loadFallback,
 	checkCoverage = false,
+	requireAll = false,
 }: FontPreviewOptions): PreviewStatus => {
 	const fonts = useMemo(
 		() =>
@@ -85,7 +113,7 @@ export const useFontPreview = ({
 
 	// Read the latest text when CSS arrives without restarting the load on edits.
 	const loadFonts = useEffectEvent(async () => {
-		const faces = await loadPreviewFaces(family, fonts, text);
+		const faces = await loadPreviewFaces(family, fonts, text, requireAll);
 		if (stylesheetHref && text.trim() && !faces.length) {
 			throw new Error('Preview font did not load');
 		}
@@ -115,7 +143,7 @@ export const useFontPreview = ({
 			}
 		};
 
-		const errorStatus = stylesheetHref ? 'unavailable' : 'ready';
+		const errorStatus = stylesheetHref || requireAll ? 'unavailable' : 'ready';
 		let recovering = false;
 		let timer: ReturnType<typeof setTimeout>;
 		const recover = async () => {
@@ -170,7 +198,7 @@ export const useFontPreview = ({
 				document.fonts.delete(fallback);
 			}
 		};
-	}, [shouldLoad, key, stylesheetHref]);
+	}, [shouldLoad, key, stylesheetHref, requireAll]);
 
 	// Keep the visible preview while checking edits. Once the full-coverage
 	// registry face is active, edits don't need another package check.

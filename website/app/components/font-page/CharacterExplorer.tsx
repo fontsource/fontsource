@@ -18,12 +18,14 @@ import {
 
 import { DropdownSimple } from '@/components/Dropdown';
 import { IconCopy } from '@/components/icons';
+import { Skeleton } from '@/components/Skeleton';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import { SearchField } from '@/design-system/controls/SearchField';
+import { useFontPreview } from '@/hooks/useFontPreview';
 import { formatCodepoint, formatFontLabel } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
-	getRegistrySourcePreviewCSS,
+	getRegistrySourcePreviewFamily,
 	registrySourcePreviewFamily,
 } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
@@ -35,8 +37,8 @@ import {
 	usesNameLigatures,
 } from '@/utils/registry';
 import classes from './CharacterExplorer.module.css';
-import { FontSkeleton } from './FontSkeleton';
 import { GlyphSpecimen } from './GlyphSpecimen';
+import { PreviewFont } from './PreviewFont';
 import { SubsetAction } from './SubsetAction';
 import {
 	getCodePoints,
@@ -126,10 +128,11 @@ export const CharacterExplorer = ({
 	const mergedCatalogRef = useMergedRef(catalogRef, catalogSizeRef);
 	const characterClipboard = useCopyFeedback();
 	const codeClipboard = useCopyFeedback();
-	const sourceCSS = capabilitySource
-		? getRegistrySourcePreviewCSS(capabilitySource)
-		: undefined;
-	const previewFamily = localFace ?? registrySourcePreviewFamily;
+	const previewFamily =
+		localFace ??
+		(capabilitySource
+			? getRegistrySourcePreviewFamily(capabilitySource)
+			: registrySourcePreviewFamily);
 	const fontFamily = `"${previewFamily}", "Fallback Outline"`;
 	const columnCount = Math.max(
 		1,
@@ -211,6 +214,15 @@ export const CharacterExplorer = ({
 			? `${selectedUnicode} · Name ligature: ${activeSymbolName}`
 			: selectedUnicode;
 	const sourcePreviewStyle = getRegistrySourcePreviewStyle(capabilitySource);
+	const status = useFontPreview({
+		family: previewFamily,
+		weights: [
+			typeof sourcePreviewStyle.fontWeight === 'number'
+				? sourcePreviewStyle.fontWeight
+				: 400,
+		],
+		style: sourcePreviewStyle.fontStyle,
+	});
 	const specimenStyle: CSSProperties = {
 		fontFamily,
 		fontFeatureSettings: hasNamedLigatures ? '"liga"' : undefined,
@@ -375,7 +387,7 @@ export const CharacterExplorer = ({
 			className={localFace ? classes.embedded : classes.page}
 			aria-labelledby={localFace ? undefined : 'characters-heading'}
 		>
-			<style>{sourceCSS}</style>
+			{capabilitySource && <PreviewFont source={capabilitySource} />}
 
 			{!localFace && (
 				<div className={classes.headingRow}>
@@ -457,15 +469,9 @@ export const CharacterExplorer = ({
 					)}
 			</div>
 
-			<FontSkeleton
+			<Skeleton
 				name="font-detail-glyph-explorer"
-				family={previewFamily}
-				weight={
-					typeof sourcePreviewStyle.fontWeight === 'number'
-						? sourcePreviewStyle.fontWeight
-						: 400
-				}
-				style={sourcePreviewStyle.fontStyle}
+				loading={status === 'loading'}
 			>
 				{collecting ? (
 					<div className={classes.selection}>
@@ -588,7 +594,7 @@ export const CharacterExplorer = ({
 
 					{showInspector && renderInspector(classes.desktopInspector)}
 				</div>
-			</FontSkeleton>
+			</Skeleton>
 		</section>
 	);
 };

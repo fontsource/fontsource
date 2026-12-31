@@ -29,7 +29,7 @@ import {
 export const PreviewTypographyControls = observer(
 	({ idPrefix }: { idPrefix: string }) => {
 		const model = usePreviewEditor();
-		const mode = useValue(model.state$.mode);
+		const { mode } = model;
 		const typography = useValue(model.state$.typographyByMode[mode]);
 		const activeAxes = useValue(() => getActiveAxes(model));
 		const weightAxis = activeAxes.find((axis) => axis.tag === 'wght');
