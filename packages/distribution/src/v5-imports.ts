@@ -635,7 +635,7 @@ const bundled: Record<string, string[]> = {
 	latin: ['single-day', 'song-myung', 'stylish', 'sunflower'],
 };
 
-export function replacementSubset(name: string) {
+function replacementSubset(name: string) {
 	switch (name) {
 		case 'latin-glyph':
 			return 'latin';
@@ -648,8 +648,13 @@ export function replacementSubset(name: string) {
 	}
 }
 
-export const historicalSubsets = (id: string) =>
+const historicalSubsets = (id: string) =>
 	Object.keys(historical).filter((subset) => historical[subset].includes(id));
+
+// Bundled aliases are imports only, not candidates for splitting a font.
+export function historicalDefinitions(id: string) {
+	return new Set(historicalSubsets(id).map(replacementSubset));
+}
 
 export function withLegacyImports(
 	id: string,

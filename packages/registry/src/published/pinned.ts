@@ -1,3 +1,5 @@
+import { packageView } from '@fontsource-utils/formats/content';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import {
 	PreparedArtifactSchema,
 	packageViewKey,
@@ -8,10 +10,13 @@ import {
 	type PublishedPackageOutput,
 } from '@fontsource-utils/formats/published-packages';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
-import { fetchRegistryInput } from '@fontsource-utils/registry-client';
+import {
+	fetchRegistryInput,
+	npmOrigin,
+} from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
-import { PROFILE, packageView } from '../build/prepared-output.ts';
+import { PROFILE } from '../build/prepared-output.ts';
 import { packageOrigin } from './origin.ts';
 import { verifyPublishedOutput } from './output.ts';
 
@@ -24,9 +29,9 @@ export async function readPinnedPackage(
 ) {
 	const { id, kind, version } = request;
 	const expected = 'manifest' in request ? request : undefined;
-	const name = `@fontsource${kind === 'variable' ? '-variable' : ''}/${id}`;
+	const name = packageName(id, kind);
 	const response = await fetchRegistryInput(
-		new URL(`https://registry.npmjs.org/${name}/${version}`),
+		new URL(`${name}/${version}`, npmOrigin),
 	);
 	if (!response.ok) {
 		throw new Error(`Missing descriptor for ${name}@${version}`);

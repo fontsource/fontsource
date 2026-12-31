@@ -80,7 +80,7 @@ export function compilationIdentity(
 
 export function artifactIdentity(
 	processor: string,
-	{ families: [family], subsets }: Pick<BuildInputs, 'families' | 'subsets'>,
+	{ family, subsets }: BuildInputs,
 ) {
 	return sha256(JSON.stringify({ processor, family, subsets }));
 }

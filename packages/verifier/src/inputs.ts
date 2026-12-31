@@ -1,12 +1,11 @@
-import { execFileSync } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { RegistryFamilyDetailSchema } from '@fontsource-utils/formats/views';
+import { getGitRevision } from '@fontsource-utils/git';
 import { readObject } from '@fontsource-utils/packager/storage';
-import { localRegistryViews } from '@fontsource-utils/registry/archive-plan';
+import { localBuildInputs } from '@fontsource-utils/registry/archive-plan';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { registryData, repositoryRoot } from '@fontsource-utils/registry/data';
+import { writeBuildSnapshot } from '@fontsource-utils/registry/inputs';
 
 import type { Specimen } from './specimens.ts';
 
@@ -16,28 +15,19 @@ export async function prepareInputs(
 	root: string,
 	offline: boolean,
 ) {
-	const revision = execFileSync('git', ['rev-parse', 'HEAD'], {
-		cwd: repositoryRoot,
-		encoding: 'utf8',
-	}).trim();
-	const views = await localRegistryViews(registryData);
-	const subsets: Record<string, unknown> = {};
-	for (const view of views) {
-		if (view.path.startsWith('subsets/')) {
-			const subset = JSON.parse(view.bytes.toString());
-			subsets[subset.id] = subset;
-		}
-	}
+	const revision = getGitRevision(repositoryRoot);
+	const inputs = await localBuildInputs(
+		registryData,
+		selected.map(({ id }) => id),
+	);
 	await forEachConcurrent(
 		selected,
 		async ({ id, variable }) => {
-			const entry = views.find((v) => v.path === `families/${id}.json`);
-			if (!entry) {
+			const input = inputs.get(id);
+			if (!input) {
 				throw new Error(`Missing registry family: ${id}`);
 			}
-			const family = RegistryFamilyDetailSchema.parse(
-				JSON.parse(entry.bytes.toString()),
-			);
+			const { family, subsets } = input;
 			const { distribution, provenance } = family;
 			const target = variable
 				? distribution.variable?.find(
@@ -64,12 +54,10 @@ export async function prepareInputs(
 				`https://raw.githubusercontent.com${repo}/${provenance.revision}/${path}`,
 			);
 			const bytes = await readObject(source, url, { offline });
-			const directory = join(root, id);
-			await mkdir(join(directory, 'sources'), { recursive: true });
-			await writeFile(join(directory, 'sources', source.sha256), bytes);
-			await writeFile(
-				join(directory, 'snapshot.json'),
-				JSON.stringify({ revision, families: [family], subsets }),
+			await writeBuildSnapshot(
+				join(root, id),
+				{ revision, family, subsets },
+				new Map([[source.sha256, bytes]]),
 			);
 		},
 		3,

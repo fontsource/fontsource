@@ -1,11 +1,11 @@
 import { join } from 'node:path';
 
 import type { DeprecationRegistry } from '@fontsource-utils/formats/family';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import {
 	PublicationIndexSchema,
 	type PublishedPackages,
 } from '@fontsource-utils/formats/published-packages';
-import { packageName } from '@fontsource-utils/packager';
 import {
 	readDeprecations,
 	readJson,
@@ -33,14 +33,14 @@ export function planDeprecations(
 			continue;
 		}
 		const names = targets.map((target) =>
-			packageName(target, Boolean(published[target].variable)),
+			packageName(target, published[target].variable ? 'variable' : 'static'),
 		);
 		for (const kind of ['static', 'variable'] as const) {
 			if (!published[id]?.[kind]) {
 				continue;
 			}
 			plan.push({
-				name: packageName(id, kind === 'variable'),
+				name: packageName(id, kind),
 				message: retirementMessage(id, names),
 			});
 		}

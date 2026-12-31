@@ -12,6 +12,7 @@
 	"devDependencies": {
 		"@fontsource-utils/core": "workspace:*",
 		"@fontsource-utils/formats": "workspace:*",
+		"@fontsource-utils/git": "workspace:*",
 		"@fontsource-utils/packager": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
 		"@fontsource-utils/sanitizer": "workspace:*",

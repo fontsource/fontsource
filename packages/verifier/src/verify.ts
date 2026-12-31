@@ -1,22 +1,8 @@
-import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 
-import { affected, specimens } from './specimens.ts';
+import { workingTreeChanges } from '@fontsource-utils/git';
 
-function changed(base: string) {
-	const git = (...args: string[]) =>
-		execFileSync('git', args, { cwd: import.meta.dirname, encoding: 'utf8' });
-	const ancestor = git('merge-base', '--', 'HEAD', base).trim();
-	const tracked = git('diff', '--name-only', '--no-renames', '-z', ancestor);
-	const newFiles = git(
-		'ls-files',
-		'--full-name',
-		'-oz',
-		'--exclude-standard',
-		':/',
-	);
-	return affected((tracked + newFiles).split('\0'));
-}
+import { affected, specimens } from './specimens.ts';
 
 async function verify() {
 	const { values } = parseArgs({
@@ -48,7 +34,7 @@ async function verify() {
 		);
 	}
 	const selected = diff
-		? changed(base ?? 'origin/main')
+		? affected(workingTreeChanges(import.meta.dirname, base ?? 'origin/main'))
 		: specimens.filter(
 				(s) => (!group || s.group === group) && (!family || s.id === family),
 			);

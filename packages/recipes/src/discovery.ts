@@ -55,11 +55,7 @@ export async function discoverUnchanged(
 	for (const key of keys) {
 		// Leave invalid pairs to the ordinary per-recipe error reporter.
 		const input = await readRecipe(root, key, {}).catch(() => undefined);
-		if (
-			!input?.lock ||
-			!input.plan.active.length ||
-			input.plan.resuming.length
-		) {
+		if (!input?.lock || !input.plan.active.length || input.plan.resuming.size) {
 			continue;
 		}
 		const { recipe, lock } = input;
