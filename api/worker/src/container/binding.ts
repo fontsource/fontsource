@@ -4,11 +4,10 @@ import { logger } from '@fontsource-utils/telemetry/logger';
 import type {
 	BuildVersionFailure,
 	BuildVersionRequest,
-	BuildVersionResponse,
 	BuildVersionResult,
 	BuildVersionStatus,
 } from '../../../shared/build.ts';
-import { getBuildKey } from '../../../shared/build.ts';
+import { getBuildKey, parseBuildResponse } from '../../../shared/build.ts';
 import { getBuilderStartupEnv } from '../env.ts';
 import { fetchPackageAssets } from '../features/metadata/packages/output.ts';
 
@@ -134,7 +133,7 @@ export class ArtifactBuilder extends Container<Env> {
 				};
 			}
 
-			return await response.json<BuildVersionResponse>();
+			return parseBuildResponse(await response.json(), getBuildKey(request));
 		} catch (error) {
 			const buildKey = getBuildKey(request);
 			logger.error(error, {

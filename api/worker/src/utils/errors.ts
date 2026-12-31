@@ -1,5 +1,17 @@
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { z } from 'zod';
+
+const validationBody = z.object({
+	errors: z
+		.array(
+			z.object({
+				message: z.string(),
+				path: z.array(z.union([z.string(), z.number()])).nullish(),
+			}),
+		)
+		.min(1),
+});
 
 export const DEFAULT_NOT_FOUND_MESSAGE =
 	'Not Found. Please refer to the Fontsource API documentation: https://fontsource.org/docs/api';
@@ -32,11 +44,9 @@ export const toErrorResponse = async (
 	// Chanfana validation errors: HTTPException with a pre-built response body.
 	if (error instanceof HTTPException && error.res) {
 		try {
-			const { errors } = await error.res.clone().json<{
-				errors?: Array<{ message: string; path?: string[] | null }>;
-			}>();
-			if (Array.isArray(errors) && errors.length > 0) {
-				const parts = errors.map(({ message, path }) =>
+			const result = validationBody.safeParse(await error.res.clone().json());
+			if (result.success) {
+				const parts = result.data.errors.map(({ message, path }) =>
 					Array.isArray(path) && path.length > 0
 						? `${path.join('.')}: ${message}`
 						: message,

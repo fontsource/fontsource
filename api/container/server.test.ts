@@ -38,6 +38,25 @@ describe('container server', () => {
 		expect(response.headers.get('X-Upload-Status')).toBe('403');
 	});
 
+	it.each([
+		{ mode: 'static', tag: { id: 'inter' } },
+		{ mode: 'download', id: 'inter' },
+		{ mode: 'download', id: 'inter', staticVersion: '5.2.8', prepared: true },
+	])('rejects malformed $mode requests before building', async (body) => {
+		const { app, buildArtifacts } = mockContainerBuild();
+		const response = await app.request('/build-version', {
+			method: 'POST',
+			body: JSON.stringify(body),
+		});
+		expect(response.status).toBe(500);
+		await expect(response.json()).resolves.toEqual({
+			state: 'failed',
+			buildKey: 'unknown',
+			error: 'Invalid request payload. Expected JSON body.',
+		});
+		expect(buildArtifacts).not.toHaveBeenCalled();
+	});
+
 	it('runs one artifact build per container instance', async () => {
 		const { app, buildArtifacts } = mockContainerBuild();
 		const payload = {

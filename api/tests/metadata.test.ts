@@ -149,6 +149,44 @@ describe('metadata routes', () => {
 		expect(await jsonSnapshot('/v1/fonts/abel')).toMatchSnapshot();
 	});
 
+	it.each([
+		'{',
+		'{"versions":[{"version":42}]}',
+		'{"versions":[{"version":"invalid"}]}',
+	])(
+		'does not treat invalid version data as a missing package: %s',
+		async (body) => {
+			mockUpstreamResponses({
+				[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/recursive`]:
+					new Response(body),
+			});
+			for (const route of [
+				'/v1/version/recursive',
+				'/css/recursive@5/index.css',
+			]) {
+				const response = await dispatch(route);
+				expect(response.status).toBe(502);
+				expect(await response.json()).toEqual({
+					status: 502,
+					error: 'Bad Gateway. Invalid package versions.',
+				});
+			}
+		},
+	);
+
+	it('reports malformed registry JSON as a gateway failure', async () => {
+		await testEnv.REGISTRY.put(
+			`snapshots/${'1'.repeat(40)}/api/axes.json`,
+			'{',
+		);
+		const response = await dispatch('/v1/axis-registry');
+		expect(response.status).toBe(502);
+		expect(await response.json()).toEqual({
+			status: 502,
+			error: 'Bad Gateway. Registry snapshot view is invalid.',
+		});
+	});
+
 	const seedAxisRegistry = async (
 		registry: typeof expandedAxisRegistry = expandedAxisRegistry,
 	) => {

@@ -1,6 +1,7 @@
 {
 	"extends": "../tsconfig.json",
 	"compilerOptions": {
+		"exactOptionalPropertyTypes": true,
 		"lib": ["es2024", "dom"],
 		"types": ["node"]
 	},

@@ -32,12 +32,13 @@ import { seedLatinView, seedView } from './package-view.ts';
 describe('cdn routes', () => {
 	beforeEach(setupWorkerTest);
 
-	it.each([404, 503])(
-		'serves legacy CSS from the exact package tree when the flat list returns %i',
+	it.each([200, 404, 503])(
+		'serves legacy CSS from the exact package tree when the flat list is unusable (%i)',
 		async (status) => {
 			const url = `${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0`;
 			mockUpstreamResponses({
-				[`${url}?structure=flat`]: new Response(null, { status }),
+				[`${url}?structure=flat`]:
+					status === 200 ? Response.json({}) : new Response(null, { status }),
 				[url]: Response.json({
 					name: '@fontsource/abel',
 					version: '5.0.0',

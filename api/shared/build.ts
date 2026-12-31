@@ -1,36 +1,56 @@
-/**
- * Version target shared by the Worker and container.
- */
-export interface BuildVersionTag {
-	id: string;
-	version: string;
-}
+import { z } from 'zod';
 
 // Color fallbacks are web alternatives, not additional desktop faces.
 export const isDesktopSource = (filename: string) =>
 	filename.endsWith('.woff2') && !/-(svg|mono)\.woff2$/.test(filename);
 
-export interface BuildPackageRequest {
-	mode: 'static' | 'static-web' | 'variable';
-	tag: BuildVersionTag;
-	prepared?: boolean;
-}
+const version = z.string().min(1);
+const packageRequest = z.looseObject({
+	mode: z.enum(['static', 'static-web', 'variable']),
+	tag: z.object({ id: z.string().min(1), version }),
+	prepared: z.boolean().optional(),
+});
 
-export interface BuildDownloadRequest {
-	mode: 'download';
-	// During a rolling deployment, older Workers still read the unpinned ZIP key.
-	pinned?: boolean;
-	prepared?: { static: boolean; variable: boolean };
-	staticVersion?: string;
-	variableVersion?: string;
-	id: string;
-}
+const downloadRequest = z
+	.looseObject({
+		mode: z.literal('download'),
+		// During a rolling deployment, older Workers still read the unpinned ZIP key.
+		pinned: z.boolean().optional(),
+		prepared: z
+			.object({ static: z.boolean(), variable: z.boolean() })
+			.optional(),
+		staticVersion: version.optional(),
+		variableVersion: version.optional(),
+		id: z.string().min(1),
+	})
+	.refine(
+		({ staticVersion, variableVersion }) => staticVersion || variableVersion,
+	);
 
-export type BuildVersionRequest = BuildDownloadRequest | BuildPackageRequest;
+export const BuildRequestSchema = z.discriminatedUnion('mode', [
+	packageRequest,
+	downloadRequest,
+]);
+export type BuildPackageRequest = z.infer<typeof packageRequest>;
+export type BuildVersionTag = BuildPackageRequest['tag'];
+export type BuildDownloadRequest = z.infer<typeof downloadRequest>;
+export type BuildVersionRequest = z.infer<typeof BuildRequestSchema>;
 
-export interface BuildVersionResponse {
-	state: 'ready';
-	buildKey: string;
+const BuildResponseSchema = z.object({
+	state: z.literal('ready'),
+	buildKey: z.string().min(1),
+});
+export type BuildVersionResponse = z.infer<typeof BuildResponseSchema>;
+
+export function parseBuildResponse(
+	input: unknown,
+	expectedKey: string,
+): BuildVersionResponse {
+	const result = BuildResponseSchema.safeParse(input);
+	if (!result.success || result.data.buildKey !== expectedKey) {
+		throw new Error('Invalid artifact builder response');
+	}
+	return result.data;
 }
 
 export interface BuildVersionFailure {
