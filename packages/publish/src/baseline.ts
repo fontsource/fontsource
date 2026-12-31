@@ -2,15 +2,16 @@ import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
-import { packageKinds } from '@fontsource-utils/formats/package-kinds';
-import { packageName } from '@fontsource-utils/formats/package-name';
+import { packageKinds, packageName } from '@fontsource-utils/formats/package';
 import { PreparedArtifactIdSchema } from '@fontsource-utils/formats/prepared-artifacts';
 import {
-	hasPackageManifest,
 	PublicationIndexSchema,
 	type PublishedPackages,
-} from '@fontsource-utils/formats/published-packages';
-import { isReleaseVersion } from '@fontsource-utils/formats/release-versions';
+} from '@fontsource-utils/formats/publication';
+import {
+	hasPackageManifest,
+	isReleaseVersion,
+} from '@fontsource-utils/formats/versions';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
 import { json } from '@fontsource-utils/packager';
 import { exists, readJson } from '@fontsource-utils/packager/storage';

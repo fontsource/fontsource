@@ -23,7 +23,6 @@ import {
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
 import type { RegistryFamilyDetail } from '@fontsource-utils/formats/views';
-import { normalizeText } from '@fontsource-utils/providers/candidate';
 import {
 	assertSampleCoverage,
 	assertScalars,
@@ -33,7 +32,10 @@ import {
 	resolveDistributionSources,
 	selectPreviewSubset,
 } from '@fontsource-utils/providers/distribution';
-import { isGoogleSource } from '@fontsource-utils/providers/lifecycle';
+import {
+	isGoogleSource,
+	normalizeText,
+} from '@fontsource-utils/providers/families';
 import type { z } from 'zod';
 
 import {

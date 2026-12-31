@@ -9,15 +9,15 @@ import {
 	familyDistributionSchema,
 	familySchema,
 } from '@fontsource-utils/formats/family';
-import type {
-	FamilyCandidate,
-	FamilyInput,
-} from '@fontsource-utils/providers/candidate';
 import {
 	DistributionSourceError,
 	resolveDistributionSources,
 } from '@fontsource-utils/providers/distribution';
-import { isGoogleSource } from '@fontsource-utils/providers/lifecycle';
+import type {
+	FamilyCandidate,
+	FamilyInput,
+} from '@fontsource-utils/providers/families';
+import { isGoogleSource } from '@fontsource-utils/providers/families';
 import { sourceVariants } from '@fontsource-utils/providers/variants';
 import { logger } from '@fontsource-utils/telemetry/logger';
 

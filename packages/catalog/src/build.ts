@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
 import { supportsPairings } from '@fontsource-utils/formats/pairings';
-import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
+import type { PublishedPackages } from '@fontsource-utils/formats/publication';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { readDeprecations, readJson } from '@fontsource-utils/registry/data';
 import { logger } from '@fontsource-utils/telemetry/logger';

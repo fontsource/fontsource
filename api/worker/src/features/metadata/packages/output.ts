@@ -10,10 +10,10 @@ import {
 	preparedArtifactPrefix,
 } from '@fontsource-utils/formats/prepared-artifacts';
 import {
-	hasPackageManifest,
 	PackageKindSchema,
 	PackageViewSchema,
-} from '@fontsource-utils/formats/published-packages';
+} from '@fontsource-utils/formats/publication';
+import { hasPackageManifest } from '@fontsource-utils/formats/versions';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
 import { safeErrorType } from '@fontsource-utils/telemetry';
 import { logger } from '@fontsource-utils/telemetry/logger';

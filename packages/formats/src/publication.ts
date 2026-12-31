@@ -2,22 +2,16 @@ import { validateStrict } from 'compare-versions';
 import { z } from 'zod';
 
 import type { VariableAxes } from './catalog.ts';
-import { packageKinds } from './package-kinds.ts';
+import { familyPackages } from './family-packages.ts';
+import { packageKinds } from './package.ts';
 import { PackageMetadataSchema } from './package-metadata.ts';
 import {
 	type PackageOutputManifest,
 	PackageOutputSchema,
 } from './package-output.ts';
-import { familyPackages } from './package-versions.ts';
 import { RegistryIdParamSchema } from './registry.ts';
-import {
-	hasPackageManifest,
-	stableVersionPattern,
-} from './release-versions.ts';
+import { hasPackageManifest, stableVersionPattern } from './versions.ts';
 import { Sha256Schema } from './views.ts';
-
-export { FamilyPackagesSchema } from './package-versions.ts';
-export { hasPackageManifest } from './release-versions.ts';
 
 // Include opt-in bundles. Styles can have different defaults (Pitagon Sans Mono);
 // use the upright face for family-level controls when available.

@@ -1,10 +1,10 @@
-import { packageKinds } from '@fontsource-utils/formats/package-kinds';
+import { packageKinds } from '@fontsource-utils/formats/package';
 import {
 	CatalogPackagesSchema,
-	hasPackageManifest,
 	PublicationIndexSchema,
 	type PublishedPackages,
-} from '@fontsource-utils/formats/published-packages';
+} from '@fontsource-utils/formats/publication';
+import { hasPackageManifest } from '@fontsource-utils/formats/versions';
 import {
 	readPinnedPackage,
 	readPublishedPackage,

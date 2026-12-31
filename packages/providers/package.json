@@ -11,11 +11,10 @@
 		"./variants": "./src/variants.ts",
 		"./coverage": "./src/coverage.ts",
 		"./submissions": "./src/submissions.ts",
-		"./candidate": "./src/candidate.ts",
+		"./families": "./src/families.ts",
 		"./nam": "./src/nam.ts",
 		"./google": "./src/google/index.ts",
 		"./google/metadata": "./src/google/metadata.ts",
-		"./lifecycle": "./src/lifecycle.ts",
 		"./policy": "./src/policy.ts"
 	},
 	"scripts": {

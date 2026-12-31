@@ -3,7 +3,7 @@ import { matchesOutput } from '@fontsource-utils/formats/package-metadata';
 import {
 	PublishedPackageOutputSchema,
 	type PublishedPackages,
-} from '@fontsource-utils/formats/published-packages';
+} from '@fontsource-utils/formats/publication';
 import {
 	fetchRegistryInput,
 	registryFailure,

@@ -3,7 +3,7 @@ import type { PackageOutputManifest } from '@fontsource-utils/formats/package-ou
 import {
 	type PublishedPackages,
 	packageAxes,
-} from '@fontsource-utils/formats/published-packages';
+} from '@fontsource-utils/formats/publication';
 import {
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,

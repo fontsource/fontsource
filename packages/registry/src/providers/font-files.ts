@@ -1,4 +1,4 @@
-import type { GitSnapshot } from '@fontsource-utils/providers/candidate';
+import type { GitSnapshot } from '@fontsource-utils/git';
 import { readFontFiles } from '@fontsource-utils/providers/font-files';
 import type { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 

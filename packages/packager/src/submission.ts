@@ -10,12 +10,12 @@ import {
 } from '@fontsource-utils/distribution';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { parseJson } from '@fontsource-utils/formats/json';
-import { packageKinds } from '@fontsource-utils/formats/package-kinds';
+import { packageKinds } from '@fontsource-utils/formats/package';
 import { packageOutput } from '@fontsource-utils/formats/package-output';
+import { normalizeText } from '@fontsource-utils/providers/families';
+import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 import {
-	createLanguageMatcher,
 	inspectSources,
-	normalizeText,
 	parseSubmission,
 	submissionIcons,
 	submissionLanguages,

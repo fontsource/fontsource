@@ -5,7 +5,7 @@ import {
 import { parseJson } from '@fontsource-utils/formats/json';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { IdSchema } from '@fontsource-utils/formats/views';
-import { planCommunityUpdates } from '@fontsource-utils/providers/lifecycle';
+import { planCommunityUpdates } from '@fontsource-utils/providers/families';
 import { z } from 'zod';
 
 import { download, readBytes, request, ScanError } from './github.ts';

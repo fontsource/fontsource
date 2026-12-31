@@ -5,8 +5,8 @@ import {
 	type SubsetDefinition,
 	subsetDefinitionSchema,
 } from '@fontsource-utils/formats/family';
+import type { GitSnapshot } from '@fontsource-utils/git';
 
-import type { GitSnapshot } from './candidate.ts';
 import { assertScalars } from './coverage.ts';
 import { loadProtoType, parseProto } from './protobuf.ts';
 

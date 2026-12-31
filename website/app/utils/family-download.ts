@@ -2,8 +2,8 @@ import type { ListPublishedPackagesResponse } from '@fontsource-utils/api';
 import {
 	type PackageKind,
 	packageKinds,
-} from '@fontsource-utils/formats/package-kinds';
-import { packageName } from '@fontsource-utils/formats/package-name';
+	packageName,
+} from '@fontsource-utils/formats/package';
 import { strToU8 } from 'fflate';
 import { unpackTar } from 'modern-tar';
 

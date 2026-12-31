@@ -3,7 +3,7 @@ import {
 	isPublishedVersion,
 	isReleaseVersion,
 	isStableVersion,
-} from '@fontsource-utils/formats/release-versions';
+} from '@fontsource-utils/formats/versions';
 import {
 	compareVersions,
 	satisfies as versionSatisfies,

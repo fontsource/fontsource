@@ -9,14 +9,14 @@ import {
 	sha256,
 } from '@fontsource-utils/formats/content';
 import { parseJson } from '@fontsource-utils/formats/json';
+import { packageName } from '@fontsource-utils/formats/package';
 import {
 	matchesOutput,
 	PackageMetadataSchema,
 } from '@fontsource-utils/formats/package-metadata';
-import { packageName } from '@fontsource-utils/formats/package-name';
 import { PackageOutputSchema } from '@fontsource-utils/formats/package-output';
-import { PackageKindSchema } from '@fontsource-utils/formats/published-packages';
-import { hasPackageManifest } from '@fontsource-utils/formats/release-versions';
+import { PackageKindSchema } from '@fontsource-utils/formats/publication';
+import { hasPackageManifest } from '@fontsource-utils/formats/versions';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import {
 	assertPackageLicense,

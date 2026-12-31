@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
-import { FamilyPackagesSchema } from './package-versions.ts';
-import type { PublishedPackages } from './published-packages.ts';
+import { FamilyPackagesSchema } from './family-packages.ts';
+import type { PublishedPackages } from './publication.ts';
+
+export { FamilyPackagesSchema };
 
 export const FONT_STYLES = ['normal', 'italic'] as const;
 export const catalogStyle = (style: string): (typeof FONT_STYLES)[number] =>

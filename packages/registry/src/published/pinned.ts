@@ -1,5 +1,5 @@
 import { packageView } from '@fontsource-utils/formats/content';
-import { packageName } from '@fontsource-utils/formats/package-name';
+import { packageName } from '@fontsource-utils/formats/package';
 import {
 	PreparedArtifactSchema,
 	packageViewKey,
@@ -8,7 +8,7 @@ import {
 import {
 	PackageViewSchema,
 	type PublishedPackageOutput,
-} from '@fontsource-utils/formats/published-packages';
+} from '@fontsource-utils/formats/publication';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
 import {
 	fetchRegistryInput,

@@ -7,13 +7,13 @@ import {
 	familyIconsSchema,
 	familySchema,
 } from '@fontsource-utils/formats/family';
+import type { GitSnapshot } from '@fontsource-utils/git';
 
 import {
 	type FamilyCandidate,
 	type FamilyInput,
-	type GitSnapshot,
 	normalizeText,
-} from './candidate.ts';
+} from './families.ts';
 import { parseIcons } from './icons.ts';
 import { inspectSource } from './source.ts';
 

@@ -2,7 +2,7 @@ import {
 	PackageKindSchema,
 	PublishedPackageListSchema,
 	PublishedPackageOutputSchema,
-} from '@fontsource-utils/formats/published-packages';
+} from '@fontsource-utils/formats/publication';
 import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';

@@ -1,6 +1,6 @@
 import type { Family, FamilyProvider } from '@fontsource-utils/formats/family';
 
-export type Ownership = Record<FamilyProvider, ReadonlySet<string>>;
+type Ownership = Record<FamilyProvider, ReadonlySet<string>>;
 
 type Sync =
 	| {

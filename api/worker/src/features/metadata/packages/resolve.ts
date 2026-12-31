@@ -1,4 +1,4 @@
-import { packageName } from '@fontsource-utils/formats/package-name';
+import { packageName } from '@fontsource-utils/formats/package';
 import { RegistryFamiliesSchema } from '@fontsource-utils/formats/views';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import type { Context } from 'hono';

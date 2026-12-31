@@ -1,4 +1,4 @@
-import { packageName as scopedName } from '@fontsource-utils/formats/package-name';
+import { packageName as scopedName } from '@fontsource-utils/formats/package';
 import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 

@@ -7,7 +7,7 @@ import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	CatalogPackagesSchema,
 	type PublishedPackages,
-} from '@fontsource-utils/formats/published-packages';
+} from '@fontsource-utils/formats/publication';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
 import type { Context } from 'hono';
 

@@ -2,7 +2,7 @@ import { readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { SubsetDefinition } from '@fontsource-utils/formats/family';
-import type { GitSnapshot } from '@fontsource-utils/providers/candidate';
+import type { GitSnapshot } from '@fontsource-utils/git';
 import { readNam } from '@fontsource-utils/providers/nam';
 
 import { compareStrings, writeJson } from '../shared.ts';

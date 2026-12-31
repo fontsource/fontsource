@@ -1,4 +1,4 @@
-import { PackageVersionSchema } from '@fontsource-utils/formats/published-packages';
+import { PackageVersionSchema } from '@fontsource-utils/formats/publication';
 import { RegistryIdParamSchema } from '@fontsource-utils/formats/registry';
 import { z } from 'zod';
 

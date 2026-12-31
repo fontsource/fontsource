@@ -1,12 +1,11 @@
 import { join } from 'node:path';
 
 import type { DeprecationRegistry } from '@fontsource-utils/formats/family';
-import { packageKinds } from '@fontsource-utils/formats/package-kinds';
-import { packageName } from '@fontsource-utils/formats/package-name';
+import { packageKinds, packageName } from '@fontsource-utils/formats/package';
 import {
 	PublicationIndexSchema,
 	type PublishedPackages,
-} from '@fontsource-utils/formats/published-packages';
+} from '@fontsource-utils/formats/publication';
 import {
 	readDeprecations,
 	readJson,
