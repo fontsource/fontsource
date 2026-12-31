@@ -1,8 +1,8 @@
 # Font release recipes
 
-Private tooling for [font-files](https://github.com/fontsource/font-files).
-See the [maintainer guide](https://github.com/fontsource/font-files/blob/main/CONTRIBUTING.md#track-an-existing-github-release)
-for setup, commands and adoption. This workspace isn't bundled with the CLI.
+The [Fontsource CLI](../cli/README.md#release-recipes) bundles this workspace.
+See the [font-files maintainer guide](https://github.com/fontsource/font-files/blob/main/CONTRIBUTING.md#track-an-existing-github-release)
+for setup and adoption.
 
 ## Selection and replay
 
@@ -79,6 +79,10 @@ update callback with the staged directory, old and proposed locks, and upstream 
 inventory changes. Copy reviewed results before the callback returns.
 Supplying a failure callback allows verified siblings to advance independently.
 A `ScanError` always stops the batch.
+
+Discovery and replay share one revision of Fontsource main per scan. We read
+provider directories, held migrations and the status of selected families at
+that revision. Missing or truncated policy data stops the scan.
 
 [Provider lifecycle rules](../providers/src/lifecycle.ts) pause Google-owned
 families, held migrations and deprecated community families. When siblings

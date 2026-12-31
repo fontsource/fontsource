@@ -4,9 +4,10 @@ import { join, posix } from 'node:path';
 
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
-import { readCommunityUpdates } from '@fontsource-utils/registry/data';
 import { parse, stringify } from 'smol-toml';
 import { z } from 'zod';
+
+import type { RecipePolicy } from './policy.ts';
 
 const repository = z.string().regex(/^[\w-]+\/[\w-][\w.-]*$/);
 const asset = z.string().min(1);
@@ -209,6 +210,7 @@ export async function readRecipe(
 	root: string,
 	key: string,
 	{ update }: ReleaseOptions,
+	readCommunityUpdates: RecipePolicy,
 ) {
 	const base = join(root, 'recipes', IdSchema.parse(key));
 	const config = recipeSchema.parse(
@@ -218,7 +220,7 @@ export async function readRecipe(
 		? lockSchema.parse(parse(await readFile(`${base}.lock`, 'utf8')))
 		: undefined;
 	if (update && !lock) {
-		throw new Error('Establish an accepted lock before checking for updates');
+		throw new Error('Missing accepted lock; run recipes lock first');
 	}
 	const ids = Object.keys(config.fonts);
 	if (lock && lock.repository !== config.repository) {

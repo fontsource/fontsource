@@ -1,6 +1,8 @@
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { z } from 'zod';
 
 import { matchingAssets, request, ScanError } from './github.ts';
+import { createRecipePolicy } from './policy.ts';
 import { type Recipe, readRecipe } from './recipe.ts';
 
 const repository = z.object({
@@ -62,11 +64,19 @@ export async function discoverUnchanged(
 	root: string,
 	keys: Iterable<string>,
 	token: string,
+	policy = createRecipePolicy(token),
 ) {
 	const inputs: Entry[] = [];
-	for (const key of keys) {
+	await forEachConcurrent([...keys], async (key) => {
 		// Leave invalid pairs to the ordinary per-recipe error reporter.
-		const input = await readRecipe(root, key, {}).catch(() => undefined);
+		const input = await readRecipe(root, key, {}, policy).catch(
+			(error: unknown) => {
+				if (error instanceof ScanError) {
+					throw error;
+				}
+				return undefined;
+			},
+		);
 		if (
 			!input?.lock ||
 			input.recipe.source ||
@@ -77,10 +87,10 @@ export async function discoverUnchanged(
 					input.recipe.fonts[id].credits,
 			)
 		) {
-			continue;
+			return;
 		}
 		inputs.push({ key, recipe: input.recipe, active: input.active });
-	}
+	});
 	const unchanged = new Set<string>();
 	const repos = [...Map.groupBy(inputs, ({ recipe }) => recipe.repository)];
 	for (let start = 0; start < repos.length; start += 25) {

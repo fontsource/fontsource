@@ -95,31 +95,35 @@ async function readSubmission(
 	return { metadata, license, modified, variants, sources, symbols };
 }
 
+function summary({
+	metadata: { id },
+	sources,
+	variants,
+}: Awaited<ReturnType<typeof readSubmission>>) {
+	return {
+		id,
+		originals: sources.length,
+		static:
+			variants.static?.map(({ weight, style }) => `${weight} ${style}`) ?? [],
+		variable:
+			variants.variable?.map(({ axisKey, style }) => `${axisKey} ${style}`) ??
+			[],
+	};
+}
+
 export function verifySubmission(directory: string) {
-	return withFontContext(async (ctx) => {
-		const {
-			metadata: { id },
-			sources,
-			variants,
-		} = await readSubmission(ctx, directory);
-		return {
-			id,
-			originals: sources.length,
-			static:
-				variants.static?.map(({ weight, style }) => `${weight} ${style}`) ?? [],
-			variable:
-				variants.variable?.map(({ axisKey, style }) => `${axisKey} ${style}`) ??
-				[],
-		};
-	});
+	return withFontContext(async (ctx) =>
+		summary(await readSubmission(ctx, directory)),
+	);
 }
 
 export function buildSubmission(directory: string, out: string) {
 	return stage(out, (temporary) =>
 		withFontContext(async (ctx) => {
 			const bytes = new Map<string, Uint8Array>();
+			const submission = await readSubmission(ctx, directory, bytes);
 			const { metadata, license, modified, variants, sources, symbols } =
-				await readSubmission(ctx, directory, bytes);
+				submission;
 			const family = {
 				id: metadata.id,
 				symbols,
@@ -164,6 +168,7 @@ export function buildSubmission(directory: string, out: string) {
 					fonts,
 				});
 			}
+			return summary(submission);
 		}),
 	);
 }

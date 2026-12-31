@@ -15,6 +15,7 @@ import {
 	ScanError,
 	selectAsset,
 } from './src/github.ts';
+import { createRecipePolicy, type RecipePolicy } from './src/policy.ts';
 import {
 	pinRelease,
 	type ReleaseLock,
@@ -26,90 +27,79 @@ import { type Bundle, releaseSession, visitRelease } from './src/release.ts';
 
 export { discoverUnchanged } from './src/discovery.ts';
 export { ScanError } from './src/github.ts';
+export { createRecipePolicy } from './src/policy.ts';
 
 type CheckFamily = (directory: string) => void | Promise<void>;
 type Failure = (id: string, error: unknown) => void;
-type Input = Awaited<ReturnType<typeof readRecipe>>;
 type Change = { id: string; changed: string[] };
 type Inventory = { added: string[]; removed: string[] };
 
-export async function stageRelease(
-	root: string,
-	key: string,
-	options: ReleaseOptions,
-	checkFamily: CheckFamily,
-) {
-	const input = await readRecipe(root, key, options);
-	const failures: { id: string; error: unknown }[] = [];
-	const result = await stage(
-		root,
-		key,
-		input,
-		checkFamily,
-		options,
-		options.update ? (id, error) => failures.push({ id, error }) : undefined,
-	);
-	if (!failures.length) {
-		return result;
-	}
-	if (!result.directory) {
-		throw failures[0].error;
-	}
-	return {
-		...result,
-		failures: failures.map(({ id, error }) => ({ id, message: String(error) })),
-	};
+interface CheckOptions {
+	token?: string;
+	policy?: RecipePolicy;
+	onUpdate?: (
+		directory: string,
+		accepted: ReleaseLock,
+		proposed: ReleaseLock,
+		inventory: Inventory,
+	) => Promise<void>;
+	onFailure?: Failure;
 }
 
 export async function checkRelease(
 	root: string,
 	key: string,
 	checkFamily: CheckFamily,
-	token?: string,
-	onUpdate?: (
-		directory: string,
-		accepted: ReleaseLock,
-		proposed: ReleaseLock,
-		inventory: Inventory,
-	) => Promise<void>,
-	onFailure?: Failure,
+	{ onUpdate, ...options }: CheckOptions = {},
 ) {
-	const input = await readRecipe(root, key, {});
-	if (!input.lock) {
-		throw new Error('Missing accepted lock');
-	}
-	const result = await stage(
+	const result = await stageRelease(
 		root,
 		key,
-		input,
+		{ ...options, update: true },
 		checkFamily,
-		{ token, update: true },
-		onFailure,
 	);
 	if (!result.directory) {
 		return;
 	}
 	try {
+		if (!result.accepted) {
+			throw new Error('Missing accepted lock');
+		}
 		await onUpdate?.(
 			result.directory,
-			input.lock,
+			result.accepted,
 			result.lock,
 			result.inventory,
 		);
 		return result.lock.fonts[result.families[0].id].tag;
+	} catch (error) {
+		// Never mark an incomplete copy as a finished review.
+		throw new ScanError(`Could not save review for ${key}: ${error}`, {
+			cause: error,
+		});
 	} finally {
 		await rm(result.directory, { recursive: true, force: true });
 	}
 }
 
-async function stage(
+export async function stageRelease(
 	root: string,
 	key: string,
-	{ recipe, active, lock }: Input,
+	{
+		token,
+		update,
+		reviewCredits,
+		policy = createRecipePolicy(token),
+		onFailure,
+	}: ReleaseOptions & { policy?: RecipePolicy; onFailure?: Failure },
 	checkFamily: CheckFamily,
-	{ token, update, reviewCredits }: ReleaseOptions,
-	onFailure?: Failure,
 ) {
+	const { recipe, active, lock } = await readRecipe(
+		root,
+		key,
+		{ update },
+		policy,
+	);
 	if (lock && !active.length) {
 		return { lock, unchanged: true };
 	}
@@ -165,7 +155,7 @@ async function stage(
 			verified.delete(id);
 			if (config.previous && !update) {
 				throw new Error(
-					`Locked selectors changed for ${id}; use --update to review the new selection`,
+					`Locked selectors changed for ${id}; use recipes update to review the new selection`,
 				);
 			}
 			const family =
@@ -317,6 +307,7 @@ async function stage(
 		await writeLock(directory, key, result);
 		return {
 			directory,
+			accepted: lock,
 			lock: result,
 			families,
 			inventory: { added: [...added], removed: [...removed] },

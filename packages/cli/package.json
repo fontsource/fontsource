@@ -30,6 +30,7 @@
 		"@fontsource-utils/testing": "workspace:*",
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@fontsource-utils/packager": "workspace:*",
+		"@fontsource-utils/recipes": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
 		"@fontsource-utils/scss": "workspace:*",
 		"@types/node": "catalog:node24",

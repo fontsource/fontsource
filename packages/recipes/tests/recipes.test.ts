@@ -2,7 +2,6 @@ import { hash } from 'node:crypto';
 import {
 	copyFile,
 	cp,
-	mkdir,
 	readdir,
 	readFile,
 	rm,
@@ -38,7 +37,7 @@ import {
 	mockGitHubTree,
 	revision,
 } from './github.ts';
-import { mockRecipeRegistry, registerCommunityFamily } from './registry.ts';
+import { mockRecipeRegistry } from './registry.ts';
 
 const font = loadStaticFontFixture();
 const filename = 'Example-Regular.ttf';
@@ -61,7 +60,7 @@ async function readLock(path: string) {
 
 async function setup() {
 	const root = await temporaryDirectory('fontsource-recipe');
-	const registry = await mockRecipeRegistry(root);
+	mockRecipeRegistry();
 	const family = join(root, 'sources/recursive');
 	await writeFixture(
 		root,
@@ -89,7 +88,7 @@ async function setup() {
 	await writeFixture(family, fontPath, font);
 	const lock = join(root, 'recipes/recursive.lock');
 	async function run(
-		options: ReleaseOptions = {},
+		options: Parameters<typeof stageRelease>[2] = {},
 		check: (directory: string) => void | Promise<void> = () => {},
 	) {
 		const result = await stageRelease(root, 'recursive', options, check);
@@ -106,7 +105,7 @@ async function setup() {
 		await copyFile(join(initial.directory, 'recipes/recursive.lock'), lock);
 		return initial.lock;
 	}
-	return { root, family, metadata, lock, run, adopt, registry };
+	return { root, family, metadata, lock, run, adopt };
 }
 
 const upstreamDigest =
@@ -584,13 +583,13 @@ it('keeps sibling inventory paths distinct and checks shared and nested notices 
 		{ ...next, 'sibling/fonts/NOTICE.txt': Buffer.from('Added credits') },
 		commit,
 	);
-	const partial = await run({ update: true });
-	expect(partial).toMatchObject({
-		families: [{ id: 'recursive' }],
-		failures: [
-			{ id: 'sibling', message: expect.stringContaining('NOTICE.txt') },
-		],
+	const errors: string[] = [];
+	const partial = await run({
+		update: true,
+		onFailure: (id, error) => errors.push(`${id}: ${error}`),
 	});
+	expect(partial.families).toMatchObject([{ id: 'recursive' }]);
+	expect(errors).toEqual([expect.stringMatching(/^sibling: .*NOTICE\.txt/)]);
 	assert.isDefined(partial.directory);
 	await copyFile(join(partial.directory, 'recipes/recursive.lock'), lock);
 	await cp(join(partial.directory, 'sources/recursive'), family, {
@@ -1006,11 +1005,15 @@ files=["Example-Regular.ttf"]`,
 				commit: 'c'.repeat(40),
 			},
 		);
-		const result = await run({ update: true });
-		assert.isDefined(result.directory);
-		expect(result).toMatchObject({
-			failures: [{ id: 'recursive', message: expect.stringMatching(reason) }],
+		const errors: { id: string; message: string }[] = [];
+		const result = await run({
+			update: true,
+			onFailure: (id, error) => errors.push({ id, message: String(error) }),
 		});
+		assert.isDefined(result.directory);
+		expect(errors).toEqual([
+			{ id: 'recursive', message: expect.stringMatching(reason) },
+		]);
 		expect(result.lock.fonts.recursive).toEqual(previous.fonts.recursive);
 		expect(result.lock.fonts.sibling.tag).toBe('next');
 		expect(await readdir(join(result.directory, 'sources'))).toEqual([
@@ -1062,35 +1065,27 @@ files=["Example-Regular.ttf"]`,
 		tag: 'next',
 		published: '2026-02-01T00:00:00Z',
 	});
-	const manual = await run({ update: true });
-	assert.isDefined(manual.directory);
-	expect(manual.lock.fonts.recursive).toMatchObject({ asset: 'renamed.zip' });
-	expect(await readdir(join(manual.directory, 'sources'))).toEqual([
-		'recursive',
-	]);
-	expect(manual).toMatchObject({ failures: [{ id: 'sibling' }] });
 	const errors: string[] = [];
 	expect(
-		await checkRelease(
-			root,
-			'recursive',
-			() => {},
-			undefined,
-			async (dir, previous, proposed) => {
+		await checkRelease(root, 'recursive', () => {}, {
+			onUpdate: async (dir, previous, proposed) => {
 				expect(await readdir(join(dir, 'sources'))).toEqual(['recursive']);
 				expect(proposed.fonts.sibling).toEqual(previous.fonts.sibling);
-				expect(proposed.fonts.recursive.tag).toBe('next');
+				expect(proposed.fonts.recursive).toMatchObject({
+					tag: 'next',
+					asset: 'renamed.zip',
+				});
+				await copyFile(join(dir, 'recipes/recursive.lock'), lock);
 			},
-			(id, error) => errors.push(`${id}: ${String(error)}`),
-		),
+			onFailure: (id, error) => errors.push(`${id}: ${String(error)}`),
+		}),
 	).toBe('next');
 	expect(errors).toEqual([
 		expect.stringContaining(
 			'sibling: Error: example/recursive@next: expected one ZIP',
 		),
 	]);
-	await copyFile(join(manual.directory, 'recipes/recursive.lock'), lock);
-	expect((await run()).lock).toEqual(manual.lock);
+	expect((await run()).lock).toEqual(await readLock(lock));
 });
 
 it('checks the pin and a new release without retaining either candidate or changing the lock', async () => {
@@ -1107,13 +1102,15 @@ it('checks the pin and a new release without retaining either candidate or chang
 				);
 				checked.set(data.project.revision, directory);
 			},
-			'read-only-test',
-			async (directory, previous, proposed) => {
-				expect(previous.fonts.recursive.tag).toBe('v1.0');
-				proposals.push(proposed.fonts.recursive.tag);
-				expect(
-					await readLock(join(directory, 'recipes/recursive.lock')),
-				).toEqual(proposed);
+			{
+				token: 'read-only-test',
+				onUpdate: async (directory, previous, proposed) => {
+					expect(previous.fonts.recursive.tag).toBe('v1.0');
+					proposals.push(proposed.fonts.recursive.tag);
+					expect(
+						await readLock(join(directory, 'recipes/recursive.lock')),
+					).toEqual(proposed);
+				},
 			},
 		);
 	await expect(check()).rejects.toThrow(/Missing accepted lock/);
@@ -1162,37 +1159,41 @@ it.each([429, 403])(
 	},
 );
 
-it('skips Google and deprecated families without contacting GitHub or reading removed sources', async () => {
-	const { root, family, registry, adopt, run } = await setup();
+it.each(['truncated', 'missing'] as const)(
+	'stops checks and discovery on %s registry data',
+	async (problem) => {
+		const { root, adopt } = await setup();
+		await adopt();
+		mockRecipeRegistry(problem);
+		await expect(
+			checkRelease(root, 'recursive', () => {}),
+		).rejects.toBeInstanceOf(ScanError);
+		await expect(
+			discoverUnchanged(root, ['recursive'], 'token'),
+		).rejects.toBeInstanceOf(ScanError);
+	},
+);
+
+it('skips Google and deprecated families without contacting upstream or reading removed sources', async () => {
+	const { root, family, adopt, run } = await setup();
 	const lock = await adopt();
 	await rm(family, { recursive: true });
 	server.resetHandlers();
-	const google = join(registry, 'families/google/recursive');
-	await mkdir(google);
+	mockRecipeRegistry('google');
 	const check = () => checkRelease(root, 'recursive', () => {});
 	await expect(check()).resolves.toBeUndefined();
 	expect(await discoverUnchanged(root, ['recursive'], 'token')).toEqual(
 		new Set(),
 	);
-	await rm(google, { recursive: true });
-	const upstreamsPath = join(registry, 'upstreams.json');
-	const upstreams = JSON.parse(await readFile(upstreamsPath, 'utf8'));
-	await writeFile(
-		upstreamsPath,
-		JSON.stringify({
-			...upstreams,
-			googleFonts: { ...upstreams.googleFonts, heldMigrations: ['recursive'] },
-		}),
-	);
+	mockRecipeRegistry('held');
 	await expect(check()).resolves.toBeUndefined();
-	await writeFile(upstreamsPath, JSON.stringify(upstreams));
-	await registerCommunityFamily(registry, 'deprecated');
+	mockRecipeRegistry('deprecated');
 	await expect(check()).resolves.toBeUndefined();
 	expect(await run({ update: true })).toEqual({ lock, unchanged: true });
 });
 
 it('advances an active sibling alone and replays the older pin when Google withdraws', async () => {
-	const { root, family, metadata, registry, adopt, lock } = await setup();
+	const { root, family, metadata, adopt, lock } = await setup();
 	const sibling = join(root, 'sources/sibling');
 	await cp(family, sibling, { recursive: true });
 	await writeFile(
@@ -1204,8 +1205,7 @@ it('advances an active sibling alone and replays the older pin when Google withd
 		'repository = "example/recursive"\n[fonts.recursive]\nlicense = "OFL.txt"\nfiles = ["Example-Regular.ttf"]\n[fonts.sibling]\nlicense = "OFL.txt"\nfiles = ["Example-Regular.ttf"]\n',
 	);
 	const original = await adopt();
-	const google = join(registry, 'families/google/recursive');
-	await mkdir(google);
+	mockRecipeRegistry('google');
 	const commit = 'b'.repeat(40);
 	mockGitHubRelease(archive, {
 		tag: 'next',
@@ -1213,12 +1213,8 @@ it('advances an active sibling alone and replays the older pin when Google withd
 		published: '2026-02-01T00:00:00Z',
 	});
 	async function accept(expected: string[]) {
-		return checkRelease(
-			root,
-			'recursive',
-			() => {},
-			undefined,
-			async (directory, _, proposed) => {
+		return checkRelease(root, 'recursive', () => {}, {
+			onUpdate: async (directory, _, proposed) => {
 				expect(Object.keys(proposed.fonts)).toEqual(['recursive', 'sibling']);
 				expect((await readdir(join(directory, 'sources'))).sort()).toEqual(
 					expected,
@@ -1228,7 +1224,7 @@ it('advances an active sibling alone and replays the older pin when Google withd
 				});
 				await copyFile(join(directory, 'recipes/recursive.lock'), lock);
 			},
-		);
+		});
 	}
 	expect(await accept(['sibling'])).toBe('next');
 	expect(await readLock(lock)).toMatchObject({
@@ -1238,9 +1234,9 @@ it('advances an active sibling alone and replays the older pin when Google withd
 		JSON.parse(await readFile(join(family, 'metadata.json'), 'utf8')).project
 			.revision,
 	).toBe(revision);
-	await rm(google, { recursive: true });
+	mockRecipeRegistry();
 	await expect(accept([])).resolves.toBeUndefined();
-	await registerCommunityFamily(registry, 'active');
+	mockRecipeRegistry('active');
 	const acceptedLock = await readFile(lock, 'utf8');
 	await writeFile(
 		lock,
@@ -1330,7 +1326,7 @@ it('stops a scan when GitHub denies access to the release', async () => {
 		),
 	);
 	await expect(
-		checkRelease(root, 'recursive', () => {}, 'token'),
+		checkRelease(root, 'recursive', () => {}, { token: 'token' }),
 	).rejects.toBeInstanceOf(ScanError);
 });
 
@@ -1492,15 +1488,14 @@ files=["Example-Regular.ttf"]`,
 	);
 	expect(data.license.url).toBe(next);
 	server.use(http.get(next, () => new Response('Different attribution')));
-	const partial = await run({ update: true });
-	expect(partial).toMatchObject({
-		failures: [
-			{
-				id: 'sibling',
-				message: expect.stringContaining('Bundled license differs'),
-			},
-		],
+	const errors: string[] = [];
+	await run({
+		update: true,
+		onFailure: (id, error) => errors.push(`${id}: ${error}`),
 	});
+	expect(errors).toEqual([
+		expect.stringMatching(/^sibling: .*Bundled license differs/),
+	]);
 });
 
 it.each([

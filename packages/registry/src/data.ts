@@ -5,14 +5,10 @@ import { join, relative, resolve } from 'node:path';
 import {
 	type DeprecationRegistry,
 	deprecationRegistrySchema,
-	type Family,
 	type FamilyProvider,
 	familyProviderSchema,
-	familySchema,
-	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
 import { IdSchema } from '@fontsource-utils/formats/views';
-import { planCommunityUpdates } from '@fontsource-utils/providers/lifecycle';
 
 import { compareStrings, pathExists, readJson } from './shared.ts';
 
@@ -67,32 +63,6 @@ export async function readOwnership(root: string) {
 		owners[provider].add(id);
 	}
 	return owners;
-}
-
-// Recipe scans ask about a few families at a time. Avoid walking the entire
-// registry for each release.
-export async function readCommunityUpdates(
-	ids: readonly string[],
-	root = registryData,
-) {
-	const { googleFonts } = upstreamsSchema.parse(
-		await readJson(join(root, 'upstreams.json')),
-	);
-	const google = new Set<string>();
-	const community = new Map<string, Family['status']>();
-	for (const id of ids) {
-		IdSchema.parse(id);
-		const directory = join(root, 'families', 'fontsource', id);
-		if (await pathExists(join(root, 'families', 'google', id))) {
-			google.add(id);
-		} else if (await pathExists(directory)) {
-			const { status } = familySchema.parse(
-				await readJson(join(directory, 'family.json')),
-			);
-			community.set(id, status);
-		}
-	}
-	return planCommunityUpdates(google, community, googleFonts.heldMigrations);
 }
 
 export const listFamilyKeys = async (root: string): Promise<string[]> => {

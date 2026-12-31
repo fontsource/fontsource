@@ -432,6 +432,9 @@ importers:
       '@fontsource-utils/packager':
         specifier: workspace:*
         version: link:../packager
+      '@fontsource-utils/recipes':
+        specifier: workspace:*
+        version: link:../recipes
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
@@ -715,6 +718,9 @@ importers:
       '@fontsource-utils/formats':
         specifier: workspace:*
         version: link:../formats
+      '@fontsource-utils/providers':
+        specifier: workspace:*
+        version: link:../providers
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry

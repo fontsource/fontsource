@@ -88,7 +88,7 @@ export async function checkDirectory(input: string, allowErrors?: AllowErrors) {
 			continue;
 		}
 
-		console.log(`Checking ${path}`);
+		console.error(`Checking ${path}`);
 		await checkFont(await readFile(path), path, allowErrors);
 		checked++;
 	}

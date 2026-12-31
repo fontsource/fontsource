@@ -1,8 +1,11 @@
+import { mkdtempDisposable, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { verifyPackages } from '@fontsource-utils/packager/replay';
 import { exists } from '@fontsource-utils/packager/storage';
 
-export async function verify(directory: string) {
+export async function verify(directory: string, build?: true | string) {
 	const submission = await exists(join(directory, 'metadata.json'));
 	const packages = await exists(join(directory, 'inventory'));
 	if (submission === packages) {
@@ -11,13 +14,33 @@ export async function verify(directory: string) {
 		);
 	}
 	if (packages) {
-		const { verifyPackages } = await import(
-			'@fontsource-utils/packager/replay'
-		);
+		if (build !== undefined) {
+			throw new Error('Expected a source submission for --build');
+		}
 		return verifyPackages(directory);
 	}
-	const { verifySubmission } = await import(
+	const { buildSubmission, verifySubmission } = await import(
 		'@fontsource-utils/packager/submission'
 	);
-	return verifySubmission(directory);
+	if (build === undefined) {
+		return verifySubmission(directory);
+	}
+
+	const { checkDirectory } = await import(
+		'@fontsource-utils/registry/font-check'
+	);
+	await using staging = await mkdtempDisposable(
+		join(tmpdir(), 'fontsource-check-'),
+	);
+	const preview = build === true ? join(staging.path, 'preview') : build;
+	await checkDirectory(directory);
+	const result = await buildSubmission(directory, preview);
+	try {
+		await checkDirectory(preview);
+		await verifyPackages(preview);
+	} catch (error) {
+		await rm(preview, { recursive: true, force: true });
+		throw error;
+	}
+	return result;
 }
