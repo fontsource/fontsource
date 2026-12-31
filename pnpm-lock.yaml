@@ -920,6 +920,9 @@ importers:
       '@fontsource-utils/formats':
         specifier: workspace:*
         version: link:../formats
+      '@fontsource-utils/git':
+        specifier: workspace:*
+        version: link:../git
       '@fontsource-utils/packager':
         specifier: workspace:*
         version: link:../packager
