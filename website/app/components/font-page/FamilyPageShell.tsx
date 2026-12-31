@@ -24,18 +24,16 @@ import { getFontDisplayName } from '@/utils/font-summary';
 import {
 	familyReplacements,
 	getRegistryFamilyKind,
-	getRegistrySourcePreviewStyle,
 	type RegistryFamily,
 } from '@/utils/registry';
 import classes from './FamilyPageShell.module.css';
-import { FontSkeleton } from './FontSkeleton';
 
 type FamilyTab = 'preview' | 'glyphs' | 'about' | 'use';
 interface FontPageLocationState {
 	fontResults?: string;
 }
 
-function familyNavigation(
+export function familyNavigation(
 	{ state, key }: ReturnType<typeof useLocation>,
 	fromPreview: boolean,
 ) {
@@ -98,23 +96,11 @@ export const FamilyIdentity = ({
 
 	const donation = registry.project?.donation;
 	const titleText = getFontDisplayName(metadata, registry);
-	const { fontStyle, fontWeight } = getRegistrySourcePreviewStyle(source);
-
-	const title = (
-		<Title
-			order={1}
-			className={classes.title}
-			id="family-title"
-			style={fontFamily ? { fontFamily } : undefined}
-		>
-			{titleText}
-		</Title>
-	);
 
 	return (
 		<div className={classes.identity}>
 			<div className={classes.titleFrame}>
-				{source && previewFamily ? (
+				{source && previewFamily && (
 					<>
 						{source.previewUrl?.startsWith('/v1/sources/') && (
 							<link
@@ -126,19 +112,16 @@ export const FamilyIdentity = ({
 							/>
 						)}
 						<style>{getRegistrySourcePreviewCSS(source, previewFamily)}</style>
-						<FontSkeleton
-							name="font-detail-compact-title"
-							family={previewFamily}
-							weight={fontWeight}
-							style={fontStyle}
-							text={titleText}
-						>
-							{title}
-						</FontSkeleton>
 					</>
-				) : (
-					title
 				)}
+				<Title
+					order={1}
+					className={classes.title}
+					id="family-title"
+					style={fontFamily ? { fontFamily } : undefined}
+				>
+					{titleText}
+				</Title>
 				{registry.status === 'deprecated' && (
 					<span className={classes.deprecatedBadge}>Deprecated</span>
 				)}
@@ -208,7 +191,7 @@ export const FamilyActions = ({
 					)}
 				>
 					<IconDownload aria-hidden height={18} stroke="currentColor" />
-					Get font
+					Download font
 				</Link>
 			)}
 		</Group>

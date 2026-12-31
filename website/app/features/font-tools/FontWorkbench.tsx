@@ -6,6 +6,7 @@ import { CarbonAd } from '@/components/CarbonAd';
 import classes from './FontWorkbench.module.css';
 import { useFace } from './fonts';
 import type { CatalogRequest, FontToolPreset } from './model';
+import { ToolHelp } from './ToolHelp';
 import { useCatalogFont } from './useCatalogFont';
 import { useFontWorkbench } from './useFontWorkbench';
 import { WorkbenchView } from './WorkbenchView';
@@ -82,12 +83,17 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 			face={face}
 			example={example}
 			sampleStatus={sampleStatus}
-			sponsor={
-				<CarbonAd
-					refreshKey="font-tools"
-					layout="horizontal"
-					slotClassName={classes.sponsor}
-				/>
+			footer={
+				<div className={classes.footer}>
+					{!opening && !workbench.sources.length && (
+						<ToolHelp preset={initialPreset} />
+					)}
+					<CarbonAd
+						refreshKey="font-tools"
+						layout="horizontal"
+						slotClassName={classes.sponsor}
+					/>
+				</div>
 			}
 		>
 			{children}

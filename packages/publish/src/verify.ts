@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import { verifyPackageText } from '@fontsource-utils/packager/replay';
 
-import { checkProviderPath, loadBaseline } from './baseline.ts';
+import { checkProviderPath, inventoryPath, loadBaseline } from './baseline.ts';
 
 // Verify the committed files in place. Mixed checkouts still use the legacy
 // verifier for flat packages.
@@ -11,7 +11,7 @@ export async function verifyCheckout(repository: string) {
 	for (const { id, kind, destination } of base.editions.values()) {
 		const metadata = await verifyPackageText(
 			join(repository, destination),
-			join(repository, 'metadata/artifacts', kind, `${id}.json`),
+			join(repository, inventoryPath(id, kind)),
 			id,
 			kind,
 		);

@@ -28,7 +28,7 @@ export const shouldRevalidate = ({
 };
 
 export const meta: MetaFunction = ({ location }) => [
-	...ogMeta({}),
+	...ogMeta({ title: 'Free Open-Source Fonts for Desktop & Web | Fontsource' }),
 	...(location.search ? [{ name: 'robots', content: 'noindex, follow' }] : []),
 ];
 

@@ -35,8 +35,12 @@ interface Edition {
 	id: string;
 }
 
+export function inventoryPath(id: string, kind: Kind) {
+	return `metadata/artifacts/${kind}/${id}.json`;
+}
+
 export function packagePaths({ destination, kind, id }: Edition) {
-	return [destination, `metadata/artifacts/${kind}/${id}.json`];
+	return [destination, inventoryPath(id, kind)];
 }
 
 // Adding a provider never implicitly authorizes moving existing npm packages.
@@ -191,9 +195,7 @@ export async function loadBaseline(repository: string) {
 				return;
 			}
 			const { artifact } = Inventory.parse(
-				await readJson(
-					join(repository, 'metadata/artifacts', kind, `${id}.json`),
-				),
+				await readJson(join(repository, inventoryPath(id, kind))),
 			);
 			return { artifact, hash, version };
 		},

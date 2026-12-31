@@ -28,7 +28,12 @@ export const Preview: Story = {
 	parameters: { route: '/fonts/ibm-plex-sans' },
 	render: () => (
 		<PreviewProvider {...family}>
-			<PreviewLayout metadata={family.metadata} registry={family.registry} />
+			<PreviewLayout
+				metadata={family.metadata}
+				registry={family.registry}
+				summary="IBM Plex Sans is a sans-serif font by IBM."
+				styles={[{ label: 'Sans Serif', path: '/categories/sans-serif' }]}
+			/>
 		</PreviewProvider>
 	),
 };

@@ -1,11 +1,12 @@
 import { observer, useValue } from '@legendapp/state/react';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useMemo } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import { CharacterCoverage } from '@/design-system/patterns/CharacterCoverage';
 import { useMissingCharacters } from '@/hooks/useMissingCharacters';
 import { usesNameLigatures } from '@/utils/registry';
+import { familyNavigation } from './FamilyPageShell';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import {
 	getActiveCapabilities,
@@ -14,6 +15,7 @@ import {
 
 const PreviewCoverage = observer(() => {
 	const model = usePreviewEditor();
+	const location = useLocation();
 	const activeText = useValue(() => getActivePreviewText(model));
 	const capabilities = useValue(() => getActiveCapabilities(model));
 	const [text] = useDebouncedValue(activeText, 300);
@@ -44,7 +46,10 @@ const PreviewCoverage = observer(() => {
 			items={items}
 			kind={checksSymbolNames ? 'symbols' : 'characters'}
 		>
-			<Link to={`/fonts/${model.metadata.id}/glyphs`}>
+			<Link
+				to={`/fonts/${model.metadata.id}/glyphs`}
+				state={familyNavigation(location, true)}
+			>
 				{model.familyKind === 'symbols' ? 'Browse symbols' : 'Browse glyphs'}
 			</Link>
 		</CharacterCoverage>

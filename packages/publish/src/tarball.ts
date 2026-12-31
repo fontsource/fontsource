@@ -28,7 +28,7 @@ import { unpackTar } from 'modern-tar';
 import { x } from 'tinyexec';
 import { z } from 'zod';
 
-import { checkProviderPath, PackageSchema } from './baseline.ts';
+import { checkProviderPath, inventoryPath, PackageSchema } from './baseline.ts';
 
 const scope = {
 	id: IdSchema,
@@ -272,9 +272,9 @@ async function inspect(
 		join(out, entry.destination),
 		[...files].map(([filename, content]) => ({ filename, content })),
 	);
-	await writeAssets(join(out, 'metadata/artifacts', entry.kind), [
+	await writeAssets(out, [
 		{
-			filename: `${entry.id}.json`,
+			filename: inventoryPath(entry.id, entry.kind),
 			content: json({
 				artifact: entry.artifact,
 				metadata,

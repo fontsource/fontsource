@@ -1,4 +1,4 @@
-import { Link, type MetaFunction } from 'react-router';
+import type { MetaFunction } from 'react-router';
 
 import { ogMeta } from '@/utils/meta';
 
@@ -13,10 +13,10 @@ export const meta: MetaFunction = () =>
 export default function ToolsIndexPage() {
 	return (
 		<>
-			<h1>Font tools</h1>
+			<h1>Online font viewer and tools</h1>
 			<p>
-				Preview glyphs, <Link to="/tools/converter">convert a font</Link> or{' '}
-				<Link to="/tools/optimizer">optimize it for the web</Link>.
+				Preview a font, convert files or build web fonts with CSS. No
+				installation or uploads needed.
 			</p>
 		</>
 	);

@@ -24,6 +24,21 @@ export const getCanonicalUrl = (pathname: string) => {
 	return url.href;
 };
 
+export const breadcrumbs = (
+	...pages: { name: string; path: string }[]
+): MetaDescriptor => ({
+	'script:ld+json': {
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: pages.map(({ name, path }, index) => ({
+			'@type': 'ListItem',
+			position: index + 1,
+			name,
+			item: getCanonicalUrl(path),
+		})),
+	},
+});
+
 interface OGMeta {
 	noindex?: boolean;
 	title?: string;

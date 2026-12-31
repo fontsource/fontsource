@@ -1,8 +1,13 @@
+import { MantineProvider } from '@mantine/core';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import { FamilyIdentity } from '@/components/font-page/FamilyPageShell';
 import {
 	getFamilyWeightLabel,
 	getFontFamilyStack,
+	getPreviewStylePresets,
 	getRegistrySourcePreviewCSS,
 	selectRegistryPreviewSource,
 	specimenSettings,
@@ -109,6 +114,34 @@ describe('getRegistrySourcePreviewCSS', () => {
 		type: 'static',
 		weight: 400,
 	} satisfies RegistrySource;
+
+	it('renders the family heading before the preview font has loaded', () => {
+		const identity = createElement(FamilyIdentity, {
+			metadata: {
+				id: 'example',
+				family: 'Example',
+				category: 'sans-serif',
+				weights: [400],
+				styles: ['normal'],
+				defSubset: 'latin',
+				variable: false,
+				version: '6.0.0',
+				source: '',
+				lastModified: '2026-08-01',
+			},
+			registry: {
+				...registry,
+				displayName: 'Example Sans',
+				languages: ['en_Latn'],
+				sources: [staticSource],
+				previewSource: staticSource.sha256,
+			},
+		});
+		const html = renderToStaticMarkup(
+			createElement(MantineProvider, {}, identity),
+		);
+		expect(html).toMatch(/<h1\b[^>]*>Example Sans<\/h1>/);
+	});
 
 	it('loads the exact static Registry source', () => {
 		expect(getRegistrySourcePreviewCSS(staticSource)).toMatchInlineSnapshot(`
@@ -327,6 +360,49 @@ describe('selectRegistryPreviewSource', () => {
 			characters: { type: 'all' as const },
 		},
 	} satisfies RegistryFamily;
+
+	it('offers exact styles only, not nearest weights or fallback faces', () => {
+		expect(
+			getPreviewStylePresets(family, {
+				variable: false,
+				weights: [400, 700],
+				styles: ['normal', 'italic'],
+			}),
+		).toEqual([{ style: 'normal', weight: 400 }]);
+		expect(
+			getPreviewStylePresets(family, {
+				variable: true,
+				weights: [400],
+				styles: ['normal', 'italic'],
+			}),
+		).toEqual([{ style: 'italic', weight: 400 }]);
+	});
+
+	it('uses the full variable range even if the package only lists its default weight', () => {
+		const source = {
+			...variableItalic,
+			style: 'normal' as const,
+			weight: { min: 400, max: 600, default: 400 },
+		};
+		expect(
+			getPreviewStylePresets(
+				{
+					...family,
+					sources: [source],
+					distribution: {
+						characters: { type: 'all' },
+						variable: [
+							{ style: 'normal', axisKey: 'wght', source: source.sha256 },
+						],
+					},
+				},
+				{ variable: true, weights: [400], styles: ['normal'] },
+			),
+		).toEqual([
+			{ style: 'normal', weight: 400 },
+			{ style: 'normal', weight: 600 },
+		]);
+	});
 
 	it('follows the selected variable style source', () => {
 		expect(
