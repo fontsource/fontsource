@@ -6,6 +6,39 @@
 	--directory-muted: light-dark(#4a566d, #bdc6d9);
 }
 
+.header a {
+	color: var(--fs-action);
+	text-underline-offset: 3px;
+}
+
+.fontInitials {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 0;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--directory-border);
+	margin-bottom: 16px;
+
+	a {
+		min-width: var(--fs-target-size);
+		min-height: var(--fs-target-size);
+		display: grid;
+		place-items: center;
+		color: var(--fs-action);
+		text-decoration: none;
+		font-weight: 550;
+		border-radius: 6px;
+		padding-inline: 8px;
+	}
+
+	a:hover { text-decoration: underline; }
+	a:focus-visible { outline: var(--fs-focus-ring); }
+	a[aria-current] {
+		background: var(--fs-action-fill);
+		color: white;
+	}
+}
+
 .toolbar {
 	position: sticky;
 	top: 0;
