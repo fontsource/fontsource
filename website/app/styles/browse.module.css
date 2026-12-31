@@ -12,22 +12,6 @@
 	&.navigation { justify-content: start; gap: 4px 20px; }
 }
 
-.catalogHeading {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 24px;
-	align-items: center;
-	justify-content: space-between;
-	max-width: 1440px;
-	margin-inline: auto;
-	padding: 20px 64px;
-
-	h1 { margin: 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
-	.navigation { color: var(--fs-action); }
-	@media (--lt-lg) { padding-inline: 40px; }
-	@media (--lt-xs) { padding-inline: 24px; }
-}
-
 .headingSponsor {
 	flex: none;
 	width: 360px;

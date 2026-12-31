@@ -104,17 +104,19 @@ export function CatalogSearchPage() {
 				routing={routing(serverUrl, state$, discovery, navigateSearch)}
 			>
 				<Configure {...catalogSearchParameters} />
-				<CatalogHeading
-					page={discovery}
-					sponsor={
-						showSponsor && (
-							<CarbonAd
-								layout="horizontal"
-								slotClassName={browse.headingSponsor}
-							/>
-						)
-					}
-				/>
+				{discovery && (
+					<CatalogHeading
+						page={discovery}
+						sponsor={
+							showSponsor && (
+								<CarbonAd
+									layout="horizontal"
+									slotClassName={browse.headingSponsor}
+								/>
+							)
+						}
+					/>
+				)}
 				<Box className={classes.background}>
 					<Box
 						className={classes.container}
