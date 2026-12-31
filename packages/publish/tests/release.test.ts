@@ -270,6 +270,8 @@ it('reconciles occupied versions and skips confirmed or excluded scopes', {
 	npm.set(path, pkg);
 	await expect(retry('missing')).rejects.toThrow('Missing archive integrity');
 	npm.set(path, { ...pkg, dist: { integrity: 'sha512-different' } });
+	await expect(retry('malformed')).rejects.toThrow('Invalid archive integrity');
+	npm.set(path, { ...pkg, dist: { integrity: `sha512-${'A'.repeat(86)}==` } });
 	await expect(retry('conflict')).rejects.toThrow(
 		'different archive integrity',
 	);
@@ -475,7 +477,7 @@ it('accepts successful uploads before npm lists them and retries only missing si
 		verified: [second.name, first.name],
 		failed: [],
 	});
-	accepted({ ...first, integrity: 'sha512-different' });
+	accepted({ ...first, integrity: second.integrity });
 	await expect(send()).rejects.toThrow('Registry integrity');
 	server.use(
 		http.get(

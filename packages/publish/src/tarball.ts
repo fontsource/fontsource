@@ -29,7 +29,12 @@ import { unpackTar } from 'modern-tar';
 import { x } from 'tinyexec';
 import { z } from 'zod';
 
-import { checkProviderPath, inventoryPath, PackageSchema } from './baseline.ts';
+import {
+	ArchiveIntegritySchema,
+	checkProviderPath,
+	inventoryPath,
+	PackageSchema,
+} from './baseline.ts';
 
 const scope = {
 	id: IdSchema,
@@ -48,7 +53,7 @@ const Ready = z.strictObject({
 	version: z
 		.string()
 		.regex(/^(?:[6-9]|[1-9]\d+)\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?$/),
-	integrity: z.string().regex(/^sha512-[A-Za-z0-9+/]{86}==$/),
+	integrity: ArchiveIntegritySchema,
 });
 const Manifest = z
 	.strictObject({

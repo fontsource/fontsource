@@ -16,6 +16,10 @@ import { z } from 'zod';
 
 type Kind = keyof PublishedPackages[string];
 
+export const ArchiveIntegritySchema = z
+	.string()
+	.regex(/^sha512-[A-Za-z0-9+/]{86}==$/, 'Invalid archive integrity');
+
 export const PackageSchema = z.object({
 	name: z.string().regex(/^@fontsource(?:-variable)?\/[a-z0-9][a-z0-9-]*$/),
 	version: z.string().regex(/^\d+\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?$/),

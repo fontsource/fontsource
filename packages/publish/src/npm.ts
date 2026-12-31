@@ -4,10 +4,10 @@ import {
 } from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
-import { PackageSchema } from './baseline.ts';
+import { ArchiveIntegritySchema, PackageSchema } from './baseline.ts';
 
 const NpmPackageSchema = PackageSchema.extend({
-	dist: z.object({ integrity: z.string().startsWith('sha512-') }).optional(),
+	dist: z.object({ integrity: ArchiveIntegritySchema }).optional(),
 });
 
 export function retirementMessage(id: string, names: string[]) {
