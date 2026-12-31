@@ -11,6 +11,7 @@ import invariant from 'tiny-invariant';
 import { FamilyPageShell } from '@/components/font-page/FamilyPageShell';
 import { FamilyUse } from '@/components/font-page/FamilyUse';
 import { cacheHeaders } from '@/utils/cache';
+import { getDesktopFileSummary } from '@/utils/font-labels';
 import { loadFontUsePage } from '@/utils/font-page.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
 
@@ -50,9 +51,11 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 	const family = loaderData?.displayName;
 	return ogMeta({
 		noindex: loaderData?.registry.deprecation?.retired,
-		title: family ? `Download ${family} Font | Fontsource` : undefined,
-		description: family
-			? `Download ${family} font files with CSS. Self-host with npm packages, or use a CDN.`
+		title: family
+			? `Download ${family} Font for Desktop & Web | Fontsource`
+			: undefined,
+		description: loaderData
+			? `Download ${family} for free. The ZIP includes ${getDesktopFileSummary(loaderData.registry.sources)}, web fonts, CSS and the ${loaderData.registry.license.id} license. You can also use npm or a CDN.`
 			: undefined,
 		image: loaderData?.metadata
 			? getFontOpenGraphImage(loaderData.metadata)
