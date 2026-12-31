@@ -9,8 +9,8 @@
 		"build": "tsdown",
 		"cli": "node ./src/cli.ts",
 		"prepack": "tsdown --publint",
-		"test": "vitest run",
-		"test:coverage": "vitest run --coverage",
+		"test": "vitest run --update=none",
+		"test:coverage": "pnpm run test --coverage",
 		"test:watch": "vitest",
 		"typecheck": "tsc --noEmit"
 	},

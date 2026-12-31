@@ -9,7 +9,7 @@
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit",
-		"test": "vitest run"
+		"test": "vitest run --update=none"
 	},
 	"dependencies": {
 		"@fontsource-utils/formats": "workspace:*",

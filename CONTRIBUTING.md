@@ -82,7 +82,7 @@ Test the result a caller sees, such as a generated file, response or failure. Pr
 
 For offline font builds, start with `abelFixture()`, `recursiveFixture()` or `slicedRecursiveFixture()` from `@fontsource-utils/registry/testing`. Each returns a fresh source and registry snapshot. Pass the fixture to `mockPreparedRegistry(root, fixture)` to build and serve its artifacts. Use `@fontsource-utils/registry/testing/publication` for published data without a build.
 
-Snapshot small, stable outputs once. Prefer a file snapshot for generated CSS or JSON, and a named snapshot for a short inventory or API response. Review the diff before accepting it. Keep explicit checks for errors, integrity, permissions, conditional requests and side effects.
+Snapshot small, stable outputs once. Prefer a file snapshot for generated CSS or JSON, and a named snapshot for a short inventory or API response. Checks never create missing snapshots. To update one deliberately, run `pnpm exec vitest run path/to/file.test.ts --update` in its workspace and review the diff. Keep explicit checks for errors, integrity, permissions, conditional requests and side effects.
 
 For temporary files, `temporaryDirectory(name)` from `@fontsource-utils/testing/files` cleans up when the test finishes. Use `createGitRepository(name)` and `commitAll(repo, message)` from `@fontsource-utils/testing/git` when a test needs real history.
 

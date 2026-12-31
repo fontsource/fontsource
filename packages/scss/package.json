@@ -35,8 +35,8 @@
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit",
-		"test": "vitest run",
-		"test:coverage": "vitest run --coverage",
+		"test": "vitest run --update=none",
+		"test:coverage": "pnpm run test --coverage",
 		"test:watch": "vitest"
 	},
 	"repository": {

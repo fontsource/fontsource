@@ -5,7 +5,7 @@
 	"type": "module",
 	"description": "Published font discovery, API snapshots and search.",
 	"scripts": {
-		"test": "vitest run",
+		"test": "vitest run --update=none",
 		"typecheck": "tsc --noEmit",
 		"plan": "node scripts/plan.ts",
 		"check-current": "node scripts/check-current.ts",

@@ -34,7 +34,7 @@
 		"refresh-emoji": "node scripts/refresh-emoji.ts",
 		"refresh-specimens": "node scripts/refresh-specimens.ts",
 		"validate": "node scripts/validate.ts",
-		"test": "pnpm --filter '@fontsource-utils/core' build && vitest run",
+		"test": "pnpm --filter '@fontsource-utils/core' build && vitest run --update=none",
 		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
 	},
 	"dependencies": {
