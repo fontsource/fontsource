@@ -102,7 +102,6 @@ export const Actions: Story = {
 				/>
 				<Group gap="md" mt="sm">
 					<CopyAction value="font-weight: 450;" label="Copy declaration" />
-					<CopyAction inline value="font-weight: 450;" label="Copy style CSS" />
 				</Group>
 			</div>
 			<Stores>

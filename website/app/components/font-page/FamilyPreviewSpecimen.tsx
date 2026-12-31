@@ -13,7 +13,6 @@ import { useLocation, useSearchParams } from 'react-router';
 
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Skeleton } from '@/components/Skeleton';
-import { CopyAction } from '@/design-system/controls/CopyAction';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { SpecimenEditor } from '@/design-system/controls/SpecimenEditor';
 import { Feedback } from '@/design-system/patterns/Feedback';
@@ -523,9 +522,6 @@ const PreviewCanvas = observer(() => {
 					)}
 					{mode !== 'waterfall' && (
 						<label htmlFor={textInputId}>{editorLabel}</label>
-					)}
-					{model.familyKind !== 'symbols' && mode !== 'waterfall' && (
-						<CopyAction inline value={styleCSS} label="Copy CSS" />
 					)}
 				</div>
 			)}

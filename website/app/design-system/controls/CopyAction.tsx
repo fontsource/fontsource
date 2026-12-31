@@ -2,7 +2,6 @@ import { Button, VisuallyHidden } from '@mantine/core';
 import { IconCheck, IconCopy, IconX } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 
-import classes from './CopyAction.module.css';
 import { IconAction } from './IconAction';
 
 type CopyValue = string | (() => string | Promise<string>);
@@ -54,13 +53,11 @@ export function useCopyFeedback() {
 
 interface CopyProps {
 	label: string;
-	inline?: boolean;
 	iconOnly?: boolean;
 	className?: string;
 }
 export function CopyButton({
 	label,
-	inline,
 	iconOnly,
 	className,
 	feedback,
@@ -79,14 +76,6 @@ export function CopyButton({
 					size="md"
 					icon={<Icon aria-hidden size={18} />}
 				/>
-			) : inline ? (
-				<button
-					type="button"
-					className={`${classes.inline} ${className ?? ''}`}
-					onClick={onClick}
-				>
-					{feedback ?? label}
-				</button>
 			) : (
 				<Button
 					variant="default"
