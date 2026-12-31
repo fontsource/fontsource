@@ -134,11 +134,7 @@ families = ["fontsource/example"]
 		const requested = commitAll(repository, 'request permission');
 		await checkFontFiles(repository, { write: true }, root);
 		expect(await result()).not.toHaveProperty('provenance.rfn');
-		expect(
-			readRfnRecords(openGitSnapshot(repository, requested, ['rfn'])).get(
-				'RFN-0042',
-			),
-		).toEqual({
+		expect(readRfnRecords(repository, requested).get('RFN-0042')).toEqual({
 			status: 'pending',
 			sent: '2026-05-15',
 			families: [key],
@@ -157,7 +153,7 @@ families = ["fontsource/example"]
 			{ key, status: 'recorded', grants: ['RFN-0042'] },
 		]);
 
-		await writeFixture(repository, file, pending.replace('pending', 'closed'));
+		await writeFixture(repository, file, pending);
 		commitAll(repository, 'withdraw permission');
 		await checkFontFiles(repository, { write: true }, root);
 		expect(await result()).not.toHaveProperty('provenance.rfn');
@@ -209,8 +205,8 @@ families = ["fontsource/example"]
 
 	it('pins license terms at approval, not at request time or a later edit', async () => {
 		const { repository } = await createFontFilesRepository();
-		await writeFixture(repository, file, 'status = "draft');
-		commitAll(repository, 'malformed draft');
+		await writeFixture(repository, file, 'status = "pending');
+		commitAll(repository, 'malformed request');
 		await writeFixture(repository, file, pending);
 		commitAll(repository, 'request permission');
 		await writeFixture(
@@ -239,25 +235,32 @@ families = ["fontsource/example"]
 		expect((await audit(edited)).status).toBe('recheck');
 	});
 
-	it('rejects inconsistent request states instead of treating them as grants', async () => {
+	it.each([
+		grant,
+		...['draft', 'review', 'closed', 'declined', 'merged'].map(
+			(status) => `status = "${status}"\nfamilies = ["fontsource/example"]`,
+		),
+		'status = "merged"\ninto = "RFN-0043"',
+		`${approved}sent = "2026-06-02"`,
+		`${pending}aliases = ["RFN-0000"]`,
+		`${pending}aliases = ["RFN-0042"]`,
+		`${pending}aliases = ["RFN-0043", "RFN-0043"]`,
+		`status = "pending"\n${grant}`,
+		pending.replace('pending', 'approved'),
+		pending.replace('pending', 'unknown'),
+		pending.replace('2026-05-15', '2026-02-30'),
+		pending.replace('fontsource/example', 'bad/key/extra'),
+	])('rejects invalid RFN record %#', async (record) => {
 		const repository = await createGitRepository('rfn');
-		for (const record of [
-			`status = "pending"\n${grant}`,
-			pending.replace('pending', 'approved'),
-			pending.replace('pending', 'unknown'),
-			pending.replace('2026-05-15', '2026-02-30'),
-			pending.replace('fontsource/example', 'bad/key/extra'),
-		]) {
-			await writeFixture(repository, file, record);
-			const revision = commitAll(repository, 'invalid record');
-			expect(() => readGrants(repository, revision)).toThrow(file);
-		}
+		await writeFixture(repository, file, record);
+		const revision = commitAll(repository, 'invalid record');
+		expect(() => readGrants(repository, revision)).toThrow(file);
 	});
 
 	it('flags changed terms, holders and reserved names but ignores copyright years and wrapping', async () => {
 		const { repository } = await createFontFilesRepository();
 		await writeFixture(repository, 'sources/example/license.txt', notice);
-		await writeFixture(repository, file, grant);
+		await writeFixture(repository, file, approved);
 		const grants = readGrants(
 			repository,
 			commitAll(repository, 'record permission'),
@@ -283,21 +286,31 @@ families = ["fontsource/example"]
 		}
 	});
 
-	it('keeps merged IDs reserved without duplicating or granting a request', async () => {
+	it('reserves aliases without creating extra requests or permissions', async () => {
 		const repository = await createGitRepository('rfn');
+		const request = 'status = "pending"\nfamilies = ["fontsource/example"]';
+		await writeFixture(repository, file, `${request}\naliases = ["RFN-0043"]`);
+		const revision = commitAll(repository, 'group requests');
+		const records = readRfnRecords(repository, revision);
+		expect(records.size).toBe(1);
+		expect(records.get('RFN-0042')).toEqual({
+			status: 'pending',
+			families: ['fontsource/example'],
+			aliases: ['RFN-0043'],
+		});
+		expect(readGrants(repository, revision).size).toBe(0);
+
 		await writeFixture(
 			repository,
-			file,
-			'status = "merged"\ninto = "RFN-0043"',
+			'rfn/RFN-0044.toml',
+			`${approved}aliases = ["RFN-0043"]`,
 		);
-		const missing = commitAll(repository, 'missing target');
-		expect(() => readGrants(repository, missing)).toThrow('Invalid RFN merge');
-		await writeFixture(repository, 'rfn/RFN-0043.toml', pending);
-		const revision = commitAll(repository, 'add request');
-		expect(
-			readRfnRecords(openGitSnapshot(repository, revision, ['rfn'])).size,
-		).toBe(2);
-		expect(readGrants(repository, revision).size).toBe(0);
+		const duplicate = commitAll(repository, 'reuse alias');
+		expect(() => readGrants(repository, duplicate)).toThrow('RFN-0043');
+		await writeFixture(repository, 'rfn/RFN-0044.toml', approved);
+		await writeFixture(repository, 'rfn/RFN-0043.toml', request);
+		const collision = commitAll(repository, 'reuse alias as primary ID');
+		expect(() => readGrants(repository, collision)).toThrow('RFN-0043');
 	});
 
 	it('rejects holder filenames and invalid family keys in committed grants', async () => {
@@ -309,7 +322,7 @@ families = ["fontsource/example"]
 		await writeFixture(
 			repository,
 			file,
-			grant.replace('fontsource/example', 'fontsource/example/'),
+			approved.replace('fontsource/example', 'fontsource/example/'),
 		);
 		const invalid = commitAll(repository, 'invalid key');
 		expect(() => readGrants(repository, invalid)).toThrow('Invalid RFN record');

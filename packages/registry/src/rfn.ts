@@ -6,6 +6,7 @@ import { IdSchema, RfnReferenceSchema } from '@fontsource-utils/formats/views';
 import {
 	type GitTree,
 	openGitSnapshot,
+	openGitTree,
 	runGitText,
 } from '@fontsource-utils/git';
 import { parseSubmission } from '@fontsource-utils/providers/submissions';
@@ -30,35 +31,33 @@ const families = z
 			return false;
 		}
 	}, 'Expected distinct provider/family keys');
+const referenceSchema = RfnReferenceSchema.shape.agreement.refine(
+	(id) => !/^RFN-(0000|0\d{4,})$/.test(id),
+);
+const requestFields = {
+	families,
+	sent: z.iso.date().optional(),
+	aliases: z.array(referenceSchema).min(1).optional(),
+};
 const grantSchema = z.strictObject({
+	...requestFields,
 	status: z.literal('approved'),
 	holder: label,
 	granted: z.iso.date(),
 	reservedNames: z.array(label).min(1),
-	families,
-	sent: z.iso.date().optional(),
 });
-// Only the original, complete grant format can omit status in older snapshots.
-const legacyGrant = grantSchema.omit({ status: true, sent: true });
-const recordSchema = z.union([
-	grantSchema,
-	legacyGrant.transform((grant) => ({ ...grant, status: 'approved' as const })),
-	z.strictObject({ status: z.enum(['review', 'draft']), families }),
-	z.strictObject({
-		status: z.literal('pending'),
-		sent: z.iso.date(),
-		families,
-	}),
-	z.strictObject({
-		status: z.enum(['declined', 'closed']),
-		sent: z.iso.date().optional(),
-		families,
-	}),
-	z.strictObject({
-		status: z.literal('merged'),
-		into: RfnReferenceSchema.shape.agreement,
-	}),
-]);
+const recordSchema = z
+	.discriminatedUnion('status', [
+		z.strictObject({ ...requestFields, status: z.literal('pending') }),
+		grantSchema,
+	])
+	.refine(
+		(record) =>
+			record.status !== 'approved' ||
+			!record.sent ||
+			record.sent <= record.granted,
+		'Approval predates request',
+	);
 
 type Grant = z.infer<typeof grantSchema> & {
 	agreement: string;
@@ -87,12 +86,19 @@ function firstAgreementCommit(
 	for (const commit of history.split('\n')) {
 		const text = runGitText(repository, ['show', `${commit}:${path}`]);
 		try {
-			const record = recordSchema.safeParse(parse(text));
+			const raw = parse(text);
+			if (
+				raw.status === undefined &&
+				originalGrants.has(rfnTree(repository, commit))
+			) {
+				raw.status = 'approved';
+			}
+			const record = recordSchema.safeParse(raw);
 			if (record.success && record.data.status === 'approved') {
 				return commit;
 			}
 		} catch (error) {
-			// A corrected syntax error in an older draft is not an approval.
+			// A corrected syntax error in an older request is not an approval.
 			if (!(error instanceof TomlError)) {
 				throw error;
 			}
@@ -109,36 +115,78 @@ function originalTerms(repository: string, first: string, id: string) {
 		: '';
 }
 
-export function readRfnRecords(snapshot: GitTree) {
+// Scope compatibility to immutable rfn/ trees, not branches or commit dates.
+// The original grants predate statuses. The two outreach inventories (#638,
+// #639) stored extra references as separate files.
+const originalGrants = new Set([
+	'9a55f8800c8651b55a456ca3514f2f0db6e5a557',
+	'0aaa453778a2631bfc4460a892120ba18c1e71d8',
+]);
+const oldInventories = new Set([
+	'fe93791dc0a4362504e366f8c23b786ba32323bc',
+	'eb9d0952f51cc6579b71ea213fda1f48fbb2edff',
+]);
+
+function rfnTree(repository: string, revision: string) {
+	return runGitText(repository, ['rev-parse', `${revision}:rfn`]);
+}
+
+export function readRfnRecords(repository: string, revision: string) {
+	return parseRfnRecords(
+		repository,
+		openGitTree(repository, revision, ['rfn']),
+	);
+}
+
+function parseRfnRecords(repository: string, snapshot: GitTree) {
 	const records = new Map<string, z.infer<typeof recordSchema>>();
+	const tree = snapshot.paths.length
+		? rfnTree(repository, snapshot.revision)
+		: '';
+	const oldAliases = new Map<string, string>();
 	for (const path of snapshot.paths) {
 		if (path === 'rfn/README.md' || path === 'rfn/_example.toml') {
 			continue;
 		}
 		const reference = /^rfn\/([^/]+)\.toml$/.exec(path)?.[1];
-		if (
-			!reference ||
-			!RfnReferenceSchema.shape.agreement.safeParse(reference).success ||
-			/^RFN-(0000|0\d{4,})$/.test(reference)
-		) {
+		if (!reference || !referenceSchema.safeParse(reference).success) {
 			throw new Error(`Unexpected RFN file: ${path}`);
 		}
 		try {
-			const record = recordSchema.parse(
-				parse(snapshot.read(path).toString('utf8')),
-			);
-			records.set(reference, record);
+			const raw = parse(snapshot.read(path).toString('utf8'));
+			if (originalGrants.has(tree)) {
+				raw.status = 'approved';
+			} else if (oldInventories.has(tree)) {
+				if (raw.status === 'merged') {
+					oldAliases.set(reference, referenceSchema.parse(raw.into));
+					continue;
+				}
+				if (raw.status === 'draft' || raw.status === 'review') {
+					raw.status = 'pending';
+				}
+			}
+			records.set(reference, recordSchema.parse(raw));
 		} catch (cause) {
 			throw new Error(`Invalid RFN record: ${path}`, { cause });
 		}
 	}
-	for (const [reference, record] of records) {
-		if (record.status !== 'merged') {
-			continue;
+	for (const [alias, reference] of oldAliases) {
+		const target = records.get(reference);
+		if (!target) {
+			throw new Error(`Missing RFN record: ${reference}`);
 		}
-		const target = records.get(record.into);
-		if (!target || target.status === 'merged') {
-			throw new Error(`Invalid RFN merge: ${reference} into ${record.into}`);
+		target.aliases ??= [];
+		target.aliases.push(alias);
+	}
+	const reserved = new Set(records.keys());
+	for (const [reference, record] of records) {
+		for (const alias of record.aliases ?? []) {
+			if (reserved.has(alias)) {
+				throw new Error(
+					`Duplicate RFN reference ${alias} in rfn/${reference}.toml`,
+				);
+			}
+			reserved.add(alias);
 		}
 	}
 	return records;
@@ -147,7 +195,7 @@ export function readRfnRecords(snapshot: GitTree) {
 export function readGrants(repository: string, revision: string) {
 	const grants: Grants = new Map();
 	const snapshot = openGitSnapshot(repository, revision, ['rfn']);
-	for (const [agreement, grant] of readRfnRecords(snapshot)) {
+	for (const [agreement, grant] of parseRfnRecords(repository, snapshot)) {
 		if (grant.status !== 'approved') {
 			continue;
 		}
