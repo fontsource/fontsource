@@ -16,6 +16,7 @@ import {
 	loadFontPageSymbols,
 	loadFontPageWithContent,
 } from '@/utils/font-page.server';
+import { getFamilySubsetText } from '@/utils/language/catalog-text';
 import { previewLanguagePayload } from '@/utils/language/payload.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
 import { loadRequiredRegistryData } from '@/utils/registry-request.server';
@@ -50,6 +51,9 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 			...base,
 			fontSummary: getFontPageSummary(base),
 			styles: getFamilyStyles(base.registry),
+			// Coverage can change with the active source, but the family only
+			// needs one fallback from the catalog of script samples.
+			subsetText: getFamilySubsetText(base.registry, base.metadata.defSubset),
 			...previewLanguagePayload(
 				languages,
 				base.registry,

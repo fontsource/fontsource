@@ -23,7 +23,7 @@ import { languageNames, loadDiscoveryData } from '@/utils/discovery.server';
 import { tagDiscoveryContent } from '@/utils/discovery-content';
 import { getFontPreviewFamily } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
-import { getRecommendedPreviewText } from '@/utils/language/language';
+import { getRecommendedPreviewText } from '@/utils/language/catalog-text';
 import { ogMeta } from '@/utils/meta';
 
 export const loader = async (args: LoaderFunctionArgs) => {
@@ -73,7 +73,7 @@ export const loader = async (args: LoaderFunctionArgs) => {
 					? page.label
 					: getRecommendedPreviewText({
 							...family,
-							defSubset: family.previewSubset ?? 'latin',
+							defSubset: 'latin',
 						})),
 			direction: latin.length ? 'ltr' : family.primaryDirection,
 		};

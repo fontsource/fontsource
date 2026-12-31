@@ -1,5 +1,5 @@
 import type { FontSummary } from '@/utils/font-summary';
-import { previewText } from '@/utils/preview-text';
+import { latinSentence } from '@/utils/preview-defaults';
 
 export interface PreviewIndex {
 	fallbacks: Record<string, string | undefined>;
@@ -15,8 +15,8 @@ export function automaticPreview(
 	if (!index || text === curated) {
 		return text;
 	}
-	const fallback = index.fallbacks[font.id] ?? previewText.language.fallback;
-	if (text === previewText.language.fallback) {
+	const fallback = index.fallbacks[font.id] ?? latinSentence;
+	if (text === latinSentence) {
 		return fallback;
 	}
 	const missing = index.missing[font.id];

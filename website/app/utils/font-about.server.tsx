@@ -9,6 +9,7 @@ import { RegistryMarkdown } from '@/components/font-page/RegistryMarkdown';
 import { formatFontLabel, tagLabel } from './font-labels';
 import type { FontPageMetadata } from './font-package';
 import { getFontDisplayName } from './font-summary';
+import { getFamilySubsetText } from './language/catalog-text';
 import { getSupportedRegistryPreviewText } from './language/language';
 import {
 	getCharacterCoverage,
@@ -59,7 +60,11 @@ export function aboutContent({
 	const specimenText = useFamilyName
 		? displayName
 		: getSupportedRegistryPreviewText(
-				{ ...registry, ...metadata },
+				{
+					...registry,
+					...metadata,
+					subsetText: getFamilySubsetText(registry, metadata.defSubset),
+				},
 				'short',
 				languages,
 				capabilities,

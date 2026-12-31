@@ -1,31 +1,13 @@
-const previewModes = ['headline', 'paragraph', 'waterfall', 'compare'] as const;
-
-export type PreviewMode = (typeof previewModes)[number];
-type PreviewSampleLength = 'short' | 'long';
+import { latinSentence } from './preview-defaults.ts';
 
 interface PreviewTextCorpus {
 	language: {
 		fallback: string;
 		subsets: Readonly<Record<string, string>>;
 	};
-	editor: {
-		sampleLengths: Record<PreviewMode, PreviewSampleLength>;
-	};
 }
 
 const traditionalChinese = '他們所有的設備和儀器彷彿都是有生命的。';
-const latinSentence = 'Sphinx of black quartz, judge my vow.';
-
-export const previewModeOptions: Array<{
-	label: string;
-	value: PreviewMode;
-}> = [
-	{ label: 'Headline', value: 'headline' },
-	{ label: 'Paragraph', value: 'paragraph' },
-	{ label: 'Waterfall', value: 'waterfall' },
-	{ label: 'Compare', value: 'compare' },
-];
-
 export const previewText: PreviewTextCorpus = {
 	language: {
 		fallback: latinSentence,
@@ -192,14 +174,6 @@ export const previewText: PreviewTextCorpus = {
 			yezidi: '𐺀𐺁𐺍𐺄𐺆𐺍𐺦𐺍 𐺀𐺍𐺁 𐺆𐺀𐺆𐺄𐺁𐺆 𐺦𐺆𐺦 𐺦𐺀𐺍 𐺍𐺦𐺆𐺍𐺁𐺀𐺄𐺍𐺀 𐺆𐺆𐺀𐺀',
 			yi: 'ꊽꋩꅍꏭꉜꀋꒉꌠꌋꆀꉜꄸꑠꆹꅢꎆꌊꆀꍀꆿꃅꇏꅊꀐꃅꇏꋋꈨꆹꃰꊿꂄꉌꇬꍍꄀꌠꉬꊿꂷꈀꐥꃅꐥꋭꅇꉉꈋꍣꌋꆀꑇꌠꄿꐨꐥ',
 			'zanabazar-square': '𑨪𑨙𑩇𑨫 𑨒𑨍𑨙𑨁 𑨮𑨊𑨝𑩇𑨙𑨁𑨝𑩇𑨪𑨊𑨪𑨰𑩇𑨭𑨊𑨙𑨝𑩇𑨙𑩇𑨫𑩇𑨪𑨊𑨘𑨊𑨸 𑨀𑨊𑨜𑨊𑨫𑨹',
-		},
-	},
-	editor: {
-		sampleLengths: {
-			headline: 'short',
-			paragraph: 'long',
-			waterfall: 'short',
-			compare: 'short',
 		},
 	},
 };

@@ -1,8 +1,8 @@
 import type { ListLanguagesResponse } from '@fontsource-utils/api';
 
 import type { FontSummary } from '@/utils/font-summary';
-import { getRecommendedPreviewText } from '@/utils/language/language';
-import { previewText } from '@/utils/preview-text';
+import { getRecommendedPreviewText } from '@/utils/language/catalog-text';
+import { latinSentence } from '@/utils/preview-defaults';
 import { automaticPreview, type PreviewIndex } from './automatic-preview';
 import type { SearchObject } from './observables';
 
@@ -26,7 +26,7 @@ export function cardPreview(
 
 	// Prefer the font's own sample over a discovery page's subset fallback.
 	const usesRecommended =
-		preview.subsetText === previewText.language.fallback ||
+		preview.subsetText === latinSentence ||
 		font.sampleText ||
 		font.previewSubset ||
 		font.primaryLanguage ||
@@ -36,8 +36,7 @@ export function cardPreview(
 
 	const selected =
 		preview.text ?? (usesRecommended ? undefined : preview.subsetText);
-	const sample =
-		selected ?? getRecommendedPreviewText(font, 'short', languages);
+	const sample = selected ?? getRecommendedPreviewText(font, languages);
 	return {
 		previewText: automaticPreview(font, sample, previews),
 		hasSelectedText: Boolean(selected),

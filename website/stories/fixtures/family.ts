@@ -37,6 +37,7 @@ const source: RegistrySource = {
 export const family: PreviewEditorProps = {
 	metadata,
 	previewStylesheet: 'data:text/css,',
+	subsetText: previewText.language.fallback,
 	capabilitySource: source,
 	variable: {
 		family: metadata.family,
