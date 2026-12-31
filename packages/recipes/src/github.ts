@@ -49,7 +49,7 @@ export async function request(
 		fetch(url, {
 			headers,
 			method: query ? 'POST' : 'GET',
-			body: query ? JSON.stringify({ query }) : undefined,
+			body: query ? JSON.stringify({ query }) : null,
 			redirect: asset ? 'follow' : 'error',
 			signal,
 		});
