@@ -12,5 +12,3 @@ From the target checkout, use the smallest check that would catch the regression
 Add `--offline` when network is unavailable or disallowed, `--compare /path/to/base-run` for a baseline. Don't install tools or run alongside another core build. Exit 0 = clean or skipped, 1 = findings (including existing), 2 = unavailable. A skip isn't verification; a changed hash alone isn't a failure.
 
 For visual claims inspect the linked HTML: package, original, fallback from top to bottom. Check `results.json` for requests and widths. Report new vs existing findings and gaps. Prefer extending [specimens](../../../packages/verifier/src/specimens.ts) over ad hoc scripts; verification alone never authorizes edits.
-
-[Setup and limits](../../../packages/verifier/README.md)

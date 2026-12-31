@@ -12,6 +12,7 @@ Fontsource is a Node.js/TypeScript monorepo for self-hostable font packages, sha
 ## Working Principles
 
 - Make the smallest task-scoped change that solves the problem.
+- Keep READMEs under `api/`, `packages/`, and `registry/` to a brief purpose statement and useful links. Don’t append implementation notes or agent instructions.
 - Follow nearby package, worker, component, and test style before introducing a new pattern.
 - Avoid drive-by refactors, broad formatting churn, file moves, renames, and dependency churn.
 - Preserve public package APIs, API response shapes, cache headers, worker bindings, website routes, and generated package output unless the task requires changing them.
