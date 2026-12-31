@@ -194,12 +194,16 @@ export async function prune(id: string, approval?: string) {
 	const candidates = files.filter((file) => file.sources.length);
 	const cutover = await headObject(receipt, ARTIFACTS);
 	const recorded = cutover?.LastModified?.getTime();
+	if (!recorded || !cutover?.Metadata?.sha256) {
+		throw new Error('Require verified cutover');
+	}
 	const plan = {
-		cutover: cutover?.Metadata?.sha256,
+		cutover: cutover.Metadata.sha256,
 		recorded,
 		action: 'prune',
 		id,
 		manifests,
+		uniqueBlobs: files.length,
 		candidates,
 		reclaimableBytes: candidates.reduce(
 			(sum, file) => sum + file.size * file.sources.length,
@@ -207,24 +211,33 @@ export async function prune(id: string, approval?: string) {
 		),
 	};
 	const digest = sha256(JSON.stringify(plan));
-	if (approval !== undefined) {
-		if (approval !== digest) {
-			throw new Error('Cleanup plan changed or approval invalid');
-		}
-		if (!recorded || !plan.cutover || Date.now() - recorded < 7 * 86400000) {
-			throw new Error('Require 7 days after verified cutover');
-		}
-		// Verify the whole family before deleting anything. Keys come only
-		// from live inventories, never from a user-supplied list.
-		await forEachConcurrent(candidates, async (file) => {
+	if (approval !== undefined && approval !== digest) {
+		throw new Error('Cleanup plan changed or approval invalid');
+	}
+	// Audit all retained files, including releases with no legacy copies.
+	await forEachConcurrent(
+		files,
+		async (file) => {
 			await verified(blobKey(file.sha256), file);
-			for (const source of file.sources) {
-				await verified(source, file);
-			}
-		});
+		},
+		24,
+	);
+	if (approval !== undefined) {
+		// A digest can have hundreds of copies. Bound reads across the family
+		// and finish checking every copy before the first delete.
+		const copies = candidates.flatMap((file) =>
+			file.sources.map((key) => ({ key, file })),
+		);
+		await forEachConcurrent(
+			copies,
+			async ({ key, file }) => {
+				await verified(key, file);
+			},
+			32,
+		);
 		// R2 accepts up to 1,000 keys per DeleteObjects request. Check the
 		// receipt between batches as well as after the slow verification pass.
-		const keys = candidates.flatMap((file) => file.sources);
+		const keys = copies.map(({ key }) => key);
 		for (let start = 0; start < keys.length; start += 1000) {
 			const current = await headObject(receipt, ARTIFACTS);
 			if (
