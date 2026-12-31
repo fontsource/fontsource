@@ -1,0 +1,23 @@
+or {
+	JsCallExpression(callee=JsStaticMemberExpression(member=`json`), type_arguments=TsTypeArguments(ts_type_argument_list=[
+		$type
+	]), arguments=JsCallArguments(args=[])) as $binding where {
+		$type <: not TsUnknownType()
+	},
+	JsVariableDeclarator(initializer=JsInitializerClause(expression=`JSON.parse($...)`)) as $binding where {
+		$binding <: not JsVariableDeclarator(variable_annotation=TsTypeAnnotation(ty=TsUnknownType()))
+	},
+	JsAssignmentExpression(right=`JSON.parse($...)`) as $binding,
+	TsSatisfiesExpression(expression=`JSON.parse($...)`) as $binding,
+	JsConditionalExpression(consequent=`JSON.parse($...)`) as $binding where {
+		$binding <: not within `$schema.parse($binding)`
+	},
+	JsConditionalExpression(alternate=`JSON.parse($...)`) as $binding where {
+		$binding <: not within `$schema.parse($binding)`
+	},
+	JsLogicalExpression(left=`JSON.parse($...)`) as $binding,
+	JsStaticMemberExpression(object=`JSON.parse($...)`) as $binding,
+	JsComputedMemberExpression(object=`JSON.parse($...)`) as $binding
+} where {
+	register_diagnostic(span=$binding, message="Parse JSON through a schema or initialize a variable explicitly typed unknown before narrowing. A type annotation does not validate the input.")
+}

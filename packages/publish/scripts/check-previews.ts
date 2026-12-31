@@ -3,9 +3,15 @@ import { readFile } from 'node:fs/promises';
 
 // The write job trusts its own original index, not the preview producer.
 // Keep this check dependency-free: nothing is installed on the write runner.
-const published: Record<string, Record<string, string>> = JSON.parse(
+function isRecord(input: unknown): input is Record<string, unknown> {
+	return !!input && typeof input === 'object' && !Array.isArray(input);
+}
+const published: unknown = JSON.parse(
 	await readFile('metadata/published.json', 'utf8'),
 );
+if (!isRecord(published)) {
+	throw new Error('Invalid published package index');
+}
 const staged = execFileSync(
 	'git',
 	['diff', '--cached', '--raw', '--no-renames', '-z'],
@@ -26,8 +32,15 @@ for (let i = 0; i < staged.length - 1; i += 2) {
 		throw new Error('Unexpected preview path or file type');
 	}
 	const [, kind, id] = match;
-	const version = published[id]?.[kind];
-	if (version !== undefined && !/^[0-5]\.\d+\.\d+$/.test(version)) {
+	const versions = Object.hasOwn(published, id) ? published[id] : undefined;
+	if (versions !== undefined && !isRecord(versions)) {
+		throw new Error(`Invalid published versions for ${id}`);
+	}
+	const version = versions?.[kind];
+	if (
+		version !== undefined &&
+		(typeof version !== 'string' || !/^[0-5]\.\d+\.\d+$/.test(version))
+	) {
 		throw new Error(`Refusing to change confirmed ${kind} package ${id}`);
 	}
 }

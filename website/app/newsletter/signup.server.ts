@@ -2,6 +2,7 @@ import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
 import { cacheHeaders, PUBLIC_ORIGIN } from '@/utils/cache';
+import { parseJson } from '@/utils/parse-json';
 
 // Optional Worker secrets: an unconfigured deployment still serves the archive.
 type SignupEnv = Pick<Env, 'NEWSLETTER_LIMIT'> & {
@@ -30,6 +31,12 @@ const newsletterRequest = z.union([
 	z.object({ confirm: z.string().regex(/^[\w-]{1,128}$/) }),
 ]);
 
+const challengeResponse = z.object({
+	success: z.boolean(),
+	hostname: z.string().optional(),
+	action: z.string().optional(),
+	'error-codes': z.array(z.string()).optional(),
+});
 const accepted = z.object({
 	success: z.literal(true),
 	data: z.object({
@@ -76,7 +83,7 @@ export async function requestSubscription(request: Request, env: SignupEnv) {
 			body.set(chunk, size);
 			size += chunk.byteLength;
 		}
-		payload = JSON.parse(new TextDecoder().decode(body.subarray(0, size)));
+		payload = parseJson(new TextDecoder().decode(body.subarray(0, size)));
 	} catch {
 		return reply(400);
 	}
@@ -144,12 +151,7 @@ export async function requestSubscription(request: Request, env: SignupEnv) {
 		if (!verification.ok) {
 			return unavailable(stage, verification.status);
 		}
-		const challenge = await verification.json<{
-			success: boolean;
-			hostname: string;
-			action: string;
-			'error-codes'?: string[];
-		}>();
+		const challenge = challengeResponse.parse(await verification.json());
 		if (challenge['error-codes']?.includes('internal-error')) {
 			return unavailable(stage, verification.status);
 		}

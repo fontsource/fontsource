@@ -1,3 +1,5 @@
+import { parseJson } from '@/utils/parse-json';
+
 const deserializeStoredChoice = <T>(
 	value: string | undefined,
 	choices: readonly T[],
@@ -9,7 +11,7 @@ const deserializeStoredChoice = <T>(
 
 	let parsed: unknown;
 	try {
-		parsed = JSON.parse(value);
+		parsed = parseJson(value);
 	} catch {
 		return fallback;
 	}
@@ -52,7 +54,7 @@ const readStoredValue = <T>(
 
 	let parsed: unknown;
 	try {
-		parsed = JSON.parse(value);
+		parsed = parseJson(value);
 	} catch {
 		return { status: 'invalid' };
 	}

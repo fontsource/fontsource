@@ -2,23 +2,26 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
-export interface Result {
-	id: string;
-	probe: {
-		platform: string;
-		browsers: string[];
-		revision: string;
-		text: string;
-		group: string;
-		variable: boolean;
-	};
-	problems: string[];
-	renders: {
-		browser: string;
-		error?: string;
-	}[];
-}
-type Files = Record<string, Record<string, string>>;
+import { z } from 'zod';
+
+const resultSchema = z.object({
+	id: z.string(),
+	probe: z.strictObject({
+		platform: z.string(),
+		browsers: z.array(z.string()),
+		revision: z.string(),
+		text: z.string(),
+		group: z.string(),
+		variable: z.boolean(),
+	}),
+	problems: z.array(z.string()),
+	renders: z.array(
+		z.object({ browser: z.string(), error: z.string().optional() }),
+	),
+});
+const filesSchema = z.record(z.string(), z.record(z.string(), z.string()));
+export type Result = z.infer<typeof resultSchema>;
+type Files = z.infer<typeof filesSchema>;
 
 interface Finding {
 	message: string;
@@ -92,12 +95,16 @@ export async function report(
 	const comparison = compare(
 		results,
 		baseline
-			? JSON.parse(await readFile(join(baseline, 'results.json'), 'utf8'))
+			? z
+					.array(resultSchema)
+					.parse(
+						JSON.parse(await readFile(join(baseline, 'results.json'), 'utf8')),
+					)
 			: undefined,
 	);
 	if (baseline) {
-		const previous: Files = JSON.parse(
-			await readFile(join(baseline, 'files.json'), 'utf8'),
+		const previous = filesSchema.parse(
+			JSON.parse(await readFile(join(baseline, 'files.json'), 'utf8')),
 		);
 		for (const [id, current] of Object.entries(files)) {
 			if (!previous[id]) {

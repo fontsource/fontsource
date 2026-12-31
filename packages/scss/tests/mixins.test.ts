@@ -173,8 +173,10 @@ describe('sass mixins', () => {
 		for (const [index, subset] of subsets.entries()) {
 			const key = typeof subset === 'number' ? `[${subset}]` : subset;
 			const file = `@fontsource/noto-sans-jp/files/noto-sans-jp-${subset}-400-normal`;
+			const range = ranges[key];
+			expect.assert(range !== undefined);
 			expect(rules[index]).toContain(
-				`unicode-range: ${ranges[key].replaceAll(',', ', ')};`,
+				`unicode-range: ${range.replaceAll(',', ', ')};`,
 			);
 			expect(rules[index]).toContain(
 				`src: url("${file}.woff2") format("woff2"), url("${file}.woff") format("woff");`,

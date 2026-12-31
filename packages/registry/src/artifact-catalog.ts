@@ -4,10 +4,7 @@ import {
 } from '@fontsource-utils/api';
 import type { DeprecationRegistry } from '@fontsource-utils/formats/family';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
-import {
-	IdSchema,
-	RegistryFamilyDetailSchema,
-} from '@fontsource-utils/formats/views';
+import { RegistryFamiliesSchema } from '@fontsource-utils/formats/views';
 import {
 	fetchRegistryInput,
 	registryOrigin,
@@ -36,6 +33,10 @@ export async function liveRevision() {
 	return parsed.data.revision;
 }
 
+const catalogEntry = z.object(
+	RegistryFamiliesSchema.element.pick({ id: true, deprecation: true }).shape,
+);
+
 export async function loadArtifactCatalog() {
 	const revision = await liveRevision();
 	const families: unknown = await listRegistryFamilies(
@@ -57,14 +58,12 @@ export async function loadArtifactCatalog() {
 	const catalog = new Set<string>();
 	const retired: DeprecationRegistry = {};
 	for (const record of families) {
-		const id = record?.id;
-		if (!IdSchema.safeParse(id).success || catalog.has(id)) {
-			throw new Error(`Invalid registry family: ${id}`);
+		const entry = catalogEntry.safeParse(record);
+		if (!entry.success || catalog.has(entry.data.id)) {
+			throw new Error(`Invalid registry family: ${record?.id}`);
 		}
+		const { id, deprecation } = entry.data;
 		catalog.add(id);
-		const deprecation = RegistryFamilyDetailSchema.shape.deprecation.parse(
-			record.deprecation,
-		);
 		if (deprecation?.retired) {
 			const replacements = deprecation.replacements.map((target) => target.id);
 			retired[id] = {

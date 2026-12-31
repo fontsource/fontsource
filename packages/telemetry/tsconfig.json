@@ -1,4 +1,9 @@
 {
 	"extends": "../tsconfig.base.json",
-	"include": ["tests"]
+	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true
+	},
+	"include": ["src", "tests"],
+	"exclude": ["src/worker.ts"]
 }
