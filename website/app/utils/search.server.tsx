@@ -20,7 +20,7 @@ import type { SearchFacets } from '@/features/discovery/Dropdowns';
 import { Filters } from '@/features/discovery/Filters';
 import { InfiniteHits } from '@/features/discovery/Hits';
 import { theme } from '@/styles/theme';
-import { buildAlgoliaCacheKey } from '@/utils/algolia';
+import { buildAlgoliaCacheKey, getSearchSnapshot } from '@/utils/algolia';
 import {
 	DEFAULT_SEARCH_INDEX,
 	instantSearchClient,
@@ -78,12 +78,10 @@ export const loadSearch = async (
 	const { env, ctx } = context.get(cloudflareContext);
 	const requestUrl = new URL(request.url);
 	const hasCollectionFilter = requestUrl.searchParams.has('collection');
-	const [languages, taxonomy, revision] = await Promise.all([
+	const [languages, taxonomy, snapshot] = await Promise.all([
 		listLanguages(options),
 		discoveryTaxonomy ?? getTaxonomy(options),
-		hasCollectionFilter || !env.ALGOLIA
-			? null
-			: env.ALGOLIA.get('catalog-revision'),
+		hasCollectionFilter ? null : getSearchSnapshot(env),
 	]);
 	const facets = { languages: languages.map(catalogLanguage), taxonomy };
 	const serverUrl = `${PUBLIC_ORIGIN}${requestUrl.pathname}${requestUrl.search}`;
@@ -92,7 +90,10 @@ export const loadSearch = async (
 	if (!hasCollectionFilter && !env.ALGOLIA) {
 		serverState = await getSearchServerState(serverUrl, facets, discovery);
 	} else if (!hasCollectionFilter && env.ALGOLIA) {
-		const cacheKey = await buildAlgoliaCacheKey(serverUrl, revision);
+		const cacheKey = await buildAlgoliaCacheKey(
+			serverUrl,
+			snapshot?.revision ?? null,
+		);
 		const cachedState = cacheKey
 			? await env.ALGOLIA.get<InstantSearchServerState>(cacheKey, 'json')
 			: null;

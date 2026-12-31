@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 
 import { buildRecord } from './build.ts';
 import { catalogPackages } from './publication.ts';
-import { discoveryRecords, searchRecord } from './search.ts';
+import { discoveryRecords, languageCounts, searchRecord } from './search.ts';
 
 const familyRecord = {
 	family: 'Roboto',
@@ -125,10 +125,11 @@ it('delists only retired families, even when they have no replacements', () => {
 		...searchRecord(id, fields, registry, 0, 0),
 		family,
 		displayName: family,
+		languageIds: ['ja_Jpan', 'ja_Jpan', 'ar_Arab'],
 	});
 	const sansita = record('sansita', 'Sansita');
 	const swashed = record('sansita-swashed', 'Sansita Swashed');
-	const legacy = record('legacy', 'Legacy');
+	const legacy = { ...record('legacy', 'Legacy'), languageIds: ['ar_Arab'] };
 	const rows = discoveryRecords(
 		[
 			record('retired', 'Retired'),
@@ -147,6 +148,7 @@ it('delists only retired families, even when they have no replacements', () => {
 		},
 	);
 	expect(rows).toEqual([sansita, swashed, legacy]);
+	expect(languageCounts(rows)).toEqual({ ja_Jpan: 2, ar_Arab: 3 });
 });
 
 it('selects one sampled language without changing refinement membership', () => {

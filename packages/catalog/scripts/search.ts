@@ -4,6 +4,7 @@ import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { publishSearch } from '../src/algolia.ts';
 import { buildCatalog } from '../src/build.ts';
+import { languageCounts } from '../src/search.ts';
 
 const [operation, input, output] = process.argv.slice(2);
 if (operation === 'publish') {
@@ -19,8 +20,12 @@ if (operation === 'publish') {
 	const records = await buildCatalog(input, operation);
 	console.log(JSON.stringify(records));
 } else if (operation === 'stage' && input && output) {
-	const catalog = await buildCatalog(input, operation);
-	await writeFile(output, JSON.stringify(catalog));
+	const records = await buildCatalog(input, operation);
+	await writeFile(output, JSON.stringify(records));
+	await writeFile(
+		`${output}.languages.json`,
+		JSON.stringify(languageCounts(records)),
+	);
 } else {
 	throw new Error(
 		'Expected preview <metadata>, stage <metadata> <records> or publish <records>',
