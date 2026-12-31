@@ -100,14 +100,13 @@ export async function buildArtifacts(
 	try {
 		for (const id of [...new Set(ids)].sort()) {
 			try {
-				const snapshot = await loadBuildSnapshot(
-					id,
-					local ? resolve(options.inputs, id) : undefined,
-					'https://api.fontsource.org',
-					{ revision, definitions },
-				);
+				const snapshot = await loadBuildSnapshot(id, {
+					directory: local ? resolve(options.inputs, id) : undefined,
+					revision,
+					definitions,
+				});
 				revision ??= snapshot.revision;
-				const [family] = snapshot.families;
+				const { family } = snapshot;
 				const artifact = artifactIdentity(processor, snapshot);
 				if (force && previous?.[id] !== artifact) {
 					throw new Error(`${id}: cannot rebuild a different live artifact`);

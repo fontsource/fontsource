@@ -255,7 +255,7 @@ describe('registry source archive', () => {
 	it('reconstructs build identities from the pinned family and definitions alone', async () => {
 		const { views, pointers } = archive;
 		server.use(
-			http.get('https://registry.test/v1/registry/*', ({ request }) => {
+			http.get('https://api.fontsource.org/v1/registry/*', ({ request }) => {
 				const url = new URL(request.url);
 				expect(url.searchParams.get('revision')).toBe(REVISION);
 				const path = url.pathname.replace('/v1/registry/', '');
@@ -266,13 +266,13 @@ describe('registry source archive', () => {
 			}),
 		);
 		const load = (id: string) =>
-			loadBuildSnapshot(id, undefined, 'https://registry.test', {
+			loadBuildSnapshot(id, {
 				revision: REVISION,
 				definitions: new Map(),
 			});
 		const snapshot = await load('alegreya-sans');
 		const community = await load('metropolis');
-		expect(community.families[0]).not.toHaveProperty('content');
+		expect(community.family).not.toHaveProperty('content');
 		expect(snapshot.subsets.latin).toEqual(views.get('subsets/latin.json'));
 		const { processor } = await processorIdentities();
 		expect(artifactIdentity(processor, community)).toBe(pointers.metropolis);
