@@ -2,6 +2,7 @@ import {
 	familySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
+import { parseJson } from '@fontsource-utils/formats/json';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { IdSchema } from '@fontsource-utils/formats/views';
 import { planCommunityUpdates } from '@fontsource-utils/providers/lifecycle';
@@ -39,12 +40,12 @@ async function snapshot(token?: string) {
 			token,
 		);
 		const bytes = await readBytes(response, 2 * 1024 * 1024);
-		const { tree } = directory.parse(JSON.parse(bytes.toString('utf8')));
+		const { tree } = directory.parse(parseJson(bytes.toString('utf8')));
 		return new Set(tree.map((entry) => entry.path));
 	}
 	async function read(path: string): Promise<unknown> {
 		const bytes = await download(`${root}/${path}`, 2 * 1024 * 1024);
-		return JSON.parse(bytes.toString('utf8'));
+		return parseJson(bytes.toString('utf8'));
 	}
 	const [google, community, upstreams] = await Promise.all([
 		families('google'),

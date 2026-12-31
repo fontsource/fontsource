@@ -10,10 +10,11 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 import { sha256 } from '@fontsource-utils/formats/content';
+import { parseJson } from '@fontsource-utils/formats/json';
 import { fetchRegistryInput } from '@fontsource-utils/registry-client';
 
 export const readJson = async (path: string): Promise<unknown> =>
-	JSON.parse(await readFile(path, 'utf8'));
+	parseJson(await readFile(path, 'utf8'));
 export async function exists(path: string) {
 	try {
 		await lstat(path);

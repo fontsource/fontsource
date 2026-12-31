@@ -2,6 +2,7 @@ import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
+import { parseJson } from '@fontsource-utils/formats/json';
 
 export { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 
@@ -28,7 +29,7 @@ export function snapshotSourcePath(directory: string, hash: string) {
 }
 
 export const readJson = async (path: string): Promise<unknown> =>
-	JSON.parse(await readFile(path, 'utf8'));
+	parseJson(await readFile(path, 'utf8'));
 
 export const readJsonIfExists = async (path: string): Promise<unknown> => {
 	try {

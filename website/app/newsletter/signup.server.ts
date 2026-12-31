@@ -1,8 +1,8 @@
+import { parseJson } from '@fontsource-utils/formats/json';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
 import { cacheHeaders, PUBLIC_ORIGIN } from '@/utils/cache';
-import { parseJson } from '@/utils/parse-json';
 
 // Optional Worker secrets: an unconfigured deployment still serves the archive.
 type SignupEnv = Pick<Env, 'NEWSLETTER_LIMIT'> & {

@@ -6,6 +6,7 @@ import {
 	packageViewKey,
 	preparedArtifactPrefix,
 } from '@fontsource-utils/formats/prepared-artifacts';
+import { Sha256Schema } from '@fontsource-utils/formats/views';
 
 import { artifactJson, type preparedOutput } from '../build/prepared-output.ts';
 import { forEachConcurrent } from '../concurrency.ts';
@@ -61,7 +62,7 @@ export async function complete(prefix: string) {
 	const manifest = await headObject(`${prefix}/manifest.json`, ARTIFACTS);
 	return Boolean(
 		manifest?.ContentLength &&
-			/^[0-9a-f]{64}$/.test(manifest.Metadata?.sha256 ?? ''),
+			Sha256Schema.safeParse(manifest.Metadata?.sha256).success,
 	);
 }
 

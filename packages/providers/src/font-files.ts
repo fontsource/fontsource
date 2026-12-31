@@ -6,6 +6,7 @@ import {
 	familySchema,
 	type SourceFamily,
 } from '@fontsource-utils/formats/family';
+import { parseJson } from '@fontsource-utils/formats/json';
 
 import {
 	type FamilyCandidate,
@@ -40,7 +41,7 @@ const readFamilies = (snapshot: GitSnapshot): FontFilesFamily[] => {
 		}
 		const metadata = parseSubmission(
 			directory.slice('sources/'.length),
-			JSON.parse(snapshot.read(metadataPath).toString('utf8')),
+			parseJson(snapshot.read(metadataPath).toString('utf8')),
 		);
 		families.push({ directory, files, metadata });
 	}
@@ -65,8 +66,8 @@ function removeDonation(value: unknown) {
 }
 
 function donationOnly(before: Buffer, after: Buffer) {
-	const previous: unknown = JSON.parse(before.toString('utf8'));
-	const current: unknown = JSON.parse(after.toString('utf8'));
+	const previous = parseJson(before.toString('utf8'));
+	const current = parseJson(after.toString('utf8'));
 	const removed = removeDonation(previous);
 	const added = removeDonation(current);
 	return (removed || added) && isDeepStrictEqual(previous, current);

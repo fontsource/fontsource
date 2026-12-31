@@ -342,6 +342,7 @@
 											"**/packages/*/src/**",
 											"**/../../*/src/**",
 											"**/../../*/tests/**",
+											"**/../../{testing,font-fixtures}/**",
 											"**/packages/*/tests/**"
 										],
 										"message": "Use a workspace export instead of importing another workspace's source files."
@@ -375,6 +376,7 @@
 											"**/packages/*/src/**",
 											"**/../../*/src/**",
 											"**/../../*/tests/**",
+											"**/../../{testing,font-fixtures}/**",
 											"**/packages/*/tests/**"
 										],
 										"message": "Use a workspace export instead of importing another workspace's source files."
@@ -548,6 +550,26 @@
 				"rules": {
 					"correctness": {
 						"noNodejsModules": "error"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/*/*.{ts,mts,tsx}"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["../**"],
+										"message": "Import other workspaces through package exports."
+									}
+								]
+							}
+						}
 					}
 				}
 			}

@@ -8,7 +8,24 @@ or {
 			$body <: contains `vi.useFakeTimers($...)`
 		}
 	},
-	`await timers.setTimeout($...)` as $call
+	`await timers.setTimeout($...)` as $call,
+	`$clock.setTimeout($...)` as $call where {
+		$call <: within JsModule() as $module where {
+			$module <: contains or {
+				`import * as $clock from $source`,
+				`import $clock from $source`
+			},
+			$source <: r".(?:node:)?timers/promises."
+		}
+	},
+	JsModuleSource() as $call where {
+		$call <: r".(?:node:)?timers/promises.",
+		$call <: within JsImport() as $statement,
+		$statement <: contains or {
+			JsLiteralExportName() as $name where { $name <: r"setTimeout" },
+			`setTimeout`
+		}
+	}
 } where {
 	register_diagnostic(span=$call, message="Use a controlled promise or a test clock instead of waiting on a real timer.")
 }

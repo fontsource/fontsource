@@ -9,6 +9,7 @@ import {
 	selectDefinitions,
 } from '@fontsource-utils/distribution';
 import { sha256 } from '@fontsource-utils/formats/content';
+import { parseJson } from '@fontsource-utils/formats/json';
 import { packageKinds } from '@fontsource-utils/formats/package-kinds';
 import { packageOutput } from '@fontsource-utils/formats/package-output';
 import {
@@ -44,7 +45,7 @@ async function readSubmission(
 	};
 	const metadata = parseSubmission(
 		id,
-		JSON.parse(await document('metadata.json')),
+		parseJson(await document('metadata.json')),
 	);
 	const license = normalizeText(await document('license.txt'));
 	assertPackageLicense(

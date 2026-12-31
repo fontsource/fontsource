@@ -30,9 +30,20 @@ it('enforces workspace and test conventions only where they apply', () => {
 			}),
 		],
 		'packages/core/package.json': [
-			'{"name":"example","devDependencies":{"build-tool":"1.0.0"}}',
+			JSON.stringify({
+				name: 'example',
+				devDependencies: {
+					'build-tool': '1',
+					'@fontsource-utils/testing': '1',
+					'@fontsource-utils/font-fixtures': '1',
+				},
+			}),
 		],
 		'packages/core/index.ts': [
+			"import '../testing/files.ts'; // error lint/style/noRestrictedImports",
+			"import '../font-fixtures/index.ts'; // error lint/style/noRestrictedImports",
+			"import '../registry/src/shared.ts'; // error lint/style/noRestrictedImports",
+			"import './src/index.ts';",
 			"import 'build-tool'; // error lint/correctness/noUndeclaredDependencies",
 		],
 		'packages/core/src/example.ts': [
@@ -53,6 +64,16 @@ it('enforces workspace and test conventions only where they apply', () => {
 			"vi.stubGlobal('fetch', vi.fn()); // error",
 			"vi.spyOn(global, 'fetch'); // error",
 			'globalThis.fetch = vi.fn(); // error',
+			"globalThis['fetch'] = vi.fn(); // error",
+			"global['fetch'] = vi.fn(); // error",
+			"import { setTimeout as sleep } from 'node:timers/promises'; // error",
+			"import { setImmediate } from 'node:timers/promises';",
+			"import * as clock from 'node:timers/promises';",
+			'await clock.setTimeout(10); // error',
+			'await Promise.all([clock.setTimeout(50)]); // error',
+			'await clock.setImmediate();',
+			"import delay from 'node:timers/promises';",
+			'await delay.setTimeout(10); // error',
 			"Object.defineProperty(globalThis, 'fetch', {value: vi.fn()}); // error",
 			'await new Promise(resolve => setTimeout(resolve, 10)); // error',
 			"expect(css).toMatchFileSnapshot('preview.css'); // error",
@@ -82,6 +103,12 @@ it('enforces workspace and test conventions only where they apply', () => {
 		'packages/testing/http.ts': ["import { setupServer } from 'msw/node';"],
 		'packages/core/tests/css.test.ts': [
 			"expect(css).toMatchFileSnapshot('static.css');",
+			"import '../../registry/src/shared.ts'; // error lint/style/noRestrictedImports",
+			"import '../../testing/files.ts'; // error lint/style/noRestrictedImports",
+			"import '../../font-fixtures/index.ts'; // error lint/style/noRestrictedImports",
+			"import '@fontsource-utils/testing/files';",
+			"import '@fontsource-utils/font-fixtures';",
+			"import '../src/index.ts';",
 		],
 		'packages/registry/src/build/example.ts': [
 			"import { load } from '@fontsource-utils/font-fixtures'; // error",
@@ -98,7 +125,16 @@ it('enforces workspace and test conventions only where they apply', () => {
 			'const outgoing = context.json<Payload>(payload);',
 			'const validated = schema.parse(await response.json());',
 			'const verified = schema.parse(JSON.parse(input));',
-			'const view = schema.parse(ok ? JSON.parse(input) : fallback);',
+			'const view = schema.safeParse(JSON.parse(input));',
+			'const wrapped: string = (JSON.parse(input)); // error',
+			'const nested: string = (ok || JSON.parse(input)); // error',
+			'consume(JSON.parse(input)); // error',
+			"import './inventory.test.ts'; // error",
+			"import type { T } from './inventory.test'; // error",
+			"import '@/features/collection.spec'; // error",
+			"export { helper } from './inventory.spec.tsx'; // error",
+			"await import('./data.test.mts'); // error",
+			"import './fixtures-loader.ts';",
 			'const unsafe: Record<string, unknown> = JSON.parse(input); // error',
 			'const {version} = JSON.parse(input); // error',
 			'function read() { const name: unknown = JSON.parse(input); }',
@@ -114,6 +150,7 @@ it('enforces workspace and test conventions only where they apply', () => {
 		'api/worker/src/features/one/example.ts': [
 			"import '../two/handler.ts'; // error lint/style/noRestrictedImports",
 			"import '../two/operation.ts';",
+			"import '../../../../../../packages/formats/src/views.ts'; // error lint/style/noRestrictedImports",
 		],
 	};
 	const expected = [];
