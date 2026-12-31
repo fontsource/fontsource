@@ -17,8 +17,8 @@
 		"deploy:storybook": "cd .storybook && cf deploy ../dist/storybook",
 		"deploy:storybook:preview": "cd .storybook && cf previews deploy ../dist/storybook",
 		"start": "vite preview",
-		"test": "pnpm --filter '@fontsource-utils/core' build && vitest run",
-		"test:coverage": "pnpm --filter '@fontsource-utils/core' build && vitest run --coverage",
+		"test": "pnpm --filter '@fontsource-utils/core' build && vitest run --update=none",
+		"test:coverage": "pnpm run test --coverage",
 		"test:watch": "pnpm --filter '@fontsource-utils/core' build && vitest",
 		"typecheck": "pnpm --filter '@fontsource-utils/core' build && pnpm typegen && react-router typegen && tsc",
 		"typegen": "cf workers types"

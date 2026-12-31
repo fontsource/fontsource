@@ -6,8 +6,8 @@
 	"scripts": {
 		"bundle:release": "tsdown",
 		"plan:deprecations": "node src/deprecations.ts",
-		"test": "vitest run",
-		"test:coverage": "vitest run --coverage",
+		"test": "vitest run --update=none",
+		"test:coverage": "pnpm run test --coverage",
 		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
 	},
 	"dependencies": {

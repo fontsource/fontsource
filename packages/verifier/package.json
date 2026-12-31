@@ -6,7 +6,7 @@
 	"description": "Check generated font packages in real browsers.",
 	"scripts": {
 		"verify": "node src/verify.ts",
-		"test": "vitest run",
+		"test": "vitest run --update=none",
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {

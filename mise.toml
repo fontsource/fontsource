@@ -82,8 +82,8 @@ run = [
   "pnpm exec tsc -p worker/tsconfig.json --noEmit",
   "pnpm exec tsc -p tests/tsconfig.json --noEmit",
   "pnpm exec tsc -p container/tsconfig.json --noEmit",
-  "pnpm exec vitest run",
-  "pnpm exec vitest run --config vitest.container.config.ts",
+  "pnpm exec vitest run --update=none",
+  "pnpm exec vitest run --update=none --config vitest.container.config.ts",
   "pnpm exec vite build",
 ]
 
@@ -102,7 +102,7 @@ env = { POSTHOG_API_KEY = "" }
 dir = "website"
 run = [
   "pnpm typecheck",
-  "pnpm exec vitest run",
+  "pnpm exec vitest run --update=none",
   "pnpm exec react-router build",
 ]
 
@@ -110,9 +110,9 @@ run = [
 description = "Check font compilation and real Vite imports offline"
 run = [
   "pnpm --silent --dir packages/core build --log-level error",
-  "pnpm --dir packages/core exec vitest run --update=false",
-  "pnpm --dir packages/cli exec vitest run tests/registry/sass.test.ts --update=false",
-  "pnpm --dir packages/verifier exec vitest run --update=false",
+  "pnpm --dir packages/core exec vitest run --update=none",
+  "pnpm --dir packages/cli exec vitest run --update=none tests/registry/sass.test.ts",
+  "pnpm --dir packages/verifier exec vitest run --update=none",
 ]
 
 [tasks.verify-fonts]
@@ -137,7 +137,7 @@ description = "Typecheck and test registry tools, then validate the catalog"
 dir = "packages/registry"
 run = [
   "pnpm typecheck",
-  "pnpm exec vitest run",
+  "pnpm exec vitest run --update=none",
   "pnpm run validate",
 ]
 

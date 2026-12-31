@@ -9,7 +9,7 @@
 		"./freshness": "./src/freshness.ts"
 	},
 	"scripts": {
-		"test": "vitest run",
+		"test": "vitest run --update=none",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

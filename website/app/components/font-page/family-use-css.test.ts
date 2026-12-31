@@ -135,7 +135,7 @@ it('generates only published weight and style pairs as WOFF2', async () => {
 		delivery: 'cdn',
 	});
 	await expect(css).toMatchFileSnapshot(
-		'./__snapshots__/family-use-static.css',
+		'./__snapshots__/family-use-static.css.snap',
 	);
 });
 
@@ -190,7 +190,7 @@ it('uses published entrypoint order and coverage instead of reconstructing slice
 		delivery: 'cdn',
 	});
 	await expect(css).toMatchFileSnapshot(
-		'./__snapshots__/family-use-manifest.css',
+		'./__snapshots__/family-use-manifest.css.snap',
 	);
 });
 
@@ -236,7 +236,7 @@ it('uses the selected variable bundle for self-hosting', async () => {
 		delivery: 'package',
 	});
 	await expect(css).toMatchFileSnapshot(
-		'./__snapshots__/family-use-variable.css',
+		'./__snapshots__/family-use-variable.css.snap',
 	);
 });
 
@@ -272,7 +272,7 @@ it.each(['standard.css', 'standard-italic.css'])(
 			delivery: 'package',
 		});
 		await expect(css).toMatchFileSnapshot(
-			'./__snapshots__/family-use-manifest-variable.css',
+			'./__snapshots__/family-use-manifest-variable.css.snap',
 		);
 	},
 );

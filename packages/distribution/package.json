@@ -7,7 +7,7 @@
 	"exports": "./src/family.ts",
 	"scripts": {
 		"typecheck": "tsc --noEmit",
-		"test": "vitest run"
+		"test": "vitest run --update=none"
 	},
 	"dependencies": {
 		"@ayuhito/unicode-set": "catalog:",
