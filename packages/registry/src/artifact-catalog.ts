@@ -8,7 +8,10 @@ import {
 	IdSchema,
 	RegistryFamilyDetailSchema,
 } from '@fontsource-utils/formats/views';
-import { fetchRegistryInput } from '@fontsource-utils/registry-client';
+import {
+	fetchRegistryInput,
+	registryOrigin,
+} from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
 export function registryRevision(response: Response, expected?: string) {
@@ -21,9 +24,9 @@ export function registryRevision(response: Response, expected?: string) {
 	return revision.data;
 }
 
-export async function liveRevision(baseUrl = 'https://api.fontsource.org') {
+export async function liveRevision() {
 	const snapshot: unknown = await getRegistryRevision({
-		baseUrl,
+		baseUrl: registryOrigin,
 		fetch: (input) => fetchRegistryInput(new Request(input)),
 	});
 	const parsed = z.object({ revision: RevisionSchema }).safeParse(snapshot);
@@ -33,13 +36,12 @@ export async function liveRevision(baseUrl = 'https://api.fontsource.org') {
 	return parsed.data.revision;
 }
 
-export async function loadArtifactCatalog(origin: string) {
-	const baseUrl = new URL(origin).origin;
-	const revision = await liveRevision(baseUrl);
+export async function loadArtifactCatalog() {
+	const revision = await liveRevision();
 	const families: unknown = await listRegistryFamilies(
 		{ revision },
 		{
-			baseUrl,
+			baseUrl: registryOrigin,
 			fetch: async (input) => {
 				const response = await fetchRegistryInput(new Request(input));
 				if (response.ok) {

@@ -57,15 +57,41 @@ function assertSortedUnique(
 	}
 }
 
-const validateCanonicalJson = async <Schema extends z.ZodType>(
-	path: string,
-	schema: Schema,
-): Promise<z.output<Schema>> => {
-	const text = await readFile(path, 'utf8');
-	const value = schema.parse(JSON.parse(text));
-	strictEqual(text, canonicalJson(value), `${path} is not canonical JSON`);
-	return value;
-};
+// Archive the exact bytes we validate. Other callers don't need to keep a second
+// copy of every family and distribution after parsing.
+async function registryFiles(root: string, retain: boolean) {
+	const paths = new Set(await listFiles(root));
+	const contents = retain ? new Map<string, Buffer>() : undefined;
+	async function read(path: string) {
+		assert(paths.has(path), `Missing registry file: ${join(root, path)}`);
+		const cached = contents?.get(path);
+		if (cached) {
+			return cached;
+		}
+		const bytes = await readFile(join(root, path));
+		contents?.set(path, bytes);
+		return bytes;
+	}
+	async function json<Schema extends z.ZodType>(
+		path: string,
+		schema: Schema,
+	): Promise<z.output<Schema>> {
+		const text = (await read(path)).toString('utf8');
+		const value = schema.parse(JSON.parse(text));
+		strictEqual(
+			text,
+			canonicalJson(value),
+			`${join(root, path)} is not canonical JSON`,
+		);
+		return value;
+	}
+	async function text(path: string) {
+		return paths.has(path) ? (await read(path)).toString('utf8') : undefined;
+	}
+	return { root, paths, read, json, text };
+}
+
+type RegistryFiles = Awaited<ReturnType<typeof registryFiles>>;
 
 function validateRanges(value: string, context: string) {
 	const coverage = css.parse(value);
@@ -78,18 +104,15 @@ function validateRanges(value: string, context: string) {
 }
 
 const validateFamily = async (
-	root: string,
+	files: RegistryFiles,
 	key: string,
 	subsets: ReadonlyMap<string, SubsetDefinition>,
 	taxonomy: Taxonomy,
 	languages: LanguageCatalog,
 ) => {
 	const { provider, id } = parseFamilyKey(key);
-	const directory = join(root, 'families', key);
-	const family = await validateCanonicalJson(
-		join(directory, 'family.json'),
-		familySchema,
-	);
+	const directory = `families/${key}`;
+	const family = await files.json(`${directory}/family.json`, familySchema);
 	assertSortedUnique(family.classifications, `${id} classifications`);
 	assertSortedUnique(family.tags, `${id} tags`);
 	for (const tag of family.tags) {
@@ -116,7 +139,9 @@ const validateFamily = async (
 		family.sources.map((file) => file.path),
 		`${id} source files`,
 	);
-	const licenseText = await readFile(join(directory, 'license.txt'), 'utf8');
+	const licenseText = (await files.read(`${directory}/license.txt`)).toString(
+		'utf8',
+	);
 	assert(licenseText.trim(), `${id} license.txt is empty`);
 	strictEqual(
 		licenseText,
@@ -157,9 +182,10 @@ const validateFamily = async (
 		assertSampleCoverage(id, source.path, sample, coverage);
 	}
 
-	const iconsPath = join(directory, 'icons.json');
-	const icons = (await pathExists(iconsPath))
-		? await validateCanonicalJson(iconsPath, familyIconsSchema)
+	const iconsPath = `${directory}/icons.json`;
+	// A directory at this path isn't in the file list, but isn't absent either.
+	const icons = (await pathExists(join(files.root, iconsPath)))
+		? await files.json(iconsPath, familyIconsSchema)
 		: undefined;
 	if (icons) {
 		assert(
@@ -180,8 +206,8 @@ const validateFamily = async (
 		);
 	}
 
-	const distribution = await validateCanonicalJson(
-		join(directory, 'distribution.json'),
+	const distribution = await files.json(
+		`${directory}/distribution.json`,
 		familyDistributionSchema,
 	);
 	assertSortedUnique(
@@ -250,6 +276,7 @@ const validateFamily = async (
 		provider,
 		id,
 		family,
+		licenseText,
 		icons,
 		characters: distribution.characters,
 		sources: resolveDistributionSources(distribution, family, id),
@@ -257,11 +284,11 @@ const validateFamily = async (
 };
 
 const validateSubset = async (
-	root: string,
+	files: RegistryFiles,
 	id: string,
 ): Promise<SubsetDefinition> => {
-	const definition = await validateCanonicalJson(
-		join(root, 'subsets', `${id}.json`),
+	const definition = await files.json(
+		`subsets/${id}.json`,
 		subsetDefinitionSchema,
 	);
 	const expected = validateRanges(definition.unicodeRange, id);
@@ -307,37 +334,32 @@ export function reviewedDonation(
 	return link;
 }
 
-export const validateRegistry = async (root = registryData) => {
-	await validateCanonicalJson(join(root, 'upstreams.json'), upstreamsSchema);
+export const validateRegistry = async (
+	root = registryData,
+	{ retainFiles = false } = {},
+) => {
+	const files = await registryFiles(root, retainFiles);
+	await files.json('upstreams.json', upstreamsSchema);
 	const familyKeys = await listFamilyKeys(root);
 	const subsetIds = await listSubsetIds(root);
 	const subsets = new Map(
 		await Promise.all(
 			subsetIds.map(
-				async (id) => [id, await validateSubset(root, id)] as const,
+				async (id) => [id, await validateSubset(files, id)] as const,
 			),
 		),
 	);
-	const deprecations = await validateCanonicalJson(
-		join(root, 'deprecations.json'),
+	const deprecations = await files.json(
+		'deprecations.json',
 		deprecationRegistrySchema,
 	);
-	const taxonomy = await validateCanonicalJson(
-		join(root, 'taxonomy.json'),
-		taxonomySchema,
-	);
-	const familyTags = await validateCanonicalJson(
-		join(root, 'family-tags.json'),
-		familyTagsSchema,
-	);
-	const familyOverrides = await validateCanonicalJson(
-		join(root, 'family-overrides.json'),
+	const taxonomy = await files.json('taxonomy.json', taxonomySchema);
+	const familyTags = await files.json('family-tags.json', familyTagsSchema);
+	const familyOverrides = await files.json(
+		'family-overrides.json',
 		familyOverridesSchema,
 	);
-	const languages = await validateCanonicalJson(
-		join(root, 'languages.json'),
-		languageCatalogSchema,
-	);
+	const languages = await files.json('languages.json', languageCatalogSchema);
 	for (const [id, language] of Object.entries(languages)) {
 		assertSortedUnique(
 			language.requiredCodepoints ?? [],
@@ -354,7 +376,7 @@ export const validateRegistry = async (root = registryData) => {
 
 	const families = await Promise.all(
 		familyKeys.map((family) =>
-			validateFamily(root, family, subsets, taxonomy, languages),
+			validateFamily(files, family, subsets, taxonomy, languages),
 		),
 	);
 	for (const { id, family } of families) {
@@ -440,10 +462,7 @@ export const validateRegistry = async (root = registryData) => {
 		});
 		deprecationViews.set(id, { retired: entry.retired ?? false, replacements });
 	}
-	const axes = await validateCanonicalJson(
-		join(root, 'axes.json'),
-		axisRegistrySchema,
-	);
+	const axes = await files.json('axes.json', axisRegistrySchema);
 
 	const allowed = new Set<string>([
 		'upstreams.json',
@@ -462,7 +481,7 @@ export const validateRegistry = async (root = registryData) => {
 		) {
 			const path = `google-web/${id.slice(0, -'-emoji'.length)}.css`;
 			strictEqual(
-				sha256(await readFile(join(root, path))),
+				sha256(await files.read(path)),
 				definition.source.sha256,
 				`${id} CSS snapshot differs`,
 			);
@@ -481,8 +500,7 @@ export const validateRegistry = async (root = registryData) => {
 			allowed.add(`families/${family}/${filename}`);
 		}
 	}
-	const files = await listFiles(root);
-	for (const path of files) {
+	for (const path of files.paths) {
 		assert(allowed.has(path), `Unlisted or unsupported registry file: ${path}`);
 	}
 	return {

@@ -19,11 +19,9 @@
 		"@fontsource-utils/git": "workspace:*",
 		"@fontsource-utils/pipeline": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
-		"@fontsource-utils/registry-client": "workspace:*",
 		"@fontsource-utils/telemetry": "workspace:*",
 		"@ayuhito/unicode-set": "catalog:",
 		"algoliasearch": "^5.68.0",
-		"fastq": "^1.20.5",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {

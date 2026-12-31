@@ -1,5 +1,6 @@
 import { appendFile, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import timers from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
@@ -9,17 +10,15 @@ import {
 } from '@fontsource-utils/formats/published-packages';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import { json } from '@fontsource-utils/packager';
-import {
-	forEachConcurrent,
-	readJson,
-	stage,
-} from '@fontsource-utils/packager/storage';
+import { readJson, stage } from '@fontsource-utils/packager/storage';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { readPublishedOutput } from '@fontsource-utils/registry/published';
 import { safeErrorType } from '@fontsource-utils/telemetry';
 import { logger } from '@fontsource-utils/telemetry/logger';
+import { compareVersions } from 'compare-versions';
 import { z } from 'zod';
 
-import { loadBaseline, packagePaths } from './baseline.ts';
+import { inventoryPath, loadBaseline, packagePaths } from './baseline.ts';
 import { needsDeprecation, npmPackage } from './npm.ts';
 import { stagePackages } from './stage.ts';
 import {
@@ -46,9 +45,20 @@ async function writeList(out: string, dates: Record<string, string>) {
 	);
 }
 
-async function checkPublication(entry: Candidate, sealed: string) {
+async function checkPublication(
+	entry: Candidate,
+	sealed: string,
+	deadline: number,
+) {
 	const { name, id, kind, version } = entry;
-	const pkg = await npmPackage(name, 'latest');
+	let pkg = await npmPackage(name, 'latest');
+	while (
+		(!pkg || compareVersions(pkg.version, version) < 0) &&
+		Date.now() + 30_000 <= deadline
+	) {
+		await timers.setTimeout(30_000);
+		pkg = await npmPackage(name, 'latest');
+	}
 	if (pkg?.version !== version) {
 		return 'npm-version';
 	}
@@ -58,9 +68,7 @@ async function checkPublication(entry: Candidate, sealed: string) {
 	const output = await readPublishedOutput(id, kind, version);
 	const { metadata, manifest } = z
 		.object({ metadata: z.unknown(), manifest: z.unknown() })
-		.parse(
-			await readJson(join(sealed, 'metadata/artifacts', kind, `${id}.json`)),
-		);
+		.parse(await readJson(join(sealed, inventoryPath(id, kind))));
 	if (
 		!isDeepStrictEqual(output.manifest, manifest) ||
 		!isDeepStrictEqual(output.metadata, metadata)
@@ -96,12 +104,8 @@ async function updateList(
 				changes[kind] = legacy[id].lastModified;
 				continue;
 			}
-			const sibling = base.stampedPackage(id, kind);
-			if (!sibling) {
-				throw new Error(`Unconfirmed sibling ${id}/${kind}`);
-			}
 			const inventory = await readJson(
-				join(repository, 'metadata/artifacts', kind, `${id}.json`),
+				join(repository, inventoryPath(id, kind)),
 			);
 			changes[kind] = z
 				.object({ manifest: z.object({ sourceModified: z.iso.date() }) })
@@ -128,18 +132,19 @@ async function readReceipt(base: Baseline, seals: Release, sealed: string) {
 	if (receipt.releaseDigest !== release.releaseDigest) {
 		throw new Error('Wrong publication receipt');
 	}
+	// Every sealed operation must have exactly one outcome, success or failure.
+	const pending = new Set(
+		[...release.changed, ...(release.deprecations ?? [])].map(
+			({ name }) => name,
+		),
+	);
 	const names = [
 		...receipt.verified,
-		...receipt.failed.map((row) => row.name),
-	].sort();
+		...receipt.failed.map(({ name }) => name),
+	];
 	if (
-		!isDeepStrictEqual(
-			names,
-			[...release.changed, ...(release.deprecations ?? [])]
-				.map((row) => row.name)
-				.sort(),
-		) ||
-		names.some((name) => base.exclude.has(name))
+		names.some((name) => base.exclude.has(name) || !pending.delete(name)) ||
+		pending.size
 	) {
 		throw new Error('Invalid publication receipt');
 	}
@@ -184,9 +189,13 @@ async function confirmTree(
 	const { published } = base;
 	const updates = new Map<string, FamilyDates>();
 	const verified: Candidate[] = [];
+	// npm's latest tag can lag accepted uploads. Share one wait budget across the release.
+	const deadline = Date.now() + 180_000;
 	await forEachConcurrent(entries, async (entry) => {
 		const { id, kind, name, version, destination } = entry;
-		const output = await checkPublication(entry, sealed).catch(safeErrorType);
+		const output = await checkPublication(entry, sealed, deadline).catch(
+			safeErrorType,
+		);
 		if (typeof output === 'string') {
 			logger.warn('Retained previous publication', {
 				operation: 'release.confirm',

@@ -1,24 +1,19 @@
 import { appendFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { compareStrings } from '@fontsource-utils/formats/content';
-import { hasPackageManifest } from '@fontsource-utils/formats/published-packages';
+import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
-import {
-	digest,
-	json,
-	packageName,
-	writeAssets,
-} from '@fontsource-utils/packager';
-import { registryUrl } from '@fontsource-utils/packager/download';
+import { json, writeAssets } from '@fontsource-utils/packager';
 import { preparedPackageHash } from '@fontsource-utils/packager/identity';
-import { forEachConcurrent, stage } from '@fontsource-utils/packager/storage';
+import { stage } from '@fontsource-utils/packager/storage';
 import {
 	checkReleaseInputs,
 	checkSnapshotInputs,
 	revisionStatus,
 } from '@fontsource-utils/pipeline/freshness';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { repositoryRoot } from '@fontsource-utils/registry/data';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';
@@ -74,15 +69,18 @@ export async function prepareRelease(fontFiles: string, out: string) {
 export async function preparePhase(
 	fontFiles: string,
 	out: string,
-	catalog?: Awaited<ReturnType<typeof loadArtifactCatalog>>,
-	phase?: 'warnings' | 'packages',
+	dispatch?: {
+		catalog: Awaited<ReturnType<typeof loadArtifactCatalog>>;
+		phase?: 'warnings' | 'packages';
+	},
 ) {
 	const base = await loadBaseline(fontFiles);
+	const { catalog, phase } = dispatch ?? {};
 	const {
 		revision,
 		ids: allIds,
 		retired,
-	} = catalog ?? (await loadArtifactCatalog(registryUrl));
+	} = catalog ?? (await loadArtifactCatalog());
 	// Seal warnings before the slow work of building unrelated font packages.
 	const ids =
 		phase === 'warnings'
@@ -106,7 +104,7 @@ export async function preparePhase(
 		async function prepareFamily(id: string, pending: PendingPackage[]) {
 			for (const output of await frozen.resolve(id)) {
 				const { kind, artifact, metadata: family } = output;
-				const name = packageName(id, kind === 'variable');
+				const name = packageName(id, kind);
 				const excluded = base.exclude.has(name);
 				// Compare all current output with the confirmed artifact reference.
 				// A rebuild alone must not cause a new version.
@@ -117,7 +115,13 @@ export async function preparePhase(
 					published &&
 					preparedPackageHash(output, published.artifact) === published.hash
 				) {
-					scopes.push({ id, kind, ...published, status: 'unchanged' });
+					scopes.push({
+						id,
+						kind,
+						artifact: published.artifact,
+						hash: published.hash,
+						status: 'unchanged',
+					});
 					continue;
 				}
 
@@ -128,11 +132,7 @@ export async function preparePhase(
 					continue;
 				}
 				const destination = base.destination(id, kind, family.provider);
-				const previous = base.published[id]?.[kind];
-				const next =
-					previous && hasPackageManifest(previous)
-						? incrementLast(previous)
-						: '6.0.0';
+				const next = published ? incrementLast(published.version) : '6.0.0';
 				const { version, integrity: occupied } = await availableVersion(
 					name,
 					next,
@@ -190,10 +190,10 @@ export async function preparePhase(
 		const verified = await verifyRelease(
 			root,
 			{
-				releaseDigest: digest(manifest),
+				releaseDigest: sha256(manifest),
 				selectionDigest: selection,
 			},
-			catalog ? undefined : join(root, 'generated'),
+			dispatch ? undefined : join(root, 'generated'),
 		);
 		return { ...verified, selection, base };
 	});
@@ -213,7 +213,7 @@ if (import.meta.main) {
 		throw new Error('Missing catalog job context');
 	}
 	const repository = process.cwd();
-	const catalog = await loadArtifactCatalog(registryUrl);
+	const catalog = await loadArtifactCatalog();
 	let result = revisionStatus(RevisionSchema.parse(REVISION), catalog.revision);
 	if (result.status === 'current') {
 		result = checkReleaseInputs(repository, CATALOG_FILES);
@@ -229,7 +229,7 @@ if (import.meta.main) {
 		if (phase !== undefined && phase !== 'warnings' && phase !== 'packages') {
 			throw new Error('Unknown release phase');
 		}
-		const release = await preparePhase(repository, out, catalog, phase);
+		const release = await preparePhase(repository, out, { catalog, phase });
 		if (release) {
 			const { selection, releaseDigest, changed, deprecations } = release;
 			await appendFile(

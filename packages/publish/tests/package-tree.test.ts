@@ -27,6 +27,7 @@ import { stagePreviews } from '../src/dry-run.ts';
 import { prepareRelease } from '../src/release.ts';
 import { stagePackages } from '../src/stage.ts';
 import { verifyCheckout } from '../src/verify.ts';
+import { mockPublishWaits } from './npm.ts';
 
 it('stages and verifies only independently confirmed scopes from the sealed release', {
 	timeout: 20_000,
@@ -231,7 +232,24 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	// Before adopting, retry from the same frozen checkout with the same seals.
 	const staticEntry = entries.find((entry) => entry.kind === 'static');
 	expect.assert(staticEntry);
+	// A missing latest must still fail closed once the wait budget runs out.
+	mockPublishWaits();
+	npm.delete(`/${staticEntry.name}/latest`);
+	const incomplete = await packageTree(
+		repository,
+		join(root, 'missing'),
+		release,
+	);
+	expect(incomplete.partial).toBe(true);
+	// npm accepted the upload, but latest still points at the previous version.
 	setLatest(staticEntry);
+	server.use(
+		http.get(
+			`https://registry.npmjs.org/${staticEntry.name}/latest`,
+			() => Response.json({ name: staticEntry.name, version: '5.2.0' }),
+			{ once: true },
+		),
+	);
 	const complete = join(root, 'complete');
 	await packageTree(repository, complete, release);
 	expect(await readJson(join(complete, published))).toEqual({

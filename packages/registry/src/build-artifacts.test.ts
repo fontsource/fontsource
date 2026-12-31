@@ -458,6 +458,11 @@ it('builds verified web artifacts offline, repairs cached bytes and rejects corr
 			},
 		],
 	};
+	// An empty frozen snapshot is corrupt, not permission to fetch fresh inputs.
+	await writeFile(snapshotPath, '');
+	await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
+		SyntaxError,
+	);
 	await writeJson(snapshotPath, { ...auto, subsets: {} });
 	await expect(buildArtifacts(['abel'], { inputs, out })).rejects.toThrow(
 		'new --inputs directory',

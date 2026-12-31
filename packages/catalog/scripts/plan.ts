@@ -5,9 +5,18 @@ import {
 	getGitRevision,
 	runGitText,
 } from '@fontsource-utils/git';
-import { fontFilesHead, planUpdate } from '@fontsource-utils/pipeline/plan';
+import { planUpdate } from '@fontsource-utils/pipeline/plan';
 import { liveRevision } from '@fontsource-utils/registry/catalog';
 import { repositoryRoot } from '@fontsource-utils/registry/data';
+
+function fontFilesHead() {
+	return runGitText(repositoryRoot, [
+		'ls-remote',
+		'--exit-code',
+		'https://github.com/fontsource/font-files.git',
+		'refs/heads/main',
+	]).split('\t')[0];
+}
 
 const checkout = process.argv[2] ?? process.env.FONT_FILES;
 const { GITHUB_EVENT_NAME, FONT_FILES_REVISION } = process.env;
@@ -30,7 +39,7 @@ if (
 }
 const files = checkout
 	? getGitRevision(checkout)
-	: FONT_FILES_REVISION || fontFilesHead(repositoryRoot);
+	: FONT_FILES_REVISION || fontFilesHead();
 const plan = planUpdate(repositoryRoot, base, files, full);
 console.log(JSON.stringify(plan));
 if (process.env.GITHUB_OUTPUT) {

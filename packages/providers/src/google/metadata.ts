@@ -9,8 +9,10 @@ import {
 } from '@fontsource-utils/formats/family';
 
 import type { GitSnapshot } from '../candidate.ts';
+import { familyDirectories } from '../directories.ts';
 import { loadProtoType, parseProto } from '../protobuf.ts';
-export interface GoogleFont {
+
+interface GoogleFont {
 	filename: string;
 	weight: number;
 	style: 'normal' | 'italic';
@@ -281,17 +283,11 @@ export const readGoogleFamilies = (
 	snapshot: GitSnapshot,
 	axes: ReturnType<typeof readGoogleAxes>,
 ): Map<string, GoogleFamilyDirectory> => {
-	const filesByDirectory = new Map<string, Set<string>>();
-	for (const path of snapshot.paths) {
-		const match = path.match(/^(ofl|apache|ufl)\/([^/]+)\//);
-		if (!match?.[2]) {
-			continue;
-		}
-		const directory = `${match[1]}/${match[2]}`;
-		const files = filesByDirectory.get(directory) ?? new Set<string>();
-		files.add(path);
-		filesByDirectory.set(directory, files);
-	}
+	const filesByDirectory = familyDirectories(snapshot.paths, [
+		'ofl',
+		'apache',
+		'ufl',
+	]);
 
 	const families = new Map<string, GoogleFamilyDirectory>();
 	for (const [directory, files] of filesByDirectory) {

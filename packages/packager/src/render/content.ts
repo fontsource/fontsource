@@ -1,4 +1,4 @@
-import { digest as sha256 } from './package.ts';
+import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
 
 // A proposal, a text-only checkout and a packed archive must agree on content
 // independently of version. Only a checkout substitutes digests for font bytes.
@@ -22,8 +22,6 @@ export function packageContentHash(
 		}
 	}
 	return sha256(
-		JSON.stringify(
-			[...entries].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
-		),
+		JSON.stringify([...entries].sort(([a], [b]) => compareStrings(a, b))),
 	);
 }

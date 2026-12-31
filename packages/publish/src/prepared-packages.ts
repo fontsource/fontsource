@@ -8,19 +8,14 @@ import {
 	renderStyles,
 	writeAssets,
 } from '@fontsource-utils/packager';
-import {
-	registryUrl,
-	resolveFamily,
-} from '@fontsource-utils/packager/download';
+import { resolveFamily } from '@fontsource-utils/packager/download';
 import { packagerIdentity } from '@fontsource-utils/packager/identity';
-import {
-	forEachConcurrent,
-	readObject,
-} from '@fontsource-utils/packager/storage';
+import { readObject } from '@fontsource-utils/packager/storage';
 import {
 	artifactIdentity,
 	processorIdentities,
 } from '@fontsource-utils/registry/artifacts';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import {
 	loadBuildSnapshot,
 	type SubsetCache,
@@ -29,6 +24,7 @@ import {
 	PROFILE,
 	preparedMetadata,
 } from '@fontsource-utils/registry/prepared-output';
+import { registryOrigin } from '@fontsource-utils/registry-client';
 
 // Resolve every declared scope against one snapshot. A current preview pointer may
 // still describe yesterday's processor or a family whose latest refresh failed.
@@ -37,11 +33,11 @@ export async function releaseRegistry(revision: string) {
 	const packager = await packagerIdentity();
 	const definitions: SubsetCache = new Map();
 	async function resolve(id: string) {
-		const snapshot = await loadBuildSnapshot(id, undefined, registryUrl, {
+		const snapshot = await loadBuildSnapshot(id, {
 			revision,
 			definitions,
 		});
-		const metadata = preparedMetadata(snapshot.families[0]);
+		const metadata = preparedMetadata(snapshot.family);
 		const artifact = artifactIdentity(processor, snapshot);
 		const outputs = await resolveFamily(id, artifact);
 		for (const output of outputs) {
@@ -92,7 +88,7 @@ export async function writeCandidate(
 	await forEachConcurrent(
 		output.files.filter((file) => file.path.endsWith('.woff2')),
 		async (file) => {
-			const content = await readObject(file, new URL(file.url, registryUrl));
+			const content = await readObject(file, new URL(file.url, registryOrigin));
 			await writeAssets(directory, [{ filename: file.path, content }]);
 		},
 	);
