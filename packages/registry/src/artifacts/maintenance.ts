@@ -211,8 +211,8 @@ export async function prune(id: string, approval?: string) {
 		if (approval !== digest) {
 			throw new Error('Cleanup plan changed or approval invalid');
 		}
-		if (!recorded || !plan.cutover || Date.now() - recorded < 30 * 86400000) {
-			throw new Error('Require 30 days after verified cutover');
+		if (!recorded || !plan.cutover || Date.now() - recorded < 7 * 86400000) {
+			throw new Error('Require 7 days after verified cutover');
 		}
 		// Verify the whole family before deleting anything. Keys come only
 		// from live inventories, never from a user-supplied list.
