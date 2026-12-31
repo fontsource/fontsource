@@ -16,12 +16,10 @@ import {
 	RegistryFamiliesSchema,
 	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
-	RegistryFamilySymbolsSchema,
 	RegistryLanguagesSchema,
 	RegistrySourceCapabilitiesSchema,
 	RegistrySubsetSchema,
 	RegistrySubsetsSchema,
-	RegistryTaxonomySchema,
 } from '@fontsource-utils/formats/views';
 import type { resolveDistributionSources } from '@fontsource-utils/providers/distribution';
 import type { z } from 'zod';
@@ -491,10 +489,7 @@ export const createArchivePlan = async (
 		familySummaries.push(summary);
 		if (icons) {
 			familyViews.push(
-				createJsonFile(
-					`families/${id}/symbols.json`,
-					RegistryFamilySymbolsSchema.parse(icons.icons),
-				),
+				createJsonFile(`families/${id}/symbols.json`, icons.icons),
 			);
 		}
 		const view = createJsonFile(`families/${id}.json`, detail);
@@ -545,7 +540,7 @@ export const createArchivePlan = async (
 			RegistryLanguagesSchema.parse(languageSummaries),
 		),
 		createJsonFile('axes.json', RegistryAxesSchema.parse(axes)),
-		createJsonFile('taxonomy.json', RegistryTaxonomySchema.parse(taxonomy)),
+		createJsonFile('taxonomy.json', taxonomy),
 		...familyViews,
 		...capabilityViews,
 		...subsetViews,

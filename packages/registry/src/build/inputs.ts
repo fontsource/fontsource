@@ -25,7 +25,7 @@ import {
 import { z } from 'zod';
 
 import { registryRevision } from '../artifact-catalog.ts';
-import { readJsonIfExists } from '../shared.ts';
+import { readJsonIfExists, snapshotSourcePath } from '../shared.ts';
 
 type Subset = ReturnType<typeof StoredSubsetSchema.parse>;
 export type SubsetCache = Map<string, Promise<Subset>>;
@@ -58,7 +58,7 @@ export async function writeBuildSnapshot(
 ) {
 	await mkdir(join(directory, 'sources'), { recursive: true });
 	for (const [hash, bytes] of sources) {
-		await writeFile(join(directory, 'sources', hash), bytes);
+		await writeFile(snapshotSourcePath(directory, hash), bytes);
 	}
 	// Commit the compatible on-disk shape last; never replay interrupted downloads.
 	const snapshot = { revision, families: [family], subsets };
@@ -187,10 +187,9 @@ export async function loadBuildSnapshot(
 			if (!source) {
 				throw new Error(`${id}: missing source ${hash}`);
 			}
-			const path = directory && join(directory, 'sources', source.sha256);
 			const bytes =
-				frozen && path
-					? await readFile(path)
+				frozen && directory
+					? await readFile(snapshotSourcePath(directory, hash))
 					: await (
 							await request(new URL(source.downloadUrl, registryOrigin), false)
 						).bytes();

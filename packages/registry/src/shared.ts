@@ -1,5 +1,5 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
 
@@ -22,6 +22,10 @@ const sortJsonKeys = (value: unknown): unknown => {
 
 export const canonicalJson = (value: unknown): string =>
 	`${JSON.stringify(sortJsonKeys(value), null, '\t')}\n`;
+
+export function snapshotSourcePath(directory: string, hash: string) {
+	return join(directory, 'sources', hash);
+}
 
 export const readJson = async (path: string): Promise<unknown> =>
 	JSON.parse(await readFile(path, 'utf8'));

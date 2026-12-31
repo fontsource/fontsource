@@ -48,9 +48,7 @@ export async function bundle(
 	const [artifact] = await builder.build(id, app.path);
 	const { manifest, kind, metadata: family } = artifact;
 	assert.equal(kind, variable ? 'variable' : 'static');
-	const original = await readFile(
-		join(builder.inputs, id, 'sources', family.previewSource),
-	);
+	const original = await builder.readOriginal(artifact);
 	const name = packageName(id, kind);
 	const pkg = join(app.path, 'node_modules', name);
 	// Use the CSS and font bytes the registry actually emitted, not a second render.
@@ -72,6 +70,9 @@ export async function bundle(
 	const hashes: Record<string, string> = { 'app.css': sha256(css) };
 	// A short specimen can't request every slice. Check even the unrendered assets.
 	const diagnostics: string[] = [];
+	const expected = new Map(
+		artifact.files.map(({ path, sha256 }) => [path, sha256]),
+	);
 	const emitted = (await readdir(dist)).filter((file) =>
 		file.endsWith('.woff2'),
 	);
@@ -81,8 +82,11 @@ export async function bundle(
 			const bytes = await readFile(join(dist, file));
 			assets.set(file, bytes);
 			hashes[file] = sha256(bytes);
-			const source = artifact.files.find((ref) => ref.path === `files/${file}`);
-			assert.equal(hashes[file], source?.sha256, `Vite changed ${file}`);
+			assert.equal(
+				hashes[file],
+				expected.get(`files/${file}`),
+				`Vite changed ${file}`,
+			);
 			const error = await fontError(bytes);
 			if (error) {
 				diagnostics.push(`${file}: ${error}`);

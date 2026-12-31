@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
@@ -18,6 +18,7 @@ import {
 } from './artifacts/identity.ts';
 import { loadBuildSnapshot, type SubsetCache } from './build/inputs.ts';
 import { artifactJson, preparedOutput } from './build/prepared-output.ts';
+import { snapshotSourcePath } from './shared.ts';
 
 export { artifactIdentity, processorIdentities } from './artifacts/identity.ts';
 
@@ -81,7 +82,8 @@ export function buildArtifacts(
 export async function localArtifactBuilder(inputs: string) {
 	const identities = await processorIdentities();
 	return {
-		inputs,
+		readOriginal: ({ id, metadata }: PreparedArtifact) =>
+			readFile(snapshotSourcePath(join(inputs, id), metadata.previewSource)),
 		build: (id: string, out: string) =>
 			build([id], { inputs, out }, buildStats(), identities),
 	};
