@@ -107,27 +107,19 @@ it('blocks migration if neither the declared source nor its blob exists', async 
 	await expect(migrate('new-math')).rejects.toThrow('No source');
 });
 
-it('prunes only reviewed duplicates after grace and verifies both copies before deleting', async () => {
+it('prunes only reviewed duplicates after cutover and verifies both copies before deleting', async () => {
 	const { objects, key, blob, bytes, prefix } = fixture();
 	await migrate('new-math', (await migrate('new-math')).digest);
 	const orphan = `${prefix}/unrelated.css`;
 	objects.set(orphan, new Response('keep'));
-	const initial = await prune('new-math');
-	expect(initial.reclaimableBytes).toBe(bytes.length * 3);
-	await expect(prune('new-math', initial.digest)).rejects.toThrow('7 days');
+	await expect(prune('new-math')).rejects.toThrow('Require verified cutover');
 	const receipt = 'maintenance/prepared-blobs-v1';
 	await recordCutover();
 	const before = await prune('new-math');
 	await recordCutover();
 	await expect(prune('new-math', before.digest)).rejects.toThrow('approval');
-	const headers = objects.get(receipt)?.headers;
-	expect.assert(headers);
-	const weekAgo = Date.now() - 7 * 86400000;
-	headers.set('last-modified', new Date(weekAgo + 60_000).toUTCString());
-	const renewed = await prune('new-math');
-	await expect(prune('new-math', renewed.digest)).rejects.toThrow('7 days');
-	headers.set('last-modified', new Date(weekAgo).toUTCString());
 	const plan = await prune('new-math');
+	expect(plan.reclaimableBytes).toBe(bytes.length * 3);
 	for (const path of [blob, `${prefix}/index.css`]) {
 		const valid = objects.get(path);
 		expect.assert(valid);
