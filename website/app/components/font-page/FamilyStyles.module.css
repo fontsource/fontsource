@@ -1,0 +1,42 @@
+.list {
+	display: flex;
+	align-content: flex-start;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	a {
+		min-height: var(--fs-target-size);
+		display: inline-flex;
+		align-items: center;
+		padding: 0 12px;
+		border-radius: var(--mantine-radius-sm);
+		color: var(--fs-ink-soft);
+		background: var(--fs-hover-surface);
+		font-size: 14px;
+		text-decoration: none;
+
+		@media (pointer: fine) {
+			min-height: var(--fs-control-compact);
+		}
+
+		&:hover,
+		&:focus-visible {
+			color: var(--fs-action);
+			background: var(--fs-selection);
+			text-decoration: underline;
+			text-underline-offset: var(--fs-link-offset);
+		}
+
+		&:active {
+			color: var(--fs-link-pressed);
+		}
+
+		&:focus-visible {
+			outline: var(--fs-focus-ring);
+			outline-offset: 2px;
+		}
+	}
+}

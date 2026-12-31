@@ -184,64 +184,11 @@
 		1px solid var(--mantine-color-border-1)
 	);
 
-	h2,
-	p {
-		margin: 0;
-	}
-
 	h2 {
+		margin: 0;
 		font-size: 20px;
 		font-weight: 600;
 		letter-spacing: -0.02em;
-	}
-
-	p {
-		margin-top: 6px;
-		color: light-dark(#52617a, #aeb9cc);
-		font-size: 14px;
-	}
-
-	ul {
-		display: flex;
-		align-content: flex-start;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	a {
-		min-height: var(--fs-target-size);
-		display: inline-flex;
-		align-items: center;
-		padding: 0 10px;
-		border: light-dark(
-			1px solid var(--mantine-color-border-0),
-			1px solid var(--mantine-color-border-1)
-		);
-		border-radius: 3px;
-		color: light-dark(#34435c, #cbd3e2);
-		background: light-dark(#fbfcfe, #10192d);
-		font-size: 13px;
-		text-decoration: none;
-		transition:
-			border-color var(--fs-control-motion) ease,
-			color var(--fs-control-motion) ease,
-			background-color var(--fs-control-motion) ease;
-
-		&:focus-visible {
-			outline: var(--fs-focus-ring);
-			outline-offset: 2px;
-		}
-	}
-}
-
-@media (hover: hover) {
-	.taxonomy a:hover {
-		border-color: light-dark(#c8c5ff, #5852cc);
-		color: light-dark(#201a73, #dedcff);
-		background: light-dark(#f7f6ff, #171735);
 	}
 }
 

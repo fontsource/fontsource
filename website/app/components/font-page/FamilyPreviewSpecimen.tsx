@@ -1,6 +1,5 @@
 import { batch } from '@legendapp/state';
 import { observer, useValue } from '@legendapp/state/react';
-import { VisuallyHidden } from '@mantine/core';
 import { useMounted } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal } from '@tabler/icons-react';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
@@ -17,7 +16,6 @@ import {
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
-	getPreviewStylePresets,
 	getRegistrySourcePreviewFamily,
 	getWeightPreview,
 	specimenSettings,
@@ -40,7 +38,6 @@ import {
 	getVerifiedLanguages,
 	hasFeatureOverrides,
 	modeLabels,
-	updateCurrentTypography,
 } from './FamilyPreviewState';
 import { buildFamilyUsageCSS } from './family-use-css';
 import { PreviewFont } from './PreviewFont';
@@ -180,10 +177,6 @@ const PreviewCanvas = observer(() => {
 	const activeSource = useValue(() => getActiveSource(model));
 	const featureTags = useValue(() => getActiveFeatureTags(model));
 	const availableWeights = getAvailableWeights(model.metadata.weights);
-	const presets = useMemo(
-		() => getPreviewStylePresets(model.registry, model.metadata),
-		[model.registry, model.metadata],
-	);
 	const packagePreviewFamily = getFontPreviewFamily(
 		model.metadata,
 		Boolean(model.variable),
@@ -349,10 +342,10 @@ const PreviewCanvas = observer(() => {
 		featureValues,
 		styleCSS,
 	]);
-	const showPresets = model.familyKind !== 'symbols' && presets.length > 1;
 
+	const isDerivedMode = mode === 'waterfall' || mode === 'compare';
 	const content = (() => {
-		if (mode === 'waterfall' || mode === 'compare') {
+		if (isDerivedMode) {
 			const sizes = Array.from(
 				new Set(
 					[1, 0.72, 0.48, 0.3].map((scale) =>
@@ -461,35 +454,10 @@ const PreviewCanvas = observer(() => {
 							<PreviewFont key={family} source={source} subset={subset} />
 						),
 				)}
-			{mode !== 'compare' && (mode !== 'waterfall' || showPresets) && (
-				<div className={classes.editorHeader}>
-					{showPresets && (
-						<fieldset className={classes.stylePresets}>
-							<VisuallyHidden component="legend">Try a style</VisuallyHidden>
-							{presets.map(({ style, weight }) => {
-								const italic = style === 'italic';
-								return (
-									<button
-										key={`${style}-${weight}`}
-										type="button"
-										aria-pressed={
-											typography.weight === weight &&
-											typography.italic === italic
-										}
-										onClick={() =>
-											updateCurrentTypography(model, { weight, italic })
-										}
-									>
-										{italic ? 'Italic' : fontWeightNames[weight]}
-									</button>
-								);
-							})}
-						</fieldset>
-					)}
-					{mode !== 'waterfall' && (
-						<label htmlFor={textInputId}>{editorLabel}</label>
-					)}
-				</div>
+			{!isDerivedMode && (
+				<label className={classes.editorLabel} htmlFor={textInputId}>
+					{editorLabel}
+				</label>
 			)}
 			<div
 				className={classes.canvasFrame}

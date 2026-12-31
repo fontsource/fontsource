@@ -5,13 +5,57 @@
 }
 
 .familyInfo {
-	margin-top: 32px;
-	color: var(--fs-muted);
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 48px;
+	padding: 16px var(--family-header-inset) 28px;
+	border-top: var(--preview-border);
+	overflow-wrap: anywhere;
 
-	p { max-width: 70ch; margin: 0; }
-	nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; }
-	a { color: var(--fs-action); text-underline-offset: 3px; }
-	nav a { display: inline-flex; align-items: center; min-height: var(--fs-target-size); }
+	h2 {
+		margin: 0;
+		font-size: var(--preview-type-title);
+		font-weight: 650;
+	}
+
+	p {
+		max-width: 60ch;
+		text-wrap: pretty;
+		margin: 0;
+		color: var(--preview-text-muted);
+		font-size: var(--preview-type-title);
+		line-height: 1.55;
+	}
+
+	h2 a {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: var(--fs-target-size);
+		text-decoration: none;
+		color: inherit;
+
+		svg {
+			flex: none;
+			color: var(--fs-action);
+		}
+
+		&:hover,
+		&:focus-visible {
+			color: var(--fs-action);
+			text-decoration: underline;
+			text-underline-offset: var(--fs-link-offset);
+		}
+
+		&:active {
+			color: var(--fs-link-pressed);
+		}
+
+		&:focus-visible {
+			outline: var(--fs-focus-ring);
+			outline-offset: 2px;
+		}
+	}
 }
 
 .workbench,
@@ -28,10 +72,8 @@
 	--preview-text-soft: var(--fs-ink-soft);
 	--preview-text-muted: var(--fs-muted);
 	--preview-text-disabled: light-dark(#8b96a8, #68758c);
-	--preview-selection: var(--fs-selection);
 	--preview-control-active: light-dark(#fff, #232d45);
 	--preview-track: var(--fs-track);
-	--preview-active-shadow: inset 0 -2px var(--mantine-color-purple-0);
 	--preview-control-duration: 160ms;
 	--preview-control-ease: cubic-bezier(0.16, 1, 0.3, 1);
 	--preview-type-micro: var(--fs-type-micro);
@@ -186,43 +228,6 @@
 	outline-offset: 2px;
 }
 
-.stylePresets {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 2px 4px;
-	min-width: 0;
-	margin: 0;
-	padding: 0;
-	border: 0;
-
-	button {
-		min-width: var(--fs-target-size);
-		min-height: var(--fs-control-compact);
-		padding: 0 7px;
-		border: 0;
-		border-radius: var(--mantine-radius-sm);
-		background: transparent;
-		color: var(--preview-text-soft);
-		font-size: var(--preview-type-label);
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	button:hover {
-		background: var(--preview-chrome);
-	}
-
-	button[aria-pressed='true'] {
-		color: var(--fs-action);
-		background: var(--preview-selection);
-		box-shadow: var(--preview-active-shadow);
-	}
-
-	button:focus-visible {
-		outline: var(--fs-focus-ring);
-	}
-}
-
 .canvasFrame {
 	min-width: 0;
 	min-height: 0;
@@ -239,15 +244,9 @@
 	flex-direction: column;
 }
 
-.editorHeader {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 10px;
-	padding: 12px var(--family-header-inset) 0;
-}
-
-.editorHeader label {
+.editorLabel {
+	align-self: flex-start;
+	margin: 20px var(--family-header-inset) 0;
 	color: var(--preview-text-muted);
 	font-size: var(--preview-type-label);
 	font-weight: 600;
@@ -597,6 +596,11 @@
 	.canvasFrame {
 		block-size: var(--preview-canvas-min);
 		flex: 0 0 var(--preview-canvas-min);
+
+		/* Settings scrolls the sample into view below the sticky family tabs. */
+		textarea {
+			scroll-margin-top: 4rem;
+		}
 	}
 
 	.inspector {
@@ -610,6 +614,10 @@
 }
 
 @media (--lt-md) {
+	.familyInfo {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	.workbench {
 		--family-header-inset: 24px;
 	}
@@ -726,7 +734,6 @@
 }
 
 @media (pointer: coarse) {
-	.stylePresets button,
 	.adjustButton,
 	.sectionHeading button {
 		min-height: 48px;
@@ -745,12 +752,5 @@
 	.adjustButton,
 	.sectionHeading button {
 		transition: none;
-	}
-}
-
-@media (forced-colors: active) {
-	.stylePresets button[aria-pressed='true'] {
-		text-decoration: underline 2px;
-		text-underline-offset: 3px;
 	}
 }

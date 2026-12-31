@@ -41,6 +41,7 @@ import {
 	SearchableFeatureList,
 } from './FamilyMetadataLists';
 import { familyNavigation } from './FamilyPageShell';
+import familyStyles from './FamilyStyles.module.css';
 import { PreviewFont } from './PreviewFont';
 import { SearchableLanguageList } from './SearchableLanguageList';
 
@@ -383,7 +384,7 @@ export const FamilyAbout = ({
 					<div>
 						<h2 id="tags-heading">Style and character</h2>
 					</div>
-					<ul>
+					<ul className={familyStyles.list}>
 						{tags.map((tag) => (
 							<li key={tag.id}>
 								{tag.label ? (

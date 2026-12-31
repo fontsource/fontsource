@@ -1,3 +1,4 @@
+import { IconArrowRight } from '@tabler/icons-react';
 import { lazy, Suspense } from 'react';
 import { Link, useLocation } from 'react-router';
 
@@ -8,7 +9,7 @@ import {
 	FamilyTabs,
 	familyNavigation,
 } from '@/components/font-page/FamilyPageShell';
-import type { FontCardSummary } from '@/utils/font-summary';
+import { type FontCardSummary, getFontDisplayName } from '@/utils/font-summary';
 import classes from './FamilyPreview.module.css';
 import {
 	PreviewCapabilitiesLoader,
@@ -17,6 +18,7 @@ import {
 import { PreviewDrawer, PreviewInspector } from './FamilyPreviewInspector';
 import { PreviewCanvas, PreviewToolbar } from './FamilyPreviewSpecimen';
 import type { PreviewEditorProps } from './FamilyPreviewState';
+import familyStyles from './FamilyStyles.module.css';
 
 const ReplacementPreviews = lazy(() => import('./ReplacementPreviews'));
 
@@ -85,6 +87,36 @@ export const PreviewLayout = (
 						<PreviewInspector idPrefix="desktop-preview" embedded />
 					</aside>
 				</div>
+
+				{summary && !registry.deprecation?.retired && (
+					<div className={classes.familyInfo}>
+						<div>
+							<h2>
+								<Link to={`/fonts/${metadata.id}/about`} state={navigation}>
+									About {getFontDisplayName(metadata, registry)}
+									<IconArrowRight aria-hidden size={16} />
+								</Link>
+							</h2>
+							<p>{summary}</p>
+						</div>
+						<nav aria-labelledby="related-styles-heading">
+							<h2 id="related-styles-heading">
+								<Link to="/browse">
+									Browse by style <IconArrowRight aria-hidden size={16} />
+								</Link>
+							</h2>
+							{styles?.length ? (
+								<ul className={familyStyles.list}>
+									{styles.map(({ path, label }) => (
+										<li key={path}>
+											<Link to={path}>{label}</Link>
+										</li>
+									))}
+								</ul>
+							) : null}
+						</nav>
+					</div>
+				)}
 			</div>
 
 			{replacementPreviews?.length ? (
@@ -92,24 +124,6 @@ export const PreviewLayout = (
 					<ReplacementPreviews fonts={replacementPreviews} />
 				</Suspense>
 			) : null}
-			{summary && !registry.deprecation?.retired && (
-				<div className={classes.familyInfo}>
-					<p>
-						{summary}{' '}
-						<Link to={`/fonts/${metadata.id}/about`} state={navigation}>
-							About this font
-						</Link>
-					</p>
-					<nav aria-label="Related styles">
-						{styles?.map(({ path, label }) => (
-							<Link key={path} to={path}>
-								{label} fonts
-							</Link>
-						))}
-						<Link to="/browse">Browse all styles</Link>
-					</nav>
-				</div>
-			)}
 			<PreviewDrawer />
 		</section>
 	);
