@@ -3,20 +3,27 @@ import { z } from 'zod';
 import { RevisionSchema as revisionSchema } from './registry.ts';
 import {
 	AxisDefaultsSchema,
+	AxisSchema,
 	ClassificationSchema as fontClassificationSchema,
 	IdSchema as idSchema,
 	LanguageIdSchema as languageIdSchema,
 	OmitExtraSchema,
 	ProjectDonationSchema,
 	ProjectHomepageSchema,
+	RegistryFamilySymbolsSchema,
 	RegistryLanguageSchema,
+	RegistrySourceCapabilitiesSchema,
 	RfnReferenceSchema,
 	SampleTextSchema as sampleTextSchema,
 	ScriptSchema as scriptSchema,
 	Sha256Schema as sha256Schema,
+	DeclaredVariantSchema as staticVariantSchema,
 	TagIdSchema as tagIdSchema,
+	RegistryTaxonomySchema as taxonomySchema,
 	UnicodeRangeSchema,
 	UnicodeScalarSchema as unicodeScalarSchema,
+	VariableVariantSchema,
+	WeightSchema,
 } from './views.ts';
 
 export const familyProviderSchema = z.enum([
@@ -25,8 +32,6 @@ export const familyProviderSchema = z.enum([
 	'fontsource',
 ]);
 const dateSchema = z.iso.date();
-const finiteNumberSchema = z.number().finite();
-const fontStyleSchema = z.enum(['normal', 'italic']);
 const classificationsSchema = z
 	.array(fontClassificationSchema)
 	.min(1)
@@ -37,10 +42,6 @@ const classificationsSchema = z
 			).length <= 1,
 		{ message: 'must not contain conflicting serif classifications' },
 	);
-const staticVariantSchema = z.strictObject({
-	weight: z.number().int().min(1).max(1000),
-	style: fontStyleSchema,
-});
 const sourcePathSchema = z
 	.string()
 	.min(1)
@@ -163,36 +164,19 @@ const sourceFileSchema = z.strictObject({
 	variant: staticVariantSchema.optional(),
 });
 
-const axisSchema = z.strictObject({
-	tag: z.string().length(4),
-	min: finiteNumberSchema,
-	max: finiteNumberSchema,
-	default: finiteNumberSchema,
-});
-
-const weightSchema = z.union([
-	finiteNumberSchema,
-	z.strictObject({
-		min: finiteNumberSchema,
-		max: finiteNumberSchema,
-		default: finiteNumberSchema,
-	}),
-]);
-
 const sourceInspectionSchema = z.strictObject({
 	fontVersion: z.string().min(1).nullable(),
 	glyphs: z.number().int().positive(),
-	weight: weightSchema,
+	weight: WeightSchema,
 	style: z.enum(['normal', 'italic', 'oblique']),
-	axes: z.array(axisSchema),
+	axes: z.array(AxisSchema),
 	codepoints: z.number().int().positive(),
-	unicodeRange: UnicodeRangeSchema.min(1),
-	features: z.strictObject({
-		gsub: z.array(z.string().length(4)),
-		gpos: z.array(z.string().length(4)),
-	}),
-	outline: z.enum(['glyf', 'cff', 'cff2', 'bitmap']),
-	colorTables: z.array(z.string().length(4)),
+	...RegistrySourceCapabilitiesSchema.pick({
+		unicodeRange: true,
+		features: true,
+		outline: true,
+		colorTables: true,
+	}).shape,
 });
 
 export const familySchema = z.strictObject({
@@ -241,29 +225,17 @@ export const familySchema = z.strictObject({
 		.min(1),
 });
 
+const pinnedFileSchema = z.strictObject({
+	revision: revisionSchema,
+	path: sourcePathSchema,
+	sha256: sha256Schema,
+});
+
 export const familyIconsSchema = z.strictObject({
 	inputModes: z.array(z.enum(['codepoint', 'name-ligature'])).min(1),
-	icons: z
-		.array(
-			z.strictObject({
-				name: z.string().min(1).regex(/^\S+$/),
-				codepoint: unicodeScalarSchema,
-				categories: z.array(idSchema).min(1).optional(),
-			}),
-		)
-		.min(1),
-	categoriesSource: z
-		.strictObject({
-			revision: revisionSchema,
-			path: sourcePathSchema,
-			sha256: sha256Schema,
-		})
-		.optional(),
-	source: z.strictObject({
-		revision: revisionSchema,
-		path: sourcePathSchema,
-		sha256: sha256Schema,
-	}),
+	icons: RegistryFamilySymbolsSchema,
+	categoriesSource: pinnedFileSchema.optional(),
+	source: pinnedFileSchema,
 });
 
 export const sourceFamilySchema = familySchema
@@ -289,11 +261,6 @@ export const sourceFamilySchema = familySchema
 			.min(1),
 	});
 
-const variableDistributionSchema = z.strictObject({
-	axisKey: z.union([z.literal('standard'), z.string().length(4)]),
-	style: fontStyleSchema,
-});
-
 const subsetDistributionSchema = z.strictObject({
 	includeExtra: z.literal(true).optional(),
 	defaultSubset: idSchema,
@@ -308,7 +275,7 @@ const subsetDistributionSchema = z.strictObject({
 export const familyDistributionSchema = z
 	.strictObject({
 		static: z.array(staticVariantSchema).min(1).optional(),
-		variable: z.array(variableDistributionSchema).min(1).optional(),
+		variable: z.array(VariableVariantSchema).min(1).optional(),
 		characters: z.union([z.literal('all'), subsetDistributionSchema]),
 		axisDefaults: AxisDefaultsSchema.optional(),
 		omitExtra: OmitExtraSchema.optional(),
@@ -336,9 +303,7 @@ export const subsetDefinitionSchema = z.strictObject({
 	source: z.discriminatedUnion('upstream', [
 		z.strictObject({
 			upstream: z.literal('namFiles'),
-			revision: revisionSchema,
-			path: sourcePathSchema,
-			sha256: sha256Schema,
+			...pinnedFileSchema.shape,
 		}),
 		z.strictObject({
 			upstream: z.literal('googleFontsCss'),
@@ -353,20 +318,14 @@ export const axisRegistrySchema = z.record(
 	z.strictObject({
 		name: z.string().min(1),
 		description: z.string(),
-		min: finiteNumberSchema,
-		max: finiteNumberSchema,
-		default: finiteNumberSchema,
+		min: z.number(),
+		max: z.number(),
+		default: z.number(),
 		precision: z.number().int(),
 	}),
 );
 
-const labelSchema = z.strictObject({ label: z.string().min(1) });
-
-export const taxonomySchema = z.strictObject({
-	classifications: z.record(fontClassificationSchema, labelSchema),
-	tagGroups: z.record(idSchema, labelSchema),
-	tags: z.record(tagIdSchema, labelSchema),
-});
+export { taxonomySchema };
 
 export type Family = z.infer<typeof familySchema>;
 export type FamilyOverrides = z.infer<typeof familyOverridesSchema>;
