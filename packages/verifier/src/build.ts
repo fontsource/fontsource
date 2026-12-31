@@ -13,13 +13,10 @@ import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import { preparedArtifactPrefix } from '@fontsource-utils/formats/prepared-artifacts';
-import {
-	packageName,
-	packageText,
-	writeAssets,
-} from '@fontsource-utils/packager';
-import { buildArtifacts } from '@fontsource-utils/registry/artifacts';
+import { packageText, writeAssets } from '@fontsource-utils/packager';
+import type { localArtifactBuilder } from '@fontsource-utils/registry/artifacts';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { inspectFont as sanitize } from '@fontsource-utils/sanitizer';
 import { buildConsumer } from '@fontsource-utils/testing/consumer';
@@ -42,16 +39,17 @@ async function fontError(bytes: Uint8Array) {
 
 export type Bundle = Awaited<ReturnType<typeof bundle>>;
 
-export async function bundle(specimen: Specimen, inputs: string) {
+export async function bundle(
+	specimen: Specimen,
+	builder: Awaited<ReturnType<typeof localArtifactBuilder>>,
+) {
 	const { id, variable = false } = specimen;
 	await using app = await mkdtempDisposable(join(tmpdir(), 'fontsource-app-'));
-	const [artifact] = await buildArtifacts([id], { inputs, out: app.path });
+	const [artifact] = await builder.build(id, app.path);
 	const { manifest, kind, metadata: family } = artifact;
 	assert.equal(kind, variable ? 'variable' : 'static');
-	const original = await readFile(
-		join(inputs, id, 'sources', family.previewSource),
-	);
-	const name = packageName(id, variable);
+	const original = await builder.readOriginal(artifact);
+	const name = packageName(id, kind);
 	const pkg = join(app.path, 'node_modules', name);
 	// Use the CSS and font bytes the registry actually emitted, not a second render.
 	await mkdir(dirname(pkg), { recursive: true });
@@ -72,6 +70,9 @@ export async function bundle(specimen: Specimen, inputs: string) {
 	const hashes: Record<string, string> = { 'app.css': sha256(css) };
 	// A short specimen can't request every slice. Check even the unrendered assets.
 	const diagnostics: string[] = [];
+	const expected = new Map(
+		artifact.files.map(({ path, sha256 }) => [path, sha256]),
+	);
 	const emitted = (await readdir(dist)).filter((file) =>
 		file.endsWith('.woff2'),
 	);
@@ -81,8 +82,11 @@ export async function bundle(specimen: Specimen, inputs: string) {
 			const bytes = await readFile(join(dist, file));
 			assets.set(file, bytes);
 			hashes[file] = sha256(bytes);
-			const source = artifact.files.find((ref) => ref.path === `files/${file}`);
-			assert.equal(hashes[file], source?.sha256, `Vite changed ${file}`);
+			assert.equal(
+				hashes[file],
+				expected.get(`files/${file}`),
+				`Vite changed ${file}`,
+			);
 			const error = await fontError(bytes);
 			if (error) {
 				diagnostics.push(`${file}: ${error}`);

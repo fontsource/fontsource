@@ -100,7 +100,7 @@ export async function checkRelease(
 	await check(target, false);
 	const latest = await releaseInfo(recipe.repository, undefined, token);
 	if (isDeepStrictEqual(latest, pinned)) {
-		return input.plan.resuming.length ? check(target, true) : undefined;
+		return input.plan.resuming.size ? check(target, true) : undefined;
 	}
 	return check(await resolveRelease(recipe, lock, latest, token), true);
 }
@@ -131,7 +131,7 @@ async function stage(
 	const { release } = target;
 	if (
 		update &&
-		!plan.resuming.length &&
+		!plan.resuming.size &&
 		release.revision === lock?.revision &&
 		release.sha256 === lock.sha256
 	) {

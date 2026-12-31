@@ -1,9 +1,9 @@
+import { packageView } from '@fontsource-utils/formats/content';
 import { describePackage } from '@fontsource-utils/formats/package-metadata';
 import { temporaryDirectory } from '@fontsource-utils/testing/files';
 import { http, server } from '@fontsource-utils/testing/http';
 import { expect, it } from 'vitest';
 
-import { packageView } from '../build/prepared-output.ts';
 import {
 	mockPreparedRegistry,
 	recursiveFixture,

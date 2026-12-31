@@ -25,6 +25,16 @@ const runGitBuffer = (repository: string, args: string[]): Buffer =>
 export const runGitText = (repository: string, args: string[]): string =>
 	runGitBuffer(repository, args).toString('utf8').trim();
 
+// Git quotes names in line-oriented output. Keep whitespace and UTF-8 paths intact.
+function gitPaths(repository: string, command: string, ...args: string[]) {
+	const bytes = runGitBuffer(repository, [command, '-z', ...args]);
+	// Never alias two distinct paths through a replacement character.
+	return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+		.decode(bytes)
+		.split('\0')
+		.filter(Boolean);
+}
+
 export const getGitRevision = (repository: string): string =>
 	runGitText(repository, ['rev-parse', 'HEAD']);
 
@@ -67,17 +77,15 @@ export const openGitSnapshot = (
 		throw new Error('Registry generation requires complete Git history');
 	}
 
-	const paths = runGitText(repository, [
+	const paths = gitPaths(
+		repository,
 		'ls-tree',
 		'-r',
 		'--name-only',
 		revision,
 		'--',
 		...pathspecs,
-	])
-		.split('\n')
-		.filter(Boolean)
-		.sort();
+	).sort();
 
 	return {
 		revision,
@@ -132,20 +140,33 @@ export function changedPaths(
 	to: string,
 	paths: readonly string[],
 ) {
-	return runGitBuffer(repository, [
+	return gitPaths(
+		repository,
 		'diff-tree',
 		'-r',
 		'--name-only',
 		'--no-renames',
-		'-z',
 		from,
 		to,
 		'--',
 		...paths,
-	])
-		.toString('utf8')
-		.split('\0')
-		.filter(Boolean);
+	);
+}
+
+// Include untracked work as well as staged and unstaged changes.
+export function workingTreeChanges(repository: string, base: string) {
+	const ancestor = runGitText(repository, ['merge-base', '--', 'HEAD', base]);
+	return [
+		...gitPaths(repository, 'diff', '--name-only', '--no-renames', ancestor),
+		...gitPaths(
+			repository,
+			'ls-files',
+			'--full-name',
+			'-o',
+			'--exclude-standard',
+			':/',
+		),
+	];
 }
 
 export function fetchMain(repository: string) {

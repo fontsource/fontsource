@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
 
+import { sha256 } from '@fontsource-utils/formats/content';
 import { describePackage } from '@fontsource-utils/formats/package-metadata';
 import type { PreparedArtifact } from '@fontsource-utils/formats/prepared-artifacts';
 
 import { packageContentHash } from './render/content.ts';
-import { digest, packageText } from './render/package.ts';
+import { packageText } from './render/package.ts';
 
 // Keep the order stable: these bytes identify the renderer, not the CLI or publisher.
 export async function packagerIdentity() {
@@ -13,12 +14,13 @@ export async function packagerIdentity() {
 		'./render/sass.ts',
 		'./render/content.ts',
 		import.meta.resolve('@fontsource-utils/formats/package-metadata'),
-		import.meta.resolve('@fontsource-utils/registry/prepared-output'),
+		import.meta.resolve('@fontsource-utils/formats/package-name'),
+		import.meta.resolve('@fontsource-utils/formats/content'),
 	];
 	const sources = await Promise.all(
 		files.map((file) => readFile(new URL(file, import.meta.url))),
 	);
-	return digest(Buffer.concat(sources));
+	return sha256(Buffer.concat(sources));
 }
 
 // Compute the expected content independently of the candidate on disk. Replay

@@ -6,12 +6,14 @@ import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
 } from '@fontsource-utils/formats/prepared-artifacts';
-import { fetchRegistryInput } from '@fontsource-utils/registry-client';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
+import {
+	fetchRegistryInput,
+	registryOrigin,
+} from '@fontsource-utils/registry-client';
 
 import { writeAssets, writePackage } from './render/package.ts';
-import { forEachConcurrent, readObject, stage } from './storage.ts';
-
-export const registryUrl = 'https://api.fontsource.org';
+import { readObject, stage } from './storage.ts';
 
 // Pin the second scope to the first, even if discovery changes between requests.
 export async function resolveFamily(id: string, pinned?: string) {
@@ -73,7 +75,7 @@ async function downloadPackage(out: string, artifact: PreparedArtifact) {
 	const directory = join(out, artifact.kind, artifact.id);
 	const css: FontBuildResult['css'] = [];
 	await forEachConcurrent(artifact.files, async (file) => {
-		const bytes = await readObject(file, new URL(file.url, registryUrl));
+		const bytes = await readObject(file, new URL(file.url, registryOrigin));
 		if (file.path.endsWith('.woff2')) {
 			// Don't hold a full family of verified fonts in memory.
 			await writeAssets(directory, [{ filename: file.path, content: bytes }]);
@@ -87,13 +89,7 @@ async function downloadPackage(out: string, artifact: PreparedArtifact) {
 			});
 		}
 	});
-	await writePackage(
-		directory,
-		artifact.metadata,
-		{ ...artifact.manifest, fonts: [], css },
-		artifact.kind === 'variable',
-		{ ...artifact, copyCss: true },
-	);
+	await writePackage(directory, { ...artifact, css });
 }
 
 export function downloadPackages(ids: string[], out: string) {

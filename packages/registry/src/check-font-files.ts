@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtempDisposable } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -82,79 +82,71 @@ export async function checkFontFiles(
 		revision,
 		write ? ['rfn', ...changed] : ['sources'],
 	);
-	const temporary = write
+	await using temporary = write
 		? undefined
-		: await mkdtemp(join(tmpdir(), 'fontsource-registry-'));
-	const root = temporary ? join(temporary, 'data') : data;
+		: await mkdtempDisposable(join(tmpdir(), 'fontsource-registry-'));
+	const root = temporary ? join(temporary.path, 'data') : data;
 
-	try {
-		if (temporary) {
-			await cp(data, root, { recursive: true });
-		}
-
-		const languages = languageCatalogSchema.parse(
-			await readJson(join(root, 'languages.json')),
-		);
-		const deprecations = await readDeprecations(root);
-		const familyOverrides = familyOverridesSchema.parse(
-			await readJson(join(root, 'family-overrides.json')),
-		);
-
-		const plan = planOwnership(
-			await readOwnership(root),
-			{
-				type: 'community',
-				heldMigrations: upstreams.googleFonts.heldMigrations,
-			},
-			retiredIds(deprecations),
-		);
-		// Include deletions but never deprecate an unselected family.
-		const selected = write
-			? new Set(
-					[...plan.community].filter((id) => changed.has(`sources/${id}`)),
-				)
-			: plan.community;
-
-		logger.info('Checking fontsource/font-files', {
-			operation: 'registry.check',
-			revision,
-		});
-		const familyIds = await generateFontFiles(
-			snapshot,
-			root,
-			selected,
-			createLanguageMatcher(languages),
-			plan.reserved,
-			(message) => {
-				throw new Error(message);
-			},
-		);
-
-		await applyFamilyOverrides(
-			root,
-			await listFamilyKeys(root),
-			familyOverrides,
-			grants,
-		);
-		await applyDeprecations(
-			root,
-			familyIds.map((family) => `fontsource/${family}`),
-			deprecations,
-		);
-
-		await validateRegistry(root);
-		if (write) {
-			// Failed validation must leave the same changes available for retry.
-			upstreams.fontFiles.revision = revision;
-			await writeJson(join(root, 'upstreams.json'), upstreams);
-		}
-		logger.info('Checked Fontsource font families', {
-			operation: 'registry.check',
-			families: familyIds.length,
-		});
-	} finally {
-		if (temporary) {
-			await rm(temporary, { recursive: true, force: true });
-		}
+	if (temporary) {
+		await cp(data, root, { recursive: true });
 	}
+
+	const languages = languageCatalogSchema.parse(
+		await readJson(join(root, 'languages.json')),
+	);
+	const deprecations = await readDeprecations(root);
+	const familyOverrides = familyOverridesSchema.parse(
+		await readJson(join(root, 'family-overrides.json')),
+	);
+
+	const plan = planOwnership(
+		await readOwnership(root),
+		{
+			type: 'community',
+			heldMigrations: upstreams.googleFonts.heldMigrations,
+		},
+		retiredIds(deprecations),
+	);
+	// Include deletions but never deprecate an unselected family.
+	const selected = write
+		? new Set([...plan.community].filter((id) => changed.has(`sources/${id}`)))
+		: plan.community;
+
+	logger.info('Checking fontsource/font-files', {
+		operation: 'registry.check',
+		revision,
+	});
+	const familyIds = await generateFontFiles(
+		snapshot,
+		root,
+		selected,
+		createLanguageMatcher(languages),
+		plan.reserved,
+		(message) => {
+			throw new Error(message);
+		},
+	);
+
+	await applyFamilyOverrides(
+		root,
+		await listFamilyKeys(root),
+		familyOverrides,
+		grants,
+	);
+	await applyDeprecations(
+		root,
+		familyIds.map((family) => `fontsource/${family}`),
+		deprecations,
+	);
+
+	await validateRegistry(root);
+	if (write) {
+		// Failed validation must leave the same changes available for retry.
+		upstreams.fontFiles.revision = revision;
+		await writeJson(join(root, 'upstreams.json'), upstreams);
+	}
+	logger.info('Checked Fontsource font families', {
+		operation: 'registry.check',
+		families: familyIds.length,
+	});
 }

@@ -1,5 +1,5 @@
 import { UnicodeSet } from '@ayuhito/unicode-set';
-import type { FontRef, StyleValue } from '@glypht/core';
+import type { FontRef } from '@glypht/core';
 
 import type { FontContext } from './context';
 import {
@@ -8,6 +8,7 @@ import {
 	inspectFontAxes,
 } from './inspection/axes';
 import { normalizeFontBuffer } from './normalize';
+import { extractStyleValue } from './utils/style';
 
 export type { FontInspectionAxis } from './inspection/axes';
 
@@ -281,14 +282,11 @@ const readSfntFace = (buffer: Uint8Array): SfntFace => {
 	};
 };
 
-const styleValue = (value: StyleValue): number =>
-	value.type === 'single' ? value.value : value.value.defaultValue;
-
 const inspectFace = (font: FontRef, sfnt: SfntFace): FontInspection => {
 	const weight = font.styleValues.weight;
 
-	const italic = styleValue(font.styleValues.italic);
-	const slant = styleValue(font.styleValues.slant);
+	const italic = extractStyleValue(font.styleValues.italic);
+	const slant = extractStyleValue(font.styleValues.slant);
 
 	return {
 		familyName: font.familyName,

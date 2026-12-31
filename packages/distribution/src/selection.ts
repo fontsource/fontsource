@@ -4,7 +4,7 @@ import type {
 } from '@fontsource-utils/formats/views';
 import { isIconFamily } from '@fontsource-utils/providers/policy';
 
-import { historicalSubsets, replacementSubset } from './v5-imports.ts';
+import { historicalDefinitions } from './v5-imports.ts';
 
 export type SelectionFamily = Pick<
 	RegistryFamilyDetail,
@@ -86,10 +86,28 @@ export const automaticScripts = Object.freeze({
 export const languageScript = (id: string) =>
 	id.split('_').find((part) => /^[A-Z][a-z]{3}$/.test(part)) ?? '';
 
-// Resolve definitions in declaration order for the archive, builder and offline CLI.
-export function requiredDefinitions(
-	family: SelectionFamily & Pick<RegistryFamilyDetail, 'languages'>,
+type DefinitionFamily = SelectionFamily &
+	Pick<RegistryFamilyDetail, 'languages'>;
+
+// Hash and freeze only this family's definitions, in declaration order.
+export function selectDefinitions(
+	family: DefinitionFamily,
+	definitions: SubsetDefinitions,
+	missing = (key: string) =>
+		new Error(`${family.id}: missing or mismatched subset definition ${key}`),
 ) {
+	const selected: SubsetDefinitions = {};
+	for (const key of requiredDefinitions(family)) {
+		const subset = definitions[key];
+		if (subset?.id !== key) {
+			throw missing(key);
+		}
+		selected[key] = subset;
+	}
+	return selected;
+}
+
+export function requiredDefinitions(family: DefinitionFamily) {
 	const { characters } = family.distribution;
 	if (characters.type === 'subsets') {
 		const required = new Set(
@@ -105,7 +123,7 @@ export function requiredDefinitions(
 	}
 	// Use v5 names as candidates, never as proof of coverage. Core intersects
 	// each definition with each source and keeps the remainder as extra.
-	const names = new Set(historicalSubsets(family.id).map(replacementSubset));
+	const names = historicalDefinitions(family.id);
 	const scripts = new Set(family.languages.map(languageScript));
 	for (const [script, name] of Object.entries(scriptSubsets)) {
 		if (scripts.has(script)) {
