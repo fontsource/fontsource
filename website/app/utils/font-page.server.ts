@@ -18,7 +18,7 @@ import { publicFamily } from '@fontsource-utils/formats/views';
 import { apiOptions } from '@/utils/api.server';
 import { fontPackageName, packageStylesheet } from '@/utils/cdn';
 import { loadFamilyVersions } from '@/utils/family-sources.server';
-import type { FontManifest } from '@/utils/font-package';
+import { type FontManifest, installationManifest } from '@/utils/font-package';
 import {
 	loadOptionalRegistryData,
 	loadRequiredRegistryData,
@@ -123,7 +123,7 @@ const loadFontUsePage = async (id: string, signal: AbortSignal) => {
 			return;
 		}
 		const { metadata, manifest } = await loadPackage(kind, version);
-		return { version, metadata, manifest };
+		return { version, metadata, manifest: installationManifest(manifest) };
 	};
 	const [family, staticPackage, variablePackage] = await Promise.all([
 		registry,
