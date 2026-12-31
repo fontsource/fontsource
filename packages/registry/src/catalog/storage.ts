@@ -1,1 +1,1 @@
-export { putObject, readArtifact } from '../r2.ts';
+export { putObject, readArtifact, readArtifactBytes } from '../r2.ts';

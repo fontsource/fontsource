@@ -45,6 +45,7 @@ export function catalogChanged(repository: string, from: string, to: string) {
 		changedPaths(repository, from, to, [
 			...snapshotInputs,
 			'packages/catalog',
+			'website/app/generated/specimens.json',
 			'packages/pipeline',
 			'packages/git',
 			'.github/workflows/catalog.yml',

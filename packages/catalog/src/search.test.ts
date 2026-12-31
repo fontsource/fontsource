@@ -13,6 +13,7 @@ import {
 } from './search.ts';
 
 const familyRecord = {
+	status: 'active' as const,
 	family: 'Roboto',
 	designer: 'Designer',
 	classifications: ['sans-serif' as const],

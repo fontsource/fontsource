@@ -81,5 +81,5 @@ export async function readPinnedPackage(
 		throw new Error(`Wrong prepared origin: ${name}@${version}`);
 	}
 
-	return { output, origin: packageOrigin(family, output.metadata) };
+	return { prepared, output, origin: packageOrigin(family, output.metadata) };
 }

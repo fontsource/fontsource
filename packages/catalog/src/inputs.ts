@@ -19,6 +19,7 @@ import { z } from 'zod';
 
 // Search only needs discovery metadata, not inspections of every font file.
 const discoveryFamilySchema = z.object(familySchema.shape).pick({
+	status: true,
 	family: true,
 	displayName: true,
 	designer: true,

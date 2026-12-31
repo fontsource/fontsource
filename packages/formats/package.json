@@ -10,6 +10,8 @@
 		"./package-metadata": "./src/package-metadata.ts",
 		"./package-name": "./src/package-name.ts",
 		"./package-output": "./src/package-output.ts",
+		"./pairing-selection": "./src/pairing-selection.ts",
+		"./pairings": "./src/pairings.ts",
 		"./prepared-artifacts": "./src/prepared-artifacts.ts",
 		"./published-packages": "./src/published-packages.ts",
 		"./registry": "./src/registry.ts",

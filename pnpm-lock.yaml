@@ -379,6 +379,9 @@ importers:
       '@fontsource-utils/api':
         specifier: workspace:*
         version: link:../api
+      '@fontsource-utils/core':
+        specifier: workspace:*
+        version: link:../core
       '@fontsource-utils/formats':
         specifier: workspace:*
         version: link:../formats

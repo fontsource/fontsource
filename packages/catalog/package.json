@@ -15,6 +15,7 @@
 	},
 	"dependencies": {
 		"@fontsource-utils/api": "workspace:*",
+		"@fontsource-utils/core": "workspace:*",
 		"@fontsource-utils/formats": "workspace:*",
 		"@fontsource-utils/git": "workspace:*",
 		"@fontsource-utils/pipeline": "workspace:*",

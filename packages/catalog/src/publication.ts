@@ -31,6 +31,7 @@ export async function readPackages(
 	id: string,
 	versions: PublishedPackages[string],
 	mode: CatalogMode,
+	pairing = false,
 ) {
 	async function load(kind: keyof typeof versions, version: string) {
 		const result = await readPublishedPackage(id, kind, version, {
@@ -44,7 +45,19 @@ export async function readPackages(
 				version,
 			});
 		}
-		return result;
+		const include =
+			pairing &&
+			(kind === 'static' || !!result.output.manifest.entrypoints['wght.css']);
+		const primary = kind === (versions.static ? 'static' : 'variable');
+		const verified =
+			mode === 'stage' && !result.origin && (primary || include)
+				? await readPinnedPackage(result.output)
+				: result;
+		return {
+			output: verified.output,
+			origin: verified.origin,
+			artifact: include && verified.origin ? verified.prepared : undefined,
+		};
 	}
 
 	// Static is the primary package when both scopes are present.
@@ -59,9 +72,7 @@ export async function readPackages(
 	return {
 		outputs: packages.map((pkg) => pkg.output),
 		// Search previews never need private storage.
-		origin:
-			mode === 'stage'
-				? (primary.origin ?? (await readPinnedPackage(primary.output)).origin)
-				: undefined,
+		origin: primary.origin,
+		artifacts: packages.flatMap((pkg) => (pkg.artifact ? [pkg.artifact] : [])),
 	};
 }

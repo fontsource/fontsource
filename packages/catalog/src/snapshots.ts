@@ -12,6 +12,8 @@ import { publicAxes } from '@fontsource-utils/formats/views';
 import { writeJson } from '@fontsource-utils/registry/data';
 
 import type { Registry } from './inputs.ts';
+import type { Catalog } from './pairings/data.ts';
+import { stagePairings } from './pairings/stage.ts';
 import { stageView } from './stage-view.ts';
 
 // Stage a content-addressed view. Only the workflow can promote its selection.
@@ -20,6 +22,9 @@ export async function stageViews(
 	published: PublishedPackages,
 	entries: Record<string, PublishedFamily | undefined>,
 	axes: Registry['axes'],
+	families: Catalog,
+	languages: Registry['languages'],
+	specimens: string,
 ) {
 	const exportDirectory = join(input, 'api');
 	const catalog = FontCatalogSchema.parse(entries);
@@ -35,9 +40,12 @@ export async function stageViews(
 		),
 		writeJson(join(exportDirectory, 'axis-registry.json'), publicAxes(axes)),
 	]);
-	const hash = await stageView(catalog);
+	const [hash, pairings] = await Promise.all([
+		stageView(catalog),
+		stagePairings(families, languages, specimens),
+	]);
 	await writeFile(
 		join(input, 'selection.json'),
-		JSON.stringify({ catalog: hash }),
+		JSON.stringify({ catalog: hash, pairings }),
 	);
 }

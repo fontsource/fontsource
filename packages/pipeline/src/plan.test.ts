@@ -58,6 +58,10 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 		readPlan(JSON.stringify({ ...plan, full: true }), search),
 	).toThrow('checkout');
 	expect(planUpdate(repo, base, code, true).revision).toBe(search);
+	await writeFixture(repo, 'website/app/generated/specimens.json', '{}');
+	const samples = commitAll(repo, 'update pairing samples');
+	expect(catalogChanged(repo, search, samples)).toBe(true);
+	expect(planUpdate(repo, base, code, false).revision).toBe(base);
 	await writeFixture(repo, 'pnpm-lock.yaml', 'dependencies');
 	const revision = commitAll(repo, 'change dependencies');
 	expect(checkSnapshotInputs(repo, base).status).toBe('superseded');
