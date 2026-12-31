@@ -55,6 +55,11 @@ export type Pointers = z.infer<typeof PreparedCatalogSchema>;
 
 type Registry = Awaited<ReturnType<typeof validateRegistry>>;
 
+// Retired families keep their last live artifact, even when the processor changes.
+function retainsArtifact(registry: Registry, id: string) {
+	return registry.deprecations.get(id)?.retired;
+}
+
 function estimateWork(
 	{ id, family, sources, characters }: Registry['families'][number],
 	subsets: Registry['subsets'],
@@ -431,13 +436,19 @@ function projectRegistry(registry: Registry) {
 }
 
 // A local build needs the same family data, not a serialized copy of every API view.
-export async function localBuildInputs(root: string, ids: readonly string[]) {
+export async function localBuildInputs(
+	root: string,
+	ids: readonly string[] | 'live',
+) {
 	const registry = await validateRegistry(root);
 	const { buildInputs, projectFamily } = projectRegistry(registry);
-	const selected = new Set(ids);
+	const selected = ids === 'live' ? undefined : new Set(ids);
 	const inputs = new Map<string, BuildInputs>();
 	for (const entry of registry.families) {
-		if (!selected.has(entry.id)) {
+		// Explicit local replays may still request retired families.
+		if (
+			selected ? !selected.has(entry.id) : retainsArtifact(registry, entry.id)
+		) {
 			continue;
 		}
 		const { detail } = await projectFamily(entry);
@@ -500,7 +511,7 @@ export const createArchivePlan = async (
 		familyViews.push(view);
 
 		// Retirement changes the catalog, never the last live preview.
-		if (detail.deprecation?.retired) {
+		if (retainsArtifact(validated, id)) {
 			const pinned = baseline?.[id];
 			if (!pinned) {
 				throw new Error(`No live artifact to retain for ${id}`);

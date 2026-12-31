@@ -76,6 +76,8 @@ The project uses pnpm workspaces, so package tooling, the API, and the website i
 
 CI runs on stacked PRs too. The `workspace checks` status requires every workspace check to pass. Use `pnpm pack:check` to build and check the public packages, including a TypeScript consumer that runs against the actual core tarball.
 
+To check rebuild scope, run `mise run artifact-identities > /tmp/before.json` before editing and repeat with `/tmp/after.json` afterward. Compare them with `git diff --no-index /tmp/before.json /tmp/after.json`. Use the same Node version and a complete registry checkout. This compares build inputs for live families, not generated font bytes. Retired families keep their last published artifacts.
+
 Run `pnpm check:rules` to check lint fixtures, workspace dependencies and TypeScript coverage. Keep shared package policies in `@fontsource-utils/formats`. Pass JSON directly to a schema or use `parseJson` from `@fontsource-utils/formats/json` to keep it typed as `unknown` until validation.
 
 If you simplify a function listed in `lint/complexity.test.mjs`, lower its score there. When it reaches the default limit, remove the entry and its file override in `biome.json`.

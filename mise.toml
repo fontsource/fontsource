@@ -113,6 +113,11 @@ run = [
   "pnpm --dir packages/verifier exec vitest run --update=none",
 ]
 
+[tasks.artifact-identities]
+description = "Print local compiler, processor, renderer and family artifact identities as JSON"
+quiet = true
+run = ["pnpm --silent --dir packages/core build --log-level error", "node packages/verifier/src/identities.ts"]
+
 [tasks.verify-fonts]
 description = "Build representative font packages and verify rendering in three browsers"
 quiet = true
