@@ -12,7 +12,9 @@ import {
 	getWeightPreview,
 	selectRegistryPreviewSource,
 	specimenSettings,
+	specimenSubset,
 	withColorPreview,
+	withLatinPreview,
 } from './font-preview';
 import type { RegistryFamily, RegistrySource } from './registry';
 
@@ -241,6 +243,91 @@ describe('getRegistrySourcePreviewCSS', () => {
 		await expect(getRegistrySourcePreviewCSS(source)).toMatchFileSnapshot(
 			'./__snapshots__/color-preview-fallback.css.snap',
 		);
+	});
+
+	it('uses the complete Latin face only for covered specimens from the same source', () => {
+		const source = {
+			...staticSource,
+			sha256: 'example',
+			type: 'variable',
+			weight: { min: 100, max: 900, default: 400 },
+			axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }],
+			previewUrl: '/v1/sources/example/preview/1.woff2',
+		} satisfies RegistrySource;
+		const family = {
+			...registry,
+			sources: [source],
+			previewSource: source.sha256,
+			distribution: {
+				characters: {
+					type: 'subsets',
+					defaultSubset: 'latin',
+					subsets: [{ id: 'latin', definition: 'latin' }],
+				},
+				variable: [{ source: source.sha256, style: 'normal', axisKey: 'wght' }],
+			},
+		} satisfies RegistryFamily;
+		const face = {
+			subset: 'latin',
+			style: 'normal',
+			weight: '100 900',
+			axisKey: 'wght',
+			sliceIndex: 0,
+			isVariable: true,
+			axes: source.axes,
+			unicodeRange: 'U+0020-007E,U+A0-FF',
+			sources: [{ filename: 'latin.woff2', format: 'woff2' as const }],
+		};
+		const stylesheet = 'https://example.com/build/index.css';
+		const [preview] = withLatinPreview(family, [face], stylesheet).sources;
+		const subset = specimenSubset(preview, 'Hello!');
+		expect(subset).toBe('https://example.com/build/files/latin.woff2');
+		expect(specimenSubset(preview, '')).toBe(subset);
+		expect(specimenSubset(preview, 'Hello κόσμε')).toBeUndefined();
+		const [mixed] = withLatinPreview(
+			{ ...family, sampleText: { short: 'Café' } },
+			[face],
+			stylesheet,
+		).sources;
+		expect(specimenSubset(mixed, 'Example')).toBeUndefined();
+		expect(
+			getRegistrySourcePreviewCSS(preview, 'Example Latin', subset),
+		).toMatchInlineSnapshot(`
+			"@font-face {
+			  font-family: 'Example Latin';
+			  font-style: normal;
+			  font-display: block;
+			  font-weight: 100 900;
+			  src: url(https://example.com/build/files/latin.woff2) format(woff2), url(https://api.fontsource.org/v1/sources/example/preview/1.woff2) format(woff2), url(https://api.fontsource.org/v1/sources/example) format(truetype);
+			}"
+		`);
+		const [otherSource] = withLatinPreview(
+			{
+				...family,
+				distribution: {
+					...family.distribution,
+					variable: [{ source: 'other', style: 'normal', axisKey: 'wght' }],
+				},
+			},
+			[face],
+			stylesheet,
+		).sources;
+		expect(specimenSubset(otherSource, 'Example')).toBeUndefined();
+		for (const incompatible of [
+			{ ...face, axes: [] },
+			{ ...face, unicodeRange: 'U+20-40' },
+			{
+				...face,
+				sources: [{ ...face.sources[0], tech: 'color-COLRv1' as const }],
+			},
+		]) {
+			const [original] = withLatinPreview(
+				family,
+				[incompatible],
+				stylesheet,
+			).sources;
+			expect(specimenSubset(original, 'Hello!')).toBeUndefined();
+		}
 	});
 
 	it('preserves a variable source weight range', () => {

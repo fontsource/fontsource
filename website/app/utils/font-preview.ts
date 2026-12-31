@@ -10,7 +10,12 @@ import {
 
 import { sourceUrl } from './cdn';
 import type { FontPageMetadata } from './font-package';
-import type { RegistryFamily, RegistrySource } from './registry';
+import { getFontDisplayName } from './font-summary';
+import {
+	getCharacterCoverage,
+	type RegistryFamily,
+	type RegistrySource,
+} from './registry';
 
 type FontPreviewIdentity = Pick<GetFontResponse, 'family' | 'id' | 'variable'>;
 
@@ -21,8 +26,11 @@ interface PreviewLanguage {
 
 export const registrySourcePreviewFamily = 'Fontsource Registry Preview';
 
-export const getRegistrySourcePreviewFamily = (source: RegistrySource) =>
-	`${registrySourcePreviewFamily} ${source.sha256.slice(0, 12)}`;
+export const getRegistrySourcePreviewFamily = (
+	source: RegistrySource,
+	subset?: string,
+) =>
+	`${registrySourcePreviewFamily} ${source.sha256.slice(0, 12)}${subset ? ' Latin' : ''}`;
 
 export const getPreviewLanguageTag = (language?: PreviewLanguage) =>
 	language ? `${language.language}-${language.script}` : undefined;
@@ -58,6 +66,7 @@ type PreviewFace = Pick<
 >;
 type PreviewOutline = Pick<CSSFontFace, 'sources' | 'unicodeRange'>;
 type PreviewSource = RegistrySource & {
+	latinPreview?: string;
 	previewSources?: CSSFontFace['sources'];
 	outlines?: PreviewOutline[];
 };
@@ -76,7 +85,10 @@ function originalSources(source: RegistrySource) {
 	return files;
 }
 
-function previewBundle(source: RegistrySource, faces: PreviewFace[]) {
+function previewBundle<T extends PreviewFace>(
+	source: RegistrySource,
+	faces: T[],
+) {
 	// Keep all axes for the specimen controls, not just the index.css bundle.
 	const axisKey =
 		source.type === 'variable'
@@ -92,6 +104,98 @@ function previewBundle(source: RegistrySource, faces: PreviewFace[]) {
 			(face.variantStyle ?? face.style) === style &&
 			(source.type === 'variable' || face.weight === weight),
 	);
+}
+
+const basicLatin = /^[ -~]*$/u;
+
+function sameAxes(
+	source: Extract<RegistrySource, { type: 'variable' }>,
+	axes: GetPreparedArtifactResponse['manifest']['faces'][number]['axes'],
+) {
+	return (
+		axes?.length === source.axes.length &&
+		source.axes.every(({ tag, min, max, default: origin }) =>
+			axes.some(
+				(axis) =>
+					axis.tag === tag &&
+					axis.min === min &&
+					axis.max === max &&
+					axis.default === origin,
+			),
+		)
+	);
+}
+
+// A prepared variable package can supply the whole opening specimen in one
+// Latin file. Don't substitute pinned axes, slices or color alternatives.
+export function withLatinPreview(
+	registry: RegistryFamily,
+	faces: GetPreparedArtifactResponse['manifest']['faces'],
+	stylesheet: string,
+) {
+	const source = getDefaultRegistryPreviewSource(registry);
+	if (
+		source?.type !== 'variable' ||
+		!source.previewUrl ||
+		source.style !== 'normal' ||
+		// The title and opening specimen must share a download. Families
+		// with their own sample or script choice stay on the original.
+		registry.symbols ||
+		registry.previewContext ||
+		registry.sampleText ||
+		registry.primaryLanguage ||
+		registry.previewSubset ||
+		!basicLatin.test(getFontDisplayName(registry)) ||
+		(registry.primaryScript && registry.primaryScript !== 'Latn') ||
+		registry.distribution.characters.type !== 'subsets' ||
+		registry.distribution.characters.defaultSubset !== 'latin'
+	) {
+		return registry;
+	}
+	const latin = previewBundle(source, faces).filter(
+		(face) => face.subset === 'latin',
+	);
+	const [face] = latin;
+	const file = face?.sources[0];
+	if (
+		latin.length !== 1 ||
+		!face.isVariable ||
+		!sameAxes(source, face.axes) ||
+		!face.unicodeRange ||
+		!file ||
+		file.tech ||
+		file.format !== 'woff2' ||
+		face.sources.length !== 1 ||
+		!getCharacterCoverage(face).isSupersetOf(
+			getCharacterCoverage({ unicodeRange: 'U+20-7E' }),
+		) ||
+		!registry.distribution.variable?.some(
+			(target) =>
+				target.source === source.sha256 &&
+				target.style === 'normal' &&
+				target.axisKey === face.axisKey,
+		)
+	) {
+		return registry;
+	}
+	const latinPreview = new URL(`files/${file.filename}`, stylesheet).href;
+	return {
+		...registry,
+		sources: registry.sources.map(
+			(item): PreviewSource =>
+				item === source ? { ...source, latinPreview } : item,
+		),
+	};
+}
+
+// Never split one specimen across the subset and the full source.
+export function specimenSubset(
+	source: PreviewSource | undefined,
+	text: string,
+) {
+	return source?.latinPreview && basicLatin.test(text)
+		? source.latinPreview
+		: undefined;
 }
 
 function selectPreviewOutlines(bundle: PreviewFace[], stylesheet: string) {
@@ -171,6 +275,7 @@ export function withColorPreview(
 export const getRegistrySourcePreviewCSS = (
 	source: PreviewSource,
 	fontFamily = registrySourcePreviewFamily,
+	subset?: string,
 	display: 'block' | 'swap' = 'block',
 ) => {
 	const weight =
@@ -183,16 +288,17 @@ export const getRegistrySourcePreviewCSS = (
 			style: source.declaredVariant?.style ?? source.style,
 			weight,
 		};
+		const sources = subset
+			? [{ url: subset, format: 'woff2' as const }, ...originalSources(source)]
+			: (source.previewSources ?? originalSources(source));
 		const css = renderFontFaceRule(
 			{
 				...face,
 				unicodeRange: null,
-				sources: (source.previewSources ?? originalSources(source)).map(
-					(file) => ({
-						...file,
-						url: new URL(file.url, 'https://api.fontsource.org').href,
-					}),
-				),
+				sources: sources.map((file) => ({
+					...file,
+					url: new URL(file.url, 'https://api.fontsource.org').href,
+				})),
 			},
 			{ display },
 		);

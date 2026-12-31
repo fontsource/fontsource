@@ -28,6 +28,7 @@ import {
 	getFontPreviewFamily,
 	getRegistrySourcePreviewFamily,
 	getWeightPreview,
+	specimenSubset,
 } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
 import { getSupportedRegistryPreviewText } from '@/utils/language/language';
@@ -201,9 +202,27 @@ export const FamilyAbout = ({
 	if (!showWeights && entry?.isIntersecting) {
 		setShowWeights(true);
 	}
+	const useFamilyName =
+		!registry.sampleText &&
+		!hasCatalog &&
+		(!registry.primaryScript || registry.primaryScript === 'Latn') &&
+		isRegistryTextSupported(displayName, getCharacterCoverage(capabilities));
+	const specimenText = useFamilyName
+		? displayName
+		: getSupportedRegistryPreviewText(
+				{ ...registry, ...metadata },
+				'short',
+				languages,
+				capabilities,
+			);
+	const weightSpecimenText = useFamilyName
+		? displayName
+		: specimenText.split(/\s+/u)[0];
+
+	const subset = specimenSubset(source, specimenText);
 	const packageFamily = getFontPreviewFamily(metadata, Boolean(variable));
 	const previewFamily = source
-		? getRegistrySourcePreviewFamily(source)
+		? getRegistrySourcePreviewFamily(source, subset)
 		: packageFamily;
 	const weights =
 		showWeights && metadata.weights.length > 1
@@ -221,23 +240,6 @@ export const FamilyAbout = ({
 		false,
 		registry,
 	);
-
-	const useFamilyName =
-		!registry.sampleText &&
-		!hasCatalog &&
-		(!registry.primaryScript || registry.primaryScript === 'Latn') &&
-		isRegistryTextSupported(displayName, getCharacterCoverage(capabilities));
-	const specimenText = useFamilyName
-		? displayName
-		: getSupportedRegistryPreviewText(
-				{ ...registry, ...metadata },
-				'short',
-				languages,
-				capabilities,
-			);
-	const weightSpecimenText = useFamilyName
-		? displayName
-		: specimenText.split(/\s+/u)[0];
 
 	const specimenStyle = {
 		fontFamily,
@@ -307,7 +309,7 @@ export const FamilyAbout = ({
 	}
 	return (
 		<section className={classes.page} aria-labelledby="about-heading">
-			{source && <PreviewFont source={source} />}
+			{source && <PreviewFont source={source} subset={subset} />}
 			{weights && <style>{weights.css}</style>}
 			{!source && <link rel="stylesheet" href={previewStylesheet} />}
 

@@ -324,6 +324,12 @@ const resetAxes = (model: PreviewEditorModel) => {
 	);
 };
 
+// A subset may omit discretionary alternates even if it retains all axes.
+const hasFeatureOverrides = (tags: string[], values: Record<string, boolean>) =>
+	tags.some(
+		(tag) => Boolean(values[tag]) !== enabledByDefaultFeatureTags.has(tag),
+	);
+
 const resetFeatures = (model: PreviewEditorModel) => {
 	const tags = getActiveFeatureTags(model);
 	model.state$.featureValues.set({
@@ -348,6 +354,7 @@ export {
 	getAvailableWeights,
 	getSelectedLanguage,
 	getVerifiedLanguages,
+	hasFeatureOverrides,
 	modeLabels,
 	previewMode,
 	resetAxes,

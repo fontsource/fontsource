@@ -23,7 +23,7 @@ import { loadRequiredRegistryData } from '@/utils/registry-request.server';
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	const { id } = params;
 	invariant(id, 'Missing font ID!');
-	const basePromise = loadFontPageBase(id, request.signal);
+	const basePromise = loadFontPageBase(id, request.signal, 'specimen');
 	const options = apiOptions(request.signal);
 	const [base, languages, axesResult, capabilitiesResult, symbols] =
 		await Promise.all([

@@ -18,6 +18,7 @@ import {
 	getFamilyWeightLabel,
 	getFontFamilyStack,
 	getRegistrySourcePreviewFamily,
+	specimenSubset,
 } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
 import {
@@ -78,13 +79,15 @@ export const FamilyIdentity = ({
 		? formatFontLabel(registry.classifications[0])
 		: category;
 
+	const titleText = getFontDisplayName(metadata, registry);
+	const subset = specimenSubset(source, titleText);
 	const previewFamily =
 		source &&
 		!registry.classifications.includes('symbols') &&
 		getRegistryFamilyKind(registry) === 'text' &&
 		registry.languages.length > 0 &&
 		(!registry.primaryScript || registry.primaryScript === 'Latn')
-			? `${getRegistrySourcePreviewFamily(source)} Title`
+			? `${getRegistrySourcePreviewFamily(source, subset)} Title`
 			: undefined;
 	const fontFamily =
 		previewFamily &&
@@ -95,13 +98,16 @@ export const FamilyIdentity = ({
 		});
 
 	const donation = registry.project?.donation;
-	const titleText = getFontDisplayName(metadata, registry);
 
 	return (
 		<div className={classes.identity}>
 			<div className={classes.titleFrame}>
 				{source && previewFamily && (
-					<PreviewFont headingFamily={previewFamily} source={source} />
+					<PreviewFont
+						headingFamily={previewFamily}
+						source={source}
+						subset={subset}
+					/>
 				)}
 				<Title
 					order={1}

@@ -27,6 +27,7 @@ import {
 	getRegistrySourcePreviewFamily,
 	getWeightPreview,
 	specimenSettings,
+	specimenSubset,
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import { rememberPreview } from '@/utils/preview-handoff';
@@ -43,6 +44,7 @@ import {
 	getAvailableWeights,
 	getSelectedLanguage,
 	getVerifiedLanguages,
+	hasFeatureOverrides,
 	modeLabels,
 	updateCurrentTypography,
 } from './FamilyPreviewState';
@@ -207,8 +209,11 @@ const PreviewCanvas = observer(() => {
 		model.metadata,
 		Boolean(model.variable),
 	);
+	const subset = hasFeatureOverrides(featureTags, featureValues)
+		? undefined
+		: specimenSubset(activeSource, activeText);
 	const family = activeSource
-		? getRegistrySourcePreviewFamily(activeSource)
+		? getRegistrySourcePreviewFamily(activeSource, subset)
 		: packagePreviewFamily;
 	// A variable face loads once. Its displayed weight follows the slider directly.
 	const weight =
@@ -219,10 +224,11 @@ const PreviewCanvas = observer(() => {
 			id: model.metadata.id,
 			family,
 			source: activeSource,
+			subset,
 			weights: weight === undefined ? undefined : [weight],
 			style,
 		}),
-		[model.metadata.id, family, activeSource, weight, style],
+		[model.metadata.id, family, activeSource, subset, weight, style],
 	);
 	const [attempt, setAttempt] = useState(0);
 	const comparison = useMemo(
@@ -471,8 +477,10 @@ const PreviewCanvas = observer(() => {
 			)}
 			{!comparison &&
 				(visible.family === family ? [face] : [visible, face]).map(
-					({ family, source }) =>
-						source && <PreviewFont key={family} source={source} />,
+					({ family, source, subset }) =>
+						source && (
+							<PreviewFont key={family} source={source} subset={subset} />
+						),
 				)}
 			{mode !== 'compare' && (mode !== 'waterfall' || showPresets) && (
 				<div className={classes.editorHeader}>

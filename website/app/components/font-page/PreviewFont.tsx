@@ -10,14 +10,17 @@ import type { RegistrySource } from '@/utils/registry';
 // Color fonts with alternative sources leave the choice to CSS.
 export function PreviewFont({
 	source,
+	subset,
 	headingFamily,
 }: {
 	source: RegistrySource;
+	subset?: string;
 	headingFamily?: string;
 }) {
-	const family = headingFamily ?? getRegistrySourcePreviewFamily(source);
-	if (source.previewUrl?.startsWith('/v1/sources/')) {
-		preload(`https://api.fontsource.org${source.previewUrl}`, {
+	const family =
+		headingFamily ?? getRegistrySourcePreviewFamily(source, subset);
+	if (subset || source.previewUrl?.startsWith('/v1/sources/')) {
+		preload(subset ?? `https://api.fontsource.org${source.previewUrl}`, {
 			as: 'font',
 			type: 'font/woff2',
 			crossOrigin: 'anonymous',
@@ -28,6 +31,7 @@ export function PreviewFont({
 			{getRegistrySourcePreviewCSS(
 				source,
 				family,
+				subset,
 				headingFamily ? 'swap' : 'block',
 			)}
 		</style>
