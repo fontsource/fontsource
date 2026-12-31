@@ -288,13 +288,13 @@ export const putSourcePreview = async (
 		}
 		const { convertFont } = await import('@fontsource-utils/core');
 		const [preview] = await convertFont(ctx, bytes, ['woff2'], source.sha256);
-		await putObject({
+		const object = {
 			key,
 			size: preview.data.byteLength,
 			sha256: sha256(preview.data),
 			contentType: 'font/woff2',
-			read: async () => preview.data,
-		});
+		};
+		await writeImmutable(BUCKET, object, preview.data, true);
 	} catch (error) {
 		throw new Error(`Unable to archive preview ${key}`, { cause: error });
 	}
