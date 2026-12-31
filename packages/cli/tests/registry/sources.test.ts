@@ -13,7 +13,7 @@ import {
 	loadVariableFontFixture,
 } from '@fontsource-utils/font-fixtures';
 import '@fontsource-utils/testing/http';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { cli } from '../../src/commands';
 
@@ -79,6 +79,15 @@ it('verifies local originals, license and unambiguous variants without a registr
 	expect(manifest.entrypoints['latin.css']).toBeDefined();
 	expect(manifest.entrypoints['full.css']).toBeUndefined();
 	await expect(cli('verify', out)).resolves.toEqual({ families: 1 });
+	// Normal verification is independent of OTS. A checked preview must fail closed.
+	vi.stubEnv('PATH', root);
+	try {
+		await expect(cli('verify', dir, '--build')).rejects.toThrow(
+			'ots-sanitize failed',
+		);
+	} finally {
+		vi.unstubAllEnvs();
+	}
 	expect(await readFile(join(out, 'static/abel/index.css'), 'utf8')).toContain(
 		'woff2',
 	);

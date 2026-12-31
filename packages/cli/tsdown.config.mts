@@ -19,6 +19,8 @@ export default defineConfig({
 		},
 	],
 	target: 'node24',
-	// Maintainer-only transports must never enter the public CLI bundle.
-	deps: { onlyBundle: ['commander', 'fastq', 'ky', 'reusify'] },
+	// Keep registry storage and publishing clients out of the public CLI.
+	deps: {
+		onlyBundle: ['commander', 'fastq', 'fflate', 'ky', 'reusify', 'smol-toml'],
+	},
 });

@@ -1,16 +1,15 @@
 import { posix } from 'node:path';
-import { isDeepStrictEqual } from 'node:util';
 
 import { sha256 as digest } from '@fontsource-utils/formats/content';
 import { z } from 'zod';
 
 import { normalizeNotice, noticeLimit } from './archive.ts';
-import { lockSchema, type Recipe, type ReleaseLock } from './recipe.ts';
+import { releaseSchema as pinSchema, type Selection } from './recipe.ts';
 
 const releaseSchema = z.object({
 	url: z.string(),
-	tag_name: lockSchema.shape.tag,
-	published_at: lockSchema.shape.published,
+	tag_name: pinSchema.shape.tag,
+	published_at: pinSchema.shape.published,
 	assets: z.array(
 		z.object({
 			name: z.string(),
@@ -96,14 +95,17 @@ export async function request(
 	return response;
 }
 
-async function download(url: string, limit: number) {
-	const response = await request(url, 'application/octet-stream');
+export async function download(url: string, limit: number) {
+	return readBytes(await request(url, 'application/octet-stream'), limit);
+}
+
+export async function readBytes(response: Response, limit: number) {
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	for await (const chunk of response.body ?? []) {
 		size += chunk.byteLength;
 		if (size > limit) {
-			throw new Error(`${url}: download exceeds size limit`);
+			throw new Error(`${response.url}: download exceeds size limit`);
 		}
 		chunks.push(chunk);
 	}
@@ -138,33 +140,23 @@ export function matchingAssets<T extends { name: string }>(
 ) {
 	return assets.filter(
 		({ name }) =>
-			lockSchema.shape.asset.safeParse(name).success &&
+			pinSchema.shape.asset.safeParse(name).success &&
 			posix.matchesGlob(name, pattern),
 	);
 }
 
-export async function resolveRelease(
-	{ repository, asset }: Recipe,
-	previous: ReleaseLock | undefined,
-	{
-		tag_name: tag,
-		published_at: published,
-		assets,
-	}: Awaited<ReturnType<typeof releaseInfo>>,
-	token?: string,
+export type ReleaseInfo = Awaited<ReturnType<typeof releaseInfo>>;
+export function selectAsset(
+	{ repository, asset }: Selection,
+	{ tag_name: tag, assets }: ReleaseInfo,
+	pinnedAsset?: string,
 ) {
-	// Tags need not be semver. Order different releases by publication time.
-	if (
-		previous &&
-		tag !== previous.tag &&
-		Date.parse(published) <= Date.parse(previous.published)
-	) {
-		throw new Error(`Refusing an older or simultaneous release: ${tag}`);
-	}
-	const matches = matchingAssets(assets, asset);
+	const matches = pinnedAsset
+		? assets.filter((item) => item.name === pinnedAsset)
+		: matchingAssets(assets, asset);
 	if (matches.length !== 1) {
 		throw new Error(
-			`${repository}@${tag}: expected one ZIP matching ${asset}, found ${matches.length}`,
+			`${repository}@${tag}: expected one ZIP matching ${pinnedAsset ?? asset}, found ${matches.length}`,
 		);
 	}
 	const zip = matches[0];
@@ -172,49 +164,69 @@ export async function resolveRelease(
 		throw new Error('Release ZIP must be nonempty and at most 128 MiB');
 	}
 
+	return zip;
+}
+
+export async function resolveRevision(
+	repository: string,
+	tag: string,
+	token?: string,
+) {
 	// target_commitish can be a moving branch. Resolve the actual release tag.
 	const commit = await request(
 		`https://api.github.com/repos/${repository}/commits/${encodeURIComponent(`refs/tags/${tag}`)}`,
 		'application/vnd.github.sha',
 		token,
 	);
-	const revision = lockSchema.shape.revision.parse(
-		(await commit.text()).trim(),
-	);
-	const url = `https://github.com/${repository}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(zip.name)}`;
-	const bytes = await download(url, zip.size);
-	const sha256 = digest(bytes);
-	if (
-		bytes.length !== zip.size ||
-		(zip.digest && zip.digest !== `sha256:${sha256}`)
-	) {
-		throw new Error('Release ZIP integrity mismatch');
-	}
-	const release = {
-		repository,
-		tag,
-		published,
-		revision,
-		asset: zip.name,
-		sha256,
-	};
-	if (
-		previous?.tag === tag &&
-		!isDeepStrictEqual(previous, { ...previous, ...release })
-	) {
+	return pinSchema.shape.revision.parse((await commit.text()).trim());
+}
+
+// Compare in reverse so both requested SHAs are present in the response:
+// the descendant is the base and the ancestor must be the merge base.
+// Page two omits the potentially large file list on the first page.
+export async function requireDescendant(
+	repository: string,
+	ancestor: string,
+	descendant: string,
+	token?: string,
+) {
+	const url = `https://api.github.com/repos/${repository}/compare/${descendant}...${ancestor}?per_page=1&page=2`;
+	const response = await request(url, 'application/vnd.github+json', token);
+	const comparison = z
+		.object({
+			status: z.literal('behind'),
+			base_commit: z.object({ sha: z.literal(descendant) }),
+			merge_base_commit: z.object({ sha: z.literal(ancestor) }),
+		})
+		.safeParse(await response.json());
+	if (!comparison.success) {
 		throw new Error(
-			`Locked release ${repository}@${tag} changed; check the tag and ZIP before proceeding`,
+			`Expected ${descendant} to descend from ${ancestor}; review the release history`,
 		);
 	}
-	return { bytes, release };
 }
 
-export function noticeUrl({ repository, license }: Recipe, revision: string) {
-	return `https://raw.githubusercontent.com/${repository}/${revision}/${license}`;
-}
-
-export async function verifyNotice(url: string, notice: string) {
-	if (normalizeNotice(await download(url, noticeLimit)) !== notice) {
-		throw new Error(`Bundled license differs from ${url}`);
+export async function downloadAsset(
+	repository: string,
+	tag: string,
+	item: ReleaseInfo['assets'][number],
+) {
+	const url = `https://github.com/${repository}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(item.name)}`;
+	const bytes = await download(url, item.size);
+	const sha256 = digest(bytes);
+	if (
+		bytes.length !== item.size ||
+		(item.digest && item.digest !== `sha256:${sha256}`)
+	) {
+		throw new Error(
+			item.name.endsWith('.zip')
+				? 'Release ZIP integrity mismatch'
+				: 'Release file integrity mismatch',
+		);
 	}
+	return { bytes, sha256 };
+}
+
+export async function downloadNotice(url: string) {
+	return normalizeNotice(await download(url, noticeLimit));
 }

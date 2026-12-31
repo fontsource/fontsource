@@ -1,39 +1,52 @@
-import { copyFile, mkdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { http, server } from '@fontsource-utils/testing/http';
 
-import * as data from '@fontsource-utils/registry/data';
-import { onTestFinished, vi } from 'vitest';
+const sha = '9'.repeat(40);
+const api = 'https://api.github.com/repos/fontsource/fontsource';
+const raw = `https://raw.githubusercontent.com/fontsource/fontsource/${sha}/registry/data`;
 
-export async function mockRecipeRegistry(root: string) {
-	const registry = join(root, 'registry');
-	await mkdir(join(registry, 'families/google'), { recursive: true });
-	await copyFile(
-		join(data.registryData, 'upstreams.json'),
-		join(registry, 'upstreams.json'),
-	);
-	const { readCommunityUpdates } = data;
-	const lookup = vi
-		.spyOn(data, 'readCommunityUpdates')
-		.mockImplementation((ids) => readCommunityUpdates(ids, registry));
-	onTestFinished(() => lookup.mockRestore());
-	return registry;
-}
-
-export async function registerCommunityFamily(
-	registry: string,
-	status: 'active' | 'deprecated',
+export function mockRecipeRegistry(
+	state?: 'google' | 'held' | 'active' | 'deprecated' | 'truncated' | 'missing',
 ) {
-	const record = JSON.parse(
-		await readFile(
-			join(data.registryData, 'families/google/abel/family.json'),
-			'utf8',
+	const tree = (ids: string[]) =>
+		Response.json({
+			truncated: state === 'truncated',
+			tree: ids.map((path) => ({ type: 'tree', mode: '040000', path })),
+		});
+	const listed =
+		state === 'deprecated' || state === 'active' || state === 'missing';
+	server.use(
+		http.get(`${api}/commits/main`, () => new Response(sha)),
+		http.get(
+			new RegExp(
+				`/repos/fontsource/fontsource/git/trees/${sha}:registry/data/families/google$`,
+			),
+			() => tree(state === 'google' ? ['abel', 'recursive'] : ['abel']),
 		),
-	);
-	await data.writeJson(
-		join(registry, 'families/fontsource/recursive/family.json'),
-		{
-			...record,
-			status,
-		},
+		http.get(
+			new RegExp(
+				`/repos/fontsource/fontsource/git/trees/${sha}:registry/data/families/fontsource$`,
+			),
+			() => tree(listed ? ['example', 'recursive'] : ['example']),
+		),
+		http.get(`${raw}/upstreams.json`, () =>
+			Response.json({
+				googleFonts: {
+					repository: 'google/fonts',
+					revision: sha,
+					heldMigrations: state === 'held' ? ['recursive'] : undefined,
+				},
+				googleIcons: {
+					repository: 'google/material-design-icons',
+					revision: sha,
+				},
+				namFiles: { repository: 'googlefonts/nam-files', revision: sha },
+				fontFiles: { repository: 'fontsource/font-files', revision: sha },
+			}),
+		),
+		http.get(`${raw}/families/fontsource/recursive/family.json`, () =>
+			state === 'missing'
+				? new Response(null, { status: 404 })
+				: Response.json({ family: 'Recursive', status: state }),
+		),
 	);
 }

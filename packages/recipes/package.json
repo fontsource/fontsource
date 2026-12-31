@@ -13,6 +13,7 @@
 	},
 	"dependencies": {
 		"@fontsource-utils/formats": "workspace:*",
+		"@fontsource-utils/providers": "workspace:*",
 		"@fontsource-utils/registry": "workspace:*",
 		"fflate": "^0.8.4",
 		"smol-toml": "^1.9.1",

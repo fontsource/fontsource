@@ -2,6 +2,7 @@ import { Command, CommanderError } from 'commander';
 
 import manifest from '../package.json' with { type: 'json' };
 import { type BuildOptions, build } from './commands/build.ts';
+import type { RecipeOptions } from './commands/recipes.ts';
 import { checkOptionValues } from './options.ts';
 
 export async function cli(...args: string[]) {
@@ -50,10 +51,42 @@ export async function cli(...args: string[]) {
 		.description(
 			'Check a source submission or complete package tree (default: current directory)',
 		)
-		.action(async (directory = '.') => {
+		.option(
+			'--build [out]',
+			'Check originals and built fonts with ots-sanitize; optionally keep the preview in a new directory',
+		)
+		.action(async (directory = '.', { build }: { build?: true | string }) => {
 			const { verify } = await import('./commands/verify.ts');
-			result = await verify(directory);
+			result = await verify(directory, build);
 		});
+
+	const group = program
+		.command('recipes')
+		.description('Check and stage upstream font releases for review');
+	function run(action: 'lock' | 'check' | 'update') {
+		return async (key: string | undefined, options: RecipeOptions) => {
+			const { recipes } = await import('./commands/recipes.ts');
+			result = await recipes(action, key, options);
+		};
+	}
+	group
+		.command('lock <recipe>')
+		.description('Stage an initial lock or replay the accepted release')
+		.action(run('lock'));
+	group
+		.command('check [recipe]')
+		.description('Verify releases and report updates without keeping files')
+		.action(run('check'));
+	group
+		.command('update [recipe]')
+		.description('Stage verified changes in a new review directory')
+		.option('--all', 'Check every recipe')
+		.option(
+			'--out <directory>',
+			'New review directory (default: temporary directory)',
+		)
+		.option('--discover', 'Skip unchanged ZIPs using GitHub release metadata')
+		.action(run('update'));
 
 	try {
 		await program.parseAsync(args.length ? args : ['--help'], { from: 'user' });

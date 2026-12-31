@@ -31,7 +31,7 @@ import { commitAll, createGitRepository } from '@fontsource-utils/testing/git';
 import { describe, expect, it } from 'vitest';
 
 import { checkFontFiles } from './check-font-files.ts';
-import { listFamilyKeys, readCommunityUpdates, registryData } from './data.ts';
+import { listFamilyKeys, registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import {
 	copyFont,
@@ -1023,16 +1023,6 @@ describe('registry ingestion', () => {
 		).toMatchObject({
 			status: 'deprecated',
 			provenance: { revision: googleIcons.revision },
-		});
-
-		expect(
-			await readCommunityUpdates(
-				['example', 'abel', 'recursive-sans', 'unregistered'],
-				registry,
-			),
-		).toEqual({
-			active: new Set(['example']),
-			paused: new Set(['abel', 'recursive-sans']),
 		});
 
 		const staleMetadataPath = join(

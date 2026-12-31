@@ -61,6 +61,42 @@ recognizable OFL or Apache truncation, not legal compliance.
 Inspection and verification run offline and write nothing. Failures exit
 nonzero. The catalog-wide registry check still runs in CI.
 
+For a complete submission check, install `ots-sanitize` and run
+`fontsource verify ./sources/example --build`. This checks the originals,
+builds a temporary preview, checks the generated webfonts and verifies the
+packages. Pass `--build preview` to keep the checked packages in a new directory.
+Only exact matches for the CLI’s reviewed font bytes and OTS errors are allowed.
+
+## Release recipes
+
+From a [font-files](https://github.com/fontsource/font-files) checkout with
+`ots-sanitize` on your path, use the recipe name without its extension:
+
+```sh
+fontsource recipes lock 0xproto
+fontsource recipes check 0xproto
+fontsource recipes update 0xproto
+fontsource recipes update --all --out review
+```
+
+- `lock` compares the accepted originals and notice with GitHub Latest or
+  replays the pinned release. It prints the path to a temporary directory
+  with the generated lock. New supplementary credits need interactive review.
+- `check` verifies the pin and checks for updates without keeping files.
+  Omit the name to check every recipe.
+- `update` requires an existing lock. It writes `report.md` and any verified
+  changes under `updates/` in a new directory (temporary unless you pass
+  `--out`). A failed family makes the command exit nonzero, but verified
+  siblings are still available for review. Discard incomplete runs without
+  `report.md`.
+
+These commands never replace accepted files. Remove temporary directories
+after review. Checks read current family ownership from Fontsource on GitHub.
+For large scans, set `FONTSOURCE_GITHUB_TOKEN` to a read-only token.
+`update --all --discover` uses it to skip ZIPs with unchanged release metadata;
+omit `--discover` for a full replay. See the [recipe reference](../recipes/README.md)
+for selectors, notices and review requirements.
+
 ## V6 package contract
 
 - Use the physical CSS entrypoints to choose variants. The build inventory
@@ -76,8 +112,8 @@ nonzero. The catalog-wide registry check still runs in CI.
 ## Working from the repository
 
 Run `pnpm --filter '@fontsource-utils/cli...' build` from the workspace root,
-then use `node packages/cli/dist/cli.mjs` in place of `fontsource`. The older CLI pinned
-in font-files is for verifying existing v5 packages, not new submissions.
+then use `node packages/cli/dist/cli.mjs` in place of `fontsource`. The legacy verifier
+in font-files is only for checking existing v5 packages.
 
 For pinned registry artifact builds, use the [registry tooling](../../registry/README.md#build-locally).
 For custom character selections or feature settings, use [Core](../core/README.md#building-from-sources).
