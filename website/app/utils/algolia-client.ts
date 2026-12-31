@@ -35,8 +35,9 @@ function promote<T>(
 	}
 	for (const [facet, values] of Object.entries(matches.facets ?? {})) {
 		result.facets ??= {};
-		result.facets[facet] ??= {};
-		const counts = result.facets[facet];
+		const facets: Record<string, Record<string, number>> = result.facets;
+		facets[facet] ??= {};
+		const counts = facets[facet];
 		for (const [value, n] of Object.entries(values)) {
 			counts[value] = (counts[value] ?? 0) + n;
 		}
