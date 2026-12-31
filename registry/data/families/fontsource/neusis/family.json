@@ -467,20 +467,20 @@
 	"license": {
 		"attribution": "Copyright 2026 The Neusis Project Authors (https://github.com/huntrontrakkr/neusis)",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/huntrontrakkr/neusis/fa933f636da882ff7005a5b7d15ef7f940785867/OFL.txt"
+		"url": "https://raw.githubusercontent.com/huntrontrakkr/neusis/ab9b156ebe078e77e0918aaedb445b895a2737b9/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"repository": "https://github.com/huntrontrakkr/neusis",
-		"revision": "fa933f636da882ff7005a5b7d15ef7f940785867"
+		"revision": "ab9b156ebe078e77e0918aaedb445b895a2737b9"
 	},
 	"provenance": {
 		"directory": "sources/neusis",
 		"repository": "fontsource/font-files",
-		"revision": "3f6575dc8cd58778a50bce01dc1b40b9eb853472",
+		"revision": "06ae0cfed02af9dbbf26b439adf582c2e820a53b",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-26",
+	"sourceModified": "2026-12-31",
 	"sources": [
 		{
 			"inspection": {
@@ -528,7 +528,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 925,
 				"outline": "glyf",
 				"style": "normal",
@@ -536,8 +536,8 @@
 				"weight": 200
 			},
 			"path": "sources/neusis/files/Neusis-200-ExtraLight.ttf",
-			"sha256": "4237e00e8dc1abe38fd4860fd38404cb346d015e61e5f4af072f305c980fadc9",
-			"size": 377556,
+			"sha256": "d6ceffedac7efcdd0233d7ea2115d6a295c36bbcf9628972036c137699d7894d",
+			"size": 359036,
 			"variant": {
 				"style": "normal",
 				"weight": 200
@@ -595,7 +595,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 1311,
 				"outline": "glyf",
 				"style": "italic",
@@ -603,8 +603,8 @@
 				"weight": 200
 			},
 			"path": "sources/neusis/files/Neusis-200-ExtraLightItalic.ttf",
-			"sha256": "af320abb0bbae65b06eac0619a68a406508091f9e0c97d9c7c459e1bf46cf42a",
-			"size": 552360,
+			"sha256": "09901cf4ba504469c2ea7fc94ebf08053b85160e5f435567def988037b8924a9",
+			"size": 425740,
 			"variant": {
 				"style": "italic",
 				"weight": 200
@@ -656,7 +656,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 925,
 				"outline": "glyf",
 				"style": "normal",
@@ -664,8 +664,8 @@
 				"weight": 300
 			},
 			"path": "sources/neusis/files/Neusis-300-Light.ttf",
-			"sha256": "19f122456c41cfc85b5375976270e376c75c67352b4226cd5453a58eabed45b2",
-			"size": 377844,
+			"sha256": "1472f34c40c2e92323988347c769a0d9acdb2abc1f3f8ddc04e3323e8e9da877",
+			"size": 358952,
 			"variant": {
 				"style": "normal",
 				"weight": 300
@@ -723,7 +723,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 1311,
 				"outline": "glyf",
 				"style": "italic",
@@ -731,8 +731,8 @@
 				"weight": 300
 			},
 			"path": "sources/neusis/files/Neusis-300-LightItalic.ttf",
-			"sha256": "047da694718c8c7b1719b4d838de693c6d0c551607cae2e8608c075968809037",
-			"size": 556064,
+			"sha256": "495fd6c47b375f8a623165a38eb1a3e44e4f660315eeeb72ccc3b2e03e99683b",
+			"size": 429264,
 			"variant": {
 				"style": "italic",
 				"weight": 300
@@ -790,7 +790,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 1311,
 				"outline": "glyf",
 				"style": "italic",
@@ -798,8 +798,8 @@
 				"weight": 400
 			},
 			"path": "sources/neusis/files/Neusis-400-Italic.ttf",
-			"sha256": "6cb82cae13b527e3eb4d8431582fa5961adcfbcc3802e597ba428367a2e78671",
-			"size": 560976,
+			"sha256": "03dc9558d195f64cd8b06080f45fce75f6800320fbcb1b8a8b8c6b626d43b04e",
+			"size": 432036,
 			"variant": {
 				"style": "italic",
 				"weight": 400
@@ -851,7 +851,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 925,
 				"outline": "glyf",
 				"style": "normal",
@@ -859,8 +859,8 @@
 				"weight": 400
 			},
 			"path": "sources/neusis/files/Neusis-400-Regular.ttf",
-			"sha256": "ef1b5bdcaa7bf0c63956d1c578a035c5527e8f86a6e714cfca721281d7bccfe7",
-			"size": 378224,
+			"sha256": "c3ab92ffe4023d1046826a75bfc5b0499a8cc6ebf8d72947a301ab7b51653f93",
+			"size": 359064,
 			"variant": {
 				"style": "normal",
 				"weight": 400
@@ -912,7 +912,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 925,
 				"outline": "glyf",
 				"style": "normal",
@@ -920,8 +920,8 @@
 				"weight": 600
 			},
 			"path": "sources/neusis/files/Neusis-600-SemiBold.ttf",
-			"sha256": "4fec558a42d8c3d453ee638824e356dbc2c9ec8bb51945b6d5131357d27e6831",
-			"size": 378660,
+			"sha256": "4a03c196310d5a11677292310fcac5b91d0f046f3dfb8d4edd4b0f76cb0d858e",
+			"size": 359268,
 			"variant": {
 				"style": "normal",
 				"weight": 600
@@ -979,7 +979,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 1311,
 				"outline": "glyf",
 				"style": "italic",
@@ -987,8 +987,8 @@
 				"weight": 600
 			},
 			"path": "sources/neusis/files/Neusis-600-SemiBoldItalic.ttf",
-			"sha256": "c8c7774626b89d926ab9b0a66b2acb7cddc36ce9b32cb264a6d1305f84301c55",
-			"size": 568184,
+			"sha256": "f716a23402059f3a0bf94890c88fc212ea314ea73e564d3274aa8df1b199e9b2",
+			"size": 437860,
 			"variant": {
 				"style": "italic",
 				"weight": 600
@@ -1040,7 +1040,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 925,
 				"outline": "glyf",
 				"style": "normal",
@@ -1048,8 +1048,8 @@
 				"weight": 700
 			},
 			"path": "sources/neusis/files/Neusis-700-Bold.ttf",
-			"sha256": "2cfa5bb5308ea8e75995ab7a4aec20d93de3264391656b30d49aa7e10f613ff2",
-			"size": 378752,
+			"sha256": "b5d8f383597eeafbc674c7e1cf2003cd504ffd10d9328690e8de1a782182b4b1",
+			"size": 359304,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -1107,7 +1107,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 1311,
 				"outline": "glyf",
 				"style": "italic",
@@ -1115,8 +1115,8 @@
 				"weight": 700
 			},
 			"path": "sources/neusis/files/Neusis-700-BoldItalic.ttf",
-			"sha256": "255395868bd8d3fc8afb9750486798ca29f03c1c10bae04f2b8c4af4e49533d6",
-			"size": 570872,
+			"sha256": "81a543c4c411ff6e370e88199c13bb9f6973605b842835cdc2997a38e465ab3d",
+			"size": 440012,
 			"variant": {
 				"style": "italic",
 				"weight": 700
@@ -1187,7 +1187,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 1311,
 				"outline": "glyf",
 				"style": "italic",
@@ -1199,8 +1199,8 @@
 				}
 			},
 			"path": "sources/neusis/files/Neusis-Italic[opsz,wght].ttf",
-			"sha256": "beef5c40e869387139b1a7fda1dfd7d1b15afd3eb8bc4842a275e8e585d5bdee",
-			"size": 1417620
+			"sha256": "a239cbc860e37c5f00ab6032e41f42bae8619115099d77150a99416c26da352d",
+			"size": 1134512
 		},
 		{
 			"inspection": {
@@ -1261,7 +1261,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.004",
+				"fontVersion": "Version 1.006",
 				"glyphs": 925,
 				"outline": "glyf",
 				"style": "normal",
@@ -1273,8 +1273,8 @@
 				}
 			},
 			"path": "sources/neusis/files/Neusis[opsz,wght].ttf",
-			"sha256": "83bb71f9d7b2a421442dc932ceae0911da8daf17cc0cea5df6711cec901a0255",
-			"size": 1279448
+			"sha256": "0084d43ddc0bab4adb3c244fec7afb823689f7f9f6dff12e759b2f4c2df4265c",
+			"size": 1161508
 		}
 	],
 	"status": "active",

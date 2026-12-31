@@ -488,21 +488,21 @@
 	"license": {
 		"attribution": "Copyright 2024-2026 Jakub Foglar (https://jakubfoglar.com). Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/jakubfoglar/raveo/d6258ae5035c6510eb27ded11c15dda114c7d61e/releases/Raveo-2.0/OFL.txt"
+		"url": "https://raw.githubusercontent.com/jakubfoglar/raveo/91b96fdc4c8cbce9d4148e167edcc0ac21477a14/releases/Raveo-2.0/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"homepage": "https://raveo.jakubfoglar.com",
 		"repository": "https://github.com/jakubfoglar/raveo",
-		"revision": "d6258ae5035c6510eb27ded11c15dda114c7d61e"
+		"revision": "91b96fdc4c8cbce9d4148e167edcc0ac21477a14"
 	},
 	"provenance": {
 		"directory": "sources/raveo",
 		"repository": "fontsource/font-files",
-		"revision": "f1c7d0c8d24e2f663f6a274d31858192824ddf0a",
+		"revision": "06ae0cfed02af9dbbf26b439adf582c2e820a53b",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-28",
+	"sourceModified": "2026-12-31",
 	"sources": [
 		{
 			"inspection": {
@@ -515,8 +515,8 @@
 					},
 					{
 						"default": 100,
-						"max": 125,
-						"min": 60,
+						"max": 115,
+						"min": 85,
 						"tag": "wdth"
 					},
 					{
@@ -545,7 +545,7 @@
 						"tnum"
 					]
 				},
-				"fontVersion": "Version 2.000",
+				"fontVersion": "Version 2.100",
 				"glyphs": 1064,
 				"outline": "glyf",
 				"style": "normal",
@@ -557,8 +557,8 @@
 				}
 			},
 			"path": "sources/raveo/files/Raveo-VF.ttf",
-			"sha256": "420f970e45c602c5199d316250afce8eed6d918de025c7207c377197a765582a",
-			"size": 995692
+			"sha256": "a069326fa401b7e18c5c1f6e11623813479e8d3672aa05c1e1bdcfc620498b75",
+			"size": 1356388
 		}
 	],
 	"status": "active",

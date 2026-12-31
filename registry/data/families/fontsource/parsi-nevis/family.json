@@ -217,10 +217,10 @@
 	"provenance": {
 		"directory": "sources/parsi-nevis",
 		"repository": "fontsource/font-files",
-		"revision": "473f3c0fbcb02c66cfa46d3e9d235696ff1bebc7",
+		"revision": "06ae0cfed02af9dbbf26b439adf582c2e820a53b",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2026-12-31",
 	"sources": [
 		{
 			"inspection": {
@@ -243,7 +243,7 @@
 						"sefr"
 					]
 				},
-				"fontVersion": "Version 2.001;September 29, 2023;FontCreator 15.0.0.2927 64-bit",
+				"fontVersion": "Version 2.002;March 26, 2024;FontCreator 15.0.0.2936 64-bit",
 				"glyphs": 414,
 				"outline": "glyf",
 				"style": "normal",
@@ -251,8 +251,8 @@
 				"weight": 700
 			},
 			"path": "sources/parsi-nevis/files/ParsiNevis-Bold.ttf",
-			"sha256": "0d29ce4849327616e22acfd8b4c2bad573e5dd71288d8a0025c3cf1612e07c02",
-			"size": 98068,
+			"sha256": "e8d778279b63dd42017aa12ed4ac6c2f496fd0b037ba91b4dc49342e9dfa1200",
+			"size": 98056,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -279,7 +279,7 @@
 						"sefr"
 					]
 				},
-				"fontVersion": "Version 2.001;September 29, 2023;FontCreator 15.0.0.2927 64-bit",
+				"fontVersion": "Version 2.002;March 26, 2024;FontCreator 15.0.0.2936 64-bit",
 				"glyphs": 414,
 				"outline": "glyf",
 				"style": "italic",
@@ -287,8 +287,8 @@
 				"weight": 700
 			},
 			"path": "sources/parsi-nevis/files/ParsiNevis-BoldItalic.ttf",
-			"sha256": "591bc12edb142ac6f87a36beeb4eff707d0a6d445843f508404320667817ca4d",
-			"size": 101716,
+			"sha256": "ac2d68b8e024f4c854ee28c9281df6dac50505937de646876694898acdfda3a9",
+			"size": 101708,
 			"variant": {
 				"style": "italic",
 				"weight": 700
@@ -315,7 +315,7 @@
 						"sefr"
 					]
 				},
-				"fontVersion": "Version 2.001;September 29, 2023;FontCreator 15.0.0.2927 64-bit",
+				"fontVersion": "Version 2.002;March 26, 2024;FontCreator 15.0.0.2936 64-bit",
 				"glyphs": 414,
 				"outline": "glyf",
 				"style": "italic",
@@ -323,8 +323,8 @@
 				"weight": 400
 			},
 			"path": "sources/parsi-nevis/files/ParsiNevis-Italic.ttf",
-			"sha256": "4de90959557f1833427bc52576cd6cd4874322efeca8d2c563640df9e02e9790",
-			"size": 100724,
+			"sha256": "f0b105c82f623f9d59ba5a04c4a62ce69ae4c044cb8da5a4abcb2bcb5f64e0a1",
+			"size": 100712,
 			"variant": {
 				"style": "italic",
 				"weight": 400
@@ -351,7 +351,7 @@
 						"sefr"
 					]
 				},
-				"fontVersion": "Version 2.001;September 29, 2023;FontCreator 15.0.0.2927 64-bit",
+				"fontVersion": "Version 2.002;March 26, 2024;FontCreator 15.0.0.2936 64-bit",
 				"glyphs": 414,
 				"outline": "glyf",
 				"style": "normal",
@@ -359,8 +359,8 @@
 				"weight": 400
 			},
 			"path": "sources/parsi-nevis/files/ParsiNevis-Regular.ttf",
-			"sha256": "885d7c36b34008713ad4d8b912c6be7375c1f156ddd324dac043374f13264053",
-			"size": 97108,
+			"sha256": "d42ce7d525f6ac42bb560b766b0c0e1f1533c6ce589ea2a9ea510f28808023c7",
+			"size": 97096,
 			"variant": {
 				"style": "normal",
 				"weight": 400

@@ -389,20 +389,20 @@
 	"license": {
 		"attribution": "Copyright 2026 The Fluvent Project Authors (https://github.com/LubrieDev/Fluvent)",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/LubrieDev/Fluvent/c72d4ecf2dc2c0aaf35c8249dc7c0065971cf0ba/OFL.txt"
+		"url": "https://raw.githubusercontent.com/LubrieDev/Fluvent/480b918e9c90e9df82c9bdacd405bfc3bd2a3c4f/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"repository": "https://github.com/LubrieDev/Fluvent",
-		"revision": "c72d4ecf2dc2c0aaf35c8249dc7c0065971cf0ba"
+		"revision": "480b918e9c90e9df82c9bdacd405bfc3bd2a3c4f"
 	},
 	"provenance": {
 		"directory": "sources/fluvent-sans-serif",
 		"repository": "fontsource/font-files",
-		"revision": "2a21d71103896d6b8c81434bc5e27a4dc1481db0",
+		"revision": "06ae0cfed02af9dbbf26b439adf582c2e820a53b",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-29",
+	"sourceModified": "2026-12-31",
 	"sources": [
 		{
 			"inspection": {
@@ -420,7 +420,7 @@
 						"tnum"
 					]
 				},
-				"fontVersion": "Version 1.108",
+				"fontVersion": "Version 1.109",
 				"glyphs": 473,
 				"outline": "glyf",
 				"style": "normal",
@@ -428,8 +428,8 @@
 				"weight": 700
 			},
 			"path": "sources/fluvent-sans-serif/files/FluventSansSerif-Bold.ttf",
-			"sha256": "78216513082c3265fb8ad87556606ae6761d925627d97e83af8fc6cded96c5b5",
-			"size": 66460,
+			"sha256": "fb086fb6596cd9a4e3d48c63e2badf27df341d24d0ae50d7e2fc3e34c90b3566",
+			"size": 67236,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -451,7 +451,7 @@
 						"tnum"
 					]
 				},
-				"fontVersion": "Version 1.108",
+				"fontVersion": "Version 1.109",
 				"glyphs": 473,
 				"outline": "glyf",
 				"style": "normal",
@@ -459,8 +459,8 @@
 				"weight": 500
 			},
 			"path": "sources/fluvent-sans-serif/files/FluventSansSerif-Medium.ttf",
-			"sha256": "6f069987d6fcb14587102134330133ed17f8f75907ae9f14d58902b9ec555ec7",
-			"size": 66500,
+			"sha256": "c5bb849b2564d38b78bb018d348cc1ad98657caaaf1f6495001751f1e2676cdb",
+			"size": 67292,
 			"variant": {
 				"style": "normal",
 				"weight": 500
@@ -482,7 +482,7 @@
 						"tnum"
 					]
 				},
-				"fontVersion": "Version 1.108",
+				"fontVersion": "Version 1.109",
 				"glyphs": 473,
 				"outline": "glyf",
 				"style": "normal",
@@ -490,8 +490,8 @@
 				"weight": 400
 			},
 			"path": "sources/fluvent-sans-serif/files/FluventSansSerif-Regular.ttf",
-			"sha256": "5bb75f6467fb827f8f969e063107fd69b532c7506afb96854043e6c6b49313e7",
-			"size": 66416,
+			"sha256": "7b90c6a0a1690e38b33a3d07f09ea5f973efdbd7f310b3ed2dccd5294cf27425",
+			"size": 67212,
 			"variant": {
 				"style": "normal",
 				"weight": 400
@@ -520,7 +520,7 @@
 						"tnum"
 					]
 				},
-				"fontVersion": "Version 1.108",
+				"fontVersion": "Version 1.109",
 				"glyphs": 473,
 				"outline": "glyf",
 				"style": "normal",
@@ -532,8 +532,8 @@
 				}
 			},
 			"path": "sources/fluvent-sans-serif/files/FluventSansSerif[wght].ttf",
-			"sha256": "54fa19b4fca2588a585f755f92920192e05ba3882efb764a145875b6fae10926",
-			"size": 95940
+			"sha256": "f9056920b5bde84bb5d5f2e8363eec7ba684efed8fa9341406c587f7a210ee57",
+			"size": 96684
 		}
 	],
 	"status": "active",

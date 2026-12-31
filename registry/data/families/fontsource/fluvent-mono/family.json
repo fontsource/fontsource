@@ -389,20 +389,20 @@
 	"license": {
 		"attribution": "Copyright 2026 The Fluvent Project Authors (https://github.com/LubrieDev/Fluvent)",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/LubrieDev/Fluvent/c72d4ecf2dc2c0aaf35c8249dc7c0065971cf0ba/OFL.txt"
+		"url": "https://raw.githubusercontent.com/LubrieDev/Fluvent/480b918e9c90e9df82c9bdacd405bfc3bd2a3c4f/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"repository": "https://github.com/LubrieDev/Fluvent",
-		"revision": "c72d4ecf2dc2c0aaf35c8249dc7c0065971cf0ba"
+		"revision": "480b918e9c90e9df82c9bdacd405bfc3bd2a3c4f"
 	},
 	"provenance": {
 		"directory": "sources/fluvent-mono",
 		"repository": "fontsource/font-files",
-		"revision": "2a21d71103896d6b8c81434bc5e27a4dc1481db0",
+		"revision": "06ae0cfed02af9dbbf26b439adf582c2e820a53b",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-29",
+	"sourceModified": "2026-12-31",
 	"sources": [
 		{
 			"inspection": {
@@ -413,7 +413,7 @@
 					"gpos": [],
 					"gsub": []
 				},
-				"fontVersion": "Version 1.108",
+				"fontVersion": "Version 1.109",
 				"glyphs": 622,
 				"outline": "glyf",
 				"style": "normal",
@@ -421,8 +421,8 @@
 				"weight": 700
 			},
 			"path": "sources/fluvent-mono/files/FluventMono-Bold.ttf",
-			"sha256": "ffcf4df4115b4ed0e96708ff50826153aeafe4b16e5752943343795ad495c324",
-			"size": 57060,
+			"sha256": "0c7ddf1cd059e196675bbf86bfcfad7f4f81e1a50e42e7162191dfc32183c8e9",
+			"size": 56924,
 			"variant": {
 				"style": "normal",
 				"weight": 700
@@ -437,7 +437,7 @@
 					"gpos": [],
 					"gsub": []
 				},
-				"fontVersion": "Version 1.108",
+				"fontVersion": "Version 1.109",
 				"glyphs": 622,
 				"outline": "glyf",
 				"style": "normal",
@@ -445,8 +445,8 @@
 				"weight": 500
 			},
 			"path": "sources/fluvent-mono/files/FluventMono-Medium.ttf",
-			"sha256": "8321bed1751c3203448db4abd97918cfe9b84d5134c6814ebe3dc80b67c49174",
-			"size": 57156,
+			"sha256": "a96964cc3dd0e9d29670db998a1fbcba62217b3c39419cb686de18dc4a4c245a",
+			"size": 57016,
 			"variant": {
 				"style": "normal",
 				"weight": 500
@@ -461,7 +461,7 @@
 					"gpos": [],
 					"gsub": []
 				},
-				"fontVersion": "Version 1.108",
+				"fontVersion": "Version 1.109",
 				"glyphs": 622,
 				"outline": "glyf",
 				"style": "normal",
@@ -469,8 +469,8 @@
 				"weight": 400
 			},
 			"path": "sources/fluvent-mono/files/FluventMono-Regular.ttf",
-			"sha256": "0f95bb486dbf548172e8a6ef363b1b315e324e55346800a95a2edeb3462383e2",
-			"size": 57160,
+			"sha256": "26687f7d0e59f86f055f33f1c2acb1cf9086eb6a844b0b4f309a2bc071a76595",
+			"size": 57032,
 			"variant": {
 				"style": "normal",
 				"weight": 400
@@ -492,7 +492,7 @@
 					"gpos": [],
 					"gsub": []
 				},
-				"fontVersion": "Version 1.108",
+				"fontVersion": "Version 1.109",
 				"glyphs": 622,
 				"outline": "glyf",
 				"style": "normal",
@@ -504,8 +504,8 @@
 				}
 			},
 			"path": "sources/fluvent-mono/files/FluventMono[wght].ttf",
-			"sha256": "34d3a65b475f32cc3c3d30f16a8037a22e00eb3d96b3d8f09c1f2a4c11772cf3",
-			"size": 84860
+			"sha256": "83a459c53e4cedb3ef005d8d780dc7e0da7b663814d72456d0e97c6d1610d34e",
+			"size": 84520
 		}
 	],
 	"status": "active",
