@@ -89,7 +89,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Only the reviewed maintenance implementation, never a dispatch ref.
-          ref: 08df7d07ef8a69c5e73c1c3ee5dde9495bfc98c2
+          ref: 8fe4bba2f8f37f5ea71d0e46ae9790b7d3f9fc69
           sparse-checkout: packages
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0

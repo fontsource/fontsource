@@ -22,6 +22,23 @@ import {
 	readArtifactBytes,
 } from '../r2.ts';
 
+// The SDK retries requests, but not sockets reset while consuming a GET body.
+// Re-read once from the start; never retry a failed checksum or a delete here.
+async function read<T>(get: () => Promise<T>) {
+	try {
+		return await get();
+	} catch (error) {
+		if (
+			error instanceof Error &&
+			'code' in error &&
+			error.code === 'ECONNRESET'
+		) {
+			return get();
+		}
+		throw error;
+	}
+}
+
 interface BlobSource {
 	sha256: string;
 	size: number;
@@ -62,7 +79,9 @@ async function inventory(id: string) {
 	}
 	const blobs = new Map<string, BlobSource>();
 	await forEachConcurrent(markers, async (key) => {
-		const manifest = PreparedArtifactSchema.parse(await readArtifact(key));
+		const manifest = PreparedArtifactSchema.parse(
+			await read(() => readArtifact(key)),
+		);
 		const prefix = preparedArtifactPrefix(
 			manifest.id,
 			manifest.kind,
@@ -100,7 +119,7 @@ async function inventory(id: string) {
 }
 
 async function verified(key: string, file: BlobSource) {
-	const bytes = await readArtifactBytes(key, file.sha256);
+	const bytes = await read(() => readArtifactBytes(key, file.sha256));
 	if (bytes.length !== file.size) {
 		throw new Error(`Incorrect size: ${key}`);
 	}
@@ -197,7 +216,6 @@ export async function prune(id: string, approval?: string) {
 	if (!recorded || !cutover?.Metadata?.sha256) {
 		throw new Error('Require verified cutover');
 	}
-	await readArtifactBytes(receipt, cutover.Metadata.sha256);
 	const plan = {
 		cutover: cutover.Metadata.sha256,
 		recorded,
@@ -211,6 +229,7 @@ export async function prune(id: string, approval?: string) {
 			0,
 		),
 	};
+	await read(() => readArtifactBytes(receipt, plan.cutover));
 	const digest = sha256(JSON.stringify(plan));
 	if (approval !== undefined && approval !== digest) {
 		throw new Error('Cleanup plan changed or approval invalid');
@@ -247,7 +266,7 @@ export async function prune(id: string, approval?: string) {
 			) {
 				throw new Error('Cutover changed during verification or cleanup');
 			}
-			await readArtifactBytes(receipt, plan.cutover);
+			await read(() => readArtifactBytes(receipt, plan.cutover));
 			const batch = keys.slice(start, start + 1000);
 			const { Deleted, Errors } = await client.send(
 				new DeleteObjectsCommand({

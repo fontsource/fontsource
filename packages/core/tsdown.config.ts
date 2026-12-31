@@ -10,5 +10,9 @@ export default defineConfig([
 		],
 		platform: 'neutral',
 		dts: true,
+		attw: {
+			enabled: process.env.npm_lifecycle_event === 'prepack',
+			level: 'error',
+		},
 	},
 ]);
