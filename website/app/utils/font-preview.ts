@@ -29,9 +29,8 @@ export const registrySourcePreviewFamily = 'Fontsource Registry Preview';
 export const getRegistrySourcePreviewFamily = (
 	source: RegistrySource,
 	subset?: string,
-	attempt = 0,
 ) =>
-	`${registrySourcePreviewFamily} ${source.sha256.slice(0, 12)}${subset ? ' Latin' : ''}${attempt ? ` Retry ${attempt}` : ''}`;
+	`${registrySourcePreviewFamily} ${source.sha256.slice(0, 12)}${subset ? ' Latin' : ''}`;
 
 export const getPreviewLanguageTag = (language?: PreviewLanguage) =>
 	language ? `${language.language}-${language.script}` : undefined;
@@ -204,7 +203,6 @@ export function specimenFaces(
 	text: string,
 	hasFeatureOverrides: boolean,
 	packageFamily: string,
-	attempt: number,
 ) {
 	if (!source) {
 		return { family: packageFamily };
@@ -212,7 +210,7 @@ export function specimenFaces(
 	const latin = specimenSubset(source, text);
 	const subset = hasFeatureOverrides ? undefined : latin;
 	return {
-		family: getRegistrySourcePreviewFamily(source, subset, attempt),
+		family: getRegistrySourcePreviewFamily(source, subset),
 		subset,
 		fallback:
 			hasFeatureOverrides && latin
@@ -340,6 +338,10 @@ export const getRegistrySourcePreviewCSS = (
 	}
 };
 
+export function previewDisplay(attempt: number) {
+	return attempt ? 'swap' : 'block';
+}
+
 // Package index.css only describes the default weight. Give the distributed
 // faces one family so CSS can match each row and reuse the opening download.
 export function getWeightPreview(
@@ -355,7 +357,14 @@ export function getWeightPreview(
 	const hashes = new Set(entries.map(({ source }) => source));
 	const css = registry.sources
 		.filter(({ sha256 }) => hashes.has(sha256))
-		.map((source) => getRegistrySourcePreviewCSS(source, family))
+		.map((source) =>
+			getRegistrySourcePreviewCSS(
+				source,
+				family,
+				undefined,
+				previewDisplay(attempt),
+			),
+		)
 		.join('\n');
 	return { family, css, weights: entries.map(({ weight }) => weight) };
 }

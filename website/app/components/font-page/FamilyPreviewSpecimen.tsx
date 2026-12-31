@@ -17,6 +17,7 @@ import {
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
 	getWeightPreview,
+	previewDisplay,
 	specimenFaces,
 	specimenSettings,
 } from '@/utils/font-preview';
@@ -206,20 +207,50 @@ const PreviewToolbar = observer(() => {
 	);
 });
 
-function PreviewLoadError({
+function PreviewLoadFeedback({
+	status,
+	attempt,
+	comparison,
 	subset,
 	retry,
 }: {
+	status: ReturnType<typeof useFontPreview>;
+	attempt: number;
+	comparison: boolean;
 	subset: boolean;
 	retry: () => void;
 }) {
+	if (status === 'loading' && attempt > 0) {
+		return <Feedback>Loading preview…</Feedback>;
+	}
+	if (status !== 'unavailable') {
+		return null;
+	}
+	const message = comparison
+		? 'Couldn’t load the font weights.'
+		: subset
+			? 'The full font couldn’t load. Some features may be unavailable.'
+			: 'Couldn’t load the preview font. Showing a system font instead.';
 	return (
 		<Feedback role="alert" retry={retry}>
-			{subset
-				? 'The full font couldn’t load. Some features may be unavailable.'
-				: 'Couldn’t load the preview font. Showing a system font instead.'}
+			{message}
 		</Feedback>
 	);
+}
+
+function usePreviewRetry(
+	baseFamily: string,
+	comparison: boolean,
+	weightFamily: string,
+) {
+	const request = comparison ? weightFamily : baseFamily;
+	const [last, setLast] = useState<{ request: string; attempt: number }>();
+	const attempt = last?.request === request ? last.attempt : 0;
+	return {
+		family: attempt ? `${baseFamily} Retry ${attempt}` : baseFamily,
+		attempt,
+		retry: () => setLast({ request, attempt: attempt + 1 }),
+	};
 }
 
 const PreviewCanvas = observer(() => {
@@ -243,18 +274,29 @@ const PreviewCanvas = observer(() => {
 		model.metadata,
 		Boolean(model.variable),
 	);
-	const [attempt, setAttempt] = useState(0);
-	const { family, subset, fallback } = specimenFaces(
+	const {
+		family: baseFamily,
+		subset,
+		fallback,
+	} = specimenFaces(
 		activeSource,
 		activeText,
 		hasFeatureOverrides,
 		packagePreviewFamily,
-		attempt,
 	);
 	// A variable face loads once. Its displayed weight follows the slider directly.
 	const weight =
 		activeSource?.type === 'variable' ? undefined : typography.weight;
 	const style = typography.italic ? 'italic' : 'normal';
+	const compareWeights =
+		mode === 'compare' &&
+		activeSource?.type === 'static' &&
+		availableWeights.length > 1;
+	const { family, attempt, retry } = usePreviewRetry(
+		baseFamily,
+		compareWeights,
+		`${model.metadata.id} weights ${style}`,
+	);
 	const face = useMemo(
 		() => ({
 			id: model.metadata.id,
@@ -268,19 +310,10 @@ const PreviewCanvas = observer(() => {
 	);
 	const comparison = useMemo(
 		() =>
-			mode === 'compare' &&
-			activeSource?.type === 'static' &&
-			availableWeights.length > 1
+			compareWeights
 				? getWeightPreview(model.registry, style, attempt)
 				: undefined,
-		[
-			mode,
-			activeSource,
-			availableWeights.length,
-			model.registry,
-			style,
-			attempt,
-		],
+		[compareWeights, model.registry, style, attempt],
 	);
 	const status = useFontPreview(
 		comparison
@@ -304,7 +337,6 @@ const PreviewCanvas = observer(() => {
 		}
 	}, [comparison, face, status]);
 
-	const unavailable = !comparison && status === 'unavailable';
 	// Keep the matching subset visible while the full feature font loads,
 	// including retries. Never reuse it for text outside its coverage.
 	const previous =
@@ -341,10 +373,11 @@ const PreviewCanvas = observer(() => {
 		fontFeatureSettings: featureSettings,
 	} = specimenSettings(variationAxes, renderedFeatures);
 	const mounted = useMounted();
+	// A retry already has readable text. Keep it visible until CSS swaps in the font.
+	const mask = attempt === 0 && (Boolean(comparison) || visible === face);
 	const pending = usePendingPreview(status);
 	const previewStyle: CSSProperties & { '--preview-size': string } = {
-		color:
-			pending && visible === face && !hasCustomText ? 'transparent' : undefined,
+		color: pending && mask && !hasCustomText ? 'transparent' : undefined,
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
 		fontWeight: visible.weights?.[0] ?? typography.weight,
@@ -460,14 +493,6 @@ const PreviewCanvas = observer(() => {
 					dir={previewDirection}
 					lang={previewLanguage}
 				>
-					{comparison && status === 'unavailable' && (
-						<Feedback
-							role="alert"
-							retry={() => setAttempt((current) => current + 1)}
-						>
-							Couldn’t load the font weights.
-						</Feedback>
-					)}
 					{mode === 'waterfall' ? (
 						<div className={classes.waterfall}>
 							{sizes.map((previewSize, index) => (
@@ -487,9 +512,7 @@ const PreviewCanvas = observer(() => {
 					) : (
 						<Skeleton
 							name="font-detail-weight-strip"
-							loading={
-								status === 'loading' && (!!comparison || visible === face)
-							}
+							loading={status === 'loading' && mask}
 							className={classes.compareSkeleton}
 						>
 							<div className={classes.compareGrid}>
@@ -558,18 +581,20 @@ const PreviewCanvas = observer(() => {
 						source && (
 							<PreviewFont
 								key={family}
+								display={previewDisplay(attempt)}
 								family={family}
 								source={source}
 								subset={subset}
 							/>
 						),
 				)}
-			{unavailable && (
-				<PreviewLoadError
-					subset={Boolean(fallback)}
-					retry={() => setAttempt((current) => current + 1)}
-				/>
-			)}
+			<PreviewLoadFeedback
+				status={status}
+				comparison={Boolean(comparison)}
+				attempt={attempt}
+				subset={Boolean(fallback)}
+				retry={retry}
+			/>
 			{!isDerivedMode && (
 				<label className={classes.editorLabel} htmlFor={textInputId}>
 					{editorLabel}

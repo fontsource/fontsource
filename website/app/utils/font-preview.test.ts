@@ -283,17 +283,14 @@ describe('getRegistrySourcePreviewCSS', () => {
 		const subset = specimenSubset(preview, 'Hello!');
 		expect(subset).toBe('https://example.com/build/files/latin.woff2');
 		expect(specimenSubset(preview, '')).toBe(subset);
-		const original = specimenFaces(preview, 'ABC', true, 'Example', 0);
-		const retry = specimenFaces(preview, 'ABC', true, 'Example', 1);
-		expect(retry.family).not.toBe(original.family);
-		expect(retry.subset).toBeUndefined();
-		expect(retry.fallback).toEqual({
+		const full = specimenFaces(preview, 'ABC', true, 'Example');
+		expect(full.subset).toBeUndefined();
+		expect(full.fallback).toEqual({
 			family: 'Fontsource Registry Preview example Latin',
 			subset,
 		});
-		expect(retry.fallback).toEqual(original.fallback);
 		expect(
-			specimenFaces(preview, 'ABC Ω', true, 'Example', 1).fallback,
+			specimenFaces(preview, 'ABC Ω', true, 'Example').fallback,
 		).toBeUndefined();
 		expect(specimenSubset(preview, 'Hello κόσμε')).toBeUndefined();
 		const [mixed] = withLatinPreview(
@@ -476,6 +473,18 @@ describe('selectRegistryPreviewSource', () => {
 			    700,
 			  ],
 			}
+		`);
+	});
+
+	it('keeps fallback text visible while retrying a weight comparison', () => {
+		expect(getWeightPreview(family, 'italic', 1).css).toMatchInlineSnapshot(`
+			"@font-face {
+			  font-family: 'Fontsource Registry Preview static-norma Weights italic 1';
+			  font-style: italic;
+			  font-display: swap;
+			  font-weight: 700;
+			  src: url(https://api.fontsource.org/v1/sources/static-italic-700) format(truetype);
+			}"
 		`);
 	});
 
