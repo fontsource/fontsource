@@ -6,7 +6,9 @@ import type { DiscoveryPage } from '@/utils/discovery';
 
 export function CatalogHeading({
 	page,
+	sponsor,
 }: {
+	sponsor?: React.ReactNode;
 	page?: Pick<DiscoveryPage, 'heading' | 'intro' | 'alternative' | 'related'>;
 }) {
 	if (!page) {
@@ -46,7 +48,9 @@ export function CatalogHeading({
 						</Link>
 					))}
 				</nav>
-			) : null}
+			) : (
+				sponsor
+			)}
 		</ContentHeader>
 	);
 }

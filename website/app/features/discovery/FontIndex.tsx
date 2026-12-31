@@ -12,7 +12,9 @@ export function FontIndex({
 	letter,
 	letters,
 	fonts,
+	sponsor,
 }: {
+	sponsor?: React.ReactNode;
 	letter: string;
 	letters: string[];
 	fonts: { id: string; name: string }[];
@@ -20,10 +22,13 @@ export function FontIndex({
 	return (
 		<>
 			<header className={classes.header}>
-				<h1>{indexHeading(letter)}</h1>
-				<p>
-					Find a family by name or <Link to="/browse">browse by style</Link>.
-				</p>
+				<div>
+					<h1>{indexHeading(letter)}</h1>
+					<p>
+						Find a family by name or <Link to="/browse">browse by style</Link>.
+					</p>
+				</div>
+				{sponsor}
 			</header>
 			<div className={classes.content}>
 				<nav aria-label="Fonts by initial" className={classes.fontInitials}>

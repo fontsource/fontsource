@@ -28,6 +28,28 @@
 	@media (--lt-xs) { padding-inline: 24px; }
 }
 
+.headingSponsor {
+	flex: none;
+	width: 360px;
+
+	@media (width < 1201px) {
+		display: none;
+	}
+}
+
+@media (min-width: 1201px) {
+	.header:has(> .headingSponsor) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 32px;
+	}
+
+	.header > .headingSponsor {
+		margin-block: -10px;
+	}
+}
+
 .header a {
 	color: var(--fs-action);
 	text-underline-offset: 3px;

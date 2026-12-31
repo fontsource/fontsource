@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { CatalogHeading } from '@/features/discovery/CatalogHeading';
 import { FontIndex } from '@/features/discovery/FontIndex';
-import { tagDiscoveryContent } from '@/utils/discovery-content';
+import classes from '@/styles/browse.module.css';
+import {
+	tagDiscoveryContent,
+	variableDiscoveryContent,
+} from '@/utils/discovery-content';
+import { discoveryLanguages } from '@/utils/discovery-languages';
 import { Discovery } from '../fixtures/Discovery';
 
 const meta = {
@@ -38,9 +43,48 @@ export const Styles: Story = {
 	),
 };
 
+const sponsor = (
+	<aside className={classes.headingSponsor}>
+		<div
+			style={{
+				lineHeight: '100px',
+				textAlign: 'center',
+				background: 'var(--fs-line)',
+			}}
+		>
+			Advertisement
+		</div>
+	</aside>
+);
+
+export const Language: Story = {
+	render: () => (
+		<CatalogHeading
+			page={{
+				heading: 'English Fonts',
+				intro: discoveryLanguages.english.intro,
+			}}
+			sponsor={sponsor}
+		/>
+	),
+};
+
+export const Variable: Story = {
+	render: () => (
+		<CatalogHeading
+			page={{
+				heading: 'Variable Fonts',
+				intro: variableDiscoveryContent.intro,
+			}}
+			sponsor={sponsor}
+		/>
+	),
+};
+
 export const Alphabetical: Story = {
 	render: () => (
 		<FontIndex
+			sponsor={sponsor}
 			letter="i"
 			letters={[...'abcdefghijklmnopqrstuvwxyz', 'other']}
 			fonts={[

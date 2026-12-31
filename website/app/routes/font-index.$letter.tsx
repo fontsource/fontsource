@@ -5,12 +5,14 @@ import {
 	useLoaderData,
 } from 'react-router';
 
+import { CarbonAd } from '@/components/CarbonAd';
 import { FontIndex, indexHeading } from '@/features/discovery/FontIndex';
 import {
 	indexFonts,
 	indexLetters,
 	indexPath,
 } from '@/features/discovery/font-index';
+import classes from '@/styles/browse.module.css';
 import { cacheHeaders } from '@/utils/cache';
 import {
 	discoveryNotFound,
@@ -53,5 +55,18 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function IndexPage() {
-	return <FontIndex {...useLoaderData<typeof loader>()} />;
+	const page = useLoaderData<typeof loader>();
+	return (
+		<FontIndex
+			{...page}
+			sponsor={
+				page.letter !== 'other' && (
+					<CarbonAd
+						layout="horizontal"
+						slotClassName={classes.headingSponsor}
+					/>
+				)
+			}
+		/>
+	);
 }
