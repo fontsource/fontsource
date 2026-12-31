@@ -55,12 +55,16 @@ export const readBuildErrorMessage = async (
 	}
 
 	try {
-		const payload = JSON.parse(body) as {
-			error?: string;
-			message?: string;
-		};
-
-		return payload.error ?? payload.message ?? body;
+		const payload: unknown = JSON.parse(body);
+		if (payload && typeof payload === 'object') {
+			if ('error' in payload && typeof payload.error === 'string') {
+				return payload.error;
+			}
+			if ('message' in payload && typeof payload.message === 'string') {
+				return payload.message;
+			}
+		}
+		return body;
 	} catch {
 		return body;
 	}
@@ -70,9 +74,9 @@ export const readBuildErrorMessage = async (
  * Named container binding used to build one exact font version on demand.
  */
 export class ArtifactBuilder extends Container<Env> {
-	defaultPort = 3000;
-	sleepAfter = '1s';
-	enableInternet = true;
+	override defaultPort = 3000;
+	override sleepAfter = '1s';
+	override enableInternet = true;
 	// The binding name is the build key, so each Durable Object owns one job.
 	private activeBuild?: Promise<BuildVersionResult>;
 	private failedBuild?: BuildVersionFailure;
@@ -130,7 +134,7 @@ export class ArtifactBuilder extends Container<Env> {
 				};
 			}
 
-			return (await response.json()) as BuildVersionResponse;
+			return await response.json<BuildVersionResponse>();
 		} catch (error) {
 			const buildKey = getBuildKey(request);
 			logger.error(error, {

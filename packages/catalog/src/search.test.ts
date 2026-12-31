@@ -5,7 +5,12 @@ import { expect, it } from 'vitest';
 
 import { buildRecord } from './build.ts';
 import { catalogPackages } from './publication.ts';
-import { discoveryRecords, languageCounts, searchRecord } from './search.ts';
+import {
+	discoveryRecords,
+	languageCounts,
+	parseSearchRecords,
+	searchRecord,
+} from './search.ts';
 
 const familyRecord = {
 	family: 'Roboto',
@@ -120,6 +125,14 @@ it('adds registry facets and curated tags to published fields', () => {
 	});
 });
 
+it('rejects incomplete or duplicate records before replacing the index', () => {
+	const record = searchRecord('roboto', fields, registry, 123, 7);
+	expect(() =>
+		parseSearchRecords([{ objectID: 'roboto', randomIndex: 7 }]),
+	).toThrow();
+	expect(() => parseSearchRecords([record, record])).toThrow('duplicate');
+});
+
 it('delists only retired families, even when they have no replacements', () => {
 	const record = (id: string, family: string) => ({
 		...searchRecord(id, fields, registry, 0, 0),
@@ -196,6 +209,7 @@ it('selects one sampled language without changing refinement membership', () => 
 		sampleText: { short: 'Aa', long: 'Longer' },
 	});
 	expect(curated.preview).toEqual({ sampleText: { short: 'Aa' } });
+	expect(parseSearchRecords([curated])).toEqual([curated]);
 });
 
 it('keeps published families that are missing from the registry', () => {

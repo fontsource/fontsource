@@ -50,8 +50,11 @@ const readFamilies = (snapshot: GitSnapshot): FontFilesFamily[] => {
 };
 
 function donationOnly(before: Buffer, after: Buffer) {
-	const previous = JSON.parse(before.toString('utf8'));
-	const current = JSON.parse(after.toString('utf8'));
+	interface Submission {
+		project?: { donation?: unknown };
+	}
+	const previous: Submission = JSON.parse(before.toString('utf8'));
+	const current: Submission = JSON.parse(after.toString('utf8'));
 	if (!previous.project?.donation && !current.project?.donation) {
 		return false;
 	}

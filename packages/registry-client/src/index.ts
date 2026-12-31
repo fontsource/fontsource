@@ -101,6 +101,7 @@ function retryRegistryRead({
 	if (retryCount < options.retry.limit) {
 		return ky.retry({ delay });
 	}
+	return undefined;
 }
 
 const registry = ky.create({

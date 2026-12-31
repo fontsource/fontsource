@@ -1,20 +1,16 @@
-interface YieldScheduler {
-	yield?: () => Promise<void>;
-}
-
 const MAX_PROCESSING_CONCURRENCY = 4;
 
 const yieldToMainThread = async () => {
-	const scheduler = (
-		globalThis as typeof globalThis & { scheduler?: YieldScheduler }
-	).scheduler;
+	const scheduler = globalThis.scheduler;
 
 	if (scheduler?.yield) {
 		await scheduler.yield();
 		return;
 	}
 
-	await new Promise<void>((resolve) => setTimeout(resolve, 0));
+	await new Promise<void>((resolve) => {
+		setTimeout(resolve, 0);
+	});
 };
 
 const processingConcurrency = () => {

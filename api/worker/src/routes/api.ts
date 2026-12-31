@@ -56,7 +56,7 @@ import {
 type AppContext = Context<AppEnv>;
 
 export class ListFontValuesRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'listFontValues',
 		summary: 'List Font Attributes',
@@ -84,13 +84,13 @@ export class ListFontValuesRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return listFontValues(c);
 	}
 }
 
 export class ListFontsRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'listFonts',
 		summary: 'List Fonts',
@@ -111,13 +111,13 @@ export class ListFontsRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return listFonts(c);
 	}
 }
 
 export class GetFontRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'getFont',
 		summary: 'Get a Font by ID',
@@ -147,14 +147,14 @@ export class GetFontRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getFont(c, data.params.id);
 	}
 }
 
 export class ResolveFontPackagesRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'resolveFontPackages',
 		summary: 'Resolve Font Packages',
@@ -195,14 +195,14 @@ export class ResolveFontPackagesRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return c.json(await resolveFontPackages(c, data.body));
 	}
 }
 
 export class ListVariableFontsRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'listVariableFonts',
 		summary: 'List Variable Fonts',
@@ -216,13 +216,13 @@ export class ListVariableFontsRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return listVariableFonts(c);
 	}
 }
 
 export class GetVariableFontRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'getVariableFont',
 		summary: 'Get Variable Font Axes',
@@ -253,14 +253,14 @@ export class GetVariableFontRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getVariableFont(c, data.params.id);
 	}
 }
 
 export class ListAxisRegistryRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'listAxisRegistry',
 		summary: 'Get the Axis Registry',
@@ -285,13 +285,13 @@ export class ListAxisRegistryRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return listAxisRegistry(c);
 	}
 }
 
 export class ListStatsRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'listStats',
 		summary: 'List Download Statistics',
@@ -305,13 +305,13 @@ export class ListStatsRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return listStats(c);
 	}
 }
 
 export class GetStatsBadgeRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'getStatsBadge',
 		summary: 'Get a Download Badge',
@@ -340,14 +340,14 @@ export class GetStatsBadgeRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getStatsBadge(c, data.params.metric);
 	}
 }
 
 export class GetFontStatsRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'getFontStats',
 		summary: 'Get Font Download Statistics',
@@ -370,14 +370,14 @@ export class GetFontStatsRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getFontStats(c, data.params.id);
 	}
 }
 
 export class GetFontVersionsRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'getFontVersions',
 		summary: 'Get Package Versions',
@@ -405,7 +405,7 @@ export class GetFontVersionsRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getFontVersions(c, data.params.id);
 	}

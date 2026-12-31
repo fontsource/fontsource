@@ -31,7 +31,10 @@ export { createRecipePolicy } from './src/policy.ts';
 
 type CheckFamily = (directory: string) => void | Promise<void>;
 type Failure = (id: string, error: unknown) => void;
-type Change = { id: string; changed: string[] };
+interface Change {
+	id: string;
+	changed: string[];
+}
 
 export interface ReleaseUpdate {
 	key: string;
@@ -122,8 +125,8 @@ export async function stageRelease(
 			credits: Map<string, string>;
 		}
 	>();
-	const added = new Set<string>(),
-		removed = new Set<string>();
+	const added = new Set<string>();
+	const removed = new Set<string>();
 
 	function fail(ids: string[], error: unknown) {
 		if (!onFailure || error instanceof ScanError) {

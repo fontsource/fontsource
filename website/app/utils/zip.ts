@@ -7,7 +7,7 @@ export function createZip(mtime?: Date) {
 		if (error) {
 			throw error;
 		}
-		parts.push(chunk as BlobPart);
+		parts.push(chunk);
 	});
 	return {
 		add(path: string, bytes: Uint8Array) {

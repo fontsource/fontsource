@@ -16,7 +16,8 @@ import { writeAssets, writePackage } from './render/package.ts';
 import { readObject, stage } from './storage.ts';
 
 // Pin the second scope to the first, even if discovery changes between requests.
-export async function resolveFamily(id: string, pinned?: string) {
+export async function resolveFamily(id: string, revision?: string) {
+	let pinned = revision;
 	const artifacts: PreparedArtifact[] = [];
 	const kinds = ['static', 'variable'] as const;
 	for (const kind of kinds) {

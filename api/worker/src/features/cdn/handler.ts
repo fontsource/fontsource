@@ -50,9 +50,7 @@ const getExtension = (
 		return undefined;
 	}
 
-	return extension in CONTENT_TYPES
-		? (extension as keyof typeof CONTENT_TYPES)
-		: undefined;
+	return extension in CONTENT_TYPES ? extension : undefined;
 };
 
 export const getDownloadAsset = async (

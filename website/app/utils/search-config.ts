@@ -104,9 +104,9 @@ const routing = (
 				return query ? `/?${query}` : '/';
 			},
 			parseURL: ({ qsModule, currentURL }) => {
-				const routeState = qsModule.parse(
+				const routeState: SearchRouteState = qsModule.parse(
 					currentURL.search.slice(1),
-				) as SearchRouteState;
+				);
 
 				if (discovery?.routeState.languages) {
 					return { ...routeState, languages: discovery.routeState.languages };

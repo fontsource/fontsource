@@ -1,5 +1,4 @@
 import { http, server } from '@fontsource-utils/testing/http';
-import type { ActionFunctionArgs } from 'react-router';
 import { expect, it } from 'vitest';
 
 import '../../../test/api';
@@ -17,7 +16,7 @@ const requestFor = (ids: string[], signal?: AbortSignal) => {
 			body,
 			signal,
 		}),
-	} as ActionFunctionArgs;
+	};
 };
 
 it('returns resolved selections and invalid or unpublished IDs', async () => {

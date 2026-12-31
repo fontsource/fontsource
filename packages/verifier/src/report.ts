@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
-export type Result = {
+export interface Result {
 	id: string;
 	probe: {
 		platform: string;
@@ -17,10 +17,13 @@ export type Result = {
 		browser: string;
 		error?: string;
 	}[];
-};
+}
 type Files = Record<string, Record<string, string>>;
 
-type Finding = { message: string; browser?: string };
+interface Finding {
+	message: string;
+	browser?: string;
+}
 
 function group(findings: Finding[]) {
 	const messages: string[] = [];

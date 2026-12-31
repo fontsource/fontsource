@@ -38,7 +38,11 @@ export function mockGitHubTree(
 	{
 		sha = commit,
 		truncated = false,
-		extra = [] as Record<string, unknown>[],
+		extra = [],
+	}: {
+		sha?: string;
+		truncated?: boolean;
+		extra?: Record<string, unknown>[];
 	} = {},
 ) {
 	const tree = Object.entries(files).map(([path, bytes]) => {
@@ -77,11 +81,19 @@ export function mockGitHubRelease(
 	{
 		tag = 'v1.0',
 		names = ['recursive-1.0.zip'],
-		sidecars = {} as Record<string, Uint8Array<ArrayBuffer>>,
+		sidecars = {},
 		commit = revision,
 		published = '2026-01-01T00:00:00Z',
 		pinned = false,
 		repository = 'example/recursive',
+	}: {
+		tag?: string;
+		names?: string[];
+		sidecars?: Record<string, Uint8Array<ArrayBuffer>>;
+		commit?: string;
+		published?: string;
+		pinned?: boolean;
+		repository?: string;
 	} = {},
 ) {
 	const sha256 = hash('sha256', archive);

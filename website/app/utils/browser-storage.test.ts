@@ -37,7 +37,7 @@ describe('readStoredValue', () => {
 		const values = new Map<string, string>();
 		const storage = {
 			getItem: (key: string) => values.get(key) ?? null,
-		} as Storage;
+		};
 
 		expect(readStoredValue(storage, 'font-set', schema)).toEqual({
 			status: 'missing',
@@ -65,7 +65,7 @@ describe('readStoredValue', () => {
 			getItem: () => {
 				throw new Error('blocked');
 			},
-		} as unknown as Storage;
+		};
 
 		expect(readStoredValue(storage, 'font-set', schema)).toEqual({
 			status: 'unavailable',

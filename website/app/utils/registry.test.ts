@@ -27,21 +27,26 @@ import {
 	type RegistrySource,
 } from './registry';
 
-const source = (sha256: string, type: 'static' | 'variable', weight: number) =>
-	({
-		sha256,
-		filename: `${sha256}.ttf`,
-		path: `files/${sha256}.ttf`,
-		format: 'ttf',
-		size: 1,
-		fontVersion: null,
-		style: 'normal',
-		type,
-		weight,
-		...(type === 'variable'
-			? { axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }] }
-			: {}),
-	}) as RegistrySource;
+const source = (
+	sha256: string,
+	type: 'static' | 'variable',
+	weight: number,
+): RegistrySource => ({
+	sha256,
+	filename: `${sha256}.ttf`,
+	path: `files/${sha256}.ttf`,
+	format: 'ttf',
+	size: 1,
+	fontVersion: null,
+	style: 'normal',
+	...(type === 'variable'
+		? {
+				type,
+				weight,
+				axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }],
+			}
+		: { type, weight }),
+});
 
 const family = {
 	id: 'example',
@@ -167,11 +172,8 @@ describe('registry preview source', () => {
 				declaredVariant: { weight: 600, style: 'italic' },
 			}),
 		).toEqual({ fontStyle: 'italic', fontWeight: 600 });
-		const variableSource = source(
-			'variable-standard',
-			'variable',
-			400,
-		) as Extract<RegistrySource, { type: 'variable' }>;
+		const variableSource = source('variable-standard', 'variable', 400);
+		expect.assert(variableSource.type === 'variable');
 		expect(
 			getRegistrySourcePreviewStyle({
 				...variableSource,

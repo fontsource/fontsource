@@ -61,6 +61,7 @@ async function runNpm(
 	try {
 		result = await x('npm', args, { nodePath: false });
 	} catch {
+		// biome-ignore lint/style/useErrorCause: npm spawn errors can include credentials and command arguments.
 		throw new Error(`npm ${operation} failed (spawn error)`);
 	}
 	if (result.exitCode === 0) {

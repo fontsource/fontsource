@@ -4,8 +4,10 @@ import type { ArtifactBuilder } from './container/binding.ts';
 
 // A binding by Worker name doesn't infer the Durable Object's RPC methods.
 declare global {
-	interface Env {
-		ARTIFACT_BUILDER: DurableObjectNamespace<ArtifactBuilder>;
+	namespace Cloudflare {
+		interface Env {
+			ARTIFACT_BUILDER: DurableObjectNamespace<ArtifactBuilder>;
+		}
 	}
 }
 
@@ -22,7 +24,7 @@ export interface AppEnv {
 	Bindings: Env;
 }
 
-export const parseEnv = (env: Env): void => {
+export const parseEnv = (env: Partial<Env>): void => {
 	for (const binding of [
 		'METADATA',
 		'FONTS',

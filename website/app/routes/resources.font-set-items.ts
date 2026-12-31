@@ -13,7 +13,9 @@ import {
 const familyIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_FAMILY_ID_LENGTH = 96;
 
-export const action = async ({ request }: ActionFunctionArgs) => {
+export const action = async ({
+	request,
+}: Pick<ActionFunctionArgs, 'request'>) => {
 	if (request.method !== 'POST') {
 		return Response.json({ error: 'Method not allowed' }, { status: 405 });
 	}

@@ -53,4 +53,5 @@ export function fableSample(
 	if (safe || paragraph) {
 		return { title: safe ? title : undefined, paragraph };
 	}
+	return undefined;
 }

@@ -54,8 +54,10 @@ interface ManageCollectionsModalProps {
 	opened: boolean;
 }
 
+const noFonts: readonly CollectionFontLabel[] = [];
+
 const CreateCollectionModal = ({
-	fonts = [],
+	fonts = noFonts,
 	onClose,
 	onCreated,
 	onExitTransitionEnd,
@@ -352,8 +354,7 @@ const ManageCollectionsModal = ({
 																}
 																if (event.key === 'Enter') {
 																	saveCollectionName(collection.id);
-																}
-																if (event.key === 'Escape') {
+																} else if (event.key === 'Escape') {
 																	setEditingId(null);
 																	focusControls();
 																}

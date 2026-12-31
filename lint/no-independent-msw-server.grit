@@ -1,0 +1,15 @@
+or {
+	JsModuleSource() as $source where {
+		$source <: within JsImport() as $statement,
+		$statement <: not r"(?s)import\s+type\s.*",
+		$statement <: contains or {
+			JsNamespaceImportSpecifier(),
+			JsLiteralExportName() as $name where { $name <: r"setupServer" },
+			`setupServer`
+		}
+	},
+	`import($source)`
+} where {
+	$source <: r".msw/node.",
+	register_diagnostic(span=$source, message="Use the shared MSW server from @fontsource-utils/testing/http or api/tests/network.ts.")
+}

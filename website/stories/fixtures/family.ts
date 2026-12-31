@@ -1,7 +1,7 @@
 import fontUrl from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
 
 import type { PreviewEditorProps } from '@/components/font-page/FamilyPreviewState';
-import specimens from '@/generated/specimens.json';
+import specimens from '@/generated/specimens.json' with { type: 'json' };
 import type { FontPageMetadata } from '@/utils/font-package';
 import { previewText } from '@/utils/preview-text';
 import { getOpenTypeTags, type RegistrySource } from '@/utils/registry';

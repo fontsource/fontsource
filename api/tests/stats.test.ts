@@ -7,7 +7,7 @@ import {
 import { publishedPackages } from '@fontsource-utils/registry/testing/publication';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import legacyFontIds from '../shared/legacy-fonts.json';
+import legacyFontIds from '../shared/legacy-fonts.json' with { type: 'json' };
 import { STATS_CRON } from '../worker/src/constants.ts';
 import type { StatsQueueMessage } from '../worker/src/features/metadata/stats/ingest.ts';
 import { fetchNpmDownloads } from '../worker/src/features/metadata/stats/providers.ts';
@@ -123,11 +123,7 @@ describe('download stats ingestion', () => {
 	it('rejects silently truncated npm ranges', async () => {
 		mockUpstreamResponses({
 			'https://api.npmjs.org/downloads/range/2026-01-01:2026-07-12/%40fontsource%2Fabel':
-				new Response(
-					JSON.stringify({
-						downloads: [{ day: '2026-01-01', downloads: 1 }],
-					}),
-				),
+				Response.json({ downloads: [{ day: '2026-01-01', downloads: 1 }] }),
 		});
 
 		await expect(

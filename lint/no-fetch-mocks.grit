@@ -1,6 +1,10 @@
 or {
 	`vi.stubGlobal('fetch', $mock)`,
 	`vi.spyOn(globalThis, 'fetch')`,
+	`vi.spyOn(global, 'fetch')`,
+	`global.fetch = $mock`,
+	`Object.defineProperty(globalThis, 'fetch', $descriptor)`,
+	`Object.defineProperty(global, 'fetch', $descriptor)`,
 	`globalThis.fetch = $mock`
 } as $call where {
 	register_diagnostic(span=$call, message="Use MSW HTTP handlers instead of replacing fetch. See @fontsource-utils/testing/http or api/tests/network.ts.")

@@ -3,11 +3,21 @@ import { renderBones, type SnapshotConfig } from 'boneyard-js';
 import { Skeleton as BoneyardSkeleton } from 'boneyard-js/react';
 import type { ReactNode } from 'react';
 
-import docsSearchResultsBones from '@/bones/docs-search-results.bones.json';
-import fontDetailGlyphExplorerBones from '@/bones/font-detail-glyph-explorer.bones.json';
-import fontDetailWeightStripBones from '@/bones/font-detail-weight-strip.bones.json';
-import fontPreviewRowBones from '@/bones/font-preview-row.bones.json';
-import searchHitPreviewBones from '@/bones/search-hit-preview.bones.json';
+import docsSearchResultsBones from '@/bones/docs-search-results.bones.json' with {
+	type: 'json',
+};
+import fontDetailGlyphExplorerBones from '@/bones/font-detail-glyph-explorer.bones.json' with {
+	type: 'json',
+};
+import fontDetailWeightStripBones from '@/bones/font-detail-weight-strip.bones.json' with {
+	type: 'json',
+};
+import fontPreviewRowBones from '@/bones/font-preview-row.bones.json' with {
+	type: 'json',
+};
+import searchHitPreviewBones from '@/bones/search-hit-preview.bones.json' with {
+	type: 'json',
+};
 import classes from './Skeleton.module.css';
 
 const skeletonColor =

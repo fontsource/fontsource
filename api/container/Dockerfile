@@ -11,7 +11,7 @@ COPY --parents api/package.json packages/*/package.json ./
 
 RUN pnpm --filter 'api...' install --frozen-lockfile --ignore-scripts
 
-COPY tsconfig.json ./
+COPY tsconfig.json tsconfig.base.json ./
 COPY packages/core ./packages/core
 RUN pnpm --filter '@fontsource-utils/core' build
 RUN pnpm --filter 'api' --prod deploy /app/deploy

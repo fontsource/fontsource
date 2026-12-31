@@ -31,7 +31,7 @@ export const UPSTREAM_URLS = {
 	publicCdn: 'https://cdn.jsdelivr.net/fontsource',
 } as const;
 
-interface CloudflareCacheOptions {
+interface CloudflareCacheOptions extends Record<string, unknown> {
 	cacheEverything?: boolean;
 	cacheTtl?: number;
 	cacheTtlByStatus?: Record<string, number>;
@@ -45,7 +45,9 @@ const fetchWithCache = async (
 	url: string,
 	cf?: CloudflareCacheOptions,
 ): Promise<Response> => {
-	const init = cf ? ({ cf } as RequestInit) : undefined;
+	const init: (RequestInit & { cf: CloudflareCacheOptions }) | undefined = cf
+		? { cf }
+		: undefined;
 	const response = await fetch(url, init);
 
 	if (!response.ok) {
@@ -85,12 +87,7 @@ export const fetchCachedJson = async <T>(
 	url: string,
 	cacheTtl: number,
 ): Promise<T> =>
-	(await (
-		await fetchWithCache(url, {
-			cacheEverything: true,
-			cacheTtl,
-		})
-	).json()) as T;
+	(await fetchWithCache(url, { cacheEverything: true, cacheTtl })).json();
 
 export const fetchPackageVersions = async (
 	id: string,
@@ -186,6 +183,7 @@ export const requirePackageFileList = async (
 			!(await isPackageVersionPublished(id, version, variable))
 		) {
 			throw new HTTPException(404, {
+				cause: error,
 				message: `Unable to resolve version "${version}"`,
 			});
 		}
@@ -260,12 +258,12 @@ export const fetchPackageDescriptor = async (
 			cacheTtlByStatus: { '200-299': 86400, 404: 0, '500-599': 0 },
 		},
 	);
-	const descriptor = (await response.json()) as {
+	const descriptor: {
 		name: string;
 		version: string;
 		fontsource?: unknown;
 		exports?: Record<string, unknown>;
-	};
+	} = await response.json();
 	if (
 		!descriptor ||
 		descriptor.name !== name ||

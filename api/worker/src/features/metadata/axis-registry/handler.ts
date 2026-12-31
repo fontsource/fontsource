@@ -43,7 +43,7 @@ export const listAxisRegistry = async (
 				nameFilter.has(axis.name.toLowerCase())
 			);
 		}),
-	) as typeof registry;
+	);
 
 	if (Object.keys(filtered).length === 0) {
 		throw notFound('Not Found. No matching axis found.');

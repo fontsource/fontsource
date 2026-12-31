@@ -3,13 +3,17 @@ import { basename, dirname } from 'node:path';
 
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
-import type {
-	DeprecationRegistry,
-	Family,
-	FamilyDistribution,
-	LanguageCatalog,
+import {
+	deprecationRegistrySchema,
+	type Family,
+	type FamilyDistribution,
+	familyDistributionSchema,
+	familySchema,
+	type LanguageCatalog,
+	languageCatalogSchema,
 } from '@fontsource-utils/formats/family';
 import { previewLanguage } from '@fontsource-utils/registry/preview';
+import { z } from 'zod';
 
 import type { PreviewIndex } from '../app/features/discovery/automatic-preview.ts';
 import {
@@ -57,6 +61,30 @@ function sampleCharacters(text?: string) {
 	return [...new Set(text + text.normalize())].join('');
 }
 
+// The build only uses source hashes and ranges, not full font inspections.
+const source = familySchema.shape.sources.element.shape;
+const previewFamilySchema = z.object({
+	...familySchema.pick({
+		family: true,
+		displayName: true,
+		languages: true,
+		primaryScript: true,
+		primaryLanguage: true,
+		sampleText: true,
+		previewSubset: true,
+	}).shape,
+	sources: z
+		.array(
+			z.object({
+				sha256: source.sha256,
+				inspection: z.object({
+					unicodeRange: source.inspection.shape.unicodeRange,
+				}),
+			}),
+		)
+		.min(1),
+});
+
 function catalogCharacters(languages: LanguageCatalog) {
 	const samples = new Map<string, string>();
 	for (const [id, language] of Object.entries(languages)) {
@@ -66,7 +94,10 @@ function catalogCharacters(languages: LanguageCatalog) {
 		);
 	}
 
-	return (font: Family, { characters }: FamilyDistribution) => {
+	return (
+		font: z.infer<typeof previewFamilySchema>,
+		{ characters }: FamilyDistribution,
+	) => {
 		const texts = font.languages.map((id) => samples.get(id));
 		if (!font.languages.length) {
 			const recommended = previewLanguage(font, languages);
@@ -85,18 +116,20 @@ function catalogCharacters(languages: LanguageCatalog) {
 
 const registry = new URL('../../registry/data/', import.meta.url);
 
-function readJson<T>(file: URL): T {
-	return JSON.parse(readFileSync(file, 'utf8'));
+function readJson<T>(schema: { parse: (input: unknown) => T }, file: URL): T {
+	return schema.parse(JSON.parse(readFileSync(file, 'utf8')));
 }
 
 export function previewCoverage() {
 	const table: Record<string, string> = {};
-	const deprecations = readJson<DeprecationRegistry>(
+	const deprecations = readJson(
+		deprecationRegistrySchema,
 		new URL('deprecations.json', registry),
 	);
 	const replacements: Record<string, string[]> = {};
 	const previews: PreviewIndex = { fallbacks: {}, missing: {} };
-	const languages = readJson<LanguageCatalog>(
+	const languages = readJson(
+		languageCatalogSchema,
 		new URL('languages.json', registry),
 	);
 	const charactersFor = catalogCharacters(languages);
@@ -131,8 +164,9 @@ export function previewCoverage() {
 	const cwd = new URL('families/', registry);
 	for (const file of globSync('*/*/family.json', { cwd })) {
 		const path = new URL(file, cwd);
-		const font = readJson<Family>(path);
-		const distribution = readJson<FamilyDistribution>(
+		const font = readJson(previewFamilySchema, path);
+		const distribution = readJson(
+			familyDistributionSchema,
 			new URL('distribution.json', path),
 		);
 		const { sources } = font;

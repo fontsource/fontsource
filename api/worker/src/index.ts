@@ -1,7 +1,4 @@
 import { app } from './app.ts';
-
-export { ArtifactBuilder } from './container/binding.ts';
-
 import { STATS_CRON } from './constants.ts';
 import { parseEnv } from './env.ts';
 import {
@@ -9,6 +6,8 @@ import {
 	type StatsQueueMessage,
 	scheduleStatsRefresh,
 } from './features/metadata/stats/ingest.ts';
+
+export { ArtifactBuilder } from './container/binding.ts';
 
 /**
  * Worker entrypoint.

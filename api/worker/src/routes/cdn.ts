@@ -12,7 +12,7 @@ import { notFound } from '../utils/errors.ts';
 type AppContext = Context<AppEnv>;
 
 export class GetBinaryAssetRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['CDN'],
 		operationId: 'getBinaryAsset',
 		summary: 'Get a Font File',
@@ -68,7 +68,7 @@ export class GetBinaryAssetRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		const { tag, file } = data.params;
 
@@ -86,7 +86,7 @@ export class GetBinaryAssetRoute extends OpenAPIRoute {
 }
 
 export class GetCssFileRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['CDN'],
 		operationId: 'getCssFile',
 		summary: 'Get a CSS Stylesheet',
@@ -123,7 +123,7 @@ export class GetCssFileRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		const { tag, file } = data.params;
 		return getCssFile(c, tag, file);

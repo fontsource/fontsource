@@ -23,7 +23,7 @@ const BuildInProgressSchema = z.object({
 });
 
 export class DownloadFontRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Downloads'],
 		operationId: 'downloadFont',
 		summary: 'Download a Font Family',
@@ -81,7 +81,7 @@ export class DownloadFontRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		const { id } = data.params;
 		return getDownloadAsset(c, id, data.query);
@@ -89,7 +89,7 @@ export class DownloadFontRoute extends OpenAPIRoute {
 }
 
 export class LegacyFontFileRedirectRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Compatibility'],
 		operationId: 'legacyFontFileRedirect',
 		'x-fontsource-visibility': 'unlisted',
@@ -110,7 +110,7 @@ export class LegacyFontFileRedirectRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		const { id, file } = data.params;
 		if (file === 'download.zip') {

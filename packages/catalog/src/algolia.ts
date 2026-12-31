@@ -1,13 +1,10 @@
 import { readJson } from '@fontsource-utils/registry/data';
 import { algoliasearch } from 'algoliasearch';
 
-import type { discoveryRecords } from './search.ts';
+import { parseSearchRecords } from './search.ts';
 
 export async function publishSearch(path: string, key: string) {
-	const records = (await readJson(path)) as ReturnType<typeof discoveryRecords>;
-	if (!Array.isArray(records) || !records.length) {
-		throw new Error('Refusing to publish an empty index');
-	}
+	const records = parseSearchRecords(await readJson(path));
 
 	// Randomize ranking only at publication so dry runs stay reproducible.
 	for (let i = records.length - 1; i > 0; i--) {

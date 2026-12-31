@@ -235,6 +235,7 @@ const PreviewProvider = ({
 				drafts.find((field) => field === document.activeElement) ?? drafts[0]
 			)?.value;
 		}
+		return undefined;
 	});
 	// History state survives reloads but is unavailable to the server.
 	useMount(() => {

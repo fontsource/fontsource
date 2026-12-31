@@ -15,11 +15,11 @@ import { looseFonts, noticeUrl } from './sources.ts';
 import { loadTree, treeFonts } from './tree.ts';
 
 type Asset = ReleaseInfo['assets'][number];
-type ZipMember = {
+interface ZipMember {
 	id: string;
 	pin?: { sha256: string };
 	selections: Bundle['selections'];
-};
+}
 
 // A partially accepted release can be visited twice: first for siblings
 // already at Latest, then for siblings catching up. Keep just that tree.
@@ -88,13 +88,13 @@ export function releaseSession(recipe: Recipe, token?: string, update = false) {
 	}
 	return { recipe, token, getTree, provenance };
 }
-export type Bundle = {
+export interface Bundle {
 	release: Release;
 	replay: boolean;
 	archive: ReturnType<typeof unpack>;
 	// Only a selector edit on the pinned tag needs two independent selections.
 	selections: [files: string[]] | [accepted: string[], replacement: string[]];
-};
+}
 
 // Resolve a tag once, then download one ZIP at a time even when many families
 // share it. License locations can differ between editions.

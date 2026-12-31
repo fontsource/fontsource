@@ -38,6 +38,7 @@ export function collectionNameError(
 	) {
 		return `Collection names must be ${MAX_COLLECTION_NAME_LENGTH} characters or fewer.`;
 	}
+	return undefined;
 }
 
 export function filterCollections<T extends { name: string }>(

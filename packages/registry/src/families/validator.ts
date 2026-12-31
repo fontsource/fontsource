@@ -367,7 +367,7 @@ export const validateRegistry = async (
 		);
 	}
 	for (const tag of Object.keys(taxonomy.tags)) {
-		const group = tag.split('/')[0] as string;
+		const [group] = tag.split('/');
 		assert(
 			taxonomy.tagGroups[group],
 			`${tag} references unknown group ${group}`,

@@ -67,7 +67,8 @@ function verify(
 		};
 		signal.addEventListener('abort', fail, { once: true });
 		if (window.turnstile) {
-			return render();
+			render();
+			return;
 		}
 		script = document.createElement('script');
 		script.src = turnstileScript;

@@ -1,6 +1,6 @@
 import './api-operation.css';
 
-import spec from '@fontsource-utils/api/openapi.json';
+import spec from '@fontsource-utils/api/openapi.json' with { type: 'json' };
 import { asMarkdown } from 'fumadocs-core/server';
 import type { Document, OperationItem } from 'fumadocs-openapi';
 import { createOpenAPIPage } from 'fumadocs-openapi/ui';
@@ -10,7 +10,9 @@ import { CodeHighlight } from '@/components/code/Code';
 
 // The relative server in Swagger points to the Worker. Here it would point
 // to the website instead, including in copied request examples.
-const bundled = structuredClone(spec) as Document;
+// biome-ignore lint/nursery/noUnsafeTypeAssertion: JSON imports widen OpenAPI string literals; the SDK check validates the bundled spec.
+const document = spec as Document;
+const bundled = structuredClone(document);
 bundled.servers = spec.servers.filter((server) =>
 	server.url.startsWith('https://'),
 );
@@ -59,7 +61,7 @@ const OpenAPIPage = createOpenAPIPage({
 export function ApiOperation(operation: OperationItem) {
 	if (asMarkdown()) {
 		const { path, method } = operation;
-		const definition = (spec as Document).paths?.[path]?.[method];
+		const definition = document.paths?.[path]?.[method];
 		return [
 			`\`${method.toUpperCase()} ${path}\``,
 			'',

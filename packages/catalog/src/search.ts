@@ -1,9 +1,69 @@
-import type { DeprecationRegistry } from '@fontsource-utils/formats/family';
+import { FontCatalogSchema } from '@fontsource-utils/formats/catalog';
+import {
+	type DeprecationRegistry,
+	familySchema,
+} from '@fontsource-utils/formats/family';
+import {
+	ClassificationSchema,
+	IdSchema,
+	LanguageIdSchema,
+	TagIdSchema,
+} from '@fontsource-utils/formats/views';
 import { retiredIds } from '@fontsource-utils/registry/data';
 import { previewLanguage } from '@fontsource-utils/registry/preview';
+import { z } from 'zod';
 
 import type { publishedFields } from './family.ts';
 import type { Family, Registry } from './inputs.ts';
+
+// Staged records replace the whole index. Reuse the published fields, but
+// allow empty facets for packages that are no longer in the registry.
+const published = FontCatalogSchema.valueType.shape;
+const searchRecords = z.array(
+	z.looseObject({
+		objectID: IdSchema,
+		family: published.family,
+		displayName: published.family,
+		designer: z.string(),
+		subsets: published.subsets,
+		weights: published.weights,
+		styles: published.styles,
+		category: published.category,
+		defSubset: published.defSubset,
+		variable: z.boolean(),
+		lastModified: z.number(),
+		downloadMonth: z.number(),
+		randomIndex: z.number(),
+		classifications: z.array(ClassificationSchema),
+		classificationLabels: z.array(z.string()),
+		tags: z.array(TagIdSchema),
+		tagLabels: z.array(z.string()),
+		languageIds: z.array(LanguageIdSchema),
+		preview: z
+			.object(
+				familySchema.pick({
+					sampleText: true,
+					previewSubset: true,
+					previewContext: true,
+					primaryLanguage: true,
+				}).shape,
+			)
+			.optional(),
+	}),
+);
+
+export function parseSearchRecords(input: unknown) {
+	const records = searchRecords.parse(input);
+	if (!records.length) {
+		throw new Error('Refusing to publish an empty index');
+	}
+	if (
+		new Set(records.map(({ objectID }) => objectID)).size !== records.length
+	) {
+		throw new Error('Refusing to publish duplicate search records');
+	}
+	return records;
+}
 
 export function discoveryRecords(
 	records: ReturnType<typeof searchRecord>[],

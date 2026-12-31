@@ -890,7 +890,7 @@ it('reconciles scoped selectors on an accepted ZIP and replays the changed file 
 	const data = JSON.parse(
 		await readFile(join(output, 'metadata.json'), 'utf8'),
 	);
-	expect(data.sourceFiles).toEqual([
+	expect(data).toHaveProperty('sourceFiles', [
 		{ path: fontPath, variant: { weight: 400, style: 'normal' } },
 		{ path: `files/${added}` },
 	]);
@@ -1100,7 +1100,7 @@ it('checks the pin and a new release without retaining either candidate or chang
 			root,
 			'recursive',
 			async (directory) => {
-				const data = JSON.parse(
+				const data: { project: { revision: string } } = JSON.parse(
 					await readFile(join(directory, 'metadata.json'), 'utf8'),
 				);
 				checked.set(data.project.revision, directory);
@@ -1235,9 +1235,8 @@ it('advances an active sibling alone and replays the older pin when Google withd
 		fonts: { recursive: { ...original.fonts.recursive, retained: true } },
 	});
 	expect(
-		JSON.parse(await readFile(join(family, 'metadata.json'), 'utf8')).project
-			.revision,
-	).toBe(revision);
+		JSON.parse(await readFile(join(family, 'metadata.json'), 'utf8')),
+	).toHaveProperty('project.revision', revision);
 	mockRecipeRegistry();
 	await expect(accept([])).resolves.toBeUndefined();
 	mockRecipeRegistry('active');
@@ -1260,9 +1259,8 @@ it('advances an active sibling alone and replays the older pin when Google withd
 	expect(await accept(['recursive'])).toBe('next');
 	expect(await readLock(lock)).not.toHaveProperty('fonts.recursive.retained');
 	expect(
-		JSON.parse(await readFile(join(family, 'metadata.json'), 'utf8')).project
-			.revision,
-	).toBe(commit);
+		JSON.parse(await readFile(join(family, 'metadata.json'), 'utf8')),
+	).toHaveProperty('project.revision', commit);
 	await expect(
 		checkRelease(root, 'recursive', () => {}),
 	).resolves.toBeUndefined();
@@ -1490,7 +1488,7 @@ files=["Example-Regular.ttf"]`,
 			'utf8',
 		),
 	);
-	expect(data.license.url).toBe(next);
+	expect(data).toHaveProperty('license.url', next);
 	server.use(http.get(next, () => new Response('Different attribution')));
 	const errors: string[] = [];
 	await run({

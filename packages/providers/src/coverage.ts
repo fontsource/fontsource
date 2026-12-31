@@ -20,8 +20,12 @@ export function sampleCodepoints(sampleText: Family['sampleText']) {
 	// Report missing characters in reading order. Variation selectors aren't in the base cmap.
 	const points = new Set<number>();
 	for (const character of Object.values(sampleText ?? {}).join('')) {
-		const point = character.codePointAt(0) as number;
-		if (character.trim() && !variationSelectors.has(point)) {
+		const point = character.codePointAt(0);
+		if (
+			point !== undefined &&
+			character.trim() &&
+			!variationSelectors.has(point)
+		) {
 			points.add(point);
 		}
 	}

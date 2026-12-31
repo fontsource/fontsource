@@ -288,7 +288,7 @@ export const FamilyPageShell = ({
 }: FamilyPageShellProps) => {
 	const isPreview = tabsValue === 'preview';
 	const location = useLocation();
-	const locationState = location.state as FontPageLocationState | null;
+	const locationState: FontPageLocationState | null = location.state;
 	const resultsUrl =
 		typeof locationState?.fontResults === 'string'
 			? locationState.fontResults

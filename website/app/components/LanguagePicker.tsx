@@ -53,11 +53,13 @@ const startingLanguages = [
 
 const collator = new Intl.Collator('en');
 
+const noSubsets: never[] = [];
+
 export function LanguagePicker({
 	languages,
 	selected,
 	refine,
-	subsets = [],
+	subsets = noSubsets,
 	preview,
 }: LanguagePickerProps) {
 	const [search, setSearch] = useState('');

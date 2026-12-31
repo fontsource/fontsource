@@ -53,7 +53,7 @@ it('builds a complete package from prepared artifacts', async () => {
 		const content = await text(file);
 		css.set(content, [...(css.get(content) ?? []), file]);
 	}
-	const inventory = JSON.parse(
+	const inventory: { metadata: unknown; manifest: unknown } = JSON.parse(
 		await readFile(join(out, 'inventory/static/abel.json'), 'utf8'),
 	);
 	expect(await text('LICENSE')).toBe(family.license.text);

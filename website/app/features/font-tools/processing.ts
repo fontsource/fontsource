@@ -248,7 +248,7 @@ export async function runPackageBuild(
 	const notices: string[] = [];
 	const ctx = createFontContext();
 	const errors: Record<string, string> = {};
-	const familyProgress = Array<number>(families.length).fill(0);
+	const familyProgress = new Array<number>(families.length).fill(0);
 	let totalProgress = 0;
 
 	try {

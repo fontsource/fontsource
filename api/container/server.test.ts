@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type BuildVersionRequest, UploadError } from '../shared/build.ts';
+import { UploadError } from '../shared/build.ts';
 import { createContainerApp } from './server.ts';
 import { mockContainerBuild } from './tests/server.ts';
 
@@ -44,7 +44,7 @@ describe('container server', () => {
 			mode: 'static',
 			tag: { id: 'inter', version: '5.2.8' },
 			metadata: { id: 'inter' },
-		} as BuildVersionRequest;
+		} as const;
 		const request = {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },

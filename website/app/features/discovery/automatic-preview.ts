@@ -55,6 +55,7 @@ function supportedPassage(text: string, supported: (value: string) => boolean) {
 	if ((best.match(/[\p{L}\p{N}\p{S}]/gu)?.length ?? 0) >= 3) {
 		return best;
 	}
+	return undefined;
 }
 
 function sampleGlyphs(text: string, supported: (value: string) => boolean) {

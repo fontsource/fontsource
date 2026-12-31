@@ -509,7 +509,7 @@ describe('registry source archive', () => {
 		});
 		expect(result.matrix.include).toEqual([]);
 		const objects = r2.putObject.mock.calls.map(([object]) => object);
-		const read = async (suffix: string) => {
+		const read = async (suffix: string): Promise<unknown> => {
 			const body = await objects
 				.find(({ key }) => key.endsWith(suffix))
 				?.read?.();

@@ -27,7 +27,7 @@ import {
 	testCatalog,
 } from './fixtures/metadata.ts';
 
-export const testEnv = env as unknown as Env;
+export const testEnv = env;
 const artifactBuilder = testEnv.ARTIFACT_BUILDER;
 afterEach(() => {
 	testEnv.ARTIFACT_BUILDER = artifactBuilder;
@@ -59,15 +59,9 @@ export const setupWorkerTest = async (): Promise<void> => {
 	builder.startBuild.mockReset();
 	testEnv.ARTIFACT_BUILDER = {
 		getByName: () => builder,
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: only the two RPC methods are available without a running container.
 	} as unknown as Env['ARTIFACT_BUILDER'];
-	await applyD1Migrations(
-		testEnv.STATS,
-		(
-			testEnv as Env & {
-				TEST_MIGRATIONS: Parameters<typeof applyD1Migrations>[1];
-			}
-		).TEST_MIGRATIONS,
-	);
+	await applyD1Migrations(testEnv.STATS, testEnv.TEST_MIGRATIONS);
 	await seedMetadata(testEnv);
 };
 

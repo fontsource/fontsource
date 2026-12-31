@@ -15,6 +15,7 @@ export default defineConfig({
 					const { default: snapshot } = await import(data);
 					return { code: JSON.stringify(snapshot), moduleType: 'json' };
 				}
+				return undefined;
 			},
 		},
 	],

@@ -5,6 +5,7 @@ import { basename, join, resolve } from 'node:path';
 import { withFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
 import { PackageOutputSchema } from '@fontsource-utils/formats/package-output';
+import { z } from 'zod';
 
 // Compare the files consumers actually receive, not the unprocessed registry source.
 export async function compareGoogleWeb(
@@ -22,9 +23,9 @@ export async function compareGoogleWeb(
 		basename(resolve(path, '..')),
 		`${basename(path)}.json`,
 	);
-	const manifest = PackageOutputSchema.parse(
-		JSON.parse(await readFile(inventory, 'utf8')).manifest,
-	);
+	const { manifest } = z
+		.object({ manifest: PackageOutputSchema })
+		.parse(JSON.parse(await readFile(inventory, 'utf8')));
 	const faces = manifest.entrypoints[entry]
 		?.map((i) => manifest.faces[i])
 		.filter((f) => f.subset === subset && !f.sliceIndex);
@@ -122,9 +123,9 @@ export async function compareGoogleWeb(
 					await readdir(directory),
 				)
 			: undefined;
-		const missingTables = missing(google.tables, candidate.tables),
-			missingGSUB = missing(google.features.gsub, candidate.features.gsub),
-			missingGPOS = missing(google.features.gpos, candidate.features.gpos);
+		const missingTables = missing(google.tables, candidate.tables);
+		const missingGSUB = missing(google.features.gsub, candidate.features.gsub);
+		const missingGPOS = missing(google.features.gpos, candidate.features.gpos);
 		const report = {
 			entry,
 			subset,

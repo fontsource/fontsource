@@ -1,4 +1,5 @@
 {
+	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
 		"target": "es2022",
 		"module": "es2022",
@@ -9,7 +10,7 @@
 		"allowImportingTsExtensions": true,
 		"allowSyntheticDefaultImports": true,
 		"forceConsistentCasingInFileNames": true,
-		"strict": true,
+		"rootDir": ".",
 		"skipLibCheck": true
 	},
 	"exclude": ["node_modules"],

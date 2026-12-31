@@ -40,11 +40,11 @@ async function reviewCredits(id: string, url: string, extra: string) {
 	}
 }
 
-export type RecipeOptions = {
+export interface RecipeOptions {
 	all?: boolean;
 	out?: string;
 	discover?: boolean;
-};
+}
 
 export async function recipes(
 	action: 'lock' | 'check' | 'update',

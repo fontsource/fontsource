@@ -56,7 +56,7 @@ const registryResponses = <T>(schema: z.ZodType<T>, example: NoInfer<T>) => ({
 });
 
 export class GetRegistryRevisionRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Registry'],
 		'x-fontsource-visibility': 'unlisted',
 		operationId: 'getRegistryRevision',
@@ -77,7 +77,7 @@ export class GetRegistryRevisionRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return c.json(
 			{ revision: (await getCurrentSnapshot(c.env.REGISTRY)).revision },
 			200,
@@ -87,7 +87,7 @@ export class GetRegistryRevisionRoute extends OpenAPIRoute {
 }
 
 export class ListRegistryFamiliesRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Registry'],
 		'x-fontsource-visibility': 'unlisted',
 		operationId: 'listRegistryFamilies',
@@ -98,7 +98,7 @@ export class ListRegistryFamiliesRoute extends OpenAPIRoute {
 		responses: registryResponses(RegistryFamiliesSchema, [family]),
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return getRegistryView(c, 'families.json');
 	}
 }
@@ -116,7 +116,7 @@ const familyNotFound = {
 };
 
 export class GetRegistryFamilyRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Registry'],
 		'x-fontsource-visibility': 'unlisted',
 		operationId: 'getRegistryFamily',
@@ -130,7 +130,7 @@ export class GetRegistryFamilyRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getRegistryView(
 			c,
@@ -142,7 +142,7 @@ export class GetRegistryFamilyRoute extends OpenAPIRoute {
 }
 
 export class GetRegistrySubsetRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Registry'],
 		'x-fontsource-visibility': 'unlisted',
 		operationId: 'getRegistrySubset',
@@ -167,7 +167,7 @@ export class GetRegistrySubsetRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getRegistryView(
 			c,

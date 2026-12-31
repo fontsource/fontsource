@@ -1,4 +1,4 @@
-import generated from '../../generated/specimens.json';
+import generated from '../../generated/specimens.json' with { type: 'json' };
 import { latinSentence } from '../preview-defaults.ts';
 
 export const specimens: Record<string, { title?: string; paragraph?: string }> =

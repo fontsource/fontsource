@@ -12,6 +12,7 @@ import { extractStyleValue } from './utils/style';
 
 export type { FontInspectionAxis } from './inspection/axes';
 
+// biome-ignore lint/style/useConsistentTypeDefinitions: public types must stay assignable to Record<string, unknown>.
 export type FontInspection = {
 	familyName: string;
 	subfamilyName: string;
@@ -28,18 +29,18 @@ export type FontInspection = {
 	tables: string[];
 };
 
-export type SfntTable = {
+export interface SfntTable {
 	record: number;
 	offset: number;
 	length: number;
-};
+}
 
-type SfntFace = {
+interface SfntFace {
 	fontVersion: string | null;
 	glyphs: number;
 	features: FontInspection['features'];
 	tables: string[];
-};
+}
 
 // A tag is a 4-byte ASCII string, so we can read it as 4 bytes and convert to string.
 const readTag = (data: DataView, offset: number): string =>

@@ -91,9 +91,9 @@ export const readGoogleTags = (
 		throw new Error(`Missing Google tag assignments at ${path}`);
 	}
 	const tagsByFamily = new Map<string, Set<string>>();
-	const rows = parse(snapshot.read(path), {
+	const rows: string[][] = parse(snapshot.read(path), {
 		skip_empty_lines: true,
-	}) as string[][];
+	});
 	for (const [index, row] of rows.entries()) {
 		if (row.length !== 4) {
 			throw new Error(`Invalid Google tag row ${index + 1}`);

@@ -1,11 +1,12 @@
 {
+	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
 		"target": "esnext",
 		"lib": ["es2025", "dom"],
 		"module": "preserve",
 		"moduleDetection": "force",
 		"types": ["node"],
-		"strict": true,
+		"rootDir": "${configDir}",
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,
 		"erasableSyntaxOnly": true,

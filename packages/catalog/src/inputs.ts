@@ -2,10 +2,10 @@ import { join } from 'node:path';
 
 import { listStats } from '@fontsource-utils/api';
 import {
+	familySchema,
 	familyTagsSchema,
 	type LanguageCatalog,
 	languageCatalogSchema,
-	type Family as RegistryFamily,
 	taxonomySchema,
 } from '@fontsource-utils/formats/family';
 import { RegistryAxesSchema } from '@fontsource-utils/formats/views';
@@ -17,20 +17,22 @@ import {
 } from '@fontsource-utils/registry/data';
 import { z } from 'zod';
 
-export type Family = Pick<
-	RegistryFamily,
-	| 'family'
-	| 'displayName'
-	| 'designer'
-	| 'classifications'
-	| 'tags'
-	| 'languages'
-	| 'primaryLanguage'
-	| 'primaryScript'
-	| 'previewSubset'
-	| 'sampleText'
-	| 'previewContext'
->;
+// Search only needs discovery metadata, not inspections of every font file.
+const discoveryFamilySchema = z.object(familySchema.shape).pick({
+	family: true,
+	displayName: true,
+	designer: true,
+	classifications: true,
+	tags: true,
+	languages: true,
+	primaryLanguage: true,
+	primaryScript: true,
+	previewSubset: true,
+	sampleText: true,
+	previewContext: true,
+});
+
+export type Family = z.infer<typeof discoveryFamilySchema>;
 
 export interface Registry {
 	families: Map<string, Family>;
@@ -49,10 +51,9 @@ export async function readRegistry(): Promise<Registry> {
 	await forEachConcurrent(
 		keys,
 		async (key) => {
-			// Search uses discovery metadata, not the inspections of every source font.
-			const { sources: _sources, ...family } = (await readJson(
-				join(registryData, 'families', key, 'family.json'),
-			)) as RegistryFamily;
+			const family = discoveryFamilySchema.parse(
+				await readJson(join(registryData, 'families', key, 'family.json')),
+			);
 			families.set(key.split('/')[1], family);
 		},
 		16,
