@@ -17,7 +17,7 @@ import { loadTree, treeFonts } from './tree.ts';
 type Asset = ReleaseInfo['assets'][number];
 interface ZipMember {
 	id: string;
-	pin?: { sha256: string };
+	pin: { sha256: string } | undefined;
 	selections: Bundle['selections'];
 }
 

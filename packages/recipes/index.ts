@@ -95,7 +95,7 @@ export async function stageRelease(
 	key: string,
 	{
 		token,
-		update,
+		update = false,
 		reviewCredits,
 		policy = createRecipePolicy(token),
 		onFailure,
@@ -228,7 +228,7 @@ export async function stageRelease(
 				}
 				const { changed, checksums, reviewedNotice } = await stageFiles(
 					selected.files,
-					!!update,
+					update,
 				);
 				families.push({ id, changed });
 				if (lock && !update) {

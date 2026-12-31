@@ -1,4 +1,5 @@
 {
 	"extends": "../tsconfig.base.json",
+	"compilerOptions": { "exactOptionalPropertyTypes": true },
 	"include": ["index.ts", "src", "tests"]
 }
