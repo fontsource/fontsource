@@ -76,6 +76,10 @@ The project uses pnpm workspaces, so package tooling, the API, and the website i
 
 CI runs on stacked PRs too. The `workspace checks` status requires every workspace check to pass. Use `pnpm pack:check` to build and check the public packages, including a TypeScript consumer that runs against the actual core tarball.
 
+Run `pnpm check:rules` to check lint fixtures, workspace dependencies and TypeScript coverage. Keep shared package policies in `@fontsource-utils/formats`. Pass JSON directly to a schema or use `parseJson` from `@fontsource-utils/formats/json` to keep it typed as `unknown` until validation.
+
+If you simplify a function listed in `lint/complexity.test.mjs`, lower its score there. When it reaches the default limit, remove the entry and its file override in `biome.json`.
+
 When reviewing a change, use the checks for mechanical rules and focus on behavior, ownership and compatibility. Retest changed contracts after a fix. Stop when the relevant checks pass and no concrete regression or unresolved design decision remains.
 
 Run `mise tasks` to list operations. Use `mise run dev` for the website, `mise run build` for a local build without source-map uploads, `mise run test` for tests and `mise run fix` for safe Biome fixes.

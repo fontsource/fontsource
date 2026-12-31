@@ -19,6 +19,8 @@ const snapshotInputs = [
 	'registry/data',
 	'packages/artifacts',
 	'packages/core',
+	':(exclude)packages/core/scripts/check-pack.mjs',
+	':(exclude)packages/core/scripts/consumer.mts',
 	'packages/distribution',
 	'packages/formats',
 	'packages/providers',

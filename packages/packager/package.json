@@ -13,7 +13,8 @@
 		"./storage": "./src/storage.ts"
 	},
 	"scripts": {
-		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
+		"typecheck": "pnpm --filter '@fontsource-utils/core' build && pnpm typecheck:projects",
+		"typecheck:projects": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@fontsource-utils/api": "workspace:*",

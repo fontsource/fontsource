@@ -36,17 +36,19 @@ for (const name of Object.keys(packed.dependencies)) {
 }
 copyFileSync('scripts/consumer.mts', join(consumer.path, 'consumer.mts'));
 const options = { cwd: consumer.path, stdio: 'inherit' };
-execFileSync(
-	'tsc',
-	[
-		'--strict',
-		'--noUncheckedIndexedAccess',
-		'--exactOptionalPropertyTypes',
-		'--module',
-		'nodenext',
-		'--noEmit',
-		'consumer.mts',
-	],
-	options,
-);
+for (const mode of ['nodenext', 'preserve']) {
+	execFileSync(
+		'tsc',
+		[
+			'--strict',
+			'--noUncheckedIndexedAccess',
+			'--exactOptionalPropertyTypes',
+			'--module',
+			mode,
+			'--noEmit',
+			'consumer.mts',
+		],
+		options,
+	);
+}
 execFileSync(process.execPath, ['consumer.mts'], options);

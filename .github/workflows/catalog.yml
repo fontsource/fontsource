@@ -18,6 +18,8 @@ on:
       - 'packages/registry-client/**'
       - 'packages/registry/**'
       - 'packages/packager/src/**'
+      - '!packages/core/scripts/check-pack.mjs'
+      - '!packages/core/scripts/consumer.mts'
       - '!packages/*/*.md'
       - '!packages/*/tests/**'
       - '!packages/*/src/**/*.test.ts'

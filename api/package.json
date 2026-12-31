@@ -16,7 +16,8 @@
 		"test": "pnpm --filter '@fontsource-utils/core' run build && vitest run --update=none && vitest run --update=none --config vitest.container.config.ts",
 		"test:coverage": "pnpm --filter '@fontsource-utils/core' run build && vitest run --update=none --coverage && vitest run --update=none --coverage --config vitest.container.config.ts",
 		"test:watch": "pnpm --filter '@fontsource-utils/core' run build && vitest",
-		"typecheck": "pnpm cf-typegen && pnpm --filter '@fontsource-utils/core' run build && tsc -p worker/tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p container/tsconfig.json --noEmit"
+		"typecheck": "pnpm cf-typegen && pnpm --filter '@fontsource-utils/core' run build && pnpm typecheck:projects",
+		"typecheck:projects": "tsc -p worker/tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p container/tsconfig.json --noEmit"
 	},
 	"dependencies": {
 		"@fontsource-utils/artifacts": "workspace:*",

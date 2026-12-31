@@ -9,7 +9,6 @@
 		"moduleResolution": "bundler",
 		"resolveJsonModule": true,
 		"noUncheckedIndexedAccess": true,
-		"noUnusedLocals": true,
 		"declaration": true,
 		"emitDeclarationOnly": true,
 		"esModuleInterop": true,

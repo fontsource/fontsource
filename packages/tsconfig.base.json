@@ -7,8 +7,6 @@
 		"moduleDetection": "force",
 		"types": ["node"],
 		"rootDir": "${configDir}",
-		"noUnusedLocals": true,
-		"noUnusedParameters": true,
 		"erasableSyntaxOnly": true,
 		"verbatimModuleSyntax": true,
 		"skipLibCheck": true,
