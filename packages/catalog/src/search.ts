@@ -110,7 +110,9 @@ export function searchRecord(
 	const classifications = family?.classifications ?? [];
 	const classification = classifications.find((value) => value !== 'symbols');
 	const preview = family && catalogPreview(family, registry.languages);
-	const tags = [...new Set(family?.tags)].sort();
+	const tags = [
+		...new Set([...(family?.tags ?? []), ...(family?.searchTags ?? [])]),
+	].sort();
 
 	return {
 		objectID: id,

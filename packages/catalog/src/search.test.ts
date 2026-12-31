@@ -16,7 +16,8 @@ const familyRecord = {
 	family: 'Roboto',
 	designer: 'Designer',
 	classifications: ['sans-serif' as const],
-	tags: ['sans/geometric', 'purpose/easy-reading', 'sans/geometric'],
+	tags: ['sans/geometric'],
+	searchTags: ['purpose/easy-reading', 'sans/geometric'],
 	languages: ['ja_Jpan', 'ja_Hira', 'zh_Hant'],
 };
 
