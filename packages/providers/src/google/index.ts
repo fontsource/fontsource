@@ -4,6 +4,7 @@ import type { FontContext } from '@fontsource-utils/core';
 import { compareStrings } from '@fontsource-utils/formats/content';
 import {
 	type Family,
+	type FamilySource,
 	familySchema,
 	type LanguageCatalog,
 	type Taxonomy,
@@ -21,7 +22,6 @@ import { inspectSource } from '../source.ts';
 import { googleCharacters } from './characters.ts';
 import {
 	type GoogleFamilyDirectory,
-	type GoogleFont,
 	readGoogleAxes,
 	readGoogleFamilies,
 	readGoogleLanguages,
@@ -94,8 +94,7 @@ const inspectFamilySources = async (
 	ctx: FontContext,
 ): Promise<Family['sources']> => {
 	const { directory, family, files } = source;
-	const sourcePaths = new Set<string>();
-	const declaredVariants = new Map<string, GoogleFont>();
+	const variants = new Map<string, FamilySource['variant']>();
 
 	for (const font of family.fonts) {
 		if (basename(font.filename) !== font.filename) {
@@ -105,32 +104,22 @@ const inspectFamilySources = async (
 		if (!files.has(path)) {
 			throw new Error(`${id} is missing declared source ${path}`);
 		}
-		sourcePaths.add(path);
-		declaredVariants.set(path, font);
+		variants.set(path, { weight: font.weight, style: font.style });
 	}
 
 	for (const path of files) {
 		if (path.startsWith(`${directory}/static/`) && path.endsWith('.ttf')) {
-			sourcePaths.add(path);
+			variants.set(path, undefined);
 		}
 	}
 
 	const sources: Family['sources'] = [];
 
 	// Keep inspection sequential: a single source face can already be memory-heavy.
-	for (const path of Array.from(sourcePaths).toSorted(compareStrings)) {
-		const contents = snapshot.read(path);
-		const declared = declaredVariants.get(path);
-		sources.push(
-			await inspectSource(
-				ctx,
-				path,
-				contents,
-				declared
-					? { weight: declared.weight, style: declared.style }
-					: undefined,
-			),
-		);
+	for (const [path, variant] of [...variants].sort(([a], [b]) =>
+		compareStrings(a, b),
+	)) {
+		sources.push(await inspectSource(ctx, path, snapshot.read(path), variant));
 	}
 
 	return sources;

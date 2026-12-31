@@ -1,7 +1,6 @@
 import type { FontStyle, VariableAxisConfig, VariableAxisKey } from '../types';
 import { formatSlantValue, formatStretchValue } from './style';
 
-const STANDARD_PUBLISHED_AXES = new Set(['wght', 'wdth', 'slnt', 'opsz']);
 const STANDARD_VARIABLE_AXES = new Set([
 	'wght',
 	'wdth',
@@ -9,7 +8,9 @@ const STANDARD_VARIABLE_AXES = new Set([
 	'opsz',
 	'ital',
 ]);
-const ALWAYS_INCLUDED_VARIABLE_AXES = new Set(['wght', 'ital']);
+// Italic is implicit in each published bundle, never a standalone axis key.
+const activeAxes = (config: VariableAxisConfig) =>
+	Object.keys(config).filter((key) => key !== 'ital' && config[key]);
 
 /**
  * Pick the default published axis key for a variable family.
@@ -17,10 +18,7 @@ const ALWAYS_INCLUDED_VARIABLE_AXES = new Set(['wght', 'ital']);
 export const determineAxisKey = (
 	variableConfig: VariableAxisConfig,
 ): VariableAxisKey => {
-	// Filter out any inactive axes and `ital` since it's always included.
-	const active = Object.keys(variableConfig).filter(
-		(axisKey) => axisKey !== 'ital' && Boolean(variableConfig[axisKey]),
-	);
+	const active = activeAxes(variableConfig);
 
 	if (active.length <= 1) {
 		return active[0] ?? 'wght';
@@ -37,20 +35,17 @@ export const determineAxisKey = (
 export const getVariableAxisKeys = (
 	variableConfig: VariableAxisConfig,
 ): VariableAxisKey[] => {
-	// Filter out any inactive axes and `ital` since it's always included.
-	const direct = Object.keys(variableConfig).filter(
-		(axisKey) => axisKey !== 'ital' && Boolean(variableConfig[axisKey]),
-	);
-
+	const direct = activeAxes(variableConfig);
 	const axisKeys = new Set(direct);
-	const standardAxes = direct.filter((key) => STANDARD_PUBLISHED_AXES.has(key));
-	const customAxes = direct.filter((key) => !STANDARD_PUBLISHED_AXES.has(key));
+	const standardCount = direct.filter((key) =>
+		STANDARD_VARIABLE_AXES.has(key),
+	).length;
 
-	if (standardAxes.length > 1) {
+	if (standardCount > 1) {
 		axisKeys.add('standard');
 	}
 
-	if (customAxes.length > 0) {
+	if (standardCount < direct.length) {
 		axisKeys.add('full');
 	}
 
@@ -100,7 +95,7 @@ export const pickAxisConfig = (
 	const allowed =
 		axisKey === 'standard'
 			? STANDARD_VARIABLE_AXES
-			: new Set([...ALWAYS_INCLUDED_VARIABLE_AXES, axisKey]);
+			: new Set(['wght', 'ital', axisKey]);
 
 	return Object.fromEntries(
 		Object.entries(variableConfig).filter(

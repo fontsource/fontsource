@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 
 import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { readDeprecations, readJson } from '@fontsource-utils/registry/data';
 import { logger } from '@fontsource-utils/telemetry/logger';
-import fastq from 'fastq';
 
 import { publishedFamily, publishedFields } from './family.ts';
 import { type Registry, readRegistry, readStats } from './inputs.ts';
@@ -48,18 +48,22 @@ export async function buildCatalog(input: string, mode: CatalogMode) {
 	}
 
 	const stats = await readStats();
-	const queue = fastq.promise((index: number) => {
-		const id = ids[index];
-		return buildRecord(
-			id,
-			published[id],
-			registry,
-			stats[id]?.total.npmDownloadMonthly ?? 0,
-			index,
-			mode,
-		);
-	}, 16);
-	const rows = await Promise.all(ids.map((_, index) => queue.push(index)));
+	const rows: Awaited<ReturnType<typeof buildRecord>>[] = [];
+	await forEachConcurrent(
+		[...ids.keys()],
+		async (index) => {
+			const id = ids[index];
+			rows[index] = await buildRecord(
+				id,
+				published[id],
+				registry,
+				stats[id]?.total.npmDownloadMonthly ?? 0,
+				index,
+				mode,
+			);
+		},
+		16,
+	);
 	if (mode === 'stage') {
 		await stageViews(
 			input,

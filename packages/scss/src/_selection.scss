@@ -3,7 +3,7 @@
 @use 'sass:meta';
 @use 'sass:string';
 
-$-standard-axes: (wght, wdth, slnt, opsz);
+$-standard-axes: (wdth, slnt, opsz);
 
 @function axis($metadata, $requested) {
 	$default: string.to-lower-case(map.get($metadata, defaults, axis));

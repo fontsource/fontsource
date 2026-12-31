@@ -1,4 +1,3 @@
-import { ApiError } from '@fontsource-utils/api';
 import {
 	CatalogPackagesSchema,
 	hasPackageManifest,
@@ -7,9 +6,8 @@ import {
 } from '@fontsource-utils/formats/published-packages';
 import {
 	readPinnedPackage,
-	readPublishedOutput,
+	readPublishedPackage,
 } from '@fontsource-utils/registry/published';
-import { isTransientRegistryError } from '@fontsource-utils/registry-client';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
 // The release ledger can retain an archived static sibling. Never select it.
@@ -35,34 +33,18 @@ export async function readPackages(
 	mode: CatalogMode,
 ) {
 	async function load(kind: keyof typeof versions, version: string) {
-		try {
-			return {
-				output: await readPublishedOutput(id, kind, version),
-				origin: undefined,
-			};
-		} catch (error) {
-			// Older Workers return the same 502 for corrupt data and outages.
-			const unverified =
-				error instanceof ApiError &&
-				error.status === 502 &&
-				error.response.headers.get('X-Fontsource-Package-Error') !==
-					'unavailable';
-			if (
-				mode === 'preview' ||
-				unverified ||
-				!isTransientRegistryError(error)
-			) {
-				throw error;
-			}
-			const recovered = await readPinnedPackage({ id, kind, version });
+		const result = await readPublishedPackage(id, kind, version, {
+			allowPinnedFallback: mode === 'stage',
+		});
+		if (result.origin) {
 			logger.warn('Recovered published output from the npm pin', {
 				operation: 'registry.search',
 				fontId: id,
 				kind,
 				version,
 			});
-			return recovered;
 		}
+		return result;
 	}
 
 	// Static is the primary package when both scopes are present.

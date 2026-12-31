@@ -101,4 +101,5 @@ export {
 	indivisibleSubset,
 	languageScript,
 	requiredDefinitions,
+	selectDefinitions,
 } from './selection.ts';

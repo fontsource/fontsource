@@ -1,18 +1,16 @@
 import {
 	lstat,
 	mkdir,
-	mkdtemp,
+	mkdtempDisposable,
 	readFile,
 	rename,
-	rm,
 	writeFile,
 } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
+import { sha256 } from '@fontsource-utils/formats/content';
 import { fetchRegistryInput } from '@fontsource-utils/registry-client';
-
-import { digest } from './render/package.ts';
 
 export const readJson = async (path: string): Promise<unknown> =>
 	JSON.parse(await readFile(path, 'utf8'));
@@ -38,24 +36,20 @@ export async function stage<T>(
 		throw new Error(`Output already exists: ${output}`);
 	}
 	await mkdir(dirname(output), { recursive: true });
-	const temporary = await mkdtemp(join(dirname(output), '.fontsource-build-'));
-	try {
-		const result = await build(temporary);
-		await rename(temporary, output);
-		return result;
-	} finally {
-		await rm(temporary, { recursive: true, force: true });
-	}
+	await using temporary = await mkdtempDisposable(
+		join(dirname(output), '.fontsource-build-'),
+	);
+	const result = await build(temporary.path);
+	await rename(temporary.path, output);
+	return result;
 }
 
-export { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
-
-export interface ObjectRef {
+interface ObjectRef {
 	sha256: string;
 	size: number;
 }
 function checked(ref: ObjectRef, bytes: Buffer, path: string) {
-	if (bytes.byteLength !== ref.size || digest(bytes) !== ref.sha256) {
+	if (bytes.byteLength !== ref.size || sha256(bytes) !== ref.sha256) {
 		throw new Error(`${path}: artifact integrity mismatch`);
 	}
 	return bytes;
@@ -72,17 +66,20 @@ export async function readLocalObject(path: string, ref: ObjectRef) {
 export async function readObject(
 	ref: ObjectRef,
 	url: URL,
-	options: { cache?: string; offline?: boolean } = {},
+	{ offline = false }: { offline?: boolean } = {},
 ) {
-	const cache =
-		options.cache ??
-		join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'fontsource');
-	const key =
-		cache && join(cache, 'objects', ref.sha256.slice(0, 2), ref.sha256);
-	if (key && (await exists(key))) {
+	const cache = process.env.XDG_CACHE_HOME || join(homedir(), '.cache');
+	const key = join(
+		cache,
+		'fontsource',
+		'objects',
+		ref.sha256.slice(0, 2),
+		ref.sha256,
+	);
+	if (await exists(key)) {
 		return readLocalObject(key, ref);
 	}
-	if (options.offline) {
+	if (offline) {
 		throw new Error(`Missing offline object ${ref.sha256}`);
 	}
 	const response = await fetchRegistryInput(url, { redirect: 'error' });
@@ -100,15 +97,10 @@ export async function readObject(
 		chunks.push(chunk);
 	}
 	const bytes = checked(ref, Buffer.concat(chunks, size), url.pathname);
-	if (key) {
-		await mkdir(dirname(key), { recursive: true });
-		const tmp = await mkdtemp(join(dirname(key), '.download-'));
-		try {
-			await writeFile(join(tmp, 'object'), bytes);
-			await rename(join(tmp, 'object'), key);
-		} finally {
-			await rm(tmp, { recursive: true, force: true });
-		}
-	}
+	await mkdir(dirname(key), { recursive: true });
+	await using tmp = await mkdtempDisposable(join(dirname(key), '.download-'));
+	const path = join(tmp.path, 'object');
+	await writeFile(path, bytes);
+	await rename(path, key);
 	return bytes;
 }

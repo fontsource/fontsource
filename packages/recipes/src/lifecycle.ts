@@ -12,7 +12,7 @@ export function planRelease(
 	const paused = new Set(updates?.paused);
 	const accepted = new Map<string, ReleasePin>();
 	const retained: ReleasePin[] = [];
-	const resuming: ReleasePin[] = [];
+	const resuming = new Set<ReleasePin>();
 	if (lock) {
 		const { retained: older = [], ...current } = lock;
 		for (const pin of [current, ...older]) {
@@ -37,16 +37,12 @@ export function planRelease(
 				}
 				if (paused.has(id)) {
 					inactive[id] = files;
+				} else if (pin !== current) {
+					resuming.add(pin);
 				}
 			}
 			if (Object.keys(inactive).length) {
 				retained.push({ ...pin, originals: inactive });
-			}
-			if (
-				pin !== current &&
-				Object.keys(pin.originals).some((id) => !paused.has(id))
-			) {
-				resuming.push(pin);
 			}
 		}
 		if (accepted.size !== ids.length) {

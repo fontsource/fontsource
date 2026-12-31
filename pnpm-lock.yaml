@@ -388,18 +388,12 @@ importers:
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
-      '@fontsource-utils/registry-client':
-        specifier: workspace:*
-        version: link:../registry-client
       '@fontsource-utils/telemetry':
         specifier: workspace:*
         version: link:../telemetry
       algoliasearch:
         specifier: ^5.68.0
         version: 5.68.0
-      fastq:
-        specifier: ^1.20.5
-        version: 1.20.5
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -926,6 +920,9 @@ importers:
       '@fontsource-utils/formats':
         specifier: workspace:*
         version: link:../formats
+      '@fontsource-utils/git':
+        specifier: workspace:*
+        version: link:../git
       '@fontsource-utils/packager':
         specifier: workspace:*
         version: link:../packager

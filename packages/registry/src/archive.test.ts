@@ -1,5 +1,5 @@
 import { hash } from 'node:crypto';
-import { cp, mkdtempDisposable, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtempDisposable, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -26,7 +26,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { promoteArchive, publishArchive } from './archive.ts';
 import { artifactIdentity, processorIdentities } from './artifacts/identity.ts';
 import { loadBuildSnapshot } from './build/inputs.ts';
-import { changedArtifacts, createArchivePlan } from './catalog/plan.ts';
+import {
+	changedArtifacts,
+	createArchivePlan,
+	localBuildInputs,
+} from './catalog/plan.ts';
 import { registryData } from './data.ts';
 import { validateRegistry } from './families/validator.ts';
 import * as r2 from './fixtures/archive-storage.ts';
@@ -255,7 +259,7 @@ describe('registry source archive', () => {
 	it('reconstructs build identities from the pinned family and definitions alone', async () => {
 		const { views, pointers } = archive;
 		server.use(
-			http.get('https://registry.test/v1/registry/*', ({ request }) => {
+			http.get('https://api.fontsource.org/v1/registry/*', ({ request }) => {
 				const url = new URL(request.url);
 				expect(url.searchParams.get('revision')).toBe(REVISION);
 				const path = url.pathname.replace('/v1/registry/', '');
@@ -266,19 +270,32 @@ describe('registry source archive', () => {
 			}),
 		);
 		const load = (id: string) =>
-			loadBuildSnapshot(id, undefined, 'https://registry.test', {
+			loadBuildSnapshot(id, {
 				revision: REVISION,
 				definitions: new Map(),
 			});
 		const snapshot = await load('alegreya-sans');
 		const community = await load('metropolis');
-		expect(community.families[0]).not.toHaveProperty('content');
+		expect(community.family).not.toHaveProperty('content');
 		expect(snapshot.subsets.latin).toEqual(views.get('subsets/latin.json'));
+		const ids = [snapshot.family.id, community.family.id];
+		const local = await localBuildInputs(root, ids);
+		expect([...local.keys()].sort()).toEqual(ids.toSorted());
 		const { processor } = await processorIdentities();
-		expect(artifactIdentity(processor, community)).toBe(pointers.metropolis);
-		expect(artifactIdentity(processor, snapshot)).toBe(
-			pointers['alegreya-sans'],
+		for (const input of [snapshot, community, ...local.values()]) {
+			expect(artifactIdentity(processor, input)).toBe(
+				pointers[input.family.id],
+			);
+		}
+	});
+
+	it('rejects a directory in place of optional icon metadata', async () => {
+		await using temp = await mkdtempDisposable(
+			join(tmpdir(), 'registry-icons-'),
 		);
+		await cp(root, temp.path, { recursive: true });
+		await mkdir(join(temp.path, 'families/google/abel/icons.json'));
+		await expect(validateRegistry(temp.path)).rejects.toThrow('icons.json');
 	});
 
 	it('rejects non-commit snapshot revisions', () => {
