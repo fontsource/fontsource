@@ -33,11 +33,10 @@ two to `renderCSSAssets` from `@fontsource-utils/core/css` to style them later.
 
 ```ts
 import { readFile } from 'node:fs/promises';
-import { buildFont, createFontContext, UnicodeSet } from '@fontsource-utils/core';
+import { buildFont, UnicodeSet, withFontContext } from '@fontsource-utils/core';
 
-const context = createFontContext();
-try {
-  const result = await buildFont(context, {
+const result = await withFontContext(async (context) =>
+  buildFont(context, {
     id: 'example-math',
     family: 'Example Math',
     targets: [{
@@ -47,14 +46,12 @@ try {
       style: 'normal',
     }],
     characters: [{ subset: 'digits', codepoints: new UnicodeSet('0123456789') }],
-  });
-  // result contains font bytes, resolved faces, and package CSS assets.
-} finally {
-  context.destroy();
-}
+  }),
+);
+// result contains font bytes, resolved faces, and package CSS assets.
 ```
 
-Reuse a context across builds, then destroy it. Variable targets specify their
+Variable targets specify their
 source, style, axis bundle, and axes; omitted axes are pinned to source defaults.
 Use `axisDefaults` to pin omitted axes in static and variable outputs, for example
 `{ opsz: 14, wdth: 100 }`. Target weight, style and retained axis ranges take precedence.

@@ -1,8 +1,8 @@
 import type {
 	FontConfig,
 	FontFace,
+	FontStyle,
 	VariableAxisKey,
-	WebFontFormat,
 } from '../types';
 import { generateFontFilename } from './filename';
 import { findClosestWeight, formatAxisValue } from './style';
@@ -35,18 +35,42 @@ export const resolveFontFaces = (
 	} = config;
 
 	const faces: FontFace[] = [];
-	const isVariable = !!variable;
 	const familyId = id ?? normalizeKebabCase(family);
+	const faceFormats = variable
+		? formats.filter((format) => format !== 'ttf')
+		: formats;
+	const sources = (
+		subset: string,
+		variant: number | VariableAxisKey,
+		style: FontStyle,
+		sliceIndex: number,
+	) =>
+		faceFormats.map((format) => ({
+			format,
+			filename: generateFontFilename(
+				familyId,
+				subset,
+				variant,
+				style,
+				sliceIndex,
+				format,
+			),
+		}));
 
-	if (isVariable) {
+	const slices = subsets.flatMap((subset) => {
+		const parts = subsetSlices[subset];
+		return parts?.length
+			? parts.map(({ id, unicodeRange }) => ({
+					subset,
+					sliceIndex: id,
+					range: unicodeRange,
+				}))
+			: [{ subset, sliceIndex: 0, range: unicodeRange[subset] ?? '' }];
+	});
+
+	if (variable) {
 		const requestedAxes = axisKeys ?? getVariableAxisKeys(variable);
 
-		// Filter out ttf formats for variable fonts.
-		const variableFormats = formats.filter(
-			(format): format is WebFontFormat => format !== 'ttf',
-		);
-
-		// Generate one face per axis key, with the weight set to the closest available weight.
 		for (const axisKey of requestedAxes) {
 			const axisConfig = pickAxisConfig(variable, axisKey);
 			const cssWeight = axisConfig.wght
@@ -55,69 +79,35 @@ export const resolveFontFaces = (
 
 			const stretch = getFaceStretch(axisKey, axisConfig);
 
-			for (const subset of subsets) {
-				const characterSets = subsetSlices[subset]?.length
-					? subsetSlices[subset]
-					: [{ id: 0, unicodeRange: unicodeRange[subset] ?? '' }];
-				for (const {
-					id: sliceIndex,
-					unicodeRange: faceRange,
-				} of characterSets) {
-					for (const style of styles) {
-						faces.push({
-							subset,
-							weight: cssWeight,
-							style: getFaceStyle(axisKey, style, axisConfig),
-							isVariable: true,
-							unicodeRange: faceRange,
-							sources: variableFormats.map((format) => ({
-								format,
-								filename: generateFontFilename(
-									familyId,
-									subset,
-									axisKey,
-									style,
-									sliceIndex,
-									format,
-								),
-							})),
-							axisKey,
-							stretch,
-							sliceIndex,
-						});
-					}
+			for (const { subset, sliceIndex, range } of slices) {
+				for (const style of styles) {
+					faces.push({
+						subset,
+						weight: cssWeight,
+						style: getFaceStyle(axisKey, style, axisConfig),
+						isVariable: true,
+						unicodeRange: range,
+						sources: sources(subset, axisKey, style, sliceIndex),
+						axisKey,
+						stretch,
+						sliceIndex,
+					});
 				}
 			}
 		}
 	} else {
-		// Generate one unique face per subset, weight, and style combination for static faces.
-		for (const subset of subsets) {
-			const characterSets = subsetSlices[subset]?.length
-				? subsetSlices[subset]
-				: [{ id: 0, unicodeRange: unicodeRange[subset] ?? '' }];
-			for (const { id: sliceIndex, unicodeRange: faceRange } of characterSets) {
-				for (const weight of weights) {
-					for (const style of styles) {
-						faces.push({
-							subset,
-							weight,
-							style,
-							isVariable: false,
-							unicodeRange: faceRange,
-							sources: formats.map((format) => ({
-								format,
-								filename: generateFontFilename(
-									familyId,
-									subset,
-									weight,
-									style,
-									sliceIndex,
-									format,
-								),
-							})),
-							sliceIndex,
-						});
-					}
+		for (const { subset, sliceIndex, range } of slices) {
+			for (const weight of weights) {
+				for (const style of styles) {
+					faces.push({
+						subset,
+						weight,
+						style,
+						isVariable: false,
+						unicodeRange: range,
+						sources: sources(subset, weight, style, sliceIndex),
+						sliceIndex,
+					});
 				}
 			}
 		}
