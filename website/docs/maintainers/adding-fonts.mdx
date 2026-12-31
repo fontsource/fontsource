@@ -1,0 +1,35 @@
+---
+title: Adding Fonts
+description: Request a font or update and learn how maintainers add a family to Fontsource.
+---
+
+# Adding Fonts
+
+Check the [catalog](/browse) and [open requests](https://github.com/fontsource/font-files/issues) first.
+[Request a font or update](https://github.com/fontsource/font-files/issues/new/choose) with:
+
+- The family name and styles you need
+- Links to the designer’s download and license
+
+## Check the license
+
+We accept **SIL OFL 1.1, Apache 2.0, MIT, and Ubuntu Font License 1.0**.
+Keep all credits and [check reserved font names](https://github.com/fontsource/font-files/tree/main/rfn).
+
+## Add the sources
+
+Before adding a family, check whether [Google Fonts](https://fonts.google.com/) already distributes it.
+
+Use [0xProto](https://github.com/fontsource/font-files/tree/main/sources/0xproto) as a template:
+
+```text
+sources/0xproto/
+├── files/
+├── license.txt
+├── metadata.json
+└── description.en-US.md
+```
+
+Put originals in `files/`. Pin the upstream commit and list the selected fonts in `metadata.json`.
+
+[Verify styles, coverage, and package sizes](https://github.com/fontsource/font-files/blob/main/CONTRIBUTING.md#check-and-submit) before submitting the sources.
