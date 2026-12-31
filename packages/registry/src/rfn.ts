@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { type Family, familySchema } from '@fontsource-utils/formats/family';
 import { IdSchema, RfnReferenceSchema } from '@fontsource-utils/formats/views';
 import {
-	type GitSnapshot,
+	type GitTree,
 	openGitSnapshot,
 	runGitText,
 } from '@fontsource-utils/git';
@@ -22,13 +22,11 @@ const families = z
 	.min(1)
 	.refine((keys) => {
 		try {
-			for (const key of keys) {
-				parseFamilyKey(key);
-			}
+			keys.forEach(parseFamilyKey);
+			return new Set(keys).size === keys.length;
 		} catch {
 			return false;
 		}
-		return new Set(keys).size === keys.length;
 	}, 'Expected distinct provider/family keys');
 const grantSchema = z.strictObject({
 	status: z.literal('approved'),
@@ -109,7 +107,7 @@ function originalTerms(repository: string, first: string, id: string) {
 		: '';
 }
 
-export function readRfnRecords(snapshot: Pick<GitSnapshot, 'paths' | 'read'>) {
+export function readRfnRecords(snapshot: GitTree) {
 	const records = new Map<string, z.infer<typeof recordSchema>>();
 	for (const path of snapshot.paths) {
 		if (path === 'rfn/README.md' || path === 'rfn/_example.toml') {

@@ -17,7 +17,11 @@ import {
 	taxonomySchema,
 	upstreamsSchema,
 } from '@fontsource-utils/formats/family';
-import { assertGitPathClean, openGitSnapshot } from '@fontsource-utils/git';
+import {
+	assertGitPathClean,
+	openGitSnapshot,
+	runGitText,
+} from '@fontsource-utils/git';
 import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
 import {
 	temporaryDirectory,
@@ -106,6 +110,7 @@ granted = "2026-06-01"
 reservedNames = ["Example"]
 families = ["fontsource/example"]
 `;
+	const approved = `status = "approved"\n${grant}`;
 	const pending = `status = "pending"
 sent = "2026-05-15"
 families = ["fontsource/example"]
@@ -138,7 +143,7 @@ families = ["fontsource/example"]
 			sent: '2026-05-15',
 			families: [key],
 		});
-		await writeFixture(repository, file, `status = "approved"\n${grant}`);
+		await writeFixture(repository, file, approved);
 		const revision = commitAll(repository, 'record permission');
 		await checkFontFiles(repository, { write: true }, root);
 		expect(await result()).toMatchObject({
@@ -164,31 +169,22 @@ families = ["fontsource/example"]
 		commitAll(repository, 'malformed draft');
 		await writeFixture(repository, file, pending);
 		commitAll(repository, 'request permission');
-		const approved = `status = "approved"\n${grant}`;
 		await writeFixture(
 			repository,
 			file,
 			approved.replace('fontsource/example', 'invalid/key/extra'),
 		);
 		commitAll(repository, 'invalid family key');
-		execFileSync('git', ['-C', repository, 'switch', '-qc', 'terms']);
+		runGitText(repository, ['switch', '-qc', 'terms']);
 		await writeFixture(repository, 'sources/example/license.txt', notice);
 		commitAll(repository, 'new license text');
-		execFileSync('git', ['-C', repository, 'switch', '-q', '-']);
-		execFileSync(
-			'git',
-			['-C', repository, 'merge', '--no-ff', '--no-commit', 'terms'],
-			{ stdio: 'pipe' },
-		);
+		runGitText(repository, ['switch', '-q', '-']);
+		runGitText(repository, ['merge', '--no-ff', '--no-commit', 'terms']);
 		await writeFixture(repository, file, approved);
+		const audit = (revision: string) =>
+			auditSubmission(repository, readGrants(repository, revision), 'example');
 		const revision = commitAll(repository, 'approve current terms');
-		expect(
-			await auditSubmission(
-				repository,
-				readGrants(repository, revision),
-				'example',
-			),
-		).toMatchObject({ status: 'recorded' });
+		expect((await audit(revision)).status).toBe('recorded');
 		await writeFixture(
 			repository,
 			'sources/example/license.txt',
@@ -196,13 +192,7 @@ families = ["fontsource/example"]
 		);
 		await writeFixture(repository, file, `${approved}# review note\n`);
 		const edited = commitAll(repository, 'change terms and annotate approval');
-		expect(
-			await auditSubmission(
-				repository,
-				readGrants(repository, edited),
-				'example',
-			),
-		).toMatchObject({ status: 'recheck' });
+		expect((await audit(edited)).status).toBe('recheck');
 	});
 
 	it('rejects inconsistent request states instead of treating them as grants', async () => {

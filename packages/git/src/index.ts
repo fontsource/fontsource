@@ -1,9 +1,12 @@
 import { execFileSync } from 'node:child_process';
 
-export interface GitSnapshot {
+export interface GitTree {
 	revision: string;
 	paths: readonly string[];
 	read: (path: string) => Buffer;
+}
+
+export interface GitSnapshot extends GitTree {
 	lastChanged: (
 		path: string,
 		exclude?: readonly string[],
@@ -57,7 +60,7 @@ export const openGitTree = (
 	repository: string,
 	revision: string,
 	pathspecs: readonly string[] = [],
-): Pick<GitSnapshot, 'revision' | 'paths' | 'read'> => {
+): GitTree => {
 	if (!/^[0-9a-f]{40}$/.test(revision)) {
 		throw new Error('Revision must be a full lowercase 40-character commit');
 	}
