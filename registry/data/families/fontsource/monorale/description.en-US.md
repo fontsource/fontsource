@@ -1,0 +1,1 @@
+Monorale is Sam Kauffman’s adaptation of Raleway with lining numerals and a lowercase w whose middle strokes meet instead of crossing. Both forms are the defaults, so they need no extra OpenType settings.
