@@ -64,6 +64,7 @@ it('rejects an oversized body even without Content-Length', async () => {
 
 it.each([
 	{ success: false },
+	{ success: true },
 	{ ...verified, action: 'other' },
 	{ ...verified, hostname: 'example.org' },
 ])('requires a valid newsletter challenge: %o', async (result) => {
@@ -71,14 +72,16 @@ it.each([
 	expect((await requestSubscription(submission(), env)).status).toBe(403);
 });
 
-it('distinguishes a Turnstile outage from a rejected challenge', async () => {
-	server.use(
-		http.post(siteverify, () =>
-			Response.json({ success: false, 'error-codes': ['internal-error'] }),
-		),
-	);
-	expect((await requestSubscription(submission(), env)).status).toBe(503);
-});
+it.each([
+	{ success: false, 'error-codes': ['internal-error'] },
+	{ ...verified, 'error-codes': 'invalid' },
+])(
+	'treats unavailable or malformed Turnstile replies as an outage: %o',
+	async (result) => {
+		server.use(http.post(siteverify, () => Response.json(result)));
+		expect((await requestSubscription(submission(), env)).status).toBe(503);
+	},
+);
 
 it.each(['queued', 'throttled'])(
 	'requests confirmation without changing consent or exposing %s status',

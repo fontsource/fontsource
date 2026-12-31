@@ -25,17 +25,6 @@
 		{
 			"path": "./lint/css-snapshot-extension.grit",
 			"includes": ["website/**/*.{test,spec}.{ts,tsx}"]
-		},
-		{
-			"path": "./lint/no-test-imports.grit",
-			"includes": [
-				"packages/*/{src,scripts}/**",
-				"packages/*/{index,check}.ts",
-				"api/{worker,container,shared}/**",
-				"website/{app,workers}/**",
-				"!**/*.{test,spec,stories}.{ts,tsx,js,jsx,mts,mjs}",
-				"!**/{tests,test,fixtures}/**"
-			]
 		}
 	],
 	"assist": {
@@ -94,7 +83,13 @@
 				"noUselessTernary": "error",
 				"useFlatMap": "error",
 				"useOptionalChain": "error",
-				"useWhile": "error"
+				"useWhile": "error",
+				"noExcessiveCognitiveComplexity": {
+					"level": "error",
+					"options": {
+						"maxAllowedComplexity": 40
+					}
+				}
 			},
 			"correctness": {
 				"noPrivateImports": "error",
@@ -289,6 +284,23 @@
 	"overrides": [
 		{
 			"includes": [
+				"packages/*/{src,scripts}/**",
+				"packages/*/{index,check}.ts",
+				"api/{worker,container,shared}/**",
+				"website/{app,workers}/**",
+				"!**/*.{test,spec,stories}.{ts,tsx,js,jsx,mts,mjs}",
+				"!**/{tests,test,fixtures}/**"
+			],
+			"plugins": [
+				"./lint/no-test-imports.grit",
+				{
+					"path": "./lint/no-unchecked-json.grit",
+					"includes": ["**", "!packages/packager/src/render/content.ts"]
+				}
+			]
+		},
+		{
+			"includes": [
 				"**/*.{test,spec}.{ts,tsx,js,jsx,mts,mjs}",
 				"**/{test,tests}/**/*.{ts,tsx,js,jsx,mts,mjs}",
 				"packages/testing/**/*.ts",
@@ -427,6 +439,115 @@
 						"useConsistentTestIt": "error",
 						"useTestHooksInOrder": "error",
 						"useTestHooksOnTop": "error"
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"packages/distribution/src/v5-imports.ts",
+				"packages/recipes/src/archive.ts",
+				"website/app/components/font-page/FamilyUse.tsx",
+				"website/app/features/font-tools/processing.ts"
+			],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExcessiveCognitiveComplexity": {
+							"level": "error",
+							"options": {
+								"maxAllowedComplexity": 45
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/catalog/src/pairings/profile.ts"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExcessiveCognitiveComplexity": {
+							"level": "error",
+							"options": {
+								"maxAllowedComplexity": 49
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"packages/core/src/processor.ts",
+				"packages/publish/src/baseline.ts",
+				"website/app/components/font-page/FamilyAbout.tsx"
+			],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExcessiveCognitiveComplexity": {
+							"level": "error",
+							"options": {
+								"maxAllowedComplexity": 60
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"packages/recipes/index.ts",
+				"packages/registry/src/build-artifacts.ts",
+				"website/app/components/font-page/CharacterExplorer.tsx"
+			],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExcessiveCognitiveComplexity": {
+							"level": "error",
+							"options": {
+								"maxAllowedComplexity": 71
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"packages/*/src/**",
+				"packages/*/{index,check}.ts",
+				"!packages/{cli,verifier}/**",
+				"!**/*.{test,spec}.{ts,tsx,mts,mjs}",
+				"!**/fixtures/**"
+			],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noUndeclaredDependencies": {
+							"level": "error",
+							"options": {
+								"devDependencies": false
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"packages/core/src/**",
+				"website/app/{components,design-system,features,utils}/**",
+				"!**/*.{server,test,spec,stories}.{ts,tsx}",
+				"!**/.server/**"
+			],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noNodejsModules": "error"
 					}
 				}
 			}

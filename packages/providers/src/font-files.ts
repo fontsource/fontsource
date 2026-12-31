@@ -49,18 +49,27 @@ const readFamilies = (snapshot: GitSnapshot): FontFilesFamily[] => {
 	);
 };
 
-function donationOnly(before: Buffer, after: Buffer) {
-	interface Submission {
-		project?: { donation?: unknown };
-	}
-	const previous: Submission = JSON.parse(before.toString('utf8'));
-	const current: Submission = JSON.parse(after.toString('utf8'));
-	if (!previous.project?.donation && !current.project?.donation) {
+// Compare the original submissions, not normalized schemas that could
+// discard unrelated changes in historical metadata.
+function removeDonation(value: unknown) {
+	if (!value || typeof value !== 'object' || !('project' in value)) {
 		return false;
 	}
-	delete previous.project?.donation;
-	delete current.project?.donation;
-	return isDeepStrictEqual(previous, current);
+	const { project } = value;
+	if (!project || typeof project !== 'object' || !('donation' in project)) {
+		return false;
+	}
+	const donated = Boolean(project.donation);
+	Reflect.deleteProperty(project, 'donation');
+	return donated;
+}
+
+function donationOnly(before: Buffer, after: Buffer) {
+	const previous: unknown = JSON.parse(before.toString('utf8'));
+	const current: unknown = JSON.parse(after.toString('utf8'));
+	const removed = removeDonation(previous);
+	const added = removeDonation(current);
+	return (removed || added) && isDeepStrictEqual(previous, current);
 }
 
 const readFontFilesFamily = async (

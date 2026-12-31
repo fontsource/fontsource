@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { FamilyPlan } from '@fontsource-utils/distribution';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { build } from 'esbuild';
+import { z } from 'zod';
 
 import type { BuildInputs } from '../build/inputs.ts';
 import { repositoryRoot } from '../data.ts';
@@ -29,19 +30,34 @@ async function fingerprint(contents: string) {
 	return sha256(result.outputFiles[0].contents);
 }
 
+const coreListing = z.tuple([
+	z.object({
+		name: z.literal('@fontsource-utils/core'),
+		dependencies: z
+			.record(
+				z.string(),
+				z
+					.record(z.string(), z.unknown())
+					.refine(
+						(dep) => typeof dep.version === 'string' && dep.version.length > 0,
+					),
+			)
+			.refine((deps) => Object.keys(deps).length > 0),
+	}),
+]);
+
 export async function processorIdentities() {
 	// Resolve only the processor's runtime dependency tree. Store paths vary
 	// between runners, and website or tooling upgrades must not rebuild fonts.
-	const [core] = JSON.parse(
-		execFileSync(
-			'pnpm',
-			['list', '--prod', '--depth', 'Infinity', '--lockfile-only', '--json'],
-			{
-				cwd: join(repositoryRoot, 'packages/core'),
-				encoding: 'utf8',
-			},
-		),
+	const listing = execFileSync(
+		'pnpm',
+		['list', '--prod', '--depth', 'Infinity', '--lockfile-only', '--json'],
+		{
+			cwd: join(repositoryRoot, 'packages/core'),
+			encoding: 'utf8',
+		},
 	);
+	const [core] = coreListing.parse(JSON.parse(listing));
 
 	const dependencies = JSON.stringify(core.dependencies, (key, value) =>
 		key === 'path' ? undefined : value,

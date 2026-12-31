@@ -26,7 +26,7 @@ export async function readFamily(
 	recipe: Selection,
 	release: Release,
 ) {
-	// Validate the submission but retain its original field order and optional fields.
+	// biome-ignore lint/plugin/no-unchecked-json: validated below but the original field order and optional fields must survive.
 	const data: z.input<typeof sourceFamilySchema> = JSON.parse(
 		await readFile(join(source, 'metadata.json'), 'utf8'),
 	);

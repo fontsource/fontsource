@@ -20,6 +20,7 @@
 		"playwright": "1.63.0",
 		"@fontsource-utils/testing": "workspace:*",
 		"typescript": "catalog:",
-		"vitest": "catalog:"
+		"vitest": "catalog:",
+		"zod": "4.6.7"
 	}
 }

@@ -21,6 +21,7 @@ async function view<T>(env: Env, hash: string): Promise<T> {
 	if (!body || sha256(body) !== hash) {
 		throw badGateway('Bad Gateway. Invalid pairing snapshot.');
 	}
+	// biome-ignore lint/plugin/no-unchecked-json: the digest pins this internal catalog snapshot; FontPairingsSchema validates the projected response.
 	const snapshot: T = JSON.parse(body);
 	return snapshot;
 }

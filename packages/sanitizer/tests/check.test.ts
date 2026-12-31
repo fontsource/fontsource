@@ -28,8 +28,13 @@ it('distinguishes a discarded table from a warning and a rejected font', async (
 		'ERROR: STAT: Invalid nameID: 32767',
 		'ERROR: Table discarded',
 	]);
-	assert.match(result.warnings[0], /glyf/);
+	assert.ok(result.warnings.some((warning) => warning.includes('glyf')));
 	await assert.rejects(checkFont(font, 'Recursive'), /Recursive: ERROR: STAT/);
+	await checkFont(font, 'Recursive', (bytes, errors) => {
+		assert.deepEqual(bytes, font);
+		assert.deepEqual(errors, result.errors);
+		return true;
+	});
 	await assert.rejects(
 		checkFont(Buffer.from('broken'), 'broken', () => true),
 		/ots-sanitize failed/,

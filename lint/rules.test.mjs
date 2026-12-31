@@ -17,6 +17,33 @@ it('enforces workspace and test conventions only where they apply', () => {
 		cpSync(path, join(temp.path, path), { recursive: true });
 	}
 	const fixtures = {
+		'package.json': [
+			JSON.stringify({
+				name: 'fixtures',
+				dependencies: {
+					'@fontsource-utils/testing': '1',
+					'@fontsource-utils/font-fixtures': '1',
+					'@fontsource-utils/registry': '1',
+					msw: '1',
+					vitest: '1',
+				},
+			}),
+		],
+		'packages/core/package.json': [
+			'{"name":"example","devDependencies":{"build-tool":"1.0.0"}}',
+		],
+		'packages/core/index.ts': [
+			"import 'build-tool'; // error lint/correctness/noUndeclaredDependencies",
+		],
+		'packages/core/src/example.ts': [
+			"import 'build-tool'; // error lint/correctness/noUndeclaredDependencies",
+		],
+		'packages/core/tests/example.test.ts': ["import 'build-tool';"],
+		'website/app/utils/client.ts': [
+			"import type { Stats } from 'node:fs';",
+			"import 'node:fs'; // error lint/correctness/noNodejsModules",
+		],
+		'website/app/utils/catalog.server.ts': ["import 'node:fs';"],
 		'website/app/preview.test.ts': [
 			"import { it, vi } from 'vitest';",
 			"import { server } from '@fontsource-utils/testing/http';",
@@ -61,17 +88,43 @@ it('enforces workspace and test conventions only where they apply', () => {
 			"await import('@fontsource-utils/registry/testing/publication'); // error",
 			"import { read } from '@fontsource-utils/registry/data';",
 			"import '../fixtures/prepared.ts'; // error",
+			'const data: unknown = JSON.parse(input);',
+			'const result = await response.json<Payload>(); // error',
+			'const raw = await response.json<unknown>();',
+			'const optional = await response?.json<Payload>(); // error',
+			'const optionalRaw = await response?.json<unknown>();',
+			'const method = await response.json?.<Payload>(); // error',
+			'const both = await response?.json?.<Payload>(); // error',
+			'const outgoing = context.json<Payload>(payload);',
+			'const validated = schema.parse(await response.json());',
+			'const verified = schema.parse(JSON.parse(input));',
+			'const view = schema.parse(ok ? JSON.parse(input) : fallback);',
+			'const unsafe: Record<string, unknown> = JSON.parse(input); // error',
+			'const {version} = JSON.parse(input); // error',
+			'function read() { const name: unknown = JSON.parse(input); }',
+			'function unsafeRead() { let name: string; name = JSON.parse(input); } // error',
+			'const label = JSON.parse(input).name; // error',
+			'const first = JSON.parse(input)[0]; // error',
+			'const yes = ok ? JSON.parse(input) : null; // error',
+			'const no = ok ? null : JSON.parse(input); // error',
+			'const typed = JSON.parse(input) satisfies string; // error',
+			"const fallback: string = JSON.parse(input) ?? ''; // error",
+			'let later: unknown; later = JSON.parse(input); // error',
 		],
 		'api/worker/src/features/one/example.ts': [
-			"import '../two/handler.ts'; // error",
+			"import '../two/handler.ts'; // error lint/style/noRestrictedImports",
 			"import '../two/operation.ts';",
 		],
 	};
 	const expected = [];
+	const categories = new Set();
 	for (const [path, lines] of Object.entries(fixtures)) {
 		for (const [index, line] of lines.entries()) {
-			if (line.endsWith('// error')) {
-				expected.push(`${path}:${index + 1}`);
+			const [, category] = line.split('// error');
+			if (category !== undefined) {
+				const rule = category.trim() || 'plugin';
+				categories.add(rule);
+				expected.push(`${path}:${index + 1} ${rule}`);
 			}
 		}
 		const file = join(temp.path, path);
@@ -80,21 +133,18 @@ it('enforces workspace and test conventions only where they apply', () => {
 	}
 	const result = spawnSync(
 		'biome',
-		[
-			'lint',
-			'--only=plugin',
-			'--only=style/noRestrictedImports',
-			'--reporter=json',
-			'--max-diagnostics=none',
-			'.',
-		],
+		['lint', '--reporter=json', '--max-diagnostics=none', '.'],
 		{ cwd: temp.path, encoding: 'utf8' },
 	);
 	assert.equal(result.status, 1, result.error?.message ?? result.stderr);
 	const { diagnostics } = JSON.parse(result.stdout);
 	assert.deepEqual(
 		diagnostics
-			.map(({ location }) => `${location.path}:${location.start?.line}`)
+			.filter(({ category }) => categories.has(category))
+			.map(
+				({ location, category }) =>
+					`${location.path}:${location.start?.line} ${category}`,
+			)
 			.sort(),
 		expected.sort(),
 	);
