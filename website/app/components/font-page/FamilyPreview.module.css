@@ -243,6 +243,43 @@
 	font-weight: 600;
 }
 
+.stylePresets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 4px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+
+	button {
+		min-width: var(--fs-target-size);
+		min-height: var(--fs-control-compact);
+		padding: 0 7px;
+		border: 0;
+		border-radius: var(--mantine-radius-sm);
+		background: transparent;
+		color: var(--preview-text-soft);
+		font-size: var(--preview-type-label);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	button:hover {
+		background: var(--preview-chrome);
+	}
+
+	button[aria-pressed='true'] {
+		color: var(--fs-action);
+		background: var(--preview-selection);
+		box-shadow: var(--preview-active-shadow);
+	}
+
+	button:focus-visible {
+		outline: var(--fs-focus-ring);
+	}
+}
+
 .canvasSkeleton {
 	min-height: 0;
 	flex: 1;
@@ -257,38 +294,20 @@
 }
 
 .canvasField {
-	position: relative;
 	min-width: 0;
-	min-height: var(--preview-canvas-min);
+	min-height: 0;
 	flex: 1;
 	display: flex;
 	flex-direction: column;
 }
 
 .editorHeader {
-	position: absolute;
-	inset-block-start: 22px;
-	inset-inline-start: 32px;
-	inset-inline-end: 32px;
-	z-index: 1;
-}
-
-.editorHeader:has(button) {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 4px 12px;
 	flex-wrap: wrap;
-	inset-block-start: 12px;
-
-	@media (--lt-xs) {
-		position: static;
-		padding: 12px 18px 0;
-
-		+ .canvas {
-			padding-top: 12px;
-		}
-	}
+	padding: 12px var(--family-header-inset) 0;
 }
 
 .editorHeader label {
@@ -296,6 +315,13 @@
 	font-size: var(--preview-type-label);
 	font-weight: 600;
 	line-height: 1;
+	cursor: text;
+}
+
+.stylePresets + label {
+	order: 1;
+	flex-basis: 100%;
+	margin-top: 6px;
 }
 
 .canvas {
@@ -304,7 +330,7 @@
 	min-height: 0;
 	flex: 1;
 	resize: none;
-	padding: 72px 32px 40px;
+	padding: 16px 32px 40px;
 	border: 0;
 	border-radius: 0;
 	color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
@@ -690,14 +716,8 @@
 		justify-content: space-between;
 	}
 
-	.editorHeader {
-		inset-inline-start: 24px;
-		inset-inline-end: 24px;
-	}
-
 	.canvas {
 		padding-inline: 24px;
-		padding-block-start: 68px;
 	}
 
 	.canvasField[data-mode='paragraph'] .canvas {
@@ -763,12 +783,6 @@
 
 	.canvas {
 		padding-inline: 18px;
-		padding-block-start: 62px;
-	}
-
-	.editorHeader {
-		inset-inline-start: 18px;
-		inset-inline-end: 18px;
 	}
 
 	.waterfall,
@@ -796,6 +810,7 @@
 }
 
 @media (pointer: coarse) {
+	.stylePresets button,
 	.alignmentControl button,
 	.adjustButton,
 	.sectionHeading button {
@@ -821,6 +836,11 @@
 }
 
 @media (forced-colors: active) {
+	.stylePresets button[aria-pressed='true'] {
+		text-decoration: underline 2px;
+		text-underline-offset: 3px;
+	}
+
 	.alignmentControl button[aria-pressed='true'] {
 		outline: 2px solid Highlight;
 		outline-offset: -3px;
