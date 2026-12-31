@@ -1,0 +1,1 @@
+Bergoom is Dmitry Chestnykh’s adaptation of Paul D. Hunt’s Source Sans 3, inspired by the lettering on the Bloomberg Terminal. Chestnykh redrew the lowercase i, j and l and chose alternate forms of g and capital I.
