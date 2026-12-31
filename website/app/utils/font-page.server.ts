@@ -36,7 +36,7 @@ import {
 	withLatinPreview,
 } from './font-preview';
 import { getFontDisplayName } from './font-summary';
-import { getFontSummary } from './font-summary.server';
+import { getFontSummaries } from './font-summary.server';
 import { loadPreparedPreview } from './prepared-preview.server';
 import { getRegistryContent, type RegistryFamily } from './registry';
 
@@ -254,12 +254,12 @@ export const getFamilyStyles = ({
 		.slice(0, 3),
 ];
 
-export const getFontPageSummary = ({
+export const getFontPageSummaries = ({
 	displayName,
 	metadata,
 	registry,
 }: FontPageBase['page']) =>
-	getFontSummary(
+	getFontSummaries(
 		{ family: displayName, category: metadata.category },
 		getRegistryContent(registry)?.description,
 		registry.designer,

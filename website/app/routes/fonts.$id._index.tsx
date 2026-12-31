@@ -9,7 +9,7 @@ import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import {
 	getFamilyStyles,
-	getFontPageSummary,
+	getFontPageSummaries,
 	loadFontPage,
 	loadFontPageLanguages,
 	pageRegistry,
@@ -44,11 +44,13 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		),
 	]);
 
+	const summaries = getFontPageSummaries(base);
 	return data(
 		{
 			...base,
 			registry: pageRegistry(base.registry),
-			fontSummary: getFontPageSummary(base),
+			fontSummary: summaries.meta,
+			summary: summaries.preview,
 			styles: getFamilyStyles(base.registry),
 			// Coverage can change with the active source, but the family only
 			// needs one fallback from the catalog of script samples.
@@ -95,11 +97,7 @@ export default function Font() {
 			registry={registry}
 			tabsValue="preview"
 		>
-			<FamilyPreview
-				key={metadata.id}
-				summary={preview.fontSummary}
-				{...preview}
-			/>
+			<FamilyPreview key={metadata.id} {...preview} />
 		</FamilyPageShell>
 	);
 }

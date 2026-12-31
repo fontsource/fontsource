@@ -25,19 +25,56 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Preview: Story = {
-	parameters: { route: '/fonts/ibm-plex-sans' },
-	render: () => (
-		<PreviewProvider {...family}>
-			<PreviewLayout
-				metadata={family.metadata}
-				registry={family.registry}
-				summary="IBM Plex Sans is a sans-serif font by IBM."
-				styles={[{ label: 'Sans Serif', path: '/categories/sans-serif' }]}
-			/>
-		</PreviewProvider>
-	),
-};
+function familyPreview(
+	summary: string,
+	styles: { label: string; path: string }[],
+): Story {
+	return {
+		parameters: { route: '/fonts/ibm-plex-sans' },
+		render: () => (
+			<PreviewProvider {...family}>
+				<PreviewLayout
+					metadata={family.metadata}
+					registry={family.registry}
+					summary={summary}
+					styles={styles}
+				/>
+			</PreviewProvider>
+		),
+	};
+}
+
+const sansSerif = { label: 'Sans Serif', path: '/categories/sans-serif' };
+const previewStyles = [
+	sansSerif,
+	{ label: 'Neo Grotesque', path: '/tags/sans/neo-grotesque' },
+	{ label: 'Business', path: '/tags/expressive/business' },
+	{ label: 'Calm', path: '/tags/expressive/calm' },
+];
+
+export const Preview = familyPreview(
+	'IBM Plex™ is an international typeface family designed by Mike Abbink, IBM BX&D, in collaboration with Bold Monday, an independent Dutch type foundry.',
+	previewStyles,
+);
+export const ShortSummary = familyPreview('A sans serif.', [sansSerif]);
+export const NoTags = familyPreview(
+	'IBM Plex Sans is a sans-serif font by IBM.',
+	[],
+);
+
+// Stress the layout beyond the catalog's current summary and tag limits.
+export const LongSummaryManyTags = familyPreview(
+	'IBM Plex Sans is part of a type family designed for IBM by Mike Abbink in collaboration with Bold Monday. The family includes sans serif, serif, condensed and monospaced designs, with a range of weights and matching italics for everything from small interface labels to long passages of text and large headlines.',
+	[
+		...previewStyles,
+		{ label: 'Geometric Sans Serif', path: '/tags/sans/geometric' },
+		{ label: 'Sophisticated', path: '/tags/expressive/sophisticated' },
+		{ label: 'Innovative', path: '/tags/expressive/innovative' },
+		{ label: 'Sincere', path: '/tags/expressive/sincere' },
+		{ label: 'Active', path: '/tags/expressive/active' },
+		{ label: 'Futuristic', path: '/tags/expressive/futuristic' },
+	],
+);
 
 function deprecatedPreview(
 	id: string,
