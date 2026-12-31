@@ -2,13 +2,12 @@ import type {
 	GetVariableFontResponse,
 	ListAxesResponse,
 } from '@fontsource-utils/api';
-import { Tooltip, VisuallyHidden } from '@mantine/core';
+import { VisuallyHidden } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
-import { IconCopy, IconExternal } from '@/components/icons';
-import { useCopyFeedback } from '@/design-system/controls/CopyAction';
+import { IconExternal } from '@/components/icons';
 import { useFontPreview, usePendingPreview } from '@/hooks/useFontPreview';
 import { sourceUrl } from '@/utils/cdn';
 import type { aboutContent } from '@/utils/font-about.server';
@@ -101,53 +100,37 @@ const SourceFileItem = ({
 	source: RegistrySource;
 	snapshotUrl?: string;
 }) => {
-	const clipboard = useCopyFeedback();
-	const copyLabel = clipboard.feedback ?? 'Copy checksum';
-
 	return (
 		<li>
-			<div className={classes.sourceFileDetails}>
-				<strong>
-					<a
-						className={classes.externalLink}
-						href={snapshotUrl ?? sourceUrl(source.sha256)}
-						target="_blank"
-						rel="noreferrer"
-						aria-label={`View ${source.filename} source file`}
-					>
-						<span>{source.filename}</span>
-						<IconExternal aria-hidden height={14} />
-					</a>
-				</strong>
-				<span className={classes.sourceFileMeta}>
-					{formatFontLabel(source.type)} · {formatFontLabel(source.style)} ·{' '}
-					{getSourceWeightLabel(source)}
-					{source.fontVersion ? ` · ${source.fontVersion}` : ''} ·{' '}
-					{(source.size / 1024).toFixed(0)} KB
-				</span>
-			</div>
-			<Tooltip
-				multiline
-				w={360}
-				withArrow
-				openDelay={300}
-				closeDelay={100}
-				events={{ hover: true, focus: true, touch: true }}
-				classNames={{ tooltip: classes.checksumTooltip }}
-				label={source.sha256}
-			>
-				<button
-					type="button"
-					className={classes.sourceChecksum}
-					aria-label={`Copy checksum for ${source.filename}`}
-					onClick={() => clipboard.copy(source.sha256)}
+			<strong>
+				<a
+					className={classes.externalLink}
+					href={snapshotUrl ?? sourceUrl(source.sha256)}
+					target="_blank"
+					rel="noreferrer"
+					aria-label={`View ${source.filename} source file`}
 				>
-					<IconCopy aria-hidden height={16} stroke="currentColor" />
-					<span aria-live="polite" aria-atomic="true">
-						{copyLabel}
-					</span>
-				</button>
-			</Tooltip>
+					<span>{source.filename}</span>
+					<IconExternal aria-hidden height={14} />
+				</a>
+			</strong>
+			<span className={classes.sourceFileMeta}>
+				{formatFontLabel(source.type)} · {formatFontLabel(source.style)} ·{' '}
+				{getSourceWeightLabel(source)}
+				{source.fontVersion ? ` · ${source.fontVersion}` : ''} ·{' '}
+				{(source.size / 1024).toFixed(0)} KB
+			</span>
+			<div className={classes.digest}>
+				<span>SHA-256</span>
+				<textarea
+					readOnly
+					rows={2}
+					className={classes.checksum}
+					aria-label={`SHA-256 for ${source.filename}`}
+					value={source.sha256}
+					onFocus={(event) => event.currentTarget.select()}
+				/>
+			</div>
 		</li>
 	);
 };

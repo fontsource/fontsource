@@ -1,6 +1,6 @@
 import { observer, useValue } from '@legendapp/state/react';
 import { Drawer } from '@mantine/core';
-import { IconItalic, IconRestore } from '@tabler/icons-react';
+import { IconRestore } from '@tabler/icons-react';
 
 import { AxisField } from '@/design-system/controls/AxisField';
 import { RangeField } from '@/design-system/controls/RangeField';
@@ -78,32 +78,16 @@ export const PreviewTypographyControls = observer(
 				)}
 				{model.metadata.styles.includes('italic') && (
 					<div className={classes.segmentedField}>
-						<div className={classes.rangeCopy}>
-							<div className={classes.rangeLabel}>
-								<span>Style</span>
-							</div>
-							<p
-								id={`${idPrefix}-style-description`}
-								className={classes.controlDescription}
-							>
-								Switches between upright and italic forms.
-							</p>
-						</div>
+						<span>Style</span>
 						<SegmentedField
 							density="compact"
 							fullWidth
 							aria-label="Font style"
-							aria-describedby={`${idPrefix}-style-description`}
 							value={typography.italic ? 'italic' : 'normal'}
 							data={[
 								{ label: 'Normal', value: 'normal' },
 								{
-									label: (
-										<span className={classes.italicLabel}>
-											<IconItalic aria-hidden height={16} />
-											Italic
-										</span>
-									),
+									label: 'Italic',
 									value: 'italic',
 								},
 							]}
@@ -115,10 +99,26 @@ export const PreviewTypographyControls = observer(
 				)}
 				{model.familyKind !== 'symbols' && (
 					<>
+						<div className={classes.segmentedField}>
+							<span>Align</span>
+							<SegmentedField<typeof typography.alignment>
+								density="compact"
+								fullWidth
+								aria-label="Text alignment"
+								value={typography.alignment}
+								data={[
+									{ label: 'Start', value: 'start' },
+									{ label: 'Center', value: 'center' },
+									{ label: 'End', value: 'end' },
+								]}
+								onChange={(alignment) =>
+									updateCurrentTypography(model, { alignment })
+								}
+							/>
+						</div>
 						<RangeField
 							id={`${idPrefix}-tracking`}
 							label="Letter spacing"
-							description="Changes the space between characters."
 							value={typography.tracking}
 							min={-10}
 							max={40}
@@ -131,7 +131,6 @@ export const PreviewTypographyControls = observer(
 						<RangeField
 							id={`${idPrefix}-line-height`}
 							label="Line height"
-							description="Changes the vertical space between lines."
 							value={Number(
 								(typography.size * typography.lineHeight).toFixed(1),
 							)}

@@ -594,38 +594,35 @@
 	}
 
 	li {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 24px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 24px;
 		padding: 12px 0;
+	}
+
+	li + li {
 		border-top: light-dark(
 			1px solid var(--mantine-color-border-0),
 			1px solid var(--mantine-color-border-1)
 		);
 	}
 
-	.sourceFileDetails {
-		min-width: 0;
-		max-width: 100%;
-	}
-
-	.sourceFileDetails > strong,
-	.sourceFileDetails > span {
+	li > strong,
+	li > span {
 		display: block;
 	}
 
-	.sourceFileDetails > strong {
+	li > strong {
 		font-size: 13px;
 	}
 
-	.sourceFileDetails a span {
+	li a span {
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
 	}
 
-	.sourceFileDetails > strong a {
+	li > strong a {
 		color: inherit;
 		text-decoration-color: light-dark(#aeb6c4, #66738a);
 		text-underline-offset: 3px;
@@ -637,31 +634,32 @@
 		font-size: 12px;
 		line-height: 1.5;
 	}
+}
 
-	.sourceChecksum {
-		flex: 0 0 auto;
-		min-height: var(--fs-target-size);
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		padding: 0 4px;
-		border: 0;
-		color: var(--fs-action);
-		background: transparent;
-		font: inherit;
-		font-size: 12px;
+.digest {
+	display: flex;
+	grid-area: 1 / 2 / 3 / 3;
+	align-self: center;
+	align-items: baseline;
+	gap: 12px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--fs-muted);
+
+	span {
 		font-weight: 600;
-		cursor: pointer;
-
-		&:focus-visible {
-			outline: var(--fs-focus-ring);
-			outline-offset: 2px;
-		}
 	}
 }
 
-.checksumTooltip {
-	font-family: var(--mantine-font-family-monospace);
+.checksum {
+	display: block;
+	width: 32.5ch;
+	padding: 0;
+	resize: none;
+	border: 0;
+	background: transparent;
+	color: var(--fs-muted);
+	font: 12px/1.5 var(--mantine-font-family-monospace);
 	overflow-wrap: anywhere;
 }
 
@@ -716,6 +714,18 @@
 }
 
 @media (--lt-sm) {
+	.sourceFiles ul {
+		padding-inline: 16px;
+	}
+
+	.sourceFiles li {
+		display: block;
+	}
+
+	.digest {
+		display: none;
+	}
+
 	.page {
 		padding: 32px 24px 48px;
 	}
@@ -753,18 +763,21 @@
 		padding: 18px;
 	}
 
-	.sourceFiles li {
-		align-items: flex-start;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	.sourceFiles .sourceChecksum {
-		margin-inline-start: -4px;
-	}
-
 	.sourceSummary {
 		grid-template-columns: minmax(0, 1fr);
+
+		div {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 4px 12px;
+			padding: 12px 16px;
+		}
+
+		dd {
+			margin: 0;
+		}
 
 		div + div {
 			border-top: light-dark(

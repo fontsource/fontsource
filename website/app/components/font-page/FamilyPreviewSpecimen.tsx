@@ -2,12 +2,7 @@ import { batch } from '@legendapp/state';
 import { observer, useValue } from '@legendapp/state/react';
 import { VisuallyHidden } from '@mantine/core';
 import { useMounted } from '@mantine/hooks';
-import {
-	IconAdjustmentsHorizontal,
-	IconAlignCenter,
-	IconAlignLeft,
-	IconAlignRight,
-} from '@tabler/icons-react';
+import { IconAdjustmentsHorizontal } from '@tabler/icons-react';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
@@ -83,15 +78,13 @@ const PreviewToolbar = observer(() => {
 	const model = usePreviewEditor();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { mode } = model;
-	const alignment = useValue(model.state$.typographyByMode[mode].alignment);
 	const capabilities = useValue(() => getActiveCapabilities(model));
 	const { languages, status } = useValue(model.state$.catalog);
 	const verifiedLanguages = useMemo(
 		() => getVerifiedLanguages(languages, capabilities),
 		[languages, capabilities],
 	);
-	const { hasCustomText, selectedLanguage, previewDirection } =
-		usePreviewLanguage();
+	const { hasCustomText, selectedLanguage } = usePreviewLanguage();
 	const loadLanguages = () => {
 		if (status === 'idle' || status === 'failed') {
 			model.state$.catalog.status.set('loading');
@@ -106,15 +99,6 @@ const PreviewToolbar = observer(() => {
 			: selectedId && status === 'failed'
 				? `Retry ${selectedId}`
 				: 'Recommended');
-	const StartAlignmentIcon =
-		previewDirection === 'rtl' ? IconAlignRight : IconAlignLeft;
-	const EndAlignmentIcon =
-		previewDirection === 'rtl' ? IconAlignLeft : IconAlignRight;
-	const alignmentOptions = [
-		['start', 'Align text to start', StartAlignmentIcon],
-		['center', 'Center text', IconAlignCenter],
-		['end', 'Align text to end', EndAlignmentIcon],
-	] as const;
 	const selectMode = (nextMode: PreviewMode) => {
 		if (nextMode === mode) {
 			return;
@@ -169,26 +153,6 @@ const PreviewToolbar = observer(() => {
 						refine={selectLanguage}
 					/>
 				</div>
-				{model.familyKind !== 'symbols' && (
-					<fieldset className={classes.alignmentControl}>
-						<VisuallyHidden component="legend">
-							Preview text alignment
-						</VisuallyHidden>
-						{alignmentOptions.map(([value, label, Icon]) => (
-							<button
-								key={value}
-								type="button"
-								aria-label={label}
-								aria-pressed={alignment === value}
-								onClick={() =>
-									updateCurrentTypography(model, { alignment: value })
-								}
-							>
-								<Icon aria-hidden size={17} stroke={1.8} />
-							</button>
-						))}
-					</fieldset>
-				)}
 				<button
 					type="button"
 					className={classes.adjustButton}

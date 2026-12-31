@@ -155,84 +155,6 @@
 	background: var(--preview-chrome-subtle);
 }
 
-.alignmentControl {
-	position: relative;
-	display: flex;
-	margin: 0;
-	padding: 0;
-	border: var(--preview-border-strong);
-	border-radius: var(--mantine-radius-sm);
-	overflow: hidden;
-}
-
-.alignmentControl::after {
-	content: '';
-	position: absolute;
-	z-index: 2;
-	inset-block-end: 0;
-	inset-inline-start: 0;
-	width: calc(100% / 3);
-	height: 2px;
-	background: var(--mantine-color-purple-0);
-	pointer-events: none;
-	transition: transform var(--preview-control-duration) var(--preview-control-ease);
-}
-
-.alignmentControl:has(button:nth-of-type(2)[aria-pressed='true'])::after {
-	transform: translateX(100%);
-}
-
-.alignmentControl:has(button:nth-of-type(3)[aria-pressed='true'])::after {
-	transform: translateX(200%);
-}
-
-.alignmentControl button,
-.adjustButton {
-	min-width: 42px;
-	min-height: 42px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	border: 0;
-	color: var(--preview-text-muted);
-	background: var(--preview-surface);
-	cursor: pointer;
-	transition:
-		color var(--preview-control-duration) var(--preview-control-ease),
-		background-color var(--fs-control-motion) ease-out;
-}
-
-.alignmentControl button + button {
-	border-inline-start: var(--preview-border-strong);
-}
-
-.alignmentControl button:hover,
-.alignmentControl button:focus-visible,
-.adjustButton:hover,
-.adjustButton:focus-visible {
-	color: var(--fs-action);
-	background: var(--preview-chrome-subtle);
-}
-
-.alignmentControl button[aria-pressed='true'] {
-	position: relative;
-	z-index: 1;
-	color: var(--fs-action);
-	background: var(--preview-selection);
-}
-
-.alignmentControl button:focus-visible {
-	position: relative;
-	z-index: 1;
-	outline: var(--fs-focus-ring);
-	outline-offset: -3px;
-}
-
-.adjustButton:focus-visible {
-	outline: var(--fs-focus-ring);
-	outline-offset: 2px;
-}
-
 .adjustButton {
 	display: none;
 	gap: 7px;
@@ -241,6 +163,27 @@
 	border-radius: var(--mantine-radius-sm);
 	font-size: var(--preview-type-control);
 	font-weight: 600;
+	min-width: 42px;
+	min-height: 42px;
+	align-items: center;
+	justify-content: center;
+	color: var(--preview-text-muted);
+	background: var(--preview-surface);
+	cursor: pointer;
+	transition:
+		color var(--preview-control-duration) var(--preview-control-ease),
+		background-color var(--fs-control-motion) ease-out;
+}
+
+.adjustButton:hover,
+.adjustButton:focus-visible {
+	color: var(--fs-action);
+	background: var(--preview-chrome-subtle);
+}
+
+.adjustButton:focus-visible {
+	outline: var(--fs-focus-ring);
+	outline-offset: 2px;
 }
 
 .stylePresets {
@@ -481,8 +424,7 @@
 
 .inspectorHeading h2,
 .sectionHeading h3,
-.sectionHeading span,
-.controlDescription {
+.sectionHeading span {
 	margin: 0;
 }
 
@@ -566,41 +508,26 @@
 	font-weight: 700;
 }
 
-.rangeCopy {
-	min-width: 0;
-	flex: 1;
-}
-.rangeLabel {
-	min-width: 0;
-	display: flex;
-	align-items: baseline;
-	gap: 7px;
-}
-.segmentedField .rangeLabel > span {
+.segmentedField > span {
 	color: var(--preview-text-soft);
 	font-size: var(--preview-type-control);
 	font-weight: 650;
 	overflow-wrap: anywhere;
 }
 
-.controlDescription {
-	max-width: 36ch;
-	margin-top: 3px;
-	color: var(--preview-text-muted);
-	font-size: var(--preview-type-micro);
-	line-height: 1.45;
-	overflow-wrap: anywhere;
-}
 .segmentedField {
-	display: grid;
-	gap: 9px;
-}
-
-.italicLabel {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
-	justify-content: center;
-	gap: 6px;
+	flex-wrap: wrap;
+	gap: 9px 16px;
+
+	> span {
+		flex-basis: 64px;
+	}
+
+	> div {
+		flex: 1 1 192px;
+	}
 }
 
 .controlList {
@@ -759,14 +686,8 @@
 	.languageControl {
 		min-width: 0;
 		width: 100%;
-		grid-column: 1 / -1;
 	}
 
-	.alignmentControl {
-		justify-self: start;
-	}
-
-	.alignmentControl button,
 	.adjustButton {
 		min-width: var(--fs-target-size);
 		min-height: var(--fs-target-size);
@@ -806,7 +727,6 @@
 
 @media (pointer: coarse) {
 	.stylePresets button,
-	.alignmentControl button,
 	.adjustButton,
 	.sectionHeading button {
 		min-height: 48px;
@@ -821,9 +741,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.alignmentControl::after,
 	.languageControl button,
-	.alignmentControl button,
 	.adjustButton,
 	.sectionHeading button {
 		transition: none;
@@ -834,10 +752,5 @@
 	.stylePresets button[aria-pressed='true'] {
 		text-decoration: underline 2px;
 		text-underline-offset: 3px;
-	}
-
-	.alignmentControl button[aria-pressed='true'] {
-		outline: 2px solid Highlight;
-		outline-offset: -3px;
 	}
 }
