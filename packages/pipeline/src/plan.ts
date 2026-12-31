@@ -1,9 +1,5 @@
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
-import {
-	changedPaths,
-	getGitRevision,
-	runGitText,
-} from '@fontsource-utils/git';
+import { changedPaths, getGitRevision } from '@fontsource-utils/git';
 import { z } from 'zod';
 
 const planSchema = z.object({
@@ -49,17 +45,6 @@ export function catalogChanged(repository: string, from: string, to: string) {
 			'packages/git',
 			'.github/workflows/catalog.yml',
 		]).length > 0
-	);
-}
-
-export function fontFilesHead(repository: string) {
-	return RevisionSchema.parse(
-		runGitText(repository, [
-			'ls-remote',
-			'--exit-code',
-			'https://github.com/fontsource/font-files.git',
-			'refs/heads/main',
-		]).split('\t')[0],
 	);
 }
 
