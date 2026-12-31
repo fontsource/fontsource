@@ -18,7 +18,7 @@ export const meta: MetaFunction = ({ location }) => [
 export default function OptimizerPage() {
 	return (
 		<>
-			<h1>Webfont optimizer</h1>
+			<h1>Webfont Optimizer</h1>
 			<p>
 				Keep the characters you need and generate smaller WOFF2 files with
 				matching CSS.

@@ -17,7 +17,7 @@ export const meta: MetaFunction = () => [
 export default function ConverterPage() {
 	return (
 		<>
-			<h1>Free online font converter</h1>
+			<h1>Font Converter</h1>
 			<p>
 				Convert TTF or OTF to WOFF2 and WOFF for the web, or turn compatible web
 				fonts back into TTF files.
