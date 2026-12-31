@@ -9,6 +9,7 @@ import {
 	getFontFamilyStack,
 	getPreviewStylePresets,
 	getRegistrySourcePreviewCSS,
+	getWeightPreview,
 	selectRegistryPreviewSource,
 	specimenSettings,
 	withColorPreview,
@@ -148,7 +149,7 @@ describe('getRegistrySourcePreviewCSS', () => {
 			"@font-face {
 			  font-family: 'Fontsource Registry Preview';
 			  font-style: normal;
-			  font-display: swap;
+			  font-display: block;
 			  font-weight: 400;
 			  src: url(https://api.fontsource.org/v1/sources/static-400) format(truetype);
 			}"
@@ -259,7 +260,7 @@ describe('getRegistrySourcePreviewCSS', () => {
 			"@font-face {
 			  font-family: 'Fontsource Registry Preview';
 			  font-style: italic;
-			  font-display: swap;
+			  font-display: block;
 			  font-weight: 100 900;
 			  src: url(https://api.fontsource.org/v1/sources/variable-standard) format(opentype);
 			}"
@@ -291,7 +292,7 @@ describe('getRegistrySourcePreviewCSS', () => {
 			"@font-face {
 			  font-family: 'Fontsource Registry Preview';
 			  font-style: normal;
-			  font-display: swap;
+			  font-display: block;
 			  font-weight: 100 900;
 			  src: url(https://api.fontsource.org/v1/sources/variable-standard/preview/1.woff2) format(woff2), url(https://api.fontsource.org/v1/sources/variable-standard) format(truetype);
 			}"
@@ -360,6 +361,24 @@ describe('selectRegistryPreviewSource', () => {
 			characters: { type: 'all' as const },
 		},
 	} satisfies RegistryFamily;
+
+	it('compares only the weights distributed for the selected style', () => {
+		expect(getWeightPreview(family, 'italic')).toMatchInlineSnapshot(`
+			{
+			  "css": "@font-face {
+			  font-family: 'Fontsource Registry Preview static-norma Weights italic 0';
+			  font-style: italic;
+			  font-display: block;
+			  font-weight: 700;
+			  src: url(https://api.fontsource.org/v1/sources/static-italic-700) format(truetype);
+			}",
+			  "family": "Fontsource Registry Preview static-norma Weights italic 0",
+			  "weights": [
+			    700,
+			  ],
+			}
+		`);
+	});
 
 	it('offers exact styles only, not nearest weights or fallback faces', () => {
 		expect(

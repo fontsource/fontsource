@@ -17,7 +17,6 @@ import {
 	getDefaultRegistryPreviewSource,
 	getFamilyWeightLabel,
 	getFontFamilyStack,
-	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
 } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
@@ -27,6 +26,7 @@ import {
 	type RegistryFamily,
 } from '@/utils/registry';
 import classes from './FamilyPageShell.module.css';
+import { PreviewFont } from './PreviewFont';
 
 type FamilyTab = 'preview' | 'glyphs' | 'about' | 'use';
 interface FontPageLocationState {
@@ -84,7 +84,7 @@ export const FamilyIdentity = ({
 		getRegistryFamilyKind(registry) === 'text' &&
 		registry.languages.length > 0 &&
 		(!registry.primaryScript || registry.primaryScript === 'Latn')
-			? getRegistrySourcePreviewFamily(source)
+			? `${getRegistrySourcePreviewFamily(source)} Title`
 			: undefined;
 	const fontFamily =
 		previewFamily &&
@@ -101,18 +101,7 @@ export const FamilyIdentity = ({
 		<div className={classes.identity}>
 			<div className={classes.titleFrame}>
 				{source && previewFamily && (
-					<>
-						{source.previewUrl?.startsWith('/v1/sources/') && (
-							<link
-								rel="preload"
-								as="font"
-								type="font/woff2"
-								crossOrigin="anonymous"
-								href={`https://api.fontsource.org${source.previewUrl}`}
-							/>
-						)}
-						<style>{getRegistrySourcePreviewCSS(source, previewFamily)}</style>
-					</>
+					<PreviewFont headingFamily={previewFamily} source={source} />
 				)}
 				<Title
 					order={1}

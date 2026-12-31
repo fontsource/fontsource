@@ -6,10 +6,13 @@ import type {
 	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import { Tooltip, VisuallyHidden } from '@mantine/core';
+import { useIntersection } from '@mantine/hooks';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { IconCopy, IconExternal } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
+import { useFontPreview, usePendingPreview } from '@/hooks/useFontPreview';
 import { sourceUrl } from '@/utils/cdn';
 import {
 	formatFontLabel,
@@ -23,8 +26,8 @@ import {
 	getFamilyWeightLabel,
 	getFontFamilyStack,
 	getFontPreviewFamily,
-	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
+	getWeightPreview,
 } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
 import { getSupportedRegistryPreviewText } from '@/utils/language/language';
@@ -45,7 +48,7 @@ import {
 	SearchableFeatureList,
 } from './FamilyMetadataLists';
 import { familyNavigation } from './FamilyPageShell';
-import { FontSkeleton } from './FontSkeleton';
+import { PreviewFont } from './PreviewFont';
 import { RegistryMarkdown } from './RegistryMarkdown';
 import { SearchableLanguageList } from './SearchableLanguageList';
 
@@ -190,15 +193,29 @@ export const FamilyAbout = ({
 			: '';
 
 	const source = getDefaultRegistryPreviewSource(registry);
+	// Wait until the weight list approaches the viewport before loading its faces.
+	const { ref: weightsRef, entry } = useIntersection<HTMLUListElement>({
+		rootMargin: '600px',
+	});
+	const [showWeights, setShowWeights] = useState(false);
+	if (!showWeights && entry?.isIntersecting) {
+		setShowWeights(true);
+	}
 	const packageFamily = getFontPreviewFamily(metadata, Boolean(variable));
 	const previewFamily = source
 		? getRegistrySourcePreviewFamily(source)
 		: packageFamily;
-	const packageStack = getFontFamilyStack(
-		metadata,
-		Boolean(variable),
-		registry,
-	);
+	const weights =
+		showWeights && metadata.weights.length > 1
+			? getWeightPreview(registry)
+			: undefined;
+	const weightStack =
+		weights &&
+		getFontFamilyStack(
+			{ ...metadata, family: weights.family },
+			false,
+			registry,
+		);
 	const fontFamily = getFontFamilyStack(
 		{ ...metadata, family: previewFamily },
 		false,
@@ -227,6 +244,13 @@ export const FamilyAbout = ({
 		fontFeatureSettings: hasNamedLigatures ? '"liga"' : undefined,
 	};
 	const { fontStyle } = getRegistrySourcePreviewStyle(source);
+	const status = useFontPreview({
+		family: previewFamily,
+		style: fontStyle,
+		weights: [600],
+		text: specimenText,
+	});
+	const pending = usePendingPreview(status);
 	const classifications = registry.classifications.map((id) => ({
 		id,
 		label: taxonomy.classifications[id]?.label,
@@ -283,10 +307,9 @@ export const FamilyAbout = ({
 	}
 	return (
 		<section className={classes.page} aria-labelledby="about-heading">
-			<link rel="stylesheet" href={previewStylesheet} />
-			{source && (
-				<style>{getRegistrySourcePreviewCSS(source, previewFamily)}</style>
-			)}
+			{source && <PreviewFont source={source} />}
+			{weights && <style>{weights.css}</style>}
+			{!source && <link rel="stylesheet" href={previewStylesheet} />}
 
 			<div className={classes.intro}>
 				<div className={classes.story}>
@@ -294,24 +317,20 @@ export const FamilyAbout = ({
 					<div className={classes.prose}>
 						<RegistryMarkdown value={introduction} />
 					</div>
-					<FontSkeleton
-						name="font-detail-about-specimen"
-						family={previewFamily}
-						weight={600}
-						style={fontStyle}
-						text={specimenText}
+					<div
+						className={classes.specimen}
+						style={{
+							...specimenStyle,
+							fontStyle,
+							opacity: pending ? 0 : undefined,
+						}}
+						data-category={metadata.category}
+						data-family-kind={familyKind}
+						role="img"
+						aria-label={`${displayName} specimen`}
 					>
-						<div
-							className={classes.specimen}
-							style={{ ...specimenStyle, fontStyle }}
-							data-category={metadata.category}
-							data-family-kind={familyKind}
-							role="img"
-							aria-label={`${displayName} specimen`}
-						>
-							{specimenText}
-						</div>
-					</FontSkeleton>
+						{specimenText}
+					</div>
 				</div>
 
 				<dl className={classes.facts}>
@@ -499,7 +518,7 @@ export const FamilyAbout = ({
 								<p className={classes.axisIntro}>
 									Each weight is provided as a separate font file.
 								</p>
-								<ul className={classes.weightList}>
+								<ul ref={weightsRef} className={classes.weightList}>
 									{metadata.weights.map((weight) => (
 										<li key={weight}>
 											<span
@@ -507,10 +526,7 @@ export const FamilyAbout = ({
 												className={classes.weightSample}
 												style={{
 													...specimenStyle,
-													fontFamily:
-														metadata.weights.length === 1
-															? fontFamily
-															: packageStack,
+													fontFamily: weightStack ?? fontFamily,
 													fontWeight: weight,
 												}}
 											>

@@ -29,7 +29,6 @@ import {
 
 type PreviewAlignment = 'start' | 'center' | 'end';
 type PreviewInspectorSection = 'typography' | 'axes' | 'features';
-type RegistryLanguage = ListLanguagesResponse[number];
 
 interface PreviewTypography {
 	size: number;
@@ -42,16 +41,6 @@ interface PreviewTypography {
 
 type PreviewTypographyByMode = Record<PreviewMode, PreviewTypography>;
 
-const cloneTypographyByMode = (
-	typographyByMode: PreviewTypographyByMode,
-): PreviewTypographyByMode =>
-	Object.fromEntries(
-		Object.entries(typographyByMode).map(([mode, typography]) => [
-			mode,
-			{ ...typography },
-		]),
-	) as PreviewTypographyByMode;
-
 interface PreviewAxis {
 	tag: string;
 	name: string;
@@ -63,7 +52,6 @@ interface PreviewAxis {
 }
 
 interface PreviewEditorValue {
-	mode: PreviewMode;
 	customText: string | null;
 	typographyByMode: PreviewTypographyByMode;
 	selectedLanguageId: string;
@@ -72,7 +60,6 @@ interface PreviewEditorValue {
 	inspectorOpened: boolean;
 	inspectorSection: PreviewInspectorSection;
 	capabilitiesBySource: Record<string, GetSourceCapabilitiesResponse | null>;
-	verifiedLanguagesBySource: Record<string, RegistryLanguage[]>;
 	axisValues: Record<string, number>;
 	featureValues: Record<string, boolean>;
 }
@@ -91,15 +78,21 @@ interface PreviewEditorProps {
 	symbolNames?: string[];
 }
 
-interface PreviewEditorModel
-	extends Omit<PreviewEditorProps, 'capabilitySource'> {
+interface PreviewEditorModel extends PreviewEditorProps {
+	mode: PreviewMode;
 	state$: PreviewEditorState;
 	familyKind: ReturnType<typeof getRegistryFamilyKind>;
 	initialTypography: PreviewTypographyByMode;
 }
 
 const modeLabels = previewModeOptions;
-const defaultCapabilitiesKey = 'default';
+const previewMode = (
+	kind: PreviewEditorModel['familyKind'],
+	view: string | null,
+) =>
+	kind === 'symbols'
+		? 'headline'
+		: (modeLabels.find(({ value }) => value === view)?.value ?? 'headline');
 
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, value));
@@ -131,14 +124,21 @@ const summarizeDescription = (value?: string) => {
 	return description.match(/^.*?[.!?](?:\s|$)/u)?.[0].trim() ?? description;
 };
 
+const getSelectedLanguage = (model: PreviewEditorModel) => {
+	const id = model.state$.selectedLanguageId.get();
+	if (!id) {
+		return;
+	}
+	return model.languages.find((language) => language.id === id);
+};
+
 const getActivePreviewText = (model: PreviewEditorModel) => {
 	const customText = model.state$.customText.get();
 	if (customText !== null) {
 		return customText;
 	}
-	const mode = model.state$.mode.get();
-	const languageId = model.state$.selectedLanguageId.get();
-	const language = model.languages.find((item) => item.id === languageId);
+	const { mode } = model;
+	const language = getSelectedLanguage(model);
 	const length = previewText.editor.sampleLengths[mode];
 	if (model.familyKind === 'symbols' && !model.registry.sampleText) {
 		return getSupportedPreviewFallback(
@@ -202,20 +202,10 @@ const createPreviewEditorSetup = ({
 	metadata,
 	variable,
 	registry,
-	languages,
 	axisRegistry,
 	capabilities,
 	capabilitySource,
-}: Pick<
-	PreviewEditorProps,
-	| 'metadata'
-	| 'variable'
-	| 'registry'
-	| 'languages'
-	| 'axisRegistry'
-	| 'capabilities'
-	| 'capabilitySource'
->) => {
+}: PreviewEditorProps) => {
 	const familyKind = getRegistryFamilyKind(registry);
 	const initialSourceAxes = getPreviewAxes(
 		capabilitySource,
@@ -232,54 +222,34 @@ const createPreviewEditorSetup = ({
 	const regularWeight = initialWeightAxis
 		? clamp(400, initialWeightAxis.min, initialWeightAxis.max)
 		: nearestWeight(availableWeights, 400);
+	const headline: PreviewTypography = {
+		size: 72,
+		weight: initialWeight,
+		italic: false,
+		tracking: 0,
+		lineHeight: 1.15,
+		alignment: 'start',
+	};
 	const initialTypography: PreviewTypographyByMode = {
-		headline: {
-			size: 72,
-			weight: initialWeight,
-			italic: false,
-			tracking: 0,
-			lineHeight: 1.15,
-			alignment: 'start',
-		},
+		headline,
 		paragraph: {
+			...headline,
 			size: 24,
 			weight: regularWeight,
-			italic: false,
-			tracking: 0,
 			lineHeight: 1.6,
-			alignment: 'start',
 		},
-		waterfall: {
-			size: 72,
-			weight: initialWeight,
-			italic: false,
-			tracking: 0,
-			lineHeight: 1.15,
-			alignment: 'start',
-		},
-		compare: {
-			size: 32,
-			weight: regularWeight,
-			italic: false,
-			tracking: 0,
-			lineHeight: 1.15,
-			alignment: 'start',
-		},
+		waterfall: { ...headline },
+		compare: { ...headline, size: 32, weight: regularWeight },
 	};
-	const verifiedLanguages = getVerifiedLanguages(languages, capabilities);
 	const editorValue: PreviewEditorValue = {
-		mode: 'headline',
 		customText: null,
-		typographyByMode: cloneTypographyByMode(initialTypography),
+		typographyByMode: structuredClone(initialTypography),
 		selectedLanguageId: '',
 		axisQuery: '',
 		featureQuery: '',
 		inspectorOpened: false,
 		inspectorSection: 'typography',
 		capabilitiesBySource: { [capabilitySource.sha256]: capabilities },
-		verifiedLanguagesBySource: {
-			[capabilitySource.sha256]: verifiedLanguages,
-		},
 		axisValues: Object.fromEntries(
 			initialSourceAxes
 				.filter((axis) => axis.tag !== 'wght' && axis.tag !== 'ital')
@@ -297,7 +267,7 @@ const createPreviewEditorSetup = ({
 };
 
 const getActiveSource = (model: PreviewEditorModel) => {
-	const mode = model.state$.mode.get();
+	const { mode } = model;
 	const italic = model.state$.typographyByMode[mode].italic.get();
 	// Compare has no selected weight; capabilities use its default reference weight.
 	const weight =
@@ -321,9 +291,6 @@ const getActiveCapabilities = (model: PreviewEditorModel) => {
 	);
 };
 
-const getActiveCapabilitiesKey = (model: PreviewEditorModel) =>
-	getActiveSource(model)?.sha256 ?? defaultCapabilitiesKey;
-
 const getActiveAxes = (model: PreviewEditorModel) =>
 	getPreviewAxes(getActiveSource(model), model.variable, model.axisRegistry);
 
@@ -331,11 +298,6 @@ const getAdjustableAxes = (model: PreviewEditorModel) =>
 	getActiveAxes(model).filter(
 		(axis) => axis.tag !== 'wght' && axis.tag !== 'ital',
 	);
-
-const getActiveLanguages = (model: PreviewEditorModel) =>
-	model.state$.verifiedLanguagesBySource.get()[
-		getActiveCapabilitiesKey(model)
-	] ?? [];
 
 const getActiveFeatureTags = (model: PreviewEditorModel) =>
 	model.familyKind === 'symbols'
@@ -346,12 +308,11 @@ const updateCurrentTypography = (
 	model: PreviewEditorModel,
 	values: Partial<PreviewTypography>,
 ) => {
-	const mode = model.state$.mode.peek();
-	model.state$.typographyByMode[mode].assign(values);
+	model.state$.typographyByMode[model.mode].assign(values);
 };
 
 const resetCurrentTypography = (model: PreviewEditorModel) => {
-	const mode = model.state$.mode.peek();
+	const { mode } = model;
 	model.state$.typographyByMode[mode].set({ ...model.initialTypography[mode] });
 };
 
@@ -381,13 +342,14 @@ export {
 	getActiveAxes,
 	getActiveCapabilities,
 	getActiveFeatureTags,
-	getActiveLanguages,
 	getActivePreviewText,
 	getActiveSource,
 	getAdjustableAxes,
 	getAvailableWeights,
+	getSelectedLanguage,
 	getVerifiedLanguages,
 	modeLabels,
+	previewMode,
 	resetAxes,
 	resetCurrentTypography,
 	resetFeatures,

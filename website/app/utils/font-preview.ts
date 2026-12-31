@@ -171,6 +171,7 @@ export function withColorPreview(
 export const getRegistrySourcePreviewCSS = (
 	source: PreviewSource,
 	fontFamily = registrySourcePreviewFamily,
+	display: 'block' | 'swap' = 'block',
 ) => {
 	const weight =
 		typeof source.weight === 'number'
@@ -182,27 +183,50 @@ export const getRegistrySourcePreviewCSS = (
 			style: source.declaredVariant?.style ?? source.style,
 			weight,
 		};
-		const css = renderFontFaceRule({
-			...face,
-			unicodeRange: null,
-			sources: (source.previewSources ?? originalSources(source)).map(
-				(file) => ({
-					...file,
-					url: new URL(file.url, 'https://api.fontsource.org').href,
-				}),
-			),
-		});
+		const css = renderFontFaceRule(
+			{
+				...face,
+				unicodeRange: null,
+				sources: (source.previewSources ?? originalSources(source)).map(
+					(file) => ({
+						...file,
+						url: new URL(file.url, 'https://api.fontsource.org').href,
+					}),
+				),
+			},
+			{ display },
+		);
 		if (!source.outlines) {
 			return css;
 		}
 		const outlines = source.outlines.map((outline) =>
-			renderFontFaceRule({ ...face, ...outline }),
+			renderFontFaceRule({ ...face, ...outline }, { display }),
 		);
 		return `${css}\n@supports not font-tech(color-COLRv1) {\n${outlines.join('\n')}\n}`;
 	} catch {
 		return '';
 	}
 };
+
+// Package index.css only describes the default weight. Give the distributed
+// faces one family so CSS can match each row and reuse the opening download.
+export function getWeightPreview(
+	registry: RegistryFamily,
+	style: 'normal' | 'italic' = 'normal',
+	attempt = 0,
+) {
+	// A failed FontFace stays errored. Retry under a fresh CSS family, not a new URL.
+	const family = `${registrySourcePreviewFamily} ${registry.previewSource.slice(0, 12)} Weights ${style} ${attempt}`;
+	const entries =
+		registry.distribution.static?.filter((entry) => entry.style === style) ??
+		[];
+	const hashes = new Set(entries.map(({ source }) => source));
+	const css = registry.sources
+		.filter(({ sha256 }) => hashes.has(sha256))
+		.map((source) => getRegistrySourcePreviewCSS(source, family))
+		.join('\n');
+	return { family, css, weights: entries.map(({ weight }) => weight) };
+}
 
 const variablePreviewEntry = (
 	registry: RegistryFamily,

@@ -1,5 +1,4 @@
 import { getSourceCapabilities } from '@fontsource-utils/api';
-import { batch } from '@legendapp/state';
 import {
 	observer,
 	useMount,
@@ -12,7 +11,7 @@ import {
 	type PropsWithChildren,
 	useContext,
 	useEffect,
-	useMemo,
+	useState,
 } from 'react';
 import { useLocation } from 'react-router';
 
@@ -26,13 +25,13 @@ import {
 	getActiveSource,
 	getAdjustableAxes,
 	getAvailableWeights,
-	getVerifiedLanguages,
 	type PreviewEditorModel,
 	type PreviewEditorProps,
+	previewMode,
 } from './FamilyPreviewState';
 
 const PreviewEditorContext = createContext<PreviewEditorModel | null>(null);
-const capabilitiesTimeoutMs = 12_000;
+const previewTimeoutMs = 12_000;
 const compactPreviewQuery = '(max-width: 48em)';
 const compactHeadlineMaxSize = 56;
 
@@ -47,10 +46,12 @@ const usePreviewEditor = () => {
 const PreviewCapabilitiesLoader = observer(() => {
 	const model = usePreviewEditor();
 	const activeSource = useValue(() => getActiveSource(model));
-	const capabilitiesBySource = useValue(model.state$.capabilitiesBySource);
-	const hasCachedCapabilities = activeSource
-		? capabilitiesBySource[activeSource.sha256] !== undefined
-		: false;
+	const { capabilitiesBySource } = model.state$;
+	const hasCachedCapabilities = useValue(
+		() =>
+			activeSource &&
+			capabilitiesBySource[activeSource.sha256].get() !== undefined,
+	);
 
 	useEffect(() => {
 		if (!activeSource || hasCachedCapabilities) {
@@ -60,51 +61,25 @@ const PreviewCapabilitiesLoader = observer(() => {
 		let current = true;
 		const timeoutId = window.setTimeout(
 			() => controller.abort(),
-			capabilitiesTimeoutMs,
+			previewTimeoutMs,
 		);
 
-		const loadCapabilities = async () => {
-			try {
-				const sourceCapabilities = await getSourceCapabilities(
-					{ sha256: activeSource.sha256 },
-					{ signal: controller.signal },
-				);
-				if (!current) {
-					return;
-				}
-				batch(() => {
-					model.state$.capabilitiesBySource.set({
-						...model.state$.capabilitiesBySource.peek(),
-						[activeSource.sha256]: sourceCapabilities,
-					});
-					model.state$.verifiedLanguagesBySource.set({
-						...model.state$.verifiedLanguagesBySource.peek(),
-						[activeSource.sha256]: getVerifiedLanguages(
-							model.languages,
-							sourceCapabilities,
-						),
-					});
-				});
-			} catch {
-				if (!current) {
-					return;
-				}
-				model.state$.capabilitiesBySource.set({
-					...model.state$.capabilitiesBySource.peek(),
-					[activeSource.sha256]: null,
-				});
-			} finally {
+		const { sha256 } = activeSource;
+		void getSourceCapabilities({ sha256 }, { signal: controller.signal })
+			.catch(() => null)
+			.then((capabilities) => {
 				window.clearTimeout(timeoutId);
-			}
-		};
-		void loadCapabilities();
+				if (current) {
+					capabilitiesBySource[sha256].set(capabilities);
+				}
+			});
 
 		return () => {
 			current = false;
 			window.clearTimeout(timeoutId);
 			controller.abort();
 		};
-	}, [activeSource, hasCachedCapabilities, model]);
+	}, [activeSource, hasCachedCapabilities, capabilitiesBySource]);
 
 	return null;
 });
@@ -114,7 +89,7 @@ const PreviewRuntimeEffects = observer(() => {
 	const adjustableAxes = useValue(() => getAdjustableAxes(model));
 	const activeAxes = useValue(() => getActiveAxes(model));
 	const featureTags = useValue(() => getActiveFeatureTags(model));
-	const mode = useValue(model.state$.mode);
+	const { mode } = model;
 	const weight = useValue(model.state$.typographyByMode[mode].weight);
 	useIsomorphicEffect(() => {
 		if (
@@ -183,41 +158,41 @@ const PreviewRuntimeEffects = observer(() => {
 
 const PreviewProvider = ({
 	children,
-	metadata,
-	previewStylesheet,
-	variable,
-	registry,
-	languages,
-	axisRegistry,
-	capabilities,
-	capabilitySource,
-	symbolNames,
+	...props
 }: PropsWithChildren<PreviewEditorProps>) => {
-	const setup = useMemo(
-		() =>
-			createPreviewEditorSetup({
-				metadata,
-				variable,
-				registry,
-				languages,
-				axisRegistry,
-				capabilities,
-				capabilitySource,
-			}),
-		[
-			axisRegistry,
-			capabilities,
-			capabilitySource,
-			languages,
-			metadata,
-			registry,
-			variable,
-		],
-	);
+	const { metadata, languages } = props;
+	const [setup] = useState(() => createPreviewEditorSetup(props));
+	const state$ = useObservable(() => setup.editorValue);
 	const location = useLocation();
-	const state$ = useObservable(setup.editorValue);
+	const mode = previewMode(
+		setup.familyKind,
+		new URLSearchParams(location.search).get('view'),
+	);
+	// React initializes controlled textareas from their server text on hydration.
+	// Snapshot a draft typed while the client bundle was still downloading.
+	const [draft] = useState(() => {
+		if (typeof document === 'undefined') {
+			return;
+		}
+		const preview = document.querySelector<HTMLElement>(
+			'[data-preview-family]',
+		);
+		if (preview?.dataset.previewFamily === metadata.id) {
+			const drafts = [...preview.querySelectorAll('textarea')].filter(
+				(field) => field.value !== field.defaultValue,
+			);
+			// Waterfall rows are independent until React takes over.
+			return (
+				drafts.find((field) => field === document.activeElement) ?? drafts[0]
+			)?.value;
+		}
+	});
 	// History state survives reloads but is unavailable to the server.
 	useMount(() => {
+		if (draft !== undefined) {
+			state$.customText.set(draft);
+			return;
+		}
 		if (!location.state) {
 			return;
 		}
@@ -231,33 +206,13 @@ const PreviewProvider = ({
 			customText: readSearch(searchKey, metadata.id) ?? null,
 		});
 	});
-	const model = useMemo<PreviewEditorModel>(
-		() => ({
-			state$,
-			metadata,
-			previewStylesheet,
-			variable,
-			registry,
-			languages,
-			axisRegistry,
-			capabilities,
-			symbolNames,
-			familyKind: setup.familyKind,
-			initialTypography: setup.initialTypography,
-		}),
-		[
-			axisRegistry,
-			capabilities,
-			languages,
-			metadata,
-			registry,
-			symbolNames,
-			previewStylesheet,
-			variable,
-			setup,
-			state$,
-		],
-	);
+	const model: PreviewEditorModel = {
+		...props,
+		mode,
+		state$,
+		familyKind: setup.familyKind,
+		initialTypography: setup.initialTypography,
+	};
 
 	return (
 		<PreviewEditorContext.Provider value={model}>
@@ -267,14 +222,4 @@ const PreviewProvider = ({
 	);
 };
 
-const PreviewFontStyle = () => {
-	const model = usePreviewEditor();
-	return <link rel="stylesheet" href={model.previewStylesheet} />;
-};
-
-export {
-	PreviewCapabilitiesLoader,
-	PreviewFontStyle,
-	PreviewProvider,
-	usePreviewEditor,
-};
+export { PreviewCapabilitiesLoader, PreviewProvider, usePreviewEditor };
