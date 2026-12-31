@@ -1,9 +1,6 @@
 import type {
-	GetSourceCapabilitiesResponse,
-	GetTaxonomyResponse,
 	GetVariableFontResponse,
 	ListAxesResponse,
-	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import { Tooltip, VisuallyHidden } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
@@ -14,11 +11,11 @@ import { IconCopy, IconExternal } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import { useFontPreview, usePendingPreview } from '@/hooks/useFontPreview';
 import { sourceUrl } from '@/utils/cdn';
+import type { aboutContent } from '@/utils/font-about.server';
 import {
 	formatFontLabel,
 	formatWeightLabel,
 	getSourceFormats,
-	tagLabel,
 } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
@@ -31,14 +28,10 @@ import {
 	specimenSubset,
 } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
-import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
 	familyReplacements,
-	getCharacterCoverage,
-	getRegistryContent,
 	getRegistryFamilyKind,
 	getRegistrySourcePreviewStyle,
-	isRegistryTextSupported,
 	type RegistryFamily,
 	type RegistrySource,
 	usesNameLigatures,
@@ -50,7 +43,6 @@ import {
 } from './FamilyMetadataLists';
 import { familyNavigation } from './FamilyPageShell';
 import { PreviewFont } from './PreviewFont';
-import { RegistryMarkdown } from './RegistryMarkdown';
 import { SearchableLanguageList } from './SearchableLanguageList';
 
 interface FamilyAboutProps {
@@ -58,11 +50,9 @@ interface FamilyAboutProps {
 	previewStylesheet: string;
 	variable?: GetVariableFontResponse;
 	registry: RegistryFamily;
-	languages: ListLanguagesResponse;
 	scriptLabels: Record<string, string>;
 	axisRegistry: ListAxesResponse;
-	taxonomy: GetTaxonomyResponse;
-	capabilities: GetSourceCapabilitiesResponse;
+	content: ReturnType<typeof aboutContent>;
 	monthlyUsage: {
 		provider: string;
 		compact: string;
@@ -162,16 +152,37 @@ const SourceFileItem = ({
 	);
 };
 
+function Prose({
+	markup,
+}: {
+	markup: FamilyAboutProps['content']['introduction'];
+}) {
+	return (
+		<div
+			className={classes.prose}
+			// biome-ignore lint/security/noDangerouslySetInnerHtml: Only static React output from RegistryMarkdown, never raw registry content.
+			dangerouslySetInnerHTML={markup}
+		/>
+	);
+}
+
 export const FamilyAbout = ({
 	metadata,
 	previewStylesheet,
 	variable,
 	registry,
-	languages,
 	scriptLabels,
 	axisRegistry,
-	taxonomy,
-	capabilities,
+	content: {
+		classifications,
+		tags,
+		introduction,
+		story,
+		specimenText,
+		weightSpecimenText,
+		languages,
+		featureTags,
+	},
 	monthlyUsage,
 }: FamilyAboutProps) => {
 	const location = useLocation();
@@ -179,20 +190,6 @@ export const FamilyAbout = ({
 	const hasCatalog = Boolean(registry.symbols);
 	const hasNamedLigatures = usesNameLigatures(registry);
 	const familyKind = getRegistryFamilyKind(registry);
-	const content = getRegistryContent(registry);
-	const description = content?.description?.trim();
-	const article = content?.article?.trim();
-	const introduction =
-		description ??
-		article ??
-		`${displayName} is an open-source ${formatFontLabel(metadata.category).toLowerCase()} family distributed by Fontsource.`;
-	const story =
-		description && article && article !== description
-			? article.startsWith(description)
-				? article.slice(description.length).trim()
-				: article
-			: '';
-
 	const source = getDefaultRegistryPreviewSource(registry);
 	// Wait until the weight list approaches the viewport before loading its faces.
 	const { ref: weightsRef, entry } = useIntersection<HTMLUListElement>({
@@ -202,23 +199,6 @@ export const FamilyAbout = ({
 	if (!showWeights && entry?.isIntersecting) {
 		setShowWeights(true);
 	}
-	const useFamilyName =
-		!registry.sampleText &&
-		!hasCatalog &&
-		(!registry.primaryScript || registry.primaryScript === 'Latn') &&
-		isRegistryTextSupported(displayName, getCharacterCoverage(capabilities));
-	const specimenText = useFamilyName
-		? displayName
-		: getSupportedRegistryPreviewText(
-				{ ...registry, ...metadata },
-				'short',
-				languages,
-				capabilities,
-			);
-	const weightSpecimenText = useFamilyName
-		? displayName
-		: specimenText.split(/\s+/u)[0];
-
 	const subset = specimenSubset(source, specimenText);
 	const packageFamily = getFontPreviewFamily(metadata, Boolean(variable));
 	const previewFamily = source
@@ -253,14 +233,6 @@ export const FamilyAbout = ({
 		text: specimenText,
 	});
 	const pending = usePendingPreview(status);
-	const classifications = registry.classifications.map((id) => ({
-		id,
-		label: taxonomy.classifications[id]?.label,
-	}));
-	const tags = registry.tags.map((id) => ({
-		id,
-		label: tagLabel(taxonomy, id),
-	}));
 	const languageCount = registry.languages.length;
 	const languageLabel =
 		languageCount === 1
@@ -291,9 +263,6 @@ export const FamilyAbout = ({
 		? 'Google Fonts'
 		: formatFontLabel(provider);
 	const updated = formatDate(registry.sourceModified);
-	const featureTags = Array.from(
-		new Set([...capabilities.features.gsub, ...capabilities.features.gpos]),
-	).sort();
 	let coverageDescription =
 		'Language coverage isn’t listed. Character subsets don’t guarantee full support for a language.';
 	if (hasCatalog) {
@@ -316,9 +285,7 @@ export const FamilyAbout = ({
 			<div className={classes.intro}>
 				<div className={classes.story}>
 					<h2 id="about-heading">About {displayName}.</h2>
-					<div className={classes.prose}>
-						<RegistryMarkdown value={introduction} />
-					</div>
+					<Prose markup={introduction} />
 					<div
 						className={classes.specimen}
 						style={{
@@ -450,9 +417,7 @@ export const FamilyAbout = ({
 			{story && (
 				<article className={classes.article}>
 					<h2>The story</h2>
-					<div className={classes.prose}>
-						<RegistryMarkdown value={story} />
-					</div>
+					<Prose markup={story} />
 				</article>
 			)}
 

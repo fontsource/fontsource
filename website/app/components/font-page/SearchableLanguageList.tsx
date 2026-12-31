@@ -1,18 +1,17 @@
-import type { ListLanguagesResponse } from '@fontsource-utils/api';
-
+import type { aboutContent } from '@/utils/font-about.server';
 import { normalizeSearchValue } from '@/utils/search';
 import { SearchableMetadataList } from './SearchableMetadataList';
 import classes from './SearchableMetadataList.module.css';
 
 interface SearchableLanguageListProps {
 	familyId: string;
-	languages: ListLanguagesResponse;
+	languages: Language[];
 	scriptLabels: Record<string, string>;
 }
 
 const searchThreshold = 12;
 
-type Language = ListLanguagesResponse[number];
+type Language = ReturnType<typeof aboutContent>['languages'][number];
 
 const getLanguageSearchText = (language: Language, scriptLabel: string) =>
 	[
@@ -59,12 +58,7 @@ const SearchableLanguageList = ({
 			getLanguageSearchText(language, scriptLabels[language.script])
 		}
 		itemName={{ singular: 'language', plural: 'languages' }}
-		items={[...languages].sort((a, b) =>
-			(a.preferredName ?? a.name).localeCompare(
-				b.preferredName ?? b.name,
-				'en',
-			),
-		)}
+		items={languages}
 		listClassName={classes.languageList}
 		listId={`language-list-${familyId}`}
 		renderItem={(language) =>
