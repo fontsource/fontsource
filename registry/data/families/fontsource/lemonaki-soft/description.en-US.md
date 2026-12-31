@@ -1,0 +1,1 @@
+Lemonaki Soft pairs Greek and Latin lettering in four styles, with room above the capitals for Greek accents. Georgia Alexia Tsiranidi directed the design for the Dodeka collection at Next Gen Creative Systems.

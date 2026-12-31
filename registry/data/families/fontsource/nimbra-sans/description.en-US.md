@@ -1,0 +1,1 @@
+Nimbra Sans is Multiport’s narrower take on Red Hat Display, with taller lowercase letters and more space between them. Multiport thickened the vertical strokes to balance the horizontals after narrowing the letters.

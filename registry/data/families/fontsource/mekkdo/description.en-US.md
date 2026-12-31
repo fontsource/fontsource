@@ -1,0 +1,1 @@
+Mekkdo draws Arabic and Latin headlines with the same rightward lean, rounded stroke ends and sharp notches inside the letters. Mohamed Mekawy developed the design from his MEKK logo. The Arabic baseline carries a little more weight, while the Latin letters have lighter horizontal strokes.
