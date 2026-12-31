@@ -35,21 +35,40 @@ const referenceSchema = RfnReferenceSchema.shape.agreement.refine(
 	(id) => !/^RFN-(0000|0\d{4,})$/.test(id),
 );
 const requestFields = {
-	families,
 	sent: z.iso.date().optional(),
 	aliases: z.array(referenceSchema).min(1).optional(),
 };
-const grantSchema = z.strictObject({
-	...requestFields,
-	status: z.literal('approved'),
+const scopeSchema = z.strictObject({
+	families,
 	holder: label,
-	granted: z.iso.date(),
 	reservedNames: z.array(label).min(1),
 });
+const approvalFields = {
+	...requestFields,
+	status: z.literal('approved'),
+	granted: z.iso.date(),
+};
 const recordSchema = z
-	.discriminatedUnion('status', [
-		z.strictObject({ ...requestFields, status: z.literal('pending') }),
-		grantSchema,
+	.union([
+		z.strictObject({
+			...requestFields,
+			families,
+			status: z.literal('pending'),
+		}),
+		z.strictObject({ ...approvalFields, ...scopeSchema.shape }),
+		z
+			.strictObject({
+				...approvalFields,
+				scopes: z.array(scopeSchema).min(1),
+			})
+			.transform((record) => ({
+				...record,
+				families: record.scopes.flatMap((scope) => scope.families),
+			}))
+			.refine(
+				(record) => new Set(record.families).size === record.families.length,
+				'A family can appear in only one scope',
+			),
 	])
 	.refine(
 		(record) =>
@@ -59,7 +78,7 @@ const recordSchema = z
 		'Approval predates request',
 	);
 
-type Grant = z.infer<typeof grantSchema> & {
+type Grant = z.infer<typeof scopeSchema> & {
 	agreement: string;
 	terms?: string;
 };
@@ -204,15 +223,17 @@ export function readGrants(repository: string, revision: string) {
 			revision,
 			`rfn/${agreement}.toml`,
 		);
-		for (const key of grant.families) {
-			const { provider, id } = parseFamilyKey(key);
-			const entries = grants.get(key) ?? [];
-			const terms =
-				provider === 'fontsource'
-					? originalTerms(repository, first, id)
-					: undefined;
-			entries.push({ ...grant, agreement, terms });
-			grants.set(key, entries);
+		for (const scope of 'scopes' in grant ? grant.scopes : [grant]) {
+			for (const key of scope.families) {
+				const { provider, id } = parseFamilyKey(key);
+				const entries = grants.get(key) ?? [];
+				const terms =
+					provider === 'fontsource'
+						? originalTerms(repository, first, id)
+						: undefined;
+				entries.push({ ...scope, agreement, terms });
+				grants.set(key, entries);
+			}
 		}
 	}
 	return grants;
@@ -236,21 +257,46 @@ function notice(text: string) {
 const declaration = /\b(?:reserved (?:font )?(?:family )?names?|rfns?)\b[: ]*/;
 
 function matchesNotice(text: string, grant: Grant) {
-	const [owner, names, extra] = text.split(declaration);
+	// Some OFL files wrap the copyright notice in a quoted metadata field.
+	const unwrapped = text.replace(
+		/^copyright: ("copyright [^\n]+?")(?= this font software |$)/,
+		(_, quoted: string) => quoted.slice(1, -1).replaceAll('\\"', '"'),
+	);
+	const [owner, names, extra] = unwrapped.split(declaration);
 	if (extra !== undefined || !names || /\bcopyright\b|©/.test(names)) {
 		return false;
 	}
 	const holder = owner
-		.replace(/\([^)]*\)/g, '')
+		.replace(/\(c\)/g, '')
+		.replace(/\(([^()]*)\)/g, (full, details: string) =>
+			details
+				.split(' ')
+				.every((part) =>
+					/^(?:(?:https?:\/\/|www\.)[^\s©()]+|[\w.+-]+@[\w.-]+\.\w+)$/.test(
+						part,
+					),
+				)
+				? ''
+				: full,
+		)
+		.replace(/<https:\/\/[^<>\s]+>/g, '')
 		.replace(/^(?:copyright|©)[\s©,\d–-]*/, '')
 		.replace(/[, ]*(?:with)?\s*$/, '');
-	if (normalize(holder) !== normalize(grant.holder)) {
+	if (
+		normalize(holder) !== normalize(grant.holder) &&
+		normalize(holder) !== `by ${normalize(grant.holder)}`
+	) {
 		return false;
 	}
 	const declared = names
 		.split(/\.(?: |$)|;| this font software /)[0]
 		.split(/,| and /)
-		.map((name) => name.replace(/["“”]/g, '').trim());
+		.map((name) =>
+			name
+				.trim()
+				.replace(/^(?:'([^']+)'|<([^<>]+)>)$/, '$1$2')
+				.replace(/["“”]/g, ''),
+		);
 	const reserved = new Set(grant.reservedNames.map(normalize));
 	return (
 		reserved.size === grant.reservedNames.length &&

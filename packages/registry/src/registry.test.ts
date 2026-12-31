@@ -257,6 +257,67 @@ families = ["fontsource/example"]
 		expect(() => readGrants(repository, revision)).toThrow(file);
 	});
 
+	it('matches each holder and reserved name only within its approved scope', async () => {
+		const { repository } = await createFontFilesRepository();
+		const license = 'sources/example/license.txt';
+		const scoped = `status = "approved"
+granted = "2026-06-01"
+[[scopes]]
+holder = "Example Foundry"
+reservedNames = ["Example"]
+families = ["fontsource/example"]
+[[scopes]]
+holder = "Second Foundry"
+reservedNames = ["Other"]
+families = ["google/other"]`;
+		await writeFixture(repository, file, scoped);
+		await writeFixture(
+			repository,
+			license,
+			notice.replace('"Example"', "'Example'"),
+		);
+		const revision = commitAll(repository, 'approve two scopes');
+		const grants = readGrants(repository, revision);
+		expect(
+			readRfnRecords(repository, revision).get('RFN-0042')?.families,
+		).toEqual(['fontsource/example', 'google/other']);
+		expect((await auditSubmission(repository, grants, 'example')).status).toBe(
+			'recorded',
+		);
+		expect(grants.get('google/other')).toMatchObject([
+			{
+				holder: 'Second Foundry',
+				reservedNames: ['Other'],
+				agreement: 'RFN-0042',
+			},
+		]);
+		await writeFixture(
+			repository,
+			file,
+			scoped.replace('google/other', 'fontsource/example'),
+		);
+		const invalid = commitAll(repository, 'duplicate scope');
+		expect(() => readGrants(repository, invalid)).toThrow(file);
+	});
+
+	it.each([
+		['www.example.org mail@example.org', 'recorded'],
+		['© Second Foundry', 'recheck'],
+	])('checks parenthesized byline details: %s', async (details, status) => {
+		const { repository } = await createFontFilesRepository();
+		await writeFixture(repository, file, approved);
+		const text = notice.replace(
+			'Example Foundry',
+			`by Example Foundry (${details})`,
+		);
+		await writeFixture(repository, 'sources/example/license.txt', text);
+		const revision = commitAll(repository, 'record permission');
+		const entries = readGrants(repository, revision);
+		expect((await auditSubmission(repository, entries, 'example')).status).toBe(
+			status,
+		);
+	});
+
 	it('flags changed terms, holders and reserved names but ignores copyright years and wrapping', async () => {
 		const { repository } = await createFontFilesRepository();
 		await writeFixture(repository, 'sources/example/license.txt', notice);
