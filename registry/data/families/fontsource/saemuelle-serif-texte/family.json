@@ -374,20 +374,20 @@
 	"license": {
 		"attribution": "Copyright 2026 SP Joaillerie, with Reserved Font Names \"Sæmuelle\" and \"Saemuelle\".",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/tension-atoi/saemuelle-serif/c449b301f9274e00bfc046fa476261f82f18bb60/OFL.txt"
+		"url": "https://raw.githubusercontent.com/OperatorBarbelo/saemuelle-serif/c449b301f9274e00bfc046fa476261f82f18bb60/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
-		"repository": "https://github.com/tension-atoi/saemuelle-serif",
+		"repository": "https://github.com/OperatorBarbelo/saemuelle-serif",
 		"revision": "c449b301f9274e00bfc046fa476261f82f18bb60"
 	},
 	"provenance": {
 		"directory": "sources/saemuelle-serif-texte",
 		"repository": "fontsource/font-files",
-		"revision": "3ffcebf9ffbc8b91957ca3842a1d8310c2c39b1e",
+		"revision": "664573112bf452e5d098d43a3f27316db4ba5906",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-27",
+	"sourceModified": "2027-01-01",
 	"sources": [
 		{
 			"inspection": {
