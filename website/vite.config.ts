@@ -16,6 +16,18 @@ const { table, previews, replacements, coverage, languageNames } =
 export default defineConfig({
 	define: { __CATALOG_PREVIEWS__: previews, __RETIRED_SEARCH__: replacements },
 	environments: {
+		client: {
+			build: {
+				rolldownOptions: {
+					output: {
+						codeSplitting: {
+							// Coalesce the imports already required on every page, without pulling in route-only UI.
+							groups: [{ name: 'shell', test: /\/app\/root\.tsx$/ }],
+						},
+					},
+				},
+			},
+		},
 		ssr: {
 			define: {
 				__PREVIEW_COVERAGE__: table,
