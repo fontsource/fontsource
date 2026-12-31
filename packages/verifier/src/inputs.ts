@@ -1,4 +1,3 @@
-import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { RegistryFamilyDetailSchema } from '@fontsource-utils/formats/views';
@@ -7,6 +6,10 @@ import { readObject } from '@fontsource-utils/packager/storage';
 import { localRegistryViews } from '@fontsource-utils/registry/archive-plan';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { registryData, repositoryRoot } from '@fontsource-utils/registry/data';
+import {
+	type BuildInputs,
+	writeBuildSnapshot,
+} from '@fontsource-utils/registry/inputs';
 
 import type { Specimen } from './specimens.ts';
 
@@ -18,7 +21,7 @@ export async function prepareInputs(
 ) {
 	const revision = getGitRevision(repositoryRoot);
 	const views = await localRegistryViews(registryData);
-	const subsets: Record<string, unknown> = {};
+	const subsets: BuildInputs['subsets'] = {};
 	for (const view of views) {
 		if (view.path.startsWith('subsets/')) {
 			const subset = JSON.parse(view.bytes.toString());
@@ -61,12 +64,10 @@ export async function prepareInputs(
 				`https://raw.githubusercontent.com${repo}/${provenance.revision}/${path}`,
 			);
 			const bytes = await readObject(source, url, { offline });
-			const directory = join(root, id);
-			await mkdir(join(directory, 'sources'), { recursive: true });
-			await writeFile(join(directory, 'sources', source.sha256), bytes);
-			await writeFile(
-				join(directory, 'snapshot.json'),
-				JSON.stringify({ revision, families: [family], subsets }),
+			await writeBuildSnapshot(
+				join(root, id),
+				{ revision, family, subsets },
+				new Map([[source.sha256, bytes]]),
 			);
 		},
 		3,

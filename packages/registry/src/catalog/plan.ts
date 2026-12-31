@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { requiredDefinitions } from '@fontsource-utils/distribution';
+import { selectDefinitions } from '@fontsource-utils/distribution';
 import {
 	archiveManifestSchema,
 	type Family,
@@ -493,13 +493,9 @@ async function projectRegistry(root: string, archive?: ArchiveBaseline) {
 		}
 
 		// Select and verify builds using the builder's actual inputs, not a list of paths.
-		const required = [...requiredDefinitions(detail)];
-		const selected = Object.fromEntries(
-			required.map((key) => [key, definitions[key]]),
-		);
 		pointers[id] = artifactIdentity(processor, {
-			families: [buildFamily(detail)],
-			subsets: selected,
+			family: buildFamily(detail),
+			subsets: selectDefinitions(detail, definitions),
 		});
 		if (
 			previousViews.get(view.path) !== view.sha256 &&

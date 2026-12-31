@@ -33,11 +33,11 @@ export async function releaseRegistry(revision: string) {
 	const packager = await packagerIdentity();
 	const definitions: SubsetCache = new Map();
 	async function resolve(id: string) {
-		const snapshot = await loadBuildSnapshot(id, undefined, registryOrigin, {
+		const snapshot = await loadBuildSnapshot(id, {
 			revision,
 			definitions,
 		});
-		const metadata = preparedMetadata(snapshot.families[0]);
+		const metadata = preparedMetadata(snapshot.family);
 		const artifact = artifactIdentity(processor, snapshot);
 		const outputs = await resolveFamily(id, artifact);
 		for (const output of outputs) {

@@ -31,7 +31,7 @@ export const readJsonIfExists = async (path: string): Promise<unknown> => {
 		return await readJson(path);
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-			return null;
+			return undefined;
 		}
 		throw error;
 	}
