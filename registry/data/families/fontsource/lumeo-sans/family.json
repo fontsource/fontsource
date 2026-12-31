@@ -988,20 +988,20 @@
 	"license": {
 		"attribution": "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/Dyseugenian/lumeo-sans-font/bbb42da76b95de7b7a913b9aa219c1ec817ecb66/OFL.txt"
+		"url": "https://raw.githubusercontent.com/Dyseugenian/lumeo-sans-font/716c75014f7e256adb1e8aee0b38ce1f898a77a9/OFL.txt"
 	},
 	"primaryScript": "Latn",
 	"project": {
 		"repository": "https://github.com/Dyseugenian/lumeo-sans-font",
-		"revision": "bbb42da76b95de7b7a913b9aa219c1ec817ecb66"
+		"revision": "716c75014f7e256adb1e8aee0b38ce1f898a77a9"
 	},
 	"provenance": {
 		"directory": "sources/lumeo-sans",
 		"repository": "fontsource/font-files",
-		"revision": "8a938b8933a86c18fa436d786a561988bc86f05d",
+		"revision": "ad028b16256769ef1d5c83e24a2f4465bb484cc6",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-29",
+	"sourceModified": "2027-01-01",
 	"sources": [
 		{
 			"inspection": {
@@ -1069,7 +1069,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.021",
+				"fontVersion": "Version 1.022",
 				"glyphs": 2907,
 				"outline": "glyf",
 				"style": "italic",
@@ -1081,8 +1081,8 @@
 				}
 			},
 			"path": "sources/lumeo-sans/files/LumeoSansVariable-Italic.ttf",
-			"sha256": "ce2c2c3c61621fd8f502a6654fe0927921fbea0ed5e224b90af230da59e61aac",
-			"size": 9174576,
+			"sha256": "7b9eff61b776ffe9c6f4155751445548a4885b78f73ccc257972b282ca8ab821",
+			"size": 9360032,
 			"variant": {
 				"style": "italic",
 				"weight": 400
@@ -1155,7 +1155,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.021",
+				"fontVersion": "Version 1.022",
 				"glyphs": 2943,
 				"outline": "glyf",
 				"style": "normal",
@@ -1167,8 +1167,8 @@
 				}
 			},
 			"path": "sources/lumeo-sans/files/LumeoSansVariable-Regular.ttf",
-			"sha256": "d7187c79cadc51b567122705f5df733c6c0521ed58e0178cc90370846bf019fa",
-			"size": 8523964,
+			"sha256": "33ea8efee0483b531c0ad0d7b8a461665312262d8417064d6c665407d68ede32",
+			"size": 8821420,
 			"variant": {
 				"style": "normal",
 				"weight": 400

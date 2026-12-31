@@ -468,7 +468,7 @@
 	"license": {
 		"attribution": "Copyright 2026 The Mekkdo Project Authors (https://github.com/Mek-awy/mekkdo)",
 		"id": "OFL-1.1",
-		"url": "https://raw.githubusercontent.com/Mek-awy/mekkdo/62aa2ae97a452d220c22f059440f442a51de55e7/OFL.txt"
+		"url": "https://raw.githubusercontent.com/Mek-awy/mekkdo/53dd030a45d6c80f4be00297af374726d84f1e7a/OFL.txt"
 	},
 	"primaryScript": "Arab",
 	"project": {
@@ -478,15 +478,15 @@
 		},
 		"homepage": "https://font.mekkdo.com/",
 		"repository": "https://github.com/Mek-awy/mekkdo",
-		"revision": "62aa2ae97a452d220c22f059440f442a51de55e7"
+		"revision": "53dd030a45d6c80f4be00297af374726d84f1e7a"
 	},
 	"provenance": {
 		"directory": "sources/mekkdo",
 		"repository": "fontsource/font-files",
-		"revision": "1537b4af976898dc59ef9d8d883cbe00fb099d8d",
+		"revision": "ad028b16256769ef1d5c83e24a2f4465bb484cc6",
 		"type": "github"
 	},
-	"sourceModified": "2026-12-31",
+	"sourceModified": "2027-01-01",
 	"sources": [
 		{
 			"inspection": {
@@ -553,7 +553,7 @@
 						"zero"
 					]
 				},
-				"fontVersion": "Version 1.013",
+				"fontVersion": "Version 1.014",
 				"glyphs": 5356,
 				"outline": "glyf",
 				"style": "normal",
@@ -565,8 +565,8 @@
 				}
 			},
 			"path": "sources/mekkdo/files/Mekkdo[opsz,wdth,wght].ttf",
-			"sha256": "1ad50ae55fb06d53b77e11dbd112fbb7a156ba5561e04788baa1394798780f75",
-			"size": 6321128,
+			"sha256": "30ba59e2d2f2fdad6963b7e0385da5095365f86e79017106e19feb71f0c4c203",
+			"size": 6321180,
 			"variant": {
 				"style": "normal",
 				"weight": 400
