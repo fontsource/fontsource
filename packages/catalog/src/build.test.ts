@@ -1,3 +1,6 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { FontCatalogSchema } from '@fontsource-utils/formats/catalog';
 import { packageView } from '@fontsource-utils/formats/content';
 import { describePackage } from '@fontsource-utils/formats/package-metadata';
@@ -12,8 +15,10 @@ import { http, server } from '@fontsource-utils/testing/http';
 import { expect, it } from 'vitest';
 
 import { buildRecord } from './build.ts';
+import { measure } from './pairings/measure.ts';
+import { stageViews } from './snapshots.ts';
 
-setupRegistryR2();
+const { registry: bucket } = setupRegistryR2();
 it('projects the pinned package rather than a newer discovery name or license', async () => {
 	const root = await temporaryDirectory('published');
 	const prepared = await mockPreparedRegistry(root, recursiveFixture());
@@ -56,23 +61,30 @@ it('projects the pinned package rather than a newer discovery name or license', 
 			Response.json({ id, kind, version, manifest, metadata }),
 		),
 	);
-	const project = (mode: 'stage' | 'preview' = 'stage') =>
+	const languages = {
+		en_Latn: { language: 'en', script: 'Latn', name: 'English' },
+	};
+	const project = (mode: 'stage' | 'preview' = 'stage', staticOnly = false) =>
 		buildRecord(
 			id,
-			versions,
+			staticOnly ? { static: version } : versions,
 			{
 				axes: {},
-				languages: {},
-				taxonomy: { classifications: {}, tags: {} },
+				languages,
+				taxonomy: {
+					classifications: { display: { label: 'Display' } },
+					tags: {},
+				},
 				families: new Map([
 					[
 						id,
 						{
 							family: 'Roboto',
+							status: 'active',
 							designer: 'Designer',
-							languages: [],
+							languages: ['en_Latn'],
 							tags: [],
-							classifications: [],
+							classifications: ['display'],
 						},
 					],
 				]),
@@ -80,6 +92,7 @@ it('projects the pinned package rather than a newer discovery name or license', 
 			0,
 			0,
 			mode,
+			staticOnly ? measure : undefined,
 		);
 	const row = await project();
 	expect(row.record.family).toBe('Roboto');
@@ -95,6 +108,44 @@ it('projects the pinned package rather than a newer discovery name or license', 
 		variableFamily: 'Recursive VF',
 		variable: { wght: { min: '300', max: '1000', default: '300', step: '1' } },
 		unicodeRange: { latin: 'U+0030-0039' },
+	});
+
+	// A display-only catalog has no body candidates, but its family remains addressable.
+	const single = await project('stage', true);
+	expect.assert(single.pairing);
+	const views = new Map<string, string>();
+	server.use(
+		http.head(
+			`${bucket}/views/sha256/:hash`,
+			() => new Response(null, { status: 404 }),
+		),
+		http.put(`${bucket}/views/sha256/:hash`, async ({ request, params }) => {
+			views.set(String(params.hash), await request.text());
+			return new Response(null);
+		}),
+	);
+	const specimens = join(root, 'specimens.json');
+	await writeFile(specimens, '{}');
+	await stageViews(
+		root,
+		{ [id]: { static: version } },
+		{ [id]: single.font },
+		{},
+		{ [id]: single.pairing },
+		languages,
+		specimens,
+	);
+	const selection: { catalog: string; pairings: string } = JSON.parse(
+		await readFile(join(root, 'selection.json'), 'utf8'),
+	);
+	expect(views.get(selection.catalog)).toBeDefined();
+	const index: { companions: unknown; families: Record<string, string> } =
+		JSON.parse(views.get(selection.pairings) ?? 'null');
+	expect(index.companions).toEqual({});
+	expect(JSON.parse(views.get(index.families[id]) ?? 'null')).toMatchObject({
+		family: { name: 'Recursive' },
+		body: null,
+		choices: [],
 	});
 
 	// A delay beyond the retry budget forces the staged read to use the npm pin.

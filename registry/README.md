@@ -234,11 +234,30 @@ For a read-only search comparison, place `published.json` in a directory and
 run `pnpm --silent --dir packages/catalog run search /path/to/directory > records.json`.
 
 Catalog Update runs `stage-views` before promotion. It writes the immutable
-catalog to registry R2 and saves the validated records for `publish-search`.
-After checking the live revision, it selects the versions and catalog digest
-together in the value and metadata of `published_packages`. Refresh the catalog before deploying the v6-only reader. Keep prior objects for rollback. Algolia replacement and cache
+catalog and pairing views to registry R2 and saves the validated records for
+`publish-search`. After checking the live revision, it selects the versions,
+catalog digest and pairing index digest together in the value and metadata of
+`published_packages`. Refresh the catalog before deploying the v6-only reader. Keep prior objects for rollback. Algolia replacement and cache
 invalidation are separate writes: rerun Catalog Update after a partial refresh or
 after reverting confirmed evidence. Never roll back just the KV value.
+
+For pairings, the catalog job needs `hb-shape` with FreeType and the public
+specimens JSON passed to `stage-views`. Eligible published static families
+become anchors. A common comparison pool combines reviewed recipes and
+deterministic script samples. Each role is ranked by language coverage and
+weight using the pinned package manifests and measured Latin advances.
+Before selecting the index, staging validates each family's default API response
+and reports how many have recommendations in their default role. A valid empty
+list is allowed when no companion covers the sample.
+The staging queue overlaps font reads and HarfBuzz work across eight families.
+CI reuses Latin measurements by verified file digest for the same probe source
+and native toolchain. It still verifies the package pins and font bytes on every
+run. A cache miss recomputes measurements; no cached ranking can suppress
+changes to the companion pool, recipes or language samples.
+The index references one immutable ranking table per family. Unmeasured
+variable weights share an order. Change directional recommendations in
+`packages/catalog/src/pairings/featured.ts` or exceptions in `ranking.ts`.
+No user-provided text is used for preparation.
 
 The refresh commits readable snapshots to `font-files/metadata/api/` only
 when they change. `fonts.json` includes each family’s package versions and Unicode ranges,

@@ -7,6 +7,7 @@ on:
       - '.github/workflows/catalog.yml'
       - 'registry/data/**'
       - 'packages/artifacts/**'
+      - 'website/app/generated/specimens.json'
       - 'packages/core/**'
       - 'packages/distribution/**'
       - 'packages/git/**'
@@ -284,6 +285,9 @@ jobs:
 
   promote-and-refresh:
     name: Publish catalog
+    permissions:
+      contents: read
+      actions: read # Restore measurements from the previous catalog run.
     environment: catalog
     outputs:
       snapshots: ${{ steps.export.outputs.artifact-id }}
@@ -316,9 +320,38 @@ jobs:
       - *mise
       - *catalog
 
-      - name: Stage API and search data
+      - name: Install the font measurement tool
+        id: measurement
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libharfbuzz-bin
+          version=$({
+            dpkg-query -W libharfbuzz-bin libharfbuzz0b libfreetype6 libbrotli1
+            sha256sum packages/catalog/src/pairings/measure.ts
+          } | sha256sum | cut -d ' ' -f1)
+          echo "name=pairing-metrics-$version" >> "$GITHUB_OUTPUT"
+
+      - name: Reuse measurements from the last successful catalog on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          METRICS: ${{ steps.measurement.outputs.name }}
+        run: |
+          if run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/catalog.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0] | select(.head_repository.full_name == "fontsource/fontsource") | .id') &&
+            [[ -n "$run" ]] &&
+            gh run download "$run" -n "$METRICS" -D "$RUNNER_TEMP/previous-metrics"; then
+            mv "$RUNNER_TEMP/previous-metrics/pairing-metrics.json" "$RUNNER_TEMP/"
+          else
+            echo 'No matching measurements. Measuring published fonts from scratch.'
+          fi
+
+      - name: Verify confirmed versions and stage API, pairing and search views
         env: *registry-storage
-        run: pnpm --dir packages/catalog run stage-views "$GITHUB_WORKSPACE/font-files/metadata" "$RUNNER_TEMP/records.json"
+        run: >-
+          PAIRING_METRICS="$RUNNER_TEMP/pairing-metrics.json"
+          pnpm --dir packages/catalog run stage-views
+          "$GITHUB_WORKSPACE/font-files/metadata" "$RUNNER_TEMP/records.json"
+          "$GITHUB_WORKSPACE/website/app/generated/specimens.json"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: ${{ needs.build.result != 'skipped' }}
@@ -373,7 +406,17 @@ jobs:
             "$KV_URL/$namespace/values/catalog-revision" \
             <<< "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -e '.success == true'
 
-      - name: Save API snapshots
+      # A superseded catalog can still supply verified measurements for the next run.
+      - name: Save reusable Latin measurements
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.measurement.outputs.name }}
+          path: ${{ runner.temp }}/pairing-metrics.json
+          overwrite: true
+          retention-days: 14
+
+      - name: Save the three generated API snapshots
         if: ${{ steps.refresh.outputs.current == 'true' }}
         id: export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
