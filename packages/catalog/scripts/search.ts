@@ -1,5 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 
+import { withFontContext } from '@fontsource-utils/core';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
 import { publishSearch } from '../src/algolia.ts';
@@ -21,12 +22,15 @@ if (operation === 'publish') {
 	const records = await buildCatalog(input);
 	console.log(JSON.stringify(records));
 } else if (operation === 'stage' && input && output && specimens) {
-	const metrics = await measurements(process.env.PAIRING_METRICS);
-	const records = await buildCatalog(input, {
-		specimens,
-		measure: metrics.measure,
+	const records = await withFontContext(async (context) => {
+		const metrics = await measurements(context, process.env.PAIRING_METRICS);
+		const rows = await buildCatalog(input, {
+			specimens,
+			measure: metrics.measure,
+		});
+		await metrics.save();
+		return rows;
 	});
-	await metrics.save();
 	await writeFile(output, JSON.stringify(records));
 	await writeFile(
 		`${output}.languages.json`,

@@ -4,14 +4,14 @@ import { inspectFont } from '@fontsource-utils/core/inspection';
 import type { PreparedArtifact } from '@fontsource-utils/formats/prepared-artifacts';
 
 import type { Family, Profile, Sheet } from './data.ts';
-import { type Measure, measure, probe } from './measure.ts';
+import { type Measure, probe } from './measure.ts';
 
 // Published manifest ranges are taken from the exported faces. Unsubsetted
 // packages omit the range; inspect those exact bytes instead of assuming Unicode.
 export async function pairingFamily(
 	profile: Profile,
 	artifacts: PreparedArtifact[],
-	measureFace: Measure = measure,
+	measureFace: Measure,
 ): Promise<Family | undefined> {
 	const family: Family = { ...profile, sheets: {}, ranges: [] };
 	const { readPreparedFile } = await import(
