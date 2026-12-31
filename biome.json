@@ -466,21 +466,6 @@
 			}
 		},
 		{
-			"includes": ["packages/catalog/src/pairings/profile.ts"],
-			"linter": {
-				"rules": {
-					"complexity": {
-						"noExcessiveCognitiveComplexity": {
-							"level": "error",
-							"options": {
-								"maxAllowedComplexity": 49
-							}
-						}
-					}
-				}
-			}
-		},
-		{
 			"includes": [
 				"packages/core/src/processor.ts",
 				"packages/publish/src/baseline.ts",

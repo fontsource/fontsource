@@ -46,7 +46,6 @@ it('limits complexity exceptions to the existing functions and scores', () => {
 		})
 		.sort();
 	assert.deepEqual(scores, [
-		'packages/catalog/src/pairings/profile.ts pairingFamily 49',
 		'packages/core/src/processor.ts compileFaces 60',
 		'packages/distribution/src/v5-imports.ts withLegacyImports 45',
 		'packages/publish/src/baseline.ts loadBaseline 52',

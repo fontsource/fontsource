@@ -6,6 +6,11 @@ import type { PreparedArtifact } from '@fontsource-utils/formats/prepared-artifa
 import type { Family, Profile, Sheet } from './data.ts';
 import { type Measure, probe } from './measure.ts';
 
+function rangeIndex(ranges: string[], range: string) {
+	const existing = ranges.indexOf(range);
+	return existing < 0 ? ranges.push(range) - 1 : existing;
+}
+
 // Published manifest ranges are taken from the exported faces. Unsubsetted
 // packages omit the range; inspect those exact bytes instead of assuming Unicode.
 export async function pairingFamily(
@@ -56,19 +61,20 @@ export async function pairingFamily(
 				const coverage = bytes
 					? await inspect(bytes)
 					: css.parse(face.unicodeRange);
-				const range = css.format(coverage);
-				let index = family.ranges.indexOf(range);
-				if (index < 0) {
-					index = family.ranges.push(range) - 1;
-				}
-				sheet.files.push({ file, bytes: meta.size, range: index });
-				if (kind === 'static' && first.style === 'normal') {
-					if (Array.from(probe).every((c) => coverage.has(c.charCodeAt(0)))) {
-						sheet.metrics = await measureFace(
-							bytes ?? (await load()),
-							meta.sha256,
-						);
-					}
+				sheet.files.push({
+					file,
+					bytes: meta.size,
+					range: rangeIndex(family.ranges, css.format(coverage)),
+				});
+				if (
+					kind === 'static' &&
+					first.style === 'normal' &&
+					Array.from(probe).every((c) => coverage.has(c.charCodeAt(0)))
+				) {
+					sheet.metrics = await measureFace(
+						bytes ?? (await load()),
+						meta.sha256,
+					);
 				}
 			}
 			family.sheets[key] = sheet;
