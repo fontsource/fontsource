@@ -47,10 +47,14 @@
 }
 
 .label {
+	display: flex;
 	min-width: 0;
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
+	white-space: pre;
+
+	& > span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 }
 
 .caret {

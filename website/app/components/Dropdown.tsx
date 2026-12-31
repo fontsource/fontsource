@@ -50,12 +50,14 @@ interface DropdownProps {
 
 function DropdownTrigger({
 	label,
+	suffix = '',
 	ariaLabel,
 	w,
 	noBorder,
 	disabled,
 	hasSearch = false,
 }: Pick<DropdownProps, 'label' | 'ariaLabel' | 'w' | 'noBorder'> & {
+	suffix?: string;
 	disabled: boolean;
 	hasSearch?: boolean;
 }) {
@@ -68,7 +70,7 @@ function DropdownTrigger({
 		>
 			<UnstyledButton
 				type="button"
-				aria-label={ariaLabel ?? label}
+				aria-label={`${ariaLabel ?? label}${suffix}`}
 				aria-expanded={store.dropdownOpened}
 				className={classes.input}
 				w={w ?? rem(250)}
@@ -81,7 +83,10 @@ function DropdownTrigger({
 					}
 				}}
 			>
-				<span className={classes.label}>{label}</span>
+				<span className={classes.label}>
+					<span>{label}</span>
+					{suffix}
+				</span>
 				<IconCaret className={classes.caret} aria-hidden="true" />
 			</UnstyledButton>
 		</Combobox.Target>
@@ -140,6 +145,7 @@ const DropdownSimple = memo(function DropdownSimple({
 
 const DropdownList = ({
 	label,
+	selection,
 	ariaLabel,
 	items,
 	w,
@@ -153,6 +159,7 @@ const DropdownList = ({
 	status,
 	onClose,
 }: DropdownProps & {
+	selection?: { label: string }[];
 	single?: boolean;
 	browse?: {
 		expanded: boolean;
@@ -162,6 +169,9 @@ const DropdownList = ({
 	status?: string;
 	onClose?: () => void;
 }) => {
+	const title = selection?.[0]?.label ?? label;
+	const suffix =
+		selection && selection.length > 1 ? ` + ${selection.length - 1}` : '';
 	const rowHeight = 44;
 	const maxRows = single ? 5 : 6;
 	const [searchQuery, setSearchQuery] = useState('');
@@ -289,8 +299,9 @@ const DropdownList = ({
 			onOptionSubmit={submit}
 		>
 			<DropdownTrigger
-				label={label}
-				ariaLabel={ariaLabel ? `${ariaLabel}: ${label}` : label}
+				label={title}
+				suffix={suffix}
+				ariaLabel={ariaLabel ? `${ariaLabel}: ${title}` : undefined}
 				w={w}
 				noBorder={noBorder}
 				disabled={items.length === 0 && !search}
