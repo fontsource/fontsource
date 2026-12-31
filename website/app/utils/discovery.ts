@@ -2,9 +2,12 @@ import type { GetTaxonomyResponse } from '@fontsource-utils/api';
 
 import {
 	categoryDiscoveryContent,
-	languageDiscoveryContent,
 	variableDiscoveryContent,
 } from './discovery-content';
+import {
+	type DiscoveryCoverage,
+	discoveryLanguages,
+} from './discovery-languages';
 import { subsetToLanguage } from './language/subsets';
 
 const MIN_DISCOVERY_FAMILIES = 10;
@@ -13,6 +16,7 @@ interface DiscoveryRouteState {
 	category?: string;
 	classifications?: string;
 	tags?: string;
+	languages?: string;
 	subsets?: string;
 	variable?: boolean;
 }
@@ -26,14 +30,74 @@ export interface DiscoveryPage {
 	label: string;
 	path: string;
 	routeState: DiscoveryRouteState;
+	alternative?: { path: string; label: string };
+}
+
+// Local, preview and pre-migration catalogs have no indexed counts.
+export function previewLanguageCounts(
+	coverage: DiscoveryCoverage,
+	catalogFamilies: { id: string }[],
+) {
+	const listed = new Set(catalogFamilies.map(({ id }) => id));
+	const included = coverage.families.map((id) => Number(listed.has(id)));
+	const languages: Record<string, number> = {};
+	for (const { languages: ids, members } of coverage.groups) {
+		const count = members.reduce((sum, index) => sum + included[index], 0);
+		for (const id of ids) {
+			languages[id] = count;
+		}
+	}
+	return languages;
 }
 
 interface DiscoveryCounts {
 	categories: Record<string, number>;
 	classifications: Record<string, number>;
 	tags: Record<string, number>;
+	languages: Record<string, number>;
 	subsets: Record<string, number>;
 	variable: number;
+}
+
+export function getLanguagePages(
+	counts: Pick<DiscoveryCounts, 'languages' | 'subsets'>,
+): DiscoveryPage[] {
+	const pages: DiscoveryPage[] = Object.entries(discoveryLanguages)
+		.map(([slug, content]) => {
+			const { id, intro } = content;
+			const label = content.label ?? subsetToLanguage(slug);
+			return {
+				count: (id ? counts.languages[id] : counts.subsets[slug]) ?? 0,
+				description:
+					content.description ?? `Browse open-source ${label} fonts. ${intro}`,
+				heading: `${label} Fonts`,
+				intro,
+				kind: 'language' as const,
+				label,
+				path: `/languages/${slug}`,
+				routeState: id ? { languages: id } : { subsets: slug },
+			};
+		})
+		.filter((page) => page.count >= MIN_DISCOVERY_FAMILIES);
+
+	// The picker combines languages with AND. Link the two choices instead.
+	const simplified = pages.find(
+		(page) => page.routeState.languages === 'zh_Hans',
+	);
+	const traditional = pages.find(
+		(page) => page.routeState.languages === 'zh_Hant',
+	);
+	if (simplified && traditional) {
+		simplified.alternative = {
+			path: traditional.path,
+			label: 'Traditional Chinese fonts',
+		};
+		traditional.alternative = {
+			path: simplified.path,
+			label: 'Simplified Chinese fonts',
+		};
+	}
+	return pages;
 }
 
 export const getDiscoveryPages = (
@@ -42,19 +106,7 @@ export const getDiscoveryPages = (
 ): DiscoveryPage[] => {
 	const tags = Object.entries(taxonomy.tags);
 	const pages: DiscoveryPage[] = [
-		...Object.entries(languageDiscoveryContent).map(([subset, content]) => {
-			const label = subsetToLanguage(subset);
-			return {
-				count: counts.subsets[subset] ?? 0,
-				description: content.description,
-				heading: `${label} Fonts`,
-				intro: content.intro,
-				kind: 'language' as const,
-				label,
-				path: `/languages/${subset}`,
-				routeState: { subsets: subset },
-			};
-		}),
+		...getLanguagePages(counts),
 		...Object.entries(taxonomy.classifications).map(([id, { label }]) => {
 			const content = categoryDiscoveryContent[id];
 			return {
@@ -114,10 +166,7 @@ export const getDiscoveryPages = (
 	return pages
 		.filter(
 			(page) =>
-				page.count >=
-				(page.kind === 'category' || page.kind === 'tag'
-					? 1
-					: MIN_DISCOVERY_FAMILIES),
+				page.count >= (page.kind === 'variable' ? MIN_DISCOVERY_FAMILIES : 1),
 		)
 		.sort((a, b) => a.heading.localeCompare(b.heading));
 };

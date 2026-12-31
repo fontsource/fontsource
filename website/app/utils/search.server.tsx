@@ -71,17 +71,21 @@ const getSearchServerState = (
 
 export const loadSearch = async (
 	{ request, context }: LoaderFunctionArgs,
-	discovery?: DiscoveryPage,
-	discoveryTaxonomy?: GetTaxonomyResponse,
+	route?: {
+		page: DiscoveryPage;
+		taxonomy?: GetTaxonomyResponse;
+		revision: string | null;
+	},
 ) => {
+	const discovery = route?.page;
 	const options = apiOptions(request.signal);
 	const { env, ctx } = context.get(cloudflareContext);
 	const requestUrl = new URL(request.url);
 	const hasCollectionFilter = requestUrl.searchParams.has('collection');
 	const [languages, taxonomy, snapshot] = await Promise.all([
 		listLanguages(options),
-		discoveryTaxonomy ?? getTaxonomy(options),
-		hasCollectionFilter ? null : getSearchSnapshot(env),
+		route?.taxonomy ?? getTaxonomy(options),
+		route ?? (hasCollectionFilter ? null : getSearchSnapshot(env)),
 	]);
 	const facets = { languages: languages.map(catalogLanguage), taxonomy };
 	const serverUrl = `${PUBLIC_ORIGIN}${requestUrl.pathname}${requestUrl.search}`;

@@ -5,7 +5,7 @@ import { cacheHeaders } from '@/utils/cache';
 import { loadDiscoveryData } from '@/utils/discovery.server';
 import { source } from '@/utils/docs/source.server';
 
-export const loader: LoaderFunction = async ({ request }) => {
+export const loader: LoaderFunction = async (args) => {
 	const smStream = new SitemapStream({ hostname: 'https://fontsource.org' });
 
 	// Pipe base urls to stream
@@ -26,7 +26,7 @@ export const loader: LoaderFunction = async ({ request }) => {
 	});
 
 	// Pipe each font to stream
-	const { pages, catalogFamilies } = await loadDiscoveryData(request.signal);
+	const { pages, catalogFamilies } = await loadDiscoveryData(args);
 
 	for (const { id } of catalogFamilies) {
 		smStream.write({

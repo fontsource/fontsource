@@ -1,7 +1,7 @@
 import type { LoaderFunctionArgs } from 'react-router';
 
 import { cacheHeaders } from '@/utils/cache';
-import { loadDiscoveryData } from '@/utils/discovery.server';
+import { loadDiscoveryRoute } from '@/utils/discovery.server';
 import { loadSearch } from '@/utils/search.server';
 
 export const loader = async (args: LoaderFunctionArgs) => {
@@ -13,7 +13,7 @@ export const loader = async (args: LoaderFunctionArgs) => {
 				: args.params.category
 					? `/categories/${args.params.category}`
 					: '/variable-fonts';
-	const { pages, taxonomy } = await loadDiscoveryData(args.request.signal);
+	const { pages, taxonomy, revision } = await loadDiscoveryRoute(args);
 	const page = pages.find((item) => item.path === pathname);
 	if (!page) {
 		throw new Response('Not found', {
@@ -22,5 +22,5 @@ export const loader = async (args: LoaderFunctionArgs) => {
 		});
 	}
 
-	return loadSearch(args, page, taxonomy);
+	return loadSearch(args, { page, taxonomy, revision });
 };

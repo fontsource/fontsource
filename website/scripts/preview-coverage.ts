@@ -12,6 +12,10 @@ import type {
 import { previewLanguage } from '@fontsource-utils/registry/preview';
 
 import type { PreviewIndex } from '../app/features/discovery/automatic-preview.ts';
+import {
+	type DiscoveryCoverage,
+	discoveryLanguages,
+} from '../app/utils/discovery-languages.ts';
 import { sourceKey } from '../app/utils/language/source-key.server.ts';
 import {
 	catalogTitle,
@@ -93,9 +97,23 @@ export function previewCoverage() {
 	);
 	const replacements: Record<string, string[]> = {};
 	const previews: PreviewIndex = { fallbacks: {}, missing: {} };
-	const charactersFor = catalogCharacters(
-		readJson(new URL('languages.json', registry)),
+	const languages = readJson<LanguageCatalog>(
+		new URL('languages.json', registry),
 	);
+	const charactersFor = catalogCharacters(languages);
+	for (const { id } of Object.values(discoveryLanguages)) {
+		if (!id) {
+			continue;
+		}
+		if (
+			!languages[id] ||
+			!(catalogTitle(id) || languages[id].sampleText?.short)
+		) {
+			throw new Error(`Missing discovery language or preview: ${id}`);
+		}
+	}
+	const families: string[] = [];
+	const membership: Record<string, number[]> = {};
 	const cwd = new URL('families/', registry);
 	for (const file of globSync('*/*/family.json', { cwd })) {
 		const path = new URL(file, cwd);
@@ -115,6 +133,12 @@ export function previewCoverage() {
 			for (const name of [font.family, font.displayName ?? font.family]) {
 				replacements[name.toLowerCase()] = retirement.replacements;
 			}
+		}
+		const index = families.length;
+		families.push(id);
+		for (const language of font.languages) {
+			membership[language] ??= [];
+			membership[language].push(index);
 		}
 		const sample = discoveryFallback(font, common);
 		if (sample) {
@@ -137,5 +161,19 @@ export function previewCoverage() {
 					: css.format(UnicodeSet.unionAll(sets).difference(common));
 		}
 	}
-	return { table, previews, replacements };
+	// Languages often cover identical families. Store their positions once,
+	// rather than embedding every family's full language list in the worker.
+	const groups = new Map<string, DiscoveryCoverage['groups'][number]>();
+	for (const [id, members] of Object.entries(membership)) {
+		const key = members.join(',');
+		const group = groups.get(key) ?? { languages: [], members };
+		group.languages.push(id);
+		groups.set(key, group);
+	}
+	return {
+		table,
+		previews,
+		replacements,
+		coverage: { families, groups: [...groups.values()] },
+	};
 }
