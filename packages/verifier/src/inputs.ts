@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { RegistryFamilyDetailSchema } from '@fontsource-utils/formats/views';
+import { getGitRevision } from '@fontsource-utils/git';
 import { readObject } from '@fontsource-utils/packager/storage';
 import { localRegistryViews } from '@fontsource-utils/registry/archive-plan';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
@@ -16,10 +16,7 @@ export async function prepareInputs(
 	root: string,
 	offline: boolean,
 ) {
-	const revision = execFileSync('git', ['rev-parse', 'HEAD'], {
-		cwd: repositoryRoot,
-		encoding: 'utf8',
-	}).trim();
+	const revision = getGitRevision(repositoryRoot);
 	const views = await localRegistryViews(registryData);
 	const subsets: Record<string, unknown> = {};
 	for (const view of views) {
