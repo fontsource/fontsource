@@ -1,5 +1,6 @@
 import { appendFile, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import timers from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
@@ -14,6 +15,7 @@ import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { readPublishedOutput } from '@fontsource-utils/registry/published';
 import { safeErrorType } from '@fontsource-utils/telemetry';
 import { logger } from '@fontsource-utils/telemetry/logger';
+import { compareVersions } from 'compare-versions';
 import { z } from 'zod';
 
 import { inventoryPath, loadBaseline, packagePaths } from './baseline.ts';
@@ -43,9 +45,20 @@ async function writeList(out: string, dates: Record<string, string>) {
 	);
 }
 
-async function checkPublication(entry: Candidate, sealed: string) {
+async function checkPublication(
+	entry: Candidate,
+	sealed: string,
+	deadline: number,
+) {
 	const { name, id, kind, version } = entry;
-	const pkg = await npmPackage(name, 'latest');
+	let pkg = await npmPackage(name, 'latest');
+	while (
+		(!pkg || compareVersions(pkg.version, version) < 0) &&
+		Date.now() + 30_000 <= deadline
+	) {
+		await timers.setTimeout(30_000);
+		pkg = await npmPackage(name, 'latest');
+	}
 	if (pkg?.version !== version) {
 		return 'npm-version';
 	}
@@ -176,9 +189,13 @@ async function confirmTree(
 	const { published } = base;
 	const updates = new Map<string, FamilyDates>();
 	const verified: Candidate[] = [];
+	// npm's latest tag can lag accepted uploads. Share one wait budget across the release.
+	const deadline = Date.now() + 180_000;
 	await forEachConcurrent(entries, async (entry) => {
 		const { id, kind, name, version, destination } = entry;
-		const output = await checkPublication(entry, sealed).catch(safeErrorType);
+		const output = await checkPublication(entry, sealed, deadline).catch(
+			safeErrorType,
+		);
 		if (typeof output === 'string') {
 			logger.warn('Retained previous publication', {
 				operation: 'release.confirm',

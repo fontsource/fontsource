@@ -94,6 +94,9 @@ For new uploads it records the npm CLI result without polling the registry.
 
 A fresh confirmation job checks the baseline, receipt, sealed archives, npm `latest` and
 exact API output before replacing package files and updating both indexes.
+If `latest` is missing or behind, confirmation can schedule another read
+every 30 seconds during the first three minutes of package checks. Registry
+requests keep their normal timeouts. Confirmation never retries an upload.
 The [font-files verifier](https://github.com/fontsource/font-files/blob/main/scripts/verify.ts)
 checks committed text and inventories in place without downloading fonts.
 
