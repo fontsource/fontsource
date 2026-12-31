@@ -1,4 +1,4 @@
-import { viewIndexKey } from '@fontsource-utils/formats/registry';
+import { viewIndexKey } from '@fontsource-utils/formats/view-index';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,

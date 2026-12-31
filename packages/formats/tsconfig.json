@@ -3,5 +3,5 @@
 	"compilerOptions": {
 		"exactOptionalPropertyTypes": true
 	},
-	"include": ["src/**/*.ts"]
+	"include": ["src", "tests"]
 }
