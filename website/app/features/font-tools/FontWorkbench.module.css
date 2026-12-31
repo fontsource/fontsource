@@ -2,6 +2,7 @@
 	--line: var(--fs-line);
 	--muted: var(--fs-muted);
 	--action: var(--fs-action);
+	--workbench-editor-min: clamp(224px, 30vh, 284px);
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(340px, 34%);
 	align-items: start;
@@ -190,6 +191,31 @@
 	}
 }
 
+/* Inspection starts before either column is mounted. Keep the footer below
+   the incoming preview, including the sponsor on wide screens. */
+.workspace[data-inspecting] {
+	align-content: start;
+	min-height: calc(var(--workbench-editor-min) + 13rem);
+
+	@media (width > 1200px) {
+		min-height: calc(var(--workbench-editor-min) + 21rem);
+	}
+
+	/* The export settings stack beneath the preview. */
+	@media (max-width: 56em) {
+		min-height: calc(var(--workbench-editor-min) + 32rem);
+	}
+}
+
+/* Reserve the editor, tab row and controls while the local face and panels load. */
+.loadingPreview {
+	min-height: calc(var(--workbench-editor-min) + 8rem);
+}
+
+.loadingExport {
+	min-height: 14.5rem;
+}
+
 .export {
 	padding-top: 6px;
 	gap: 14px;
@@ -222,6 +248,7 @@
 
 @media (max-width: 56em) {
 	.workspace {
+		--workbench-editor-min: 180px;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 16px;
 	}
@@ -239,6 +266,7 @@
 		padding-block: 16px 32px;
 	}
 	.workspace {
+		--workbench-editor-min: 120px;
 		gap: 4px;
 	}
 	.files,
