@@ -8,7 +8,7 @@
 	"scripts": {
 		"build": "tsdown",
 		"cli": "node ./src/cli.ts",
-		"prepack": "pnpm run build",
+		"prepack": "tsdown --publint",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"test:watch": "vitest",
@@ -27,6 +27,7 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
+		"publint": "catalog:",
 		"@fontsource-utils/testing": "workspace:*",
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@fontsource-utils/packager": "workspace:*",

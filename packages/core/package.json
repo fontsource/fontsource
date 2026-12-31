@@ -33,6 +33,8 @@
 		"@ayuhito/unicode-set": "catalog:"
 	},
 	"devDependencies": {
+		"@arethetypeswrong/core": "0.18.5",
+		"publint": "catalog:",
 		"@fontsource-utils/font-fixtures": "workspace:*",
 		"@types/node": "catalog:node24",
 		"@vitest/coverage-v8": "catalog:",
@@ -43,7 +45,7 @@
 	"scripts": {
 		"build": "tsdown",
 		"dev": "tsdown --watch",
-		"prepack": "pnpm run build",
+		"prepack": "tsdown --publint",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"test:watch": "vitest",
