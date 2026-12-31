@@ -1,4 +1,7 @@
-import type { GetTaxonomyResponse } from '@fontsource-utils/api';
+import type {
+	GetFamilyResponse,
+	GetTaxonomyResponse,
+} from '@fontsource-utils/api';
 
 export function tagLabel(taxonomy: GetTaxonomyResponse, id: string) {
 	const tag = taxonomy.tags[id];
@@ -41,6 +44,55 @@ const fontWeightNames: Readonly<Record<number, string>> = {
 	800: 'Extra bold',
 	900: 'Black',
 };
+
+export const formatWeightLabel = (weight: number) =>
+	fontWeightNames[weight]
+		? `${fontWeightNames[weight]} ${weight}`
+		: String(weight);
+
+type DesktopFile = Pick<
+	GetFamilyResponse['sources'][number],
+	'type' | 'format' | 'weight' | 'style' | 'declaredVariant'
+>;
+
+export const getSourceFormats = (sources: DesktopFile[]) => [
+	...new Set(sources.map(({ format }) => format.toUpperCase())),
+];
+
+// The ZIP contains registry originals, not a file per web package face.
+export function getDesktopFileSummary(sources: DesktopFile[]) {
+	const formats = getSourceFormats(sources);
+	const count = sources.length;
+	if (formats.length > 1) {
+		return `${count} files (${formats.join(' and ')})`;
+	}
+	const [first] = sources;
+	const variable = sources.every((source) => source.type === 'variable');
+	const files = `${count === 1 ? 'one' : count} ${variable ? 'variable ' : ''}${formats[0]} ${count === 1 ? 'file' : 'files'}`;
+	const { weight, declaredVariant } = first;
+	if (
+		typeof weight !== 'number' &&
+		sources.every(
+			(source) =>
+				typeof source.weight !== 'number' &&
+				source.weight.min === weight.min &&
+				source.weight.max === weight.max,
+		)
+	) {
+		return `${files} (weights ${weight.min}–${weight.max})`;
+	}
+	if (
+		count === 1 &&
+		first.type === 'static' &&
+		typeof weight === 'number' &&
+		first.style === 'normal' &&
+		(!declaredVariant ||
+			(declaredVariant.weight === weight && declaredVariant.style === 'normal'))
+	) {
+		return `${files} (${formatWeightLabel(weight)})`;
+	}
+	return files;
+}
 
 const formatCodepoint = (point: number) =>
 	`U+${point.toString(16).toUpperCase().padStart(4, '0')}`;

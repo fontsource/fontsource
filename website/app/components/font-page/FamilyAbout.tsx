@@ -12,8 +12,9 @@ import { IconCopy, IconExternal } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import { sourceUrl } from '@/utils/cdn';
 import {
-	fontWeightNames,
 	formatFontLabel,
+	formatWeightLabel,
+	getSourceFormats,
 	tagLabel,
 } from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
@@ -91,14 +92,9 @@ const getSourceSnapshotUrl = (
 	return `${repository.replace(/\/$/, '')}/blob/${encodeURIComponent(revision)}/${encodedPath}`;
 };
 
-const getWeightLabel = (weight: number) =>
-	fontWeightNames[weight]
-		? `${fontWeightNames[weight]} ${weight}`
-		: String(weight);
-
 const getSourceWeightLabel = (source: RegistrySource) => {
 	if (typeof source.weight === 'number') {
-		return getWeightLabel(source.weight);
+		return formatWeightLabel(source.weight);
 	}
 
 	return `${source.weight.min}–${source.weight.max} weight`;
@@ -249,9 +245,7 @@ export const FamilyAbout = ({
 	);
 	const axes = Object.entries(variable?.axes ?? {});
 	const sources = registry.sources;
-	const sourceFormats = Array.from(
-		new Set(sources.map((source) => source.format.toUpperCase())),
-	);
+	const sourceFormats = getSourceFormats(sources);
 	const repository = registry.project?.repository ?? metadata.source;
 	const homepage = registry.project?.homepage
 		? new URL(registry.project.homepage)
@@ -523,7 +517,7 @@ export const FamilyAbout = ({
 												{weightSpecimenText}
 											</span>
 											<span className={classes.weightLabel}>
-												{getWeightLabel(weight)}
+												{formatWeightLabel(weight)}
 											</span>
 										</li>
 									))}
