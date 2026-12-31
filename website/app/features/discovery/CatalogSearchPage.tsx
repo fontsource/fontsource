@@ -103,7 +103,21 @@ export function CatalogSearchPage() {
 				{discovery && (
 					<ContentHeader
 						title={discovery.heading}
-						description={discovery.intro}
+						description={
+							<>
+								{discovery.intro}
+								{discovery.alternative && (
+									<>
+										{' '}
+										See{' '}
+										<a href={discovery.alternative.path}>
+											{discovery.alternative.label}
+										</a>
+										.
+									</>
+								)}
+							</>
+						}
 					/>
 				)}
 				<Box className={classes.background}>

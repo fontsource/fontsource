@@ -108,6 +108,9 @@ const routing = (
 					currentURL.search.slice(1),
 				) as SearchRouteState;
 
+				if (discovery?.routeState.languages) {
+					return { ...routeState, languages: discovery.routeState.languages };
+				}
 				return discovery
 					? { ...discovery.routeState, ...routeState }
 					: routeState;

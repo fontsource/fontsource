@@ -1,4 +1,4 @@
-const ALGOLIA_CACHE_KEY_PREFIX = 'algolia:ssr:search-v4';
+const ALGOLIA_CACHE_KEY_PREFIX = 'algolia:ssr:search-v5';
 
 export interface SearchSnapshot {
 	revision: string | null;

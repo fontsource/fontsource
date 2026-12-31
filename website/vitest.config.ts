@@ -2,7 +2,10 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	resolve: { tsconfigPaths: true },
-	define: { __PREVIEW_COVERAGE__: {} },
+	define: {
+		__PREVIEW_COVERAGE__: {},
+		__DISCOVERY_LANGUAGES__: { families: [], groups: [] },
+	},
 	test: {
 		coverage: {
 			provider: 'v8',

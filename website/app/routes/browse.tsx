@@ -16,10 +16,9 @@ import { getFontDisplayName } from '@/utils/font-summary';
 import { getRecommendedPreviewText } from '@/utils/language/language';
 import { ogMeta } from '@/utils/meta';
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-	const { pages, taxonomy, familiesByTag, published } = await loadDiscoveryData(
-		request.signal,
-	);
+export const loader = async (args: LoaderFunctionArgs) => {
+	const { pages, taxonomy, familiesByTag, published } =
+		await loadDiscoveryData(args);
 	const tagSpecimens: Record<
 		string,
 		{

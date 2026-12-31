@@ -48,7 +48,7 @@ it('bounds the KV key even for long queries and paths', async () => {
 	const key = await keyFor(
 		`/${'long-path'.repeat(100)}?query=${'font'.repeat(1000)}`,
 	);
-	expect(key).toMatch(/^algolia:ssr:search-v4:[a-f0-9]{64}$/);
+	expect(key).toMatch(/^algolia:ssr:search-v5:[a-f0-9]{64}$/);
 });
 
 it('does not share URLs whose routing is truncated by the query parser', async () => {

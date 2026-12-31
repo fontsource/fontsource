@@ -10,12 +10,17 @@ import { previewCoverage } from './scripts/preview-coverage.ts';
 import * as MdxConfig from './source.config.ts';
 import shared from './vite.shared.ts';
 
-const { table, previews, replacements } = previewCoverage();
+const { table, previews, replacements, coverage } = previewCoverage();
 
 export default defineConfig({
 	define: { __CATALOG_PREVIEWS__: previews, __RETIRED_SEARCH__: replacements },
 	environments: {
-		ssr: { define: { __PREVIEW_COVERAGE__: table } },
+		ssr: {
+			define: {
+				__PREVIEW_COVERAGE__: table,
+				__DISCOVERY_LANGUAGES__: coverage,
+			},
+		},
 	},
 	build: {
 		cssMinify: 'lightningcss',

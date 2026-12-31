@@ -4,28 +4,68 @@ import {
 	listFamilies,
 	listPublishedPackages,
 } from '@fontsource-utils/api';
+import type { LoaderFunctionArgs } from 'react-router';
 
+import { getSearchSnapshot, type SearchSnapshot } from '@/utils/algolia';
 import { DEFAULT_SEARCH_INDEX, searchClient } from '@/utils/algolia-client';
 import { apiOptions } from '@/utils/api.server';
-import { getDiscoveryPages } from '@/utils/discovery';
+import { cloudflareContext } from '@/utils/cloudflare-context';
+import {
+	getDiscoveryPages,
+	getLanguagePages,
+	previewLanguageCounts,
+} from '@/utils/discovery';
+import {
+	type DiscoveryCoverage,
+	discoveryLanguages,
+} from '@/utils/discovery-languages';
 
-export const loadDiscoveryData = async (signal?: AbortSignal) => {
+declare const __DISCOVERY_LANGUAGES__: DiscoveryCoverage;
+const coverage = __DISCOVERY_LANGUAGES__;
+
+export async function loadDiscoveryRoute(args: LoaderFunctionArgs) {
+	const slug = args.params.language;
+	if (!slug || !discoveryLanguages[slug]?.id) {
+		return loadDiscoveryData(args);
+	}
+	const { env } = args.context.get(cloudflareContext);
+	const snapshot = await getSearchSnapshot(env);
+	// Indexed languages need neither package metadata nor legacy subset facets.
+	if (snapshot.languages) {
+		return {
+			pages: getLanguagePages({ languages: snapshot.languages, subsets: {} }),
+			revision: snapshot.revision,
+			taxonomy: undefined,
+		};
+	}
+	return loadDiscoveryData(args, snapshot);
+}
+
+export const loadDiscoveryData = async (
+	{ request, context }: Pick<LoaderFunctionArgs, 'request' | 'context'>,
+	snapshot?: SearchSnapshot,
+) => {
+	const { signal } = request;
+	const { env } = context.get(cloudflareContext);
 	// Reuse search facets for shipped subset routes; registry describes source coverage.
-	const [published, families, taxonomy, search] = await Promise.all([
-		listPublishedPackages(undefined, apiOptions(signal)),
-		listFamilies(apiOptions(signal)),
-		getTaxonomy(apiOptions(signal)),
-		searchClient.searchForHits({
-			requests: [
-				{
-					indexName: DEFAULT_SEARCH_INDEX,
-					hitsPerPage: 0,
-					facets: ['subsets', 'category'],
-					maxValuesPerFacet: 1000,
-				},
-			],
-		}),
-	]);
+	const [published, families, taxonomy, { languages, revision }, search] =
+		await Promise.all([
+			listPublishedPackages(undefined, apiOptions(signal)),
+			listFamilies(apiOptions(signal)),
+			getTaxonomy(apiOptions(signal)),
+			// The catalog exceeds the 1,000-value facet limit. Use all indexed counts.
+			snapshot ?? getSearchSnapshot(env),
+			searchClient.searchForHits({
+				requests: [
+					{
+						indexName: DEFAULT_SEARCH_INDEX,
+						hitsPerPage: 0,
+						facets: ['subsets', 'category'],
+						maxValuesPerFacet: 1000,
+					},
+				],
+			}),
+		]);
 	const catalogFamilies: ListFamiliesResponse = [];
 	const familiesByTag: Record<string, ListFamiliesResponse> = {};
 	const classifications: Record<string, number> = {};
@@ -48,6 +88,7 @@ export const loadDiscoveryData = async (signal?: AbortSignal) => {
 	}
 	const facets = search.results[0].facets ?? {};
 	const counts = {
+		languages: languages ?? previewLanguageCounts(coverage, catalogFamilies),
 		subsets: facets.subsets ?? {},
 		categories: facets.category ?? {},
 		classifications,
@@ -60,6 +101,7 @@ export const loadDiscoveryData = async (signal?: AbortSignal) => {
 		),
 	};
 	return {
+		revision,
 		published,
 		pages: getDiscoveryPages(counts, taxonomy),
 		catalogFamilies,
