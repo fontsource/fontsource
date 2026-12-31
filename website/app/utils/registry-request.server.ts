@@ -24,10 +24,17 @@ export const getResponseStatus = (error: unknown): number | undefined => {
 	if (isRecord(init) && typeof init.status === 'number') {
 		return init.status;
 	}
+	return undefined;
 };
 
 export const isAbortError = (error: unknown) =>
 	isRecord(error) && error.name === 'AbortError';
+
+const unavailable = (resource: string) =>
+	new Response(`${resource} is temporarily unavailable.`, {
+		status: 503,
+		statusText: 'Service Unavailable',
+	});
 
 const loadOptionalRegistryData = async <T>(
 	request: Promise<T>,
@@ -43,10 +50,7 @@ const loadOptionalRegistryData = async <T>(
 		if (getResponseStatus(error) === 404) {
 			return undefined;
 		}
-		throw new Response(`${resource} is temporarily unavailable.`, {
-			status: 503,
-			statusText: 'Service Unavailable',
-		});
+		throw unavailable(resource);
 	}
 };
 
@@ -63,15 +67,13 @@ const loadRequiredRegistryData = async <T>(
 		}
 		const status = getResponseStatus(error);
 		if (status === 404) {
+			// biome-ignore lint/style/useErrorCause: React Router requires a Response, not an Error.
 			throw new Response(`${resource} was not found.`, {
 				status: 404,
 				statusText: 'Not Found',
 			});
 		}
-		throw new Response(`${resource} is temporarily unavailable.`, {
-			status: 503,
-			statusText: 'Service Unavailable',
-		});
+		throw unavailable(resource);
 	}
 };
 

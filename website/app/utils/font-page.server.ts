@@ -23,8 +23,12 @@ import {
 	loadOptionalRegistryData,
 	loadRequiredRegistryData,
 } from '@/utils/registry-request.server';
-import axisRegistry from '../../../registry/data/axes.json';
-import taxonomy from '../../../registry/data/taxonomy.json';
+import axisRegistry from '../../../registry/data/axes.json' with {
+	type: 'json',
+};
+import taxonomy from '../../../registry/data/taxonomy.json' with {
+	type: 'json',
+};
 import { tagLabel } from './font-labels';
 import {
 	getDefaultRegistryPreviewSource,
@@ -46,7 +50,7 @@ const presentOutput = (
 	variableAvailable: boolean,
 ) => {
 	const family = output.metadata;
-	// OpenAPI renders template-literal font styles as string; API validates this schema.
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: OpenAPI renders template-literal font styles as string; API validates this schema.
 	const manifest = output.manifest as FontManifest;
 	const { faces } = manifest;
 	const variable =

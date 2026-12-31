@@ -19,7 +19,7 @@ import {
 import { manifest } from '../schemas/package-examples.ts';
 
 export class ListPublishedPackagesRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'listPublishedPackages',
 		summary: 'List Published Packages',
@@ -40,7 +40,7 @@ export class ListPublishedPackagesRoute extends OpenAPIRoute {
 			},
 		},
 	};
-	async handle(c: Context<AppEnv>) {
+	override async handle(c: Context<AppEnv>) {
 		const packages = await getPublishedPackages(c);
 		const id = c.req.query('id');
 		if (id === undefined) {
@@ -50,7 +50,7 @@ export class ListPublishedPackagesRoute extends OpenAPIRoute {
 	}
 }
 export class GetPackageOutputRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Metadata'],
 		operationId: 'getPackageOutput',
 		summary: 'Get a Package Manifest',
@@ -105,7 +105,7 @@ export class GetPackageOutputRoute extends OpenAPIRoute {
 			},
 		},
 	};
-	async handle(c: Context<AppEnv>) {
+	override async handle(c: Context<AppEnv>) {
 		const {
 			params: { id, kind, version },
 		} = await this.getValidatedData<typeof this.schema>();

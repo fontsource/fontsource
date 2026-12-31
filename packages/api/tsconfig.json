@@ -1,8 +1,8 @@
 {
+	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
 		"target": "es2022",
 		"module": "nodenext",
-		"strict": true,
 		"skipLibCheck": true,
 		"declaration": true,
 		"allowImportingTsExtensions": true,

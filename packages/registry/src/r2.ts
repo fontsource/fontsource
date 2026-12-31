@@ -114,9 +114,12 @@ export async function readArtifactBytes(Key: string, expected?: string) {
 	return bytes;
 }
 
-export async function readArtifact(key: string, expected?: string) {
+export async function readArtifact(
+	key: string,
+	expected?: string,
+): Promise<unknown> {
 	const bytes = await readArtifactBytes(key, expected);
-	return JSON.parse(Buffer.from(bytes).toString()) as unknown;
+	return JSON.parse(Buffer.from(bytes).toString());
 }
 
 export async function readPreparedCatalog(revision: string) {

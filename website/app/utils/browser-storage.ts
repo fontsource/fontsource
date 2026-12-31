@@ -14,9 +14,12 @@ const deserializeStoredChoice = <T>(
 		return fallback;
 	}
 
-	return choices.some((choice) => Object.is(choice, parsed))
-		? (parsed as T)
-		: fallback;
+	for (const choice of choices) {
+		if (Object.is(choice, parsed)) {
+			return choice;
+		}
+	}
+	return fallback;
 };
 
 interface StoredValueSchema<T> {
@@ -32,7 +35,7 @@ type StoredValueResult<T> =
 	| { status: 'unavailable' };
 
 const readStoredValue = <T>(
-	storage: Storage,
+	storage: Pick<Storage, 'getItem'>,
 	key: string,
 	schema: StoredValueSchema<T>,
 ): StoredValueResult<T> => {

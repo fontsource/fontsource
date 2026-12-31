@@ -5,6 +5,7 @@ import type {
 	SubsetAxisInfo,
 } from '@glypht/core';
 
+// biome-ignore lint/style/useConsistentTypeDefinitions: public axes must stay assignable to Record<string, string | number>.
 export type FontInspectionAxis = {
 	tag: string;
 	min: number;

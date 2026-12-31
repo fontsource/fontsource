@@ -73,8 +73,8 @@ async function currentArtifact(c: Context<AppEnv>, id: string) {
 		try {
 			const pointers = PreparedCatalogSchema.parse(JSON.parse(bytes));
 			prepared = { hash: artifacts, pointers };
-		} catch {
-			throw badGateway('Bad Gateway. Invalid prepared catalog.');
+		} catch (cause) {
+			throw badGateway('Bad Gateway. Invalid prepared catalog.', { cause });
 		}
 	}
 	return Object.hasOwn(prepared.pointers, id)

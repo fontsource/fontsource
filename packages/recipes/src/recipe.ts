@@ -147,7 +147,7 @@ export function pinRelease(
 	return pin;
 }
 
-export type ReleaseOptions = {
+export interface ReleaseOptions {
 	update?: boolean;
 	token?: string;
 	reviewCredits?: (
@@ -155,7 +155,7 @@ export type ReleaseOptions = {
 		url: string,
 		supplement: string,
 	) => Promise<boolean>;
-};
+}
 
 function selection(
 	recipe: z.infer<typeof recipeSchema>,

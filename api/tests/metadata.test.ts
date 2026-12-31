@@ -366,9 +366,9 @@ describe('metadata routes', () => {
 
 	it('describes the current deployment and production servers in openapi', async () => {
 		const response = await dispatch('/openapi.json');
-		const document = (await response.json()) as {
+		const document = await response.json<{
 			servers: Array<{ url: string; description: string }>;
-		};
+		}>();
 
 		expect(response.status).toBe(200);
 		expect(document.servers).toEqual([
@@ -385,12 +385,12 @@ describe('metadata routes', () => {
 
 	it('documents every public route in openapi', async () => {
 		const response = await dispatch('/openapi.json');
-		const document = (await response.json()) as {
+		const document = await response.json<{
 			paths: Record<
 				string,
 				Record<string, { responses: Record<string, unknown> }>
 			>;
-		};
+		}>();
 
 		expect(response.status).toBe(200);
 		expect(Object.keys(document.paths).sort()).toEqual([
@@ -581,7 +581,7 @@ describe('metadata routes', () => {
 		],
 	] as const)('%s', async (_label, url) => {
 		const response = await dispatch(url);
-		const body = (await response.json()) as { status: number; error: string };
+		const body = await response.json<{ status: number; error: string }>();
 
 		expect(response.status).toBe(400);
 		expect(body.status).toBe(400);
@@ -669,7 +669,7 @@ describe('metadata routes', () => {
 		['applies repeated filters sequentially', '?id=abel&id=recursive', 200, []],
 	])('font filters: %s', async (_label, query, expectedStatus, expectedIds) => {
 		const response = await dispatch(`/v1/fonts${query}`);
-		const body = (await response.json()) as { id: string }[];
+		const body = await response.json<{ id: string }[]>();
 		expect(response.status).toBe(expectedStatus);
 		expect(body.map((f) => f.id).sort()).toEqual(expectedIds.sort());
 	});

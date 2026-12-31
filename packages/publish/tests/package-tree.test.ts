@@ -118,16 +118,18 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 		expect(readme).toContain(family.license.attribution);
 		expect(readme).toContain(`%24.${kind}.npmDownloadMonthly`);
 		expect(readme).toContain(`%24.${kind}.npmDownloadTotal`);
-		const descriptor = JSON.parse(
-			await readFile(join(dir, 'package.json'), 'utf8'),
-		);
-		const summary = JSON.parse(
+		const descriptor: {
+			fontsource: string;
+			repository: { directory: string };
+			keywords: string[];
+		} = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'));
+		const summary: { metadata: unknown; manifestHash: string } = JSON.parse(
 			await readFile(
 				join(root, 'package-views', `${descriptor.fontsource}.json`),
 				'utf8',
 			),
 		);
-		const view = JSON.parse(
+		const view: { metadata: unknown; manifest: unknown } = JSON.parse(
 			await readFile(join(out, 'views', kind, 'recursive.json'), 'utf8'),
 		);
 		expect(summary.metadata).toEqual(view.metadata);
@@ -145,7 +147,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	};
 	const release = {
 		release: out,
-		releaseDigest: releaseDigest,
+		releaseDigest,
 		selectionDigest: selection,
 	};
 	const overlay = join(root, 'overlay');
@@ -292,7 +294,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	expect(index).toContain('fonts/google/variable/recursive/index.css');
 	expect(index).not.toContain(obsolete);
 	expect(index).toContain('fonts/other/recursive/package.json');
-	expect(JSON.parse(git('show', `:${published}`)).recursive).toEqual({
+	expect(JSON.parse(git('show', `:${published}`))).toHaveProperty('recursive', {
 		static: '5.2.0',
 		variable: '6.0.0',
 	});

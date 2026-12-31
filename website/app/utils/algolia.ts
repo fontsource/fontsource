@@ -1,15 +1,18 @@
+import { z } from 'zod';
+
 const ALGOLIA_CACHE_KEY_PREFIX = 'algolia:ssr:search-v5';
 
-export interface SearchSnapshot {
-	revision: string | null;
-	languages?: Record<string, number>;
-}
+const SearchSnapshotSchema = z.object({
+	revision: z.string().nullable(),
+	languages: z.record(z.string(), z.number()).optional(),
+});
+export type SearchSnapshot = z.infer<typeof SearchSnapshotSchema>;
 
 export async function getSearchSnapshot(env: Env): Promise<SearchSnapshot> {
 	const value = await env.ALGOLIA?.get('catalog-revision');
 	// Older catalogs stored only the workflow run ID.
 	return value?.startsWith('{')
-		? JSON.parse(value)
+		? SearchSnapshotSchema.parse(JSON.parse(value))
 		: { revision: value ?? null };
 }
 

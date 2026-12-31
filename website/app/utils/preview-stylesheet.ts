@@ -16,8 +16,8 @@ export const resetPreviewStylesheet = (href: string) => {
 	}
 };
 
-export const loadPreviewStylesheet = (href: string): Promise<void> => {
-	href = new URL(href, document.baseURI).href;
+export const loadPreviewStylesheet = (url: string): Promise<void> => {
+	const href = new URL(url, document.baseURI).href;
 	const cached = stylesheets.get(href);
 
 	// Browse also renders route-owned links, which disappear on navigation.
@@ -32,7 +32,8 @@ export const loadPreviewStylesheet = (href: string): Promise<void> => {
 
 	const loaded = new Promise<void>((resolve, reject) => {
 		if (link.sheet) {
-			return resolve();
+			resolve();
+			return;
 		}
 
 		const cleanup = () => {

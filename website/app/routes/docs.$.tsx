@@ -63,7 +63,7 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 		if (!(error instanceof URIError)) {
 			throw error;
 		}
-		throw new Response('Not found', { status: 404 });
+		page = undefined;
 	}
 
 	if (!page) {
@@ -145,7 +145,7 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function DocsPage() {
-	const loaderData = useLoaderData<typeof loader>() as LoaderData;
+	const loaderData = useLoaderData<typeof clientLoader>();
 	const MDX = getContent(loaderData.path).body;
 	const titleId = loaderData.toc
 		.find((item) => item.depth === 1 && item.url.startsWith('#'))

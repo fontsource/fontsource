@@ -80,6 +80,7 @@ export function latinCoverage(
 			// Keep the direct extra import. Prefer leaving marks also used
 			// in basic text (Å) over those needed only in Extended (č).
 			const shared = extra.intersection(decompositionMarks(basic));
+			// biome-ignore lint/style/noParameterAssign: preserve the compiler fingerprint for existing font artifacts.
 			additions = additions.difference(shared.size ? shared : extra);
 		}
 		extra = extra.difference(additions);

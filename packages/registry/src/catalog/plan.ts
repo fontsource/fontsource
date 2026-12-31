@@ -98,11 +98,14 @@ export async function changedArtifacts(
 		throw new Error('Artifact index references missing registry families');
 	}
 
-	const shards = Array.from({ length: count }, () => ({
-		fonts: [] as string[],
-		size: 0,
-		faces: 0,
-	}));
+	const shards = Array.from(
+		{ length: count },
+		(): { fonts: string[]; size: number; faces: number } => ({
+			fonts: [],
+			size: 0,
+			faces: 0,
+		}),
+	);
 	for (const { id, size, faces } of work) {
 		const cost = size > faces ? 'size' : 'faces';
 		const shard = shards.reduce((a, b) => (a[cost] <= b[cost] ? a : b));
@@ -247,6 +250,7 @@ interface ArchiveBaseline {
 }
 
 const getLanguageDirection = (language: { script: string }): 'ltr' | 'rtl' => {
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: Node 26 implements getTextInfo ahead of the TypeScript Intl declarations.
 	const locale = new Intl.Locale(`und-${language.script}`) as Intl.Locale & {
 		getTextInfo: () => { direction: 'ltr' | 'rtl' };
 	};

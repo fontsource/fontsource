@@ -22,7 +22,9 @@ const families = z
 	.min(1)
 	.refine((keys) => {
 		try {
-			keys.forEach(parseFamilyKey);
+			for (const key of keys) {
+				parseFamilyKey(key);
+			}
 			return new Set(keys).size === keys.length;
 		} catch {
 			return false;

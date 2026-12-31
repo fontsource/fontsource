@@ -8,9 +8,11 @@ import Balancer from 'react-wrap-balancer';
 
 import classes from './CarbonAd.module.css';
 
-type CarbonWindow = typeof window & {
-	_carbonads?: { refresh: () => void };
-};
+declare global {
+	interface Window {
+		_carbonads?: { refresh: () => void };
+	}
+}
 
 // Carbon inserts ads beside its script asynchronously. Keep the host connected
 // across route changes so pending responses always have an insertion point.
@@ -61,7 +63,7 @@ export const CarbonAd = ({
 		host.hidden = false;
 		mountRef.current?.appendChild(host);
 
-		const carbon = (window as CarbonWindow)._carbonads;
+		const carbon = window._carbonads;
 		if (carbon) {
 			carbon.refresh();
 		} else if (!host.querySelector('#_carbonads_js')) {

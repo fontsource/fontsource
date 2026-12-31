@@ -2,7 +2,7 @@ import { mkdtempDisposableSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import spec from '@fontsource-utils/api/openapi.json';
+import spec from '@fontsource-utils/api/openapi.json' with { type: 'json' };
 import { expect, it } from 'vitest';
 
 import { generateReference } from './api-reference';

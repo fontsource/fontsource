@@ -175,6 +175,15 @@ export async function pack(
 	return packed;
 }
 
+const ArchivePackage = PackageSchema.extend({
+	fontsource: z.string().optional(),
+	license: z.string(),
+});
+const ArchiveView = z.object({
+	manifest: PackageOutputSchema,
+	metadata: PackageMetadataSchema,
+});
+
 export async function readTarball(root: string, entry: Candidate) {
 	const bytes = await readFile(tarball(root, entry));
 	if (integrity(bytes) !== entry.integrity) {
@@ -208,14 +217,14 @@ async function inspect(
 	}
 	const textFile = (path: string) =>
 		Buffer.from(files.get(path) ?? []).toString();
-	const read = (name: string) => JSON.parse(textFile(name));
-	const pkg = read('package.json');
+	const read = (name: string): unknown => JSON.parse(textFile(name));
+	const pkg = ArchivePackage.parse(read('package.json'));
 	// Schema 1 archives predate external views. Never fall back on a missing v2 view.
-	const view = viewPath
-		? JSON.parse(await readFile(viewPath, 'utf8'))
-		: { manifest: read('manifest.json'), metadata: read('metadata.json') };
-	const manifest = PackageOutputSchema.parse(view.manifest);
-	const metadata = PackageMetadataSchema.parse(view.metadata);
+	const { manifest, metadata } = ArchiveView.parse(
+		viewPath
+			? JSON.parse(await readFile(viewPath, 'utf8'))
+			: { manifest: read('manifest.json'), metadata: read('metadata.json') },
+	);
 	if (
 		viewPath &&
 		pkg.fontsource !== packageView(metadata, manifest, entry.artifact).hash

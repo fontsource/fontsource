@@ -21,7 +21,12 @@ import { publish } from '../src/cli.ts';
 import { packageTree } from '../src/confirm.ts';
 import { publishRelease } from '../src/publish.ts';
 import { preparePhase, prepareRelease } from '../src/release.ts';
-import { jobRelease, tarball, verifyRelease } from '../src/tarball.ts';
+import {
+	jobRelease,
+	type Release,
+	tarball,
+	verifyRelease,
+} from '../src/tarball.ts';
 import { mockPublishWaits, upload } from './npm.ts';
 
 let root: string;
@@ -370,7 +375,7 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 	await expect(send('0'.repeat(64))).rejects.toThrow('Release does not match');
 	const path = join(out, 'manifest.json');
 	const bytes = await readFile(path);
-	const manifest = JSON.parse(bytes.toString());
+	const manifest: Release = JSON.parse(bytes.toString());
 	expect(manifest).not.toHaveProperty('channel');
 	await writeJson(path, { ...manifest, channel: 'rc' });
 	await expect(send(sha256(await readFile(path)))).rejects.toThrow(
@@ -392,6 +397,7 @@ it('rejects changed selection, historical seals, stale processor and corrupt las
 		);
 	}
 	// A matching archive is not sufficient if its release would write a flat v5 path.
+	expect.assert(manifest.scopes[0].status === 'ready');
 	manifest.scopes[0].destination = 'fonts/google/recursive';
 	await writeJson(path, manifest);
 	await expect(verifyRelease(out)).rejects.toThrow('destination');

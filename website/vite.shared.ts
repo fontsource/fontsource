@@ -38,6 +38,7 @@ export default {
 				if (id.endsWith('.css') || id.endsWith('.css?inline')) {
 					return `${customMedia}\n${code}`;
 				}
+				return undefined;
 			},
 		},
 	],

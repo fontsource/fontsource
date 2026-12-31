@@ -1,0 +1,4 @@
+`$actual.toMatchFileSnapshot($path, $...)` where {
+	$path <: r".*[.]css.",
+	register_diagnostic(span=$path, message="Name website CSS snapshots *.css.snap so Knip does not treat them as stylesheets.")
+}

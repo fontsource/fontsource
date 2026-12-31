@@ -19,6 +19,10 @@ export const Toc = (props: TocProps) => (
 	/>
 );
 
+const depthStyle = (depth: number): CSSProperties & { '--depth': number } => ({
+	'--depth': Math.max(depth - 2, 0),
+});
+
 export const TocNavigation = ({
 	toc,
 	editUrl,
@@ -34,11 +38,7 @@ export const TocNavigation = ({
 							key={item.url}
 							href={item.url}
 							className={classes.item}
-							style={
-								{
-									'--depth': Math.max(item.depth - 2, 0),
-								} as CSSProperties
-							}
+							style={depthStyle(item.depth)}
 						>
 							{item.title}
 						</TOCItem>

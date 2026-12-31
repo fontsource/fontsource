@@ -43,7 +43,7 @@ class FamilyArtifactError extends Error {
 		id: string,
 		kind: FamilyArtifactError['kind'],
 		stage: FamilyArtifactError['stage'],
-		cause: unknown,
+		{ cause }: ErrorOptions,
 	) {
 		super(`${id}: ${kind} build failed: ${cause}`, { cause });
 		this.kind = kind;
@@ -159,7 +159,7 @@ async function build(
 							context ??= createFontContext();
 							result = await compileFamily(context, compilation, sources);
 						} catch (cause) {
-							throw new FamilyArtifactError(id, kind, 'compile', cause);
+							throw new FamilyArtifactError(id, kind, 'compile', { cause });
 						}
 						if (result.unsupportedColor) {
 							logger.warn('No safe color font alternative for these subsets', {
@@ -174,7 +174,7 @@ async function build(
 					try {
 						output = preparedOutput(family, plan, artifact, result);
 					} catch (cause) {
-						throw new FamilyArtifactError(id, kind, 'prepare', cause);
+						throw new FamilyArtifactError(id, kind, 'prepare', { cause });
 					}
 					if (storage) {
 						await storage.upload(output, key);

@@ -110,9 +110,9 @@ export async function render(browser: Browser, bundle: Bundle) {
 		}
 		// A missing accent accounts for much less ink than a missing whole glyph.
 		const tolerance = bundle.group === 'marks' ? 0.02 : 0.1;
-		if (delta > ink * tolerance) {
-			return 'artwork differs from original';
-		}
+		return delta > ink * tolerance
+			? 'artwork differs from original'
+			: undefined;
 	};
 	return { downloads, widths, error: problem(), image };
 }
@@ -140,11 +140,11 @@ async function comparePixels({ png, icon }: { png: string; icon: boolean }) {
 			pixels.subarray(start, start + row).findIndex((c) => c < 240) / stride,
 		);
 	const offset = icon ? (top(row) - top(0)) * stride : 0;
-	let ink = 0,
-		originalInk = 0,
-		color = 0,
-		delta = 0,
-		fallback = 0;
+	let ink = 0;
+	let originalInk = 0;
+	let color = 0;
+	let delta = 0;
+	let fallback = 0;
 	for (let i = 0; i < row; i += 4) {
 		if (Math.abs(pixels[i] - pixels[i + 2]) > 15) {
 			color++;

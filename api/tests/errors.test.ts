@@ -70,7 +70,7 @@ describe('error responses', () => {
 		['GET /unknown uses 404 handler', '/some/random/path', 404, 'Not Found'],
 	])('%s returns %i', async (_label, url, expectedStatus, errorContains) => {
 		const response = await dispatch(url);
-		const body = (await response.json()) as { status: number; error: string };
+		const body = await response.json<{ status: number; error: string }>();
 
 		expect(response.status).toBe(expectedStatus);
 		expect(body.status).toBe(expectedStatus);

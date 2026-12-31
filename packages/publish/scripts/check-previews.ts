@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 
 // The write job trusts its own original index, not the preview producer.
 // Keep this check dependency-free: nothing is installed on the write runner.
-const published = JSON.parse(await readFile('metadata/published.json', 'utf8'));
+const published: Record<string, Record<string, string>> = JSON.parse(
+	await readFile('metadata/published.json', 'utf8'),
+);
 const staged = execFileSync(
 	'git',
 	['diff', '--cached', '--raw', '--no-renames', '-z'],

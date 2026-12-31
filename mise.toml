@@ -59,7 +59,7 @@ run = [
 
 [tasks.check-lint]
 description = "Check formatting, imports and unused dependencies"
-run = ["pnpm check", "pnpm knip"]
+run = ["pnpm check", "pnpm check:rules", "pnpm knip"]
 
 [tasks.check-packages]
 description = "Build, typecheck and test packages; inspect public tarball contents"

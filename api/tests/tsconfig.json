@@ -11,6 +11,7 @@
 		"../worker/src/**/*.ts",
 		"../worker/src/**/*.d.ts",
 		"../scripts/**/*.ts",
+		"../*.config.ts",
 		"../shared/**/*.ts",
 		"../shared/**/*.d.ts",
 		"../.cloudflare/types/index.d.ts"

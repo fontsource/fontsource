@@ -137,15 +137,11 @@ export async function archiveRegistry({
 		);
 	}
 	if (promote) {
-		await promoteArchive(revision, promote, {
+		return promoteArchive(revision, promote, {
 			etag: live.etag,
 			previous: pointers,
 		});
-	} else {
-		const previous = full ? undefined : await readManifest(base);
-		return publishArchive(registryData, revision, {
-			previous,
-			pointers,
-		});
 	}
+	const previous = full ? undefined : await readManifest(base);
+	return publishArchive(registryData, revision, { previous, pointers });
 }

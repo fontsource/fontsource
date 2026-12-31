@@ -46,7 +46,7 @@ const errors = {
 };
 
 export class GetPreparedArtifactRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Registry'],
 		operationId: 'getPreparedArtifact',
 		'x-fontsource-visibility': 'unlisted',
@@ -65,14 +65,21 @@ export class GetPreparedArtifactRoute extends OpenAPIRoute {
 			...errors,
 		},
 	};
-	async handle(c: Context<AppEnv>) {
+	override async handle(c: Context<AppEnv>) {
 		const { params, query } = await this.getValidatedData<typeof this.schema>();
 		return getPreparedArtifact(c, params.id, params.kind, query.artifact);
 	}
 }
 
+const stylesheetContent: Record<
+	string,
+	{ schema: z.ZodString; example?: string }
+> = {
+	'text/css': { schema: z.string(), example: stylesheet },
+};
+
 export class GetPreparedArtifactFileRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['CDN'],
 		operationId: 'getPreparedArtifactFile',
 		'x-fontsource-visibility': 'unlisted',
@@ -93,17 +100,12 @@ export class GetPreparedArtifactFileRoute extends OpenAPIRoute {
 		responses: {
 			'200': {
 				description: 'Stylesheet',
-				content: {
-					'text/css': {
-						schema: z.string(),
-						example: stylesheet,
-					},
-				} as Record<string, { schema: z.ZodString; example?: string }>,
+				content: stylesheetContent,
 			},
 			...errors,
 		},
 	};
-	async handle(c: Context<AppEnv>) {
+	override async handle(c: Context<AppEnv>) {
 		const { params } = await this.getValidatedData<typeof this.schema>();
 		const path = PreparedArtifactPathSchema.parse(
 			params.file.endsWith('.woff2') ? `files/${params.file}` : params.file,

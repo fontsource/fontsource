@@ -10,8 +10,11 @@ import {
 class FailSafeLocalStorage extends ObservablePersistLocalStorage {
 	private failed = false;
 
-	constructor(private readonly onError: () => void) {
+	private readonly onError: () => void;
+
+	constructor(onError: () => void) {
 		super();
+		this.onError = onError;
 	}
 
 	private write(action: () => void) {

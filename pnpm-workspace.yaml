@@ -35,6 +35,7 @@ catalogs:
     '@types/node': 26.6.12
 
 catalogMode: manual
+disallowWorkspaceCycles: true
 engineStrict: true
 injectWorkspacePackages: true
 minimumReleaseAgeExclude:

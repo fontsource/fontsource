@@ -22,14 +22,17 @@ describe('container binding error parsing', () => {
 		);
 	});
 
-	it('returns plain-text bodies without reading the stream twice', async () => {
-		const response = new Response('plain boom', {
-			status: 500,
-			statusText: 'Internal Server Error',
-		});
+	it.each(['plain boom', '{"error":42}'])(
+		'preserves unrecognized error bodies: %s',
+		async (body) => {
+			const response = new Response(body, {
+				status: 500,
+				statusText: 'Internal Server Error',
+			});
 
-		await expect(readBuildErrorMessage(response)).resolves.toBe('plain boom');
-	});
+			await expect(readBuildErrorMessage(response)).resolves.toBe(body);
+		},
+	);
 
 	it('falls back to the HTTP status text when the body is empty', async () => {
 		const response = new Response(null, {
@@ -46,7 +49,7 @@ describe('container binding error parsing', () => {
 		const missingFontsEnv = {
 			...testEnv,
 			FONTS: undefined,
-		} as unknown as Env;
+		};
 
 		expect(() => parseEnv(missingFontsEnv)).toThrow(
 			'Missing Worker binding: FONTS',

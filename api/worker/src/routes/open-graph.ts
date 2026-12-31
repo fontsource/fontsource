@@ -8,7 +8,7 @@ import { errorExample, IdParamSchema } from '../schemas/common.ts';
 type AppContext = Context<AppEnv>;
 
 export class GetFontOpenGraphRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Open Graph'],
 		operationId: 'getFontOpenGraphImage',
 		'x-fontsource-visibility': 'unlisted',
@@ -37,7 +37,7 @@ export class GetFontOpenGraphRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		const { getFontOpenGraphImage } = await import(
 			'../features/open-graph/handler.ts'

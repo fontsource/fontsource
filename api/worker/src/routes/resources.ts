@@ -58,7 +58,7 @@ const publicResponses = <T>(schema: z.ZodType<T>, example: NoInfer<T>) => ({
 });
 
 export class ListFamiliesRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Families'],
 		operationId: 'listFamilies',
 		summary: 'List Font Families',
@@ -66,13 +66,13 @@ export class ListFamiliesRoute extends OpenAPIRoute {
 			'Lists upstream families, including those without a published package. For published fonts, use /v1/fonts.',
 		responses: publicResponses(RegistryFamiliesSchema, [family]),
 	};
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return getPublicView(c, 'families.json');
 	}
 }
 
 export class GetFamilyRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Families'],
 		operationId: 'getFamily',
 		summary: 'Get a Font Family',
@@ -91,14 +91,14 @@ export class GetFamilyRoute extends OpenAPIRoute {
 			},
 		},
 	};
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const { params } = await this.getValidatedData<typeof this.schema>();
 		return getPublicFamily(c, params.id);
 	}
 }
 
 export class GetFamilySymbolsRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Families'],
 		operationId: 'getFamilySymbols',
 		summary: 'Get Family Symbols',
@@ -125,7 +125,7 @@ export class GetFamilySymbolsRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getPublicView(
 			c,
@@ -136,7 +136,7 @@ export class GetFamilySymbolsRoute extends OpenAPIRoute {
 }
 
 export class GetTaxonomyRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Reference'],
 		operationId: 'getTaxonomy',
 		summary: 'Get Classifications and Tags',
@@ -158,13 +158,13 @@ export class GetTaxonomyRoute extends OpenAPIRoute {
 		}),
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return getPublicView(c, 'taxonomy.json');
 	}
 }
 
 export class ListLanguagesRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Reference'],
 		operationId: 'listLanguages',
 		summary: 'List Languages',
@@ -187,13 +187,13 @@ export class ListLanguagesRoute extends OpenAPIRoute {
 		]),
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return getPublicView(c, 'languages.json');
 	}
 }
 
 export class ListSubsetsRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Reference'],
 		operationId: 'listSubsets',
 		summary: 'List Unicode Subsets',
@@ -208,13 +208,13 @@ export class ListSubsetsRoute extends OpenAPIRoute {
 		]),
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return getPublicView(c, 'subsets.json');
 	}
 }
 
 export class GetSubsetRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Reference'],
 		operationId: 'getSubset',
 		summary: 'Get a Unicode Subset',
@@ -235,7 +235,7 @@ export class GetSubsetRoute extends OpenAPIRoute {
 			},
 		},
 	};
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const { params } = await this.getValidatedData<typeof this.schema>();
 		return getPublicView(
 			c,
@@ -246,7 +246,7 @@ export class GetSubsetRoute extends OpenAPIRoute {
 }
 
 export class ListAxesRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Reference'],
 		operationId: 'listAxes',
 		summary: 'List Variable Axes',
@@ -256,7 +256,7 @@ export class ListAxesRoute extends OpenAPIRoute {
 		responses: publicResponses(RegistryAxesSchema, weightAxis),
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		return getPublicView(c, 'axes.json');
 	}
 }
@@ -300,7 +300,7 @@ const sourceFile = {
 };
 
 export class GetSourceRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		...sourceFile,
 		operationId: 'getSource',
 		summary: 'Get a Source Font',
@@ -308,14 +308,14 @@ export class GetSourceRoute extends OpenAPIRoute {
 			'Returns the original TTF or OTF file identified by its SHA-256 digest. For web use, look up the files in the published package manifest.',
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const { params } = await this.getValidatedData<typeof this.schema>();
 		return getSource(c, params.sha256);
 	}
 }
 
 export class DownloadSourceRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		...sourceFile,
 		operationId: 'downloadSource',
 		responses: {
@@ -336,14 +336,14 @@ export class DownloadSourceRoute extends OpenAPIRoute {
 			'Returns the original TTF or OTF as an attachment named after its SHA-256 digest. For the original filename and license, read the family record.',
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const { params } = await this.getValidatedData<typeof this.schema>();
 		return getSource(c, params.sha256, true);
 	}
 }
 
 export class GetSourcePreviewRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Sources'],
 		operationId: 'getSourcePreview',
 
@@ -384,14 +384,14 @@ export class GetSourcePreviewRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getSourcePreview(c, data.params.sha256, data.params.file);
 	}
 }
 
 export class GetSourceCapabilitiesRoute extends OpenAPIRoute {
-	schema = {
+	override schema = {
 		tags: ['Sources'],
 		operationId: 'getSourceCapabilities',
 		summary: 'Get Source Font Capabilities',
@@ -409,7 +409,7 @@ export class GetSourceCapabilitiesRoute extends OpenAPIRoute {
 		},
 	};
 
-	async handle(c: AppContext) {
+	override async handle(c: AppContext) {
 		const data = await this.getValidatedData<typeof this.schema>();
 		return getPublicView(
 			c,

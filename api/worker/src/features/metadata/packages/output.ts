@@ -166,8 +166,10 @@ async function readOutput(
 				getFiles = () => {
 					try {
 						return publishedFiles(output, output.files);
-					} catch {
-						throw badGateway('Bad Gateway. Invalid published file inventory.');
+					} catch (cause) {
+						throw badGateway('Bad Gateway. Invalid published file inventory.', {
+							cause,
+						});
 					}
 				};
 			}

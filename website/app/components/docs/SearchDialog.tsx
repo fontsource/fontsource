@@ -89,11 +89,11 @@ export const SearchDialog = ({ open, onClose }: SearchDialogProps) => {
 				signal: controller.signal,
 				cache: retryCount > 0 ? 'reload' : 'default',
 			})
-				.then((response) => {
+				.then((response): Promise<SearchResult[]> => {
 					if (!response.ok) {
 						throw new Error('Search request failed');
 					}
-					return response.json() as Promise<SearchResult[]>;
+					return response.json();
 				})
 				.then((data) => {
 					setResults(data);

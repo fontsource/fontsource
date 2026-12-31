@@ -44,8 +44,8 @@ async function readCatalog(c: Context<AppEnv>, hash: string) {
 		const data = FontCatalogSchema.parse(JSON.parse(body));
 		cached = { hash, data };
 		return data;
-	} catch {
-		throw badGateway('Bad Gateway. Invalid published catalog.');
+	} catch (cause) {
+		throw badGateway('Bad Gateway. Invalid published catalog.', { cause });
 	}
 }
 

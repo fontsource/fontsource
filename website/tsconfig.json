@@ -1,4 +1,5 @@
 {
+	"extends": "../tsconfig.base.json",
 	"include": [
 		".storybook/**/*.ts",
 		".storybook/**/*.tsx",
@@ -17,14 +18,13 @@
 		"checkJs": true,
 		"verbatimModuleSyntax": true,
 		"skipLibCheck": true,
-		"strict": true,
 		"noEmit": true,
 		"composite": true,
 		"noUncheckedSideEffectImports": true,
 		"lib": ["DOM", "DOM.Iterable", "ES2022"],
 		"types": ["vite/client"],
 		"target": "ES2022",
-		"module": "ES2022",
+		"module": "preserve",
 		"moduleResolution": "bundler",
 		"jsx": "react-jsx",
 		"rootDirs": [".", "./.react-router/types"],

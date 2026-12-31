@@ -19,6 +19,7 @@ import { packageText, writeAssets } from '@fontsource-utils/packager';
 import type { localArtifactBuilder } from '@fontsource-utils/registry/artifacts';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { inspectFont as sanitize } from '@fontsource-utils/sanitizer';
+// biome-ignore lint/plugin/no-test-imports: the verifier builds the same offline consumer as the package tests.
 import { buildConsumer } from '@fontsource-utils/testing/consumer';
 
 import type { Specimen } from './specimens.ts';

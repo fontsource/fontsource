@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { triggerBlobDownload } from '@/utils/download';
+import { downloadBytes, triggerBlobDownload } from '@/utils/download';
 import { logger } from '@/utils/errors.client';
 import {
 	characterSelectionError,
@@ -234,7 +234,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 		try {
 			triggerBlobDownload(
 				artifact.filename.split('/').pop() ?? artifact.filename,
-				new Blob([artifact.data as BlobPart], {
+				new Blob([downloadBytes(artifact.data)], {
 					type:
 						artifact.format === 'license'
 							? 'text/plain'

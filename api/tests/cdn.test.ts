@@ -764,7 +764,7 @@ describe('cdn routes', () => {
 				{ status: 404 },
 			),
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource-variable/recursive`]:
-				new Response(JSON.stringify({ versions: [{ version: '6.1.0' }] })),
+				Response.json({ versions: [{ version: '6.1.0' }] }),
 		});
 
 		await testEnv.METADATA.put(
@@ -876,10 +876,10 @@ describe('cdn routes', () => {
 		});
 
 		const result = await dispatch('/fonts/abel@5.0.0/latin-400-normal.woff2');
-		const payload = (await result.json()) as {
+		const payload = await result.json<{
 			status: number;
 			error: string;
-		};
+		}>();
 
 		expect(result.status).toBe(404);
 		expect(payload.error).toBe(
@@ -897,10 +897,10 @@ describe('cdn routes', () => {
 		});
 
 		const result = await dispatch('/fonts/abel@9.9.9/latin-400-normal.woff2');
-		const payload = (await result.json()) as {
+		const payload = await result.json<{
 			status: number;
 			error: string;
-		};
+		}>();
 
 		expect(result.status).toBe(404);
 		expect(payload.error).toBe('Unable to resolve version "9.9.9"');
@@ -912,9 +912,9 @@ describe('cdn routes', () => {
 		mockUpstreamResponses({
 			[`${UPSTREAM_URLS.jsdelivrPackage}/@fontsource/abel@5.0.0?structure=flat`]:
 				new Response('not found', { status: 404 }),
-			[`${UPSTREAM_URLS.npmRegistry}/@fontsource/abel/5.0.0`]: new Response(
-				JSON.stringify({ version: '5.0.0' }),
-			),
+			[`${UPSTREAM_URLS.npmRegistry}/@fontsource/abel/5.0.0`]: Response.json({
+				version: '5.0.0',
+			}),
 		});
 
 		const result = await dispatch('/fonts/abel@5.0.0/latin-400-normal.woff2');

@@ -116,7 +116,9 @@ const createCollectionsStore = (
 		const fontIds = state$.collections[collectionIndex].fontIds.peek();
 		batch(() => {
 			state$.collections[collectionIndex].delete();
-			fontIds.forEach(pruneFont);
+			for (const id of fontIds) {
+				pruneFont(id);
+			}
 		});
 	};
 

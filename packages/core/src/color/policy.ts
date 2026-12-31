@@ -9,7 +9,10 @@ import type { FontBuildTarget, FontCharacterSet, FontSource } from '../types';
 import type { inspectSubsetTables } from './inspect';
 import type { NativeSvg } from './svg';
 
-type WholeSvg = { kind: 'whole-svg'; keepPalette: boolean };
+interface WholeSvg {
+	kind: 'whole-svg';
+	keepPalette: boolean;
+}
 
 export type Primary = 'original' | WholeSvg;
 

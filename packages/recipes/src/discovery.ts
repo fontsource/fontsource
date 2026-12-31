@@ -27,11 +27,11 @@ const responseSchema = z.object({
 		.optional(),
 });
 
-type Entry = {
+interface Entry {
 	key: string;
 	recipe: Recipe;
 	active: string[];
-};
+}
 
 function matches(
 	{ nameWithOwner, latestRelease }: z.infer<typeof repository>,

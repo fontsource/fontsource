@@ -67,9 +67,9 @@ turndown.remove([
 	'form',
 	'input',
 	'button',
-	'svg',
 	'canvas',
-] as TurndownService.Filter);
+]);
+turndown.remove((node) => node.nodeName.toLowerCase() === 'svg');
 turndown.addRule('safe-links', {
 	filter: 'a',
 	replacement: (content, node) => {

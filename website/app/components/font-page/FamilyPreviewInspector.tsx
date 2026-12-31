@@ -352,17 +352,13 @@ const PreviewInspector = observer(
 				)}
 				{sections.length > 1 && (
 					<div className={classes.inspectorSectionChooser}>
-						<SegmentedField
+						<SegmentedField<PreviewInspectorSection>
 							density="compact"
 							fullWidth
 							aria-label="Settings section"
 							value={activeSection}
 							data={sections}
-							onChange={(value) =>
-								model.state$.inspectorSection.set(
-									value as PreviewInspectorSection,
-								)
-							}
+							onChange={(value) => model.state$.inspectorSection.set(value)}
 						/>
 					</div>
 				)}

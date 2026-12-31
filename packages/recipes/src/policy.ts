@@ -42,7 +42,7 @@ async function snapshot(token?: string) {
 		const { tree } = directory.parse(JSON.parse(bytes.toString('utf8')));
 		return new Set(tree.map((entry) => entry.path));
 	}
-	async function read(path: string) {
+	async function read(path: string): Promise<unknown> {
 		const bytes = await download(`${root}/${path}`, 2 * 1024 * 1024);
 		return JSON.parse(bytes.toString('utf8'));
 	}

@@ -13,8 +13,10 @@ export const notFound = (message: string): HTTPException =>
 // Distinguish our own gateway diagnostics from arbitrary upstream response text.
 export class GatewayError extends HTTPException {}
 
-export const badGateway = (message: string): HTTPException =>
-	new GatewayError(502, { message });
+export const badGateway = (
+	message: string,
+	options?: ErrorOptions,
+): HTTPException => new GatewayError(502, { message, cause: options?.cause });
 
 /**
  * Normalizes thrown errors into the { status, error } JSON envelope.
@@ -30,9 +32,9 @@ export const toErrorResponse = async (
 	// Chanfana validation errors: HTTPException with a pre-built response body.
 	if (error instanceof HTTPException && error.res) {
 		try {
-			const { errors } = (await error.res.clone().json()) as {
+			const { errors } = await error.res.clone().json<{
 				errors?: Array<{ message: string; path?: string[] | null }>;
-			};
+			}>();
 			if (Array.isArray(errors) && errors.length > 0) {
 				const parts = errors.map(({ message, path }) =>
 					Array.isArray(path) && path.length > 0
@@ -41,7 +43,7 @@ export const toErrorResponse = async (
 				);
 				return c.json(
 					{ status: error.status, error: `Bad Request. ${parts.join('; ')}.` },
-					error.status as 400,
+					error.status,
 				);
 			}
 		} catch {
@@ -53,5 +55,5 @@ export const toErrorResponse = async (
 	const message =
 		error instanceof Error ? error.message : 'Internal Server Error.';
 
-	return c.json({ status, error: message }, status as 400 | 404 | 500 | 502);
+	return c.json({ status, error: message }, status);
 };

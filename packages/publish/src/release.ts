@@ -35,8 +35,8 @@ function incrementLast(version: string) {
 	return version.slice(0, last) + String(Number(version.slice(last)) + 1);
 }
 
-async function availableVersion(name: string, version: string, hash: string) {
-	while (true) {
+async function availableVersion(name: string, initial: string, hash: string) {
+	for (let version = initial; ; version = incrementLast(version)) {
 		const published = await npmPackage(name, version);
 		if (!published) {
 			return { version };
@@ -53,7 +53,6 @@ async function availableVersion(name: string, version: string, hash: string) {
 				return { version, integrity: published.dist.integrity };
 			}
 		}
-		version = incrementLast(version);
 	}
 }
 

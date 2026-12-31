@@ -16,22 +16,23 @@ it('keeps filters, facet totals and all first-page matches for an exact retired 
 		http.post(
 			'https://*.algolia.net/1/indexes/*/queries',
 			async ({ request }) => {
-				const { requests } = (await request.json()) as { requests: unknown[] };
-				expect(requests).toMatchObject([
-					{
-						query: 'Sansita One',
-						filters:
-							'(objectID:"sansita" OR objectID:"other") AND NOT objectID:"sansita" AND NOT objectID:"sansita-swashed"',
-					},
-					{ query: 'One' },
-					{
-						query: '',
-						filters:
-							'(objectID:"sansita" OR objectID:"other") AND (objectID:"sansita" OR objectID:"sansita-swashed")',
-						facetFilters: ['category:serif'],
-						analytics: false,
-					},
-				]);
+				expect(await request.json()).toMatchObject({
+					requests: [
+						{
+							query: 'Sansita One',
+							filters:
+								'(objectID:"sansita" OR objectID:"other") AND NOT objectID:"sansita" AND NOT objectID:"sansita-swashed"',
+						},
+						{ query: 'One' },
+						{
+							query: '',
+							filters:
+								'(objectID:"sansita" OR objectID:"other") AND (objectID:"sansita" OR objectID:"sansita-swashed")',
+							facetFilters: ['category:serif'],
+							analytics: false,
+						},
+					],
+				});
 				return Response.json({
 					results: [
 						{

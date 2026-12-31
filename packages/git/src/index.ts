@@ -107,7 +107,7 @@ export const openGitSnapshot = (
 		...openGitTree(repository, revision, pathspecs),
 		lastChanged: (path, exclude = [], ignoreEdit) => {
 			let from = revision;
-			for (;;) {
+			while (true) {
 				const [header, ...changes] = runGitText(repository, [
 					'log',
 					'-1',

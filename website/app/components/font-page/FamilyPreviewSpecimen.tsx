@@ -136,7 +136,7 @@ const PreviewToolbar = observer(() => {
 					aria-label="Preview view"
 					value={mode}
 					data={modeLabels}
-					onChange={(value) => selectMode(value as PreviewMode)}
+					onChange={selectMode}
 				/>
 			)}
 			<div className={classes.toolbarActions}>
@@ -271,7 +271,7 @@ const PreviewCanvas = observer(() => {
 	} = specimenSettings(variationAxes, features);
 	const mounted = useMounted();
 	const pending = usePendingPreview(status);
-	const previewStyle = {
+	const previewStyle: CSSProperties & { '--preview-size': string } = {
 		color: pending && !previous && !hasCustomText ? 'transparent' : undefined,
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
@@ -282,7 +282,7 @@ const PreviewCanvas = observer(() => {
 		textAlign: typography.alignment,
 		fontFeatureSettings: featureSettings || undefined,
 		fontVariationSettings: variationSettings || undefined,
-	} as CSSProperties;
+	};
 	const editorLabel =
 		model.familyKind === 'symbols'
 			? hasNamedLigatures

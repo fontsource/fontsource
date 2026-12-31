@@ -1,5 +1,6 @@
 import {
 	ArchiveError,
+	downloadBytes,
 	fetchArchiveResource,
 	publishedDownloadQuery,
 } from '@/utils/download';
@@ -145,7 +146,7 @@ const createFontSetArchive = async (
 		});
 	});
 
-	return new Blob([data as BlobPart], { type: 'application/zip' });
+	return new Blob([downloadBytes(data)], { type: 'application/zip' });
 };
 
 export { createFontSetArchive };

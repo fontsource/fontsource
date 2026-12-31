@@ -5,7 +5,7 @@ const quote = (value: string): string =>
 	`'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('#{', '\\#{').replaceAll('\n', '\\a ')}'`;
 
 const sass = (value: unknown, key?: string): string => {
-	if (value == null) {
+	if (value === null || value === undefined) {
 		return 'null';
 	}
 	if (typeof value === 'string') {

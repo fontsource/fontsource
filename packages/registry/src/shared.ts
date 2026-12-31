@@ -34,7 +34,7 @@ export const readJsonIfExists = async (path: string): Promise<unknown> => {
 	try {
 		return await readJson(path);
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+		if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
 			return undefined;
 		}
 		throw error;
@@ -54,7 +54,7 @@ export const pathExists = async (path: string): Promise<boolean> => {
 		await access(path);
 		return true;
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+		if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
 			return false;
 		}
 		throw error;

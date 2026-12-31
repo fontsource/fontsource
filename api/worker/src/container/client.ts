@@ -30,6 +30,7 @@ const buildVersion = async (
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
 		throw new HTTPException(502, {
+			cause: error,
 			message: `Artifact builder request failed (${buildKey}): ${message}`,
 		});
 	}
@@ -45,6 +46,7 @@ const buildVersion = async (
 export class ReportedBuildFailure extends HTTPException {}
 
 const throwBuildFailure = (failure: BuildVersionFailure): never => {
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: the container forwards a non-OK HTTP status, typed as number by fetch.
 	throw new ReportedBuildFailure(failure.status as ContentfulStatusCode, {
 		message: failure.error,
 	});
@@ -63,6 +65,7 @@ export const startDownloadBuild = async (
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
 		throw new HTTPException(502, {
+			cause: error,
 			message: `Artifact builder request failed (${buildKey}): ${message}`,
 		});
 	}

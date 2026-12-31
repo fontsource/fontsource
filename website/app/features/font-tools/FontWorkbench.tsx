@@ -35,6 +35,7 @@ export function FontWorkbench({ initialPreset, initial, children }: Props) {
 		if (!opening) {
 			return () => sampleRequest.current?.abort();
 		}
+		return undefined;
 	}, [opening]);
 	async function example() {
 		clearCatalog();

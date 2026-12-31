@@ -1,5 +1,12 @@
 import type { ListPublishedPackagesResponse } from '@fontsource-utils/api';
 
+// Blob accepts ordinary buffers only. Keep large downloads zero-copy until Blob takes its snapshot.
+export function downloadBytes(data: Uint8Array): Uint8Array<ArrayBuffer> {
+	return data.buffer instanceof ArrayBuffer
+		? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+		: Uint8Array.from(data);
+}
+
 export const triggerBlobDownload = (filename: string, blob: Blob) => {
 	const objectUrl = URL.createObjectURL(blob);
 	const anchor = document.createElement('a');

@@ -1,0 +1,14 @@
+or {
+	or {
+		`setTimeout($...)`,
+		`globalThis.setTimeout($...)`
+	} as $call where {
+		$call <: within JsNewExpression(callee=`Promise`),
+		$call <: not within JsFunctionBody() as $body where {
+			$body <: contains `vi.useFakeTimers($...)`
+		}
+	},
+	`await timers.setTimeout($...)` as $call
+} where {
+	register_diagnostic(span=$call, message="Use a controlled promise or a test clock instead of waiting on a real timer.")
+}

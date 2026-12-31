@@ -133,6 +133,7 @@ function paintCoverage(tables: Tables, svg?: Uint8Array) {
 			outlines: !missingOutline,
 		};
 	}
+	return;
 }
 
 function hasBitmap({ records }: Tables) {

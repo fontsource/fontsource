@@ -7,7 +7,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 
-import spec from '@fontsource-utils/api/openapi.json';
+import spec from '@fontsource-utils/api/openapi.json' with { type: 'json' };
 
 import { referenceUrl } from '../app/utils/docs/paths.ts';
 import { sections } from './api-sections.ts';

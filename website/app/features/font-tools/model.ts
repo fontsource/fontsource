@@ -80,6 +80,7 @@ export function characterSelectionError(selection: CharacterSelection) {
 	if (selection.mode === 'subsets' && !selection.subsets.length) {
 		return 'Choose at least one character set.';
 	}
+	return undefined;
 }
 
 export const selectedFormats = (formats: FontOutputSettings['formats']) =>
