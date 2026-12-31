@@ -75,8 +75,9 @@ replacement set. The caller supplies the contribution check and owns cleanup.
 ## Scheduled checks
 
 `checkRelease` requires a lock. It cleans up after invoking the optional
-update callback with the staged directory, old and proposed locks, and upstream font
-inventory changes. Copy reviewed results before the callback returns.
+update callback with the staged families and directory, old and proposed
+locks, and upstream inventory changes. Only the staged families should be
+copied before the callback returns; the proposed lock also contains unchanged siblings.
 Supplying a failure callback allows verified siblings to advance independently.
 A `ScanError` always stops the batch.
 

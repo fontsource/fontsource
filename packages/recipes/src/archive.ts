@@ -117,6 +117,26 @@ export function matchesFile(path: string, selectors: string[]) {
 	});
 }
 
+// Notices govern descendants. ZIP paths may be deep, so only retain
+// directories with notices when the index is available.
+export function includeParents(
+	dirs: Set<string>,
+	path: string,
+	notices?: ReadonlyMap<string, unknown>,
+) {
+	let dir = posix.dirname(path);
+	while (!dirs.has(dir)) {
+		if (!notices || notices.has(dir)) {
+			dirs.add(dir);
+		}
+		const parent = posix.dirname(dir);
+		if (parent === dir) {
+			break;
+		}
+		dir = parent;
+	}
+}
+
 // Selection-specific failures can be retried separately for shared ZIPs.
 export class SelectionError extends Error {}
 
@@ -210,15 +230,7 @@ export function unpack(
 			throw new SelectionError('Unpacked fonts exceed 256 MiB');
 		}
 		sizes.set(name, originalSize);
-		for (
-			let dir = posix.dirname(name);
-			!dirs.has(dir);
-			dir = posix.dirname(dir)
-		) {
-			if (notices.has(dir)) {
-				dirs.add(dir);
-			}
-		}
+		includeParents(dirs, name, notices);
 	}
 	// Only inspect notices governing a selected font. Keep the same aggregate
 	// extraction budget and never accept a different or partial notice.

@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import {
 	fontFilename,
+	includeParents,
 	matchesFile,
 	normalizeNotice,
 	noticeFilename,
@@ -149,22 +150,13 @@ export async function treeFonts(
 	const inventory = tree.inventory(root);
 	const selected: BlobEntry[] = [];
 	const dirs = new Set<string>();
-	function includeParents(path: string) {
-		for (
-			let dir = posix.dirname(path);
-			!dirs.has(dir);
-			dir = posix.dirname(dir)
-		) {
-			dirs.add(dir);
-		}
-	}
-	includeParents(noticePath);
+	includeParents(dirs, noticePath);
 	for (const path of inventory) {
 		if (matchesFile(path.slice(root.length), patterns)) {
 			const file = files.get(path);
 			if (file) {
 				selected.push(file);
-				includeParents(path);
+				includeParents(dirs, path);
 			}
 		}
 	}

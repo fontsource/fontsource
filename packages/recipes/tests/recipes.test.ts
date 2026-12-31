@@ -1068,14 +1068,17 @@ files=["Example-Regular.ttf"]`,
 	const errors: string[] = [];
 	expect(
 		await checkRelease(root, 'recursive', () => {}, {
-			onUpdate: async (dir, previous, proposed) => {
-				expect(await readdir(join(dir, 'sources'))).toEqual(['recursive']);
-				expect(proposed.fonts.sibling).toEqual(previous.fonts.sibling);
+			onUpdate: async ({ directory, accepted, proposed, families }) => {
+				expect(families).toEqual(['recursive']);
+				expect(await readdir(join(directory, 'sources'))).toEqual([
+					'recursive',
+				]);
+				expect(proposed.fonts.sibling).toEqual(accepted.fonts.sibling);
 				expect(proposed.fonts.recursive).toMatchObject({
 					tag: 'next',
 					asset: 'renamed.zip',
 				});
-				await copyFile(join(dir, 'recipes/recursive.lock'), lock);
+				await copyFile(join(directory, 'recipes/recursive.lock'), lock);
 			},
 			onFailure: (id, error) => errors.push(`${id}: ${String(error)}`),
 		}),
@@ -1104,8 +1107,8 @@ it('checks the pin and a new release without retaining either candidate or chang
 			},
 			{
 				token: 'read-only-test',
-				onUpdate: async (directory, previous, proposed) => {
-					expect(previous.fonts.recursive.tag).toBe('v1.0');
+				onUpdate: async ({ directory, accepted, proposed }) => {
+					expect(accepted.fonts.recursive.tag).toBe('v1.0');
 					proposals.push(proposed.fonts.recursive.tag);
 					expect(
 						await readLock(join(directory, 'recipes/recursive.lock')),
@@ -1214,8 +1217,9 @@ it('advances an active sibling alone and replays the older pin when Google withd
 	});
 	async function accept(expected: string[]) {
 		return checkRelease(root, 'recursive', () => {}, {
-			onUpdate: async (directory, _, proposed) => {
+			onUpdate: async ({ directory, proposed, families }) => {
 				expect(Object.keys(proposed.fonts)).toEqual(['recursive', 'sibling']);
+				expect(families).toEqual(expected);
 				expect((await readdir(join(directory, 'sources'))).sort()).toEqual(
 					expected,
 				);

@@ -7,7 +7,12 @@ import { sourceFamilySchema } from '@fontsource-utils/formats/family';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import type { z } from 'zod';
 
-import { matchesFile, normalizeNotice, type unpack } from './archive.ts';
+import {
+	includeParents,
+	matchesFile,
+	normalizeNotice,
+	type unpack,
+} from './archive.ts';
 import {
 	pinnedRevision,
 	type Release,
@@ -80,13 +85,7 @@ export function selectFonts(
 		}
 		seen.add(normalized);
 		if (bundle.credits.size) {
-			for (
-				let dir = posix.dirname(path);
-				!dirs.has(dir);
-				dir = posix.dirname(dir)
-			) {
-				dirs.add(dir);
-			}
+			includeParents(dirs, path);
 		}
 		files.set(`files/${name}`, bytes);
 	}

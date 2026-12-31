@@ -1,22 +1,7 @@
-import { cp, readdir, rename, writeFile } from 'node:fs/promises';
+import { cp, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-interface Release {
-	repository: string;
-	fonts: Record<
-		string,
-		{
-			tag: string;
-			acceptedRevision?: string;
-			originals: Record<string, string>;
-		}
-	>;
-}
-
-interface Inventory {
-	added: string[];
-	removed: string[];
-}
+import type { ReleaseUpdate } from '@fontsource-utils/recipes';
 
 // Neither upstream tags nor errors are trusted Markdown. Keep full diagnostics in the log.
 function label(value: string) {
@@ -25,8 +10,11 @@ function label(value: string) {
 
 function releaseLink(
 	repository: string,
-	{ tag, acceptedRevision }: Release['fonts'][string],
+	pin: ReleaseUpdate['accepted']['fonts'][string],
 ) {
+	const { tag } = pin;
+	const acceptedRevision =
+		'acceptedRevision' in pin ? pin.acceptedRevision : undefined;
 	const ref = encodeURIComponent(tag)
 		.replaceAll('(', '%28')
 		.replaceAll(')', '%29');
@@ -58,14 +46,14 @@ export class RecipeReport {
 		});
 	}
 
-	async add(
-		key: string,
-		source: string,
-		accepted: Release,
-		proposed: Release,
-		inventory: Inventory,
-	) {
-		const families = (await readdir(join(source, 'sources'))).sort();
+	readonly add = async ({
+		key,
+		directory,
+		accepted,
+		proposed,
+		families,
+		inventory,
+	}: ReleaseUpdate) => {
 		const current = new Set<string>();
 		const next = new Set<string>();
 		for (const family of families) {
@@ -87,7 +75,7 @@ export class RecipeReport {
 					this.changes.push(`- \`${family}\` removed \`${label(path)}\``);
 				}
 			}
-			await this.copy(source, join('sources', family));
+			await this.copy(directory, join('sources', family));
 		}
 		for (const kind of ['added', 'removed'] as const) {
 			const paths = inventory[kind];
@@ -102,11 +90,11 @@ export class RecipeReport {
 				`- \`${key}\` upstream ${kind} ${paths.length}: ${sample}${paths.length > 10 ? ', …' : ''}`,
 			);
 		}
-		await this.copy(source, join('recipes', `${key}.lock`));
+		await this.copy(directory, join('recipes', `${key}.lock`));
 		this.updates.push(
 			`| ${key} | ${[...current].join(', ')} | ${[...next].join(', ')} | ${families.join(', ')} |`,
 		);
-	}
+	};
 
 	fail(key: string, error: unknown) {
 		const message =
@@ -121,9 +109,17 @@ export class RecipeReport {
 		this.failures.push(`- \`${label(key)}\`: \`${reason}\``);
 	}
 
-	async finish(total: number, unchanged = 0) {
+	async finish({
+		total,
+		unchanged,
+		failed,
+	}: {
+		total: number;
+		unchanged: number;
+		failed: number;
+	}) {
 		const lines = [
-			`Checked ${total} recipes. ${this.updates.length} updates available, ${this.failures.length} failed.`,
+			`Checked ${total} recipes. ${this.updates.length} updates available, ${failed} failed.`,
 		];
 		if (unchanged) {
 			lines.push(

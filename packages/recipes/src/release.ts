@@ -15,6 +15,12 @@ import { looseFonts, noticeUrl } from './sources.ts';
 import { loadTree, treeFonts } from './tree.ts';
 
 type Asset = ReleaseInfo['assets'][number];
+type ZipMember = {
+	id: string;
+	pin?: { sha256: string };
+	selections: Bundle['selections'];
+};
+
 // A partially accepted release can be visited twice: first for siblings
 // already at Latest, then for siblings catching up. Keep just that tree.
 export function releaseSession(recipe: Recipe, token?: string, update = false) {
@@ -107,7 +113,7 @@ export async function visitRelease(
 	}
 	const revision = await resolveRevision(repository, tag, token);
 	const identity = { tag, published, revision };
-	const groups = new Map<Asset, string[]>();
+	const groups = new Map<Asset, ZipMember[]>();
 	const notices = new Map<string, Promise<string>>();
 	let tree: ReturnType<typeof loadTree> | undefined;
 
@@ -116,61 +122,56 @@ export async function visitRelease(
 		notices.set(url, notice);
 		return notice;
 	}
-	function pinned(id: string) {
-		const { pin } = recipe.fonts[id];
-		return pin?.tag === tag ? pin : undefined;
+
+	function failGroup(members: ZipMember[], error: unknown) {
+		fail(
+			members.map(({ id }) => id),
+			error,
+		);
 	}
 
-	function selectors(id: string): Bundle['selections'] {
-		const { files, previous } = recipe.fonts[id];
-		if (!previous || !pinned(id)) {
-			return [files];
-		}
-		return includeSelection ? [previous, files] : [previous];
+	function changedRelease() {
+		return new Error(
+			`Locked release ${tag} changed; check the tag and files before proceeding`,
+		);
 	}
 
 	async function visitBundle(
 		bytes: Uint8Array,
 		release: Extract<Release, { asset: string }>,
-		members: string[],
+		members: ZipMember[],
 	) {
-		const config = recipe.fonts[members[0]];
-		const patterns = members.flatMap(selectors).flat();
+		const config = recipe.fonts[members[0].id];
+		const patterns = members.flatMap(({ selections }) => selections.flat());
 		let archive: ReturnType<typeof unpack>;
 		try {
 			archive = unpack(bytes, config.license, patterns, config.creditFile);
 		} catch (error) {
 			if (!(error instanceof SelectionError) || members.length === 1) {
-				throw error;
+				failGroup(members, error);
+				return;
 			}
 			// The common case only inflates once. A separate edition's notice or
 			// aggregate size mustn't block an otherwise valid family.
-			for (const id of members) {
-				try {
-					await visitBundle(bytes, release, [id]);
-				} catch (error) {
-					fail([id], error);
-				}
+			for (const member of members) {
+				await visitBundle(bytes, release, [member]);
 			}
 			return;
 		}
-		for (const id of members) {
+		for (const { id, pin, selections } of members) {
 			try {
 				const url = noticeUrl(recipe.fonts[id], revision);
 				if ((await getNotice(url)) !== archive.notice) {
 					throw new Error(`Bundled license differs from ${url}`);
 				}
-				const pin = pinned(id);
-				if (pin && 'sha256' in pin && pin.sha256 !== release.sha256) {
-					throw new Error(
-						`Locked release ${tag} changed; check the tag and files before proceeding`,
-					);
+				if (pin && pin.sha256 !== release.sha256) {
+					throw changedRelease();
 				}
 				await visit(id, {
 					archive,
 					release,
 					replay: !!pin,
-					selections: selectors(id),
+					selections,
 				});
 			} catch (error) {
 				fail([id], error);
@@ -180,15 +181,20 @@ export async function visitRelease(
 
 	for (const id of ids) {
 		try {
-			const pin = pinned(id);
-			if (pin && (pin.revision !== revision || pin.published !== published)) {
-				throw new Error(
-					`Locked release ${tag} changed; check the tag and files before proceeding`,
-				);
-			}
 			const config = recipe.fonts[id];
+			const pin = config.pin?.tag === tag ? config.pin : undefined;
+			if (pin && (pin.revision !== revision || pin.published !== published)) {
+				throw changedRelease();
+			}
+
+			// Historical tags replay only the accepted selection. On a same-tag
+			// edit, check it and the replacement against the same download.
+			const previous = pin && config.previous;
+			const selections: Bundle['selections'] =
+				previous && includeSelection
+					? [previous, config.files]
+					: [previous ?? config.files];
 			if (recipe.source) {
-				const selections = selectors(id);
 				const patterns = selections.flat();
 				let archive: Bundle['archive'];
 				if (recipe.source === 'repository') {
@@ -206,29 +212,22 @@ export async function visitRelease(
 				});
 				continue;
 			}
-			const lockedAsset = pin && 'asset' in pin ? pin.asset : undefined;
+			const locked = pin && 'asset' in pin ? pin : undefined;
 			const zip = selectAsset(
 				config,
 				info,
-				includeSelection ? undefined : lockedAsset,
+				includeSelection ? undefined : locked?.asset,
 			);
-			if (lockedAsset && zip.name !== lockedAsset) {
+			if (locked && zip.name !== locked.asset) {
 				throw new Error(
 					'Selected ZIP differs from the accepted asset on the same tag',
 				);
 			}
-			if (
-				pin &&
-				'sha256' in pin &&
-				zip.digest &&
-				zip.digest !== `sha256:${pin.sha256}`
-			) {
-				throw new Error(
-					`Locked release ${tag} changed; check the tag and files before proceeding`,
-				);
+			if (locked && zip.digest && zip.digest !== `sha256:${locked.sha256}`) {
+				throw changedRelease();
 			}
 			const group = groups.get(zip) ?? [];
-			group.push(id);
+			group.push({ id, pin: locked, selections });
 			groups.set(zip, group);
 		} catch (error) {
 			fail([id], error);
@@ -240,19 +239,15 @@ export async function visitRelease(
 		try {
 			asset = await downloadAsset(repository, tag, zip);
 		} catch (error) {
-			fail(group, error);
+			failGroup(group, error);
 			continue;
 		}
 		const release = { ...identity, asset: zip.name, sha256: asset.sha256 };
-		for (const members of Map.groupBy(group, (id) => {
+		for (const members of Map.groupBy(group, ({ id }) => {
 			const config = recipe.fonts[id];
 			return [config.license, config.creditFile].join('/');
 		}).values()) {
-			try {
-				await visitBundle(asset.bytes, release, members);
-			} catch (error) {
-				fail(members, error);
-			}
+			await visitBundle(asset.bytes, release, members);
 		}
 	}
 }

@@ -102,16 +102,15 @@ export async function recipes(
 		}
 	}
 	const report = directory ? new RecipeReport(directory) : undefined;
-	const failed: string[] = [];
+	const failed = new Set<string>();
 	const updates: string[] = [];
 	for (const name of [...keys].sort()) {
 		if (unchanged.has(name)) {
 			continue;
 		}
 		console.error(`Checking recipe: ${name}`);
-		let partial = false;
 		const fail = (id: string, error: unknown) => {
-			partial = true;
+			failed.add(name);
 			report?.fail(id, error);
 			console.error(`${id}:`, error instanceof Error ? error.message : error);
 		};
@@ -119,7 +118,7 @@ export async function recipes(
 			const latest = await checkRelease(root, name, checkFamily, {
 				token,
 				policy,
-				onUpdate: report && ((...args) => report.add(name, ...args)),
+				onUpdate: report?.add,
 				onFailure: (id, error) => fail(`${name}/${id}`, error),
 			});
 			if (latest) {
@@ -132,19 +131,20 @@ export async function recipes(
 			}
 			fail(name, error);
 		}
-		if (partial) {
-			failed.push(name);
-		}
 	}
-	await report?.finish(keys.size, unchanged.size);
-	const lines = [`Checked ${keys.size} recipes; ${failed.length} failed.`];
+	await report?.finish({
+		total: keys.size,
+		unchanged: unchanged.size,
+		failed: failed.size,
+	});
+	const lines = [`Checked ${keys.size} recipes; ${failed.size} failed.`];
 	if (discover) {
 		lines.push(
 			`Discovery: ${unchanged.size} unchanged; ${keys.size - unchanged.size} selected for replay.`,
 		);
 	}
-	if (failed.length) {
-		lines.push(`Failed recipes: ${failed.join(', ')}`);
+	if (failed.size) {
+		lines.push(`Failed recipes: ${[...failed].join(', ')}`);
 	}
 	if (updates.length) {
 		lines.push(`Updates available: ${updates.join(', ')}`);
@@ -153,7 +153,7 @@ export async function recipes(
 		lines.push(`Review directory: ${directory}`);
 	}
 	const summary = lines.join('\n');
-	if (failed.length) {
+	if (failed.size) {
 		throw new Error(summary);
 	}
 	return summary;

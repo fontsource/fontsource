@@ -32,17 +32,20 @@ export { createRecipePolicy } from './src/policy.ts';
 type CheckFamily = (directory: string) => void | Promise<void>;
 type Failure = (id: string, error: unknown) => void;
 type Change = { id: string; changed: string[] };
-type Inventory = { added: string[]; removed: string[] };
+
+export interface ReleaseUpdate {
+	key: string;
+	directory: string;
+	accepted: ReleaseLock;
+	proposed: ReleaseLock;
+	families: string[];
+	inventory: { added: string[]; removed: string[] };
+}
 
 interface CheckOptions {
 	token?: string;
 	policy?: RecipePolicy;
-	onUpdate?: (
-		directory: string,
-		accepted: ReleaseLock,
-		proposed: ReleaseLock,
-		inventory: Inventory,
-	) => Promise<void>;
+	onUpdate?: (update: ReleaseUpdate) => Promise<void>;
 	onFailure?: Failure;
 }
 
@@ -65,12 +68,14 @@ export async function checkRelease(
 		if (!result.accepted) {
 			throw new Error('Missing accepted lock');
 		}
-		await onUpdate?.(
-			result.directory,
-			result.accepted,
-			result.lock,
-			result.inventory,
-		);
+		await onUpdate?.({
+			key,
+			directory: result.directory,
+			accepted: result.accepted,
+			proposed: result.lock,
+			families: result.families.map(({ id }) => id).sort(),
+			inventory: result.inventory,
+		});
 		return result.lock.fonts[result.families[0].id].tag;
 	} catch (error) {
 		// Never mark an incomplete copy as a finished review.
