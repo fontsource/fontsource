@@ -10,11 +10,10 @@ import { cacheHeaders } from '@/utils/cache';
 import { aboutContent } from '@/utils/font-about.server';
 import {
 	getFontPageSummary,
-	loadFontPageBase,
-	loadFontPageCapabilities,
+	loadFontPage,
 	loadFontPageLanguages,
 	loadFontPageStats,
-	loadFontPageWithContent,
+	pageRegistry,
 } from '@/utils/font-page.server';
 import { aboutLanguages } from '@/utils/language/payload.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
@@ -32,17 +31,15 @@ const exactNumber = new Intl.NumberFormat('en');
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	const { id } = params;
 	invariant(id, 'Missing font ID!');
-	const basePromise = loadFontPageBase(id, request.signal, 'specimen');
 	const options = apiOptions(request.signal);
 	const [
-		base,
+		{ page: base, capabilities },
 		languages,
 		axesResult,
 		taxonomyResult,
-		capabilitiesResult,
 		stats,
 	] = await Promise.all([
-		loadFontPageWithContent(basePromise, request.signal),
+		loadFontPage(id, request.signal, 'about'),
 		loadFontPageLanguages(request.signal),
 		loadRequiredRegistryData(
 			listAxes(options),
@@ -54,7 +51,6 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 			request.signal,
 			'Font taxonomy',
 		),
-		loadFontPageCapabilities(basePromise, request.signal),
 		loadFontPageStats(id, request.signal),
 	]);
 	const familyLanguages = aboutLanguages(languages, base.registry);
@@ -91,17 +87,17 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	return data(
 		{
 			...base,
-			registry: { ...base.registry, content: undefined },
+			registry: pageRegistry(base.registry),
 			fontSummary: getFontPageSummary(base),
 			scriptLabels,
 			axisRegistry: Object.fromEntries(
 				Object.entries(axesResult).filter(([tag]) => base.variable?.axes[tag]),
 			),
 			content: aboutContent({
-				taxonomy: taxonomyResult,
 				...base,
+				taxonomy: taxonomyResult,
 				languages: familyLanguages,
-				capabilities: capabilitiesResult.capabilities,
+				capabilities,
 			}),
 			monthlyUsage,
 		},

@@ -6,7 +6,6 @@ import {
 	getFontStats,
 	getPackageOutput,
 	getSourceCapabilities,
-	type ListPublishedPackagesResponse,
 	listLanguages,
 } from '@fontsource-utils/api';
 import {
@@ -19,7 +18,7 @@ import { publicFamily } from '@fontsource-utils/formats/views';
 import { apiOptions } from '@/utils/api.server';
 import { fontPackageName, packageStylesheet } from '@/utils/cdn';
 import { loadFamilyVersions } from '@/utils/family-sources.server';
-import type { FontManifest, FontPackage } from '@/utils/font-package';
+import type { FontManifest } from '@/utils/font-package';
 import {
 	loadOptionalRegistryData,
 	loadRequiredRegistryData,
@@ -27,11 +26,15 @@ import {
 import axisRegistry from '../../../registry/data/axes.json';
 import taxonomy from '../../../registry/data/taxonomy.json';
 import { tagLabel } from './font-labels';
-import { withColorPreview, withLatinPreview } from './font-preview';
+import {
+	getDefaultRegistryPreviewSource,
+	withColorPreview,
+	withLatinPreview,
+} from './font-preview';
 import { getFontDisplayName } from './font-summary';
 import { getFontSummary } from './font-summary.server';
 import { loadPreparedPreview } from './prepared-preview.server';
-import { getRegistryContent } from './registry';
+import { getRegistryContent, type RegistryFamily } from './registry';
 
 const presentOutput = (
 	output: {
@@ -41,7 +44,7 @@ const presentOutput = (
 	kind: 'static' | 'variable',
 	version: string,
 	variableAvailable: boolean,
-): FontPackage => {
+) => {
 	const family = output.metadata;
 	// OpenAPI renders template-literal font styles as string; API validates this schema.
 	const manifest = output.manifest as FontManifest;
@@ -57,7 +60,6 @@ const presentOutput = (
 	const { category, defaultSubset } =
 		'category' in family ? family : describePackage(family, manifest);
 	return {
-		version,
 		manifest,
 		variable,
 		metadata: {
@@ -86,69 +88,74 @@ const presentOutput = (
 	};
 };
 
-const loadVersions = async (id: string, signal: AbortSignal) => {
+// Request current editorial data alongside the pinned build. Get Font
+// and published fallbacks require this record; prepared previews don't.
+const loadReleases = async (id: string, signal: AbortSignal) => {
 	const versions = await loadFamilyVersions(id, signal);
 	if (!versions) {
 		throw new Response('Font not found', { status: 404 });
 	}
-	return versions;
-};
-
-const loadFontUsePage = async (
-	id: string,
-	signal: AbortSignal,
-	published?: ListPublishedPackagesResponse[string],
-) => {
 	const options = apiOptions(signal);
-	const versions = published ?? (await loadVersions(id, signal));
-	const registryRequest = loadRequiredRegistryData(
+	const registry = loadRequiredRegistryData(
 		getFamily({ id }, options),
 		signal,
 		'Font registry record',
 	);
-	const variableAvailable = Boolean(versions.variable);
-	const loadPackage = async (kind: keyof typeof versions) => {
+	const loadPackage = async (kind: keyof typeof versions, version: string) => {
+		try {
+			const output = await getPackageOutput({ id, kind, version }, options);
+			return presentOutput(output, kind, version, Boolean(versions.variable));
+		} catch (error) {
+			// Keep the registry's public 404/503 when both requests fail.
+			await registry;
+			throw error;
+		}
+	};
+	return { versions, registry, loadPackage };
+};
+
+const loadFontUsePage = async (id: string, signal: AbortSignal) => {
+	const { versions, registry, loadPackage } = await loadReleases(id, signal);
+	// Releases need not share a version.
+	const install = async (kind: keyof typeof versions) => {
 		const version = versions[kind];
 		if (!version) {
 			return;
 		}
-		const output = await getPackageOutput({ id, kind, version }, options);
-		return presentOutput(output, kind, version, variableAvailable);
+		const { metadata, manifest } = await loadPackage(kind, version);
+		return { version, metadata, manifest };
 	};
-	// Resolve each scope separately: releases need not share a version.
-	const [registry, staticPackage, variablePackage] = await Promise.all([
-		registryRequest,
-		loadPackage('static'),
-		loadPackage('variable'),
-	]).catch(async (error) => {
-		// Keep the registry's public 404/503 when both requests fail.
-		await registryRequest;
-		throw error;
-	});
+	const [family, staticPackage, variablePackage] = await Promise.all([
+		registry,
+		install('static'),
+		install('variable'),
+	]);
 	const selected = variablePackage ?? staticPackage;
 	if (!selected) {
 		throw new Response('Font not found', { status: 404 });
 	}
 	return {
 		metadata: selected.metadata,
-		displayName: getFontDisplayName(selected.metadata, registry),
-		variable: selected.variable,
-		registry,
+		displayName: getFontDisplayName(selected.metadata, family),
+		registry: pageRegistry(family),
 		packages: { static: staticPackage, variable: variablePackage },
-		previewStylesheet: packageStylesheet(
-			fontPackageName(id, variableAvailable),
-			selected.version,
-		),
 	};
 };
+
+type FontPageView = 'preview' | 'about' | 'glyphs';
 
 // The website presents the completed build. Only the install page needs the npm payloads.
 const loadFontPageBase = async (
 	id: string,
 	signal: AbortSignal,
-	view?: 'specimen',
+	view: FontPageView,
 ) => {
-	const versions = await loadVersions(id, signal);
+	const {
+		versions,
+		registry: registryRequest,
+		loadPackage,
+	} = await loadReleases(id, signal);
+	const latest = registryRequest.catch(() => undefined);
 	const kind = versions.variable ? 'variable' : 'static';
 	const version = versions[kind];
 	if (!version) {
@@ -156,11 +163,24 @@ const loadFontPageBase = async (
 	}
 	const { prepared } = await loadPreparedPreview(id, kind, signal);
 	if (!prepared) {
-		// A preview needs only the preferred package, not both install options.
-		const { packages: _packages, ...page } = await loadFontUsePage(id, signal, {
-			[kind]: version,
-		});
-		return { ...page, prepared: false };
+		// Unlike Get Font, previews need only the preferred release.
+		const [registry, { metadata, variable }] = await Promise.all([
+			registryRequest,
+			loadPackage(kind, version),
+		]);
+		return {
+			page: {
+				metadata,
+				variable,
+				displayName: getFontDisplayName(metadata, registry),
+				registry,
+				previewStylesheet: packageStylesheet(
+					fontPackageName(id, Boolean(variable)),
+					version,
+				),
+			},
+			latest: undefined,
+		};
 	}
 	const { metadata, variable } = presentOutput(
 		prepared.output,
@@ -174,13 +194,12 @@ const loadFontPageBase = async (
 		prepared.href,
 		prepared.output.outlinePreviews,
 	);
-	return {
+	const page = {
 		metadata,
 		variable,
-		prepared: true,
 		displayName: getFontDisplayName(metadata, prepared.output.metadata),
 		registry:
-			view === 'specimen' && variable
+			view !== 'glyphs' && variable
 				? withLatinPreview(
 						registry,
 						prepared.output.manifest.faces,
@@ -189,6 +208,7 @@ const loadFontPageBase = async (
 				: registry,
 		previewStylesheet: prepared.href,
 	};
+	return { page, latest };
 };
 
 const loadFontPageStats = async (id: string, signal: AbortSignal) => {
@@ -204,12 +224,20 @@ const loadFontPageStats = async (id: string, signal: AbortSignal) => {
 
 type FontPageBase = Awaited<ReturnType<typeof loadFontPageBase>>;
 
+// Only About renders the editorial copy, and it sends rendered markup.
+export function pageRegistry({
+	content: _content,
+	...registry
+}: RegistryFamily) {
+	return registry;
+}
+
 // Use the bundled taxonomy for related links so the preview never waits on another request.
 // Omit newer registry entries until we have their labels.
 export const getFamilyStyles = ({
 	classifications,
 	tags,
-}: Pick<FontPageBase['registry'], 'classifications' | 'tags'>) => [
+}: Pick<RegistryFamily, 'classifications' | 'tags'>) => [
 	...classifications.flatMap((id) => {
 		const label = taxonomy.classifications[id]?.label;
 		return label ? [{ path: `/categories/${id}`, label }] : [];
@@ -226,54 +254,18 @@ export const getFontPageSummary = ({
 	displayName,
 	metadata,
 	registry,
-}: FontPageBase) =>
+}: FontPageBase['page']) =>
 	getFontSummary(
 		{ family: displayName, category: metadata.category },
 		getRegistryContent(registry)?.description,
 		registry.designer,
 	);
 
-// Pin the preview assets, but use current status, editorial content and collection links.
-const loadFontPageWithContent = async (
-	basePromise: Promise<FontPageBase>,
-	signal: AbortSignal,
-) => {
-	const base = await basePromise;
-	if (!base.prepared) {
-		return base;
-	}
-	try {
-		const { content, status, replacedBy, deprecation, classifications, tags } =
-			await getFamily({ id: base.metadata.id }, apiOptions(signal));
-		return {
-			...base,
-			registry: {
-				...base.registry,
-				content,
-				status,
-				replacedBy,
-				deprecation,
-				classifications,
-				tags,
-			},
-		};
-	} catch (error) {
-		if (signal.aborted) {
-			throw error;
-		}
-		return base;
-	}
-};
-
 const loadFontPageCapabilities = async (
-	basePromise: Promise<FontPageBase>,
+	registry: RegistryFamily,
 	signal: AbortSignal,
 ) => {
-	const base = await basePromise;
-	const capabilitySource = base.registry.sources.find(
-		(source) => source.sha256 === base.registry.previewSource,
-	);
-
+	const capabilitySource = getDefaultRegistryPreviewSource(registry);
 	if (!capabilitySource) {
 		throw new Response('The font preview source is invalid.', {
 			status: 503,
@@ -302,28 +294,45 @@ const loadFontPageLanguages = (signal: AbortSignal) =>
 		'Language data',
 	);
 
-const loadFontPageSymbols = async (
-	basePromise: Promise<FontPageBase>,
+const loadFontPage = async (
+	id: string,
 	signal: AbortSignal,
+	view: FontPageView,
 ) => {
-	const base = await basePromise;
-	if (!base.registry.symbols) {
-		return undefined;
+	const { page, latest } = await loadFontPageBase(id, signal, view);
+	const { registry } = page;
+	const [current, source, symbols] = await Promise.all([
+		latest,
+		loadFontPageCapabilities(registry, signal),
+		view !== 'about' && registry.symbols
+			? loadOptionalRegistryData(
+					getFamilySymbols({ id }, apiOptions(signal)),
+					signal,
+					'Font symbol catalog',
+				)
+			: undefined,
+	]);
+	signal.throwIfAborted();
+	// Pin the preview assets, but use current status, editorial content and collection links.
+	if (current) {
+		const { content, status, replacedBy, deprecation, classifications, tags } =
+			current;
+		page.registry = {
+			...registry,
+			content,
+			status,
+			replacedBy,
+			deprecation,
+			classifications,
+			tags,
+		};
 	}
-
-	return loadOptionalRegistryData(
-		getFamilySymbols({ id: base.metadata.id }, apiOptions(signal)),
-		signal,
-		'Font symbol catalog',
-	);
+	return { page, ...source, symbols };
 };
 
 export {
-	loadFontPageBase,
-	loadFontPageCapabilities,
+	loadFontPage,
 	loadFontPageLanguages,
 	loadFontPageStats,
-	loadFontPageSymbols,
-	loadFontPageWithContent,
 	loadFontUsePage,
 };
