@@ -353,6 +353,9 @@
 		"directory": "ofl/jacquesfrancoisshadow",
 		"repository": "google/fonts",
 		"revision": "acf271a170d571ee2b38264a77d97869864d812c",
+		"rfn": {
+			"agreement": "RFN-0063"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-11-18",

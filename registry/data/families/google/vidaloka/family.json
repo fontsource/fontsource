@@ -352,6 +352,9 @@
 		"directory": "ofl/vidaloka",
 		"repository": "google/fonts",
 		"revision": "7b8890fb96351476e3dd343be4ea005b82b30e7d",
+		"rfn": {
+			"agreement": "RFN-0063"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-04-24",

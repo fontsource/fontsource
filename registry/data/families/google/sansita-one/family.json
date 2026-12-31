@@ -352,6 +352,9 @@
 		"directory": "ofl/sansitaone",
 		"repository": "google/fonts",
 		"revision": "d8c7fe839663f8f84db2ffa0440e4cbde3049801",
+		"rfn": {
+			"agreement": "RFN-0044"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-11-04",

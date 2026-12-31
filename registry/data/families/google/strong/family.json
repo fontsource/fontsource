@@ -364,6 +364,9 @@
 		"directory": "ofl/strong",
 		"repository": "google/fonts",
 		"revision": "86409158994509f7cee9df89e5338f2a851ce2ed",
+		"rfn": {
+			"agreement": "RFN-0063"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-11-04",

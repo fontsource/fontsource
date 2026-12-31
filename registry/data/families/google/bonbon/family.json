@@ -353,6 +353,9 @@
 		"directory": "ofl/bonbon",
 		"repository": "google/fonts",
 		"revision": "6ce172f74aa355ea43eb964fa4a91570a4d3064d",
+		"rfn": {
+			"agreement": "RFN-0063"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-03-03",

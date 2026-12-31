@@ -353,6 +353,9 @@
 		"directory": "ofl/sirinstencil",
 		"repository": "google/fonts",
 		"revision": "59bb4114a25125c90196e74743b0a5a9c84ca1de",
+		"rfn": {
+			"agreement": "RFN-0063"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-04-24",

@@ -353,6 +353,9 @@
 		"directory": "ofl/federant",
 		"repository": "google/fonts",
 		"revision": "5f9fab3e46607f933091ed9e66f61c45db10ff1b",
+		"rfn": {
+			"agreement": "RFN-0063"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-03-27",

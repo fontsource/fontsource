@@ -353,6 +353,9 @@
 		"directory": "ofl/iceland",
 		"repository": "google/fonts",
 		"revision": "0b58fb370093f9a9f4ff785d94405710b79de67c",
+		"rfn": {
+			"agreement": "RFN-0063"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-03-03",

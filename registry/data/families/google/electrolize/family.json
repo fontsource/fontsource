@@ -349,6 +349,9 @@
 		"directory": "ofl/electrolize",
 		"repository": "google/fonts",
 		"revision": "965b0fa49521eff84a1e2013a3846374d3435cbc",
+		"rfn": {
+			"agreement": "RFN-0063"
+		},
 		"type": "github"
 	},
 	"sourceModified": "2026-11-04",
