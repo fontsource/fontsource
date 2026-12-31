@@ -27,7 +27,7 @@ import {
 import axisRegistry from '../../../registry/data/axes.json';
 import taxonomy from '../../../registry/data/taxonomy.json';
 import { tagLabel } from './font-labels';
-import { withColorPreview } from './font-preview';
+import { withColorPreview, withLatinPreview } from './font-preview';
 import { getFontDisplayName } from './font-summary';
 import { getFontSummary } from './font-summary.server';
 import { loadPreparedPreview } from './prepared-preview.server';
@@ -143,7 +143,11 @@ const loadFontUsePage = async (
 };
 
 // The website presents the completed build. Only the install page needs the npm payloads.
-const loadFontPageBase = async (id: string, signal: AbortSignal) => {
+const loadFontPageBase = async (
+	id: string,
+	signal: AbortSignal,
+	view?: 'specimen',
+) => {
 	const versions = await loadVersions(id, signal);
 	const kind = versions.variable ? 'variable' : 'static';
 	const version = versions[kind];
@@ -164,17 +168,25 @@ const loadFontPageBase = async (id: string, signal: AbortSignal) => {
 		version,
 		Boolean(versions.variable),
 	);
+	const registry = withColorPreview(
+		publicFamily(prepared.output.metadata),
+		prepared.output.manifest.faces,
+		prepared.href,
+		prepared.output.outlinePreviews,
+	);
 	return {
 		metadata,
 		variable,
 		prepared: true,
 		displayName: getFontDisplayName(metadata, prepared.output.metadata),
-		registry: withColorPreview(
-			publicFamily(prepared.output.metadata),
-			prepared.output.manifest.faces,
-			prepared.href,
-			prepared.output.outlinePreviews,
-		),
+		registry:
+			view === 'specimen' && variable
+				? withLatinPreview(
+						registry,
+						prepared.output.manifest.faces,
+						prepared.href,
+					)
+				: registry,
 		previewStylesheet: prepared.href,
 	};
 };

@@ -12,12 +12,12 @@ import { normalizeSearchValue } from '@/utils/search';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import {
-	enabledByDefaultFeatureTags,
 	getActiveAxes,
 	getActiveFeatureTags,
 	getActiveSource,
 	getAdjustableAxes,
 	getAvailableWeights,
+	hasFeatureOverrides,
 	type PreviewInspectorSection,
 	resetAxes,
 	resetCurrentTypography,
@@ -241,10 +241,7 @@ const PreviewFeatureControls = observer(() => {
 	const featureValues = useValue(model.state$.featureValues);
 	const featureQuery = useValue(model.state$.featureQuery);
 
-	const changed = featureTags.some(
-		(tag) =>
-			Boolean(featureValues[tag]) !== enabledByDefaultFeatureTags.has(tag),
-	);
+	const changed = hasFeatureOverrides(featureTags, featureValues);
 
 	return (
 		<section className={classes.inspectorSection}>
