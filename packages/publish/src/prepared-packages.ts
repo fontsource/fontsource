@@ -75,6 +75,7 @@ export async function writeCandidate(
 	const metadata = describePackage(family, manifest);
 	await writeAssets(directory, [
 		...packageText({
+			displayName: family.displayName,
 			metadata,
 			manifest,
 			artifact,
@@ -92,5 +93,5 @@ export async function writeCandidate(
 			await writeAssets(directory, [{ filename: file.path, content }]);
 		},
 	);
-	return { metadata, manifest };
+	return { metadata, manifest, displayName: family.displayName };
 }

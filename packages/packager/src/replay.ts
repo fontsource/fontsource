@@ -37,6 +37,7 @@ import {
 } from './storage.ts';
 
 const Inventory = z.strictObject({
+	displayName: z.string().min(1).optional(),
 	metadata: PackageMetadataSchema,
 	manifest: PackageOutputSchema,
 	artifact: Sha256Schema.optional(),
@@ -155,6 +156,7 @@ async function readPackage(
 	const assets = [
 		...packageText({
 			...pkg,
+			displayName: inventory.displayName,
 			metadata,
 			manifest,
 			artifact: inventory.artifact,

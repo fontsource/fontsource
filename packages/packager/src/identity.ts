@@ -31,6 +31,7 @@ export function preparedPackageHash(
 ) {
 	const family = output.metadata;
 	const text = packageText({
+		displayName: family.displayName,
 		metadata: describePackage(family, output.manifest),
 		manifest: output.manifest,
 		license: family.license.id,

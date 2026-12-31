@@ -70,6 +70,7 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 	const fixture = slicedRecursiveFixture();
 	const [family] = fixture.snapshot.families;
 	family.provider = 'google';
+	family.displayName = 'recursive';
 	family.license.attribution =
 		'Original authors, with Reserved Font Name “Example”.';
 	await mockPreparedRegistry(root, fixture);
@@ -115,6 +116,13 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 			family.license.text,
 		);
 		const readme = await readFile(join(dir, 'README.md'), 'utf8');
+		expect(readme).toContain('# Fontsource recursive');
+		expect(readme).toContain('Self-host [recursive]');
+		expect(readme).toContain(
+			kind === 'variable'
+				? 'font-family: "Recursive Variable";'
+				: 'font-family: "Recursive";',
+		);
 		expect(readme).toContain(family.license.attribution);
 		expect(readme).toContain(`%24.${kind}.npmDownloadMonthly`);
 		expect(readme).toContain(`%24.${kind}.npmDownloadTotal`);
@@ -134,6 +142,9 @@ it('stages and verifies only independently confirmed scopes from the sealed rele
 		);
 		expect(summary.metadata).toEqual(view.metadata);
 		expect(summary.manifestHash).toEqual(sha256(JSON.stringify(view.manifest)));
+		expect(descriptor).toMatchObject({
+			description: 'Self-host the recursive font.',
+		});
 		expect(descriptor.repository.directory).toBe(
 			`fonts/google/${kind}/recursive`,
 		);
