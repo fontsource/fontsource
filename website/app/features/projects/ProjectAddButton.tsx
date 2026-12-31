@@ -1,7 +1,7 @@
 import { useValue } from '@legendapp/state/react';
 import { notifications } from '@mantine/notifications';
 import { IconCheck, IconStack2, IconX } from '@tabler/icons-react';
-import { useEffect, useId } from 'react';
+import { type MouseEvent, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router';
 
 import { useCurrentProjectStore } from './CurrentProjectProvider';
@@ -29,12 +29,16 @@ const ProjectAddButton = ({ displayName, familyId }: ProjectAddButtonProps) => {
 		[notificationId],
 	);
 
-	const addItem = () => {
+	const transferFocus = useRef(false);
+	const addItem = (event: MouseEvent<HTMLButtonElement>) => {
 		const result = store.addFamilies([familyId]);
 		if (!result || result.existingCount) {
 			return;
 		}
 
+		// The link replaces the button. Don't move focus for updates from other tabs.
+		transferFocus.current =
+			result.addedCount > 0 && event.currentTarget === document.activeElement;
 		notifications.hide(notificationId);
 		notifications.show({
 			id: notificationId,
@@ -82,7 +86,16 @@ const ProjectAddButton = ({ displayName, familyId }: ProjectAddButtonProps) => {
 	};
 
 	return displayIncluded ? (
-		<Link className={classes.button} to="/selected-fonts">
+		<Link
+			className={classes.button}
+			to="/selected-fonts"
+			ref={(link) => {
+				if (link && transferFocus.current) {
+					transferFocus.current = false;
+					link.focus({ preventScroll: true });
+				}
+			}}
+		>
 			<IconCheck aria-hidden size={18} />
 			In font set
 		</Link>
