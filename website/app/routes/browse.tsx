@@ -7,6 +7,7 @@ import { data, Link, useLoaderData } from 'react-router';
 
 import { CarbonAd } from '@/components/CarbonAd';
 import { SearchField } from '@/design-system/controls/SearchField';
+import { LanguageDirectory } from '@/features/discovery/LanguageDirectory';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import classes from '@/styles/browse.module.css';
 import { cacheHeaders } from '@/utils/cache';
@@ -139,22 +140,6 @@ const groupDescriptions: Record<string, string> = {
 };
 
 type BrowseData = Awaited<ReturnType<typeof loader>>['data'];
-
-const Directory = ({ pages }: { pages: DirectoryEntry[] }) => (
-	<ul className={classes.directory}>
-		{pages.map((page) => (
-			<li key={page.path}>
-				<Link to={page.path} prefetch="intent" className={classes.link}>
-					<span>{page.label}</span>
-					<span className={classes.count}>
-						{page.count.toLocaleString('en-US')}
-						<span className={classes.srOnly}> families</span>
-					</span>
-				</Link>
-			</li>
-		))}
-	</ul>
-);
 
 const Categories = ({ pages }: { pages: DirectoryEntry[] }) => (
 	<ul className={classes.categories}>
@@ -357,17 +342,7 @@ export default function Browse() {
 						)}
 					</div>
 				</section>
-				<section
-					id="languages"
-					className={classes.section}
-					hidden={!languages.length}
-				>
-					<div className={classes.sectionHeading}>
-						<h2>Languages &amp; scripts</h2>
-						<p>Find the writing systems your project needs.</p>
-					</div>
-					<Directory pages={languages} />
-				</section>
+				<LanguageDirectory pages={languages} filtered={filtered} />
 				<section id="tags" className={classes.section} hidden={!groups.length}>
 					<div className={classes.sectionHeading}>
 						<h2>Style & character</h2>

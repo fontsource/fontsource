@@ -26,6 +26,9 @@ export const Footer = (props: ContainerProps) => (
 					<Link prefetch="intent" to="/browse">
 						Categories
 					</Link>
+					<Link reloadDocument to="/browse#languages">
+						Languages
+					</Link>
 					<Link prefetch="intent" to="/tools">
 						Tools
 					</Link>
