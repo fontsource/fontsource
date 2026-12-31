@@ -16,7 +16,7 @@ import { safeErrorType } from '@fontsource-utils/telemetry';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
-import { loadBaseline, packagePaths } from './baseline.ts';
+import { inventoryPath, loadBaseline, packagePaths } from './baseline.ts';
 import { needsDeprecation, npmPackage } from './npm.ts';
 import { stagePackages } from './stage.ts';
 import {
@@ -55,9 +55,7 @@ async function checkPublication(entry: Candidate, sealed: string) {
 	const output = await readPublishedOutput(id, kind, version);
 	const { metadata, manifest } = z
 		.object({ metadata: z.unknown(), manifest: z.unknown() })
-		.parse(
-			await readJson(join(sealed, 'metadata/artifacts', kind, `${id}.json`)),
-		);
+		.parse(await readJson(join(sealed, inventoryPath(id, kind))));
 	if (
 		!isDeepStrictEqual(output.manifest, manifest) ||
 		!isDeepStrictEqual(output.metadata, metadata)
@@ -94,7 +92,7 @@ async function updateList(
 				continue;
 			}
 			const inventory = await readJson(
-				join(repository, 'metadata/artifacts', kind, `${id}.json`),
+				join(repository, inventoryPath(id, kind)),
 			);
 			changes[kind] = z
 				.object({ manifest: z.object({ sourceModified: z.iso.date() }) })
