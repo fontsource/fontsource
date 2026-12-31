@@ -7,7 +7,7 @@ import {
 	matchesCatalogSelection,
 	type PublishedFamily,
 } from '@fontsource-utils/formats/catalog';
-import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
+import type { PublishedPackages } from '@fontsource-utils/formats/publication';
 import { publicAxes } from '@fontsource-utils/formats/views';
 import { writeJson } from '@fontsource-utils/registry/data';
 

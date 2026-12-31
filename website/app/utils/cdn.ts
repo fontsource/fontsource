@@ -1,5 +1,5 @@
 import type { UrlResolver } from '@fontsource-utils/core/css';
-import { packageName as scopedName } from '@fontsource-utils/formats/package-name';
+import { packageName as scopedName } from '@fontsource-utils/formats/package';
 
 export const sourceUrl = (sha256: string) =>
 	`https://api.fontsource.org/v1/sources/${sha256}`;

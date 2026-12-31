@@ -1,5 +1,5 @@
 import type { Family } from '@fontsource-utils/formats/family';
-import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
+import type { PublishedPackages } from '@fontsource-utils/formats/publication';
 import { http, server } from '@fontsource-utils/testing/http';
 import { expect, it } from 'vitest';
 

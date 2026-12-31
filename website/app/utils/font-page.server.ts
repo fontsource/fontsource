@@ -12,7 +12,7 @@ import {
 	describePackage,
 	type PackageMetadata,
 } from '@fontsource-utils/formats/package-metadata';
-import { packageAxes } from '@fontsource-utils/formats/published-packages';
+import { packageAxes } from '@fontsource-utils/formats/publication';
 import { publicFamily } from '@fontsource-utils/formats/views';
 
 import { apiOptions } from '@/utils/api.server';

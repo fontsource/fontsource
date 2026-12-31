@@ -5,7 +5,11 @@ import type {
 	familyIconsSchema,
 } from '@fontsource-utils/formats/family';
 
-export type { GitSnapshot } from '@fontsource-utils/git';
+export {
+	isGoogleSource,
+	planCommunityUpdates,
+	planOwnership,
+} from './lifecycle.ts';
 
 // Inspect only selected families, one at a time, to bound WASM memory.
 export interface FamilyInput {

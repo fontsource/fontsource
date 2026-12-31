@@ -9,14 +9,14 @@ import {
 	type LanguageCatalog,
 	type Taxonomy,
 } from '@fontsource-utils/formats/family';
+import type { GitSnapshot } from '@fontsource-utils/git';
 import TurndownService from 'turndown';
 
 import {
 	type FamilyCandidate,
 	type FamilyInput,
-	type GitSnapshot,
 	normalizeText,
-} from '../candidate.ts';
+} from '../families.ts';
 import { createLanguageMatcher } from '../languages.ts';
 import { inspectSource } from '../source.ts';
 import { googleCharacters } from './characters.ts';

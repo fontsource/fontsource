@@ -2,8 +2,7 @@ import { appendFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
-import { packageKinds } from '@fontsource-utils/formats/package-kinds';
-import { packageName } from '@fontsource-utils/formats/package-name';
+import { packageKinds, packageName } from '@fontsource-utils/formats/package';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { json, writeAssets } from '@fontsource-utils/packager';
 import { preparedPackageHash } from '@fontsource-utils/packager/identity';

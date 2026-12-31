@@ -18,8 +18,8 @@ import {
 } from '@fontsource-utils/formats/family';
 import { openGitSnapshot } from '@fontsource-utils/git';
 import { selectPreviewSubset } from '@fontsource-utils/providers/distribution';
+import { planOwnership } from '@fontsource-utils/providers/families';
 import { readGoogleIcons } from '@fontsource-utils/providers/google-icons';
-import { planOwnership } from '@fontsource-utils/providers/lifecycle';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
 import {

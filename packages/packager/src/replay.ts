@@ -6,12 +6,12 @@ import { sha256 } from '@fontsource-utils/formats/content';
 import {
 	type PackageKind,
 	packageKinds,
-} from '@fontsource-utils/formats/package-kinds';
+	packageName,
+} from '@fontsource-utils/formats/package';
 import {
 	matchesOutput,
 	PackageMetadataSchema,
 } from '@fontsource-utils/formats/package-metadata';
-import { packageName } from '@fontsource-utils/formats/package-name';
 import {
 	type PackageOutputManifest,
 	PackageOutputSchema,

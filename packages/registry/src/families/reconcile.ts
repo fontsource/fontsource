@@ -2,7 +2,7 @@ import { mkdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { familyDistributionSchema } from '@fontsource-utils/formats/family';
-import type { planOwnership } from '@fontsource-utils/providers/lifecycle';
+import type { planOwnership } from '@fontsource-utils/providers/families';
 import { preserveGoogleCoverage } from '@fontsource-utils/providers/policy';
 import { logger } from '@fontsource-utils/telemetry/logger';
 

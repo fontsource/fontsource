@@ -2,7 +2,7 @@ import * as css from '@ayuhito/unicode-set/css';
 import * as hex from '@ayuhito/unicode-set/hex';
 import { z } from 'zod';
 
-import { packageKinds } from './package-kinds.ts';
+import { packageKinds } from './package.ts';
 
 export const REGISTRY_PREVIEW_VERSION = 1;
 

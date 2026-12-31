@@ -7,14 +7,14 @@ import {
 	type SourceFamily,
 } from '@fontsource-utils/formats/family';
 import { parseJson } from '@fontsource-utils/formats/json';
+import type { GitSnapshot } from '@fontsource-utils/git';
 
+import { familyDirectories } from './directories.ts';
 import {
 	type FamilyCandidate,
 	type FamilyInput,
-	type GitSnapshot,
 	normalizeText,
-} from './candidate.ts';
-import { familyDirectories } from './directories.ts';
+} from './families.ts';
 import type { createLanguageMatcher } from './languages.ts';
 import {
 	inspectSources,

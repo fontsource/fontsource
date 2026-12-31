@@ -8,7 +8,7 @@ import { compareStrings } from '@fontsource-utils/formats/content';
 import {
 	type PublishedPackageOutput as Output,
 	packageAxes,
-} from '@fontsource-utils/formats/published-packages';
+} from '@fontsource-utils/formats/publication';
 import type { PackageOrigin } from '@fontsource-utils/registry/published';
 
 import type { Registry } from './inputs.ts';

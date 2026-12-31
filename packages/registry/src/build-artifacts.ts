@@ -6,7 +6,7 @@ import { compileFamily, planFamily } from '@fontsource-utils/distribution';
 import {
 	type PackageKind,
 	packageKinds,
-} from '@fontsource-utils/formats/package-kinds';
+} from '@fontsource-utils/formats/package';
 import {
 	type PreparedArtifact,
 	packageViewKey,

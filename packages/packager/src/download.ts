@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import { ApiError, getPreparedArtifact } from '@fontsource-utils/api';
 import type { FontBuildResult } from '@fontsource-utils/core';
-import { packageKinds } from '@fontsource-utils/formats/package-kinds';
+import { packageKinds } from '@fontsource-utils/formats/package';
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,

@@ -7,8 +7,8 @@ import {
 	type LanguageCatalog,
 	languageCatalogSchema,
 } from '@fontsource-utils/formats/family';
+import type { GitSnapshot } from '@fontsource-utils/git';
 
-import type { GitSnapshot } from '../candidate.ts';
 import { familyDirectories } from '../directories.ts';
 import { loadProtoType, parseProto } from '../protobuf.ts';
 

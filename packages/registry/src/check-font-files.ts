@@ -14,8 +14,8 @@ import {
 	getGitRevision,
 	openGitSnapshot,
 } from '@fontsource-utils/git';
+import { planOwnership } from '@fontsource-utils/providers/families';
 import { createLanguageMatcher } from '@fontsource-utils/providers/languages';
-import { planOwnership } from '@fontsource-utils/providers/lifecycle';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
 import {

@@ -1,5 +1,5 @@
 import { ApiError } from '@fontsource-utils/api';
-import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
+import type { PublishedPackages } from '@fontsource-utils/formats/publication';
 import { isTransientRegistryError } from '@fontsource-utils/registry-client';
 
 import { readPublishedOutput } from './published/output.ts';

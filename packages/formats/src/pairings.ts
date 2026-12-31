@@ -9,7 +9,7 @@ import {
 	sampleKey,
 	setSize,
 } from './pairing-selection.ts';
-import { PackageVersionSchema } from './published-packages.ts';
+import { PackageVersionSchema } from './publication.ts';
 import { IdSchema, LanguageIdSchema, UnicodeRangeSchema } from './views.ts';
 
 export {

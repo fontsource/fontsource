@@ -1,9 +1,9 @@
 import {
+	FamilyPackagesSchema,
 	FONT_CATEGORIES,
 	FONT_STYLES,
 	FONT_TYPES,
 } from '@fontsource-utils/formats/catalog';
-import { FamilyPackagesSchema } from '@fontsource-utils/formats/published-packages';
 import { RegistryFamiliesSchema } from '@fontsource-utils/formats/views';
 import { z } from 'zod';
 

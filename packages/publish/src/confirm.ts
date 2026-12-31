@@ -4,11 +4,9 @@ import timers from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
-import { packageKinds } from '@fontsource-utils/formats/package-kinds';
-import {
-	hasPackageManifest,
-	PublicationIndexSchema,
-} from '@fontsource-utils/formats/published-packages';
+import { packageKinds } from '@fontsource-utils/formats/package';
+import { PublicationIndexSchema } from '@fontsource-utils/formats/publication';
+import { hasPackageManifest } from '@fontsource-utils/formats/versions';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import { json } from '@fontsource-utils/packager';
 import { readJson, stage } from '@fontsource-utils/packager/storage';

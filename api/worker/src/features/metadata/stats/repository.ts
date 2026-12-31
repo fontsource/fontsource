@@ -1,6 +1,5 @@
-import { packageKinds } from '@fontsource-utils/formats/package-kinds';
-import { packageName } from '@fontsource-utils/formats/package-name';
-import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
+import { packageKinds, packageName } from '@fontsource-utils/formats/package';
+import type { PublishedPackages } from '@fontsource-utils/formats/publication';
 
 import legacyFontIds from '../../../../../shared/legacy-fonts.json' with {
 	type: 'json',

@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import { withFontContext } from '@fontsource-utils/core';
 import type { Taxonomy } from '@fontsource-utils/formats/family';
-import type { GitSnapshot } from '@fontsource-utils/providers/candidate';
+import type { GitSnapshot } from '@fontsource-utils/git';
 import { readGoogle } from '@fontsource-utils/providers/google';
 import { logger } from '@fontsource-utils/telemetry/logger';
 
