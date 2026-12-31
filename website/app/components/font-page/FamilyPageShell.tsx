@@ -1,4 +1,5 @@
 import { Box, Group, Title } from '@mantine/core';
+import { Notifications } from '@mantine/notifications';
 import {
 	IconArrowRight,
 	IconArrowUpRight,
@@ -26,6 +27,10 @@ import {
 	getRegistryFamilyKind,
 	type RegistryFamily,
 } from '@/utils/registry';
+
+import '@mantine/core/styles/Notification.css';
+import '@mantine/notifications/styles.css';
+import notificationClasses from '@/styles/notifications.module.css';
 import classes from './FamilyPageShell.module.css';
 
 type FamilyTab = 'preview' | 'glyphs' | 'about' | 'use';
@@ -299,6 +304,15 @@ export const FamilyPageShell = ({
 			data-preview={isPreview || undefined}
 			data-m:load={`view-tab=${tabsValue}`}
 		>
+			<Notifications
+				position="bottom-right"
+				containerWidth={520}
+				zIndex={1000}
+				transitionDuration={0}
+				allowDragDismiss={false}
+				allowScrollDismiss={false}
+				classNames={{ root: notificationClasses.container }}
+			/>
 			<div className={classes.backBar}>
 				<Link to={resultsUrl}>← Back to results</Link>
 			</div>

@@ -1,6 +1,5 @@
 import '@fontsource-variable/ibm-plex-sans/wght.css';
 import '@fontsource-variable/source-code-pro/wght.css';
-import '@/bones/registry';
 import 'fallback-font/fallback-outline.css';
 
 // Mantine core
@@ -50,7 +49,6 @@ import '@mantine/core/styles/Tabs.css';
 // Feedback
 import '@mantine/core/styles/Alert.css';
 import '@mantine/core/styles/Progress.css';
-import '@mantine/core/styles/Notification.css';
 
 // Overlays
 import '@mantine/core/styles/Menu.css';
@@ -70,5 +68,9 @@ import '@mantine/core/styles/Text.css';
 import '@mantine/core/styles/Title.css';
 
 // Extensions
-import '@mantine/notifications/styles.css';
 import '@/styles/global.css';
+
+// Production skeletons supply their own initialBones. Keep registration for capture.
+if (import.meta.env.DEV) {
+	void import('@/bones/registry');
+}
