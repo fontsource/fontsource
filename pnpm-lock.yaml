@@ -561,6 +561,9 @@ importers:
       '@types/node':
         specifier: catalog:node26
         version: 26.6.12
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

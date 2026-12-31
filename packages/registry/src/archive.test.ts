@@ -10,10 +10,8 @@ import {
 	familyTagsSchema,
 	subsetDefinitionSchema,
 } from '@fontsource-utils/formats/family';
-import {
-	PreparedCatalogSchema,
-	viewIndexKey,
-} from '@fontsource-utils/formats/registry';
+import { PreparedCatalogSchema } from '@fontsource-utils/formats/registry';
+import { viewIndexKey } from '@fontsource-utils/formats/view-index';
 import {
 	RegistryFamiliesSchema,
 	RegistryFamilyDetailSchema,

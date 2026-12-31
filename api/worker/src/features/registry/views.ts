@@ -1,4 +1,4 @@
-import { viewIndexKey } from '@fontsource-utils/formats/registry';
+import { viewIndexKey } from '@fontsource-utils/formats/view-index';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
 import type { z } from 'zod';
 

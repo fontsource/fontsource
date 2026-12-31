@@ -9,7 +9,10 @@ import {
 } from '@fontsource-utils/formats/family';
 import { licenseAttribution } from '@fontsource-utils/formats/package-metadata';
 import type { PreparedCatalogSchema } from '@fontsource-utils/formats/registry';
-import { VIEW_BUCKETS, viewIndexKey } from '@fontsource-utils/formats/registry';
+import {
+	VIEW_BUCKETS,
+	viewIndexKey,
+} from '@fontsource-utils/formats/view-index';
 import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,

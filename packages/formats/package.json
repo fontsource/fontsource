@@ -17,9 +17,11 @@
 		"./publication": "./src/publication.ts",
 		"./registry": "./src/registry.ts",
 		"./versions": "./src/versions.ts",
+		"./view-index": "./src/view-index.ts",
 		"./views": "./src/views.ts"
 	},
 	"scripts": {
+		"test": "node --test tests/*.test.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
@@ -29,6 +31,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "catalog:node26",
+		"esbuild": "catalog:",
 		"typescript": "catalog:"
 	}
 }
