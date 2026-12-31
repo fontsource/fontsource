@@ -99,6 +99,7 @@ async function captureArchive(root: string) {
 describe('registry source archive', () => {
 	let directory: Awaited<ReturnType<typeof mkdtempDisposable>>;
 	let root: string;
+	let processor: string;
 	let archive: Awaited<ReturnType<typeof captureArchive>>;
 	const familyView = (id: string) =>
 		RegistryFamilyDetailSchema.parse(archive.views.get(`families/${id}.json`));
@@ -106,6 +107,7 @@ describe('registry source archive', () => {
 	beforeAll(async () => {
 		directory = await mkdtempDisposable(join(tmpdir(), 'registry-archive-'));
 		root = directory.path;
+		processor = (await processorIdentities()).processor;
 		await Promise.all(
 			[
 				'upstreams.json',
@@ -279,7 +281,6 @@ describe('registry source archive', () => {
 		const ids = [snapshot.family.id, community.family.id];
 		const local = await localBuildInputs(root, ids);
 		expect([...local.keys()].sort()).toEqual(ids.toSorted());
-		const { processor } = await processorIdentities();
 		for (const input of [snapshot, community, ...local.values()]) {
 			expect(artifactIdentity(processor, input)).toBe(
 				pointers[input.family.id],
@@ -501,6 +502,14 @@ describe('registry source archive', () => {
 		await expect(createArchivePlan(temp.path, REVISION)).rejects.toThrow(
 			'No live artifact to retain for ek-mukta',
 		);
+		const live = await localBuildInputs(temp.path, 'live');
+		expect(live.has('ek-mukta')).toBe(false);
+		for (const [id, input] of live) {
+			expect(artifactIdentity(processor, input), id).toBe(archive.pointers[id]);
+		}
+		expect(live.size).toBe(Object.keys(archive.pointers).length - 1);
+		const replay = await localBuildInputs(temp.path, ['ek-mukta']);
+		expect(replay.has('ek-mukta')).toBe(true);
 		const pinned = 'b'.repeat(64);
 		const result = await publishArchive(temp.path, REVISION, {
 			pointers: { ...archive.pointers, 'ek-mukta': pinned },
