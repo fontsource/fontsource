@@ -16,7 +16,7 @@ import {
 	loadFontPageSymbols,
 	loadFontPageWithContent,
 } from '@/utils/font-page.server';
-import { previewLanguages } from '@/utils/language/payload.server';
+import { previewLanguagePayload } from '@/utils/language/payload.server';
 import { getFontOpenGraphImage, ogMeta } from '@/utils/meta';
 import { loadRequiredRegistryData } from '@/utils/registry-request.server';
 
@@ -50,7 +50,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 			...base,
 			fontSummary: getFontPageSummary(base),
 			styles: getFamilyStyles(base.registry),
-			languages: previewLanguages(
+			...previewLanguagePayload(
 				languages,
 				base.registry,
 				capabilitiesResult.capabilities,
@@ -87,19 +87,8 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function Font() {
-	const {
-		metadata,
-		previewStylesheet,
-		fontSummary,
-		styles,
-		variable,
-		registry,
-		languages,
-		axisRegistry,
-		capabilities,
-		capabilitySource,
-		symbolNames,
-	} = useLoaderData<typeof loader>();
+	const preview = useLoaderData<typeof loader>();
+	const { metadata, registry } = preview;
 
 	return (
 		<FamilyPageShell
@@ -109,17 +98,8 @@ export default function Font() {
 		>
 			<FamilyPreview
 				key={metadata.id}
-				summary={fontSummary}
-				styles={styles}
-				metadata={metadata}
-				previewStylesheet={previewStylesheet}
-				variable={variable}
-				registry={registry}
-				languages={languages}
-				axisRegistry={axisRegistry}
-				capabilities={capabilities}
-				capabilitySource={capabilitySource}
-				symbolNames={symbolNames}
+				summary={preview.fontSummary}
+				{...preview}
 			/>
 		</FamilyPageShell>
 	);

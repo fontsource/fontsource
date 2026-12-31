@@ -1,4 +1,4 @@
-import { getSourceCapabilities } from '@fontsource-utils/api';
+import { getSourceCapabilities, listLanguages } from '@fontsource-utils/api';
 import {
 	observer,
 	useMount,
@@ -84,6 +84,55 @@ const PreviewCapabilitiesLoader = observer(() => {
 	return null;
 });
 
+const PreviewLanguageLoader = observer(() => {
+	const { state$, languageCatalog, registry, capabilities } =
+		usePreviewEditor();
+	const status = useValue(state$.catalog.status);
+	useEffect(() => {
+		if (status !== 'loading' || !languageCatalog) {
+			return;
+		}
+		const controller = new AbortController();
+		const { varyingRange } = languageCatalog;
+		const timeout = window.setTimeout(() => {
+			controller.abort();
+			state$.catalog.status.set('failed');
+		}, previewTimeoutMs);
+		async function load() {
+			try {
+				const [catalog, { previewLanguages }] = await Promise.all([
+					listLanguages({ signal: controller.signal }),
+					import('@/utils/language/preview'),
+				]);
+				if (controller.signal.aborted) {
+					return;
+				}
+				state$.catalog.set({
+					status: 'ready',
+					languages: previewLanguages(
+						catalog,
+						registry,
+						capabilities,
+						varyingRange,
+					),
+				});
+			} catch {
+				if (!controller.signal.aborted) {
+					state$.catalog.status.set('failed');
+				}
+			} finally {
+				window.clearTimeout(timeout);
+			}
+		}
+		void load();
+		return () => {
+			controller.abort();
+			window.clearTimeout(timeout);
+		};
+	}, [state$, languageCatalog, registry, capabilities, status]);
+	return null;
+});
+
 const PreviewRuntimeEffects = observer(() => {
 	const model = usePreviewEditor();
 	const adjustableAxes = useValue(() => getAdjustableAxes(model));
@@ -160,7 +209,7 @@ const PreviewProvider = ({
 	children,
 	...props
 }: PropsWithChildren<PreviewEditorProps>) => {
-	const { metadata, languages } = props;
+	const { metadata, languages, languageCatalog } = props;
 	const [setup] = useState(() => createPreviewEditorSetup(props));
 	const state$ = useObservable(() => setup.editorValue);
 	const location = useLocation();
@@ -198,12 +247,21 @@ const PreviewProvider = ({
 		}
 
 		const { previewLanguageId, searchKey } = location.state;
-		const language = previewLanguageId
-			? languages.find((item) => item.id === previewLanguageId)
-			: undefined;
+		const search = readSearch(searchKey, metadata.id);
+		if (
+			languageCatalog &&
+			previewLanguageId &&
+			!languages.some(({ id }) => id === previewLanguageId)
+		) {
+			// Keep the discovery sample usable while fetching the full paragraph.
+			if (search?.language && search.language.id === previewLanguageId) {
+				state$.catalog.languages.set([...languages, search.language]);
+			}
+			state$.catalog.status.set('loading');
+		}
 		state$.assign({
-			selectedLanguageId: language?.id ?? '',
-			customText: readSearch(searchKey, metadata.id) ?? null,
+			selectedLanguageId: previewLanguageId ?? '',
+			customText: search?.text ?? null,
 		});
 	});
 	const model: PreviewEditorModel = {
@@ -217,6 +275,7 @@ const PreviewProvider = ({
 	return (
 		<PreviewEditorContext.Provider value={model}>
 			<PreviewRuntimeEffects />
+			{languageCatalog && <PreviewLanguageLoader />}
 			{children}
 		</PreviewEditorContext.Provider>
 	);

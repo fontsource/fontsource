@@ -1,3 +1,5 @@
+import type { ListLanguagesResponse } from '@fontsource-utils/api';
+
 export interface FamilyPreview {
 	text: string;
 	size: number;
@@ -9,15 +11,22 @@ export interface FamilyPreview {
 }
 
 // The last chosen specimen stays in this tab, never in a URL or history entry.
-let search: { key: string; familyId: string; text?: string } | undefined;
+interface SearchPreview {
+	key: string;
+	familyId: string;
+	text?: string;
+	language?: ListLanguagesResponse[number];
+}
 
-export function rememberSearch(key: string, familyId: string, text?: string) {
-	search = { key, familyId, text };
+let search: SearchPreview | undefined;
+
+export function rememberSearch(value: SearchPreview) {
+	search = value;
 }
 
 export function readSearch(key: unknown, familyId: string) {
-	return search && search.key === key && search.familyId === familyId
-		? search.text
+	return search?.key === key && search?.familyId === familyId
+		? search
 		: undefined;
 }
 

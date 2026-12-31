@@ -9,9 +9,10 @@ import { getSupportedRegistryPreviewText } from './language/language';
 import {
 	aboutLanguages,
 	catalogLanguage,
-	previewLanguages,
+	previewLanguagePayload,
 	withShortSample,
 } from './language/payload.server';
+import { previewLanguages } from './language/preview';
 import {
 	findUnmappedCharacters,
 	getCharacterCoverage,
@@ -242,11 +243,12 @@ describe('registry preview language', () => {
 			...font,
 			sources: [source('variable-standard', 'variable', 400)],
 		};
-		expect(previewLanguages(catalog, single, capabilities)).toEqual([
-			handoff,
-			supported,
-		]);
-		expect(previewLanguages(catalog, font, capabilities)).toEqual(catalog);
+		expect(
+			previewLanguagePayload(catalog, single, capabilities).languages,
+		).toEqual([handoff, supported]);
+		expect(
+			previewLanguagePayload(catalog, font, capabilities).languages,
+		).toEqual(catalog);
 		expect(previewLanguages(catalog, font, capabilities, '')).toEqual([
 			handoff,
 			supported,
@@ -264,6 +266,40 @@ describe('registry preview language', () => {
 		).toBe('A');
 	});
 
+	it('sends just the script recommendation for a large family and keeps the full picker available', () => {
+		const catalog = [
+			...languages,
+			...Array.from({ length: 100 }, (_, i) => ({
+				...languages[0],
+				id: `other-${i}`,
+			})),
+		];
+		// An older multi-source registry may have no coverage index yet.
+		const font = { ...japaneseFamily, defSubset: 'japanese' };
+		const { languages: initial, languageCatalog } = previewLanguagePayload(
+			catalog,
+			font,
+			capabilities,
+		);
+		expect(initial).toEqual([languages[1]]);
+		expect(languageCatalog).toBeDefined();
+		const menu = previewLanguages(
+			catalog,
+			font,
+			capabilities,
+			languageCatalog?.varyingRange,
+		);
+		expect(menu).toEqual(catalog);
+		for (const options of [initial, menu]) {
+			expect(
+				getSupportedRegistryPreviewText(font, 'long', options, {
+					...capabilities,
+					unicodeRange: 'U+0000-FFFF',
+				}),
+			).toBe('読みやすい日本語の文章です。');
+		}
+	});
+
 	it.each([{ languages: japaneseFamily.languages }, { languages: [] }])(
 		'uses the supported script instead of the Latin default when membership is $languages',
 		({ languages: membership }) => {
@@ -277,7 +313,11 @@ describe('registry preview language', () => {
 				...capabilities,
 				unicodeRange: 'U+65E5, U+672C, U+7F8E, U+8A9E, U+3044, U+3057',
 			};
-			const payload = previewLanguages(languages, font, coverage);
+			const { languages: payload } = previewLanguagePayload(
+				languages,
+				font,
+				coverage,
+			);
 			expect(
 				getSupportedRegistryPreviewText(font, 'long', payload, coverage),
 			).toBe('美しい日本語');

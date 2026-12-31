@@ -18,10 +18,7 @@ import {
 	discoveryLanguages,
 } from '../app/utils/discovery-languages.ts';
 import { sourceKey } from '../app/utils/language/source-key.server.ts';
-import {
-	catalogTitle,
-	englishTitle,
-} from '../app/utils/language/specimens.server.ts';
+import { catalogTitle, englishTitle } from '../app/utils/language/specimens.ts';
 import { previewText } from '../app/utils/preview-text.ts';
 import {
 	findUnmappedCharacters,

@@ -86,15 +86,27 @@ const PreviewToolbar = observer(() => {
 	const { mode } = model;
 	const alignment = useValue(model.state$.typographyByMode[mode].alignment);
 	const capabilities = useValue(() => getActiveCapabilities(model));
-	const { languages } = model;
+	const { languages, status } = useValue(model.state$.catalog);
 	const verifiedLanguages = useMemo(
 		() => getVerifiedLanguages(languages, capabilities),
 		[languages, capabilities],
 	);
 	const { hasCustomText, selectedLanguage, previewDirection } =
 		usePreviewLanguage();
+	const loadLanguages = () => {
+		if (status === 'idle' || status === 'failed') {
+			model.state$.catalog.status.set('loading');
+		}
+	};
+	const selectedId = useValue(model.state$.selectedLanguageId);
 	const languageLabel =
-		selectedLanguage?.preferredName ?? selectedLanguage?.name ?? 'Recommended';
+		selectedLanguage?.preferredName ??
+		selectedLanguage?.name ??
+		(selectedId && status === 'loading'
+			? `Loading ${selectedId}…`
+			: selectedId && status === 'failed'
+				? `Retry ${selectedId}`
+				: 'Recommended');
 	const StartAlignmentIcon =
 		previewDirection === 'rtl' ? IconAlignRight : IconAlignLeft;
 	const EndAlignmentIcon =
@@ -150,6 +162,8 @@ const PreviewToolbar = observer(() => {
 						preview={{
 							label: hasCustomText ? 'Custom text' : languageLabel,
 							primaryLanguage: model.registry.primaryLanguage,
+							load: model.languageCatalog ? loadLanguages : undefined,
+							status,
 						}}
 						languages={model.familyKind === 'symbols' ? [] : verifiedLanguages}
 						selected={hasCustomText ? [] : [selectedLanguage?.id ?? '']}

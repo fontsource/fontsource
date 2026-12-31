@@ -60,6 +60,10 @@ interface PreviewEditorValue {
 	inspectorOpened: boolean;
 	inspectorSection: PreviewInspectorSection;
 	capabilitiesBySource: Record<string, GetSourceCapabilitiesResponse | null>;
+	catalog: {
+		languages: ListLanguagesResponse;
+		status: 'idle' | 'loading' | 'failed' | 'ready';
+	};
 	axisValues: Record<string, number>;
 	featureValues: Record<string, boolean>;
 }
@@ -72,6 +76,7 @@ interface PreviewEditorProps {
 	variable?: GetVariableFontResponse;
 	registry: RegistryFamily;
 	languages: ListLanguagesResponse;
+	languageCatalog?: { varyingRange?: string };
 	axisRegistry?: ListAxesResponse;
 	capabilities: GetSourceCapabilitiesResponse;
 	capabilitySource: RegistrySource;
@@ -129,7 +134,9 @@ const getSelectedLanguage = (model: PreviewEditorModel) => {
 	if (!id) {
 		return;
 	}
-	return model.languages.find((language) => language.id === id);
+	return model.state$.catalog.languages
+		.get()
+		.find((language) => language.id === id);
 };
 
 const getActivePreviewText = (model: PreviewEditorModel) => {
@@ -205,6 +212,8 @@ const createPreviewEditorSetup = ({
 	axisRegistry,
 	capabilities,
 	capabilitySource,
+	languages,
+	languageCatalog,
 }: PreviewEditorProps) => {
 	const familyKind = getRegistryFamilyKind(registry);
 	const initialSourceAxes = getPreviewAxes(
@@ -250,6 +259,7 @@ const createPreviewEditorSetup = ({
 		inspectorOpened: false,
 		inspectorSection: 'typography',
 		capabilitiesBySource: { [capabilitySource.sha256]: capabilities },
+		catalog: { languages, status: languageCatalog ? 'idle' : 'ready' },
 		axisValues: Object.fromEntries(
 			initialSourceAxes
 				.filter((axis) => axis.tag !== 'wght' && axis.tag !== 'ital')
