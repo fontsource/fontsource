@@ -1,3 +1,4 @@
+import { packageKinds } from '@fontsource-utils/formats/package-kinds';
 import {
 	CatalogPackagesSchema,
 	hasPackageManifest,
@@ -33,6 +34,7 @@ export async function readPackages(
 	mode: CatalogMode,
 	pairing = false,
 ) {
+	const primaryKind = packageKinds.find((kind) => versions[kind]);
 	async function load(kind: keyof typeof versions, version: string) {
 		const result = await readPublishedPackage(id, kind, version, {
 			allowPinnedFallback: mode === 'stage',
@@ -48,7 +50,7 @@ export async function readPackages(
 		const include =
 			pairing &&
 			(kind === 'static' || !!result.output.manifest.entrypoints['wght.css']);
-		const primary = kind === (versions.static ? 'static' : 'variable');
+		const primary = kind === primaryKind;
 		const verified =
 			mode === 'stage' && !result.origin && (primary || include)
 				? await readPinnedPackage(result.output)
@@ -62,7 +64,7 @@ export async function readPackages(
 
 	// Static is the primary package when both scopes are present.
 	const packages = await Promise.all(
-		(['static', 'variable'] as const).flatMap((kind) => {
+		packageKinds.flatMap((kind) => {
 			const version = versions[kind];
 			return version ? [load(kind, version)] : [];
 		}),

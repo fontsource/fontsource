@@ -4,6 +4,10 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { sha256 } from '@fontsource-utils/formats/content';
 import {
+	type PackageKind,
+	packageKinds,
+} from '@fontsource-utils/formats/package-kinds';
+import {
 	matchesOutput,
 	PackageMetadataSchema,
 } from '@fontsource-utils/formats/package-metadata';
@@ -53,11 +57,10 @@ const Package = z.object({
 	version: z.string().min(1),
 	publishHash: z.string().optional(),
 });
-const kinds = ['static', 'variable'] as const;
 
 async function localIds(root: string) {
 	const ids = new Set<string>();
-	for (const kind of kinds) {
+	for (const kind of packageKinds) {
 		const inventory = join(root, 'inventory', kind);
 		if (await exists(inventory)) {
 			for (const file of await readdir(inventory)) {
@@ -124,7 +127,7 @@ async function readPackage(
 	source: string,
 	index: string,
 	id: string,
-	kind: (typeof kinds)[number],
+	kind: PackageKind,
 ) {
 	if (!(await exists(source))) {
 		if (await exists(index)) {
@@ -230,7 +233,7 @@ export async function verifyPackageText(
 	source: string,
 	index: string,
 	id: string,
-	kind: (typeof kinds)[number],
+	kind: PackageKind,
 ) {
 	const pkg = await readPackage(source, index, id, kind);
 	await pkg?.verify(true);
@@ -243,7 +246,7 @@ async function replayTree(
 ) {
 	const ids = await localIds(from);
 	for (const id of ids) {
-		for (const kind of kinds) {
+		for (const kind of packageKinds) {
 			const result = await readPackage(
 				join(from, kind, id),
 				join(from, 'inventory', kind, `${id}.json`),

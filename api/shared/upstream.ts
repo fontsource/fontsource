@@ -1,3 +1,4 @@
+import { packageName as scopedName } from '@fontsource-utils/formats/package-name';
 import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 
@@ -88,11 +89,8 @@ const fetchBinaryBytes = async (url: string): Promise<Uint8Array> =>
 		})
 	).bytes();
 
-const packageScope = (isVariable: boolean): string =>
-	isVariable ? '@fontsource-variable' : '@fontsource';
-
-const packageName = (id: string, isVariable: boolean): string =>
-	`${packageScope(isVariable)}/${id}`;
+const packageName = (id: string, variable: boolean) =>
+	scopedName(id, variable ? 'variable' : 'static');
 
 export const fetchCachedJson = async (
 	url: string,

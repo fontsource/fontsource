@@ -4,6 +4,10 @@ import { dirname, join, resolve } from 'node:path';
 import { createFontContext, type FontContext } from '@fontsource-utils/core';
 import { compileFamily, planFamily } from '@fontsource-utils/distribution';
 import {
+	type PackageKind,
+	packageKinds,
+} from '@fontsource-utils/formats/package-kinds';
+import {
 	type PreparedArtifact,
 	packageViewKey,
 	preparedArtifactPrefix,
@@ -37,7 +41,7 @@ export const buildStats = () => ({
 const SHARD_FAILURE_LIMIT = 5;
 
 class FamilyArtifactError extends Error {
-	readonly kind: 'static' | 'variable';
+	readonly kind: PackageKind;
 	readonly stage: 'compile' | 'prepare';
 	constructor(
 		id: string,
@@ -128,7 +132,7 @@ async function build(
 				if (force && previous?.[id] !== artifact) {
 					throw new Error(`${id}: cannot rebuild a different live artifact`);
 				}
-				for (const kind of ['static', 'variable'] as const) {
+				for (const kind of packageKinds) {
 					if (!family.distribution[kind]) {
 						continue;
 					}

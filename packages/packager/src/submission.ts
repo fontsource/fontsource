@@ -9,6 +9,7 @@ import {
 	selectDefinitions,
 } from '@fontsource-utils/distribution';
 import { sha256 } from '@fontsource-utils/formats/content';
+import { packageKinds } from '@fontsource-utils/formats/package-kinds';
 import { packageOutput } from '@fontsource-utils/formats/package-output';
 import {
 	createLanguageMatcher,
@@ -152,7 +153,7 @@ export function buildSubmission(directory: string, out: string) {
 				},
 				definitions,
 			);
-			for (const kind of ['static', 'variable'] as const) {
+			for (const kind of packageKinds) {
 				if (!variants[kind]?.length) {
 					continue;
 				}

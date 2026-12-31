@@ -2,6 +2,7 @@ import { validateStrict } from 'compare-versions';
 import { z } from 'zod';
 
 import type { VariableAxes } from './catalog.ts';
+import { packageKinds } from './package-kinds.ts';
 import { PackageMetadataSchema } from './package-metadata.ts';
 import {
 	type PackageOutputManifest,
@@ -9,13 +10,14 @@ import {
 } from './package-output.ts';
 import { familyPackages } from './package-versions.ts';
 import { RegistryIdParamSchema } from './registry.ts';
+import {
+	hasPackageManifest,
+	stableVersionPattern,
+} from './release-versions.ts';
 import { Sha256Schema } from './views.ts';
 
 export { FamilyPackagesSchema } from './package-versions.ts';
-
-// Apply only to resolved versions, never to ranges or npm tags.
-export const hasPackageManifest = (version: string) =>
-	Number.parseInt(version, 10) >= 6;
+export { hasPackageManifest } from './release-versions.ts';
 
 // Include opt-in bundles. Styles can have different defaults (Pitagon Sans Mono);
 // use the upright face for family-level controls when available.
@@ -40,13 +42,14 @@ export function packageAxes(
 }
 
 // Publication advances independently of source registry snapshots.
-export const PackageKindSchema = z.enum(['static', 'variable']);
+export const PackageKindSchema = z.enum(packageKinds);
+
 export const PackageVersionSchema = z
 	.string()
 	.refine(validateStrict, 'Expected an exact package version');
 
 const PromotedPackagesSchema = familyPackages(
-	PackageVersionSchema.regex(/^\d+\.\d+\.\d+$/),
+	PackageVersionSchema.regex(stableVersionPattern),
 )
 	.strict()
 	.refine(

@@ -39,7 +39,9 @@ for (let i = 0; i < staged.length - 1; i += 2) {
 	const version = versions?.[kind];
 	if (
 		version !== undefined &&
-		(typeof version !== 'string' || !/^[0-5]\.\d+\.\d+$/.test(version))
+		(kind !== 'static' ||
+			typeof version !== 'string' ||
+			!/^[0-5]\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(version))
 	) {
 		throw new Error(`Refusing to change confirmed ${kind} package ${id}`);
 	}

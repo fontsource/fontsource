@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
+import { packageKinds } from '@fontsource-utils/formats/package-kinds';
 import { packageName } from '@fontsource-utils/formats/package-name';
 import { PreparedArtifactIdSchema } from '@fontsource-utils/formats/prepared-artifacts';
 import {
@@ -9,6 +10,7 @@ import {
 	PublicationIndexSchema,
 	type PublishedPackages,
 } from '@fontsource-utils/formats/published-packages';
+import { isReleaseVersion } from '@fontsource-utils/formats/release-versions';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
 import { json } from '@fontsource-utils/packager';
 import { exists, readJson } from '@fontsource-utils/packager/storage';
@@ -22,7 +24,9 @@ export const ArchiveIntegritySchema = z
 
 export const PackageSchema = z.object({
 	name: z.string().regex(/^@fontsource(?:-variable)?\/[a-z0-9][a-z0-9-]*$/),
-	version: z.string().regex(/^\d+\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?$/),
+	version: z
+		.string()
+		.refine(isReleaseVersion, 'Expected a stable or RC package version'),
 	publishHash: z.string().optional(),
 });
 
@@ -85,7 +89,7 @@ export async function loadBaseline(repository: string) {
 	}
 	const nested = new Map<string, Kind>();
 	for (const provider of ['google', 'google-icons', 'fontsource']) {
-		for (const kind of ['static', 'variable'] as const) {
+		for (const kind of packageKinds) {
 			const root = `fonts/${provider}/${kind}`;
 			nested.set(root, kind);
 			roots.add(root);
@@ -151,7 +155,7 @@ export async function loadBaseline(repository: string) {
 
 	// A proposal can have the right bytes without ever having been published.
 	for (const [id, versions] of Object.entries(published)) {
-		for (const kind of ['static', 'variable'] as const) {
+		for (const kind of packageKinds) {
 			const version = versions[kind];
 			if (!version) {
 				continue;
