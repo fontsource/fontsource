@@ -449,6 +449,7 @@ describe('metadata routes', () => {
 			'/v1/languages',
 			'/v1/packages',
 			'/v1/packages/{id}/{kind}/{version}',
+			'/v1/pairings/{id}',
 			'/v1/registry/families',
 			'/v1/registry/families/{id}',
 			'/v1/registry/families/{id}/artifacts/{kind}',

@@ -42,6 +42,7 @@ import {
 	GetPackageOutputRoute,
 	ListPublishedPackagesRoute,
 } from './routes/packages.ts';
+import { GetFontPairingsRoute } from './routes/pairings.ts';
 import {
 	GetRegistryFamilyRoute,
 	GetRegistryRevisionRoute,
@@ -132,6 +133,7 @@ for (const path of [
 	'/fontlist',
 	'/v1/fonts',
 	'/v1/fonts/:id',
+	'/v1/pairings/:id',
 	'/v1/variable',
 	'/v1/variable/:id',
 	'/v1/axis-registry',
@@ -255,6 +257,7 @@ openapi.get('/v1/packages/:id/:kind/:version', GetPackageOutputRoute);
 openapi.get('/fontlist', ListFontValuesRoute);
 openapi.get('/v1/fonts', ListFontsRoute);
 openapi.get('/v1/fonts/:id', GetFontRoute);
+openapi.get('/v1/pairings/:id', GetFontPairingsRoute);
 openapi.post('/v1/font-packages', ResolveFontPackagesRoute);
 openapi.get('/v1/variable', ListVariableFontsRoute);
 openapi.get('/v1/variable/:id', GetVariableFontRoute);

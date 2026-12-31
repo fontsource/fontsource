@@ -96,6 +96,15 @@ Deploy the compatible reader before enabling catalog promotion.
 
 [Catalog Update](../registry/README.md) is the sole metadata writer. The Worker reads the catalog digest and versions together from `published_packages`, and verifies the selected R2 object before caching it. The v1 axis endpoint reads the selected registry snapshot with historical overrides. Missing data is an error, not a reason to fetch a different catalog from GitHub.
 
+`GET /v1/pairings/:id` returns up to four companions for each use of the
+selected family. `heading` lists body fonts; `body` lists heading fonts or is
+null for heading-only families. Pass `language=en` (explicit) or
+`preferred=en` (fall back to the family's sample), plus an optional `weight`
+and `italic=1`. Unavailable selections have no companions. Use
+`view=candidates` for longer lists with coverage; filter custom text locally.
+The Worker only selects stored rankings and the pinned files needed for the
+public specimen. Missing families or pre-pairing releases return 404.
+
 `GET /v1/packages` lists verified static and variable versions independently.
 `GET /v1/packages/:id/:kind/:version` checks the immutable registry summary against
 the exact v6 manifest and scope without consulting that index, so a package can be verified

@@ -1361,6 +1361,624 @@
         }
       }
     },
+    "/v1/pairings/{id}": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "operationId": "getFontPairings",
+        "summary": "Get Font Pairings",
+        "description": "Returns ordered companions for each use of a published family. Choose a language and optional weight or italic style for the selected family. Unsupported samples or styles have no companions. Never send custom text.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "description": "Registry family or subset identifier",
+              "examples": [
+                "cardo"
+              ]
+            },
+            "required": true,
+            "description": "Registry family or subset identifier",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$",
+              "description": "Explicit sample, e.g. en or fr_Latn."
+            },
+            "required": false,
+            "description": "Explicit sample, e.g. en or fr_Latn.",
+            "name": "language",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$",
+              "description": "Language hint; falls back to the family sample."
+            },
+            "required": false,
+            "description": "Language hint; falls back to the family sample.",
+            "name": "preferred",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "required": false,
+            "name": "weight",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "name": "italic",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "candidates"
+              ],
+              "description": "Return additional candidates with coverage for local text filtering."
+            },
+            "required": false,
+            "description": "Return additional candidates with coverage for local text filtering.",
+            "name": "view",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published pairings by role of the selected family",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "fira-code",
+                  "name": "Fira Code",
+                  "defaultRole": "body",
+                  "heading": {
+                    "language": "en",
+                    "text": {
+                      "heading": "The quiet outdoors",
+                      "body": "Field notes, walking routes and places to stay a little longer."
+                    },
+                    "anchor": {
+                      "id": "fira-code",
+                      "name": "Fira Code",
+                      "classification": "monospace",
+                      "version": "6.0.0",
+                      "variable": false,
+                      "weight": 600,
+                      "italic": false,
+                      "files": [
+                        {
+                          "file": "fira-code-latin-600-normal.woff2",
+                          "range": "U+0020-007E"
+                        }
+                      ]
+                    },
+                    "companions": [
+                      {
+                        "id": "fira-sans",
+                        "name": "Fira Sans",
+                        "classification": "sans-serif",
+                        "version": "6.0.0",
+                        "variable": false,
+                        "weight": 400,
+                        "italic": false,
+                        "files": [
+                          {
+                            "file": "fira-sans-latin-400-normal.woff2",
+                            "range": "U+0020-007E"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "body": {
+                    "language": "en",
+                    "text": {
+                      "heading": "The quiet outdoors",
+                      "body": "Field notes, walking routes and places to stay a little longer."
+                    },
+                    "anchor": {
+                      "id": "fira-code",
+                      "name": "Fira Code",
+                      "classification": "monospace",
+                      "version": "6.0.0",
+                      "variable": false,
+                      "weight": 400,
+                      "italic": false,
+                      "files": [
+                        {
+                          "file": "fira-code-latin-400-normal.woff2",
+                          "range": "U+0020-007E"
+                        }
+                      ]
+                    },
+                    "companions": [
+                      {
+                        "id": "fira-sans",
+                        "name": "Fira Sans",
+                        "classification": "sans-serif",
+                        "version": "6.0.0",
+                        "variable": false,
+                        "weight": 400,
+                        "italic": false,
+                        "files": [
+                          {
+                            "file": "fira-sans-latin-400-normal.woff2",
+                            "range": "U+0020-007E"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "defaultRole": {
+                      "type": "string",
+                      "enum": [
+                        "heading",
+                        "body"
+                      ]
+                    },
+                    "heading": {
+                      "type": "object",
+                      "properties": {
+                        "language": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$"
+                        },
+                        "text": {
+                          "type": "object",
+                          "properties": {
+                            "heading": {
+                              "type": "string"
+                            },
+                            "body": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "heading",
+                            "body"
+                          ]
+                        },
+                        "anchor": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "classification": {
+                              "type": "string"
+                            },
+                            "weight": {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 1000
+                            },
+                            "italic": {
+                              "type": "boolean"
+                            },
+                            "variable": {
+                              "type": "boolean"
+                            },
+                            "version": {
+                              "type": "string"
+                            },
+                            "files": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "file": {
+                                    "type": "string",
+                                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.woff2$"
+                                  },
+                                  "range": {
+                                    "type": "string",
+                                    "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                                  }
+                                },
+                                "required": [
+                                  "file",
+                                  "range"
+                                ]
+                              }
+                            },
+                            "coverage": {
+                              "type": "string",
+                              "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "classification",
+                            "weight",
+                            "italic",
+                            "variable",
+                            "version",
+                            "files"
+                          ]
+                        },
+                        "companions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "classification": {
+                                "type": "string"
+                              },
+                              "weight": {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 1000
+                              },
+                              "italic": {
+                                "type": "boolean"
+                              },
+                              "variable": {
+                                "type": "boolean"
+                              },
+                              "version": {
+                                "type": "string"
+                              },
+                              "files": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "file": {
+                                      "type": "string",
+                                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.woff2$"
+                                    },
+                                    "range": {
+                                      "type": "string",
+                                      "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                                    }
+                                  },
+                                  "required": [
+                                    "file",
+                                    "range"
+                                  ]
+                                }
+                              },
+                              "coverage": {
+                                "type": "string",
+                                "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "classification",
+                              "weight",
+                              "italic",
+                              "variable",
+                              "version",
+                              "files"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "language",
+                        "text",
+                        "anchor",
+                        "companions"
+                      ],
+                      "description": "Use this family for headings; companions are body fonts."
+                    },
+                    "body": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "language": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9]*(?:[-_][A-Za-z0-9]+)*$"
+                        },
+                        "text": {
+                          "type": "object",
+                          "properties": {
+                            "heading": {
+                              "type": "string"
+                            },
+                            "body": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "heading",
+                            "body"
+                          ]
+                        },
+                        "anchor": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "classification": {
+                              "type": "string"
+                            },
+                            "weight": {
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 1000
+                            },
+                            "italic": {
+                              "type": "boolean"
+                            },
+                            "variable": {
+                              "type": "boolean"
+                            },
+                            "version": {
+                              "type": "string"
+                            },
+                            "files": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "file": {
+                                    "type": "string",
+                                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.woff2$"
+                                  },
+                                  "range": {
+                                    "type": "string",
+                                    "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                                  }
+                                },
+                                "required": [
+                                  "file",
+                                  "range"
+                                ]
+                              }
+                            },
+                            "coverage": {
+                              "type": "string",
+                              "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "classification",
+                            "weight",
+                            "italic",
+                            "variable",
+                            "version",
+                            "files"
+                          ]
+                        },
+                        "companions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "classification": {
+                                "type": "string"
+                              },
+                              "weight": {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 1000
+                              },
+                              "italic": {
+                                "type": "boolean"
+                              },
+                              "variable": {
+                                "type": "boolean"
+                              },
+                              "version": {
+                                "type": "string"
+                              },
+                              "files": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "file": {
+                                      "type": "string",
+                                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.woff2$"
+                                    },
+                                    "range": {
+                                      "type": "string",
+                                      "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                                    }
+                                  },
+                                  "required": [
+                                    "file",
+                                    "range"
+                                  ]
+                                }
+                              },
+                              "coverage": {
+                                "type": "string",
+                                "pattern": "^(?:U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?(?:, U\\+[0-9A-F]{4,6}(?:-[0-9A-F]{4,6})?)*)?$"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "classification",
+                              "weight",
+                              "italic",
+                              "variable",
+                              "version",
+                              "files"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "language",
+                        "text",
+                        "anchor",
+                        "companions"
+                      ],
+                      "description": "Use this family for body text; null for heading-only families."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "defaultRole",
+                    "heading",
+                    "body"
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (conditional request)"
+          },
+          "400": {
+            "description": "Invalid family or selection",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request. Invalid selection."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No published pairings",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "No published pairings for this family."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid or unavailable published data",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 502,
+                  "error": "Bad Gateway. Invalid pairing snapshot."
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable error message"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/font-packages": {
       "post": {
         "tags": [
