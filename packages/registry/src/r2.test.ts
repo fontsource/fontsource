@@ -31,7 +31,7 @@ it('backfills a full-source WOFF2 preview and reuses stored bytes', async () => 
 	const preview = `${url}/preview-1.woff2`;
 	let stored: Request | undefined;
 	server.use(
-		http.head(preview, missing),
+		http.head(preview, missing, { once: true }),
 		http.get(url, () => new Response(new Uint8Array(original))),
 		http.put(preview, ({ request }) => {
 			stored = request;
@@ -46,6 +46,7 @@ it('backfills a full-source WOFF2 preview and reuses stored bytes', async () => 
 		}
 		const bytes = await stored.bytes();
 		expect(Buffer.from(bytes.subarray(0, 4)).toString()).toBe('wOF2');
+		expect(stored.headers.get('if-none-match')).toBe('*');
 		expect(stored.headers.get('content-type')).toBe('font/woff2');
 		expect(stored.headers.get('x-amz-meta-sha256')).toBe(sha256(bytes));
 
@@ -53,6 +54,24 @@ it('backfills a full-source WOFF2 preview and reuses stored bytes', async () => 
 		const headers = stored.headers;
 		server.use(http.head(preview, () => new Response(null, { headers })));
 		await putSourcePreview(ctx, source);
+
+		// Another writer can create the preview between HEAD and PUT.
+		server.use(
+			http.get(url, () => new Response(new Uint8Array(original))),
+			http.put(preview, () => new Response(null, { status: 412 })),
+			http.head(preview, missing, { once: true }),
+		);
+		await putSourcePreview(ctx, source);
+
+		const conflict = new Headers(headers);
+		conflict.set('x-amz-meta-sha256', '0'.repeat(64));
+		server.use(
+			http.head(preview, missing, { once: true }),
+			http.head(preview, () => new Response(null, { headers: conflict })),
+		);
+		await expect(putSourcePreview(ctx, source)).rejects.toThrow(
+			'Unable to archive preview',
+		);
 
 		server.use(
 			http.head(preview, missing),
