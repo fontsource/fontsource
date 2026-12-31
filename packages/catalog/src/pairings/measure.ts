@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import { decodeDesktopFont, type FontContext } from '@fontsource-utils/core';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
 import { readJson } from '@fontsource-utils/registry/data';
 import { z } from 'zod';
@@ -19,17 +20,17 @@ const run = promisify(execFile);
 
 // Each catalog worker measures one file at a time. While HarfBuzz runs,
 // the other workers can continue verifying and reading their artifacts.
-export async function measure(bytes: Uint8Array) {
-	// FreeType can reopen /dev/stdin before the pipe has received the font.
+async function measure(context: FontContext, bytes: Uint8Array) {
+	// Ubuntu 24.04's hb-shape cannot load WOFF2 via --face-loader=ft.
+	const font = await decodeDesktopFont(context, bytes);
 	await using dir = await mkdtempDisposable(
 		join(tmpdir(), 'fontsource-pairing-'),
 	);
-	const file = join(dir.path, 'font.woff2');
-	await writeFile(file, bytes);
+	const file = join(dir.path, `font.${font.extension}`);
+	await writeFile(file, font.bytes);
 	const { stdout } = await run(
 		'hb-shape',
 		[
-			'--face-loader=ft',
 			'--font-size=1000',
 			'--output-format=json',
 			'--show-extents',
@@ -87,7 +88,7 @@ export type Measure = (
 
 // The workflow scopes this file to the probe source and native toolchain.
 // Only measurements of already verified bytes are reusable, never package pins.
-export async function measurements(path?: string) {
+export async function measurements(context: FontContext, path?: string) {
 	const previous = path
 		? await readJson(path).catch((error: NodeJS.ErrnoException) => {
 				if (error.code === 'ENOENT' || error instanceof SyntaxError) {
@@ -103,7 +104,7 @@ export async function measurements(path?: string) {
 		if (!Object.hasOwn(current, digest)) {
 			current[digest] = Object.hasOwn(restored, digest)
 				? restored[digest]
-				: ((await measure(bytes)) ?? null);
+				: ((await measure(context, bytes)) ?? null);
 		}
 		return current[digest] ?? undefined;
 	};
