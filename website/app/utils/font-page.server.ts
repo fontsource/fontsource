@@ -146,7 +146,7 @@ const loadFontUsePage = async (id: string, signal: AbortSignal) => {
 	};
 };
 
-type FontPageView = 'preview' | 'about' | 'glyphs';
+type FontPageView = 'preview' | 'about' | 'glyphs' | 'pairings';
 
 // The website presents the completed build. Only the install page needs the npm payloads.
 const loadFontPageBase = async (
@@ -298,15 +298,42 @@ const loadFontPageLanguages = (signal: AbortSignal) =>
 		'Language data',
 	);
 
+async function currentPage({ page, latest }: FontPageBase) {
+	const current = await latest;
+	// Pin the preview assets, but use current status, editorial content and collection links.
+	if (current) {
+		const { content, status, replacedBy, deprecation, classifications, tags } =
+			current;
+		page.registry = {
+			...page.registry,
+			content,
+			status,
+			replacedBy,
+			deprecation,
+			classifications,
+			tags,
+		};
+	}
+	return page;
+}
+
+export async function loadPairingFamily(id: string, signal: AbortSignal) {
+	const page = await currentPage(
+		await loadFontPageBase(id, signal, 'pairings'),
+	);
+	signal.throwIfAborted();
+	return page;
+}
+
 const loadFontPage = async (
 	id: string,
 	signal: AbortSignal,
 	view: FontPageView,
 ) => {
-	const { page, latest } = await loadFontPageBase(id, signal, view);
-	const { registry } = page;
-	const [current, source, symbols] = await Promise.all([
-		latest,
+	const base = await loadFontPageBase(id, signal, view);
+	const { registry } = base.page;
+	const [page, source, symbols] = await Promise.all([
+		currentPage(base),
 		loadFontPageCapabilities(registry, signal),
 		view !== 'about' && registry.symbols
 			? loadOptionalRegistryData(
@@ -317,20 +344,6 @@ const loadFontPage = async (
 			: undefined,
 	]);
 	signal.throwIfAborted();
-	// Pin the preview assets, but use current status, editorial content and collection links.
-	if (current) {
-		const { content, status, replacedBy, deprecation, classifications, tags } =
-			current;
-		page.registry = {
-			...registry,
-			content,
-			status,
-			replacedBy,
-			deprecation,
-			classifications,
-			tags,
-		};
-	}
 	return { page, ...source, symbols };
 };
 

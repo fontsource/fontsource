@@ -23,7 +23,7 @@ import {
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import type { PreviewMode } from '@/utils/preview-defaults';
-import { rememberPreview } from '@/utils/preview-handoff';
+import { previewSessionKey, rememberPreview } from '@/utils/preview-handoff';
 import { usesNameLigatures } from '@/utils/registry';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
@@ -100,6 +100,8 @@ const PreviewToolbar = observer(() => {
 	const model = usePreviewEditor();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { mode } = model;
+	const location = useLocation();
+	const requestedMode = searchParams.get('view');
 	const capabilities = useValue(() => getActiveCapabilities(model));
 	const { languages, status } = useValue(model.state$.catalog);
 	const verifiedLanguages = useMemo(
@@ -122,9 +124,17 @@ const PreviewToolbar = observer(() => {
 			: selectedId && status === 'failed'
 				? `Retry ${selectedId}`
 				: 'Recommended');
+	useEffect(() => {
+		if (import.meta.env.DEV && requestedMode === 'headline') {
+			model.state$.modeSelected.set(true);
+		}
+	}, [model.state$, requestedMode]);
 	const selectMode = (nextMode: PreviewMode) => {
 		if (nextMode === mode) {
 			return;
+		}
+		if (import.meta.env.DEV) {
+			model.state$.modeSelected.set(true);
 		}
 		const next = new URLSearchParams(searchParams);
 		if (nextMode === 'headline') {
@@ -133,6 +143,9 @@ const PreviewToolbar = observer(() => {
 			next.set('view', nextMode);
 		}
 		setSearchParams(next, {
+			state: import.meta.env.DEV
+				? { ...location.state, previewKey: previewSessionKey(location) }
+				: undefined,
 			defaultShouldRevalidate: false,
 			preventScrollReset: true,
 		});
@@ -197,7 +210,11 @@ const PreviewToolbar = observer(() => {
 const PreviewCanvas = observer(() => {
 	const model = usePreviewEditor();
 	const { mode } = model;
+	const modeSelected = useValue(model.state$.modeSelected);
 	const activeText = useValue(() => getActivePreviewText(model));
+	const selectedLanguageId = useValue(model.state$.selectedLanguageId);
+	const customText = useValue(model.state$.customText);
+	const sampleOverride = useValue(model.state$.sampleOverride);
 	const typography = useValue(model.state$.typographyByMode[mode]);
 	const axisValues = useValue(model.state$.axisValues);
 	const { values: features, changed: hasFeatureOverrides } = useValue(() =>
@@ -334,14 +351,35 @@ const PreviewCanvas = observer(() => {
 			...(featureSettings ? [`font-feature-settings: ${featureSettings}`] : []),
 		],
 	);
-	const { key } = useLocation();
+	const key = previewSessionKey(useLocation());
 	useEffect(() => {
-		if (!activeSource || mode === 'compare' || model.familyKind === 'symbols') {
+		if (model.familyKind === 'symbols') {
+			return;
+		}
+		const familyId = model.metadata.id;
+		const editor = import.meta.env.DEV
+			? {
+					mode,
+					modeSelected,
+					selectedLanguageId,
+					customText,
+					sampleOverride,
+					axisValues,
+					featureValues: model.state$.featureValues.peek(),
+					typographyByMode: model.state$.typographyByMode.peek(),
+				}
+			: undefined;
+		if (!activeSource || mode === 'compare') {
+			// Compare has an editor draft but no single face to send to the optimizer.
+			if (editor) {
+				rememberPreview({ key, familyId, editor });
+			}
 			return;
 		}
 		rememberPreview({
 			key,
-			familyId: model.metadata.id,
+			familyId,
+			editor,
 			sourceHash: activeSource.sha256,
 			styleCSS,
 			preview: {
@@ -357,7 +395,13 @@ const PreviewCanvas = observer(() => {
 	}, [
 		activeSource,
 		mode,
+		modeSelected,
 		model.familyKind,
+		model.state$,
+		customText,
+		sampleOverride,
+		selectedLanguageId,
+		axisValues,
 		model.metadata.id,
 		key,
 		activeText,

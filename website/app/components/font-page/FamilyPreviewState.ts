@@ -31,6 +31,8 @@ type PreviewAlignment = 'start' | 'center' | 'end';
 type PreviewInspectorSection = 'typography' | 'axes' | 'features';
 
 interface PreviewTypography {
+	// Explicitly returning to the initial weight is different from never choosing one.
+	weightSelected?: boolean;
 	size: number;
 	weight: number;
 	italic: boolean;
@@ -52,6 +54,7 @@ interface PreviewAxis {
 }
 
 interface PreviewEditorValue {
+	modeSelected?: boolean;
 	customText: string | null;
 	// Keep generic samples in automatic direction even after edits.
 	sampleOverride: boolean;
@@ -119,6 +122,7 @@ const typographyMatches = (
 ) =>
 	current.size === initial.size &&
 	current.weight === initial.weight &&
+	!current.weightSelected &&
 	current.italic === initial.italic &&
 	current.tracking === initial.tracking &&
 	current.lineHeight === initial.lineHeight &&
@@ -365,7 +369,12 @@ const updateCurrentTypography = (
 	model: PreviewEditorModel,
 	values: Partial<PreviewTypography>,
 ) => {
-	model.state$.typographyByMode[model.mode].assign(values);
+	const mode = model.mode;
+	model.state$.typographyByMode[mode].assign(
+		import.meta.env.DEV && values.weight !== undefined
+			? { ...values, weightSelected: true }
+			: values,
+	);
 };
 
 const resetCurrentTypography = (model: PreviewEditorModel) => {
@@ -383,6 +392,16 @@ const resetFeatures = (model: PreviewEditorModel) => {
 	);
 };
 
+export type PreviewDraft = Pick<
+	PreviewEditorValue,
+	| 'modeSelected'
+	| 'customText'
+	| 'sampleOverride'
+	| 'selectedLanguageId'
+	| 'typographyByMode'
+	| 'axisValues'
+	| 'featureValues'
+> & { mode: PreviewMode };
 export type { PreviewEditorModel, PreviewEditorProps, PreviewInspectorSection };
 export {
 	clamp,

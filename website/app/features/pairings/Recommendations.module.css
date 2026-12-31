@@ -1,0 +1,220 @@
+.tab {
+	min-height: 26rem;
+	max-width: var(--family-page-max);
+	margin-inline: auto;
+	padding: 40px 64px 64px;
+	@media (--lt-md) {
+		padding-inline: 32px;
+	}
+	@media (--lt-sm) {
+		padding: 32px 24px 48px;
+	}
+	color: var(--fs-ink);
+}
+.section {
+	container-type: inline-size;
+	overflow-wrap: anywhere;
+	color: var(--fs-ink);
+}
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px 24px;
+	margin-bottom: 40px;
+
+	& h2 {
+		margin: 0;
+		font-size: 1.375rem;
+		letter-spacing: -0.025em;
+	}
+}
+
+.chooser {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px 16px;
+	color: var(--fs-ink-soft);
+	font-size: 1rem;
+	font-weight: 500;
+}
+
+.roleControl {
+	width: 13rem;
+	max-width: 100%;
+}
+
+.specimen {
+	font-synthesis: none;
+}
+
+.heading {
+	font-size: clamp(2rem, 10cqi, 2.75rem);
+	text-wrap: balance;
+}
+
+.body {
+	margin-block: 16px 24px;
+	font-size: 1.125rem;
+	text-wrap: pretty;
+}
+
+.proofs[data-role="body"] {
+	& .heading {
+		font-size: clamp(1.625rem, 5cqi, 1.875rem);
+	}
+	& .body {
+		font-size: 1.1875rem;
+	}
+}
+
+.info {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+
+	& h3 {
+		font-size: 1.125rem;
+		line-height: 1.35;
+		margin: 0 0 4px;
+	}
+	& h3 a {
+		color: inherit;
+		text-decoration: underline transparent;
+		text-underline-offset: 3px;
+		transition:
+			color var(--fs-control-motion) ease,
+			text-decoration-color var(--fs-control-motion) ease;
+	}
+	& h3 a:is(:hover, :focus-visible) {
+		color: var(--fs-action);
+		text-decoration-color: currentColor;
+	}
+	& h3 a:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: 4px;
+	}
+	& h3 svg {
+		vertical-align: -0.1em;
+		color: var(--fs-action);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		& h3 svg {
+			transition: transform var(--fs-control-motion) ease-out;
+		}
+		& h3 a:focus-visible svg {
+			transform: translateX(3px);
+		}
+		@media (hover: hover) {
+			& h3 a:hover svg {
+				transform: translateX(3px);
+			}
+		}
+	}
+	& span {
+		color: var(--fs-muted);
+		font-size: 0.875rem;
+	}
+}
+
+@container (width >= 44rem) {
+	.proofs {
+		--gutter: clamp(24px, 3cqi, 36px);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+
+		column-gap: calc(2 * var(--gutter));
+
+		/* Share heading, sample and caption baselines within each row. */
+		& article {
+			position: relative;
+			display: grid;
+			grid-template-rows: subgrid;
+			grid-row: span 3;
+		}
+
+		/* Draw the rules in the gutters so each specimen has the same measure. */
+		& article + article::before {
+			content: "";
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: calc(-1 * var(--gutter));
+			border-inline-start: 1px solid var(--fs-line);
+		}
+		& article:nth-child(n+3) {
+			padding-block-start: 64px;
+		}
+		& article:nth-child(3)::before {
+			display: none;
+		}
+		& article:nth-child(3)::after {
+			content: "";
+			position: absolute;
+			inset-block-start: 32px;
+			inset-inline-start: 0;
+			width: 100cqi;
+			border-block-start: 1px solid var(--fs-line);
+		}
+	}
+
+	.specimen {
+		display: grid;
+		grid-template-rows: subgrid;
+		grid-row: span 2;
+	}
+	.heading {
+		font-size: clamp(2rem, 3.5cqi, 3rem);
+	}
+	.body {
+		margin-block-end: 28px;
+	}
+}
+
+/* Three matches fit a single row on wide screens. */
+@container (width >= 64rem) {
+	.proofs:has(article:nth-child(3):last-child) {
+		--gutter: 24px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+
+		& article:last-child {
+			padding-block-start: 0;
+		}
+		& article:last-child::before {
+			display: block;
+		}
+		& article:last-child::after {
+			display: none;
+		}
+	}
+}
+
+@container (width < 44rem) {
+	.proofs article + article {
+		border-block-start: 1px solid var(--fs-line);
+		margin-block-start: 32px;
+		padding-block-start: 32px;
+	}
+	.roleControl {
+		width: 100%;
+	}
+	.header {
+		margin-bottom: 32px;
+	}
+	.header:has(.chooser) h2 {
+		/* Keep the comparison heading in the document outline. */
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.chooser {
+		width: 100%;
+		font-size: 1.125rem;
+		font-weight: 600;
+	}
+}

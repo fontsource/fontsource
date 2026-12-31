@@ -15,7 +15,11 @@ import {
 } from 'react';
 import { useLocation } from 'react-router';
 
-import { readSearch } from '@/utils/preview-handoff';
+import {
+	previewSessionKey,
+	readPreview,
+	readSearch,
+} from '@/utils/preview-handoff';
 import {
 	clamp,
 	createPreviewEditorSetup,
@@ -217,18 +221,24 @@ const PreviewProvider = ({
 		}
 		return undefined;
 	});
+	// Capture before the canvas writes a new handoff for this history entry.
+	const [saved] = useState(() =>
+		import.meta.env.DEV
+			? readPreview(previewSessionKey(location), metadata.id)?.editor
+			: undefined,
+	);
 	// History state survives reloads but is unavailable to the server.
 	useMount(() => {
 		if (draft !== undefined) {
 			state$.customText.set(draft);
 			return;
 		}
-		if (!location.state) {
+		if (!saved && !location.state) {
 			return;
 		}
-
-		const { previewLanguageId, searchKey } = location.state;
-		const search = readSearch(searchKey, metadata.id);
+		const previewLanguageId =
+			saved?.selectedLanguageId ?? location.state?.previewLanguageId;
+		const search = readSearch(location.state?.searchKey, metadata.id);
 		if (
 			languageCatalog &&
 			previewLanguageId &&
@@ -239,6 +249,11 @@ const PreviewProvider = ({
 				state$.catalog.languages.set([...languages, search.language]);
 			}
 			state$.catalog.status.set('loading');
+		}
+		if (saved) {
+			const { mode: _mode, ...values } = saved;
+			state$.assign(values);
+			return;
 		}
 		state$.assign({
 			selectedLanguageId: previewLanguageId ?? '',
