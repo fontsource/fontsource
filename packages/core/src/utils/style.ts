@@ -23,13 +23,8 @@ export const formatAxisValue = (axis: VariableFontAxis): string =>
 /**
  * Fontsource-style published assets collapse oblique faces into `italic`.
  */
-export const formatStyle = (style: FontStyle): 'normal' | 'italic' => {
-	if (style === 'normal' || style === 'italic') {
-		return style;
-	}
-
-	return 'italic';
-};
+export const formatStyle = (style: FontStyle): 'normal' | 'italic' =>
+	style === 'normal' ? 'normal' : 'italic';
 
 export const formatStretchValue = (axis: VariableFontAxis): string =>
 	String(axis.min) === String(axis.max)
