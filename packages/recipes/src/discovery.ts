@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { matchingAssets, request, ScanError } from './github.ts';
-import { type Recipe, type ReleaseLock, readRecipe } from './recipe.ts';
+import { type Recipe, readRecipe } from './recipe.ts';
 
 const repository = z.object({
 	nameWithOwner: z.string(),
@@ -25,23 +25,35 @@ const responseSchema = z.object({
 		.optional(),
 });
 
-type Entry = { key: string; recipe: Recipe; lock: ReleaseLock };
+type Entry = {
+	key: string;
+	recipe: Recipe;
+	active: string[];
+};
 
 function matches(
 	{ nameWithOwner, latestRelease }: z.infer<typeof repository>,
-	{ recipe, lock }: Entry,
+	{ recipe, active }: Entry,
 ) {
 	const { tagName, tagCommit, publishedAt, releaseAssets } = latestRelease;
-	const assets = matchingAssets(releaseAssets.nodes, recipe.asset);
 	return (
 		nameWithOwner.toLowerCase() === recipe.repository.toLowerCase() &&
-		tagName === lock.tag &&
-		tagCommit.oid === lock.revision &&
-		publishedAt === lock.published &&
 		!releaseAssets.pageInfo.hasNextPage &&
-		assets.length === 1 &&
-		assets[0].name === lock.asset &&
-		assets[0].digest === `sha256:${lock.sha256}`
+		active.every((id) => {
+			const { pin, asset, previous } = recipe.fonts[id];
+			const assets = matchingAssets(releaseAssets.nodes, asset);
+			return (
+				!!pin &&
+				'asset' in pin &&
+				!previous &&
+				tagName === pin.tag &&
+				tagCommit.oid === pin.revision &&
+				publishedAt === pin.published &&
+				assets.length === 1 &&
+				assets[0].name === pin.asset &&
+				assets[0].digest === `sha256:${pin.sha256}`
+			);
+		})
 	);
 }
 
@@ -55,11 +67,19 @@ export async function discoverUnchanged(
 	for (const key of keys) {
 		// Leave invalid pairs to the ordinary per-recipe error reporter.
 		const input = await readRecipe(root, key, {}).catch(() => undefined);
-		if (!input?.lock || !input.plan.active.length || input.plan.resuming.size) {
+		if (
+			!input?.lock ||
+			input.recipe.source ||
+			!input.active.length ||
+			input.active.some(
+				(id) =>
+					input.recipe.fonts[id].pin?.retained ||
+					input.recipe.fonts[id].credits,
+			)
+		) {
 			continue;
 		}
-		const { recipe, lock } = input;
-		inputs.push({ key, recipe, lock });
+		inputs.push({ key, recipe: input.recipe, active: input.active });
 	}
 	const unchanged = new Set<string>();
 	const repos = [...Map.groupBy(inputs, ({ recipe }) => recipe.repository)];

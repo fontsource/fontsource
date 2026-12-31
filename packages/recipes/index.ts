@@ -1,36 +1,37 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, posix } from 'node:path';
+import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
-import { unpack } from './src/archive.ts';
-import { type AcceptedFamily, readFamily, stageFamily } from './src/family.ts';
 import {
-	noticeUrl,
+	type AcceptedFamily,
+	readFamily,
+	selectFonts,
+	stageFamily,
+} from './src/family.ts';
+import {
+	type ReleaseInfo,
 	releaseInfo,
-	resolveRelease,
-	verifyNotice,
+	ScanError,
+	selectAsset,
 } from './src/github.ts';
 import {
-	type Recipe,
+	pinRelease,
 	type ReleaseLock,
 	type ReleaseOptions,
-	type ReleasePin,
 	readRecipe,
 	writeLock,
 } from './src/recipe.ts';
+import { type Bundle, releaseSession, visitRelease } from './src/release.ts';
 
 export { discoverUnchanged } from './src/discovery.ts';
 export { ScanError } from './src/github.ts';
 
 type CheckFamily = (directory: string) => void | Promise<void>;
-
-type Target = Awaited<ReturnType<typeof resolveRelease>>;
-
-async function resolvePin(recipe: Recipe, pin: ReleasePin, token?: string) {
-	const info = await releaseInfo(recipe.repository, pin.tag, token);
-	return resolveRelease(recipe, pin, info, token);
-}
+type Failure = (id: string, error: unknown) => void;
+type Input = Awaited<ReturnType<typeof readRecipe>>;
+type Change = { id: string; changed: string[] };
+type Inventory = { added: string[]; removed: string[] };
 
 export async function stageRelease(
 	root: string,
@@ -39,26 +40,27 @@ export async function stageRelease(
 	checkFamily: CheckFamily,
 ) {
 	const input = await readRecipe(root, key, options);
-	const { recipe, lock, pinned, plan } = input;
-	if (lock && !plan.active.length) {
-		return { lock, unchanged: true };
+	const failures: { id: string; error: unknown }[] = [];
+	const result = await stage(
+		root,
+		key,
+		input,
+		checkFamily,
+		options,
+		options.update ? (id, error) => failures.push({ id, error }) : undefined,
+	);
+	if (!failures.length) {
+		return result;
 	}
-	const info = await releaseInfo(recipe.repository, pinned, options.token);
-	const target = await resolveRelease(recipe, lock, info, options.token);
-	if (lock && target.release.tag !== lock.tag) {
-		// A newer release must not hide a moved tag or replaced asset.
-		await resolvePin(recipe, lock, options.token);
+	if (!result.directory) {
+		throw failures[0].error;
 	}
-	if (options.update) {
-		for (const pin of plan.resuming) {
-			await resolvePin(recipe, pin, options.token);
-		}
-	}
-	return stage(root, key, input, target, checkFamily, options);
+	return {
+		...result,
+		failures: failures.map(({ id, error }) => ({ id, message: String(error) })),
+	};
 }
 
-// Rebuild the accepted pin even when an ordinary update would short-circuit.
-// Reuse that verification only when latest describes the very same release.
 export async function checkRelease(
 	root: string,
 	key: string,
@@ -68,136 +70,257 @@ export async function checkRelease(
 		directory: string,
 		accepted: ReleaseLock,
 		proposed: ReleaseLock,
+		inventory: Inventory,
 	) => Promise<void>,
+	onFailure?: Failure,
 ) {
 	const input = await readRecipe(root, key, {});
-	const { recipe, lock } = input;
-	if (!lock) {
+	if (!input.lock) {
 		throw new Error('Missing accepted lock');
 	}
-	if (!input.plan.active.length) {
+	const result = await stage(
+		root,
+		key,
+		input,
+		checkFamily,
+		{ token, update: true },
+		onFailure,
+	);
+	if (!result.directory) {
 		return;
 	}
-	const accepted = lock;
-	async function check(target: Target, update: boolean) {
-		const result = await stage(root, key, input, target, checkFamily, {
-			token,
-			update,
-		});
-		if (result.directory) {
-			try {
-				if (update) {
-					await onUpdate?.(result.directory, accepted, result.lock);
-				}
-				return result.lock.tag;
-			} finally {
-				await rm(result.directory, { recursive: true, force: true });
-			}
-		}
+	try {
+		await onUpdate?.(
+			result.directory,
+			input.lock,
+			result.lock,
+			result.inventory,
+		);
+		return result.lock.fonts[result.families[0].id].tag;
+	} finally {
+		await rm(result.directory, { recursive: true, force: true });
 	}
-	const pinned = await releaseInfo(recipe.repository, lock.tag, token);
-	const target = await resolveRelease(recipe, lock, pinned, token);
-	await check(target, false);
-	const latest = await releaseInfo(recipe.repository, undefined, token);
-	if (isDeepStrictEqual(latest, pinned)) {
-		return input.plan.resuming.size ? check(target, true) : undefined;
-	}
-	return check(await resolveRelease(recipe, lock, latest, token), true);
 }
 
 async function stage(
 	root: string,
 	key: string,
-	{ recipe, lock, plan }: Awaited<ReturnType<typeof readRecipe>>,
-	target: Target,
+	{ recipe, active, lock }: Input,
 	checkFamily: CheckFamily,
-	{ token, update }: ReleaseOptions,
+	{ token, update, reviewCredits }: ReleaseOptions,
+	onFailure?: Failure,
 ) {
-	const sources: AcceptedFamily[] = [];
-	for (const id of plan.active) {
-		const pin = plan.accepted.get(id);
-		const family = await readFamily(
-			join(root, 'sources', id),
-			recipe,
-			pin?.revision ?? target.release.revision,
-		);
-		if (pin && !isDeepStrictEqual(pin.originals[id], family.originals)) {
-			throw new Error(
-				`Accepted originals differ from the lock for ${id}; review the family selection and files`,
-			);
-		}
-		sources.push(family);
-	}
-	const { release } = target;
-	if (
-		update &&
-		!plan.resuming.size &&
-		release.revision === lock?.revision &&
-		release.sha256 === lock.sha256
-	) {
+	if (lock && !active.length) {
 		return { lock, unchanged: true };
 	}
+	const { repository } = recipe;
+	const session = releaseSession(recipe, token, update);
+	const candidate: ReleaseLock = { repository, fonts: { ...lock?.fonts } };
 	const directory = await mkdtemp(join(tmpdir(), 'fontsource-update-'));
-	const families: { id: string; changed: string[] }[] = [];
-	const originals: ReleaseLock['originals'] = {};
+	const families: Change[] = [];
+	const failed = new Set<string>();
+	const verified = new Map<
+		string,
+		{
+			family: AcceptedFamily;
+			inventory: Set<string>;
+			credits: Map<string, string>;
+		}
+	>();
+	const added = new Set<string>(),
+		removed = new Set<string>();
 
-	async function stageGroup(
-		{ release, bytes }: Target,
-		group: AcceptedFamily[],
+	function fail(ids: string[], error: unknown) {
+		if (!onFailure || error instanceof ScanError) {
+			throw error;
+		}
+		for (const id of ids) {
+			if (failed.has(id)) {
+				continue;
+			}
+			failed.add(id);
+			onFailure(id, error);
+		}
+	}
+
+	async function processRelease(
+		info: ReleaseInfo,
+		ids: string[],
+		includeSelection: boolean,
 	) {
-		if (!group.length) {
-			return;
-		}
-		const selected = new Set(
-			group.flatMap((family) =>
-				Object.keys(family.originals).map((path) => posix.basename(path)),
-			),
-		);
-		const bundle = unpack(bytes, recipe.license, selected);
-		const url = noticeUrl(recipe, release.revision);
-		await verifyNotice(url, bundle.notice);
-		for (const family of group) {
-			const { id } = family;
+		async function visit(id: string, bundle: Bundle) {
+			const { archive, release, replay } = bundle;
+			const config = recipe.fonts[id];
+			const { pin, files } = config;
+			if (
+				pin &&
+				!replay &&
+				Date.parse(release.published) <= Date.parse(pin.published)
+			) {
+				throw new Error(
+					`Refusing an older or simultaneous release: ${release.tag}`,
+				);
+			}
+			const previous = verified.get(id);
+			verified.delete(id);
+			if (config.previous && !update) {
+				throw new Error(
+					`Locked selectors changed for ${id}; use --update to review the new selection`,
+				);
+			}
+			const family =
+				previous?.family ??
+				(await readFamily(join(root, 'sources', id), config, release));
+			const provenance = await session.provenance(bundle, family);
 			const destination = join(directory, 'sources', id);
-			const { changed, checksums } = await stageFamily(
-				family,
-				destination,
-				bundle,
-				release.revision,
-				url,
-			);
-			await checkFamily(destination);
-			originals[id] = checksums;
-			families.push({ id, changed });
+			const stageFiles = async (
+				fonts: Map<string, Uint8Array>,
+				applying: boolean,
+			) => {
+				const staged = await stageFamily(
+					family,
+					destination,
+					fonts,
+					archive,
+					provenance,
+					applying,
+					pin ? undefined : reviewCredits,
+				);
+				await checkFamily(destination);
+				return staged;
+			};
+			try {
+				const [patterns, replacement] = bundle.selections;
+				const initial = selectFonts(archive, patterns);
+				if (replay && update) {
+					await stageFiles(initial.files, false);
+					await rm(destination, { recursive: true });
+					if (!includeSelection) {
+						verified.set(id, {
+							family,
+							inventory: archive.inventory,
+							credits: initial.credits,
+						});
+						return;
+					}
+				}
+				// Only an existing, verified ZIP digest binds previously accepted credit files.
+				const approved =
+					previous?.credits ??
+					(replay && 'sha256' in release ? initial.credits : new Map());
+				const selected = replacement
+					? selectFonts(archive, replacement)
+					: initial;
+				if (!isDeepStrictEqual(approved, selected.credits)) {
+					throw new Error(
+						'Additional license notice or changed attribution; review manually',
+					);
+				}
+				if (
+					update &&
+					pin &&
+					!pin.retained &&
+					pin.revision === release.revision &&
+					('sha256' in pin && 'sha256' in release
+						? pin.asset === release.asset && pin.sha256 === release.sha256
+						: replay) &&
+					!config.previous
+				) {
+					return;
+				}
+				const { changed, checksums, reviewedNotice } = await stageFiles(
+					selected.files,
+					!!update,
+				);
+				families.push({ id, changed });
+				if (lock && !update) {
+					return;
+				}
+				candidate.fonts[id] = pinRelease(
+					provenance,
+					files,
+					checksums,
+					reviewedNotice,
+				);
+
+				if (previous && pin) {
+					for (const path of archive.inventory.difference(previous.inventory)) {
+						added.add(
+							`${'asset' in release ? release.asset : release.tag}: ${path}`,
+						);
+					}
+					for (const path of previous.inventory.difference(archive.inventory)) {
+						removed.add(`${'asset' in pin ? pin.asset : pin.tag}: ${path}`);
+					}
+				}
+			} catch (error) {
+				await rm(destination, { recursive: true, force: true });
+				throw error;
+			}
 		}
+		await visitRelease(
+			session,
+			info,
+			ids.filter((id) => !failed.has(id)),
+			includeSelection,
+			visit,
+			fail,
+		);
 	}
 
 	try {
-		if (lock && !update) {
-			await stageGroup(
-				target,
-				sources.filter(({ id }) => Object.hasOwn(lock.originals, id)),
-			);
-			for (const pin of plan.resuming) {
-				const previous = await resolvePin(recipe, pin, token);
-				await stageGroup(
-					previous,
-					sources.filter(({ id }) => Object.hasOwn(pin.originals, id)),
-				);
+		const latest =
+			update || !lock
+				? await releaseInfo(repository, undefined, token)
+				: undefined;
+		if (lock) {
+			for (const [pinned, ids] of Map.groupBy(
+				active,
+				(id) => lock.fonts[id].tag,
+			)) {
+				try {
+					const info = await releaseInfo(repository, pinned, token);
+					const same = latest?.tag_name === pinned;
+					if (same && !isDeepStrictEqual(info, latest)) {
+						if (!recipe.source) {
+							for (const id of ids) {
+								selectAsset(recipe.fonts[id], latest);
+							}
+						}
+						throw new Error(`Locked release ${repository}@${pinned} changed`);
+					}
+					await processRelease(info, ids, !update || same);
+				} catch (error) {
+					fail(ids, error);
+				}
 			}
-		} else {
-			await stageGroup(target, sources);
 		}
-		const candidate =
-			lock && !update
-				? lock
-				: {
-						...release,
-						originals,
-						...(plan.retained.length && { retained: plan.retained }),
-					};
-		await writeLock(directory, key, candidate);
-		return { lock: candidate, directory, families };
+		if (latest) {
+			await processRelease(
+				latest,
+				active.filter((id) => lock?.fonts[id].tag !== latest.tag_name),
+				true,
+			);
+		}
+		if (lock && !families.length) {
+			await rm(directory, { recursive: true, force: true });
+			return { lock, unchanged: true };
+		}
+		if (lock && update) {
+			for (const id of Object.keys(lock.fonts)) {
+				if (!active.includes(id)) {
+					candidate.fonts[id] = { ...lock.fonts[id], retained: true };
+				}
+			}
+		}
+		const result = lock && !update ? lock : candidate;
+		await writeLock(directory, key, result);
+		return {
+			directory,
+			lock: result,
+			families,
+			inventory: { added: [...added], removed: [...removed] },
+		};
 	} catch (error) {
 		await rm(directory, { recursive: true, force: true });
 		throw error;
