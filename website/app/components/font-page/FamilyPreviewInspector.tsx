@@ -14,158 +14,137 @@ import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
 import {
 	getActiveAxes,
-	getActiveFeatureTags,
-	getActiveSource,
+	getActiveFeatures,
+	getActiveFeatureValues,
 	getAdjustableAxes,
-	getAvailableWeights,
-	hasFeatureOverrides,
+	getWeightRange,
 	type PreviewInspectorSection,
 	resetAxes,
 	resetCurrentTypography,
 	resetFeatures,
+	retryFeatures,
 	typographyMatches,
 	updateCurrentTypography,
 } from './FamilyPreviewState';
 
-export const PreviewTypographyControls = observer(
-	({ idPrefix }: { idPrefix: string }) => {
-		const model = usePreviewEditor();
-		const { mode } = model;
-		const typography = useValue(model.state$.typographyByMode[mode]);
-		const activeAxes = useValue(() => getActiveAxes(model));
-		const weightAxis = activeAxes.find((axis) => axis.tag === 'wght');
-		const availableWeights = getAvailableWeights(model.metadata.weights);
-		const weightMin = weightAxis?.min ?? Math.min(...availableWeights);
-		const weightMax = weightAxis?.max ?? Math.max(...availableWeights);
-		const changed = !typographyMatches(
-			typography,
-			model.initialTypography[mode],
-		);
+export const PreviewTypographyControls = observer(() => {
+	const model = usePreviewEditor();
+	const { mode } = model;
+	const typography = useValue(model.state$.typographyByMode[mode]);
+	const activeAxes = useValue(() => getActiveAxes(model));
+	const { axis, available, min, max } = getWeightRange(
+		activeAxes,
+		model.metadata.weights,
+	);
+	const changed = !typographyMatches(typography, model.initialTypography[mode]);
 
-		return (
-			<section className={classes.inspectorSection} aria-label="Typography">
+	return (
+		<section className={classes.inspectorSection} aria-label="Typography">
+			<RangeField
+				{...previewFontSize}
+				value={typography.size}
+				onChange={(size) => updateCurrentTypography(model, { size })}
+			/>
+			{mode !== 'compare' && (
 				<RangeField
-					{...previewFontSize}
-					value={typography.size}
-					onChange={(size) => updateCurrentTypography(model, { size })}
+					label="Weight"
+					description={
+						min === max ? 'This family provides one fixed weight.' : undefined
+					}
+					value={typography.weight}
+					min={min}
+					max={max}
+					step={axis?.step}
+					marks={axis ? undefined : available.map((value) => ({ value }))}
+					onChange={(weight) => updateCurrentTypography(model, { weight })}
 				/>
-				{mode !== 'compare' && (
-					<RangeField
-						id={`${idPrefix}-weight`}
-						label="Weight"
-						description={
-							weightMin === weightMax
-								? 'This family provides one fixed weight.'
-								: undefined
+			)}
+			{model.metadata.styles.includes('italic') && (
+				<div className={classes.segmentedField}>
+					<span>Style</span>
+					<SegmentedField
+						density="compact"
+						fullWidth
+						aria-label="Font style"
+						value={typography.italic ? 'italic' : 'normal'}
+						data={[
+							{ label: 'Normal', value: 'normal' },
+							{
+								label: 'Italic',
+								value: 'italic',
+							},
+						]}
+						onChange={(value) =>
+							updateCurrentTypography(model, { italic: value === 'italic' })
 						}
-						value={typography.weight}
-						min={weightMin}
-						max={weightMax}
-						step={weightAxis?.step ?? 1}
-						marks={
-							weightAxis
-								? undefined
-								: availableWeights.map((value) => ({ value }))
-						}
-						restrictToMarks={!weightAxis && availableWeights.length > 1}
-						fixed={weightMin === weightMax}
-						onChange={(weight) => updateCurrentTypography(model, { weight })}
 					/>
-				)}
-				{model.metadata.styles.includes('italic') && (
+				</div>
+			)}
+			{model.familyKind !== 'symbols' && (
+				<>
 					<div className={classes.segmentedField}>
-						<span>Style</span>
-						<SegmentedField
+						<span>Align</span>
+						<SegmentedField<typeof typography.alignment>
 							density="compact"
 							fullWidth
-							aria-label="Font style"
-							value={typography.italic ? 'italic' : 'normal'}
+							aria-label="Text alignment"
+							value={typography.alignment}
 							data={[
-								{ label: 'Normal', value: 'normal' },
-								{
-									label: 'Italic',
-									value: 'italic',
-								},
+								{ label: 'Start', value: 'start' },
+								{ label: 'Center', value: 'center' },
+								{ label: 'End', value: 'end' },
 							]}
-							onChange={(value) =>
-								updateCurrentTypography(model, { italic: value === 'italic' })
+							onChange={(alignment) =>
+								updateCurrentTypography(model, { alignment })
 							}
 						/>
 					</div>
-				)}
-				{model.familyKind !== 'symbols' && (
-					<>
-						<div className={classes.segmentedField}>
-							<span>Align</span>
-							<SegmentedField<typeof typography.alignment>
-								density="compact"
-								fullWidth
-								aria-label="Text alignment"
-								value={typography.alignment}
-								data={[
-									{ label: 'Start', value: 'start' },
-									{ label: 'Center', value: 'center' },
-									{ label: 'End', value: 'end' },
-								]}
-								onChange={(alignment) =>
-									updateCurrentTypography(model, { alignment })
-								}
-							/>
-						</div>
-						<RangeField
-							id={`${idPrefix}-tracking`}
-							label="Letter spacing"
-							value={typography.tracking}
-							min={-10}
-							max={40}
-							step={0.5}
-							unit="px"
-							onChange={(tracking) =>
-								updateCurrentTypography(model, { tracking })
-							}
-						/>
-						<RangeField
-							id={`${idPrefix}-line-height`}
-							label="Line height"
-							value={Number(
-								(typography.size * typography.lineHeight).toFixed(1),
-							)}
-							min={Number((typography.size * 0.75).toFixed(1))}
-							max={Number((typography.size * 2).toFixed(1))}
-							step={0.5}
-							unit="px"
-							onChange={(value) =>
-								updateCurrentTypography(model, {
-									lineHeight: value / typography.size,
-								})
-							}
-						/>
-					</>
-				)}
-				<div className={classes.sectionHeading} data-typography>
-					<button
-						type="button"
-						aria-label="Reset typography settings"
-						title="Reset typography settings"
-						disabled={!changed}
-						onClick={() => resetCurrentTypography(model)}
-					>
-						<IconRestore size={18} aria-hidden /> Reset typography
-					</button>
-				</div>
-			</section>
-		);
-	},
-);
+					<RangeField
+						label="Letter spacing"
+						value={typography.tracking}
+						min={-10}
+						max={40}
+						step={0.5}
+						unit="px"
+						onChange={(tracking) =>
+							updateCurrentTypography(model, { tracking })
+						}
+					/>
+					<RangeField
+						label="Line height"
+						value={Number((typography.size * typography.lineHeight).toFixed(1))}
+						min={Number((typography.size * 0.75).toFixed(1))}
+						max={Number((typography.size * 2).toFixed(1))}
+						step={0.5}
+						unit="px"
+						onChange={(value) =>
+							updateCurrentTypography(model, {
+								lineHeight: value / typography.size,
+							})
+						}
+					/>
+				</>
+			)}
+			<div className={classes.sectionHeading} data-typography>
+				<button
+					type="button"
+					aria-label="Reset typography settings"
+					title="Reset typography settings"
+					disabled={!changed}
+					onClick={() => resetCurrentTypography(model)}
+				>
+					<IconRestore size={18} aria-hidden /> Reset typography
+				</button>
+			</div>
+		</section>
+	);
+});
 
-const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
+const PreviewAxisControls = observer(() => {
 	const model = usePreviewEditor();
 	const adjustableAxes = useValue(() => getAdjustableAxes(model));
 	const axisValues = useValue(model.state$.axisValues);
 	const axisQuery = useValue(model.state$.axisQuery);
-	if (!adjustableAxes.length) {
-		return null;
-	}
 	const query = normalizeSearchValue(axisQuery);
 	const filteredAxes = query
 		? adjustableAxes.filter((axis) =>
@@ -211,14 +190,10 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 				{filteredAxes.map((axis) => (
 					<AxisField
 						key={axis.tag}
-						id={`${idPrefix}-axis-${axis.tag}`}
 						axis={axis}
 						value={axisValues[axis.tag]}
 						onChange={(value) =>
-							model.state$.axisValues.set({
-								...model.state$.axisValues.peek(),
-								[axis.tag]: value,
-							})
+							model.state$.axisValues.assign({ [axis.tag]: value })
 						}
 					/>
 				))}
@@ -232,11 +207,13 @@ const PreviewAxisControls = observer(({ idPrefix }: { idPrefix: string }) => {
 
 const PreviewFeatureControls = observer(() => {
 	const model = usePreviewEditor();
-	const featureTags = useValue(() => getActiveFeatureTags(model));
+	const {
+		tags: featureTags,
+		status,
+		changed,
+	} = useValue(() => getActiveFeatureValues(model));
 	const featureValues = useValue(model.state$.featureValues);
 	const featureQuery = useValue(model.state$.featureQuery);
-
-	const changed = hasFeatureOverrides(featureTags, featureValues);
 
 	return (
 		<section className={classes.inspectorSection}>
@@ -257,9 +234,15 @@ const PreviewFeatureControls = observer(() => {
 					</button>
 				)}
 			</div>
-			{featureTags.length === 0 ? (
-				<PreviewCapabilitiesStatus />
-			) : (
+			{status === 'loading' && (
+				<Feedback>Loading OpenType features for this style…</Feedback>
+			)}
+			{status === 'failed' && (
+				<Feedback retry={() => retryFeatures(model)}>
+					OpenType features couldn’t load.
+				</Feedback>
+			)}
+			{status === 'ready' && (
 				<FeaturePicker
 					tags={featureTags}
 					values={featureValues}
@@ -272,105 +255,56 @@ const PreviewFeatureControls = observer(() => {
 	);
 });
 
-const PreviewCapabilitiesStatus = observer(() => {
-	const model = usePreviewEditor();
-	const activeSource = useValue(() => getActiveSource(model));
-	const capabilitiesBySource = useValue(model.state$.capabilitiesBySource);
-	if (!activeSource) {
-		return null;
-	}
-	const cached = capabilitiesBySource[activeSource.sha256] !== undefined;
-	if (!cached) {
-		return <Feedback>Loading OpenType features for this style…</Feedback>;
-	}
-	if (capabilitiesBySource[activeSource.sha256] !== null) {
-		return null;
-	}
+const inspectorSections = [
+	{
+		label: 'Typography',
+		value: 'typography',
+		Panel: PreviewTypographyControls,
+	},
+	{ label: 'Variable', value: 'axes', Panel: PreviewAxisControls },
+	{ label: 'Features', value: 'features', Panel: PreviewFeatureControls },
+] as const;
 
+const PreviewInspector = observer(({ embedded }: { embedded: boolean }) => {
+	const model = usePreviewEditor();
+	const selected = useValue(model.state$.inspectorSection);
+	const available = {
+		typography: true,
+		axes: useValue(() => getAdjustableAxes(model).length > 0),
+		features: useValue(() => {
+			const { tags, status } = getActiveFeatures(model);
+			return status !== 'ready' || tags.length > 0;
+		}),
+	};
+	const sections = inspectorSections.filter(({ value }) => available[value]);
+	const { value, Panel } =
+		sections.find((section) => section.value === selected) ??
+		inspectorSections[0];
 	return (
-		<Feedback
-			retry={() => {
-				const next = { ...model.state$.capabilitiesBySource.peek() };
-				delete next[activeSource.sha256];
-				model.state$.capabilitiesBySource.set(next);
-			}}
-		>
-			OpenType features couldn’t load.
-		</Feedback>
+		<div className={classes.inspectorContent}>
+			{embedded && (
+				<div className={classes.inspectorHeading}>
+					<h2>Preview settings</h2>
+				</div>
+			)}
+			{sections.length > 1 && (
+				<div className={classes.inspectorSectionChooser}>
+					<SegmentedField<PreviewInspectorSection>
+						density="compact"
+						fullWidth
+						aria-label="Settings section"
+						value={value}
+						data={sections}
+						onChange={model.state$.inspectorSection.set}
+					/>
+				</div>
+			)}
+			<div key={value} className={classes.inspectorScroll}>
+				<Panel />
+			</div>
+		</div>
 	);
 });
-
-const PreviewInspector = observer(
-	({ idPrefix, embedded }: { idPrefix: string; embedded: boolean }) => {
-		const model = usePreviewEditor();
-		const inspectorSection = useValue(model.state$.inspectorSection);
-		const adjustableAxes = useValue(() => getAdjustableAxes(model));
-		const featureTags = useValue(() => getActiveFeatureTags(model));
-		const activeSource = useValue(() => getActiveSource(model));
-		const capabilitiesBySource = useValue(model.state$.capabilitiesBySource);
-		const activeCapabilitiesCached = activeSource
-			? capabilitiesBySource[activeSource.sha256] !== undefined
-			: true;
-		const activeCapabilities = activeSource
-			? capabilitiesBySource[activeSource.sha256]
-			: model.capabilities;
-		const featureCapabilitiesUnresolved = Boolean(
-			activeSource &&
-				(!activeCapabilitiesCached || activeCapabilities === null),
-		);
-		const showFeatureSection =
-			model.familyKind !== 'symbols' &&
-			(featureTags.length > 0 || featureCapabilitiesUnresolved);
-		const sections: Array<{
-			label: string;
-			value: PreviewInspectorSection;
-		}> = [
-			{ label: 'Typography', value: 'typography' },
-			...(adjustableAxes.length
-				? [{ label: 'Variable', value: 'axes' as const }]
-				: []),
-			...(showFeatureSection
-				? [{ label: 'Features', value: 'features' as const }]
-				: []),
-		];
-		const activeSection = sections.some(
-			(section) => section.value === inspectorSection,
-		)
-			? inspectorSection
-			: 'typography';
-
-		return (
-			<div className={classes.inspectorContent}>
-				{embedded && (
-					<div className={classes.inspectorHeading}>
-						<h2>Preview settings</h2>
-					</div>
-				)}
-				{sections.length > 1 && (
-					<div className={classes.inspectorSectionChooser}>
-						<SegmentedField<PreviewInspectorSection>
-							density="compact"
-							fullWidth
-							aria-label="Settings section"
-							value={activeSection}
-							data={sections}
-							onChange={(value) => model.state$.inspectorSection.set(value)}
-						/>
-					</div>
-				)}
-				<div key={activeSection} className={classes.inspectorScroll}>
-					{activeSection === 'typography' && (
-						<PreviewTypographyControls idPrefix={idPrefix} />
-					)}
-					{activeSection === 'axes' && (
-						<PreviewAxisControls idPrefix={idPrefix} />
-					)}
-					{activeSection === 'features' && <PreviewFeatureControls />}
-				</div>
-			</div>
-		);
-	},
-);
 
 const PreviewDrawer = observer(() => {
 	const model = usePreviewEditor();
@@ -390,7 +324,7 @@ const PreviewDrawer = observer(() => {
 				body: classes.drawerBody,
 			}}
 		>
-			<PreviewInspector idPrefix="mobile-preview" embedded={false} />
+			<PreviewInspector embedded={false} />
 		</Drawer>
 	);
 });

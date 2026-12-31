@@ -4,7 +4,6 @@ import { useId } from 'react';
 import classes from './RangeField.module.css';
 
 export const RangeField = ({
-	id: suppliedId,
 	variant = 'editor',
 	disabled = false,
 	label,
@@ -17,10 +16,7 @@ export const RangeField = ({
 	onChange,
 	unit,
 	marks,
-	restrictToMarks = false,
-	fixed = false,
 }: {
-	id?: string;
 	variant?: 'compact' | 'inline' | 'editor';
 	disabled?: boolean;
 	label: string;
@@ -33,11 +29,10 @@ export const RangeField = ({
 	onChange: (value: number) => void;
 	unit?: string;
 	marks?: Array<{ value: number }>;
-	restrictToMarks?: boolean;
-	fixed?: boolean;
 }) => {
-	const generated = useId();
-	const id = suppliedId ?? generated;
+	const id = useId();
+	const fixed = min === max;
+	const editable = !fixed && variant === 'editor';
 	const formatValue = (n: number) =>
 		`${variant === 'editor' ? Number(n.toFixed(2)) : n}${unit ? ` ${unit}` : ''}`;
 	const descriptionId = description ? `${id}-description` : undefined;
@@ -56,14 +51,14 @@ export const RangeField = ({
 		>
 			<div className={classes.rangeHeading}>
 				<div className={classes.rangeLabel}>
-					{variant === 'editor' && !fixed ? (
+					{editable ? (
 						<label htmlFor={`${id}-value`}>{label}</label>
 					) : (
 						<span>{label}</span>
 					)}
 					{tag && <code>{tag}</code>}
 				</div>
-				{fixed || variant !== 'editor' ? (
+				{!editable ? (
 					<output
 						className={classes.fixedValue}
 						aria-label={`${label}: ${formatValue(value)}`}
@@ -118,7 +113,7 @@ export const RangeField = ({
 						max={max}
 						step={step}
 						marks={marks}
-						restrictToMarks={restrictToMarks}
+						restrictToMarks={(marks?.length ?? 0) > 1}
 						value={value}
 						onChange={setValue}
 					/>

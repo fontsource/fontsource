@@ -1,35 +1,21 @@
 import { Menu, UnstyledButton } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
-import { Fragment } from 'react';
 
 import { IconCaret } from '@/components/icons';
 import { latinSentence } from '@/utils/preview-defaults';
 import classes from './PreviewSamples.module.css';
 
-const previewSamples: {
-	heading: string;
-	values: { text: string; label?: string }[];
-}[] = [
-	{
-		heading: 'Sentences',
-		values: [
-			{ text: latinSentence },
-			{ text: 'The quick brown fox jumps over the lazy dog.' },
-		],
-	},
-	{
-		heading: 'Alphabets',
-		values: [
-			{ text: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', label: 'Uppercase alphabet' },
-			{ text: 'abcdefghijklmnopqrstuvwxyz', label: 'Lowercase alphabet' },
-		],
-	},
-	{ heading: 'Numbers', values: [{ text: '0123456789', label: 'Numbers' }] },
-	{
-		heading: 'Symbols',
-		values: [{ text: "!@#$%^&*()_+-=[]{}|;':,./<>?", label: 'Symbols' }],
-	},
-];
+function sample(text: string, label?: string) {
+	return (
+		<Menu.RadioItem
+			value={text}
+			closeMenuOnClick
+			aria-label={label && `${label}: ${text}`}
+		>
+			{text}
+		</Menu.RadioItem>
+	);
+}
 
 export function PreviewSamples({
 	value,
@@ -66,21 +52,16 @@ export function PreviewSamples({
 					<Menu.RadioItem closeMenuOnClick value="">
 						Default
 					</Menu.RadioItem>
-					{previewSamples.map(({ heading, values }) => (
-						<Fragment key={heading}>
-							<Menu.Label>{heading}</Menu.Label>
-							{values.map(({ text, label }) => (
-								<Menu.RadioItem
-									key={text}
-									value={text}
-									closeMenuOnClick
-									aria-label={label && `${label}: ${text}`}
-								>
-									{text}
-								</Menu.RadioItem>
-							))}
-						</Fragment>
-					))}
+					<Menu.Label>Sentences</Menu.Label>
+					{sample(latinSentence)}
+					{sample('The quick brown fox jumps over the lazy dog.')}
+					<Menu.Label>Alphabets</Menu.Label>
+					{sample('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'Uppercase alphabet')}
+					{sample('abcdefghijklmnopqrstuvwxyz', 'Lowercase alphabet')}
+					<Menu.Label>Numbers</Menu.Label>
+					{sample('0123456789', 'Numbers')}
+					<Menu.Label>Symbols</Menu.Label>
+					{sample("!@#$%^&*()_+-=[]{}|;':,./<>?", 'Symbols')}
 				</Menu.RadioGroup>
 			</Menu.Dropdown>
 		</Menu>

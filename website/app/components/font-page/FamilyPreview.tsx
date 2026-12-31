@@ -72,7 +72,7 @@ export const PreviewLayout = (
 					</div>
 
 					<aside className={classes.inspector} aria-label="Preview settings">
-						<PreviewInspector idPrefix="desktop-preview" embedded />
+						<PreviewInspector embedded />
 					</aside>
 				</div>
 
