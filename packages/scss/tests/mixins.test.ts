@@ -1,13 +1,40 @@
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import unicode from '@fontsource/noto-sans-jp/unicode.json' with {
 	type: 'json',
 };
-import { compileString, NodePackageImporter } from 'sass';
+import { compile, compileString, NodePackageImporter } from 'sass';
 import { describe, expect, it } from 'vitest';
 
 const mixins = "@use 'mixins' as *;";
 const loadPaths = [path.join(import.meta.dirname, '../src')];
+
+it('packs the Sass export and every stylesheet it loads', () => {
+	const root = path.join(import.meta.dirname, '..');
+	const {
+		files,
+		manifest,
+	}: {
+		files: { path: string }[];
+		manifest: { exports: { '.': { sass: string } } };
+	} = JSON.parse(
+		execFileSync(
+			'pnpm',
+			['pack', '--dry-run', '--json', '--config.ignore-scripts=true'],
+			{ cwd: root, encoding: 'utf8' },
+		),
+	);
+	const entry = manifest.exports['.'].sass;
+	const { loadedUrls } = compile(path.resolve(root, entry));
+	const packed = files.map((file) => file.path);
+	for (const url of loadedUrls) {
+		expect(packed).toContain(
+			path.relative(root, fileURLToPath(url)).replaceAll(path.sep, '/'),
+		);
+	}
+});
 
 const variableMetadata = (
 	id: string,
