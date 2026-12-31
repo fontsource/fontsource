@@ -44,14 +44,14 @@ it('hands off the sampled language or a single explicit filter, never a guess', 
 	};
 	expect(catalogPreview(preview, [ainu, french])).toMatchObject({
 		text: 'Bonjour',
-		languageId: 'fr_Latn',
+		language: french,
 	});
-	expect(catalogPreview(preview, [ainu]).languageId).toBe(ainu.id);
-	expect(catalogPreview(preview, [ainu, abaza]).languageId).toBeUndefined();
+	expect(catalogPreview(preview, [ainu]).language).toBe(ainu);
+	expect(catalogPreview(preview, [ainu, abaza]).language).toBeUndefined();
 	expect(
 		catalogPreview({ ...preview, customValue: 'Hello' }, [french]),
 	).toMatchObject({
 		text: 'Hello',
-		languageId: undefined,
+		language: undefined,
 	});
 });

@@ -237,27 +237,32 @@ export const FamilyTabs = ({
 
 export function FamilyDeprecationNotice({
 	registry,
+	previewCount,
 }: {
 	registry: RegistryFamily;
+	previewCount?: number;
 }) {
+	const location = useLocation();
 	if (registry.status !== 'deprecated') {
 		return null;
 	}
 	const replacements = familyReplacements(registry);
 	const retired = registry.deprecation?.retired;
+	// A successful lookup may include only some of the declared successors.
+	const count = previewCount ?? replacements.length;
 	return (
 		<aside className={classes.statusNotice} aria-label="Family deprecation">
 			<IconInfoCircle size={20} aria-hidden="true" />
 			<div>
 				<strong>
 					{retired
-						? 'This font has been deprecated and won’t receive further updates.'
+						? 'This family is retired and won’t receive updates.'
 						: 'This family is no longer maintained.'}
 				</strong>
 				{retired ? (
-					replacements.length > 0 && (
+					count > 0 && (
 						<p>
-							{replacements.length === 1
+							{count === 1
 								? 'Please migrate to the newer font package.'
 								: 'Please migrate to one of the newer font packages.'}
 						</p>
@@ -266,14 +271,30 @@ export function FamilyDeprecationNotice({
 					<p>You can still inspect and download the published files.</p>
 				)}
 			</div>
-			{replacements.length > 0 && (
+			{count > 0 && (
 				<div className={classes.successors}>
-					{replacements.map(({ id, family }) => (
-						<Link key={id} to={`/fonts/${id}`} aria-label={`Explore ${family}`}>
-							{replacements.length === 1 ? `Explore ${family}` : family}
+					{previewCount !== undefined ? (
+						<Link
+							to={{ search: location.search, hash: '#replacements' }}
+							state={location.state}
+						>
+							{previewCount === 1
+								? 'Preview replacement'
+								: 'Compare replacements'}
 							<IconArrowRight size={16} aria-hidden="true" />
 						</Link>
-					))}
+					) : (
+						replacements.map(({ id, family }) => (
+							<Link
+								key={id}
+								to={`/fonts/${id}`}
+								aria-label={`Explore ${family}`}
+							>
+								{replacements.length === 1 ? `Explore ${family}` : family}
+								<IconArrowRight size={16} aria-hidden="true" />
+							</Link>
+						))
+					)}
 				</div>
 			)}
 		</aside>
@@ -309,7 +330,9 @@ export const FamilyPageShell = ({
 				classNames={{ root: notificationClasses.container }}
 			/>
 			<div className={classes.backBar}>
-				<Link to={resultsUrl}>← Back to results</Link>
+				<Link to={resultsUrl} state={{ searchKey: location.state?.searchKey }}>
+					← Back to results
+				</Link>
 			</div>
 
 			{!isPreview && (

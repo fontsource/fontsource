@@ -51,6 +51,10 @@ it('bounds the KV key even for long queries and paths', async () => {
 	expect(key).toMatch(/^algolia:ssr:search-v5:[a-f0-9]{64}$/);
 });
 
+it('does not cache root-bracket queries as the unfiltered catalog', async () => {
+	expect(await keyFor('/?%5Bquery%5D=Arial')).toBeUndefined();
+});
+
 it('does not share URLs whose routing is truncated by the query parser', async () => {
 	expect(
 		await keyFor(`/?${'utm_source=bot&'.repeat(1000)}query=inter`),

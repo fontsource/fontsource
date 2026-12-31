@@ -64,6 +64,12 @@
 	width: 100%;
 }
 
+.otherResults {
+	margin: 32px 0 16px;
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+
 .virtual-list {
 	position: relative;
 	width: 100%;

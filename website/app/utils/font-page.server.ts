@@ -6,6 +6,7 @@ import {
 	getFontStats,
 	getPackageOutput,
 	getSourceCapabilities,
+	listFonts,
 	listLanguages,
 } from '@fontsource-utils/api';
 import {
@@ -215,6 +216,37 @@ const loadFontPageBase = async (
 	return { page, latest };
 };
 
+// Only retired previews need this lookup. Never let optional specimens hide the original.
+async function loadReplacementPreviews(
+	deprecation: RegistryFamily['deprecation'],
+	signal: AbortSignal,
+) {
+	if (!deprecation?.retired || !deprecation.replacements.length) {
+		return;
+	}
+	const { replacements } = deprecation;
+	try {
+		const fonts = await listFonts(
+			{ id: replacements.map(({ id }) => id).join(',') },
+			apiOptions(signal),
+		);
+		return replacements.flatMap(({ id, family: displayName }) => {
+			const font = fonts.find((candidate) => candidate.id === id);
+			if (!font) {
+				return [];
+			}
+			return [
+				{ id, family: font.family, displayName, variable: font.variable },
+			];
+		});
+	} catch (error) {
+		if (signal.aborted) {
+			throw error;
+		}
+		return undefined;
+	}
+}
+
 const loadFontPageStats = async (id: string, signal: AbortSignal) => {
 	try {
 		return await getFontStats({ id }, apiOptions(signal));
@@ -305,7 +337,7 @@ const loadFontPage = async (
 ) => {
 	const { page, latest } = await loadFontPageBase(id, signal, view);
 	const { registry } = page;
-	const [current, source, symbols] = await Promise.all([
+	const [current, source, symbols, replacementPreviews] = await Promise.all([
 		latest,
 		loadFontPageCapabilities(registry, signal),
 		view !== 'about' && registry.symbols
@@ -313,6 +345,11 @@ const loadFontPage = async (
 					getFamilySymbols({ id }, apiOptions(signal)),
 					signal,
 					'Font symbol catalog',
+				)
+			: undefined,
+		view === 'preview'
+			? Promise.resolve(latest).then((current) =>
+					loadReplacementPreviews((current ?? registry).deprecation, signal),
 				)
 			: undefined,
 	]);
@@ -331,7 +368,7 @@ const loadFontPage = async (
 			tags,
 		};
 	}
-	return { page, ...source, symbols };
+	return { page, ...source, symbols, replacementPreviews };
 };
 
 export {

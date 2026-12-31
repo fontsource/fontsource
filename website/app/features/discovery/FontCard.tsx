@@ -7,24 +7,32 @@ import { Link, useLocation } from 'react-router';
 import { Skeleton } from '@/components/Skeleton';
 import { useFontPreview } from '@/hooks/useFontPreview';
 import { sourceUrl, websitePreviewHref } from '@/utils/cdn';
+import { recommendationLabel, recommendationReason } from '@/utils/font-labels';
 import {
 	getDefaultRegistryPreviewSource,
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
 } from '@/utils/font-preview';
-import { type FontSummary, getFontDisplayName } from '@/utils/font-summary';
+import {
+	type FontCardSummary,
+	type FontSummary,
+	getFontDisplayName,
+} from '@/utils/font-summary';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
-import { rememberSearch } from '@/utils/preview-handoff';
+import { previewLink } from '@/utils/preview-handoff';
 import { resetPreviewStylesheet } from '@/utils/preview-stylesheet';
+import type { FontRecommendation } from '@/utils/search';
 import classes from './FontCard.module.css';
 
 interface FontCardProps {
-	font: FontSummary;
+	font: FontCardSummary;
+	recommendation?: FontRecommendation;
+	fromFamilyId?: string;
 	previewText: string;
 	layout?: 'grid' | 'list';
 	hasSelectedText?: boolean;
-	previewLanguageId?: string;
+	previewLanguage?: ListLanguagesResponse[number];
 	languages?: ListLanguagesResponse;
 	previewHeight?: number;
 	size: number;
@@ -53,10 +61,12 @@ const loadRegistryCardFont = async (
 
 const FontCard = ({
 	font,
+	recommendation,
+	fromFamilyId,
 	previewText,
 	layout = 'grid',
 	hasSelectedText,
-	previewLanguageId,
+	previewLanguage,
 	languages,
 	previewHeight,
 	size,
@@ -80,11 +90,9 @@ const FontCard = ({
 			loadRegistryCardFont(font.id, fallbackFamily, signal),
 	});
 
-	const sampleLanguage = !hasSelectedText
-		? getRecommendedPreviewLanguage(font, languages ?? [])
-		: previewLanguageId
-			? languages?.find((language) => language.id === previewLanguageId)
-			: undefined;
+	const sampleLanguage = hasSelectedText
+		? previewLanguage
+		: getRecommendedPreviewLanguage(font, languages ?? []);
 	const fontFamily =
 		previewStatus === 'fallback-ready'
 			? getFontFamilyStack({ ...font, family: fallbackFamily }, false, font)
@@ -98,11 +106,13 @@ const FontCard = ({
 			}}
 			{...{
 				font,
+				recommendation,
+				fromFamilyId,
 				layout,
 				previewHeight,
 				size,
 				hasSelectedText,
-				previewLanguageId,
+				previewLanguage,
 				previewText,
 				previewStatus,
 				fontFamily,
@@ -117,11 +127,13 @@ const FontCard = ({
 export function FontCardView({
 	onRetry,
 	font,
+	recommendation,
+	fromFamilyId,
 	layout = 'grid',
 	size,
 	previewHeight,
 	hasSelectedText,
-	previewLanguageId,
+	previewLanguage,
 	previewText,
 	previewStatus,
 	fontFamily,
@@ -131,11 +143,13 @@ export function FontCardView({
 }: Pick<
 	FontCardProps,
 	| 'size'
+	| 'recommendation'
+	| 'fromFamilyId'
 	| 'layout'
 	| 'previewHeight'
 	| 'previewText'
 	| 'hasSelectedText'
-	| 'previewLanguageId'
+	| 'previewLanguage'
 > & {
 	font: Pick<FontSummary, 'displayName' | 'family' | 'id' | 'variable'>;
 	previewStatus: ReturnType<typeof useFontPreview>;
@@ -147,34 +161,35 @@ export function FontCardView({
 }) {
 	const location = useLocation();
 	const displayName = getFontDisplayName(font);
+	const reason =
+		recommendation && recommendationReason(recommendation, font.id);
 	const previewFailed = previewStatus === 'unavailable';
 	return (
-		<div className={classes.wrapper} data-layout={layout} ref={ref}>
+		<div
+			className={classes.wrapper}
+			data-layout={layout}
+			data-recommended={Boolean(recommendation) || undefined}
+			ref={ref}
+		>
 			{stylesheetHref && (
 				<link rel="preload" as="style" href={stylesheetHref} />
 			)}
 			<Link
 				className={classes.link}
 				prefetch="intent"
-				to={`/fonts/${font.id}`}
-				state={{
-					fontResults: `${location.pathname}${location.search}`,
-					searchKey: location.key,
-					previewLanguageId,
-				}}
-				onClick={() =>
-					rememberSearch({
-						key: location.key,
-						familyId: font.id,
-						text:
-							hasSelectedText && !previewLanguageId ? previewText : undefined,
-						language: previewLanguageId ? sampleLanguage : undefined,
-					})
-				}
+				{...previewLink(location, {
+					familyId: font.id,
+					fromFamilyId,
+					text: hasSelectedText && !previewLanguage ? previewText : undefined,
+					language: previewLanguage,
+				})}
 			>
 				<div className={classes.preview}>
 					{previewFailed ? (
-						<Text c="dimmed" mih={layout === 'grid' ? previewHeight : 72}>
+						<Text
+							c="dimmed"
+							mih={layout === 'grid' ? (previewHeight ?? 72) : 72}
+						>
 							Preview unavailable
 						</Text>
 					) : (
@@ -203,6 +218,14 @@ export function FontCardView({
 							Variable
 						</Text>
 					)}
+					{recommendation &&
+						(recommendation.kind !== 'replacement' || reason) && (
+							<Text fz={14} fw={500} w="100%" component="span">
+								{recommendation.kind !== 'replacement' &&
+									recommendationLabel(recommendation)}
+								{reason && <span className={classes.reason}>{reason}</span>}
+							</Text>
+						)}
 				</Group>
 			</Link>
 			{previewFailed && onRetry && (

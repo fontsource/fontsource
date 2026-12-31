@@ -81,7 +81,9 @@ export function CatalogSearchPage() {
 	};
 
 	const state$ = useObservable(() =>
-		previousSearch?.key === location.key
+		previousSearch &&
+		(previousSearch.key === location.key ||
+			previousSearch.key === location.state?.searchKey)
 			? previousSearch.state
 			: createPageSearchState(discovery),
 	);

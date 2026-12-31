@@ -10,6 +10,7 @@ import { useEffect, useId, useState } from 'react';
 import { Form, Link, useNavigate } from 'react-router';
 
 import { IconSearch } from '@/components/icons';
+import { recommendationLabel } from '@/utils/font-labels';
 import { getFontDisplayName } from '@/utils/font-summary';
 import {
 	type FontMatch,
@@ -197,6 +198,11 @@ export function QuickSearch({
 									>
 										<bdi className={classes.family}>
 											{getFontDisplayName(font)}
+											{font.recommendation && (
+												<span className={classes.recommendation}>
+													{recommendationLabel(font.recommendation)}
+												</span>
+											)}
 										</bdi>
 										<span className={classes.category}>
 											{font.category.replaceAll('-', ' ')}
@@ -222,7 +228,9 @@ export function QuickSearch({
 							)}
 							{status === 'ready' && matches.length > 0 && (
 								<VisuallyHidden>
-									{matches.length} suggestions available.
+									{matches.length === 1
+										? '1 suggestion available.'
+										: `${matches.length} suggestions available.`}
 								</VisuallyHidden>
 							)}
 						</div>

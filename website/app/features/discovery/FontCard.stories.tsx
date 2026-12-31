@@ -3,6 +3,7 @@ import { fn } from 'storybook/test';
 
 import { cards } from '../../../stories/fixtures/Discovery';
 import { FontCardView } from './FontCard';
+import { FontRecommendations } from './FontRecommendations';
 
 const meta = {
 	title: 'Font discovery/Font card',
@@ -29,6 +30,60 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Grid: Story = {};
+export const Alternative: Story = {
+	args: {
+		font: { id: 'tinos', family: 'Tinos', variable: false },
+		recommendation: { original: 'Times New Roman', kind: 'spacing' },
+		previewStatus: 'loading',
+	},
+};
+
+export const SimilarStyle: Story = {
+	args: {
+		font: { id: 'jost', family: 'Jost', variable: true },
+		recommendation: {
+			original: 'Futura',
+			kind: 'style',
+			reason: 'Similar geometric shapes, but a double-storey “a” by default.',
+		},
+		previewStatus: 'loading',
+	},
+};
+
+export const Replacement: Story = {
+	args: {
+		font: { id: 'arima', family: 'Arima', variable: true },
+		recommendation: {
+			original: 'Arima Madurai',
+			originalId: 'arima-madurai',
+			kind: 'replacement',
+		},
+		previewStatus: 'loading',
+	},
+};
+
+const recommendationGroup: Story['render'] = (args) =>
+	args.recommendation ? (
+		<FontRecommendations
+			recommendation={args.recommendation}
+			layout="grid"
+			count={1}
+		>
+			<FontCardView {...args} />
+		</FontRecommendations>
+	) : (
+		<FontCardView {...args} />
+	);
+
+export const Alternatives: Story = {
+	...Alternative,
+	render: recommendationGroup,
+};
+export const Replacements: Story = {
+	...Replacement,
+	render: recommendationGroup,
+};
+
 export const StylizedName: Story = {
 	args: {
 		font: {

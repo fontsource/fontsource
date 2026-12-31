@@ -13,7 +13,7 @@ import {
 import { DEFAULT_SEARCH_INDEX } from '@/utils/algolia-client';
 import type { DiscoveryPage } from '@/utils/discovery';
 import { getPreviewText } from '@/utils/language/catalog-text';
-import { fontMatchAttributes, MAX_SEARCH_QUERY_LENGTH } from '@/utils/search';
+import { catalogQuery, fontMatchAttributes } from '@/utils/search';
 
 export interface SearchProps extends SearchFacets {
 	discovery?: DiscoveryPage;
@@ -156,10 +156,7 @@ const routing = (
 				}
 				return {
 					[indexName]: {
-						query:
-							typeof route.query === 'string'
-								? route.query.slice(0, MAX_SEARCH_QUERY_LENGTH)
-								: '',
+						query: catalogQuery(route.query),
 						refinementList,
 						...(route.category ? { menu: { category: route.category } } : {}),
 						...(route.variable ? { toggle: { variable: true } } : {}),

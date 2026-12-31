@@ -24,6 +24,7 @@ import { useCollectionsStore } from '@/features/collections/CollectionsProvider'
 import type { FontPreview } from '@/utils/font-summary';
 import type { FontMatch } from '@/utils/search';
 import { FontCard } from './FontCard';
+import { FontRecommendations } from './FontRecommendations';
 import classes from './Hits.module.css';
 import type { SearchState } from './observables';
 import { cardPreview, catalogPreview, selectedLanguages } from './preview';
@@ -144,11 +145,14 @@ const HitComponent = observer(
 		return (
 			<FontCard
 				font={font}
+				recommendation={hit.recommendation}
 				{...cardPreview(font, preview, languages)}
 				layout={display}
 				languages={languages}
-				previewLanguageId={preview.languageId}
-				previewHeight={getGridPreviewHeight(size)}
+				previewLanguage={preview.language}
+				previewHeight={
+					hit.recommendation ? undefined : getGridPreviewHeight(size)
+				}
 				size={size}
 				eagerStylesheet={eagerStylesheet}
 			/>
@@ -379,6 +383,54 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 		return <EmptyResults {...{ collection, hasQuery, hasActiveFilters }} />;
 	}
 
+	// Keep the introduction and recommendations inside the measured first row.
+	function renderRow(row: typeof items, rowIndex: number) {
+		const recommendation = rowIndex === 0 ? row[0]?.recommendation : undefined;
+		const cards = row.map((hit, index) => (
+			<HitComponent
+				preview={preview}
+				languages={languages}
+				key={hit.objectID}
+				state$={state$}
+				hit={hit}
+				eagerStylesheet={rowIndex === 0 && index < eagerStylesheetCount}
+			/>
+		));
+		const count = recommendation
+			? row.filter((hit) => hit.recommendation).length
+			: 0;
+		return (
+			<>
+				{recommendation && (
+					<>
+						<FontRecommendations
+							recommendation={recommendation}
+							count={count}
+							layout={display}
+							previewText={preview.text}
+							previewLanguage={preview.language}
+						>
+							{cards.slice(0, count)}
+						</FontRecommendations>
+						{items.length > count && (
+							<h2 className={classes.otherResults}>Other results</h2>
+						)}
+					</>
+				)}
+				{count < cards.length && (
+					<div
+						className={
+							mounted ? getRowClassName(display) : classes['initial-results']
+						}
+						data-layout={display}
+					>
+						{count ? cards.slice(count) : cards}
+					</div>
+				)}
+			</>
+		);
+	}
+
 	return (
 		<div id="hits">
 			<Sort state$={state$} count={results.nbHits} />
@@ -410,21 +462,7 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 									}}
 								>
 									{row ? (
-										<div className={getRowClassName(display)}>
-											{row.map((hit, hitIndex) => (
-												<HitComponent
-													preview={preview}
-													languages={languages}
-													key={hit.objectID}
-													state$={state$}
-													hit={hit}
-													eagerStylesheet={
-														virtualRow.index === 0 &&
-														hitIndex < eagerStylesheetCount
-													}
-												/>
-											))}
-										</div>
+										renderRow(row, virtualRow.index)
 									) : (
 										<LoadingRow
 											display={display}
@@ -436,18 +474,7 @@ const InfiniteHits = observer((props: InfiniteHitsProps) => {
 						})}
 					</div>
 				) : (
-					<div className={classes['initial-results']} data-layout={display}>
-						{items.map((hit, index) => (
-							<HitComponent
-								preview={preview}
-								languages={languages}
-								key={hit.objectID}
-								state$={state$}
-								hit={hit}
-								eagerStylesheet={index < eagerStylesheetCount}
-							/>
-						))}
-					</div>
+					renderRow(items, 0)
 				)}
 			</div>
 			{searchError}

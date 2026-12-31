@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+import { getFontAlternatives } from './font-alternatives.ts';
+import {
+	catalogQuery,
+	type FontRecommendation,
+	type RetiredSearchFamily,
+} from './search.ts';
+
 const ALGOLIA_CACHE_KEY_PREFIX = 'algolia:ssr:search-v5';
 
 const SearchSnapshotSchema = z.object({
@@ -16,16 +23,30 @@ export async function getSearchSnapshot(env: Env): Promise<SearchSnapshot> {
 		: { revision: value ?? null };
 }
 
-declare const __RETIRED_SEARCH__: Record<string, string[]>;
+declare const __RETIRED_SEARCH__: Record<string, RetiredSearchFamily>;
+
+export type SearchPromotion = [
+	id: string,
+	recommendation: FontRecommendation,
+][];
+
 const replacements = new Map(
 	Object.entries(
 		typeof __RETIRED_SEARCH__ === 'undefined' ? {} : __RETIRED_SEARCH__,
 	),
 );
 
-// Match the complete retired name, never a single token like “One”.
-export const replacementIds = (query: string) =>
-	replacements.get(query.trim().toLowerCase());
+// Retired families keep their own successors. Neither lookup matches partial names.
+export function searchPromotion(query: string): SearchPromotion | undefined {
+	const retired = replacements.get(query.trim().toLowerCase());
+	if (retired) {
+		return retired.replacements.map((id) => [
+			id,
+			{ kind: 'replacement', original: retired.family, originalId: retired.id },
+		]);
+	}
+	return getFontAlternatives(query);
+}
 
 export const buildAlgoliaCacheKey = async (
 	requestUrl: string,
@@ -54,7 +75,12 @@ export const buildAlgoliaCacheKey = async (
 		'tags',
 		'languages',
 	]);
-	if ([...source.keys()].some((key) => key.split('[')[0] === 'collection')) {
+	// qs treats [query] as query, but URLSearchParams keeps the brackets.
+	if (
+		[...source.keys()].some(
+			(key) => key.startsWith('[') || key.split('[')[0] === 'collection',
+		)
+	) {
 		return undefined;
 	}
 
@@ -72,7 +98,7 @@ export const buildAlgoliaCacheKey = async (
 		new TextEncoder().encode(
 			JSON.stringify([
 				revision,
-				replacementIds(source.get('query') ?? ''),
+				searchPromotion(catalogQuery(source.get('query'))),
 				url.pathname,
 				new URLSearchParams(params).toString(),
 			]),

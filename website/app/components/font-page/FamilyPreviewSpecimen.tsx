@@ -76,6 +76,7 @@ function usePreviewLanguage() {
 
 const PreviewToolbar = observer(() => {
 	const model = usePreviewEditor();
+	const { state } = useLocation();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { mode } = model;
 	const capabilities = useValue(() => getActiveCapabilities(model));
@@ -110,6 +111,7 @@ const PreviewToolbar = observer(() => {
 			next.set('view', nextMode);
 		}
 		setSearchParams(next, {
+			state,
 			defaultShouldRevalidate: false,
 			preventScrollReset: true,
 		});

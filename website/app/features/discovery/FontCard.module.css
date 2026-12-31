@@ -2,7 +2,7 @@
 	min-height: calc(9.375rem * var(--mantine-scale));
 
 	@media (--gt-sm) {
-		&[data-layout='grid'] {
+		&[data-layout='grid']:not([data-recommended]) {
 			min-height: calc(20.75rem * var(--mantine-scale));
 		}
 	}
@@ -55,11 +55,24 @@
 	width: 100%;
 }
 
+.reason {
+	display: block;
+	margin-top: 4px;
+	font-weight: 400;
+	text-wrap: pretty;
+
+	@media (--gt-sm) {
+		[data-layout='grid'] & {
+			min-height: 2lh;
+		}
+	}
+}
+
 .text-group {
 	column-gap: 12px;
 	row-gap: 0;
 
-	> span:last-child:not(:first-child) {
+	> span:not(:first-child) {
 		color: var(--fs-muted);
 		font-weight: 400;
 	}

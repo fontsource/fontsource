@@ -25,4 +25,5 @@ export const getFontDisplayName = (
 	registry: Pick<RegistryFamily, 'displayName'> = font,
 ) => registry.displayName ?? font.family;
 
+export type FontCardSummary = Omit<FontSummary, 'defSubset' | 'category'>;
 export type { FontPreview, FontSummary };

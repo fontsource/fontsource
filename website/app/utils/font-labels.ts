@@ -3,6 +3,50 @@ import type {
 	GetTaxonomyResponse,
 } from '@fontsource-utils/api';
 
+import type { FontRecommendation } from './search.ts';
+
+export function recommendationLabel({ kind, original }: FontRecommendation) {
+	switch (kind) {
+		case 'replacement':
+			return `Replacement for ${original}`;
+		case 'spacing':
+			return `Similar spacing to ${original}`;
+		case 'style':
+			return `Similar in style to ${original}`;
+	}
+}
+
+// Only describe the specific migrations documented in registry/README.md.
+const migrationNotes: Record<string, Record<string, string>> = {
+	finlandica: {
+		'finlandica-headline': 'Closest to the original Finlandica design.',
+		'finlandica-text': 'Designed for reading longer passages.',
+	},
+	'arima-madurai': {
+		arima: 'Weights range from 100 to 700. Keep Arima Madurai for 800 or 900.',
+	},
+	'big-shoulders-display': {
+		'big-shoulders': 'Set optical size (opsz) to 72 for the display design.',
+	},
+	'big-shoulders-text': {
+		'big-shoulders': 'Set optical size (opsz) to 10 for the text design.',
+	},
+};
+
+export function recommendationReason(
+	recommendation: FontRecommendation,
+	id: string,
+) {
+	switch (recommendation.kind) {
+		case 'spacing':
+			return 'Text tends to wrap in the same places.';
+		case 'style':
+			return recommendation.reason;
+		case 'replacement':
+			return migrationNotes[recommendation.originalId]?.[id];
+	}
+}
+
 export function tagLabel(taxonomy: GetTaxonomyResponse, id: string) {
 	const tag = taxonomy.tags[id];
 	if (!tag) {

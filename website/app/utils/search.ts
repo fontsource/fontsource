@@ -6,9 +6,24 @@ export const fontMatchAttributes = [
 	'category',
 ] as const;
 
+export type FontComparison =
+	{ kind: 'spacing' } | { kind: 'style'; reason: string };
+export type FontAlternative = FontComparison & { original: string };
+
+export type FontRecommendation =
+	| FontAlternative
+	| { kind: 'replacement'; original: string; originalId: string };
+
+export interface RetiredSearchFamily {
+	id: string;
+	family: string;
+	replacements: string[];
+}
+
 export interface FontMatch
 	extends Pick<FontSummary, (typeof fontMatchAttributes)[number]> {
 	objectID: string;
+	recommendation?: FontRecommendation;
 }
 
 const normalizeSearchValue = (value: string) =>
@@ -59,5 +74,8 @@ export function matchRank(terms: string[], query: string) {
 }
 
 const MAX_SEARCH_QUERY_LENGTH = 128;
+
+export const catalogQuery = (value: unknown) =>
+	typeof value === 'string' ? value.slice(0, MAX_SEARCH_QUERY_LENGTH) : '';
 
 export { MAX_SEARCH_QUERY_LENGTH, normalizeSearchValue };

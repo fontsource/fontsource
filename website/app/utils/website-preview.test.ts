@@ -80,6 +80,50 @@ it('keeps the prepared family name when loading newer editorial content', async 
 	);
 });
 
+it('shows only published replacement previews in migration order, keeping CSS family names', async () => {
+	const replacements = [
+		{ id: 'first', family: 'First' },
+		{ id: 'missing', family: 'Missing' },
+		{ id: 'second', family: 'Second' },
+	];
+	const metadata = { defSubset: 'latin', category: 'serif', variable: true };
+	serveApi('/v1/fonts', [
+		{ ...metadata, id: 'second', family: 'Second' },
+		{ ...metadata, id: 'first', family: 'First VF' },
+	]);
+	serveNewMath();
+	serveApi('/v1/families/new-math', {
+		status: 'deprecated',
+		deprecation: { retired: true, replacements },
+	});
+	const { replacementPreviews } = await loadFontPage(
+		'new-math',
+		request.signal,
+		'preview',
+	);
+	expect(replacementPreviews).toEqual([
+		{ variable: true, id: 'first', family: 'First VF', displayName: 'First' },
+		{ variable: true, id: 'second', family: 'Second', displayName: 'Second' },
+	]);
+});
+
+it('keeps retirement links usable when replacement previews cannot load', async () => {
+	serveApi('/v1/fonts', new Response(null, { status: 503 }));
+	serveNewMath();
+	const replacements = [{ id: 'recursive', family: 'Recursive' }];
+	serveApi('/v1/families/new-math', {
+		status: 'deprecated',
+		deprecation: { retired: true, replacements },
+	});
+	const { page, replacementPreviews } = await loadFontPage(
+		'new-math',
+		request.signal,
+		'preview',
+	);
+	expect(page.registry.deprecation?.replacements).toEqual(replacements);
+	expect(replacementPreviews).toBeUndefined();
+});
+
 it('keeps the prepared preview available when the catalog is down', async () => {
 	serveApi('/v1/families/new-math', new Response(null, { status: 502 }));
 	serveNewMath();

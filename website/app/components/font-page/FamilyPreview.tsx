@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import {
@@ -7,6 +8,7 @@ import {
 	FamilyTabs,
 	familyNavigation,
 } from '@/components/font-page/FamilyPageShell';
+import type { FontCardSummary } from '@/utils/font-summary';
 import classes from './FamilyPreview.module.css';
 import {
 	PreviewCapabilitiesLoader,
@@ -16,14 +18,18 @@ import { PreviewDrawer, PreviewInspector } from './FamilyPreviewInspector';
 import { PreviewCanvas, PreviewToolbar } from './FamilyPreviewSpecimen';
 import type { PreviewEditorProps } from './FamilyPreviewState';
 
+const ReplacementPreviews = lazy(() => import('./ReplacementPreviews'));
+
 interface FamilyInfo {
 	summary: string;
 	styles: { path: string; label: string }[];
+	replacementPreviews?: FontCardSummary[];
 }
 
 export const FamilyPreview = ({
 	summary,
 	styles,
+	replacementPreviews,
 	...props
 }: PreviewEditorProps & FamilyInfo) => (
 	<PreviewProvider {...props}>
@@ -33,6 +39,7 @@ export const FamilyPreview = ({
 			registry={props.registry}
 			summary={summary}
 			styles={styles}
+			replacementPreviews={replacementPreviews}
 		/>
 	</PreviewProvider>
 );
@@ -41,7 +48,7 @@ export const PreviewLayout = (
 	props: Pick<PreviewEditorProps, 'metadata' | 'registry'> &
 		Partial<FamilyInfo>,
 ) => {
-	const { metadata, registry, summary, styles } = props;
+	const { metadata, registry, summary, styles, replacementPreviews } = props;
 	const navigation = familyNavigation(useLocation(), true);
 	return (
 		<section className={classes.page}>
@@ -62,7 +69,10 @@ export const PreviewLayout = (
 					<FamilyActions metadata={metadata} registry={registry} />
 				</div>
 
-				<FamilyDeprecationNotice registry={registry} />
+				<FamilyDeprecationNotice
+					registry={registry}
+					previewCount={replacementPreviews?.length}
+				/>
 				<FamilyTabs metadata={metadata} registry={registry} contained />
 
 				<div className={classes.studio}>
@@ -77,6 +87,11 @@ export const PreviewLayout = (
 				</div>
 			</div>
 
+			{replacementPreviews?.length ? (
+				<Suspense fallback={null}>
+					<ReplacementPreviews fonts={replacementPreviews} />
+				</Suspense>
+			) : null}
 			{summary && !registry.deprecation?.retired && (
 				<div className={classes.familyInfo}>
 					<p>

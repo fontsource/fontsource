@@ -1,0 +1,42 @@
+.recommendations {
+	scroll-margin-block-start: 24px;
+	overflow-wrap: anywhere;
+
+	&[id] {
+		margin-top: 32px;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 1.25rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+		line-height: 1.3;
+		text-wrap: balance;
+	}
+
+	p {
+		margin: 6px 0 18px;
+		color: var(--fs-muted);
+		font-size: 15px;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	p a {
+		color: var(--fs-action);
+		text-underline-offset: var(--fs-link-offset);
+	}
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 16px;
+
+	@media (--gt-sm) {
+		&[data-layout='grid'] {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+		}
+	}
+}

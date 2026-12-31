@@ -243,19 +243,23 @@ const PreviewProvider = ({
 			state$.customText.set(draft);
 			return;
 		}
-		if (!location.state) {
+		const search = readSearch(
+			location.state?.searchKey ?? location.key,
+			metadata.id,
+		);
+		if (!location.state && !search) {
 			return;
 		}
-
-		const { previewLanguageId, searchKey } = location.state;
-		const search = readSearch(searchKey, metadata.id);
+		const previewLanguageId = search
+			? search.language?.id
+			: location.state.previewLanguageId;
 		if (
 			languageCatalog &&
 			previewLanguageId &&
 			!languages.some(({ id }) => id === previewLanguageId)
 		) {
 			// Keep the discovery sample usable while fetching the full paragraph.
-			if (search?.language && search.language.id === previewLanguageId) {
+			if (search?.language) {
 				state$.catalog.languages.set([...languages, search.language]);
 			}
 			state$.catalog.status.set('loading');

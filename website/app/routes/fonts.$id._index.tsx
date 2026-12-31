@@ -24,7 +24,13 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	invariant(id, 'Missing font ID!');
 	const options = apiOptions(request.signal);
 	const [
-		{ page: base, capabilities, capabilitySource, symbols },
+		{
+			page: base,
+			capabilities,
+			capabilitySource,
+			symbols,
+			replacementPreviews,
+		},
 		languages,
 		axesResult,
 	] = await Promise.all([
@@ -50,6 +56,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 			registry: pageRegistry(base.registry),
 			fontSummary: getFontPageSummary(base),
 			styles: getFamilyStyles(base.registry),
+			replacementPreviews,
 			// Coverage can change with the active source, but the family only
 			// needs one fallback from the catalog of script samples.
 			subsetText: getFamilySubsetText(base.registry, base.metadata.defSubset),

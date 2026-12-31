@@ -21,6 +21,10 @@ import {
 	type DiscoveryNames,
 	discoveryLanguages,
 } from '../app/utils/discovery-languages.ts';
+import {
+	alternativeTargetIds,
+	getFontAlternatives,
+} from '../app/utils/font-alternatives.ts';
 import { sourceKey } from '../app/utils/language/source-key.server.ts';
 import { catalogTitle, englishTitle } from '../app/utils/language/specimens.ts';
 import { previewText } from '../app/utils/preview-text.ts';
@@ -30,7 +34,7 @@ import {
 	getSupportedPreviewFallback,
 	isRegistryTextSupported,
 } from '../app/utils/registry.ts';
-import { scriptNames } from '../app/utils/search.ts';
+import { type RetiredSearchFamily, scriptNames } from '../app/utils/search.ts';
 
 export function discoveryFallback(
 	font: Pick<Family, 'family' | 'languages' | 'primaryScript'>,
@@ -66,6 +70,7 @@ const source = familySchema.shape.sources.element.shape;
 const previewFamilySchema = z.object({
 	...familySchema.pick({
 		family: true,
+		status: true,
 		displayName: true,
 		languages: true,
 		primaryScript: true,
@@ -126,7 +131,7 @@ export function previewCoverage() {
 		deprecationRegistrySchema,
 		new URL('deprecations.json', registry),
 	);
-	const replacements: Record<string, string[]> = {};
+	const replacements: Record<string, RetiredSearchFamily> = {};
 	const previews: PreviewIndex = { fallbacks: {}, missing: {} };
 	const languages = readJson(
 		languageCatalogSchema,
@@ -159,6 +164,7 @@ export function previewCoverage() {
 			script: scriptNames.of(script),
 		};
 	}
+	const missingAlternatives = alternativeTargetIds();
 	const families: string[] = [];
 	const membership: Record<string, number[]> = {};
 	const cwd = new URL('families/', registry);
@@ -177,9 +183,26 @@ export function previewCoverage() {
 		const common = sets.reduce((a, b) => a.intersection(b));
 		const id = basename(dirname(file));
 		const retirement = deprecations[id];
+		if (!retirement?.retired) {
+			if (font.status === 'active') {
+				missingAlternatives.delete(id);
+			}
+			// Deprecated families stay searchable until retirement.
+			for (const name of [id, font.family, font.displayName]) {
+				if (name && getFontAlternatives(name)) {
+					throw new Error(
+						`Search alternatives would override a catalog font: ${name}`,
+					);
+				}
+			}
+		}
 		if (retirement?.retired && retirement.replacements?.length) {
 			for (const name of [font.family, font.displayName ?? font.family]) {
-				replacements[name.toLowerCase()] = retirement.replacements;
+				replacements[name.toLowerCase()] = {
+					id,
+					family: font.family,
+					replacements: retirement.replacements,
+				};
 			}
 		}
 		const index = families.length;
@@ -209,6 +232,12 @@ export function previewCoverage() {
 					: css.format(UnicodeSet.unionAll(sets).difference(common));
 		}
 	}
+	if (missingAlternatives.size) {
+		throw new Error(
+			`Missing or inactive font alternatives: ${[...missingAlternatives].join(', ')}`,
+		);
+	}
+
 	// Languages often cover identical families. Store their positions once,
 	// rather than embedding every family's full language list in the worker.
 	const groups = new Map<string, DiscoveryCoverage['groups'][number]>();

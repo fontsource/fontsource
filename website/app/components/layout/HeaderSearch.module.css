@@ -53,6 +53,13 @@
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
+
+.recommendation {
+	display: block;
+	color: var(--fs-muted);
+	font-size: 12px;
+}
+
 .category {
 	flex-shrink: 0;
 	color: light-dark(#66738a, #aeb9cc);

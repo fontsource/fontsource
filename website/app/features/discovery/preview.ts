@@ -20,7 +20,7 @@ export function cardPreview(
 	preview: ReturnType<typeof catalogPreview>,
 	languages: Language[],
 ) {
-	if (preview.text && !preview.languageId) {
+	if (preview.text && !preview.language) {
 		return { previewText: preview.text, hasSelectedText: true };
 	}
 
@@ -61,7 +61,7 @@ export function catalogPreview(
 			: languages.find(({ sampleText }) => sampleText?.short);
 	return {
 		text: preview.customValue || language?.sampleText?.short,
-		languageId: preview.customValue ? undefined : language?.id,
+		language: preview.customValue ? undefined : language,
 		subsetText: languages.length ? undefined : preview.subsetText,
 	};
 }

@@ -7,7 +7,7 @@ import {
 	type SearchResult,
 } from 'algoliasearch/lite';
 
-import { replacementIds } from './algolia.ts';
+import { type SearchPromotion, searchPromotion } from './algolia.ts';
 
 export const ALGOLIA_APP_ID = 'WNATE69PVR';
 export const DEFAULT_SEARCH_INDEX = 'prod_POPULAR';
@@ -19,12 +19,13 @@ function hasHits<T>(result: SearchResult<T>): result is SearchResponse<T> {
 function promote<T>(
 	result: SearchResponse<T>,
 	matches: SearchResponse<T>,
-	ids: string[],
+	promotion: SearchPromotion,
 	limit?: number,
 ) {
-	const recommended = [...matches.hits].sort(
-		(a, b) => ids.indexOf(a.objectID) - ids.indexOf(b.objectID),
-	);
+	const recommended = promotion.flatMap(([id, recommendation]) => {
+		const hit = matches.hits.find((match) => match.objectID === id);
+		return hit ? [{ ...hit, recommendation }] : [];
+	});
 	if (!result.page && result.hitsPerPage !== 0) {
 		// Infinite scroll must keep every organic hit on its original page.
 		result.hits = [...recommended, ...result.hits].slice(0, limit);
@@ -64,24 +65,24 @@ const createSearchClient = (infiniteScroll = false): LiteClient => {
 			? input.map(({ params, ...request }) => ({ ...request, ...params }))
 			: input.requests;
 		const extra: SearchForHits[] = [];
-		const positions = new Map<number, string[]>();
+		const positions = new Map<number, SearchPromotion>();
 		const queries = requests.map((request, index) => {
 			if (request.type === 'facet' || !('query' in request) || !request.query) {
 				return request;
 			}
-			const ids = replacementIds(request.query);
-			if (!ids) {
+			const promotion = searchPromotion(request.query);
+			if (!promotion) {
 				return request;
 			}
-			const keys = ids.map((id) => `objectID:${JSON.stringify(id)}`);
+			const keys = promotion.map(([id]) => `objectID:${JSON.stringify(id)}`);
 			const prefix = request.filters ? `(${request.filters}) AND ` : '';
-			positions.set(index, ids);
+			positions.set(index, promotion);
 			extra.push({
 				...request,
 				query: '',
 				analytics: false,
 				page: 0,
-				hitsPerPage: ids.length,
+				hitsPerPage: promotion.length,
 				filters: `${prefix}(${keys.join(' OR ')})`,
 			});
 			return {
@@ -98,7 +99,7 @@ const createSearchClient = (infiniteScroll = false): LiteClient => {
 		);
 		const combined = results.slice(0, requests.length);
 		let cursor = requests.length;
-		for (const [index, ids] of positions) {
+		for (const [index, promotion] of positions) {
 			const result = results[index];
 			const matches = results[cursor++];
 			if (matches && hasHits(result) && hasHits(matches)) {
@@ -106,7 +107,7 @@ const createSearchClient = (infiniteScroll = false): LiteClient => {
 				promote(
 					copy,
 					matches,
-					ids,
+					promotion,
 					infiniteScroll ? undefined : copy.hitsPerPage,
 				);
 				combined[index] = copy;
