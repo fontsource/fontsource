@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
 import { json } from '@fontsource-utils/packager';
-import { forEachConcurrent } from '@fontsource-utils/packager/storage';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { npmCooldown, npmOrigin } from '@fontsource-utils/registry-client';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { compareVersions } from 'compare-versions';

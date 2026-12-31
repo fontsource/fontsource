@@ -1,8 +1,5 @@
 import { IdSchema } from '@fontsource-utils/formats/views';
-import {
-	downloadPackages,
-	registryUrl,
-} from '@fontsource-utils/packager/download';
+import { downloadPackages } from '@fontsource-utils/packager/download';
 import { loadArtifactCatalog } from '@fontsource-utils/registry/catalog';
 import { z } from 'zod';
 
@@ -45,7 +42,7 @@ export async function build(
 		return { families: 1, directory: out };
 	}
 	const ids = all
-		? (await loadArtifactCatalog(registryUrl)).ids
+		? (await loadArtifactCatalog()).ids
 		: z.array(IdSchema).parse([...new Set(requested)]);
 	if (!ids.length) {
 		throw new Error('Empty selection');

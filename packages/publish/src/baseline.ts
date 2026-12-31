@@ -1,7 +1,8 @@
 import { readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
-import { compareStrings } from '@fontsource-utils/formats/content';
+import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import { PreparedArtifactIdSchema } from '@fontsource-utils/formats/prepared-artifacts';
 import {
 	hasPackageManifest,
@@ -9,7 +10,7 @@ import {
 	type PublishedPackages,
 } from '@fontsource-utils/formats/published-packages';
 import { Sha256Schema } from '@fontsource-utils/formats/views';
-import { digest, json, packageName } from '@fontsource-utils/packager';
+import { json } from '@fontsource-utils/packager';
 import { exists, readJson } from '@fontsource-utils/packager/storage';
 import { z } from 'zod';
 
@@ -56,9 +57,7 @@ export function checkProviderPath(
 		path.split('/').length === 4 &&
 		path !== `fonts/${provider}/${kind}/${id}`
 	) {
-		throw new Error(
-			`Provider changed for ${packageName(id, kind === 'variable')}`,
-		);
+		throw new Error(`Provider changed for ${packageName(id, kind)}`);
 	}
 }
 
@@ -116,7 +115,7 @@ export async function loadBaseline(repository: string) {
 			if (
 				metadata.name.split('/')[1] !== entry.name ||
 				Boolean(kind) !== hasPackageManifest(metadata.version) ||
-				(kind && metadata.name !== packageName(entry.name, kind === 'variable'))
+				(kind && metadata.name !== packageName(entry.name, kind))
 			) {
 				throw new Error(`Unexpected package directory ${directory}`);
 			}
@@ -147,7 +146,7 @@ export async function loadBaseline(repository: string) {
 
 	// A proposal can have the right bytes without ever having been published.
 	function stampedPackage(id: string, kind: Kind) {
-		const pkg = packages.get(packageName(id, kind === 'variable'));
+		const pkg = packages.get(packageName(id, kind));
 		if (
 			pkg?.metadata.publishHash &&
 			pkg.metadata.version === published[id]?.[kind]
@@ -161,7 +160,7 @@ export async function loadBaseline(repository: string) {
 			if (!version) {
 				continue;
 			}
-			const name = packageName(id, kind === 'variable');
+			const name = packageName(id, kind);
 			const descriptor = packages.get(name)?.metadata;
 			if (
 				descriptor?.version !== version ||
@@ -172,7 +171,7 @@ export async function loadBaseline(repository: string) {
 			}
 		}
 	}
-	const fingerprint = digest(
+	const fingerprint = sha256(
 		json({
 			config,
 			published,
@@ -212,7 +211,7 @@ export async function loadBaseline(repository: string) {
 		},
 		// Only verified replacements may remove the old provider directory.
 		destination(id: string, kind: Kind, provider: string) {
-			const name = packageName(id, kind === 'variable');
+			const name = packageName(id, kind);
 			const existing = editions.get(name);
 			const root = `fonts/${provider}/${kind}`;
 			if (!nested.has(root)) {

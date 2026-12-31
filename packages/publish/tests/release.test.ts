@@ -216,7 +216,7 @@ async function dryRun() {
 			),
 		),
 	);
-	const catalog = await loadArtifactCatalog('https://api.fontsource.org');
+	const catalog = await loadArtifactCatalog();
 	expect(catalog.ids).toContain('abel');
 	const release = await preparePhase(repository, out, catalog, 'packages');
 	assert.isDefined(release);
