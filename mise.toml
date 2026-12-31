@@ -67,7 +67,7 @@ run = [
   "pnpm build:packages",
   # Packager and publish build core for standalone typechecks. It's already built here.
   '{{vars.packages}} --filter "!@fontsource-utils/packager" --filter "!@fontsource-utils/publish" run typecheck',
-  "pnpm --filter @fontsource-utils/packager --filter @fontsource-utils/publish exec tsc --noEmit",
+  "pnpm --filter @fontsource-utils/packager --filter @fontsource-utils/publish run typecheck:projects",
   "{{vars.packages}} run test",
   "pnpm pack:check",
 ]
@@ -79,9 +79,7 @@ run = [
   { task = "check-sdk" },
   # check-sdk builds core for all the checks below.
   "pnpm run cf-typegen",
-  "pnpm exec tsc -p worker/tsconfig.json --noEmit",
-  "pnpm exec tsc -p tests/tsconfig.json --noEmit",
-  "pnpm exec tsc -p container/tsconfig.json --noEmit",
+  "pnpm typecheck:projects",
   "pnpm exec vitest run --update=none",
   "pnpm exec vitest run --update=none --config vitest.container.config.ts",
   "pnpm exec vite build",

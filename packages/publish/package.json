@@ -8,7 +8,8 @@
 		"plan:deprecations": "node src/deprecations.ts",
 		"test": "vitest run --update=none",
 		"test:coverage": "pnpm run test --coverage",
-		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
+		"typecheck": "pnpm --filter '@fontsource-utils/core' build && pnpm typecheck:projects",
+		"typecheck:projects": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@fontsource-utils/packager": "workspace:*",

@@ -63,6 +63,8 @@ jobs:
         env:
           CHECK: ${{ matrix.check }}
         run: mise run "check-$CHECK"
+      - name: Reject changes to tracked files
+        run: git diff --exit-code --stat HEAD --
 
   # Require this stable status on main, even as the check matrix changes.
   required:

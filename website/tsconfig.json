@@ -20,7 +20,6 @@
 		"skipLibCheck": true,
 		"noEmit": true,
 		"composite": true,
-		"noUncheckedSideEffectImports": true,
 		"lib": ["DOM", "DOM.Iterable", "ES2022"],
 		"types": ["vite/client"],
 		"target": "ES2022",
