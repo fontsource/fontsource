@@ -1,7 +1,10 @@
 import type { FontFace } from '@fontsource-utils/core/css';
 import { expect, it } from 'vitest';
 
-import type { FontPageMetadata } from '@/utils/font-package';
+import {
+	type FontPageMetadata,
+	installationManifest,
+} from '@/utils/font-package';
 import {
 	buildFamilyUsageCSS,
 	buildFamilyUseCSS,
@@ -43,11 +46,11 @@ it('uses the available weight when a custom style excludes the selected weight',
 		{
 			version: metadata.version,
 			metadata: { ...metadata, variable: false },
-			manifest: {
+			manifest: installationManifest({
 				...manifest,
 				faces: [regular, { ...regular, style: 'italic', weight: 700 }],
-				entrypoints: { 'index.css': [0] },
-			},
+				entrypoints: { 'index.css': [0], 'latin-700-italic.css': [1] },
+			}),
 		},
 		{
 			isVariable: false,
@@ -138,51 +141,49 @@ it('generates only published weight and style pairs as WOFF2', async () => {
 
 it('uses published entrypoint order and coverage instead of reconstructing sliced or full-font faces', async () => {
 	const japanese = { ...regular, subset: 'japanese' };
+	const install = installationManifest({
+		...manifest,
+		faces: [
+			{
+				...japanese,
+				unicodeRange: 'U+3000-30FF',
+				sources: [
+					{ filename: 'example-japanese-400-normal.woff2', format: 'woff2' },
+				],
+			},
+			{
+				...japanese,
+				sliceIndex: 7,
+				unicodeRange: 'U+3000-303F',
+				sources: [{ filename: 'example-7-400-normal.woff2', format: 'woff2' }],
+			},
+			{
+				...japanese,
+				sliceIndex: 12,
+				unicodeRange: 'U+3040-30FF',
+				sources: [{ filename: 'example-12-400-normal.woff2', format: 'woff2' }],
+			},
+			{
+				...regular,
+				subset: 'all',
+				weight: 700,
+				unicodeRange: '',
+				sources: [
+					{ filename: 'example-all-700-normal.woff2', format: 'woff2' },
+				],
+			},
+		],
+		entrypoints: {
+			'index.css': [1, 2],
+			'400.css': [2, 1],
+			'700.css': [3],
+			'japanese.css': [0],
+		},
+	});
+	expect(install.faces).toHaveLength(3);
 	const css = buildFamilyUseCSS({
 		...output,
-		manifest: {
-			...manifest,
-			faces: [
-				{
-					...japanese,
-					unicodeRange: 'U+3000-30FF',
-					sources: [
-						{ filename: 'example-japanese-400-normal.woff2', format: 'woff2' },
-					],
-				},
-				{
-					...japanese,
-					sliceIndex: 7,
-					unicodeRange: 'U+3000-303F',
-					sources: [
-						{ filename: 'example-7-400-normal.woff2', format: 'woff2' },
-					],
-				},
-				{
-					...japanese,
-					sliceIndex: 12,
-					unicodeRange: 'U+3040-30FF',
-					sources: [
-						{ filename: 'example-12-400-normal.woff2', format: 'woff2' },
-					],
-				},
-				{
-					...regular,
-					subset: 'all',
-					weight: 700,
-					unicodeRange: '',
-					sources: [
-						{ filename: 'example-all-700-normal.woff2', format: 'woff2' },
-					],
-				},
-			],
-			entrypoints: {
-				'index.css': [1, 2],
-				'400.css': [2, 1],
-				'700.css': [3],
-				'japanese.css': [0],
-			},
-		},
+		manifest: install,
 		styles: ['normal'],
 		weights: [400, 700],
 		display: 'swap',
@@ -214,7 +215,7 @@ it('recommends only the weights shared by the selected variable styles', () => {
 it('uses the selected variable bundle for self-hosting', async () => {
 	const css = buildFamilyUseCSS({
 		...output,
-		manifest: {
+		manifest: installationManifest({
 			...manifest,
 			faces: [
 				{ ...variable, stretch: '75% 125%' },
@@ -226,8 +227,8 @@ it('uses the selected variable bundle for self-hosting', async () => {
 					],
 				},
 			],
-			entrypoints: { 'index.css': [1], 'wght.css': [1], 'wdth.css': [0] },
-		},
+			entrypoints: { 'index.css': [1], 'wght.css': [1], 'Wdth.css': [0] },
+		}),
 		styles: ['normal'],
 		weights: [],
 		axis: 'wdth',
@@ -244,7 +245,7 @@ it.each(['standard.css', 'standard-italic.css'])(
 	async (entrypoint) => {
 		const css = buildFamilyUseCSS({
 			...output,
-			manifest: {
+			manifest: installationManifest({
 				...manifest,
 				faces: [
 					{
@@ -263,7 +264,7 @@ it.each(['standard.css', 'standard-italic.css'])(
 					},
 				],
 				entrypoints: { 'index.css': [0], [entrypoint]: [0] },
-			},
+			}),
 			styles: ['oblique 0deg 12deg'],
 			weights: [],
 			axis: 'standard',

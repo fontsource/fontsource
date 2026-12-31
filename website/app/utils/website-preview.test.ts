@@ -201,6 +201,9 @@ it('offers separately pinned static and variable stylesheets for installation', 
 	expect(page.packages.static?.metadata.family).toBe('Recursive Static');
 	expect(page.packages.static?.version).toBe('6.0.1');
 	expect(page.packages.variable?.version).toBe('6.0.0');
+	expect(Object.keys(page.packages.static?.manifest.entrypoints ?? {})).toEqual(
+		['index.css', '400.css'],
+	);
 });
 
 it('previews only the preferred release when a dual family has no prepared build', async () => {

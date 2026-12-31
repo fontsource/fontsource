@@ -2,7 +2,11 @@ import { type FontStyle, generateCSS } from '@fontsource-utils/core/css';
 
 import { fontPackageName, jsDelivrResolver } from '@/utils/cdn';
 import type { FontDisplay } from '@/utils/font-display';
-import type { FontManifest, FontPageMetadata } from '@/utils/font-package';
+import {
+	type FontManifest,
+	type FontPageMetadata,
+	installationStylesheet,
+} from '@/utils/font-package';
 
 const fallbackFamilies: Record<FontPageMetadata['category'], string> = {
 	'sans-serif': 'sans-serif',
@@ -83,12 +87,13 @@ const buildFamilyUseCSS = ({
 	const entrypoints = key
 		? Object.keys(manifest.entrypoints).filter((name) => {
 				const file = name.toLowerCase();
-				return file === `${key}.css` || file === `${key}-italic.css`;
+				return (
+					file === installationStylesheet(key, 'normal') ||
+					file === installationStylesheet(key, 'italic')
+				);
 			})
 		: styles.flatMap((style) =>
-				weights.map(
-					(weight) => `${weight}${style === 'normal' ? '' : '-italic'}.css`,
-				),
+				weights.map((weight) => installationStylesheet(weight, style)),
 			);
 	// Entrypoints define face membership and order, including split Unicode subsets.
 	const indices = new Set(
