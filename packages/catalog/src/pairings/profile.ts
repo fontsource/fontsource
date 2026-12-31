@@ -1,10 +1,7 @@
 import * as css from '@ayuhito/unicode-set/css';
 import { createFontContext } from '@fontsource-utils/core';
 import { inspectFont } from '@fontsource-utils/core/inspection';
-import {
-	type PreparedArtifact,
-	preparedArtifactPrefix,
-} from '@fontsource-utils/formats/prepared-artifacts';
+import type { PreparedArtifact } from '@fontsource-utils/formats/prepared-artifacts';
 
 import type { Family, Profile, Sheet } from './data.ts';
 import { type Measure, measure, probe } from './measure.ts';
@@ -17,7 +14,7 @@ export async function pairingFamily(
 	measureFace: Measure = measure,
 ): Promise<Family | undefined> {
 	const family: Family = { ...profile, sheets: {}, ranges: [] };
-	const { readArtifactBytes } = await import(
+	const { readPreparedFile } = await import(
 		'@fontsource-utils/registry/storage'
 	);
 	let context: Awaited<ReturnType<typeof createFontContext>> | undefined;
@@ -27,7 +24,6 @@ export async function pairingFamily(
 	}
 	for (const artifact of artifacts) {
 		const { id, kind, files, manifest } = artifact;
-		const prefix = preparedArtifactPrefix(id, kind, artifact.artifact);
 		const paths = new Map(files.map((file) => [file.path, file]));
 		for (const [key, indices] of Object.entries(manifest.entrypoints)) {
 			if (
@@ -53,8 +49,7 @@ export async function pairingFamily(
 				) {
 					throw new Error(`Inconsistent published sheet: ${id}/${key}`);
 				}
-				const load = () =>
-					readArtifactBytes(`${prefix}/${meta.path}`, meta.sha256);
+				const load = () => readPreparedFile(meta);
 				const bytes = face.unicodeRange ? undefined : await load();
 				// Package CSS uses compact ranges (U+30-39); expose the registry's
 				// canonical form and deduplicate equivalent subsets across weights.
