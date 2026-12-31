@@ -148,7 +148,10 @@ it('confirms successor warnings without building active fonts or committing file
 			}),
 		),
 	);
-	const release = await preparePhase(repository, out, catalog, 'warnings');
+	const release = await preparePhase(repository, out, {
+		catalog,
+		phase: 'warnings',
+	});
 	assert.isDefined(release);
 	expect(release.changed).toEqual([]);
 	expect(release.deprecations).toEqual([{ name, message }]);
@@ -176,7 +179,10 @@ it('confirms successor warnings without building active fonts or committing file
 	expect(await confirm('stale')).toMatchObject({ partial: true });
 	warning = message;
 	expect(
-		await preparePhase(repository, join(root, 'retry'), catalog, 'warnings'),
+		await preparePhase(repository, join(root, 'retry'), {
+			catalog,
+			phase: 'warnings',
+		}),
 	).toBeUndefined();
 	await send();
 	expect(upload).toHaveBeenCalledTimes(1);
@@ -218,7 +224,10 @@ async function dryRun() {
 	);
 	const catalog = await loadArtifactCatalog();
 	expect(catalog.ids).toContain('abel');
-	const release = await preparePhase(repository, out, catalog, 'packages');
+	const release = await preparePhase(repository, out, {
+		catalog,
+		phase: 'packages',
+	});
 	assert.isDefined(release);
 	expect(release.deprecations).toEqual([]);
 	expect(upload).not.toHaveBeenCalled();

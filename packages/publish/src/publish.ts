@@ -98,21 +98,10 @@ export async function publishRelease(root: string, seals: Seals) {
 	);
 	const verified: string[] = [];
 	const failed: { name: string; message: string }[] = [];
-	async function publish(entry: Candidate) {
-		const { name, version } = entry;
+	async function record(name: string, operation: () => Promise<void>) {
 		try {
-			const remote = await npmPackage(name, version);
-			if (!remote) {
-				await publishMissing(root, entry, temp.path);
-			} else if (remote.dist?.integrity !== entry.integrity) {
-				throw new Error('Registry integrity does not match the sealed tarball');
-			}
+			await operation();
 			verified.push(name);
-			logger.info(remote ? 'Verified existing package' : 'Published package', {
-				operation: 'release.publish',
-				packageName: name,
-				version,
-			});
 		} catch (error) {
 			failed.push({
 				name,
@@ -120,25 +109,36 @@ export async function publishRelease(root: string, seals: Seals) {
 			});
 		}
 	}
+
+	function publish(entry: Candidate) {
+		const { name, version } = entry;
+		return record(name, async () => {
+			const remote = await npmPackage(name, version);
+			if (!remote) {
+				await publishMissing(root, entry, temp.path);
+			} else if (remote.dist?.integrity !== entry.integrity) {
+				throw new Error('Registry integrity does not match the sealed tarball');
+			}
+			logger.info(remote ? 'Verified existing package' : 'Published package', {
+				operation: 'release.publish',
+				packageName: name,
+				version,
+			});
+		});
+	}
 	await forEachConcurrent(changed, publish, 8);
 	for (const warning of deprecations ?? []) {
 		const { name, message } = warning;
-		try {
+		await record(name, async () => {
 			// A previous run may have succeeded before its receipt was written.
 			if (await needsDeprecation(warning)) {
 				await runNpm('deprecate', [`${name}@*`, message]);
 			}
-			verified.push(name);
 			logger.info('Applied npm deprecation', {
 				operation: 'release.deprecate',
 				packageName: name,
 			});
-		} catch (error) {
-			failed.push({
-				name,
-				message: error instanceof Error ? error.message : String(error),
-			});
-		}
+		});
 	}
 	verified.sort();
 	failed.sort((a, b) => compareStrings(a.name, b.name));

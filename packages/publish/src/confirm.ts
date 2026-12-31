@@ -16,7 +16,7 @@ import { safeErrorType } from '@fontsource-utils/telemetry';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import { z } from 'zod';
 
-import { loadBaseline, packagePaths } from './baseline.ts';
+import { inventoryPath, loadBaseline, packagePaths } from './baseline.ts';
 import { needsDeprecation, npmPackage } from './npm.ts';
 import { stagePackages } from './stage.ts';
 import {
@@ -55,9 +55,7 @@ async function checkPublication(entry: Candidate, sealed: string) {
 	const output = await readPublishedOutput(id, kind, version);
 	const { metadata, manifest } = z
 		.object({ metadata: z.unknown(), manifest: z.unknown() })
-		.parse(
-			await readJson(join(sealed, 'metadata/artifacts', kind, `${id}.json`)),
-		);
+		.parse(await readJson(join(sealed, inventoryPath(id, kind))));
 	if (
 		!isDeepStrictEqual(output.manifest, manifest) ||
 		!isDeepStrictEqual(output.metadata, metadata)
@@ -93,12 +91,8 @@ async function updateList(
 				changes[kind] = legacy[id].lastModified;
 				continue;
 			}
-			const sibling = base.stampedPackage(id, kind);
-			if (!sibling) {
-				throw new Error(`Unconfirmed sibling ${id}/${kind}`);
-			}
 			const inventory = await readJson(
-				join(repository, 'metadata/artifacts', kind, `${id}.json`),
+				join(repository, inventoryPath(id, kind)),
 			);
 			changes[kind] = z
 				.object({ manifest: z.object({ sourceModified: z.iso.date() }) })
@@ -125,18 +119,19 @@ async function readReceipt(base: Baseline, seals: Release, sealed: string) {
 	if (receipt.releaseDigest !== release.releaseDigest) {
 		throw new Error('Wrong publication receipt');
 	}
+	// Every sealed operation must have exactly one outcome, success or failure.
+	const pending = new Set(
+		[...release.changed, ...(release.deprecations ?? [])].map(
+			({ name }) => name,
+		),
+	);
 	const names = [
 		...receipt.verified,
-		...receipt.failed.map((row) => row.name),
-	].sort();
+		...receipt.failed.map(({ name }) => name),
+	];
 	if (
-		!isDeepStrictEqual(
-			names,
-			[...release.changed, ...(release.deprecations ?? [])]
-				.map((row) => row.name)
-				.sort(),
-		) ||
-		names.some((name) => base.exclude.has(name))
+		names.some((name) => base.exclude.has(name) || !pending.delete(name)) ||
+		pending.size
 	) {
 		throw new Error('Invalid publication receipt');
 	}
