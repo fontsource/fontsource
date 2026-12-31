@@ -182,9 +182,10 @@
 		justify-content: space-between;
 	}
 }
-@media (max-width: 372px) {
+@media (max-width: 520px) {
 	.links {
-		justify-content: start;
-		column-gap: 24px;
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		column-gap: 12px;
 	}
 }
