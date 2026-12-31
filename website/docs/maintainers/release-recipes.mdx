@@ -1,0 +1,70 @@
+---
+title: Release Recipes
+description: How Fontsource follows your GitHub releases and which files to include in each release.
+---
+
+# Release Recipes
+
+Fontsource uses recipes to follow your font’s GitHub releases. A recipe tells us
+which repository to watch and which files to use for each family.
+To get started, [send us a font request](/docs/maintainers/adding-fonts).
+
+Each week, we check the release GitHub marks as **Latest**. If the updated
+files pass our checks, we open a pull request in [our repository](https://github.com/fontsource/font-files/pulls) for review.
+
+## What to publish
+
+The easiest way to share a release is to attach a ZIP with your original TTF
+or OTF files and the same OFL 1.1 notice as in your repository. For example:
+
+```text
+Acme-1.2.zip
+├── OFL.txt
+├── AcmeSans-Regular.ttf
+└── AcmeSerif-Regular.ttf
+```
+
+The fonts and notice can also sit together in a single top-level folder.
+Please keep any accompanying credits intact across releases.
+
+Consistent filenames help us track new styles automatically. For example,
+`AcmeSans-Bold.ttf` would match the Acme Sans pattern below.
+
+## Recipe format
+
+We maintain one [TOML recipe](https://github.com/fontsource/font-files/tree/main/recipes)
+per GitHub repository. Each family has its own section. Here, Acme Sans and Acme Serif share a ZIP:
+
+```toml
+repository = "acme/fonts"
+asset = "Acme-*.zip"
+
+[fonts.acme-sans]
+license = "OFL.txt"
+files = ["AcmeSans-*.ttf"]
+
+[fonts.acme-serif]
+license = "OFL.txt"
+files = ["AcmeSerif-*.ttf"]
+```
+
+| Field | Description |
+| --- | --- |
+| `repository` | GitHub `owner/repo` |
+| `asset` | One ZIP (default `*.zip`) |
+| `source` | Alternative to a ZIP |
+| `[fonts.id]` | Fontsource family ID |
+| `license` | OFL path in the repository |
+| `files` | Filenames or patterns |
+
+Set `asset` once for a shared ZIP or in each family’s section for separate ZIPs.
+Instead of `asset`, use `source = "assets"` for individual release files or
+`source = "repository"` for prebuilt fonts at the release tag.
+
+Paths in `files` are relative to the notice folder.
+The `*` matches any text within a filename. For example, `Acme-*.zip` matches
+both `Acme-1.2.zip` and `Acme-1.3.zip` in successive releases.
+
+We look for the repository notice’s filename in the ZIP. If the names differ,
+specify both in the family’s section:
+`license = { repository = "LICENSE", release = "OFL.txt" }`.
