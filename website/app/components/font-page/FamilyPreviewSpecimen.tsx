@@ -1,4 +1,3 @@
-import { batch } from '@legendapp/state';
 import { observer, useValue } from '@legendapp/state/react';
 import { useMounted } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal } from '@tabler/icons-react';
@@ -7,6 +6,7 @@ import { useLocation, useSearchParams } from 'react-router';
 
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Skeleton } from '@/components/Skeleton';
+import { PreviewSamples } from '@/design-system/controls/PreviewSamples';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { SpecimenEditor } from '@/design-system/controls/SpecimenEditor';
 import { Feedback } from '@/design-system/patterns/Feedback';
@@ -46,8 +46,8 @@ function usePreviewLanguage() {
 	const model = usePreviewEditor();
 	const selectedLanguage = useValue(() => getSelectedLanguage(model));
 	const hasCustomText = useValue(() => model.state$.customText.get() !== null);
-	// A typed or generic preset can be in a different script from the font.
-	if (hasCustomText && !selectedLanguage) {
+	const sampleOverride = useValue(model.state$.sampleOverride);
+	if (hasCustomText && (sampleOverride || !selectedLanguage)) {
 		return {
 			hasCustomText,
 			selectedLanguage,
@@ -69,6 +69,28 @@ function usePreviewLanguage() {
 		previewDirection,
 		previewLanguage: getPreviewLanguageTag(sampleLanguage),
 	};
+}
+
+function FamilySamples() {
+	const { state$ } = usePreviewEditor();
+	const sample = useValue(() => {
+		const text = state$.customText.get();
+		if (text === null) {
+			return undefined;
+		}
+		return state$.sampleOverride.get() ? text : null;
+	});
+	return (
+		<PreviewSamples
+			value={sample}
+			onChange={(sample) =>
+				state$.assign({
+					customText: sample ?? null,
+					sampleOverride: sample !== undefined,
+				})
+			}
+		/>
+	);
 }
 
 const PreviewToolbar = observer(() => {
@@ -112,9 +134,10 @@ const PreviewToolbar = observer(() => {
 		});
 	};
 	const selectLanguage = (languageId: string) => {
-		batch(() => {
-			model.state$.selectedLanguageId.set(languageId);
-			model.state$.customText.set(null);
+		model.state$.assign({
+			selectedLanguageId: languageId,
+			customText: null,
+			sampleOverride: false,
 		});
 	};
 	const openSettings = () => {
@@ -150,6 +173,7 @@ const PreviewToolbar = observer(() => {
 						refine={selectLanguage}
 					/>
 				</div>
+				{model.familyKind !== 'symbols' && <FamilySamples />}
 				<button
 					type="button"
 					className={classes.adjustButton}
@@ -373,6 +397,7 @@ const PreviewCanvas = observer(() => {
 									<SpecimenEditor
 										id={index === 0 ? textInputId : undefined}
 										label={`Waterfall text at ${previewSize} pixels`}
+										dir={previewDirection}
 										style={{ ...previewStyle, fontSize: previewSize }}
 										value={activeText}
 										onChange={setActiveText}
@@ -396,6 +421,7 @@ const PreviewCanvas = observer(() => {
 											<SpecimenEditor
 												id={index === 0 ? textInputId : undefined}
 												label={`Comparison text at weight ${value}`}
+												dir={previewDirection}
 												value={activeText}
 												onChange={setActiveText}
 												style={{

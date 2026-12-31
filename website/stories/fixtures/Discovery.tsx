@@ -12,19 +12,10 @@ import {
 	SearchFailure,
 } from '@/features/discovery/Hits';
 import { createSearchState } from '@/features/discovery/observables';
-import { getRecommendedPreviewText } from '@/utils/language/catalog-text';
-import { family, metadata } from './family';
+import { cardPreview, catalogPreview } from '@/features/discovery/preview';
+import { cards, family } from './family';
 import { Stores } from './Stores';
 
-export const cards = [
-	{ ...metadata, fontFamily: 'IBM Plex Sans Variable' },
-	{
-		...metadata,
-		id: 'source-code-pro',
-		family: 'Source Code Pro',
-		fontFamily: 'Source Code Pro Variable',
-	},
-];
 export function Discovery({
 	layout = 'grid',
 	status = 'ready',
@@ -34,6 +25,7 @@ export function Discovery({
 }) {
 	const state$ = useObservable({ ...createSearchState(), display: layout });
 	const { display, size, preview } = useValue(state$);
+	const sample = catalogPreview(preview, []);
 	const [failed, setFailed] = useState(status === 'failed');
 	const [query, setQuery] = useState(
 		status === 'empty' ? 'No such family' : '',
@@ -63,10 +55,7 @@ export function Discovery({
 								font={font}
 								layout={display}
 								fontFamily={font.fontFamily}
-								previewText={
-									preview.customValue ||
-									getRecommendedPreviewText(font, family.languages)
-								}
+								{...cardPreview(font, sample, family.languages)}
 								previewStatus="ready"
 								size={size}
 								previewHeight={getGridPreviewHeight(size)}

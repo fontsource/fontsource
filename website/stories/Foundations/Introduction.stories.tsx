@@ -29,14 +29,13 @@ const sections = [
 	[
 		'Compare controls',
 		[
-			['Catalog toolbar focus', 'features-discovery-filters--toolbar'],
+			['Catalog preview controls', 'features-discovery-filters--toolbar'],
 			['Sliders', 'comparisons-sliders--all-sliders'],
 			['Selection and modes', 'comparisons-selectors--modes'],
 			['Axes and OpenType features', 'comparisons-patterns--typography'],
 			['Copy and icon actions', 'comparisons-patterns--actions'],
 			['Navigation icon bar', 'patterns-navigation--icon-bar'],
 			['Search fields', 'comparisons-patterns--search-fields'],
-			['Editable specimens', 'comparisons-patterns--editable-specimens'],
 			['Empty states and recovery', 'comparisons-patterns--feedback-states'],
 			['Export settings', 'comparisons-selectors--export-settings'],
 		],
@@ -46,6 +45,7 @@ const sections = [
 		[
 			['Browse fonts', 'pages-browse--grid'],
 			['Font family inspector', 'pages-fontfamily--preview'],
+			['Editable waterfall', 'pages-fontfamily--waterfall'],
 			['Character explorer', 'features-font-family-characterexplorer--latin'],
 			[
 				'Variable font installation',

@@ -116,14 +116,14 @@ export function resolvePreview(
 ) {
 	const current =
 		sources.find((source) => source.id === preview.id) ?? sources[0];
-	const previewText =
-		preview.text ?? current?.registry?.preview?.text ?? 'Daydream';
+	const defaultText = current?.registry?.preview?.text ?? 'Daydream';
+	const previewText = preview.text ?? defaultText;
 	const { characters } = settings;
 	const output =
 		sources.length === 1 && characters.linked
 			? { ...settings, characters: { ...characters, text: previewText } }
 			: settings;
-	return { current, previewText, output };
+	return { current, defaultText, previewText, output };
 }
 
 export function originalStyleCSS(

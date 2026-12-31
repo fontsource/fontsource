@@ -8,6 +8,7 @@ import { SearchField } from '@/design-system/controls/SearchField';
 import { SegmentedField } from '@/design-system/controls/SegmentedField';
 import { FeaturePicker } from '@/design-system/patterns/FeaturePicker';
 import { Feedback } from '@/design-system/patterns/Feedback';
+import { previewFontSize } from '@/utils/preview-defaults';
 import { normalizeSearchValue } from '@/utils/search';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
@@ -44,13 +45,8 @@ export const PreviewTypographyControls = observer(
 		return (
 			<section className={classes.inspectorSection} aria-label="Typography">
 				<RangeField
-					id={`${idPrefix}-size`}
-					label="Font size"
+					{...previewFontSize}
 					value={typography.size}
-					min={8}
-					max={300}
-					step={1}
-					unit="px"
 					onChange={(size) => updateCurrentTypography(model, { size })}
 				/>
 				{mode !== 'compare' && (

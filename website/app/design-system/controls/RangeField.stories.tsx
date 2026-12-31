@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 
+import { catalogFontSize, previewFontSize } from '@/utils/preview-defaults';
 import { RangeField } from './RangeField';
 
 const meta = {
@@ -25,10 +26,7 @@ const meta = {
 		),
 	],
 	args: {
-		label: 'Font size',
-		unit: 'px',
-		min: 8,
-		max: 300,
+		...previewFontSize,
 		step: 1,
 		value: 72,
 		variant: 'editor',
@@ -58,10 +56,8 @@ export const Compact: Story = { args: { variant: 'compact' } };
 export const Inline: Story = {
 	args: {
 		variant: 'inline',
-		label: 'Preview font size',
 		value: 32,
-		min: 0,
-		max: 100,
+		...catalogFontSize,
 	},
 };
 export const Fractional: Story = {

@@ -121,7 +121,7 @@ export function useFontWorkbench(initialPreset?: FontToolPreset) {
 								linked: true,
 							};
 						}
-						setPreview({ text: selection ?? registry.preview?.text });
+						setPreview({ text: selection });
 						setOutputs((prev) => ({ ...prev, optimizer }));
 					} else if (single) {
 						// A readable second font makes the subset independent of the editor.

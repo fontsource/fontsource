@@ -4,7 +4,7 @@ import { IconPencil, IconRestore } from '@tabler/icons-react';
 import { type CSSProperties, useEffect, useRef } from 'react';
 
 import { AxisField } from '@/design-system/controls/AxisField';
-import { RangeField } from '@/design-system/controls/RangeField';
+import { PreviewSamples } from '@/design-system/controls/PreviewSamples';
 import { SpecimenEditor } from '@/design-system/controls/SpecimenEditor';
 import { CharacterCoverage } from '@/design-system/patterns/CharacterCoverage';
 import { useMissingCharacters } from '@/hooks/useMissingCharacters';
@@ -56,6 +56,7 @@ export function useSpecimen(
 	return {
 		font,
 		text,
+		customText: preview.text,
 		setText,
 		setSize,
 		size: size ?? original?.size ?? (small ? 40 : 76),
@@ -84,19 +85,6 @@ export function Axis({
 			compact
 			value={spec.axes[axis.tag]}
 			onChange={(value) => spec.changeAxis(axis.tag, value)}
-		/>
-	);
-}
-export function Size({ spec }: { spec: Specimen }) {
-	return (
-		<RangeField
-			variant="compact"
-			label="Size"
-			unit="px"
-			min={8}
-			max={300}
-			value={spec.size}
-			onChange={spec.setSize}
 		/>
 	);
 }
@@ -142,7 +130,7 @@ export function Editor({
 				invalid={linked && !!error}
 				describedBy={linked ? 'preview-selection-hint' : undefined}
 				style={{ ...spec.style, fontSize: spec.size }}
-				placeholder="Type here"
+				placeholder="Preview text"
 				value={spec.text}
 				dir="auto"
 				onChange={spec.setText}
@@ -151,6 +139,7 @@ export function Editor({
 			<div className={classes.editorActions}>
 				<button
 					ref={editRef}
+					className={classes.editorAction}
 					type="button"
 					disabled={disabled}
 					onClick={() => {
@@ -161,9 +150,15 @@ export function Editor({
 					<IconPencil size={15} aria-hidden />
 					Edit text
 				</button>
+				<PreviewSamples
+					value={spec.customText}
+					onChange={spec.setText}
+					disabled={disabled}
+				/>
 				{spec.canReset && (
 					<button
 						type="button"
+						className={classes.editorAction}
 						aria-label="Reset preview settings"
 						onClick={() => {
 							spec.reset();
