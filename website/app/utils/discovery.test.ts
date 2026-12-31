@@ -11,7 +11,7 @@ import {
 import { createPageSearchState, routing } from './search-config';
 
 const counts = {
-	languages: { ar_Arab: 10, kn_Knda: 9 },
+	languages: { ar_Arab: 10, kn_Knda: 9, fa_Arab: 15, en_Latn: 20 },
 	subsets: {
 		arabic: 55,
 		cyrillic: 20,
@@ -54,9 +54,11 @@ describe('discovery pages', () => {
 		).toEqual([
 			'/languages/arabic',
 			'/languages/cyrillic',
+			'/languages/english',
 			'/tags/sans/geometric',
 			'/tags/slab/geometric',
 			'/categories/icons',
+			'/languages/persian',
 			'/categories/serif',
 			'/categories/slab-serif',
 			'/variable-fonts',
@@ -70,6 +72,13 @@ describe('discovery pages', () => {
 		).toMatchObject({
 			count: 10,
 			routeState: { languages: 'ar_Arab' },
+		});
+		expect(
+			pages.find((page) => page.path === '/languages/persian'),
+		).toMatchObject({
+			heading: 'Persian Fonts',
+			count: 15,
+			routeState: { languages: 'fa_Arab' },
 		});
 		expect(
 			pages.find((page) => page.path === '/languages/cyrillic'),
@@ -132,11 +141,19 @@ describe('discovery pages', () => {
 	it('finds native names, reordered labels and aliases without indexing small selections', () => {
 		const languages = {
 			ar_Arab: 10,
+			as_Beng: 11,
 			bn_Beng: 19,
 			zh_Hant: 12,
+			yue_Hant: 10,
 			chr_Cher: 8,
 			mn_Mong: 3,
+			mn_Cyrl: 20,
 			pa_Arab: 102,
+			pa_Guru: 23,
+			ja_Hira: 24,
+			ja_Kana: 24,
+			ru_Cyrl: 120,
+			mi_Latn: 20,
 		};
 		const pages = getDiscoveryPages({ ...counts, languages }, taxonomy);
 		const { entries, filters } = directoryEntries(
@@ -144,13 +161,16 @@ describe('discovery pages', () => {
 			taxonomy,
 			{
 				ar_Arab: { names: ['العربية (العالم)'] },
+				as_Beng: { names: ['Assamese'], script: 'Bangla' },
 				bn_Beng: { names: ['Bangla'], script: 'Bangla' },
+				yue_Hant: { names: ['Yue Chinese'] },
 				chr_Cher: { names: ['Cherokee'] },
 				mn_Mong: {
 					names: ['Mongolian (Traditional)', 'Mongolian (Mongolian)'],
 					script: 'Mongolian',
 				},
 				pa_Arab: { names: ['Punjabi (Arabic)'] },
+				ru_Cyrl: { names: ['Russian'], script: 'Cyrillic' },
 			},
 			languages,
 		);
@@ -159,13 +179,23 @@ describe('discovery pages', () => {
 				(entry) => entry.path,
 			);
 		expect(results('العربية')).toEqual(['/languages/arabic']);
+		expect(results('hiragana')).toEqual(['/languages/japanese-hiragana']);
+		expect(results('カタカナ')).toEqual(['/languages/japanese-katakana']);
 		expect(results('Mongolian (Mongolian)')[0]).toBe('/?languages=mn_Mong');
 		expect(results('zh')).toEqual(['/languages/chinese-traditional']);
 		expect(results('zh_Hant')).toEqual(['/languages/chinese-traditional']);
 		expect(results('pa-Arab')).toEqual(['/?languages=pa_Arab']);
-		expect(results('Bangla')).toEqual(['/languages/bengali']);
-		expect(results('Punjabi')).toEqual(['/?languages=pa_Arab']);
+		expect(results('Bangla')).toEqual([
+			'/languages/bengali',
+			'/languages/assamese',
+		]);
+		expect(results('Russian Cyrillic')).toEqual(['/languages/russian']);
+		expect(results('Punjabi')).toEqual([
+			'/languages/punjabi',
+			'/?languages=pa_Arab',
+		]);
 		expect(results('Punjabi Arabic')).toEqual(['/?languages=pa_Arab']);
+		expect(results('maori fonts')).toEqual(['/languages/maori']);
 		expect(results('Traditional Chinese fonts')[0]).toBe(
 			'/languages/chinese-traditional',
 		);
