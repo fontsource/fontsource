@@ -73,6 +73,17 @@ export const fileStats = {
 	savedBytes: 0,
 };
 
+export async function readPreparedFile(
+	file: PreparedArtifact['files'][number],
+) {
+	const { key, sha256, size } = artifactFile(file);
+	const bytes = await readArtifactBytes(key, sha256);
+	if (bytes.length !== size) {
+		throw new ImmutableConflict(`Incorrect size: ${key}`);
+	}
+	return bytes;
+}
+
 export async function upload(
 	{ assets, manifest, view }: ReturnType<typeof preparedOutput>,
 	compilation: string,
@@ -100,17 +111,14 @@ export async function upload(
 	await forEachConcurrent(
 		[...unique.values()],
 		async (file) => {
-			const ref = artifactFile(file);
 			const bytes = fresh.get(file.path);
 			if (!bytes) {
 				// Reused binaries are already in their final location. Verify
 				// their bytes before completing the new immutable manifest.
-				const stored = await readArtifactBytes(ref.key, ref.sha256);
-				if (stored.length !== ref.size) {
-					throw new ImmutableConflict(`Incorrect size: ${ref.key}`);
-				}
+				await readPreparedFile(file);
 				return;
 			}
+			const ref = artifactFile(file);
 			if (await objectMatches(ref, ARTIFACTS)) {
 				return;
 			}

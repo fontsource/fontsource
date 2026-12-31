@@ -1,9 +1,10 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { FontCatalogSchema } from '@fontsource-utils/formats/catalog';
 import { packageView } from '@fontsource-utils/formats/content';
 import { describePackage } from '@fontsource-utils/formats/package-metadata';
+import { preparedArtifactPrefix } from '@fontsource-utils/formats/prepared-artifacts';
 import {
 	mockPreparedRegistry,
 	recursiveFixture,
@@ -15,18 +16,27 @@ import { http, server } from '@fontsource-utils/testing/http';
 import { expect, it } from 'vitest';
 
 import { buildRecord } from './build.ts';
-import { measure } from './pairings/measure.ts';
 import { stageViews } from './snapshots.ts';
 
 const { registry: bucket } = setupRegistryR2();
 it('projects the pinned package rather than a newer discovery name or license', async () => {
 	const root = await temporaryDirectory('published');
-	const prepared = await mockPreparedRegistry(root, recursiveFixture());
+	const fixture = recursiveFixture();
+	fixture.snapshot.subsets.latin.unicodeRange = 'U+0020-007E';
+	const prepared = await mockPreparedRegistry(root, fixture);
 	const output = prepared.find((pkg) => pkg.kind === 'static');
 	const sibling = prepared.find((pkg) => pkg.kind === 'variable');
 	expect.assert(output && sibling);
 	const variable = { ...sibling.manifest, family: 'Recursive VF' };
 	const { id, kind, manifest, artifact } = output;
+	// Pairing metrics need the full Latin probe. R2 has only the shared font.
+	const font = output.files.find((file) => file.path.endsWith('.woff2'));
+	expect.assert(font);
+	await mkdir(join(root, 'blobs/sha256'), { recursive: true });
+	await rename(
+		join(root, preparedArtifactPrefix(id, kind, artifact), font.path),
+		join(root, 'blobs/sha256', font.sha256),
+	);
 	const metadata = describePackage(output.metadata, manifest);
 	const version = '6.0.0';
 	const versions = { static: version, variable: '6.0.1' };
@@ -64,6 +74,11 @@ it('projects the pinned package rather than a newer discovery name or license', 
 	const languages = {
 		en_Latn: { language: 'en', script: 'Latn', name: 'English' },
 	};
+	const metrics = {
+		advances: new Array<number>(52).fill(500),
+		x: 450,
+		cap: 700,
+	};
 	const project = (mode: 'stage' | 'preview' = 'stage', staticOnly = false) =>
 		buildRecord(
 			id,
@@ -92,7 +107,7 @@ it('projects the pinned package rather than a newer discovery name or license', 
 			0,
 			0,
 			mode,
-			staticOnly ? measure : undefined,
+			staticOnly ? async () => metrics : undefined,
 		);
 	const row = await project();
 	expect(row.record.family).toBe('Roboto');
@@ -107,12 +122,13 @@ it('projects the pinned package rather than a newer discovery name or license', 
 		packages: versions,
 		variableFamily: 'Recursive VF',
 		variable: { wght: { min: '300', max: '1000', default: '300', step: '1' } },
-		unicodeRange: { latin: 'U+0030-0039' },
+		unicodeRange: { latin: 'U+0020-007E' },
 	});
 
 	// A display-only catalog has no body candidates, but its family remains addressable.
 	const single = await project('stage', true);
 	expect.assert(single.pairing);
+	expect(single.pairing.sheets['400.css'].metrics).toEqual(metrics);
 	const views = new Map<string, string>();
 	server.use(
 		http.head(
