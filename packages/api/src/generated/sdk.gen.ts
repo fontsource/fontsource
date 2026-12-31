@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.ts';
 import { buildClientParams, type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape } from './client/index.ts';
-import type { DownloadFontErrors, DownloadFontResponses, DownloadSourceErrors, DownloadSourceResponses, GetBinaryAssetErrors, GetBinaryAssetResponses, GetCssFileErrors, GetCssFileResponses, GetFamilyErrors, GetFamilyResponses, GetFamilySymbolsErrors, GetFamilySymbolsResponses, GetFontErrors, GetFontOpenGraphImageErrors, GetFontOpenGraphImageResponses, GetFontResponses, GetFontStatsErrors, GetFontStatsResponses, GetFontVersionsErrors, GetFontVersionsResponses, GetPackageOutputErrors, GetPackageOutputResponses, GetPreparedArtifactErrors, GetPreparedArtifactFileErrors, GetPreparedArtifactFileResponses, GetPreparedArtifactFontErrors, GetPreparedArtifactFontResponses, GetPreparedArtifactResponses, GetRegistryFamilyErrors, GetRegistryFamilyResponses, GetRegistryRevisionErrors, GetRegistryRevisionResponses, GetRegistrySubsetErrors, GetRegistrySubsetResponses, GetSourceCapabilitiesErrors, GetSourceCapabilitiesResponses, GetSourceErrors, GetSourcePreviewErrors, GetSourcePreviewResponses, GetSourceResponses, GetStatsBadgeErrors, GetStatsBadgeResponses, GetSubsetErrors, GetSubsetResponses, GetTaxonomyErrors, GetTaxonomyResponses, GetVariableFontErrors, GetVariableFontResponses, ListAxesErrors, ListAxesResponses, ListAxisRegistryErrors, ListAxisRegistryResponses, ListFamiliesErrors, ListFamiliesResponses, ListFontsErrors, ListFontsResponses, ListFontValuesErrors, ListFontValuesResponses, ListLanguagesErrors, ListLanguagesResponses, ListPublishedPackagesResponses, ListRegistryFamiliesErrors, ListRegistryFamiliesResponses, ListStatsResponses, ListSubsetsErrors, ListSubsetsResponses, ListVariableFontsResponses, ResolveFontPackagesErrors, ResolveFontPackagesResponses } from './types.gen.ts';
+import type { DownloadFontErrors, DownloadFontResponses, DownloadSourceErrors, DownloadSourceResponses, GetBinaryAssetErrors, GetBinaryAssetResponses, GetCssFileErrors, GetCssFileResponses, GetFamilyErrors, GetFamilyResponses, GetFamilySymbolsErrors, GetFamilySymbolsResponses, GetFontErrors, GetFontOpenGraphImageErrors, GetFontOpenGraphImageResponses, GetFontPairingsErrors, GetFontPairingsResponses, GetFontResponses, GetFontStatsErrors, GetFontStatsResponses, GetFontVersionsErrors, GetFontVersionsResponses, GetPackageOutputErrors, GetPackageOutputResponses, GetPreparedArtifactErrors, GetPreparedArtifactFileErrors, GetPreparedArtifactFileResponses, GetPreparedArtifactFontErrors, GetPreparedArtifactFontResponses, GetPreparedArtifactResponses, GetRegistryFamilyErrors, GetRegistryFamilyResponses, GetRegistryRevisionErrors, GetRegistryRevisionResponses, GetRegistrySubsetErrors, GetRegistrySubsetResponses, GetSourceCapabilitiesErrors, GetSourceCapabilitiesResponses, GetSourceErrors, GetSourcePreviewErrors, GetSourcePreviewResponses, GetSourceResponses, GetStatsBadgeErrors, GetStatsBadgeResponses, GetSubsetErrors, GetSubsetResponses, GetTaxonomyErrors, GetTaxonomyResponses, GetVariableFontErrors, GetVariableFontResponses, ListAxesErrors, ListAxesResponses, ListAxisRegistryErrors, ListAxisRegistryResponses, ListFamiliesErrors, ListFamiliesResponses, ListFontsErrors, ListFontsResponses, ListFontValuesErrors, ListFontValuesResponses, ListLanguagesErrors, ListLanguagesResponses, ListPublishedPackagesResponses, ListRegistryFamiliesErrors, ListRegistryFamiliesResponses, ListStatsResponses, ListSubsetsErrors, ListSubsetsResponses, ListVariableFontsResponses, ResolveFontPackagesErrors, ResolveFontPackagesResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -144,6 +144,35 @@ export const getFont = <ThrowOnError extends boolean = true>(parameters: {
     return (options?.client ?? client).get<GetFontResponses, GetFontErrors, ThrowOnError, 'data'>({
         responseStyle: 'data',
         url: '/v1/fonts/{id}',
+        ...options,
+        ...params
+    });
+};
+
+/**
+ * Get Font Pairings
+ *
+ * Returns ordered companions for each use of a published family. Choose a language and optional weight or italic style for the selected family. Unsupported samples or styles have no companions. Never send custom text.
+ */
+export const getFontPairings = <ThrowOnError extends boolean = true>(parameters: {
+    id: string;
+    language?: string;
+    preferred?: string;
+    weight?: number;
+    italic?: '1';
+    view?: 'candidates';
+}, options?: Options<never, ThrowOnError>): RequestResult<GetFontPairingsResponses, GetFontPairingsErrors, ThrowOnError, 'data'> => {
+    const params = buildClientParams([parameters], [{ args: [
+                { in: 'path', key: 'id' },
+                { in: 'query', key: 'language' },
+                { in: 'query', key: 'preferred' },
+                { in: 'query', key: 'weight' },
+                { in: 'query', key: 'italic' },
+                { in: 'query', key: 'view' }
+            ] }]);
+    return (options?.client ?? client).get<GetFontPairingsResponses, GetFontPairingsErrors, ThrowOnError, 'data'>({
+        responseStyle: 'data',
+        url: '/v1/pairings/{id}',
         ...options,
         ...params
     });

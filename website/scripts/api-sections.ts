@@ -3,6 +3,7 @@ export const sections: Record<string, [id: string, label?: string][]> = {
 	Fonts: [
 		['listFonts', 'Fonts'],
 		['getFont', 'Font by ID'],
+		['getFontPairings', 'Font Pairings'],
 		['listFontValues', 'Font Attributes'],
 	],
 	'Variable Fonts': [

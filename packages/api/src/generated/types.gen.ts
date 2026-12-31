@@ -485,6 +485,166 @@ export type GetFontResponses = {
 
 export type GetFontResponse = GetFontResponses[keyof GetFontResponses];
 
+export type GetFontPairingsData = {
+    body?: never;
+    path: {
+        /**
+         * Registry family or subset identifier
+         */
+        id: string;
+    };
+    query?: {
+        /**
+         * Explicit sample, e.g. en or fr_Latn.
+         */
+        language?: string;
+        /**
+         * Language hint; falls back to the family sample.
+         */
+        preferred?: string;
+        weight?: number;
+        italic?: '1';
+        /**
+         * Return additional candidates with coverage for local text filtering.
+         */
+        view?: 'candidates';
+    };
+    url: '/v1/pairings/{id}';
+};
+
+export type GetFontPairingsErrors = {
+    /**
+     * Invalid family or selection
+     */
+    400: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+    /**
+     * No published pairings
+     */
+    404: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+    /**
+     * Invalid or unavailable published data
+     */
+    502: {
+        /**
+         * HTTP status code
+         */
+        status: number;
+        /**
+         * Human-readable error message
+         */
+        error: string;
+    };
+};
+
+export type GetFontPairingsError = GetFontPairingsErrors[keyof GetFontPairingsErrors];
+
+export type GetFontPairingsResponses = {
+    /**
+     * Published pairings by role of the selected family
+     */
+    200: {
+        id: string;
+        name: string;
+        defaultRole: 'heading' | 'body';
+        /**
+         * Use this family for headings; companions are body fonts.
+         */
+        heading: {
+            language: string;
+            text: {
+                heading: string;
+                body: string;
+            };
+            anchor: {
+                id: string;
+                name: string;
+                classification: string;
+                weight: number;
+                italic: boolean;
+                variable: boolean;
+                version: string;
+                files: Array<{
+                    file: string;
+                    range: string;
+                }>;
+                coverage?: string;
+            } | null;
+            companions: Array<{
+                id: string;
+                name: string;
+                classification: string;
+                weight: number;
+                italic: boolean;
+                variable: boolean;
+                version: string;
+                files: Array<{
+                    file: string;
+                    range: string;
+                }>;
+                coverage?: string;
+            }>;
+        };
+        /**
+         * Use this family for body text; null for heading-only families.
+         */
+        body: {
+            language: string;
+            text: {
+                heading: string;
+                body: string;
+            };
+            anchor: {
+                id: string;
+                name: string;
+                classification: string;
+                weight: number;
+                italic: boolean;
+                variable: boolean;
+                version: string;
+                files: Array<{
+                    file: string;
+                    range: string;
+                }>;
+                coverage?: string;
+            } | null;
+            companions: Array<{
+                id: string;
+                name: string;
+                classification: string;
+                weight: number;
+                italic: boolean;
+                variable: boolean;
+                version: string;
+                files: Array<{
+                    file: string;
+                    range: string;
+                }>;
+                coverage?: string;
+            }>;
+        } | null;
+    };
+};
+
+export type GetFontPairingsResponse = GetFontPairingsResponses[keyof GetFontPairingsResponses];
+
 export type ResolveFontPackagesData = {
     body?: {
         /**

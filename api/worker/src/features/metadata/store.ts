@@ -19,7 +19,7 @@ import { badGateway } from '../../utils/errors.ts';
 export async function readPublication(env: Env) {
 	const { value, metadata } = await env.METADATA.getWithMetadata<
 		unknown,
-		{ catalog: string }
+		{ catalog: string; pairings?: string }
 	>(KV_KEYS.publishedPackages, 'json');
 	const result = CatalogPackagesSchema.safeParse(value);
 	if (
@@ -28,7 +28,11 @@ export async function readPublication(env: Env) {
 	) {
 		throw badGateway('Bad Gateway. Invalid publication index.');
 	}
-	return { packages: result.data, catalog: metadata?.catalog };
+	return {
+		packages: result.data,
+		catalog: metadata?.catalog,
+		pairings: metadata?.pairings,
+	};
 }
 
 let cached: { hash: string; data: FontCatalog } | undefined;
