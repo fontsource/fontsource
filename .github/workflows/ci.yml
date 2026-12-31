@@ -29,15 +29,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Default to the full tree. Only jobs independent of family data opt out.
-          - check: lint
-            filter: '*'
-            timeout: 10
-            sparse: &without-families |
+          - { check: lint, filter: '*', timeout: 10 }
+          - { check: packages, filter: './packages/*', timeout: 20 }
+          # Other checks read family data or validate workflow paths against it.
+          - check: api
+            filter: 'api...'
+            timeout: 30
+            sparse: |
               /*
               !/registry/data/families/
-          - { check: packages, filter: './packages/*', timeout: 20 }
-          - { check: api, filter: 'api...', timeout: 30, sparse: *without-families }
           - { check: website, filter: 'website...', timeout: 20 }
           - { check: registry, filter: '@fontsource-utils/registry...', timeout: 20 }
 
