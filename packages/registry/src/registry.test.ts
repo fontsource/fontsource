@@ -163,6 +163,50 @@ families = ["fontsource/example"]
 		expect(await result()).not.toHaveProperty('provenance.rfn');
 	}, 30_000);
 
+	it('separates inherited names, uncertain notices and matches before outreach', async () => {
+		const { repository } = await createFontFilesRepository();
+		const path = 'sources/example/license.txt';
+		for (const [license, status] of [
+			[notice.replace('"Example"', "'Other'"), 'name-mismatch'],
+			[notice.replace('"Example"', '"Exam"'), 'name-mismatch'],
+			[notice.replace('"Example"', '"Example Sans"'), 'review-name'],
+			[notice.replace('"Example"', ''), 'review-name'],
+			[notice.replace('"Example"', 'Example and Sons'), 'review-name'],
+			[`${notice}\n© 2025 Beta`, 'review-holder'],
+			[`Copyright 2010 Other Foundry.\n${notice}`, 'review-holder'],
+			[
+				notice.replace('Example Foundry', 'The Example Project Authors'),
+				'review-holder',
+			],
+			[
+				'This Font Software is licensed under the SIL Open Font License.',
+				'no-signal',
+			],
+		]) {
+			await writeFixture(repository, path, license);
+			expect(
+				(await auditSubmission(repository, new Map(), 'example')).status,
+			).toBe(status);
+		}
+		const metadata = join(repository, 'sources/example/metadata.json');
+		await writeFixture(
+			repository,
+			'sources/example/metadata.json',
+			(await readFile(metadata, 'utf8')).replace('"Example"', '"Example One"'),
+		);
+		await writeFixture(
+			repository,
+			path,
+			notice.replace('Name "Example"', 'Names “Other” and “Example”'),
+		);
+		expect(
+			await auditSubmission(repository, new Map(), 'example'),
+		).toMatchObject({
+			status: 'candidate',
+			matchedNames: ['Example'],
+		});
+	});
+
 	it('pins license terms at approval, not at request time or a later edit', async () => {
 		const { repository } = await createFontFilesRepository();
 		await writeFixture(repository, file, 'status = "draft');

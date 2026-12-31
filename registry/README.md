@@ -24,6 +24,14 @@ committed agreements. It reports unlisted families and flags unclear or
 changed license notices, holders and reserved names for review. It checks
 notices and attribution, not embedded font tables.
 
+For families without a grant, `matched-names` lists declared names found as
+whole words or phrases in the family or display name (e.g. Russo in Russo One).
+`name-mismatch` means no such overlap; don’t contact a holder just because a
+parent’s notice was preserved. Check `review-name` for ambiguous declarations,
+partial overlap or deprecated families, and `review-holder` for unclear or
+conflicting credits. Even a `candidate` needs a manual check of the names
+presented to users and who can grant permission for each one.
+
 Registry sync includes the matching agreement ID in `provenance.rfn.agreement`.
 For community submissions, it compares the license with the one in the commit
 that first recorded approval, not the draft. Ambiguous or changed permissions

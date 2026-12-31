@@ -247,32 +247,136 @@ export async function rfnReference(
 
 interface Review {
 	key: string;
-	status: 'candidate' | 'no-signal' | 'unlisted' | 'recorded' | 'recheck';
+	status:
+		| 'candidate'
+		| 'review-name'
+		| 'review-holder'
+		| 'name-mismatch'
+		| 'no-signal'
+		| 'unlisted'
+		| 'recorded'
+		| 'recheck';
 	grants: string[];
+	matchedNames?: string[];
+}
+
+type AuditFamily = Pick<Family, 'family' | 'displayName' | 'license'> & {
+	status?: Family['status'];
+};
+
+// Outreach triage only. Never use these heuristics to recognize a grant.
+const reserved = new RegExp(declaration.source, 'i');
+
+function declaredNames(tail: string) {
+	const clause = tail
+		.split(/\.(?: |$)|;|\bcopyright\b|©|all rights reserved/i)[0]
+		.trim();
+	// Accept a simple bare name or a list of quoted names. Mixed or broken
+	// quoting needs review, not a guess about where a name ends.
+	if (/^["'“‘]/.test(clause) && /["'”’]$/.test(clause)) {
+		return clause.slice(1, -1).split(/["'”’]\s*,?\s*(?:and\s+)?["'“‘]/i);
+	}
+	return /[,;&]|\band\b/i.test(clause) ? [] : [clause];
+}
+
+function holder(text: string) {
+	if ((text.match(/\bcopyright\b\s*©?|©/gi) ?? []).length > 1) {
+		return '';
+	}
+	const label = normalize(text.split(reserved)[0])
+		.replace(/^(?:copyright|©)[\s©,]*(?:\(c\))?[\s©,\d–-]*(?:by )?/, '')
+		.replace(/\([^)]*\)/g, '')
+		.replace(/\s*(?:\bwith|\ball rights reserved\.?)\s*$/, '')
+		.replace(/[,. ]+$/, '')
+		.trim();
+	return /\b(?:authors|and)\b|[,;&|@©]/.test(label) ? '' : label;
+}
+
+const words = (name: string): string[] =>
+	name
+		.normalize('NFKC')
+		.replace(/(?<=\p{Ll})(?=\p{Lu})|(?<=\p{L})(?=\p{N})/gu, ' ')
+		.toLowerCase()
+		.match(/[\p{L}\p{N}\p{M}]+/gu) ?? [];
+
+function screenNames(
+	family: AuditFamily,
+	text: string,
+): Pick<Review, 'status' | 'matchedNames'> {
+	const attribution = family.license.attribution ?? '';
+	if (
+		!family.license.id.includes('OFL-1.1') ||
+		![text, attribution].some((value) => declaration.test(notice(value)))
+	) {
+		return { status: 'no-signal' };
+	}
+	const header = text
+		.replace(/\s+/g, ' ')
+		.trim()
+		.split(
+			/\b(?:this font software|preamble|SIL OPEN FONT LICENSE Version)\b/i,
+		)[0];
+	const [, tail, extra] = header.split(reserved);
+	if (
+		!tail ||
+		extra !== undefined ||
+		family.license.id !== 'OFL-1.1' ||
+		family.status === 'deprecated'
+	) {
+		return { status: 'review-name' };
+	}
+	const names = declaredNames(tail);
+	if (!names.length) {
+		return { status: 'review-name' };
+	}
+	const labels = [family.family, family.displayName ?? family.family].map(
+		words,
+	);
+	const matchedNames: string[] = [];
+	let sharedWord = false;
+	for (const name of names) {
+		const tokens = words(name);
+		if (!tokens.length || /["“”@<>]|^['‘]|['’]$/.test(name)) {
+			return { status: 'review-name' };
+		}
+		if (
+			labels.some((label) =>
+				` ${label.join(' ')} `.includes(` ${tokens.join(' ')} `),
+			)
+		) {
+			matchedNames.push(name);
+		}
+		sharedWord ||= labels.some((label) =>
+			tokens.some((token) => label.includes(token)),
+		);
+	}
+	if (!matchedNames.length) {
+		return { status: sharedWord ? 'review-name' : 'name-mismatch' };
+	}
+	const owner = holder(header);
+	if (
+		!/^(?:copyright\b|©)/i.test(header) ||
+		!owner ||
+		(attribution && holder(attribution) !== owner)
+	) {
+		return { status: 'review-holder', matchedNames };
+	}
+	return { status: 'candidate', matchedNames };
 }
 
 function review(
 	key: string,
 	grants: Grants,
-	family: Evidence,
+	family: AuditFamily,
 	text: string,
 ): Review {
 	const entries = grants.get(key) ?? [];
-	const reference = matchGrant(entries, family, text);
-	const candidate =
-		family.license.id.includes('OFL-1.1') &&
-		[notice(text), notice(family.license.attribution ?? '')].some((value) =>
-			declaration.test(value),
-		);
+	if (!entries.length) {
+		return { key, grants: [], ...screenNames(family, text) };
+	}
 	return {
 		key,
-		status: entries.length
-			? reference
-				? 'recorded'
-				: 'recheck'
-			: candidate
-				? 'candidate'
-				: 'no-signal',
+		status: matchGrant(entries, family, text) ? 'recorded' : 'recheck',
 		grants: entries.map((entry) => entry.agreement).sort(),
 	};
 }
