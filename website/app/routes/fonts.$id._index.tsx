@@ -8,6 +8,7 @@ import { FamilyPreview } from '@/components/font-page/FamilyPreview';
 import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
 import {
+	getFamilyStyles,
 	getFontPageSummary,
 	loadFontPageBase,
 	loadFontPageCapabilities,
@@ -48,6 +49,7 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 		{
 			...base,
 			fontSummary: getFontPageSummary(base),
+			styles: getFamilyStyles(base.registry),
 			languages: previewLanguages(
 				languages,
 				base.registry,
@@ -67,11 +69,11 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 	const family = loaderData?.displayName;
 	const title = family
-		? `${family} — Font Preview & Download | Fontsource`
+		? `${family} Font — Free Download & Preview | Fontsource`
 		: 'Fontsource';
 
 	const description = loaderData?.metadata
-		? `${loaderData.fontSummary} Preview your text, download${loaderData.metadata.variable ? ' this variable font' : ' the font'}, or self-host it on your website.`
+		? `${loaderData.fontSummary} Preview ${loaderData.metadata.variable ? 'variable styles' : 'your text'} and download free desktop and web fonts.`
 		: undefined;
 	const image = loaderData?.metadata
 		? getFontOpenGraphImage(loaderData.metadata)
@@ -88,6 +90,8 @@ export default function Font() {
 	const {
 		metadata,
 		previewStylesheet,
+		fontSummary,
+		styles,
 		variable,
 		registry,
 		languages,
@@ -105,6 +109,8 @@ export default function Font() {
 		>
 			<FamilyPreview
 				key={metadata.id}
+				summary={fontSummary}
+				styles={styles}
 				metadata={metadata}
 				previewStylesheet={previewStylesheet}
 				variable={variable}

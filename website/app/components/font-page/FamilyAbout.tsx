@@ -6,12 +6,17 @@ import type {
 	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import { Tooltip, VisuallyHidden } from '@mantine/core';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import { IconCopy, IconExternal } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import { sourceUrl } from '@/utils/cdn';
-import { fontWeightNames, formatFontLabel } from '@/utils/font-labels';
+import {
+	formatFontLabel,
+	formatWeightLabel,
+	getSourceFormats,
+	tagLabel,
+} from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
 	getDefaultRegistryPreviewSource,
@@ -39,6 +44,7 @@ import {
 	SearchableAxisList,
 	SearchableFeatureList,
 } from './FamilyMetadataLists';
+import { familyNavigation } from './FamilyPageShell';
 import { FontSkeleton } from './FontSkeleton';
 import { RegistryMarkdown } from './RegistryMarkdown';
 import { SearchableLanguageList } from './SearchableLanguageList';
@@ -86,14 +92,9 @@ const getSourceSnapshotUrl = (
 	return `${repository.replace(/\/$/, '')}/blob/${encodeURIComponent(revision)}/${encodedPath}`;
 };
 
-const getWeightLabel = (weight: number) =>
-	fontWeightNames[weight]
-		? `${fontWeightNames[weight]} ${weight}`
-		: String(weight);
-
 const getSourceWeightLabel = (source: RegistrySource) => {
 	if (typeof source.weight === 'number') {
-		return getWeightLabel(source.weight);
+		return formatWeightLabel(source.weight);
 	}
 
 	return `${source.weight.min}–${source.weight.max} weight`;
@@ -169,6 +170,7 @@ export const FamilyAbout = ({
 	capabilities,
 	monthlyUsage,
 }: FamilyAboutProps) => {
+	const location = useLocation();
 	const displayName = getFontDisplayName(metadata, registry);
 	const hasCatalog = Boolean(registry.symbols);
 	const hasNamedLigatures = usesNameLigatures(registry);
@@ -231,7 +233,7 @@ export const FamilyAbout = ({
 	}));
 	const tags = registry.tags.map((id) => ({
 		id,
-		label: taxonomy.tags[id]?.label,
+		label: tagLabel(taxonomy, id),
 	}));
 	const languageCount = registry.languages.length;
 	const languageLabel =
@@ -243,9 +245,7 @@ export const FamilyAbout = ({
 	);
 	const axes = Object.entries(variable?.axes ?? {});
 	const sources = registry.sources;
-	const sourceFormats = Array.from(
-		new Set(sources.map((source) => source.format.toUpperCase())),
-	);
+	const sourceFormats = getSourceFormats(sources);
 	const repository = registry.project?.repository ?? metadata.source;
 	const homepage = registry.project?.homepage
 		? new URL(registry.project.homepage)
@@ -443,7 +443,12 @@ export const FamilyAbout = ({
 					<div>
 						<h2 id="coverage-heading">Characters and features</h2>
 					</div>
-					<Link to={`/fonts/${metadata.id}/glyphs`}>Explore glyphs →</Link>
+					<Link
+						to={`/fonts/${metadata.id}/glyphs`}
+						state={familyNavigation(location, false)}
+					>
+						Explore glyphs →
+					</Link>
 				</div>
 
 				<div className={classes.capabilityGrid}>
@@ -512,7 +517,7 @@ export const FamilyAbout = ({
 												{weightSpecimenText}
 											</span>
 											<span className={classes.weightLabel}>
-												{getWeightLabel(weight)}
+												{formatWeightLabel(weight)}
 											</span>
 										</li>
 									))}

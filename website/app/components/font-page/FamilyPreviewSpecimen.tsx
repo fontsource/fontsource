@@ -21,6 +21,7 @@ import {
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
+	getPreviewStylePresets,
 	getRegistrySourcePreviewCSS,
 	getRegistrySourcePreviewFamily,
 	specimenSettings,
@@ -201,6 +202,10 @@ const PreviewCanvas = observer(() => {
 	const activeSource = useValue(() => getActiveSource(model));
 	const featureTags = useValue(() => getActiveFeatureTags(model));
 	const availableWeights = getAvailableWeights(model.metadata.weights);
+	const presets = useMemo(
+		() => getPreviewStylePresets(model.registry, model.metadata),
+		[model.registry, model.metadata],
+	);
 	const packagePreviewFamily = getFontPreviewFamily(
 		model.metadata,
 		Boolean(model.variable),
@@ -284,8 +289,8 @@ const PreviewCanvas = observer(() => {
 				? 'Symbol name or character'
 				: 'Symbol character'
 			: mode === 'headline'
-				? 'Headline text'
-				: 'Paragraph text';
+				? 'Edit headline text'
+				: 'Edit paragraph text';
 	const textInputId = `font-preview-${mode}-text`;
 	const setActiveText = (text: string) => model.state$.customText.set(text);
 	const styleCSS = buildFamilyUsageCSS(
@@ -342,14 +347,7 @@ const PreviewCanvas = observer(() => {
 		featureValues,
 		styleCSS,
 	]);
-	const editorHeader = (
-		<div className={classes.editorHeader}>
-			<label htmlFor={textInputId}>{editorLabel}</label>
-			{mode !== 'compare' && model.familyKind !== 'symbols' && (
-				<CopyAction inline value={styleCSS} label="Copy style CSS" />
-			)}
-		</div>
-	);
+	const showPresets = model.familyKind !== 'symbols' && presets.length > 1;
 
 	const content = (() => {
 		if (mode === 'waterfall' || mode === 'compare') {
@@ -416,7 +414,6 @@ const PreviewCanvas = observer(() => {
 
 		return (
 			<div className={classes.canvasField} data-mode={mode}>
-				{editorHeader}
 				<textarea
 					id={textInputId}
 					className={classes.canvas}
@@ -462,6 +459,39 @@ const PreviewCanvas = observer(() => {
 							{getRegistrySourcePreviewCSS(source, family)}
 						</style>
 					),
+			)}
+			{mode !== 'compare' && (mode !== 'waterfall' || showPresets) && (
+				<div className={classes.editorHeader}>
+					{showPresets && (
+						<fieldset className={classes.stylePresets}>
+							<VisuallyHidden component="legend">Try a style</VisuallyHidden>
+							{presets.map(({ style, weight }) => {
+								const italic = style === 'italic';
+								return (
+									<button
+										key={`${style}-${weight}`}
+										type="button"
+										aria-pressed={
+											typography.weight === weight &&
+											typography.italic === italic
+										}
+										onClick={() =>
+											updateCurrentTypography(model, { weight, italic })
+										}
+									>
+										{italic ? 'Italic' : fontWeightNames[weight]}
+									</button>
+								);
+							})}
+						</fieldset>
+					)}
+					{mode !== 'waterfall' && (
+						<label htmlFor={textInputId}>{editorLabel}</label>
+					)}
+					{model.familyKind !== 'symbols' && mode !== 'waterfall' && (
+						<CopyAction inline value={styleCSS} label="Copy CSS" />
+					)}
+				</div>
 			)}
 			<Skeleton
 				name="font-detail-canvas"

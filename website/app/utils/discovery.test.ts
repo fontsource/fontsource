@@ -157,11 +157,21 @@ describe('discovery pages', () => {
 		};
 		const styles = {
 			...taxonomy,
-			tags: { 'arabic/nastaliq': { label: 'Nastaliq' } },
-			tagGroups: { arabic: { label: 'Arabic calligraphy' } },
+			tags: {
+				'arabic/nastaliq': { label: 'Nastaliq' },
+				'expressive/cute': { label: 'Cute' },
+			},
+			tagGroups: {
+				arabic: { label: 'Arabic calligraphy' },
+				expressive: { label: 'Expressive' },
+			},
 		};
 		const pages = getDiscoveryPages(
-			{ ...counts, languages, tags: { 'arabic/nastaliq': 6 } },
+			{
+				...counts,
+				languages,
+				tags: { 'arabic/nastaliq': 6, 'expressive/cute': 10 },
+			},
 			styles,
 		);
 		const { entries, filters } = directoryEntries(
@@ -190,6 +200,7 @@ describe('discovery pages', () => {
 			'/languages/arabic',
 			'/tags/arabic/nastaliq',
 		]);
+		expect(results('cute fonts')).toEqual(['/tags/expressive/cute']);
 		expect(results('خط نستعلیق')).toEqual(['/tags/arabic/nastaliq']);
 		expect(results('hiragana')).toEqual(['/languages/japanese-hiragana']);
 		expect(results('カタカナ')).toEqual(['/languages/japanese-katakana']);

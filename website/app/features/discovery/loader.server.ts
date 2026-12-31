@@ -1,7 +1,9 @@
 import type { LoaderFunctionArgs } from 'react-router';
 
-import { cacheHeaders } from '@/utils/cache';
-import { loadDiscoveryRoute } from '@/utils/discovery.server';
+import {
+	discoveryNotFound,
+	loadDiscoveryRoute,
+} from '@/utils/discovery.server';
 import { loadSearch } from '@/utils/search.server';
 
 export const loader = async (args: LoaderFunctionArgs) => {
@@ -13,14 +15,34 @@ export const loader = async (args: LoaderFunctionArgs) => {
 				: args.params.category
 					? `/categories/${args.params.category}`
 					: '/variable-fonts';
-	const { pages, taxonomy, revision } = await loadDiscoveryRoute(args);
+	const route = await loadDiscoveryRoute(args);
+	const { pages, taxonomy, revision } = route;
 	const page = pages.find((item) => item.path === pathname);
 	if (!page) {
-		throw new Response('Not found', {
-			status: 404,
-			headers: cacheHeaders.noStore,
-		});
+		throw discoveryNotFound();
 	}
 
-	return loadSearch(args, { page, taxonomy, revision });
+	const { tags, classifications } = page.routeState;
+	if (!('catalogFamilies' in route) || (!tags && !classifications)) {
+		return loadSearch(args, { page, taxonomy, revision });
+	}
+	const matches = tags
+		? route.familiesByTag[tags]
+		: route.catalogFamilies.filter((family) =>
+				family.classifications.some((id) => id === classifications),
+			);
+	const counts = new Map<string, number>();
+	for (const family of matches) {
+		for (const tag of family.tags) {
+			counts.set(tag, (counts.get(tag) ?? 0) + 1);
+		}
+	}
+	const related = pages
+		.flatMap(({ path, label, routeState }) => {
+			const count = routeState.tags && counts.get(routeState.tags);
+			return path !== page.path && count ? [{ path, label, count }] : [];
+		})
+		.sort((a, b) => b.count - a.count)
+		.slice(0, 3);
+	return loadSearch(args, { page: { ...page, related }, taxonomy, revision });
 };

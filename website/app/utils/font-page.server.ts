@@ -25,6 +25,8 @@ import {
 	loadRequiredRegistryData,
 } from '@/utils/registry-request.server';
 import axisRegistry from '../../../registry/data/axes.json';
+import taxonomy from '../../../registry/data/taxonomy.json';
+import { tagLabel } from './font-labels';
 import { withColorPreview } from './font-preview';
 import { getFontDisplayName } from './font-summary';
 import { getFontSummary } from './font-summary.server';
@@ -190,6 +192,24 @@ const loadFontPageStats = async (id: string, signal: AbortSignal) => {
 
 type FontPageBase = Awaited<ReturnType<typeof loadFontPageBase>>;
 
+// Use the bundled taxonomy for related links so the preview never waits on another request.
+// Omit newer registry entries until we have their labels.
+export const getFamilyStyles = ({
+	classifications,
+	tags,
+}: Pick<FontPageBase['registry'], 'classifications' | 'tags'>) => [
+	...classifications.flatMap((id) => {
+		const label = taxonomy.classifications[id]?.label;
+		return label ? [{ path: `/categories/${id}`, label }] : [];
+	}),
+	...tags
+		.flatMap((id) => {
+			const label = tagLabel(taxonomy, id);
+			return label ? [{ path: `/tags/${id}`, label }] : [];
+		})
+		.slice(0, 3),
+];
+
 export const getFontPageSummary = ({
 	displayName,
 	metadata,
@@ -201,7 +221,7 @@ export const getFontPageSummary = ({
 		registry.designer,
 	);
 
-// Retirement pins the preview, not the family status or editorial content.
+// Pin the preview assets, but use current status, editorial content and collection links.
 const loadFontPageWithContent = async (
 	basePromise: Promise<FontPageBase>,
 	signal: AbortSignal,
@@ -211,13 +231,19 @@ const loadFontPageWithContent = async (
 		return base;
 	}
 	try {
-		const { content, status, replacedBy, deprecation } = await getFamily(
-			{ id: base.metadata.id },
-			apiOptions(signal),
-		);
+		const { content, status, replacedBy, deprecation, classifications, tags } =
+			await getFamily({ id: base.metadata.id }, apiOptions(signal));
 		return {
 			...base,
-			registry: { ...base.registry, content, status, replacedBy, deprecation },
+			registry: {
+				...base.registry,
+				content,
+				status,
+				replacedBy,
+				deprecation,
+				classifications,
+				tags,
+			},
 		};
 	} catch (error) {
 		if (signal.aborted) {

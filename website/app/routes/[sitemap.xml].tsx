@@ -1,6 +1,7 @@
 import type { LoaderFunction } from 'react-router';
 import { SitemapStream, streamToPromise } from 'sitemap';
 
+import { indexFonts, indexPath } from '@/features/discovery/font-index';
 import { cacheHeaders } from '@/utils/cache';
 import { loadDiscoveryData } from '@/utils/discovery.server';
 import { source } from '@/utils/docs/source.server';
@@ -28,12 +29,17 @@ export const loader: LoaderFunction = async (args) => {
 	// Pipe each font to stream
 	const { pages, catalogFamilies } = await loadDiscoveryData(args);
 
+	for (const letter of indexFonts(catalogFamilies).keys()) {
+		smStream.write({ url: indexPath(letter) });
+	}
 	for (const { id } of catalogFamilies) {
 		smStream.write({
 			url: `/fonts/${id}`,
 			changefreq: 'weekly',
 			priority: 0.5,
 		});
+		smStream.write({ url: `/fonts/${id}/use` });
+		smStream.write({ url: `/fonts/${id}/about` });
 	}
 
 	for (const page of pages) {
