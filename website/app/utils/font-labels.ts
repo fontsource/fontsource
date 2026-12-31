@@ -1,3 +1,21 @@
+import type { GetTaxonomyResponse } from '@fontsource-utils/api';
+
+export function tagLabel(taxonomy: GetTaxonomyResponse, id: string) {
+	const tag = taxonomy.tags[id];
+	if (!tag) {
+		return undefined;
+	}
+	const group = taxonomy.tagGroups[id.split('/')[0]];
+	if (group) {
+		for (const key in taxonomy.tags) {
+			if (key !== id && taxonomy.tags[key].label === tag.label) {
+				return `${tag.label} ${group.label}`;
+			}
+		}
+	}
+	return tag.label;
+}
+
 const axisLabels: Record<string, string> = {
 	CASL: 'Casual',
 	CRSV: 'Cursive',

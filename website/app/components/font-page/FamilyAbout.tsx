@@ -11,7 +11,11 @@ import { Link } from 'react-router';
 import { IconCopy, IconExternal } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
 import { sourceUrl } from '@/utils/cdn';
-import { fontWeightNames, formatFontLabel } from '@/utils/font-labels';
+import {
+	fontWeightNames,
+	formatFontLabel,
+	tagLabel,
+} from '@/utils/font-labels';
 import type { FontPageMetadata } from '@/utils/font-package';
 import {
 	getDefaultRegistryPreviewSource,
@@ -231,7 +235,7 @@ export const FamilyAbout = ({
 	}));
 	const tags = registry.tags.map((id) => ({
 		id,
-		label: taxonomy.tags[id]?.label,
+		label: tagLabel(taxonomy, id),
 	}));
 	const languageCount = registry.languages.length;
 	const languageLabel =

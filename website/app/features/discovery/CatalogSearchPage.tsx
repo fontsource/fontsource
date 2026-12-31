@@ -14,7 +14,6 @@ import {
 	useNavigation,
 } from 'react-router';
 
-import { ContentHeader } from '@/components/layout/ContentHeader';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
 import classes from '@/styles/global.module.css';
 import {
@@ -28,6 +27,7 @@ import {
 	routing,
 	type SearchProps,
 } from '@/utils/search-config';
+import { CatalogHeading } from './CatalogHeading';
 import { Filters } from './Filters';
 import { InfiniteHits } from './Hits';
 import { ScrollToTop } from './ScrollToTop';
@@ -100,26 +100,7 @@ export function CatalogSearchPage() {
 				routing={routing(serverUrl, state$, discovery, navigateSearch)}
 			>
 				<Configure {...catalogSearchParameters} />
-				{discovery && (
-					<ContentHeader
-						title={discovery.heading}
-						description={
-							<>
-								{discovery.intro}
-								{discovery.alternative && (
-									<>
-										{' '}
-										See{' '}
-										<a href={discovery.alternative.path}>
-											{discovery.alternative.label}
-										</a>
-										.
-									</>
-								)}
-							</>
-						}
-					/>
-				)}
+				<CatalogHeading page={discovery} />
 				<Box className={classes.background}>
 					<Box
 						className={classes.container}
