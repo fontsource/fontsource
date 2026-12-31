@@ -23,6 +23,9 @@
 		}
 	},
 	"tagGroups": {
+		"arabic": {
+			"label": "Arabic calligraphy"
+		},
 		"expressive": {
 			"label": "Expressive"
 		},
@@ -52,6 +55,15 @@
 		}
 	},
 	"tags": {
+		"arabic/kufi": {
+			"label": "Kufi"
+		},
+		"arabic/naskh": {
+			"label": "Naskh"
+		},
+		"arabic/nastaliq": {
+			"label": "Nastaliq"
+		},
 		"expressive/active": {
 			"label": "Active"
 		},

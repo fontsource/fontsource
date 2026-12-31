@@ -2,6 +2,7 @@ import type { GetTaxonomyResponse } from '@fontsource-utils/api';
 
 import {
 	categoryDiscoveryContent,
+	tagDiscoveryContent,
 	variableDiscoveryContent,
 } from './discovery-content';
 import {
@@ -83,6 +84,10 @@ export function directoryEntries(
 		const terms: string[] = [];
 		if (tag) {
 			terms.push(taxonomy.tagGroups[tag.split('/')[0]].label);
+			const style = tagDiscoveryContent[tag];
+			if (style) {
+				terms.push(style.specimen, ...style.aliases);
+			}
 		}
 		if (subsets) {
 			terms.push(...(discoveryLanguages[subsets]?.aliases ?? []));
@@ -196,6 +201,7 @@ export const getDiscoveryPages = (
 			routeState: { category: 'icons' },
 		},
 		...tags.map(([id, tag]) => {
+			const content = tagDiscoveryContent[id];
 			const group = taxonomy.tagGroups[id.split('/')[0]];
 			const duplicateLabel = tags.some(
 				([otherId, other]) => otherId !== id && other.label === tag.label,
@@ -204,9 +210,13 @@ export const getDiscoveryPages = (
 				duplicateLabel && group ? `${tag.label} ${group.label}` : tag.label;
 			return {
 				count: counts.tags[id] ?? 0,
-				description: `Browse open-source ${label.toLowerCase()} fonts. Preview your text, compare families, and self-host with Fontsource.`,
+				description:
+					content?.description ??
+					`Browse open-source ${label.toLowerCase()} fonts. Preview your text, compare families, and self-host with Fontsource.`,
 				heading: `${label} Fonts`,
-				intro: `Explore font families tagged ${label.toLowerCase()}. Compare their styles with your own text and find a typeface for your next project.`,
+				intro:
+					content?.intro ??
+					`Explore font families tagged ${label.toLowerCase()}. Compare their styles with your own text and find a typeface for your next project.`,
 				kind: 'tag' as const,
 				label,
 				path: `/tags/${id}`,
