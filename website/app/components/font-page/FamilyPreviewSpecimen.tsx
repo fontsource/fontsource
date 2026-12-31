@@ -16,10 +16,9 @@ import {
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
-	getRegistrySourcePreviewFamily,
 	getWeightPreview,
+	specimenFaces,
 	specimenSettings,
-	specimenSubset,
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import type { PreviewMode } from '@/utils/preview-defaults';
@@ -207,6 +206,22 @@ const PreviewToolbar = observer(() => {
 	);
 });
 
+function PreviewLoadError({
+	subset,
+	retry,
+}: {
+	subset: boolean;
+	retry: () => void;
+}) {
+	return (
+		<Feedback role="alert" retry={retry}>
+			{subset
+				? 'The full font couldn’t load. Some features may be unavailable.'
+				: 'Couldn’t load the preview font. Showing a system font instead.'}
+		</Feedback>
+	);
+}
+
 const PreviewCanvas = observer(() => {
 	const model = usePreviewEditor();
 	const { mode } = model;
@@ -228,12 +243,14 @@ const PreviewCanvas = observer(() => {
 		model.metadata,
 		Boolean(model.variable),
 	);
-	const subset = hasFeatureOverrides
-		? undefined
-		: specimenSubset(activeSource, activeText);
-	const family = activeSource
-		? getRegistrySourcePreviewFamily(activeSource, subset)
-		: packagePreviewFamily;
+	const [attempt, setAttempt] = useState(0);
+	const { family, subset, fallback } = specimenFaces(
+		activeSource,
+		activeText,
+		hasFeatureOverrides,
+		packagePreviewFamily,
+		attempt,
+	);
 	// A variable face loads once. Its displayed weight follows the slider directly.
 	const weight =
 		activeSource?.type === 'variable' ? undefined : typography.weight;
@@ -249,7 +266,6 @@ const PreviewCanvas = observer(() => {
 		}),
 		[model.metadata.id, family, activeSource, subset, weight, style],
 	);
-	const [attempt, setAttempt] = useState(0);
 	const comparison = useMemo(
 		() =>
 			mode === 'compare' &&
@@ -275,7 +291,11 @@ const PreviewCanvas = observer(() => {
 					requireAll: true,
 					text: activeText || undefined,
 				}
-			: { ...face, text: activeText },
+			: {
+					...face,
+					text: activeText,
+					requireAll: Boolean(activeSource),
+				},
 	);
 	const [loaded, setLoaded] = useState<typeof face>();
 	useEffect(() => {
@@ -284,16 +304,28 @@ const PreviewCanvas = observer(() => {
 		}
 	}, [comparison, face, status]);
 
-	// Keep the last face and its @font-face rule until the replacement is ready.
-	const previous = loaded?.id === face.id ? loaded : undefined;
-	const visible = status === 'ready' ? face : (previous ?? face);
+	const unavailable = !comparison && status === 'unavailable';
+	// Keep the matching subset visible while the full feature font loads,
+	// including retries. Never reuse it for text outside its coverage.
+	const previous =
+		status === 'loading' &&
+		loaded?.id === face.id &&
+		(!loaded.subset || fallback || subset)
+			? loaded
+			: undefined;
+	const visible =
+		!comparison && status !== 'ready' && fallback
+			? { ...face, ...fallback }
+			: (previous ?? face);
 	const fontFamily = getFontFamilyStack(
 		{
 			...model.metadata,
 			family: comparison?.family ?? visible.family,
 		},
 		false,
-		model.registry,
+		status !== 'ready' && !previous
+			? { previewContext: { fallbackFamilies: ['system-ui'] } }
+			: model.registry,
 	);
 	const hasNamedLigatures = usesNameLigatures(model.registry);
 	const renderedFeatures = hasNamedLigatures
@@ -311,7 +343,8 @@ const PreviewCanvas = observer(() => {
 	const mounted = useMounted();
 	const pending = usePendingPreview(status);
 	const previewStyle: CSSProperties & { '--preview-size': string } = {
-		color: pending && !previous && !hasCustomText ? 'transparent' : undefined,
+		color:
+			pending && visible === face && !hasCustomText ? 'transparent' : undefined,
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
 		fontWeight: visible.weights?.[0] ?? typography.weight,
@@ -454,7 +487,9 @@ const PreviewCanvas = observer(() => {
 					) : (
 						<Skeleton
 							name="font-detail-weight-strip"
-							loading={status === 'loading' && (!!comparison || !previous)}
+							loading={
+								status === 'loading' && (!!comparison || visible === face)
+							}
 							className={classes.compareSkeleton}
 						>
 							<div className={classes.compareGrid}>
@@ -521,9 +556,20 @@ const PreviewCanvas = observer(() => {
 				(visible.family === family ? [face] : [visible, face]).map(
 					({ family, source, subset }) =>
 						source && (
-							<PreviewFont key={family} source={source} subset={subset} />
+							<PreviewFont
+								key={family}
+								family={family}
+								source={source}
+								subset={subset}
+							/>
 						),
 				)}
+			{unavailable && (
+				<PreviewLoadError
+					subset={Boolean(fallback)}
+					retry={() => setAttempt((current) => current + 1)}
+				/>
+			)}
 			{!isDerivedMode && (
 				<label className={classes.editorLabel} htmlFor={textInputId}>
 					{editorLabel}

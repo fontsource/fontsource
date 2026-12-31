@@ -10,6 +10,7 @@ import {
 	getRegistrySourcePreviewCSS,
 	getWeightPreview,
 	selectRegistryPreviewSource,
+	specimenFaces,
 	specimenSettings,
 	specimenSubset,
 	withColorPreview,
@@ -282,6 +283,18 @@ describe('getRegistrySourcePreviewCSS', () => {
 		const subset = specimenSubset(preview, 'Hello!');
 		expect(subset).toBe('https://example.com/build/files/latin.woff2');
 		expect(specimenSubset(preview, '')).toBe(subset);
+		const original = specimenFaces(preview, 'ABC', true, 'Example', 0);
+		const retry = specimenFaces(preview, 'ABC', true, 'Example', 1);
+		expect(retry.family).not.toBe(original.family);
+		expect(retry.subset).toBeUndefined();
+		expect(retry.fallback).toEqual({
+			family: 'Fontsource Registry Preview example Latin',
+			subset,
+		});
+		expect(retry.fallback).toEqual(original.fallback);
+		expect(
+			specimenFaces(preview, 'ABC Ω', true, 'Example', 1).fallback,
+		).toBeUndefined();
 		expect(specimenSubset(preview, 'Hello κόσμε')).toBeUndefined();
 		const [mixed] = withLatinPreview(
 			{ ...family, sampleText: { short: 'Café' } },

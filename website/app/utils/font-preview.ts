@@ -29,8 +29,9 @@ export const registrySourcePreviewFamily = 'Fontsource Registry Preview';
 export const getRegistrySourcePreviewFamily = (
 	source: RegistrySource,
 	subset?: string,
+	attempt = 0,
 ) =>
-	`${registrySourcePreviewFamily} ${source.sha256.slice(0, 12)}${subset ? ' Latin' : ''}`;
+	`${registrySourcePreviewFamily} ${source.sha256.slice(0, 12)}${subset ? ' Latin' : ''}${attempt ? ` Retry ${attempt}` : ''}`;
 
 export const getPreviewLanguageTag = (language?: PreviewLanguage) =>
 	language ? `${language.language}-${language.script}` : undefined;
@@ -196,6 +197,31 @@ export function specimenSubset(
 	return source?.latinPreview && basicLatin.test(text)
 		? source.latinPreview
 		: undefined;
+}
+
+export function specimenFaces(
+	source: PreviewSource | undefined,
+	text: string,
+	hasFeatureOverrides: boolean,
+	packageFamily: string,
+	attempt: number,
+) {
+	if (!source) {
+		return { family: packageFamily };
+	}
+	const latin = specimenSubset(source, text);
+	const subset = hasFeatureOverrides ? undefined : latin;
+	return {
+		family: getRegistrySourcePreviewFamily(source, subset, attempt),
+		subset,
+		fallback:
+			hasFeatureOverrides && latin
+				? {
+						family: getRegistrySourcePreviewFamily(source, latin),
+						subset: latin,
+					}
+				: undefined,
+	};
 }
 
 function selectPreviewOutlines(bundle: PreviewFace[], stylesheet: string) {

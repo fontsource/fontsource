@@ -116,7 +116,8 @@ export const FamilyIdentity = ({
 			<div className={classes.titleFrame}>
 				{source && previewFamily && (
 					<PreviewFont
-						headingFamily={previewFamily}
+						family={previewFamily}
+						display="swap"
 						source={source}
 						subset={subset}
 					/>
