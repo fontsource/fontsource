@@ -12,13 +12,11 @@ interface Axis {
 }
 export function AxisField({
 	axis,
-	id,
 	value,
 	onChange,
 	compact = false,
 }: {
 	axis: Axis;
-	id?: string;
 	value?: number;
 	onChange: (value: number) => void;
 	compact?: boolean;
@@ -30,7 +28,6 @@ export function AxisField({
 			![axis.min, axis.max, axis.default].every(Number.isInteger));
 	return (
 		<RangeField
-			id={id}
 			variant={compact ? 'compact' : 'editor'}
 			label={axis.name || getAxisLabel(axis.tag)}
 			tag={compact ? undefined : axis.tag}

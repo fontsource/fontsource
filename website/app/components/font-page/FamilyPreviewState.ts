@@ -225,19 +225,16 @@ const createPreviewEditorSetup = ({
 		variable,
 		axisRegistry,
 	);
-	const initialWeightAxis = initialSourceAxes.find(
-		(axis) => axis.tag === 'wght',
+	const { axis, available, min, max } = getWeightRange(
+		initialSourceAxes,
+		metadata.weights,
 	);
-	const availableWeights = getAvailableWeights(metadata.weights);
-	const initialWeight = initialWeightAxis
-		? clamp(600, initialWeightAxis.min, initialWeightAxis.max)
-		: nearestWeight(availableWeights, 600);
-	const regularWeight = initialWeightAxis
-		? clamp(400, initialWeightAxis.min, initialWeightAxis.max)
-		: nearestWeight(availableWeights, 400);
+	const initialWeight = (target: number) =>
+		axis ? clamp(target, min, max) : nearestWeight(available, target);
+	const regularWeight = initialWeight(400);
 	const headline: PreviewTypography = {
 		size: 72,
-		weight: initialWeight,
+		weight: initialWeight(600),
 		italic: false,
 		tracking: 0,
 		lineHeight: 1.15,
@@ -265,17 +262,8 @@ const createPreviewEditorSetup = ({
 		inspectorSection: 'typography',
 		capabilitiesBySource: { [capabilitySource.sha256]: capabilities },
 		catalog: { languages, status: languageCatalog ? 'idle' : 'ready' },
-		axisValues: Object.fromEntries(
-			initialSourceAxes
-				.filter((axis) => axis.tag !== 'wght' && axis.tag !== 'ital')
-				.map((axis) => [axis.tag, axis.default]),
-		),
-		featureValues: Object.fromEntries(
-			getPreviewFeatureTags(capabilities).map((tag) => [
-				tag,
-				enabledByDefaultFeatureTags.has(tag),
-			]),
-		),
+		axisValues: defaultAxisValues(initialSourceAxes.filter(isAdjustableAxis)),
+		featureValues: {},
 	};
 
 	return { editorValue, familyKind, initialTypography };
@@ -296,28 +284,82 @@ const getActiveSource = (model: PreviewEditorModel) => {
 	});
 };
 
-const getActiveCapabilities = (model: PreviewEditorModel) => {
-	const activeSource = getActiveSource(model);
-	if (!activeSource) {
-		return model.capabilities;
-	}
-	return (
-		model.state$.capabilitiesBySource.get()[activeSource.sha256] ?? undefined
-	);
+const readCapabilities = (model: PreviewEditorModel) => {
+	const source = getActiveSource(model);
+	return source
+		? model.state$.capabilitiesBySource.get()[source.sha256]
+		: model.capabilities;
 };
+
+const getActiveCapabilities = (model: PreviewEditorModel) =>
+	readCapabilities(model) ?? undefined;
+
+function getWeightRange(axes: PreviewAxis[], weights: number[]) {
+	const axis = axes.find(({ tag }) => tag === 'wght');
+	const available = getAvailableWeights(weights);
+	return {
+		axis,
+		available,
+		min: axis?.min ?? Math.min(...available),
+		max: axis?.max ?? Math.max(...available),
+	};
+}
 
 const getActiveAxes = (model: PreviewEditorModel) =>
 	getPreviewAxes(getActiveSource(model), model.variable, model.axisRegistry);
 
+const isAdjustableAxis = (axis: PreviewAxis) =>
+	axis.tag !== 'wght' && axis.tag !== 'ital';
+
 const getAdjustableAxes = (model: PreviewEditorModel) =>
-	getActiveAxes(model).filter(
-		(axis) => axis.tag !== 'wght' && axis.tag !== 'ital',
+	getActiveAxes(model).filter(isAdjustableAxis);
+
+function getActiveFeatures(model: PreviewEditorModel) {
+	if (model.familyKind === 'symbols') {
+		return { tags: [], status: 'ready' };
+	}
+	const capabilities = readCapabilities(model);
+	return {
+		tags: getPreviewFeatureTags(capabilities ?? undefined),
+		status:
+			capabilities === undefined
+				? 'loading'
+				: capabilities === null
+					? 'failed'
+					: 'ready',
+	};
+}
+
+function retryFeatures(model: PreviewEditorModel) {
+	const source = getActiveSource(model);
+	if (source) {
+		model.state$.capabilitiesBySource[source.sha256].delete();
+	}
+}
+
+const defaultAxisValues = (axes: PreviewAxis[]) =>
+	Object.fromEntries(axes.map((axis) => [axis.tag, axis.default]));
+
+const featureValuesFor = (
+	tags: string[],
+	overrides: Record<string, boolean> = {},
+) =>
+	Object.fromEntries(
+		tags.map((tag) => [
+			tag,
+			overrides[tag] ?? enabledByDefaultFeatureTags.has(tag),
+		]),
 	);
 
-const getActiveFeatureTags = (model: PreviewEditorModel) =>
-	model.familyKind === 'symbols'
-		? []
-		: getPreviewFeatureTags(getActiveCapabilities(model));
+function getActiveFeatureValues(model: PreviewEditorModel) {
+	const { tags, status } = getActiveFeatures(model);
+	const values = featureValuesFor(tags, model.state$.featureValues.get());
+	// Reset and subset selection must agree about which features changed.
+	const changed = tags.some(
+		(tag) => values[tag] !== enabledByDefaultFeatureTags.has(tag),
+	);
+	return { tags, status, values, changed };
+}
 
 const updateCurrentTypography = (
 	model: PreviewEditorModel,
@@ -332,49 +374,36 @@ const resetCurrentTypography = (model: PreviewEditorModel) => {
 };
 
 const resetAxes = (model: PreviewEditorModel) => {
-	model.state$.axisValues.set(
-		Object.fromEntries(
-			getAdjustableAxes(model).map((axis) => [axis.tag, axis.default]),
-		),
-	);
+	model.state$.axisValues.set(defaultAxisValues(getAdjustableAxes(model)));
 };
 
-// A subset may omit discretionary alternates even if it retains all axes.
-const hasFeatureOverrides = (tags: string[], values: Record<string, boolean>) =>
-	tags.some(
-		(tag) => Boolean(values[tag]) !== enabledByDefaultFeatureTags.has(tag),
-	);
-
 const resetFeatures = (model: PreviewEditorModel) => {
-	const tags = getActiveFeatureTags(model);
-	model.state$.featureValues.set({
-		...model.state$.featureValues.peek(),
-		...Object.fromEntries(
-			tags.map((tag) => [tag, enabledByDefaultFeatureTags.has(tag)]),
-		),
-	});
+	model.state$.featureValues.assign(
+		featureValuesFor(getActiveFeatures(model).tags),
+	);
 };
 
 export type { PreviewEditorModel, PreviewEditorProps, PreviewInspectorSection };
 export {
 	clamp,
 	createPreviewEditorSetup,
-	enabledByDefaultFeatureTags,
 	getActiveAxes,
 	getActiveCapabilities,
-	getActiveFeatureTags,
+	getActiveFeatures,
+	getActiveFeatureValues,
 	getActivePreviewText,
 	getActiveSource,
 	getAdjustableAxes,
 	getAvailableWeights,
 	getSelectedLanguage,
 	getVerifiedLanguages,
-	hasFeatureOverrides,
+	getWeightRange,
 	modeLabels,
 	previewMode,
 	resetAxes,
 	resetCurrentTypography,
 	resetFeatures,
+	retryFeatures,
 	typographyMatches,
 	updateCurrentTypography,
 };

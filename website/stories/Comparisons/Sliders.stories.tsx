@@ -34,7 +34,7 @@ export const AllSliders: StoryObj<typeof meta> = {
 					<Text fw={600}>Family preview</Text>
 					<PreviewProvider {...family}>
 						<div className={classes.drawerContent} style={{ padding: 24 }}>
-							<PreviewTypographyControls idPrefix="comparison" />
+							<PreviewTypographyControls />
 						</div>
 					</PreviewProvider>
 				</Stack>

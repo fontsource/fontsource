@@ -12,7 +12,7 @@ const meta = {
 		docs: {
 			description: {
 				component:
-					'Use editor for family typography, compact for specimen and export controls, and inline for the browse toolbar. The feature supplies units, limits and valid steps. Use fixed for a single valid value and disabled for a temporarily unavailable control. [Compare sliders](?path=/story/comparisons-sliders--all-sliders).',
+					'Use editor for family typography, compact for specimen and export controls, and inline for the browse toolbar. The feature supplies units, limits and valid steps. Matching limits show a fixed value. Use disabled for a temporarily unavailable control. [Compare sliders](?path=/story/comparisons-sliders--all-sliders).',
 			},
 		},
 	},
@@ -31,7 +31,6 @@ const meta = {
 		value: 72,
 		variant: 'editor',
 		disabled: false,
-		fixed: false,
 		onChange: () => {},
 	},
 	argTypes: {
@@ -78,14 +77,12 @@ export const Discrete: Story = {
 		min: 300,
 		max: 700,
 		unit: '',
-		restrictToMarks: true,
 		marks: [{ value: 300 }, { value: 400 }, { value: 700 }],
 	},
 };
 export const Disabled: Story = { args: { variant: 'compact', disabled: true } };
 export const Fixed: Story = {
 	args: {
-		fixed: true,
 		label: 'Weight',
 		value: 400,
 		min: 400,

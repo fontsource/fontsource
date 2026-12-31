@@ -19,12 +19,10 @@ import { readSearch } from '@/utils/preview-handoff';
 import {
 	clamp,
 	createPreviewEditorSetup,
-	enabledByDefaultFeatureTags,
 	getActiveAxes,
-	getActiveFeatureTags,
 	getActiveSource,
 	getAdjustableAxes,
-	getAvailableWeights,
+	getWeightRange,
 	type PreviewEditorModel,
 	type PreviewEditorProps,
 	previewMode,
@@ -137,7 +135,6 @@ const PreviewRuntimeEffects = observer(() => {
 	const model = usePreviewEditor();
 	const adjustableAxes = useValue(() => getAdjustableAxes(model));
 	const activeAxes = useValue(() => getActiveAxes(model));
-	const featureTags = useValue(() => getActiveFeatureTags(model));
 	const { mode } = model;
 	const weight = useValue(model.state$.typographyByMode[mode].weight);
 	useIsomorphicEffect(() => {
@@ -178,29 +175,12 @@ const PreviewRuntimeEffects = observer(() => {
 	}, [adjustableAxes, model]);
 
 	useEffect(() => {
-		const weightAxis = activeAxes.find((axis) => axis.tag === 'wght');
-		const availableWeights = getAvailableWeights(model.metadata.weights);
-		const min = weightAxis?.min ?? Math.min(...availableWeights);
-		const max = weightAxis?.max ?? Math.max(...availableWeights);
+		const { min, max } = getWeightRange(activeAxes, model.metadata.weights);
 		const nextWeight = clamp(weight, min, max);
 		if (nextWeight !== weight) {
 			model.state$.typographyByMode[mode].weight.set(nextWeight);
 		}
 	}, [activeAxes, mode, model, weight]);
-
-	useEffect(() => {
-		const values = model.state$.featureValues.peek();
-		const missing = featureTags.filter((tag) => values[tag] === undefined);
-		if (!missing.length) {
-			return;
-		}
-		model.state$.featureValues.set({
-			...values,
-			...Object.fromEntries(
-				missing.map((tag) => [tag, enabledByDefaultFeatureTags.has(tag)]),
-			),
-		});
-	}, [featureTags, model]);
 
 	return null;
 });

@@ -30,27 +30,31 @@ import { usePreviewEditor } from './FamilyPreviewContext';
 import { PreviewCoverage } from './FamilyPreviewCoverage';
 import {
 	getActiveCapabilities,
-	getActiveFeatureTags,
+	getActiveFeatureValues,
 	getActivePreviewText,
 	getActiveSource,
 	getAvailableWeights,
 	getSelectedLanguage,
 	getVerifiedLanguages,
-	hasFeatureOverrides,
 	modeLabels,
 } from './FamilyPreviewState';
 import { buildFamilyUsageCSS } from './family-use-css';
 import { PreviewFont } from './PreviewFont';
 
-function usePreviewLanguage() {
+function usePreviewSelection() {
 	const model = usePreviewEditor();
 	const selectedLanguage = useValue(() => getSelectedLanguage(model));
 	const hasCustomText = useValue(() => model.state$.customText.get() !== null);
+	return { selectedLanguage, hasCustomText };
+}
+
+function usePreviewLanguage() {
+	const model = usePreviewEditor();
+	const { selectedLanguage, hasCustomText } = usePreviewSelection();
 	const sampleOverride = useValue(model.state$.sampleOverride);
 	if (hasCustomText && (sampleOverride || !selectedLanguage)) {
 		return {
 			hasCustomText,
-			selectedLanguage,
 			previewDirection: 'auto' as const,
 			previewLanguage: undefined,
 		};
@@ -65,7 +69,6 @@ function usePreviewLanguage() {
 		sampleLanguage?.direction ?? model.registry.primaryDirection ?? 'ltr';
 	return {
 		hasCustomText,
-		selectedLanguage,
 		previewDirection,
 		previewLanguage: getPreviewLanguageTag(sampleLanguage),
 	};
@@ -103,7 +106,8 @@ const PreviewToolbar = observer(() => {
 		() => getVerifiedLanguages(languages, capabilities),
 		[languages, capabilities],
 	);
-	const { hasCustomText, selectedLanguage } = usePreviewLanguage();
+	const { selectedLanguage, hasCustomText } = usePreviewSelection();
+	const isSymbols = model.familyKind === 'symbols';
 	const loadLanguages = () => {
 		if (status === 'idle' || status === 'failed') {
 			model.state$.catalog.status.set('loading');
@@ -149,7 +153,7 @@ const PreviewToolbar = observer(() => {
 
 	return (
 		<div className={classes.specimenToolbar}>
-			{model.familyKind !== 'symbols' && (
+			{!isSymbols && (
 				<SegmentedField
 					density="compact"
 					className={classes.modeChooser}
@@ -159,7 +163,10 @@ const PreviewToolbar = observer(() => {
 					onChange={selectMode}
 				/>
 			)}
-			<div className={classes.toolbarActions}>
+			<div
+				className={classes.toolbarActions}
+				data-samples={!isSymbols || undefined}
+			>
 				<div className={classes.languageControl}>
 					<LanguagePicker
 						preview={{
@@ -168,12 +175,12 @@ const PreviewToolbar = observer(() => {
 							load: model.languageCatalog ? loadLanguages : undefined,
 							status,
 						}}
-						languages={model.familyKind === 'symbols' ? [] : verifiedLanguages}
+						languages={isSymbols ? [] : verifiedLanguages}
 						selected={hasCustomText ? [] : [selectedLanguage?.id ?? '']}
 						refine={selectLanguage}
 					/>
 				</div>
-				{model.familyKind !== 'symbols' && <FamilySamples />}
+				{!isSymbols && <FamilySamples />}
 				<button
 					type="button"
 					className={classes.adjustButton}
@@ -193,17 +200,18 @@ const PreviewCanvas = observer(() => {
 	const activeText = useValue(() => getActivePreviewText(model));
 	const typography = useValue(model.state$.typographyByMode[mode]);
 	const axisValues = useValue(model.state$.axisValues);
-	const featureValues = useValue(model.state$.featureValues);
+	const { values: features, changed: hasFeatureOverrides } = useValue(() =>
+		getActiveFeatureValues(model),
+	);
 	const { hasCustomText, previewLanguage, previewDirection } =
 		usePreviewLanguage();
 	const activeSource = useValue(() => getActiveSource(model));
-	const featureTags = useValue(() => getActiveFeatureTags(model));
 	const availableWeights = getAvailableWeights(model.metadata.weights);
 	const packagePreviewFamily = getFontPreviewFamily(
 		model.metadata,
 		Boolean(model.variable),
 	);
-	const subset = hasFeatureOverrides(featureTags, featureValues)
+	const subset = hasFeatureOverrides
 		? undefined
 		: specimenSubset(activeSource, activeText);
 	const family = activeSource
@@ -271,12 +279,9 @@ const PreviewCanvas = observer(() => {
 		model.registry,
 	);
 	const hasNamedLigatures = usesNameLigatures(model.registry);
-	const features = Object.fromEntries(
-		featureTags.map((tag) => [tag, Boolean(featureValues[tag])]),
-	);
-	if (hasNamedLigatures && !featureTags.includes('liga')) {
-		features.liga = true;
-	}
+	const renderedFeatures = hasNamedLigatures
+		? { liga: true, ...features }
+		: features;
 	const variationAxes =
 		activeSource?.type === 'variable' &&
 		activeSource.axes.some((axis) => axis.tag === 'ital')
@@ -285,7 +290,7 @@ const PreviewCanvas = observer(() => {
 	const {
 		fontVariationSettings: variationSettings,
 		fontFeatureSettings: featureSettings,
-	} = specimenSettings(variationAxes, features);
+	} = specimenSettings(variationAxes, renderedFeatures);
 	const mounted = useMounted();
 	const pending = usePendingPreview(status);
 	const previewStyle: CSSProperties & { '--preview-size': string } = {
@@ -346,9 +351,7 @@ const PreviewCanvas = observer(() => {
 				alignment: typography.alignment,
 				lineHeight: typography.lineHeight,
 				axes: { ...variationAxes, wght: typography.weight },
-				features: Object.fromEntries(
-					featureTags.map((tag) => [tag, !!featureValues[tag]]),
-				),
+				features,
 			},
 		});
 	}, [
@@ -360,8 +363,7 @@ const PreviewCanvas = observer(() => {
 		activeText,
 		typography,
 		variationAxes,
-		featureTags,
-		featureValues,
+		features,
 		styleCSS,
 	]);
 

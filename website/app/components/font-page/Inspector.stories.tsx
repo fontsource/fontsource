@@ -22,7 +22,7 @@ const meta = {
 			</PreviewProvider>
 		),
 	],
-	args: { idPrefix: 'typography', embedded: false },
+	args: { embedded: false },
 } satisfies Meta<typeof PreviewInspector>;
 export default meta;
 type Story = StoryObj<typeof meta>;
