@@ -1,12 +1,23 @@
 import { HTTPException } from 'hono/http-exception';
+import { z } from 'zod';
 
-interface JsDelivrPackageResponse {
-	versions?: Array<{ version: string }>;
-}
-
-interface JsDelivrFlatResponse {
-	files?: Array<{ name: string }>;
-}
+const versionsSchema = z.object({
+	versions: z.array(z.object({ version: z.string() })),
+});
+const file = z.object({ name: z.string().min(1) });
+const flatSchema = z.object({ files: z.array(file) });
+const treeEntry = file.extend({ type: z.string() });
+const treeSchema = z.object({
+	name: z.string(),
+	version: z.string(),
+	files: z.array(treeEntry.extend({ files: z.array(treeEntry).optional() })),
+});
+const descriptorSchema = z.object({
+	name: z.string(),
+	version: z.string(),
+	fontsource: z.unknown().optional(),
+	exports: z.looseObject({}).optional(),
+});
 
 export class PackageIdentityError extends Error {}
 
@@ -83,10 +94,10 @@ const packageScope = (isVariable: boolean): string =>
 const packageName = (id: string, isVariable: boolean): string =>
 	`${packageScope(isVariable)}/${id}`;
 
-export const fetchCachedJson = async <T>(
+export const fetchCachedJson = async (
 	url: string,
 	cacheTtl: number,
-): Promise<T> =>
+): Promise<unknown> =>
 	(await fetchWithCache(url, { cacheEverything: true, cacheTtl })).json();
 
 export const fetchPackageVersions = async (
@@ -94,20 +105,24 @@ export const fetchPackageVersions = async (
 	cacheTtl: number,
 	isVariable = false,
 ): Promise<string[]> => {
-	let payload: JsDelivrPackageResponse;
 	try {
-		payload = await fetchCachedJson<JsDelivrPackageResponse>(
+		const payload = await fetchCachedJson(
 			`${UPSTREAM_URLS.jsdelivrPackage}/${packageName(id, isVariable)}`,
 			cacheTtl,
 		);
+		return versionsSchema.parse(payload).versions.map(({ version }) => version);
 	} catch (error) {
 		if (error instanceof UpstreamNotFoundError) {
 			return [];
 		}
+		if (error instanceof SyntaxError || error instanceof z.ZodError) {
+			throw new HTTPException(502, {
+				message: 'Bad Gateway. Invalid package versions.',
+				cause: error,
+			});
+		}
 		throw error;
 	}
-
-	return (payload.versions ?? []).map((item) => item.version);
 };
 
 export const fetchPackageFileList = async (
@@ -115,18 +130,21 @@ export const fetchPackageFileList = async (
 	version: string,
 	isVariable = false,
 ): Promise<Set<string>> => {
-	const payload = await fetchCachedJson<JsDelivrFlatResponse>(
-		`${UPSTREAM_URLS.jsdelivrPackage}/${packageName(id, isVariable)}@${version}?structure=flat`,
-		86400,
+	const payload = flatSchema.parse(
+		await fetchCachedJson(
+			`${UPSTREAM_URLS.jsdelivrPackage}/${packageName(id, isVariable)}@${version}?structure=flat`,
+			86400,
+		),
 	);
 	const prefix = `/files/${id}-`;
 
-	return new Set(
-		(payload.files ?? [])
-			.map((item) => item.name)
-			.filter((name) => name.startsWith(prefix))
-			.map((name) => name.slice(prefix.length)),
-	);
+	const files = new Set<string>();
+	for (const { name } of payload.files) {
+		if (name.startsWith(prefix)) {
+			files.add(name.slice(prefix.length));
+		}
+	}
+	return files;
 };
 
 // jsDelivr can cache an error for the flat listing independently of the package tree.
@@ -136,15 +154,12 @@ const fetchPackageTreeFiles = async (
 	variable: boolean,
 ) => {
 	const name = packageName(id, variable);
-	const tree = await fetchCachedJson<{
-		name: string;
-		version: string;
-		files: {
-			name: string;
-			type: string;
-			files?: { name: string; type: string }[];
-		}[];
-	}>(`${UPSTREAM_URLS.jsdelivrPackage}/${name}@${version}`, 86400);
+	const tree = treeSchema.parse(
+		await fetchCachedJson(
+			`${UPSTREAM_URLS.jsdelivrPackage}/${name}@${version}`,
+			86400,
+		),
+	);
 	const files = new Set<string>();
 	if (tree.name === name && tree.version === version) {
 		const directory = tree.files.find(
@@ -258,17 +273,8 @@ export const fetchPackageDescriptor = async (
 			cacheTtlByStatus: { '200-299': 86400, 404: 0, '500-599': 0 },
 		},
 	);
-	const descriptor: {
-		name: string;
-		version: string;
-		fontsource?: unknown;
-		exports?: Record<string, unknown>;
-	} = await response.json();
-	if (
-		!descriptor ||
-		descriptor.name !== name ||
-		descriptor.version !== version
-	) {
+	const descriptor = descriptorSchema.parse(await response.json());
+	if (descriptor.name !== name || descriptor.version !== version) {
 		throw new PackageIdentityError('Package identity mismatch');
 	}
 	return descriptor;

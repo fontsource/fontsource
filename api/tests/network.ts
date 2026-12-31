@@ -65,7 +65,15 @@ const packageFileMetaResponse = (packageName: string): Response => {
 const versionPayloads: Record<string, string[]> = {
 	'@fontsource/abel': ['5.0.0'],
 	'@fontsource-variable/abel': [],
-	'@fontsource/recursive': ['5.0.0', 'v6.0.1', '6.0.1', 'invalid'],
+	'@fontsource/recursive': [
+		'5.0.0',
+		'v6.0.1',
+		'6.0.1',
+		'invalid',
+		'6.0.0-rc..1',
+		'5.09.0',
+		'',
+	],
 	'@fontsource/familypack': ['5.0.0'],
 	'@fontsource-variable/recursive': ['6.0.0-rc.1', '6.0.0', '5.0.0'],
 };

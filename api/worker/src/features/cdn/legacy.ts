@@ -20,7 +20,7 @@ const LegacyPackage = z.object({
 // Some static community packages overwrote the axes in the combined v5 catalog.
 async function readLegacyAxes(id: string, version: string) {
 	const missing = `Not Found. Variable metadata for ${id} not found.`;
-	const metadata = await fetchCachedJson<unknown>(
+	const metadata = await fetchCachedJson(
 		`${UPSTREAM_URLS.jsdelivrNpm}/@fontsource-variable/${id}@${version}/metadata.json`,
 		86400,
 	).catch((error) => {

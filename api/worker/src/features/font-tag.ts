@@ -1,9 +1,10 @@
 import {
 	compareVersions,
+	validateStrict,
 	satisfies as versionSatisfies,
 } from 'compare-versions';
 
-import { badRequest, notFound } from '../utils/errors.ts';
+import { badGateway, badRequest, notFound } from '../utils/errors.ts';
 
 export interface ParsedFontTag {
 	id: string;
@@ -14,7 +15,6 @@ export interface ParsedFontTag {
 const VERSION_PREFIX_PATTERN = /^v/i;
 const STABLE_VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 const RC_VERSION_PATTERN = /^(?:[6-9]|[1-9]\d+)\.\d+\.\d+-rc\.(?:0|[1-9]\d*)$/;
-const PUBLISHED_VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const MAJOR_ONLY_PATTERN = /^(\d+)$/;
 const MAJOR_MINOR_PATTERN = /^(\d+)\.(\d+)$/;
 const MIN_SUPPORTED_CDN_MAJOR = 5;
@@ -25,17 +25,24 @@ const normalizeVersion = (version: string): string =>
 // Metadata includes prereleases; floating CDN tags resolve to stable versions only.
 const sortVersionsDesc = (
 	versions: readonly string[],
-	pattern = STABLE_VERSION_PATTERN,
+	accept = (version: string) => STABLE_VERSION_PATTERN.test(version),
 ) =>
-	[
-		...new Set(
-			versions.map(normalizeVersion).filter((value) => pattern.test(value)),
-		),
-	].sort((left, right) => compareVersions(right, left));
+	[...new Set(versions.map(normalizeVersion).filter(accept))].sort(
+		(left, right) => compareVersions(right, left),
+	);
 
 export const sortPublishedVersionsDesc = (
 	versions: readonly string[],
-): string[] => sortVersionsDesc(versions, PUBLISHED_VERSION_PATTERN);
+): string[] => {
+	const published = sortVersionsDesc(
+		versions,
+		(value) => !value.includes('+') && validateStrict(value),
+	);
+	if (versions.length && !published.length) {
+		throw badGateway('Bad Gateway. Invalid package versions.');
+	}
+	return published;
+};
 
 /** Exact release candidates are readable for verification, never for floating selectors. */
 export const isPinnedVersion = (version: string): boolean => {

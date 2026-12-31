@@ -10,6 +10,10 @@ import { selectedSnapshot } from './snapshot.ts';
 const indexedKeys = new Map<string, string>();
 const maxIndexedKeys = 1024;
 
+function isIndex(value: unknown): value is Record<string, unknown> {
+	return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 async function registryViewKey(
 	bucket: R2Bucket,
 	{ revision, indexed }: { revision: string; indexed: boolean },
@@ -25,10 +29,8 @@ async function registryViewKey(
 		if (!index) {
 			throw badGateway('Bad Gateway. Registry view index is missing.');
 		}
-		const entries = await index
-			.json<Record<string, unknown>>()
-			.catch(() => null);
-		if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {
+		const entries: unknown = await index.json().catch(() => null);
+		if (!isIndex(entries)) {
 			throw badGateway('Bad Gateway. Registry view index is invalid.');
 		}
 		if (!Object.hasOwn(entries, path)) {
@@ -88,7 +90,7 @@ export const readRegistryView = async <T>(
 ): Promise<T> => {
 	const { object } = await loadRegistryView(bucket, path, { notFoundMessage });
 	const parsed = schema.safeParse(
-		'body' in object ? await object.json() : undefined,
+		'body' in object ? await object.json().catch(() => undefined) : undefined,
 	);
 	if (!parsed.success) {
 		throw badGateway('Bad Gateway. Registry snapshot view is invalid.');

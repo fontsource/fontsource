@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
+import { parseBuildResponse } from '../shared/build.ts';
 import { readBuildErrorMessage } from '../worker/src/container/binding.ts';
 import { parseEnv } from '../worker/src/env.ts';
 import { testEnv } from './helpers.ts';
 
 describe('container binding error parsing', () => {
+	it('only accepts a ready reply for the requested build', () => {
+		const key = 'build:inter@5.2.8:static';
+		const ready = { state: 'ready', buildKey: key };
+		expect(parseBuildResponse(ready, key)).toEqual(ready);
+		expect(() =>
+			parseBuildResponse({ ...ready, state: 'failed' }, key),
+		).toThrow('Invalid artifact builder response');
+		expect(() => parseBuildResponse(ready, 'build:abel@5.0.0:static')).toThrow(
+			'Invalid artifact builder response',
+		);
+	});
+
 	it('prefers structured JSON error messages', async () => {
 		const response = new Response(
 			JSON.stringify({ error: 'builder exploded' }),

@@ -5,6 +5,7 @@ import { HTTPException } from 'hono/http-exception';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 import {
+	BuildRequestSchema,
 	type BuildVersionRequest,
 	getBuildKey,
 	UploadError,
@@ -47,11 +48,12 @@ export const createContainerApp = (
 			}
 			buildStarted = true;
 
-			payload = await c.req.json<BuildVersionRequest>();
-			if (!payload) {
+			const request = BuildRequestSchema.safeParse(await c.req.json());
+			if (!request.success) {
 				throw new Error('Invalid request payload. Expected JSON body.');
 			}
 
+			payload = request.data;
 			const buildKey = getBuildKey(payload);
 			const artifactCount = await buildArtifacts(payload);
 
