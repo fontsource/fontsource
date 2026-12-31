@@ -30,8 +30,8 @@ import {
 	specimenSubset,
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
+import type { PreviewMode } from '@/utils/preview-defaults';
 import { rememberPreview } from '@/utils/preview-handoff';
-import type { PreviewMode } from '@/utils/preview-text';
 import { usesNameLigatures } from '@/utils/registry';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';

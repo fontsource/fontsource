@@ -4,7 +4,7 @@ import { IconCheck } from '@tabler/icons-react';
 import { Fragment } from 'react';
 
 import { IconCaret } from '@/components/icons';
-import { previewText } from '@/utils/preview-text';
+import { latinSentence } from '@/utils/preview-defaults';
 import type { SearchState } from './observables';
 import classes from './PreviewTextInput.module.css';
 
@@ -15,7 +15,7 @@ const samples: {
 	{
 		heading: 'Sentences',
 		values: [
-			{ text: previewText.language.fallback },
+			{ text: latinSentence },
 			{ text: 'The quick brown fox jumps over the lazy dog.' },
 		],
 	},

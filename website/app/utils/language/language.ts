@@ -4,17 +4,14 @@ import type {
 	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 
-import { getFontDisplayName } from '@/utils/font-summary';
-import { previewText } from '../preview-text';
+import { type FontPreview, getFontDisplayName } from '@/utils/font-summary';
+import { latinSentence } from '../preview-defaults';
 import {
 	getCharacterCoverage,
 	getSupportedPreviewFallback,
 	isRegistryTextSupported,
 	type RegistryFamily,
 } from '../registry';
-
-export const getPreviewText = (subset: string) =>
-	previewText.language.subsets[subset] ?? previewText.language.fallback;
 
 type PreviewLanguage = ListLanguagesResponse[number] & {
 	selectionOnly?: boolean;
@@ -78,17 +75,13 @@ export const getRecommendedPreviewLanguage = (
 	);
 };
 
-export const getRecommendedPreviewText = (
-	font: {
-		sampleText?: { short: string; long?: string };
-		previewSubset?: string;
-		primaryLanguage?: string;
-		primaryScript?: string;
-		defSubset: string;
-		languages?: string[];
-	},
-	length: 'short' | 'long' = 'short',
-	languages: ListLanguagesResponse = [],
+type PreviewCandidate = FontPreview & { languages?: string[] };
+
+export const selectPreviewText = (
+	font: PreviewCandidate,
+	generic: string,
+	length: 'short' | 'long',
+	languages: ListLanguagesResponse,
 	accepts: (text: string) => boolean = () => true,
 ) => {
 	const pick = (sample?: PreviewLanguage['sampleText']) =>
@@ -104,14 +97,13 @@ export const getRecommendedPreviewText = (
 				(language) => Boolean(pick(language.sampleText)),
 			)?.sampleText,
 		);
-	const generic = getPreviewText(font.previewSubset ?? font.defSubset);
 	// Only family pages have membership and distinct English specimens.
 	if (
 		!sample &&
 		!font.previewSubset &&
 		!font.sampleText &&
 		!font.primaryLanguage &&
-		generic === previewText.language.fallback &&
+		generic === latinSentence &&
 		font.languages?.includes('en_Latn')
 	) {
 		const english = pick(
@@ -125,24 +117,16 @@ export const getRecommendedPreviewText = (
 };
 
 export const getSupportedRegistryPreviewText = (
-	font: Pick<
-		RegistryFamily,
-		| 'displayName'
-		| 'family'
-		| 'languages'
-		| 'primaryLanguage'
-		| 'primaryScript'
-		| 'previewContext'
-		| 'previewSubset'
-		| 'sampleText'
-	> & { defSubset: string },
+	font: PreviewCandidate &
+		Pick<RegistryFamily, 'displayName' | 'family'> & { subsetText: string },
 	length: 'short' | 'long',
 	languages: ListLanguagesResponse,
 	capabilities?: GetSourceCapabilitiesResponse,
 ) => {
 	const coverage = capabilities && getCharacterCoverage(capabilities);
-	const sample = getRecommendedPreviewText(
+	const sample = selectPreviewText(
 		font,
+		font.subsetText,
 		length,
 		languages,
 		(text) =>

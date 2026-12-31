@@ -14,8 +14,8 @@ import { getSupportedRegistryPreviewText } from '@/utils/language/language';
 import {
 	type PreviewMode,
 	previewModeOptions,
-	previewText,
-} from '@/utils/preview-text';
+	sampleLengths,
+} from '@/utils/preview-defaults';
 import {
 	enabledByDefaultFeatureTags,
 	getCharacterCoverage,
@@ -73,6 +73,7 @@ type PreviewEditorState = ObservableObject<PreviewEditorValue>;
 interface PreviewEditorProps {
 	metadata: FontPageMetadata;
 	previewStylesheet: string;
+	subsetText: string;
 	variable?: GetVariableFontResponse;
 	registry: RegistryFamily;
 	languages: ListLanguagesResponse;
@@ -146,7 +147,7 @@ const getActivePreviewText = (model: PreviewEditorModel) => {
 	}
 	const { mode } = model;
 	const language = getSelectedLanguage(model);
-	const length = previewText.editor.sampleLengths[mode];
+	const length = sampleLengths[mode];
 	if (model.familyKind === 'symbols' && !model.registry.sampleText) {
 		return getSupportedPreviewFallback(
 			getFontDisplayName(model.metadata, model.registry),
@@ -157,6 +158,7 @@ const getActivePreviewText = (model: PreviewEditorModel) => {
 		{
 			...model.registry,
 			...model.metadata,
+			subsetText: model.subsetText,
 			sampleText: language?.sampleText ?? model.registry.sampleText,
 		},
 		length,

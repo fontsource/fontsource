@@ -5,6 +5,10 @@ import type {
 } from '@fontsource-utils/api';
 import { describe, expect, it } from 'vitest';
 
+import {
+	getPreviewText,
+	getRecommendedPreviewText,
+} from './language/catalog-text';
 import { getSupportedRegistryPreviewText } from './language/language';
 import {
 	aboutLanguages,
@@ -258,7 +262,11 @@ describe('registry preview language', () => {
 		).toEqual([handoff, supported, languages[0]]);
 		expect(
 			getSupportedRegistryPreviewText(
-				{ ...single, defSubset: 'latin', sampleText: supported.sampleText },
+				{
+					...single,
+					subsetText: getPreviewText('latin'),
+					sampleText: supported.sampleText,
+				},
 				'long',
 				catalog,
 				capabilities,
@@ -275,7 +283,7 @@ describe('registry preview language', () => {
 			})),
 		];
 		// An older multi-source registry may have no coverage index yet.
-		const font = { ...japaneseFamily, defSubset: 'japanese' };
+		const font = { ...japaneseFamily, subsetText: getPreviewText('japanese') };
 		const { languages: initial, languageCatalog } = previewLanguagePayload(
 			catalog,
 			font,
@@ -305,7 +313,7 @@ describe('registry preview language', () => {
 		({ languages: membership }) => {
 			const font = {
 				...japaneseFamily,
-				defSubset: 'latin',
+				subsetText: getPreviewText('latin'),
 				languages: membership,
 				sources: [source('variable-standard', 'variable', 400)],
 			};
@@ -327,7 +335,7 @@ describe('registry preview language', () => {
 	it('uses mapped symbols instead of an English default for an unmapped script', () => {
 		expect(
 			getSupportedRegistryPreviewText(
-				{ ...family, defSubset: 'latin' },
+				{ ...family, subsetText: getPreviewText('latin') },
 				'short',
 				[],
 				{ ...capabilities, unicodeRange: 'U+E001-E003' },
@@ -343,7 +351,11 @@ describe('registry preview language', () => {
 			script: 'Latn',
 			sampleText: { short: 'A', long: 'A longer phrase' },
 		};
-		const font = { ...family, defSubset: 'latin', languages: [english.id] };
+		const font = {
+			...family,
+			subsetText: getPreviewText('latin'),
+			languages: [english.id],
+		};
 		const ascii = { ...capabilities, unicodeRange: 'U+0020-007E' };
 		const payload = previewLanguages([english], font, ascii, '');
 		const pangram = 'Sphinx of black quartz, judge my vow.';
@@ -378,7 +390,7 @@ describe('registry preview language', () => {
 		};
 		const font = {
 			...family,
-			defSubset: 'nko',
+			subsetText: getPreviewText('nko'),
 			primaryScript: 'Nkoo',
 			languages: [bambara.id, nko.id],
 		};
@@ -390,12 +402,21 @@ describe('registry preview language', () => {
 		).toBe(nko.sampleText.short);
 	});
 
+	it('prefers a family’s preview subset to the package default', () => {
+		expect(
+			getRecommendedPreviewText({
+				previewSubset: 'arabic',
+				defSubset: 'latin',
+			}),
+		).toBe('الحب سماء لا تمطر غير الأحلام.');
+	});
+
 	it('keeps the reviewed family sample authoritative', () => {
 		expect(
 			getSupportedRegistryPreviewText(
 				{
 					...japaneseFamily,
-					defSubset: 'latin',
+					subsetText: getPreviewText('latin'),
 					sampleText: { short: '家族の見本' },
 				},
 				'short',

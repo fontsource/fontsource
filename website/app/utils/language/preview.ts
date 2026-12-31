@@ -1,6 +1,6 @@
 import type { ListLanguagesResponse } from '@fontsource-utils/api';
 
-import { previewText } from '../preview-text';
+import { latinSentence } from '../preview-defaults';
 import {
 	type CharacterCoverage,
 	getCharacterCoverage,
@@ -59,7 +59,7 @@ export function previewLanguages(
 		// Some English fonts lack the comma or full stop in the Latin pangram.
 		const title = member
 			? [
-					language.id === 'en_Latn' ? previewText.language.fallback : undefined,
+					language.id === 'en_Latn' ? latinSentence : undefined,
 					specimen.title,
 				].find((text) => text && isRegistryTextSupported(text, common))
 			: undefined;

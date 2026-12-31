@@ -12,7 +12,7 @@ import {
 	SearchFailure,
 } from '@/features/discovery/Hits';
 import { createSearchState } from '@/features/discovery/observables';
-import { getRecommendedPreviewText } from '@/utils/language/language';
+import { getRecommendedPreviewText } from '@/utils/language/catalog-text';
 import { family, metadata } from './family';
 import { Stores } from './Stores';
 
@@ -65,7 +65,7 @@ export function Discovery({
 								fontFamily={font.fontFamily}
 								previewText={
 									preview.customValue ||
-									getRecommendedPreviewText(font, 'short', family.languages)
+									getRecommendedPreviewText(font, family.languages)
 								}
 								previewStatus="ready"
 								size={size}
