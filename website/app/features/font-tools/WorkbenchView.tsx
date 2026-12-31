@@ -8,6 +8,7 @@ import { IconLock, IconX } from '@tabler/icons-react';
 import {
 	type ReactNode,
 	useCallback,
+	useEffect,
 	useId,
 	useLayoutEffect,
 	useRef,
@@ -22,6 +23,9 @@ import { LazyPanel } from './LazyPanel';
 import type { useCatalogFont } from './useCatalogFont';
 import type { Workbench } from './useFontWorkbench';
 import { ExportMode, SourceSelector } from './WorkbenchSelectors';
+
+const loadInspect = async () => (await import('./Inspect')).Inspect;
+const loadExport = async () => (await import('./ExportPanel')).ExportPanel;
 
 // Either column can grow past the viewport. Keep room for the 24px inset
 // at both ends, and keep the active control in view if its column unpins.
@@ -76,6 +80,17 @@ export function WorkbenchView({
 	);
 	const focusAfterCancel = useRef(false);
 	const { height } = useViewportSize();
+	// Start the panels alongside inspection. LazyPanel handles errors and retry.
+	useEffect(() => {
+		if (!current && isInspecting) {
+			void Promise.allSettled([loadInspect(), loadExport()]);
+		}
+	}, [current, isInspecting]);
+	const loadingPreview = (
+		<div className={classes.loadingPreview}>
+			<Feedback>Loading preview…</Feedback>
+		</div>
+	);
 	const sourceColumn = useStickyColumn<HTMLDivElement>(height);
 	const exportColumn = useStickyColumn<HTMLElement>(height);
 	const mounted = useMounted();
@@ -105,7 +120,10 @@ export function WorkbenchView({
 		requestAnimationFrame(focusPicker);
 	}
 	return (
-		<section className={classes.workspace}>
+		<section
+			className={classes.workspace}
+			data-inspecting={(!current && isInspecting) || undefined}
+		>
 			<div
 				className={classes.files}
 				ref={current ? sourceColumn.ref : undefined}
@@ -221,7 +239,8 @@ export function WorkbenchView({
 						<LazyPanel
 							key={current.id}
 							name="the preview"
-							load={async () => (await import('./Inspect')).Inspect}
+							fallback={loadingPreview}
+							load={loadInspect}
 							panelProps={{
 								font: { ...current, face },
 								onSubset: subset,
@@ -230,7 +249,7 @@ export function WorkbenchView({
 							}}
 						/>
 					) : (
-						<Feedback>Loading preview…</Feedback>
+						loadingPreview
 					))}
 				{footer}
 			</div>
@@ -249,7 +268,12 @@ export function WorkbenchView({
 					>
 						<LazyPanel
 							name="export settings"
-							load={async () => (await import('./ExportPanel')).ExportPanel}
+							fallback={
+								<div className={classes.loadingExport}>
+									<Feedback>Loading export settings…</Feedback>
+								</div>
+							}
+							load={loadExport}
 							panelProps={{ workbench }}
 						/>
 					</WorkbenchExport>

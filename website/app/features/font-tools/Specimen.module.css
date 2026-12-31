@@ -4,7 +4,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: 4px;
-	min-height: clamp(224px, 30vh, 284px);
+	min-height: var(--workbench-editor-min);
 	padding: 24px;
 	border-radius: 6px;
 	background: light-dark(#f5f7f9, #121b31);
@@ -171,14 +171,12 @@
 
 @media (max-width: 56em) {
 	.editor {
-		min-height: 180px;
 		padding: 20px;
 	}
 }
 
 @media (--lt-sm) {
 	.editor {
-		min-height: 120px;
 		padding: 12px;
 		gap: 0;
 	}
