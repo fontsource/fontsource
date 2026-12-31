@@ -11,6 +11,7 @@ import { loader } from '../routes/resources.preview.$id.$kind';
 import { websitePreviewHref } from './cdn';
 import { getPackageManagerCommands } from './docs/packageManagers';
 import {
+	getFamilyStyles,
 	getFontPageSummary,
 	loadFontPageBase,
 	loadFontPageWithContent,
@@ -51,8 +52,10 @@ it('keeps the prepared family name when loading newer editorial content', async 
 			replacements: [{ id: 'recursive', family: 'Recursive' }],
 		},
 	};
+	const styles = { classifications: ['serif'], tags: ['sans/geometric'] };
 	serveApi('/v1/families/new-math', {
 		...retirement,
+		...styles,
 		family: 'Renamed',
 		content,
 	});
@@ -61,6 +64,7 @@ it('keeps the prepared family name when loading newer editorial content', async 
 	expect(page.registry).toMatchObject({
 		family: 'New Math',
 		content,
+		...styles,
 		...retirement,
 	});
 	expect(page.metadata).toMatchSnapshot();
@@ -75,6 +79,19 @@ it('keeps the prepared preview available when the catalog is down', async () => 
 	await expect(loadFontPageWithContent(base, request.signal)).resolves.toEqual(
 		await base,
 	);
+});
+
+it('links to distinct styles without guessing labels for newer tags', () => {
+	expect(
+		getFamilyStyles({
+			classifications: ['serif'],
+			tags: ['future/tag', 'sans/geometric', 'slab/geometric'],
+		}),
+	).toEqual([
+		{ path: '/categories/serif', label: 'Serif' },
+		{ path: '/tags/sans/geometric', label: 'Geometric Sans Serif' },
+		{ path: '/tags/slab/geometric', label: 'Geometric Slab Serif' },
+	]);
 });
 
 function serveRecursive() {

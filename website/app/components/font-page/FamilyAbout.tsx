@@ -6,7 +6,7 @@ import type {
 	ListLanguagesResponse,
 } from '@fontsource-utils/api';
 import { Tooltip, VisuallyHidden } from '@mantine/core';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import { IconCopy, IconExternal } from '@/components/icons';
 import { useCopyFeedback } from '@/design-system/controls/CopyAction';
@@ -43,6 +43,7 @@ import {
 	SearchableAxisList,
 	SearchableFeatureList,
 } from './FamilyMetadataLists';
+import { familyNavigation } from './FamilyPageShell';
 import { FontSkeleton } from './FontSkeleton';
 import { RegistryMarkdown } from './RegistryMarkdown';
 import { SearchableLanguageList } from './SearchableLanguageList';
@@ -173,6 +174,7 @@ export const FamilyAbout = ({
 	capabilities,
 	monthlyUsage,
 }: FamilyAboutProps) => {
+	const location = useLocation();
 	const displayName = getFontDisplayName(metadata, registry);
 	const hasCatalog = Boolean(registry.symbols);
 	const hasNamedLigatures = usesNameLigatures(registry);
@@ -447,7 +449,12 @@ export const FamilyAbout = ({
 					<div>
 						<h2 id="coverage-heading">Characters and features</h2>
 					</div>
-					<Link to={`/fonts/${metadata.id}/glyphs`}>Explore glyphs →</Link>
+					<Link
+						to={`/fonts/${metadata.id}/glyphs`}
+						state={familyNavigation(location, false)}
+					>
+						Explore glyphs →
+					</Link>
 				</div>
 
 				<div className={classes.capabilityGrid}>
