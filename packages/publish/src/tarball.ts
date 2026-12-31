@@ -8,6 +8,7 @@ import {
 	packageView,
 	sha256,
 } from '@fontsource-utils/formats/content';
+import { parseJson } from '@fontsource-utils/formats/json';
 import {
 	matchesOutput,
 	PackageMetadataSchema,
@@ -228,12 +229,12 @@ async function inspect(
 	}
 	const textFile = (path: string) =>
 		Buffer.from(files.get(path) ?? []).toString();
-	const read = (name: string): unknown => JSON.parse(textFile(name));
+	const read = (name: string): unknown => parseJson(textFile(name));
 	const pkg = ArchivePackage.parse(read('package.json'));
 	// Schema 1 archives predate external views. Never fall back on a missing v2 view.
 	const { manifest, metadata, displayName } = ArchiveView.parse(
 		viewPath
-			? JSON.parse(await readFile(viewPath, 'utf8'))
+			? parseJson(await readFile(viewPath, 'utf8'))
 			: { manifest: read('manifest.json'), metadata: read('metadata.json') },
 	);
 	if (
@@ -327,7 +328,7 @@ export async function verifyRelease(root: string, seals?: Seals, out?: string) {
 	if (seals && releaseDigest !== seals.releaseDigest) {
 		throw new Error('Release does not match seals');
 	}
-	const release = Manifest.parse(JSON.parse(bytes.toString()));
+	const release = Manifest.parse(parseJson(bytes.toString()));
 	if (seals && (release.schemaVersion !== 2 || release.channel !== undefined)) {
 		throw new Error('Historical archives are for offline verification only');
 	}

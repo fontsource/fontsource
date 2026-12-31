@@ -1,4 +1,4 @@
-import { parseJson } from '@/utils/parse-json';
+import { parseJson } from '@fontsource-utils/formats/json';
 
 const deserializeStoredChoice = <T>(
 	value: string | undefined,

@@ -2,6 +2,9 @@ or {
 	JsModuleSource() as $source,
 	`import($source)`
 } where {
-	$source <: r".(?:vitest|msw|@fontsource-utils/(?:testing|font-fixtures|registry/testing)|[.][.]?/(?:.*/)?(?:fixtures|tests?))(?:/.*)?.",
+	$source <: or {
+		r".(?:vitest|msw|@fontsource-utils/(?:testing|font-fixtures|registry/testing)|[.][.]?/(?:.*/)?(?:fixtures|tests?))(?:/.*)?.",
+		r".+\.(?:test|spec)(?:\.[cm]?[jt]sx?)?."
+	},
 	register_diagnostic(span=$source, message="Keep test dependencies in tests and fixtures, not runtime code.")
 }

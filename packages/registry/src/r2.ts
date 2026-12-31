@@ -8,11 +8,15 @@ import {
 } from '@aws-sdk/client-s3';
 import { convertFont, type FontContext } from '@fontsource-utils/core';
 import { archiveManifestSchema } from '@fontsource-utils/formats/family';
+import { parseJson } from '@fontsource-utils/formats/json';
 import {
 	CurrentSnapshotSchema,
 	PreparedCatalogSchema,
 } from '@fontsource-utils/formats/registry';
-import { REGISTRY_PREVIEW_VERSION } from '@fontsource-utils/formats/views';
+import {
+	REGISTRY_PREVIEW_VERSION,
+	Sha256Schema,
+} from '@fontsource-utils/formats/views';
 
 import { sha256 } from './shared.ts';
 
@@ -52,7 +56,7 @@ export const readManifest = async (revision: string) => {
 		throw new Error(`Missing ${key}`);
 	}
 	const manifest = archiveManifestSchema.parse(
-		JSON.parse(await Body.transformToString()),
+		parseJson(await Body.transformToString()),
 	);
 	if (manifest.registryRevision !== revision) {
 		throw new Error(`Wrong revision in ${key}`);
@@ -87,7 +91,7 @@ export async function readCurrentSnapshot() {
 		throw new Error('Missing current snapshot');
 	}
 	const { registryRevision } = CurrentSnapshotSchema.parse(
-		JSON.parse(await Body.transformToString()),
+		parseJson(await Body.transformToString()),
 	);
 	return {
 		revision: registryRevision,
@@ -119,7 +123,7 @@ export async function readArtifact(
 	expected?: string,
 ): Promise<unknown> {
 	const bytes = await readArtifactBytes(key, expected);
-	return JSON.parse(Buffer.from(bytes).toString());
+	return parseJson(Buffer.from(bytes).toString());
 }
 
 export async function readPreparedCatalog(revision: string) {
@@ -131,7 +135,7 @@ export async function readPreparedCatalog(revision: string) {
 	if (!bytes || !Metadata?.sha256 || sha256(bytes) !== Metadata.sha256) {
 		throw new Error(`Missing or corrupt ${key}`);
 	}
-	const pointers = PreparedCatalogSchema.parse(JSON.parse(bytes));
+	const pointers = PreparedCatalogSchema.parse(parseJson(bytes));
 	return { pointers, hash: Metadata.sha256 };
 }
 
@@ -269,7 +273,7 @@ export const putSourcePreview = async (
 		if (
 			existing.ContentType !== 'font/woff2' ||
 			!existing.ContentLength ||
-			!/^[0-9a-f]{64}$/.test(existing.Metadata?.sha256 ?? '')
+			!Sha256Schema.safeParse(existing.Metadata?.sha256).success
 		) {
 			throw new Error(`Invalid archived preview ${key}`);
 		}

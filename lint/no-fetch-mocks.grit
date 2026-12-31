@@ -3,6 +3,8 @@ or {
 	`vi.spyOn(globalThis, 'fetch')`,
 	`vi.spyOn(global, 'fetch')`,
 	`global.fetch = $mock`,
+	`global['fetch'] = $mock`,
+	`globalThis['fetch'] = $mock`,
 	`Object.defineProperty(globalThis, 'fetch', $descriptor)`,
 	`Object.defineProperty(global, 'fetch', $descriptor)`,
 	`globalThis.fetch = $mock`
