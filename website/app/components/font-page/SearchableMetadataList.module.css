@@ -71,6 +71,12 @@
 .languageList {
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	max-height: 280px;
+
+	li {
+		content-visibility: auto;
+		/* Reserve the label, detail and gap before the row scrolls into view. */
+		contain-intrinsic-block-size: auto calc((13px + 11px) * 1.35 + 2px);
+	}
 }
 
 .axisList {

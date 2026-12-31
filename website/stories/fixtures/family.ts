@@ -4,7 +4,7 @@ import type { PreviewEditorProps } from '@/components/font-page/FamilyPreviewSta
 import specimens from '@/generated/specimens.json';
 import type { FontPageMetadata } from '@/utils/font-package';
 import { previewText } from '@/utils/preview-text';
-import type { RegistrySource } from '@/utils/registry';
+import { getOpenTypeTags, type RegistrySource } from '@/utils/registry';
 
 export const metadata: FontPageMetadata = {
 	id: 'ibm-plex-sans',
@@ -113,4 +113,26 @@ export const family: PreviewEditorProps = {
 		outline: 'glyf',
 		colorTables: [],
 	},
+};
+
+export const about = {
+	classifications: [{ id: 'sans-serif' as const, label: 'Sans Serif' }],
+	tags: [],
+	introduction: {
+		__html:
+			'<p>IBM Plex Sans is an open-source sans serif family distributed by Fontsource.</p>',
+	},
+	story: undefined,
+	specimenText: metadata.family,
+	weightSpecimenText: metadata.family,
+	featureTags: getOpenTypeTags(family.capabilities),
+	languages: family.languages.map(
+		({ id, name, script, autonym, preferredName }) => ({
+			id,
+			name,
+			script,
+			autonym,
+			preferredName,
+		}),
+	),
 };

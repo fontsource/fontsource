@@ -7,6 +7,7 @@ import { FamilyAbout } from '@/components/font-page/FamilyAbout';
 import { FamilyPageShell } from '@/components/font-page/FamilyPageShell';
 import { apiOptions } from '@/utils/api.server';
 import { cacheHeaders } from '@/utils/cache';
+import { aboutContent } from '@/utils/font-about.server';
 import {
 	getFontPageSummary,
 	loadFontPageBase,
@@ -90,12 +91,18 @@ export const loader = async ({ params, request }: LoaderFunctionArgs) => {
 	return data(
 		{
 			...base,
+			registry: { ...base.registry, content: undefined },
 			fontSummary: getFontPageSummary(base),
-			languages: familyLanguages,
 			scriptLabels,
-			axisRegistry: axesResult,
-			taxonomy: taxonomyResult,
-			capabilities: capabilitiesResult.capabilities,
+			axisRegistry: Object.fromEntries(
+				Object.entries(axesResult).filter(([tag]) => base.variable?.axes[tag]),
+			),
+			content: aboutContent({
+				taxonomy: taxonomyResult,
+				...base,
+				languages: familyLanguages,
+				capabilities: capabilitiesResult.capabilities,
+			}),
 			monthlyUsage,
 		},
 		{ headers: cacheHeaders.short },
@@ -119,34 +126,12 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function AboutPage() {
-	const {
-		metadata,
-		previewStylesheet,
-		variable,
-		registry,
-		languages,
-		scriptLabels,
-		axisRegistry,
-		taxonomy,
-		capabilities,
-		monthlyUsage,
-	} = useLoaderData<typeof loader>();
+	const about = useLoaderData<typeof loader>();
+	const { metadata, registry } = about;
 
 	return (
 		<FamilyPageShell metadata={metadata} registry={registry} tabsValue="about">
-			<FamilyAbout
-				key={metadata.id}
-				metadata={metadata}
-				previewStylesheet={previewStylesheet}
-				variable={variable}
-				registry={registry}
-				languages={languages}
-				scriptLabels={scriptLabels}
-				axisRegistry={axisRegistry}
-				taxonomy={taxonomy}
-				capabilities={capabilities}
-				monthlyUsage={monthlyUsage}
-			/>
+			<FamilyAbout key={metadata.id} {...about} />
 		</FamilyPageShell>
 	);
 }

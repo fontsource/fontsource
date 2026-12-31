@@ -4,7 +4,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FamilyAbout } from '@/components/font-page/FamilyAbout';
 import { PreviewLayout } from '@/components/font-page/FamilyPreview';
 import { PreviewProvider } from '@/components/font-page/FamilyPreviewContext';
-import { family } from '../fixtures/family';
+import { previewText } from '@/utils/preview-text';
+import { about, family } from '../fixtures/family';
 import { Stores } from '../fixtures/Stores';
 
 const meta = {
@@ -129,6 +130,7 @@ export const About: StoryObj<{ showWebsite: boolean }> = {
 			</VisuallyHidden>
 			<FamilyAbout
 				{...family}
+				content={about}
 				registry={{
 					...family.registry,
 					project: {
@@ -138,11 +140,6 @@ export const About: StoryObj<{ showWebsite: boolean }> = {
 				}}
 				axisRegistry={{}}
 				scriptLabels={{ Latn: 'Latin' }}
-				taxonomy={{
-					classifications: { 'sans-serif': { label: 'Sans Serif' } },
-					tags: {},
-					tagGroups: {},
-				}}
 				monthlyUsage={[
 					{
 						provider: 'npm',
@@ -176,6 +173,15 @@ export const ReservedFontName: Story = {
 				<FamilyAbout
 					{...family}
 					metadata={metadata}
+					content={{
+						...about,
+						introduction: {
+							__html:
+								'<p>OpenEkkamai is an open-source sans serif family distributed by Fontsource.</p>',
+						},
+						specimenText: previewText.language.fallback,
+						weightSpecimenText: 'Sphinx',
+					}}
 					variable={undefined}
 					registry={{
 						...family.registry,
@@ -213,11 +219,6 @@ export const ReservedFontName: Story = {
 					}}
 					axisRegistry={{}}
 					scriptLabels={{ Latn: 'Latin', Thai: 'Thai' }}
-					taxonomy={{
-						classifications: { 'sans-serif': { label: 'Sans Serif' } },
-						tags: {},
-						tagGroups: {},
-					}}
 					monthlyUsage={[]}
 				/>
 			</>
