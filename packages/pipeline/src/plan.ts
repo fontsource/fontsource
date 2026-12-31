@@ -27,6 +27,10 @@ const snapshotInputs = [
 	':(exclude,glob)packages/*/*.md',
 	':(exclude,glob)packages/*/tests/**',
 	':(exclude,glob)packages/*/src/**/*.test.ts',
+	':(exclude,glob)packages/*/src/**/__snapshots__/**',
+	':(exclude,glob)packages/registry/src/fixtures/**',
+	':(exclude,glob)packages/*/vitest.config.ts',
+	':(exclude,glob)packages/*/tsconfig.tests.json',
 	':(exclude)packages/registry/src/artifacts/maintenance.ts',
 	':(exclude)packages/registry/scripts/maintain-artifacts.ts',
 ];

@@ -16,6 +16,19 @@ it('pins package-only refreshes to the live registry but rebuilds changed inputs
 	const base = commitAll(repo, 'initial snapshot');
 	await writeFixture(repo, 'packages/packager/src/text.ts', 'changed');
 	await writeFixture(repo, 'packages/core/tests/fonts/example.ttf', 'fixture');
+	await writeFixture(repo, 'packages/formats/tsconfig.tests.json', '{}');
+	await writeFixture(
+		repo,
+		'packages/core/src/css/__snapshots__/font.test.ts.snap',
+		'snapshot',
+	);
+	await writeFixture(repo, 'packages/core/vitest.config.ts', 'config');
+	await writeFixture(repo, 'packages/registry/src/fixtures/abel.ts', 'fixture');
+	await writeFixture(
+		repo,
+		'packages/registry/src/__snapshots__/accent-static.css',
+		'snapshot',
+	);
 	await writeFixture(repo, 'packages/registry-client/README.md', 'docs');
 	await writeFixture(
 		repo,

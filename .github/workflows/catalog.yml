@@ -20,6 +20,10 @@ on:
       - '!packages/*/*.md'
       - '!packages/*/tests/**'
       - '!packages/*/src/**/*.test.ts'
+      - '!packages/*/src/**/__snapshots__/**'
+      - '!packages/registry/src/fixtures/**'
+      - '!packages/*/vitest.config.ts'
+      - '!packages/*/tsconfig.tests.json'
       - '!packages/registry/src/artifacts/maintenance.ts'
       - '!packages/registry/scripts/maintain-artifacts.ts'
       - '.node-version'
@@ -306,9 +310,7 @@ jobs:
           ref: ${{ fromJSON(needs.sync.outputs.plan).files }}
           path: font-files
           sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /metadata/published.json
-            /metadata/api/
+          sparse-checkout: /metadata/published.json
           persist-credentials: false
 
       - *mise
