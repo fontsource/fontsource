@@ -8,6 +8,7 @@
 		"./content": "./src/content.ts",
 		"./family": "./src/family.ts",
 		"./package-metadata": "./src/package-metadata.ts",
+		"./package-name": "./src/package-name.ts",
 		"./package-output": "./src/package-output.ts",
 		"./prepared-artifacts": "./src/prepared-artifacts.ts",
 		"./published-packages": "./src/published-packages.ts",

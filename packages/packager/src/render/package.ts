@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -6,25 +5,25 @@ import { isDeepStrictEqual } from 'node:util';
 import type { FontBuildResult } from '@fontsource-utils/core';
 import { renderCSSAssets } from '@fontsource-utils/core/css';
 import {
+	compareStrings,
+	packageView,
+	sha256,
+} from '@fontsource-utils/formats/content';
+import {
 	describePackage,
 	type PackageFamily,
 	type PackageMetadata,
 } from '@fontsource-utils/formats/package-metadata';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import {
 	matchesPackageScope,
 	type PackageOutputManifest,
-	packageOutput,
 } from '@fontsource-utils/formats/package-output';
 import type { PreparedArtifact } from '@fontsource-utils/formats/prepared-artifacts';
-import { packageView } from '@fontsource-utils/registry/prepared-output';
 
 import { packageSass } from './sass.ts';
 
 export const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
-export const digest = (value: Uint8Array | string) =>
-	createHash('sha256').update(value).digest('hex');
-export const packageName = (id: string, variable: boolean) =>
-	`@fontsource${variable ? '-variable' : ''}/${id}`;
 
 export function renderStyles(manifest: PackageOutputManifest) {
 	return renderCSSAssets(manifest.family, manifest.faces, manifest.entrypoints);
@@ -125,7 +124,8 @@ export function packageText({
 	publishHash = '',
 	artifact,
 }: PackageRecipe) {
-	const name = packageName(metadata.id, metadata.variable);
+	const kind = metadata.variable ? 'variable' : 'static';
+	const name = packageName(metadata.id, kind);
 	const { family, variable, weights, styles: fontStyles, subsets } = metadata;
 	const cssFamily =
 		variable && !family.endsWith(' Variable') ? `${family} Variable` : family;
@@ -153,7 +153,6 @@ export function packageText({
 		})
 		.filter(Boolean);
 	const npm = `https://www.npmjs.com/package/${name}`;
-	const kind = variable ? 'variable' : 'static';
 	const homepage = `https://fontsource.org/fonts/${metadata.id}`;
 	const stats = `https://api.fontsource.org/v1/stats/${metadata.id}`;
 	const badge = `https://img.shields.io/badge/dynamic/json?url=${encodeURIComponent(stats)}&query=%24.${kind}.npmDownload`;
@@ -235,7 +234,7 @@ export function packageText({
 				name,
 				version,
 				description: `Self-host the ${metadata.family} font.`,
-				license: license,
+				license,
 				keywords: [
 					'fontsource',
 					'font',
@@ -291,21 +290,24 @@ export async function writeAssets(
 	}
 }
 
-export async function writePackage(
-	directory: string,
-	family: PackageFamily,
-	result: Omit<FontBuildResult, 'css'> & { css?: FontBuildResult['css'] },
-	variable: boolean,
-	prepared?: Pick<PreparedArtifact, 'artifact' | 'files'> & {
-		copyCss?: boolean;
-	},
-) {
-	const manifest = packageOutput(family, result);
-	const styles = result.css ?? renderStyles(manifest);
+type PackageInput =
+	| (PreparedArtifact & { css: FontBuildResult['css'] })
+	| {
+			metadata: PackageFamily;
+			kind: PreparedArtifact['kind'];
+			manifest: PackageOutputManifest;
+			fonts: FontBuildResult['fonts'];
+	  };
+
+export async function writePackage(directory: string, input: PackageInput) {
+	const { metadata: family, kind, manifest } = input;
+	const prepared = 'artifact' in input;
+	const artifact = prepared ? input.artifact : undefined;
+	const styles = prepared ? input.css : renderStyles(manifest);
 	const metadata = describePackage(family, manifest);
 	assertPackageLicense(metadata, family.license.id, family.license.text);
 	if (
-		!matchesPackageScope(manifest, family.id, variable) ||
+		!matchesPackageScope(manifest, family.id, kind === 'variable') ||
 		new Set(styles.map(({ filename }) => filename)).size !==
 			Object.keys(manifest.entrypoints).length
 	) {
@@ -314,45 +316,43 @@ export async function writePackage(
 	for (const { filename, content } of styles) {
 		assertStyleReferences(family.id, manifest, filename, content);
 	}
-	const binaries =
-		prepared?.files.filter((file) => file.path.endsWith('.woff2')) ??
-		result.fonts.map(({ filename, content }) => ({
-			path: filename,
-			sha256: digest(content),
-			size: content.byteLength,
-		}));
+	const binaries = prepared
+		? input.files.filter((file) => file.path.endsWith('.woff2'))
+		: input.fonts.map(({ filename, content }) => ({
+				path: filename,
+				sha256: sha256(content),
+				size: content.byteLength,
+			}));
 	const files = Object.fromEntries(
 		binaries
-			.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
+			.sort((a, b) => compareStrings(a.path, b.path))
 			.map(({ path, sha256, size }) => [path, { sha256, size }]),
 	);
 	assertFontInventory(family.id, manifest, files);
 	await writeAssets(directory, [
-		...result.fonts,
+		...(prepared ? [] : input.fonts),
 		...styles,
 		{ filename: 'LICENSE', content: family.license.text },
 		...packageText({
 			metadata,
 			manifest,
 			license: family.license.id,
-			artifact: prepared?.artifact,
+			artifact,
 		}),
 	]);
-	// A pinned artifact can predate the installed CSS renderer. Preserve its checksums
-	// only for exact copies; a rendered proposal uses the current renderer instead.
-	const css = prepared?.copyCss
+	// Pinned CSS can predate the installed renderer. Preserve its original digests.
+	const css = prepared
 		? Object.fromEntries(
-				prepared.files
+				input.files
 					.filter(({ path }) => path.endsWith('.css'))
 					.map(({ path, sha256 }) => [path, sha256]),
 			)
 		: undefined;
-	const kind = variable ? 'variable' : 'static';
 	await writeAssets(join(directory, '../../inventory', kind), [
 		{
 			filename: `${family.id}.json`,
 			content: json({
-				artifact: prepared?.artifact,
+				artifact,
 				metadata,
 				manifest,
 				files,

@@ -1,8 +1,15 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { ApiError, getRegistryFamily, getRegistrySubset } from '@fontsource-utils/api';
-import { requiredDefinitions } from '@fontsource-utils/distribution';
+import {
+	ApiError,
+	getRegistryFamily,
+	getRegistrySubset,
+} from '@fontsource-utils/api';
+import {
+	requiredDefinitions,
+	selectDefinitions,
+} from '@fontsource-utils/distribution';
 import { sha256 } from '@fontsource-utils/formats/content';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import {
@@ -11,10 +18,14 @@ import {
 	RegistryFamilyDetailSchema,
 	StoredSubsetSchema,
 } from '@fontsource-utils/formats/views';
-import { fetchRegistryInput } from '@fontsource-utils/registry-client';
+import {
+	fetchRegistryInput,
+	registryOrigin,
+} from '@fontsource-utils/registry-client';
 import { z } from 'zod';
 
 import { registryRevision } from '../artifact-catalog.ts';
+import { readJsonIfExists, snapshotSourcePath } from '../shared.ts';
 
 type Subset = ReturnType<typeof StoredSubsetSchema.parse>;
 export type SubsetCache = Map<string, Promise<Subset>>;
@@ -26,45 +37,62 @@ const SnapshotSchema = z.object({
 });
 
 export interface BuildInputs {
-	revision: string;
-	families: RegistryFamilyDetail[];
+	family: RegistryFamilyDetail;
 	subsets: Record<string, Subset>;
-	sources: Map<string, Uint8Array>;
 }
 
 // Keep editorial copy in the catalog view, not in immutable font artifacts.
 export function buildFamily(family: RegistryFamilyDetail) {
 	const { deprecation: _deprecation, ...metadata } = family;
-	if (family.provider !== 'fontsource') return metadata;
+	if (family.provider !== 'fontsource') {
+		return metadata;
+	}
 	const { content: _content, ...inputs } = metadata;
 	return inputs;
+}
+
+export async function writeBuildSnapshot(
+	directory: string,
+	{ revision, family, subsets }: BuildInputs & { revision: string },
+	sources: ReadonlyMap<string, Uint8Array>,
+) {
+	await mkdir(join(directory, 'sources'), { recursive: true });
+	for (const [hash, bytes] of sources) {
+		await writeFile(snapshotSourcePath(directory, hash), bytes);
+	}
+	// Commit the compatible on-disk shape last; never replay interrupted downloads.
+	const snapshot = { revision, families: [family], subsets };
+	await writeFile(
+		join(directory, 'snapshot.json'),
+		`${JSON.stringify(snapshot, null, 2)}\n`,
+		{ flag: 'wx' },
+	);
 }
 
 /** Freeze metadata at one revision and verify the exact source bytes on every build. */
 export async function loadBuildSnapshot(
 	id: string,
-	directory: string | undefined,
-	registryUrl: string,
-	{ revision, definitions }: { revision?: string; definitions: SubsetCache },
+	{
+		directory,
+		revision,
+		definitions,
+	}: {
+		directory?: string;
+		revision?: string;
+		definitions: SubsetCache;
+	},
 ) {
 	IdSchema.parse(id);
 	let family: RegistryFamilyDetail;
-	const subsets: Record<string, Subset> = {};
-	let frozen: string | undefined;
-	try {
-		if (directory) {
-			frozen = await readFile(join(directory, 'snapshot.json'), 'utf8');
-		}
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-			throw error;
-		}
-	}
-
-	const origin = new URL(registryUrl).origin;
+	let subsets: Record<string, Subset>;
+	const frozen = directory
+		? SnapshotSchema.optional().parse(
+				await readJsonIfExists(join(directory, 'snapshot.json')),
+			)
+		: undefined;
 	const request = async (url: URL | Request, metadata: boolean) => {
 		const target = url instanceof URL ? url : new URL(url.url);
-		if (target.origin !== origin) {
+		if (target.origin !== registryOrigin) {
 			throw new Error('Unexpected registry origin');
 		}
 		const response = await fetchRegistryInput(url, { redirect: 'error' });
@@ -80,7 +108,7 @@ export async function loadBuildSnapshot(
 		return response;
 	};
 	const options = {
-		baseUrl: origin,
+		baseUrl: registryOrigin,
 		fetch: (input: RequestInfo | URL) => request(new Request(input), true),
 	};
 
@@ -94,28 +122,27 @@ export async function loadBuildSnapshot(
 	};
 
 	if (frozen) {
-		const snapshot = SnapshotSchema.parse(JSON.parse(frozen));
-		if (revision && revision !== snapshot.revision) {
+		if (revision && revision !== frozen.revision) {
 			throw new Error('Frozen inputs use a different revision');
 		}
-		revision = snapshot.revision;
-		const match = snapshot.families.find((entry) => entry.id === id);
+		revision = frozen.revision;
+		const match = frozen.families.find((entry) => entry.id === id);
 		if (!match) {
 			throw new Error(
 				`${id} is not in the frozen inputs; use a new --inputs directory`,
 			);
 		}
 		family = match;
-		for (const key of requiredDefinitions(family)) {
-			const subset = snapshot.subsets[key];
-			if (subset?.id !== key) {
-				throw new Error(
+		subsets = selectDefinitions(
+			family,
+			frozen.subsets,
+			(key) =>
+				new Error(
 					`${id}: missing or mismatched frozen definition ${key}; use a new --inputs directory`,
-				);
-			}
-			subsets[key] = subset;
-		}
+				),
+		);
 	} else {
+		subsets = {};
 		const data = await getRegistryFamily({ id, revision }, options);
 		family = RegistryFamilyDetailSchema.parse(data);
 		if (family.id !== id) {
@@ -123,7 +150,7 @@ export async function loadBuildSnapshot(
 		}
 		// Share reads within one run, but hash only this family's definitions in declaration order.
 		for (const definition of requiredDefinitions(family)) {
-			const key = `${registryUrl}/${revision}/${definition}`;
+			const key = `${revision}/${definition}`;
 			const pending =
 				definitions.get(key) ??
 				readSubset(definition).catch((error) => {
@@ -138,7 +165,7 @@ export async function loadBuildSnapshot(
 		throw new Error('Invalid registry revision');
 	}
 
-	const snapshot = { revision, families: [buildFamily(family)], subsets };
+	const snapshot = { revision, family: buildFamily(family), subsets };
 	const distributed = [
 		...(family.distribution.static ?? []),
 		...(family.distribution.variable ?? []),
@@ -151,10 +178,6 @@ export async function loadBuildSnapshot(
 		if (directory && sources.size) {
 			return sources;
 		}
-		const save = directory && !frozen;
-		if (save) {
-			await mkdir(join(directory, 'sources'), { recursive: true });
-		}
 		const selected = directory ? distributed : targets;
 		for (const { source: hash } of selected) {
 			if (sources.has(hash)) {
@@ -164,30 +187,21 @@ export async function loadBuildSnapshot(
 			if (!source) {
 				throw new Error(`${id}: missing source ${hash}`);
 			}
-			const path = directory && join(directory, 'sources', source.sha256);
 			const bytes =
-				frozen && path
-					? await readFile(path)
+				frozen && directory
+					? await readFile(snapshotSourcePath(directory, hash))
 					: await (
-							await request(new URL(source.downloadUrl, registryUrl), false)
+							await request(new URL(source.downloadUrl, registryOrigin), false)
 						).bytes();
 			if (bytes.byteLength !== source.size || sha256(bytes) !== source.sha256) {
 				throw new Error(
 					`${id}: source integrity mismatch for ${source.sha256}`,
 				);
 			}
-			if (path && !frozen) {
-				await writeFile(path, bytes);
-			}
 			sources.set(source.sha256, bytes);
 		}
-		if (save) {
-			// A complete snapshot is committed last; interrupted downloads are never replayed.
-			await writeFile(
-				join(directory, 'snapshot.json'),
-				`${JSON.stringify(snapshot, null, 2)}\n`,
-				{ flag: 'wx' },
-			);
+		if (directory && !frozen) {
+			await writeBuildSnapshot(directory, snapshot, sources);
 		}
 		return sources;
 	};

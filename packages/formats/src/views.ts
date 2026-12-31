@@ -43,20 +43,19 @@ const RangeShape = {
 	default: z.number(),
 };
 
-const AxisSchema = z.strictObject({
+export const AxisSchema = z.strictObject({
 	tag: z.string().length(4),
 	...RangeShape,
 });
 
-const WeightSchema = z.union([z.number().finite(), z.strictObject(RangeShape)]);
-const DeclaredVariantSchema = z.strictObject({
+export const WeightSchema = z.union([z.number(), z.strictObject(RangeShape)]);
+export const DeclaredVariantSchema = z.strictObject({
 	weight: z.number().int().min(1).max(1000),
 	style: z.enum(['normal', 'italic']),
 });
-const VariableDistributionSchema = z.strictObject({
+export const VariableVariantSchema = z.strictObject({
 	axisKey: z.union([z.literal('standard'), z.string().length(4)]),
-	style: z.enum(['normal', 'italic']),
-	source: Sha256Schema,
+	style: DeclaredVariantSchema.shape.style,
 });
 const CharacterDistributionSchema = z.discriminatedUnion('type', [
 	z.strictObject({ type: z.literal('all') }),
@@ -86,7 +85,10 @@ const RegistryDistributionSchema = z
 			.array(DeclaredVariantSchema.extend({ source: Sha256Schema }))
 			.min(1)
 			.optional(),
-		variable: z.array(VariableDistributionSchema).min(1).optional(),
+		variable: z
+			.array(VariableVariantSchema.extend({ source: Sha256Schema }))
+			.min(1)
+			.optional(),
 		characters: CharacterDistributionSchema,
 		omitExtra: OmitExtraSchema.optional(),
 	})
@@ -195,7 +197,7 @@ const RegistrySourceSchema = z.discriminatedUnion('type', [
 	z.strictObject({
 		...SourceCommonShape,
 		type: z.literal('static'),
-		weight: z.number().finite().describe('Inspected font weight'),
+		weight: z.number().describe('Inspected font weight'),
 	}),
 	z.strictObject({
 		...SourceCommonShape,

@@ -37,7 +37,7 @@ export function isTransientRegistryError(error: unknown) {
 }
 
 // A rate limit applies to the downloader, not just the file that hit it.
-const registryOrigin = 'https://api.fontsource.org';
+export const registryOrigin = 'https://api.fontsource.org';
 export const npmOrigin = 'https://registry.npmjs.org';
 
 function cooldown() {
