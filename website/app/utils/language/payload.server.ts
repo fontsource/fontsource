@@ -1,16 +1,14 @@
 import type { ListLanguagesResponse } from '@fontsource-utils/api';
 
-import { previewText } from '../preview-text';
 import {
 	type CharacterCoverage,
-	getCharacterCoverage,
-	isLanguageSampleSupported,
-	isRegistryTextSupported,
 	type RegistryFamily,
 	selectRegistryFamilyLanguages,
 } from '../registry';
+import { recommendationLanguages } from './language';
+import { previewLanguages } from './preview';
 import { sourceKey } from './source-key.server';
-import { catalogTitle, specimens } from './specimens.server';
+import { catalogTitle } from './specimens';
 
 declare const __PREVIEW_COVERAGE__: Record<string, string | undefined>;
 // Vite substitutes a large object literal. Share it across requests.
@@ -52,85 +50,39 @@ export function aboutLanguages(
 	});
 }
 
-export function previewLanguages(
+function varyingCoverage(family: RegistryFamily) {
+	return family.sources.length === 1
+		? ''
+		: coverageIndex[sourceKey(family.sources)];
+}
+
+export function previewLanguagePayload(
 	languages: ListLanguagesResponse,
 	family: RegistryFamily,
 	capabilities: CharacterCoverage,
-	varyingRange = family.sources.length === 1
-		? ''
-		: coverageIndex[sourceKey(family.sources)],
 ) {
-	const familyIds = new Set(family.languages);
-	// Combined coverage can only rule specimens out. The active source still
-	// has to cover the entire text before it appears in the picker.
-	const base = getCharacterCoverage(capabilities);
-	const varies = varyingRange
-		? getCharacterCoverage({ unicodeRange: varyingRange })
-		: undefined;
-	const coverage =
-		varyingRange === undefined ? undefined : varies ? base.union(varies) : base;
-
-	const filtered = languages.filter((language) => {
-		// A catalog filter can hand off a language even without a sample. Keep
-		// primary and script fallback candidates in their original order too.
-		if (familyIds.has(language.id) || language.id === family.primaryLanguage) {
-			return true;
+	const varyingRange = varyingCoverage(family);
+	// Skip preparing a large menu on the server. Unknown source coverage
+	// can also leave hundreds of options even for a small family.
+	const inlineLimit = 50;
+	if (family.languages.length <= inlineLimit) {
+		const menu = previewLanguages(
+			languages,
+			family,
+			capabilities,
+			varyingRange,
+		);
+		if (menu.length <= inlineLimit) {
+			return { languages: menu };
 		}
-		if (!language.sampleText) {
-			return false;
-		}
-		if (
-			!familyIds.size &&
-			family.primaryScript !== 'Latn' &&
-			language.script === family.primaryScript
-		) {
-			return true;
-		}
-		return !coverage || isLanguageSampleSupported(language, coverage);
-	});
-	if (!coverage) {
-		return filtered;
 	}
-
-	// Replacements must work on every source, not just the initial weight.
-	const common = varies ? base.difference(varies) : base;
-	return filtered.map((language) => {
-		const specimen = specimens[language.id];
-		if (!specimen) {
-			return language;
-		}
-		const member = familyIds.has(language.id);
-		// Some English fonts lack the comma or full stop in the Latin pangram.
-		const title = member
-			? [
-					language.id === 'en_Latn' ? previewText.language.fallback : undefined,
-					specimen.title,
-				].find((text) => text && isRegistryTextSupported(text, common))
-			: undefined;
-		const short = title ?? language.sampleText?.short;
-		if (!short) {
-			return language;
-		}
-		const recommended =
-			language.id === 'en_Latn' ||
-			language.id === family.primaryLanguage ||
-			(member &&
-				language.script !== 'Latn' &&
-				language.script === family.primaryScript);
-		const paragraph =
-			(title || recommended) &&
-			specimen.paragraph &&
-			isRegistryTextSupported(specimen.paragraph, common)
-				? specimen.paragraph
-				: undefined;
-		if (!title && !paragraph) {
-			return language;
-		}
-		return {
-			...language,
-			// Search only recommends languages with a registry sample.
-			...(!language.sampleText && { selectionOnly: true }),
-			sampleText: { short, long: paragraph ?? language.sampleText?.long },
-		};
-	});
+	return {
+		languages: previewLanguages(
+			recommendationLanguages(languages, family),
+			family,
+			capabilities,
+			varyingRange,
+		),
+		languageCatalog: { varyingRange },
+	};
 }

@@ -1,0 +1,92 @@
+import type { ListLanguagesResponse } from '@fontsource-utils/api';
+
+import { previewText } from '../preview-text';
+import {
+	type CharacterCoverage,
+	getCharacterCoverage,
+	isLanguageSampleSupported,
+	isRegistryTextSupported,
+	type RegistryFamily,
+} from '../registry';
+import { specimens } from './specimens';
+
+export function previewLanguages(
+	languages: ListLanguagesResponse,
+	family: RegistryFamily,
+	capabilities: CharacterCoverage,
+	varyingRange: string | undefined,
+) {
+	const familyIds = new Set(family.languages);
+	// Combined coverage can only rule specimens out. The active source still
+	// has to cover the entire text before it appears in the picker.
+	const base = getCharacterCoverage(capabilities);
+	const varies = varyingRange
+		? getCharacterCoverage({ unicodeRange: varyingRange })
+		: undefined;
+	const coverage =
+		varyingRange === undefined ? undefined : varies ? base.union(varies) : base;
+
+	const filtered = languages.filter((language) => {
+		// A catalog filter can hand off a language even without a sample. Keep
+		// primary and script fallback candidates in their original order too.
+		if (familyIds.has(language.id) || language.id === family.primaryLanguage) {
+			return true;
+		}
+		if (!language.sampleText) {
+			return false;
+		}
+		if (
+			!familyIds.size &&
+			family.primaryScript !== 'Latn' &&
+			language.script === family.primaryScript
+		) {
+			return true;
+		}
+		return !coverage || isLanguageSampleSupported(language, coverage);
+	});
+	if (!coverage) {
+		return filtered;
+	}
+
+	// Replacements must work on every source, not just the initial weight.
+	const common = varies ? base.difference(varies) : base;
+	return filtered.map((language) => {
+		const specimen = specimens[language.id];
+		if (!specimen) {
+			return language;
+		}
+		const member = familyIds.has(language.id);
+		// Some English fonts lack the comma or full stop in the Latin pangram.
+		const title = member
+			? [
+					language.id === 'en_Latn' ? previewText.language.fallback : undefined,
+					specimen.title,
+				].find((text) => text && isRegistryTextSupported(text, common))
+			: undefined;
+		const short = title ?? language.sampleText?.short;
+		if (!short) {
+			return language;
+		}
+		const recommended =
+			language.id === 'en_Latn' ||
+			language.id === family.primaryLanguage ||
+			(member &&
+				language.script !== 'Latn' &&
+				language.script === family.primaryScript);
+		const paragraph =
+			(title || recommended) &&
+			specimen.paragraph &&
+			isRegistryTextSupported(specimen.paragraph, common)
+				? specimen.paragraph
+				: undefined;
+		if (!title && !paragraph) {
+			return language;
+		}
+		return {
+			...language,
+			// Search only recommends languages with a registry sample.
+			...(!language.sampleText && { selectionOnly: true }),
+			sampleText: { short, long: paragraph ?? language.sampleText?.long },
+		};
+	});
+}

@@ -20,6 +20,20 @@ type PreviewLanguage = ListLanguagesResponse[number] & {
 	selectionOnly?: boolean;
 };
 
+// Keep every candidate that can be recommended for either sample length
+// or a different active source, in registry order.
+export function recommendationLanguages(
+	languages: ListLanguagesResponse,
+	font: Pick<RegistryFamily, 'primaryLanguage' | 'primaryScript'>,
+) {
+	return languages.filter(
+		({ id, script }) =>
+			id === font.primaryLanguage ||
+			id === 'en_Latn' ||
+			(font.primaryScript !== 'Latn' && script === font.primaryScript),
+	);
+}
+
 export const getRecommendedPreviewLanguage = (
 	font: Pick<
 		GetFamilyResponse,

@@ -149,6 +149,8 @@ const DropdownList = ({
 	search,
 	single = false,
 	browse,
+	onOpen,
+	status,
 	onClose,
 }: DropdownProps & {
 	single?: boolean;
@@ -156,6 +158,8 @@ const DropdownList = ({
 		expanded: boolean;
 		setExpanded: (expanded: boolean) => void;
 	};
+	onOpen?: () => void;
+	status?: string;
 	onClose?: () => void;
 }) => {
 	const rowHeight = 44;
@@ -224,6 +228,7 @@ const DropdownList = ({
 		getOptionId: (index) => `${id}-${orderedItems[index].value}`,
 		onSelectedOptionSubmit: (index) => submit(orderedItems[index].value),
 		onDropdownOpen: () => {
+			onOpen?.();
 			if (search) {
 				combobox.focusSearchInput();
 			}
@@ -325,6 +330,11 @@ const DropdownList = ({
 						}
 					/>
 				)}
+				{status && (
+					<div role="status" className={classes.empty}>
+						{status}
+					</div>
+				)}
 				<Combobox.Options
 					aria-label={ariaLabel ?? label}
 					aria-multiselectable={!single}
@@ -361,7 +371,7 @@ const DropdownList = ({
 								),
 							)}
 						</div>
-						{items.length === 0 && (
+						{!status && items.length === 0 && (
 							<Combobox.Empty className={classes.empty}>
 								{search ? (
 									<>

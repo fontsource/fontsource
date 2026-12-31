@@ -14,7 +14,12 @@ interface LanguagePickerProps {
 	selected: string[];
 	refine: (value: string) => void;
 	subsets?: { label: string; value: string; isRefined: boolean }[];
-	preview?: { label: string; primaryLanguage?: string };
+	preview?: {
+		label: string;
+		primaryLanguage?: string;
+		load?: () => void;
+		status?: 'idle' | 'loading' | 'failed' | 'ready';
+	};
 }
 
 // Broadly by speaker population, with distinct writing systems near the top.
@@ -155,6 +160,14 @@ export function LanguagePicker({
 			w="100%"
 			dropdownWidth="min(340px, calc(100vw - 24px))"
 			single={Boolean(preview)}
+			onOpen={preview?.load}
+			status={
+				preview?.status === 'loading'
+					? 'Loading languages…'
+					: preview?.status === 'failed'
+						? 'Couldn’t load languages. Reopen to retry.'
+						: undefined
+			}
 			items={[
 				...subsets,
 				...(preview && !query
@@ -175,7 +188,7 @@ export function LanguagePicker({
 				refine(id);
 			}}
 			search={
-				!preview || options.length > 6
+				!preview || preview.load || options.length > 6
 					? (value) => {
 							setPinned(undefined);
 							setSearch(value);

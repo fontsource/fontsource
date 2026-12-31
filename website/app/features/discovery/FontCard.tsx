@@ -163,12 +163,13 @@ export function FontCardView({
 					previewLanguageId,
 				}}
 				onClick={() =>
-					rememberSearch(
-						location.key,
-						font.id,
-						// A language selection must adapt to the family's source and mode.
-						hasSelectedText && !previewLanguageId ? previewText : undefined,
-					)
+					rememberSearch({
+						key: location.key,
+						familyId: font.id,
+						text:
+							hasSelectedText && !previewLanguageId ? previewText : undefined,
+						language: previewLanguageId ? sampleLanguage : undefined,
+					})
 				}
 			>
 				<div className={classes.preview}>
