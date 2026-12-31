@@ -2,7 +2,12 @@ import { observable } from '@legendapp/state';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_SEARCH_INDEX } from './algolia-client';
-import { getDiscoveryPages, previewLanguageCounts } from './discovery';
+import { searchDirectory } from './directory-search';
+import {
+	directoryEntries,
+	getDiscoveryPages,
+	previewLanguageCounts,
+} from './discovery';
 import { createPageSearchState, routing } from './search-config';
 
 const counts = {
@@ -122,6 +127,51 @@ describe('discovery pages', () => {
 				[{ id: 'two' }, { id: 'one' }],
 			),
 		).toEqual({ pa_Arab: 1, ur_Arab: 1, ar_Arab: 2 });
+	});
+
+	it('finds native names, reordered labels and aliases without indexing small selections', () => {
+		const languages = {
+			ar_Arab: 10,
+			bn_Beng: 19,
+			zh_Hant: 12,
+			chr_Cher: 8,
+			mn_Mong: 3,
+			pa_Arab: 102,
+		};
+		const pages = getDiscoveryPages({ ...counts, languages }, taxonomy);
+		const { entries, filters } = directoryEntries(
+			pages,
+			taxonomy,
+			{
+				ar_Arab: { names: ['العربية (العالم)'] },
+				bn_Beng: { names: ['Bangla'], script: 'Bangla' },
+				chr_Cher: { names: ['Cherokee'] },
+				mn_Mong: {
+					names: ['Mongolian (Traditional)', 'Mongolian (Mongolian)'],
+					script: 'Mongolian',
+				},
+				pa_Arab: { names: ['Punjabi (Arabic)'] },
+			},
+			languages,
+		);
+		const results = (text: string) =>
+			searchDirectory(entries, text, filters).matches.map(
+				(entry) => entry.path,
+			);
+		expect(results('العربية')).toEqual(['/languages/arabic']);
+		expect(results('Mongolian (Mongolian)')[0]).toBe('/?languages=mn_Mong');
+		expect(results('zh')).toEqual(['/languages/chinese-traditional']);
+		expect(results('zh_Hant')).toEqual(['/languages/chinese-traditional']);
+		expect(results('pa-Arab')).toEqual(['/?languages=pa_Arab']);
+		expect(results('Bangla')).toEqual(['/languages/bengali']);
+		expect(results('Punjabi')).toEqual(['/?languages=pa_Arab']);
+		expect(results('Punjabi Arabic')).toEqual(['/?languages=pa_Arab']);
+		expect(results('Traditional Chinese fonts')[0]).toBe(
+			'/languages/chinese-traditional',
+		);
+		expect(results('Cherokee')).toEqual(['/?languages=chr_Cher']);
+		expect(results('')).not.toContain('/?languages=chr_Cher');
+		expect(results('Cuneiform')).toEqual([]);
 	});
 
 	it('keeps sparse taxonomy pages available and distinguishes identical tag labels', () => {

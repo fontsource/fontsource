@@ -17,11 +17,14 @@ import {
 } from '@/utils/discovery';
 import {
 	type DiscoveryCoverage,
+	type DiscoveryNames,
 	discoveryLanguages,
 } from '@/utils/discovery-languages';
 
 declare const __DISCOVERY_LANGUAGES__: DiscoveryCoverage;
 const coverage = __DISCOVERY_LANGUAGES__;
+declare const __DISCOVERY_NAMES__: DiscoveryNames;
+export const languageNames = __DISCOVERY_NAMES__;
 
 export async function loadDiscoveryRoute(args: LoaderFunctionArgs) {
 	const slug = args.params.language;
@@ -104,6 +107,7 @@ export const loadDiscoveryData = async (
 		revision,
 		published,
 		pages: getDiscoveryPages(counts, taxonomy),
+		languageCounts: counts.languages,
 		catalogFamilies,
 		familiesByTag,
 		taxonomy,

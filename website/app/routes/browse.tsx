@@ -11,13 +11,15 @@ import { useFontPreview } from '@/hooks/useFontPreview';
 import classes from '@/styles/browse.module.css';
 import { cacheHeaders } from '@/utils/cache';
 import { websitePreviewHref } from '@/utils/cdn';
-import { loadDiscoveryData } from '@/utils/discovery.server';
+import { searchDirectory } from '@/utils/directory-search';
+import { type DirectoryEntry, directoryEntries } from '@/utils/discovery';
+import { languageNames, loadDiscoveryData } from '@/utils/discovery.server';
 import { getFontDisplayName } from '@/utils/font-summary';
 import { getRecommendedPreviewText } from '@/utils/language/language';
 import { ogMeta } from '@/utils/meta';
 
 export const loader = async (args: LoaderFunctionArgs) => {
-	const { pages, taxonomy, familiesByTag, published } =
+	const { pages, taxonomy, familiesByTag, published, languageCounts } =
 		await loadDiscoveryData(args);
 	const tagSpecimens: Record<
 		string,
@@ -62,13 +64,7 @@ export const loader = async (args: LoaderFunctionArgs) => {
 	}
 	return data(
 		{
-			pages: pages.map(({ path, count, label, kind, routeState }) => ({
-				path,
-				count,
-				label,
-				kind,
-				tag: routeState.tags,
-			})),
+			...directoryEntries(pages, taxonomy, languageNames, languageCounts),
 			tagGroups: taxonomy.tagGroups,
 			tagSpecimens,
 		},
@@ -143,7 +139,6 @@ const groupDescriptions: Record<string, string> = {
 };
 
 type BrowseData = Awaited<ReturnType<typeof loader>>['data'];
-type DirectoryEntry = BrowseData['pages'][number];
 
 const Directory = ({ pages }: { pages: DirectoryEntry[] }) => (
 	<ul className={classes.directory}>
@@ -246,16 +241,22 @@ const TagPreview = ({
 };
 
 export default function Browse() {
-	const { pages, tagGroups, tagSpecimens } = useLoaderData<typeof loader>();
+	const { entries, filters, tagGroups, tagSpecimens } =
+		useLoaderData<typeof loader>();
 	const searchRef = useRef<HTMLInputElement>(null);
 	const [query, setQuery] = useState('');
-	const normalizedQuery = query.trim().toLocaleLowerCase();
-	const matchingPages = pages.filter((page) => {
-		const group = page.tag?.split('/')[0];
-		return `${page.label} ${group ? (tagGroups[group]?.label ?? '') : ''}`
-			.toLocaleLowerCase()
-			.includes(normalizedQuery);
-	});
+	const {
+		matches: matchingPages,
+		filtered,
+		truncated,
+	} = searchDirectory(entries, query, filters);
+	const content = useRef<HTMLDivElement>(null);
+	function changeQuery(value: string) {
+		setQuery(value);
+		if (content.current && content.current.getBoundingClientRect().top < 0) {
+			content.current.scrollIntoView({ block: 'start' });
+		}
+	}
 	const categories = matchingPages.filter((page) => page.kind === 'category');
 	const languages = matchingPages.filter((page) => page.kind === 'language');
 	const variable = matchingPages.find((page) => page.kind === 'variable');
@@ -282,7 +283,7 @@ export default function Browse() {
 				<h1>Browse fonts</h1>
 				<p>Find your type. Explore letterforms, languages, and character.</p>
 			</header>
-			<div className={classes.content}>
+			<div ref={content} className={classes.content}>
 				<div className={classes.toolbar}>
 					<nav aria-label="Browse sections" className={classes.navigation}>
 						{(categories.length > 0 || variable) && (
@@ -294,15 +295,16 @@ export default function Browse() {
 					<SearchField
 						ref={searchRef}
 						label="Find a category, language, or tag"
-						placeholder="Find a category, language, or tag"
+						placeholder="Language, category or tag"
 						value={query}
-						onChange={setQuery}
+						onChange={changeQuery}
 						className={classes.search}
 					/>
 				</div>
-				{normalizedQuery && (
+				{filtered && (
 					<p className={classes.results}>
 						<span role="status">
+							{truncated && 'Top '}
 							{matchingPages.length}{' '}
 							{matchingPages.length === 1 ? 'match' : 'matches'}
 						</span>
@@ -310,7 +312,7 @@ export default function Browse() {
 							variant="subtle"
 							size="compact-sm"
 							onClick={() => {
-								setQuery('');
+								changeQuery('');
 								searchRef.current?.focus();
 							}}
 						>

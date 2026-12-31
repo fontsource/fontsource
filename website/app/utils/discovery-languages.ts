@@ -3,10 +3,16 @@ export interface DiscoveryCoverage {
 	groups: { languages: string[]; members: number[] }[];
 }
 
+export type DiscoveryNames = Record<
+	string,
+	{ names: string[]; script?: string }
+>;
+
 interface DiscoveryLanguage {
 	// Script and regional pages without a single language ID retain their subset.
 	id?: string;
 	label?: string;
+	aliases?: string[];
 	description?: string;
 	intro: string;
 }
@@ -28,6 +34,7 @@ export const discoveryLanguages: Record<string, DiscoveryLanguage> = {
 			'Compare Bengali typefaces through conjuncts, vowel marks, and flowing native text.',
 	},
 	'chinese-hongkong': {
+		aliases: ['香港中文', '繁體中文', 'Hongkong'],
 		description:
 			'Browse open-source Hong Kong Chinese fonts with native Traditional Chinese previews, compare regional forms, and self-host your choice.',
 		intro:
@@ -48,12 +55,14 @@ export const discoveryLanguages: Record<string, DiscoveryLanguage> = {
 			'Try 漢字 and 字體 to check how clearly the strokes of Traditional Chinese characters read at small sizes.',
 	},
 	cyrillic: {
+		aliases: ['кириллица'],
 		description:
 			'Browse open-source Cyrillic fonts across serif, sans serif, display, and handwriting styles, with live previews and easy self-hosting.',
 		intro:
 			'Find Cyrillic typefaces for clear interface text, distinctive headlines, and lettering.',
 	},
 	devanagari: {
+		aliases: ['Devnagri', 'देवनागरी'],
 		description:
 			'Explore open-source Devanagari fonts with native previews for conjuncts and vowel marks, then self-host the right family for your project.',
 		intro:
@@ -74,6 +83,7 @@ export const discoveryLanguages: Record<string, DiscoveryLanguage> = {
 			'Compare Gujarati typefaces through native vowel marks, conjuncts, and overall rhythm.',
 	},
 	gurmukhi: {
+		aliases: ['ਗੁਰਮੁਖੀ'],
 		description:
 			'Browse open-source Gurmukhi fonts, preview native letterforms and vowel signs, and self-host your chosen family with Fontsource.',
 		intro:

@@ -5,6 +5,7 @@ export default defineConfig({
 	define: {
 		__PREVIEW_COVERAGE__: {},
 		__DISCOVERY_LANGUAGES__: { families: [], groups: [] },
+		__DISCOVERY_NAMES__: {},
 	},
 	test: {
 		coverage: {
