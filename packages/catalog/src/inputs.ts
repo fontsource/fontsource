@@ -32,7 +32,9 @@ const discoveryFamilySchema = z.object(familySchema.shape).pick({
 	previewContext: true,
 });
 
-export type Family = z.infer<typeof discoveryFamilySchema>;
+export type Family = z.infer<typeof discoveryFamilySchema> & {
+	searchTags?: string[];
+};
 
 export interface Registry {
 	families: Map<string, Family>;
@@ -67,7 +69,11 @@ export async function readRegistry(): Promise<Registry> {
 	);
 	for (const [tag, ids] of Object.entries(tags)) {
 		for (const id of ids) {
-			families.get(id)?.tags.push(tag);
+			const family = families.get(id);
+			if (family) {
+				family.searchTags ??= [];
+				family.searchTags.push(tag);
+			}
 		}
 	}
 

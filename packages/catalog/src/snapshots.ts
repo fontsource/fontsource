@@ -7,12 +7,12 @@ import {
 	matchesCatalogSelection,
 	type PublishedFamily,
 } from '@fontsource-utils/formats/catalog';
-import { sha256 } from '@fontsource-utils/formats/content';
 import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
 import { publicAxes } from '@fontsource-utils/formats/views';
 import { writeJson } from '@fontsource-utils/registry/data';
 
 import type { Registry } from './inputs.ts';
+import { stageView } from './stage-view.ts';
 
 // Stage a content-addressed view. Only the workflow can promote its selection.
 export async function stageViews(
@@ -35,16 +35,7 @@ export async function stageViews(
 		),
 		writeJson(join(exportDirectory, 'axis-registry.json'), publicAxes(axes)),
 	]);
-	const { putObject } = await import('@fontsource-utils/registry/storage');
-	const body = Buffer.from(JSON.stringify(catalog));
-	const hash = sha256(body);
-	await putObject({
-		key: `views/sha256/${hash}`,
-		sha256: hash,
-		size: body.length,
-		contentType: 'application/json',
-		read: async () => body,
-	});
+	const hash = await stageView(catalog);
 	await writeFile(
 		join(input, 'selection.json'),
 		JSON.stringify({ catalog: hash }),
