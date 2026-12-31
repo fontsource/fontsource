@@ -69,10 +69,29 @@ async function writeLocal(
 	await writeFile(join(directory, 'manifest.json'), artifactJson(manifest));
 }
 
-export async function buildArtifacts(
+export function buildArtifacts(
 	ids: string[],
 	options: ArtifactBuildOptions,
 	stats = buildStats(),
+) {
+	return build(ids, options, stats);
+}
+
+// One local verification run shares tooling, never build results or storage decisions.
+export async function localArtifactBuilder(inputs: string) {
+	const identities = await processorIdentities();
+	return {
+		inputs,
+		build: (id: string, out: string) =>
+			build([id], { inputs, out }, buildStats(), identities),
+	};
+}
+
+async function build(
+	ids: string[],
+	options: ArtifactBuildOptions,
+	stats: ReturnType<typeof buildStats>,
+	identities?: Awaited<ReturnType<typeof processorIdentities>>,
 ): Promise<PreparedArtifact[]> {
 	if (!ids.length) {
 		throw new Error('Specify at least one family');
@@ -87,16 +106,12 @@ export async function buildArtifacts(
 		throw new Error('Rebuild requires live family IDs');
 	}
 	let revision = options.revision;
-	const { compiler, processor } = await processorIdentities();
+	const { compiler, processor } = identities ?? (await processorIdentities());
 	const definitions: SubsetCache = new Map();
 	const completed: PreparedArtifact[] = [];
 	const pointers: Record<string, string> = {};
 	const failed: string[] = [];
 	let context: FontContext | undefined;
-	const getContext = () => {
-		context ??= createFontContext();
-		return context;
-	};
 	try {
 		for (const id of [...new Set(ids)].sort()) {
 			try {
@@ -131,23 +146,27 @@ export async function buildArtifacts(
 						stage && previous?.[id]
 							? await storage?.reuse(previous[id], id, kind, key)
 							: undefined;
-					const result =
-						reused ??
-						(await snapshot
-							.loadSources(compilation.targets)
-							.then((sources) =>
-								compileFamily(getContext(), compilation, sources),
-							)
-							.catch((cause: unknown) => {
-								throw new FamilyArtifactError(id, kind, 'compile', cause);
-							}));
-					if ('unsupportedColor' in result && result.unsupportedColor) {
-						logger.warn('No safe color font alternative for these subsets', {
-							operation: 'registry.build',
-							fontId: id,
-							kind,
-							subsets: result.unsupportedColor.join(', '),
-						});
+					let result:
+						| PreparedArtifact
+						| Awaited<ReturnType<typeof compileFamily>>;
+					if (reused) {
+						result = reused;
+					} else {
+						try {
+							const sources = await snapshot.loadSources(compilation.targets);
+							context ??= createFontContext();
+							result = await compileFamily(context, compilation, sources);
+						} catch (cause) {
+							throw new FamilyArtifactError(id, kind, 'compile', cause);
+						}
+						if (result.unsupportedColor) {
+							logger.warn('No safe color font alternative for these subsets', {
+								operation: 'registry.build',
+								fontId: id,
+								kind,
+								subsets: result.unsupportedColor.join(', '),
+							});
+						}
 					}
 					let output: ReturnType<typeof preparedOutput>;
 					try {

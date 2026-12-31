@@ -1,5 +1,4 @@
-import { readFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename } from 'node:path';
 
 import { selectDefinitions } from '@fontsource-utils/distribution';
 import {
@@ -15,6 +14,7 @@ import {
 	REGISTRY_PREVIEW_VERSION,
 	RegistryAxesSchema,
 	RegistryFamiliesSchema,
+	type RegistryFamilyDetail,
 	RegistryFamilyDetailSchema,
 	RegistryFamilySymbolsSchema,
 	RegistryLanguagesSchema,
@@ -30,7 +30,7 @@ import {
 	artifactIdentity,
 	processorIdentities,
 } from '../artifacts/identity.ts';
-import { buildFamily } from '../build/inputs.ts';
+import { type BuildInputs, buildFamily } from '../build/inputs.ts';
 import { validateRegistry } from '../families/validator.ts';
 import { canonicalJson, compareStrings, sha256 } from '../shared.ts';
 
@@ -55,10 +55,7 @@ const readPinnedSource = async (
 
 export type Pointers = z.infer<typeof PreparedCatalogSchema>;
 
-type Registry = Pick<
-	Awaited<ReturnType<typeof validateRegistry>>,
-	'families' | 'subsets'
->;
+type Registry = Awaited<ReturnType<typeof validateRegistry>>;
 
 function estimateWork(
 	{ id, family, sources, characters }: Registry['families'][number],
@@ -83,7 +80,7 @@ function estimateWork(
 export async function changedArtifacts(
 	next: Pointers,
 	previous?: Pointers,
-	registry?: Registry,
+	registry?: Pick<Registry, 'families' | 'subsets'>,
 ) {
 	const changed = new Set(
 		Object.keys(next).filter((id) => next[id] !== previous?.[id]),
@@ -207,32 +204,21 @@ const resolvePublicCharacterDistribution = (
 	} as const;
 };
 
-const readRegistryFiles = async (root: string, paths: string[]) => {
-	const registry = await Promise.all(
-		paths.map(async (path): Promise<ArchiveFile> => {
-			const bytes = await readFile(join(root, path));
-			return { path, bytes, size: bytes.byteLength, sha256: sha256(bytes) };
-		}),
-	);
-
-	// Use exactly the bytes hashed for the manifest, including optional files.
-	const files = new Map(registry.map(({ path, bytes }) => [path, bytes]));
-	const text = (path: string) => files.get(path)?.toString('utf8');
-	return { registry, text };
-};
-
 const manifestEntry = ({ path, size, sha256 }: ArchiveFile) => ({
 	path,
 	size,
 	sha256,
 });
 
+const sourceFormat = (path: string) =>
+	path.toLowerCase().endsWith('.otf') ? 'otf' : 'ttf';
+
 const addSource = (
 	sources: Map<string, SourceFile>,
 	source: FamilySource,
 	provenance: Family['provenance'],
-	contentType: SourceFile['contentType'],
 ) => {
+	const contentType = `font/${sourceFormat(source.path)}` as const;
 	const { sha256, size, path } = source;
 	const previous = sources.get(sha256);
 	const capabilities = sourceCapabilities(source);
@@ -257,26 +243,21 @@ const addSource = (
 
 export type Manifest = z.infer<typeof archiveManifestSchema>;
 
-// Materialize the projection from pinned local inputs. Source reads remain
-// lazy until storage confirms the content-addressed object is missing.
 interface ArchiveBaseline {
 	previous?: Manifest;
 	pointers?: Pointers;
 }
 
-async function projectRegistry(root: string, archive?: ArchiveBaseline) {
-	const { previous, pointers: baseline } = archive ?? {};
-	const {
-		files,
-		families,
-		subsets,
-		deprecations,
-		familyTags,
-		languages,
-		axes,
-		taxonomy,
-	} = await validateRegistry(root);
-	const { registry, text } = await readRegistryFiles(root, files);
+const getLanguageDirection = (language: { script: string }): 'ltr' | 'rtl' => {
+	const locale = new Intl.Locale(`und-${language.script}`) as Intl.Locale & {
+		getTextInfo: () => { direction: 'ltr' | 'rtl' };
+	};
+	return locale.getTextInfo().direction;
+};
+
+function projectRegistry(registry: Registry) {
+	const { files, families, subsets, deprecations, familyTags, languages } =
+		registry;
 	const curatedTags = new Map<string, string[]>();
 	for (const [tag, ids] of Object.entries(familyTags)) {
 		for (const id of ids) {
@@ -286,70 +267,30 @@ async function projectRegistry(root: string, archive?: ArchiveBaseline) {
 		}
 	}
 
-	const getLanguageDirection = (
-		language: (typeof languages)[string],
-	): 'ltr' | 'rtl' => {
-		const locale = new Intl.Locale(`und-${language.script}`) as Intl.Locale & {
-			getTextInfo: () => { direction: 'ltr' | 'rtl' };
-		};
-		return locale.getTextInfo().direction;
-	};
-	const languageSummaries = Object.entries(languages)
-		.map(([id, language]) => ({
-			id,
-			language: language.language,
-			script: language.script,
-			direction: getLanguageDirection(language),
-			name: language.name,
-			preferredName: language.preferredName,
-			autonym: language.autonym,
-			sampleText: language.sampleText,
-		}))
-		.toSorted((left, right) => compareStrings(left.id, right.id));
-
 	const definitions: Record<string, z.infer<typeof RegistrySubsetSchema>> = {};
-	const subsetViews = Array.from(subsets, ([id, subset]) => {
-		const path = `subsets/${id}.json`;
-		definitions[id] = RegistrySubsetSchema.parse({
-			id,
-			unicodeRange: subset.unicodeRange,
-			slices: subset.slices,
-		});
-		return createJsonFile(path, definitions[id]);
-	});
+	for (const [id, { unicodeRange, slices }] of subsets) {
+		definitions[id] = RegistrySubsetSchema.parse({ id, unicodeRange, slices });
+	}
 
-	const previousViews = new Map(
-		previous?.views.map((file) => [file.path, file.sha256]),
-	);
-	const processor = archive
-		? (await processorIdentities()).processor
-		: undefined;
-	const pointers: Record<string, string> = {};
+	// A shared source must be consistent across the registry, even for a local build.
 	const sourceMap = new Map<string, SourceFile>();
-	const previewHashes = new Set<string>();
-	const familySummaries: z.infer<typeof RegistryFamiliesSchema> = [];
-	const familyViews: ArchiveFile[] = [];
-	const symbolViews: ArchiveFile[] = [];
+	for (const { family } of families) {
+		for (const source of family.sources) {
+			addSource(sourceMap, source, family.provenance);
+		}
+	}
 
-	for (const {
+	async function projectFamily({
 		provider,
 		id,
 		family,
 		icons,
+		licenseText,
 		characters,
 		sources: resolved,
-	} of families) {
+	}: (typeof families)[number]) {
 		const deprecation = deprecations.get(id);
 		const directory = `families/${provider}/${id}`;
-		if (icons) {
-			symbolViews.push(
-				createJsonFile(
-					`families/${id}/symbols.json`,
-					RegistryFamilySymbolsSchema.parse(icons.icons),
-				),
-			);
-		}
-
 		const publicDistribution = {
 			...resolved,
 			characters: resolvePublicCharacterDistribution(characters),
@@ -369,8 +310,7 @@ async function projectRegistry(root: string, archive?: ArchiveBaseline) {
 
 		const sources = family.sources.map((source) => {
 			const variable = source.inspection.axes.length > 0;
-			const format = source.path.toLowerCase().endsWith('.otf') ? 'otf' : 'ttf';
-			addSource(sourceMap, source, family.provenance, `font/${format}`);
+			const format = sourceFormat(source.path);
 
 			const common = {
 				sha256: source.sha256,
@@ -404,9 +344,10 @@ async function projectRegistry(root: string, archive?: ArchiveBaseline) {
 			return { ...common, type: 'static' as const, weight };
 		});
 
-		const description = text(`${directory}/description.en-US.md`);
-		const article = text(`${directory}/article.en-US.md`);
-		const licenseText = text(`${directory}/license.txt`);
+		const [description, article] = await Promise.all([
+			files.text(`${directory}/description.en-US.md`),
+			files.text(`${directory}/article.en-US.md`),
+		]);
 		const publicFamily = {
 			id,
 			family: family.family,
@@ -435,7 +376,6 @@ async function projectRegistry(root: string, archive?: ArchiveBaseline) {
 				url: family.license.url,
 			},
 		};
-		familySummaries.push(publicFamily);
 
 		const detail = RegistryFamilyDetailSchema.parse({
 			...publicFamily,
@@ -476,14 +416,92 @@ async function projectRegistry(root: string, archive?: ArchiveBaseline) {
 			previewSource,
 			distribution: publicDistribution,
 		});
+
+		return { summary: publicFamily, detail, distributedSources };
+	}
+	function buildInputs(detail: RegistryFamilyDetail): BuildInputs {
+		return {
+			family: buildFamily(detail),
+			subsets: selectDefinitions(detail, definitions),
+		};
+	}
+	return { definitions, sourceMap, projectFamily, buildInputs };
+}
+
+// A local build needs the same family data, not a serialized copy of every API view.
+export async function localBuildInputs(root: string, ids: readonly string[]) {
+	const registry = await validateRegistry(root);
+	const { buildInputs, projectFamily } = projectRegistry(registry);
+	const selected = new Set(ids);
+	const inputs = new Map<string, BuildInputs>();
+	for (const entry of registry.families) {
+		if (!selected.has(entry.id)) {
+			continue;
+		}
+		const { detail } = await projectFamily(entry);
+		inputs.set(entry.id, buildInputs(detail));
+	}
+	return inputs;
+}
+
+// Source reads remain lazy until storage confirms an object is missing.
+export const createArchivePlan = async (
+	root: string,
+	registryRevision: string,
+	{ previous, pointers: baseline }: ArchiveBaseline = {},
+) => {
+	const validated = await validateRegistry(root, { retainFiles: true });
+	const { files, families, subsets, languages, axes, taxonomy } = validated;
+	const { definitions, sourceMap, projectFamily, buildInputs } =
+		projectRegistry(validated);
+	const registry = await Promise.all(
+		Array.from(files.paths, async (path) => {
+			const bytes = await files.read(path);
+			return { path, bytes, size: bytes.byteLength, sha256: sha256(bytes) };
+		}),
+	);
+	const languageSummaries = Object.entries(languages)
+		.map(([id, language]) => ({
+			id,
+			language: language.language,
+			script: language.script,
+			direction: getLanguageDirection(language),
+			name: language.name,
+			preferredName: language.preferredName,
+			autonym: language.autonym,
+			sampleText: language.sampleText,
+		}))
+		.toSorted((left, right) => compareStrings(left.id, right.id));
+
+	const subsetViews = Object.entries(definitions).map(([id, subset]) =>
+		createJsonFile(`subsets/${id}.json`, subset),
+	);
+	const previousViews = new Map(
+		previous?.views.map((file) => [file.path, file.sha256]),
+	);
+	const { processor } = await processorIdentities();
+	const pointers: Record<string, string> = {};
+	const previewHashes = new Set<string>();
+	const familySummaries: z.infer<typeof RegistryFamiliesSchema> = [];
+	const familyViews: ArchiveFile[] = [];
+
+	for (const entry of families) {
+		const { id, icons } = entry;
+		const { summary, detail, distributedSources } = await projectFamily(entry);
+		familySummaries.push(summary);
+		if (icons) {
+			familyViews.push(
+				createJsonFile(
+					`families/${id}/symbols.json`,
+					RegistryFamilySymbolsSchema.parse(icons.icons),
+				),
+			);
+		}
 		const view = createJsonFile(`families/${id}.json`, detail);
 		familyViews.push(view);
 
-		if (!processor) {
-			continue;
-		}
 		// Retirement changes the catalog, never the last live preview.
-		if (deprecation?.retired) {
+		if (detail.deprecation?.retired) {
 			const pinned = baseline?.[id];
 			if (!pinned) {
 				throw new Error(`No live artifact to retain for ${id}`);
@@ -493,10 +511,7 @@ async function projectRegistry(root: string, archive?: ArchiveBaseline) {
 		}
 
 		// Select and verify builds using the builder's actual inputs, not a list of paths.
-		pointers[id] = artifactIdentity(processor, {
-			family: buildFamily(detail),
-			subsets: selectDefinitions(detail, definitions),
-		});
+		pointers[id] = artifactIdentity(processor, buildInputs(detail));
 		if (
 			previousViews.get(view.path) !== view.sha256 &&
 			baseline?.[id] !== pointers[id]
@@ -532,41 +547,10 @@ async function projectRegistry(root: string, archive?: ArchiveBaseline) {
 		createJsonFile('axes.json', RegistryAxesSchema.parse(axes)),
 		createJsonFile('taxonomy.json', RegistryTaxonomySchema.parse(taxonomy)),
 		...familyViews,
-		...symbolViews,
 		...capabilityViews,
 		...subsetViews,
 	].toSorted((left, right) => compareStrings(left.path, right.path));
 
-	return {
-		views,
-		registry,
-		sources,
-		families,
-		subsets,
-		pointers,
-		previewHashes,
-	};
-}
-
-export async function localRegistryViews(root: string) {
-	return (await projectRegistry(root)).views;
-}
-
-export const createArchivePlan = async (
-	root: string,
-	registryRevision: string,
-	archive: ArchiveBaseline = {},
-) => {
-	const { previous, pointers: baseline } = archive;
-	const {
-		views,
-		registry,
-		sources,
-		families,
-		subsets,
-		pointers,
-		previewHashes,
-	} = await projectRegistry(root, archive);
 	// Only a completed snapshot can vouch for existing content-addressed objects.
 	// Full reconciliations omit the baseline and recheck everything in storage.
 	const knownRegistry = new Set(previous?.registry.map((file) => file.sha256));

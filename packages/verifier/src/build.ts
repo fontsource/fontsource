@@ -16,7 +16,7 @@ import { describePackage } from '@fontsource-utils/formats/package-metadata';
 import { packageName } from '@fontsource-utils/formats/package-name';
 import { preparedArtifactPrefix } from '@fontsource-utils/formats/prepared-artifacts';
 import { packageText, writeAssets } from '@fontsource-utils/packager';
-import { buildArtifacts } from '@fontsource-utils/registry/artifacts';
+import type { localArtifactBuilder } from '@fontsource-utils/registry/artifacts';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { inspectFont as sanitize } from '@fontsource-utils/sanitizer';
 import { buildConsumer } from '@fontsource-utils/testing/consumer';
@@ -39,14 +39,17 @@ async function fontError(bytes: Uint8Array) {
 
 export type Bundle = Awaited<ReturnType<typeof bundle>>;
 
-export async function bundle(specimen: Specimen, inputs: string) {
+export async function bundle(
+	specimen: Specimen,
+	builder: Awaited<ReturnType<typeof localArtifactBuilder>>,
+) {
 	const { id, variable = false } = specimen;
 	await using app = await mkdtempDisposable(join(tmpdir(), 'fontsource-app-'));
-	const [artifact] = await buildArtifacts([id], { inputs, out: app.path });
+	const [artifact] = await builder.build(id, app.path);
 	const { manifest, kind, metadata: family } = artifact;
 	assert.equal(kind, variable ? 'variable' : 'static');
 	const original = await readFile(
-		join(inputs, id, 'sources', family.previewSource),
+		join(builder.inputs, id, 'sources', family.previewSource),
 	);
 	const name = packageName(id, kind);
 	const pkg = join(app.path, 'node_modules', name);

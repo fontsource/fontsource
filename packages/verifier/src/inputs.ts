@@ -1,15 +1,11 @@
 import { join } from 'node:path';
 
-import { RegistryFamilyDetailSchema } from '@fontsource-utils/formats/views';
 import { getGitRevision } from '@fontsource-utils/git';
 import { readObject } from '@fontsource-utils/packager/storage';
-import { localRegistryViews } from '@fontsource-utils/registry/archive-plan';
+import { localBuildInputs } from '@fontsource-utils/registry/archive-plan';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { registryData, repositoryRoot } from '@fontsource-utils/registry/data';
-import {
-	type BuildInputs,
-	writeBuildSnapshot,
-} from '@fontsource-utils/registry/inputs';
+import { writeBuildSnapshot } from '@fontsource-utils/registry/inputs';
 
 import type { Specimen } from './specimens.ts';
 
@@ -20,24 +16,18 @@ export async function prepareInputs(
 	offline: boolean,
 ) {
 	const revision = getGitRevision(repositoryRoot);
-	const views = await localRegistryViews(registryData);
-	const subsets: BuildInputs['subsets'] = {};
-	for (const view of views) {
-		if (view.path.startsWith('subsets/')) {
-			const subset = JSON.parse(view.bytes.toString());
-			subsets[subset.id] = subset;
-		}
-	}
+	const inputs = await localBuildInputs(
+		registryData,
+		selected.map(({ id }) => id),
+	);
 	await forEachConcurrent(
 		selected,
 		async ({ id, variable }) => {
-			const entry = views.find((v) => v.path === `families/${id}.json`);
-			if (!entry) {
+			const input = inputs.get(id);
+			if (!input) {
 				throw new Error(`Missing registry family: ${id}`);
 			}
-			const family = RegistryFamilyDetailSchema.parse(
-				JSON.parse(entry.bytes.toString()),
-			);
+			const { family, subsets } = input;
 			const { distribution, provenance } = family;
 			const target = variable
 				? distribution.variable?.find(
