@@ -2,6 +2,7 @@ import { appendFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { compareStrings, sha256 } from '@fontsource-utils/formats/content';
+import { packageKinds } from '@fontsource-utils/formats/package-kinds';
 import { packageName } from '@fontsource-utils/formats/package-name';
 import { RevisionSchema } from '@fontsource-utils/formats/registry';
 import { json, writeAssets } from '@fontsource-utils/packager';
@@ -157,7 +158,7 @@ export async function preparePhase(
 			const pending: PendingPackage[] = [];
 			// Each family fetches up to six objects concurrently.
 			await forEachConcurrent(batch, (id) => prepareFamily(id, pending), 3);
-			for (const kind of ['static', 'variable'] as const) {
+			for (const kind of packageKinds) {
 				const entries = pending.filter((entry) => entry.kind === kind);
 				if (entries.length) {
 					scopes.push(...(await pack(root, built, kind, entries)));

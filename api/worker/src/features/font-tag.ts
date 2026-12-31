@@ -1,6 +1,11 @@
 import {
+	hasPackageManifest,
+	isPublishedVersion,
+	isReleaseVersion,
+	isStableVersion,
+} from '@fontsource-utils/formats/release-versions';
+import {
 	compareVersions,
-	validateStrict,
 	satisfies as versionSatisfies,
 } from 'compare-versions';
 
@@ -13,8 +18,6 @@ export interface ParsedFontTag {
 }
 
 const VERSION_PREFIX_PATTERN = /^v/i;
-const STABLE_VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
-const RC_VERSION_PATTERN = /^(?:[6-9]|[1-9]\d+)\.\d+\.\d+-rc\.(?:0|[1-9]\d*)$/;
 const MAJOR_ONLY_PATTERN = /^(\d+)$/;
 const MAJOR_MINOR_PATTERN = /^(\d+)\.(\d+)$/;
 const MIN_SUPPORTED_CDN_MAJOR = 5;
@@ -25,7 +28,7 @@ const normalizeVersion = (version: string): string =>
 // Metadata includes prereleases; floating CDN tags resolve to stable versions only.
 const sortVersionsDesc = (
 	versions: readonly string[],
-	accept = (version: string) => STABLE_VERSION_PATTERN.test(version),
+	accept = isStableVersion,
 ) =>
 	[...new Set(versions.map(normalizeVersion).filter(accept))].sort(
 		(left, right) => compareVersions(right, left),
@@ -34,10 +37,7 @@ const sortVersionsDesc = (
 export const sortPublishedVersionsDesc = (
 	versions: readonly string[],
 ): string[] => {
-	const published = sortVersionsDesc(
-		versions,
-		(value) => !value.includes('+') && validateStrict(value),
-	);
+	const published = sortVersionsDesc(versions, isPublishedVersion);
 	if (versions.length && !published.length) {
 		throw badGateway('Bad Gateway. Invalid package versions.');
 	}
@@ -47,14 +47,13 @@ export const sortPublishedVersionsDesc = (
 /** Exact release candidates are readable for verification, never for floating selectors. */
 export const isPinnedVersion = (version: string): boolean => {
 	const requested = normalizeVersion(version);
-	return (
-		STABLE_VERSION_PATTERN.test(requested) || RC_VERSION_PATTERN.test(requested)
-	);
+	return hasPackageManifest(requested)
+		? isReleaseVersion(requested)
+		: isStableVersion(requested);
 };
 
 const isBelowSupportedCdnMajor = (version: string): boolean => {
-	const requested = normalizeVersion(version);
-	const match = /^(\d+)(?:\.\d+){0,2}$/.exec(requested);
+	const match = /^(\d+)(?:\.\d+){0,2}$/.exec(version);
 
 	return match ? Number(match[1]) < MIN_SUPPORTED_CDN_MAJOR : false;
 };
@@ -71,7 +70,7 @@ const isBelowSupportedCdnMajor = (version: string): boolean => {
 export const parseFontTag = (tag: string): ParsedFontTag => {
 	const [rawId = '', rawVersion = '', ...extraVersions] = tag.split('@');
 
-	if (extraVersions.length > 0) {
+	if (extraVersions.length > 0 || /^vv/i.test(rawVersion)) {
 		throw badRequest('Invalid font tag: malformed tag');
 	}
 
@@ -132,7 +131,7 @@ export const resolveVersionTag = (
 		return normalized[0];
 	}
 
-	if (STABLE_VERSION_PATTERN.test(requested)) {
+	if (isStableVersion(requested)) {
 		const matched = normalized.find((candidate) => candidate === requested);
 		if (!matched) {
 			throw notFound(`Unable to resolve version "${version}"`);

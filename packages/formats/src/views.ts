@@ -2,6 +2,8 @@ import * as css from '@ayuhito/unicode-set/css';
 import * as hex from '@ayuhito/unicode-set/hex';
 import { z } from 'zod';
 
+import { packageKinds } from './package-kinds.ts';
+
 export const REGISTRY_PREVIEW_VERSION = 1;
 
 export const IdSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -72,9 +74,9 @@ const CharacterDistributionSchema = z.discriminatedUnion('type', [
 ]);
 export const AxisDefaultsSchema = z.record(AxisSchema.shape.tag, z.number());
 export const OmitExtraSchema = z
-	.array(z.enum(['static', 'variable']))
+	.array(z.enum(packageKinds))
 	.min(1)
-	.max(2)
+	.max(packageKinds.length)
 	.refine(
 		(kinds) => new Set(kinds).size === kinds.length,
 		'Duplicate extra exclusion',

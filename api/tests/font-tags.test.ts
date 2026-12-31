@@ -18,6 +18,8 @@ describe('font tag utilities', () => {
 	});
 
 	it.each([
+		['abel@vv6.0.0', 'Invalid font tag: malformed tag'],
+		['abel@vV6.0.0-rc.1', 'Invalid font tag: malformed tag'],
 		['abel@1.0.0@junk', 'Invalid font tag: malformed tag'],
 		[
 			'recursive:vf:extra@1.0.0',
@@ -43,6 +45,13 @@ describe('font tag utilities', () => {
 	it.each([
 		['1.2.3', true],
 		['v1.2.3', true],
+		['5.09.0', false],
+		['5.0.0-rc.0', false],
+		['6.0.0-rc.0', true],
+		['v10.0.0-rc.12', true],
+		['6.0.01-rc.1', false],
+		['6.0.0-rc.01', false],
+		['6.0.0-beta-rc.1', false],
 		['1.2.3-beta.1', false],
 		['1.2.3+meta', false],
 		['1.2', false],

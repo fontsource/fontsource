@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { ApiError, getPreparedArtifact } from '@fontsource-utils/api';
 import type { FontBuildResult } from '@fontsource-utils/core';
+import { packageKinds } from '@fontsource-utils/formats/package-kinds';
 import {
 	type PreparedArtifact,
 	PreparedArtifactSchema,
@@ -19,8 +20,7 @@ import { readObject, stage } from './storage.ts';
 export async function resolveFamily(id: string, revision?: string) {
 	let pinned = revision;
 	const artifacts: PreparedArtifact[] = [];
-	const kinds = ['static', 'variable'] as const;
-	for (const kind of kinds) {
+	for (const kind of packageKinds) {
 		const data = await getPreparedArtifact(
 			{ id, kind, artifact: pinned },
 			{
@@ -58,7 +58,7 @@ export async function resolveFamily(id: string, revision?: string) {
 		throw new Error(`${id}: no completed artifacts are available`);
 	}
 	for (const { metadata } of artifacts) {
-		for (const kind of kinds) {
+		for (const kind of packageKinds) {
 			if (
 				Boolean(metadata.distribution[kind]?.length) !==
 				artifacts.some((a) => a.kind === kind)

@@ -4,6 +4,7 @@ import timers from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
 
 import { compareStrings } from '@fontsource-utils/formats/content';
+import { packageKinds } from '@fontsource-utils/formats/package-kinds';
 import {
 	hasPackageManifest,
 	PublicationIndexSchema,
@@ -32,7 +33,6 @@ type Baseline = Awaited<ReturnType<typeof loadBaseline>>;
 interface Release extends Seals {
 	release: string;
 }
-const kinds = ['static', 'variable'] as const;
 
 async function writeList(out: string, dates: Record<string, string>) {
 	const sorted = Object.entries(dates).sort(([a], [b]) => compareStrings(a, b));
@@ -92,7 +92,7 @@ async function updateList(
 		.parse(await readJson(join(repository, 'FONTLIST.json')));
 	let legacy: Record<string, { lastModified: string }> | undefined;
 	for (const [id, changes] of updates) {
-		for (const kind of kinds) {
+		for (const kind of packageKinds) {
 			const version = base.published[id][kind];
 			if (!version || changes[kind]) {
 				continue;

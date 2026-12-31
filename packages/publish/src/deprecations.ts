@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 
 import type { DeprecationRegistry } from '@fontsource-utils/formats/family';
+import { packageKinds } from '@fontsource-utils/formats/package-kinds';
 import { packageName } from '@fontsource-utils/formats/package-name';
 import {
 	PublicationIndexSchema,
@@ -35,7 +36,7 @@ export function planDeprecations(
 		const names = targets.map((target) =>
 			packageName(target, published[target].variable ? 'variable' : 'static'),
 		);
-		for (const kind of ['static', 'variable'] as const) {
+		for (const kind of packageKinds) {
 			if (!published[id]?.[kind]) {
 				continue;
 			}

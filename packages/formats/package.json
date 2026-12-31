@@ -8,6 +8,7 @@
 		"./content": "./src/content.ts",
 		"./family": "./src/family.ts",
 		"./package-metadata": "./src/package-metadata.ts",
+		"./package-kinds": "./src/package-kinds.ts",
 		"./package-name": "./src/package-name.ts",
 		"./package-output": "./src/package-output.ts",
 		"./pairing-selection": "./src/pairing-selection.ts",
@@ -15,6 +16,7 @@
 		"./prepared-artifacts": "./src/prepared-artifacts.ts",
 		"./published-packages": "./src/published-packages.ts",
 		"./registry": "./src/registry.ts",
+		"./release-versions": "./src/release-versions.ts",
 		"./views": "./src/views.ts"
 	},
 	"scripts": {

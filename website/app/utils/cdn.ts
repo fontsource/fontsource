@@ -1,4 +1,5 @@
 import type { UrlResolver } from '@fontsource-utils/core/css';
+import { packageName as scopedName } from '@fontsource-utils/formats/package-name';
 
 export const sourceUrl = (sha256: string) =>
 	`https://api.fontsource.org/v1/sources/${sha256}`;
@@ -7,7 +8,7 @@ export const websitePreviewHref = (id: string, variable = false) =>
 	`/resources/preview/${encodeURIComponent(id)}/${variable ? 'variable' : 'static'}`;
 
 export const fontPackageName = (id: string, variable: boolean) =>
-	`@fontsource${variable ? '-variable' : ''}/${id}`;
+	scopedName(id, variable ? 'variable' : 'static');
 
 export const packageStylesheet = (packageName: string, version: string) =>
 	`https://cdn.jsdelivr.net/npm/${packageName}@${version}/index.css`;

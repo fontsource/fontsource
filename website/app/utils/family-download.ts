@@ -1,4 +1,9 @@
 import type { ListPublishedPackagesResponse } from '@fontsource-utils/api';
+import {
+	type PackageKind,
+	packageKinds,
+} from '@fontsource-utils/formats/package-kinds';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import { strToU8 } from 'fflate';
 import { unpackTar } from 'modern-tar';
 
@@ -11,12 +16,11 @@ type PackageVersions = ListPublishedPackagesResponse[string];
 
 async function readWebPackage(
 	id: string,
-	kind: string,
+	kind: PackageKind,
 	version: string,
 	signal?: AbortSignal,
 ) {
-	const scope = kind === 'variable' ? '@fontsource-variable' : '@fontsource';
-	const url = `https://registry.npmjs.org/${scope}/${id}/-/${id}-${version}.tgz`;
+	const url = `https://registry.npmjs.org/${packageName(id, kind)}/-/${id}-${version}.tgz`;
 	const response = await fetchArchiveResource('web-package', url, { signal });
 	if (!response.body) {
 		throw new ArchiveError('Empty package', 'web-package');
@@ -42,7 +46,8 @@ export async function createFamilyArchive(
 			await readDesktopFont(source, signal),
 		);
 	}
-	for (const [kind, version] of Object.entries(versions)) {
+	for (const kind of packageKinds) {
+		const version = versions[kind];
 		if (!version) {
 			continue;
 		}

@@ -14,6 +14,8 @@ import {
 } from '@fontsource-utils/formats/package-metadata';
 import { packageName } from '@fontsource-utils/formats/package-name';
 import { PackageOutputSchema } from '@fontsource-utils/formats/package-output';
+import { PackageKindSchema } from '@fontsource-utils/formats/published-packages';
+import { hasPackageManifest } from '@fontsource-utils/formats/release-versions';
 import { IdSchema, Sha256Schema } from '@fontsource-utils/formats/views';
 import {
 	assertPackageLicense,
@@ -38,7 +40,7 @@ import {
 
 const scope = {
 	id: IdSchema,
-	kind: z.enum(['static', 'variable']),
+	kind: PackageKindSchema,
 	artifact: Sha256Schema.optional(),
 	hash: Sha256Schema,
 };
@@ -50,9 +52,10 @@ const Ready = z.strictObject({
 		.regex(
 			/^fonts\/(?:google|google-icons|fontsource)\/(?:static|variable)\/[a-z0-9-]+$/,
 		),
-	version: z
-		.string()
-		.regex(/^(?:[6-9]|[1-9]\d+)\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?$/),
+	version: PackageSchema.shape.version.refine(
+		hasPackageManifest,
+		'Expected a manifest package version',
+	),
 	integrity: ArchiveIntegritySchema,
 });
 const Manifest = z

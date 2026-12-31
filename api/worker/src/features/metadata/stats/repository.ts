@@ -1,3 +1,5 @@
+import { packageKinds } from '@fontsource-utils/formats/package-kinds';
+import { packageName } from '@fontsource-utils/formats/package-name';
 import type { PublishedPackages } from '@fontsource-utils/formats/published-packages';
 
 import legacyFontIds from '../../../../../shared/legacy-fonts.json' with {
@@ -143,11 +145,13 @@ export const getStats = async (
 // Unscoped packages are deprecated and no longer discoverable from the catalog.
 const packageSeeds = (packages: PublishedPackages) => [
 	...Object.entries(packages).flatMap(([familyId, versions]) =>
-		Object.keys(versions).map((kind) => ({
-			familyId,
-			kind,
-			packageName: `@fontsource${kind === 'variable' ? '-variable' : ''}/${familyId}`,
-		})),
+		packageKinds
+			.filter((kind) => versions[kind])
+			.map((kind) => ({
+				familyId,
+				kind,
+				packageName: packageName(familyId, kind),
+			})),
 	),
 	...legacyFontIds.map((familyId) => ({
 		packageName: `fontsource-${familyId}`,

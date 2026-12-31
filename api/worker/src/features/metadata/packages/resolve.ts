@@ -1,3 +1,4 @@
+import { packageName } from '@fontsource-utils/formats/package-name';
 import { RegistryFamiliesSchema } from '@fontsource-utils/formats/views';
 import { logger } from '@fontsource-utils/telemetry/logger';
 import type { Context } from 'hono';
@@ -59,7 +60,7 @@ export const resolveFontPackages = async (
 		}
 		return {
 			id,
-			packageName: `@fontsource${variable ? '-variable' : ''}/${id}`,
+			packageName: packageName(id, variable ? 'variable' : 'static'),
 			packageVersion: version,
 			versions,
 			registry: summaries.get(id),
