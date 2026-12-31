@@ -37,14 +37,14 @@ concurrency:
 
 jobs:
   preflight:
-    name: Validate the dispatch and reviewed plan
+    name: Check approval
     if: ${{ github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       approvals: ${{ steps.review.outputs.approvals }}
     steps:
-      - name: Require a successful plan on main and paused writers
+      - name: Check plan and writer pause
         if: ${{ inputs.operation != 'plan' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -169,7 +169,7 @@ jobs:
           overwrite: true
 
   summary:
-    name: Check complete catalog coverage
+    name: Check coverage
     needs: migrate
     runs-on: ubuntu-24.04
     timeout-minutes: 5

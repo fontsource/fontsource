@@ -16,7 +16,7 @@ defaults:
 
 jobs:
   dry-run:
-    name: Generate unconfirmed previews
+    name: Build previews
     outputs:
       baseline: ${{ steps.baseline.outputs.commit }}
       preview: ${{ steps.upload.outputs.artifact-id }}
@@ -45,7 +45,7 @@ jobs:
             /fonts/*/*/package.json
             /fonts/*/*/*/package.json
 
-      - name: Setup
+      - name: Set up tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: '2026.12.16'
@@ -58,7 +58,7 @@ jobs:
       - name: Build the font processor
         run: pnpm --filter '@fontsource-utils/core' build
 
-      - name: Pack and verify without publishing
+      - name: Verify packages
         run: node packages/publish/src/dry-run.ts
 
       - name: Export only changed preview files
@@ -86,7 +86,7 @@ jobs:
           if-no-files-found: error
 
   record:
-    name: Record unconfirmed previews
+    name: Commit previews
     needs: dry-run
     if: ${{ needs.dry-run.outputs.preview != '' }}
     runs-on: ubuntu-24.04
@@ -115,7 +115,7 @@ jobs:
           artifact-ids: ${{ needs.dry-run.outputs.preview }}
           merge-multiple: true
           path: ${{ runner.temp }}
-      - name: Apply only generated preview paths to the original baseline
+      - name: Validate preview changes
         run: |
           git apply --cached "$RUNNER_TEMP/previews.patch"
           node .review/packages/publish/scripts/check-previews.ts
@@ -132,7 +132,7 @@ jobs:
           repositories: font-files
           permission-contents: write
 
-      - name: Push generated packages to font-files main
+      - name: Push previews
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: git -c credential.helper='!gh auth git-credential' push origin HEAD:main
