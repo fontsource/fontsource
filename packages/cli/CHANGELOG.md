@@ -1,5 +1,12 @@
 # @fontsource-utils/cli
 
+## [0.13.0](https://github.com/fontsource/fontsource/compare/cli-v0.12.0...cli-v0.13.0) (2026-12-31)
+
+
+### Features
+
+* **cli:** plan font updates before downloading sources ([#2198](https://github.com/fontsource/fontsource/issues/2198)) ([cdae768](https://github.com/fontsource/fontsource/commit/cdae768a7cafd20feffa365f2c834fdee5e35b08))
+
 ## [0.12.0](https://github.com/fontsource/fontsource/compare/cli-v0.11.0...cli-v0.12.0) (2026-12-31)
 
 
