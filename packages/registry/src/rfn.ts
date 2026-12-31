@@ -211,7 +211,16 @@ export function readGrants(repository: string, revision: string) {
 				provider === 'fontsource'
 					? originalTerms(repository, first, id)
 					: undefined;
-			entries.push({ ...grant, agreement, terms });
+			// A grouped reply may list different names for different families.
+			// Bind them to the approved key, not to mutable upstream metadata.
+			const reservedNames =
+				grant.families.length > 1 && grant.reservedNames.length > 1
+					? grant.reservedNames.filter((name) => {
+							const slug = normalize(name).replaceAll(' ', '-');
+							return id === slug || id.startsWith(`${slug}-`);
+						})
+					: grant.reservedNames;
+			entries.push({ ...grant, reservedNames, agreement, terms });
 			grants.set(key, entries);
 		}
 	}
@@ -236,21 +245,43 @@ function notice(text: string) {
 const declaration = /\b(?:reserved (?:font )?(?:family )?names?|rfns?)\b[: ]*/;
 
 function matchesNotice(text: string, grant: Grant) {
-	const [owner, names, extra] = text.split(declaration);
+	// Some upstream notices are serialized as a quoted copyright field.
+	const unwrapped = text.replace(
+		/^copyright: "(copyright (?:[^"\\]|\\")*)"(?= this font software |$)/,
+		(_, value: string) => value.replaceAll('\\"', '"'),
+	);
+	const [owner, names, extra] = unwrapped.split(declaration);
 	if (extra !== undefined || !names || /\bcopyright\b|©/.test(names)) {
 		return false;
 	}
 	const holder = owner
-		.replace(/\([^)]*\)/g, '')
-		.replace(/^(?:copyright|©)[\s©,\d–-]*/, '')
-		.replace(/[, ]*(?:with)?\s*$/, '');
+		.replace(/^(?:copyright|©)[\s©,]*(?:\(c\))?[\s©,\d–-]*(?:by )?/, '')
+		.replace(/<https:\/\/[^<>\s]+>/g, '')
+		.replace(/\(([^()]*)\)/g, (full, details: string) =>
+			details
+				.split(' ')
+				.every((part) =>
+					/^(?:(?:https?:\/\/|www\.)[^\s©()]+|[\w.+-]+@[\w.-]+\.\w+)$/.test(
+						part,
+					),
+				)
+				? ''
+				: full,
+		)
+		.replace(/[, ]*(?:\bwith)?\s*$/, '');
 	if (normalize(holder) !== normalize(grant.holder)) {
 		return false;
 	}
 	const declared = names
-		.split(/\.(?: |$)|;| this font software /)[0]
+		.split(' this font software is licensed ')[0]
+		.trim()
+		.replace(/\.$/, '')
 		.split(/,| and /)
-		.map((name) => name.replace(/["“”]/g, '').trim());
+		.map((name) =>
+			name
+				.trim()
+				.replace(/^(?:"([^"]+)"|“([^”]+)”|'([^']+)'|<([^<>]+)>)$/, '$1$2$3$4'),
+		);
 	const reserved = new Set(grant.reservedNames.map(normalize));
 	return (
 		reserved.size === grant.reservedNames.length &&

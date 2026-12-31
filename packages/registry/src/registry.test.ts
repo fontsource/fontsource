@@ -47,6 +47,7 @@ import {
 	auditSubmission,
 	readGrants,
 	readRfnRecords,
+	rfnReference,
 } from './rfn.ts';
 import {
 	canonicalJson,
@@ -255,6 +256,60 @@ families = ["fontsource/example"]
 		await writeFixture(repository, file, record);
 		const revision = commitAll(repository, 'invalid record');
 		expect(() => readGrants(repository, revision)).toThrow(file);
+	});
+
+	it('checks only the names for each family in a grouped approval', async () => {
+		const repository = await createGitRepository('rfn');
+		await writeFixture(
+			repository,
+			file,
+			`status = "approved"
+holder = "Example Foundry"
+granted = "2026-06-01"
+reservedNames = ["Example", "Other", "Exam"]
+families = ["google/example-shadow", "google/other", "google/exam"]
+`,
+		);
+		const grants = readGrants(
+			repository,
+			commitAll(repository, 'approve family names'),
+		);
+		const entries = grants.get('google/example-shadow') ?? [];
+		for (const [text, status] of [
+			[
+				"Copyright (c) 2011 Example Foundry (www.example.org), with Reserved Font Name 'Example'.",
+				'recorded',
+			],
+			[
+				'Copyright (c) 2024, Example Foundry <https://example.org>, with Reserved Font Name <Example>.',
+				'recorded',
+			],
+			[
+				'copyright: "Copyright (c) 2011 by Example Foundry, with Reserved Font Name \\"Example\\"."',
+				'recorded',
+			],
+			[
+				'Copyright 2011 by Example Foundry (© Second Foundry), with Reserved Font Name "Example".',
+				'recheck',
+			],
+			[notice.replace('"Example"', '"Other"'), 'recheck'],
+			[notice.replace('"Example"', '"Exam"'), 'recheck'],
+			[notice.replace('"Example"', '"Example" and "Other"'), 'recheck'],
+			[notice.replace('"Example"', '"Example"; "Other"'), 'recheck'],
+			[notice.replace('Foundry, with', 'Foundrywith'), 'recheck'],
+			['Copyright 2020 Example Foundry.', 'recheck'],
+		]) {
+			await writeFixture(repository, 'license.txt', text);
+			const result = await rfnReference(repository, entries, {
+				license: {
+					id: 'OFL-1.1',
+					url: 'https://openfontlicense.org/open-font-license-official-text/',
+				},
+			});
+			expect(result, text).toEqual(
+				status === 'recorded' ? { agreement: 'RFN-0042' } : undefined,
+			);
+		}
 	});
 
 	it('flags changed terms, holders and reserved names but ignores copyright years and wrapping', async () => {
