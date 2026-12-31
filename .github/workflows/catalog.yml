@@ -49,7 +49,7 @@ defaults:
 
 jobs:
   generate:
-    name: Generate registry changes
+    name: Generate registry data
     # The generating run already owns its registry commit.
     if: >-
       ${{ github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main' &&
@@ -122,7 +122,7 @@ jobs:
           if-no-files-found: error
 
   record:
-    name: Record the generated registry
+    name: Commit registry data
     needs: generate
     if: ${{ needs.generate.outputs.patch != '' }}
     runs-on: ubuntu-24.04
@@ -179,7 +179,7 @@ jobs:
   # A skipped optional job propagates through needs, even past a successful job.
   # Use explicit status checks from here on instead of the implicit success().
   sync:
-    name: Pin catalog inputs
+    name: Plan catalog
     needs: [generate, record]
     if: >-
       ${{ !cancelled() && !failure() && needs.generate.result == 'success' &&
@@ -209,7 +209,7 @@ jobs:
         run: pnpm --dir packages/catalog run plan
 
   archive:
-    name: Archive immutable inputs
+    name: Archive inputs
     environment: registry-build
     timeout-minutes: 90
     needs: sync
@@ -281,7 +281,7 @@ jobs:
           overwrite: true
 
   promote-and-refresh:
-    name: Promote and refresh readers
+    name: Publish catalog
     environment: catalog
     outputs:
       snapshots: ${{ steps.export.outputs.artifact-id }}
@@ -316,7 +316,7 @@ jobs:
       - *mise
       - *catalog
 
-      - name: Verify confirmed versions and stage API and search views
+      - name: Stage API and search data
         env: *registry-storage
         run: pnpm --dir packages/catalog run stage-views "$GITHUB_WORKSPACE/font-files/metadata" "$RUNNER_TEMP/records.json"
 
@@ -327,7 +327,7 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/pointers
 
-      - name: Check the confirmed versions before promotion
+      - name: Check published versions
         id: promote
         run: pnpm --dir packages/catalog run check-current promote
 
@@ -337,7 +337,7 @@ jobs:
         env: *registry-storage
         run: pnpm --dir packages/registry run promote "$RUNNER_TEMP/pointers"
 
-      - name: Check the live revision and font-files before refreshing readers
+      - name: Check live versions
         id: refresh
         if: ${{ steps.promote.outputs.current == 'true' }}
         run: pnpm --dir packages/catalog run check-current refresh
@@ -373,7 +373,7 @@ jobs:
             "$KV_URL/$namespace/values/catalog-revision" \
             <<< "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -e '.success == true'
 
-      - name: Save the three generated API snapshots
+      - name: Save API snapshots
         if: ${{ steps.refresh.outputs.current == 'true' }}
         id: export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -386,7 +386,7 @@ jobs:
           if-no-files-found: error
 
   snapshots:
-    name: Record API snapshots and request reconciliation
+    name: Sync API snapshots
     needs: [sync, promote-and-refresh]
     if: >-
       ${{ !cancelled() && !failure() && needs.promote-and-refresh.result == 'success' &&

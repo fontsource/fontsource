@@ -42,7 +42,8 @@ jobs:
           version: '2026.12.16'
           sha256: 18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5
           cache: false
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install dependencies
+        run: pnpm --filter '@fontsource-utils/verifier...' install --frozen-lockfile --ignore-scripts
       - name: Verify package rendering
         run: |
           args=()
@@ -63,7 +64,7 @@ jobs:
           else
             exit "$status"
           fi
-      - name: Save local comparisons
+      - name: Save font comparisons
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,4 +1,4 @@
-name: Release
+name: Release tooling
 
 on:
   workflow_call:
@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   build:
-    name: Build and test the release
+    name: Build package
     if: >-
       ${{ github.event_name == 'push' &&
       github.repository == 'fontsource/fontsource' &&
@@ -32,7 +32,7 @@ jobs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
 
     steps:
-      - name: Check the public tooling release
+      - name: Check GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -47,7 +47,7 @@ jobs:
           ref: refs/tags/${{ inputs.release_tag }}
           persist-credentials: false
 
-      - name: Require the tested commit and matching package
+      - name: Check commit and package
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           jq -e --arg name "@fontsource-utils/${TAG%-v*}" --arg version "${TAG#*-v}" \
@@ -82,7 +82,7 @@ jobs:
         working-directory: ${{ env.PACKAGE }}
         run: pnpm pack --out "$RUNNER_TEMP/package.tgz"
 
-      - name: Save the packed release
+      - name: Save tarball
         id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -92,7 +92,7 @@ jobs:
 
   # Never run checkout, dependency installation or package code with the npm identity.
   publish:
-    name: Publish the verified tarball
+    name: Publish package
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -103,13 +103,13 @@ jobs:
 
     steps:
       - *node
-      - name: Download the tested tarball
+      - name: Download tarball
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.build.outputs.artifact }}
           path: ${{ runner.temp }}
 
-      - name: Verify packed identity
+      - name: Check packed manifest
         run: |
           tar -xOf "$RUNNER_TEMP/package.tgz" package/package.json |
             jq -e --arg name "@fontsource-utils/${TAG%-v*}" --arg version "${TAG#*-v}" \

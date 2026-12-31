@@ -29,11 +29,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { check: lint, timeout: 10 }
-          - { check: packages, timeout: 20 }
-          - { check: api, timeout: 30 }
-          - { check: website, timeout: 20 }
-          - { check: registry, timeout: 20 }
+          - { check: lint, filter: '*', timeout: 10 }
+          - { check: packages, filter: './packages/*', timeout: 20 }
+          - { check: api, filter: 'api...', timeout: 30 }
+          - { check: website, filter: 'website...', timeout: 20 }
+          - { check: registry, filter: '@fontsource-utils/registry...', timeout: 20 }
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,17 +45,20 @@ jobs:
           version: '2026.12.16'
           sha256: 18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5
           cache: false
-      - name: Lint GitHub Actions
+      - name: Lint workflows
         if: ${{ matrix.check == 'lint' }}
         run: mise run lint-workflows-ci
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Run workspace checks
+      - name: Install dependencies
+        env:
+          FILTER: ${{ matrix.filter }}
+        run: pnpm --filter "$FILTER" install --frozen-lockfile --ignore-scripts
+      - name: Check ${{ matrix.check }}
         env:
           CHECK: ${{ matrix.check }}
         run: mise run "check-$CHECK"
 
   release-please:
-    name: Update tooling releases
+    name: Prepare releases
     environment: release
     if: ${{ github.event_name == 'push' && github.repository == 'fontsource/fontsource' && github.ref == 'refs/heads/main' }}
     needs: checks
@@ -91,7 +94,6 @@ jobs:
       # Select by tested commit, even if another run already created the release.
       - name: Find tooling tags on this commit
         id: tags
-        shell: bash
         run: |
           git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" |
             while read -r sha ref; do
