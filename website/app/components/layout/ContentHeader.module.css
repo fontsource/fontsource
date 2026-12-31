@@ -90,12 +90,3 @@
 	outline: var(--fs-focus-ring);
 	outline-offset: 0.1875rem;
 }
-
-.controls {
-	align-self: end;
-	max-width: 100%;
-
-	@media (--lt-sm) {
-		width: 100%;
-	}
-}

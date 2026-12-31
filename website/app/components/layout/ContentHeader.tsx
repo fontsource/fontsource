@@ -32,7 +32,7 @@ export const ContentHeader = ({
 						<Text className={classes.description}>{description}</Text>
 					)}
 				</Box>
-				{children && <Box className={classes.controls}>{children}</Box>}
+				{children}
 			</Container>
 		</Box>
 	);

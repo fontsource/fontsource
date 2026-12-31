@@ -14,7 +14,9 @@ import {
 	useNavigation,
 } from 'react-router';
 
+import { CarbonAd } from '@/components/CarbonAd';
 import { useCollectionsStore } from '@/features/collections/CollectionsProvider';
+import browse from '@/styles/browse.module.css';
 import classes from '@/styles/global.module.css';
 import {
 	ALGOLIA_APP_ID,
@@ -58,6 +60,8 @@ export function CatalogSearchPage() {
 		languages,
 		taxonomy,
 	} = useLoaderData<SearchProps>();
+	const showSponsor =
+		discovery?.kind === 'language' || discovery?.kind === 'variable';
 	const collectionsStore = useCollectionsStore();
 	const collectionsReady = useValue(collectionsStore.ready$);
 	const navigate = useNavigate();
@@ -100,7 +104,17 @@ export function CatalogSearchPage() {
 				routing={routing(serverUrl, state$, discovery, navigateSearch)}
 			>
 				<Configure {...catalogSearchParameters} />
-				<CatalogHeading page={discovery} />
+				<CatalogHeading
+					page={discovery}
+					sponsor={
+						showSponsor && (
+							<CarbonAd
+								layout="horizontal"
+								slotClassName={browse.headingSponsor}
+							/>
+						)
+					}
+				/>
 				<Box className={classes.background}>
 					<Box
 						className={classes.container}
