@@ -158,7 +158,9 @@ is no longer safe: use a compatible build for recovery.
 After confirming **all readers and writers** are on shared storage, explicitly
 authorize one more full audit with `mise run maintain-artifacts -- verify --record-cutover --writers-paused`.
 This replaces a single server-dated receipt without changing manifests.
-Each recording restarts the 30-day grace period and invalidates
+The temporary migration workflow’s `record` operation runs the same full verification
+against a reviewed plan and records the first receipt only after all shards pass.
+Each recording restarts the seven-day grace period and invalidates
 old approvals. Never record before cutover. Before rollback, revoke the receipt
 by removing `maintenance/prepared-blobs-v1` from the artifacts bucket while
 writers are stopped. Repeat verification and recording after re-deploying.
