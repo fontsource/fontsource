@@ -51,8 +51,10 @@ if (values.requests) {
 	const rows = values.source
 		? [await auditSubmission(repository, grants, values.source)]
 		: await auditRfn(registryData, grants, selected);
-	console.log('family\tstatus\tgrants');
-	for (const { key, status, grants } of rows) {
-		console.log([key, status, grants.join(',')].join('\t'));
+	console.log('family\tstatus\tgrants\tmatched-names');
+	for (const { key, status, grants, matchedNames } of rows) {
+		console.log(
+			[key, status, grants.join(','), matchedNames?.join(', ')].join('\t'),
+		);
 	}
 }
