@@ -112,6 +112,16 @@ it('projects the pinned package rather than a newer discovery name or license', 
 		),
 	);
 	await expect(project('preview')).rejects.toMatchObject({ status: 502 });
+	// Legacy responses cannot distinguish an outage from corrupt package data.
+	server.use(
+		http.get(
+			url,
+			() =>
+				new Response(null, { status: 502, headers: { 'Retry-After': '120' } }),
+			{ once: true },
+		),
+	);
+	await expect(project()).rejects.toMatchObject({ status: 502 });
 	server.use(
 		http.get(
 			url,
