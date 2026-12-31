@@ -138,7 +138,7 @@ run = [
 ]
 
 [tasks.generate-registry]
-description = "Replay four pinned upstream checkouts into registry/data (see registry/README.md)"
+description = "Replay four pinned upstream checkouts into registry/data"
 run = ["pnpm --filter @fontsource-utils/core build", "pnpm --dir packages/registry run generate"]
 
 [tasks.refresh-specimens]
