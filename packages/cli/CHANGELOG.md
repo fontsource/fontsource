@@ -1,5 +1,12 @@
 # @fontsource-utils/cli
 
+## [0.12.0](https://github.com/fontsource/fontsource/compare/cli-v0.11.0...cli-v0.12.0) (2026-12-31)
+
+
+### Features
+
+* **cli:** check and stage font releases from recipes ([#2149](https://github.com/fontsource/fontsource/issues/2149)) ([eb17ddd](https://github.com/fontsource/fontsource/commit/eb17ddd0560925ac5ff130e810911cfec99d2afe))
+
 ## [0.11.0](https://github.com/fontsource/fontsource/compare/cli-v0.10.0...cli-v0.11.0) (2026-12-25)
 
 

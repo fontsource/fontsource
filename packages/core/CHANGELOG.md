@@ -1,5 +1,12 @@
 # @fontsource-utils/core
 
+## [0.10.2](https://github.com/fontsource/fontsource/compare/core-v0.10.1...core-v0.10.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **fonts:** keep browsers from rejecting highly compressed woff2 fonts ([#2083](https://github.com/fontsource/fontsource/issues/2083)) ([b8773d7](https://github.com/fontsource/fontsource/commit/b8773d79550c93c5260271b256273271a69dad30))
+
 ## [0.10.1](https://github.com/fontsource/fontsource/compare/core-v0.10.0...core-v0.10.1) (2026-12-29)
 
 
