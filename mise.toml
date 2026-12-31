@@ -74,16 +74,17 @@ run = [
 
 [tasks.check-api]
 description = "Check the SDK, Worker and container, then build the API"
+dir = "api"
 run = [
   { task = "check-sdk" },
   # check-sdk builds core for all the checks below.
-  "pnpm --dir api run cf-typegen",
-  "pnpm --dir api exec tsc -p worker/tsconfig.json --noEmit",
-  "pnpm --dir api exec tsc -p tests/tsconfig.json --noEmit",
-  "pnpm --dir api exec tsc -p container/tsconfig.json --noEmit",
-  "pnpm --dir api exec vitest run",
-  "pnpm --dir api exec vitest run --config vitest.container.config.ts",
-  "pnpm --dir api exec vite build",
+  "pnpm run cf-typegen",
+  "pnpm exec tsc -p worker/tsconfig.json --noEmit",
+  "pnpm exec tsc -p tests/tsconfig.json --noEmit",
+  "pnpm exec tsc -p container/tsconfig.json --noEmit",
+  "pnpm exec vitest run",
+  "pnpm exec vitest run --config vitest.container.config.ts",
+  "pnpm exec vite build",
 ]
 
 [tasks.check-sdk]
@@ -98,10 +99,11 @@ run = "pnpm --filter api generate:client"
 description = "Typecheck, test and build the website without uploads"
 # A local check must never upload source maps.
 env = { POSTHOG_API_KEY = "" }
+dir = "website"
 run = [
-  "pnpm --dir website typecheck",
-  "pnpm --dir website exec vitest run",
-  "pnpm --dir website exec react-router build",
+  "pnpm typecheck",
+  "pnpm exec vitest run",
+  "pnpm exec react-router build",
 ]
 
 [tasks.check-fonts]
@@ -132,10 +134,11 @@ run = "node packages/registry/scripts/maintain-artifacts.ts"
 
 [tasks.check-registry]
 description = "Typecheck and test registry tools, then validate the catalog"
+dir = "packages/registry"
 run = [
-  "pnpm --dir packages/registry typecheck",
-  "pnpm --dir packages/registry exec vitest run",
-  "pnpm --dir packages/registry run validate",
+  "pnpm typecheck",
+  "pnpm exec vitest run",
+  "pnpm run validate",
 ]
 
 [tasks.generate-registry]
