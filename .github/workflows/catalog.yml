@@ -360,13 +360,16 @@ jobs:
           ALGOLIA_ADMIN_KEY: ${{ secrets.ALGOLIA_ADMIN_KEY }}
         run: pnpm --dir packages/catalog run publish-search "$RUNNER_TEMP/records.json"
 
-      - name: Invalidate cached search results
+      - name: Publish language counts and invalidate cached search results
         if: ${{ steps.refresh.outputs.current == 'true' }}
         env: *kv
         run: |
           namespace=1705b67984ae42a29a2c7cb8102ff730 # Website ALGOLIA
-          curl --fail --silent --show-error --max-time 120 --request PUT --header @- \
-            --header 'Content-Type: application/octet-stream' --data-binary "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+          jq -ce --arg revision "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            'select(type == "object") | {revision: $revision, languages: .}' \
+            "$RUNNER_TEMP/records.json.languages.json" > "$RUNNER_TEMP/catalog-revision.json"
+          curl --fail --silent --show-error --retry 3 --max-time 120 --request PUT --header @- \
+            --header 'Content-Type: application/octet-stream' --data-binary "@$RUNNER_TEMP/catalog-revision.json" \
             "$KV_URL/$namespace/values/catalog-revision" \
             <<< "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -e '.success == true'
 

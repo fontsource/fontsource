@@ -1,5 +1,18 @@
 const ALGOLIA_CACHE_KEY_PREFIX = 'algolia:ssr:search-v4';
 
+export interface SearchSnapshot {
+	revision: string | null;
+	languages?: Record<string, number>;
+}
+
+export async function getSearchSnapshot(env: Env): Promise<SearchSnapshot> {
+	const value = await env.ALGOLIA?.get('catalog-revision');
+	// Older catalogs stored only the workflow run ID.
+	return value?.startsWith('{')
+		? JSON.parse(value)
+		: { revision: value ?? null };
+}
+
 declare const __RETIRED_SEARCH__: Record<string, string[]>;
 const replacements = new Map(
 	Object.entries(

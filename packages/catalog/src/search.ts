@@ -13,6 +13,16 @@ export function discoveryRecords(
 	return records.filter(({ objectID }) => !retired.has(objectID));
 }
 
+export function languageCounts(records: ReturnType<typeof discoveryRecords>) {
+	const counts: Record<string, number> = {};
+	for (const { languageIds } of records) {
+		for (const id of new Set(languageIds)) {
+			counts[id] = (counts[id] ?? 0) + 1;
+		}
+	}
+	return counts;
+}
+
 function catalogPreview(family: Family, languages: Registry['languages']) {
 	const { sampleText, previewSubset, previewContext } = family;
 
