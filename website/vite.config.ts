@@ -10,7 +10,8 @@ import { previewCoverage } from './scripts/preview-coverage.ts';
 import * as MdxConfig from './source.config.ts';
 import shared from './vite.shared.ts';
 
-const { table, previews, replacements, coverage } = previewCoverage();
+const { table, previews, replacements, coverage, languageNames } =
+	previewCoverage();
 
 export default defineConfig({
 	define: { __CATALOG_PREVIEWS__: previews, __RETIRED_SEARCH__: replacements },
@@ -19,6 +20,7 @@ export default defineConfig({
 			define: {
 				__PREVIEW_COVERAGE__: table,
 				__DISCOVERY_LANGUAGES__: coverage,
+				__DISCOVERY_NAMES__: languageNames,
 			},
 		},
 	},

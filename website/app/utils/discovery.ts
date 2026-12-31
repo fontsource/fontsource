@@ -6,9 +6,11 @@ import {
 } from './discovery-content';
 import {
 	type DiscoveryCoverage,
+	type DiscoveryNames,
 	discoveryLanguages,
 } from './discovery-languages';
 import { subsetToLanguage } from './language/subsets';
+import { languageAliases } from './search';
 
 const MIN_DISCOVERY_FAMILIES = 10;
 
@@ -57,6 +59,66 @@ interface DiscoveryCounts {
 	languages: Record<string, number>;
 	subsets: Record<string, number>;
 	variable: number;
+}
+
+export interface DirectoryEntry
+	extends Pick<DiscoveryPage, 'path' | 'label' | 'count' | 'kind'> {
+	tag?: string;
+	languageId?: string;
+	terms: string[];
+	script?: string;
+}
+
+// Only indexed pages appear in the directory. A typed search can also open
+// a smaller language selection directly in the catalog, which is noindex.
+export function directoryEntries(
+	pages: DiscoveryPage[],
+	taxonomy: GetTaxonomyResponse,
+	languageNames: DiscoveryNames,
+	counts: Record<string, number>,
+) {
+	const byLanguage = new Map<string, DirectoryEntry>();
+	const entries = pages.map(({ path, label, count, kind, routeState }) => {
+		const { tags: tag, languages: id, subsets } = routeState;
+		const terms: string[] = [];
+		if (tag) {
+			terms.push(taxonomy.tagGroups[tag.split('/')[0]].label);
+		}
+		if (subsets) {
+			terms.push(...(discoveryLanguages[subsets]?.aliases ?? []));
+		}
+		const entry = { path, label, count, kind, tag, languageId: id, terms };
+		if (id) {
+			byLanguage.set(id, entry);
+		}
+		return entry;
+	});
+	const filters: DirectoryEntry[] = [];
+	for (const [id, count] of Object.entries(counts)) {
+		const page = byLanguage.get(id);
+		const { names = [], script } = languageNames[id] ?? {};
+		const label = page?.label ?? names[0];
+		if (!count || !label) {
+			continue;
+		}
+		const terms = new Set([...names, ...(languageAliases[id] ?? [])]);
+		terms.delete(label);
+		if (page) {
+			page.terms = [...terms];
+			page.script = script;
+		} else {
+			filters.push({
+				path: `/?languages=${id}`,
+				languageId: id,
+				label,
+				count,
+				kind: 'language',
+				terms: [...terms],
+				script,
+			});
+		}
+	}
+	return { entries, filters };
 }
 
 export function getLanguagePages(

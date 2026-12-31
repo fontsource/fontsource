@@ -14,6 +14,7 @@ import { previewLanguage } from '@fontsource-utils/registry/preview';
 import type { PreviewIndex } from '../app/features/discovery/automatic-preview.ts';
 import {
 	type DiscoveryCoverage,
+	type DiscoveryNames,
 	discoveryLanguages,
 } from '../app/utils/discovery-languages.ts';
 import { sourceKey } from '../app/utils/language/source-key.server.ts';
@@ -28,6 +29,7 @@ import {
 	getSupportedPreviewFallback,
 	isRegistryTextSupported,
 } from '../app/utils/registry.ts';
+import { scriptNames } from '../app/utils/search.ts';
 
 export function discoveryFallback(
 	font: Pick<Family, 'family' | 'languages' | 'primaryScript'>,
@@ -101,7 +103,8 @@ export function previewCoverage() {
 		new URL('languages.json', registry),
 	);
 	const charactersFor = catalogCharacters(languages);
-	for (const { id } of Object.values(discoveryLanguages)) {
+	const labels: Record<string, string> = {};
+	for (const { id, label } of Object.values(discoveryLanguages)) {
 		if (!id) {
 			continue;
 		}
@@ -111,6 +114,20 @@ export function previewCoverage() {
 		) {
 			throw new Error(`Missing discovery language or preview: ${id}`);
 		}
+		if (label) {
+			labels[id] = label;
+		}
+	}
+	const languageNames: DiscoveryNames = {};
+	for (const [id, { name, preferredName, autonym, script }] of Object.entries(
+		languages,
+	)) {
+		languageNames[id] = {
+			names: [labels[id], preferredName, name, autonym].filter(
+				(term): term is string => Boolean(term),
+			),
+			script: scriptNames.of(script),
+		};
 	}
 	const families: string[] = [];
 	const membership: Record<string, number[]> = {};
@@ -174,6 +191,7 @@ export function previewCoverage() {
 		table,
 		previews,
 		replacements,
+		languageNames,
 		coverage: { families, groups: [...groups.values()] },
 	};
 }

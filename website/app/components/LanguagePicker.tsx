@@ -1,7 +1,12 @@
 import type { ListLanguagesResponse } from '@fontsource-utils/api';
 import { useMemo, useState } from 'react';
 
-import { normalizeSearchValue } from '@/utils/search';
+import {
+	languageAliases,
+	matchRank,
+	scriptNames,
+	searchTerm,
+} from '@/utils/search';
 import { DropdownList } from './Dropdown';
 
 interface LanguagePickerProps {
@@ -43,23 +48,6 @@ const startingLanguages = [
 
 const collator = new Intl.Collator('en');
 
-// Accept unaccented Latin input without stripping marks in other scripts.
-const searchTerm = (text: string) =>
-	normalizeSearchValue(text)
-		.normalize('NFD')
-		.replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
-		.normalize('NFC');
-
-function matchRank(terms: string[], query: string) {
-	if (terms.includes(query)) {
-		return 0;
-	}
-	if (terms.some((term) => term.startsWith(query))) {
-		return 1;
-	}
-	return terms.some((term) => term.includes(query)) ? 2 : -1;
-}
-
 export function LanguagePicker({
 	languages,
 	selected,
@@ -91,9 +79,14 @@ export function LanguagePicker({
 						label,
 						native: autonym !== label ? autonym : undefined,
 						lang: `${language.language}-${language.script}`,
-						terms: [name, preferredName, autonym, id].map((term) =>
-							searchTerm(term ?? ''),
-						),
+						script: searchTerm(scriptNames.of(language.script) ?? ''),
+						terms: [
+							name,
+							preferredName,
+							autonym,
+							id,
+							...(languageAliases[id] ?? []),
+						].map((term) => searchTerm(term ?? '')),
 					};
 				})
 				.sort((a, b) => collator.compare(a.label, b.label)),
@@ -124,7 +117,13 @@ export function LanguagePicker({
 	}
 	const matches = query
 		? options
-				.map((item) => ({ item, rank: matchRank(item.terms, query) }))
+				.map((item) => {
+					const rank = matchRank(item.terms, query);
+					return {
+						item,
+						rank: rank === -1 && item.script.includes(query) ? 3 : rank,
+					};
+				})
 				.filter(({ rank }) => rank !== -1)
 				.sort((a, b) => a.rank - b.rank)
 				.map(({ item }) => item)
