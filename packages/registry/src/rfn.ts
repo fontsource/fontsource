@@ -3,9 +3,13 @@ import { join } from 'node:path';
 
 import { type Family, familySchema } from '@fontsource-utils/formats/family';
 import { IdSchema, RfnReferenceSchema } from '@fontsource-utils/formats/views';
-import { openGitSnapshot, runGitText } from '@fontsource-utils/git';
+import {
+	type GitTree,
+	openGitSnapshot,
+	runGitText,
+} from '@fontsource-utils/git';
 import { parseSubmission } from '@fontsource-utils/providers/submissions';
-import { parse } from 'smol-toml';
+import { parse, TomlError } from 'smol-toml';
 import { z } from 'zod';
 
 import { forEachConcurrent } from './concurrency.ts';
@@ -13,12 +17,46 @@ import { listFamilyKeys, parseFamilyKey, readJson } from './data.ts';
 import { compareStrings } from './shared.ts';
 
 const label = z.string().trim().min(1);
+const families = z
+	.array(label)
+	.min(1)
+	.refine((keys) => {
+		try {
+			keys.forEach(parseFamilyKey);
+			return new Set(keys).size === keys.length;
+		} catch {
+			return false;
+		}
+	}, 'Expected distinct provider/family keys');
 const grantSchema = z.strictObject({
+	status: z.literal('approved'),
 	holder: label,
 	granted: z.iso.date(),
 	reservedNames: z.array(label).min(1),
-	families: z.array(label).min(1),
+	families,
+	sent: z.iso.date().optional(),
 });
+// Only the original, complete grant format can omit status in older snapshots.
+const legacyGrant = grantSchema.omit({ status: true, sent: true });
+const recordSchema = z.union([
+	grantSchema,
+	legacyGrant.transform((grant) => ({ ...grant, status: 'approved' as const })),
+	z.strictObject({ status: z.enum(['review', 'draft']), families }),
+	z.strictObject({
+		status: z.literal('pending'),
+		sent: z.iso.date(),
+		families,
+	}),
+	z.strictObject({
+		status: z.enum(['declined', 'closed']),
+		sent: z.iso.date().optional(),
+		families,
+	}),
+	z.strictObject({
+		status: z.literal('merged'),
+		into: RfnReferenceSchema.shape.agreement,
+	}),
+]);
 
 type Grant = z.infer<typeof grantSchema> & {
 	agreement: string;
@@ -26,23 +64,39 @@ type Grant = z.infer<typeof grantSchema> & {
 };
 export type Grants = Map<string, Grant[]>;
 
-// Editing a record must not silently accept a changed license.
+// A request can predate approval. Later edits must not reset the license baseline.
 function firstAgreementCommit(
 	repository: string,
 	revision: string,
 	path: string,
 ) {
-	return runGitText(repository, [
+	const history = runGitText(repository, [
 		'log',
+		'--reverse',
 		'--format=%H',
-		'--diff-filter=A',
+		'--diff-filter=AM',
+		'--diff-merges=first-parent',
+		'--no-patch',
 		'--no-renames',
 		revision,
 		'--',
 		path,
-	])
-		.split('\n')
-		.at(-1);
+	]);
+	for (const commit of history.split('\n')) {
+		const text = runGitText(repository, ['show', `${commit}:${path}`]);
+		try {
+			const record = recordSchema.safeParse(parse(text));
+			if (record.success && record.data.status === 'approved') {
+				return commit;
+			}
+		} catch (error) {
+			// A corrected syntax error in an older draft is not an approval.
+			if (!(error instanceof TomlError)) {
+				throw error;
+			}
+		}
+	}
+	throw new Error(`Agreement history unavailable: ${path}`);
 }
 
 function originalTerms(repository: string, first: string, id: string) {
@@ -53,43 +107,62 @@ function originalTerms(repository: string, first: string, id: string) {
 		: '';
 }
 
-export function readGrants(repository: string, revision: string) {
-	const snapshot = openGitSnapshot(repository, revision, ['rfn']);
-	const grants: Grants = new Map();
+export function readRfnRecords(snapshot: GitTree) {
+	const records = new Map<string, z.infer<typeof recordSchema>>();
 	for (const path of snapshot.paths) {
 		if (path === 'rfn/README.md' || path === 'rfn/_example.toml') {
 			continue;
 		}
-		const agreement = /^rfn\/([^/]+)\.toml$/.exec(path)?.[1];
+		const reference = /^rfn\/([^/]+)\.toml$/.exec(path)?.[1];
 		if (
-			!agreement ||
-			!RfnReferenceSchema.shape.agreement.safeParse(agreement).success
+			!reference ||
+			!RfnReferenceSchema.shape.agreement.safeParse(reference).success ||
+			/^RFN-(0000|0\d{4,})$/.test(reference)
 		) {
 			throw new Error(`Unexpected RFN file: ${path}`);
 		}
 		try {
-			const grant = grantSchema.parse(
+			const record = recordSchema.parse(
 				parse(snapshot.read(path).toString('utf8')),
 			);
-			const first = firstAgreementCommit(repository, revision, path);
-			if (!first) {
-				throw new Error('Agreement history unavailable');
-			}
-			for (const key of grant.families) {
-				const { provider, id } = parseFamilyKey(key);
-				const entries = grants.get(key) ?? [];
-				if (entries.some((entry) => entry.agreement === agreement)) {
-					throw new Error(`Duplicate family: ${key}`);
-				}
-				const terms =
-					provider === 'fontsource'
-						? originalTerms(repository, first, id)
-						: undefined;
-				entries.push({ ...grant, agreement, terms });
-				grants.set(key, entries);
-			}
+			records.set(reference, record);
 		} catch (cause) {
-			throw new Error(`Invalid RFN grant: ${path}`, { cause });
+			throw new Error(`Invalid RFN record: ${path}`, { cause });
+		}
+	}
+	for (const [reference, record] of records) {
+		if (record.status !== 'merged') {
+			continue;
+		}
+		const target = records.get(record.into);
+		if (!target || target.status === 'merged') {
+			throw new Error(`Invalid RFN merge: ${reference} into ${record.into}`);
+		}
+	}
+	return records;
+}
+
+export function readGrants(repository: string, revision: string) {
+	const grants: Grants = new Map();
+	const snapshot = openGitSnapshot(repository, revision, ['rfn']);
+	for (const [agreement, grant] of readRfnRecords(snapshot)) {
+		if (grant.status !== 'approved') {
+			continue;
+		}
+		const first = firstAgreementCommit(
+			repository,
+			revision,
+			`rfn/${agreement}.toml`,
+		);
+		for (const key of grant.families) {
+			const { provider, id } = parseFamilyKey(key);
+			const entries = grants.get(key) ?? [];
+			const terms =
+				provider === 'fontsource'
+					? originalTerms(repository, first, id)
+					: undefined;
+			entries.push({ ...grant, agreement, terms });
+			grants.set(key, entries);
 		}
 	}
 	return grants;

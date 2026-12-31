@@ -12,6 +12,7 @@ import {
 	fetchRevision,
 	getGitRevision,
 	openGitSnapshot,
+	openGitTree,
 	runGitText,
 	workingTreeChanges,
 } from './index.ts';
@@ -35,6 +36,12 @@ it('compares pinned trees in a shallow checkout, including both sides of a renam
 	await rename(join(remote, 'source'), join(remote, 'renamed'));
 	const second = commitAll(remote, 'rename source');
 	runGitText(checkout, ['clone', '--depth=1', pathToFileURL(remote).href, '.']);
+	expect(openGitTree(checkout, second).read('renamed').toString()).toBe(
+		'original',
+	);
+	expect(() => openGitSnapshot(checkout, second)).toThrow(
+		'complete Git history',
+	);
 	fetchRevision(checkout, first);
 	expect(changedPaths(checkout, first, second, ['.'])).toEqual([
 		'renamed',

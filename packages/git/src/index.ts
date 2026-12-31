@@ -1,9 +1,12 @@
 import { execFileSync } from 'node:child_process';
 
-export interface GitSnapshot {
+export interface GitTree {
 	revision: string;
 	paths: readonly string[];
 	read: (path: string) => Buffer;
+}
+
+export interface GitSnapshot extends GitTree {
 	lastChanged: (
 		path: string,
 		exclude?: readonly string[],
@@ -52,12 +55,12 @@ export const assertGitPathClean = (repository: string, path: string): void => {
 	}
 };
 
-/** Open one immutable Git tree with the history required for provenance. */
-export const openGitSnapshot = (
+/** Read committed files without making claims about their history. */
+export const openGitTree = (
 	repository: string,
 	revision: string,
 	pathspecs: readonly string[] = [],
-): GitSnapshot => {
+): GitTree => {
 	if (!/^[0-9a-f]{40}$/.test(revision)) {
 		throw new Error('Revision must be a full lowercase 40-character commit');
 	}
@@ -69,14 +72,6 @@ export const openGitSnapshot = (
 	if (resolved !== revision) {
 		throw new Error(`Revision ${revision} did not resolve exactly`);
 	}
-	const shallow = runGitText(repository, [
-		'rev-parse',
-		'--is-shallow-repository',
-	]);
-	if (shallow !== 'false') {
-		throw new Error('Registry generation requires complete Git history');
-	}
-
 	const paths = gitPaths(
 		repository,
 		'ls-tree',
@@ -91,6 +86,25 @@ export const openGitSnapshot = (
 		revision,
 		paths,
 		read: (path) => runGitBuffer(repository, ['show', `${revision}:${path}`]),
+	};
+};
+
+/** Open one immutable Git tree with the history required for provenance. */
+export const openGitSnapshot = (
+	repository: string,
+	revision: string,
+	pathspecs: readonly string[] = [],
+): GitSnapshot => {
+	const shallow = runGitText(repository, [
+		'rev-parse',
+		'--is-shallow-repository',
+	]);
+	if (shallow !== 'false') {
+		throw new Error('Registry generation requires complete Git history');
+	}
+
+	return {
+		...openGitTree(repository, revision, pathspecs),
 		lastChanged: (path, exclude = [], ignoreEdit) => {
 			let from = revision;
 			for (;;) {
