@@ -17,11 +17,6 @@ export interface SearchFacets {
 	taxonomy: GetTaxonomyResponse;
 }
 
-const selectionLabel = (labels: string[], fallback: string) =>
-	labels.length > 1
-		? `${labels[0]} + ${labels.length - 1}`
-		: (labels[0] ?? fallback);
-
 const LanguagesDropdown = ({ languages }: Pick<SearchFacets, 'languages'>) => {
 	const { indexUiState } = useInstantSearch();
 	const { refine } = useRefinementList({
@@ -82,10 +77,8 @@ const CategoriesDropdown = ({ taxonomy }: Pick<SearchFacets, 'taxonomy'>) => {
 	}
 	return (
 		<DropdownList
-			label={selectionLabel(
-				categories.filter((item) => item.isRefined).map((item) => item.label),
-				'All categories',
-			)}
+			label="All categories"
+			selection={categories.filter((item) => item.isRefined)}
 			w="100%"
 			dropdownWidth="target"
 			ariaLabel="Categories"

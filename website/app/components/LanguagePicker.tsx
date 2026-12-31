@@ -103,12 +103,14 @@ export function LanguagePicker({
 		() => new Map(options.map((item) => [item.value, item])),
 		[options],
 	);
-	const chosen = options.filter((item) => selected.includes(item.value));
-	const count = subsets.length + chosen.length;
-	const label =
-		count > 1
-			? `${count} ${subsets.length ? 'selected' : 'languages'}`
-			: (subsets[0]?.label ?? chosen[0]?.label ?? 'All languages');
+	// The search results and pinned suggestions may omit selected languages.
+	const selection: { label: string }[] = [...subsets];
+	for (const id of new Set(selected)) {
+		const option = byId.get(id);
+		if (option) {
+			selection.push(option);
+		}
+	}
 	const initial = pinned ?? selected;
 	const suggestions: typeof options = [];
 	const canBrowse = options.length > 8;
@@ -157,7 +159,8 @@ export function LanguagePicker({
 	}));
 	return (
 		<DropdownList
-			label={preview?.label ?? label}
+			label={preview?.label ?? 'All languages'}
+			selection={preview ? undefined : selection}
 			ariaLabel={preview ? 'Preview language' : 'Languages'}
 			w="100%"
 			dropdownWidth="min(340px, calc(100vw - 24px))"
