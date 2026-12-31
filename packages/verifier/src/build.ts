@@ -61,6 +61,7 @@ export async function bundle(
 	await writeAssets(
 		pkg,
 		packageText({
+			displayName: family.displayName,
 			metadata: describePackage(family, manifest),
 			manifest,
 			license: family.license.id,

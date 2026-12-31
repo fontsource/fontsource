@@ -19,6 +19,7 @@ import {
 	assertPackageLicense,
 	assertStyleReferences,
 	json,
+	packageDescription,
 	writeAssets,
 } from '@fontsource-utils/packager';
 import { packageContentHash } from '@fontsource-utils/packager/content';
@@ -176,10 +177,12 @@ export async function pack(
 }
 
 const ArchivePackage = PackageSchema.extend({
+	description: z.string().optional(),
 	fontsource: z.string().optional(),
 	license: z.string(),
 });
 const ArchiveView = z.object({
+	displayName: z.string().min(1).optional(),
 	manifest: PackageOutputSchema,
 	metadata: PackageMetadataSchema,
 });
@@ -220,14 +223,16 @@ async function inspect(
 	const read = (name: string): unknown => JSON.parse(textFile(name));
 	const pkg = ArchivePackage.parse(read('package.json'));
 	// Schema 1 archives predate external views. Never fall back on a missing v2 view.
-	const { manifest, metadata } = ArchiveView.parse(
+	const { manifest, metadata, displayName } = ArchiveView.parse(
 		viewPath
 			? JSON.parse(await readFile(viewPath, 'utf8'))
 			: { manifest: read('manifest.json'), metadata: read('metadata.json') },
 	);
 	if (
 		viewPath &&
-		pkg.fontsource !== packageView(metadata, manifest, entry.artifact).hash
+		(pkg.fontsource !== packageView(metadata, manifest, entry.artifact).hash ||
+			// The display name is outside the pin. Check it against the sealed descriptor.
+			pkg.description !== packageDescription(displayName ?? metadata.family))
 	) {
 		throw new Error(`Package view mismatch: ${entry.name}`);
 	}
@@ -286,6 +291,7 @@ async function inspect(
 			filename: inventoryPath(entry.id, entry.kind),
 			content: json({
 				artifact: entry.artifact,
+				displayName,
 				metadata,
 				manifest,
 				files: fonts,

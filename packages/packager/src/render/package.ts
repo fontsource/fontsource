@@ -107,7 +107,12 @@ export function assertFontInventory(
 	}
 }
 
+export const packageDescription = (name: string) =>
+	`Self-host the ${name} font.`;
+
 export interface PackageRecipe {
+	// Presentation only. Keep the CSS family and pinned package view stable.
+	displayName?: string;
 	metadata: PackageMetadata;
 	manifest: PackageOutputManifest;
 	license: string;
@@ -118,6 +123,7 @@ export interface PackageRecipe {
 
 export function packageText({
 	metadata,
+	displayName = metadata.family,
 	manifest,
 	license,
 	version = '6.0.0',
@@ -165,14 +171,14 @@ export function packageText({
 		}),
 	);
 	const readme = [
-		`# Fontsource ${family}`,
+		`# Fontsource ${displayName}`,
 		[
 			`[![npm version](https://img.shields.io/npm/v/${name})](${npm})`,
 			'[![Fontsource](https://img.shields.io/badge/fontsource-passing-brightgreen)](https://github.com/fontsource/fontsource)',
 			`[![Monthly downloads](${badge}Monthly&label=downloads&suffix=%2Fmonth&color=brightgreen)](${stats})`,
 			`[![Total downloads](${badge}Total&label=total%20downloads&color=brightgreen)](${stats})`,
 		].join(' '),
-		`Self-host [${family}](${homepage}) with the CSS and WOFF2 files in this package.`,
+		`Self-host [${displayName}](${homepage}) with the CSS and WOFF2 files in this package.`,
 		'## Quick Installation',
 		`\`\`\`sh\nnpm install ${name}\n\`\`\``,
 		`Import the font in your app’s entry file${defaults.size === 1 ? ` (default: ${[...defaults][0]})` : ''}:`,
@@ -233,7 +239,7 @@ export function packageText({
 			content: json({
 				name,
 				version,
-				description: `Self-host the ${metadata.family} font.`,
+				description: packageDescription(displayName),
 				license,
 				keywords: [
 					'fontsource',
@@ -293,7 +299,7 @@ export async function writeAssets(
 type PackageInput =
 	| (PreparedArtifact & { css: FontBuildResult['css'] })
 	| {
-			metadata: PackageFamily;
+			metadata: PackageFamily & { displayName?: string };
 			kind: PreparedArtifact['kind'];
 			manifest: PackageOutputManifest;
 			fonts: FontBuildResult['fonts'];
@@ -334,6 +340,7 @@ export async function writePackage(directory: string, input: PackageInput) {
 		...styles,
 		{ filename: 'LICENSE', content: family.license.text },
 		...packageText({
+			displayName: family.displayName,
 			metadata,
 			manifest,
 			license: family.license.id,
@@ -352,6 +359,7 @@ export async function writePackage(directory: string, input: PackageInput) {
 		{
 			filename: `${family.id}.json`,
 			content: json({
+				displayName: family.displayName,
 				artifact,
 				metadata,
 				manifest,

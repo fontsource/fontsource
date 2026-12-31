@@ -128,6 +128,7 @@ export function buildSubmission(directory: string, out: string) {
 				id: metadata.id,
 				symbols,
 				family: metadata.family,
+				displayName: metadata.displayName,
 				provider: 'fontsource',
 				classifications: metadata.classifications,
 				license: { ...metadata.license, text: license },

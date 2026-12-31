@@ -198,13 +198,14 @@ it('confirms successor warnings without building active fonts or committing file
 	});
 });
 
-async function dryRun() {
+async function dryRun(displayName?: string) {
 	const npm = mockNpmRegistry();
 	await writeJson(join(repository, 'metadata/published.json'), {
 		abel: { static: '5.2.0' },
 	});
 	const fixture = recursiveFixture();
 	fixture.snapshot.families[0].provider = 'google';
+	fixture.snapshot.families[0].displayName = displayName;
 	const prepared = await mockPreparedRegistry(root, fixture);
 	// A retired sibling remains addressable, but has no new prepared output.
 	server.use(
@@ -353,8 +354,13 @@ it('skips a newer live registry but rejects mismatched seals and checkout pins',
 it('rejects missing and altered sidecars independently of archive integrity', async () => {
 	const {
 		changed: [entry],
-	} = await dryRun();
+	} = await dryRun('recursive');
 	const path = join(out, 'views', entry.kind, `${entry.id}.json`);
+	const view = JSON.parse(await readFile(path, 'utf8'));
+	for (const displayName of ['Other', undefined]) {
+		await writeJson(path, { ...view, displayName });
+		await expect(verifyRelease(out)).rejects.toThrow('Package view mismatch');
+	}
 	await writeJson(path, {});
 	await expect(verifyRelease(out)).rejects.toThrow();
 	await rm(path);
