@@ -194,6 +194,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.record.outputs.code || needs.generate.outputs.code }}
+          sparse-checkout: packages
           persist-credentials: false
       - &mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
@@ -262,10 +263,7 @@ jobs:
         with:
           ref: ${{ fromJSON(needs.sync.outputs.plan).code }}
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/registry/data/
+          sparse-checkout: packages
       - *mise
       - *registry
 
