@@ -11,8 +11,21 @@ import {
 	fetchMain,
 	fetchRevision,
 	getGitRevision,
+	openGitSnapshot,
 	runGitText,
+	workingTreeChanges,
 } from './index.ts';
+
+it('reads committed paths literally, including whitespace and non-ASCII names', async () => {
+	const root = await createGitRepository('git-paths');
+	const filename = ' 字体.ttf';
+	await writeFile(join(root, filename), 'font');
+	const snapshot = openGitSnapshot(root, commitAll(root, 'add font'));
+	expect(snapshot.paths).toEqual([filename]);
+	expect(snapshot.read(filename).toString()).toBe('font');
+	await rename(join(root, filename), join(root, 'untracked'));
+	expect(workingTreeChanges(root, 'HEAD')).toEqual([filename, 'untracked']);
+});
 
 it('compares pinned trees in a shallow checkout, including both sides of a rename', async () => {
 	const remote = await createGitRepository('git-remote');

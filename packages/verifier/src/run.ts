@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { sha256 } from '@fontsource-utils/formats/content';
+import { localArtifactBuilder } from '@fontsource-utils/registry/artifacts';
 import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import { repositoryRoot } from '@fontsource-utils/registry/data';
 import { type Browser, chromium, firefox, webkit } from 'playwright';
@@ -33,6 +34,7 @@ export async function run(
 ) {
 	await using inputs = await mkdtempDisposable(join(tmpdir(), 'font-inputs-'));
 	await prepareInputs(selected, inputs.path, offline);
+	const builder = await localArtifactBuilder(inputs.path);
 	const cache = join(repositoryRoot, 'node_modules/.cache/fontsource-verify');
 	await mkdir(cache, { recursive: true });
 	const out = await mkdtemp(join(cache, 'run-'));
@@ -57,7 +59,7 @@ export async function run(
 			};
 			let output: Bundle;
 			try {
-				output = await bundle(specimen, inputs.path);
+				output = await bundle(specimen, builder);
 			} catch (error) {
 				if (
 					error instanceof Error &&

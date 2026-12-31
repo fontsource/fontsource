@@ -9,12 +9,12 @@ import {
 	taxonomySchema,
 } from '@fontsource-utils/formats/family';
 import { RegistryAxesSchema } from '@fontsource-utils/formats/views';
+import { forEachConcurrent } from '@fontsource-utils/registry/concurrency';
 import {
 	listFamilyKeys,
 	readJson,
 	registryData,
 } from '@fontsource-utils/registry/data';
-import fastq from 'fastq';
 import { z } from 'zod';
 
 export type Family = Pick<
@@ -45,14 +45,18 @@ export interface Registry {
 export async function readRegistry(): Promise<Registry> {
 	const families = new Map<string, Family>();
 
-	const reads = fastq.promise(async (key: string) => {
-		const family = (await readJson(
-			join(registryData, 'families', key, 'family.json'),
-		)) as Family;
-		families.set(key.split('/')[1], family);
-	}, 16);
 	const keys = await listFamilyKeys(registryData);
-	await Promise.all(keys.map((key) => reads.push(key)));
+	await forEachConcurrent(
+		keys,
+		async (key) => {
+			// Search uses discovery metadata, not the inspections of every source font.
+			const { sources: _sources, ...family } = (await readJson(
+				join(registryData, 'families', key, 'family.json'),
+			)) as RegistryFamily;
+			families.set(key.split('/')[1], family);
+		},
+		16,
+	);
 	if (!families.size) {
 		throw new Error('Registry contains no families');
 	}

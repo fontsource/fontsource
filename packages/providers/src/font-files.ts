@@ -13,6 +13,7 @@ import {
 	type GitSnapshot,
 	normalizeText,
 } from './candidate.ts';
+import { familyDirectories } from './directories.ts';
 import type { createLanguageMatcher } from './languages.ts';
 import {
 	inspectSources,
@@ -29,17 +30,7 @@ interface FontFilesFamily {
 }
 
 const readFamilies = (snapshot: GitSnapshot): FontFilesFamily[] => {
-	const filesByDirectory = new Map<string, Set<string>>();
-	for (const path of snapshot.paths) {
-		const match = path.match(/^sources\/([^/]+)\//);
-		if (!match?.[1]) {
-			continue;
-		}
-		const directory = `sources/${match[1]}`;
-		const files = filesByDirectory.get(directory) ?? new Set<string>();
-		files.add(path);
-		filesByDirectory.set(directory, files);
-	}
+	const filesByDirectory = familyDirectories(snapshot.paths, ['sources']);
 
 	const families: FontFilesFamily[] = [];
 	for (const [directory, files] of filesByDirectory) {
