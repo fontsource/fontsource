@@ -3,7 +3,7 @@ import {
 	loadStaticWoff2Fixture,
 	loadVariableFontFixture,
 } from '@fontsource-utils/font-fixtures';
-import { afterAll, describe, expect, expectTypeOf, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
 import { createFontContext } from '../src';
 import { inspectFont } from '../src/inspection/index';
@@ -84,9 +84,6 @@ describe('inspectFont', () => {
 
 	it('keeps variable style and custom axes explicit', async () => {
 		const face = await inspectFont(ctx, loadVariableFontFixture());
-		expectTypeOf(face).toExtend<Record<string, unknown>>();
-		expectTypeOf(face.axes).items.toExtend<Record<string, string | number>>();
-
 		expect(face.weight).toEqual({ min: 300, max: 1000, default: 300 });
 		expect(face.axes.map((axis) => axis.tag)).toEqual([
 			'CASL',

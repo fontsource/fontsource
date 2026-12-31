@@ -44,6 +44,7 @@
 	},
 	"scripts": {
 		"build": "tsdown",
+		"check:pack": "node scripts/check-pack.mjs",
 		"dev": "tsdown --watch",
 		"prepack": "tsdown --publint",
 		"test": "vitest run --update=none",

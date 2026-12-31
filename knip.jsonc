@@ -22,7 +22,11 @@
 			"ignoreDependencies": ["@ayuhito/unicode-set", "@fontsource-utils/scss"]
 		},
 		"packages/core": {
-			"entry": ["src/index.{ts,tsx}", "tests/**/*.test.ts"]
+			"entry": [
+				"src/index.{ts,tsx}",
+				"tests/**/*.test.ts",
+				"scripts/consumer.mts"
+			]
 		},
 		"packages/publish": {
 			// Package verification and the previous font-files confirmation adapter.
