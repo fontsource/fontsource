@@ -155,10 +155,18 @@ describe('discovery pages', () => {
 			ru_Cyrl: 120,
 			mi_Latn: 20,
 		};
-		const pages = getDiscoveryPages({ ...counts, languages }, taxonomy);
+		const styles = {
+			...taxonomy,
+			tags: { 'arabic/nastaliq': { label: 'Nastaliq' } },
+			tagGroups: { arabic: { label: 'Arabic calligraphy' } },
+		};
+		const pages = getDiscoveryPages(
+			{ ...counts, languages, tags: { 'arabic/nastaliq': 6 } },
+			styles,
+		);
 		const { entries, filters } = directoryEntries(
 			pages,
-			taxonomy,
+			styles,
 			{
 				ar_Arab: { names: ['العربية (العالم)'] },
 				as_Beng: { names: ['Assamese'], script: 'Bangla' },
@@ -178,7 +186,11 @@ describe('discovery pages', () => {
 			searchDirectory(entries, text, filters).matches.map(
 				(entry) => entry.path,
 			);
-		expect(results('العربية')).toEqual(['/languages/arabic']);
+		expect(results('العربية')).toEqual([
+			'/languages/arabic',
+			'/tags/arabic/nastaliq',
+		]);
+		expect(results('خط نستعلیق')).toEqual(['/tags/arabic/nastaliq']);
 		expect(results('hiragana')).toEqual(['/languages/japanese-hiragana']);
 		expect(results('カタカナ')).toEqual(['/languages/japanese-katakana']);
 		expect(results('Mongolian (Mongolian)')[0]).toBe('/?languages=mn_Mong');
@@ -199,6 +211,7 @@ describe('discovery pages', () => {
 		expect(results('Traditional Chinese fonts')[0]).toBe(
 			'/languages/chinese-traditional',
 		);
+		expect(results('Urdu Nastaleeq font')).toEqual(['/tags/arabic/nastaliq']);
 		expect(results('Cherokee')).toEqual(['/?languages=chr_Cher']);
 		expect(results('')).not.toContain('/?languages=chr_Cher');
 		expect(results('Cuneiform')).toEqual([]);

@@ -3,6 +3,44 @@ interface DiscoveryContent {
 	intro: string;
 }
 
+export const tagDiscoveryContent: Record<
+	string,
+	DiscoveryContent & { aliases: string[]; specimen: string }
+> = {
+	'arabic/kufi': {
+		aliases: ['العربية', 'Kufic', 'كوفي'],
+		specimen: 'الخط الكوفي',
+		description:
+			'Browse open-source Kufi fonts, from manuscript-inspired Kufic lettering to square, grid-based designs. Preview your Arabic text and compare families.',
+		intro:
+			'Compare the angular strokes and broad spacing of Kufic lettering, from manuscript forms to square Kufi.',
+	},
+	'arabic/naskh': {
+		aliases: ['العربية', 'نسخ'],
+		specimen: 'خط النسخ',
+		description:
+			'Browse open-source Naskh fonts for Arabic text. Compare how each typeface handles joined letters, dots and vowel marks at reading sizes.',
+		intro:
+			'Try a paragraph in Naskh to compare the rounded joins and the space for dots and vowel marks between lines.',
+	},
+	'arabic/nastaliq': {
+		aliases: [
+			'العربية',
+			'Nastaleeq',
+			'Nastalik',
+			'Urdu',
+			'Persian',
+			'نستعلیق',
+			'نستعليق',
+		],
+		specimen: 'خط نستعلیق',
+		description:
+			'Browse open-source Nastaliq fonts for Urdu and Persian text. Compare the sloping lines and cascading letterforms of Nastaleeq designs.',
+		intro:
+			'Try your own text in Nastaliq (Nastaleeq) and compare how the cascading letters fit between lines.',
+	},
+};
+
 export const categoryDiscoveryContent: Record<
 	string,
 	DiscoveryContent & { label: string }

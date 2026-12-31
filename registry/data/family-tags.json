@@ -1,4 +1,43 @@
 {
+	"arabic/kufi": [
+		"cairo",
+		"cairo-play",
+		"firjar",
+		"fustat",
+		"kufam",
+		"noto-kufi-arabic",
+		"qahiri",
+		"rack-kufi",
+		"reem-kufi",
+		"reem-kufi-fun",
+		"reem-kufi-ink",
+		"satare-kufic"
+	],
+	"arabic/naskh": [
+		"alyamama",
+		"amiri",
+		"amiri-quran",
+		"amiri-tight",
+		"el-messiri",
+		"katibeh",
+		"lemonada",
+		"mirza",
+		"naskh-mono",
+		"naskh-mono-wide",
+		"noto-naskh-arabic",
+		"noto-naskh-arabic-ui",
+		"parsi-nevis",
+		"sahl-naskh",
+		"scheherazade-new"
+	],
+	"arabic/nastaliq": [
+		"beaconhouse-nastaliq",
+		"gulzar",
+		"gulzar-nastaliq",
+		"nastaliq-khodkar",
+		"noto-nastaliq-urdu",
+		"roshnai"
+	],
 	"special-use/digital-display": [
 		"dseg14-classic",
 		"dseg14-classic-mini",

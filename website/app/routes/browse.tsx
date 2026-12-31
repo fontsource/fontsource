@@ -15,6 +15,7 @@ import { websitePreviewHref } from '@/utils/cdn';
 import { searchDirectory } from '@/utils/directory-search';
 import { type DirectoryEntry, directoryEntries } from '@/utils/discovery';
 import { languageNames, loadDiscoveryData } from '@/utils/discovery.server';
+import { tagDiscoveryContent } from '@/utils/discovery-content';
 import { getFontDisplayName } from '@/utils/font-summary';
 import { getRecommendedPreviewText } from '@/utils/language/language';
 import { ogMeta } from '@/utils/meta';
@@ -54,12 +55,14 @@ export const loader = async (args: LoaderFunctionArgs) => {
 			variable: !published[family.id].static,
 			family: family.family,
 			displayName: family.displayName,
-			text: latin.length
-				? page.label
-				: getRecommendedPreviewText({
-						...family,
-						defSubset: family.previewSubset ?? 'latin',
-					}),
+			text:
+				tagDiscoveryContent[tag]?.specimen ??
+				(latin.length
+					? page.label
+					: getRecommendedPreviewText({
+							...family,
+							defSubset: family.previewSubset ?? 'latin',
+						})),
 			direction: latin.length ? 'ltr' : family.primaryDirection,
 		};
 	}
@@ -125,6 +128,8 @@ const specimens: Record<string, { id: string; family: string; text: string }> =
 	};
 
 const groupDescriptions: Record<string, string> = {
+	arabic:
+		'Compare the rounded strokes of Naskh, the slope of Nastaliq and the angular forms of Kufi.',
 	expressive:
 		'Mood and personality: these tags describe an impression, rather than a letterform.',
 	purpose: 'Typefaces grouped by tasks such as reading or learning to write.',
