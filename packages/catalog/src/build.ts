@@ -74,6 +74,5 @@ export async function buildCatalog(input: string, mode: CatalogMode) {
 	return discoveryRecords(
 		rows.map(({ record }) => record),
 		await readDeprecations(),
-		registry.families,
 	);
 }

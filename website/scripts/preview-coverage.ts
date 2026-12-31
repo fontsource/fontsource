@@ -4,6 +4,7 @@ import { basename, dirname } from 'node:path';
 import { UnicodeSet } from '@ayuhito/unicode-set';
 import * as css from '@ayuhito/unicode-set/css';
 import type {
+	DeprecationRegistry,
 	Family,
 	FamilyDistribution,
 	LanguageCatalog,
@@ -87,6 +88,10 @@ function readJson<T>(file: URL): T {
 
 export function previewCoverage() {
 	const table: Record<string, string> = {};
+	const deprecations = readJson<DeprecationRegistry>(
+		new URL('deprecations.json', registry),
+	);
+	const replacements: Record<string, string[]> = {};
 	const previews: PreviewIndex = { fallbacks: {}, missing: {} };
 	const charactersFor = catalogCharacters(
 		readJson(new URL('languages.json', registry)),
@@ -105,6 +110,12 @@ export function previewCoverage() {
 		const sets = [...ranges].map((range) => css.parse(range));
 		const common = sets.reduce((a, b) => a.intersection(b));
 		const id = basename(dirname(file));
+		const retirement = deprecations[id];
+		if (retirement?.retired && retirement.replacements?.length) {
+			for (const name of [font.family, font.displayName ?? font.family]) {
+				replacements[name.toLowerCase()] = retirement.replacements;
+			}
+		}
 		const sample = discoveryFallback(font, common);
 		if (sample) {
 			previews.fallbacks[id] = sample;
@@ -126,5 +137,5 @@ export function previewCoverage() {
 					: css.format(UnicodeSet.unionAll(sets).difference(common));
 		}
 	}
-	return { table, previews };
+	return { table, previews, replacements };
 }

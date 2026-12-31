@@ -16,7 +16,7 @@ if (operation === 'publish') {
 		families: await publishSearch(input, key),
 	});
 } else if (operation === 'preview' && input && !output) {
-	const { records } = await buildCatalog(input, operation);
+	const records = await buildCatalog(input, operation);
 	console.log(JSON.stringify(records));
 } else if (operation === 'stage' && input && output) {
 	const catalog = await buildCatalog(input, operation);

@@ -1,5 +1,16 @@
 const ALGOLIA_CACHE_KEY_PREFIX = 'algolia:ssr:search-v4';
 
+declare const __RETIRED_SEARCH__: Record<string, string[]>;
+const replacements = new Map(
+	Object.entries(
+		typeof __RETIRED_SEARCH__ === 'undefined' ? {} : __RETIRED_SEARCH__,
+	),
+);
+
+// Match the complete retired name, never a single token like “One”.
+export const replacementIds = (query: string) =>
+	replacements.get(query.trim().toLowerCase());
+
 export const buildAlgoliaCacheKey = async (
 	requestUrl: string,
 	revision: string | null,
@@ -45,6 +56,7 @@ export const buildAlgoliaCacheKey = async (
 		new TextEncoder().encode(
 			JSON.stringify([
 				revision,
+				replacementIds(source.get('query') ?? ''),
 				url.pathname,
 				new URLSearchParams(params).toString(),
 			]),
