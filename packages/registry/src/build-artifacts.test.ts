@@ -137,9 +137,9 @@ it.each([
 	},
 );
 
-it('keeps isolates and narrow spaces in Latin and pairs accents per source', async () => {
+it('keeps dashes, isolates and narrow spaces in Latin and pairs accents per source', async () => {
 	const out = await temporaryDirectory('fontsource-accents');
-	// Extend three format 4 cmap segments in Recursive. Only coverage matters,
+	// Extend format 4 cmap segments in Recursive. Only coverage matters,
 	// not the outlines these codepoints borrow from the fixture.
 	const source = loadVariableFontFixture();
 	const cmap = fontTable(source, 'cmap');
@@ -147,6 +147,7 @@ it('keeps isolates and narrow spaces in Latin and pairs accents per source', asy
 	const ends = 14;
 	const starts = ends + format4.readUInt16BE(6) + 2;
 	format4.writeUInt16BE(0x0107, starts + 5 * 2); // ć … dotless i
+	format4.writeUInt16BE(0x2010, starts + 19 * 2); // U+2010–2014
 	format4.writeUInt16BE(0x202f, ends + 23 * 2); // U+2026–202F
 	format4.writeUInt16BE(0x2066, starts + 27 * 2); // U+2066–2074
 
@@ -200,7 +201,7 @@ it('keeps isolates and narrow spaces in Latin and pairs accents per source', asy
 			const file = `files/recursive-latin-${variant}-normal.woff2`;
 			const font = await inspectFont(context, await readFile(join(root, file)));
 			expect(summarizeFont(font).unicodeRange).toBe(
-				'U+0020-007E, U+202F, U+2066-2069',
+				'U+0020-007E, U+2010-2012, U+202F, U+2066-2069',
 			);
 		}
 	});

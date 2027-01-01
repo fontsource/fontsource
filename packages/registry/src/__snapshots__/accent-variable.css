@@ -13,7 +13,7 @@
   font-display: swap;
   font-weight: 300 1000;
   src: url(./files/recursive-latin-wght-normal.woff2) format('woff2-variations');
-  unicode-range: U+20-7E, U+202F, U+2066-2069;
+  unicode-range: U+20-7E, U+2010-2012, U+202F, U+2066-2069;
 }
 
 @font-face {

@@ -9,7 +9,8 @@ function characters(points: UnicodeSet) {
 }
 
 const combiningMarks = /\p{M}/gu;
-const commonText = css.parse('U+202F, U+2066-2069');
+const spacingAndIsolates = css.parse('U+202F, U+2066-2069');
+const dashes = css.parse('U+2010-2012');
 
 // Latin wins overlaps. If it has ê or å and the acute accent but not ế
 // or ǻ, a browser can stack the marks instead of using the designed glyph.
@@ -75,13 +76,14 @@ export function latinCoverage(
 	);
 	const basic = latin.codepoints.intersection(source);
 	let extra = source.difference(named);
-	function extend(face: FontCharacterSet, additions: UnicodeSet) {
-		if (extra.size && extra.isSubsetOf(additions)) {
+
+	function extend(face: FontCharacterSet, candidates: UnicodeSet) {
+		let additions = candidates;
+		if (extra.size && extra.isSubsetOf(candidates)) {
 			// Keep the direct extra import. Prefer leaving marks also used
 			// in basic text (Å) over those needed only in Extended (č).
 			const shared = extra.intersection(decompositionMarks(basic));
-			// biome-ignore lint/style/noParameterAssign: preserve the compiler fingerprint for existing font artifacts.
-			additions = additions.difference(shared.size ? shared : extra);
+			additions = candidates.difference(shared.size ? shared : extra);
 		}
 		extra = extra.difference(additions);
 		face.codepoints = face.codepoints.union(additions);
@@ -89,7 +91,7 @@ export function latinCoverage(
 
 	// A leading isolate in a separate face can hide its word in Chrome.
 	// Don't take narrow no-break spaces from named scripts such as Mongolian.
-	extend(latin, commonText.intersection(extra));
+	extend(latin, spacingAndIsolates.intersection(extra));
 	const stacked = stackedLetters(
 		basic,
 		named.difference(basic).intersection(source),
@@ -114,6 +116,15 @@ export function latinCoverage(
 					.intersection(source)
 					.difference(latin.codepoints),
 			);
+		}
+	}
+
+	// Keep hyphen kerning and contextual figure dashes with letters and digits.
+	// Move them last, one at a time, so the browser's automatic hyphen (U+2010)
+	// wins when another dash must stay in the direct extra import.
+	if (basic.size) {
+		for (const point of dashes.intersection(extra)) {
+			extend(latin, new UnicodeSet(point));
 		}
 	}
 	return result;
