@@ -22,16 +22,9 @@ This keeps Inter’s slashed zero feature without a separate font import.
 
 ## Set up once
 
-The plugin is available inside the [Fontsource workspace](https://github.com/fontsource/fontsource).
-For standalone font packages, see [Installation](/docs/getting-started/install).
+Use Node.js 24.24 or later. Install the plugin as a development dependency:
 
-Add `"@fontsource/plugin": "workspace:*"` to your app's `devDependencies`.
-Use the repository’s pinned Node.js version and run from the root:
-
-```sh
-pnpm install
-pnpm --filter '@fontsource/plugin...' build
-```
+<PackageManagerCode cmd="-D @fontsource/plugin" />
 
 **Choose one integration.** If your framework uses Vite 8, use the Vite
 plugin even when it also runs PostCSS.

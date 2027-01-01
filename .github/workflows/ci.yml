@@ -89,6 +89,7 @@ jobs:
 
     outputs:
       core: ${{ steps.tags.outputs.core }}
+      plugin: ${{ steps.tags.outputs.plugin }}
       scss: ${{ steps.tags.outputs.scss }}
       cli: ${{ steps.tags.outputs.cli }}
 
@@ -121,7 +122,7 @@ jobs:
             while read -r sha ref; do
               tag=${ref#refs/tags/}
               tag=${tag%'^{}'}
-              if [[ $sha == "$GITHUB_SHA" && $tag =~ ^(cli|core|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              if [[ $sha == "$GITHUB_SHA" && $tag =~ ^(cli|core|plugin|scss)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
                 echo "${BASH_REMATCH[1]}=$tag"
               fi
             done >> "$GITHUB_OUTPUT"
@@ -159,3 +160,17 @@ jobs:
     uses: $/.github/workflows/release.yml
     with:
       release_tag: ${{ needs.release-please.outputs.cli }}
+
+  publish-plugin:
+    needs: [release-please, publish-core]
+    if: >-
+      ${{ !cancelled() &&
+      needs.release-please.result == 'success' &&
+      needs.release-please.outputs.plugin != '' &&
+      (needs.release-please.outputs.core == '' || needs.publish-core.result == 'success') }}
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing in the release job.
+    uses: $/.github/workflows/release.yml
+    with:
+      release_tag: ${{ needs.release-please.outputs.plugin }}

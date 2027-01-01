@@ -650,12 +650,6 @@ importers:
       '@fontsource-utils/core':
         specifier: workspace:*
         version: link:../core
-      '@fontsource-utils/distribution':
-        specifier: workspace:*
-        version: link:../distribution
-      '@fontsource-utils/registry-client':
-        specifier: workspace:*
-        version: link:../registry-client
       css-tree:
         specifier: 3.2.1
         version: 3.2.1
@@ -669,6 +663,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@fontsource-utils/distribution':
+        specifier: workspace:*
+        version: link:../distribution
       '@fontsource-utils/font-fixtures':
         specifier: workspace:*
         version: link:../font-fixtures
@@ -678,6 +675,9 @@ importers:
       '@fontsource-utils/registry':
         specifier: workspace:*
         version: link:../registry
+      '@fontsource-utils/registry-client':
+        specifier: workspace:*
+        version: link:../registry-client
       '@fontsource-utils/testing':
         specifier: workspace:*
         version: link:../testing

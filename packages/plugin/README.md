@@ -3,6 +3,9 @@
 Self-host the fonts named in your CSS with Vite 8 or PostCSS. The plugin
 bundles WOFF2 files and licenses with your site.
 
-- [Set up the plugin and choose fonts](../../website/docs/guides/plugin.mdx)
-- [Build and test locally](./ARCHITECTURE.md#local-development)
-- [How font discovery, compilation and delivery work](./ARCHITECTURE.md)
+```sh
+npm install -D @fontsource/plugin
+```
+
+[Set up Vite or PostCSS](https://fontsource.org/docs/guides/plugin) ·
+[Development and architecture](https://github.com/fontsource/fontsource/blob/main/packages/plugin/ARCHITECTURE.md)

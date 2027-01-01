@@ -4,10 +4,9 @@ import { join } from 'node:path';
 import { parse } from '@ayuhito/unicode-set/css';
 import type { FontFace } from '@fontsource-utils/core';
 import core from '@fontsource-utils/core/package.json' with { type: 'json' };
-import { latinCoverage } from '@fontsource-utils/distribution/coverage';
-import { forEachConcurrent } from '@fontsource-utils/registry-client/concurrency';
 import { z } from 'zod';
 
+import { forEachConcurrent, latinCoverage } from '../bundled.ts';
 import {
 	digest,
 	errorCode,

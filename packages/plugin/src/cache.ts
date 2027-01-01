@@ -2,6 +2,8 @@ import { hash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
+import { registryClient } from '../bundled.ts';
+
 export function digest(data: Uint8Array | string) {
 	return hash('sha256', data);
 }
@@ -114,9 +116,7 @@ export async function fontFile(
 				`Missing or corrupt offline font source. Restore ${cache} after installing dependencies or run once with offline: false.`,
 			);
 		}
-		const { fetchRegistryInput, registryOrigin } = await import(
-			'@fontsource-utils/registry-client'
-		);
+		const { fetchRegistryInput, registryOrigin } = await registryClient();
 		const url = artifact?.url ?? `/v1/registry/sources/${hash}`;
 		const response = await fetchRegistryInput(
 			new URL(`${registryOrigin}${url}`),
