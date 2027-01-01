@@ -195,7 +195,7 @@ const selectPreviewSource = (
 	throw new Error('Registry distribution has no preview source');
 };
 
-const resolvePublicCharacterDistribution = (
+export const resolvePublicCharacterDistribution = (
 	characters: FamilyDistribution['characters'],
 ) => {
 	if (characters === 'all') {

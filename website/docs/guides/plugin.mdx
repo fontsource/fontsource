@@ -1,0 +1,134 @@
+---
+title: Fontsource plugin
+description: Self-host the fonts named in your CSS with Vite 8 or PostCSS. No per-font imports required.
+---
+
+# Fontsource plugin
+
+Self-host fonts by naming them in CSS. The plugin adds the `@font-face`
+rules and bundles the font files with your site.
+
+```css
+body {
+  font-family: Inter, sans-serif;
+}
+
+.price {
+  font-variant-numeric: slashed-zero;
+}
+```
+
+This keeps Inter’s slashed zero feature without a separate font import.
+
+## Set up once
+
+Use Node.js 24.24 or later. Install the plugin as a development dependency:
+
+<PackageManagerCode cmd="-D @fontsource/plugin" />
+
+**Choose one integration.** If your framework uses Vite 8, use the Vite
+plugin even when it also runs PostCSS.
+
+### Vite 8
+
+Place Fontsource after plugins that generate CSS.
+
+```ts
+// vite.config.ts
+import fontsource from "@fontsource/plugin/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [fontsource()] });
+```
+
+### PostCSS without Vite
+
+Run Fontsource after imports and utilities have expanded into one stylesheet.
+
+```js
+// postcss.config.mjs
+import fontsource from "@fontsource/plugin/postcss";
+
+export default { plugins: [fontsource()] };
+```
+
+## How fonts are selected
+
+The plugin reads the **first family** in `font-family` and `font`, including
+referenced custom properties. It skips fallback names and unused variables.
+
+By default, you get all styles and weights, preferring variable fonts.
+Browsers request only the faces they need.
+
+```ts
+fontsource({
+  include: ["Open Sans"],
+  fonts: {
+    Inter: { weights: [400, 700] },
+    Roboto: false,
+  },
+})
+```
+
+- `include` adds Open Sans even if it appears only in a CMS, template or script.
+- `fonts` customizes Inter **without requesting it**. Here, variable fonts
+  cover 400–700. Static fonts get just 400 and 700.
+- `false` leaves Roboto alone. Your own `@font-face` also wins over `include`.
+
+## Family options
+
+TypeScript suggests options for each family. Keep the defaults unless you
+know which styles and characters your text needs.
+
+**Size and style**
+
+- `weights: [400]` keeps one weight.
+- `styles: ["normal"]` omits italics.
+- `axes: { opsz: [14, 24] }` limits optical size.
+
+**Character coverage** (choose one)
+
+- `subsets: ["latin"]` keeps the Latin subset.
+- `characters: "ACME"` keeps just the characters in a logo or other fixed text.
+
+**Rendering and loading**
+
+- `features: ["ss01"]` keeps extra OpenType features. Use `"all"` for every feature.
+- `metrics: "normalize"` aligns vertical metrics across faces using CSS.
+- `preload: true` preloads one eligible face in Vite HTML.
+
+The top-level `display` defaults to `"swap"`. Set `fallback: false` to
+turn off adjusted local fallbacks.
+
+## Deploy the assets
+
+Ship the generated CSS, WOFF2 files and licenses together. Browsers load
+fonts from your deployment, not from Fontsource.
+
+- **Server-rendered apps:** Keep using your Vite manifest helpers. Standalone
+  CSS entries need CSS splitting.
+- **Vite libraries:** Preserve relative paths. Consumers import only your
+  usual stylesheet.
+- **PostCSS:** The default `outputDir` is `fonts/`. Relative paths start
+  beside the output CSS, or in the working directory for streams without `to`.
+
+If the public URL differs from the disk path, set `publicPath` in PostCSS.
+This is required across drives or network shares.
+
+```js
+fontsource({
+  outputDir: "static/fonts",
+  publicPath: "/blog/fonts/",
+})
+```
+
+## Cache builds
+
+The first build may download fonts. Use `report: true` to see file origins
+and emitted sizes, not browser transfers.
+
+- **Local:** Set `cacheDir: ".cache/fontsource"` to survive reinstalls.
+- **CI:** Restore the entire trusted `node_modules/.cache/fontsource` directory
+  after installing dependencies and before building.
+- **Offline:** Warm the cache first, then set `offline: true`. Missing
+  inputs fail the build instead of triggering a download.

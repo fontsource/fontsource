@@ -1,0 +1,23 @@
+@font-face {
+  font-family: 'Recursive';
+  font-style: oblique 0deg 15deg;
+  font-display: swap;
+  font-weight: 300 1000;
+  src: url("./fontsource/recursive-7b4c070b46fe76bb.woff2") format(woff2);
+  unicode-range: U+2F-39;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "recursive fallback";
+  src: local("Arial"), local("Arial Regular"), local("Arial-Regular"), local("ArialMT");
+  size-adjust: 114.4009%;
+  ascent-override: 83.0413%;
+  descent-override: 21.853%;
+  line-gap-override: 0%;
+  unicode-range: U+002F-0039;
+}
+
+:root { --fontsource-e08d4f7549b3: "Recursive", "recursive fallback"; }
+body{font:var(--style) condensed 1rem var(--fontsource-e08d4f7549b3, Recursive)}:root{--style:oblique 12deg;--alternates:"dlig"}.price{font-feature-settings:var(--alternates)}/*$vite$:1*/

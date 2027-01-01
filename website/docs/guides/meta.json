@@ -8,6 +8,7 @@
 		"external:[Astro](https://docs.astro.build/en/guides/fonts/#using-fontsource)",
 		"external:[Chakra UI](https://chakra-ui.com/guides/theming-add-custom-font-to-vite)",
 		"external:[Fontsource for Flutter](https://pub.dev/packages/fontsource)",
+		"plugin",
 		"external:[Gatsby](https://www.gatsbyjs.com/docs/how-to/styling/using-web-fonts/#self-host-google-fonts-with-fontsource)",
 		"external:[Laravel](https://laravel.com/docs/13.x/vite#font-providers)",
 		"external:[Material UI](https://mui.com/material-ui/react-typography/#roboto-font)",

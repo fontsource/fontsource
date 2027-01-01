@@ -1,0 +1,68 @@
+{
+	"name": "@fontsource/plugin",
+	"version": "0.0.0",
+	"description": "Self-host fonts referenced by your CSS with Vite or PostCSS.",
+	"license": "MIT",
+	"type": "module",
+	"homepage": "https://fontsource.org/docs/guides/plugin",
+	"bugs": {
+		"url": "https://github.com/fontsource/fontsource/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/fontsource/fontsource",
+		"directory": "packages/plugin"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"files": [
+		"dist",
+		"!dist/families.d.ts",
+		"THIRD_PARTY_NOTICES.md"
+	],
+	"exports": {
+		"./vite": "./dist/vite.mjs",
+		"./postcss": "./dist/postcss.mjs"
+	},
+	"scripts": {
+		"build": "node scripts/catalog.ts && tsdown",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@ayuhito/unicode-set": "catalog:",
+		"@fontsource-utils/core": "workspace:*",
+		"css-tree": "3.2.1",
+		"fontaine": "1.1.1",
+		"postcss": "8.5.35",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@fontsource-utils/distribution": "workspace:*",
+		"@fontsource-utils/font-fixtures": "workspace:*",
+		"@fontsource-utils/formats": "workspace:*",
+		"@fontsource-utils/registry": "workspace:*",
+		"@fontsource-utils/registry-client": "workspace:*",
+		"@fontsource-utils/testing": "workspace:*",
+		"@types/css-tree": "3.2.0",
+		"@types/node": "catalog:node26",
+		"@vitest/coverage-v8": "catalog:",
+		"playwright-core": "1.63.0",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	},
+	"peerDependencies": {
+		"vite": "^8.0.0"
+	},
+	"peerDependenciesMeta": {
+		"vite": {
+			"optional": true
+		}
+	},
+	"engines": {
+		"node": ">=24.24.0"
+	}
+}

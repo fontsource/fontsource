@@ -1,0 +1,38 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`emits matching self-hosted assets with both CSS transformers, skipping owned fonts and special imports 2`] = `
+{
+  "files": [
+    "abel-2ce3140cfa5583a6.woff2",
+    "abel-4f4bc3806a1e5578.txt",
+  ],
+  "links": [
+    "<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/nested/assets/fontsource/abel-2ce3140cfa5583a6.woff2">",
+  ],
+  "reports": [
+    "Fontsource: 1 WOFF2 file · 8.1 kB emitted (not browser downloads)
+  Abel · 400 · 8.1 kB · adjusted fallback · compiled (source download)
+  Cache: node_modules/.cache/fontsource",
+    "Fontsource: 1 WOFF2 file · 8.1 kB emitted (not browser downloads)
+  Abel · 400 · 8.1 kB · adjusted fallback · build cache
+  Cache: node_modules/.cache/fontsource",
+  ],
+}
+`;
+
+exports[`includes a runtime-only family without requiring an imported stylesheet 1`] = `
+[
+  "<link rel="stylesheet" crossorigin href="./assets/fontsource/ce527c299f303f45.css">",
+]
+`;
+
+exports[`preloads only each entry’s static families regardless of CSS splitting 1`] = `
+[
+  [
+    "<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="assets/fontsource/abel-2ce3140cfa5583a6.woff2">",
+  ],
+  [
+    "<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="assets/fontsource/recursive-d2ae9803e183be66.woff2">",
+  ],
+]
+`;

@@ -15,7 +15,7 @@
 		"ci": "mise run check",
 		"fix": "biome check --write .",
 		"knip": "knip --cache",
-		"pack:check": "pnpm --filter '@fontsource-utils/core' check:pack && pnpm --workspace-concurrency=1 --recursive --filter '@fontsource-utils/cli' --filter '@fontsource-utils/scss' pack --dry-run",
+		"pack:check": "pnpm --filter '@fontsource-utils/core' check:pack && pnpm --workspace-concurrency=1 --recursive --filter '@fontsource-utils/cli' --filter '@fontsource-utils/scss' --filter '@fontsource/plugin' pack --dry-run",
 		"test": "pnpm build:packages && pnpm --workspace-concurrency=1 --recursive --if-present run test",
 		"test:coverage": "pnpm --workspace-concurrency=1 --recursive --if-present run test:coverage",
 		"test:watch": "pnpm --recursive --parallel --if-present run test:watch",
