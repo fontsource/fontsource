@@ -1,5 +1,12 @@
 # @fontsource-utils/cli
 
+## [0.13.1](https://github.com/fontsource/fontsource/compare/cli-v0.13.0...cli-v0.13.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **packager:** escape carriage return and form feed in Sass strings ([#2203](https://github.com/fontsource/fontsource/issues/2203)) ([ce8f35b](https://github.com/fontsource/fontsource/commit/ce8f35bca415b6c10fa39ba366e451582b398dbe))
+
 ## [0.13.0](https://github.com/fontsource/fontsource/compare/cli-v0.12.0...cli-v0.13.0) (2026-12-31)
 
 
