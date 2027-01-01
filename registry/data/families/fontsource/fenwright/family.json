@@ -1,0 +1,58 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "Philatype",
+	"family": "FENwright",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright 2026 The FENwright Project Authors (https://github.com/philatype/FENwright/)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/philatype/fenwright/cc89f97001175162373f64fb90ac3befa75d826a/LICENSE"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"homepage": "https://philatype.github.io/fenwright/",
+		"repository": "https://github.com/philatype/fenwright",
+		"revision": "cc89f97001175162373f64fb90ac3befa75d826a"
+	},
+	"provenance": {
+		"directory": "sources/fenwright",
+		"repository": "fontsource/font-files",
+		"revision": "d03534df2f25b6bc1937d363edba640c570d77d4",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 21,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern"
+					],
+					"gsub": [
+						"calt"
+					]
+				},
+				"fontVersion": "Version 2.000",
+				"glyphs": 322,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+002F, U+0031-0038, U+0042, U+004B, U+004E, U+0050-0052, U+0062, U+006B, U+006E, U+0070-0072",
+				"weight": 400
+			},
+			"path": "sources/fenwright/files/FENwright-Regular.otf",
+			"sha256": "850d0da42bb1574bc77a9dfbcf1b321ee14a09ec67fd2eff2477e6321d20a183",
+			"size": 17632,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

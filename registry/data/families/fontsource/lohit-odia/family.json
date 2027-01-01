@@ -1,0 +1,70 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Lohit Fonts Project contributors",
+	"family": "Lohit Odia",
+	"languages": [
+		"khr_Orya",
+		"kyw_Orya",
+		"or_Orya",
+		"sa_Orya",
+		"unr_Orya"
+	],
+	"license": {
+		"attribution": "Copyright 2011-13 Lohit Fonts Project contributors <http://fedorahosted.org/lohit>",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/pravins/lohit/master/OFL.txt"
+	},
+	"primaryScript": "Orya",
+	"project": {
+		"repository": "https://pagure.io/lohit",
+		"revision": "2.91.2"
+	},
+	"provenance": {
+		"directory": "sources/lohit-odia",
+		"repository": "fontsource/font-files",
+		"revision": "84f1d6ccea5471c481a6aa89f7dc8ec912b04c3a",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 97,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"blwm"
+					],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"blwf",
+						"blws",
+						"nukt",
+						"pres",
+						"pstf",
+						"rphf"
+					]
+				},
+				"fontVersion": "2.91.2",
+				"glyphs": 370,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0964-0965, U+0B01-0B03, U+0B05-0B0C, U+0B0F-0B10, U+0B13-0B28, U+0B2A-0B30, U+0B32-0B33, U+0B35-0B39, U+0B3C-0B44, U+0B47-0B48, U+0B4B-0B4D, U+0B56-0B57, U+0B5C-0B5D, U+0B5F-0B63, U+0B66-0B77, U+200C-200D, U+20B9, U+25CC",
+				"weight": 400
+			},
+			"path": "sources/lohit-odia/files/Lohit-Odia.ttf",
+			"sha256": "5e214c98f079f264110fc9969726f1aab3e35820e78c6d065da526666b499124",
+			"size": 85820,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

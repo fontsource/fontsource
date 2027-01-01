@@ -1,0 +1,81 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Lohit Fonts Project contributors",
+	"family": "Lohit Assamese",
+	"languages": [
+		"as_Beng",
+		"bn_Beng",
+		"bpy_Beng",
+		"brx_Beng",
+		"ccp_Beng",
+		"khr_Beng",
+		"kyw_Beng",
+		"mni_Beng",
+		"rkt_Beng",
+		"syl_Beng",
+		"trp_Beng"
+	],
+	"license": {
+		"attribution": "Copyright 2011-13 Lohit Fonts Project contributors <http://fedorahosted.org/lohit>",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/pravins/lohit/master/OFL.txt"
+	},
+	"primaryScript": "Beng",
+	"project": {
+		"repository": "https://pagure.io/lohit",
+		"revision": "2.91.5"
+	},
+	"provenance": {
+		"directory": "sources/lohit-assamese",
+		"repository": "fontsource/font-files",
+		"revision": "84f1d6ccea5471c481a6aa89f7dc8ec912b04c3a",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 153,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"abvm",
+						"blwm"
+					],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"blwf",
+						"blws",
+						"half",
+						"haln",
+						"init",
+						"nukt",
+						"pres",
+						"pstf",
+						"rphf",
+						"vatu"
+					]
+				},
+				"fontVersion": "Version 2.91.5",
+				"glyphs": 488,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0040, U+005B-0060, U+007B-007E, U+00A2, U+00D7, U+00F7, U+0964-0965, U+0980-0983, U+0985-098C, U+098F-0990, U+0993-09A8, U+09AA-09B0, U+09B2, U+09B6-09B9, U+09BC-09C4, U+09C7-09C8, U+09CB-09CE, U+09D7, U+09DC-09DD, U+09DF-09E3, U+09E6-09FB, U+200C-200D, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+20B9, U+2212, U+25CC",
+				"weight": 400
+			},
+			"path": "sources/lohit-assamese/files/Lohit-Assamese.ttf",
+			"sha256": "11d0a1074ce7402e8821afe3aa11b993f6908fc24c99765caca2977189c12f0d",
+			"size": 131560,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

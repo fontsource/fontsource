@@ -1,0 +1,67 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Lohit Fonts Project contributors",
+	"family": "Lohit Kannada",
+	"languages": [
+		"kn_Knda"
+	],
+	"license": {
+		"attribution": "Copyright 2011-13 Lohit Fonts Project contributors <http://fedorahosted.org/lohit>",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/pravins/lohit/master/OFL.txt"
+	},
+	"primaryScript": "Knda",
+	"project": {
+		"repository": "https://pagure.io/lohit",
+		"revision": "2.5.4"
+	},
+	"provenance": {
+		"directory": "sources/lohit-kannada",
+		"repository": "fontsource/font-files",
+		"revision": "84f1d6ccea5471c481a6aa89f7dc8ec912b04c3a",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 140,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"blwm",
+						"kern"
+					],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"blwf",
+						"blws",
+						"haln",
+						"pstf",
+						"psts",
+						"rphf"
+					]
+				},
+				"fontVersion": "Version 2.5.4",
+				"glyphs": 651,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000C, U+0020-0040, U+005B-0060, U+007B-007E, U+00A2, U+00D7, U+00F7, U+0964-0965, U+0C82-0C83, U+0C85-0C8C, U+0C8E-0C90, U+0C92-0CA8, U+0CAA-0CB3, U+0CB5-0CB9, U+0CBC-0CC4, U+0CC6-0CC8, U+0CCA-0CCD, U+0CD5-0CD6, U+0CDE, U+0CE0-0CE3, U+0CE6-0CEF, U+0CF1-0CF2, U+200C-200D, U+20B9, U+25CC",
+				"weight": 400
+			},
+			"path": "sources/lohit-kannada/files/Lohit-Kannada.ttf",
+			"sha256": "a6a2d2c53735051358fd9dee1d913d37ab702ac30d567129b893946e3ef436bb",
+			"size": 197796,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

@@ -1,0 +1,109 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Lohit Fonts Project contributors",
+	"family": "Lohit Marathi",
+	"languages": [
+		"awa_Deva",
+		"bap_Deva",
+		"bho_Deva",
+		"bjj_Deva",
+		"brx_Deva",
+		"byh_Deva",
+		"chx_Deva",
+		"dhi_Deva",
+		"dhw_Deva",
+		"doi_Deva",
+		"dty_Deva",
+		"gju_Deva",
+		"gom_Deva",
+		"hi_Deva",
+		"hne_Deva",
+		"hoc_Deva",
+		"kgj_Deva",
+		"khr_Deva",
+		"kok_Deva",
+		"kru_Deva",
+		"lhm_Deva",
+		"mag_Deva",
+		"mai_Deva",
+		"mr_Deva",
+		"ne_Deva",
+		"new_Deva",
+		"nnp_Deva",
+		"rab_Deva",
+		"sa_Deva",
+		"sat_Deva",
+		"sd_Deva",
+		"taj_Deva",
+		"thf_Deva",
+		"ths_Deva",
+		"unr_Deva",
+		"unx_Deva",
+		"xnr_Deva",
+		"xsr_Deva",
+		"ybh_Deva"
+	],
+	"license": {
+		"attribution": "Copyright 2011-13 Lohit Fonts Project contributors <http://fedorahosted.org/lohit>",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/pravins/lohit/master/OFL.txt"
+	},
+	"primaryScript": "Deva",
+	"project": {
+		"repository": "https://pagure.io/lohit",
+		"revision": "2.94.2"
+	},
+	"provenance": {
+		"directory": "sources/lohit-marathi",
+		"repository": "fontsource/font-files",
+		"revision": "84f1d6ccea5471c481a6aa89f7dc8ec912b04c3a",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 232,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"abvm",
+						"blwm"
+					],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"blwf",
+						"blws",
+						"cjct",
+						"half",
+						"haln",
+						"nukt",
+						"pres",
+						"psts",
+						"rphf",
+						"vatu"
+					]
+				},
+				"fontVersion": "2.94.2",
+				"glyphs": 418,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+000C, U+0020-0040, U+005B-0060, U+007B-007E, U+00A2, U+00D7, U+00F7, U+02BC, U+0900-0977, U+0979-097F, U+200C-200D, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+20B9, U+2212, U+25CC, U+A8E0-A8FB, U+FFEA-FFF8, U+FFFB, U+FFFD",
+				"weight": 400
+			},
+			"path": "sources/lohit-marathi/files/Lohit-Marathi.ttf",
+			"sha256": "cc6faa678c833ac235111a8361ed58c221dc90a794ddf1c4d5fa81f7f2534591",
+			"size": 70440,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

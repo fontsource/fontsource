@@ -1,0 +1,66 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Lohit Fonts Project contributors",
+	"family": "Lohit Gurmukhi",
+	"languages": [
+		"pa_Guru"
+	],
+	"license": {
+		"attribution": "Copyright 2011-13 Lohit Fonts Project contributors <http://fedorahosted.org/lohit>",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/pravins/lohit/master/OFL.txt"
+	},
+	"primaryScript": "Guru",
+	"project": {
+		"repository": "https://pagure.io/lohit",
+		"revision": "2.91.2"
+	},
+	"provenance": {
+		"directory": "sources/lohit-gurmukhi",
+		"repository": "fontsource/font-files",
+		"revision": "84f1d6ccea5471c481a6aa89f7dc8ec912b04c3a",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 147,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"abvm",
+						"blwm"
+					],
+					"gsub": [
+						"abvs",
+						"blwf",
+						"blws",
+						"nukt",
+						"pstf",
+						"psts",
+						"vatu"
+					]
+				},
+				"fontVersion": "Version 2.91.2",
+				"glyphs": 166,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+000C, U+0020-0040, U+005B-0060, U+007B-007E, U+00D7, U+00F7, U+0964-0965, U+0A01-0A03, U+0A05-0A0A, U+0A0F-0A10, U+0A13-0A28, U+0A2A-0A30, U+0A32-0A33, U+0A35-0A36, U+0A38-0A39, U+0A3C, U+0A3E-0A42, U+0A47-0A48, U+0A4B-0A4D, U+0A51, U+0A59-0A5C, U+0A5E, U+0A66-0A75, U+200C-200D, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+20B9, U+2212, U+25CC, U+FFF4-FFFB",
+				"weight": 400
+			},
+			"path": "sources/lohit-gurmukhi/files/Lohit-Gurmukhi.ttf",
+			"sha256": "b702f86d7b16287e1c2de59c8e0f76a2eb9d69d19a97102ad7e13fd57579c9bb",
+			"size": 24840,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

@@ -1,0 +1,56 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Compyx of Focus, Roel Nieskens",
+	"family": "Compyx",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright (c) 2014, Roel Nieskens (roel@pixelambacht.nl).",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/RoelN/Compyx/b3846665e6bec9a09b35bae4afee69e485c4f908/OFL.txt"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://github.com/RoelN/Compyx",
+		"revision": "b3846665e6bec9a09b35bae4afee69e485c4f908"
+	},
+	"provenance": {
+		"directory": "sources/compyx",
+		"repository": "fontsource/font-files",
+		"revision": "d03534df2f25b6bc1937d363edba640c570d77d4",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 46,
+				"colorTables": [
+					"COLR",
+					"CPAL"
+				],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.0",
+				"glyphs": 231,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000-0001, U+0020-0022, U+0027, U+002C, U+002E-0039, U+003F, U+0061-007A",
+				"weight": 400
+			},
+			"path": "sources/compyx/files/Compyx-Regular-COLR.ttf",
+			"sha256": "7d4ba0f4ecd09a2f94ccc996c7649bc6289ae94da0fe5ffd2456f47e296548bc",
+			"size": 140676,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

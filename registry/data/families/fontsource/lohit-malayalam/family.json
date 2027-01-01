@@ -1,0 +1,65 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"designer": "Lohit Fonts Project contributors",
+	"family": "Lohit Malayalam",
+	"languages": [
+		"ml_Mlym"
+	],
+	"license": {
+		"attribution": "Copyright 2011-13 Lohit Fonts Project contributors <http://fedorahosted.org/lohit>",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/pravins/lohit/master/OFL.txt"
+	},
+	"primaryScript": "Mlym",
+	"project": {
+		"repository": "https://pagure.io/lohit",
+		"revision": "2.92.2"
+	},
+	"provenance": {
+		"directory": "sources/lohit-malayalam",
+		"repository": "fontsource/font-files",
+		"revision": "84f1d6ccea5471c481a6aa89f7dc8ec912b04c3a",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 116,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"abvm"
+					],
+					"gsub": [
+						"akhn",
+						"blwf",
+						"blws",
+						"half",
+						"pref",
+						"pstf",
+						"psts"
+					]
+				},
+				"fontVersion": "2.92.2",
+				"glyphs": 203,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+000C, U+0020, U+0030-0039, U+0964-0965, U+0D02-0D03, U+0D05-0D0C, U+0D0E-0D10, U+0D12-0D3A, U+0D3D-0D44, U+0D46-0D48, U+0D4A-0D4E, U+0D57, U+0D60-0D63, U+0D66-0D75, U+0D79-0D7F, U+200C-200D, U+20B9, U+25CC",
+				"weight": 400
+			},
+			"path": "sources/lohit-malayalam/files/Lohit-Malayalam.ttf",
+			"sha256": "adec90892ae25e6966fee635a667e4e5af395315b3967e9f3a60a2c7fed7a693",
+			"size": 49808,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}
