@@ -41,6 +41,21 @@ it('keeps both color sources in a single Vite import', async () => {
 	}
 });
 
+it('escapes family names in generated Sass metadata', async () => {
+	const root = await createCliWorkspace();
+	const fixture = abelFixture();
+	fixture.snapshot.families[0].family = "Abel's \\#{1 + 1}\rA\nB\fC";
+	await mockPreparedRegistry(root, fixture);
+	const out = join(root, 'out');
+	await cli('build', 'abel', '--out', out);
+
+	const metadata = await readFile(
+		join(out, 'static/abel/scss/metadata.scss'),
+		'utf8',
+	);
+	await expect(metadata).toMatchFileSnapshot('./__snapshots__/metadata.scss');
+});
+
 it('compiles the generated static and variable Sass entrypoints from a real offline build', async () => {
 	// Let Sass resolve the installed workspace mixins from the temporary app.
 	const root = await createCliWorkspace(import.meta.dirname);
