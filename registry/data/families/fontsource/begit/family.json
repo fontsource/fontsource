@@ -1,0 +1,63 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Vladimir Zhuravlev",
+	"family": "Begit",
+	"languages": [
+		"abq_Cyrl",
+		"bg_Cyrl",
+		"crh_Cyrl",
+		"kum_Cyrl",
+		"lfn_Cyrl",
+		"mdf_Cyrl",
+		"myv_Cyrl",
+		"nog_Cyrl",
+		"ru_Cyrl"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2024, Vladimir Zhuravlev (https://github.com/private-face),",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/private-face/begit/1a297821cd776554226a9e747bad8be55a71fa94/LICENSE"
+	},
+	"primaryScript": "Cyrl",
+	"project": {
+		"repository": "https://github.com/private-face/begit",
+		"revision": "1a297821cd776554226a9e747bad8be55a71fa94"
+	},
+	"provenance": {
+		"directory": "sources/begit",
+		"repository": "fontsource/font-files",
+		"revision": "4ff0d8e54de02b1b2e4bf45c2f3d9e716e87b8e5",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 85,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": null,
+				"glyphs": 86,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0028-0029, U+002C-002E, U+0030-0039, U+003F, U+0041, U+0401, U+0410-044F, U+0451",
+				"weight": 400
+			},
+			"path": "sources/begit/files/Begit-Regular.otf",
+			"sha256": "bee818b583b5940caaa82a21153302039b1a33eb412002aaa88da8fc818816c1",
+			"size": 28908,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}
