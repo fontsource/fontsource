@@ -1,7 +1,7 @@
 import { posix } from 'node:path';
 
 import type { Root } from 'postcss';
-import type { ResolvedConfig, Rolldown } from 'vite';
+import type { CustomPluginOptionsVite, ResolvedConfig, Rolldown } from 'vite';
 
 import { references, type Sheet, type Usage } from './discover.ts';
 
@@ -111,9 +111,10 @@ export function renderedStyles(
 			}
 			// Vite also discards component styles tied to a removed export,
 			// even when the CSS module itself is still in the chunk.
-			const scope = graph.getModuleInfo(id)?.meta.vite?.cssScopeTo;
-			if (scope) {
-				const [importer, name] = scope;
+			const vite: CustomPluginOptionsVite | undefined =
+				graph.getModuleInfo(id)?.meta.vite;
+			if (vite?.cssScopeTo) {
+				const [importer, name] = vite.cssScopeTo;
 				const rendered = chunks.some(({ modules }) => {
 					const owner = modules[importer];
 					return (
