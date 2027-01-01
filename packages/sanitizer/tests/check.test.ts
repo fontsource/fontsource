@@ -60,8 +60,8 @@ it('checks every original and nested webfont without rewriting either', async ()
 		Buffer.from(loadStaticWoff2Fixture()),
 	);
 
-	await writeFile(webfont, 'not a font');
-	await assert.rejects(checkDirectory(root), /ots-sanitize/);
+	await writeFile(webfont, loadStaticFontFixture());
+	await assert.rejects(checkDirectory(root), /expected a WOFF2 file/);
 });
 
 it('rejects empty directories and links instead of skipping them', async () => {
