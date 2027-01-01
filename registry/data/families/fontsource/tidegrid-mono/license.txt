@@ -93,3 +93,30 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+# Sources and attribution · 来源与署名
+
+**Tidegrid Mono 1.0** is an independent project maintained by [Tianfang Han](https://github.com/tianfanghan). The name identifies this derivative. Upstream names identify the work we built on. No affiliation or endorsement is implied.
+
+## JetBrains Mono 2.305
+
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+JetBrains Mono is a trademark of JetBrains s.r.o. The upstream font credits Philipp Nurullin and Konstantin Bulenkov. The original variable TrueType fonts in `sources/Upright.ttf` and `sources/Italic.ttf` provide the outlines, metrics and code ligatures. The preview uses `JB.woff2` and `JBi.woff2` for comparison. [Original license](sources/OFL.txt).
+
+## Monaspace Neon Regular 1.400
+
+Copyright (c) 2023, GitHub https://github.com/githubnext/monaspace
+with Reserved Font Name "Monaspace", including subfamilies: "Argon", "Neon", "Xenon", "Radon", and "Krypton"
+
+The reference font credits Riley Cran and the Lettermatic team. The [upstream release](https://github.com/githubnext/monaspace/releases/tag/v1.400) provides the contextual lookup order, character classes and measurements. We include the unmodified reference OTF for testing. The extractor writes normalized measurements and substitution data. It does not copy Neon outlines into Tidegrid Mono. [Original license](sources/OFL-Monaspace.txt).
+
+## What changed · 改制内容
+
+We mapped the contextual rules onto shared characters, fitted alternate outlines to JetBrains Mono, added a `HEAL` axis, and kept the original operator ligatures available after substitution. The family names, version identifiers, metadata and build pipeline identify this release. The comparison tools, tests and documentation accompany the font.
+
+Tidegrid Mono 在 JetBrains Mono 的基础上移植了 Monaspace Neon 的上下文替换规则，重新适配轮廓，增加 `HEAL` 轴，并保留原有编程连字。上游作者保留各自的权利。本项目没有使用上游名称作为改制字体的名称。
+
+The [SIL Open Font License 1.1](LICENSE) covers the fonts, derived rule data, dedicated build and test scripts, and accompanying project documentation and specimens. Retain both upstream notices when redistributing. Third-party packages installed separately retain their own licenses.
+
+本项目的字体、规则数据、配套构建及测试脚本、文档与样张采用 [SIL Open Font License 1.1](LICENSE)。再分发时请保留两个上游项目的声明。另行安装的第三方依赖沿用各自的许可证。

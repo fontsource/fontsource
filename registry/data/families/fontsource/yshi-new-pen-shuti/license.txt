@@ -1,6 +1,7 @@
 Copyright 2022-2025 Steve Yuu (https://github.com/Steve-Yuu/YshiPen-Shuti)
 Copyright 2022-2026 The LXGW WenKai Project Authors (https://github.com/lxgw/LxgwWenkaiTC)
 
+Copyright 2023-2026 Steve-Yuu (https://github.com/Steve-Yuu/YshiPen-Shuti)
 Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
