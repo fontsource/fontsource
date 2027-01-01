@@ -1,12 +1,12 @@
 ---
-title: Fontsource plugin (preview)
+title: Fontsource plugin
 description: Self-host the fonts named in your CSS with Vite 8 or PostCSS. No per-font imports required.
 ---
 
-# Fontsource plugin (preview)
+# Fontsource plugin
 
-**Workspace preview:** `@fontsource/plugin` isn't on npm. For published
-font packages, see [Installation](/docs/getting-started/install).
+Self-host fonts by naming them in CSS. The plugin adds the `@font-face`
+rules and bundles the font files with your site.
 
 ```css
 body {
@@ -18,13 +18,14 @@ body {
 }
 ```
 
-With the plugin enabled, this CSS self-hosts Inter and keeps its slashed
-zero feature. No font imports or browser scripts needed.
+This keeps Inter’s slashed zero feature without a separate font import.
 
 ## Set up once
 
-In the [Fontsource workspace](https://github.com/fontsource/fontsource),
-add `"@fontsource/plugin": "workspace:*"` to your app's `devDependencies`.
+The plugin is available inside the [Fontsource workspace](https://github.com/fontsource/fontsource).
+For standalone font packages, see [Installation](/docs/getting-started/install).
+
+Add `"@fontsource/plugin": "workspace:*"` to your app's `devDependencies`.
 Use the repository’s pinned Node.js version and run from the root:
 
 ```sh
