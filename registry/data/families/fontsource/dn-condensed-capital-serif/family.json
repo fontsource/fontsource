@@ -1,0 +1,53 @@
+{
+	"classifications": [
+		"serif"
+	],
+	"designer": "Daniel Nisbet",
+	"family": "DN Condensed Capital Serif",
+	"languages": [],
+	"license": {
+		"attribution": "Copyright (c) 2021, Daniel Nisbet (https://nis.bet/)",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/danielnisbet/DN-Condensed-Capital-Serif/9ff23da9412e2e6f5bf7b7a32b44aba5c883cd38/OFL.md"
+	},
+	"primaryScript": "Latn",
+	"project": {
+		"repository": "https://github.com/danielnisbet/DN-Condensed-Capital-Serif",
+		"revision": "9ff23da9412e2e6f5bf7b7a32b44aba5c883cd38"
+	},
+	"provenance": {
+		"directory": "sources/dn-condensed-capital-serif",
+		"repository": "fontsource/font-files",
+		"revision": "c28a696eb4554f796809ce4e9d5ce2a105374e75",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 28,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": []
+				},
+				"fontVersion": "Version 1.000;FEAKit 1.0",
+				"glyphs": 28,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020, U+0041-005A, U+00A0",
+				"weight": 400
+			},
+			"path": "sources/dn-condensed-capital-serif/files/DNCondensedCapitalSerif.otf",
+			"sha256": "a69777ba1444f9032911fd4b227a24dff2c7c0d79170f6b5b2ff7eaacda1ed67",
+			"size": 4028,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

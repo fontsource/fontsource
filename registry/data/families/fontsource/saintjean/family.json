@@ -1,0 +1,64 @@
+{
+	"classifications": [
+		"symbols"
+	],
+	"designer": "Velvetyne workshop participants",
+	"family": "Saintjean",
+	"languages": [
+		"ain_Latn",
+		"arp_Latn",
+		"giw_Latn",
+		"gmh_Latn",
+		"pro_Latn",
+		"tjs_Latn",
+		"wdt_Latn",
+		"ztu_Latn"
+	],
+	"license": {
+		"attribution": "Velvetyne",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/velvetyne/saintjean/a5c7a35d478db8da7ecec2085fb47879383708d5/LICENSE.txt"
+	},
+	"primaryScript": "Zsym",
+	"project": {
+		"repository": "https://github.com/velvetyne/saintjean",
+		"revision": "a5c7a35d478db8da7ecec2085fb47879383708d5"
+	},
+	"provenance": {
+		"directory": "sources/saintjean",
+		"repository": "fontsource/font-files",
+		"revision": "1066c886107c8c1dd009790cb26ad5a9293b109a",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 265,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"\u0000\u0000\u0000\u0000"
+					]
+				},
+				"fontVersion": "Version 0.000;PS 000.000;hotconv 1.0.88;makeotf.lib2.5.64775",
+				"glyphs": 289,
+				"outline": "cff",
+				"style": "normal",
+				"unicodeRange": "U+0020-006C, U+006E-007E, U+00A1-00A2, U+00A4-00AB, U+00AE-00B1, U+00B4, U+00B6-00B8, U+00BA-00C4, U+00C6-00FF, U+0128-0129, U+0130-0133, U+0142, U+0152-0153, U+0160-0161, U+0168-0169, U+0176-0179, U+017D-017E, U+0237, U+02C6-02C7, U+02D8-02DD, U+1EF2-1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2117, U+2122, U+2212, U+221E, U+2248, U+2260, U+2264-2265, U+EA05-EA21",
+				"weight": 400
+			},
+			"path": "sources/saintjean/files/Saintjean-Regular.otf",
+			"sha256": "541d83749adce8838b881e56e6329b078c5bd4194c1b909e0e0cf92629f36b5f",
+			"size": 149904,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}
