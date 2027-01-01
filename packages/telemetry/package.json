@@ -4,6 +4,7 @@
 	"type": "module",
 	"exports": {
 		".": "./src/index.ts",
+		"./observability": "./src/observability.ts",
 		"./posthog": "./src/posthog.ts",
 		"./logger": {
 			"workerd": "./src/worker.ts",
