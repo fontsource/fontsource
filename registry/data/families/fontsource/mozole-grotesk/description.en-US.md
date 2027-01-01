@@ -1,1 +1,1 @@
-Mozole Grotesk can change its slant without its strokes getting heavier. Fatih Alper Karaduman and Mozole Studio drew the neo-grotesque in Istanbul.
+Mozole Grotesk pairs upright and italic styles across weights from ExtraLight to Black. Fatih Alper Karaduman and Mozole Studio drew the neo-grotesque in Istanbul.
