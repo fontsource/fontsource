@@ -67,6 +67,37 @@ it('keeps isolates and unassigned narrow spaces in Latin without taking Mongolia
 	expect(css.format(shared.codepoints)).toBe('U+0041, U+2066-2069');
 });
 
+it('only takes unassigned dashes for sources with Latin coverage', () => {
+	const subsets = [
+		{ subset: 'latin', codepoints: new UnicodeSet('A') },
+		{ subset: 'hebrew', codepoints: new UnicodeSet(0x2010) },
+	];
+	const [regular] = latinCoverage(
+		subsets,
+		css.parse('U+0041, U+2010-2011, U+2605'),
+	);
+	const [bold] = latinCoverage(subsets, css.parse('U+2010-2012, U+2605'));
+	expect(css.format(regular.codepoints)).toBe('U+0041, U+2011');
+	expect(css.format(bold.codepoints)).toBe('U+0041');
+});
+
+it('prioritizes existing text coverage, then the automatic hyphen, without emptying extra', () => {
+	const subsets = [
+		{ subset: 'latin', codepoints: new UnicodeSet('c') },
+		{ subset: 'latin-ext', codepoints: new UnicodeSet('č') },
+	];
+	// 40 Yaks has only these two hyphens left in extra.
+	const [basic] = latinCoverage(subsets, new UnicodeSet('c\u2010\u2011'));
+	expect(css.format(basic.codepoints)).toBe('U+0063, U+2010');
+
+	const [latin, extended] = latinCoverage(
+		subsets,
+		new UnicodeSet('cč\u030C\u2010\u2066'),
+	);
+	expect(css.format(latin.codepoints)).toBe('U+0063, U+2066');
+	expect(css.format(extended.codepoints)).toBe('U+010D, U+030C');
+});
+
 it('moves a mark only when it leaves a direct extra import in that style', () => {
 	const subsets = [
 		{ subset: 'latin', codepoints: new UnicodeSet('cÅ') },
