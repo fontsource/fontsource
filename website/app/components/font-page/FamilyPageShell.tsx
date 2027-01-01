@@ -1,3 +1,4 @@
+import { supportsPairings } from '@fontsource-utils/formats/pairings';
 import { Box, Group, Title } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import {
@@ -22,6 +23,7 @@ import {
 	specimenSubset,
 } from '@/utils/font-preview';
 import { getFontDisplayName } from '@/utils/font-summary';
+import { previewSessionKey, readPreview } from '@/utils/preview-handoff';
 import {
 	familyReplacements,
 	getRegistryFamilyKind,
@@ -34,20 +36,24 @@ import notificationClasses from '@/styles/notifications.module.css';
 import classes from './FamilyPageShell.module.css';
 import { PreviewFont } from './PreviewFont';
 
-type FamilyTab = 'preview' | 'glyphs' | 'about' | 'use';
+type FamilyTab = 'preview' | 'glyphs' | 'pairings' | 'about' | 'use';
 interface FontPageLocationState {
 	fontResults?: string;
 }
 
 export function familyNavigation(
-	{ state, key }: ReturnType<typeof useLocation>,
+	location: ReturnType<typeof useLocation>,
 	fromPreview: boolean,
 ) {
+	const { state } = location;
 	return {
 		fontResults: state?.fontResults,
 		previewLanguageId: state?.previewLanguageId,
 		searchKey: state?.searchKey,
-		previewKey: fromPreview ? key : state?.previewKey,
+		previewKey:
+			import.meta.env.DEV || fromPreview
+				? previewSessionKey(location)
+				: state?.previewKey,
 	};
 }
 
@@ -61,6 +67,7 @@ interface FamilyPageShellProps {
 const tabs: Array<{ label: string; value: FamilyTab; suffix: string }> = [
 	{ label: 'Preview', value: 'preview', suffix: '' },
 	{ label: 'Glyphs', value: 'glyphs', suffix: '/glyphs' },
+	{ label: 'Pairings', value: 'pairings', suffix: '/pairings' },
 	{ label: 'About', value: 'about', suffix: '/about' },
 	{ label: 'Get font', value: 'use', suffix: '/use' },
 ];
@@ -109,7 +116,8 @@ export const FamilyIdentity = ({
 			<div className={classes.titleFrame}>
 				{source && previewFamily && (
 					<PreviewFont
-						headingFamily={previewFamily}
+						family={previewFamily}
+						display="swap"
 						source={source}
 						subset={subset}
 					/>
@@ -198,6 +206,9 @@ export const FamilyActions = ({
 	);
 };
 
+export const canShowPairings = (registry: RegistryFamily) =>
+	getRegistryFamilyKind(registry) === 'text' && supportsPairings(registry);
+
 export const FamilyTabs = ({
 	metadata,
 	registry,
@@ -208,6 +219,11 @@ export const FamilyTabs = ({
 	contained?: boolean;
 }) => {
 	const location = useLocation();
+	const pairings = import.meta.env.DEV && canShowPairings(registry);
+	const previewMode =
+		import.meta.env.DEV && !contained
+			? readPreview(previewSessionKey(location), metadata.id)?.editor?.mode
+			: undefined;
 	const glyphsLabel =
 		getRegistryFamilyKind(registry) === 'symbols' ? 'Symbols' : 'Glyphs';
 
@@ -217,19 +233,27 @@ export const FamilyTabs = ({
 			aria-label={`${getFontDisplayName(metadata, registry)} pages`}
 			data-contained={contained || undefined}
 		>
-			<div className={classes.tabList}>
-				{tabs.map((tab) => (
-					<NavLink
-						key={tab.value}
-						to={`/fonts/${metadata.id}${tab.suffix}`}
-						state={familyNavigation(location, contained)}
-						className={classes.tab}
-						end={tab.value === 'preview'}
-						prefetch="intent"
-					>
-						{tab.value === 'glyphs' ? glyphsLabel : tab.label}
-					</NavLink>
-				))}
+			<div className={classes.tabList} data-pairings={pairings || undefined}>
+				{tabs
+					.filter((tab) => tab.value !== 'pairings' || pairings)
+					.map((tab) => (
+						<NavLink
+							key={tab.value}
+							to={
+								tab.value === 'preview' &&
+								previewMode &&
+								previewMode !== 'headline'
+									? `/fonts/${metadata.id}?view=${previewMode}`
+									: `/fonts/${metadata.id}${tab.suffix}`
+							}
+							state={familyNavigation(location, contained)}
+							className={classes.tab}
+							end={tab.value === 'preview'}
+							prefetch="intent"
+						>
+							{tab.value === 'glyphs' ? glyphsLabel : tab.label}
+						</NavLink>
+					))}
 			</div>
 		</nav>
 	);

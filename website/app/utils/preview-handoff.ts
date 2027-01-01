@@ -1,4 +1,7 @@
 import type { ListLanguagesResponse } from '@fontsource-utils/api';
+import type { Location } from 'react-router';
+
+import type { PreviewDraft } from '@/components/font-page/FamilyPreviewState';
 
 export interface FamilyPreview {
 	text: string;
@@ -30,23 +33,40 @@ export function readSearch(key: unknown, familyId: string) {
 		: undefined;
 }
 
-// Retain just the most recent catalog edit in this tab. History only gets a key.
+// Linked family tabs share one draft, including a return to Preview followed by Back.
+export function previewSessionKey({ key, state }: Location) {
+	return import.meta.env.DEV && typeof state?.previewKey === 'string'
+		? state.previewKey
+		: key;
+}
+
+// History only gets a key. Keep recent drafts in memory while exploring companions.
 interface CatalogPreview {
 	key: string;
 	familyId: string;
-	sourceHash: string;
+	sourceHash?: string;
 	preview?: FamilyPreview;
+	editor?: PreviewDraft;
 	styleCSS?: string;
 	selection?: string;
 }
 
-let draft: CatalogPreview | undefined;
+const drafts: CatalogPreview[] = [];
 export function rememberPreview(value: CatalogPreview) {
-	draft = value;
+	const previous = drafts.findIndex(
+		(draft) => draft.key === value.key && draft.familyId === value.familyId,
+	);
+	if (previous >= 0) {
+		drafts.splice(previous, 1);
+	}
+	drafts.unshift(value);
+	if (drafts.length > (import.meta.env.DEV ? 20 : 1)) {
+		drafts.pop();
+	}
 }
 
 export function readPreview(key: unknown, familyId: string) {
-	return draft && draft.key === key && draft.familyId === familyId
-		? draft
-		: undefined;
+	return drafts.find(
+		(draft) => draft.key === key && draft.familyId === familyId,
+	);
 }

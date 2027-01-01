@@ -16,14 +16,14 @@ import {
 	getFontFamilyStack,
 	getFontPreviewFamily,
 	getPreviewLanguageTag,
-	getRegistrySourcePreviewFamily,
 	getWeightPreview,
+	previewDisplay,
+	specimenFaces,
 	specimenSettings,
-	specimenSubset,
 } from '@/utils/font-preview';
 import { getRecommendedPreviewLanguage } from '@/utils/language/language';
 import type { PreviewMode } from '@/utils/preview-defaults';
-import { rememberPreview } from '@/utils/preview-handoff';
+import { previewSessionKey, rememberPreview } from '@/utils/preview-handoff';
 import { usesNameLigatures } from '@/utils/registry';
 import classes from './FamilyPreview.module.css';
 import { usePreviewEditor } from './FamilyPreviewContext';
@@ -100,6 +100,8 @@ const PreviewToolbar = observer(() => {
 	const model = usePreviewEditor();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { mode } = model;
+	const location = useLocation();
+	const requestedMode = searchParams.get('view');
 	const capabilities = useValue(() => getActiveCapabilities(model));
 	const { languages, status } = useValue(model.state$.catalog);
 	const verifiedLanguages = useMemo(
@@ -122,9 +124,17 @@ const PreviewToolbar = observer(() => {
 			: selectedId && status === 'failed'
 				? `Retry ${selectedId}`
 				: 'Recommended');
+	useEffect(() => {
+		if (import.meta.env.DEV && requestedMode === 'headline') {
+			model.state$.modeSelected.set(true);
+		}
+	}, [model.state$, requestedMode]);
 	const selectMode = (nextMode: PreviewMode) => {
 		if (nextMode === mode) {
 			return;
+		}
+		if (import.meta.env.DEV) {
+			model.state$.modeSelected.set(true);
 		}
 		const next = new URLSearchParams(searchParams);
 		if (nextMode === 'headline') {
@@ -133,6 +143,9 @@ const PreviewToolbar = observer(() => {
 			next.set('view', nextMode);
 		}
 		setSearchParams(next, {
+			state: import.meta.env.DEV
+				? { ...location.state, previewKey: previewSessionKey(location) }
+				: undefined,
 			defaultShouldRevalidate: false,
 			preventScrollReset: true,
 		});
@@ -194,10 +207,60 @@ const PreviewToolbar = observer(() => {
 	);
 });
 
+function PreviewLoadFeedback({
+	status,
+	attempt,
+	comparison,
+	subset,
+	retry,
+}: {
+	status: ReturnType<typeof useFontPreview>;
+	attempt: number;
+	comparison: boolean;
+	subset: boolean;
+	retry: () => void;
+}) {
+	if (status === 'loading' && attempt > 0) {
+		return <Feedback>Loading preview…</Feedback>;
+	}
+	if (status !== 'unavailable') {
+		return null;
+	}
+	const message = comparison
+		? 'Couldn’t load the font weights.'
+		: subset
+			? 'The full font couldn’t load. Some features may be unavailable.'
+			: 'Couldn’t load the preview font. Showing a system font instead.';
+	return (
+		<Feedback role="alert" retry={retry}>
+			{message}
+		</Feedback>
+	);
+}
+
+function usePreviewRetry(
+	baseFamily: string,
+	comparison: boolean,
+	weightFamily: string,
+) {
+	const request = comparison ? weightFamily : baseFamily;
+	const [last, setLast] = useState<{ request: string; attempt: number }>();
+	const attempt = last?.request === request ? last.attempt : 0;
+	return {
+		family: attempt ? `${baseFamily} Retry ${attempt}` : baseFamily,
+		attempt,
+		retry: () => setLast({ request, attempt: attempt + 1 }),
+	};
+}
+
 const PreviewCanvas = observer(() => {
 	const model = usePreviewEditor();
 	const { mode } = model;
+	const modeSelected = useValue(model.state$.modeSelected);
 	const activeText = useValue(() => getActivePreviewText(model));
+	const selectedLanguageId = useValue(model.state$.selectedLanguageId);
+	const customText = useValue(model.state$.customText);
+	const sampleOverride = useValue(model.state$.sampleOverride);
 	const typography = useValue(model.state$.typographyByMode[mode]);
 	const axisValues = useValue(model.state$.axisValues);
 	const { values: features, changed: hasFeatureOverrides } = useValue(() =>
@@ -211,16 +274,29 @@ const PreviewCanvas = observer(() => {
 		model.metadata,
 		Boolean(model.variable),
 	);
-	const subset = hasFeatureOverrides
-		? undefined
-		: specimenSubset(activeSource, activeText);
-	const family = activeSource
-		? getRegistrySourcePreviewFamily(activeSource, subset)
-		: packagePreviewFamily;
+	const {
+		family: baseFamily,
+		subset,
+		fallback,
+	} = specimenFaces(
+		activeSource,
+		activeText,
+		hasFeatureOverrides,
+		packagePreviewFamily,
+	);
 	// A variable face loads once. Its displayed weight follows the slider directly.
 	const weight =
 		activeSource?.type === 'variable' ? undefined : typography.weight;
 	const style = typography.italic ? 'italic' : 'normal';
+	const compareWeights =
+		mode === 'compare' &&
+		activeSource?.type === 'static' &&
+		availableWeights.length > 1;
+	const { family, attempt, retry } = usePreviewRetry(
+		baseFamily,
+		compareWeights,
+		`${model.metadata.id} weights ${style}`,
+	);
 	const face = useMemo(
 		() => ({
 			id: model.metadata.id,
@@ -232,22 +308,12 @@ const PreviewCanvas = observer(() => {
 		}),
 		[model.metadata.id, family, activeSource, subset, weight, style],
 	);
-	const [attempt, setAttempt] = useState(0);
 	const comparison = useMemo(
 		() =>
-			mode === 'compare' &&
-			activeSource?.type === 'static' &&
-			availableWeights.length > 1
+			compareWeights
 				? getWeightPreview(model.registry, style, attempt)
 				: undefined,
-		[
-			mode,
-			activeSource,
-			availableWeights.length,
-			model.registry,
-			style,
-			attempt,
-		],
+		[compareWeights, model.registry, style, attempt],
 	);
 	const status = useFontPreview(
 		comparison
@@ -258,7 +324,11 @@ const PreviewCanvas = observer(() => {
 					requireAll: true,
 					text: activeText || undefined,
 				}
-			: { ...face, text: activeText },
+			: {
+					...face,
+					text: activeText,
+					requireAll: Boolean(activeSource),
+				},
 	);
 	const [loaded, setLoaded] = useState<typeof face>();
 	useEffect(() => {
@@ -267,16 +337,27 @@ const PreviewCanvas = observer(() => {
 		}
 	}, [comparison, face, status]);
 
-	// Keep the last face and its @font-face rule until the replacement is ready.
-	const previous = loaded?.id === face.id ? loaded : undefined;
-	const visible = status === 'ready' ? face : (previous ?? face);
+	// Keep the matching subset visible while the full feature font loads,
+	// including retries. Never reuse it for text outside its coverage.
+	const previous =
+		status === 'loading' &&
+		loaded?.id === face.id &&
+		(!loaded.subset || fallback || subset)
+			? loaded
+			: undefined;
+	const visible =
+		!comparison && status !== 'ready' && fallback
+			? { ...face, ...fallback }
+			: (previous ?? face);
 	const fontFamily = getFontFamilyStack(
 		{
 			...model.metadata,
 			family: comparison?.family ?? visible.family,
 		},
 		false,
-		model.registry,
+		status !== 'ready' && !previous
+			? { previewContext: { fallbackFamilies: ['system-ui'] } }
+			: model.registry,
 	);
 	const hasNamedLigatures = usesNameLigatures(model.registry);
 	const renderedFeatures = hasNamedLigatures
@@ -292,9 +373,11 @@ const PreviewCanvas = observer(() => {
 		fontFeatureSettings: featureSettings,
 	} = specimenSettings(variationAxes, renderedFeatures);
 	const mounted = useMounted();
+	// A retry already has readable text. Keep it visible until CSS swaps in the font.
+	const mask = attempt === 0 && (Boolean(comparison) || visible === face);
 	const pending = usePendingPreview(status);
 	const previewStyle: CSSProperties & { '--preview-size': string } = {
-		color: pending && !previous && !hasCustomText ? 'transparent' : undefined,
+		color: pending && mask && !hasCustomText ? 'transparent' : undefined,
 		'--preview-size': `${typography.size}px`,
 		fontFamily,
 		fontWeight: visible.weights?.[0] ?? typography.weight,
@@ -334,14 +417,35 @@ const PreviewCanvas = observer(() => {
 			...(featureSettings ? [`font-feature-settings: ${featureSettings}`] : []),
 		],
 	);
-	const { key } = useLocation();
+	const key = previewSessionKey(useLocation());
 	useEffect(() => {
-		if (!activeSource || mode === 'compare' || model.familyKind === 'symbols') {
+		if (model.familyKind === 'symbols') {
+			return;
+		}
+		const familyId = model.metadata.id;
+		const editor = import.meta.env.DEV
+			? {
+					mode,
+					modeSelected,
+					selectedLanguageId,
+					customText,
+					sampleOverride,
+					axisValues,
+					featureValues: model.state$.featureValues.peek(),
+					typographyByMode: model.state$.typographyByMode.peek(),
+				}
+			: undefined;
+		if (!activeSource || mode === 'compare') {
+			// Compare has an editor draft but no single face to send to the optimizer.
+			if (editor) {
+				rememberPreview({ key, familyId, editor });
+			}
 			return;
 		}
 		rememberPreview({
 			key,
-			familyId: model.metadata.id,
+			familyId,
+			editor,
 			sourceHash: activeSource.sha256,
 			styleCSS,
 			preview: {
@@ -357,7 +461,13 @@ const PreviewCanvas = observer(() => {
 	}, [
 		activeSource,
 		mode,
+		modeSelected,
 		model.familyKind,
+		model.state$,
+		customText,
+		sampleOverride,
+		selectedLanguageId,
+		axisValues,
 		model.metadata.id,
 		key,
 		activeText,
@@ -383,14 +493,6 @@ const PreviewCanvas = observer(() => {
 					dir={previewDirection}
 					lang={previewLanguage}
 				>
-					{comparison && status === 'unavailable' && (
-						<Feedback
-							role="alert"
-							retry={() => setAttempt((current) => current + 1)}
-						>
-							Couldn’t load the font weights.
-						</Feedback>
-					)}
 					{mode === 'waterfall' ? (
 						<div className={classes.waterfall}>
 							{sizes.map((previewSize, index) => (
@@ -410,7 +512,7 @@ const PreviewCanvas = observer(() => {
 					) : (
 						<Skeleton
 							name="font-detail-weight-strip"
-							loading={status === 'loading' && (!!comparison || !previous)}
+							loading={status === 'loading' && mask}
 							className={classes.compareSkeleton}
 						>
 							<div className={classes.compareGrid}>
@@ -477,9 +579,22 @@ const PreviewCanvas = observer(() => {
 				(visible.family === family ? [face] : [visible, face]).map(
 					({ family, source, subset }) =>
 						source && (
-							<PreviewFont key={family} source={source} subset={subset} />
+							<PreviewFont
+								key={family}
+								display={previewDisplay(attempt)}
+								family={family}
+								source={source}
+								subset={subset}
+							/>
 						),
 				)}
+			<PreviewLoadFeedback
+				status={status}
+				comparison={Boolean(comparison)}
+				attempt={attempt}
+				subset={Boolean(fallback)}
+				retry={retry}
+			/>
 			{!isDerivedMode && (
 				<label className={classes.editorLabel} htmlFor={textInputId}>
 					{editorLabel}

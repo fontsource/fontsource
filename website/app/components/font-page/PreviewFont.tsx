@@ -11,14 +11,14 @@ import type { RegistrySource } from '@/utils/registry';
 export function PreviewFont({
 	source,
 	subset,
-	headingFamily,
+	display,
+	family = getRegistrySourcePreviewFamily(source, subset),
 }: {
 	source: RegistrySource;
 	subset?: string;
-	headingFamily?: string;
+	display?: 'swap' | 'block';
+	family?: string;
 }) {
-	const family =
-		headingFamily ?? getRegistrySourcePreviewFamily(source, subset);
 	if (subset || source.previewUrl?.startsWith('/v1/sources/')) {
 		preload(subset ?? `https://api.fontsource.org${source.previewUrl}`, {
 			as: 'font',
@@ -28,12 +28,7 @@ export function PreviewFont({
 	}
 	return (
 		<style>
-			{getRegistrySourcePreviewCSS(
-				source,
-				family,
-				subset,
-				headingFamily ? 'swap' : 'block',
-			)}
+			{getRegistrySourcePreviewCSS(source, family, subset, display)}
 		</style>
 	);
 }

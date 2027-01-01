@@ -198,6 +198,30 @@ export function specimenSubset(
 		: undefined;
 }
 
+export function specimenFaces(
+	source: PreviewSource | undefined,
+	text: string,
+	hasFeatureOverrides: boolean,
+	packageFamily: string,
+) {
+	if (!source) {
+		return { family: packageFamily };
+	}
+	const latin = specimenSubset(source, text);
+	const subset = hasFeatureOverrides ? undefined : latin;
+	return {
+		family: getRegistrySourcePreviewFamily(source, subset),
+		subset,
+		fallback:
+			hasFeatureOverrides && latin
+				? {
+						family: getRegistrySourcePreviewFamily(source, latin),
+						subset: latin,
+					}
+				: undefined,
+	};
+}
+
 function selectPreviewOutlines(bundle: PreviewFace[], stylesheet: string) {
 	if (!bundle.some(({ sources }) => sources[0]?.tech === 'color-COLRv1')) {
 		return;
@@ -314,6 +338,10 @@ export const getRegistrySourcePreviewCSS = (
 	}
 };
 
+export function previewDisplay(attempt: number) {
+	return attempt ? 'swap' : 'block';
+}
+
 // Package index.css only describes the default weight. Give the distributed
 // faces one family so CSS can match each row and reuse the opening download.
 export function getWeightPreview(
@@ -329,7 +357,14 @@ export function getWeightPreview(
 	const hashes = new Set(entries.map(({ source }) => source));
 	const css = registry.sources
 		.filter(({ sha256 }) => hashes.has(sha256))
-		.map((source) => getRegistrySourcePreviewCSS(source, family))
+		.map((source) =>
+			getRegistrySourcePreviewCSS(
+				source,
+				family,
+				undefined,
+				previewDisplay(attempt),
+			),
+		)
 		.join('\n');
 	return { family, css, weights: entries.map(({ weight }) => weight) };
 }

@@ -51,7 +51,9 @@
 				"app/components/docs/EndpointLink.tsx",
 				"app/**/*.test.{ts,tsx}",
 				// Routes are registered dynamically by React Router's flatRoutes helper.
-				"app/routes/**/*.{ts,tsx}"
+				"app/routes/**/*.{ts,tsx}",
+				// The development-only family tab is explicitly registered in routes.ts.
+				"app/features/pairings/family-route.tsx"
 			],
 			"vite": { "config": [] },
 			"react-router": { "config": ["react-router.config.ts"] }

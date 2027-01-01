@@ -356,6 +356,11 @@
 		gap: 28px;
 		overflow-x: auto;
 		scrollbar-width: thin;
+
+		&[data-pairings] {
+			gap: 12px;
+			justify-content: space-between;
+		}
 	}
 
 	.statusNotice {
@@ -374,6 +379,10 @@
 		gap: 20px;
 	}
 
+	.tabBar .tabList[data-pairings] {
+		gap: 8px;
+		padding-inline: 10px;
+	}
 }
 
 @media (pointer: coarse) {

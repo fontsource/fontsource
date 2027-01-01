@@ -59,6 +59,24 @@ first issue. Keep the original links in Markdown. The archive adds
 `utm_source=fontsource-digest&utm_medium=referral` to external web links
 without existing UTM tags. The website never sends campaigns.
 
+## Local font pairings
+
+Visit `/fonts/inter/pairings` in development. The family loader calls
+`GET /v1/pairings/:id` through the generated client. To use a locally seeded
+API instead, run `VITE_PAIRINGS_API=http://127.0.0.1:8787 pnpm dev` with that
+Worker serving both the pairing snapshot and its pinned font files.
+Production builds omit the family tab and page.
+
+The response includes both uses of the current family, so changing roles
+doesn't make another request. Display and handwriting families are headings
+only. Symbols, notation and language-less families skip the tab.
+An explicit Preview language, weight or style requests a new public selection.
+Custom text stays in the browser: the page requests additional candidates and
+checks their coverage locally. See **Features → Pairings** in Storybook.
+
+See [Catalog Update](../registry/README.md) for preparation. Ranking and
+editorial choices live in `packages/catalog/src/pairings/`, not in the website.
+
 ## Refresh preview text
 
 The website uses a generated, server-only selection of [Google Fonts language
