@@ -1,0 +1,68 @@
+{
+	"classifications": [
+		"display"
+	],
+	"designer": "Amin Abedi",
+	"family": "Fandogh",
+	"languages": [
+		"arb_Arab",
+		"arz_Arab",
+		"fa_Arab",
+		"gbz_Arab",
+		"mis_Arab",
+		"mzn_Arab",
+		"prs_Arab",
+		"tg_Arab"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2017, Amin (aminabedi68@gmail.com---www.instagram.com/aminabedi68), with Reserved Font Name Fandogh.",
+		"id": "OFL-1.1",
+		"url": "https://raw.githubusercontent.com/aminabedi68/Fandogh/08ff99b087dd96b70600b44e9cdb4c3c249be32e/LICENSE"
+	},
+	"primaryScript": "Arab",
+	"project": {
+		"repository": "https://github.com/aminabedi68/Fandogh",
+		"revision": "08ff99b087dd96b70600b44e9cdb4c3c249be32e"
+	},
+	"provenance": {
+		"directory": "sources/fandogh",
+		"repository": "fontsource/font-files",
+		"revision": "f584812ae516e6802fec51bf0a733e4046811342",
+		"type": "github"
+	},
+	"sourceModified": "2027-01-01",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 116,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"liga",
+						"rlig"
+					]
+				},
+				"fontVersion": "Version 1.00",
+				"glyphs": 129,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0021, U+0025, U+0028-002A, U+002D-003A, U+003C-003E, U+005F, U+007B, U+007D, U+00AB, U+00BB, U+060C, U+061B, U+061F, U+0621-063A, U+0641-0655, U+0657, U+065A, U+0660-066A, U+066C-0670, U+067E, U+0686, U+0698, U+06A1, U+06A9, U+06AF, U+06B9, U+06C0, U+06CA, U+06CC, U+06F0-06F9",
+				"weight": 400
+			},
+			"path": "sources/fandogh/files/Fandogh.ttf",
+			"sha256": "177f6bb6e6bc309501952f56c54beb82f2139062d0fc731ee9eb2ee2083a45d6",
+			"size": 26916,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}
