@@ -53,7 +53,9 @@ it('escapes family names in generated Sass metadata', async () => {
 		join(out, 'static/abel/scss/metadata.scss'),
 		'utf8',
 	);
-	await expect(metadata).toMatchFileSnapshot('./__snapshots__/metadata.scss');
+	await expect(metadata).toMatchFileSnapshot(
+		'./__snapshots__/metadata.scss.snap',
+	);
 });
 
 it('compiles the generated static and variable Sass entrypoints from a real offline build', async () => {
