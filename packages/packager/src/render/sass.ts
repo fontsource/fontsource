@@ -2,7 +2,7 @@ import type { FontBuildResult, FontFace } from '@fontsource-utils/core';
 
 // Quote strings as Sass strings, including interpolation from upstream names.
 const quote = (value: string): string =>
-	`'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('#{', '\\#{').replaceAll('\n', '\\a ')}'`;
+	`'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('#{', '\\#{').replaceAll('\n', '\\a ').replaceAll('\r', '\\d ').replaceAll('\f', '\\c ')}'`;
 
 const sass = (value: unknown, key?: string): string => {
 	if (value === null || value === undefined) {

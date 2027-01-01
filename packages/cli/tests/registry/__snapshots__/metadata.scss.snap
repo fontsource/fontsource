@@ -1,0 +1,18 @@
+$metadata: (
+  'id': 'abel',
+  'family': 'Abel\'s \\\#{1 + 1}\d A\a B\c C',
+  'variable': false,
+  'defaults': ('weight': 400, 'style': 'normal', 'axis': null),
+  'subsets': ('latin',),
+  'styles': ('normal',),
+  'weights': (400,),
+  'faces': (
+    ('subset': 'latin', 'weight': 400, 'style': 'normal', 'stretch': null, 'unicodeRange': 'U+41-42', 'sources': (('filename': 'abel-latin-400-normal.woff2', 'format': 'woff2'),)),
+  ),
+  'entrypoints': (
+    '400.css': (0,),
+    'latin.css': (0,),
+    'latin-400.css': (0,),
+    'index.css': (0,),
+  ),
+) !default;
